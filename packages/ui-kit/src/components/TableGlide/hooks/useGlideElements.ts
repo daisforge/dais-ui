@@ -19,7 +19,8 @@ const TAG = '[useGlideElements]';
  */
 export function useGlideElements(
   wrapperRef: React.RefObject<HTMLDivElement | null> | undefined,
-  fullScreened?: boolean
+  fullScreened?: boolean,
+  hideGrid?: boolean
 ) {
   const [glideContainer, setGlideContainer] = useState<HTMLDivElement | null>(
     null
@@ -36,7 +37,7 @@ export function useGlideElements(
   useEffect(() => {
     const wrapper = wrapperRef?.current;
     tableDebug(TAG, 'useEffect fired', { hasWrapper: !!wrapper, fullScreened });
-    if (!wrapper) return undefined;
+    if (!wrapper || hideGrid) return undefined;
 
     const tryFind = () => {
       const { container, scroller, underlay } = queryGlideElements(wrapper);
@@ -49,12 +50,13 @@ export function useGlideElements(
         setGlideContainer((prev) => (prev === container ? prev : container));
         setGlideScroller((prev) => (prev === scroller ? prev : scroller));
         setGlideUnderlay((prev) => (prev === underlay ? prev : underlay));
-        // Найдено — observer больше не нужен
-        if (observerRef.current) {
-          observerRef.current.disconnect();
+        // Glide монтирует wrapper раньше ResizeDetector. Скроллер и underlay
+        // появятся, когда измерится размер таблицы.
+        if (scroller && underlay) {
+          observerRef.current?.disconnect();
           observerRef.current = null;
+          return true;
         }
-        return true;
       }
       return false;
     };
@@ -82,7 +84,7 @@ export function useGlideElements(
       setGlideScroller(null);
       setGlideUnderlay(null);
     };
-  }, [wrapperRef, fullScreened]);
+  }, [wrapperRef, fullScreened, hideGrid]);
 
   const renderInContainer = useCallback(
     (children: React.ReactNode) => {

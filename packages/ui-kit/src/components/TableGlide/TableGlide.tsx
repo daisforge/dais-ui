@@ -1910,9 +1910,27 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   // useGlideElements: поиск DOM-элементов Glide
   const {
     glideContainer: glideContainerEl,
+    glideScroller,
     isReady: isGlideReady,
     renderInContainer,
-  } = useGlideElements(containerRefInternal, fullScreened);
+  } = useGlideElements(containerRefInternal, fullScreened, hideGrid);
+
+  const rowOverlayLayout = useMemo(
+    () => ({
+      columns: columnsForRender,
+      rowHeight: rowH,
+      stickyRows: restProps.stickyRows,
+      headerHeight: restProps.headerHeight,
+      groupHeaderHeight: restProps.groupHeaderHeight,
+    }),
+    [
+      columnsForRender,
+      rowH,
+      restProps.stickyRows,
+      restProps.headerHeight,
+      restProps.groupHeaderHeight,
+    ],
+  );
 
   const isEditorOverlayInside = editorOverlayPortal === 'inside';
   useOverlayPortalFix(containerRefInternal, isEditorOverlayInside);
@@ -2508,6 +2526,16 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
         renderOverlayFeatures?.({
           containerElement: glideContainerEl,
           renderInContainer,
+          rowOverlay: glideScroller
+            ? {
+                scroller: glideScroller,
+                gridRef: dataEditorRef,
+                selection,
+                lastColumnIndex: columnsForRender.length - 1,
+                layout: rowOverlayLayout,
+                editorPortalRef: overlayPortalRef,
+              }
+            : undefined,
         })}
     </div>
   );

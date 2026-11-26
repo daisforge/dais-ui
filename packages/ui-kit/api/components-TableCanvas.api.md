@@ -3433,6 +3433,14 @@ type LeftSidebarContextValue = Omit<SidebarContextValue, 'width' | 'setWidth'> &
 };
 
 // @public (undocumented)
+type LegacyRowInstrumentsMenuConfig = {
+    items: RowInstrumentsDropdownItemOption[];
+    dropdownProps?: Partial<DropdownProps> & {
+        useItemContentAsButtonContent?: boolean;
+    };
+};
+
+// @public (undocumented)
 type LinkAllProps = ComponentProps<typeof Link>;
 
 // @public (undocumented)
@@ -3940,9 +3948,57 @@ export const rowIColumnStyles: FlattenSimpleInterpolation;
 type RowIdTypeInstance = string | number;
 
 // @public (undocumented)
+export type RowInstrumentsColumnConfig<RowType extends ObjectForExtending> = {
+    mode?: 'column';
+    renderActions?: never;
+    getRowDropdownConfig: RowInstrumentsType<RowType>;
+    defaultOpened?: boolean;
+    showInControl?: boolean;
+    openedState?: [boolean, React.Dispatch<React.SetStateAction<boolean>>];
+};
+
+// @public (undocumented)
+export type RowInstrumentsConfig<RowType extends ObjectForExtending> = RowInstrumentsHoverConfig<RowType> | RowInstrumentsColumnConfig<RowType>;
+
+// @public (undocumented)
 export type RowInstrumentsDropdownItemOption = Prettify<DropdownItemOption_2 & {
     onItemSelect?: (item: DropdownItemOption_2, event: SyntheticEvent) => void;
 }>;
+
+// @public (undocumented)
+export type RowInstrumentsHoverConfig<RowType extends ObjectForExtending> = {
+    rowKeyGetter?: (row: RowType) => Key;
+} & ({
+    mode?: 'hover';
+    renderActions: (props: RowInstrumentsRenderProps<RowType>) => ReactNode;
+    getRowDropdownConfig?: never;
+} | {
+    mode: 'hover';
+    renderActions?: never;
+    getRowDropdownConfig: (props: RowInstrumentsRow<RowType>) => RowInstrumentsMenuConfig;
+});
+
+// @public (undocumented)
+export type RowInstrumentsMenuConfig = {
+    items: (RowInstrumentsDropdownItemOption & {
+        hidden?: boolean;
+    })[];
+    dropdownProps?: Omit<NonNullable<LegacyRowInstrumentsMenuConfig['dropdownProps']>, 'alwaysOpened' | 'children' | 'items' | 'portal'>;
+};
+
+// @public (undocumented)
+export type RowInstrumentsRenderProps<RowType extends ObjectForExtending> = RowInstrumentsRow<RowType> & {
+    portalRef: RefObject<HTMLDivElement>;
+    opened: boolean;
+    onOpenChange: (opened: boolean) => void;
+};
+
+// @public (undocumented)
+export type RowInstrumentsRow<RowType extends ObjectForExtending> = {
+    row: RowType;
+    rowIdx: number;
+    rowKey: Key;
+};
 
 // @public (undocumented)
 export type RowInstrumentsType<RowType extends ObjectForExtending> = (rowProps: {
@@ -3950,14 +4006,7 @@ export type RowInstrumentsType<RowType extends ObjectForExtending> = (rowProps: 
     rowIdx: number;
     onRowChange: (r: RowType) => void;
     additional: HeaderContextValueTypeInstance<RowType>;
-}) => {
-    items: (DropdownItemOption_2 & {
-        onItemSelect?: (item: DropdownItemOption_2, event: SyntheticEvent) => void;
-    })[];
-    dropdownProps?: Partial<DropdownProps> & {
-        useItemContentAsButtonContent?: boolean;
-    };
-};
+}) => LegacyRowInstrumentsMenuConfig;
 
 // @public (undocumented)
 type RowKeyGetter<RowType, RowIdType> = (row: RowType) => RowIdType;
@@ -4958,6 +5007,7 @@ export type TableConfig<RowType extends ObjectForExtending, SummaryRowType, RowI
     emptyState?: TableCanvasEmptyStateConfig;
     errorState?: TableCanvasErrorStateConfig;
     columnsControl?: ColumnsControlConfig;
+    rowInstruments?: RowInstrumentsConfig<RowType>;
     fullScreenEnabled?: FullScreen;
     editorOverlayPortal?: 'inside';
     keyText?: boolean | KeyTextConfig;
@@ -5360,6 +5410,14 @@ export type TableGlideCustomProps<R extends ObjectForExtending_2, SR = unknown> 
     renderOverlayFeatures?: (ctx: {
         containerElement: HTMLDivElement;
         renderInContainer: (children: ReactNode) => ReactPortal | null;
+        rowOverlay?: {
+            scroller: HTMLDivElement;
+            gridRef: RefObject<DataEditorRef>;
+            selection: GridSelection;
+            lastColumnIndex: number;
+            layout: object;
+            editorPortalRef: RefObject<HTMLDivElement>;
+        };
     }) => ReactNode;
     hideGrid?: boolean;
     contentStateNode?: ReactNode;
@@ -5419,10 +5477,7 @@ export type TableGlideInstanceProps<R extends ObjectForExtending, SR = unknown, 
         ref?: React.Ref<HTMLDivElement>;
     };
     contentStateOverlay?: TableContentStateOverlay;
-    renderOverlayFeatures?: (ctx: {
-        containerElement: HTMLDivElement;
-        renderInContainer: (children: React.ReactNode) => React.ReactPortal | null;
-    }) => React.ReactNode;
+    renderOverlayFeatures?: TableGlideProps<R, SR>['renderOverlayFeatures'];
     CellReadOnlyEditor: (props: CellReadOnlyEditorGlideInstanceProps<R, SR>) => ReactNode;
     onRowsChange?: (rows: R[], data: RowsChangeDataGlideInstance<R, SR, CustomCtxs>) => void;
     onCellClicked?: (cell: readonly [number, number], info: TableInfoWithRow<R, SR, CustomCtxs>, event: CellClickedEventArgs) => void;

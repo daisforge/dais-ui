@@ -1,23 +1,18 @@
 import { useState } from 'react';
 
-import { RowInstrumentsType } from '../feature-row-instruments/types';
+import type { RowInstrumentsColumnConfig } from '../feature-row-instruments/types';
 import { ObjectForExtending } from '../types';
 
-export const useRowInstruments = <
-  RowType extends ObjectForExtending,
->(rowInstrumentsConfig?: {
-  getRowDropdownConfig?: RowInstrumentsType<RowType>;
-  defaultOpened?: boolean;
-  openedState?: [boolean, React.Dispatch<React.SetStateAction<boolean>>];
-}) => {
+export const useRowInstruments = <RowType extends ObjectForExtending>(
+  rowInstrumentsConfig?: RowInstrumentsColumnConfig<RowType>,
+) => {
   const [internalShowRowInstruments, setInternalShowRowInstruments] = useState(
     rowInstrumentsConfig?.defaultOpened ?? false,
   );
 
   const showRowInstruments =
-    rowInstrumentsConfig?.openedState?.[0] !== undefined
-      ? rowInstrumentsConfig.openedState[0]
-      : internalShowRowInstruments;
+    !!rowInstrumentsConfig &&
+    (rowInstrumentsConfig.openedState?.[0] ?? internalShowRowInstruments);
 
   const setShowRowInstruments: React.Dispatch<React.SetStateAction<boolean>> = (
     value,

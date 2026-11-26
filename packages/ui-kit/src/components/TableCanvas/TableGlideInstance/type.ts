@@ -342,10 +342,7 @@ export type TableGlideInstanceProps<
     ref?: React.Ref<HTMLDivElement>;
   };
   contentStateOverlay?: TableContentStateOverlay;
-  renderOverlayFeatures?: (ctx: {
-    containerElement: HTMLDivElement;
-    renderInContainer: (children: React.ReactNode) => React.ReactPortal | null;
-  }) => React.ReactNode;
+  renderOverlayFeatures?: TableGlideProps<R, SR>['renderOverlayFeatures'];
   CellReadOnlyEditor: (
     props: CellReadOnlyEditorGlideInstanceProps<R, SR>,
   ) => ReactNode;

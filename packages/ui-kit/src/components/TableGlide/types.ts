@@ -434,6 +434,14 @@ export type TableGlideCustomProps<
   renderOverlayFeatures?: (ctx: {
     containerElement: HTMLDivElement;
     renderInContainer: (children: ReactNode) => ReactPortal | null;
+    rowOverlay?: {
+      scroller: HTMLDivElement;
+      gridRef: RefObject<DataEditorRef>;
+      selection: GridSelection;
+      lastColumnIndex: number;
+      layout: object;
+      editorPortalRef: RefObject<HTMLDivElement>;
+    };
   }) => ReactNode;
   /** Не рендерить canvas-grid, оставив только overlay-content внутри wrapper. */
   hideGrid?: boolean;
