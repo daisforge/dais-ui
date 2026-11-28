@@ -78,26 +78,10 @@ type TempFillGroup = {
   why: string;
 };
 
-const TEMP_FILLS: TempFillGroup[] = [
-  {
-    // data-yellow-light: в теме amber-150 #FFE4AE, нужен amber-100 #FFF6E5. В beta
-    // light то же: в теме amber/150 #FFE3BD, нужен amber/100 #FFF5E7. Когда темы SDDS
-    // исправят, группу убрать. Остальные темы берут значение темы (в beta и
-    // контрастной токен называется data-yellow-on-light).
-    keys: {
-      rest: 'bgEditableCell',
-      hover: 'bgEditableCellHovered',
-      hover2: 'bgEditableCellRowActiveHovered',
-      active: 'bgEditableCellActive',
-      hoverActive: 'bgEditableCellActiveHovered',
-    },
-    values: {
-      light: '#FFF6E5',
-      betaCoreLight: '#FFF5E7',
-    },
-    why: 'временно: в теме data-yellow-light стоит amber-150, нужен amber-100; ждём исправления в SDDS',
-  },
-];
+// Пусто с палитры v1.7: жёлтая редактируемая ячейка (light #FFF6E5, beta light
+// #FFF5E7) теперь приходит из пакета дизайнера, значения сверены с темами SDDS
+// из PR plasma 3368. Механизм оставлен для следующих дыр в темах.
+const TEMP_FILLS: TempFillGroup[] = [];
 
 // ReadonlyArray<StateName>: добавили состояние в States — TS заставит
 // дополнить список, иначе emit молча пропустит новые ключи.
