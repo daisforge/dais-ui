@@ -1,0 +1,100 @@
+/*
+ * Группа «Графики» в Storybook: сцены живых примеров и подпись над заголовком страницы.
+ * Подключается один раз в .storybook/preview.tsx, рядом с doc-page.css.
+ * Цвета только токенами SDDS: сцена берёт тему классом пакета @sddsjs/sdds_finai.
+ */
+
+/* Сцена делит блок примера пополам во всю площадь: светлая и тёмная половины без зазора и скруглений.
+   Поля блока снимает параметр истории stageStoryParameters (layout: fullscreen) */
+.charts-stages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 0;
+}
+.charts-stages-stacked {
+  grid-template-columns: minmax(0, 1fr);
+}
+.charts-stage,
+.charts-theme {
+  color: var(--text-primary);
+  font-family: var(--plasma-typo-body-font-family, 'SB Sans Text', sans-serif);
+  min-width: 0;
+}
+.charts-stage {
+  background: var(--background-primary);
+  padding: 24px;
+}
+.charts-stage-title {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.charts-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-start;
+}
+.charts-cell {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.charts-cell > figcaption {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-tertiary);
+  padding-left: 4px;
+}
+.charts-desk {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 250px);
+  grid-auto-rows: 250px;
+  gap: 10px;
+}
+.charts-stack {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 10px;
+  min-height: 0;
+}
+.charts-stack > article {
+  min-height: 0 !important;
+}
+
+/* Галерея на странице-входе: живой пример вида и его название */
+.charts-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+.charts-gallery-tile {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--background-primary);
+}
+.charts-gallery-tile > p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+/* Подпись над заголовком: у страниц видов «Графики», у страницы-входа подписи нет */
+.dsd.dsd.dsd-charts h1:not(.sb-unstyled *)::before {
+  content: 'Графики';
+}
+.dsd.dsd.dsd-charts-root h1:not(.sb-unstyled *)::before {
+  content: none;
+}
+
+/* Набор на рабочем столе шире обычной страницы: четыре слота по 250 px, зазоры и поля сцены */
+.sbdocs-content:has(.dsd-charts) {
+  max-width: 1200px;
+}

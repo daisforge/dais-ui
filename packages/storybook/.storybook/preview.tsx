@@ -9,6 +9,8 @@ import { docsPage } from './docsPage';
 import { withCanvasSnapshots } from './decoratorCanvasSnapshots';
 // Оформление дизайн-страниц «Для дизайнеров» из packages/docs
 import '../../docs/design/doc-page.css';
+// Сцены живых примеров и подписи страниц группы «Графики»
+import '../../docs/design/charts/kit/charts.css';
 // Метки вычитки дизайн-страниц, временно: убрать вместе с папкой docs/design/review перед слиянием
 import '../../docs/design/review/reviewMarks';
 
@@ -76,6 +78,8 @@ const preview: Preview = {
               ['API и пример простой реализации'],
             ],
           ],
+          'Графики',
+          ['Обзор', 'Карточка с числом', 'Столбцы'],
         ],
       },
     },

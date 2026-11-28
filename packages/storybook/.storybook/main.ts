@@ -57,6 +57,12 @@ const config: StorybookConfig = {
     // Гайды нового формата лежат каждый в своей папке, старые гайды плоскими файлами не подключаются
     '../../docs/design/guides/*/*.mdx',
     '../../docs/design/guides/*/*.stories.tsx',
+    // Графики: страница-вход в корне папки charts, у каждого вида своя папка.
+    // В charts/lab снимок кода лаборатории графиков, в charts/kit помощники живых примеров, страниц там нет
+    '../../docs/design/charts/*.mdx',
+    '../../docs/design/charts/*.stories.tsx',
+    '../../docs/design/charts/!(lab|kit)/*.mdx',
+    '../../docs/design/charts/!(lab|kit)/*.stories.tsx',
     isProductionBuild
       ? '../src/**/!(*.visual).stories.@(js|jsx|mjs|ts|tsx)'
       : '../src/**/*.stories.@(js|jsx|mjs|ts|tsx)',
