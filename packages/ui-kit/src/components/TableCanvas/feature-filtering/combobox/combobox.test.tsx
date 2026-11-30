@@ -2,7 +2,6 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ComboboxX } from './combobox';
-import { TableFilterSelectAll } from './filter-controls';
 
 const options = [
   { text: 'Первый', value: 'a' },
@@ -46,6 +45,41 @@ describe('Множественный фильтр заголовка', () => {
     expect(onChange.mock.calls).toEqual([[['b']]]);
   });
 
+  it('сохраняет JSX верхнего слота между штатными элементами по умолчанию', () => {
+    render(
+      <ComboboxX
+        mode="multiple"
+        options={options}
+        beforeList={<span>Подсказка</span>}
+        onChange={vi.fn()}
+      />,
+    );
+    const hint = screen.getByText('Подсказка');
+    expect(screen.getByRole('textbox').compareDocumentPosition(hint)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(hint.compareDocumentPosition(screen.getByText('Выбрать всё'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it('передаёт пустые элементы в автоматическом режиме и выводит каждый штатный элемент один раз', () => {
+    const beforeList = vi.fn(() => <span>Подсказка</span>);
+    render(
+      <ComboboxX
+        mode="multiple"
+        options={options}
+        beforeList={beforeList}
+        onChange={vi.fn()}
+      />,
+    );
+    expect(beforeList).toHaveBeenCalledWith({ search: null, selectAll: null });
+    expect(screen.getAllByRole('textbox')).toHaveLength(1);
+    expect(
+      screen.getAllByRole('checkbox', { name: 'Выбрать всё' }),
+    ).toHaveLength(1);
+  });
+
   it.each([
     { value: undefined, checked: false, mixed: false },
     { value: [], checked: false, mixed: false },
@@ -58,7 +92,7 @@ describe('Множественный фильтр заголовка', () => {
         options={options}
         value={value}
         listControls="slots"
-        beforeList={<TableFilterSelectAll />}
+        beforeList={({ selectAll }) => selectAll}
         onChange={vi.fn()}
       />,
     );

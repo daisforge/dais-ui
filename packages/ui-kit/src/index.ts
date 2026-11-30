@@ -98,11 +98,10 @@ export type {
   TableCanvasEditedCells,
   TableCanvasSidebarConfig,
   TableCanvasSidebarTab,
+  TableFilterListControls,
 } from './components/TableCanvas';
 export {
   TableCanvas,
-  TableFilterSearch,
-  TableFilterSelectAll,
   useLeftSidebar,
   useRightSidebar,
 } from './components/TableCanvas';

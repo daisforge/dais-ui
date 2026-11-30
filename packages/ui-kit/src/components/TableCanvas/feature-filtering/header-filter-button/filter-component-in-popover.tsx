@@ -9,6 +9,7 @@ import type { ColumnConfig, ObjectForExtending } from '../../types';
 import type { Option } from '../../types/additional.type';
 import { ComboboxX } from '../combobox';
 import { StyledSearchBlockFilter } from '../combobox/styled';
+import type { TableFilterListControls } from '../filtering.type';
 import { RenderSlot } from '../render-slot';
 import { useFocusSearchInput } from '../use-focus-search-input';
 import { inputStopPropagation } from '../utils';
@@ -207,6 +208,11 @@ const FilterComponentInPopoverInner = <
     ObjectForExtending,
     ColumnConfig<R, SR>
   >;
+  const renderBeforeList =
+    BeforeList &&
+    ((controls: TableFilterListControls) => (
+      <BeforeList {...slotProps} {...controls} />
+    ));
   const selection =
     mode === 'single'
       ? { mode, value: value as string, onChange: handleSingleChange }
@@ -224,7 +230,7 @@ const FilterComponentInPopoverInner = <
         listControls={columnConfigFiltering.listControls}
         // Значения передаются приложению в исходном виде, включая числовые ключи.
         options={options as Option[]}
-        beforeList={BeforeList && <BeforeList {...slotProps} />}
+        beforeList={renderBeforeList}
         afterList={AfterList && <AfterList {...slotProps} />}
         listMaxHeight={columnConfigFiltering.listMaxHeight ?? '360px'}
       />

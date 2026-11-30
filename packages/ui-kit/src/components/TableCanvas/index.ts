@@ -22,14 +22,13 @@ export {
   type CellEditorTextAreaProps,
 } from './feature-edit/types';
 export {
-  TableFilterSearch,
   TableFilterSelect,
-  TableFilterSelectAll,
   TableFilterSelectList,
   TableFilterSelectListItem,
   TableFilterSelectSearchTextfield,
   TableFilterSelectTotalListItemContainer,
 } from './feature-filtering';
+export type { TableFilterListControls } from './feature-filtering/filtering.type';
 export { addSkeletonToCellInRow } from './feature-infinity-scroll';
 export * from './feature-logger';
 export type {

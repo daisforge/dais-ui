@@ -7,12 +7,10 @@ import { ReactNode, useMemo, useState } from 'react';
 
 import { SIZE } from '../../styles';
 import { getTableDropdownConfig } from '../../styles/dropdown-sizes';
-import {
-  FilterControlsContext,
-  TableFilterSearch,
-  TableFilterSelectAll,
-} from './filter-controls';
-import { StyledList, StyledListItem } from './styled';
+import type { TableFilterListControls } from '../filtering.type';
+import { RenderSlot } from '../render-slot';
+import { SearchInput, SelectAll } from './filter-controls';
+import { EmptyListItem, StyledList, StyledListItem } from './styled';
 
 type Single = {
   mode?: 'single';
@@ -21,6 +19,7 @@ type Single = {
 };
 type Multiple = {
   mode?: 'multiple';
+  /** Выбранные значения. При отсутствии значения выбор пуст до первого действия пользователя. */
   value?: string[];
   onChange: (v: string[]) => void;
 };
@@ -32,6 +31,7 @@ function isSingle(
   return m === 'single';
 }
 
+/** Список вариантов фильтра TableCanvas с одиночным или множественным выбором и слотами над и под вариантами. */
 export const ComboboxX = ({
   value = [],
   onChange,
@@ -48,8 +48,18 @@ export const ComboboxX = ({
   options: { text: string; value: string }[];
   tabIndex?: number | undefined;
   size?: SIZE;
-  beforeList?: ReactNode;
+  /**
+   * Верхний блок списка. Принимает JSX или функцию с готовыми search и selectAll.
+   * В режиме 'slots' функция сама задаёт их порядок. Без слота видны только варианты.
+   * @example beforeList={({ search, selectAll }) => <>{search}{selectAll}</>}
+   */
+  beforeList?: ReactNode | ((controls: TableFilterListControls) => ReactNode);
+  /**
+   * 'default' добавляет встроенные элементы автоматически. 'slots' передаёт их в beforeList.
+   * @default 'default'
+   */
   listControls?: 'default' | 'slots';
+  /** Нижний блок под прокручиваемыми вариантами, например кнопки действий. */
   afterList?: ReactNode;
   listMaxHeight?: string;
   width?: string;
@@ -71,131 +81,134 @@ export const ComboboxX = ({
     [value],
   );
   const { checkboxSize, iconSize, iconWidth } = getTableDropdownConfig(size);
-  const controls = useMemo(() => {
-    const checked =
-      options.length > 0 && options.every((o) => selected.has(o.value));
-    return {
-      size,
-      tabIndex,
-      inputValue,
-      setInputValue,
-      checked,
-      indeterminate: !checked && options.some((o) => selected.has(o.value)),
-      dividerBefore: listControls === 'default' && !!beforeList,
-      selectAll:
-        !isSingle(mode, onChange) && filteredOptions.length > 1
-          ? () => {
-              setInputValue('');
-              onChange(checked ? [] : options.map((o) => o.value));
-            }
-          : undefined,
-    };
-  }, [
-    beforeList,
-    selected,
-    filteredOptions.length,
-    inputValue,
-    listControls,
-    mode,
-    onChange,
-    options,
-    size,
-    tabIndex,
-  ]);
+  const checked =
+    options.length > 0 && options.every((o) => selected.has(o.value));
+  const search = (
+    <SearchInput
+      size={getTableDropdownConfig(size).searchSize}
+      tabIndex={tabIndex}
+      value={inputValue}
+      onChange={setInputValue}
+    />
+  );
+  const selectAll =
+    !isSingle(mode, onChange) && filteredOptions.length > 1 ? (
+      <SelectAll
+        size={size}
+        checked={checked}
+        indeterminate={!checked && options.some((o) => selected.has(o.value))}
+        dividerBefore={listControls === 'default' && !!beforeList}
+        onChange={() => {
+          setInputValue('');
+          onChange(checked ? [] : options.map((o) => o.value));
+        }}
+      />
+    ) : null;
+  const automatic = listControls === 'default';
 
   return (
-    <FilterControlsContext.Provider value={controls}>
-      <Box $css={{ width: width ?? 'unset' }}>
-        {listControls === 'default' && <TableFilterSearch />}
-        {beforeList}
-        {listControls === 'default' && <TableFilterSelectAll />}
-        <StyledList
-          role="listbox"
-          aria-label="Варианты фильтра"
-          aria-multiselectable={mode === 'multiple'}
-          $maxHeight={listMaxHeight}
-        >
-          {filteredOptions.length === 0 ? (
-            <li role="presentation">
-              <EmptyState
-                size="s"
-                variant="not-result"
-                title="Ничего не найдено"
-              />
-            </li>
-          ) : (
-            filteredOptions.map((o, index) => {
-              const itemIsSelected =
-                mode === 'single' ? o.value === value : selected.has(o.value);
+    <Box $css={{ width: width ?? 'unset' }}>
+      {automatic && search}
+      {typeof beforeList === 'function' ? (
+        <RenderSlot
+          render={() =>
+            beforeList(
+              automatic
+                ? { search: null, selectAll: null }
+                : { search, selectAll },
+            )
+          }
+        />
+      ) : (
+        beforeList
+      )}
+      {automatic && selectAll}
+      <StyledList
+        role="listbox"
+        aria-label="Варианты фильтра"
+        aria-multiselectable={mode === 'multiple'}
+        $maxHeight={listMaxHeight}
+      >
+        {filteredOptions.length === 0 ? (
+          <EmptyListItem role="presentation" $size={size}>
+            <EmptyState
+              size="s"
+              variant="not-result"
+              title="Ничего не найдено"
+            />
+          </EmptyListItem>
+        ) : (
+          filteredOptions.map((o, index) => {
+            const itemIsSelected =
+              mode === 'single' ? o.value === value : selected.has(o.value);
 
-              const itemOnClick = () => {
-                if (isSingle(mode, onChange)) {
-                  onChange(o.value);
-                  setInputValue(String(o.text));
-                  return;
-                }
-                const next = new Set(selected);
-                if (itemIsSelected) next.delete(o.value);
-                else next.add(o.value);
-                onChange([...next]);
-              };
+            const itemOnClick = () => {
+              if (isSingle(mode, onChange)) {
+                onChange(o.value);
+                setInputValue(String(o.text));
+                return;
+              }
+              const next = new Set(selected);
+              if (itemIsSelected) next.delete(o.value);
+              else next.add(o.value);
+              onChange([...next]);
+            };
 
-              return (
-                <StyledListItem
-                  $size={size}
-                  $selected={itemIsSelected}
-                  key={o.value}
-                  role="option"
-                  aria-selected={itemIsSelected}
-                  tabIndex={index === 0 ? 0 : -1}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault();
-                      itemOnClick();
-                    }
-                    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-                      event.preventDefault();
-                      const adjacent =
-                        event.key === 'ArrowDown'
-                          ? event.currentTarget.nextElementSibling
-                          : event.currentTarget.previousElementSibling;
-                      if (adjacent instanceof HTMLElement) adjacent.focus();
-                    }
-                  }}
-                  onClick={itemOnClick}
-                >
-                  {mode === 'single' && (
-                    <span
-                      style={{
-                        width: iconWidth,
-                        minWidth: iconWidth,
-                        display: 'inline-flex',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        visibility: itemIsSelected ? 'visible' : 'hidden',
-                      }}
-                    >
-                      <IconDone size={iconSize} color={textAccent} />
-                    </span>
-                  )}
-                  {mode === 'multiple' && (
-                    <Checkbox
-                      checked={itemIsSelected}
-                      onChange={() => {}}
-                      size={checkboxSize}
-                      style={{
-                        pointerEvents: 'none',
-                      }}
-                    />
-                  )}
-                  {o.text}
-                </StyledListItem>
-              );
-            })
-          )}
-        </StyledList>
-        {afterList}
-      </Box>
-    </FilterControlsContext.Provider>
+            return (
+              <StyledListItem
+                $size={size}
+                $selected={itemIsSelected}
+                key={o.value}
+                role="option"
+                aria-selected={itemIsSelected}
+                tabIndex={index === 0 ? 0 : -1}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    itemOnClick();
+                  }
+                  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    const adjacent =
+                      event.key === 'ArrowDown'
+                        ? event.currentTarget.nextElementSibling
+                        : event.currentTarget.previousElementSibling;
+                    if (adjacent instanceof HTMLElement) adjacent.focus();
+                  }
+                }}
+                onClick={itemOnClick}
+              >
+                {mode === 'single' && (
+                  <span
+                    style={{
+                      width: iconWidth,
+                      minWidth: iconWidth,
+                      display: 'inline-flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      visibility: itemIsSelected ? 'visible' : 'hidden',
+                    }}
+                  >
+                    <IconDone size={iconSize} color={textAccent} />
+                  </span>
+                )}
+                {mode === 'multiple' && (
+                  <Checkbox
+                    checked={itemIsSelected}
+                    onChange={() => {}}
+                    size={checkboxSize}
+                    style={{
+                      pointerEvents: 'none',
+                    }}
+                  />
+                )}
+                {o.text}
+              </StyledListItem>
+            );
+          })
+        )}
+      </StyledList>
+      {afterList}
+    </Box>
   );
 };

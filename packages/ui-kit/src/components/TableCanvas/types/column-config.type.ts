@@ -8,6 +8,7 @@ import type {
   CellEditorTextAreaProps,
   ComboboxItemOption,
 } from '../feature-edit/types';
+import type { TableFilterListControls } from '../feature-filtering/filtering.type';
 import { FilterComponentInPopoverProps } from '../feature-filtering/header-filter-button/types';
 import { KeyText } from '../feature-key-text/types';
 import { ColumnRowsGrouping } from '../feature-rows-grouping/types';
@@ -273,29 +274,35 @@ export type ColumnConfig<
         component: 'select';
         /**
          * Состав списка в заголовке. В режиме slots поиск и массовый выбор
-         * подключаются через beforeList с TableFilterSearch и TableFilterSelectAll.
+         * передаются в аргументах beforeList. В режиме 'default' таблица выводит их автоматически.
          * @default 'default'
          */
         listControls?: 'default' | 'slots';
         /**
-         * Произвольное содержимое над списком опций фильтра.
+         * Содержимое над прокручиваемыми вариантами. В режиме 'slots' аргумент содержит
+         * готовые элементы search и selectAll. Каждый можно пропустить или совместить со своим JSX.
+         * При самостоятельном вызове слота оба поля можно опустить.
+         * В сайдбаре и режиме 'default' оба элемента равны null: там используются встроенные элементы.
          *
          * Рендерится и в поповере фильтра в шапке колонки, и в сайдбаре
          * фильтров. Рендерится как компонент, поэтому внутри можно
          * использовать хуки и локальное состояние.
          *
          * @example
-         * beforeList: ({ headerContextState }) => (
-         *   <TableFilterSelectListItem $size={headerContextState.rowSize}>
-         *     Подсказка над списком
-         *   </TableFilterSelectListItem>
+         * beforeList: ({ search, selectAll }) => (
+         *   <>
+         *     {search}
+         *     <span>Выберите города доставки</span>
+         *     {selectAll}
+         *   </>
          * )
          */
         beforeList?: (
           props: FilterComponentInPopoverProps<
             ObjectForExtending,
             ColumnConfig<Row, SummRow>
-          >,
+          > &
+            Partial<TableFilterListControls>,
         ) => ReactNode;
         /**
          * Произвольное содержимое под списком опций фильтра.

@@ -3741,7 +3741,7 @@ type ColumnConfig_2<Row extends ObjectForExtending_2, SummRow = unknown, CustomC
     } | {
         component: 'select';
         listControls?: 'default' | 'slots';
-        beforeList?: (props: FilterComponentInPopoverProps<ObjectForExtending_2, ColumnConfig_2<Row, SummRow>>) => ReactNode;
+        beforeList?: (props: FilterComponentInPopoverProps<ObjectForExtending_2, ColumnConfig_2<Row, SummRow>> & Partial<TableFilterListControls>) => ReactNode;
         afterList?: (props: FilterComponentInPopoverProps<ObjectForExtending_2, ColumnConfig_2<Row, SummRow>>) => ReactNode;
         filter: {
             typeOfValue: 'single';
@@ -14980,7 +14980,10 @@ type TableDropdownProps_2 = DropdownProps & {
 };
 
 // @public
-export const TableFilterSearch: FC;
+export type TableFilterListControls = {
+    search: ReactNode;
+    selectAll: ReactNode;
+};
 
 // @public (undocumented)
 export const TableFilterSelect: ({ value, onChange, mode, options, tabIndex, beforeList, afterList, size, listMaxHeight, width, }: (Single | Multiple) & {
@@ -14995,9 +14998,6 @@ export const TableFilterSelect: ({ value, onChange, mode, options, tabIndex, bef
     listMaxHeight?: string;
     width?: string;
 }) => JSX_2.Element;
-
-// @public
-export const TableFilterSelectAll: FC;
 
 // @public (undocumented)
 export const TableFilterSelectList: StyledComponent<"ul", DefaultTheme, {

@@ -8,12 +8,7 @@ import {
   within,
 } from '@storybook/test';
 import { Button } from '@ui-kit/components/Button';
-import {
-  ColumnConfig,
-  TableCanvas,
-  TableFilterSearch,
-  TableFilterSelectAll,
-} from '@ui-kit/components/TableCanvas';
+import { ColumnConfig, TableCanvas } from '@ui-kit/components/TableCanvas';
 import type { SIZE } from '@ui-kit/components/TableCanvas/styles';
 import type { DataEditorRef } from '@ui-kit/components/TableCanvas/TableGlideInstance/type';
 import { BodyXS } from '@ui-kit/components/Typography';
@@ -304,7 +299,7 @@ export const SingleWithoutSlots = slotExample(
 );
 
 export const OnlySearch = slotExample(
-  { beforeList: TableFilterSearch },
+  { beforeList: ({ search }) => search },
   async (dialog) => {
     const list = within(dialog);
     const input = list.getByRole('textbox');
@@ -320,7 +315,7 @@ export const OnlySearch = slotExample(
 );
 
 export const OnlySelectAll = slotExample(
-  { beforeList: TableFilterSelectAll },
+  { beforeList: ({ selectAll }) => selectAll },
   async (dialog, onChange) => {
     const list = within(dialog);
     expect(list.queryByRole('textbox')).toBeNull();
@@ -343,7 +338,7 @@ export const OnlySelectAll = slotExample(
 
 export const EmptyOptions = slotExample(
   {
-    beforeList: TableFilterSelectAll,
+    beforeList: ({ selectAll }) => selectAll,
     selectOptions: { type: 'constant', options: [] },
   },
   async (dialog, onChange) => {
@@ -359,6 +354,7 @@ const footer: React.ComponentProps<
 >['filtering']['afterList'] = ({ setPopoverIsOpen }) => (
   <Button
     size="xs"
+    view="accent"
     text="Готово"
     stretch
     onClick={() => setPopoverIsOpen(false)}
@@ -379,11 +375,11 @@ export const OnlyAfterList = slotExample(
 function scrollableFilter(listMaxHeight?: string) {
   return slotExample(
     {
-      beforeList: () => (
+      beforeList: ({ search, selectAll }) => (
         <>
-          <TableFilterSearch />
+          {search}
           <BodyXS style={{ padding: '8px 12px 0' }}>Доступные значения</BodyXS>
-          <TableFilterSelectAll />
+          {selectAll}
         </>
       ),
       afterList: footer,

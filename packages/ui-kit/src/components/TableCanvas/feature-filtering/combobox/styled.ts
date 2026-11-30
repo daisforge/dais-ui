@@ -84,6 +84,12 @@ const listStylesMapper = {
     borderRadius: '10px',
   }),
 };
+// Пустое состояние получает те же боковые отступы, что и варианты текущего размера.
+export const EmptyListItem = styled.li<{ $size: SIZE }>`
+  padding: ${({ $size }) => listStylesMapper[$size]().padding};
+  padding-block: 0;
+`;
+
 export const StyledList = styled.ul<{ $maxHeight?: string }>`
   * {
     box-sizing: border-box;

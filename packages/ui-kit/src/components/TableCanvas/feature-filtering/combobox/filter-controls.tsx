@@ -1,5 +1,5 @@
 import { Checkbox } from '@ui-kit/components/Checkbox';
-import { createContext, type FC, useContext, useId } from 'react';
+import { useId } from 'react';
 
 import type { SIZE } from '../../styles';
 import { getTableDropdownConfig } from '../../styles/dropdown-sizes';
@@ -12,19 +12,7 @@ import {
   StyledTotalListItemContainer,
 } from './styled';
 
-// Слот также вызывается сайдбаром, у которого собственный поиск и выбор.
-export const FilterControlsContext = createContext<{
-  size: SIZE;
-  tabIndex?: number;
-  inputValue: string;
-  setInputValue: (value: string) => void;
-  checked: boolean;
-  indeterminate: boolean;
-  dividerBefore: boolean;
-  selectAll?: () => void;
-} | null>(null);
-
-function SearchInput({
+export function SearchInput({
   size,
   tabIndex,
   value,
@@ -51,27 +39,20 @@ function SearchInput({
   );
 }
 
-/** Поле поиска по вариантам фильтра заголовка TableCanvas. */
-export const TableFilterSearch: FC = () => {
-  const controls = useContext(FilterControlsContext);
-  if (!controls) return null;
-  const { size, tabIndex, inputValue, setInputValue } = controls;
-  return (
-    <SearchInput
-      size={getTableDropdownConfig(size).searchSize}
-      tabIndex={tabIndex}
-      value={inputValue}
-      onChange={setInputValue}
-    />
-  );
-};
-
-/** Массовый выбор всех исходных вариантов множественного фильтра TableCanvas. */
-export const TableFilterSelectAll: FC = () => {
-  const controls = useContext(FilterControlsContext);
+export function SelectAll({
+  size,
+  checked,
+  indeterminate,
+  dividerBefore,
+  onChange,
+}: {
+  size: SIZE;
+  checked: boolean;
+  indeterminate: boolean;
+  dividerBefore: boolean;
+  onChange: () => void;
+}) {
   const id = useId();
-  if (!controls?.selectAll) return null;
-  const { checked, indeterminate, size, selectAll, dividerBefore } = controls;
   return (
     <StyledTotalListItemContainer $listIsNonEmpty $beforeList={dividerBefore}>
       <StyledListItem as="div" $size={size} $selected={checked}>
@@ -82,10 +63,10 @@ export const TableFilterSelectAll: FC = () => {
           checked={checked}
           indeterminate={indeterminate}
           size={getTableDropdownConfig(size).checkboxSize}
-          onChange={selectAll}
+          onChange={onChange}
         />
         <SelectAllLabel htmlFor={id}>Выбрать всё</SelectAllLabel>
       </StyledListItem>
     </StyledTotalListItemContainer>
   );
-};
+}

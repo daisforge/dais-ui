@@ -31,29 +31,9 @@ import * as TableFilteringStories from './TableCanvas.filtering.stories';
 
 Фильтр выбором из списка. Поддержка одиночного (`'single'`) и множественного (`'multiple'`) выбора. В заголовке таблицы список сохраняет ширину при вводе и очистке поискового запроса. При следующем открытии ширина снова определяется по содержимому.
 
-В режиме `listControls: 'slots'` без слотов видны только варианты. Чтобы вернуть прежний интерфейс, передайте оба готовых элемента в `beforeList`. Каждый можно использовать отдельно или вместе с содержимым приложения. Компоненты берут состояние из фильтра заголовка.
+В режиме `listControls: 'slots'` без слотов видны только варианты. Аргумент `beforeList` содержит готовые `search` и `selectAll`. Верните нужные элементы в любом порядке, при желании добавьте свой JSX. Нижний блок подключается отдельно через `afterList`. У самого `TableFilterSelect` верхний слот принимает как JSX, так и функцию с теми же элементами.
 
-```tsx
-import { type ColumnConfig, TableFilterSearch, TableFilterSelectAll } from '@daisforge/ui/components/TableCanvas';
-
-const filtering: ColumnConfig<{ status: string }>['filtering'] = {
-  component: 'select',
-  keyInFilterState: 'status',
-  filter: { typeOfValue: 'multiple', filteringType: (values, value) => !values.length || values.includes(value) },
-  valueInRow: (row: { status: string }) => row.status,
-  selectOptions: {
-    type: 'constant',
-    options: [{ value: 'open', text: 'Открыт' }, { value: 'closed', text: 'Закрыт' }],
-  },
-  listControls: 'slots',
-  beforeList: () => (
-    <>
-      <TableFilterSearch />
-      <TableFilterSelectAll />
-    </>
-  ),
-};
-```
+В [примере «Слоты фильтра»](?path=/story/локальные-компоненты-tablecanvas-filtering--filter-slots) выберите верхний блок и нижнюю кнопку в Controls, затем откройте фильтр «Город». Исходный код примера доступен в блоке истории ниже. В [Filtering Table](?path=/story/локальные-компоненты-tablecanvas-filtering--filtering-table) обычный Issue Type применяет значения сразу, а Issue Type (custom render) показывает черновик с кнопками «Отменить» и «Применить».
 
 «Выбрать всё» появляется при двух и более видимых вариантах и переключает весь исходный набор. Прокручиваются только варианты. Верхний слот и действия в `afterList` остаются видимыми при заданном `listMaxHeight`. Без `listControls` сохраняется опубликованный интерфейс со встроенными элементами. Сайдбар использует собственные элементы поиска и выбора.
 

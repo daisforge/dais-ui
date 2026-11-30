@@ -1,9 +1,4 @@
-import {
-  ColumnConfig,
-  TableCanvas,
-  TableFilterSearch,
-  TableFilterSelectAll,
-} from '@ui-kit/components/TableCanvas';
+import { ColumnConfig, TableCanvas } from '@ui-kit/components/TableCanvas';
 import { SIZE } from '@ui-kit/components/TableCanvas/styles';
 import { DataEditorRef } from '@ui-kit/components/TableCanvas/TableGlideInstance/type';
 import { IconDownload } from '@ui-kit/icons';
@@ -35,10 +30,10 @@ const filterColumn = (
     keyInFilterState: key,
     ...(multiple && {
       listControls: 'slots',
-      beforeList: () => (
+      beforeList: ({ search, selectAll }) => (
         <>
-          <TableFilterSearch />
-          <TableFilterSelectAll />
+          {search}
+          {selectAll}
         </>
       ),
     }),

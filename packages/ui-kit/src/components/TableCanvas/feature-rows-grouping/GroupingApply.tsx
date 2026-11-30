@@ -30,6 +30,7 @@ export function GroupingApply({
   if (inSubmenu) return null;
   return (
     <Button
+      view="accent"
       size="xs"
       text="Применить"
       onClick={() => {
