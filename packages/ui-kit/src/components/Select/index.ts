@@ -1,1 +1,1 @@
-export { Select } from '@salutejs/sdds-finai';
+export { Select } from './Select';

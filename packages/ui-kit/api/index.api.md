@@ -1873,7 +1873,8 @@ import { SegmentIconItem } from '@salutejs/sdds-finai';
 import { SegmentItem } from '@salutejs/sdds-finai';
 import { SegmentItemProps } from '@salutejs/sdds-finai';
 import { SegmentProvider } from '@salutejs/sdds-finai';
-import { Select } from '@salutejs/sdds-finai';
+import { SelectItemOption } from '@salutejs/sdds-finai';
+import { SelectProps } from '@salutejs/sdds-finai';
 import { SetStateAction } from 'react';
 import { shadowDownHardL } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { shadowDownHardM } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -13133,7 +13134,8 @@ export { SegmentItemProps }
 
 export { SegmentProvider }
 
-export { Select }
+// @public (undocumented)
+export const Select: <K extends SelectItemOption>(props: SelectProps<K> & default_2.RefAttributes<HTMLButtonElement>) => default_2.ReactElement<any, string | default_2.JSXElementConstructor<any>> | null;
 
 // @public (undocumented)
 const SELECTING_KEYS: {
