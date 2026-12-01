@@ -1,5 +1,6 @@
 export { ApprovalCenter } from './ApprovalCenter';
 export type {
+  ApprovalCenterCustomTab,
   ApprovalCenterProps,
   HistoryAction,
   HistoryDay,

@@ -19,6 +19,10 @@ export type ApprovalCenterProps = {
    */
   tabs: ApprovalCenterTabs;
   /**
+   * Собственные вкладки. Вкладка отображается, только если её `key` указан в `tabs.available`
+   */
+  customTabs?: ApprovalCenterCustomTab[];
+  /**
    * Параметры вкладки жизненного цикла
    */
   lifeCycle?: LifeCycleItem[];
@@ -39,19 +43,42 @@ export type ApprovalCenterPreview = {
   loading?: boolean;
 };
 
+// `string & Record<never, never>` не даёт union схлопнуться в `string`,
+// поэтому IDE продолжает подсказывать встроенные вкладки
+/**
+ * Ключ вкладки: встроенная вкладка или `key` собственной вкладки
+ */
+type ApprovalCenterTabKey = TabVariant | (string & Record<never, never>);
+
 export type ApprovalCenterTabs = {
   /**
-   * Текущая открытая вкладка
+   * Вкладка, открытая при первом рендере. Если её нет в `available`, открывается первая доступная
    */
-  active: 'LIFE_CYCLE';
+  active: ApprovalCenterTabKey;
   /**
-   * Список доступных вкладок
+   * Доступные вкладки в порядке отображения: встроенные и `key` собственных вкладок из `customTabs`.
+   * Если доступна одна вкладка, шапка вкладок не отображается
    */
-  available:
-    | ['LIFE_CYCLE', 'HISTORY']
-    | ['HISTORY', 'LIFE_CYCLE']
-    | ['HISTORY']
-    | ['LIFE_CYCLE'];
+  available: readonly ApprovalCenterTabKey[];
+  /**
+   * Названия встроенных вкладок. Для неуказанных вкладок остаётся название по умолчанию
+   */
+  titles?: Partial<Record<TabVariant, string>>;
+};
+
+export type ApprovalCenterCustomTab = {
+  /**
+   * Уникальный ключ вкладки для `tabs.available` и `tabs.active`. Не должен совпадать со встроенными вкладками
+   */
+  key: string;
+  /**
+   * Название вкладки
+   */
+  title: string;
+  /**
+   * Содержимое вкладки
+   */
+  content: ReactNode;
 };
 
 export type HistoryAction = {
@@ -67,6 +94,14 @@ export type HistoryAction = {
    * Время
    */
   time: string;
+  /**
+   * Дополнительное содержимое
+   */
+  content?: HistoryItem['content'];
+  /**
+   * Раскрыто ли дополнительное содержимое
+   */
+  open?: HistoryItem['open'];
 };
 
 export type HistoryDay = {
@@ -93,6 +128,15 @@ export type HistoryItem = {
    * Дата действия
    */
   actionDate: string;
+  /**
+   * Дополнительное содержимое пункта. Если задано, пункт становится аккордеоном
+   */
+  content?: ReactNode;
+  /**
+   * Раскрыт ли пункт при первом рендере. Учитывается, только если задан `content`
+   * @default false
+   */
+  open?: boolean;
 };
 
 export type HistoryProps = {

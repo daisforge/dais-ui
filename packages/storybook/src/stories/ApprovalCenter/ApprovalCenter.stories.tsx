@@ -1,17 +1,21 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { expect, userEvent, within } from '@storybook/test';
 import { ApprovalCenter } from '@ui-kit/components/ApprovalCenter';
 import type {
   ApprovalCenterProps,
   HistoryItem,
   LifeCycleItem,
 } from '@ui-kit/components/ApprovalCenter/ApprovalCenter.types';
+import { Cell } from '@ui-kit/components/Cell';
+import { Typography } from '@ui-kit/components/Typography';
 import {
+  IconArrowRight,
   IconFileTextOutline,
   IconLink,
   IconPlus,
   IconStarFill,
 } from '@ui-kit/icons';
-import { textAccent, textPrimary } from '@ui-kit/tokens';
+import { textAccent, textPrimary, textSecondary } from '@ui-kit/tokens';
 
 const meta: Meta<ApprovalCenterProps> = {
   title: 'Локальные компоненты/ApprovalCenter',
@@ -365,4 +369,170 @@ export const WithScroll: Story = {
     ),
   ],
   name: 'With scroll',
+};
+
+const documents = [
+  { title: 'Договор.pdf', size: '2,4 МБ' },
+  { title: 'Смета.xlsx', size: '540 КБ' },
+  { title: 'Акт выполненных работ.pdf', size: '1,1 МБ' },
+];
+
+const DocumentsList = () => (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    {documents.map((file) => (
+      <Cell
+        key={file.title}
+        size="s"
+        title={file.title}
+        subtitle={file.size}
+        contentLeft={<IconFileTextOutline size="xs" color={textPrimary} />}
+      />
+    ))}
+  </div>
+);
+
+export const CustomTabs: Story = {
+  name: 'Custom tabs',
+  args: {
+    tabs: {
+      active: 'LIFE_CYCLE',
+      available: ['LIFE_CYCLE', 'HISTORY', 'documents'],
+    },
+    customTabs: [
+      { key: 'documents', title: 'Документы', content: <DocumentsList /> },
+    ],
+    lifeCycle,
+    history,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole('tab', { name: 'Документы' }));
+
+    await expect(canvas.getByText('Договор.pdf')).toBeVisible();
+  },
+};
+
+type ServiceChange = {
+  field: string;
+  before: string;
+  after: string;
+};
+
+const ServiceChanges = ({ changes }: { changes: ServiceChange[] }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    {changes.map((change) => (
+      <div
+        key={change.field}
+        style={{ display: 'flex', flexDirection: 'column', gap: 4 }}
+      >
+        <Typography variant="BodyXS" color={textSecondary}>
+          {change.field}
+        </Typography>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr auto 1fr',
+            gap: 12,
+          }}
+        >
+          <Typography variant="BodyS" color={textPrimary}>
+            {change.before}
+          </Typography>
+          <IconArrowRight size="xs" color={textPrimary} />
+          <Typography variant="BodyS" color={textPrimary}>
+            {change.after}
+          </Typography>
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
+const historyWithChanges: HistoryItem[] = [
+  {
+    status: 'SUCCESSFUL',
+    actionTitle: 'Заявитель отправил на согласование',
+    actionDate: '2026-06-28T07:00:00.000Z',
+  },
+  {
+    status: 'WAIT',
+    actionTitle: 'Менеджер услуги внес изменения',
+    actionDate: '2026-06-28T08:15:00.000Z',
+    open: true,
+    content: (
+      <ServiceChanges
+        changes={[
+          {
+            field: 'Название услуги',
+            before: 'Комплексная сервисная поддержка на объектах недвижимости',
+            after: 'Частичная техническая поддержка на объектах движимости',
+          },
+          {
+            field: 'Продукт, включающий услугу',
+            before: 'Название продукта',
+            after: 'Другое название продукта',
+          },
+        ]}
+      />
+    ),
+  },
+  {
+    status: 'SUCCESSFUL',
+    actionTitle: 'Согласующий ЦЗ прикрепил файл',
+    actionDate: '2026-06-28T11:30:00.000Z',
+  },
+  {
+    status: 'WAIT',
+    actionTitle: 'Владелец категории отправил на доработку',
+    actionDate: '2026-06-29T08:15:00.000Z',
+    content: (
+      <ServiceChanges
+        changes={[
+          {
+            field: 'Стоимость услуги',
+            before: '100 000 ₽',
+            after: '120 000 ₽',
+          },
+        ]}
+      />
+    ),
+  },
+  {
+    status: 'SUCCESSFUL',
+    actionTitle: 'Заявитель отредактировал заявку',
+    actionDate: '2026-06-29T11:38:00.000Z',
+  },
+];
+
+export const HistoryExpandableItems: Story = {
+  name: 'History expandable items',
+  args: {
+    tabs: {
+      active: 'HISTORY',
+      available: ['LIFE_CYCLE', 'HISTORY'],
+      titles: { HISTORY: 'История согласования' },
+    },
+    lifeCycle,
+    history: historyWithChanges,
+  },
+  decorators: [
+    (Story) => (
+      <div style={{ width: 600 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const collapsedItem = canvas.getByRole('tab', {
+      name: /Владелец категории отправил на доработку/,
+    });
+
+    await expect(collapsedItem).toHaveAttribute('aria-expanded', 'false');
+
+    await userEvent.click(collapsedItem);
+
+    await expect(collapsedItem).toHaveAttribute('aria-expanded', 'true');
+  },
 };

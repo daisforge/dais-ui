@@ -1,4 +1,8 @@
-import { HistoryDay, HistoryItem } from './ApprovalCenter.types';
+import { HistoryDay, HistoryItem, TabVariant } from './ApprovalCenter.types';
+
+export function isTabVariant(tab: string): tab is TabVariant {
+  return tab === 'LIFE_CYCLE' || tab === 'HISTORY';
+}
 
 export function isNotNullOrUndefined<T>(
   value: T | null | undefined,
@@ -30,6 +34,8 @@ export function groupByDay(items: HistoryItem[]): HistoryDay[] {
       status: HistoryItem['status'];
       title: string;
       time: string;
+      content?: HistoryItem['content'];
+      open?: HistoryItem['open'];
     }[]
   >();
 
@@ -48,6 +54,8 @@ export function groupByDay(items: HistoryItem[]): HistoryDay[] {
       status: item.status,
       title: item.actionTitle,
       time,
+      content: item.content,
+      open: item.open,
     };
 
     let actions = groups.get(day);
