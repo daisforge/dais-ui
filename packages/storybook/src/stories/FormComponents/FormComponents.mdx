@@ -32,6 +32,7 @@ import * as FormComponentsStories from './FormComponents.stories';
 - `FormRadioGroup`: атрибут `name` указывается ТОЛЬКО у группы, дочерние `FormRadiobox` наследуют автоматически
 - `FormRadiobox` должны находиться на первом уровне вложенности внутри `FormRadioGroup` (не оборачивать в `div`)
 - `FormSelect`: ограничена максимальная ширина элемента, при 100% вложенные элементы могут не отобразиться
+- При `disabled` у `FormTextField`, `FormMask`, `FormTextArea`, `FormAutocomplete`, `FormCombobox`, `FormSelect`, `FormNumberFormat`, `FormDatePicker` и `FormDatePickerRange` справа отображается иконка замка вместо стрелки, календаря, крестика и `contentRight`. Так же ведёт себя `TimePicker`
 
 Описание пропсов и валидации — в разделе [API](/docs/формы-компоненты-формы-api--docs).
 
