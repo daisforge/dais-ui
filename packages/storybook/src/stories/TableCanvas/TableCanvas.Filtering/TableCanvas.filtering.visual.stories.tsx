@@ -388,7 +388,16 @@ function scrollableFilter(listMaxHeight?: string) {
     async (dialog, onChange) => {
       const menu = within(dialog);
       const list = menu.getByRole('listbox');
-      expect(getComputedStyle(list).maxHeight).toBe(listMaxHeight ?? '360px');
+      const panel = list.parentElement;
+      if (!panel) throw new Error('Список должен находиться в панели фильтра');
+      const { height } = panel.getBoundingClientRect();
+      const slotsHeight =
+        panel.getBoundingClientRect().height - list.clientHeight;
+      // При маленьком лимите оставляем хотя бы одну строку размера big.
+      expect(height).toBeLessThanOrEqual(
+        Math.max(parseFloat(listMaxHeight ?? '360'), slotsHeight + 48) + 1,
+      );
+      expect(list.clientHeight).toBeGreaterThanOrEqual(48);
       const search = menu.getByRole('textbox');
       const custom = menu.getByText('Доступные значения');
       const toggle = menu.getByText('Выбрать всё');

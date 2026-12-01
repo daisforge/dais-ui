@@ -3,14 +3,21 @@ import { Checkbox } from '@ui-kit/components/Checkbox';
 import { EmptyState } from '@ui-kit/components/EmptyState';
 import { IconDone } from '@ui-kit/icons';
 import { textAccent } from '@ui-kit/tokens';
-import { ReactNode, useMemo, useState } from 'react';
+import { createSafeResizeObserver } from '@ui-kit/utils/createSafeResizeObserver';
+import { ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { SIZE } from '../../styles';
 import { getTableDropdownConfig } from '../../styles/dropdown-sizes';
 import type { TableFilterListControls } from '../filtering.type';
 import { RenderSlot } from '../render-slot';
 import { SearchInput, SelectAll } from './filter-controls';
-import { EmptyListItem, StyledList, StyledListItem } from './styled';
+import {
+  EmptyListItem,
+  ListWithSlots,
+  SlotBlock,
+  StyledList,
+  StyledListItem,
+} from './styled';
 
 type Single = {
   mode?: 'single';
@@ -61,6 +68,7 @@ export const ComboboxX = ({
   listControls?: 'default' | 'slots';
   /** Нижний блок под прокручиваемыми вариантами, например кнопки действий. */
   afterList?: ReactNode;
+  /** Высота вариантов вместе со слотами. Автоматический поиск располагается над этой областью. @default '360px' */
   listMaxHeight?: string;
   width?: string;
 }) => {
@@ -105,110 +113,136 @@ export const ComboboxX = ({
       />
     ) : null;
   const automatic = listControls === 'default';
+  const beforeRef = useRef<HTMLDivElement>(null);
+  const afterRef = useRef<HTMLDivElement>(null);
+  const [slotsHeight, setSlotsHeight] = useState(0);
+
+  useLayoutEffect(() => {
+    const before = beforeRef.current;
+    const after = afterRef.current;
+    if (!before || !after) return undefined;
+    // Размер произвольного JSX меняется при переносе текста, поиске и загрузке содержимого.
+    const measure = () =>
+      setSlotsHeight(before.offsetHeight + after.offsetHeight);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = createSafeResizeObserver(measure);
+    observer.observe(before);
+    observer.observe(after);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <Box $css={{ width: width ?? 'unset' }}>
       {automatic && search}
-      {typeof beforeList === 'function' ? (
-        <RenderSlot
-          render={() =>
-            beforeList(
-              automatic
-                ? { search: null, selectAll: null }
-                : { search, selectAll },
-            )
-          }
-        />
-      ) : (
-        beforeList
-      )}
-      {automatic && selectAll}
-      <StyledList
-        role="listbox"
-        aria-label="Варианты фильтра"
-        aria-multiselectable={mode === 'multiple'}
+      <ListWithSlots
         $maxHeight={listMaxHeight}
+        $slotsHeight={slotsHeight}
+        $size={size}
       >
-        {filteredOptions.length === 0 ? (
-          <EmptyListItem role="presentation" $size={size}>
-            <EmptyState
-              size="s"
-              variant="not-result"
-              title="Ничего не найдено"
-            />
-          </EmptyListItem>
-        ) : (
-          filteredOptions.map((o, index) => {
-            const itemIsSelected =
-              mode === 'single' ? o.value === value : selected.has(o.value);
-
-            const itemOnClick = () => {
-              if (isSingle(mode, onChange)) {
-                onChange(o.value);
-                setInputValue(String(o.text));
-                return;
+        <SlotBlock ref={beforeRef}>
+          {typeof beforeList === 'function' ? (
+            <RenderSlot
+              render={() =>
+                beforeList(
+                  automatic
+                    ? { search: null, selectAll: null }
+                    : { search, selectAll },
+                )
               }
-              const next = new Set(selected);
-              if (itemIsSelected) next.delete(o.value);
-              else next.add(o.value);
-              onChange([...next]);
-            };
+            />
+          ) : (
+            beforeList
+          )}
+          {automatic && selectAll}
+        </SlotBlock>
+        <StyledList
+          $maxHeight={listMaxHeight}
+          role="listbox"
+          aria-label="Варианты фильтра"
+          aria-multiselectable={mode === 'multiple'}
+        >
+          {filteredOptions.length === 0 ? (
+            <EmptyListItem role="presentation" $size={size}>
+              <EmptyState
+                size="s"
+                variant="not-result"
+                title="Ничего не найдено"
+              />
+            </EmptyListItem>
+          ) : (
+            filteredOptions.map((o, index) => {
+              const itemIsSelected =
+                mode === 'single' ? o.value === value : selected.has(o.value);
 
-            return (
-              <StyledListItem
-                $size={size}
-                $selected={itemIsSelected}
-                key={o.value}
-                role="option"
-                aria-selected={itemIsSelected}
-                tabIndex={index === 0 ? 0 : -1}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    itemOnClick();
-                  }
-                  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-                    event.preventDefault();
-                    const adjacent =
-                      event.key === 'ArrowDown'
-                        ? event.currentTarget.nextElementSibling
-                        : event.currentTarget.previousElementSibling;
-                    if (adjacent instanceof HTMLElement) adjacent.focus();
-                  }
-                }}
-                onClick={itemOnClick}
-              >
-                {mode === 'single' && (
-                  <span
-                    style={{
-                      width: iconWidth,
-                      minWidth: iconWidth,
-                      display: 'inline-flex',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      visibility: itemIsSelected ? 'visible' : 'hidden',
-                    }}
-                  >
-                    <IconDone size={iconSize} color={textAccent} />
-                  </span>
-                )}
-                {mode === 'multiple' && (
-                  <Checkbox
-                    checked={itemIsSelected}
-                    onChange={() => {}}
-                    size={checkboxSize}
-                    style={{
-                      pointerEvents: 'none',
-                    }}
-                  />
-                )}
-                {o.text}
-              </StyledListItem>
-            );
-          })
-        )}
-      </StyledList>
-      {afterList}
+              const itemOnClick = () => {
+                if (isSingle(mode, onChange)) {
+                  onChange(o.value);
+                  setInputValue(String(o.text));
+                  return;
+                }
+                const next = new Set(selected);
+                if (itemIsSelected) next.delete(o.value);
+                else next.add(o.value);
+                onChange([...next]);
+              };
+
+              return (
+                <StyledListItem
+                  $size={size}
+                  $selected={itemIsSelected}
+                  key={o.value}
+                  role="option"
+                  aria-selected={itemIsSelected}
+                  tabIndex={index === 0 ? 0 : -1}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      itemOnClick();
+                    }
+                    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                      event.preventDefault();
+                      const adjacent =
+                        event.key === 'ArrowDown'
+                          ? event.currentTarget.nextElementSibling
+                          : event.currentTarget.previousElementSibling;
+                      if (adjacent instanceof HTMLElement) adjacent.focus();
+                    }
+                  }}
+                  onClick={itemOnClick}
+                >
+                  {mode === 'single' && (
+                    <span
+                      style={{
+                        width: iconWidth,
+                        minWidth: iconWidth,
+                        display: 'inline-flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        visibility: itemIsSelected ? 'visible' : 'hidden',
+                      }}
+                    >
+                      <IconDone size={iconSize} color={textAccent} />
+                    </span>
+                  )}
+                  {mode === 'multiple' && (
+                    <Checkbox
+                      checked={itemIsSelected}
+                      onChange={() => {}}
+                      size={checkboxSize}
+                      style={{
+                        pointerEvents: 'none',
+                      }}
+                    />
+                  )}
+                  {o.text}
+                </StyledListItem>
+              );
+            })
+          )}
+        </StyledList>
+        <SlotBlock ref={afterRef}>{afterList}</SlotBlock>
+      </ListWithSlots>
     </Box>
   );
 };

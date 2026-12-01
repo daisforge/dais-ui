@@ -90,6 +90,26 @@ export const EmptyListItem = styled.li<{ $size: SIZE }>`
   padding-block: 0;
 `;
 
+// При высоких пользовательских слотах оставляем место хотя бы для одной строки.
+export const ListWithSlots = styled.div<{
+  $maxHeight: string;
+  $slotsHeight: number;
+  $size: SIZE;
+}>`
+  display: flex;
+  flex-direction: column;
+  max-height: ${({ $maxHeight }) => $maxHeight};
+  min-height: ${({ $slotsHeight, $size }) =>
+    $slotsHeight
+      ? `${$slotsHeight + listStylesMapper[$size]().minHeight}px`
+      : 0};
+`;
+
+export const SlotBlock = styled.div`
+  display: flow-root;
+  flex: none;
+`;
+
 export const StyledList = styled.ul<{ $maxHeight?: string }>`
   * {
     box-sizing: border-box;

@@ -1,5 +1,8 @@
 import { Checkbox } from '@ui-kit/components/Checkbox';
-import { DropdownProps } from '@ui-kit/components/Dropdown';
+import type {
+  DropdownItemOption,
+  DropdownProps,
+} from '@ui-kit/components/Dropdown';
 import { IconClose, IconCubeOutline } from '@ui-kit/icons';
 import { textSecondary } from '@ui-kit/tokens';
 import React, { useCallback, useMemo, useState } from 'react';
@@ -151,13 +154,13 @@ export const useGetRowsGroupingBtnProps = <
 
     dropdownOptions.push(...customOptions);
 
-    // 'reset' - обязательно в самом конце списка
-    dropdownOptions.push({
+    const resetItem = {
       label: 'Сбросить все',
       value: 'reset',
       className: 'reset-groups-btn',
       contentLeft: <IconClose color="inherit" size={iconSize} />,
-    });
+    };
+    if (!confirm) dropdownOptions.push(resetItem);
 
     const groupedCount = getGroupedCountExternal
       ? getGroupedCountExternal({
@@ -166,6 +169,51 @@ export const useGetRowsGroupingBtnProps = <
           columns,
         })
       : groupedCols.length;
+
+    const onItemSelect = (item: DropdownItemOption) => {
+      if (changeSelection) {
+        if (onItemSelectExternal) {
+          onItemSelectExternal({
+            item,
+            setGroupedCols: changeSelection,
+            columns,
+          });
+          rowsGroupingDomMetadata?.onClick?.(undefined, {
+            action: DOM_METADATA_ACTIONS.CUSTOM_ITEM_SELECT,
+            columnKey: item.value,
+          });
+          return;
+        }
+        if (item.value === 'reset') {
+          changeSelection([]);
+          rowsGroupingDomMetadata?.onClick?.(undefined, {
+            action: DOM_METADATA_ACTIONS.RESET_GROUPS,
+          });
+          return;
+        }
+        // Не обрабатываем если клик был по тригеру дропдауна, в котором уже есть items группировки
+        if (item.value === NAME_TRIGGER_DROPDOWN_GROUPED_ROWS) {
+          return;
+        }
+
+        changeSelection((prev) => {
+          const copy = [...prev];
+          const index = copy.findIndex((k) => k === item.value);
+          const willBeEnabled = index === -1;
+          if (index > -1) {
+            copy.splice(index, 1);
+          } else {
+            copy.push(`${item.value}`);
+          }
+          rowsGroupingDomMetadata?.onClick?.(undefined, {
+            action: DOM_METADATA_ACTIONS.TOGGLE_GROUP,
+            columnKey: item.value,
+            enabled: willBeEnabled,
+          });
+          return copy;
+        });
+      }
+    };
 
     const rowsGroupingButtonProps: ControlBlockButtonProps = {
       text: 'Группировать',
@@ -186,52 +234,10 @@ export const useGetRowsGroupingBtnProps = <
       // Справа счётчик, а не шеврон — не зеркалить его при открытии дропдауна
       disableContentRightFlip: true,
       dropdown: {
-        onItemSelect(item) {
-          if (changeSelection) {
-            if (onItemSelectExternal) {
-              onItemSelectExternal({
-                item,
-                setGroupedCols: changeSelection,
-                columns,
-              });
-              rowsGroupingDomMetadata?.onClick?.(undefined, {
-                action: DOM_METADATA_ACTIONS.CUSTOM_ITEM_SELECT,
-                columnKey: item.value,
-              });
-              return;
-            }
-            if (item.value === 'reset') {
-              changeSelection([]);
-              rowsGroupingDomMetadata?.onClick?.(undefined, {
-                action: DOM_METADATA_ACTIONS.RESET_GROUPS,
-              });
-              return;
-            }
-            // Не обрабатываем если клик был по тригеру дропдауна, в котором уже есть items группировки
-            if (item.value === NAME_TRIGGER_DROPDOWN_GROUPED_ROWS) {
-              return;
-            }
-
-            changeSelection((prev) => {
-              const copy = [...prev];
-              const index = copy.findIndex((k) => k === item.value);
-              const willBeEnabled = index === -1;
-              if (index > -1) {
-                copy.splice(index, 1);
-              } else {
-                copy.push(`${item.value}`);
-              }
-              rowsGroupingDomMetadata?.onClick?.(undefined, {
-                action: DOM_METADATA_ACTIONS.TOGGLE_GROUP,
-                columnKey: item.value,
-                enabled: willBeEnabled,
-              });
-              return copy;
-            });
-          }
-        },
+        onItemSelect,
         afterList: confirm && (
           <GroupingApply
+            onReset={() => onItemSelect(resetItem)}
             onApply={() => setGroupedCols?.(selection)}
             onDiscard={discard}
           />

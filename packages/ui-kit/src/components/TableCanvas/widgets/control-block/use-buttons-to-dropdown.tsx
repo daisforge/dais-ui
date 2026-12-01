@@ -384,12 +384,24 @@ export const useButtonsToDropdownItems = (
             isValidElement<GroupingApplyProps>(footer) &&
             footer.type === GroupingApply
           ) {
-            processedItems.push({
-              value: applyItemId,
-              label: 'Применить',
-              dividerBefore: true,
-              contentLeft: <GroupingApply {...footer.props} inSubmenu />,
-            });
+            const resetItemId = `${applyItemId}-reset`;
+            const cancelItemId = `${applyItemId}-cancel`;
+            processedItems.push(
+              { value: resetItemId, label: 'Сбросить все' },
+              {
+                value: cancelItemId,
+                label: 'Отменить',
+                dividerBefore: true,
+              },
+              {
+                value: applyItemId,
+                label: 'Применить',
+                contentLeft: <GroupingApply {...footer.props} inSubmenu />,
+              },
+            );
+            keepOpenItemValues.add(resetItemId);
+            globalHandlerMap.set(resetItemId, footer.props.onReset);
+            globalHandlerMap.set(cancelItemId, footer.props.onDiscard);
             globalHandlerMap.set(applyItemId, footer.props.onApply);
           }
         }
