@@ -8,6 +8,7 @@ import type {
 } from '@ui-kit/components/ApprovalCenter/ApprovalCenter.types';
 import { Cell } from '@ui-kit/components/Cell';
 import { Typography } from '@ui-kit/components/Typography';
+import { s } from '@ui-kit/constants';
 import {
   IconArrowRight,
   IconFileTextOutline,
@@ -378,7 +379,7 @@ const documents = [
 ];
 
 const DocumentsList = () => (
-  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+  <div style={{ display: 'flex', flexDirection: 'column', gap: s.x6 }}>
     {documents.map((file) => (
       <Cell
         key={file.title}
@@ -396,7 +397,7 @@ export const CustomTabs: Story = {
   args: {
     tabs: {
       active: 'LIFE_CYCLE',
-      available: ['LIFE_CYCLE', 'HISTORY', 'documents'],
+      available: ['LIFE_CYCLE', 'HISTORY'],
     },
     customTabs: [
       { key: 'documents', title: 'Документы', content: <DocumentsList /> },
@@ -420,11 +421,11 @@ type ServiceChange = {
 };
 
 const ServiceChanges = ({ changes }: { changes: ServiceChange[] }) => (
-  <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+  <div style={{ display: 'flex', flexDirection: 'column', gap: s.x8 }}>
     {changes.map((change) => (
       <div
         key={change.field}
-        style={{ display: 'flex', flexDirection: 'column', gap: 4 }}
+        style={{ display: 'flex', flexDirection: 'column', gap: s.x2 }}
       >
         <Typography variant="BodyXS" color={textSecondary}>
           {change.field}
@@ -433,7 +434,7 @@ const ServiceChanges = ({ changes }: { changes: ServiceChange[] }) => (
           style={{
             display: 'grid',
             gridTemplateColumns: '1fr auto 1fr',
-            gap: 12,
+            gap: s.x6,
           }}
         >
           <Typography variant="BodyS" color={textPrimary}>
@@ -451,11 +452,13 @@ const ServiceChanges = ({ changes }: { changes: ServiceChange[] }) => (
 
 const historyWithChanges: HistoryItem[] = [
   {
+    id: 'event-1',
     status: 'SUCCESSFUL',
     actionTitle: 'Заявитель отправил на согласование',
     actionDate: '2026-06-28T07:00:00.000Z',
   },
   {
+    id: 'event-2',
     status: 'WAIT',
     actionTitle: 'Менеджер услуги внес изменения',
     actionDate: '2026-06-28T08:15:00.000Z',
@@ -478,11 +481,13 @@ const historyWithChanges: HistoryItem[] = [
     ),
   },
   {
+    id: 'event-3',
     status: 'SUCCESSFUL',
     actionTitle: 'Согласующий ЦЗ прикрепил файл',
     actionDate: '2026-06-28T11:30:00.000Z',
   },
   {
+    id: 'event-4',
     status: 'WAIT',
     actionTitle: 'Владелец категории отправил на доработку',
     actionDate: '2026-06-29T08:15:00.000Z',
@@ -499,6 +504,7 @@ const historyWithChanges: HistoryItem[] = [
     ),
   },
   {
+    id: 'event-5',
     status: 'SUCCESSFUL',
     actionTitle: 'Заявитель отредактировал заявку',
     actionDate: '2026-06-29T11:38:00.000Z',
@@ -509,7 +515,7 @@ export const HistoryExpandableItems: Story = {
   name: 'History expandable items',
   args: {
     tabs: {
-      active: 'HISTORY',
+      active: 'LIFE_CYCLE',
       available: ['LIFE_CYCLE', 'HISTORY'],
       titles: { HISTORY: 'История согласования' },
     },
@@ -525,6 +531,11 @@ export const HistoryExpandableItems: Story = {
   ],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+
+    await userEvent.click(
+      canvas.getByRole('tab', { name: 'История согласования' }),
+    );
+
     const collapsedItem = canvas.getByRole('tab', {
       name: /Владелец категории отправил на доработку/,
     });

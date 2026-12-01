@@ -2605,6 +2605,12 @@ type AppearanceConfig = {
 // @public
 type AppearanceVariant = 'default' | 'clean';
 
+// @public
+export const APPROVAL_CENTER_TAB: {
+    readonly LIFE_CYCLE: "LIFE_CYCLE";
+    readonly HISTORY: "HISTORY";
+};
+
 // @public (undocumented)
 export const ApprovalCenter: (props: ApprovalCenterProps) => JSX_2.Element;
 
@@ -2632,13 +2638,10 @@ export type ApprovalCenterProps = {
     history?: HistoryItem[];
 };
 
-// @public
-type ApprovalCenterTabKey = TabVariant | (string & Record<never, never>);
-
 // @public (undocumented)
 type ApprovalCenterTabs = {
-    active: ApprovalCenterTabKey;
-    available: readonly ApprovalCenterTabKey[];
+    active: 'LIFE_CYCLE';
+    available: ['LIFE_CYCLE', 'HISTORY'] | ['HISTORY', 'LIFE_CYCLE'] | ['HISTORY'] | ['LIFE_CYCLE'];
     titles?: Partial<Record<TabVariant, string>>;
 };
 
@@ -7578,6 +7581,7 @@ type HighlightActiveType_2 = 'cell' | 'row' | 'range-cell' | 'disabled';
 
 // @public (undocumented)
 export type HistoryAction = {
+    id?: HistoryItem['id'];
     status: HistoryItem['status'];
     title: HistoryItem['actionTitle'];
     time: string;
@@ -7593,6 +7597,7 @@ export type HistoryDay = {
 
 // @public (undocumented)
 export type HistoryItem = {
+    id?: string;
     status: HistoryItemStatus;
     actionTitle: string;
     actionDate: string;

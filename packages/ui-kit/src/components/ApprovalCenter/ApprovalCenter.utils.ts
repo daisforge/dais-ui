@@ -1,7 +1,16 @@
-import { HistoryDay, HistoryItem, TabVariant } from './ApprovalCenter.types';
+import {
+  HistoryAction,
+  HistoryDay,
+  HistoryItem,
+  TabVariant,
+} from './ApprovalCenter.types';
+import { APPROVAL_CENTER_TAB } from './constants';
 
 export function isTabVariant(tab: string): tab is TabVariant {
-  return tab === 'LIFE_CYCLE' || tab === 'HISTORY';
+  return (
+    tab === APPROVAL_CENTER_TAB.LIFE_CYCLE ||
+    tab === APPROVAL_CENTER_TAB.HISTORY
+  );
 }
 
 export function isNotNullOrUndefined<T>(
@@ -31,6 +40,7 @@ export function groupByDay(items: HistoryItem[]): HistoryDay[] {
   const groups = new Map<
     string,
     {
+      id?: HistoryItem['id'];
       status: HistoryItem['status'];
       title: string;
       time: string;
@@ -51,6 +61,7 @@ export function groupByDay(items: HistoryItem[]): HistoryDay[] {
     const time = timeFormatter.format(date);
 
     const formattedItem = {
+      id: item.id,
       status: item.status,
       title: item.actionTitle,
       time,
@@ -72,4 +83,21 @@ export function groupByDay(items: HistoryItem[]): HistoryDay[] {
     date,
     actions,
   }));
+}
+
+/**
+ * Добавляет пунктам истории ключи для рендера. Без `id` одинаковые записи
+ * получают порядковый номер, иначе ключи повторятся и React перепутает пункты
+ */
+export function withHistoryActionKeys(actions: HistoryAction[]) {
+  const keyCounts = new Map<string, number>();
+
+  return actions.map((action) => {
+    const baseKey = action.id ?? `${action.time}-${action.title}`;
+    const count = keyCounts.get(baseKey) ?? 0;
+
+    keyCounts.set(baseKey, count + 1);
+
+    return { action, key: count === 0 ? baseKey : `${baseKey}-${count}` };
+  });
 }

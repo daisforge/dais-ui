@@ -33,11 +33,10 @@ export const ApprovalCenterContentWrapper = styled.div`
 
 export const CustomTabContainer = styled.div`
   overflow-y: auto;
-  min-height: 0;
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding-right: ${s.x12};
+  padding-right: ${s.x6};
 `;
 
 export const PreviewContainer = styled.div`

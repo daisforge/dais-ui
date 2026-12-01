@@ -1,12 +1,22 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  expectTypeOf,
+  it,
+  vi,
+} from 'vitest';
 
 import { ApprovalCenter } from './ApprovalCenter';
 import {
   ApprovalCenterCustomTab,
   ApprovalCenterProps,
+  ApprovalCenterTabs,
   HistoryItem,
   LifeCycleItem,
+  TabVariant,
 } from './ApprovalCenter.types';
 
 const originalScrollTo = Object.getOwnPropertyDescriptor(
@@ -32,6 +42,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   if (originalScrollTo) {
     Object.defineProperty(HTMLElement.prototype, 'scrollTo', originalScrollTo);
@@ -60,6 +71,14 @@ const documentsTab: ApprovalCenterCustomTab = {
   key: 'documents',
   title: 'Документы',
   content: 'Список документов',
+};
+
+const CommentField = () => <input aria-label="Комментарий" />;
+
+const commentsTab: ApprovalCenterCustomTab = {
+  key: 'comments',
+  title: 'Комментарии',
+  content: 'Список комментариев',
 };
 
 const renderApprovalCenter = (props: Partial<ApprovalCenterProps> = {}) =>
@@ -124,19 +143,17 @@ describe('ApprovalCenter', () => {
       expect(getTabNames()).toEqual(['Жизненный цикл', 'История согласования']);
     });
 
-    it('показывает собственную вкладку в порядке из available и её содержимое', () => {
+    it('показывает собственные вкладки после встроенных в порядке customTabs и их содержимое', () => {
       renderApprovalCenter({
-        tabs: {
-          active: 'LIFE_CYCLE',
-          available: ['HISTORY', 'documents', 'LIFE_CYCLE'],
-        },
-        customTabs: [documentsTab],
+        tabs: { active: 'LIFE_CYCLE', available: ['HISTORY', 'LIFE_CYCLE'] },
+        customTabs: [documentsTab, commentsTab],
       });
 
       expect(getTabNames()).toEqual([
         'История изменений',
-        'Документы',
         'Жизненный цикл',
+        'Документы',
+        'Комментарии',
       ]);
 
       fireEvent.click(screen.getByRole('tab', { name: 'Документы' }));
@@ -145,53 +162,52 @@ describe('ApprovalCenter', () => {
       expect(screen.queryByText('Черновик')).toBeNull();
     });
 
+    it('не переносит состояние между собственными вкладками с одним компонентом', () => {
+      renderApprovalCenter({
+        tabs: { active: 'LIFE_CYCLE', available: ['LIFE_CYCLE'] },
+        customTabs: [
+          { key: 'contract', title: 'Договор', content: <CommentField /> },
+          { key: 'invoice', title: 'Счёт', content: <CommentField /> },
+        ],
+      });
+
+      fireEvent.click(screen.getByRole('tab', { name: 'Договор' }));
+      fireEvent.change(screen.getByRole('textbox', { name: 'Комментарий' }), {
+        target: { value: 'Комментарий к договору' },
+      });
+      fireEvent.click(screen.getByRole('tab', { name: 'Счёт' }));
+
+      expect(
+        screen.getByRole('textbox', { name: 'Комментарий' }),
+      ).toBeDefined();
+      expect(screen.queryByDisplayValue('Комментарий к договору')).toBeNull();
+    });
+
     it('скрывает встроенную вкладку, которой нет в available', () => {
       renderApprovalCenter({
-        tabs: { active: 'LIFE_CYCLE', available: ['LIFE_CYCLE', 'documents'] },
+        tabs: { active: 'LIFE_CYCLE', available: ['LIFE_CYCLE'] },
         customTabs: [documentsTab],
       });
 
       expect(getTabNames()).toEqual(['Жизненный цикл', 'Документы']);
     });
 
-    it('открывает собственную вкладку, указанную в active', () => {
-      renderApprovalCenter({
-        tabs: { active: 'documents', available: ['LIFE_CYCLE', 'documents'] },
-        customTabs: [documentsTab],
-      });
-
-      expect(screen.getByText('Список документов')).toBeDefined();
-    });
-
     it('открывает первую доступную вкладку, если active нет в available', () => {
       renderApprovalCenter({
-        tabs: { active: 'HISTORY', available: ['documents', 'LIFE_CYCLE'] },
+        tabs: { active: 'LIFE_CYCLE', available: ['HISTORY'] },
         customTabs: [documentsTab],
       });
 
-      expect(screen.getByText('Список документов')).toBeDefined();
-    });
-
-    it('не показывает вкладку, ключа которой нет в customTabs', () => {
-      renderApprovalCenter({
-        tabs: {
-          active: 'LIFE_CYCLE',
-          available: ['LIFE_CYCLE', 'HISTORY', 'unknown'],
-        },
-        customTabs: [documentsTab],
-      });
-
-      expect(getTabNames()).toEqual(['Жизненный цикл', 'История изменений']);
+      expect(screen.getByText('Иван Петров согласовал заявку')).toBeDefined();
     });
 
     it('с одной доступной вкладкой не показывает шапку и рендерит содержимое этой вкладки', () => {
       renderApprovalCenter({
-        tabs: { active: 'LIFE_CYCLE', available: ['documents'] },
-        customTabs: [documentsTab],
+        tabs: { active: 'LIFE_CYCLE', available: ['HISTORY'] },
       });
 
       expect(screen.queryAllByRole('tab')).toHaveLength(0);
-      expect(screen.getByText('Список документов')).toBeDefined();
+      expect(screen.getByText('Иван Петров согласовал заявку')).toBeDefined();
     });
 
     it('применяет className и $css, когда шапка вкладок не показывается', () => {
@@ -206,12 +222,27 @@ describe('ApprovalCenter', () => {
       expect(root.classList.contains('custom-approval-center')).toBe(true);
       expect(getComputedStyle(root).outline).toBe('3px solid red');
     });
+
+    // Совместимость проверяет tsc (typecheck-tests): этот код компилировался до добавления своих вкладок
+    it('тип ApprovalCenterTabs читается так же, как до добавления своих вкладок', () => {
+      const tabs: ApprovalCenterTabs = {
+        active: 'LIFE_CYCLE',
+        available: ['LIFE_CYCLE', 'HISTORY'],
+      };
+
+      expectTypeOf(tabs.active).toEqualTypeOf<'LIFE_CYCLE'>();
+      expectTypeOf(tabs.available[0]).toEqualTypeOf<TabVariant>();
+
+      tabs.available.reverse();
+
+      expect(tabs.available).toEqual(['HISTORY', 'LIFE_CYCLE']);
+    });
   });
 
   describe('история', () => {
     const renderHistory = (items: HistoryItem[]) =>
       renderApprovalCenter({
-        tabs: { active: 'HISTORY', available: ['HISTORY'] },
+        tabs: { active: 'LIFE_CYCLE', available: ['HISTORY'] },
         history: items,
       });
 
@@ -247,6 +278,63 @@ describe('ApprovalCenter', () => {
       });
 
       expect(header.getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('раскрытый пункт остаётся у своего события, если одноимённые записи в одну минуту поменять местами', () => {
+      const firstChange: HistoryItem = {
+        ...approvedItem,
+        id: 'first',
+        content: 'Первое изменение',
+      };
+      const secondChange: HistoryItem = {
+        ...approvedItem,
+        id: 'second',
+        content: 'Второе изменение',
+      };
+      const historyTabs: ApprovalCenterTabs = {
+        active: 'LIFE_CYCLE',
+        available: ['HISTORY'],
+      };
+      const getHeaders = () =>
+        screen.getAllByRole('tab', { name: /Иван Петров согласовал заявку/ });
+
+      const { rerender } = render(
+        <ApprovalCenter
+          tabs={historyTabs}
+          history={[firstChange, secondChange]}
+        />,
+      );
+
+      // getAllByRole бросает ошибку, если ничего не нашёл, поэтому первый элемент есть
+      fireEvent.click(getHeaders()[0] as HTMLElement);
+
+      rerender(
+        <ApprovalCenter
+          tabs={historyTabs}
+          history={[secondChange, firstChange]}
+        />,
+      );
+
+      expect(
+        getHeaders().map((header) => header.getAttribute('aria-expanded')),
+      ).toEqual(['false', 'true']);
+    });
+
+    it('без id одинаковые записи рендерятся без дублей ключей', () => {
+      const consoleError = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
+
+      renderHistory([approvedItem, approvedItem]);
+
+      const duplicateKeyWarnings = consoleError.mock.calls.filter(([message]) =>
+        String(message).includes('same key'),
+      );
+
+      expect(screen.getAllByText('Иван Петров согласовал заявку')).toHaveLength(
+        2,
+      );
+      expect(duplicateKeyWarnings).toHaveLength(0);
     });
   });
 

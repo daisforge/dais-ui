@@ -19,7 +19,7 @@ export type ApprovalCenterProps = {
    */
   tabs: ApprovalCenterTabs;
   /**
-   * Собственные вкладки. Вкладка отображается, только если её `key` указан в `tabs.available`
+   * Собственные вкладки. Отображаются после встроенных вкладок из `tabs.available` в порядке массива
    */
   customTabs?: ApprovalCenterCustomTab[];
   /**
@@ -43,23 +43,19 @@ export type ApprovalCenterPreview = {
   loading?: boolean;
 };
 
-// `string & Record<never, never>` не даёт union схлопнуться в `string`,
-// поэтому IDE продолжает подсказывать встроенные вкладки
-/**
- * Ключ вкладки: встроенная вкладка или `key` собственной вкладки
- */
-type ApprovalCenterTabKey = TabVariant | (string & Record<never, never>);
-
 export type ApprovalCenterTabs = {
   /**
-   * Вкладка, открытая при первом рендере. Если её нет в `available`, открывается первая доступная
+   * Текущая открытая вкладка
    */
-  active: ApprovalCenterTabKey;
+  active: 'LIFE_CYCLE';
   /**
-   * Доступные вкладки в порядке отображения: встроенные и `key` собственных вкладок из `customTabs`.
-   * Если доступна одна вкладка, шапка вкладок не отображается
+   * Список доступных вкладок
    */
-  available: readonly ApprovalCenterTabKey[];
+  available:
+    | ['LIFE_CYCLE', 'HISTORY']
+    | ['HISTORY', 'LIFE_CYCLE']
+    | ['HISTORY']
+    | ['LIFE_CYCLE'];
   /**
    * Названия встроенных вкладок. Для неуказанных вкладок остаётся название по умолчанию
    */
@@ -68,7 +64,7 @@ export type ApprovalCenterTabs = {
 
 export type ApprovalCenterCustomTab = {
   /**
-   * Уникальный ключ вкладки для `tabs.available` и `tabs.active`. Не должен совпадать со встроенными вкладками
+   * Уникальный ключ вкладки. Не должен совпадать со встроенными вкладками и ключами других собственных вкладок
    */
   key: string;
   /**
@@ -82,6 +78,10 @@ export type ApprovalCenterCustomTab = {
 };
 
 export type HistoryAction = {
+  /**
+   * Идентификатор события
+   */
+  id?: HistoryItem['id'];
   /**
    * Статус
    */
@@ -116,6 +116,12 @@ export type HistoryDay = {
 };
 
 export type HistoryItem = {
+  /**
+   * Уникальный идентификатор события. С ним раскрытый пункт остаётся у своего события,
+   * когда меняется порядок или состав истории. Без него одинаковые записи
+   * в одну минуту различаются только порядком
+   */
+  id?: string;
   /**
    * Статус
    */

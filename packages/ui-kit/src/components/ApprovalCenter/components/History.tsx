@@ -4,7 +4,10 @@ import { Cell } from '@ui-kit/components/Cell';
 import { surfaceSolidCard, textSecondary } from '@ui-kit/tokens';
 
 import { HistoryProps } from '../ApprovalCenter.types';
-import { isNotNullOrUndefined } from '../ApprovalCenter.utils';
+import {
+  isNotNullOrUndefined,
+  withHistoryActionKeys,
+} from '../ApprovalCenter.utils';
 import { iconByHistoryItemStatus } from '../constants';
 import {
   HistoryActions,
@@ -31,8 +34,7 @@ const History = (props: HistoryProps) => {
           </HistoryDate>
 
           <HistoryActions>
-            {day.actions.map((action) => {
-              const actionKey = `${action.time}-${action.title}`;
+            {withHistoryActionKeys(day.actions).map(({ action, key }) => {
               // `false` из `content={condition && <Diff />}` — тоже «нет содержимого»
               const isThereContent =
                 isNotNullOrUndefined(action.content) &&
@@ -40,7 +42,7 @@ const History = (props: HistoryProps) => {
 
               return isThereContent ? (
                 <Accordion
-                  key={actionKey}
+                  key={key}
                   size="s"
                   view="clear"
                   defaultActiveEventKey={action.open ? [0] : []}
@@ -62,7 +64,7 @@ const History = (props: HistoryProps) => {
                 </Accordion>
               ) : (
                 <Cell
-                  key={actionKey}
+                  key={key}
                   size="s"
                   title={action.title}
                   subtitle={action.time}

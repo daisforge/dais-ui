@@ -15,3 +15,4 @@ export type {
   StepStatus,
   TabVariant,
 } from './ApprovalCenter.types';
+export { APPROVAL_CENTER_TAB } from './constants';

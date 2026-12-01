@@ -8,7 +8,7 @@ import {
   isTabVariant,
 } from './ApprovalCenter.utils';
 import { History, LifeCycle, Preview } from './components';
-import { tabNameByType } from './constants';
+import { APPROVAL_CENTER_TAB, tabNameByType } from './constants';
 import {
   ApprovalCenterContainer,
   ApprovalCenterContentWrapper,
@@ -19,15 +19,15 @@ export const ApprovalCenter = (props: ApprovalCenterProps) => {
   const { className, $css, preview, tabs, customTabs, lifeCycle, history } =
     props;
 
-  const [activeTab, setActiveTab] = useState(tabs.active);
+  const [activeTab, setActiveTab] = useState<string>(tabs.active);
 
   const getCustomTab = (tab: string) =>
     customTabs?.find((customTab) => customTab.key === tab);
 
-  // Ключ без описания в customTabs пропускаем, иначе в шапке появится пустая вкладка
-  const availableTabs = tabs.available.filter(
-    (tab) => isTabVariant(tab) || isNotNullOrUndefined(getCustomTab(tab)),
-  );
+  const availableTabs: string[] = [
+    ...tabs.available,
+    ...(customTabs?.map((customTab) => customTab.key) ?? []),
+  ];
 
   const shouldShowTabs = availableTabs.length > 1;
 
@@ -46,13 +46,13 @@ export const ApprovalCenter = (props: ApprovalCenterProps) => {
       : getCustomTab(tab)?.title;
 
   const renderTabContent = (tab: string | undefined) => {
-    if (tab === 'LIFE_CYCLE') {
+    if (tab === APPROVAL_CENTER_TAB.LIFE_CYCLE) {
       return (
         isNotNullOrUndefined(lifeCycle) && <LifeCycle lifeCycle={lifeCycle} />
       );
     }
 
-    if (tab === 'HISTORY') {
+    if (tab === APPROVAL_CENTER_TAB.HISTORY) {
       return (
         isNotNullOrUndefined(historyByDay) && (
           <History historyByDay={historyByDay} />
@@ -64,7 +64,11 @@ export const ApprovalCenter = (props: ApprovalCenterProps) => {
 
     return (
       isNotNullOrUndefined(customTab) && (
-        <CustomTabContainer>{customTab.content}</CustomTabContainer>
+        // Без key React переиспользует дерево соседней вкладки с тем же компонентом,
+        // и её состояние (ввод, прокрутка) переходит в эту вкладку
+        <CustomTabContainer key={customTab.key}>
+          {customTab.content}
+        </CustomTabContainer>
       )
     );
   };
