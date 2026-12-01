@@ -7,7 +7,7 @@ import {
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { TimePicker } from './index';
+import { TimePicker, timePickerClasses, timePickerTokens } from './index';
 
 vi.mock('@ui-kit/icons', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@ui-kit/icons')>()),
@@ -93,5 +93,12 @@ describe('TimePicker: иконка замка', () => {
     render(<TimePicker readonly />);
 
     expect(screen.queryByTestId('lock-icon')).toBeNull();
+  });
+});
+
+describe('TimePicker: экспорты', () => {
+  it('timePickerClasses и timePickerTokens доступны как значения', () => {
+    expect(timePickerClasses).toEqual(expect.any(Object));
+    expect(timePickerTokens).toEqual(expect.any(Object));
   });
 });
