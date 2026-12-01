@@ -1,7 +1,6 @@
 import { Box } from '@ui-kit/components/Box';
 import { Button } from '@ui-kit/components/Button';
 import { Divider } from '@ui-kit/components/Divider';
-import { LinkButton } from '@ui-kit/components/LinkButton';
 import { s } from '@ui-kit/constants';
 import { useEffect } from 'react';
 
@@ -36,8 +35,10 @@ export function GroupingApply({
   if (inSubmenu) return null;
   return (
     <Box $css={{ display: 'grid', gap: s.x4 }}>
-      <Box $css={{ justifySelf: 'center', paddingBlock: s.x4 }}>
-        <LinkButton size="s" text="Сбросить все" onClick={onReset} />
+      <Box $css={{ justifySelf: 'center' }}>
+        <Button size="xs" view="clear" onClick={onReset}>
+          Сбросить все
+        </Button>
       </Box>
       <Divider />
       <Box
