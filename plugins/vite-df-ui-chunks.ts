@@ -96,6 +96,10 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
     modulePaths: ['packages/ui-kit/src/components/DatePicker/'],
   },
   {
+    chunkName: 'TimePicker',
+    modulePaths: ['packages/ui-kit/src/components/TimePicker/'],
+  },
+  {
     chunkName: 'ModalDF',
     modulePaths: ['packages/ui-kit/src/components/ModalDF/'],
   },
@@ -162,6 +166,10 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
   {
     chunkName: 'TextField',
     modulePaths: ['packages/ui-kit/src/components/TextField/'],
+  },
+  {
+    chunkName: 'Mask',
+    modulePaths: ['packages/ui-kit/src/components/Mask/'],
   },
   {
     chunkName: 'NumberFormat',

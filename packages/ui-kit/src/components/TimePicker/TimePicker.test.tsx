@@ -9,6 +9,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TimePicker } from './index';
 
+vi.mock('@ui-kit/icons', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@ui-kit/icons')>()),
+  IconLockOutline: ({ size }: { size?: string }) => (
+    <svg data-testid="lock-icon" data-size={size} />
+  ),
+}));
+
 afterEach(cleanup);
 
 describe('TimePicker: редактирование сегментов времени', () => {
@@ -55,4 +62,36 @@ describe('TimePicker: редактирование сегментов време
       expect(input.selectionEnd).toBe(cursorAfter);
     },
   );
+});
+
+describe('TimePicker: иконка замка', () => {
+  const customRight = <span data-testid="custom-right" />;
+
+  it('при disabled показывает замок вместо contentRight', () => {
+    render(<TimePicker contentRight={customRight} disabled />);
+
+    expect(screen.getByTestId('lock-icon')).toBeDefined();
+    expect(screen.queryByTestId('custom-right')).toBeNull();
+  });
+
+  it('размер замка зависит от size, как у TextField', () => {
+    render(<TimePicker size="xs" disabled />);
+
+    expect(screen.getByTestId('lock-icon').getAttribute('data-size')).toBe(
+      'xs',
+    );
+  });
+
+  it('без disabled замка нет, contentRight остаётся', () => {
+    render(<TimePicker contentRight={customRight} />);
+
+    expect(screen.queryByTestId('lock-icon')).toBeNull();
+    expect(screen.getByTestId('custom-right')).toBeDefined();
+  });
+
+  it('при readonly замка нет, как у TextField', () => {
+    render(<TimePicker readonly />);
+
+    expect(screen.queryByTestId('lock-icon')).toBeNull();
+  });
 });
