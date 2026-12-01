@@ -28,7 +28,6 @@ export const DatePicker: ForwardRefExoticComponent<
     {
       opened: propOpened,
       onToggle: propOnToggle,
-      contentLeft,
       contentRight,
       size,
       ...props

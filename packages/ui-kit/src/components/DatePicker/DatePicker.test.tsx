@@ -49,6 +49,14 @@ describe('DatePicker: иконка замка', () => {
   });
 });
 
+describe('DatePicker: contentLeft', () => {
+  it('отображает contentLeft', () => {
+    render(<DatePicker contentLeft={<span data-testid="custom-left" />} />);
+
+    expect(screen.getByTestId('custom-left')).toBeDefined();
+  });
+});
+
 describe('DatePickerRange: иконка замка', () => {
   it('при disabled показывает замок вместо contentRight', () => {
     render(<DatePickerRange contentRight={customRight} disabled />);
