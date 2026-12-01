@@ -5,7 +5,7 @@ import {
   IconViewScreen4Outline,
   IconViewSplit4Outline,
 } from '@ui-kit/icons';
-import { isValidElement, ReactNode, useCallback, useId, useMemo } from 'react';
+import { ReactNode, useCallback, useMemo } from 'react';
 import { CSSObject } from 'styled-components';
 
 import { useHeaderContext } from '../../contexts';
@@ -15,10 +15,7 @@ import {
   ITEM_ID_GROUPED_ROWS,
   NAME_TRIGGER_DROPDOWN_GROUPED_ROWS,
 } from '../../feature-rows-grouping/constants';
-import {
-  GroupingApply,
-  GroupingApplyProps,
-} from '../../feature-rows-grouping/GroupingApply';
+import { GroupingSubmenuFooter } from '../../feature-rows-grouping/GroupingApply';
 import { getTableDropdownConfig } from '../../styles/dropdown-sizes';
 import { ControlBlockButtonProps } from './control-block-button.types';
 import { isFeatureItem } from './typeGuards';
@@ -222,7 +219,6 @@ export const useButtonsToDropdownItems = (
 ) => {
   // setRowSize и onRowSizeChange нужны только закомментированной ветке
   // rowSize ниже, вернуть в деструктуризацию вместе с ней
-  const applyItemId = useId();
   const { activeView, setActiveView, rowSize } = useHeaderContext();
   return useMemo(() => {
     // Иконки этих пунктов рисуются в overflow дропдауне
@@ -377,30 +373,8 @@ export const useButtonsToDropdownItems = (
 
         // Листы группировки помечаем keep-open: выбор колонки не закрывает
         // дропдаун, можно отметить несколько подряд.
-        if (button['itemID'] === ITEM_ID_GROUPED_ROWS) {
-          collectItemValues(processedItems, keepOpenItemValues);
-          const footer = button.dropdown.afterList;
-          if (
-            isValidElement<GroupingApplyProps>(footer) &&
-            footer.type === GroupingApply
-          ) {
-            const cancelItemId = `${applyItemId}-cancel`;
-            processedItems.push(
-              {
-                value: cancelItemId,
-                label: 'Отменить',
-                dividerBefore: true,
-              },
-              {
-                value: applyItemId,
-                label: 'Применить',
-                contentLeft: <GroupingApply {...footer.props} inSubmenu />,
-              },
-            );
-            globalHandlerMap.set(cancelItemId, footer.props.onDiscard);
-            globalHandlerMap.set(applyItemId, footer.props.onApply);
-          }
-        }
+        const isGrouping = button.itemID === ITEM_ID_GROUPED_ROWS;
+        if (isGrouping) collectItemValues(processedItems, keepOpenItemValues);
 
         if (button.dropdown?.$css) {
           Object.assign($summaryCSS, button.dropdown?.$css);
@@ -415,6 +389,11 @@ export const useButtonsToDropdownItems = (
             ? button.dropdownIconRender(ctx)
             : button['contentLeft'],
           items: processedItems,
+          beforeList: isGrouping && button.dropdown.afterList && (
+            <GroupingSubmenuFooter>
+              {button.dropdown.afterList}
+            </GroupingSubmenuFooter>
+          ),
           listMaxHeight: button.dropdown.listMaxHeight,
           className: button['className'],
         });
@@ -518,7 +497,7 @@ export const useButtonsToDropdownItems = (
 
     // setRowSize вернётся в зависимости вместе с веткой rowSize
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeView, applyItemId, buttons, setActiveView, rowSize]);
+  }, [activeView, buttons, setActiveView, rowSize]);
 };
 
 export const useDropdownItemClickHandler = (

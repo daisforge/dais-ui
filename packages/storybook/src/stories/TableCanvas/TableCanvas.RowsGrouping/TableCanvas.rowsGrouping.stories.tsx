@@ -20,6 +20,8 @@ const meta: Meta = {
   parameters: {
     docs: {
       page: DocStoryTemplate,
+      // В примере 10 000 строк. Динамический исходник сериализует их заново после применения.
+      source: { type: 'code' },
     },
   },
 };
@@ -34,6 +36,7 @@ import { IconRefresh } from '@daisforge/ui/icons';
 export const SimpleTable: StoryObj<{
   manyColumns: boolean;
   narrowPanel: boolean;
+  menuWidth?: number;
   confirm: boolean;
   onApply?: (keys: string[]) => void;
 }> = {
@@ -42,6 +45,7 @@ export const SimpleTable: StoryObj<{
   argTypes: {
     manyColumns: { name: '24 дополнительных столбца', control: 'boolean' },
     confirm: { name: 'Применение по кнопке', control: 'boolean' },
+    menuWidth: { name: 'Ширина подменю, px', control: 'number' },
     narrowPanel: { name: 'Узкая панель', control: 'boolean' },
   },
   ...storySourceDoc({
@@ -49,7 +53,7 @@ export const SimpleTable: StoryObj<{
     previewSource: 'shown',
   }),
   name: 'Простая группировка',
-  render: ({ manyColumns, narrowPanel, confirm, onApply }) => {
+  render: ({ manyColumns, narrowPanel, menuWidth, confirm, onApply }) => {
     const [sourceRows] = useState(createRowsForGrouping);
     const years = useMemo(
       () => (manyColumns ? Array.from({ length: 24 }, (_, i) => 2000 + i) : []),
@@ -137,6 +141,7 @@ export const SimpleTable: StoryObj<{
           fullScreenEnabled: narrowPanel,
           controlBlock: narrowPanel
             ? {
+                rightSideDropdownProps: { listWidth: menuWidth },
                 rightSideInner: [
                   {
                     text: 'Сбросить группировку',
@@ -341,12 +346,22 @@ export const MultipleFeaturesTable: StoryObj = {
   },
 };
 
-function confirmGrouping(narrowPanel: boolean): typeof SimpleTable {
+function confirmGrouping(
+  name: string,
+  narrowPanel: boolean,
+  menuWidth?: number,
+): typeof SimpleTable {
   const onApply = fn();
   return {
     ...SimpleTable,
-    name: narrowPanel ? 'Применение из подменю' : 'Применение из списка',
-    args: { ...SimpleTable.args, narrowPanel, confirm: true, onApply },
+    name,
+    args: {
+      ...SimpleTable.args,
+      narrowPanel,
+      menuWidth,
+      confirm: true,
+      onApply,
+    },
     parameters: { screenshot: { keepState: true, capture: 'page' } },
     play: async ({ canvasElement }) => {
       onApply.mockClear();
@@ -368,20 +383,52 @@ function confirmGrouping(narrowPanel: boolean): typeof SimpleTable {
       };
       const option = (name: string) =>
         page.getByRole('option', { name: new RegExp(name) });
-      const applyRole = narrowPanel ? 'option' : 'button';
       await settle();
       await open();
+      const cancel = page.getByRole('button', { name: 'Отменить' });
+      const apply = page.getByRole('button', { name: 'Применить' });
+      const cancelBounds = cancel.getBoundingClientRect();
+      const applyBounds = apply.getBoundingClientRect();
+      expect(Math.abs(cancelBounds.width - applyBounds.width)).toBeLessThan(1);
+      const reset = option('Сбросить все');
+      reset.scrollIntoView({ block: 'nearest' });
+      await userEvent.hover(reset);
+      const divider = cancel.parentElement?.parentElement?.firstElementChild;
+      if (!divider)
+        throw new Error('В меню группировки отсутствует разделитель');
+      const line = divider.getBoundingClientRect();
+      expect(line.top - reset.getBoundingClientRect().bottom).toBeGreaterThan(
+        0,
+      );
+      expect(line.top - reset.getBoundingClientRect().bottom).toBeCloseTo(
+        cancel.getBoundingClientRect().top - line.bottom,
+        0,
+      );
+      await userEvent.unhover(reset);
+      if (menuWidth) {
+        expect(applyBounds.top).toBeGreaterThan(cancelBounds.bottom);
+        expect(applyBounds.left).toBeCloseTo(cancelBounds.left);
+      } else {
+        expect(applyBounds.top).toBeCloseTo(cancelBounds.top);
+      }
       await userEvent.click(option('Sport'));
       await userEvent.click(option('Country'));
       expect(onApply).not.toHaveBeenCalled();
-      await userEvent.click(page.getByRole(applyRole, { name: 'Применить' }));
+      await userEvent.click(page.getByRole('button', { name: 'Применить' }));
       expect(onApply).toHaveBeenCalledTimes(1);
       expect(onApply).toHaveBeenLastCalledWith(['sport', 'country']);
       await waitFor(() => expect(page.queryByText('Сбросить все')).toBeNull());
       await open();
       await userEvent.click(option('Сбросить все'));
       expect(within(option('Country')).getByRole('checkbox')).not.toBeChecked();
-      await userEvent.click(page.getByRole(applyRole, { name: 'Отменить' }));
+      if (narrowPanel) {
+        page.getByLabelText('Дополнительные действия').focus();
+        await userEvent.tab();
+        expect(page.getByRole('button', { name: 'Отменить' })).toHaveFocus();
+        await userEvent.keyboard('{Enter}');
+      } else {
+        await userEvent.click(page.getByRole('button', { name: 'Отменить' }));
+      }
       await waitFor(() => expect(page.queryByText('Сбросить все')).toBeNull());
       await open();
       expect(within(option('Country')).getByRole('checkbox')).toBeChecked();
@@ -396,5 +443,11 @@ function confirmGrouping(narrowPanel: boolean): typeof SimpleTable {
   };
 }
 
-export const ConfirmWide = confirmGrouping(false);
-export const ConfirmNarrow = confirmGrouping(true);
+export const ConfirmWide = confirmGrouping('Применение из списка', false);
+export const ConfirmNarrow = confirmGrouping('Применение из подменю', true);
+
+export const ConfirmNarrowStacked = confirmGrouping(
+  'Группировка в подменю 160 px',
+  true,
+  160,
+);
