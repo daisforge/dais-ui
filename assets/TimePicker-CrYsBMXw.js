@@ -1,0 +1,1 @@
+import{r as a,j as m}from"./react-DYHuXpTF.js";import{g as c}from"./sharedUtilsInputs-CEa5iGLJ.js";import{W as d}from"./@salutejs/sdds-finai-BotaqEiZ.js";const t=a.forwardRef((e,r)=>{const{disabled:i,readonly:o,size:s,contentRight:n}=e;return m.jsx(d,{...e,ref:r,contentRight:c({disabled:i,readOnly:o,size:s,contentRight:n})})});t.displayName="TimePicker";const p=t;export{p as T};
