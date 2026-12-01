@@ -13291,6 +13291,8 @@ type SelectingRowConfig_2<RowType, RowIdType extends string | number> = {
     };
 };
 
+export { SelectItemOption }
+
 // @public (undocumented)
 export type SelectOptions = {
     value: string | number;
@@ -13302,6 +13304,8 @@ type SelectOptions_2 = {
     value: string | number;
     text: string | number;
 };
+
+export { SelectProps }
 
 export { shadowDownHardL }
 
