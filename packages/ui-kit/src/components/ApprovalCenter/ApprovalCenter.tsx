@@ -83,7 +83,7 @@ export const ApprovalCenter = (props: ApprovalCenterProps) => {
   );
 
   return (
-    <ApprovalCenterContainer>
+    <ApprovalCenterContainer className={className} $css={$css}>
       {isTherePreview ? <Preview preview={preview} /> : ActiveTab}
     </ApprovalCenterContainer>
   );
