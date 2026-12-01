@@ -280,17 +280,8 @@ describe('ApprovalCenter', () => {
       expect(header.getAttribute('aria-expanded')).toBe('true');
     });
 
-    it('раскрытый пункт остаётся у своего события, если одноимённые записи в одну минуту поменять местами', () => {
-      const firstChange: HistoryItem = {
-        ...approvedItem,
-        id: 'first',
-        content: 'Первое изменение',
-      };
-      const secondChange: HistoryItem = {
-        ...approvedItem,
-        id: 'second',
-        content: 'Второе изменение',
-      };
+    // Раскрывает первую запись, меняет записи местами и возвращает aria-expanded заголовков
+    const getExpandedAfterSwap = (first: HistoryItem, second: HistoryItem) => {
       const historyTabs: ApprovalCenterTabs = {
         active: 'LIFE_CYCLE',
         available: ['HISTORY'],
@@ -299,24 +290,40 @@ describe('ApprovalCenter', () => {
         screen.getAllByRole('tab', { name: /Иван Петров согласовал заявку/ });
 
       const { rerender } = render(
-        <ApprovalCenter
-          tabs={historyTabs}
-          history={[firstChange, secondChange]}
-        />,
+        <ApprovalCenter tabs={historyTabs} history={[first, second]} />,
       );
 
       // getAllByRole бросает ошибку, если ничего не нашёл, поэтому первый элемент есть
       fireEvent.click(getHeaders()[0] as HTMLElement);
 
-      rerender(
-        <ApprovalCenter
-          tabs={historyTabs}
-          history={[secondChange, firstChange]}
-        />,
-      );
+      rerender(<ApprovalCenter tabs={historyTabs} history={[second, first]} />);
 
+      return getHeaders().map((header) => header.getAttribute('aria-expanded'));
+    };
+
+    it('раскрытый пункт остаётся у своего события, если одноимённые записи в одну минуту поменять местами', () => {
       expect(
-        getHeaders().map((header) => header.getAttribute('aria-expanded')),
+        getExpandedAfterSwap(
+          { ...approvedItem, id: 'first', content: 'Первое изменение' },
+          { ...approvedItem, id: 'second', content: 'Второе изменение' },
+        ),
+      ).toEqual(['false', 'true']);
+    });
+
+    it('без id раскрытый пункт остаётся у своего события, если время записей различается в секундах', () => {
+      expect(
+        getExpandedAfterSwap(
+          {
+            ...approvedItem,
+            actionDate: '2026-06-30T09:12:00.000Z',
+            content: 'Первое изменение',
+          },
+          {
+            ...approvedItem,
+            actionDate: '2026-06-30T09:12:30.000Z',
+            content: 'Второе изменение',
+          },
+        ),
       ).toEqual(['false', 'true']);
     });
 

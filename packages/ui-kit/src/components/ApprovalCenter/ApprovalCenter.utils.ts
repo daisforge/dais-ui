@@ -44,6 +44,7 @@ export function groupByDay(items: HistoryItem[]): HistoryDay[] {
       status: HistoryItem['status'];
       title: string;
       time: string;
+      actionDate?: HistoryItem['actionDate'];
       content?: HistoryItem['content'];
       open?: HistoryItem['open'];
     }[]
@@ -65,6 +66,7 @@ export function groupByDay(items: HistoryItem[]): HistoryDay[] {
       status: item.status,
       title: item.actionTitle,
       time,
+      actionDate: item.actionDate,
       content: item.content,
       open: item.open,
     };
@@ -86,18 +88,25 @@ export function groupByDay(items: HistoryItem[]): HistoryDay[] {
 }
 
 /**
- * Добавляет пунктам истории ключи для рендера. Без `id` одинаковые записи
- * получают порядковый номер, иначе ключи повторятся и React перепутает пункты
+ * Добавляет пунктам истории ключи для рендера: из `id`, а без него — из даты и заголовка.
+ * Префиксы не дают `id` совпасть с ключом из даты, а номер к повтору — с чужим ключом,
+ * иначе ключи повторятся и React перепутает пункты
  */
 export function withHistoryActionKeys(actions: HistoryAction[]) {
-  const keyCounts = new Map<string, number>();
+  const usedKeys = new Set<string>();
 
   return actions.map((action) => {
-    const baseKey = action.id ?? `${action.time}-${action.title}`;
-    const count = keyCounts.get(baseKey) ?? 0;
+    const baseKey = isNotNullOrUndefined(action.id)
+      ? `id:${action.id}`
+      : `date:${action.actionDate ?? action.time}-${action.title}`;
+    let key = baseKey;
 
-    keyCounts.set(baseKey, count + 1);
+    for (let index = 1; usedKeys.has(key); index += 1) {
+      key = `${baseKey}#${index}`;
+    }
 
-    return { action, key: count === 0 ? baseKey : `${baseKey}-${count}` };
+    usedKeys.add(key);
+
+    return { action, key };
   });
 }

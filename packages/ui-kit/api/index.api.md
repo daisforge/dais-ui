@@ -7585,6 +7585,7 @@ export type HistoryAction = {
     status: HistoryItem['status'];
     title: HistoryItem['actionTitle'];
     time: string;
+    actionDate?: HistoryItem['actionDate'];
     content?: HistoryItem['content'];
     open?: HistoryItem['open'];
 };
