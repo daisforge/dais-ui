@@ -29,6 +29,10 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
     modulePaths: ['packages/ui-kit/src/components/Combobox/'],
   },
   {
+    chunkName: 'Select',
+    modulePaths: ['packages/ui-kit/src/components/Select/'],
+  },
+  {
     chunkName: 'Switch',
     modulePaths: ['packages/ui-kit/src/components/Switch/'],
   },
@@ -90,6 +94,10 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
   {
     chunkName: 'DatePicker',
     modulePaths: ['packages/ui-kit/src/components/DatePicker/'],
+  },
+  {
+    chunkName: 'TimePicker',
+    modulePaths: ['packages/ui-kit/src/components/TimePicker/'],
   },
   {
     chunkName: 'ModalDF',
@@ -158,6 +166,10 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
   {
     chunkName: 'TextField',
     modulePaths: ['packages/ui-kit/src/components/TextField/'],
+  },
+  {
+    chunkName: 'Mask',
+    modulePaths: ['packages/ui-kit/src/components/Mask/'],
   },
   {
     chunkName: 'NumberFormat',
