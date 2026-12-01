@@ -7,14 +7,12 @@ import { useEffect } from 'react';
 import { closeTableDropdown } from '../components/TableDropdown/TableDropdown';
 
 export type GroupingApplyProps = {
-  onReset: () => void;
   onApply: () => void;
   onDiscard: () => void;
   inSubmenu?: boolean;
 };
 
 export function GroupingApply({
-  onReset,
   onApply,
   onDiscard,
   inSubmenu,
@@ -35,11 +33,6 @@ export function GroupingApply({
   if (inSubmenu) return null;
   return (
     <Box $css={{ display: 'grid', gap: s.x4 }}>
-      <Box $css={{ justifySelf: 'center' }}>
-        <Button size="xs" view="clear" onClick={onReset}>
-          Сбросить все
-        </Button>
-      </Box>
       <Divider />
       <Box
         $css={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: s.x4 }}

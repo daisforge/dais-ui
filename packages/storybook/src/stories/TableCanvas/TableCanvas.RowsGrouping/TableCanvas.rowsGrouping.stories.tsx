@@ -379,9 +379,7 @@ function confirmGrouping(narrowPanel: boolean): typeof SimpleTable {
       expect(onApply).toHaveBeenLastCalledWith(['sport', 'country']);
       await waitFor(() => expect(page.queryByText('Сбросить все')).toBeNull());
       await open();
-      await userEvent.click(
-        page.getByRole(applyRole, { name: 'Сбросить все' }),
-      );
+      await userEvent.click(option('Сбросить все'));
       expect(within(option('Country')).getByRole('checkbox')).not.toBeChecked();
       await userEvent.click(page.getByRole(applyRole, { name: 'Отменить' }));
       await waitFor(() => expect(page.queryByText('Сбросить все')).toBeNull());

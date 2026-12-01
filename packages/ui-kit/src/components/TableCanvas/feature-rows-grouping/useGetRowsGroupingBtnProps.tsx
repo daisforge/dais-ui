@@ -5,7 +5,7 @@ import type {
 } from '@ui-kit/components/Dropdown';
 import { IconClose, IconCubeOutline } from '@ui-kit/icons';
 import { textSecondary } from '@ui-kit/tokens';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useId, useMemo, useState } from 'react';
 import styled from 'styled-components';
 
 import { AnimatedCounter } from '../components/AnimatedCounter';
@@ -93,6 +93,7 @@ export const useGetRowsGroupingBtnProps = <
     defaultCustomItems: defaultCustomItemsExternal,
   } = tableConfig?.rowsGrouping?.groupButton ?? {};
   const rowsGroupingDomMetadata = tableConfig?.rowsGrouping?.domMetadata;
+  const resetId = useId();
   const [draft, setDraft] = useState<string[]>();
   const discard = useCallback(() => setDraft(undefined), []);
   return useMemo(() => {
@@ -160,7 +161,10 @@ export const useGetRowsGroupingBtnProps = <
       className: 'reset-groups-btn',
       contentLeft: <IconClose color="inherit" size={iconSize} />,
     };
-    if (!confirm) dropdownOptions.push(resetItem);
+    // В общем меню «…» продуктовые действия также могут иметь value «reset».
+    dropdownOptions.push(
+      confirm ? { ...resetItem, value: resetId } : resetItem,
+    );
 
     const groupedCount = getGroupedCountExternal
       ? getGroupedCountExternal({
@@ -170,7 +174,8 @@ export const useGetRowsGroupingBtnProps = <
         })
       : groupedCols.length;
 
-    const onItemSelect = (item: DropdownItemOption) => {
+    const onItemSelect = (selectedItem: DropdownItemOption) => {
+      const item = selectedItem.value === resetId ? resetItem : selectedItem;
       if (changeSelection) {
         if (onItemSelectExternal) {
           onItemSelectExternal({
@@ -237,7 +242,6 @@ export const useGetRowsGroupingBtnProps = <
         onItemSelect,
         afterList: confirm && (
           <GroupingApply
-            onReset={() => onItemSelect(resetItem)}
             onApply={() => setGroupedCols?.(selection)}
             onDiscard={discard}
           />
@@ -254,6 +258,7 @@ export const useGetRowsGroupingBtnProps = <
     return { rowsGroupingButtonProps };
   }, [
     applyMode,
+    resetId,
     defaultCustomItemsExternal,
     discard,
     draft,
