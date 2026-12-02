@@ -1,1 +1,0 @@
-import{r as i,j as m}from"./react-DYHuXpTF.js";import{g as c}from"./sharedUtilsInputs-CEa5iGLJ.js";import{_ as f}from"./@salutejs/sdds-finai-BotaqEiZ.js";const s=i.forwardRef((t,a)=>{const{disabled:o,readOnly:r,size:e,contentRight:n}=t;return m.jsx(f,{...t,ref:a,contentRight:c({disabled:o,readOnly:r,size:e,contentRight:n})})});s.displayName="Mask";const p=s;export{p as M};
