@@ -54,15 +54,14 @@ export const Card = styled.article<{
 export const Header = styled.header`
   display: flex;
   flex: none;
-  flex-wrap: wrap;
   align-items: flex-start;
-  gap: ${s.x2} ${s.x4};
+  gap: ${s.x4};
 `;
 
 export const HeaderTitle = styled.div`
-  flex: 1 1 min-content;
+  flex: 1 1 0;
   min-width: 0;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 
   [role='heading'] {
     width: 100%;
@@ -70,20 +69,10 @@ export const HeaderTitle = styled.div`
 `;
 
 export const HeaderControl = styled.div`
+  flex: none;
   min-width: 0;
   max-width: min(160px, 100%);
   margin-left: auto;
-
-  /* Временные значения из макета Вероники для S, M и L. Запросить у атомарной
-     команды SDDS форму капсулы для Select и заменить эти переопределения её API.
-     У button-like вертикальный отступ задаётся высотой кнопки вокруг строки. */
-  [role='combobox'] {
-    --plasma-select-border-radius: 999px;
-    --plasma-select-button-padding: 10px;
-    --plasma-select-target-height: calc(
-      var(--plasma-select-font-line-height, 16px) + 8px
-    );
-  }
 `;
 
 export const PeriodBadge = styled(TextXS)`

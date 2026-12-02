@@ -3,7 +3,7 @@ import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 // eslint-disable-next-line import/no-extraneous-dependencies -- API превью входит в Storybook 8.
 import { useArgs, useEffect } from '@storybook/preview-api';
 import type { Meta, StoryObj } from '@storybook/react';
-import { expect, userEvent, waitFor, within } from '@storybook/test';
+import { expect, waitFor, within } from '@storybook/test';
 import {
   initialPeriodPlanAppearance,
   PeriodPlanCard,
@@ -264,26 +264,14 @@ export const Sales: Story = {
   render: () => <PeriodPlanExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByRole('button', { name: /^Октябрь 2026/ }),
-    );
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Открыть отчёт «Продажи»' }),
-    );
-    const report = await canvas.findByRole('dialog', { name: 'Продажи' });
-    await expect(within(report).getByText('Октябрь 2026')).toBeVisible();
-    await userEvent.click(
-      within(report).getByRole('button', { name: 'Закрыть отчёт' }),
-    );
-
-    await userEvent.click(canvas.getByRole('combobox'));
-    await userEvent.click(await canvas.findByText('2025'));
     await expect(
-      await canvas.findByRole('button', { name: /^Декабрь 2025/ }),
-    ).toBeVisible();
-
-    await userEvent.click(canvas.getByRole('combobox'));
-    await userEvent.click(await canvas.findByText('2026'));
+      await canvas.findByRole('button', {
+        name: /^Ноябрь 2026/,
+        pressed: true,
+      }),
+    ).toHaveAccessibleName(/84/);
+    await expect(canvas.queryByRole('listbox')).not.toBeInTheDocument();
+    await expect(canvas.queryByRole('dialog')).not.toBeInTheDocument();
   },
 };
 
@@ -309,15 +297,23 @@ async function checkSizeLayouts({
       });
       const bounds = card.getBoundingClientRect();
       const button = action.getBoundingClientRect();
+      const heading = within(card).getByRole('heading').getBoundingClientRect();
+      const select = within(card).getByRole('combobox').getBoundingClientRect();
+      const header = card.querySelector('header')?.getBoundingClientRect();
 
       return {
         plot: (plot?.getBoundingClientRect().height ?? 0) > 64,
         bars: bars.length > 1,
         action: button.bottom <= bounds.bottom && button.right <= bounds.right,
+        header:
+          header != null &&
+          Math.abs(select.top - header.top) < 2 &&
+          Math.abs(select.right - header.right) < 2 &&
+          heading.right <= select.left,
       };
     });
     await expect(layouts).toEqual(
-      cards.map(() => ({ plot: true, bars: true, action: true })),
+      cards.map(() => ({ plot: true, bars: true, action: true, header: true })),
     );
   });
 }

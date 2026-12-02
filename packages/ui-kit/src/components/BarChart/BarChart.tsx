@@ -8,6 +8,7 @@ import {
   textPrimary,
   textSecondary,
 } from '@ui-kit/tokens';
+import { axisFontSize, getAxisLabels } from '@ui-kit/utils/chartAxisLabels';
 import {
   type FocusEvent,
   forwardRef,
@@ -31,7 +32,6 @@ import {
   YAxis,
 } from 'recharts';
 
-import { axisFontSize, getAxisLabels } from './axisLabels';
 import { referenceScale } from './referenceScale';
 import {
   StyledBarShape,

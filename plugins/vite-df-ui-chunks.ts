@@ -159,6 +159,20 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
     chunkName: 'PeriodPlanCard',
     modulePaths: ['packages/ui-kit/src/components/PeriodPlanCard/'],
   },
+  ...['AreaPlanCard', 'DonutCard', 'KpiCard', 'ShareBarsCard', 'TrendCard'].map(
+    (chunkName) => ({
+      chunkName,
+      modulePaths: [`packages/ui-kit/src/components/${chunkName}/`],
+    }),
+  ),
+  {
+    chunkName: 'compositionChart',
+    modulePaths: ['packages/ui-kit/src/utils/compositionChart/'],
+  },
+  {
+    chunkName: 'chartPeriodSelect',
+    modulePaths: ['packages/ui-kit/src/shared/ui/ChartPeriodSelect/'],
+  },
   {
     chunkName: 'Autocomplete',
     modulePaths: ['packages/ui-kit/src/components/Autocomplete/'],
@@ -409,8 +423,16 @@ const GRID_DND_ENTRIES = ['components/GridDND/'];
 export const RESTRICTED_IMPORTS: readonly RestrictedImport[] = [
   {
     target: 'recharts',
-    allowedEntries: ['components/BarChart/', 'components/PeriodPlanCard/'],
-    reason: 'движок графиков для столбцов и карточки факта и плана',
+    allowedEntries: [
+      'components/BarChart/',
+      'components/PeriodPlanCard/',
+      'components/AreaPlanCard/',
+      'components/TrendCard/',
+      'components/DonutCard/',
+      'components/ShareBarsCard/',
+      'components/KpiCard/',
+    ],
+    reason: 'движок визуализации графиков и аналитических карточек',
   },
   {
     target: 'Table',

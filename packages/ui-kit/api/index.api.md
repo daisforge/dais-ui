@@ -2646,6 +2646,69 @@ type ApprovalCenterTabs = {
     titles?: Partial<Record<TabVariant, string>>;
 };
 
+// @public (undocumented)
+export interface AreaAppearance {
+    // (undocumented)
+    curve: 'smooth' | 'straight';
+    // (undocumented)
+    fill: number;
+    // (undocumented)
+    glow: number;
+    // (undocumented)
+    stroke: number;
+}
+
+// @public (undocumented)
+interface AreaCardOptions {
+    action?: {
+        label: string;
+        onClick: () => void;
+    };
+    // (undocumented)
+    appearance?: Partial<AreaAppearance>;
+    // (undocumented)
+    cardRadius?: number;
+    // (undocumented)
+    motion?: boolean;
+    // (undocumented)
+    size: AreaSize;
+}
+
+// @public (undocumented)
+interface AreaData {
+    currentMonth: number;
+    // (undocumented)
+    title: string;
+    // (undocumented)
+    unit: string;
+    // (undocumented)
+    year: number;
+}
+
+// @public (undocumented)
+interface AreaPeriod {
+    // (undocumented)
+    actual: number | null;
+    // (undocumented)
+    month: number;
+}
+
+// @public (undocumented)
+export function AreaPlanCard(props: AreaPlanCardProps): JSX_2.Element;
+
+// @public
+export type AreaPlanCardProps = ({
+    variant: 'pace';
+} & PaceAreaCardProps) | ({
+    variant: 'gap';
+} & GapAreaCardProps);
+
+// @public (undocumented)
+export type AreaSize = (typeof areaSizes)[number];
+
+// @public (undocumented)
+const areaSizes: readonly ["s", "m", "l"];
+
 export { Attach }
 
 // @public (undocumented)
@@ -2748,6 +2811,17 @@ type BaseAutocompliteSearchProps = {
     handlerClear?: () => void;
     onClear?: () => void;
 };
+
+// @public (undocumented)
+interface BaseCompositionCardProps {
+    cardRadius?: number;
+    className?: string;
+    data: CompositionCardData;
+    digits?: 0 | 1;
+    headerSelect?: ChartPeriodSelectProps;
+    maxParts?: number;
+    size?: 's' | 'm';
+}
 
 // @public (undocumented)
 type BaseSwitchProps = ComponentProps<typeof Switch_2> & {
@@ -3605,6 +3679,18 @@ type CellTransferConfig = {
     onBeforeFill?: (data: string[][], meta: FillMeta) => string[][] | false;
 };
 
+// @public (undocumented)
+interface ChartPeriodSelectProps {
+    label: string;
+    onChange: (value: string) => void;
+    // (undocumented)
+    options: readonly {
+        value: string;
+        label: string;
+    }[];
+    value: string;
+}
+
 export { Checkbox }
 
 // @public
@@ -4154,6 +4240,25 @@ export type Comparator<Row extends ObjectForExtending> = (a: Row, b: Row) => num
 type Comparator_2<Row extends ObjectForExtending_2> = (a: Row, b: Row) => number;
 
 export { compatible_typo_theme }
+
+// @public
+export interface CompositionCardData {
+    comparisonLabel?: string;
+    items: readonly CompositionCardItem[];
+    period?: string;
+    previousTotal?: number;
+    shortTitle?: string;
+    title: string;
+    unit?: string;
+}
+
+// @public
+export interface CompositionCardItem {
+    color?: string;
+    id: string;
+    name: string;
+    value: number;
+}
 
 // @public
 export type CompPopoverProps = PopoverCompProps;
@@ -5233,6 +5338,14 @@ type DomMetadata_2 = {
 
 // @public (undocumented)
 export type DomMetadataAction = (typeof DOM_METADATA_ACTIONS)[keyof typeof DOM_METADATA_ACTIONS];
+
+// @public (undocumented)
+export const DonutCard: ForwardRefExoticComponent<DonutCardProps & RefAttributes<HTMLElement>>;
+
+// @public
+export interface DonutCardProps extends BaseCompositionCardProps {
+    layout?: 'caps' | 'list';
+}
 
 export { Drawer }
 
@@ -7171,6 +7284,20 @@ type FullScreenObj_2 = {
 // @public (undocumented)
 export const fullScreenStyles: FlattenInterpolation<ThemeProps<DefaultTheme>>;
 
+// @public (undocumented)
+interface GapAreaCardProps extends AreaCardOptions {
+    // (undocumented)
+    data: GapAreaData;
+}
+
+// @public (undocumented)
+export interface GapAreaData extends AreaData {
+    // (undocumented)
+    periods: readonly (AreaPeriod & {
+        plan: number | null;
+    })[];
+}
+
 // @public
 export const generateB3Headers: () => {
     traceId: string;
@@ -8786,6 +8913,64 @@ type KeyTextConfig_2 = {
         domMetadata?: DomMetadata_2;
     };
 };
+
+// @public (undocumented)
+export type KpiAccent = 'blue' | 'electric-blue' | 'malachite' | 'arctic' | 'green' | 'spring' | 'yellow' | 'orange' | 'red' | 'pink' | 'fuchsia' | 'orchid' | 'gray';
+
+// @public (undocumented)
+export const KpiCard: ForwardRefExoticComponent<KpiCardProps & RefAttributes<HTMLElement>>;
+
+// @public
+export interface KpiCardProps {
+    accent?: KpiAccent;
+    better?: 'up' | 'down';
+    buttonGlow?: number;
+    cardRadius?: number;
+    className?: string;
+    compare?: KpiCompare;
+    digits?: number;
+    expected?: number;
+    fill?: number;
+    glow?: number;
+    motion?: boolean;
+    noChart?: KpiNoChart;
+    note?: string;
+    onOpen?: () => void;
+    onPeriodClick?: () => void;
+    period?: string;
+    plan?: number;
+    pointGlow?: number;
+    series?: readonly KpiPoint[];
+    size?: KpiSize;
+    sparkShape?: KpiSparkShape;
+    subtitle?: string;
+    title: string;
+    toneColor?: boolean;
+    unit?: string;
+    value: number | null;
+    width?: number;
+}
+
+// @public (undocumented)
+export interface KpiCompare {
+    base: number;
+    label: string;
+}
+
+// @public (undocumented)
+export type KpiNoChart = 'plain' | 'big' | 'bars' | 'delta';
+
+// @public (undocumented)
+export interface KpiPoint {
+    label: string;
+    value: number;
+}
+
+// @public (undocumented)
+export type KpiSize = 'xs' | 's';
+
+// @public (undocumented)
+export type KpiSparkShape = 'columns' | 'dots' | 'line';
 
 // @public (undocumented)
 export const Layout: default_2.FC<LayoutProps>;
@@ -11338,6 +11523,21 @@ export { OverlayProps }
 export { overlaySoft }
 
 // @public (undocumented)
+interface PaceAreaCardProps extends AreaCardOptions {
+    // (undocumented)
+    data: PaceAreaData;
+    wholeDeviation?: boolean;
+}
+
+// @public (undocumented)
+export interface PaceAreaData extends AreaData {
+    // (undocumented)
+    annualPlan: number;
+    // (undocumented)
+    periods: readonly AreaPeriod[];
+}
+
+// @public (undocumented)
 export const PageLayout: ({ paddingTop, paddingBottom, minHeight, children, className, }: PageLayoutProps) => JSX_2.Element;
 
 // @public (undocumented)
@@ -13477,6 +13677,14 @@ export { shadowUpSoftL }
 export { shadowUpSoftM }
 
 export { shadowUpSoftS }
+
+// @public (undocumented)
+export const ShareBarsCard: ForwardRefExoticComponent<ShareBarsCardProps & RefAttributes<HTMLElement>>;
+
+// @public
+export interface ShareBarsCardProps extends BaseCompositionCardProps {
+    initialSelection?: 'first';
+}
 
 // @public (undocumented)
 type SharedDivProps = Pick<React.HTMLAttributes<HTMLDivElement>, 'role' | 'aria-label' | 'aria-labelledby' | 'aria-describedby' | 'aria-rowcount' | 'className' | 'style'>;
@@ -16536,6 +16744,160 @@ export { Tree }
 export { TreeItem }
 
 export { TreeProps }
+
+// @public
+export interface TrendCalendarData {
+    // (undocumented)
+    label: string;
+    months: readonly TrendCalendarMonth[];
+    // (undocumented)
+    shortTitle?: string;
+    // (undocumented)
+    title: string;
+    // (undocumented)
+    unit: string;
+    // (undocumented)
+    year: number;
+}
+
+// @public
+export interface TrendCalendarMonth {
+    month: number;
+    // (undocumented)
+    value: number | null;
+}
+
+// @public (undocumented)
+export function TrendCard(props: TrendCardProps): JSX_2.Element;
+
+// @public
+export interface TrendCardAppearance {
+    curve?: 'straight' | 'smooth';
+    fill?: number;
+    glow?: number;
+    stroke?: number;
+    ticks?: 'skip' | 'quarters';
+}
+
+// @public (undocumented)
+interface TrendCardOptions {
+    appearance?: TrendCardAppearance;
+    cardRadius?: number;
+    motion?: boolean;
+    size?: TrendCardSize;
+}
+
+// @public
+export type TrendCardProps = TrendCardOptions & ({
+    variant: 'pair';
+    data: TrendPairData;
+} | {
+    variant: 'ends';
+    data: TrendEndLabelsData;
+} | {
+    variant: 'forecast';
+    data: TrendForecastData;
+} | {
+    variant: 'change' | 'scale';
+    data: TrendCalendarData;
+    currentMonth?: number;
+});
+
+// @public
+export type TrendCardSize = (typeof trendCardSizes)[number];
+
+// @public
+export const trendCardSizes: readonly ["s", "m", "l"];
+
+// @public
+export interface TrendEndLabelsData {
+    // (undocumented)
+    comparisonLabel?: string;
+    periods: readonly string[];
+    // (undocumented)
+    series: readonly TrendEndSeries[];
+    // (undocumented)
+    shareLabel?: string;
+    // (undocumented)
+    shortTitle?: string;
+    // (undocumented)
+    title: string;
+    // (undocumented)
+    totalLabel?: string;
+    // (undocumented)
+    unit: string;
+    // (undocumented)
+    year: number;
+}
+
+// @public
+export interface TrendEndSeries {
+    // (undocumented)
+    color?: string;
+    id: string;
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    values: readonly (number | null)[];
+}
+
+// @public
+export interface TrendForecastData {
+    // (undocumented)
+    actualLabel?: string;
+    currentMonth: number;
+    forecastMode?: 'trend' | 'provided';
+    periods: readonly TrendForecastPeriod[];
+    // (undocumented)
+    title: string;
+    // (undocumented)
+    unit: string;
+    // (undocumented)
+    year: number;
+}
+
+// @public
+export interface TrendForecastPeriod {
+    // (undocumented)
+    actual?: number | null;
+    // (undocumented)
+    forecast?: number | null;
+    month: number;
+    // (undocumented)
+    plan?: number | null;
+}
+
+// @public
+export interface TrendPairData {
+    // (undocumented)
+    period?: string;
+    points: readonly TrendPairPoint[];
+    // (undocumented)
+    series: readonly [TrendPairSeries, TrendPairSeries];
+    // (undocumented)
+    shortTitle?: string;
+    // (undocumented)
+    title: string;
+    // (undocumented)
+    unit: string;
+}
+
+// @public
+export interface TrendPairPoint {
+    id: string;
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    values: readonly [number | null, number | null];
+}
+
+// @public
+export interface TrendPairSeries {
+    // (undocumented)
+    color?: string;
+    // (undocumented)
+    name: string;
+}
 
 // @public (undocumented)
 type TReturnUseChangedFormContext = UseFormReturn<FieldValues> & TRules & TOptions;

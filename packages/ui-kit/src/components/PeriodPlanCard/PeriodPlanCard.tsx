@@ -1,5 +1,4 @@
 import { BarChart, type BarChartSeries } from '@ui-kit/components/BarChart';
-import { Select } from '@ui-kit/components/Select';
 import {
   BodyS,
   BodyXS,
@@ -9,15 +8,16 @@ import {
   TypographyWithAutoTooltip,
 } from '@ui-kit/components/Typography';
 import { IconArrowRight } from '@ui-kit/icons';
+import { ChartPeriodSelect } from '@ui-kit/shared/ui/ChartPeriodSelect';
 import { dataBlue, dataGray } from '@ui-kit/tokens';
-import { useEffect, useMemo, useRef, useState } from 'react';
-
 import {
   formatNumber,
   formatSigned,
   withNonBreakingSpaces,
   withUnit,
-} from './format';
+} from '@ui-kit/utils/chartNumberFormat';
+import { useEffect, useMemo, useState } from 'react';
+
 import * as Styled from './styled';
 import {
   initialPeriodPlanAppearance,
@@ -152,7 +152,6 @@ export function PeriodPlanCard({
     periods,
     better,
   } = data;
-  const portal = useRef<HTMLElement>(null);
   const scope = headerSelect?.value;
   const controlled = selectedPeriodId !== undefined;
   const [picked, setPicked] = useState<{
@@ -306,7 +305,6 @@ export function PeriodPlanCard({
 
   return (
     <Styled.Card
-      ref={portal}
       $size={size}
       $radius={cardRadius}
       $hasAction={Boolean(action)}
@@ -328,22 +326,7 @@ export function PeriodPlanCard({
         {(headerSelect || periodLabel != null) && (
           <Styled.HeaderControl>
             {headerSelect ? (
-              <Select
-                label={headerSelect.label}
-                target="button-like"
-                size="xs"
-                view="secondary"
-                mode="radio"
-                items={[...headerSelect.options]}
-                value={headerSelect.value}
-                onChange={headerSelect.onChange}
-                placement="bottom"
-                listWidth="max-content"
-                listMaxHeight="240px"
-                portal={portal}
-                flip
-                shift
-              />
+              <ChartPeriodSelect {...headerSelect} />
             ) : (
               <Styled.PeriodBadge forwardedAs="span">
                 {periodLabel}

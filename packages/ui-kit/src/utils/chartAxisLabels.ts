@@ -1,4 +1,8 @@
-import type { BarChartDatum } from './types';
+interface AxisDatum {
+  id: string;
+  label: string;
+  isFuture?: boolean;
+}
 
 const shortMonths = [
   'янв',
@@ -30,7 +34,7 @@ function monthIndex(label: string) {
 }
 
 export function getAxisLabels(
-  data: readonly BarChartDatum[],
+  data: readonly AxisDatum[],
   spacing: number,
   currentId: string | undefined,
   selectedId: string | undefined,

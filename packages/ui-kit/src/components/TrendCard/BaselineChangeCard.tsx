@@ -1,0 +1,153 @@
+import { dataBlue, dataGreen, dataRed } from '@ui-kit/tokens';
+import { type ComponentProps, useMemo } from 'react';
+
+import { buildBaselineChangeRows, compareToJanuary } from './calendar';
+import {
+  Big,
+  Layout,
+  lineCardChartHeight,
+  NB,
+  pctText,
+  Tone,
+  usePick,
+} from './CardLayout';
+import {
+  formatNumber,
+  formatSigned,
+  periodTitle,
+  shortMonthLabel,
+} from './format';
+import { Caption, Detail, PlotFrame } from './styled';
+import { TrendLineChart } from './TrendLineChart';
+import type { TrendCardProps } from './types';
+
+type BaselineChangeCardProps = Extract<
+  TrendCardProps,
+  { variant: 'change' | 'scale' }
+>;
+
+function baselineColor(value: number) {
+  return value >= 0 ? dataGreen : dataRed;
+}
+
+export function BaselineChangeCard({
+  data,
+  size = 's',
+  cardRadius,
+  currentMonth,
+  appearance,
+  motion,
+}: BaselineChangeCardProps) {
+  const { year, title, shortTitle, unit, label, months } = data;
+  const rows = useMemo(
+    () =>
+      buildBaselineChangeRows(months, currentMonth).map(({ month, value }) => ({
+        month: shortMonthLabel(month),
+        value,
+      })),
+    [months, currentMonth],
+  );
+  const series = useMemo<ComponentProps<typeof TrendLineChart>['series']>(
+    () => [{ key: 'value', label, color: dataBlue }],
+    [label],
+  );
+
+  const currentIndex = rows.length - 1;
+  const { selectedIndex, onHover, onSelect } = usePick(
+    currentIndex,
+    currentIndex,
+    year,
+  );
+  const selected = rows[selectedIndex];
+  const january = rows[0]?.value ?? null;
+  const value = selected?.value ?? null;
+  const hasValues = rows.some((row) => row.value !== null);
+  const month = hasValues && selected ? periodTitle(selected.month) : undefined;
+  const num = value === null ? '—' : formatNumber(value);
+  const numUnit = value === null ? undefined : unit;
+  const { delta, percent } = compareToJanuary(value, january);
+  const color = delta === null ? undefined : baselineColor(delta);
+  let status = 'Сравнение недоступно';
+  if (!hasValues) status = 'Нет данных';
+  else if (value === null) status = 'Нет значения';
+  else if (january === null) status = 'Нет данных за январь';
+  const comparison = (change: number, withUnit: boolean) => (
+    <Tone value={change}>
+      {formatSigned(change)}
+      {withUnit && unit && ` ${unit}`} к{NB}январю
+    </Tone>
+  );
+  let direction: string | undefined;
+  if (delta === 0) direction = 'без изменений';
+  else if (delta !== null && percent !== null)
+    direction = `${delta > 0 ? 'рост' : 'спад'}${NB}${pctText(
+      Math.abs(percent),
+    )}`;
+
+  return (
+    <Layout
+      size={size}
+      cardRadius={cardRadius}
+      year={year}
+      title={title}
+      short={shortTitle}
+      color={color}
+      chart={
+        hasValues ? (
+          <TrendLineChart
+            title={title}
+            data={rows}
+            categoryKey="month"
+            series={series}
+            height={lineCardChartHeight[size]}
+            appearance={appearance}
+            motion={motion}
+            currentIndex={currentIndex}
+            selectedIndex={selectedIndex}
+            onHover={onHover}
+            onSelect={onSelect}
+            isolatedDots
+            valuePad={[0.35, 0.08]}
+            baseline={
+              january === null
+                ? undefined
+                : {
+                    value: january,
+                    label: `Уровень января, ${formatNumber(january)}`,
+                    up: dataGreen,
+                    down: dataRed,
+                  }
+            }
+          />
+        ) : (
+          <PlotFrame $height={lineCardChartHeight[size]} />
+        )
+      }
+      num={num}
+      unit={numUnit}
+      cap={
+        <>
+          {month && `${month} · `}
+          {delta === null ? status : comparison(delta, false)}
+        </>
+      }
+      side={
+        <>
+          {month && (
+            <Caption>
+              {month} {year}
+            </Caption>
+          )}
+          <Big value={num} unit={numUnit} size={40} />
+          <Caption>{delta === null ? status : comparison(delta, true)}</Caption>
+          {delta !== null && january !== null && (
+            <Detail>
+              в{NB}январе {formatNumber(january)}
+              {direction && `, ${direction}`}
+            </Detail>
+          )}
+        </>
+      }
+    />
+  );
+}

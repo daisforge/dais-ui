@@ -1,0 +1,176 @@
+import {
+  dataArctic,
+  dataBlue,
+  dataElectricBlue,
+  dataFuchsia,
+  dataOrange,
+  dataOrchid,
+  dataYellow,
+} from '@ui-kit/tokens';
+import {
+  formatNumber,
+  formatSigned,
+  withUnit,
+} from '@ui-kit/utils/chartNumberFormat';
+import {
+  CompositionArrow,
+  CompositionCardFrame,
+  partInteractions,
+} from '@ui-kit/utils/compositionChart/CompositionCardFrame';
+import {
+  formatShare,
+  mutedPartColor,
+  partLabel,
+  prepareParts,
+  visibleParts,
+} from '@ui-kit/utils/compositionChart/model';
+import { PartDot } from '@ui-kit/utils/compositionChart/styled';
+import { useCompositionSelection } from '@ui-kit/utils/compositionChart/useCompositionSelection';
+import { forwardRef, useMemo } from 'react';
+
+import { cls } from './classNames';
+import { ShareList, ShareStrip } from './ShareBarsPlots';
+import {
+  ActiveNote,
+  Body,
+  Caption,
+  ChartColumn,
+  Columns,
+  Dot,
+  Dots,
+  Name,
+  Note,
+  Totals,
+  Value,
+} from './styled';
+import type { ShareBarsCardProps } from './types';
+
+const palette = [
+  dataBlue,
+  dataOrchid,
+  dataArctic,
+  dataYellow,
+  dataElectricBlue,
+  dataFuchsia,
+  dataOrange,
+];
+
+export const ShareBarsCard = forwardRef<HTMLElement, ShareBarsCardProps>(
+  (
+    {
+      data,
+      headerSelect,
+      size = 's',
+      digits = 0,
+      maxParts,
+      initialSelection,
+      cardRadius,
+      className,
+    },
+    ref,
+  ) => {
+    const max = visibleParts(maxParts);
+    const parts = useMemo(
+      () => prepareParts(data.items, palette, max, digits),
+      [data.items, digits, max],
+    );
+    const selection = useCompositionSelection(parts, initialSelection);
+    const { active, pinnedKey } = selection;
+    const total = parts.reduce((sum, part) => sum + part.value, 0);
+    const wide = size === 'm';
+    const title = wide ? data.title : data.shortTitle ?? data.title;
+    const { unit, previousTotal, comparisonLabel } = data;
+    const diff = previousTotal === undefined ? NaN : total - previousTotal;
+    const comparison =
+      Number.isFinite(diff) && parts.length > 0
+        ? [withUnit(formatSigned(diff), unit ?? ''), comparisonLabel]
+            .filter(Boolean)
+            .join(' ')
+        : null;
+    const value = (
+      <Value $wide={wide} $percent={Boolean(unit?.startsWith('%'))}>
+        {formatNumber(wide ? total : active?.value ?? total)}
+        {unit && <small>{unit}</small>}
+      </Value>
+    );
+    return (
+      <CompositionCardFrame
+        ref={ref}
+        className={[cls.root, className].filter(Boolean).join(' ')}
+        size={size}
+        cardRadius={cardRadius}
+        title={title}
+        period={data.period}
+        headerSelect={headerSelect}
+      >
+        {wide ? (
+          <Columns>
+            <ChartColumn>
+              {parts.length > 0 ? (
+                <ShareList
+                  parts={parts}
+                  selection={selection}
+                  digits={digits}
+                  unit={unit}
+                />
+              ) : (
+                <Caption role="status">Нет данных</Caption>
+              )}
+            </ChartColumn>
+            <Totals>
+              <Caption>Всего{data.period && ` ${data.period}`}</Caption>
+              {value}
+              {comparison && <Caption>{comparison}</Caption>}
+            </Totals>
+          </Columns>
+        ) : (
+          <Body>
+            {value}
+            {active && (
+              <Note>
+                <ActiveNote>
+                  <span>{active.name}</span>
+                  <b>{formatShare(active.share, digits)}</b>
+                </ActiveNote>
+              </Note>
+            )}
+            {!active && comparison && <Note>{comparison}</Note>}
+            {parts.length === 0 && <Note role="status">Нет данных</Note>}
+            {parts.length > 0 && (
+              <>
+                <ShareStrip parts={parts} selection={selection} />
+                <Dots>
+                  {parts.map((part) => {
+                    const chosen = active?.key === part.key;
+                    return (
+                      <Dot
+                        key={part.key}
+                        type="button"
+                        title={part.members?.join(', ') ?? part.name}
+                        aria-label={partLabel(part, digits, unit)}
+                        aria-pressed={pinnedKey === part.key}
+                        $active={chosen}
+                        {...partInteractions(selection, part.key)}
+                      >
+                        <PartDot
+                          $color={
+                            active && !chosen
+                              ? mutedPartColor(part.color)
+                              : part.color
+                          }
+                        />
+                        <Name>{part.name}</Name>
+                        <b>{formatShare(part.share, digits)}</b>
+                      </Dot>
+                    );
+                  })}
+                </Dots>
+              </>
+            )}
+          </Body>
+        )}
+        <CompositionArrow />
+      </CompositionCardFrame>
+    );
+  },
+);

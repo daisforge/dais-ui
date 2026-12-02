@@ -1,0 +1,357 @@
+import { Button } from '@ui-kit/components/Button';
+import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
+import { IconArrowRight } from '@ui-kit/icons';
+import { dataBlue, dataGreen, dataRed, textPrimary } from '@ui-kit/tokens';
+import {
+  formatNumber,
+  formatSigned,
+  withUnit as withUnitText,
+} from '@ui-kit/utils/chartNumberFormat';
+import { type CSSProperties, useMemo, useState } from 'react';
+
+import { AreaPlot, type AreaPlotProps } from './AreaPlot';
+import { buildGapRows, buildPaceRows } from './model';
+import { Card } from './styled';
+import {
+  type AreaCardOptions,
+  type AreaPlanCardProps,
+  type AreaSize,
+  defaultAreaAppearance,
+  type GapAreaCardProps,
+  type PaceAreaCardProps,
+} from './types';
+
+type Tone = 'positive' | 'negative' | 'accent';
+type Readout = {
+  value: string | null;
+  status: string;
+  detail?: string;
+  compactStatus?: string;
+  tone?: Tone;
+};
+type AreaPeriod = { month: number; fullLabel: string };
+type Plot = Pick<AreaPlotProps, 'data' | 'series' | 'deviation' | 'gap'>;
+
+const chartHeight: Record<AreaSize, number> = { s: 132, m: 186, l: 322 };
+const text = textPrimary;
+const green = dataGreen;
+const red = dataRed;
+
+function comparisonTone(value: number, formatted: string): Tone {
+  if (formatted === '0') return 'accent';
+  return value > 0 ? 'positive' : 'negative';
+}
+
+function AreaCard<Period extends AreaPeriod>({
+  size,
+  action,
+  cardRadius = 20,
+  appearance,
+  motion = true,
+  title,
+  unit,
+  year,
+  currentMonth,
+  rows,
+  plot,
+  empty,
+  readout,
+}: AreaCardOptions & {
+  title: string;
+  unit: string;
+  year: number;
+  currentMonth: number;
+  rows: readonly Period[];
+  plot: Plot | null;
+  empty: string;
+  readout: (row: Period) => Readout;
+}) {
+  const [pinnedMonth, setPinnedMonth] = useState<number>();
+  const [hoveredMonth, setHoveredMonth] = useState<number>();
+  const currentIndex = Math.max(
+    0,
+    rows.findIndex((row) => row.month === currentMonth),
+  );
+  const activeMonth = hoveredMonth ?? pinnedMonth ?? rows[currentIndex]?.month;
+  const selectedIndex = rows.findIndex((row) => row.month === activeMonth);
+  const selected = rows[selectedIndex];
+  if (!selected) return null;
+  const {
+    value,
+    status,
+    detail,
+    compactStatus = status,
+    tone,
+  } = readout(selected);
+  const { glow, curve, stroke, fill } = {
+    ...defaultAreaAppearance,
+    ...appearance,
+  };
+  const style = {
+    borderRadius: cardRadius,
+    '--area-accent': dataBlue,
+    '--area-glow': `${Math.round(glow * 26)}%`,
+  } as CSSProperties;
+
+  return (
+    <Card aria-label={title} data-slot={size} style={style}>
+      <header className="av-card-head">
+        <div className="av-title">
+          <TypographyWithAutoTooltip
+            variant="BodyM"
+            bold
+            lines={1}
+            role="heading"
+            aria-level={4}
+            tooltipText={title}
+          >
+            {title}
+          </TypographyWithAutoTooltip>
+        </div>
+        <span className="av-card-year">{year}</span>
+      </header>
+      <div className="av-card-body">
+        {plot ? (
+          <div
+            className="av-card-plot"
+            role="slider"
+            tabIndex={0}
+            aria-label="Месяц графика"
+            aria-valuemin={1}
+            aria-valuemax={rows.length}
+            aria-valuenow={selected.month}
+            aria-valuetext={selected.fullLabel}
+            onKeyDown={(event) => {
+              const next = {
+                ArrowLeft: selectedIndex - 1,
+                ArrowRight: selectedIndex + 1,
+                Home: 0,
+                End: rows.length - 1,
+              }[event.key as 'ArrowLeft' | 'ArrowRight' | 'Home' | 'End'];
+              if (next === undefined || !plot) return;
+              event.preventDefault();
+              setHoveredMonth(undefined);
+              setPinnedMonth(
+                rows[Math.max(0, Math.min(rows.length - 1, next))]?.month,
+              );
+            }}
+          >
+            <AreaPlot
+              {...plot}
+              title={title}
+              categoryKey="label"
+              height={chartHeight[size]}
+              grid={size === 'l'}
+              motion={motion}
+              curve={curve === 'smooth' ? 'monotone' : 'linear'}
+              strokeWidth={stroke}
+              opacity={fill}
+              currentIndex={currentIndex}
+              selectedIndex={selectedIndex}
+              selectMissingPeriods
+              onSelect={(index) => setPinnedMonth(rows[index]?.month)}
+              onHover={(index) =>
+                setHoveredMonth(
+                  index === undefined ? undefined : rows[index]?.month,
+                )
+              }
+            />
+          </div>
+        ) : (
+          <div className="av-card-plot av-card-empty">{empty}</div>
+        )}
+        <div className="av-card-readout">
+          <span
+            className="av-card-period"
+            title={`${selected.fullLabel} ${year}`}
+          >
+            {selected.fullLabel} {year}
+          </span>
+          <div
+            className="av-card-value"
+            title={value === null ? undefined : withUnitText(value, unit)}
+          >
+            <span>{value ?? '—'}</span>
+            {value !== null && unit && <small>{withUnitText('', unit)}</small>}
+          </div>
+          <span className="av-card-status" title={status}>
+            <span data-tone={tone}>{status}</span>
+          </span>
+          <span
+            className="av-card-status av-card-compact-status"
+            title={[selected.fullLabel, status, detail]
+              .filter(Boolean)
+              .join(', ')}
+          >
+            <span>{selected.fullLabel}</span>{' '}
+            <span data-tone={tone}>{compactStatus}</span>
+          </span>
+          {detail && (
+            <span className="av-card-detail" title={detail}>
+              {detail}
+            </span>
+          )}
+        </div>
+        {action && (
+          <Button
+            className="av-card-open"
+            type="button"
+            size="xs"
+            view="accent"
+            square
+            pin="circle-circle"
+            aria-label={action.label}
+            onClick={action.onClick}
+            contentLeft={<IconArrowRight size="xs" aria-hidden="true" />}
+          />
+        )}
+      </div>
+    </Card>
+  );
+}
+
+function PaceAreaCard({
+  data,
+  wholeDeviation = false,
+  ...options
+}: PaceAreaCardProps) {
+  const rows = useMemo(() => buildPaceRows(data), [data]);
+  const chartData = useMemo(
+    () => rows.map(({ label, gap }) => ({ label, gap })),
+    [rows],
+  );
+  const plot: Plot | null = rows.some(({ gap }) => gap !== null)
+    ? {
+        data: chartData,
+        series: [{ key: 'gap', label: 'Отклонение от темпа', color: green }],
+        deviation: { positive: green, negative: red },
+      }
+    : null;
+
+  return (
+    <AreaCard
+      {...options}
+      key={data.year}
+      title={data.title}
+      unit={data.unit}
+      year={data.year}
+      currentMonth={data.currentMonth}
+      rows={rows}
+      plot={plot}
+      empty="Нет данных для расчёта темпа"
+      readout={({ actual, cumulative, gap }) => {
+        if (cumulative === null) {
+          return {
+            value: null,
+            status: actual === null ? 'Нет факта' : 'Нет накопленного факта',
+            compactStatus: actual === null ? undefined : 'Нет накопления',
+            detail:
+              actual === null
+                ? undefined
+                : 'Факт за месяц есть, накопление недоступно',
+          };
+        }
+        if (gap === null) {
+          return {
+            value: null,
+            status: Number.isFinite(data.annualPlan)
+              ? 'Отклонение недоступно'
+              : 'Нет годового плана',
+            detail: `накоплено ${withUnitText(
+              formatNumber(cumulative),
+              data.unit,
+            )}`,
+          };
+        }
+        const value = formatSigned(wholeDeviation ? Math.round(gap) : gap);
+        const tone = comparisonTone(gap, value);
+        const status = {
+          accent: 'идём по\u00a0плану',
+          positive: 'опережаем план',
+          negative: 'отстаём от\u00a0плана',
+        }[tone];
+        return {
+          value,
+          status,
+          tone,
+          detail: `накоплено ${formatNumber(cumulative)} из\u00a0${formatNumber(
+            data.annualPlan,
+          )}`,
+        };
+      }}
+    />
+  );
+}
+
+function GapAreaCard({ data, ...options }: GapAreaCardProps) {
+  const rows = useMemo(() => buildGapRows(data), [data]);
+  const chartData = useMemo(
+    () => rows.map(({ label, actual, plan }) => ({ label, actual, plan })),
+    [rows],
+  );
+  const plot: Plot | null = rows.some(
+    ({ actual, plan }) => actual !== null || plan !== null,
+  )
+    ? {
+        data: chartData,
+        series: [
+          { key: 'actual', label: 'Факт', color: dataBlue },
+          { key: 'plan', label: 'План', color: text, dash: '3 4' },
+        ],
+        gap: { fact: 'actual', plan: 'plan', positive: green, negative: red },
+      }
+    : null;
+
+  return (
+    <AreaCard
+      {...options}
+      key={data.year}
+      title={data.title}
+      unit={data.unit}
+      year={data.year}
+      currentMonth={data.currentMonth}
+      rows={rows}
+      plot={plot}
+      empty={'Нет факта и\u00a0плана'}
+      readout={({ actual, plan, delta, percent }) => {
+        if (actual === null) {
+          const planDetail =
+            plan === null
+              ? undefined
+              : `план ${withUnitText(formatNumber(plan), data.unit)}`;
+          return {
+            value: null,
+            status: 'Нет факта',
+            compactStatus: planDetail,
+            detail: planDetail,
+          };
+        }
+        const value = formatNumber(actual);
+        if (delta === null)
+          return {
+            value,
+            status: plan === null ? 'Нет плана' : 'Разница недоступна',
+          };
+        const difference = formatSigned(delta);
+        const absolute = `${withUnitText(difference, data.unit)} к\u00a0плану`;
+        const tone = comparisonTone(delta, difference);
+        if (percent === null) return { value, status: absolute, tone };
+        return {
+          value,
+          status: `${formatNumber(Math.round(percent) || 0)}% плана`,
+          detail: absolute,
+          tone,
+        };
+      }}
+    />
+  );
+}
+
+export function AreaPlanCard(props: AreaPlanCardProps) {
+  const { variant } = props;
+  return variant === 'pace' ? (
+    <PaceAreaCard {...props} />
+  ) : (
+    <GapAreaCard {...props} />
+  );
+}

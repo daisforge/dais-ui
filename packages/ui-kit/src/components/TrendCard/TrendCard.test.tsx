@@ -1,0 +1,88 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+
+import { TrendCard, type TrendForecastData, type TrendPairData } from './index';
+
+const pair: TrendPairData = {
+  title: 'Обращения',
+  unit: 'шт.',
+  series: [{ name: 'Входящие' }, { name: 'Обработанные' }],
+  points: [
+    { id: 'monday', label: 'пн', values: [27, 0] },
+    { id: 'tuesday', label: 'вт', values: [33, 6] },
+    { id: 'wednesday', label: 'ср', values: [38, null] },
+  ],
+};
+
+const forecast: TrendForecastData = {
+  title: 'Внешний прогноз',
+  year: 2027,
+  unit: 'шт.',
+  currentMonth: 8,
+  forecastMode: 'provided',
+  periods: [
+    { month: 8, actual: 92, plan: 90 },
+    { month: 9, forecast: 97, plan: 95 },
+    { month: 10, plan: 100 },
+    { month: 11, forecast: 108, plan: 0 },
+    { month: 12, forecast: 113, plan: 115 },
+  ],
+};
+
+describe('TrendCard', () => {
+  it('показывает последнее значение и переключает сводку между периодами с клавиатуры', () => {
+    render(<TrendCard variant="pair" data={pair} size="l" />);
+
+    expect(screen.getByText('38')).toBeDefined();
+    expect(screen.getByText('Нет значения')).toBeDefined();
+    fireEvent.keyDown(screen.getByRole('application', { name: 'Обращения' }), {
+      key: 'ArrowLeft',
+    });
+
+    expect(screen.getByText('33')).toBeDefined();
+    expect(screen.getByText('6')).toBeDefined();
+    expect(screen.getByTitle(/Нулевая база/u)).toBeDefined();
+  });
+
+  it('различает пропуск внешнего прогноза и нулевой план', () => {
+    render(<TrendCard variant="forecast" data={forecast} size="m" />);
+    const plot = screen.getByRole('application', { name: 'Внешний прогноз' });
+
+    expect(screen.getByText('92')).toBeDefined();
+    fireEvent.keyDown(plot, { key: 'ArrowRight' });
+    expect(screen.getByText('Сентябрь, прогноз')).toBeDefined();
+    expect(screen.getByText('≈ 97')).toBeDefined();
+    fireEvent.keyDown(plot, { key: 'ArrowRight' });
+    expect(screen.getByText('Нет прогноза')).toBeDefined();
+    fireEvent.keyDown(plot, { key: 'ArrowRight' });
+    expect(screen.getByText('Нулевой план')).toBeDefined();
+  });
+
+  it('ограничивает выбор месяца отчётным окном шкалы', () => {
+    render(
+      <TrendCard
+        variant="scale"
+        size="m"
+        currentMonth={2}
+        data={{
+          title: 'Время ответа',
+          label: 'Время',
+          unit: 'мс',
+          year: 2026,
+          months: [
+            { month: 1, value: 10 },
+            { month: 2, value: 9 },
+            { month: 3, value: 33 },
+          ],
+        }}
+      />,
+    );
+
+    const plot = screen.getByRole('application', { name: 'Время ответа' });
+    fireEvent.keyDown(plot, { key: 'End' });
+    expect(screen.getByText('Февраль 2026')).toBeDefined();
+    fireEvent.keyDown(plot, { key: 'Home' });
+    expect(screen.getByText('Январь 2026')).toBeDefined();
+    expect(screen.getByText('Нет данных за декабрь')).toBeDefined();
+  });
+});
