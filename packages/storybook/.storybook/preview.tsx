@@ -54,6 +54,7 @@ const preview: Preview = {
       storySort: {
         order: [
           'Images',
+          'Skills',
           'SDDS',
           'Локальные компоненты',
           'Композиции',
