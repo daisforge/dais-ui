@@ -1,4 +1,3 @@
-
 import { generateId } from '@df-storybook/utils/generateId';
 
 function highlightText(text: string, query: string): string {

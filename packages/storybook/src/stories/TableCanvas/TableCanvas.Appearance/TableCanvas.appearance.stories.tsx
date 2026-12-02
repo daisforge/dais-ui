@@ -64,12 +64,7 @@ const SELECTION_MODE_OPTIONS: Array<{
 const PER_PAGE = 15;
 
 type LeafColumnKey =
-  | 'id'
-  | 'task'
-  | 'priority'
-  | 'issueType'
-  | 'developer'
-  | 'complete';
+  'id' | 'task' | 'priority' | 'issueType' | 'developer' | 'complete';
 
 /**
  * Таблица с блоком управления, фильтрами, пагинацией, группировкой шапки и
@@ -403,7 +398,7 @@ export const Appearance: Story = {
                   setPage(
                     pageSize !== undefined && pageSize !== perPage
                       ? 1
-                      : value ?? 1,
+                      : (value ?? 1),
                   );
                   setPerPage(pageSize ?? perPage);
                   scrollToTop();

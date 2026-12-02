@@ -209,8 +209,7 @@ export type ColumnGlideInstance<
     cellInfo: SummaryCellInfoGlideInstance<R, SR, CustomCtxs>,
   ) => CellContent;
   colSpan?:
-    | number
-    | ((cellInfo: CellInfoGlideInstance<R, SR, CustomCtxs>) => number);
+    number | ((cellInfo: CellInfoGlideInstance<R, SR, CustomCtxs>) => number);
   /** Объединение строк: (cellInfo) => [перваяСтрока, последняяСтрока] | null (см. TableGlide RowSpan). */
   rowSpan?: (
     cellInfo: CellInfoGlideInstance<R, SR, CustomCtxs>,

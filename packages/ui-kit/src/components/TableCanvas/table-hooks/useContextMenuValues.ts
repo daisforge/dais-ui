@@ -279,7 +279,7 @@ export const useContextMenuValues = <
     const source =
       openedMenuType === 'header'
         ? onHeaderContextMenuDropdown
-        : onCellContextMenuDropdown ?? onHeaderContextMenuDropdown;
+        : (onCellContextMenuDropdown ?? onHeaderContextMenuDropdown);
     if (!source) return {};
     const {
       type: _type,

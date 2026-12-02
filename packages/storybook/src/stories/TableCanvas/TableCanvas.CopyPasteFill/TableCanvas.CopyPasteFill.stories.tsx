@@ -878,8 +878,7 @@ ${CPF_COLUMNS}
               onRowsChange: (newRows, { indexes, column, type, fillMeta }) => {
                 if (type === 'fill' && fillMeta && column.key === 'complete') {
                   const sourceRow = fillMeta.sourceCells[0]?.[0]?.row as
-                    | Row
-                    | undefined;
+                    Row | undefined;
 
                   if (sourceRow) {
                     const updated = newRows.map((row, i) =>

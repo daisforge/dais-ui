@@ -496,8 +496,7 @@ export const MultipleFeatures: Story = {
                   details: {
                     type: 'button',
                     label: 'Label1',
-                    onClick: () =>
-                      alert('Click for customFeature1 in Sidebar'),
+                    onClick: () => alert('Click for customFeature1 in Sidebar'),
                     icon: <IconSber size="s" />,
                   },
                 },

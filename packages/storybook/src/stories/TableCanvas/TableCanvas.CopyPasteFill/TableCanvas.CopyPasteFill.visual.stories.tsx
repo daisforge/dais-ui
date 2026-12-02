@@ -64,29 +64,28 @@ const renderGrid =
     highlightActiveType: HighlightActiveType = 'disabled',
     onSelectionChange?: (selection: GridSelection) => void,
   ) =>
-  () =>
-    (
-      <div style={{ padding: 8 }}>
-        <TableCanvas
-          refTable={tableRef}
-          tableConfig={{
-            containerStyle: { height: '320px', width: '800px' },
-            rowSize: { default: 'medium', showInControl: false },
-            rowMarkers: { startIndex: 1 },
-            cellsSelection: {
-              mode: selectionMode,
-              enableColumnSelection: true,
-              enableRowSelection: true,
-              enableSelectAll: true,
-              onChange: onSelectionChange,
-            },
-            highlightActiveType,
-          }}
-          columnConfig={COLS}
-          rows={ROWS}
-        />
-      </div>
-    );
+  () => (
+    <div style={{ padding: 8 }}>
+      <TableCanvas
+        refTable={tableRef}
+        tableConfig={{
+          containerStyle: { height: '320px', width: '800px' },
+          rowSize: { default: 'medium', showInControl: false },
+          rowMarkers: { startIndex: 1 },
+          cellsSelection: {
+            mode: selectionMode,
+            enableColumnSelection: true,
+            enableRowSelection: true,
+            enableSelectAll: true,
+            onChange: onSelectionChange,
+          },
+          highlightActiveType,
+        }}
+        columnConfig={COLS}
+        rows={ROWS}
+      />
+    </div>
+  );
 
 const screenshot = { parameters: { screenshot: { keepState: true } } };
 

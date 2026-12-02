@@ -169,7 +169,7 @@ const boxProps = (theme: CellProps['theme']) =>
       right: theme.cellHorizontalPadding,
     },
     style: { width: '100%' },
-  } as const);
+  }) as const;
 
 /** Жирная версия шрифта ячейки того же размера: у шрифта формат "400 normal 0.875rem/1.125rem". */
 const boldFont = (theme: CellProps['theme']) =>
@@ -181,7 +181,7 @@ const renderRegion = ({ row, theme }: CellProps) => (
     <Canvas.Badge
       text={row.region}
       view={
-        row.kind === 'total' ? 'dark' : REGION_VIEW[row.region] ?? 'default'
+        row.kind === 'total' ? 'dark' : (REGION_VIEW[row.region] ?? 'default')
       }
       size={row.kind === 'item' ? 's' : 'm'}
       pilled

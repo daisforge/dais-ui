@@ -64,11 +64,7 @@ export type AllFeaturesExampleProps = {
 
 export type AllFeaturesSettings = {
   structure:
-    | 'flat'
-    | 'group-tree'
-    | 'group-merged'
-    | 'subrows-tree'
-    | 'subrows-merged';
+    'flat' | 'group-tree' | 'group-merged' | 'subrows-tree' | 'subrows-merged';
   dataMode: 'all' | 'pagination' | 'infinity';
   selectionMode: CellsSelectionMode;
   axisSelection: boolean;
@@ -743,7 +739,7 @@ export function AllFeaturesExample(options: AllFeaturesExampleProps = {}) {
   );
   const rowsForTable = status === 'empty' ? [] : visibleRows;
   const selectedDetails = selectedRow
-    ? findBottomSheetRow(masterRows, selectedRow.id) ?? selectedRow
+    ? (findBottomSheetRow(masterRows, selectedRow.id) ?? selectedRow)
     : null;
   const loadMore = useCallback(() => {
     if (

@@ -467,7 +467,7 @@ export const AnalyticalWidgetL: Story = {
                     dotsButton:
                       filters.dotsButton === item.value?.toString()
                         ? ''
-                        : item.value?.toString() ?? '',
+                        : (item.value?.toString() ?? ''),
                   });
                 },
               }}
@@ -645,7 +645,7 @@ export const AnalyticalWidgetM: Story = {
                     dotsButton:
                       filters.dotsButton === item.value?.toString()
                         ? ''
-                        : item.value?.toString() ?? '',
+                        : (item.value?.toString() ?? ''),
                   });
                 },
               }}
@@ -798,7 +798,7 @@ export const AnalyticalWidgetS: Story = {
                     dotsButton:
                       filters.dotsButton === item.value?.toString()
                         ? ''
-                        : item.value?.toString() ?? '',
+                        : (item.value?.toString() ?? ''),
                   });
                 },
               }}
@@ -940,7 +940,7 @@ export const AnalyticalWidgetCustomTopSlot: Story = {
                   dotsButton:
                     filters.dotsButton === item.value?.toString()
                       ? ''
-                      : item.value?.toString() ?? '',
+                      : (item.value?.toString() ?? ''),
                 });
               },
             }}

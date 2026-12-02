@@ -147,8 +147,7 @@ export const useOnRowsChange = <
             const path = roadToChangedSubRow.slice(1).join('.');
 
             const before = getValueInObj(writableCurr, path) as
-              | RowType
-              | undefined;
+              RowType | undefined;
             if (!before) {
               editingDebug(
                 '[TableCanvas/editing]',

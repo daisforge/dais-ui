@@ -208,7 +208,7 @@ export const TablePagination = (
           ? {
               height: isCollapsed
                 ? 0
-                : naturalHeight ?? getPaginationHeight(true, size),
+                : (naturalHeight ?? getPaginationHeight(true, size)),
               opacity: isCollapsed ? 0 : 1,
               overflow: isCollapsed ? 'hidden' : undefined,
               transition: `height ${DURATION}s ease, opacity ${DURATION}s ease`,

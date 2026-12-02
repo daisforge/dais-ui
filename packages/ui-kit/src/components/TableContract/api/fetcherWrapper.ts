@@ -1,4 +1,3 @@
-
 import { FetcherFunc, FetcherProps } from '../types';
 import { ErrorApi } from './types';
 

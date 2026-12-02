@@ -66,39 +66,38 @@ const COLS: readonly ColumnConfig<Row>[] = [
 /** Общий рендер: фиксированный грид, закрепление + выделение столбцов. */
 const renderGrid =
   (pinnedDefault: string[] = []) =>
-  () =>
-    (
-      <div style={{ padding: 8 }}>
-        <TableCanvas
-          refTable={tableRef}
-          tableConfig={{
-            containerStyle: { height: '360px', width: '900px' },
-            rowSize: { default: 'medium', showInControl: false },
-            rowMarkers: { startIndex: 1 },
-            cellsSelection: {
-              mode: 'range-cell',
-              enableColumnSelection: true,
-              enableRowSelection: true,
-              enableSelectAll: true,
-            },
-            columnsControl: {
-              enable: true,
-              pinning: true,
-              pinnedDefault,
-            },
-            controlBlock: {
-              pinningMenu: {
-                iconDomMetadata: {
-                  dataAttributes: { 'data-testid': PIN_TESTID },
-                },
+  () => (
+    <div style={{ padding: 8 }}>
+      <TableCanvas
+        refTable={tableRef}
+        tableConfig={{
+          containerStyle: { height: '360px', width: '900px' },
+          rowSize: { default: 'medium', showInControl: false },
+          rowMarkers: { startIndex: 1 },
+          cellsSelection: {
+            mode: 'range-cell',
+            enableColumnSelection: true,
+            enableRowSelection: true,
+            enableSelectAll: true,
+          },
+          columnsControl: {
+            enable: true,
+            pinning: true,
+            pinnedDefault,
+          },
+          controlBlock: {
+            pinningMenu: {
+              iconDomMetadata: {
+                dataAttributes: { 'data-testid': PIN_TESTID },
               },
             },
-          }}
-          columnConfig={COLS}
-          rows={ROWS}
-        />
-      </div>
-    );
+          },
+        }}
+        columnConfig={COLS}
+        rows={ROWS}
+      />
+    </div>
+  );
 
 // --- Хелперы взаимодействия с канвасом (только ref, без раскладки) ------------
 // eslint-disable-next-line no-promise-executor-return

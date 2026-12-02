@@ -373,14 +373,13 @@ type ReportCellRender = NonNullable<ColumnConfig<ReportRow>['renderCell']>;
 /** Текст строки с переносом по словам */
 const wrappedText =
   (key: 'direction' | 'division' | 'comment'): ReportCellRender =>
-  ({ row, theme }) =>
-    (
-      <Canvas.Container alignItems="center" padding={{ left: 8, right: 8 }}>
-        <Canvas.Text font={theme.baseFontStyle} wordWrap>
-          {row[key]}
-        </Canvas.Text>
-      </Canvas.Container>
-    );
+  ({ row, theme }) => (
+    <Canvas.Container alignItems="center" padding={{ left: 8, right: 8 }}>
+      <Canvas.Text font={theme.baseFontStyle} wordWrap>
+        {row[key]}
+      </Canvas.Text>
+    </Canvas.Container>
+  );
 
 export const AutoRowHeightWideTable: StoryObj = {
   ...storySourceDoc({

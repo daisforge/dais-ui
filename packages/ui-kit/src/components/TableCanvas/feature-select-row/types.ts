@@ -224,8 +224,7 @@ export type SelectingRowConfig<RowType, RowIdType extends string | number> = {
   summaryChecked?: {
     checked: boolean | SummaryCheckedFunc<RowType, boolean>;
     indeterminate:
-      | boolean
-      | SummaryCheckedFunc<RowType, boolean, { checkedAll: boolean }>;
+      boolean | SummaryCheckedFunc<RowType, boolean, { checkedAll: boolean }>;
     getCountOfChecked: SummaryCheckedFunc<RowType, number>;
     onChange: SummaryCheckedFunc<
       RowType,

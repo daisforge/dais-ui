@@ -27,7 +27,7 @@ const withRect = (rect: {
       right: rect.x + rect.width,
       bottom: rect.y + rect.height,
       toJSON: () => rect,
-    } as DOMRect);
+    }) as DOMRect;
   return element;
 };
 

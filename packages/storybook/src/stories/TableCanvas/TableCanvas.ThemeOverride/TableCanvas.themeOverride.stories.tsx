@@ -201,8 +201,8 @@ export const ThemeOverrideSubRowsLvl: Story = {
               lvl === 0
                 ? 'rgba(120, 200, 120, 0.12)'
                 : lvl === 1
-                ? 'rgba(120, 200, 120, 0.20)'
-                : 'rgba(120, 200, 120, 0.30)',
+                  ? 'rgba(120, 200, 120, 0.20)'
+                  : 'rgba(120, 200, 120, 0.30)',
             cellHorizontalPadding: 64,
           }),
         },
