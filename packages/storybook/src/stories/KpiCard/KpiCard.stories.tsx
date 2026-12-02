@@ -15,8 +15,8 @@ const variants: KpiKind[] = ['number', 'delta', 'spark', 'progress'];
 const sizes: KpiSize[] = ['xs', 's'];
 const variantLabels: Record<KpiKind, string> = {
   number: 'Одно число',
-  delta: 'Сравнение с базой',
-  spark: 'Мини-график',
+  delta: 'Изменение показателя',
+  spark: 'Показатель с мини-графиком',
   progress: 'Выполнение плана',
 };
 
@@ -51,7 +51,7 @@ type KpiStoryArgs = Pick<
 type Story = StoryObj<KpiStoryArgs>;
 
 const meta: Meta<KpiStoryArgs & KpiCardProps> = {
-  title: 'Графики/Карточки/KpiCard',
+  title: 'Графики/Карточки/Показатели KPI',
   component: KpiCard,
   tags: ['!autodocs'],
   args: {
@@ -422,35 +422,91 @@ const layoutArgs = [
 ];
 const actionArgs = ['openDetails', 'openPeriod'];
 
-export const Playground: Story = {
-  name: 'Песочница',
-  argTypes: selectionControls,
-  parameters: {
-    controls: {
-      include: chartCardControlNames(meta.argTypes, [
-        'variant',
+function cardStory(controlArgs: readonly string[], variant?: KpiKind): Story {
+  return {
+    parameters: {
+      controls: {
+        include: chartCardControlNames(meta.argTypes, controlArgs),
+      },
+      docs: {
+        source: {
+          ...sourceOptions,
+          transform: (_source: string, { args }: { args: KpiStoryArgs }) =>
+            getSource([getCardProps(args, variant)], args),
+        },
+      },
+    },
+    render: (args) => (
+      <KpiGallery {...args} cards={[getCardProps(args, variant)]} />
+    ),
+  };
+}
+
+const valueArgs = ['showValue', 'valueOverride'];
+
+function variantStory(variant: KpiKind, variantArgs: readonly string[]): Story {
+  const { original, alternate } = getKpiDemos(variant);
+  return {
+    ...cardStory(
+      [
         'dataset',
         'size',
         ...visualArgs,
-        ...layoutArgs,
-        'showValue',
-        'valueOverride',
-        'better',
-        'plan',
-        'showExpected',
-        'expected',
+        ...valueArgs,
+        ...variantArgs,
         ...actionArgs,
-      ]),
-    },
-    docs: {
-      source: {
-        ...sourceOptions,
-        transform: (_source: string, { args }: { args: KpiStoryArgs }) =>
-          getSource([getCardProps(args)], args),
+      ],
+      variant,
+    ),
+    args: { variant },
+    argTypes: {
+      dataset: {
+        ...meta.argTypes?.dataset,
+        control: {
+          type: 'inline-radio',
+          labels: { original: original.title, alternate: alternate.title },
+        },
       },
     },
-  },
-  render: (args) => <KpiGallery {...args} cards={[getCardProps(args)]} />,
+  };
+}
+
+export const Value: Story = {
+  name: 'Одно число',
+  ...variantStory('number', ['numberLayout']),
+};
+
+export const Delta: Story = {
+  name: 'Изменение показателя',
+  ...variantStory('delta', ['comparisonLayout', 'better']),
+};
+
+export const Spark: Story = {
+  name: 'Показатель с мини-графиком',
+  ...variantStory('spark', ['sparkShape', 'fill', 'pointGlow']),
+};
+
+export const Progress: Story = {
+  name: 'Выполнение плана',
+  ...variantStory('progress', ['plan', 'showExpected', 'expected']),
+};
+
+export const Playground: Story = {
+  name: 'Песочница',
+  ...cardStory([
+    'variant',
+    'dataset',
+    'size',
+    ...visualArgs,
+    ...layoutArgs,
+    ...valueArgs,
+    'better',
+    'plan',
+    'showExpected',
+    'expected',
+    ...actionArgs,
+  ]),
+  argTypes: selectionControls,
 };
 
 export const Sizes: Story = {

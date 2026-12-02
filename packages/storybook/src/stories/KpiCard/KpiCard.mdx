@@ -1,4 +1,4 @@
-import { Canvas, Controls, Meta, Source, Stories } from '@storybook/blocks';
+import { Canvas, Controls, Meta, Source } from '@storybook/blocks';
 import * as KpiCardStories from './KpiCard.stories';
 import financeExample from './examples/finance.tsx?raw';
 import supportExample from './examples/support.tsx?raw';
@@ -11,7 +11,7 @@ import supportExample from './examples/support.tsx?raw';
 
 ## Когда использовать
 
-Выберите KpiCard, если пользователю нужно быстро оценить один показатель. Для интерактивного просмотра периодов, сравнения нескольких рядов и прогноза используйте [TrendCard](?path=/docs/графики-карточки-trendcard--docs).
+Выберите KpiCard, если пользователю нужно быстро оценить один показатель. Для интерактивного просмотра периодов, сравнения нескольких рядов и прогноза используйте [TrendCard](?path=/docs/графики-карточки-динамика--docs).
 
 ## Ключевые особенности
 
@@ -54,6 +54,12 @@ import supportExample from './examples/support.tsx?raw';
 
 <Controls of={KpiCardStories.Playground} />
 
-Типы компонента описаны в разделе [API](?path=/docs/графики-карточки-kpicard-api--docs).
+Типы компонента описаны в разделе [API](?path=/docs/графики-карточки-показатели-kpi-api--docs).
 
-<Stories includePrimary={false} />
+## Размеры
+
+<Canvas of={KpiCardStories.Sizes} />
+
+## Варианты
+
+<Canvas of={KpiCardStories.Variants} />

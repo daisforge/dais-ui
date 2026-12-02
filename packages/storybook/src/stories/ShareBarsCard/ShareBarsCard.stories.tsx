@@ -85,7 +85,7 @@ const variants: readonly Example[] = [
 ];
 
 const meta: Meta<StoryArgs> = {
-  title: 'Графики/Карточки/ShareBarsCard',
+  title: 'Графики/Карточки/Состав целого/Полосы долей',
   component: ShareBarsCard,
   tags: ['!autodocs'],
   parameters: { controls: { disable: true } },

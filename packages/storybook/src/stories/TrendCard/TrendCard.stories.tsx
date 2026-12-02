@@ -23,9 +23,9 @@ import {
 const variantLabels: Record<TrendCardProps['variant'], string> = {
   pair: 'Сравнение двух рядов',
   ends: 'Подписи у концов линий',
-  forecast: 'Факт, план и прогноз',
-  change: 'Изменение от начала года',
+  forecast: 'Прогноз пунктиром',
   scale: 'Шкала по данным',
+  change: 'Изменение от начала года',
 };
 
 type TrendStoryArgs = Pick<
@@ -50,8 +50,8 @@ const variants: TrendStoryArgs['variant'][] = [
   'pair',
   'ends',
   'forecast',
-  'change',
   'scale',
+  'change',
 ];
 
 function dataControl(labels: Record<string, string>, name = 'Данные') {
@@ -113,7 +113,7 @@ const appearanceArgs = [
 ];
 
 const meta: Meta<TrendStoryArgs & TrendCardProps> = {
-  title: 'Графики/Карточки/TrendCard',
+  title: 'Графики/Карточки/Динамика',
   component: TrendCard,
   tags: ['!autodocs'],
   args: {
@@ -324,31 +324,72 @@ const stateArgs = [
   'scaleMonth',
 ];
 
-export const Playground: Story = {
-  name: 'Песочница',
-  argTypes: selectionControls,
-  parameters: {
-    controls: {
-      include: chartCardControlNames(meta.argTypes, [
-        'variant',
-        'size',
-        ...datasetArgs,
-        ...appearanceArgs,
-        ...stateArgs,
-      ]),
-    },
-    docs: {
-      source: {
-        ...sourceOptions,
-        transform: (_source: string, { args }: { args: TrendStoryArgs }) =>
-          chartCardSource('TrendCard', getCardProps(args)),
+function cardStory(
+  controlArgs: readonly string[],
+  variant?: TrendStoryArgs['variant'],
+): Story {
+  return {
+    ...(variant && { args: { variant } }),
+    parameters: {
+      controls: {
+        include: chartCardControlNames(meta.argTypes, controlArgs),
+      },
+      docs: {
+        source: {
+          ...sourceOptions,
+          transform: (_source: string, { args }: { args: TrendStoryArgs }) =>
+            chartCardSource('TrendCard', getCardProps(args, variant)),
+        },
       },
     },
-  },
-  render: (args) => {
-    const props = getCardProps(args);
-    return <TrendCard {...props} key={props.data.title} />;
-  },
+    render: (args) => {
+      const props = getCardProps(args, variant);
+      return <TrendCard {...props} key={props.data.title} />;
+    },
+  };
+}
+
+const lineArgs = ['size', 'cardRadius', 'curve', 'stroke', 'motion'];
+const calendarLineArgs = [...lineArgs, 'fill', 'glow', 'ticks'];
+
+export const Pair: Story = {
+  name: 'Сравнение двух рядов',
+  ...cardStory(['pairDataset', ...lineArgs, 'glow'], 'pair'),
+};
+
+export const Ends: Story = {
+  name: 'Подписи у концов линий',
+  ...cardStory(['endsDataset', ...lineArgs, 'ticks'], 'ends'),
+};
+
+export const Forecast: Story = {
+  name: 'Прогноз пунктиром',
+  ...cardStory(
+    ['forecastDataset', ...calendarLineArgs, 'forecastMode', 'forecastMonth'],
+    'forecast',
+  ),
+};
+
+export const Scale: Story = {
+  name: 'Шкала по данным',
+  ...cardStory(['scaleDataset', ...calendarLineArgs, 'scaleMonth'], 'scale'),
+};
+
+export const Change: Story = {
+  name: 'Изменение от начала года',
+  ...cardStory(['changeDataset', ...calendarLineArgs, 'changeMonth'], 'change'),
+};
+
+export const Playground: Story = {
+  name: 'Песочница',
+  ...cardStory([
+    'variant',
+    'size',
+    ...datasetArgs,
+    ...appearanceArgs,
+    ...stateArgs,
+  ]),
+  argTypes: selectionControls,
 };
 
 export const Sizes: Story = {

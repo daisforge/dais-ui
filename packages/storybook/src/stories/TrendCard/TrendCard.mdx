@@ -1,4 +1,4 @@
-import { Canvas, Controls, Meta, Source, Stories } from '@storybook/blocks';
+import { Canvas, Controls, Meta, Source } from '@storybook/blocks';
 import * as TrendCardStories from './TrendCard.stories';
 import financeExample from './examples/finance.tsx?raw';
 import supportExample from './examples/support.tsx?raw';
@@ -11,7 +11,7 @@ import supportExample from './examples/support.tsx?raw';
 
 ## Когда использовать
 
-Выберите TrendCard для сравнения временных рядов и изучения отдельных периодов. Для дашборда с текущим значением, компактной историей или долей исполнения плана используйте [KpiCard](?path=/docs/графики-карточки-kpicard--docs).
+Выберите TrendCard для сравнения временных рядов и изучения отдельных периодов. Для дашборда с текущим значением, компактной историей или долей исполнения плана используйте [KpiCard](?path=/docs/графики-карточки-показатели-kpi--docs).
 
 ## Ключевые особенности
 
@@ -54,6 +54,12 @@ import supportExample from './examples/support.tsx?raw';
 
 <Controls of={TrendCardStories.Playground} />
 
-Типы компонента описаны в разделе [API](?path=/docs/графики-карточки-trendcard-api--docs).
+Типы компонента описаны в разделе [API](?path=/docs/графики-карточки-динамика-api--docs).
 
-<Stories includePrimary={false} />
+## Размеры
+
+<Canvas of={TrendCardStories.Sizes} />
+
+## Варианты
+
+<Canvas of={TrendCardStories.Variants} />
