@@ -34,6 +34,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'fs';
 import { join, dirname } from 'path';
 import { execSync } from 'child_process';
 import { fileURLToPath } from 'url';
+import { toId } from '@storybook/csf';
 
 import { copyTypeAsStringSync } from '../storybook/copy-types-as-string.js';
 import { resolveComponent } from './parsers/resolveComponent.js';
@@ -302,8 +303,7 @@ function writeSplitFiles(output, cfg) {
 
 function buildStorybookUrl(title) {
   if (!storybookBaseUrl || !title) return null;
-  const storyId = title.toLowerCase().replace(/\//g, '-').replace(/\s+/g, '-');
-  return `${storybookBaseUrl}/?path=/docs/${storyId}--docs`;
+  return `${storybookBaseUrl}/?path=/docs/${toId(title, 'docs')}`;
 }
 
 // --- Обработка простого компонента (строка в конфиге) ---

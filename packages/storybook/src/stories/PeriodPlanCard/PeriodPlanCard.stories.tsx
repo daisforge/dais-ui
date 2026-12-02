@@ -16,7 +16,7 @@ import { type ReactNode, type RefObject, useId, useRef, useState } from 'react';
 
 const meta: Meta<typeof PeriodPlanCard> = {
   title:
-    'Графики/Аналитические шаблоны/Факт и план/Факт по периодам и общий план',
+    'Графики/Аналитические шаблоны/Факт и план/Факт по периодам и общий план (PeriodPlanCard)',
   component: PeriodPlanCard,
   tags: ['!autodocs'],
 };

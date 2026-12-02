@@ -13,7 +13,7 @@ import { useRef } from 'react';
 import { areaDemoData, type AreaScenario, areaScenarios } from './data';
 
 const meta: Meta<typeof AreaPlanCard> = {
-  title: 'Графики/Аналитические шаблоны/Факт и план/Области',
+  title: 'Графики/Аналитические шаблоны/Факт и план/Области (AreaPlanCard)',
   component: AreaPlanCard,
   tags: ['!autodocs'],
 };
