@@ -7,8 +7,8 @@
   "storybookBaseUrl": "http://df-storybook.sh5.dev-gen1-ds.dddddd.ru",
   "pages": [
     {
-      "title": "Графики/Карточки/DOCS",
-      "mdx": "packages/storybook/src/stories/ChartCards/DOCS.mdx",
+      "title": "Графики/Карточки/Docs",
+      "mdx": "packages/storybook/src/stories/ChartCards/docs.mdx",
       "category": "Графики/Карточки",
       "description": "Обзор карточек для дашборда. Что показывает каждая карточка, какие данные ей нужны и как выбрать вариант для задачи команды."
     },
