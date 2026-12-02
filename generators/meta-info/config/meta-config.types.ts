@@ -73,6 +73,9 @@ export interface SimpleComponentConfig {
    */
   keywords?: string[];
 
+  /** Автономные примеры для потребителя вместо внутреннего кода демонстрационного стенда. */
+  examples?: { file: string; title: string }[];
+
   /**
    * Оверрайд роли экспорта относительно папки (primary/part/internal) —
    * curated wins over heuristic, см. packages/mcp-server/src/indexer/classifyRole.ts

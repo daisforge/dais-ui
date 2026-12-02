@@ -178,6 +178,8 @@ export function getComponent(
       legacy: f.legacy || undefined,
     })),
     dataVersionNotice: index.dataVersionNotice,
-    nextSteps,
+    nextSteps: record.docs
+      ? `${nextSteps}; get_documentation({name}) — Docs, section: api — описание API`
+      : nextSteps,
   };
 }

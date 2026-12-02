@@ -27,7 +27,7 @@ import { buildTypeIndex } from './indexTypes.js';
 import { assertMetaAvailable } from './loadMeta.js';
 import { mergeAtomicCuratedMeta } from './mergeAtomicCuratedMeta.js';
 import { mergeAtomicData } from './mergeAtomicData.js';
-import { getInstallationGuide, mergeMeta } from './mergeMeta.js';
+import { getGuidePages, getInstallationGuide, mergeMeta } from './mergeMeta.js';
 import {
   expandCollectedTypeRefs,
   extractSelectedPublicProps,
@@ -121,6 +121,7 @@ function finalizeExamples(
   record: WorkingComponentRecord,
   usageExamples: ReadonlyMap<string, ExampleRecord[]>,
 ): ExampleRecord[] {
+  if (record.examples?.length) return mapCuratedStories(record.examples);
   const curated = mapCuratedStories(record.curatedStories);
   const usage = usageExamples.get(record.name) ?? [];
   const vendor = finalizeVendorExamples(
@@ -346,20 +347,22 @@ function buildComponentRecords(): WorkingComponentRecord[] {
  * протащит абсолютный путь мимо нас.
  */
 function toPortablePath(value: string): string {
-  if (value.startsWith(`${REPO_ROOT}/`))
-    return value.slice(REPO_ROOT.length + 1);
+  const root = REPO_ROOT.replace(/\\/g, '/');
+  const normalized = value.replace(/\\/g, '/');
+  if (normalized.startsWith(`${root}/`))
+    return normalized.slice(root.length + 1);
   // Зависимости могут лежать и вне корня (симлинки, общий store) — тогда
   // устойчивая часть пути начинается с node_modules.
-  const nm = value.lastIndexOf('/node_modules/');
-  if (nm !== -1) return value.slice(nm + 1);
+  const nm = normalized.lastIndexOf('/node_modules/');
+  if (nm !== -1) return normalized.slice(nm + 1);
   return value;
 }
 
 function relativizePaths<T>(value: T): T {
   if (typeof value === 'string') {
-    return (value.startsWith('/')
+    return (/^(?:\/|[A-Za-z]:[\\/])/.test(value)
       ? toPortablePath(value)
-      : value) as unknown as T;
+      : value.replace(/\r\n/g, '\n')) as unknown as T;
   }
   if (Array.isArray(value)) return value.map(relativizePaths) as unknown as T;
   if (value && typeof value === 'object') {
@@ -419,7 +422,7 @@ function main(): void {
     ) as unknown as Record<string, IndexedComponent>,
     features,
     types,
-    guides: installationGuide ? { installation: installationGuide } : {},
+    guides: { installation: installationGuide, pages: getGuidePages() },
   };
 
   // Диагностика считает по сырому records (до схлопывания одноимённых записей

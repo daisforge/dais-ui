@@ -5,7 +5,11 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 # TrendCard API
 
+Импортируйте `TrendCard`, `trendCardSizes` и типы из `@daisforge/ui`.
+
 ## TrendCardProps
+
+`variant` определяет тип `data`. В `forecast` текущий месяц передаётся в `data.currentMonth`, в `change` и `scale` конец отчётного окна задаётся пропом `currentMonth`.
 
 <TypeSourceViewer
   language="ts"
@@ -14,6 +18,8 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 />
 
 ## TrendCardSize
+
+Массив `trendCardSizes` содержит все три поддерживаемых размера.
 
 <TypeSourceViewer
   language="ts"

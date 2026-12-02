@@ -240,7 +240,10 @@ export interface ComponentIndex {
   components: Record<string, IndexedComponent>;
   features: FeatureRecord[];
   types: Record<string, TypeRecord>;
-  guides: { installation?: InstallationGuide };
+  guides: {
+    installation?: InstallationGuide;
+    pages?: Record<string, PageMeta>;
+  };
 }
 
 export type IndexSource = 'workspace' | 'installed' | 'bundled';
@@ -287,6 +290,8 @@ export interface FeatureMeta {
 }
 
 export interface ComponentMeta {
+  /** Явные, готовые к копированию примеры вместо извлечённых фрагментов JSX. */
+  consumerExamples?: boolean;
   category?: string;
   type?: ComponentType;
   /** Оверрайд эвристики classifyRole для спорных случаев — curated wins over heuristic (см. TASKS.md T11). */

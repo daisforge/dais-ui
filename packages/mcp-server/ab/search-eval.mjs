@@ -70,6 +70,12 @@ const CASES = [
   ['TableCanvas', ['TableCanvas']],
   ['Dropdown', ['Dropdown']],
   ['Box', ['Box']],
+  ['изменение показателя во времени прогноз', ['TrendCard']],
+  ['столбцы с общей целью по периодам', ['PeriodPlanCard']],
+  ['отклонение от темпа годового плана', ['AreaPlanCard']],
+  ['доли категорий кольцом', ['DonutCard']],
+  ['сравнить доли категорий полосами', ['ShareBarsCard']],
+  ['одно число выполнение цели', ['KpiCard']],
 ];
 
 const label = (r) =>

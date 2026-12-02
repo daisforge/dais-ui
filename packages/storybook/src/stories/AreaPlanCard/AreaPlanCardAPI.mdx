@@ -5,7 +5,15 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 # AreaPlanCard API
 
-## Выбор варианта
+Компонент и перечисленные ниже типы доступны из `@daisforge/ui`.
+
+```ts
+import { AreaPlanCard, type AreaPlanCardProps } from '@daisforge/ui';
+```
+
+## AreaPlanCardProps
+
+`variant` определяет тип данных. `size` обязателен для обоих вариантов. Опциональные `appearance`, `cardRadius`, `motion` и `action` настраивают карточку. `wholeDeviation` доступен для `pace`.
 
 <TypeSourceViewer
   language="ts"
@@ -13,7 +21,9 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="AreaPlanCardProps"
 />
 
-## Темп годового плана
+## PaceAreaData
+
+Годовой план и фактические значения по месяцам.
 
 <TypeSourceViewer
   language="ts"
@@ -21,10 +31,32 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="PaceAreaData"
 />
 
-## План по месяцам
+## GapAreaData
+
+Факт и план по месяцам. Для отсутствующего факта или плана передайте `null`.
 
 <TypeSourceViewer
   language="ts"
   filePath="packages/ui-kit/src/components/AreaPlanCard/model.ts"
   typeName="GapAreaData"
+/>
+
+## AreaSize
+
+Поддерживаются размеры `s`, `m` и `l`.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/AreaPlanCard/types.ts"
+  typeName="AreaSize"
+/>
+
+## AreaAppearance
+
+По умолчанию линия плавная, её толщина равна 2 px, непрозрачность области равна 0,5, интенсивность свечения равна 0,35. В `appearance` достаточно указать поля, которые нужно изменить.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/AreaPlanCard/types.ts"
+  typeName="AreaAppearance"
 />

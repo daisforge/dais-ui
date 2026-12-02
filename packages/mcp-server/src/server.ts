@@ -16,6 +16,7 @@ import { toToolResult } from './toolResponse.js';
 import { getComponent } from './tools/getComponent.js';
 import { getComponentExamples } from './tools/getComponentExamples.js';
 import { getComponentProps } from './tools/getComponentProps.js';
+import { getDocumentation } from './tools/getDocumentation.js';
 import { getFeature } from './tools/getFeature.js';
 import { getFeatureExamples } from './tools/getFeatureExamples.js';
 import { getInstallationGuide } from './tools/getInstallationGuide.js';
@@ -93,6 +94,19 @@ function main(): void {
       offset: z.number().int().nonnegative().optional(),
     },
     listComponents,
+  );
+
+  registerJsonTool(
+    server,
+    index,
+    'get_documentation',
+    'Документация Storybook. Без name перечисляет общие руководства, в том числе по выбору карточки графика. Передайте название руководства или компонента. Для описания API компонента укажите section: api. Продолжение доступно по nextOffset.',
+    {
+      name: z.string().optional(),
+      section: z.enum(['docs', 'api']).optional(),
+      offset: z.number().int().nonnegative().optional(),
+    },
+    getDocumentation,
   );
 
   registerJsonTool(

@@ -75,7 +75,7 @@ export const areaDemoData = {
 export type AreaScenario = keyof typeof areaDemoData;
 
 export const areaScenarios = [
-  ['ok', 'Успеваем'],
-  ['lag', 'Отстаём'],
+  ['ok', 'Финансы · опережение'],
+  ['lag', 'Финансы · отставание'],
   ['support', 'Обращения поддержки'],
 ] as const satisfies readonly (readonly [AreaScenario, string])[];

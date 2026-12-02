@@ -37,6 +37,9 @@ export function mergeMeta(
   const meta = loadMetaJson();
   const componentMeta = meta?.components?.[record.name];
   if (!componentMeta) return record;
+  const exampleKey = componentMeta.consumerExamples
+    ? 'examples'
+    : 'curatedStories';
 
   return {
     ...record,
@@ -54,7 +57,7 @@ export function mergeMeta(
     ...(componentMeta.docs ? { docs: componentMeta.docs } : {}),
     ...(componentMeta.apiDocs ? { apiDocs: componentMeta.apiDocs } : {}),
     ...(componentMeta.stories?.length
-      ? { curatedStories: componentMeta.stories }
+      ? { [exampleKey]: componentMeta.stories }
       : {}),
     ...(detectLegacy(componentMeta) ? { legacy: true as const } : {}),
     ...(componentMeta.supersededBy
@@ -81,4 +84,12 @@ export function getInstallationGuide(): InstallationGuide | undefined {
     description: page.description,
     docs: stripStyleBlocks(page.docs),
   };
+}
+
+/** Самостоятельные руководства Storybook, кроме уже включённой инструкции установки. */
+export function getGuidePages() {
+  const pages = Object.entries(loadMetaJson()?.pages ?? {}).filter(
+    ([name]) => name !== INSTALLATION_PAGE_TITLE,
+  );
+  return Object.fromEntries(pages);
 }

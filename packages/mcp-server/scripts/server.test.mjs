@@ -8,9 +8,37 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 
 import { toToolResult } from '../dist/toolResponse.js';
+import { getDocumentation } from '../dist/tools/getDocumentation.js';
 import { ToolError } from '../dist/types.js';
 
 const client = new Client({ name: 'mcp-regression', version: '1.0.0' });
+
+test('руководства, Docs и API читаются отдельно, длинная страница восстанавливается по offset', () => {
+  const text = 'А'.repeat(8003);
+  const index = {
+    guides: { pages: { Выбор: { docs: text } } },
+    components: {
+      Example: { name: 'Example', docs: 'Данные', apiDocs: 'Поля' },
+    },
+  };
+  assert.deepEqual(getDocumentation(index).pages, ['Выбор']);
+  const first = getDocumentation(index, { name: 'Выбор' });
+  const rest = getDocumentation(index, {
+    name: 'Выбор',
+    offset: first.nextOffset,
+  });
+  assert.equal(first.text + rest.text, text);
+  assert.equal(rest.nextOffset, undefined);
+  assert.equal(getDocumentation(index, { name: 'Example' }).text, 'Данные');
+  assert.equal(
+    getDocumentation(index, { name: 'Example', section: 'api' }).text,
+    'Поля',
+  );
+  assert.ok(
+    getDocumentation(index, { name: 'Выбор', section: 'api' }) instanceof
+      ToolError,
+  );
+});
 const transport = new StdioClientTransport({
   command: process.execPath,
   args: [fileURLToPath(new URL('../dist/server.js', import.meta.url))],
@@ -40,6 +68,7 @@ test('все объявленные инструменты возвращают 
     get_component: { name: 'TableCanvas' },
     get_component_props: { name: 'Canvas', part: 'Text' },
     get_component_examples: { name: 'Button' },
+    get_documentation: {},
     get_type: { name: 'DropdownItemOption' },
     list_features: { component: 'TableCanvas' },
     get_feature: { component: 'TableCanvas', feature: 'Editing' },

@@ -8,33 +8,42 @@
  */
 
 import { readFileSync } from 'fs';
+import { dirname, resolve } from 'path';
 
 import { getStrWithReplacedNewLineSymbols } from '../../helpers.js';
 
 export function parseMdx(filePath, typesMap, argTypesMapping) {
   let content = readFileSync(filePath, 'utf8');
   content = getStrWithReplacedNewLineSymbols(content);
-
+  const sources = new Map(
+    Array.from(
+      content.matchAll(
+        /^import (\w+) from ['"](\.\/[^'"]+\.tsx)\?raw['"];?\s*$/gm,
+      ),
+      ([, name, file]) => [name, resolve(dirname(filePath), file)],
+    ),
+  );
   // убираем import-строки (однострочные и многострочные)
-  content = content.replace(
-    /^import\s[\s\S]*?from\s+['"][^'"]+['"];?\s*$/gm,
-    ''
-  );
-  content = content.replace(
-    /^import\s*\{[\s\S]*?\}\s*from\s*['"][^'"]+['"];?\s*$/gm,
-    ''
-  );
+  // Импорты внутри примеров Markdown должны остаться в коде потребителя.
+  content = content
+    .split(/(^```[^\n]*\n[\s\S]*?^```[ \t]*$)/gm)
+    .map((part, i) =>
+      i % 2
+        ? part
+        : part.replace(/^import\s[\s\S]*?from\s+['"][^'"]+['"];?\s*$/gm, ''),
+    )
+    .join('');
 
   content = content.replace(/<Meta[\s\S]*?\/>/g, '');
-  content = content.replace(/<Stories\s*\/>/g, '');
+  content = content.replace(/<(?:Stories|Canvas|Controls)\b[^>]*\/>/g, '');
   content = content.replace(/<Title>([\s\S]*?)<\/Title>/g, '# $1');
   content = content.replace(
     /<(?:IconGallery|IconItem|IconSvgSprite)[^>]*\/>/g,
-    ''
+    '',
   );
   content = content.replace(
     /<(?:IconGallery|IconItem)[^>]*>[\s\S]*?<\/(?:IconGallery|IconItem)>/g,
-    ''
+    '',
   );
 
   // подставляем типы вместо TypeSourceViewer
@@ -47,7 +56,7 @@ export function parseMdx(filePath, typesMap, argTypesMapping) {
         return `\n\`\`\`typescript\n${typeSource}\n\`\`\`\n`;
       }
       return `\n<!-- TypeSourceViewer: ${tn} из ${fp} (не найден в types.string.json) -->\n`;
-    }
+    },
   );
 
   // обратный порядок атрибутов
@@ -60,7 +69,7 @@ export function parseMdx(filePath, typesMap, argTypesMapping) {
         return `\n\`\`\`typescript\n${typeSource}\n\`\`\`\n`;
       }
       return `\n<!-- TypeSourceViewer: ${tn} из ${fp} (не найден в types.string.json) -->\n`;
-    }
+    },
   );
 
   // подставляем типы вместо CustomArgTypes
@@ -78,11 +87,24 @@ export function parseMdx(filePath, typesMap, argTypesMapping) {
           return `\n<!-- CustomArgTypes: ${compName} -> ${mapping.typeName} (не найден в types.string.json) -->\n`;
         }
         return `\n<!-- CustomArgTypes: ${compName} (нет маппинга в конфиге) -->\n`;
-      }
+      },
     );
   }
 
   // убираем лишние пустые строки
+  content = content.replace(
+    /<Source\b[^>]*\bcode=\{(\w+)\}[^>]*\/>/g,
+    (tag, name) =>
+      sources.has(name)
+        ? [
+            '',
+            '```tsx',
+            readFileSync(sources.get(name), 'utf8').trim(),
+            '```',
+            '',
+          ].join('\n')
+        : tag,
+  );
   content = content.replace(/\n{3,}/g, '\n\n');
   content = content.trim();
 
@@ -93,7 +115,7 @@ export function extractTitleFromMdx(filePath) {
   try {
     const content = readFileSync(filePath, 'utf8');
     const match = content.match(
-      /<Meta\s[^>]*?title=["']([^"']+)["'][^>]*?\/?>/
+      /<Meta\s[^>]*?title=["']([^"']+)["'][^>]*?\/?>/,
     );
     return match ? match[1] : null;
   } catch {

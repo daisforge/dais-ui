@@ -1,269 +1,94 @@
-import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
+import { chartCardControlNames } from '@df-storybook/utils/chartCardControls';
+import { chartCardElement } from '@df-storybook/utils/chartCardSource';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react';
-import { KpiCard, type KpiCardProps } from '@ui-kit/components/KpiCard';
-import { useId, useRef } from 'react';
+import {
+  KpiCard,
+  type KpiCardProps,
+  type KpiSize,
+} from '@ui-kit/components/KpiCard';
+import { useId, useRef, useState } from 'react';
 
-type KpiKind = 'number' | 'delta' | 'spark' | 'progress';
+import { getKpiDemos, type KpiKind } from './demo-data';
 
-function getKpiDemos(kind: KpiKind) {
-  const months = [
-    'янв',
-    'фев',
-    'мар',
-    'апр',
-    'май',
-    'июн',
-    'июл',
-    'авг',
-    'сен',
-    'окт',
-    'ноя',
-  ];
-  const expenses = [61, 60, 62, 59, 58, 57, 56, 57, 55, 55, 52];
-  const supportRequests = [78, 82, 81, 87, 85, 89, 87, 91, 94, 89, 96];
-
-  // Демонстрация рассчитывает темп на дату отчёта, чтобы он не менялся день ото дня.
-  const reportDate = Date.parse('2026-11-25');
-  const kpiLinearPace = (start: string, end: string) =>
-    (reportDate - Date.parse(start)) / (Date.parse(end) - Date.parse(start));
-
-  // Родственные показатели используют одно семейство цветов. Расходы окрашиваются по смыслу изменения.
-  const original: Record<KpiKind, KpiCardProps> = {
-    number: {
-      title: 'Плановая численность',
-      subtitle: 'на 01.01.2027',
-      value: 1318,
-      unit: 'ПШЕ',
-      note: '14 подразделений',
-      accent: 'orchid',
-      period: 'Месяц',
-    },
-    delta: {
-      title: 'Финансовый эффект',
-      subtitle: 'Заявка, план 2026',
-      value: 740,
-      unit: 'млн ₽',
-      compare: { base: 650, label: 'к БП 2026' },
-      better: 'up',
-      accent: 'blue',
-      period: 'Месяц',
-    },
-    spark: {
-      title: 'Расходы на ИТ',
-      subtitle: 'Ноябрь 2026',
-      value: 52,
-      unit: 'млн ₽',
-      compare: { base: 55, label: 'к октябрю' },
-      better: 'down',
-      series: expenses.map((value, index) => ({
-        label: months[index] ?? '',
-        value,
-      })),
-      accent: 'malachite',
-      toneColor: true,
-      period: 'Месяц',
-    },
-    progress: {
-      title: 'Подтверждённый эффект',
-      subtitle: 'Заявка, план 2026',
-      value: 650,
-      unit: 'млн ₽',
-      plan: 700,
-      expected: kpiLinearPace('2026-01-01', '2026-12-31'),
-      accent: 'electric-blue',
-      period: 'Месяц',
-    },
-  };
-
-  const alternate: Record<KpiKind, KpiCardProps> = {
-    number: {
-      title: 'Доля автоответов',
-      subtitle: 'Ноябрь 2026',
-      value: 78.4,
-      unit: '%',
-      digits: 1,
-      note: 'По обращениям в поддержку',
-      accent: 'orchid',
-      period: 'Месяц',
-    },
-    delta: {
-      title: 'Доступность сервисов',
-      subtitle: 'Ноябрь 2026',
-      value: 99.3,
-      unit: '%',
-      digits: 1,
-      compare: { base: 99.8, label: 'к октябрю' },
-      better: 'up',
-      accent: 'blue',
-      period: 'Месяц',
-    },
-    spark: {
-      title: 'Заявки в поддержку',
-      subtitle: 'Ноябрь 2026',
-      value: 96,
-      unit: 'шт.',
-      compare: { base: 89, label: 'к октябрю' },
-      better: 'down',
-      series: supportRequests.map((value, index) => ({
-        label: months[index] ?? '',
-        value,
-      })),
-      accent: 'malachite',
-      toneColor: true,
-      period: 'Месяц',
-    },
-    progress: {
-      title: 'Обновление терминалов',
-      subtitle: 'План на IV квартал',
-      value: 164,
-      plan: 400,
-      expected: kpiLinearPace('2026-10-01', '2026-12-31'),
-      accent: 'electric-blue',
-      period: 'Квартал',
-    },
-  };
-  return { original: original[kind], alternate: alternate[kind] };
-}
+const variants: KpiKind[] = ['number', 'delta', 'spark', 'progress'];
+const sizes: KpiSize[] = ['xs', 's'];
+const variantLabels: Record<KpiKind, string> = {
+  number: 'Одно число',
+  delta: 'Сравнение с базой',
+  spark: 'Мини-график',
+  progress: 'Выполнение плана',
+};
 
 type KpiStoryArgs = Pick<
   KpiCardProps,
-  'cardRadius' | 'glow' | 'pointGlow' | 'fill' | 'noChart' | 'sparkShape'
+  | 'size'
+  | 'cardRadius'
+  | 'glow'
+  | 'buttonGlow'
+  | 'pointGlow'
+  | 'fill'
+  | 'sparkShape'
+  | 'motion'
+  | 'accent'
+  | 'toneColor'
+  | 'better'
+  | 'width'
+  | 'plan'
+  | 'expected'
 > & {
-  dataset?: 'original' | 'alternate';
-  showExpected?: boolean;
+  variant: KpiKind;
+  dataset: 'original' | 'alternate';
+  numberLayout?: 'plain' | 'big';
+  comparisonLayout?: 'plain' | 'bars' | 'delta';
+  valueOverride?: number;
+  showValue: boolean;
+  showExpected: boolean;
+  openDetails: boolean;
+  openPeriod: boolean;
 };
+
+type Story = StoryObj<KpiStoryArgs>;
 
 const meta: Meta<KpiStoryArgs & KpiCardProps> = {
   title: 'Графики/Карточки/KpiCard',
   component: KpiCard,
   tags: ['!autodocs'],
-  parameters: {
-    controls: {
-      include: [
-        'dataset',
-        'cardRadius',
-        'glow',
-        'noChart',
-        'sparkShape',
-        'fill',
-        'pointGlow',
-        'showExpected',
-      ],
-    },
-  },
   args: {
+    variant: 'number',
     dataset: 'original',
-    cardRadius: 20,
-    glow: 0.35,
+    size: 's',
+    numberLayout: 'plain',
+    comparisonLayout: 'plain',
+    sparkShape: 'line',
+    showValue: true,
+    showExpected: true,
+    openDetails: true,
+    openPeriod: false,
   },
   argTypes: {
-    cardRadius: {
-      name: 'Скругление карточки, px',
-      control: { type: 'range', min: 8, max: 28, step: 1 },
+    variant: {
+      name: 'Вариант',
+      options: variants,
+      control: { type: 'select', labels: variantLabels },
     },
-    glow: {
-      name: 'Свечение',
-      control: { type: 'range', min: 0, max: 1, step: 0.05 },
+    dataset: {
+      name: 'Данные',
+      options: ['original', 'alternate'],
+      control: {
+        type: 'inline-radio',
+        labels: {
+          original: 'Финансы и численность',
+          alternate: 'ИТ и поддержка',
+        },
+      },
     },
-  },
-};
-
-export default meta;
-
-type Story = StoryObj<KpiStoryArgs>;
-
-function StoryCards({
-  kind,
-  dataset = 'original',
-  showExpected = true,
-  ...appearance
-}: KpiStoryArgs & { kind: KpiKind }) {
-  const { expected, ...demo } = getKpiDemos(kind)[dataset];
-  const report = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-  const onOpen = () => report.current?.showModal();
-  const props = {
-    ...demo,
-    ...appearance,
-    expected: showExpected ? expected : undefined,
-    onOpen,
-  };
-
-  return (
-    <>
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: 10,
-          alignItems: 'start',
-        }}
-      >
-        <KpiCard {...props} size="xs" />
-        <KpiCard {...props} size="s" />
-      </div>
-      <dialog ref={report} aria-labelledby={titleId}>
-        <h2 id={titleId}>{demo.title}</h2>
-        <p>{demo.subtitle}</p>
-        <p>
-          {demo.value} {demo.unit}
-        </p>
-        <button type="button" onClick={() => report.current?.close()}>
-          Закрыть отчёт
-        </button>
-      </dialog>
-    </>
-  );
-}
-
-// Генератор метаданных читает вызовы getFuncAsString без завершающей запятой.
-// prettier-ignore
-const exampleCode = `import { KpiCard, type KpiCardProps } from '@daisforge/ui';
-import { useId, useRef } from 'react';
-
-type KpiKind = 'number' | 'delta' | 'spark' | 'progress';
-type KpiStoryArgs = Pick<KpiCardProps, 'cardRadius' | 'glow' | 'pointGlow' | 'fill' | 'noChart' | 'sparkShape'> & {
-  dataset?: 'original' | 'alternate';
-  showExpected?: boolean;
-};
-
-${getFuncAsString(
-  'packages/storybook/src/stories/KpiCard/KpiCard.stories.tsx',
-  'getKpiDemos'
-)}
-
-${getFuncAsString(
-  'packages/storybook/src/stories/KpiCard/KpiCard.stories.tsx',
-  'StoryCards'
-)}
-
-<StoryCards kind="number" dataset="original" />;
-<StoryCards kind="delta" dataset="original" noChart="bars" />;
-<StoryCards kind="spark" dataset="original" sparkShape="line" />;
-<StoryCards kind="progress" dataset="original" showExpected />;
-`;
-
-function datasetOptions(kind: KpiKind) {
-  const { original, alternate } = getKpiDemos(kind);
-
-  return {
-    name: 'Данные',
-    options: ['original', 'alternate'],
-    control: {
-      type: 'inline-radio',
-      labels: { original: original.title, alternate: alternate.title },
+    size: {
+      name: 'Размер',
+      options: sizes,
+      control: { type: 'inline-radio', labels: { xs: 'XS', s: 'S' } },
     },
-  } as const;
-}
-
-export const Number: Story = {
-  name: 'Одно число',
-  ...storySourceDoc({ code: exampleCode }),
-  args: { noChart: 'plain' },
-  argTypes: {
-    dataset: datasetOptions('number'),
-    noChart: {
+    numberLayout: {
       name: 'Число в S',
       options: ['plain', 'big'],
       control: {
@@ -271,38 +96,18 @@ export const Number: Story = {
         labels: { plain: 'Обычное', big: 'Крупное' },
       },
     },
-  },
-  render: (args) => <StoryCards {...args} kind="number" />,
-};
-
-export const Delta: Story = {
-  name: 'Изменение показателя',
-  ...storySourceDoc({ code: exampleCode }),
-  args: { noChart: 'plain' },
-  argTypes: {
-    dataset: datasetOptions('delta'),
-    noChart: {
+    comparisonLayout: {
       name: 'Сравнение в S',
       options: ['plain', 'bars', 'delta'],
       control: {
         type: 'inline-radio',
         labels: {
           plain: 'Изменение в подписи',
-          bars: 'Было и стало',
-          delta: 'Изменение крупно',
+          bars: 'Две полосы',
+          delta: 'Крупная разница',
         },
       },
     },
-  },
-  render: (args) => <StoryCards {...args} kind="delta" />,
-};
-
-export const Spark: Story = {
-  name: 'Показатель с мини-графиком',
-  ...storySourceDoc({ code: exampleCode }),
-  args: { fill: 0.15, pointGlow: 0.15, sparkShape: 'line' },
-  argTypes: {
-    dataset: datasetOptions('spark'),
     sparkShape: {
       name: 'Мини-график в XS',
       options: ['line', 'dots', 'columns'],
@@ -311,25 +116,395 @@ export const Spark: Story = {
         labels: { line: 'Линия', dots: 'Точки', columns: 'Столбики' },
       },
     },
-    fill: {
-      name: 'Заливка под линией',
-      control: { type: 'range', min: 0, max: 0.8, step: 0.05 },
+    better: {
+      name: 'Благоприятное изменение',
+      options: ['up', 'down'],
+      control: {
+        type: 'inline-radio',
+        labels: { up: 'Рост', down: 'Снижение' },
+      },
+    },
+    showValue: { name: 'Есть значение', control: 'boolean' },
+    valueOverride: {
+      name: 'Значение показателя',
+      description: 'Пустое поле оставляет значение из выбранного набора.',
+      control: 'number',
+      if: { arg: 'showValue', truthy: true },
+    },
+    plan: {
+      name: 'Плановое значение',
+      description: 'Пустое поле оставляет план из выбранного набора.',
+      control: { type: 'number', min: 1 },
+    },
+    showExpected: { name: 'Отметка планового темпа', control: 'boolean' },
+    expected: {
+      name: 'Плановый темп',
+      description:
+        'Доля плана на отчётную дату от 0 до 1. Учитывается, когда включена отметка планового темпа. Пустое поле оставляет долю из выбранного набора.',
+      control: { type: 'number', min: 0, max: 1, step: 0.01 },
+    },
+    width: {
+      name: 'Ширина, px',
+      control: { type: 'range', min: 220, max: 400, step: 10 },
+    },
+    cardRadius: {
+      name: 'Скругление, px',
+      control: { type: 'range', min: 0, max: 32, step: 1 },
+    },
+    accent: {
+      name: 'Акцент',
+      options: [
+        'blue',
+        'electric-blue',
+        'malachite',
+        'arctic',
+        'green',
+        'spring',
+        'yellow',
+        'orange',
+        'red',
+        'pink',
+        'fuchsia',
+        'orchid',
+        'gray',
+      ],
+      control: 'select',
+    },
+    toneColor: { name: 'Акцент по результату', control: 'boolean' },
+    glow: {
+      name: 'Свечение карточки',
+      control: { type: 'range', min: 0, max: 1, step: 0.05 },
+    },
+    buttonGlow: {
+      name: 'Свечение кнопки в S',
+      control: { type: 'range', min: 0, max: 1, step: 0.05 },
     },
     pointGlow: {
       name: 'Свечение точки в S',
       control: { type: 'range', min: 0, max: 1, step: 0.05 },
     },
+    fill: {
+      name: 'Заливка под линией',
+      control: { type: 'range', min: 0, max: 1, step: 0.05 },
+    },
+    motion: { name: 'Анимация', control: 'boolean' },
+    openDetails: { name: 'Действие «Подробнее»', control: 'boolean' },
+    openPeriod: {
+      name: 'Действие при нажатии на период в S',
+      control: 'boolean',
+    },
   },
-  render: (args) => <StoryCards {...args} kind="spark" />,
 };
 
-export const Progress: Story = {
-  name: 'Выполнение плана',
-  ...storySourceDoc({ code: exampleCode }),
-  args: { showExpected: true },
-  argTypes: {
-    dataset: datasetOptions('progress'),
-    showExpected: { name: 'Отметка планового темпа', control: 'boolean' },
+export default meta;
+
+function getCardProps(
+  args: KpiStoryArgs,
+  variant = args.variant,
+): KpiCardProps {
+  const demo = getKpiDemos(variant)[args.dataset];
+  const {
+    size,
+    cardRadius,
+    width,
+    glow,
+    buttonGlow,
+    pointGlow,
+    fill,
+    sparkShape,
+    accent,
+    toneColor,
+    motion,
+  } = args;
+  const props: KpiCardProps = {
+    ...demo,
+    size,
+    value: args.showValue ? args.valueOverride ?? demo.value : null,
+    cardRadius,
+    width,
+    glow,
+    buttonGlow,
+    accent: accent ?? demo.accent,
+    toneColor: toneColor ?? demo.toneColor,
+    motion,
+  };
+
+  switch (variant) {
+    case 'delta':
+      return {
+        ...props,
+        noChart: args.comparisonLayout,
+        better: args.better ?? demo.better,
+      };
+    case 'spark':
+      return {
+        ...props,
+        sparkShape,
+        fill,
+        pointGlow,
+      };
+    case 'progress':
+      return {
+        ...props,
+        plan: args.plan ?? demo.plan,
+        expected: args.showExpected
+          ? args.expected ?? demo.expected
+          : undefined,
+      };
+    default:
+      return { ...props, noChart: args.numberLayout };
+  }
+}
+
+function getSizes(args: KpiStoryArgs) {
+  return sizes.map((size) => getCardProps({ ...args, size }));
+}
+
+function getVariants(args: KpiStoryArgs) {
+  return variants.map((variant) => getCardProps(args, variant));
+}
+
+type KpiStoryActions = Pick<KpiStoryArgs, 'openDetails' | 'openPeriod'>;
+
+function reportDescription({ subtitle, value, unit }: KpiCardProps) {
+  const valueLabel =
+    value == null
+      ? 'Нет данных'
+      : [String(value), unit].filter(Boolean).join(' ');
+  return [subtitle, valueLabel].filter(Boolean).join(' · ');
+}
+
+function getSource(
+  cards: KpiCardProps[],
+  { openDetails, openPeriod }: KpiStoryActions,
+) {
+  const hasActions =
+    openDetails || (openPeriod && cards.some((card) => card.size === 's'));
+  const elements = cards.map((props) => {
+    const expressions: Record<string, string> = {};
+    if (openDetails) {
+      expressions.onOpen = `() => openReport(${JSON.stringify(
+        props.title,
+      )}, ${JSON.stringify(reportDescription(props))})`;
+    }
+    if (openPeriod && props.size === 's') {
+      expressions.onPeriodClick = `() => openReport(${JSON.stringify(
+        props.title,
+      )}, ${JSON.stringify(props.period ?? '')})`;
+    }
+    return chartCardElement('KpiCard', props, expressions);
+  });
+  const body = elements.join('\n').replace(/^/gm, '      ');
+  return [
+    "import { KpiCard } from '@daisforge/ui';",
+    ...(hasActions ? ["import { useId, useRef, useState } from 'react';"] : []),
+    '',
+    'export function Example() {',
+    ...(hasActions
+      ? [
+          '  const dialog = useRef<HTMLDialogElement>(null);',
+          '  const titleId = useId();',
+          '  const [report, setReport] = useState({ title: "", description: "" });',
+          '',
+          '  function openReport(title: string, description: string) {',
+          '    setReport({ title, description });',
+          '    dialog.current?.showModal();',
+          '  }',
+          '',
+        ]
+      : []),
+    '  return (',
+    '    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 10 }}>',
+    body,
+    ...(hasActions
+      ? [
+          '      <dialog ref={dialog} aria-labelledby={titleId}>',
+          '        <h2 id={titleId}>{report.title}</h2>',
+          '        <p>{report.description}</p>',
+          '        <form method="dialog"><button type="submit">Закрыть отчёт</button></form>',
+          '      </dialog>',
+        ]
+      : []),
+    '    </div>',
+    '  );',
+    '}',
+  ].join('\n');
+}
+
+function KpiGallery({
+  cards,
+  openDetails,
+  openPeriod,
+  labels,
+}: KpiStoryActions & { cards: KpiCardProps[]; labels?: string[] }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const [report, setReport] = useState({ title: '', description: '' });
+
+  function openReport(title: string, description: string) {
+    setReport({ title, description });
+    dialog.current?.showModal();
+  }
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'flex-start',
+        gap: 10,
+      }}
+    >
+      {cards.map((props, index) => (
+        <div key={props.title + props.size} style={{ maxWidth: '100%' }}>
+          {labels?.[index] && <p>{labels[index]}</p>}
+          <KpiCard
+            {...props}
+            onOpen={
+              openDetails
+                ? () => openReport(props.title, reportDescription(props))
+                : undefined
+            }
+            onPeriodClick={
+              openPeriod && props.size === 's'
+                ? () => openReport(props.title, props.period ?? '')
+                : undefined
+            }
+          />
+        </div>
+      ))}
+      <dialog ref={dialog} aria-labelledby={titleId}>
+        <h2 id={titleId}>{report.title}</h2>
+        <p>{report.description}</p>
+        <form method="dialog">
+          <button type="submit">Закрыть отчёт</button>
+        </form>
+      </dialog>
+    </div>
+  );
+}
+
+function forVariant(key: keyof KpiStoryArgs, variant: KpiKind) {
+  return {
+    ...meta.argTypes?.[key],
+    if: { arg: 'variant', eq: variant },
+  };
+}
+
+const selectionControls = {
+  numberLayout: forVariant('numberLayout', 'number'),
+  comparisonLayout: forVariant('comparisonLayout', 'delta'),
+  sparkShape: forVariant('sparkShape', 'spark'),
+  fill: forVariant('fill', 'spark'),
+  pointGlow: forVariant('pointGlow', 'spark'),
+  better: forVariant('better', 'delta'),
+  plan: forVariant('plan', 'progress'),
+  showExpected: forVariant('showExpected', 'progress'),
+  expected: forVariant('expected', 'progress'),
+};
+
+const sourceOptions = storySourceDoc({ type: 'dynamic' }, 'lastLevel');
+const visualArgs = [
+  'width',
+  'cardRadius',
+  'accent',
+  'toneColor',
+  'glow',
+  'buttonGlow',
+  'motion',
+];
+const layoutArgs = [
+  'numberLayout',
+  'comparisonLayout',
+  'sparkShape',
+  'fill',
+  'pointGlow',
+];
+const actionArgs = ['openDetails', 'openPeriod'];
+
+export const Playground: Story = {
+  name: 'Песочница',
+  argTypes: selectionControls,
+  parameters: {
+    controls: {
+      include: chartCardControlNames(meta.argTypes, [
+        'variant',
+        'dataset',
+        'size',
+        ...visualArgs,
+        ...layoutArgs,
+        'showValue',
+        'valueOverride',
+        'better',
+        'plan',
+        'showExpected',
+        'expected',
+        ...actionArgs,
+      ]),
+    },
+    docs: {
+      source: {
+        ...sourceOptions,
+        transform: (_source: string, { args }: { args: KpiStoryArgs }) =>
+          getSource([getCardProps(args)], args),
+      },
+    },
   },
-  render: (args) => <StoryCards {...args} kind="progress" />,
+  render: (args) => <KpiGallery {...args} cards={[getCardProps(args)]} />,
+};
+
+export const Sizes: Story = {
+  name: 'Размеры',
+  argTypes: selectionControls,
+  parameters: {
+    controls: {
+      include: chartCardControlNames(meta.argTypes, [
+        'variant',
+        'dataset',
+        ...layoutArgs,
+        ...actionArgs,
+      ]),
+    },
+    docs: {
+      source: {
+        ...sourceOptions,
+        transform: (_source: string, { args }: { args: KpiStoryArgs }) =>
+          getSource(getSizes(args), args),
+      },
+    },
+  },
+  render: (args) => (
+    <KpiGallery {...args} cards={getSizes(args)} labels={['XS', 'S']} />
+  ),
+};
+
+export const Variants: Story = {
+  name: 'Варианты',
+  parameters: {
+    controls: {
+      include: chartCardControlNames(meta.argTypes, [
+        'dataset',
+        'size',
+        ...layoutArgs,
+        'plan',
+        'showExpected',
+        'expected',
+        ...actionArgs,
+      ]),
+    },
+    docs: {
+      source: {
+        ...sourceOptions,
+        transform: (_source: string, { args }: { args: KpiStoryArgs }) =>
+          getSource(getVariants(args), args),
+      },
+    },
+  },
+  render: (args) => (
+    <KpiGallery
+      {...args}
+      cards={getVariants(args)}
+      labels={variants.map((variant) => variantLabels[variant])}
+    />
+  ),
 };

@@ -5,7 +5,15 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 # PeriodPlanCard API
 
+Компонент, перечисленные ниже типы, `periodPlanSizes` и `initialPeriodPlanAppearance` доступны из `@daisforge/ui`.
+
+```ts
+import { PeriodPlanCard, type PeriodPlanCardProps } from '@daisforge/ui';
+```
+
 ## PeriodPlanCardProps
+
+`data` и `size` обязательны. Для управляемого выбора передайте `selectedPeriodId` и обработчик `onSelectedPeriodChange`.
 
 <TypeSourceViewer
   language="ts"
@@ -15,6 +23,8 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 ## PeriodPlanData
 
+Заголовок, единица измерения, единый план и упорядоченный список периодов.
+
 <TypeSourceViewer
   language="ts"
   filePath="packages/ui-kit/src/components/PeriodPlanCard/types.ts"
@@ -22,6 +32,8 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 />
 
 ## PeriodPlanPeriod
+
+Категория графика с уникальным идентификатором. Фактическое значение может быть числом или `null`.
 
 <TypeSourceViewer
   language="ts"
@@ -51,6 +63,8 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 ## PeriodPlanHeaderSelect
 
+Управляемый переключатель диапазона. В обработчике обновите данные и значение переключателя.
+
 <TypeSourceViewer
   language="ts"
   filePath="packages/ui-kit/src/components/PeriodPlanCard/types.ts"
@@ -58,6 +72,8 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 />
 
 ## PeriodPlanAction
+
+Доступное имя и обработчик кнопки действия.
 
 <TypeSourceViewer
   language="ts"

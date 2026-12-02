@@ -1,80 +1,154 @@
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { ArgTypes, Meta, StoryContext, StoryObj } from '@storybook/react';
 import { DonutCard, type DonutCardProps } from '@ui-kit/components/DonutCard';
 
 import {
+  compositionArgTypes,
   type CompositionScenario,
   expenses,
+  support,
   useCompositionPeriod,
 } from './compositionData';
+import {
+  type CompositionExample,
+  CompositionShowcase,
+} from './CompositionShowcase';
+import {
+  compositionPlaygroundSource,
+  compositionShowcaseSource,
+} from './compositionSource';
 
-type StoryArgs = DonutCardProps & { scenario?: CompositionScenario };
+type StoryArgs = DonutCardProps & {
+  scenario?: CompositionScenario;
+  periodSelect?: boolean;
+};
 
-function DonutExample({ scenario = 'expenses', ...args }: StoryArgs) {
-  const period = useCompositionPeriod(scenario);
-  return <DonutCard {...args} {...period} />;
+function getPlaygroundProps({
+  scenario = 'expenses',
+  periodSelect = true,
+  size,
+  layout,
+  digits,
+  maxParts,
+  cardRadius,
+}: StoryArgs) {
+  return {
+    scenario,
+    periodSelect,
+    props: { size, layout, digits, maxParts, cardRadius },
+  };
 }
+
+function DonutPlayground(args: StoryArgs) {
+  const { scenario, periodSelect, props } = getPlaygroundProps(args);
+  const { data, headerSelect } = useCompositionPeriod(scenario, periodSelect);
+  return (
+    <DonutCard
+      {...props}
+      data={data}
+      headerSelect={periodSelect ? headerSelect : undefined}
+    />
+  );
+}
+
+type Example = CompositionExample<Omit<DonutCardProps, 'data'>>;
+
+const sizes: readonly Example[] = [
+  { label: 'S — 250 × 250 px', data: expenses, props: { size: 's' } },
+  { label: 'M — 510 × 250 px', data: expenses, props: { size: 'm' } },
+];
+
+const variants: readonly Example[] = [
+  {
+    label: 'Список категорий в S',
+    data: expenses,
+    props: { size: 's', layout: 'list', maxParts: 4 },
+  },
+  {
+    label: 'Список категорий со значениями в M',
+    data: support,
+    props: { size: 'm', layout: 'list', digits: 1 },
+  },
+  {
+    label: 'Пустой набор данных',
+    data: { title: 'Расходы', period: '2027', unit: 'млн ₽', items: [] },
+    props: { size: 's' },
+  },
+];
 
 const meta: Meta<StoryArgs> = {
   title: 'Графики/Карточки/DonutCard',
   component: DonutCard,
   tags: ['!autodocs'],
-  args: {
-    data: expenses,
-    scenario: 'expenses',
-    digits: 0,
-    maxParts: 5,
-    cardRadius: 20,
-  },
-  render: DonutExample,
-  argTypes: {
-    data: { control: false },
-    headerSelect: { control: false },
-    scenario: {
-      name: 'Данные',
-      control: {
-        type: 'select',
-        labels: { expenses: 'Расходы', support: 'Обращения' },
-      },
-      options: ['expenses', 'support'],
-    },
-    size: { control: 'inline-radio', options: ['s', 'm'] },
-    layout: { control: 'inline-radio', options: ['caps', 'list'] },
-    digits: { control: 'inline-radio', options: [0, 1] },
-    maxParts: { control: { type: 'number', min: 2, max: 6 } },
-    cardRadius: { control: { type: 'number', min: 0 } },
-  },
-  ...storySourceDoc({
-    preCode: "import { DonutCard } from '@daisforge/ui';",
-    previewSource: 'shown',
-  }),
+  parameters: { controls: { disable: true } },
 };
 
 export default meta;
 
 type Story = StoryObj<StoryArgs>;
 
-export const Small: Story = {
-  name: 'Расходы · S',
-  args: { size: 's', layout: 'caps' },
+const playgroundArgTypes = {
+  ...compositionArgTypes,
+  layout: {
+    name: 'Раскладка',
+    control: {
+      type: 'inline-radio',
+      labels: { caps: 'Проценты у дуг', list: 'Список категорий' },
+    },
+    options: ['caps', 'list'],
+    description: 'Проценты у дуг или список категорий.',
+  },
+} satisfies Partial<ArgTypes<StoryArgs>>;
+
+export const Playground: Story = {
+  name: 'Песочница',
+  args: {
+    data: expenses,
+    scenario: 'expenses',
+    periodSelect: true,
+    size: 's',
+    layout: 'caps',
+    digits: 0,
+    maxParts: 5,
+    cardRadius: 20,
+  },
+  argTypes: playgroundArgTypes,
+  parameters: {
+    controls: {
+      disable: false,
+      include: Object.values(playgroundArgTypes).map(({ name }) => name),
+    },
+    docs: {
+      canvas: { sourceState: 'shown' },
+      source: {
+        type: 'dynamic',
+        transform: (_source: string, { args }: StoryContext<StoryArgs>) => {
+          const { scenario, periodSelect, props } = getPlaygroundProps(args);
+          return compositionPlaygroundSource(
+            'DonutCard',
+            scenario,
+            periodSelect,
+            props,
+          );
+        },
+      },
+    },
+  },
+  render: DonutPlayground,
 };
 
-export const Medium: Story = {
-  name: 'Расходы · M',
-  args: { size: 'm', layout: 'caps' },
+const sizesCode = compositionShowcaseSource('DonutCard', sizes);
+
+export const Sizes: Story = {
+  name: 'Размеры',
+  ...storySourceDoc({ code: sizesCode, previewSource: 'shown' }),
+  render: () => <CompositionShowcase card={DonutCard} examples={sizes} />,
 };
 
-export const SmallList: Story = {
-  name: 'Список категорий · S',
-  args: { size: 's', layout: 'list' },
-};
+const variantsCode = compositionShowcaseSource('DonutCard', variants);
 
-export const MediumList: Story = {
-  name: 'Список категорий · M',
-  args: { size: 'm', layout: 'list' },
-};
-
-export const Support: Story = {
-  name: 'Обращения · M',
-  args: { size: 'm', layout: 'caps', digits: 1, scenario: 'support' },
+export const Variants: Story = {
+  name: 'Варианты',
+  ...storySourceDoc({ code: variantsCode, previewSource: 'shown' }),
+  render: () => <CompositionShowcase card={DonutCard} examples={variants} />,
 };

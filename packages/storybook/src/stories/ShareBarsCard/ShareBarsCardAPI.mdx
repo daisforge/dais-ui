@@ -5,6 +5,9 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 # ShareBarsCard API
 
+Из `@daisforge/ui` доступны `ShareBarsCard`, `ShareBarsCardProps`,
+`CompositionCardData` и `CompositionCardItem`.
+
 ## ShareBarsCardProps
 
 <TypeSourceViewer
@@ -14,6 +17,8 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 />
 
 ## Общие пропсы карточек
+
+Общие поля входят в `ShareBarsCardProps`, включая `data`, `size` и `headerSelect`.
 
 <TypeSourceViewer
   language="ts"
@@ -35,4 +40,14 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   language="ts"
   filePath="packages/ui-kit/src/utils/compositionChart/types.ts"
   typeName="CompositionCardItem"
+/>
+
+## Выбор периода
+
+Для типизации настроек селекта используйте `NonNullable<ShareBarsCardProps['headerSelect']>`.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/shared/ui/ChartPeriodSelect/index.tsx"
+  typeName="ChartPeriodSelectProps"
 />

@@ -1,8 +1,14 @@
+import { chartCardControlNames } from '@df-storybook/utils/chartCardControls';
+import {
+  chartCardElement,
+  chartCardSource,
+} from '@df-storybook/utils/chartCardSource';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react';
 import {
   TrendCard,
-  type TrendCardSize,
+  type TrendCardAppearance,
+  type TrendCardProps,
   trendCardSizes,
 } from '@ui-kit/components/TrendCard';
 
@@ -14,145 +20,375 @@ import {
   trendSamples,
 } from './demo-data';
 
-const meta: Meta<typeof TrendCard> = {
-  title: 'Графики/Карточки/TrendCard',
-  component: TrendCard,
-  tags: ['!autodocs'],
+const variantLabels: Record<TrendCardProps['variant'], string> = {
+  pair: 'Сравнение двух рядов',
+  ends: 'Подписи у концов линий',
+  forecast: 'Факт, план и прогноз',
+  change: 'Изменение от начала года',
+  scale: 'Шкала по данным',
 };
 
-export default meta;
+type TrendStoryArgs = Pick<
+  TrendCardProps,
+  'variant' | 'size' | 'cardRadius' | 'motion'
+> &
+  TrendCardAppearance & {
+    pairDataset: keyof typeof trendSamples;
+    endsDataset: keyof typeof endLabelsDatasets;
+    forecastDataset: keyof typeof forecastDatasets;
+    changeDataset: keyof typeof baselineChangeDatasets;
+    scaleDataset: keyof typeof rangeScaleDatasets;
+    forecastMonth?: number;
+    changeMonth?: number;
+    scaleMonth?: number;
+    forecastMode?: 'trend' | 'provided';
+  };
 
-type DemoArgs<Id extends string> = {
-  dataset: Id;
-  size: TrendCardSize;
-};
+type Story = StoryObj<TrendStoryArgs>;
 
-const sizeControl = {
-  name: 'Размер',
-  options: trendCardSizes,
-  control: {
-    type: 'inline-radio' as const,
-    labels: { s: 'S', m: 'M', l: 'L' },
-  },
-};
+const variants: TrendStoryArgs['variant'][] = [
+  'pair',
+  'ends',
+  'forecast',
+  'change',
+  'scale',
+];
 
-function dataControl<Id extends string>(labels: Record<Id, string>) {
+function dataControl(labels: Record<string, string>, name = 'Данные') {
   return {
-    name: 'Данные',
+    name,
     options: Object.keys(labels),
     control: { type: 'select' as const, labels },
   };
 }
 
-export const Pair: StoryObj<DemoArgs<keyof typeof trendSamples>> = {
-  name: 'Сравнение двух рядов',
-  ...storySourceDoc({ preCode: "import { TrendCard } from '@daisforge/ui';" }),
-  args: { dataset: 'balances', size: 's' },
-  argTypes: {
-    size: sizeControl,
-    dataset: dataControl({
-      balances: 'Остатки на счетах',
-      support: 'Обращения поддержки',
-    }),
-  },
-  render: ({ dataset, size }) => (
-    <TrendCard
-      key={dataset}
-      variant="pair"
-      data={trendSamples[dataset]}
-      size={size}
-    />
+const datasetControls = {
+  pairDataset: dataControl(
+    { balances: 'Остатки на счетах', support: 'Обращения поддержки' },
+    'Два ряда',
   ),
-};
-
-export const EndLabels: StoryObj<DemoArgs<keyof typeof endLabelsDatasets>> = {
-  name: 'Подписи у концов линий',
-  ...storySourceDoc({ preCode: "import { TrendCard } from '@daisforge/ui';" }),
-  args: { dataset: 'original', size: 's' },
-  argTypes: {
-    size: sizeControl,
-    dataset: dataControl({
+  endsDataset: dataControl(
+    {
       original: 'Продажи по каналам',
       alternate: 'Платежи по каналам',
       external: 'Обращения по неделям',
-    }),
-  },
-  render: ({ dataset, size }) => (
-    <TrendCard
-      key={dataset}
-      variant="ends"
-      data={endLabelsDatasets[dataset]}
-      size={size}
-    />
+    },
+    'Ряды с подписями',
   ),
-};
-
-export const Forecast: StoryObj<DemoArgs<keyof typeof forecastDatasets>> = {
-  name: 'Прогноз пунктиром',
-  ...storySourceDoc({ preCode: "import { TrendCard } from '@daisforge/ui';" }),
-  args: { dataset: 'original', size: 's' },
-  argTypes: {
-    size: sizeControl,
-    dataset: dataControl({
+  forecastDataset: dataControl(
+    {
       original: 'Продажи',
       alternate: 'Новые клиенты',
-      provided: 'Внешний прогноз',
-    }),
-  },
-  render: ({ dataset, size }) => (
-    <TrendCard
-      key={dataset}
-      variant="forecast"
-      data={forecastDatasets[dataset]}
-      size={size}
-    />
+      provided: 'Обращения с внешним прогнозом',
+    },
+    'Факт, план и прогноз',
   ),
-};
-
-export const BaselineChange: StoryObj<
-  DemoArgs<keyof typeof baselineChangeDatasets>
-> = {
-  name: 'Изменение от начала года',
-  ...storySourceDoc({ preCode: "import { TrendCard } from '@daisforge/ui';" }),
-  args: { dataset: 'original', size: 's' },
-  argTypes: {
-    size: sizeControl,
-    dataset: dataControl({
+  changeDataset: dataControl(
+    {
       original: 'Продажи',
       alternate: 'Объём переводов',
       operating: 'Операционный результат',
-    }),
-  },
-  render: ({ dataset, size }) => (
-    <TrendCard
-      key={dataset}
-      variant="change"
-      data={baselineChangeDatasets[dataset]}
-      size={size}
-      currentMonth={11}
-    />
+    },
+    'Изменение с января',
   ),
-};
-
-export const RangeScale: StoryObj<DemoArgs<keyof typeof rangeScaleDatasets>> = {
-  name: 'Шкала по данным',
-  ...storySourceDoc({ preCode: "import { TrendCard } from '@daisforge/ui';" }),
-  args: { dataset: 'original', size: 's' },
-  argTypes: {
-    size: sizeControl,
-    dataset: dataControl({
+  scaleDataset: dataControl(
+    {
       original: 'Численность',
       alternate: 'Активные карты',
       responseTime: 'Время ответа',
-    }),
-  },
-  render: ({ dataset, size }) => (
-    <TrendCard
-      key={dataset}
-      variant="scale"
-      data={rangeScaleDatasets[dataset]}
-      size={size}
-      currentMonth={11}
-    />
+    },
+    'Шкала по данным',
   ),
+};
+
+const datasetArgs = Object.keys(datasetControls);
+const appearanceArgs = [
+  'cardRadius',
+  'curve',
+  'stroke',
+  'fill',
+  'glow',
+  'ticks',
+  'motion',
+];
+
+const meta: Meta<TrendStoryArgs & TrendCardProps> = {
+  title: 'Графики/Карточки/TrendCard',
+  component: TrendCard,
+  tags: ['!autodocs'],
+  args: {
+    variant: 'pair',
+    size: 's',
+    pairDataset: 'balances',
+    endsDataset: 'original',
+    forecastDataset: 'original',
+    changeDataset: 'original',
+    scaleDataset: 'original',
+    motion: true,
+  },
+  argTypes: {
+    ...datasetControls,
+    variant: {
+      name: 'Вариант',
+      options: variants,
+      control: { type: 'select', labels: variantLabels },
+    },
+    size: {
+      name: 'Размер',
+      options: trendCardSizes,
+      control: { type: 'inline-radio', labels: { s: 'S', m: 'M', l: 'L' } },
+    },
+    cardRadius: {
+      name: 'Скругление, px',
+      control: { type: 'range', min: 0, max: 32, step: 1 },
+    },
+    curve: dataControl({ straight: 'Прямая', smooth: 'Сглаженная' }, 'Линия'),
+    stroke: {
+      name: 'Толщина линии, px',
+      control: { type: 'range', min: 1, max: 5, step: 0.5 },
+    },
+    fill: {
+      name: 'Заливка под линией',
+      description: 'Варианты forecast, change и scale.',
+      control: { type: 'range', min: 0, max: 1, step: 0.05 },
+    },
+    glow: {
+      name: 'Свечение точки',
+      control: { type: 'range', min: 0, max: 1, step: 0.05 },
+    },
+    ticks: dataControl(
+      { skip: 'Прореженные', quarters: 'По кварталам' },
+      'Подписи оси',
+    ),
+    motion: { name: 'Анимация', control: 'boolean' },
+    forecastMode: {
+      ...dataControl(
+        { trend: 'По тренду', provided: 'Из данных' },
+        'Источник прогноза',
+      ),
+      description:
+        'Внешние прогнозные значения есть в наборе «Обращения с внешним прогнозом».',
+    },
+    forecastMonth: {
+      name: 'Текущий месяц прогноза',
+      description:
+        'Введите номер от 1 до 12. Пустое значение берётся из набора.',
+      control: { type: 'number', min: 1, max: 12, step: 1 },
+    },
+    changeMonth: {
+      name: 'Конец окна сравнения с январём',
+      description:
+        'Введите номер от 1 до 12. По умолчанию используется последний месяц набора.',
+      control: { type: 'number', min: 1, max: 12, step: 1 },
+    },
+    scaleMonth: {
+      name: 'Конец окна шкалы',
+      description:
+        'Введите номер от 1 до 12. По умолчанию используется последний месяц набора.',
+      control: { type: 'number', min: 1, max: 12, step: 1 },
+    },
+  },
+};
+
+export default meta;
+
+function getCardProps(
+  args: TrendStoryArgs,
+  variant = args.variant,
+): TrendCardProps {
+  const { size, cardRadius, motion, curve, stroke, fill, glow, ticks } = args;
+  const appearance = { curve, stroke, fill, glow, ticks };
+  const shared = { size, cardRadius, motion, appearance };
+
+  switch (variant) {
+    case 'ends':
+      return { ...shared, variant, data: endLabelsDatasets[args.endsDataset] };
+    case 'forecast': {
+      const data = forecastDatasets[args.forecastDataset];
+      return {
+        ...shared,
+        variant,
+        data: {
+          ...data,
+          currentMonth: args.forecastMonth ?? data.currentMonth,
+          forecastMode: args.forecastMode ?? data.forecastMode,
+        },
+      };
+    }
+    case 'change':
+      return {
+        ...shared,
+        variant,
+        data: baselineChangeDatasets[args.changeDataset],
+        currentMonth: args.changeMonth,
+      };
+    case 'scale':
+      return {
+        ...shared,
+        variant,
+        data: rangeScaleDatasets[args.scaleDataset],
+        currentMonth: args.scaleMonth,
+      };
+    default:
+      return {
+        ...shared,
+        variant: 'pair',
+        data: trendSamples[args.pairDataset],
+      };
+  }
+}
+
+function getSizes(args: TrendStoryArgs) {
+  return trendCardSizes.map((size) => getCardProps({ ...args, size }));
+}
+
+function getVariants(args: TrendStoryArgs) {
+  return variants.map((variant) => getCardProps(args, variant));
+}
+
+function gallerySource(cards: TrendCardProps[]) {
+  const elements = cards
+    .map((props) => chartCardElement('TrendCard', props))
+    .join('\n')
+    .replace(/^/gm, '      ');
+  return [
+    "import { TrendCard } from '@daisforge/ui';",
+    '',
+    'export function Example() {',
+    '  return (',
+    '    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 10 }}>',
+    elements,
+    '    </div>',
+    '  );',
+    '}',
+  ].join('\n');
+}
+
+function TrendGallery({
+  cards,
+  compareSizes,
+}: {
+  cards: TrendCardProps[];
+  compareSizes?: boolean;
+}) {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'flex-start',
+        gap: 10,
+      }}
+    >
+      {cards.map((props) => (
+        <div key={props.variant + props.size} style={{ maxWidth: '100%' }}>
+          <p>
+            {compareSizes
+              ? props.size?.toUpperCase()
+              : variantLabels[props.variant]}
+          </p>
+          <TrendCard {...props} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function forVariant(
+  key: keyof TrendStoryArgs,
+  variant: TrendStoryArgs['variant'],
+) {
+  return {
+    ...meta.argTypes?.[key],
+    if: { arg: 'variant', eq: variant },
+  };
+}
+
+const selectionControls = {
+  pairDataset: forVariant('pairDataset', 'pair'),
+  endsDataset: forVariant('endsDataset', 'ends'),
+  forecastDataset: forVariant('forecastDataset', 'forecast'),
+  changeDataset: forVariant('changeDataset', 'change'),
+  scaleDataset: forVariant('scaleDataset', 'scale'),
+  forecastMode: forVariant('forecastMode', 'forecast'),
+  forecastMonth: forVariant('forecastMonth', 'forecast'),
+  changeMonth: forVariant('changeMonth', 'change'),
+  scaleMonth: forVariant('scaleMonth', 'scale'),
+};
+
+const sourceOptions = storySourceDoc({ type: 'dynamic' }, 'lastLevel');
+const stateArgs = [
+  'forecastMode',
+  'forecastMonth',
+  'changeMonth',
+  'scaleMonth',
+];
+
+export const Playground: Story = {
+  name: 'Песочница',
+  argTypes: selectionControls,
+  parameters: {
+    controls: {
+      include: chartCardControlNames(meta.argTypes, [
+        'variant',
+        'size',
+        ...datasetArgs,
+        ...appearanceArgs,
+        ...stateArgs,
+      ]),
+    },
+    docs: {
+      source: {
+        ...sourceOptions,
+        transform: (_source: string, { args }: { args: TrendStoryArgs }) =>
+          chartCardSource('TrendCard', getCardProps(args)),
+      },
+    },
+  },
+  render: (args) => {
+    const props = getCardProps(args);
+    return <TrendCard {...props} key={props.data.title} />;
+  },
+};
+
+export const Sizes: Story = {
+  name: 'Размеры',
+  argTypes: selectionControls,
+  parameters: {
+    controls: {
+      include: chartCardControlNames(meta.argTypes, [
+        'variant',
+        ...datasetArgs,
+      ]),
+    },
+    docs: {
+      source: {
+        ...sourceOptions,
+        transform: (_source: string, { args }: { args: TrendStoryArgs }) =>
+          gallerySource(getSizes(args)),
+      },
+    },
+  },
+  render: (args) => <TrendGallery cards={getSizes(args)} compareSizes />,
+};
+
+export const Variants: Story = {
+  name: 'Варианты',
+  parameters: {
+    controls: {
+      include: chartCardControlNames(meta.argTypes, [
+        'size',
+        ...datasetArgs,
+        ...stateArgs,
+      ]),
+    },
+    docs: {
+      source: {
+        ...sourceOptions,
+        transform: (_source: string, { args }: { args: TrendStoryArgs }) =>
+          gallerySource(getVariants(args)),
+      },
+    },
+  },
+  render: (args) => <TrendGallery cards={getVariants(args)} />,
 };

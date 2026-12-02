@@ -1,3 +1,4 @@
+import type { ArgTypes } from '@storybook/react';
 import type { CompositionCardData } from '@ui-kit/components/DonutCard';
 import { useState } from 'react';
 
@@ -66,21 +67,58 @@ const previousSupport = {
   ],
 } satisfies CompositionCardData;
 
-const scenarios = {
+export const compositionScenarios = {
   expenses: [expenses, previousExpenses],
   support: [support, previousSupport],
 } as const;
 
-export type CompositionScenario = keyof typeof scenarios;
+export type CompositionScenario = keyof typeof compositionScenarios;
 
-export function useCompositionPeriod(scenario: CompositionScenario) {
+export const compositionArgTypes = {
+  scenario: {
+    name: 'Данные',
+    options: ['expenses', 'support'],
+    control: {
+      type: 'select',
+      labels: { expenses: 'Расходы', support: 'Обращения' },
+    },
+  },
+  periodSelect: { name: 'Селект периода', control: 'boolean' },
+  size: {
+    name: 'Размер',
+    control: { type: 'inline-radio', labels: { s: 'S', m: 'M' } },
+    options: ['s', 'm'],
+    description: 'S — 250 × 250 px, M — 510 × 250 px.',
+  },
+  digits: {
+    name: 'Точность долей',
+    control: 'inline-radio',
+    options: [0, 1],
+    description: 'Число знаков после запятой у долей.',
+  },
+  maxParts: {
+    name: 'Предел категорий',
+    control: { type: 'range', min: 2, max: 6, step: 1 },
+    description: 'Предел числа категорий вместе с «Прочим».',
+  },
+  cardRadius: {
+    name: 'Скругление карточки',
+    control: { type: 'number', min: 0 },
+    description: 'Скругление карточки в пикселях.',
+  },
+} satisfies Partial<ArgTypes>;
+
+export function useCompositionPeriod(
+  scenario: CompositionScenario,
+  periodSelect: boolean,
+) {
   const [picked, setPicked] = useState<{
     scenario: CompositionScenario;
     period: string;
   }>();
-  const versions = scenarios[scenario];
+  const versions = compositionScenarios[scenario];
   const selected =
-    picked?.scenario === scenario
+    periodSelect && picked?.scenario === scenario
       ? versions.find(({ period }) => period === picked.period)
       : undefined;
   const data = selected ?? versions[0];

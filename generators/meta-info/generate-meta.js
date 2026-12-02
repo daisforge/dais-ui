@@ -147,9 +147,22 @@ for (let idx = 0; idx < total; idx++) {
     } else {
       components[name] = processComplexComponent(resolved, entry);
     }
+    if (entry.examples?.length) {
+      components[name].consumerExamples = true;
+      components[name].stories = entry.examples.map(({ file, title }) => ({
+        exportName: file
+          .split('/')
+          .pop()
+          .replace(/\.tsx$/, ''),
+        displayName: title,
+        type: 'full-code',
+        code: readFileSync(join(storiesBase, name, file), 'utf8').trim(),
+      }));
+    }
   } catch (err) {
     clearProgress();
     console.error(`[ERROR] Ошибка при обработке ${name}:`, err.message);
+    if (entry.examples?.length) throw err;
   }
 }
 

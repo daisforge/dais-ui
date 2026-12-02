@@ -1,72 +1,160 @@
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { ArgTypes, Meta, StoryContext, StoryObj } from '@storybook/react';
 import {
   ShareBarsCard,
   type ShareBarsCardProps,
 } from '@ui-kit/components/ShareBarsCard';
 
 import {
+  compositionArgTypes,
   type CompositionScenario,
   expenses,
+  support,
   useCompositionPeriod,
 } from '../DonutCard/compositionData';
+import {
+  type CompositionExample,
+  CompositionShowcase,
+} from '../DonutCard/CompositionShowcase';
+import {
+  compositionPlaygroundSource,
+  compositionShowcaseSource,
+} from '../DonutCard/compositionSource';
 
-type StoryArgs = ShareBarsCardProps & { scenario?: CompositionScenario };
+type StoryArgs = ShareBarsCardProps & {
+  scenario?: CompositionScenario;
+  periodSelect?: boolean;
+  pinFirst?: boolean;
+};
 
-function ShareBarsExample({ scenario = 'expenses', ...args }: StoryArgs) {
-  const period = useCompositionPeriod(scenario);
-  return <ShareBarsCard {...args} {...period} />;
+function getPlaygroundProps({
+  scenario = 'expenses',
+  periodSelect = true,
+  pinFirst,
+  size,
+  digits,
+  maxParts,
+  cardRadius,
+}: StoryArgs) {
+  const initialSelection: ShareBarsCardProps['initialSelection'] = pinFirst
+    ? 'first'
+    : undefined;
+  return {
+    scenario,
+    periodSelect,
+    props: { size, digits, maxParts, cardRadius, initialSelection },
+  };
 }
+
+function ShareBarsPlayground(args: StoryArgs) {
+  const { scenario, periodSelect, props } = getPlaygroundProps(args);
+  const { data, headerSelect } = useCompositionPeriod(scenario, periodSelect);
+  return (
+    <ShareBarsCard
+      key={`${scenario}:${props.initialSelection ?? ''}`}
+      {...props}
+      data={data}
+      headerSelect={periodSelect ? headerSelect : undefined}
+    />
+  );
+}
+
+type Example = CompositionExample<Omit<ShareBarsCardProps, 'data'>>;
+
+const sizes: readonly Example[] = [
+  { label: 'S — 250 × 250 px', data: expenses, props: { size: 's' } },
+  { label: 'M — 510 × 250 px', data: expenses, props: { size: 'm' } },
+];
+
+const variants: readonly Example[] = [
+  {
+    label: 'Начальный выбор первой категории',
+    data: expenses,
+    props: { size: 's', initialSelection: 'first', maxParts: 4 },
+  },
+  {
+    label: 'Сравнение с предыдущим периодом',
+    data: support,
+    props: { size: 'm', digits: 1 },
+  },
+  {
+    label: 'Пустой набор данных',
+    data: { title: 'Обращения', period: 'Декабрь', unit: 'шт.', items: [] },
+    props: { size: 's' },
+  },
+];
 
 const meta: Meta<StoryArgs> = {
   title: 'Графики/Карточки/ShareBarsCard',
   component: ShareBarsCard,
   tags: ['!autodocs'],
-  args: {
-    data: expenses,
-    scenario: 'expenses',
-    digits: 0,
-    maxParts: 5,
-    cardRadius: 20,
-  },
-  render: ShareBarsExample,
-  argTypes: {
-    data: { control: false },
-    headerSelect: { control: false },
-    scenario: {
-      name: 'Данные',
-      control: {
-        type: 'select',
-        labels: { expenses: 'Расходы', support: 'Обращения' },
-      },
-      options: ['expenses', 'support'],
-    },
-    size: { control: 'inline-radio', options: ['s', 'm'] },
-    digits: { control: 'inline-radio', options: [0, 1] },
-    maxParts: { control: { type: 'number', min: 2, max: 6 } },
-    cardRadius: { control: { type: 'number', min: 0 } },
-  },
-  ...storySourceDoc({
-    preCode: "import { ShareBarsCard } from '@daisforge/ui';",
-    previewSource: 'shown',
-  }),
+  parameters: { controls: { disable: true } },
 };
 
 export default meta;
 
 type Story = StoryObj<StoryArgs>;
 
-export const Small: Story = {
-  name: 'Одна полоса · S',
-  args: { size: 's' },
+const playgroundArgTypes = {
+  ...compositionArgTypes,
+  pinFirst: {
+    name: 'Закрепить первую категорию',
+    control: 'boolean',
+    description: 'Показывает initialSelection="first" при первом рендере.',
+  },
+} satisfies Partial<ArgTypes<StoryArgs>>;
+
+export const Playground: Story = {
+  name: 'Песочница',
+  args: {
+    data: expenses,
+    scenario: 'expenses',
+    periodSelect: true,
+    pinFirst: false,
+    size: 's',
+    digits: 0,
+    maxParts: 5,
+    cardRadius: 20,
+  },
+  argTypes: playgroundArgTypes,
+  parameters: {
+    controls: {
+      disable: false,
+      include: Object.values(playgroundArgTypes).map(({ name }) => name),
+    },
+    docs: {
+      canvas: { sourceState: 'shown' },
+      source: {
+        type: 'dynamic',
+        transform: (_source: string, { args }: StoryContext<StoryArgs>) => {
+          const { scenario, periodSelect, props } = getPlaygroundProps(args);
+          return compositionPlaygroundSource(
+            'ShareBarsCard',
+            scenario,
+            periodSelect,
+            props,
+          );
+        },
+      },
+    },
+  },
+  render: ShareBarsPlayground,
 };
 
-export const Medium: Story = {
-  name: 'Полосы в строках · M',
-  args: { size: 'm' },
+const sizesCode = compositionShowcaseSource('ShareBarsCard', sizes);
+
+export const Sizes: Story = {
+  name: 'Размеры',
+  ...storySourceDoc({ code: sizesCode, previewSource: 'shown' }),
+  render: () => <CompositionShowcase card={ShareBarsCard} examples={sizes} />,
 };
 
-export const Support: Story = {
-  name: 'Обращения · M',
-  args: { size: 'm', digits: 1, scenario: 'support' },
+const variantsCode = compositionShowcaseSource('ShareBarsCard', variants);
+
+export const Variants: Story = {
+  name: 'Варианты',
+  ...storySourceDoc({ code: variantsCode, previewSource: 'shown' }),
+  render: () => (
+    <CompositionShowcase card={ShareBarsCard} examples={variants} />
+  ),
 };
