@@ -200,7 +200,7 @@
     "fix for storybook performance in dev mode",
     "https://github.com/storybookjs/storybook/issues/28269 - TODO update storybook deps and remove override for vite-plugin-react-docgen-typescript",
     "react-number-format - react-number-format@5.4.5 (нужен @daisforge/glide-data-grid) против вложенного 5.4.3 (точный пин у plasma-new-hope) --- НУЖНО ПОТОМ В daisforge/glide-data-grid снизить или",
-    "engines.npm <11 + packageManager npm@10.8.2 — npm 10 и 11 по-разному раскладывают package-lock.json (флаги peer, resolution optional-зависимостей): один и тот же лок расходится на ~250 строк. CI берёт node 20 из .nvmrc, а node 20 несёт ровно npm 10.8.2. Если локально node 22/24 (npm 11), выполните один раз `corepack enable` — npm в этом репозитории сам переключится на 10.8.2. Без этого при engine-strict=true в .npmrc любая npm-команда упадёт с EBADENGINE — это намеренно.",
+    "engines.npm 11 + packageManager npm@11.21.3 — npm 10 и 11 по-разному раскладывают package-lock.json (флаги peer, resolution optional-зависимостей): один и тот же лок расходится на сотни строк. CI берёт node 24 из .nvmrc, а node 24 несёт npm 11. Node 22 тоже поддерживается (engines.node ^22.22.2 || >=24.15.0 — минимум для lerna 10), но в ней встроен npm 10: выполните один раз `corepack enable` — npm в этом репозитории сам переключится на 11.21.3. Без этого при engine-strict=true в .npmrc любая npm-команда упадёт с EBADENGINE — это намеренно. Версия Node здесь касается только разработки: потребители @daisforge/ui могут оставаться на Node 18/20 — engines в packages/ui-kit не задан.",
     "workspaces — только ui-kit, НЕ packages/*. Тестовые проекты (vite-project, webpack-project-finalheader, webpack-finportal-platform) намеренно автономны: ставятся и запускаются через --prefix со своим node_modules, чтобы проверять ui-kit так, как его увидит внешний потребитель — установленным из tgz, без хойстинга из корня. Под glob packages/* они втягивались в корневой package-lock.json на машинах разработчиков, а CI (lerna version делает npm install --package-lock-only) каждый релиз вычищала их обратно — отсюда тысячи строк диффа в локе на релизных коммитах.",
     "js-yaml 4.1.0 сохраняет согласование точных версий lerna/nx. react-number-format 5.4.5 согласует Glide с plasma-new-hope (штатно 5.4.3).",
     "sdds-finai 0.369.0 сам требует plasma-new-hope 0.390.0; override не нужен. Публичные темы dais-ui берём из @sddsjs/sdds_finai 0.2.3; его зависимость plasma-new-hope latest фиксируется lockfile."
@@ -214,10 +214,10 @@
   "workspaces": [
     "packages/ui-kit"
   ],
-  "packageManager": "npm@10.8.2",
+  "packageManager": "npm@11.21.3",
   "engines": {
-    "npm": ">=10.0.0 <11.0.0",
-    "node": ">=20.0.0"
+    "npm": ">=11.0.0 <12.0.0",
+    "node": "^22.22.2 || >=24.15.0"
   },
   "msw": {
     "workerDirectory": [
