@@ -1,3 +1,5 @@
+import type { ChartPeriodSelectProps } from '@ui-kit/shared/ui/ChartPeriodSelect';
+
 import type { GapAreaData, PaceAreaData } from './model';
 
 export interface AreaAppearance {
@@ -19,6 +21,10 @@ export type AreaSize = (typeof areaSizes)[number];
 
 export interface AreaCardOptions {
   size: AreaSize;
+  /** Статичная подпись периода. По умолчанию показывается год из данных. */
+  periodLabel?: string;
+  /** Выбор набора данных в шапке вместо подписи периода. */
+  headerSelect?: ChartPeriodSelectProps;
   /** Действие в нижнем углу карточки. */
   action?: { label: string; onClick: () => void };
   cardRadius?: number;

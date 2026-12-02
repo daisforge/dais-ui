@@ -16,10 +16,15 @@ const responseTime: TrendCalendarData = {
 };
 
 export function SupportTrends() {
+  const action = {
+    label: 'Подробнее',
+    onClick: () => window.alert('Нажата стрелка шаблона'),
+  };
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
       <TrendCard
         variant="ends"
+        action={action}
         data={{
           title: 'Обращения по неделям',
           year: 2026,
@@ -32,8 +37,18 @@ export function SupportTrends() {
           comparisonLabel: 'к первой неделе',
         }}
       />
-      <TrendCard variant="change" data={responseTime} currentMonth={5} />
-      <TrendCard variant="scale" data={responseTime} currentMonth={6} />
+      <TrendCard
+        variant="change"
+        data={responseTime}
+        currentMonth={5}
+        action={action}
+      />
+      <TrendCard
+        variant="scale"
+        data={responseTime}
+        currentMonth={6}
+        action={action}
+      />
     </div>
   );
 }

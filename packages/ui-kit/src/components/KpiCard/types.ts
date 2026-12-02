@@ -1,3 +1,5 @@
+import type { ChartPeriodSelectProps } from '@ui-kit/shared/ui/ChartPeriodSelect';
+
 export type KpiSize = 'xs' | 's';
 
 export type KpiNoChart = 'plain' | 'big' | 'bars' | 'delta';
@@ -67,8 +69,10 @@ export interface KpiCardProps {
   accent?: KpiAccent;
   /** Выбирать цвет акцента по оценке результата. @default false */
   toneColor?: boolean;
-  /** Подпись периода в шапке S. */
+  /** Подпись периода в шапке. */
   period?: string;
+  /** Управляемый выбор набора данных. Заменяет подпись period и её обработчик. */
+  headerSelect?: ChartPeriodSelectProps;
   /** Свечение карточки и графика от 0 до 1. @default 0.35 */
   glow?: number;
   /** Свечение под круглой кнопкой S от 0 до 1. @default 0.6 */

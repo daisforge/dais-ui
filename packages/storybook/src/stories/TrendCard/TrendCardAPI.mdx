@@ -17,6 +17,16 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="TrendCardProps"
 />
 
+## Выбор периода
+
+Для типизации настроек селекта используйте `NonNullable<TrendCardProps['headerSelect']>`.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/shared/ui/ChartPeriodSelect/index.tsx"
+  typeName="ChartPeriodSelectProps"
+/>
+
 ## TrendCardSize
 
 Массив `trendCardSizes` содержит все три поддерживаемых размера.

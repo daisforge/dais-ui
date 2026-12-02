@@ -1,24 +1,27 @@
 import { chartCardControlNames } from '@df-storybook/utils/chartCardControls';
-import {
-  chartCardElement,
-  chartCardSource,
-} from '@df-storybook/utils/chartCardSource';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react';
 import {
+  type TrendCalendarData,
   TrendCard,
   type TrendCardAppearance,
   type TrendCardProps,
   trendCardSizes,
 } from '@ui-kit/components/TrendCard';
+import { useState } from 'react';
 
+import { showTemplateAction } from '../ChartCards/showTemplateAction';
 import {
   baselineChangeDatasets,
   endLabelsDatasets,
   forecastDatasets,
+  previousBaselineChangeValues,
+  previousForecastDatasets,
+  previousRangeScaleValues,
   rangeScaleDatasets,
   trendSamples,
 } from './demo-data';
+import { type TrendReports, trendSource } from './trendSource';
 
 const variantLabels: Record<TrendCardProps['variant'], string> = {
   pair: 'Сравнение двух рядов',
@@ -238,38 +241,122 @@ function getCardProps(
   }
 }
 
+function previousCalendarData(
+  data: TrendCalendarData,
+  values: readonly (number | null)[],
+): TrendCalendarData {
+  return {
+    ...data,
+    year: data.year - 1,
+    months: values.map((value, index) => ({ month: index + 1, value })),
+  };
+}
+
+function getCardReports(
+  args: TrendStoryArgs,
+  variant = args.variant,
+): TrendReports {
+  const props = getCardProps(args, variant);
+  let currentLabel: string;
+  let previousLabel: string;
+  let previous: TrendCardProps;
+
+  switch (props.variant) {
+    case 'pair': {
+      const { data } = props;
+      const points = data.points.slice(0, Math.ceil(data.points.length / 2));
+      currentLabel = data.period ?? 'Весь период';
+      previousLabel = `По ${points[points.length - 1]?.label}`;
+      previous = { ...props, data: { ...data, points, period: previousLabel } };
+      break;
+    }
+    case 'ends': {
+      const { data } = props;
+      const periods = data.periods.slice(0, Math.ceil(data.periods.length / 2));
+      currentLabel = `${data.year}`;
+      previousLabel = `До ${periods[periods.length - 1]}`;
+      previous = {
+        ...props,
+        data: {
+          ...data,
+          periods,
+          series: data.series.map((series) => ({
+            ...series,
+            values: series.values.slice(0, periods.length),
+          })),
+        },
+      };
+      break;
+    }
+    case 'forecast': {
+      const { currentMonth, forecastMode } = props.data;
+      previous = {
+        ...props,
+        data: {
+          ...previousForecastDatasets[args.forecastDataset],
+          currentMonth,
+          forecastMode,
+        },
+      };
+      currentLabel = String(props.data.year);
+      previousLabel = String(previous.data.year);
+      break;
+    }
+    default: {
+      const values =
+        props.variant === 'change'
+          ? previousBaselineChangeValues[args.changeDataset]
+          : previousRangeScaleValues[args.scaleDataset];
+      previous = { ...props, data: previousCalendarData(props.data, values) };
+      currentLabel = String(props.data.year);
+      previousLabel = String(previous.data.year);
+      break;
+    }
+  }
+
+  return [
+    { label: currentLabel, value: 'current', props },
+    { label: previousLabel, value: 'previous', props: previous },
+  ];
+}
+
 function getSizes(args: TrendStoryArgs) {
-  return trendCardSizes.map((size) => getCardProps({ ...args, size }));
+  return trendCardSizes.map((size) => ({
+    label: size.toUpperCase(),
+    reports: getCardReports({ ...args, size }),
+  }));
 }
 
 function getVariants(args: TrendStoryArgs) {
-  return variants.map((variant) => getCardProps(args, variant));
+  return variants.map((variant) => ({
+    label: variantLabels[variant],
+    reports: getCardReports(args, variant),
+  }));
 }
 
-function gallerySource(cards: TrendCardProps[]) {
-  const elements = cards
-    .map((props) => chartCardElement('TrendCard', props))
-    .join('\n')
-    .replace(/^/gm, '      ');
-  return [
-    "import { TrendCard } from '@daisforge/ui';",
-    '',
-    'export function Example() {',
-    '  return (',
-    '    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 10 }}>',
-    elements,
-    '    </div>',
-    '  );',
-    '}',
-  ].join('\n');
+function TrendStoryCard({ reports }: { reports: TrendReports }) {
+  const [period, setPeriod] = useState(reports[0].value);
+  const report = reports.find(({ value }) => value === period) ?? reports[0];
+  const options = reports.map(({ label, value }) => ({ label, value }));
+
+  return (
+    <TrendCard
+      {...report.props}
+      action={{ label: 'Подробнее', onClick: showTemplateAction }}
+      headerSelect={{
+        label: 'Период',
+        value: report.value,
+        options,
+        onChange: setPeriod,
+      }}
+    />
+  );
 }
 
 function TrendGallery({
   cards,
-  compareSizes,
 }: {
-  cards: TrendCardProps[];
-  compareSizes?: boolean;
+  cards: Array<{ label: string; reports: TrendReports }>;
 }) {
   return (
     <div
@@ -280,14 +367,10 @@ function TrendGallery({
         gap: 10,
       }}
     >
-      {cards.map((props) => (
-        <div key={props.variant + props.size} style={{ maxWidth: '100%' }}>
-          <p>
-            {compareSizes
-              ? props.size?.toUpperCase()
-              : variantLabels[props.variant]}
-          </p>
-          <TrendCard {...props} />
+      {cards.map(({ label, reports }) => (
+        <div key={label} style={{ maxWidth: '100%' }}>
+          <p>{label}</p>
+          <TrendStoryCard key={reports[0].props.data.title} reports={reports} />
         </div>
       ))}
     </div>
@@ -338,13 +421,15 @@ function cardStory(
         source: {
           ...sourceOptions,
           transform: (_source: string, { args }: { args: TrendStoryArgs }) =>
-            chartCardSource('TrendCard', getCardProps(args, variant)),
+            trendSource([{ reports: getCardReports(args, variant) }]),
         },
       },
     },
     render: (args) => {
-      const props = getCardProps(args, variant);
-      return <TrendCard {...props} key={props.data.title} />;
+      const reports = getCardReports(args, variant);
+      return (
+        <TrendStoryCard key={reports[0].props.data.title} reports={reports} />
+      );
     },
   };
 }
@@ -406,11 +491,11 @@ export const Sizes: Story = {
       source: {
         ...sourceOptions,
         transform: (_source: string, { args }: { args: TrendStoryArgs }) =>
-          gallerySource(getSizes(args)),
+          trendSource(getSizes(args)),
       },
     },
   },
-  render: (args) => <TrendGallery cards={getSizes(args)} compareSizes />,
+  render: (args) => <TrendGallery cards={getSizes(args)} />,
 };
 
 export const Variants: Story = {
@@ -427,7 +512,7 @@ export const Variants: Story = {
       source: {
         ...sourceOptions,
         transform: (_source: string, { args }: { args: TrendStoryArgs }) =>
-          gallerySource(getVariants(args)),
+          trendSource(getVariants(args)),
       },
     },
   },

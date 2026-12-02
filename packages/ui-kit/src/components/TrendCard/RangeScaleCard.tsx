@@ -21,6 +21,9 @@ type RangeScaleCardProps = Extract<
 export function RangeScaleCard({
   data,
   size = 's',
+  headerSelect,
+  periodLabel,
+  action,
   cardRadius,
   currentMonth,
   appearance,
@@ -78,8 +81,10 @@ export function RangeScaleCard({
   return (
     <Layout
       size={size}
+      headerSelect={headerSelect}
+      action={action}
       cardRadius={cardRadius}
-      year={year}
+      period={periodLabel ?? year}
       title={title}
       short={shortTitle}
       chart={

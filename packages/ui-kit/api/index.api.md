@@ -2668,8 +2668,10 @@ interface AreaCardOptions {
     appearance?: Partial<AreaAppearance>;
     // (undocumented)
     cardRadius?: number;
+    headerSelect?: ChartPeriodSelectProps;
     // (undocumented)
     motion?: boolean;
+    periodLabel?: string;
     // (undocumented)
     size: AreaSize;
 }
@@ -2828,6 +2830,7 @@ type BaseAutocompliteSearchProps = {
 
 // @public (undocumented)
 interface BaseCompositionCardProps {
+    action?: ChartCardAction;
     cardRadius?: number;
     className?: string;
     data: CompositionCardData;
@@ -3747,6 +3750,12 @@ type CellTransferConfig = {
     onBeforePaste?: (data: string[][], meta: PasteMeta) => string[][] | false;
     onBeforeFill?: (data: string[][], meta: FillMeta) => string[][] | false;
 };
+
+// @public (undocumented)
+interface ChartCardAction {
+    label: string;
+    onClick: () => void;
+}
 
 // @public (undocumented)
 interface ChartPeriodSelectProps {
@@ -9032,6 +9041,7 @@ export interface KpiCardProps {
     expected?: number;
     fill?: number;
     glow?: number;
+    headerSelect?: ChartPeriodSelectProps;
     motion?: boolean;
     noChart?: KpiNoChart;
     note?: string;
@@ -16974,9 +16984,12 @@ export interface TrendCardAppearance {
 
 // @public (undocumented)
 interface TrendCardOptions {
+    action?: ChartCardAction;
     appearance?: TrendCardAppearance;
     cardRadius?: number;
+    headerSelect?: ChartPeriodSelectProps;
     motion?: boolean;
+    periodLabel?: string;
     size?: TrendCardSize;
 }
 

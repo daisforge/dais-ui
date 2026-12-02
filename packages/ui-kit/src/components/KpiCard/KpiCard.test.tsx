@@ -4,6 +4,39 @@ import { describe, expect, it, vi } from 'vitest';
 import { KpiCard } from './index';
 
 describe('KpiCard', () => {
+  it.each(['xs', 's'] as const)(
+    'в размере %s заменяет статичную подпись периода селектом',
+    (size) => {
+      const props = {
+        title: 'Показатель',
+        value: 10,
+        period: 'За месяц',
+        size,
+      };
+      const { rerender } = render(<KpiCard {...props} />);
+      expect(screen.queryByRole('combobox')).toBeNull();
+      expect(screen.getByText('За месяц').tagName).toBe('SPAN');
+
+      rerender(
+        <KpiCard
+          {...props}
+          onPeriodClick={vi.fn()}
+          headerSelect={{
+            label: 'Период данных',
+            options: [
+              { value: 'current', label: 'Текущий' },
+              { value: 'previous', label: 'Предыдущий' },
+            ],
+            value: 'current',
+            onChange: vi.fn(),
+          }}
+        />,
+      );
+      expect(screen.getByRole('combobox')).toBeDefined();
+      expect(screen.queryByText('За месяц')).toBeNull();
+    },
+  );
+
   it('показывает абсолютное сравнение с нулевой базой', () => {
     render(
       <KpiCard

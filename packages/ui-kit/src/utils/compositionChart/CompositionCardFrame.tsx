@@ -5,7 +5,6 @@ import {
 import { forwardRef, type ReactNode, useId } from 'react';
 
 import {
-  Arrow,
   Body,
   Card,
   CardTitle,
@@ -57,25 +56,14 @@ export const CompositionCardFrame = forwardRef<
           <CardTitle id={titleId} title={title}>
             {title}
           </CardTitle>
-          {headerSelect && <ChartPeriodSelect {...headerSelect} />}
-          {!headerSelect && period && (
-            <Period title={period} $ring={ring}>
-              <span>{period}</span>
-              <svg
-                width="10"
-                height="10"
-                viewBox="0 0 10 10"
-                aria-hidden="true"
-              >
-                <path
-                  d="M2 3.5 5 6.5 8 3.5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </Period>
+          {headerSelect ? (
+            <ChartPeriodSelect {...headerSelect} />
+          ) : (
+            period && (
+              <Period title={period} $ring={ring}>
+                <span>{period}</span>
+              </Period>
+            )
           )}
         </Header>
         <Body>{children}</Body>
@@ -83,23 +71,6 @@ export const CompositionCardFrame = forwardRef<
     );
   },
 );
-
-export function CompositionArrow() {
-  return (
-    <Arrow aria-hidden="true">
-      <svg width="14" height="14" viewBox="0 0 16 16">
-        <path
-          d="M3 8h10M9 4l4 4-4 4"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </Arrow>
-  );
-}
 
 export function partInteractions(
   selection: {

@@ -331,3 +331,74 @@ export const rangeScaleDatasets = {
   },
   responseTime,
 } satisfies Record<string, TrendCalendarData>;
+
+const previousForecastSamples = {
+  original: {
+    unit: forecastSamples.original.unit,
+    label: forecastSamples.original.label,
+    values: [47, 53, 51, 56, 59, 62, 60, 67, 68, 73, 78],
+    plan: [50, 50, 55, 55, 60, 60, 60, 65, 65, 70, 70, 75],
+  },
+  alternate: {
+    unit: forecastSamples.alternate.unit,
+    label: forecastSamples.alternate.label,
+    values: [28, 30, 34, 33, 37, 39, 38, 40, 42, 44, 46],
+    plan: [28, 30, 32, 34, 36, 38, 39, 40, 42, 44, 46, 48],
+  },
+} satisfies Record<string, ForecastSample>;
+
+export const previousForecastDatasets = {
+  original: {
+    ...forecastData('Продажи', previousForecastSamples.original),
+    year: 2025,
+  },
+  alternate: {
+    ...forecastData('Новые клиенты', previousForecastSamples.alternate),
+    year: 2025,
+  },
+  provided: {
+    ...providedForecastData,
+    year: 2026,
+    periods: [
+      { month: 5, actual: 55, plan: 60 },
+      { month: 6, actual: 63, plan: 63 },
+      { month: 7, actual: 72, plan: 75 },
+      { month: 8, actual: 77, plan: 81 },
+      { month: 9, forecast: 84, plan: 88 },
+      { month: 10, plan: 93 },
+      { month: 11, forecast: 96, plan: 95 },
+      { month: 12, forecast: 99, plan: 100 },
+    ],
+  },
+} satisfies Record<keyof typeof forecastDatasets, TrendForecastData>;
+
+export const previousBaselineChangeValues = {
+  original: previousForecastSamples.original.values,
+  alternate: [34, 35, 38, 39, 37, 34, 35, 38, 40, 42, 43],
+  operating: [-25, -19, -23, -15, -12, null, -7, -9, -11, -2, 3],
+} satisfies Record<
+  keyof typeof baselineChangeDatasets,
+  readonly (number | null)[]
+>;
+
+export const previousRangeScaleValues = {
+  original: [
+    11835, 11815, 11829, 11835, 11851, 11861, 11856, 11870, 11889, 11901, 11942,
+  ],
+  alternate: [
+    789.3, 789.7, 790.2, 789.9, 791.1, 792.8, 793.4, 791.3, 792.2, 793.6, 794.1,
+  ],
+  responseTime: [
+    42.1,
+    42.07,
+    42.25,
+    42.18,
+    42.27,
+    null,
+    41.98,
+    42.05,
+    42.26,
+    42.34,
+    42.31,
+  ],
+} satisfies Record<keyof typeof rangeScaleDatasets, readonly (number | null)[]>;

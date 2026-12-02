@@ -1,3 +1,4 @@
+import { ChartPeriodSelect } from '@ui-kit/shared/ui/ChartPeriodSelect';
 import {
   dataBlue,
   onLightDataArctic,
@@ -167,6 +168,7 @@ export const KpiCard = forwardRef<HTMLElement, KpiCardProps>(
       accent = 'blue',
       toneColor = false,
       period,
+      headerSelect,
       glow = 0.35,
       buttonGlow = 0.6,
       pointGlow = 0.15,
@@ -259,12 +261,11 @@ export const KpiCard = forwardRef<HTMLElement, KpiCardProps>(
       ) : (
         numberAt(compact ? 28 : 40, compact ? 34 : 46)
       );
-    const openButton = (
+    const openButton = onOpen && (
       <Open
-        as={onOpen ? 'button' : 'span'}
-        {...(onOpen
-          ? { type: 'button', 'aria-label': 'Подробнее', onClick: onOpen }
-          : { 'aria-hidden': true })}
+        type="button"
+        aria-label="Подробнее"
+        onClick={() => onOpen()}
         $compact={compact}
         $color={color}
         $glow={actual == null ? 0 : buttonGlow}
@@ -289,6 +290,7 @@ export const KpiCard = forwardRef<HTMLElement, KpiCardProps>(
     const cardProps = {
       className,
       $compact: compact,
+      $hasPeriodSelect: Boolean(headerSelect),
       $width: width,
       $radius: cardRadius,
       $color: color,
@@ -327,6 +329,11 @@ export const KpiCard = forwardRef<HTMLElement, KpiCardProps>(
           <Header $compact>
             <Title $compact>{title}</Title>
             {openButton}
+            {headerSelect ? (
+              <ChartPeriodSelect {...headerSelect} />
+            ) : (
+              period && <Period>{period}</Period>
+            )}
           </Header>
           <CompactSummary>
             <SummaryText>
@@ -406,7 +413,8 @@ export const KpiCard = forwardRef<HTMLElement, KpiCardProps>(
       <Card {...cardProps}>
         <Header>
           <Title>{title}</Title>
-          {period && (
+          {headerSelect && <ChartPeriodSelect {...headerSelect} />}
+          {!headerSelect && period && (
             <Period
               as={onPeriodClick ? 'button' : 'span'}
               {...(onPeriodClick && { type: 'button', onClick: onPeriodClick })}

@@ -21,5 +21,14 @@ const data: PeriodPlanData = {
 };
 
 export function SupportReport() {
-  return <PeriodPlanCard data={data} size="s" />;
+  return (
+    <PeriodPlanCard
+      data={data}
+      size="s"
+      action={{
+        label: 'Действие шаблона «Время обработки обращения»',
+        onClick: () => window.alert('Нажата стрелка шаблона'),
+      }}
+    />
+  );
 }

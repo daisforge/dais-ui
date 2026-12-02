@@ -10,7 +10,7 @@ import {
 } from '@ui-kit/tokens';
 import styled from 'styled-components';
 
-export const Card = styled.article`
+export const Card = styled.article<{ $hasPeriodSelect: boolean }>`
   & {
     box-sizing: border-box;
     display: flex;
@@ -32,7 +32,8 @@ export const Card = styled.article`
     line-height: 1.3;
     letter-spacing: normal;
     font-variant-numeric: tabular-nums;
-    overflow: hidden;
+    overflow: ${({ $hasPeriodSelect }) =>
+      $hasPeriodSelect ? 'visible' : 'hidden'};
   }
 
   &[data-slot='m'],
@@ -68,10 +69,11 @@ export const Card = styled.article`
   }
 
   & .av-card-year {
-    display: inline-flex;
+    box-sizing: border-box;
     flex: none;
-    align-items: center;
-    gap: 4px;
+    max-width: 46%;
+    overflow: hidden;
+    text-overflow: ellipsis;
     padding: 4px 10px;
     border-radius: 999px;
     background: ${surfaceTransparentSecondary};

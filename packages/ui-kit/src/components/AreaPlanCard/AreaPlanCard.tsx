@@ -1,6 +1,7 @@
 import { Button } from '@ui-kit/components/Button';
 import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
 import { IconArrowRight } from '@ui-kit/icons';
+import { ChartPeriodSelect } from '@ui-kit/shared/ui/ChartPeriodSelect';
 import { dataBlue, dataGreen, dataRed, textPrimary } from '@ui-kit/tokens';
 import {
   formatNumber,
@@ -45,6 +46,8 @@ function comparisonTone(value: number, formatted: string): Tone {
 function AreaCard<Period extends AreaPeriod>({
   size,
   action,
+  periodLabel,
+  headerSelect,
   cardRadius = 20,
   appearance,
   motion = true,
@@ -68,6 +71,13 @@ function AreaCard<Period extends AreaPeriod>({
 }) {
   const [pinnedMonth, setPinnedMonth] = useState<number>();
   const [hoveredMonth, setHoveredMonth] = useState<number>();
+  const periodId = headerSelect?.value;
+  const [previousPeriod, setPreviousPeriod] = useState({ year, periodId });
+  if (previousPeriod.year !== year || previousPeriod.periodId !== periodId) {
+    setPreviousPeriod({ year, periodId });
+    setPinnedMonth(undefined);
+    setHoveredMonth(undefined);
+  }
   const currentIndex = Math.max(
     0,
     rows.findIndex((row) => row.month === currentMonth),
@@ -94,7 +104,12 @@ function AreaCard<Period extends AreaPeriod>({
   } as CSSProperties;
 
   return (
-    <Card aria-label={title} data-slot={size} style={style}>
+    <Card
+      aria-label={title}
+      data-slot={size}
+      style={style}
+      $hasPeriodSelect={Boolean(headerSelect)}
+    >
       <header className="av-card-head">
         <div className="av-title">
           <TypographyWithAutoTooltip
@@ -108,7 +123,13 @@ function AreaCard<Period extends AreaPeriod>({
             {title}
           </TypographyWithAutoTooltip>
         </div>
-        <span className="av-card-year">{year}</span>
+        {headerSelect ? (
+          <ChartPeriodSelect {...headerSelect} />
+        ) : (
+          <span className="av-card-year" title={periodLabel}>
+            {periodLabel ?? year}
+          </span>
+        )}
       </header>
       <div className="av-card-body">
         {plot ? (
@@ -201,7 +222,7 @@ function AreaCard<Period extends AreaPeriod>({
             square
             pin="circle-circle"
             aria-label={action.label}
-            onClick={action.onClick}
+            onClick={() => action.onClick()}
             contentLeft={<IconArrowRight size="xs" aria-hidden="true" />}
           />
         )}
@@ -231,7 +252,6 @@ function PaceAreaCard({
   return (
     <AreaCard
       {...options}
-      key={data.year}
       title={data.title}
       unit={data.unit}
       year={data.year}
@@ -305,7 +325,6 @@ function GapAreaCard({ data, ...options }: GapAreaCardProps) {
   return (
     <AreaCard
       {...options}
-      key={data.year}
       title={data.title}
       unit={data.unit}
       year={data.year}

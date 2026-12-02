@@ -42,6 +42,10 @@ export function Support() {
       size="m"
       layout="list"
       digits={1}
+      action={{
+        label: 'Подробнее',
+        onClick: () => window.alert('Нажата стрелка шаблона'),
+      }}
       headerSelect={{
         label: 'Период',
         value: data.period,

@@ -1,4 +1,3 @@
-import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, within } from '@storybook/test';
@@ -8,9 +7,15 @@ import {
   type AreaPlanCardProps,
   type AreaSize,
 } from '@ui-kit/components/AreaPlanCard';
-import { useRef } from 'react';
+import { useState } from 'react';
 
-import { areaDemoData, type AreaScenario, areaScenarios } from './data';
+import { showTemplateAction } from '../ChartCards/showTemplateAction';
+import {
+  areaDemoData,
+  areaPreviousData,
+  type AreaScenario,
+  areaScenarios,
+} from './data';
 
 const meta: Meta<typeof AreaPlanCard> = {
   title: 'Графики/Аналитические шаблоны/Факт и план/Области (AreaPlanCard)',
@@ -35,6 +40,7 @@ type PlaygroundArgs = AreaAppearance & {
   wholeDeviation: boolean;
   motion: boolean;
   showAction: boolean;
+  showPeriodSelect: boolean;
 };
 
 const defaultArgs: PlaygroundArgs = {
@@ -50,6 +56,7 @@ const defaultArgs: PlaygroundArgs = {
   wholeDeviation: true,
   motion: true,
   showAction: true,
+  showPeriodSelect: true,
 };
 
 function getCardProps({
@@ -85,75 +92,125 @@ function getCardProps({
     : { ...options, variant, data: { ...sample.gap, currentMonth: month } };
 }
 
-function AreaReportCard(props: AreaPlanCardProps) {
-  const report = useRef<HTMLDialogElement>(null);
-  const { data } = props;
-  const { title, year, unit, periods, currentMonth } = data;
-  const monthLabel = new Intl.DateTimeFormat('ru', { month: 'long' });
+type AreaCardPeriods = readonly [AreaPlanCardProps, AreaPlanCardProps];
+type AreaStoryOptions = Pick<PlaygroundArgs, 'showAction' | 'showPeriodSelect'>;
 
+function getCardPeriods(
+  current: AreaPlanCardProps,
+  scenario: AreaScenario,
+  currentMonth: PlaygroundArgs['currentMonth'] = 'dataset',
+): AreaCardPeriods {
+  const previous = areaPreviousData[scenario];
+  const changes = {
+    title: current.data.title,
+    ...(currentMonth === 'dataset' ? {} : { currentMonth }),
+  };
+  return [
+    current,
+    current.variant === 'pace'
+      ? { ...current, data: { ...previous.pace, ...changes } }
+      : { ...current, data: { ...previous.gap, ...changes } },
+  ];
+}
+
+function AreaExample({
+  periods,
+  showAction = true,
+  showPeriodSelect = true,
+}: Partial<AreaStoryOptions> & { periods: AreaCardPeriods }) {
+  const [year, setYear] = useState(String(periods[0].data.year));
+  const props =
+    (showPeriodSelect &&
+      periods.find(({ data }) => String(data.year) === year)) ||
+    periods[0];
   return (
-    <>
-      <AreaPlanCard
-        {...props}
-        action={{
-          label: `Открыть отчёт «${title}»`,
-          onClick: () => report.current?.showModal(),
-        }}
-      />
-      <dialog ref={report} aria-label={`Отчёт «${title}»`}>
-        <h2>
-          {title} · {year}
-        </h2>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Месяц</th>
-              <th scope="col">Факт, {unit}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {periods.map(({ month, actual }) => (
-              <tr key={month}>
-                <th scope="row">
-                  {monthLabel.format(new Date(year, month - 1, 1))}
-                </th>
-                <td>
-                  {(month <= currentMonth ? actual : null) ?? 'Нет данных'}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <button type="button" onClick={() => report.current?.close()}>
-          Закрыть отчёт
-        </button>
-      </dialog>
-    </>
+    <AreaPlanCard
+      {...props}
+      headerSelect={
+        showPeriodSelect
+          ? {
+              label: 'Год отчёта',
+              value: String(props.data.year),
+              options: periods.map(({ data }) => ({
+                value: String(data.year),
+                label: String(data.year),
+              })),
+              onChange: setYear,
+            }
+          : undefined
+      }
+      action={
+        showAction
+          ? {
+              label: `Действие шаблона «${props.data.title}»`,
+              onClick: showTemplateAction,
+            }
+          : undefined
+      }
+    />
   );
 }
 
-// prettier-ignore
-const reportSource = getFuncAsString(
-  'packages/storybook/src/stories/AreaPlanCard/AreaPlanCard.stories.tsx',
-  'AreaReportCard'
-);
-
 function exampleSource(
-  cards: readonly AreaPlanCardProps[],
-  showAction: boolean,
+  cards: readonly AreaCardPeriods[],
+  {
+    showAction = true,
+    showPeriodSelect = true,
+  }: Partial<AreaStoryOptions> = {},
 ) {
-  const component = showAction ? 'AreaReportCard' : 'AreaPlanCard';
+  const data = cards.map((periods) =>
+    showPeriodSelect ? periods : [periods[0]],
+  );
   return `import { AreaPlanCard, type AreaPlanCardProps } from '@daisforge/ui';${
-    showAction ? `\nimport { useRef } from 'react';\n\n${reportSource}` : ''
+    showPeriodSelect ? "\nimport { useState } from 'react';" : ''
   }
 
-const cards: AreaPlanCardProps[] = ${JSON.stringify(cards, null, 2)};
+const cards: [AreaPlanCardProps, ...AreaPlanCardProps[]][] = ${JSON.stringify(
+    data,
+    null,
+    2,
+  )};
+
+function AreaExample({ periods }: { periods: typeof cards[number] }) {${
+    showPeriodSelect
+      ? `
+  const [year, setYear] = useState(String(periods[0].data.year));
+  const props = periods.find(({ data }) => String(data.year) === year) ?? periods[0];`
+      : '\n  const [props] = periods;'
+  }
+  return (
+    <AreaPlanCard
+      {...props}${
+        showPeriodSelect
+          ? `
+      headerSelect={{
+        label: 'Год отчёта',
+        value: String(props.data.year),
+        options: periods.map(({ data }) => ({
+          value: String(data.year),
+          label: String(data.year),
+        })),
+        onChange: setYear,
+      }}`
+          : ''
+      }${
+    showAction
+      ? `
+      action={{
+        label: 'Действие шаблона «' + props.data.title + '»',
+        onClick: () => window.alert('Нажата стрелка шаблона'),
+      }}`
+      : ''
+  }
+    />
+  );
+}
 
 export function AreaPlanExample() {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'start' }}>
-      {cards.map((props) => (
-        <${component} key={props.variant + '-' + props.size + '-' + props.data.title} {...props} />
+      {cards.map((periods) => (
+        <AreaExample key={periods[0].variant + '-' + periods[0].size + '-' + periods[0].data.title} periods={periods} />
       ))}
     </div>
   );
@@ -167,28 +224,40 @@ const galleryStyle = {
   alignItems: 'start',
 } as const;
 
-const sizeCards = sizes.map((size) => getCardProps({ ...defaultArgs, size }));
-const variantCards: AreaPlanCardProps[] = [
-  {
-    variant: 'pace',
-    size: 's',
-    data: {
-      ...areaDemoData.lag.pace,
-      title: 'Эффект от автоматизации корпоративных процессов к годовому плану',
+const sizeCards = sizes.map((size) =>
+  getCardPeriods(getCardProps({ ...defaultArgs, size }), defaultArgs.scenario),
+);
+const variantCards = [
+  getCardPeriods(
+    {
+      variant: 'pace',
+      size: 's',
+      data: {
+        ...areaDemoData.lag.pace,
+        title:
+          'Эффект от автоматизации корпоративных процессов к годовому плану',
+      },
+      wholeDeviation: true,
     },
-    wholeDeviation: true,
-  },
-  { variant: 'gap', size: 'm', data: areaDemoData.support.gap },
-  {
-    variant: 'pace',
-    size: 'm',
-    data: {
-      ...areaDemoData.support.pace,
-      periods: areaDemoData.support.pace.periods.map((period) =>
-        period.month === 9 ? { ...period, actual: null } : period,
-      ),
+    'lag',
+  ),
+  getCardPeriods(
+    { variant: 'gap', size: 'm', data: areaDemoData.support.gap },
+    'support',
+  ),
+  getCardPeriods(
+    {
+      variant: 'pace',
+      size: 'm',
+      data: {
+        ...areaDemoData.support.pace,
+        periods: areaDemoData.support.pace.periods.map((period) =>
+          period.month === 9 ? { ...period, actual: null } : period,
+        ),
+      },
     },
-  },
+    'support',
+  ),
 ];
 
 export const Playground: StoryObj<PlaygroundArgs> = {
@@ -255,10 +324,13 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       if: { arg: 'variant', eq: 'pace' },
       control: 'boolean',
     },
-    showAction: { name: 'Кнопка отчёта', control: 'boolean' },
+    showAction: { name: 'Кнопка действия', control: 'boolean' },
+    showPeriodSelect: { name: 'Выбор года в шапке', control: 'boolean' },
   },
   parameters: {
-    controls: { exclude: ['data', 'action', 'appearance'] },
+    controls: {
+      exclude: ['data', 'action', 'appearance', 'headerSelect', 'periodLabel'],
+    },
     docs: {
       description: {
         story:
@@ -267,36 +339,56 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       source: {
         type: 'dynamic',
         transform: (_source: string, context: { args: PlaygroundArgs }) =>
-          exampleSource([getCardProps(context.args)], context.args.showAction),
+          exampleSource(
+            [
+              getCardPeriods(
+                getCardProps(context.args),
+                context.args.scenario,
+                context.args.currentMonth,
+              ),
+            ],
+            context.args,
+          ),
       },
     },
   },
-  render: (args) => {
-    const props = getCardProps(args);
-    // У нового набора или текущего месяца стартовый выбор берётся из данных.
-    const key = `${args.scenario}-${props.data.currentMonth}`;
-    return args.showAction ? (
-      <AreaReportCard key={key} {...props} />
-    ) : (
-      <AreaPlanCard key={key} {...props} />
-    );
-  },
-  play: async ({ canvasElement }) => {
+  render: (args) => (
+    <AreaExample
+      key={`${args.scenario}-${args.currentMonth}`}
+      periods={getCardPeriods(
+        getCardProps(args),
+        args.scenario,
+        args.currentMonth,
+      )}
+      showAction={args.showAction}
+      showPeriodSelect={args.showPeriodSelect}
+    />
+  ),
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
       canvas.getByRole('slider', { name: 'Месяц графика' }),
     ).toHaveAttribute('aria-valuetext', 'Ноябрь');
-    await expect(canvas.queryByRole('dialog')).not.toBeInTheDocument();
+    if (args.showPeriodSelect) {
+      await expect(
+        canvas.getByRole('combobox', { name: 'Год отчёта' }),
+      ).toBeVisible();
+    }
+    if (args.showAction) {
+      await expect(
+        canvas.getByRole('button', { name: /Действие шаблона/ }),
+      ).toBeVisible();
+    }
   },
 };
 
 export const Sizes: Story = {
   name: 'Размеры',
-  ...storySourceDoc({ code: exampleSource(sizeCards, true) }),
+  ...storySourceDoc({ code: exampleSource(sizeCards) }),
   render: () => (
     <div style={galleryStyle}>
-      {sizeCards.map((props) => (
-        <AreaReportCard key={props.size} {...props} />
+      {sizeCards.map((periods) => (
+        <AreaExample key={periods[0].size} periods={periods} />
       ))}
     </div>
   ),
@@ -304,11 +396,11 @@ export const Sizes: Story = {
 
 export const Variants: Story = {
   name: 'Варианты',
-  ...storySourceDoc({ code: exampleSource(variantCards, true) }),
+  ...storySourceDoc({ code: exampleSource(variantCards) }),
   render: () => (
     <div style={galleryStyle}>
-      {variantCards.map((props) => (
-        <AreaReportCard key={props.data.title} {...props} />
+      {variantCards.map((periods) => (
+        <AreaExample key={periods[0].data.title} periods={periods} />
       ))}
     </div>
   ),

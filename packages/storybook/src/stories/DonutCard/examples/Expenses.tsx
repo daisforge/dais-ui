@@ -17,5 +17,16 @@ const expenses: CompositionCardData = {
 };
 
 export function Expenses() {
-  return <DonutCard data={expenses} size="s" layout="list" maxParts={4} />;
+  return (
+    <DonutCard
+      data={expenses}
+      size="s"
+      layout="list"
+      maxParts={4}
+      action={{
+        label: 'Подробнее',
+        onClick: () => window.alert('Нажата стрелка шаблона'),
+      }}
+    />
+  );
 }

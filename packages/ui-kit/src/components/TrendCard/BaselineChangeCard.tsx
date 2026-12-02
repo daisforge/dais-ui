@@ -33,6 +33,9 @@ function baselineColor(value: number) {
 export function BaselineChangeCard({
   data,
   size = 's',
+  headerSelect,
+  periodLabel,
+  action,
   cardRadius,
   currentMonth,
   appearance,
@@ -87,8 +90,10 @@ export function BaselineChangeCard({
   return (
     <Layout
       size={size}
+      headerSelect={headerSelect}
+      action={action}
       cardRadius={cardRadius}
-      year={year}
+      period={periodLabel ?? year}
       title={title}
       short={shortTitle}
       color={color}

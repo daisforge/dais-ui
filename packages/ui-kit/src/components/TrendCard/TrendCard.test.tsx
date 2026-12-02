@@ -1,7 +1,13 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { TrendCard, type TrendForecastData, type TrendPairData } from './index';
+import {
+  type TrendCalendarData,
+  TrendCard,
+  type TrendCardProps,
+  type TrendForecastData,
+  type TrendPairData,
+} from './index';
 
 const pair: TrendPairData = {
   title: 'Обращения',
@@ -29,7 +35,93 @@ const forecast: TrendForecastData = {
   ],
 };
 
+const calendar: TrendCalendarData = {
+  title: 'Время ответа',
+  label: 'Время',
+  unit: 'мс',
+  year: 2026,
+  months: [],
+};
+
+const yearOptions = [
+  { value: '2026', label: '2026' },
+  { value: '2025', label: '2025' },
+];
+
 describe('TrendCard', () => {
+  it.each<TrendCardProps>([
+    { variant: 'pair', data: { ...pair, points: [] }, size: 's' },
+    { variant: 'forecast', data: forecast, size: 'm' },
+    {
+      variant: 'ends',
+      data: { ...calendar, periods: [], series: [] },
+      size: 'l',
+    },
+    { variant: 'change', data: calendar, size: 's' },
+    { variant: 'scale', data: calendar, size: 'l' },
+  ])(
+    'подключает выбор периода и переход для $variant в размере $size',
+    (props) => {
+      const onClick = vi.fn();
+      const label = 'Открыть отчёт';
+      render(
+        <TrendCard
+          {...props}
+          motion={false}
+          action={{ label, onClick }}
+          headerSelect={{
+            label: 'Год отчёта',
+            value: '2026',
+            options: yearOptions,
+            onChange: vi.fn(),
+          }}
+        />,
+      );
+
+      expect(screen.getByRole('combobox')).toBeDefined();
+      const button = screen.getByRole('button', { name: label });
+      expect(button.tagName).toBe('BUTTON');
+      expect(button.getAttribute('type')).toBe('button');
+      button.focus();
+      expect(document.activeElement).toBe(button);
+      fireEvent.click(button);
+      expect(onClick).toHaveBeenCalledTimes(1);
+      expect(onClick).toHaveBeenCalledWith();
+    },
+  );
+
+  it('передаёт новый год из селекта в приложение', async () => {
+    const onChange = vi.fn();
+    render(
+      <TrendCard
+        variant="pair"
+        data={{ ...pair, period: 'Старый период', points: [] }}
+        headerSelect={{
+          label: 'Год отчёта',
+          value: '2026',
+          options: yearOptions,
+          onChange,
+        }}
+      />,
+    );
+
+    expect(screen.queryByText('Старый период')).toBeNull();
+    fireEvent.click(screen.getByRole('combobox'));
+    fireEvent.click(await screen.findByText('2025'));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith('2025');
+  });
+
+  it('по умолчанию показывает год как статичную подпись', () => {
+    render(<TrendCard variant="scale" data={calendar} />);
+
+    const period = screen.getByTitle('2026');
+    expect(period.textContent).toBe('2026');
+    expect(period.querySelector('svg')).toBeNull();
+    expect(screen.queryByRole('combobox')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
   it('показывает последнее значение и переключает сводку между периодами с клавиатуры', () => {
     render(<TrendCard variant="pair" data={pair} size="l" />);
 

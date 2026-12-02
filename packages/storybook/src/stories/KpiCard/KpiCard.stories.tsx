@@ -1,18 +1,25 @@
 import { chartCardControlNames } from '@df-storybook/utils/chartCardControls';
-import { chartCardElement } from '@df-storybook/utils/chartCardSource';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react';
+import { expect, within } from '@storybook/test';
 import {
   KpiCard,
   type KpiCardProps,
   type KpiSize,
 } from '@ui-kit/components/KpiCard';
-import { useId, useRef, useState } from 'react';
+import { useState } from 'react';
 
-import { getKpiDemos, type KpiKind } from './demo-data';
+import { showTemplateAction } from '../ChartCards/showTemplateAction';
+import {
+  getKpiDemos,
+  type KpiDemoPeriod,
+  type KpiKind,
+  kpiPeriods,
+} from './demo-data';
 
 const variants: KpiKind[] = ['number', 'delta', 'spark', 'progress'];
 const sizes: KpiSize[] = ['xs', 's'];
+const defaultActionOptions = { openDetails: true, showPeriodSelect: true };
 const variantLabels: Record<KpiKind, string> = {
   number: 'Одно число',
   delta: 'Изменение показателя',
@@ -45,7 +52,7 @@ type KpiStoryArgs = Pick<
   showValue: boolean;
   showExpected: boolean;
   openDetails: boolean;
-  openPeriod: boolean;
+  showPeriodSelect: boolean;
 };
 
 type Story = StoryObj<KpiStoryArgs>;
@@ -63,8 +70,7 @@ const meta: Meta<KpiStoryArgs & KpiCardProps> = {
     sparkShape: 'line',
     showValue: true,
     showExpected: true,
-    openDetails: true,
-    openPeriod: false,
+    ...defaultActionOptions,
   },
   argTypes: {
     variant: {
@@ -189,8 +195,8 @@ const meta: Meta<KpiStoryArgs & KpiCardProps> = {
     },
     motion: { name: 'Анимация', control: 'boolean' },
     openDetails: { name: 'Действие «Подробнее»', control: 'boolean' },
-    openPeriod: {
-      name: 'Действие при нажатии на период в S',
+    showPeriodSelect: {
+      name: 'Выбор периода в шапке',
       control: 'boolean',
     },
   },
@@ -201,8 +207,9 @@ export default meta;
 function getCardProps(
   args: KpiStoryArgs,
   variant = args.variant,
+  period?: KpiDemoPeriod,
 ): KpiCardProps {
-  const demo = getKpiDemos(variant)[args.dataset];
+  const demo = getKpiDemos(variant, period)[args.dataset];
   const {
     size,
     cardRadius,
@@ -256,96 +263,128 @@ function getCardProps(
   }
 }
 
+function getCardPeriods(args: KpiStoryArgs, variant = args.variant) {
+  function getPeriod(value: KpiDemoPeriod) {
+    return {
+      value,
+      label: kpiPeriods[value],
+      props: getCardProps(args, variant, value),
+    };
+  }
+  return [getPeriod('2026-11'), getPeriod('2026-10')] as const;
+}
+
 function getSizes(args: KpiStoryArgs) {
-  return sizes.map((size) => getCardProps({ ...args, size }));
+  return sizes.map((size) => getCardPeriods({ ...args, size }));
 }
 
 function getVariants(args: KpiStoryArgs) {
-  return variants.map((variant) => getCardProps(args, variant));
+  return variants.map((variant) => getCardPeriods(args, variant));
 }
 
-type KpiStoryActions = Pick<KpiStoryArgs, 'openDetails' | 'openPeriod'>;
+type KpiCardPeriods = ReturnType<typeof getCardPeriods>;
+type KpiStoryOptions = Pick<KpiStoryArgs, 'openDetails' | 'showPeriodSelect'>;
+type KpiGalleryProps = KpiStoryOptions & {
+  cards: KpiCardPeriods[];
+  labels?: string[];
+};
 
-function reportDescription({ subtitle, value, unit }: KpiCardProps) {
-  const valueLabel =
-    value == null
-      ? 'Нет данных'
-      : [String(value), unit].filter(Boolean).join(' ');
-  return [subtitle, valueLabel].filter(Boolean).join(' · ');
+function KpiExample({
+  periods,
+  openDetails,
+  showPeriodSelect,
+}: KpiStoryOptions & { periods: KpiCardPeriods }) {
+  const [value, setValue] = useState<string>(periods[0].value);
+  const selection =
+    (showPeriodSelect && periods.find((period) => period.value === value)) ||
+    periods[0];
+  return (
+    <KpiCard
+      {...selection.props}
+      headerSelect={
+        showPeriodSelect
+          ? {
+              label: 'Период показателя',
+              value: selection.value,
+              options: periods.map(({ label, value }) => ({ label, value })),
+              onChange: setValue,
+            }
+          : undefined
+      }
+      onOpen={openDetails ? showTemplateAction : undefined}
+    />
+  );
 }
 
-function getSource(
-  cards: KpiCardProps[],
-  { openDetails, openPeriod }: KpiStoryActions,
-) {
-  const hasActions =
-    openDetails || (openPeriod && cards.some((card) => card.size === 's'));
-  const elements = cards.map((props) => {
-    const expressions: Record<string, string> = {};
-    if (openDetails) {
-      expressions.onOpen = `() => openReport(${JSON.stringify(
-        props.title,
-      )}, ${JSON.stringify(reportDescription(props))})`;
-    }
-    if (openPeriod && props.size === 's') {
-      expressions.onPeriodClick = `() => openReport(${JSON.stringify(
-        props.title,
-      )}, ${JSON.stringify(props.period ?? '')})`;
-    }
-    return chartCardElement('KpiCard', props, expressions);
-  });
-  const body = elements.join('\n').replace(/^/gm, '      ');
-  return [
-    "import { KpiCard } from '@daisforge/ui';",
-    ...(hasActions ? ["import { useId, useRef, useState } from 'react';"] : []),
-    '',
-    'export function Example() {',
-    ...(hasActions
-      ? [
-          '  const dialog = useRef<HTMLDialogElement>(null);',
-          '  const titleId = useId();',
-          '  const [report, setReport] = useState({ title: "", description: "" });',
-          '',
-          '  function openReport(title: string, description: string) {',
-          '    setReport({ title, description });',
-          '    dialog.current?.showModal();',
-          '  }',
-          '',
-        ]
-      : []),
-    '  return (',
-    '    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 10 }}>',
-    body,
-    ...(hasActions
-      ? [
-          '      <dialog ref={dialog} aria-labelledby={titleId}>',
-          '        <h2 id={titleId}>{report.title}</h2>',
-          '        <p>{report.description}</p>',
-          '        <form method="dialog"><button type="submit">Закрыть отчёт</button></form>',
-          '      </dialog>',
-        ]
-      : []),
-    '    </div>',
-    '  );',
-    '}',
-  ].join('\n');
+function getSource({
+  cards,
+  labels,
+  openDetails,
+  showPeriodSelect,
+}: KpiGalleryProps) {
+  const data = cards.map((periods, index) => ({
+    label: labels?.[index],
+    periods: showPeriodSelect ? periods : [periods[0]],
+  }));
+  return `import { KpiCard, type KpiCardProps } from '@daisforge/ui';${
+    showPeriodSelect ? "\nimport { useState } from 'react';" : ''
+  }
+
+type Period = { value: string; label: string; props: KpiCardProps };
+const cards: { label?: string; periods: [Period, ...Period[]] }[] = ${JSON.stringify(
+    data,
+    null,
+    2,
+  )};
+
+function KpiExample({ periods }: { periods: typeof cards[number]['periods'] }) {${
+    showPeriodSelect
+      ? `
+  const [value, setValue] = useState(periods[0].value);
+  const selection = periods.find((period) => period.value === value) ?? periods[0];`
+      : '\n  const [selection] = periods;'
+  }
+  return (
+    <KpiCard
+      {...selection.props}${
+        showPeriodSelect
+          ? `
+      headerSelect={{
+        label: 'Период показателя',
+        value: selection.value,
+        options: periods.map(({ label, value }) => ({ label, value })),
+        onChange: setValue,
+      }}`
+          : ''
+      }${
+    openDetails
+      ? "\n      onOpen={() => window.alert('Нажата стрелка шаблона')}"
+      : ''
+  }
+    />
+  );
+}
+
+export function Example() {
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 10 }}>
+      {cards.map(({ label, periods }) => (
+        <div key={periods[0].props.title + periods[0].props.size} style={{ maxWidth: '100%' }}>
+          {label && <p>{label}</p>}
+          <KpiExample periods={periods} />
+        </div>
+      ))}
+    </div>
+  );
+}`;
 }
 
 function KpiGallery({
   cards,
-  openDetails,
-  openPeriod,
   labels,
-}: KpiStoryActions & { cards: KpiCardProps[]; labels?: string[] }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-  const [report, setReport] = useState({ title: '', description: '' });
-
-  function openReport(title: string, description: string) {
-    setReport({ title, description });
-    dialog.current?.showModal();
-  }
-
+  openDetails,
+  showPeriodSelect,
+}: KpiGalleryProps) {
   return (
     <div
       style={{
@@ -355,31 +394,19 @@ function KpiGallery({
         gap: 10,
       }}
     >
-      {cards.map((props, index) => (
-        <div key={props.title + props.size} style={{ maxWidth: '100%' }}>
+      {cards.map((periods, index) => (
+        <div
+          key={periods[0].props.title + periods[0].props.size}
+          style={{ maxWidth: '100%' }}
+        >
           {labels?.[index] && <p>{labels[index]}</p>}
-          <KpiCard
-            {...props}
-            onOpen={
-              openDetails
-                ? () => openReport(props.title, reportDescription(props))
-                : undefined
-            }
-            onPeriodClick={
-              openPeriod && props.size === 's'
-                ? () => openReport(props.title, props.period ?? '')
-                : undefined
-            }
+          <KpiExample
+            periods={periods}
+            openDetails={openDetails}
+            showPeriodSelect={showPeriodSelect}
           />
         </div>
       ))}
-      <dialog ref={dialog} aria-labelledby={titleId}>
-        <h2 id={titleId}>{report.title}</h2>
-        <p>{report.description}</p>
-        <form method="dialog">
-          <button type="submit">Закрыть отчёт</button>
-        </form>
-      </dialog>
     </div>
   );
 }
@@ -420,7 +447,9 @@ const layoutArgs = [
   'fill',
   'pointGlow',
 ];
-const actionArgs = ['openDetails', 'openPeriod'];
+const actionArgs = ['openDetails', 'showPeriodSelect'];
+const sizeLabels = ['XS', 'S'];
+const galleryVariantLabels = variants.map((variant) => variantLabels[variant]);
 
 function cardStory(controlArgs: readonly string[], variant?: KpiKind): Story {
   return {
@@ -432,12 +461,12 @@ function cardStory(controlArgs: readonly string[], variant?: KpiKind): Story {
         source: {
           ...sourceOptions,
           transform: (_source: string, { args }: { args: KpiStoryArgs }) =>
-            getSource([getCardProps(args, variant)], args),
+            getSource({ ...args, cards: [getCardPeriods(args, variant)] }),
         },
       },
     },
     render: (args) => (
-      <KpiGallery {...args} cards={[getCardProps(args, variant)]} />
+      <KpiGallery {...args} cards={[getCardPeriods(args, variant)]} />
     ),
   };
 }
@@ -458,7 +487,7 @@ function variantStory(variant: KpiKind, variantArgs: readonly string[]): Story {
       ],
       variant,
     ),
-    args: { variant },
+    args: { ...defaultActionOptions, variant },
     argTypes: {
       dataset: {
         ...meta.argTypes?.dataset,
@@ -507,6 +536,19 @@ export const Playground: Story = {
     ...actionArgs,
   ]),
   argTypes: selectionControls,
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    if (args.showPeriodSelect) {
+      await expect(
+        canvas.getByRole('combobox', { name: 'Период показателя' }),
+      ).toBeVisible();
+    }
+    if (args.openDetails) {
+      await expect(
+        canvas.getByRole('button', { name: 'Подробнее' }),
+      ).toBeVisible();
+    }
+  },
 };
 
 export const Sizes: Story = {
@@ -525,12 +567,12 @@ export const Sizes: Story = {
       source: {
         ...sourceOptions,
         transform: (_source: string, { args }: { args: KpiStoryArgs }) =>
-          getSource(getSizes(args), args),
+          getSource({ ...args, cards: getSizes(args), labels: sizeLabels }),
       },
     },
   },
   render: (args) => (
-    <KpiGallery {...args} cards={getSizes(args)} labels={['XS', 'S']} />
+    <KpiGallery {...args} cards={getSizes(args)} labels={sizeLabels} />
   ),
 };
 
@@ -552,7 +594,11 @@ export const Variants: Story = {
       source: {
         ...sourceOptions,
         transform: (_source: string, { args }: { args: KpiStoryArgs }) =>
-          getSource(getVariants(args), args),
+          getSource({
+            ...args,
+            cards: getVariants(args),
+            labels: galleryVariantLabels,
+          }),
       },
     },
   },
@@ -560,7 +606,7 @@ export const Variants: Story = {
     <KpiGallery
       {...args}
       cards={getVariants(args)}
-      labels={variants.map((variant) => variantLabels[variant])}
+      labels={galleryVariantLabels}
     />
   ),
 };

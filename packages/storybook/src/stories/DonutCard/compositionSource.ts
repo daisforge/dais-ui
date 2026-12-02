@@ -1,6 +1,7 @@
 import { chartCardElement } from '@df-storybook/utils/chartCardSource';
 import type { CompositionCardData } from '@ui-kit/components/DonutCard';
 
+import { templateActionSource } from '../ChartCards/showTemplateAction';
 import {
   type CompositionScenario,
   compositionScenarios,
@@ -33,7 +34,10 @@ export function compositionPlaygroundSource(
 ) {
   const versions = compositionScenarios[scenario];
   const importCard = `import { ${component}, type CompositionCardData } from '@daisforge/ui';`;
-  const attributes: Record<string, string> = { data: 'data' };
+  const attributes: Record<string, string> = {
+    data: 'data',
+    ...templateActionSource,
+  };
   if (periodSelect) {
     attributes.headerSelect =
       '{ label: "Период", value: data.period, options, onChange: setPeriod }';
@@ -76,18 +80,18 @@ export function compositionShowcaseSource(
   component: CompositionCardName,
   examples: ReadonlyArray<CompositionExample<object>>,
 ) {
-  const datasets = [...new Set(examples.map(({ data }) => data))];
-  const names = datasets.map((_, index) =>
-    datasets.length === 1 ? 'data' : `data${index + 1}`,
+  const datasets = Array.from(
+    new Set(examples.map(({ versions }) => versions)),
   );
   const declarations = datasets.map(
-    (data, index) =>
-      `const ${names[index]}: CompositionCardData = ${dataSource(data)};`,
+    (versions, index) =>
+      `const periods${index + 1}: CompositionPeriods = [\n  ${versions
+        .map((data) => dataSource(data, '  '))
+        .join(',\n  ')},\n];`,
   );
-  const cards = examples.map(({ label, data, props }) => {
-    const dataName = names[datasets.indexOf(data)];
-    const card = chartCardElement(component, props, {
-      data: dataName ?? 'data',
+  const cards = examples.map(({ label, versions, props }) => {
+    const card = chartCardElement('ExampleCard', props, {
+      versions: `periods${datasets.indexOf(versions) + 1}`,
     }).replace(/^/gm, '        ');
     return `      <figure style={{ margin: 0 }}>
         <figcaption style={{ marginBottom: 8 }}>{${JSON.stringify(
@@ -97,9 +101,32 @@ ${card}
       </figure>`;
   });
 
-  return `import { ${component}, type CompositionCardData } from '@daisforge/ui';
+  return `import { ${component}, type ${component}Props, type CompositionCardData } from '@daisforge/ui';
+import { useState } from 'react';
+
+type PeriodData = CompositionCardData & { period: string };
+type CompositionPeriods = readonly [PeriodData, ...PeriodData[]];
 
 ${declarations.join('\n\n')}
+
+function ExampleCard({
+  versions,
+  ...props
+}: Omit<${component}Props, 'data' | 'headerSelect' | 'action'> & {
+  versions: CompositionPeriods;
+}) {
+  const [period, setPeriod] = useState(versions[0].period);
+  const data = versions.find((version) => version.period === period) ?? versions[0];
+  const options = versions.map(({ period }) => ({ label: period, value: period }));
+  return (
+    <${component}
+      {...props}
+      data={data}
+      headerSelect={versions.length > 1 ? { label: 'Период', value: period, options, onChange: setPeriod } : undefined}
+      action={${templateActionSource.action}}
+    />
+  );
+}
 
 export function Example() {
   return (

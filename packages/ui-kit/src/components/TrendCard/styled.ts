@@ -10,6 +10,7 @@ import {
   textPrimary,
   textSecondary,
 } from '@ui-kit/tokens';
+import { ChartCardArrow } from '@ui-kit/utils/chartCardArrow';
 import styled, { css } from 'styled-components';
 
 import type { TrendCardSize } from './types';
@@ -19,6 +20,7 @@ export const Card = styled.article<{
   $radius?: number;
   $accent?: string;
   $solid?: boolean;
+  $hasPeriodSelect?: boolean;
 }>`
   --trend-accent: ${({ $accent = dataBlue }) => $accent};
   box-sizing: border-box;
@@ -51,7 +53,8 @@ export const Card = styled.article<{
   font-weight: 400;
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
-  overflow: hidden;
+  overflow: ${({ $hasPeriodSelect }) =>
+    $hasPeriodSelect ? 'visible' : 'hidden'};
 
   .recharts-wrapper,
   .recharts-surface {
@@ -91,7 +94,6 @@ export const PeriodBadge = styled.span`
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  gap: ${s.x2};
   max-width: 46%;
   padding: ${s.x2} calc(${s.x4} + ${s.x1});
   border-radius: 999px;
@@ -103,13 +105,9 @@ export const PeriodBadge = styled.span`
   > span {
     ${ellipsis}
   }
-
-  svg {
-    flex: none;
-  }
 `;
 
-export const Corner = styled.span`
+export const Corner = styled(ChartCardArrow)`
   flex: none;
   display: inline-grid;
   place-items: center;

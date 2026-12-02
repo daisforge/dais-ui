@@ -73,6 +73,10 @@ export const compositionScenarios = {
 } as const;
 
 export type CompositionScenario = keyof typeof compositionScenarios;
+export type CompositionPeriods = readonly [
+  CompositionCardData & { period: string },
+  ...(CompositionCardData & { period: string })[],
+];
 
 export const compositionArgTypes = {
   scenario: {
@@ -109,26 +113,31 @@ export const compositionArgTypes = {
 } satisfies Partial<ArgTypes>;
 
 export function useCompositionPeriod(
-  scenario: CompositionScenario,
-  periodSelect: boolean,
+  versions: CompositionPeriods,
+  periodSelect = true,
 ) {
   const [picked, setPicked] = useState<{
-    scenario: CompositionScenario;
+    versions: CompositionPeriods;
     period: string;
   }>();
-  const versions = compositionScenarios[scenario];
+  const withSelect = periodSelect && versions.length > 1;
   const selected =
-    periodSelect && picked?.scenario === scenario
+    withSelect && picked?.versions === versions
       ? versions.find(({ period }) => period === picked.period)
       : undefined;
   const data = selected ?? versions[0];
   return {
     data,
-    headerSelect: {
-      label: 'Период',
-      value: data.period,
-      options: versions.map(({ period }) => ({ label: period, value: period })),
-      onChange: (period: string) => setPicked({ scenario, period }),
-    },
+    headerSelect: withSelect
+      ? {
+          label: 'Период',
+          value: data.period,
+          options: versions.map(({ period }) => ({
+            label: period,
+            value: period,
+          })),
+          onChange: (period: string) => setPicked({ versions, period }),
+        }
+      : undefined,
   };
 }

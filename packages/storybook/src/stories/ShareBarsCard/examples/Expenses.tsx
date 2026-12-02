@@ -25,6 +25,10 @@ export function Expenses() {
       size="s"
       initialSelection="first"
       maxParts={4}
+      action={{
+        label: 'Подробнее',
+        onClick: () => window.alert('Нажата стрелка шаблона'),
+      }}
     />
   );
 }

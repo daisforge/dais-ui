@@ -74,6 +74,67 @@ export const areaDemoData = {
 
 export type AreaScenario = keyof typeof areaDemoData;
 
+export const areaPreviousData = {
+  ok: {
+    pace: {
+      ...pace,
+      year: 2025,
+      currentMonth: 12,
+      annualPlan: 650,
+      periods: toPeriods([48, 51, 52, 48, 53, 50, 59, 54, 60, 67, 65, 72]),
+    },
+    gap: {
+      ...gap,
+      year: 2025,
+      currentMonth: 12,
+      periods: toPeriods([45, 50, 51, 56, 55, 60, 62, 66, 64, 71, 72, 76]).map(
+        (period, index) => ({ ...period, plan: salesPlan[index] ?? null }),
+      ),
+    },
+  },
+  lag: {
+    pace: {
+      ...pace,
+      year: 2025,
+      currentMonth: 12,
+      annualPlan: 650,
+      periods: toPeriods([45, 42, 48, 43, 46, 45, 52, 55, 60, 57, 59, 63]),
+    },
+    gap: {
+      ...gap,
+      year: 2025,
+      currentMonth: 12,
+      periods: toPeriods([39, 43, 48, 49, 50, 52, 56, 58, 61, 58, 63, 66]).map(
+        (period, index) => ({ ...period, plan: salesPlan[index] ?? null }),
+      ),
+    },
+  },
+  support: {
+    pace: {
+      ...support,
+      title: 'Темп поддержки',
+      year: 2026,
+      currentMonth: 12,
+      annualPlan: 1100,
+      periods: toPeriods([
+        81, 103, 91, 95, 98, 102, 120, 115, 99, 110, 117, 123,
+      ]),
+    },
+    gap: {
+      ...support,
+      title: 'Обращения',
+      year: 2026,
+      currentMonth: 12,
+      periods: toPeriods([
+        81, 103, 91, 95, 98, 102, 120, 115, 99, 110, 117, 123,
+      ]).map((period, index) => ({
+        ...period,
+        plan: supportPlan[index] ?? null,
+      })),
+    },
+  },
+} satisfies Record<AreaScenario, { pace: PaceAreaData; gap: GapAreaData }>;
+
 export const areaScenarios = [
   ['ok', 'Финансы · опережение'],
   ['lag', 'Финансы · отставание'],

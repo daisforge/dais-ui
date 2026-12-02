@@ -1,4 +1,5 @@
 import type { ChartPeriodSelectProps } from '@ui-kit/shared/ui/ChartPeriodSelect';
+import type { ChartCardAction } from '@ui-kit/utils/chartCardArrow';
 
 /** Значение одной категории состава. */
 export interface CompositionCardItem {
@@ -35,6 +36,8 @@ export interface BaseCompositionCardProps {
   data: CompositionCardData;
   /** Управляемый выбор общего периода в шапке карточки. */
   headerSelect?: ChartPeriodSelectProps;
+  /** Действие стрелки в правом нижнем углу. Кнопка видна при переданном действии. */
+  action?: ChartCardAction;
   /**
    * S — 250 × 250 px, M — 510 × 250 px.
    * @default 's'

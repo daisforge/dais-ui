@@ -13,7 +13,6 @@ import {
   withUnit,
 } from '@ui-kit/utils/chartNumberFormat';
 import {
-  CompositionArrow,
   CompositionCardFrame,
   partInteractions,
 } from '@ui-kit/utils/compositionChart/CompositionCardFrame';
@@ -24,7 +23,10 @@ import {
   prepareParts,
   visibleParts,
 } from '@ui-kit/utils/compositionChart/model';
-import { PartDot } from '@ui-kit/utils/compositionChart/styled';
+import {
+  CompositionArrow,
+  PartDot,
+} from '@ui-kit/utils/compositionChart/styled';
 import { useCompositionSelection } from '@ui-kit/utils/compositionChart/useCompositionSelection';
 import { forwardRef, useMemo } from 'react';
 
@@ -60,6 +62,7 @@ export const ShareBarsCard = forwardRef<HTMLElement, ShareBarsCardProps>(
     {
       data,
       headerSelect,
+      action,
       size = 's',
       digits = 0,
       maxParts,
@@ -169,7 +172,7 @@ export const ShareBarsCard = forwardRef<HTMLElement, ShareBarsCardProps>(
             )}
           </Body>
         )}
-        <CompositionArrow />
+        <CompositionArrow action={action} />
       </CompositionCardFrame>
     );
   },

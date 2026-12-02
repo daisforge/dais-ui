@@ -1,4 +1,3 @@
-import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 // eslint-disable-next-line import/no-extraneous-dependencies -- API превью входит в Storybook 8.
 import { useArgs } from '@storybook/preview-api';
@@ -12,7 +11,9 @@ import {
   type PeriodPlanSize,
   periodPlanSizes,
 } from '@ui-kit/components/PeriodPlanCard';
-import { type ReactNode, type RefObject, useId, useRef, useState } from 'react';
+import { type ReactNode, useState } from 'react';
+
+import { showTemplateAction } from '../ChartCards/showTemplateAction';
 
 const meta: Meta<typeof PeriodPlanCard> = {
   title:
@@ -127,43 +128,9 @@ const rangesByScenario = {
   support: getDemoRanges('support'),
 };
 
-function PeriodReport({
-  data,
-  selectedPeriodId,
-  report,
-}: {
-  data: PeriodPlanData;
-  selectedPeriodId: string;
-  report: RefObject<HTMLDialogElement>;
-}) {
-  const headingId = useId();
-  const period = data.periods.find(({ id }) => id === selectedPeriodId);
-  const number = new Intl.NumberFormat('ru-RU');
-  return (
-    <dialog ref={report} aria-labelledby={headingId}>
-      <h2 id={headingId}>{data.title}</h2>
-      <p>{period?.fullLabel ?? period?.label ?? data.periodLabel}</p>
-      <dl>
-        <dt>Факт</dt>
-        <dd>
-          {period?.actual == null
-            ? 'Данных нет'
-            : `${number.format(period.actual)} ${data.unit}`}
-        </dd>
-        <dt>План</dt>
-        <dd>{`${number.format(data.targetPerPeriod)} ${data.unit}`}</dd>
-      </dl>
-      <button type="button" onClick={() => report.current?.close()}>
-        Закрыть отчёт
-      </button>
-    </dialog>
-  );
-}
-
 function PeriodPlanExample({
   scenario = 'sales',
   size = 'm',
-  sizes = [size],
   title,
   selection: controlledSelection,
   onSelectionChange,
@@ -174,7 +141,6 @@ function PeriodPlanExample({
 }: Pick<PeriodPlanCardProps, 'cardRadius' | 'appearance'> & {
   scenario?: Scenario;
   size?: PeriodPlanSize;
-  sizes?: readonly PeriodPlanSize[];
   title?: string;
   selection?: Selection;
   onSelectionChange?: (selection: Selection) => void;
@@ -185,7 +151,6 @@ function PeriodPlanExample({
   const [localSelection, setLocalSelection] = useState(controlledSelection);
   const selection = controlledSelection ?? localSelection;
   const setSelection = onSelectionChange ?? setLocalSelection;
-  const report = useRef<HTMLDialogElement>(null);
   const range =
     ranges.find(({ value }) => value === selection?.rangeValue) ?? ranges[0];
   const data = title ? { ...range.data, title } : range.data;
@@ -194,47 +159,34 @@ function PeriodPlanExample({
     data.periods.find(({ id }) => id === data.currentPeriodId);
   const selectedPeriodId = period?.id ?? data.currentPeriodId;
   return (
-    <>
-      {sizes.map((cardSize) => (
-        <PeriodPlanCard
-          key={cardSize}
-          data={data}
-          size={cardSize}
-          cardRadius={cardRadius}
-          appearance={appearance}
-          selectedPeriodId={selectedPeriodId}
-          onSelectedPeriodChange={(periodId) =>
-            setSelection({ rangeValue: range.value, periodId })
-          }
-          headerSelect={
-            showRangeSelect
-              ? {
-                  label:
-                    scenario === 'sales' ? 'Год продаж' : 'Неделя обращений',
-                  value: range.value,
-                  options: ranges.map(({ label, value }) => ({ label, value })),
-                  onChange: (rangeValue) => setSelection({ rangeValue }),
-                }
-              : undefined
-          }
-          action={
-            showAction
-              ? {
-                  label: `Открыть отчёт «${data.title}»`,
-                  onClick: () => report.current?.showModal(),
-                }
-              : undefined
-          }
-        />
-      ))}
-      {showAction && (
-        <PeriodReport
-          data={data}
-          selectedPeriodId={selectedPeriodId}
-          report={report}
-        />
-      )}
-    </>
+    <PeriodPlanCard
+      data={data}
+      size={size}
+      cardRadius={cardRadius}
+      appearance={appearance}
+      selectedPeriodId={selectedPeriodId}
+      onSelectedPeriodChange={(periodId) =>
+        setSelection({ rangeValue: range.value, periodId })
+      }
+      headerSelect={
+        showRangeSelect
+          ? {
+              label: scenario === 'sales' ? 'Год продаж' : 'Неделя обращений',
+              value: range.value,
+              options: ranges.map(({ label, value }) => ({ label, value })),
+              onChange: (rangeValue) => setSelection({ rangeValue }),
+            }
+          : undefined
+      }
+      action={
+        showAction
+          ? {
+              label: `Действие шаблона «${data.title}»`,
+              onClick: showTemplateAction,
+            }
+          : undefined
+      }
+    />
   );
 }
 
@@ -253,13 +205,7 @@ function SizeExamples({ children }: { children: ReactNode }) {
   );
 }
 
-async function checkSizeLayouts({
-  canvasElement,
-  title = 'Продажи',
-}: {
-  canvasElement: HTMLElement;
-  title?: string;
-}) {
+async function checkSizeLayouts(canvasElement: HTMLElement, title: string) {
   const cards = await within(canvasElement).findAllByRole('article', {
     name: title,
   });
@@ -269,11 +215,13 @@ async function checkSizeLayouts({
       const plot = card.querySelector('.recharts-surface');
       const bars = card.querySelectorAll('.recharts-bar-rectangle path');
       const action = within(card).getByRole('button', {
-        name: /Открыть отчёт/,
+        name: /Действие шаблона/,
       });
       const bounds = card.getBoundingClientRect();
       const button = action.getBoundingClientRect();
-      const heading = within(card).getByRole('heading').getBoundingClientRect();
+      const heading = within(card)
+        .getByRole('heading', { level: 4 })
+        .getBoundingClientRect();
       const select = within(card).getByRole('combobox').getBoundingClientRect();
       const header = card.querySelector('header')?.getBoundingClientRect();
 
@@ -355,12 +303,6 @@ function getAppearance({ bandFill, radius, muted, labels }: PlaygroundArgs) {
   return { bandFill, radius, muted, labels };
 }
 
-// prettier-ignore
-const reportSource = getFuncAsString(
-  'packages/storybook/src/stories/PeriodPlanCard/PeriodPlanCard.stories.tsx',
-  'PeriodReport'
-);
-
 function exampleSource(
   args: PlaygroundArgs,
   {
@@ -388,65 +330,70 @@ function exampleSource(
   const data = ranges.map((item) =>
     title ? { ...item, data: { ...item.data, title } } : item,
   );
+  const isGallery = sizes.length > 1;
   const props = `data={data}
-        cardRadius={${cardRadius}}
-        appearance={${JSON.stringify(getAppearance(args))}}
-        selectedPeriodId={selectedPeriodId}
-        onSelectedPeriodChange={(periodId) => setSelection({ rangeValue: range.value, periodId })}${
-          showRangeSelect
-            ? `
-        headerSelect={{
-          label: ${JSON.stringify(rangeLabel)},
-          value: range.value,
-          options: ranges.map(({ label, value }) => ({ label, value })),
-          onChange: (rangeValue) => setSelection({ rangeValue }),
-        }}`
-            : ''
-        }${
+      cardRadius={${cardRadius}}
+      appearance={${JSON.stringify(getAppearance(args))}}
+      selectedPeriodId={selectedPeriodId}
+      onSelectedPeriodChange={(periodId) => setSelection({ rangeValue: range.value, periodId })}${
+        showRangeSelect
+          ? `
+      headerSelect={{
+        label: ${JSON.stringify(rangeLabel)},
+        value: range.value,
+        options: ranges.map(({ label, value }) => ({ label, value })),
+        onChange: (rangeValue) => setSelection({ rangeValue }),
+      }}`
+          : ''
+      }${
     showAction
       ? `
-        action={{
-          label: 'Открыть отчёт «' + data.title + '»',
-          onClick: () => report.current?.showModal(),
-        }}`
+      action={{
+        label: 'Действие шаблона «' + data.title + '»',
+        onClick: () => window.alert('Нажата стрелка шаблона'),
+      }}`
       : ''
   }`;
-  const cards =
-    sizes.length === 1
-      ? `<PeriodPlanCard size="${sizes[0]}" ${props} />`
-      : `<div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'start' }}>
-      {(${JSON.stringify(sizes)} as const).map((size) => (
-        <PeriodPlanCard key={size} size={size} ${props} />
-      ))}
-    </div>`;
+  const preamble = `import { PeriodPlanCard, type PeriodPlanData${
+    isGallery ? ', type PeriodPlanSize' : ''
+  } } from '@daisforge/ui';
+import { useState } from 'react';
 
-  const preamble = `import { PeriodPlanCard, type PeriodPlanData } from '@daisforge/ui';
-import { ${
-    showAction ? 'type RefObject, useId, useRef, ' : ''
-  }useState } from 'react';
-
-${showAction ? `${reportSource}\n\n` : ''}`;
+`;
   const rangesCode = JSON.stringify(data, null, 2).replace(/\n/g, '\n  ');
-  return `${includePreamble ? preamble : ''}export function ${name}() {
+  const declaration = isGallery
+    ? `function ${name}Card({ size }: { size: PeriodPlanSize })`
+    : `export function ${name}()`;
+  const gallery = isGallery
+    ? `
+
+export function ${name}() {
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'start' }}>
+      {(${JSON.stringify(sizes)} as const).map((size) => (
+        <${name}Card key={size} size={size} />
+      ))}
+    </div>
+  );
+}`
+    : '';
+  return `${includePreamble ? preamble : ''}${declaration} {
   const ranges: { value: string; label: string; data: PeriodPlanData }[] = ${rangesCode};
   const [selection, setSelection] = useState<{ rangeValue: string; periodId?: string }>({
     rangeValue: ${JSON.stringify(range.value)},
     periodId: ${JSON.stringify(selectedPeriodId)},
-  });${showAction ? '\n  const report = useRef<HTMLDialogElement>(null);' : ''}
+  });
   const range = ranges.find(({ value }) => value === selection.rangeValue) ?? ranges[0]!;
   const { data } = range;
   const selectedPeriodId = selection.periodId ?? data.currentPeriodId;
 
   return (
-    <>
-      ${cards}${
-    showAction
-      ? '\n      <PeriodReport data={data} selectedPeriodId={selectedPeriodId} report={report} />'
-      : ''
-  }
-    </>
+    <PeriodPlanCard
+      size=${isGallery ? '{size}' : JSON.stringify(sizes[0])}
+      ${props}
+    />
   );
-}`;
+}${gallery}`;
 }
 
 export const Playground: StoryObj<PlaygroundArgs> = {
@@ -487,7 +434,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       },
     },
     ...periodControls,
-    showAction: { name: 'Кнопка отчёта', control: 'boolean' },
+    showAction: { name: 'Кнопка действия', control: 'boolean' },
     showRangeSelect: { name: 'Переключатель диапазона', control: 'boolean' },
     cardRadius: {
       name: 'Скругление карточки, px',
@@ -530,7 +477,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       />
     );
   },
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
       await canvas.findByRole('button', {
@@ -538,8 +485,12 @@ export const Playground: StoryObj<PlaygroundArgs> = {
         pressed: true,
       }),
     ).toHaveAccessibleName(/84/);
-    await expect(canvas.queryByRole('listbox')).not.toBeInTheDocument();
-    await expect(canvas.queryByRole('dialog')).not.toBeInTheDocument();
+    await expect(canvas.queryByRole('tree')).not.toBeInTheDocument();
+    if (args.showAction) {
+      await expect(
+        canvas.getByRole('button', { name: /Действие шаблона/ }),
+      ).toBeVisible();
+    }
   },
 };
 
@@ -550,10 +501,12 @@ export const Sizes: Story = {
   }),
   render: () => (
     <SizeExamples>
-      <PeriodPlanExample sizes={periodPlanSizes} />
+      {periodPlanSizes.map((size) => (
+        <PeriodPlanExample key={size} size={size} />
+      ))}
     </SizeExamples>
   ),
-  play: checkSizeLayouts,
+  play: ({ canvasElement }) => checkSizeLayouts(canvasElement, 'Продажи'),
 };
 
 export const Variants: Story = {
@@ -580,12 +533,14 @@ export const Variants: Story = {
   }),
   render: () => (
     <SizeExamples>
-      <PeriodPlanExample sizes={periodPlanSizes} title={longTitle} />
+      {periodPlanSizes.map((size) => (
+        <PeriodPlanExample key={size} size={size} title={longTitle} />
+      ))}
       <PeriodPlanExample scenario="support" size="s" />
     </SizeExamples>
   ),
   play: async ({ canvasElement }) => {
-    await checkSizeLayouts({ canvasElement, title: longTitle });
+    await checkSizeLayouts(canvasElement, longTitle);
     await expect(
       within(canvasElement).getByRole('article', {
         name: 'Обработано обращений',

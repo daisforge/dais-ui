@@ -1,3 +1,6 @@
+import type { ChartPeriodSelectProps } from '@ui-kit/shared/ui/ChartPeriodSelect';
+import type { ChartCardAction } from '@ui-kit/utils/chartCardArrow';
+
 /** Размеры карточки из галереи динамики. */
 export const trendCardSizes = ['s', 'm', 'l'] as const;
 
@@ -110,6 +113,12 @@ export interface TrendCalendarData {
 interface TrendCardOptions {
   /** Компоновка. По умолчанию s. */
   size?: TrendCardSize;
+  /** Управляемый выбор общего периода в шапке. По умолчанию подпись статична. */
+  headerSelect?: ChartPeriodSelectProps;
+  /** Статичная подпись в шапке. По умолчанию используется период из данных. */
+  periodLabel?: string;
+  /** Действие стрелки в правом нижнем углу. Кнопка видна при переданном действии. */
+  action?: ChartCardAction;
   /** Скругление карточки в px. По умолчанию 20. */
   cardRadius?: number;
   /** Настройки отображения линий. */

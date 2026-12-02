@@ -40,6 +40,9 @@ function planStatus(
 export function ForecastCard({
   data,
   size = 's',
+  headerSelect,
+  periodLabel,
+  action,
   cardRadius,
   appearance,
   motion,
@@ -107,8 +110,10 @@ export function ForecastCard({
   return (
     <Layout
       size={size}
+      headerSelect={headerSelect}
+      action={action}
       cardRadius={cardRadius}
-      year={data.year}
+      period={periodLabel ?? data.year}
       title={data.title}
       chart={
         <TrendLineChart

@@ -5,11 +5,12 @@ import {
   type ShareBarsCardProps,
 } from '@ui-kit/components/ShareBarsCard';
 
+import { showTemplateAction } from '../ChartCards/showTemplateAction';
 import {
   compositionArgTypes,
   type CompositionScenario,
+  compositionScenarios,
   expenses,
-  support,
   useCompositionPeriod,
 } from '../DonutCard/compositionData';
 import {
@@ -48,38 +49,54 @@ function getPlaygroundProps({
 
 function ShareBarsPlayground(args: StoryArgs) {
   const { scenario, periodSelect, props } = getPlaygroundProps(args);
-  const { data, headerSelect } = useCompositionPeriod(scenario, periodSelect);
+  const { data, headerSelect } = useCompositionPeriod(
+    compositionScenarios[scenario],
+    periodSelect,
+  );
   return (
     <ShareBarsCard
       key={`${scenario}:${props.initialSelection ?? ''}`}
       {...props}
       data={data}
-      headerSelect={periodSelect ? headerSelect : undefined}
+      headerSelect={headerSelect}
+      action={{ label: 'Подробнее', onClick: showTemplateAction }}
     />
   );
 }
 
-type Example = CompositionExample<Omit<ShareBarsCardProps, 'data'>>;
+type Example = CompositionExample<
+  Omit<ShareBarsCardProps, 'data' | 'headerSelect' | 'action'>
+>;
 
 const sizes: readonly Example[] = [
-  { label: 'S — 250 × 250 px', data: expenses, props: { size: 's' } },
-  { label: 'M — 510 × 250 px', data: expenses, props: { size: 'm' } },
+  {
+    label: 'S — 250 × 250 px',
+    versions: compositionScenarios.expenses,
+    props: { size: 's' },
+  },
+  {
+    label: 'M — 510 × 250 px',
+    versions: compositionScenarios.expenses,
+    props: { size: 'm' },
+  },
 ];
 
 const variants: readonly Example[] = [
   {
     label: 'Начальный выбор первой категории',
-    data: expenses,
+    versions: compositionScenarios.expenses,
     props: { size: 's', initialSelection: 'first', maxParts: 4 },
   },
   {
     label: 'Сравнение с предыдущим периодом',
-    data: support,
+    versions: compositionScenarios.support,
     props: { size: 'm', digits: 1 },
   },
   {
     label: 'Пустой набор данных',
-    data: { title: 'Обращения', period: 'Декабрь', unit: 'шт.', items: [] },
+    versions: [
+      { title: 'Обращения', period: 'Декабрь', unit: 'шт.', items: [] },
+    ],
     props: { size: 's' },
   },
 ];

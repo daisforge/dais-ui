@@ -10,6 +10,7 @@ export function FinanceIndicators() {
         value={1318}
         unit="ПШЕ"
         accent="orchid"
+        onOpen={() => window.alert('Нажата стрелка шаблона')}
       />
       <KpiCard
         title="Финансовый эффект"
@@ -19,6 +20,7 @@ export function FinanceIndicators() {
         compare={{ base: 650, label: 'к бюджету 2026' }}
         better="up"
         noChart="bars"
+        onOpen={() => window.alert('Нажата стрелка шаблона')}
       />
       <KpiCard
         title="Подтверждённый эффект"
@@ -28,6 +30,7 @@ export function FinanceIndicators() {
         plan={700}
         expected={0.9}
         accent="electric-blue"
+        onOpen={() => window.alert('Нажата стрелка шаблона')}
       />
     </div>
   );

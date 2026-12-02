@@ -15,5 +15,15 @@ const data: GapAreaData = {
 };
 
 export function SupportReport() {
-  return <AreaPlanCard variant="gap" data={data} size="s" />;
+  return (
+    <AreaPlanCard
+      variant="gap"
+      data={data}
+      size="s"
+      action={{
+        label: 'Действие шаблона «Обработано обращений»',
+        onClick: () => window.alert('Нажата стрелка шаблона'),
+      }}
+    />
+  );
 }

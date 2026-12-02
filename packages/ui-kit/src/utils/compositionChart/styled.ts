@@ -10,6 +10,7 @@ import {
   textSecondary,
   textXS,
 } from '@ui-kit/tokens';
+import { ChartCardArrow } from '@ui-kit/utils/chartCardArrow';
 import styled, { css } from 'styled-components';
 
 export const compositionWidths = { s: 250, m: 510 };
@@ -82,7 +83,6 @@ export const Period = styled.span<{ $ring: boolean }>`
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: ${s.x2};
   max-width: 45%;
   padding: ${({ $ring }) => ($ring ? s.x2 : s.x1)} calc(${s.x4} + ${s.x1});
   border-radius: 999px;
@@ -90,10 +90,6 @@ export const Period = styled.span<{ $ring: boolean }>`
 
   span {
     ${ellipsis}
-  }
-
-  svg {
-    flex: none;
   }
 `;
 
@@ -104,7 +100,7 @@ export const Body = styled.div`
   margin-top: ${s.x4};
 `;
 
-export const Arrow = styled.span`
+export const CompositionArrow = styled(ChartCardArrow)`
   position: absolute;
   right: 0;
   bottom: 0;

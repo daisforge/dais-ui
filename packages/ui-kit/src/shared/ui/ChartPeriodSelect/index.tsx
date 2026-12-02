@@ -45,7 +45,7 @@ export function ChartPeriodSelect({
         mode="radio"
         items={[...options]}
         value={value}
-        onChange={onChange}
+        onChange={(nextValue) => onChange(nextValue)}
         placement="bottom"
         listWidth="max-content"
         listMaxHeight="240px"

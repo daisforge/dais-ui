@@ -26,7 +26,6 @@ import {
 } from '@ui-kit/tokens';
 import { formatNumber } from '@ui-kit/utils/chartNumberFormat';
 import {
-  CompositionArrow,
   CompositionCardFrame,
   partInteractions,
 } from '@ui-kit/utils/compositionChart/CompositionCardFrame';
@@ -39,6 +38,7 @@ import {
 } from '@ui-kit/utils/compositionChart/model';
 import {
   chartBodyHeight,
+  CompositionArrow,
   compositionWidths,
   Empty,
   PartDot,
@@ -119,6 +119,7 @@ export const DonutCard = forwardRef<HTMLElement, DonutCardProps>(
     {
       data,
       headerSelect,
+      action,
       size = 's',
       digits = 0,
       maxParts,
@@ -369,7 +370,7 @@ export const DonutCard = forwardRef<HTMLElement, DonutCardProps>(
               <CompactLegend>{legend()}</CompactLegend>
             </>
           )}
-          {hasParts && <CompositionArrow />}
+          {hasParts && <CompositionArrow action={action} />}
         </ChartBody>
       </CompositionCardFrame>
     );

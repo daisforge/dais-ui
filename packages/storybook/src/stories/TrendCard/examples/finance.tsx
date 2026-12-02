@@ -14,12 +14,17 @@ const balances: TrendPairData = {
 };
 
 export function FinanceTrends() {
+  const action = {
+    label: 'Подробнее',
+    onClick: () => window.alert('Нажата стрелка шаблона'),
+  };
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-      <TrendCard variant="pair" data={balances} size="m" />
+      <TrendCard variant="pair" data={balances} size="m" action={action} />
       <TrendCard
         variant="forecast"
         size="s"
+        action={action}
         data={{
           title: 'Продажи',
           year: 2026,

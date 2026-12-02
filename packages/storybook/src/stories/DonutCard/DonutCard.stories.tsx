@@ -2,11 +2,12 @@ import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { ArgTypes, Meta, StoryContext, StoryObj } from '@storybook/react';
 import { DonutCard, type DonutCardProps } from '@ui-kit/components/DonutCard';
 
+import { showTemplateAction } from '../ChartCards/showTemplateAction';
 import {
   compositionArgTypes,
   type CompositionScenario,
+  compositionScenarios,
   expenses,
-  support,
   useCompositionPeriod,
 } from './compositionData';
 import {
@@ -41,37 +42,51 @@ function getPlaygroundProps({
 
 function DonutPlayground(args: StoryArgs) {
   const { scenario, periodSelect, props } = getPlaygroundProps(args);
-  const { data, headerSelect } = useCompositionPeriod(scenario, periodSelect);
+  const { data, headerSelect } = useCompositionPeriod(
+    compositionScenarios[scenario],
+    periodSelect,
+  );
   return (
     <DonutCard
       {...props}
       data={data}
-      headerSelect={periodSelect ? headerSelect : undefined}
+      headerSelect={headerSelect}
+      action={{ label: 'Подробнее', onClick: showTemplateAction }}
     />
   );
 }
 
-type Example = CompositionExample<Omit<DonutCardProps, 'data'>>;
+type Example = CompositionExample<
+  Omit<DonutCardProps, 'data' | 'headerSelect' | 'action'>
+>;
 
 const sizes: readonly Example[] = [
-  { label: 'S — 250 × 250 px', data: expenses, props: { size: 's' } },
-  { label: 'M — 510 × 250 px', data: expenses, props: { size: 'm' } },
+  {
+    label: 'S — 250 × 250 px',
+    versions: compositionScenarios.expenses,
+    props: { size: 's' },
+  },
+  {
+    label: 'M — 510 × 250 px',
+    versions: compositionScenarios.expenses,
+    props: { size: 'm' },
+  },
 ];
 
 const variants: readonly Example[] = [
   {
     label: 'Список категорий в S',
-    data: expenses,
+    versions: compositionScenarios.expenses,
     props: { size: 's', layout: 'list', maxParts: 4 },
   },
   {
     label: 'Список категорий со значениями в M',
-    data: support,
+    versions: compositionScenarios.support,
     props: { size: 'm', layout: 'list', digits: 1 },
   },
   {
     label: 'Пустой набор данных',
-    data: { title: 'Расходы', period: '2027', unit: 'млн ₽', items: [] },
+    versions: [{ title: 'Расходы', period: '2027', unit: 'млн ₽', items: [] }],
     props: { size: 's' },
   },
 ];

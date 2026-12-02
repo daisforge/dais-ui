@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { ShareBarsCard } from './ShareBarsCard';
 
@@ -16,6 +16,32 @@ const data = {
 };
 
 describe('ShareBarsCard', () => {
+  it.each(['s', 'm'] as const)(
+    'сохраняет переход на пустых данных в размере %s',
+    (size) => {
+      const onClick = vi.fn();
+      const label = 'Открыть отчёт';
+      const empty = { ...data, period: 'Декабрь 2026', items: [] };
+      const { rerender } = render(<ShareBarsCard size={size} data={empty} />);
+
+      const period = screen.getByTitle('Декабрь 2026');
+      expect(period.textContent).toBe('Декабрь 2026');
+      expect(period.querySelector('svg')).toBeNull();
+      expect(screen.queryByRole('combobox')).toBeNull();
+      expect(screen.queryByRole('button')).toBeNull();
+
+      rerender(
+        <ShareBarsCard size={size} data={empty} action={{ label, onClick }} />,
+      );
+
+      const button = screen.getByRole('button', { name: label });
+      expect(button.tagName).toBe('BUTTON');
+      expect(button.getAttribute('type')).toBe('button');
+      fireEvent.click(button);
+      expect(onClick).toHaveBeenCalledTimes(1);
+    },
+  );
+
   it('после наведения возвращает закреплённую категорию, повторный клик восстанавливает итог', () => {
     render(<ShareBarsCard data={data} initialSelection="first" />);
 

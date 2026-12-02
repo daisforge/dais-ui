@@ -25,6 +25,10 @@ export function SalesReport() {
       size="m"
       selectedPeriodId={selectedPeriodId}
       onSelectedPeriodChange={setSelectedPeriodId}
+      action={{
+        label: 'Действие шаблона «Продажи»',
+        onClick: () => window.alert('Нажата стрелка шаблона'),
+      }}
     />
   );
 }

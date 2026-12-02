@@ -1,10 +1,10 @@
 import { dataBlue, dataOrchid } from '@ui-kit/tokens';
 import { useEffect, useMemo, useState } from 'react';
 
-import { CardHeading, TrendCorner } from './CardLayout';
+import { CardHeading } from './CardLayout';
 import { formatNumber, formatSigned, withUnitText } from './format';
 import { PairCard, SeriesDot } from './pairStyled';
-import { EmptyPlot } from './styled';
+import { Corner, EmptyPlot } from './styled';
 import { finite, TrendLineChart } from './TrendLineChart';
 import type { TrendCardProps, TrendCardSize } from './types';
 
@@ -81,6 +81,9 @@ function readout(
 export function TrendPairCard({
   data,
   size = 's',
+  headerSelect,
+  periodLabel,
+  action,
   cardRadius,
   appearance,
   motion,
@@ -131,10 +134,16 @@ export function TrendPairCard({
     <PairCard
       $size={size}
       $radius={cardRadius}
+      $hasPeriodSelect={headerSelect !== undefined}
       data-slot={size}
       aria-label={data.title}
     >
-      <CardHeading title={title} fullTitle={data.title} period={data.period} />
+      <CardHeading
+        title={title}
+        fullTitle={data.title}
+        period={periodLabel ?? data.period}
+        headerSelect={headerSelect}
+      />
       <div className="trend-pair-body">
         <div className="trend-pair-plot">
           {selected ? (
@@ -227,7 +236,7 @@ export function TrendPairCard({
           </div>
         </div>
         <div className="trend-pair-open">
-          <TrendCorner />
+          <Corner action={action} />
         </div>
       </div>
     </PairCard>

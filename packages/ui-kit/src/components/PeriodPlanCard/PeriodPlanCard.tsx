@@ -256,7 +256,7 @@ export function PeriodPlanCard({
     <Styled.OpenButton
       aria-label={action.label}
       contentLeft={<IconArrowRight size="xs" aria-hidden="true" />}
-      onClick={action.onClick}
+      onClick={() => action.onClick()}
       pin="circle-circle"
       size="xs"
       square

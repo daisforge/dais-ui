@@ -1,3 +1,8 @@
+import {
+  ChartPeriodSelect,
+  type ChartPeriodSelectProps,
+} from '@ui-kit/shared/ui/ChartPeriodSelect';
+import type { ChartCardAction } from '@ui-kit/utils/chartCardArrow';
 import { type ReactNode, useState } from 'react';
 
 import { formatNumber } from './format';
@@ -59,48 +64,28 @@ export function Big({
   );
 }
 
-export function TrendCorner() {
-  return (
-    <Corner aria-hidden="true">
-      <svg width="14" height="14" viewBox="0 0 16 16">
-        <path
-          d="M3 8h10M9 4l4 4-4 4"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </Corner>
-  );
-}
-
 export function CardHeading({
   title,
   fullTitle = title,
   period,
+  headerSelect,
 }: {
   title: string;
   fullTitle?: string;
   period?: string | number;
+  headerSelect?: ChartPeriodSelectProps;
 }) {
   return (
     <Header>
       <Title title={fullTitle}>{title}</Title>
-      {period !== undefined && (
-        <PeriodBadge title={String(period)}>
-          <span>{period}</span>
-          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-            <path
-              d="M2 3.5 5 6.5 8 3.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-            />
-          </svg>
-        </PeriodBadge>
+      {headerSelect ? (
+        <ChartPeriodSelect {...headerSelect} />
+      ) : (
+        period !== undefined && (
+          <PeriodBadge title={String(period)}>
+            <span>{period}</span>
+          </PeriodBadge>
+        )
       )}
     </Header>
   );
@@ -110,7 +95,9 @@ interface LayoutProps {
   size: TrendCardSize;
   title: string;
   short?: string;
-  year: number;
+  period: number | string;
+  headerSelect?: ChartPeriodSelectProps;
+  action?: ChartCardAction;
   cardRadius?: number;
   color?: string;
   chart: ReactNode;
@@ -124,7 +111,9 @@ export function Layout({
   size,
   title,
   short,
-  year,
+  period,
+  headerSelect,
+  action,
   cardRadius,
   color,
   chart,
@@ -139,12 +128,14 @@ export function Layout({
       $radius={cardRadius}
       $accent={color}
       $solid
+      $hasPeriodSelect={headerSelect !== undefined}
       aria-label={title}
     >
       <CardHeading
         title={size === 's' ? short ?? title : title}
         fullTitle={title}
-        period={year}
+        period={period}
+        headerSelect={headerSelect}
       />
       {size === 's' && (
         <>
@@ -155,7 +146,7 @@ export function Layout({
               <Big value={num} unit={unit} size={32} />
               <CompactDetail>{cap}</CompactDetail>
             </CompactSummary>
-            <TrendCorner />
+            <Corner action={action} />
           </CompactFooter>
         </>
       )}
@@ -164,7 +155,7 @@ export function Layout({
           <SidePlot>{chart}</SidePlot>
           <SideArea>
             <Summary>{side}</Summary>
-            <TrendCorner />
+            <Corner action={action} />
           </SideArea>
         </SideBySide>
       )}
@@ -173,7 +164,7 @@ export function Layout({
           <LargePlot>{chart}</LargePlot>
           <LargeFooter>
             <Summary>{side}</Summary>
-            <TrendCorner />
+            <Corner action={action} />
           </LargeFooter>
         </>
       )}

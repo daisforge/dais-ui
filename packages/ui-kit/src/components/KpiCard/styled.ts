@@ -19,6 +19,7 @@ export const colorMix = (color: string, percent: number) =>
 
 export const Card = styled.article<{
   $compact: boolean;
+  $hasPeriodSelect: boolean;
   $width: number;
   $radius?: number;
   $color: string;
@@ -41,7 +42,8 @@ export const Card = styled.article<{
   color: ${textPrimary};
   font-variant-numeric: tabular-nums;
   letter-spacing: normal;
-  overflow: hidden;
+  overflow: ${({ $hasPeriodSelect }) =>
+    $hasPeriodSelect ? 'visible' : 'hidden'};
 
   ${({ $compact }) =>
     $compact &&
@@ -63,6 +65,7 @@ export const Title = styled.h4<{ $compact?: boolean }>`
   display: -webkit-box;
   min-width: 0;
   margin: 0;
+  margin-inline-end: auto;
   letter-spacing: normal;
   overflow: hidden;
   overflow-wrap: anywhere;
@@ -156,7 +159,7 @@ const button = css`
   }
 `;
 
-export const Open = styled.span<{
+export const Open = styled.button<{
   $compact: boolean;
   $color: string;
   $glow: number;

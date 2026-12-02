@@ -44,6 +44,9 @@ function totalOf(values: readonly (number | null)[]) {
 export function EndLabelsCard({
   data,
   size = 's',
+  headerSelect,
+  periodLabel,
+  action,
   cardRadius,
   appearance,
   motion,
@@ -142,8 +145,10 @@ export function EndLabelsCard({
   return (
     <Layout
       size={size}
+      headerSelect={headerSelect}
+      action={action}
       cardRadius={cardRadius}
-      year={data.year}
+      period={periodLabel ?? data.year}
       title={data.title}
       short={data.shortTitle}
       chart={
