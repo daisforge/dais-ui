@@ -26,6 +26,11 @@ export const StyledRoot = styled.div<{
 
 export const StyledGraph = styled.div`
   height: 100%;
+
+  /* При удержании мыши браузер фокусирует SVG-группу всех столбцов. */
+  svg g:focus:not(:focus-visible) {
+    outline: none;
+  }
 `;
 
 export const StyledReferenceDescription = styled.span`
