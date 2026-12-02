@@ -1,0 +1,406 @@
+import { BarChart, type BarChartSeries } from '@ui-kit/components/BarChart';
+import { Select } from '@ui-kit/components/Select';
+import {
+  BodyS,
+  BodyXS,
+  H1,
+  H2,
+  TextXS,
+  TypographyWithAutoTooltip,
+} from '@ui-kit/components/Typography';
+import { IconArrowRight } from '@ui-kit/icons';
+import { dataBlue } from '@ui-kit/tokens';
+import { useEffect, useMemo, useRef, useState } from 'react';
+
+import {
+  formatNumber,
+  formatSigned,
+  withNonBreakingSpaces,
+  withUnit,
+} from './format';
+import * as Styled from './styled';
+import {
+  initialPeriodPlanAppearance,
+  type PeriodPlanCardProps,
+  type PeriodPlanPeriod,
+} from './types';
+
+const compactPeriodCount = 6;
+const series: BarChartSeries[] = [
+  { key: 'actual', label: 'Факт', futureLabel: 'План', color: dataBlue },
+];
+
+function getActual(period?: PeriodPlanPeriod) {
+  return period?.actual != null && Number.isFinite(period.actual)
+    ? period.actual
+    : undefined;
+}
+
+function getCurrentIndex(periods: readonly PeriodPlanPeriod[], id: string) {
+  const index = periods.findIndex((period) => period.id === id);
+  if (index >= 0) return index;
+
+  for (let index = periods.length - 1; index >= 0; index -= 1) {
+    if (getActual(periods[index]) != null) return index;
+  }
+  return -1;
+}
+
+function getTone(
+  deviation: number | undefined,
+  better?: 'up' | 'down',
+): Styled.Tone {
+  if (!deviation || !better) return 'neutral';
+  const increased = deviation > 0;
+  return increased === (better === 'up') ? 'positive' : 'negative';
+}
+
+function getCompactStart(length: number, current: number, selected: number) {
+  const start = Math.max(0, Math.min(length - compactPeriodCount, current));
+  return Math.max(Math.min(start, selected), selected - compactPeriodCount + 1);
+}
+
+function Details({
+  label,
+  actual,
+  target,
+  deviation,
+  completion,
+  tone,
+  unit,
+}: {
+  label: string;
+  actual?: number;
+  target: number;
+  deviation?: number;
+  completion?: number;
+  tone: Styled.Tone;
+  unit: string;
+}) {
+  const rows: { name: string; value: string; tone?: Styled.Tone }[] = [
+    {
+      name: 'Факт',
+      value: actual == null ? 'ещё нет' : withUnit(formatNumber(actual), unit),
+    },
+    { name: 'План', value: withUnit(formatNumber(target), unit) },
+  ];
+  if (deviation != null) {
+    rows.push({
+      name: 'Отклонение',
+      value: withUnit(formatSigned(deviation), unit),
+      tone,
+    });
+  }
+  if (completion != null)
+    rows.push({ name: 'Исполнение', value: `${completion}%` });
+
+  return (
+    <Styled.DetailTable aria-label="Исполнение плана">
+      <thead>
+        <tr>
+          <th scope="col">
+            <BodyXS as="span" bold>
+              {label}
+            </BodyXS>
+          </th>
+          <th scope="col">
+            <BodyXS as="span" bold>
+              Значение
+            </BodyXS>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(({ name, value, tone: valueTone }) => (
+          <tr key={name}>
+            <th scope="row">
+              <BodyS as="span">{name}</BodyS>
+            </th>
+            <td>
+              <Styled.DetailValue forwardedAs="span" $tone={valueTone}>
+                {value}
+              </Styled.DetailValue>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </Styled.DetailTable>
+  );
+}
+
+/** Карточка показателя со столбчатым графиком факта и линией плана. */
+export function PeriodPlanCard({
+  data,
+  size,
+  headerSelect,
+  action,
+  cardRadius,
+  appearance: {
+    bandFill = initialPeriodPlanAppearance.bandFill,
+    radius = initialPeriodPlanAppearance.radius,
+    muted = initialPeriodPlanAppearance.muted,
+    labels = initialPeriodPlanAppearance.labels,
+  } = {},
+  selectedPeriodId,
+  onSelectedPeriodChange,
+}: PeriodPlanCardProps) {
+  const {
+    title,
+    periodLabel,
+    targetPerPeriod,
+    currentPeriodId,
+    periods,
+    better,
+  } = data;
+  const portal = useRef<HTMLElement>(null);
+  const scope = headerSelect?.value;
+  const controlled = selectedPeriodId !== undefined;
+  const [picked, setPicked] = useState<{
+    scope: string | undefined;
+    id: string;
+  }>();
+
+  const pickedId = picked?.scope === scope ? picked?.id : undefined;
+  const hasPickedPeriod =
+    pickedId !== undefined && periods.some(({ id }) => id === pickedId);
+  useEffect(() => {
+    if (picked && !hasPickedPeriod) setPicked(undefined);
+  }, [picked, hasPickedPeriod]);
+
+  const currentIndex = getCurrentIndex(periods, currentPeriodId);
+  const uncontrolledId = hasPickedPeriod ? pickedId : undefined;
+  const requestedId = controlled ? selectedPeriodId : uncontrolledId;
+  const requestedIndex = periods.findIndex(({ id }) => id === requestedId);
+  const selectedIndex =
+    requestedIndex < 0 ? Math.max(0, currentIndex) : requestedIndex;
+  const selected = periods[selectedIndex];
+  const current = periods[currentIndex];
+  const compact = size === 's';
+  const detailed = size === 'l';
+  const start = compact
+    ? getCompactStart(periods.length, currentIndex, selectedIndex)
+    : 0;
+  const chartData = useMemo(() => {
+    const visible = compact
+      ? periods.slice(start, start + compactPeriodCount)
+      : periods;
+    return visible.map((period, index) => {
+      const actual = getActual(period);
+      const isFuture =
+        currentIndex >= 0 && start + index > currentIndex && actual == null;
+      return {
+        id: period.id,
+        label: period.label,
+        fullLabel: period.fullLabel ?? period.label,
+        isFuture,
+        values: { actual: isFuture ? targetPerPeriod : actual },
+      };
+    });
+  }, [compact, currentIndex, periods, start, targetPerPeriod]);
+
+  const choosePeriod = (id: string) => {
+    if (id === requestedId) return;
+    if (!controlled) setPicked({ scope, id });
+    onSelectedPeriodChange?.(id);
+  };
+
+  const label = withNonBreakingSpaces(
+    selected?.fullLabel ?? selected?.label ?? '',
+  );
+  const unit = withNonBreakingSpaces(data.unit);
+  const actual = getActual(selected);
+  const deviation = actual == null ? undefined : actual - targetPerPeriod;
+  const completion =
+    actual != null && targetPerPeriod !== 0
+      ? Math.round((actual / targetPerPeriod) * 100)
+      : undefined;
+  const tone = getTone(deviation, better);
+  const metric = formatNumber(actual ?? targetPerPeriod);
+  const Metric = detailed ? H1 : H2;
+
+  const period = (
+    <Styled.PeriodLine>
+      <TextXS as="span">{label}</TextXS>
+      {current && current.id !== selected?.id && (
+        <Styled.ReturnButton
+          type="button"
+          onClick={() => choosePeriod(current.id)}
+        >
+          {withNonBreakingSpaces(
+            detailed ? 'к текущему периоду' : 'к текущему',
+          )}
+        </Styled.ReturnButton>
+      )}
+    </Styled.PeriodLine>
+  );
+  const value = (
+    <Styled.ValueLine $hasActual={actual != null}>
+      <Metric as="span">{metric}</Metric>
+      <Styled.Unit forwardedAs="span">
+        {actual == null ? `${unit}, план` : unit}
+      </Styled.Unit>
+    </Styled.ValueLine>
+  );
+  const planInfo =
+    actual == null ? (
+      <Styled.Caption forwardedAs="span">факта ещё нет</Styled.Caption>
+    ) : (
+      completion != null && (
+        <Styled.Caption forwardedAs="span" medium $tone={tone}>
+          {withNonBreakingSpaces(`${completion}% плана`)}
+        </Styled.Caption>
+      )
+    );
+  const actionButton = action && (
+    <Styled.OpenButton
+      aria-label={action.label}
+      contentLeft={<IconArrowRight size="xs" aria-hidden="true" />}
+      onClick={action.onClick}
+      pin="circle-circle"
+      size="xs"
+      square
+      type="button"
+      view="accent"
+    />
+  );
+  const chart = (
+    <Styled.ChartSlot $size={size}>
+      <BarChart
+        ariaLabel={title}
+        data={chartData}
+        series={series}
+        height="100%"
+        currentId={current?.id}
+        selectedId={selected?.id ?? null}
+        onSelect={choosePeriod}
+        onBoundaryNavigate={
+          compact
+            ? (direction) => {
+                const next =
+                  periods[start + (direction < 0 ? -1 : chartData.length)];
+                if (next) choosePeriod(next.id);
+              }
+            : undefined
+        }
+        reference={{ value: targetPerPeriod, label: 'План' }}
+        barRadius={radius}
+        barWidth={`${bandFill}%`}
+        minPointSize={4}
+        mutedOpacity={muted}
+        showValueLabels={labels}
+        showGrid={false}
+        showYAxis={false}
+        showTooltip
+        formatValue={formatNumber}
+        formatTooltipValue={(point) => withUnit(formatNumber(point), unit)}
+      />
+    </Styled.ChartSlot>
+  );
+
+  return (
+    <Styled.Card
+      ref={portal}
+      $size={size}
+      $radius={cardRadius}
+      $hasAction={Boolean(action)}
+      aria-label={title}
+    >
+      <Styled.Header>
+        <Styled.HeaderTitle>
+          <TypographyWithAutoTooltip
+            variant="BodyM"
+            bold
+            lines={2}
+            role="heading"
+            aria-level={4}
+            tooltipText={title}
+          >
+            {withNonBreakingSpaces(title)}
+          </TypographyWithAutoTooltip>
+        </Styled.HeaderTitle>
+        {(headerSelect || periodLabel != null) && (
+          <Styled.HeaderControl>
+            {headerSelect ? (
+              <Select
+                label={headerSelect.label}
+                target="button-like"
+                size="xs"
+                view="secondary"
+                mode="radio"
+                items={[...headerSelect.options]}
+                value={headerSelect.value}
+                onChange={headerSelect.onChange}
+                placement="bottom"
+                listWidth="max-content"
+                listMaxHeight="240px"
+                portal={portal}
+                flip
+                shift
+              />
+            ) : (
+              <Styled.PeriodBadge forwardedAs="span">
+                {periodLabel}
+              </Styled.PeriodBadge>
+            )}
+          </Styled.HeaderControl>
+        )}
+      </Styled.Header>
+      {compact && (
+        <>
+          {chart}
+          <Styled.CompactSummary>
+            {value}
+            {actionButton}
+            <Styled.CompactCaption>
+              {period}
+              {planInfo}
+            </Styled.CompactCaption>
+          </Styled.CompactSummary>
+        </>
+      )}
+      {detailed && (
+        <>
+          <Styled.DetailedSummary>
+            {period}
+            {value}
+          </Styled.DetailedSummary>
+          {chart}
+          <Details
+            label={label}
+            actual={actual}
+            target={targetPerPeriod}
+            deviation={deviation}
+            completion={completion}
+            tone={tone}
+            unit={unit}
+          />
+          {actionButton && (
+            <Styled.CardFooter>{actionButton}</Styled.CardFooter>
+          )}
+        </>
+      )}
+      {size === 'm' && (
+        <Styled.SideBySide>
+          {chart}
+          <Styled.SummaryRail>
+            {period}
+            {value}
+            <div>
+              {planInfo}
+              {deviation != null && (
+                <Styled.Caption>
+                  {withNonBreakingSpaces(
+                    `${withUnit(formatSigned(deviation), unit)} к плану`,
+                  )}
+                </Styled.Caption>
+              )}
+            </div>
+            {actionButton && (
+              <Styled.CardFooter>{actionButton}</Styled.CardFooter>
+            )}
+          </Styled.SummaryRail>
+        </Styled.SideBySide>
+      )}
+    </Styled.Card>
+  );
+}

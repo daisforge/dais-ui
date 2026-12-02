@@ -152,6 +152,14 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
     modulePaths: ['packages/ui-kit/src/components/AnalyticalWidget/'],
   },
   {
+    chunkName: 'BarChart',
+    modulePaths: ['packages/ui-kit/src/components/BarChart/'],
+  },
+  {
+    chunkName: 'PeriodPlanCard',
+    modulePaths: ['packages/ui-kit/src/components/PeriodPlanCard/'],
+  },
+  {
     chunkName: 'Autocomplete',
     modulePaths: ['packages/ui-kit/src/components/Autocomplete/'],
   },
@@ -399,6 +407,11 @@ const GRID_DND_ENTRIES = ['components/GridDND/'];
  * произошла. Корневая точка входа index разрешена всегда.
  */
 export const RESTRICTED_IMPORTS: readonly RestrictedImport[] = [
+  {
+    target: 'recharts',
+    allowedEntries: ['components/BarChart/', 'components/PeriodPlanCard/'],
+    reason: 'движок графиков для столбцов и карточки факта и плана',
+  },
   {
     target: 'Table',
     allowedEntries: LEGACY_TABLE_ENTRIES,

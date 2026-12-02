@@ -2688,6 +2688,57 @@ export type BadgeCompProps = ComponentProps<typeof Badge>;
 export { BadgeProps }
 
 // @public (undocumented)
+export const BarChart: ForwardRefExoticComponent<BarChartProps & RefAttributes<HTMLDivElement>>;
+
+// @public
+export interface BarChartDatum {
+    fullLabel?: string;
+    id: string;
+    isFuture?: boolean;
+    label: string;
+    values: Readonly<Record<string, number | null | undefined>>;
+}
+
+// @public (undocumented)
+export interface BarChartProps {
+    ariaLabel?: string;
+    barRadius?: number;
+    barWidth?: number | `${number}%`;
+    className?: string;
+    currentId?: string;
+    data: readonly BarChartDatum[];
+    defaultSelectedId?: string | null;
+    formatTooltipValue?: (value: number) => string;
+    formatValue?: (value: number) => string;
+    height?: number | string;
+    minPointSize?: number;
+    mutedOpacity?: number;
+    onBoundaryNavigate?: (direction: -1 | 1) => void;
+    onSelect?: (id: string) => void;
+    reference?: BarChartReference;
+    selectedId?: string | null;
+    series: readonly BarChartSeries[];
+    showGrid?: boolean;
+    showTooltip?: boolean;
+    showValueLabels?: boolean;
+    showYAxis?: boolean;
+}
+
+// @public
+export interface BarChartReference {
+    label?: string;
+    value: number;
+}
+
+// @public
+export interface BarChartSeries {
+    color?: string;
+    futureLabel?: string;
+    key: string;
+    label: string;
+}
+
+// @public (undocumented)
 type BaseAutocompliteSearchProps = {
     size?: 'xs' | 's';
     beforeListTotal?: number | boolean;
@@ -7770,6 +7821,9 @@ export { informationWrapperTokens }
 export const INITIAL_POSITION_CALCULATION_DELAY = 100;
 
 // @public (undocumented)
+export const initialPeriodPlanAppearance: PeriodPlanAppearance;
+
+// @public (undocumented)
 export function injectDigitalTraceContextHeader(headers: Headers, context?: IDigitalTraceContext): Headers;
 
 // @public
@@ -11428,6 +11482,71 @@ type PasteMeta = {
     targetCells: CellTransferCellInfo[][];
     selection: GridSelection;
 };
+
+// @public (undocumented)
+export interface PeriodPlanAction {
+    label: string;
+    onClick: () => void;
+}
+
+// @public (undocumented)
+export interface PeriodPlanAppearance {
+    bandFill: number;
+    labels: boolean;
+    muted: number;
+    radius: number;
+}
+
+// @public
+export function PeriodPlanCard({ data, size, headerSelect, action, cardRadius, appearance: { bandFill, radius, muted, labels, }, selectedPeriodId, onSelectedPeriodChange, }: PeriodPlanCardProps): JSX_2.Element;
+
+// @public (undocumented)
+export interface PeriodPlanCardProps {
+    action?: PeriodPlanAction;
+    appearance?: Partial<PeriodPlanAppearance>;
+    cardRadius?: number;
+    data: PeriodPlanData;
+    headerSelect?: PeriodPlanHeaderSelect;
+    onSelectedPeriodChange?: (id: string) => void;
+    selectedPeriodId?: string;
+    size: PeriodPlanSize;
+}
+
+// @public (undocumented)
+export interface PeriodPlanData {
+    better?: 'up' | 'down';
+    currentPeriodId: string;
+    periodLabel?: string;
+    periods: readonly PeriodPlanPeriod[];
+    targetPerPeriod: number;
+    title: string;
+    unit: string;
+}
+
+// @public (undocumented)
+export interface PeriodPlanHeaderSelect {
+    label: string;
+    onChange: (value: string) => void;
+    options: readonly {
+        value: string;
+        label: string;
+    }[];
+    value: string;
+}
+
+// @public (undocumented)
+export interface PeriodPlanPeriod {
+    actual: number | null;
+    fullLabel?: string;
+    id: string;
+    label: string;
+}
+
+// @public (undocumented)
+export type PeriodPlanSize = (typeof periodPlanSizes)[number];
+
+// @public (undocumented)
+export const periodPlanSizes: readonly ["s", "m", "l"];
 
 // @public
 type PinningMenuConfig = {
