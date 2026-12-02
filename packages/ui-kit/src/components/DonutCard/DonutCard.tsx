@@ -118,6 +118,7 @@ export const DonutCard = forwardRef<HTMLElement, DonutCardProps>(
   (
     {
       data,
+      periodLabel,
       headerSelect,
       action,
       size = 's',
@@ -311,7 +312,7 @@ export const DonutCard = forwardRef<HTMLElement, DonutCardProps>(
         size={size}
         cardRadius={cardRadius}
         title={title}
-        period={data.period}
+        period={periodLabel ?? data.period}
         headerSelect={headerSelect}
         ring
       >

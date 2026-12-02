@@ -5,11 +5,21 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 # TrendCard API
 
-Импортируйте `TrendCard`, `trendCardSizes` и типы из `@daisforge/ui`.
+Импортируйте `TrendCard`, `TrendCardProps`, типы данных, `TrendCardSize`, `TrendCardAppearance` и `trendCardSizes` из `@daisforge/ui`.
 
-## TrendCardProps
+## Пропсы
 
-`variant` определяет тип `data`. В `forecast` текущий месяц передаётся в `data.currentMonth`, в `change` и `scale` конец отчётного окна задаётся пропом `currentMonth`.
+### TrendCardProps
+
+| `variant`  | `data`               | Что показывает                                |
+| ---------- | -------------------- | --------------------------------------------- |
+| `pair`     | `TrendPairData`      | Два ряда по одним периодам                    |
+| `ends`     | `TrendEndLabelsData` | Несколько рядов с подписями у последних точек |
+| `forecast` | `TrendForecastData`  | Факт, план и прогноз до конца года            |
+| `change`   | `TrendCalendarData`  | Изменение относительно января                 |
+| `scale`    | `TrendCalendarData`  | Значения ряда на шкале по данным              |
+
+В `forecast` текущий месяц передаётся в `data.currentMonth`. В `change` и `scale` проп `currentMonth` задаёт конец отчётного окна. По умолчанию используется последний месяц из данных.
 
 <TypeSourceViewer
   language="ts"
@@ -17,9 +27,19 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="TrendCardProps"
 />
 
-## Выбор периода
+### TrendCardOptions
 
-Для типизации настроек селекта используйте `NonNullable<TrendCardProps['headerSelect']>`.
+`periodLabel` задаёт подпись в шапке. Если проп не передан, `pair` использует `data.period`, остальные варианты — `data.year`. Передайте `headerSelect` для управляемого выбора периода.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TrendCard/types.ts"
+  typeName="TrendCardOptions"
+/>
+
+### Выбор периода
+
+При `onChange` обновите `headerSelect.value` и `data`. Для типизации настроек используйте `NonNullable<TrendCardProps['headerSelect']>`.
 
 <TypeSourceViewer
   language="ts"
@@ -27,9 +47,21 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="ChartPeriodSelectProps"
 />
 
-## TrendCardSize
+### Действие карточки
 
-Массив `trendCardSizes` содержит все три поддерживаемых размера.
+Передайте `action`, чтобы показать кнопку со стрелкой. Для типизации используйте `NonNullable<TrendCardProps['action']>`.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/utils/chartCardArrow.tsx"
+  typeName="ChartCardAction"
+/>
+
+## Размер и оформление
+
+### TrendCardSize
+
+Массив `trendCardSizes` содержит `s`, `m` и `l`. По умолчанию используется `s`.
 
 <TypeSourceViewer
   language="ts"
@@ -37,7 +69,9 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="TrendCardSize"
 />
 
-## TrendCardAppearance
+### TrendCardAppearance
+
+`ticks` задаёт разреживание подписей на оси. `quarters` учитывает границы кварталов на календарной шкале, `skip` пропускает подписи с равномерным шагом.
 
 <TypeSourceViewer
   language="ts"
@@ -45,7 +79,11 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="TrendCardAppearance"
 />
 
-## TrendPairData
+## Данные
+
+### TrendPairData
+
+Укажите ровно два ряда. Порядок `series` задаёт порядок значений в каждой точке. Первая точка служит базой сравнения, последняя выбрана по умолчанию.
 
 <TypeSourceViewer
   language="ts"
@@ -53,7 +91,9 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="TrendPairData"
 />
 
-## TrendPairPoint
+### TrendPairPoint
+
+Используйте уникальный `id`, даже если подписи `label` совпадают. Передайте `null` для пропущенного значения ряда.
 
 <TypeSourceViewer
   language="ts"
@@ -61,7 +101,7 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="TrendPairPoint"
 />
 
-## TrendPairSeries
+### TrendPairSeries
 
 <TypeSourceViewer
   language="ts"
@@ -69,7 +109,9 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="TrendPairSeries"
 />
 
-## TrendEndLabelsData
+### TrendEndLabelsData
+
+`periods` задаёт общую шкалу всех рядов. Первый период служит базой сравнения, последний считается текущим.
 
 <TypeSourceViewer
   language="ts"
@@ -77,7 +119,9 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="TrendEndLabelsData"
 />
 
-## TrendEndSeries
+### TrendEndSeries
+
+Каждый элемент `values` соответствует периоду с тем же индексом. Для пропуска используйте `null`.
 
 <TypeSourceViewer
   language="ts"
@@ -85,7 +129,9 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="TrendEndSeries"
 />
 
-## TrendForecastData
+### TrendForecastData
+
+По умолчанию `forecastMode` равен `'trend'`. Для расчёта нужен факт за текущий месяц и хотя бы два фактических значения в последних шести месяцах отчётного окна. В режиме `'provided'` карточка берёт `forecast` из переданных данных за месяцы после `currentMonth`.
 
 <TypeSourceViewer
   language="ts"
@@ -93,7 +139,9 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="TrendForecastData"
 />
 
-## TrendForecastPeriod
+### TrendForecastPeriod
+
+Указывайте по одной записи на месяц от 1 до 12 в любом порядке. Пропущенные значения можно не передавать или задать как `null`.
 
 <TypeSourceViewer
   language="ts"
@@ -101,7 +149,9 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="TrendForecastPeriod"
 />
 
-## TrendCalendarData
+### TrendCalendarData
+
+Режим `change` сравнивает значения с январём. Пропущенный месяц равнозначен `value: null`.
 
 <TypeSourceViewer
   language="ts"
@@ -109,7 +159,7 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="TrendCalendarData"
 />
 
-## TrendCalendarMonth
+### TrendCalendarMonth
 
 <TypeSourceViewer
   language="ts"

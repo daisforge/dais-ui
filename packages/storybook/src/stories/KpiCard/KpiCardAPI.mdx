@@ -5,11 +5,15 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 # KpiCard API
 
-Импортируйте `KpiCard` и типы из `@daisforge/ui`.
+Импортируйте `KpiCard`, `KpiCardProps`, `KpiSize`, `KpiNoChart`, `KpiSparkShape`, `KpiAccent`, `KpiPoint` и `KpiCompare` из `@daisforge/ui`.
 
-## KpiCardProps
+## Пропсы
 
-Карточка выбирает представление по переданным `compare`, `series` и `plan`. `headerSelect` добавляет управляемый выбор периода в шапке обоих размеров.
+### KpiCardProps
+
+`value: null` показывает состояние «Нет данных». При наличии факта положительный конечный `plan` включает шкалу исполнения. `expected` задаёт ожидаемую долю плана на отчётную дату от 0 до 1. При отсутствии плана передайте в `series` минимум три точки для мини-графика.
+
+`periodLabel` задаёт подпись в шапке. Если проп не передан, используется `period`. В размере `s` подпись может быть кнопкой с `onPeriodClick`. Передайте `headerSelect` для управляемого выбора периода в обоих размерах.
 
 <TypeSourceViewer
   language="ts"
@@ -17,7 +21,21 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="KpiCardProps"
 />
 
-## KpiSize
+### Выбор периода
+
+При `onChange` обновите `headerSelect.value` и данные показателя. Для типизации настроек используйте `NonNullable<KpiCardProps['headerSelect']>`.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/shared/ui/ChartPeriodSelect/index.tsx"
+  typeName="ChartPeriodSelectProps"
+/>
+
+## Размер и оформление
+
+### KpiSize
+
+Доступны размеры `xs` и `s`. По умолчанию используется `s`.
 
 <TypeSourceViewer
   language="ts"
@@ -25,7 +43,9 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="KpiSize"
 />
 
-## KpiNoChart
+### KpiNoChart
+
+Компоновка размера `s` без шкалы плана и мини-графика. По умолчанию используется `plain`. Для `bars` и `delta` укажите `compare`.
 
 <TypeSourceViewer
   language="ts"
@@ -33,7 +53,9 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="KpiNoChart"
 />
 
-## KpiSparkShape
+### KpiSparkShape
+
+`sparkShape` выбирает вид мини-графика в `xs`. По умолчанию используется `line`.
 
 <TypeSourceViewer
   language="ts"
@@ -41,7 +63,9 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="KpiSparkShape"
 />
 
-## KpiAccent
+### KpiAccent
+
+`accent` задаёт цвет из палитры данных SDDS. При `toneColor: true` положительный или отрицательный результат может менять цвет.
 
 <TypeSourceViewer
   language="ts"
@@ -49,7 +73,11 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="KpiAccent"
 />
 
-## KpiPoint
+## Данные
+
+### KpiPoint
+
+Передавайте точки `series` в порядке отображения. Каждая точка содержит подпись и значение за период.
 
 <TypeSourceViewer
   language="ts"
@@ -57,7 +85,9 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="KpiPoint"
 />
 
-## KpiCompare
+### KpiCompare
+
+Отклонение рассчитывается как `value - compare.base`. Нулевая база допускает абсолютное отклонение. Относительное отклонение вычисляется при ненулевой базе. `better` задаёт, какое направление изменения считается положительным.
 
 <TypeSourceViewer
   language="ts"

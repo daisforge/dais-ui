@@ -126,6 +126,7 @@ function AreaExample({
   return (
     <AreaPlanCard
       {...props}
+      periodLabel={String(props.data.year)}
       headerSelect={
         showPeriodSelect
           ? {
@@ -180,7 +181,8 @@ function AreaExample({ periods }: { periods: typeof cards[number] }) {${
   }
   return (
     <AreaPlanCard
-      {...props}${
+      {...props}
+      periodLabel={String(props.data.year)}${
         showPeriodSelect
           ? `
       headerSelect={{

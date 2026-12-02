@@ -3,6 +3,7 @@ import type { CompositionCardData } from '@ui-kit/components/DonutCard';
 
 import { templateActionSource } from '../ChartCards/showTemplateAction';
 import {
+  type CompositionReport,
   type CompositionScenario,
   compositionScenarios,
 } from './compositionData';
@@ -26,6 +27,16 @@ function dataSource({ items, ...data }: CompositionCardData, indent = '') {
   );
 }
 
+function reportSource({ id, label, data }: CompositionReport) {
+  return [
+    '{',
+    `  id: ${JSON.stringify(id)},`,
+    `  label: ${JSON.stringify(label)},`,
+    `  data: ${dataSource(data, '    ')},`,
+    '}',
+  ].join('\n  ');
+}
+
 export function compositionPlaygroundSource(
   component: CompositionCardName,
   scenario: CompositionScenario,
@@ -33,14 +44,18 @@ export function compositionPlaygroundSource(
   props: object,
 ) {
   const versions = compositionScenarios[scenario];
+  const [first] = versions;
+  const totalPeriod = component === 'ShareBarsCard';
   const importCard = `import { ${component}, type CompositionCardData } from '@daisforge/ui';`;
   const attributes: Record<string, string> = {
-    data: 'data',
+    data:
+      periodSelect && totalPeriod ? '{ ...data, period: periodLabel }' : 'data',
+    periodLabel: periodSelect ? 'periodLabel' : JSON.stringify(first.label),
     ...templateActionSource,
   };
   if (periodSelect) {
     attributes.headerSelect =
-      '{ label: "Период", value: data.period, options, onChange: setPeriod }';
+      '{ label: "Период", value: report.id, options, onChange: setPeriodId }';
   }
   const card = chartCardElement(component, props, attributes).replace(
     /^/gm,
@@ -49,7 +64,9 @@ export function compositionPlaygroundSource(
   if (!periodSelect) {
     return `${importCard}
 
-const data: CompositionCardData = ${dataSource(versions[0])};
+const data: CompositionCardData = ${dataSource(
+      totalPeriod ? { ...first.data, period: first.label } : first.data,
+    )};
 
 export function Example() {
   return (
@@ -62,14 +79,15 @@ ${card}
 import { useState } from 'react';
 
 const periods = [
-  ${versions.map((data) => dataSource(data, '  ')).join(',\n  ')},
-] as const satisfies readonly CompositionCardData[];
+  ${versions.map(reportSource).join(',\n  ')},
+] as const satisfies readonly { id: string; label: string; data: CompositionCardData }[];
 
-const options = periods.map(({ period }) => ({ label: period, value: period }));
+const options = periods.map(({ id, label }) => ({ label, value: id }));
 
 export function Example() {
-  const [period, setPeriod] = useState<string>(periods[0].period);
-  const data = periods.find((item) => item.period === period) ?? periods[0];
+  const [periodId, setPeriodId] = useState<string>(periods[0].id);
+  const report = periods.find(({ id }) => id === periodId) ?? periods[0];
+  const { data, label: periodLabel } = report;
   return (
 ${card}
   );
@@ -86,7 +104,7 @@ export function compositionShowcaseSource(
   const declarations = datasets.map(
     (versions, index) =>
       `const periods${index + 1}: CompositionPeriods = [\n  ${versions
-        .map((data) => dataSource(data, '  '))
+        .map(reportSource)
         .join(',\n  ')},\n];`,
   );
   const cards = examples.map(({ label, versions, props }) => {
@@ -104,25 +122,31 @@ ${card}
   return `import { ${component}, type ${component}Props, type CompositionCardData } from '@daisforge/ui';
 import { useState } from 'react';
 
-type PeriodData = CompositionCardData & { period: string };
-type CompositionPeriods = readonly [PeriodData, ...PeriodData[]];
+type Report = { id: string; label: string; data: CompositionCardData };
+type CompositionPeriods = readonly [Report, ...Report[]];
 
 ${declarations.join('\n\n')}
 
 function ExampleCard({
   versions,
   ...props
-}: Omit<${component}Props, 'data' | 'headerSelect' | 'action'> & {
+}: Omit<${component}Props, 'data' | 'periodLabel' | 'headerSelect' | 'action'> & {
   versions: CompositionPeriods;
 }) {
-  const [period, setPeriod] = useState(versions[0].period);
-  const data = versions.find((version) => version.period === period) ?? versions[0];
-  const options = versions.map(({ period }) => ({ label: period, value: period }));
+  const [periodId, setPeriodId] = useState(versions[0].id);
+  const report = versions.find(({ id }) => id === periodId) ?? versions[0];
+  const { data, label: periodLabel } = report;
+  const options = versions.map(({ id, label }) => ({ label, value: id }));
   return (
     <${component}
       {...props}
-      data={data}
-      headerSelect={versions.length > 1 ? { label: 'Период', value: period, options, onChange: setPeriod } : undefined}
+      data={${
+        component === 'ShareBarsCard'
+          ? '{ ...data, period: periodLabel }'
+          : 'data'
+      }}
+      periodLabel={periodLabel}
+      headerSelect={versions.length > 1 ? { label: 'Период', value: report.id, options, onChange: setPeriodId } : undefined}
       action={${templateActionSource.action}}
     />
   );

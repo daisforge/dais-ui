@@ -8,7 +8,11 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 Из `@daisforge/ui` доступны `DonutCard`, `DonutCardProps`,
 `CompositionCardData` и `CompositionCardItem`.
 
-## DonutCardProps
+## Пропсы
+
+### DonutCardProps
+
+`layout: 'caps'` показывает доли у дуг и используется по умолчанию. `layout: 'list'` выводит список категорий рядом с кольцом.
 
 <TypeSourceViewer
   language="ts"
@@ -16,9 +20,11 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="DonutCardProps"
 />
 
-## Общие пропсы карточек
+### BaseCompositionCardProps
 
-Общие поля входят в `DonutCardProps`, включая `data`, `size`, `headerSelect` и `action`.
+`periodLabel` задаёт подпись в шапке. Если проп не передан, используется `data.period`. Передайте `headerSelect` для управляемого выбора периода.
+
+`size` принимает `s` или `m`. `maxParts` включает категорию «Прочее». В компоновке `size: 's'` и `layout: 'list'` показывается до пяти категорий.
 
 <TypeSourceViewer
   language="ts"
@@ -26,7 +32,31 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="BaseCompositionCardProps"
 />
 
-## CompositionCardData
+### Выбор периода
+
+При `onChange` обновите `headerSelect.value` и `data`. Для типизации настроек используйте `NonNullable<DonutCardProps['headerSelect']>`.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/shared/ui/ChartPeriodSelect/index.tsx"
+  typeName="ChartPeriodSelectProps"
+/>
+
+### Действие карточки
+
+`action` добавляет кнопку со стрелкой, когда есть категории для диаграммы. Для типизации используйте `NonNullable<DonutCardProps['action']>`.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/utils/chartCardArrow.tsx"
+  typeName="ChartCardAction"
+/>
+
+## Данные
+
+### CompositionCardData
+
+Итог и доли рассчитываются из `items`. Поля `previousTotal` и `comparisonLabel` используются в `ShareBarsCard`.
 
 <TypeSourceViewer
   language="ts"
@@ -34,20 +64,12 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="CompositionCardData"
 />
 
-## CompositionCardItem
+### CompositionCardItem
+
+Категории с одинаковым `id` суммируются. Значения `value` должны быть положительными и конечными. Карточка сортирует категории по убыванию значения и объединяет самые малые в «Прочее», если превышен лимит `maxParts`.
 
 <TypeSourceViewer
   language="ts"
   filePath="packages/ui-kit/src/utils/compositionChart/types.ts"
   typeName="CompositionCardItem"
-/>
-
-## Выбор периода
-
-Для типизации настроек селекта используйте `NonNullable<DonutCardProps['headerSelect']>`.
-
-<TypeSourceViewer
-  language="ts"
-  filePath="packages/ui-kit/src/shared/ui/ChartPeriodSelect/index.tsx"
-  typeName="ChartPeriodSelectProps"
 />

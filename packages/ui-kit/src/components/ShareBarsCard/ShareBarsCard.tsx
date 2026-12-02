@@ -61,6 +61,7 @@ export const ShareBarsCard = forwardRef<HTMLElement, ShareBarsCardProps>(
   (
     {
       data,
+      periodLabel,
       headerSelect,
       action,
       size = 's',
@@ -103,7 +104,7 @@ export const ShareBarsCard = forwardRef<HTMLElement, ShareBarsCardProps>(
         size={size}
         cardRadius={cardRadius}
         title={title}
-        period={data.period}
+        period={periodLabel ?? data.period}
         headerSelect={headerSelect}
       >
         {wide ? (

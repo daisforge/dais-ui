@@ -22,6 +22,7 @@ export function Expenses() {
   return (
     <ShareBarsCard
       data={expenses}
+      periodLabel="2026"
       size="s"
       initialSelection="first"
       maxParts={4}

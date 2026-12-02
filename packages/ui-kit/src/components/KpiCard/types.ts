@@ -69,9 +69,14 @@ export interface KpiCardProps {
   accent?: KpiAccent;
   /** Выбирать цвет акцента по оценке результата. @default false */
   toneColor?: boolean;
-  /** Подпись периода в шапке. */
+  /**
+   * Подпись периода в шапке, если не задан periodLabel.
+   * @deprecated Используйте periodLabel.
+   */
   period?: string;
-  /** Управляемый выбор набора данных. Заменяет подпись period и её обработчик. */
+  /** Подпись периода в шапке. По умолчанию используется period. */
+  periodLabel?: string;
+  /** Управляемый выбор набора данных. Заменяет подпись периода и её обработчик. */
   headerSelect?: ChartPeriodSelectProps;
   /** Свечение карточки и графика от 0 до 1. @default 0.35 */
   glow?: number;

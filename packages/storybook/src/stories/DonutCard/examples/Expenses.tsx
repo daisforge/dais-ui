@@ -3,7 +3,6 @@ import { type CompositionCardData, DonutCard } from '@daisforge/ui';
 const expenses: CompositionCardData = {
   title: 'Расходы по статьям',
   shortTitle: 'Расходы',
-  period: '2026',
   unit: 'млн ₽',
   items: [
     { id: 'payroll', name: 'Оплата труда', value: 179 },
@@ -20,6 +19,7 @@ export function Expenses() {
   return (
     <DonutCard
       data={expenses}
+      periodLabel="2026"
       size="s"
       layout="list"
       maxParts={4}

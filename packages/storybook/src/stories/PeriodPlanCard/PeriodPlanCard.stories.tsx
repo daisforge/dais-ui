@@ -69,7 +69,6 @@ function getDemoRanges(scenario: Scenario) {
     const label = String(year);
     const data: PeriodPlanData = {
       title: 'Продажи',
-      periodLabel: label,
       unit: 'млн ₽',
       targetPerPeriod: plan,
       currentPeriodId: id(month),
@@ -95,7 +94,6 @@ function getDemoRanges(scenario: Scenario) {
     const label = `${firstDay}–${firstDay + 6} нояб.`;
     const data: PeriodPlanData = {
       title: 'Обработано обращений',
-      periodLabel: label,
       unit: 'шт.',
       targetPerPeriod: plan,
       currentPeriodId: id(day),
@@ -161,6 +159,7 @@ function PeriodPlanExample({
   return (
     <PeriodPlanCard
       data={data}
+      periodLabel={range.label}
       size={size}
       cardRadius={cardRadius}
       appearance={appearance}
@@ -332,6 +331,7 @@ function exampleSource(
   );
   const isGallery = sizes.length > 1;
   const props = `data={data}
+      periodLabel={range.label}
       cardRadius={${cardRadius}}
       appearance={${JSON.stringify(getAppearance(args))}}
       selectedPeriodId={selectedPeriodId}
@@ -416,6 +416,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     data: { table: { disable: true } },
     size: { name: 'Размер', options: periodPlanSizes, control: 'inline-radio' },
     headerSelect: { table: { disable: true } },
+    periodLabel: { table: { disable: true } },
     action: { table: { disable: true } },
     appearance: { table: { disable: true } },
     selectedPeriodId: { table: { disable: true } },

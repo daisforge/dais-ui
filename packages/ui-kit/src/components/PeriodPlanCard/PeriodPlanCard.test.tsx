@@ -65,6 +65,18 @@ describe('PeriodPlanCard', () => {
     expect(screen.getByRole('columnheader', { name: 'Февраль' })).toBeDefined();
   });
 
+  it('показывает periodLabel вместо подписи из данных', () => {
+    const { rerender } = render(
+      <PeriodPlanCard data={data} size="s" periodLabel="Отчётный год" />,
+    );
+
+    expect(screen.getByText('Отчётный год')).toBeDefined();
+    expect(screen.queryByText('2026')).toBeNull();
+
+    rerender(<PeriodPlanCard data={data} size="s" periodLabel="" />);
+    expect(screen.queryByText('2026')).toBeNull();
+  });
+
   it('сообщает новый id, а управляемый выбор меняет после обновления пропа', () => {
     const onSelectedPeriodChange = vi.fn();
     const props = { data, size: 'm', onSelectedPeriodChange } as const;
@@ -84,7 +96,7 @@ describe('PeriodPlanCard', () => {
   });
 
   it('при смене значения в селекте сбрасывает внутренний выбор даже при совпадающем id', () => {
-    const props = { data, size: 's' } as const;
+    const props = { data, size: 's', periodLabel: 'Отчётный год' } as const;
     const headerSelect = {
       label: 'Год',
       value: '2026',
@@ -99,6 +111,7 @@ describe('PeriodPlanCard', () => {
     );
 
     expect(screen.getByRole('combobox')).toBeDefined();
+    expect(screen.queryByText('Отчётный год')).toBeNull();
     fireEvent.click(periodButton(/Март/u));
     expect(screen.getByText('факта ещё нет')).toBeDefined();
 

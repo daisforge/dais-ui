@@ -19,6 +19,7 @@ export function SupportReport() {
     <AreaPlanCard
       variant="gap"
       data={data}
+      periodLabel={String(data.year)}
       size="s"
       action={{
         label: 'Действие шаблона «Обработано обращений»',

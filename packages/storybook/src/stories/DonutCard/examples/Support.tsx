@@ -3,9 +3,10 @@ import { useState } from 'react';
 
 const reports = [
   {
+    id: '2026-11',
     title: 'Обращения по каналам',
     shortTitle: 'Обращения',
-    period: 'Ноябрь',
+    periodLabel: 'Ноябрь',
     unit: 'шт.',
     items: [
       { id: 'chat', name: 'Чат', value: 540 },
@@ -16,9 +17,10 @@ const reports = [
     ],
   },
   {
+    id: '2026-10',
     title: 'Обращения по каналам',
     shortTitle: 'Обращения',
-    period: 'Октябрь',
+    periodLabel: 'Октябрь',
     unit: 'шт.',
     items: [
       { id: 'chat', name: 'Чат', value: 490 },
@@ -28,17 +30,25 @@ const reports = [
       { id: 'office', name: 'Офис', value: 50 },
     ],
   },
-] as const satisfies readonly CompositionCardData[];
+] as const satisfies readonly (CompositionCardData & {
+  id: string;
+  periodLabel: string;
+})[];
 
-const options = reports.map(({ period }) => ({ label: period, value: period }));
+const options = reports.map(({ id, periodLabel }) => ({
+  label: periodLabel,
+  value: id,
+}));
 
 export function Support() {
-  const [period, setPeriod] = useState<string>(reports[0].period);
-  const data = reports.find((report) => report.period === period) ?? reports[0];
+  const [periodId, setPeriodId] = useState<string>(reports[0].id);
+  const { id, periodLabel, ...data } =
+    reports.find((report) => report.id === periodId) ?? reports[0];
 
   return (
     <DonutCard
       data={data}
+      periodLabel={periodLabel}
       size="m"
       layout="list"
       digits={1}
@@ -48,9 +58,9 @@ export function Support() {
       }}
       headerSelect={{
         label: 'Период',
-        value: data.period,
+        value: id,
         options,
-        onChange: setPeriod,
+        onChange: setPeriodId,
       }}
     />
   );

@@ -67,4 +67,19 @@ describe('ShareBarsCard', () => {
     expect(rent.getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByText('100')).toBeDefined();
   });
+
+  it('заменяет подпись в шапке и сохраняет период данных рядом с итогом', () => {
+    const props = { data: { ...data, period: '2026' }, size: 'm' } as const;
+    const { rerender } = render(
+      <ShareBarsCard {...props} periodLabel="За декабрь" />,
+    );
+
+    expect(screen.getByTitle('За декабрь').textContent).toBe('За декабрь');
+    expect(screen.queryByTitle('2026')).toBeNull();
+    expect(screen.getByText('Всего 2026')).toBeDefined();
+
+    rerender(<ShareBarsCard {...props} periodLabel="" />);
+    expect(screen.queryByTitle('2026')).toBeNull();
+    expect(screen.getByText('Всего 2026')).toBeDefined();
+  });
 });

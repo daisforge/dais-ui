@@ -44,6 +44,7 @@ function ExampleCard({ reports }: { reports: Reports }) {
   return (
     <TrendCard
       {...report.props}
+      periodLabel={report.label}
       action={${templateActionSource.action}}
       headerSelect={{ label: 'Период', value: report.value, options, onChange: setPeriod }}
     />

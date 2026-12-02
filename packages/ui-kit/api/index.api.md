@@ -2837,6 +2837,7 @@ interface BaseCompositionCardProps {
     digits?: 0 | 1;
     headerSelect?: ChartPeriodSelectProps;
     maxParts?: number;
+    periodLabel?: string;
     size?: 's' | 'm';
 }
 
@@ -9047,7 +9048,9 @@ export interface KpiCardProps {
     note?: string;
     onOpen?: () => void;
     onPeriodClick?: () => void;
+    // @deprecated
     period?: string;
+    periodLabel?: string;
     plan?: number;
     pointGlow?: number;
     series?: readonly KpiPoint[];
@@ -11821,7 +11824,7 @@ export interface PeriodPlanAppearance {
 }
 
 // @public
-export function PeriodPlanCard({ data, size, headerSelect, action, cardRadius, appearance: { bandFill, radius, muted, labels, }, selectedPeriodId, onSelectedPeriodChange, }: PeriodPlanCardProps): JSX_2.Element;
+export function PeriodPlanCard({ data, size, periodLabel, headerSelect, action, cardRadius, appearance: { bandFill, radius, muted, labels, }, selectedPeriodId, onSelectedPeriodChange, }: PeriodPlanCardProps): JSX_2.Element;
 
 // @public (undocumented)
 export interface PeriodPlanCardProps {
@@ -11831,6 +11834,7 @@ export interface PeriodPlanCardProps {
     data: PeriodPlanData;
     headerSelect?: PeriodPlanHeaderSelect;
     onSelectedPeriodChange?: (id: string) => void;
+    periodLabel?: string;
     selectedPeriodId?: string;
     size: PeriodPlanSize;
 }
@@ -11839,6 +11843,7 @@ export interface PeriodPlanCardProps {
 export interface PeriodPlanData {
     better?: 'up' | 'down';
     currentPeriodId: string;
+    // @deprecated
     periodLabel?: string;
     periods: readonly PeriodPlanPeriod[];
     targetPerPeriod: number;
@@ -17075,7 +17080,7 @@ export interface TrendForecastPeriod {
 
 // @public
 export interface TrendPairData {
-    // (undocumented)
+    // @deprecated
     period?: string;
     points: readonly TrendPairPoint[];
     // (undocumented)

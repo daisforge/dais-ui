@@ -39,6 +39,10 @@ export interface TrendPairPoint {
 export interface TrendPairData {
   title: string;
   shortTitle?: string;
+  /**
+   * Подпись периода в шапке, если у карточки не задан periodLabel.
+   * @deprecated Используйте periodLabel в пропсах карточки.
+   */
   period?: string;
   unit: string;
   series: readonly [TrendPairSeries, TrendPairSeries];

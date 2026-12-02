@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 const reports = [
   {
+    id: '2026-11',
     title: 'Обращения по каналам',
     shortTitle: 'Обращения',
     period: 'Ноябрь',
@@ -18,6 +19,7 @@ const reports = [
     ],
   },
   {
+    id: '2026-10',
     title: 'Обращения по каналам',
     shortTitle: 'Обращения',
     period: 'Октябрь',
@@ -30,17 +32,19 @@ const reports = [
       { id: 'office', name: 'Офис', value: 50 },
     ],
   },
-] as const satisfies readonly CompositionCardData[];
+] as const satisfies readonly (CompositionCardData & { id: string })[];
 
-const options = reports.map(({ period }) => ({ label: period, value: period }));
+const options = reports.map(({ id, period }) => ({ label: period, value: id }));
 
 export function Support() {
-  const [period, setPeriod] = useState<string>(reports[0].period);
-  const data = reports.find((report) => report.period === period) ?? reports[0];
+  const [periodId, setPeriodId] = useState<string>(reports[0].id);
+  const { id, ...data } =
+    reports.find((report) => report.id === periodId) ?? reports[0];
 
   return (
     <ShareBarsCard
       data={data}
+      periodLabel={data.period}
       size="m"
       digits={1}
       action={{
@@ -49,9 +53,9 @@ export function Support() {
       }}
       headerSelect={{
         label: 'Период',
-        value: data.period,
+        value: id,
         options,
-        onChange: setPeriod,
+        onChange: setPeriodId,
       }}
     />
   );

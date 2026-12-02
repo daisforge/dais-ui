@@ -81,7 +81,8 @@ export function CardHeading({
       {headerSelect ? (
         <ChartPeriodSelect {...headerSelect} />
       ) : (
-        period !== undefined && (
+        period !== undefined &&
+        period !== '' && (
           <PeriodBadge title={String(period)}>
             <span>{period}</span>
           </PeriodBadge>

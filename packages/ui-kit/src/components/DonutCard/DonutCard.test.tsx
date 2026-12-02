@@ -55,6 +55,31 @@ describe('DonutCard', () => {
     );
   });
 
+  it('принимает periodLabel без периода в данных и заменяет подпись селектом', () => {
+    const { rerender } = render(
+      <DonutCard data={data} periodLabel="За декабрь" />,
+    );
+
+    expect(screen.getByTitle('За декабрь').textContent).toBe('За декабрь');
+
+    rerender(
+      <DonutCard
+        data={{ ...data, period: '2026' }}
+        periodLabel="За декабрь"
+        headerSelect={{
+          label: 'Период данных',
+          options: [{ value: 'current', label: 'Текущий' }],
+          value: 'current',
+          onChange: vi.fn(),
+        }}
+      />,
+    );
+
+    expect(screen.getByRole('combobox')).toBeDefined();
+    expect(screen.queryByTitle('За декабрь')).toBeNull();
+    expect(screen.queryByTitle('2026')).toBeNull();
+  });
+
   it('подписывает категории для клавиатуры и объединяет малые доли', () => {
     render(<DonutCard data={data} maxParts={2} />);
 

@@ -30,7 +30,20 @@ it('при смене набора данных сохраняет селект 
   );
   expect(screen.getByText('Отчётный год').tagName).toBe('SPAN');
   expect(screen.queryByRole('combobox')).toBeNull();
-  rerender(<AreaPlanCard {...props} headerSelect={headerSelect} />);
+
+  rerender(<AreaPlanCard {...props} periodLabel="" />);
+  expect(screen.queryByTitle('')).toBeNull();
+  expect(screen.queryByText('2026')).toBeNull();
+
+  rerender(
+    <AreaPlanCard
+      {...props}
+      periodLabel="Отчётный год"
+      headerSelect={headerSelect}
+    />,
+  );
+  expect(screen.queryByText('Отчётный год')).toBeNull();
+
   const select = screen.getByRole('combobox');
   fireEvent.keyDown(screen.getByRole('slider'), { key: 'Home' });
   expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('1');

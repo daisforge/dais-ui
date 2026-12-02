@@ -5,7 +5,6 @@ import { useState } from 'react';
 export const expenses = {
   title: 'Расходы по статьям',
   shortTitle: 'Расходы',
-  period: '2026',
   unit: 'млн ₽',
   previousTotal: 364,
   comparisonLabel: 'к 2025',
@@ -23,7 +22,6 @@ export const expenses = {
 export const support = {
   title: 'Обращения по каналам',
   shortTitle: 'Обращения',
-  period: 'Ноябрь',
   unit: 'шт.',
   previousTotal: 1100,
   comparisonLabel: 'к октябрю',
@@ -41,7 +39,6 @@ const previousExpenses = {
   title: expenses.title,
   shortTitle: expenses.shortTitle,
   unit: expenses.unit,
-  period: '2025',
   items: [
     { id: 'payroll', name: 'Оплата труда', value: 164 },
     { id: 'it', name: 'ИТ', value: 83 },
@@ -57,7 +54,6 @@ const previousSupport = {
   title: support.title,
   shortTitle: support.shortTitle,
   unit: support.unit,
-  period: 'Октябрь',
   items: [
     { id: 'chat', name: 'Чат', value: 490 },
     { id: 'phone', name: 'Телефон', value: 280 },
@@ -68,14 +64,25 @@ const previousSupport = {
 } satisfies CompositionCardData;
 
 export const compositionScenarios = {
-  expenses: [expenses, previousExpenses],
-  support: [support, previousSupport],
+  expenses: [
+    { id: '2026', label: '2026', data: expenses },
+    { id: '2025', label: '2025', data: previousExpenses },
+  ],
+  support: [
+    { id: '2026-11', label: 'Ноябрь', data: support },
+    { id: '2026-10', label: 'Октябрь', data: previousSupport },
+  ],
 } as const;
 
 export type CompositionScenario = keyof typeof compositionScenarios;
+export type CompositionReport = {
+  id: string;
+  label: string;
+  data: CompositionCardData;
+};
 export type CompositionPeriods = readonly [
-  CompositionCardData & { period: string },
-  ...(CompositionCardData & { period: string })[],
+  CompositionReport,
+  ...CompositionReport[],
 ];
 
 export const compositionArgTypes = {
@@ -118,25 +125,26 @@ export function useCompositionPeriod(
 ) {
   const [picked, setPicked] = useState<{
     versions: CompositionPeriods;
-    period: string;
+    id: string;
   }>();
   const withSelect = periodSelect && versions.length > 1;
   const selected =
     withSelect && picked?.versions === versions
-      ? versions.find(({ period }) => period === picked.period)
+      ? versions.find(({ id }) => id === picked.id)
       : undefined;
-  const data = selected ?? versions[0];
+  const { data, id, label: periodLabel } = selected ?? versions[0];
   return {
     data,
+    periodLabel,
     headerSelect: withSelect
       ? {
           label: 'Период',
-          value: data.period,
-          options: versions.map(({ period }) => ({
-            label: period,
-            value: period,
+          value: id,
+          options: versions.map(({ id: value, label }) => ({
+            label,
+            value,
           })),
-          onChange: (period: string) => setPicked({ versions, period }),
+          onChange: (nextId: string) => setPicked({ versions, id: nextId }),
         }
       : undefined,
   };

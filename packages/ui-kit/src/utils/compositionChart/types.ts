@@ -19,7 +19,7 @@ export interface CompositionCardData {
   title: string;
   /** Заголовок для размера S. По умолчанию используется title. */
   shortTitle?: string;
-  /** Период рядом с заголовком. */
+  /** Период в подписи итога ShareBarsCard размера M и в шапке, если не задан periodLabel. */
   period?: string;
   /** Единица измерения значений. */
   unit?: string;
@@ -34,6 +34,8 @@ export interface CompositionCardData {
 export interface BaseCompositionCardProps {
   /** Заголовок, период и категории карточки. */
   data: CompositionCardData;
+  /** Подпись периода в шапке. По умолчанию используется data.period. */
+  periodLabel?: string;
   /** Управляемый выбор общего периода в шапке карточки. */
   headerSelect?: ChartPeriodSelectProps;
   /** Действие стрелки в правом нижнем углу. Кнопка видна при переданном действии. */

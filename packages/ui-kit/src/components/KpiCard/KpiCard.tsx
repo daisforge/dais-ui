@@ -168,6 +168,7 @@ export const KpiCard = forwardRef<HTMLElement, KpiCardProps>(
       accent = 'blue',
       toneColor = false,
       period,
+      periodLabel,
       headerSelect,
       glow = 0.35,
       buttonGlow = 0.6,
@@ -183,6 +184,7 @@ export const KpiCard = forwardRef<HTMLElement, KpiCardProps>(
     ref,
   ) => {
     const compact = size === 'xs';
+    const headerPeriod = periodLabel ?? period;
     const digits = Math.max(0, Math.min(20, Math.trunc(precision) || 0));
     const actual = value != null && Number.isFinite(value) ? value : null;
     const compare =
@@ -332,7 +334,11 @@ export const KpiCard = forwardRef<HTMLElement, KpiCardProps>(
             {headerSelect ? (
               <ChartPeriodSelect {...headerSelect} />
             ) : (
-              period && <Period>{period}</Period>
+              headerPeriod && (
+                <Period title={headerPeriod}>
+                  <span>{headerPeriod}</span>
+                </Period>
+              )
             )}
           </Header>
           <CompactSummary>
@@ -414,12 +420,13 @@ export const KpiCard = forwardRef<HTMLElement, KpiCardProps>(
         <Header>
           <Title>{title}</Title>
           {headerSelect && <ChartPeriodSelect {...headerSelect} />}
-          {!headerSelect && period && (
+          {!headerSelect && headerPeriod && (
             <Period
               as={onPeriodClick ? 'button' : 'span'}
+              title={headerPeriod}
               {...(onPeriodClick && { type: 'button', onClick: onPeriodClick })}
             >
-              {period}
+              <span>{headerPeriod}</span>
               {onPeriodClick && (
                 <svg
                   width="10"

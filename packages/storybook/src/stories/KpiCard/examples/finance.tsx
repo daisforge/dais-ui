@@ -26,7 +26,7 @@ export function FinanceIndicators() {
         title="Подтверждённый эффект"
         value={650}
         unit="млн ₽"
-        period="Год"
+        periodLabel="Год"
         plan={700}
         expected={0.9}
         accent="electric-blue"

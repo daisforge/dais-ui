@@ -42,22 +42,21 @@ function getPlaygroundProps({
 
 function DonutPlayground(args: StoryArgs) {
   const { scenario, periodSelect, props } = getPlaygroundProps(args);
-  const { data, headerSelect } = useCompositionPeriod(
+  const periodProps = useCompositionPeriod(
     compositionScenarios[scenario],
     periodSelect,
   );
   return (
     <DonutCard
       {...props}
-      data={data}
-      headerSelect={headerSelect}
+      {...periodProps}
       action={{ label: 'Подробнее', onClick: showTemplateAction }}
     />
   );
 }
 
 type Example = CompositionExample<
-  Omit<DonutCardProps, 'data' | 'headerSelect' | 'action'>
+  Omit<DonutCardProps, 'data' | 'periodLabel' | 'headerSelect' | 'action'>
 >;
 
 const sizes: readonly Example[] = [
@@ -86,7 +85,13 @@ const variants: readonly Example[] = [
   },
   {
     label: 'Пустой набор данных',
-    versions: [{ title: 'Расходы', period: '2027', unit: 'млн ₽', items: [] }],
+    versions: [
+      {
+        id: '2027',
+        label: '2027',
+        data: { title: 'Расходы', unit: 'млн ₽', items: [] },
+      },
+    ],
     props: { size: 's' },
   },
 ];

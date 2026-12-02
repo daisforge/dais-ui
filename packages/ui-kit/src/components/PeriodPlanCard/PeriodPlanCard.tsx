@@ -132,6 +132,7 @@ function Details({
 export function PeriodPlanCard({
   data,
   size,
+  periodLabel,
   headerSelect,
   action,
   cardRadius,
@@ -144,14 +145,8 @@ export function PeriodPlanCard({
   selectedPeriodId,
   onSelectedPeriodChange,
 }: PeriodPlanCardProps) {
-  const {
-    title,
-    periodLabel,
-    targetPerPeriod,
-    currentPeriodId,
-    periods,
-    better,
-  } = data;
+  const { title, targetPerPeriod, currentPeriodId, periods, better } = data;
+  const headerPeriod = periodLabel ?? data.periodLabel;
   const scope = headerSelect?.value;
   const controlled = selectedPeriodId !== undefined;
   const [picked, setPicked] = useState<{
@@ -323,13 +318,13 @@ export function PeriodPlanCard({
             {withNonBreakingSpaces(title)}
           </TypographyWithAutoTooltip>
         </Styled.HeaderTitle>
-        {(headerSelect || periodLabel != null) && (
+        {(headerSelect || headerPeriod) && (
           <Styled.HeaderControl>
             {headerSelect ? (
               <ChartPeriodSelect {...headerSelect} />
             ) : (
               <Styled.PeriodBadge forwardedAs="span">
-                {periodLabel}
+                {headerPeriod}
               </Styled.PeriodBadge>
             )}
           </Styled.HeaderControl>

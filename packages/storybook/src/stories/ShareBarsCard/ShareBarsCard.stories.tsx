@@ -49,7 +49,7 @@ function getPlaygroundProps({
 
 function ShareBarsPlayground(args: StoryArgs) {
   const { scenario, periodSelect, props } = getPlaygroundProps(args);
-  const { data, headerSelect } = useCompositionPeriod(
+  const { data, periodLabel, headerSelect } = useCompositionPeriod(
     compositionScenarios[scenario],
     periodSelect,
   );
@@ -57,7 +57,8 @@ function ShareBarsPlayground(args: StoryArgs) {
     <ShareBarsCard
       key={`${scenario}:${props.initialSelection ?? ''}`}
       {...props}
-      data={data}
+      data={{ ...data, period: periodLabel }}
+      periodLabel={periodLabel}
       headerSelect={headerSelect}
       action={{ label: 'Подробнее', onClick: showTemplateAction }}
     />
@@ -65,7 +66,7 @@ function ShareBarsPlayground(args: StoryArgs) {
 }
 
 type Example = CompositionExample<
-  Omit<ShareBarsCardProps, 'data' | 'headerSelect' | 'action'>
+  Omit<ShareBarsCardProps, 'data' | 'periodLabel' | 'headerSelect' | 'action'>
 >;
 
 const sizes: readonly Example[] = [
@@ -95,7 +96,11 @@ const variants: readonly Example[] = [
   {
     label: 'Пустой набор данных',
     versions: [
-      { title: 'Обращения', period: 'Декабрь', unit: 'шт.', items: [] },
+      {
+        id: '2026-12',
+        label: 'Декабрь',
+        data: { title: 'Обращения', unit: 'шт.', items: [] },
+      },
     ],
     props: { size: 's' },
   },
@@ -164,7 +169,9 @@ const sizesCode = compositionShowcaseSource('ShareBarsCard', sizes);
 export const Sizes: Story = {
   name: 'Размеры',
   ...storySourceDoc({ code: sizesCode, previewSource: 'shown' }),
-  render: () => <CompositionShowcase card={ShareBarsCard} examples={sizes} />,
+  render: () => (
+    <CompositionShowcase card={ShareBarsCard} examples={sizes} totalPeriod />
+  ),
 };
 
 const variantsCode = compositionShowcaseSource('ShareBarsCard', variants);
@@ -173,6 +180,6 @@ export const Variants: Story = {
   name: 'Варианты',
   ...storySourceDoc({ code: variantsCode, previewSource: 'shown' }),
   render: () => (
-    <CompositionShowcase card={ShareBarsCard} examples={variants} />
+    <CompositionShowcase card={ShareBarsCard} examples={variants} totalPeriod />
   ),
 };

@@ -2,7 +2,6 @@ import { TrendCard, type TrendPairData } from '@daisforge/ui';
 
 const balances: TrendPairData = {
   title: 'Остатки на счетах',
-  period: 'Октябрь',
   unit: 'млн ₽',
   series: [{ name: 'Розница' }, { name: 'Бизнес' }],
   points: [
@@ -20,9 +19,16 @@ export function FinanceTrends() {
   };
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-      <TrendCard variant="pair" data={balances} size="m" action={action} />
+      <TrendCard
+        variant="pair"
+        data={balances}
+        periodLabel="Октябрь"
+        size="m"
+        action={action}
+      />
       <TrendCard
         variant="forecast"
+        periodLabel="2026"
         size="s"
         action={action}
         data={{

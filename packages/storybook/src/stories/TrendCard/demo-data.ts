@@ -27,7 +27,6 @@ export const trendSamples = {
   balances: {
     title: 'Остатки на счетах',
     shortTitle: 'Остатки',
-    period: 'Октябрь',
     unit: 'млн ₽',
     series: [{ name: 'Розница' }, { name: 'Бизнес' }],
     points: retail.map<TrendPairPoint>((value, index) => ({
@@ -39,7 +38,6 @@ export const trendSamples = {
   support: {
     title: 'Входящие и обработанные обращения',
     shortTitle: 'Обращения поддержки',
-    period: 'Ноябрь',
     unit: 'шт.',
     series: [{ name: 'Входящие' }, { name: 'Обработанные' }],
     points: [
@@ -53,6 +51,11 @@ export const trendSamples = {
     ],
   },
 } satisfies Record<string, TrendPairData>;
+
+export const trendPairPeriodLabels = {
+  balances: 'Октябрь',
+  support: 'Ноябрь',
+} satisfies Record<keyof typeof trendSamples, string>;
 
 const externalEndLabelsData = {
   title: 'Обращения по неделям',

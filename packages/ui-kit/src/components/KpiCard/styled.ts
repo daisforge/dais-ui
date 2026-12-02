@@ -182,15 +182,27 @@ export const Open = styled.button<{
 export const Period = styled.span`
   ${button}
   ${css(textXS)}
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   gap: ${s.x2};
+  max-width: 45%;
   padding: ${s.x2} calc(${s.x4} + ${s.x1});
   border-radius: 999px;
   color: ${textPrimary};
   background: ${surfaceTransparentSecondary};
   letter-spacing: normal;
-  white-space: nowrap;
+
+  span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  svg {
+    flex: none;
+  }
 `;
 
 export const ArrowIcon = styled.svg<{ $up: boolean }>`

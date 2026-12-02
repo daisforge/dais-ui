@@ -12,7 +12,10 @@ export interface PeriodPlanPeriod {
 export interface PeriodPlanData {
   /** Заголовок карточки. */
   title: string;
-  /** Подпись общего периода, если в шапке нет селекта. */
+  /**
+   * Подпись общего периода, если у карточки не задан periodLabel.
+   * @deprecated Используйте periodLabel в пропсах карточки.
+   */
   periodLabel?: string;
   /** Единица измерения. */
   unit: string;
@@ -70,6 +73,8 @@ export interface PeriodPlanCardProps {
   data: PeriodPlanData;
   /** Компоновка карточки. */
   size: PeriodPlanSize;
+  /** Подпись общего периода в шапке. По умолчанию используется data.periodLabel. */
+  periodLabel?: string;
   /** Управляемый селект общего периода в шапке. */
   headerSelect?: PeriodPlanHeaderSelect;
   /** Действие в правом нижнем углу карточки. */

@@ -19,6 +19,7 @@ import {
   previousForecastDatasets,
   previousRangeScaleValues,
   rangeScaleDatasets,
+  trendPairPeriodLabels,
   trendSamples,
 } from './demo-data';
 import { type TrendReports, trendSource } from './trendSource';
@@ -265,9 +266,9 @@ function getCardReports(
     case 'pair': {
       const { data } = props;
       const points = data.points.slice(0, Math.ceil(data.points.length / 2));
-      currentLabel = data.period ?? 'Весь период';
+      currentLabel = trendPairPeriodLabels[args.pairDataset];
       previousLabel = `По ${points[points.length - 1]?.label}`;
-      previous = { ...props, data: { ...data, points, period: previousLabel } };
+      previous = { ...props, data: { ...data, points } };
       break;
     }
     case 'ends': {
@@ -342,6 +343,7 @@ function TrendStoryCard({ reports }: { reports: TrendReports }) {
   return (
     <TrendCard
       {...report.props}
+      periodLabel={report.label}
       action={{ label: 'Подробнее', onClick: showTemplateAction }}
       headerSelect={{
         label: 'Период',

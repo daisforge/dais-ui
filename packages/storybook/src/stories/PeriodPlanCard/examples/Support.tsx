@@ -2,7 +2,6 @@ import { PeriodPlanCard, type PeriodPlanData } from '@daisforge/ui';
 
 const data: PeriodPlanData = {
   title: 'Время обработки обращения',
-  periodLabel: '23–29 ноября 2026',
   unit: 'мин',
   targetPerPeriod: 20,
   better: 'down',
@@ -24,6 +23,7 @@ export function SupportReport() {
   return (
     <PeriodPlanCard
       data={data}
+      periodLabel="23–29 ноября 2026"
       size="s"
       action={{
         label: 'Действие шаблона «Время обработки обращения»',

@@ -126,9 +126,11 @@ function AreaCard<Period extends AreaPeriod>({
         {headerSelect ? (
           <ChartPeriodSelect {...headerSelect} />
         ) : (
-          <span className="av-card-year" title={periodLabel}>
-            {periodLabel ?? year}
-          </span>
+          periodLabel !== '' && (
+            <span className="av-card-year" title={periodLabel}>
+              {periodLabel ?? year}
+            </span>
+          )
         )}
       </header>
       <div className="av-card-body">

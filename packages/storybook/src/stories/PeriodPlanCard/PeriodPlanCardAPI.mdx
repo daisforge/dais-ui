@@ -11,9 +11,13 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 import { PeriodPlanCard, type PeriodPlanCardProps } from '@daisforge/ui';
 ```
 
-## PeriodPlanCardProps
+## Пропсы
 
-`data` и `size` обязательны. Для управляемого выбора передайте `selectedPeriodId` и обработчик `onSelectedPeriodChange`.
+### PeriodPlanCardProps
+
+`data` и `size` обязательны. Для управляемого выбора периода на графике передайте `selectedPeriodId` и обновляйте его в `onSelectedPeriodChange`. По умолчанию выбран текущий период из данных.
+
+`periodLabel` задаёт подпись общего периода в шапке. Если проп не передан, используется `data.periodLabel`. Передайте `headerSelect` для управляемого выбора общего периода.
 
 <TypeSourceViewer
   language="ts"
@@ -21,49 +25,9 @@ import { PeriodPlanCard, type PeriodPlanCardProps } from '@daisforge/ui';
   typeName="PeriodPlanCardProps"
 />
 
-## PeriodPlanData
+### PeriodPlanHeaderSelect
 
-Заголовок, единица измерения, единый план и упорядоченный список периодов.
-
-<TypeSourceViewer
-  language="ts"
-  filePath="packages/ui-kit/src/components/PeriodPlanCard/types.ts"
-  typeName="PeriodPlanData"
-/>
-
-## PeriodPlanPeriod
-
-Категория графика с уникальным идентификатором. Фактическое значение может быть числом или `null`.
-
-<TypeSourceViewer
-  language="ts"
-  filePath="packages/ui-kit/src/components/PeriodPlanCard/types.ts"
-  typeName="PeriodPlanPeriod"
-/>
-
-## PeriodPlanSize
-
-<TypeSourceViewer
-  language="ts"
-  filePath="packages/ui-kit/src/components/PeriodPlanCard/types.ts"
-  typeName="PeriodPlanSize"
-/>
-
-Размеры `s`, `m`, `l` перечислены в `periodPlanSizes`.
-
-## PeriodPlanAppearance
-
-<TypeSourceViewer
-  language="ts"
-  filePath="packages/ui-kit/src/components/PeriodPlanCard/types.ts"
-  typeName="PeriodPlanAppearance"
-/>
-
-Значения оформления по умолчанию доступны в `initialPeriodPlanAppearance`.
-
-## PeriodPlanHeaderSelect
-
-Управляемый переключатель диапазона. В обработчике обновите данные и значение переключателя.
+Управляемый выбор набора данных целиком. При `onChange` обновите `headerSelect.value` и `data`.
 
 <TypeSourceViewer
   language="ts"
@@ -71,12 +35,56 @@ import { PeriodPlanCard, type PeriodPlanCardProps } from '@daisforge/ui';
   typeName="PeriodPlanHeaderSelect"
 />
 
-## PeriodPlanAction
+### PeriodPlanAction
 
-Доступное имя и обработчик кнопки действия.
+`label` задаёт доступное имя кнопки со стрелкой, `onClick` вызывается при её активации.
 
 <TypeSourceViewer
   language="ts"
   filePath="packages/ui-kit/src/components/PeriodPlanCard/types.ts"
   typeName="PeriodPlanAction"
+/>
+
+## Данные
+
+### PeriodPlanData
+
+`targetPerPeriod` — один план для каждого периода. `currentPeriodId` указывает текущий период в `periods`. Массив задаёт порядок на графике. `better: 'up'` отмечает превышение плана как положительный результат, `'down'` — значение ниже плана.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/PeriodPlanCard/types.ts"
+  typeName="PeriodPlanData"
+/>
+
+### PeriodPlanPeriod
+
+Используйте уникальный `id`. Передайте `actual: null`, если факта нет. `label` используется на оси, `fullLabel` — в сводке и подсказке.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/PeriodPlanCard/types.ts"
+  typeName="PeriodPlanPeriod"
+/>
+
+## Размер и оформление
+
+### PeriodPlanSize
+
+Размеры `s`, `m`, `l` перечислены в `periodPlanSizes`.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/PeriodPlanCard/types.ts"
+  typeName="PeriodPlanSize"
+/>
+
+### PeriodPlanAppearance
+
+В `appearance` достаточно указать поля, которые меняются. В `initialPeriodPlanAppearance` заданы `bandFill: 64`, `radius: 8`, `muted: 0.28` и `labels: false`.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/PeriodPlanCard/types.ts"
+  typeName="PeriodPlanAppearance"
 />

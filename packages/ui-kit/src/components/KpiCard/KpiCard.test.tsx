@@ -5,7 +5,7 @@ import { KpiCard } from './index';
 
 describe('KpiCard', () => {
   it.each(['xs', 's'] as const)(
-    'в размере %s заменяет статичную подпись периода селектом',
+    'в размере %s показывает periodLabel вместо period и уступает место селекту',
     (size) => {
       const props = {
         title: 'Показатель',
@@ -15,11 +15,19 @@ describe('KpiCard', () => {
       };
       const { rerender } = render(<KpiCard {...props} />);
       expect(screen.queryByRole('combobox')).toBeNull();
-      expect(screen.getByText('За месяц').tagName).toBe('SPAN');
+      expect(screen.getByTitle('За месяц').tagName).toBe('SPAN');
+
+      rerender(<KpiCard {...props} periodLabel="За квартал" />);
+      expect(screen.getByTitle('За квартал').tagName).toBe('SPAN');
+      expect(screen.queryByText('За месяц')).toBeNull();
+
+      rerender(<KpiCard {...props} periodLabel="" />);
+      expect(screen.queryByText('За месяц')).toBeNull();
 
       rerender(
         <KpiCard
           {...props}
+          periodLabel="За квартал"
           onPeriodClick={vi.fn()}
           headerSelect={{
             label: 'Период данных',
@@ -33,9 +41,29 @@ describe('KpiCard', () => {
         />,
       );
       expect(screen.getByRole('combobox')).toBeDefined();
+      expect(screen.queryByText('За квартал')).toBeNull();
       expect(screen.queryByText('За месяц')).toBeNull();
     },
   );
+
+  it('сохраняет полную длинную подпись периода и кнопку открытия в XS', () => {
+    const periodLabel = 'С января по декабрь отчётного года';
+    const onOpen = vi.fn();
+    render(
+      <KpiCard
+        size="xs"
+        title="Показатель"
+        value={10}
+        periodLabel={periodLabel}
+        onOpen={onOpen}
+      />,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Показатель' })).toBeDefined();
+    expect(screen.getByTitle(periodLabel).textContent).toBe(periodLabel);
+    fireEvent.click(screen.getByRole('button', { name: 'Подробнее' }));
+    expect(onOpen).toHaveBeenCalledOnce();
+  });
 
   it('показывает абсолютное сравнение с нулевой базой', () => {
     render(

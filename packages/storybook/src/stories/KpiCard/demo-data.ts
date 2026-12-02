@@ -44,7 +44,7 @@ export function getKpiDemos(kind: KpiKind, period: KpiDemoPeriod = '2026-11') {
       unit: 'ПШЕ',
       note: '14 подразделений',
       accent: 'orchid',
-      period: periodLabel,
+      periodLabel,
     },
     delta: {
       title: 'Финансовый эффект',
@@ -54,7 +54,7 @@ export function getKpiDemos(kind: KpiKind, period: KpiDemoPeriod = '2026-11') {
       compare: { base: 650, label: 'к БП 2026' },
       better: 'up',
       accent: 'blue',
-      period: periodLabel,
+      periodLabel,
     },
     spark: {
       title: 'Расходы на ИТ',
@@ -69,7 +69,7 @@ export function getKpiDemos(kind: KpiKind, period: KpiDemoPeriod = '2026-11') {
       })),
       accent: 'malachite',
       toneColor: true,
-      period: periodLabel,
+      periodLabel,
     },
     progress: {
       title: 'Подтверждённый эффект',
@@ -79,7 +79,7 @@ export function getKpiDemos(kind: KpiKind, period: KpiDemoPeriod = '2026-11') {
       plan: 700,
       expected: kpiLinearPace('2026-01-01', '2026-12-31'),
       accent: 'electric-blue',
-      period: periodLabel,
+      periodLabel,
     },
   };
 
@@ -92,7 +92,7 @@ export function getKpiDemos(kind: KpiKind, period: KpiDemoPeriod = '2026-11') {
       digits: 1,
       note: 'По обращениям в поддержку',
       accent: 'orchid',
-      period: periodLabel,
+      periodLabel,
     },
     delta: {
       title: 'Доступность сервисов',
@@ -103,7 +103,7 @@ export function getKpiDemos(kind: KpiKind, period: KpiDemoPeriod = '2026-11') {
       compare: { base: november ? 99.8 : 99.6, label: previousMonth },
       better: 'up',
       accent: 'blue',
-      period: periodLabel,
+      periodLabel,
     },
     spark: {
       title: 'Заявки в поддержку',
@@ -118,7 +118,7 @@ export function getKpiDemos(kind: KpiKind, period: KpiDemoPeriod = '2026-11') {
       })),
       accent: 'malachite',
       toneColor: true,
-      period: periodLabel,
+      periodLabel,
     },
     progress: {
       title: 'Обновление терминалов',
@@ -127,7 +127,7 @@ export function getKpiDemos(kind: KpiKind, period: KpiDemoPeriod = '2026-11') {
       plan: 400,
       expected: kpiLinearPace('2026-10-01', '2026-12-31'),
       accent: 'electric-blue',
-      period: periodLabel,
+      periodLabel,
     },
   };
   return { original: original[kind], alternate: alternate[kind] };

@@ -24,6 +24,7 @@ export function SupportTrends() {
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
       <TrendCard
         variant="ends"
+        periodLabel="2026"
         action={action}
         data={{
           title: 'Обращения по неделям',
@@ -40,12 +41,14 @@ export function SupportTrends() {
       <TrendCard
         variant="change"
         data={responseTime}
+        periodLabel={String(responseTime.year)}
         currentMonth={5}
         action={action}
       />
       <TrendCard
         variant="scale"
         data={responseTime}
+        periodLabel={String(responseTime.year)}
         currentMonth={6}
         action={action}
       />

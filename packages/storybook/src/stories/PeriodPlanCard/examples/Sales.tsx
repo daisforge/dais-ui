@@ -3,7 +3,6 @@ import { useState } from 'react';
 
 const data: PeriodPlanData = {
   title: 'Продажи',
-  periodLabel: 'IV квартал 2026',
   unit: 'млн ₽',
   targetPerPeriod: 70,
   better: 'up',
@@ -22,6 +21,7 @@ export function SalesReport() {
   return (
     <PeriodPlanCard
       data={data}
+      periodLabel="IV квартал 2026"
       size="m"
       selectedPeriodId={selectedPeriodId}
       onSelectedPeriodChange={setSelectedPeriodId}
