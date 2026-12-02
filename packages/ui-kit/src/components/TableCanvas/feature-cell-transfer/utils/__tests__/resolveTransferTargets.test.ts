@@ -166,4 +166,48 @@ describe('resolveTransferTargets — multi-range (Ctrl, rangeStack)', () => {
 
     expect(res).toEqual({ status: 'unsupported', reason: 'scattered-2d' });
   });
+
+  it('крупные частично перекрывающиеся прямоугольники со сплошным объединением → ok', () => {
+    const res = resolveTransferTargets(
+      sel(rect(0, 0, 25, 100_000), [rect(15, 0, 26, 100_000)]),
+      cols(0, 41),
+      100_000,
+    );
+
+    expect(res.status).toBe('ok');
+    if (res.status !== 'ok') return;
+    expect(res.targets.kind).toBe('cells');
+    expect(res.targets.range).toEqual({
+      x: 0,
+      y: 0,
+      width: 41,
+      height: 100_000,
+    });
+    expect(res.targets.rowTargets).toHaveLength(100_000);
+    expect(res.targets.colTargets).toHaveLength(41);
+  });
+
+  it('крупная рамка с дырой внутри → unsupported scattered-2d', () => {
+    const res = resolveTransferTargets(
+      sel(rect(0, 0, 25, 1), [
+        rect(0, 99_999, 25, 1),
+        rect(0, 1, 1, 99_998),
+        rect(24, 1, 1, 99_998),
+      ]),
+      cols(0, 25),
+      100_000,
+    );
+
+    expect(res).toEqual({ status: 'unsupported', reason: 'scattered-2d' });
+  });
+
+  it('крупная Г-образная фигура → unsupported scattered-2d', () => {
+    const res = resolveTransferTargets(
+      sel(rect(0, 0, 25, 1), [rect(0, 1, 1, 99_999)]),
+      cols(0, 25),
+      100_000,
+    );
+
+    expect(res).toEqual({ status: 'unsupported', reason: 'scattered-2d' });
+  });
 });

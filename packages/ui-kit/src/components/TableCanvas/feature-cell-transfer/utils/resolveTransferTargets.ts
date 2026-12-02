@@ -26,14 +26,22 @@ function clampRectToData(
   return { x, y: rect.y, width, height: rect.height };
 }
 
-interface RectBounds {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
+function rectContainsRect(outer: Rectangle, inner: Rectangle): boolean {
+  return (
+    inner.x >= outer.x &&
+    inner.y >= outer.y &&
+    inner.x + inner.width <= outer.x + outer.width &&
+    inner.y + inner.height <= outer.y + outer.height
+  );
 }
 
-function getRectBounds(rects: readonly Rectangle[]): RectBounds {
+/*
+ * Приведения `as number` ниже нужны из-за `noUncheckedIndexedAccess`: TypeScript
+ * считает чтение из Map и по индексу потенциально undefined. Здесь значения
+ * гарантированы: границы и списки строятся из непустых прямоугольников, а узлы
+ * дерева заранее создаются заполненными.
+ */
+function getRectBounds(rects: readonly Rectangle[]): Rectangle {
   let minX = Number.POSITIVE_INFINITY;
   let minY = Number.POSITIVE_INFINITY;
   let maxX = Number.NEGATIVE_INFINITY;
@@ -73,7 +81,7 @@ interface CoverageEvent {
 /** Проверяет заполненность объединения прямоугольников, не обходя каждую ячейку большой области. */
 function unionIsSolidRect(
   rects: readonly Rectangle[],
-  bounds: RectBounds,
+  bounds: Rectangle,
 ): boolean {
   if (rects.length === 1) return true;
 
@@ -244,63 +252,81 @@ export function resolveTransferTargets(
     // промежутки между ними схлопываются (буфер кладётся по выбранным подряд).
     // 2D-разброс (и по строкам, и по колонкам) не поддержан → unsupported.
     if (stack.length > 0) {
-      const rects = [selection.current.range, ...stack]
+      const activeRange = clampRectToData(
+        selection.current.range,
+        firstDataCol,
+      );
+      const stackRects = stack
         .map((r) => clampRectToData(r, firstDataCol))
         .filter((r): r is Rectangle => r !== null);
-      if (rects.length === 0) return EMPTY;
+      // Стек нужен Glide для отображения выделения, но его ячейки не должны
+      // повторно участвовать в copy/paste, если уже покрыты активным диапазоном.
+      const additionalRects = activeRange
+        ? stackRects.filter((r) => !rectContainsRect(activeRange, r))
+        : stackRects;
 
-      const bounds = getRectBounds(rects);
+      // Если после удаления дубликатов остался только активный диапазон,
+      // обрабатываем его как обычное выделение ячеек (включая onBeforeCopy).
+      if (additionalRects.length > 0 || activeRange === null) {
+        const rects = [
+          ...(activeRange === null ? [] : [activeRange]),
+          ...additionalRects,
+        ];
+        if (rects.length === 0) return EMPTY;
 
-      if (bounds.width === 1) {
-        // Единственная колонка → строки схлопываются (пишем по выбранным подряд).
-        const rows = collectIndexes(rects, 'y');
-        return ok({
-          kind: 'cell-ranges',
-          range: {
-            x: bounds.x,
-            y: rows[0] as number,
-            width: 1,
-            height: rows.length,
-          },
-          rowTargets: rows,
-          colTargets: [bounds.x],
-          contiguousRows: isContiguousIndexes(rows),
-          contiguousCols: true,
-        });
-      }
-      if (bounds.height === 1) {
-        // Единственная строка → колонки схлопываются.
-        const cols = collectIndexes(rects, 'x');
-        return ok({
-          kind: 'cell-ranges',
-          range: {
-            x: cols[0] as number,
-            y: bounds.y,
-            width: cols.length,
-            height: 1,
-          },
-          rowTargets: [bounds.y],
-          colTargets: cols,
-          contiguousRows: true,
-          contiguousCols: isContiguousIndexes(cols),
-        });
-      }
-      // 2D-выбор: если объединение прямоугольников — СПЛОШНОЙ прямоугольник (все
-      // ячейки bounding-box покрыты, без дыр), копируем как единый диапазон. Так
-      // Ctrl-навыделянный замкнутый прямоугольник ведёт себя как обычный range.
-      if (unionIsSolidRect(rects, bounds)) {
-        return ok({
-          kind: 'cells',
-          range: bounds,
-          rowTargets: rangeToIndexes(bounds.y, bounds.height),
-          colTargets: rangeToIndexes(bounds.x, bounds.width),
-          contiguousRows: true,
-          contiguousCols: true,
-        });
-      }
+        const bounds = getRectBounds(rects);
 
-      // Иначе разрозненный 2D-выбор с дырами — перенос не поддержан.
-      return { status: 'unsupported', reason: 'scattered-2d' };
+        if (bounds.width === 1) {
+          // Единственная колонка → строки схлопываются (пишем по выбранным подряд).
+          const rows = collectIndexes(rects, 'y');
+          return ok({
+            kind: 'cell-ranges',
+            range: {
+              x: bounds.x,
+              y: rows[0] as number,
+              width: 1,
+              height: rows.length,
+            },
+            rowTargets: rows,
+            colTargets: [bounds.x],
+            contiguousRows: isContiguousIndexes(rows),
+            contiguousCols: true,
+          });
+        }
+        if (bounds.height === 1) {
+          // Единственная строка → колонки схлопываются.
+          const cols = collectIndexes(rects, 'x');
+          return ok({
+            kind: 'cell-ranges',
+            range: {
+              x: cols[0] as number,
+              y: bounds.y,
+              width: cols.length,
+              height: 1,
+            },
+            rowTargets: [bounds.y],
+            colTargets: cols,
+            contiguousRows: true,
+            contiguousCols: isContiguousIndexes(cols),
+          });
+        }
+        // 2D-выбор: если объединение прямоугольников — СПЛОШНОЙ прямоугольник (все
+        // ячейки bounding-box покрыты, без дыр), копируем как единый диапазон. Так
+        // Ctrl-навыделянный замкнутый прямоугольник ведёт себя как обычный range.
+        if (unionIsSolidRect(rects, bounds)) {
+          return ok({
+            kind: 'cells',
+            range: bounds,
+            rowTargets: rangeToIndexes(bounds.y, bounds.height),
+            colTargets: rangeToIndexes(bounds.x, bounds.width),
+            contiguousRows: true,
+            contiguousCols: true,
+          });
+        }
+
+        // Иначе разрозненный 2D-выбор с дырами — перенос не поддержан.
+        return { status: 'unsupported', reason: 'scattered-2d' };
+      }
     }
 
     const range = buildActiveDataRange(selection, firstDataCol);
