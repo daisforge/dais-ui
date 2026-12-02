@@ -3,25 +3,27 @@ import { Button } from '@ui-kit/components/Button';
 
 <Meta title="Skills/Прототипирование" />
 
-# Кликабельные прототипы на DAIS UI
+<div className="dais-prototyping-guide">
 
-Опишите сценарий в чате с кодовым агентом. Он соберёт экран на компонентах DAIS UI, запустит его на `localhost` и по запросу подготовит один HTML-файл. Коллега сможет открыть этот файл в браузере и пройти сценарий без сети.
+# Прототипирование на DAIS UI
 
-<Button
-  as="a"
-  className="sb-unstyled"
-  href="./skills/dais-prototypes/SKILL.md"
-  download="SKILL.md"
-  text="Скачать SKILL.md"
-  view="black"
-  size="s"
-/>
+Соберите кликабельный интерфейс в чате с агентом. Проверьте его на `localhost` и передайте коллегам один HTML-файл, который откроется без сети.
+
+<section className="dais-prototyping-section">
 
 ## Как подключить скилл
 
-1. Откройте локальный сеанс с доступом к файлам и терминалу. В **Codex Desktop** выберите локальный режим, в **Claude Desktop** — вкладку Code и локальную папку, в **GigaCode Desktop** откройте встроенный CLI.
-2. Прикрепите скачанный `SKILL.md` к чату. Если клиент принимает только текст, укажите в запросе полный путь к скачанному файлу.
-3. Скопируйте запрос и отправьте его агенту.
+1. <Button
+     as="a"
+     className="dais-prototyping-download sb-unstyled"
+     href="./skills/dais-prototypes/SKILL.md"
+     download="SKILL.md"
+     text="Скачать SKILL.md"
+     view="black"
+     size="s"
+   />
+2. Откройте локальный чат с доступом к файлам и терминалу. В **GigaCode Desktop** используйте встроенный CLI, в **Codex Desktop** — локальный режим, в **Claude Desktop** — вкладку Code с локальной папкой.
+3. Прикрепите `SKILL.md` или укажите его полный путь. Скопируйте запрос ниже и отправьте его агенту.
 
 <Source
   language="text"
@@ -30,10 +32,62 @@ import { Button } from '@ui-kit/components/Button';
 Укажи папку проекта и путь к скиллу для новых чатов.`}
 />
 
-Агент скачает шаблон из Git, настроит MCP в проекте и сохранит скилл для следующих чатов. Если агент попросит переоткрыть папку для MCP, откройте указанный путь в клиенте и напишите «Продолжи прототипирование DAIS». В GigaCode CLI для этого заново запустите `gigacode` из папки проекта.
+**Если агент попросит переоткрыть проект для MCP**, откройте указанный путь и напишите «Продолжи прототипирование DAIS». В GigaCode CLI заново запустите `gigacode` из этой папки.
 
-Для установки нужны Git, Node.js 22.14 или новее в ветке 22 либо Node.js 24 и новее, npm 10 или новее и доступ к репозиторию шаблона и реестру npm.
+Для установки нужны Git, Node.js 22.14+ в ветке 22 или Node.js 24+, npm 10+, доступ к репозиторию шаблона и реестру npm.
+
+</section>
+
+<section className="dais-prototyping-section">
 
 ## Как продолжить в новом чате
 
-В том же клиенте напишите «Продолжи мой последний прототип DAIS и выгрузи его в HTML». Скилл `dais-prototypes` найдёт сохранённую папку проекта и последний вариант. Если проектов несколько, откройте нужную папку в клиенте или укажите её в запросе.
+В том же клиенте напишите «Продолжи мой последний прототип DAIS и выгрузи его в HTML». Если проектов несколько, откройте нужную папку или укажите её в запросе.
+
+</section>
+
+</div>
+
+<style>
+  {`
+    .dais-prototyping-guide {
+      max-inline-size: 46rem;
+      font-family: system-ui, sans-serif;
+    }
+
+    .dais-prototyping-guide :is(h1, h2, p, li, button, .dais-prototyping-download) {
+      font-family: inherit;
+    }
+
+    .dais-prototyping-guide h1 {
+      margin: 0 0 12px;
+    }
+
+    .dais-prototyping-guide h2 {
+      margin: 0 0 12px;
+      padding: 0;
+      border: 0;
+    }
+
+    .dais-prototyping-guide :is(p, ol) {
+      margin: 0 0 12px;
+    }
+
+    .dais-prototyping-guide :is(p, li) {
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    .dais-prototyping-guide li + li {
+      margin-block-start: 8px;
+    }
+
+    .dais-prototyping-section {
+      margin-block-start: 28px;
+    }
+
+    .dais-prototyping-guide .docblock-source {
+      margin: 12px 0 16px;
+    }
+  `}
+</style>
