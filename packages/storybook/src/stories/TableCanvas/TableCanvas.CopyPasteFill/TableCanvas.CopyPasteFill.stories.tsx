@@ -13,7 +13,7 @@ import {
 import DocStoryTemplate from '@df-storybook/templates/DocStoryTemplate.mdx';
 import { StoryHint } from '@df-storybook/utils/StoryHint';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Select } from '@ui-kit/components/Select';
 import {
   Canvas,

@@ -13,9 +13,7 @@ const getComponent = (isNumberPreview: boolean) =>
 export const CellReadOnlyEditor = <R extends ObjectForExtending, SR>(
   props: CellReadOnlyEditorProps<R, SR>,
 ) => {
-  // eslint-disable-next-line react/destructuring-assignment
   const { contentFormat, contentAlign: columnAlign } = props?.column ?? {};
-  // eslint-disable-next-line react/destructuring-assignment
   const contentAlign = props?.contentAlign ?? columnAlign ?? 'left';
   const isNumberPreview =
     !!contentFormat &&

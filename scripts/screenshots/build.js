@@ -1,4 +1,4 @@
-/* eslint-disable no-restricted-syntax, no-console, import/extensions -- Скрипт Node.js собирает и проверяет тестовый стенд Storybook. */
+/* eslint-disable no-restricted-syntax, no-console -- Скрипт Node.js собирает и проверяет тестовый стенд Storybook. */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';

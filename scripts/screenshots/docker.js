@@ -1,4 +1,4 @@
-/* eslint-disable no-console, import/extensions -- Скрипт Node.js работает с файлами и процессами; ESM-импорты содержат расширения. */
+/* eslint-disable no-console -- Скрипт Node.js работает с файлами и процессами; ESM-импорты содержат расширения. */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';

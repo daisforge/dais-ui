@@ -270,7 +270,7 @@ export const useColumns = <
           return undefined;
         }
 
-        // eslint-disable-next-line react/no-unstable-nested-components
+        // eslint-disable-next-line @eslint-react/no-nested-component-definitions
         return (renderEditCellProps) => (
           <RenderEditCell
             renderEditCellProps={renderEditCellProps}

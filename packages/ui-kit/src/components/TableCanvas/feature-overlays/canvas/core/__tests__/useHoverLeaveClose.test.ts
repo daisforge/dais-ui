@@ -1,5 +1,13 @@
 import { cleanup, renderHook } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type Mock,
+  vi,
+} from 'vitest';
 
 import { useHoverLeaveClose } from '../hooks/useHoverLeaveClose';
 import { trackPointer } from '../utils/pointerPosition';
@@ -32,7 +40,7 @@ describe('useHoverLeaveClose: закрытие поповера по уходу 
   // Иконка под Popover (placement: top), между ними зазор.
   const anchor = withRect({ x: 344, y: 162, width: 16, height: 16 });
   const popover = withRect({ x: 235, y: 61, width: 236, height: 90 });
-  let onLeave: ReturnType<typeof vi.fn>;
+  let onLeave: Mock<Parameters<typeof useHoverLeaveClose>[0]['onLeave']>;
   // В таблице за курсором следит CanvasOverlayListener, здесь сам тест.
   let releasePointer: () => void;
 

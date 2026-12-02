@@ -1,11 +1,15 @@
 import type { StorybookConfig } from '@storybook/react-vite';
 
+import { createRequire } from 'module';
 import { dirname, join, resolve } from 'path';
 import https from 'https';
 import { readFileSync, utimesSync } from 'fs';
 import { normalizePath } from 'vite';
 import { existsSync } from 'fs';
 import { transformSync } from 'esbuild';
+
+// Storybook 10 загружает main.ts как ESM — require и __dirname недоступны
+const require = createRequire(import.meta.url);
 
 function getAbsolutePath(value: string): any {
   return dirname(require.resolve(join(value, 'package.json')));
@@ -54,8 +58,8 @@ const config: StorybookConfig = {
   ],
 
   addons: [
-    getAbsolutePath('@storybook/addon-essentials'),
-    getAbsolutePath('@storybook/addon-interactions'),
+    // essentials и interactions с Storybook 9 входят в ядро
+    getAbsolutePath('@storybook/addon-docs'),
     getAbsolutePath('@storybook/addon-links'),
   ],
   staticDirs: [
@@ -120,10 +124,10 @@ const config: StorybookConfig = {
                 try {
                   return new https.Agent({
                     key: readFileSync(
-                      resolve(__dirname, '../../../certs/key.pem'),
+                      resolve(import.meta.dirname, '../../../certs/key.pem'),
                     ),
                     cert: readFileSync(
-                      resolve(__dirname, '../../../certs/cert.pem'),
+                      resolve(import.meta.dirname, '../../../certs/cert.pem'),
                     ),
                     rejectUnauthorized: false, // Дублирует secure: false на уровне агента
                   });

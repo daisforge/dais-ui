@@ -74,13 +74,13 @@ const DEPS_INPUT_RE = /(^|\/)package(-lock)?\.json$/;
 const CONFIG_FILES = [
   ...ROOT_TS_INPUTS,
   ...INSTALLED_DEPS,
-  '.eslintrc.json',
-  '.eslintignore',
+  'eslint.config.mjs',
+  'tools/eslint/airbnb-like.mjs',
   // Есть ли они, решает, запускается ли typecheck Storybook.
   'packages/storybook/src/types.string.json',
   'packages/storybook/src/functions.string.json',
   ...PACKAGES.flatMap((pkg) => [
-    `packages/${pkg}/.eslintrc.json`,
+    `packages/${pkg}/eslint.config.mjs`,
     `packages/${pkg}/tsconfig.json`,
     `packages/${pkg}/tsconfig.lib.json`,
     `packages/${pkg}/tsconfig.spec.json`,

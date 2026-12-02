@@ -1,4 +1,3 @@
-/* eslint-disable import/extensions -- Эта CommonJS-точка входа Storybook доступна по имени файла. */
 const fs = require('node:fs');
 const path = require('node:path');
 const StorybookEnvironment = require('@storybook/test-runner/playwright/custom-environment.js');

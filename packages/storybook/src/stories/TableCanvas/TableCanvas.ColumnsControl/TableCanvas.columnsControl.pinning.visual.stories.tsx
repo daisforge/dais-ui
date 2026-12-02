@@ -25,11 +25,11 @@
  * Данные детерминированы: createRows (seeded-random, сид 42) — стабильные строки.
  */
 import { createRows, type Row } from '@df-storybook/data/tableData';
-import type { Meta, StoryObj } from '@storybook/react';
-import { fireEvent, userEvent, waitFor, within } from '@storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { type ColumnConfig, TableCanvas } from '@ui-kit/components/TableCanvas';
 import type { DataEditorRef } from '@ui-kit/components/TableCanvas/TableGlideInstance/type';
 import { createRef } from 'react';
+import { fireEvent, userEvent, waitFor, within } from 'storybook/test';
 
 const meta: Meta = {
   title:

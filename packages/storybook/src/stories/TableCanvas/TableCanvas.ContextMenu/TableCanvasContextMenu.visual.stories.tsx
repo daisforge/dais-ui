@@ -7,12 +7,12 @@
  * перед снимком. Эталонные PNG обновляются явно через npm run screenshot:update в Docker.
  */
 import { createRows, type Row } from '@df-storybook/data/tableData';
-import type { Meta, StoryObj } from '@storybook/react';
-import { expect, fireEvent, waitFor, within } from '@storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ColumnConfig, TableCanvas } from '@ui-kit/components/TableCanvas';
 import type { SIZE } from '@ui-kit/components/TableCanvas/styles';
 import type { DataEditorRef } from '@ui-kit/components/TableCanvas/TableGlideInstance/type';
 import React, { createRef, useMemo, useState } from 'react';
+import { expect, fireEvent, waitFor, within } from 'storybook/test';
 
 import { MenuTable } from '../visual-fixtures/MenuTable';
 import { getGridTarget, gridReady, settle } from '../visual-helpers';

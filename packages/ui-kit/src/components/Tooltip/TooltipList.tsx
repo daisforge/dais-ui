@@ -42,7 +42,7 @@ const TooltipContent: FC<{ groupLabel?: string; items: string[] }> = ({
     <span>{groupLabel}</span>
     <ul>
       {items.map((item, index) => (
-        // eslint-disable-next-line react/no-array-index-key
+        // eslint-disable-next-line @eslint-react/no-array-index-key
         <li key={`${item}-${index}`}>{item}</li>
       ))}
     </ul>

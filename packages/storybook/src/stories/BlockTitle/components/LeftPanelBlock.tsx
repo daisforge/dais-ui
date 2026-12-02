@@ -74,7 +74,7 @@ export const LeftPanelBlock = () => {
                     {items.map((_, i) => (
                       <SegmentItem
                         view="secondary"
-                        // eslint-disable-next-line react/no-array-index-key
+                        // eslint-disable-next-line @eslint-react/no-array-index-key
                         key={`item:${i}`}
                         value={`item_${i}`}
                         label={`Label ${i + 1}`}

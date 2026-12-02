@@ -4,9 +4,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
-// eslint-disable-next-line import/extensions -- Node.js ESM требует расширение файла.
 import { writeHtmlReport } from './report.js';
-// eslint-disable-next-line import/extensions -- Node.js ESM требует расширение файла.
 import { serveStatic } from './serve.js';
 
 // Точка входа готового Docker-контейнера: раздаёт Storybook, запускает проверки

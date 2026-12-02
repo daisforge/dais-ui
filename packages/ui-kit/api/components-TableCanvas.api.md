@@ -16,7 +16,6 @@ import { ClipboardEventHandler } from 'react';
 import { Combobox } from '@salutejs/sdds-finai';
 import { ComboboxItemOption } from '@salutejs/sdds-finai';
 import { CompactSelection } from '@daisforge/glide-data-grid';
-import { ComponentClass } from 'react';
 import { ComponentProps } from 'react';
 import { CompositionEventHandler } from 'react';
 import { CSSObject } from 'styled-components';
@@ -26,6 +25,7 @@ import { DataEditor } from '@daisforge/glide-data-grid';
 import { DataEditorRef } from '@daisforge/glide-data-grid';
 import { default as default_2 } from 'react';
 import { DefaultTheme } from 'styled-components';
+import { DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES } from 'react';
 import { DragEventHandler } from 'react';
 import { DropdownItemOption } from '@salutejs/sdds-finai';
 import { DropdownProps as DropdownProps_2 } from '@salutejs/sdds-finai';
@@ -36,7 +36,6 @@ import { FlattenSimpleInterpolation } from 'styled-components';
 import { FocusEventHandler } from 'react';
 import { FormEventHandler } from 'react';
 import { ForwardRefExoticComponent } from 'react';
-import { FunctionComponent } from 'react';
 import { GridCell } from '@daisforge/glide-data-grid';
 import { GridSelection } from '@daisforge/glide-data-grid';
 import { GroupHeaderClickedEventArgs } from '@daisforge/glide-data-grid';
@@ -83,7 +82,7 @@ import { WheelEventHandler } from 'react';
 export type ActiveTheme = TableColorTheme;
 
 // @public (undocumented)
-export function activeViewIs<T extends 'cards' | 'rows'>(checkType: T, viewState: 'cards' | 'rows', view: View): view is ViewMods[T];
+export function activeViewIs<T extends 'cards' | 'rows'>(checkType: T, viewState: 'cards' | 'rows', _view: View): _view is ViewMods[T];
 
 // @public (undocumented)
 export type ActiveViewModsType = Exclude<keyof ViewMods, 'bothTypes'>;
@@ -227,111 +226,111 @@ export type BottomSheetConfig = {
 
 // @public (undocumented)
 const Box: StyledComponent<"div", DefaultTheme, {
-color?: string | undefined;
+color?: string | undefined | undefined;
 children?: ReactNode;
 key?: Key_2 | null | undefined;
-defaultChecked?: boolean | undefined;
+defaultChecked?: boolean | undefined | undefined;
 defaultValue?: string | number | readonly string[] | undefined;
-suppressContentEditableWarning?: boolean | undefined;
-suppressHydrationWarning?: boolean | undefined;
-accessKey?: string | undefined;
-autoFocus?: boolean | undefined;
+suppressContentEditableWarning?: boolean | undefined | undefined;
+suppressHydrationWarning?: boolean | undefined | undefined;
+accessKey?: string | undefined | undefined;
+autoFocus?: boolean | undefined | undefined;
 contentEditable?: "inherit" | (boolean | "true" | "false") | "plaintext-only" | undefined;
-contextMenu?: string | undefined;
-dir?: string | undefined;
+contextMenu?: string | undefined | undefined;
+dir?: string | undefined | undefined;
 draggable?: (boolean | "true" | "false") | undefined;
-hidden?: boolean | undefined;
-id?: string | undefined;
-lang?: string | undefined;
-nonce?: string | undefined;
-slot?: string | undefined;
+hidden?: boolean | undefined | undefined;
+id?: string | undefined | undefined;
+lang?: string | undefined | undefined;
+nonce?: string | undefined | undefined;
+slot?: string | undefined | undefined;
 spellCheck?: (boolean | "true" | "false") | undefined;
 style?: CSSProperties_2 | undefined;
-tabIndex?: number | undefined;
-title?: string | undefined;
-translate?: "yes" | "no" | undefined;
-radioGroup?: string | undefined;
+tabIndex?: number | undefined | undefined;
+title?: string | undefined | undefined;
+translate?: "yes" | "no" | undefined | undefined;
+radioGroup?: string | undefined | undefined;
 role?: AriaRole | undefined;
-about?: string | undefined;
-content?: string | undefined;
-datatype?: string | undefined;
+about?: string | undefined | undefined;
+content?: string | undefined | undefined;
+datatype?: string | undefined | undefined;
 inlist?: any;
-prefix?: string | undefined;
-property?: string | undefined;
-rel?: string | undefined;
-resource?: string | undefined;
-rev?: string | undefined;
-typeof?: string | undefined;
-vocab?: string | undefined;
-autoCapitalize?: string | undefined;
-autoCorrect?: string | undefined;
-autoSave?: string | undefined;
-itemProp?: string | undefined;
-itemScope?: boolean | undefined;
-itemType?: string | undefined;
-itemID?: string | undefined;
-itemRef?: string | undefined;
-results?: number | undefined;
-security?: string | undefined;
-unselectable?: "on" | "off" | undefined;
-inputMode?: "none" | "search" | "text" | "tel" | "url" | "email" | "numeric" | "decimal" | undefined;
-is?: string | undefined;
-"aria-activedescendant"?: string | undefined;
+prefix?: string | undefined | undefined;
+property?: string | undefined | undefined;
+rel?: string | undefined | undefined;
+resource?: string | undefined | undefined;
+rev?: string | undefined | undefined;
+typeof?: string | undefined | undefined;
+vocab?: string | undefined | undefined;
+autoCapitalize?: string | undefined | undefined;
+autoCorrect?: string | undefined | undefined;
+autoSave?: string | undefined | undefined;
+itemProp?: string | undefined | undefined;
+itemScope?: boolean | undefined | undefined;
+itemType?: string | undefined | undefined;
+itemID?: string | undefined | undefined;
+itemRef?: string | undefined | undefined;
+results?: number | undefined | undefined;
+security?: string | undefined | undefined;
+unselectable?: "on" | "off" | undefined | undefined;
+inputMode?: "none" | "text" | "tel" | "url" | "email" | "numeric" | "decimal" | "search" | undefined | undefined;
+is?: string | undefined | undefined;
+"aria-activedescendant"?: string | undefined | undefined;
 "aria-atomic"?: (boolean | "true" | "false") | undefined;
-"aria-autocomplete"?: "none" | "list" | "inline" | "both" | undefined;
-"aria-braillelabel"?: string | undefined;
-"aria-brailleroledescription"?: string | undefined;
+"aria-autocomplete"?: "none" | "inline" | "list" | "both" | undefined | undefined;
+"aria-braillelabel"?: string | undefined | undefined;
+"aria-brailleroledescription"?: string | undefined | undefined;
 "aria-busy"?: (boolean | "true" | "false") | undefined;
-"aria-checked"?: boolean | "true" | "false" | "mixed" | undefined;
-"aria-colcount"?: number | undefined;
-"aria-colindex"?: number | undefined;
-"aria-colindextext"?: string | undefined;
-"aria-colspan"?: number | undefined;
-"aria-controls"?: string | undefined;
-"aria-current"?: boolean | "time" | "step" | "true" | "false" | "page" | "location" | "date" | undefined;
-"aria-describedby"?: string | undefined;
-"aria-description"?: string | undefined;
-"aria-details"?: string | undefined;
+"aria-checked"?: boolean | "false" | "mixed" | "true" | undefined | undefined;
+"aria-colcount"?: number | undefined | undefined;
+"aria-colindex"?: number | undefined | undefined;
+"aria-colindextext"?: string | undefined | undefined;
+"aria-colspan"?: number | undefined | undefined;
+"aria-controls"?: string | undefined | undefined;
+"aria-current"?: boolean | "false" | "true" | "page" | "step" | "location" | "date" | "time" | undefined | undefined;
+"aria-describedby"?: string | undefined | undefined;
+"aria-description"?: string | undefined | undefined;
+"aria-details"?: string | undefined | undefined;
 "aria-disabled"?: (boolean | "true" | "false") | undefined;
-"aria-dropeffect"?: "none" | "link" | "copy" | "execute" | "move" | "popup" | undefined;
-"aria-errormessage"?: string | undefined;
+"aria-dropeffect"?: "none" | "copy" | "execute" | "link" | "move" | "popup" | undefined | undefined;
+"aria-errormessage"?: string | undefined | undefined;
 "aria-expanded"?: (boolean | "true" | "false") | undefined;
-"aria-flowto"?: string | undefined;
+"aria-flowto"?: string | undefined | undefined;
 "aria-grabbed"?: (boolean | "true" | "false") | undefined;
-"aria-haspopup"?: boolean | "dialog" | "menu" | "grid" | "true" | "false" | "listbox" | "tree" | undefined;
+"aria-haspopup"?: boolean | "false" | "true" | "menu" | "listbox" | "tree" | "grid" | "dialog" | undefined | undefined;
 "aria-hidden"?: (boolean | "true" | "false") | undefined;
-"aria-invalid"?: boolean | "true" | "false" | "grammar" | "spelling" | undefined;
-"aria-keyshortcuts"?: string | undefined;
-"aria-label"?: string | undefined;
-"aria-labelledby"?: string | undefined;
-"aria-level"?: number | undefined;
-"aria-live"?: "off" | "assertive" | "polite" | undefined;
+"aria-invalid"?: boolean | "false" | "true" | "grammar" | "spelling" | undefined | undefined;
+"aria-keyshortcuts"?: string | undefined | undefined;
+"aria-label"?: string | undefined | undefined;
+"aria-labelledby"?: string | undefined | undefined;
+"aria-level"?: number | undefined | undefined;
+"aria-live"?: "off" | "assertive" | "polite" | undefined | undefined;
 "aria-modal"?: (boolean | "true" | "false") | undefined;
 "aria-multiline"?: (boolean | "true" | "false") | undefined;
 "aria-multiselectable"?: (boolean | "true" | "false") | undefined;
-"aria-orientation"?: "vertical" | "horizontal" | undefined;
-"aria-owns"?: string | undefined;
-"aria-placeholder"?: string | undefined;
-"aria-posinset"?: number | undefined;
-"aria-pressed"?: boolean | "true" | "false" | "mixed" | undefined;
+"aria-orientation"?: "horizontal" | "vertical" | undefined | undefined;
+"aria-owns"?: string | undefined | undefined;
+"aria-placeholder"?: string | undefined | undefined;
+"aria-posinset"?: number | undefined | undefined;
+"aria-pressed"?: boolean | "false" | "mixed" | "true" | undefined | undefined;
 "aria-readonly"?: (boolean | "true" | "false") | undefined;
-"aria-relevant"?: "text" | "additions" | "additions removals" | "additions text" | "all" | "removals" | "removals additions" | "removals text" | "text additions" | "text removals" | undefined;
+"aria-relevant"?: "additions" | "additions removals" | "additions text" | "all" | "removals" | "removals additions" | "removals text" | "text" | "text additions" | "text removals" | undefined | undefined;
 "aria-required"?: (boolean | "true" | "false") | undefined;
-"aria-roledescription"?: string | undefined;
-"aria-rowcount"?: number | undefined;
-"aria-rowindex"?: number | undefined;
-"aria-rowindextext"?: string | undefined;
-"aria-rowspan"?: number | undefined;
+"aria-roledescription"?: string | undefined | undefined;
+"aria-rowcount"?: number | undefined | undefined;
+"aria-rowindex"?: number | undefined | undefined;
+"aria-rowindextext"?: string | undefined | undefined;
+"aria-rowspan"?: number | undefined | undefined;
 "aria-selected"?: (boolean | "true" | "false") | undefined;
-"aria-setsize"?: number | undefined;
-"aria-sort"?: "none" | "ascending" | "descending" | "other" | undefined;
-"aria-valuemax"?: number | undefined;
-"aria-valuemin"?: number | undefined;
-"aria-valuenow"?: number | undefined;
-"aria-valuetext"?: string | undefined;
+"aria-setsize"?: number | undefined | undefined;
+"aria-sort"?: "none" | "ascending" | "descending" | "other" | undefined | undefined;
+"aria-valuemax"?: number | undefined | undefined;
+"aria-valuemin"?: number | undefined | undefined;
+"aria-valuenow"?: number | undefined | undefined;
+"aria-valuetext"?: string | undefined | undefined;
 dangerouslySetInnerHTML?: {
 __html: string | TrustedHTML;
-} | undefined;
+} | undefined | undefined;
 onCopy?: ClipboardEventHandler<HTMLDivElement> | undefined;
 onCopyCapture?: ClipboardEventHandler<HTMLDivElement> | undefined;
 onCut?: ClipboardEventHandler<HTMLDivElement> | undefined;
@@ -492,20 +491,20 @@ onAnimationIteration?: AnimationEventHandler<HTMLDivElement> | undefined;
 onAnimationIterationCapture?: AnimationEventHandler<HTMLDivElement> | undefined;
 onTransitionEnd?: TransitionEventHandler<HTMLDivElement> | undefined;
 onTransitionEndCapture?: TransitionEventHandler<HTMLDivElement> | undefined;
-ref?: ((instance: HTMLDivElement | null) => void) | RefObject<HTMLDivElement> | null | undefined;
+ref?: ((instance: HTMLDivElement | null) => void | DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES[keyof DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES]) | RefObject<HTMLDivElement> | null | undefined;
 theme: DefaultTheme;
 className: string | undefined;
 } & BoxCSSProperties & {
-$css?: string | CSSObject | FlattenSimpleInterpolation | undefined;
-hidden?: boolean | undefined;
-as?: "symbol" | "object" | "s" | ComponentClass<any, any> | FunctionComponent<any> | "search" | "big" | "link" | "small" | "sub" | "sup" | "view" | "slot" | "style" | "title" | "a" | "abbr" | "address" | "area" | "article" | "aside" | "audio" | "b" | "base" | "bdi" | "bdo" | "blockquote" | "body" | "br" | "button" | "canvas" | "caption" | "center" | "cite" | "code" | "col" | "colgroup" | "data" | "datalist" | "dd" | "del" | "details" | "dfn" | "dialog" | "div" | "dl" | "dt" | "em" | "embed" | "fieldset" | "figcaption" | "figure" | "footer" | "form" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "head" | "header" | "hgroup" | "hr" | "html" | "i" | "iframe" | "img" | "input" | "ins" | "kbd" | "keygen" | "label" | "legend" | "li" | "main" | "map" | "mark" | "menu" | "menuitem" | "meta" | "meter" | "nav" | "noindex" | "noscript" | "ol" | "optgroup" | "option" | "output" | "p" | "param" | "picture" | "pre" | "progress" | "q" | "rp" | "rt" | "ruby" | "samp" | "script" | "section" | "select" | "source" | "span" | "strong" | "summary" | "table" | "template" | "tbody" | "td" | "textarea" | "tfoot" | "th" | "thead" | "time" | "tr" | "track" | "u" | "ul" | "var" | "video" | "wbr" | "webview" | "svg" | "animate" | "animateMotion" | "animateTransform" | "circle" | "clipPath" | "defs" | "desc" | "ellipse" | "feBlend" | "feColorMatrix" | "feComponentTransfer" | "feComposite" | "feConvolveMatrix" | "feDiffuseLighting" | "feDisplacementMap" | "feDistantLight" | "feDropShadow" | "feFlood" | "feFuncA" | "feFuncB" | "feFuncG" | "feFuncR" | "feGaussianBlur" | "feImage" | "feMerge" | "feMergeNode" | "feMorphology" | "feOffset" | "fePointLight" | "feSpecularLighting" | "feSpotLight" | "feTile" | "feTurbulence" | "filter" | "foreignObject" | "g" | "image" | "line" | "linearGradient" | "marker" | "mask" | "metadata" | "mpath" | "path" | "pattern" | "polygon" | "polyline" | "radialGradient" | "rect" | "set" | "stop" | "switch" | "text" | "textPath" | "tspan" | "use" | undefined;
+$css?: string | CSSObject | FlattenSimpleInterpolation;
+hidden?: boolean;
+as?: React.ElementType;
 }, "color" | "children" | "ref" | "theme" | "key" | "defaultChecked" | "defaultValue" | "suppressContentEditableWarning" | "suppressHydrationWarning" | "accessKey" | "autoFocus" | "className" | "contentEditable" | "contextMenu" | "dir" | "draggable" | "hidden" | "id" | "lang" | "nonce" | "slot" | "spellCheck" | "style" | "tabIndex" | "title" | "translate" | "radioGroup" | "role" | "about" | "content" | "datatype" | "inlist" | "prefix" | "property" | "rel" | "resource" | "rev" | "typeof" | "vocab" | "autoCapitalize" | "autoCorrect" | "autoSave" | "itemProp" | "itemScope" | "itemType" | "itemID" | "itemRef" | "results" | "security" | "unselectable" | "inputMode" | "is" | "aria-activedescendant" | "aria-atomic" | "aria-autocomplete" | "aria-braillelabel" | "aria-brailleroledescription" | "aria-busy" | "aria-checked" | "aria-colcount" | "aria-colindex" | "aria-colindextext" | "aria-colspan" | "aria-controls" | "aria-current" | "aria-describedby" | "aria-description" | "aria-details" | "aria-disabled" | "aria-dropeffect" | "aria-errormessage" | "aria-expanded" | "aria-flowto" | "aria-grabbed" | "aria-haspopup" | "aria-hidden" | "aria-invalid" | "aria-keyshortcuts" | "aria-label" | "aria-labelledby" | "aria-level" | "aria-live" | "aria-modal" | "aria-multiline" | "aria-multiselectable" | "aria-orientation" | "aria-owns" | "aria-placeholder" | "aria-posinset" | "aria-pressed" | "aria-readonly" | "aria-relevant" | "aria-required" | "aria-roledescription" | "aria-rowcount" | "aria-rowindex" | "aria-rowindextext" | "aria-rowspan" | "aria-selected" | "aria-setsize" | "aria-sort" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "dangerouslySetInnerHTML" | "onCopy" | "onCopyCapture" | "onCut" | "onCutCapture" | "onPaste" | "onPasteCapture" | "onCompositionEnd" | "onCompositionEndCapture" | "onCompositionStart" | "onCompositionStartCapture" | "onCompositionUpdate" | "onCompositionUpdateCapture" | "onFocus" | "onFocusCapture" | "onBlur" | "onBlurCapture" | "onChange" | "onChangeCapture" | "onBeforeInput" | "onBeforeInputCapture" | "onInput" | "onInputCapture" | "onReset" | "onResetCapture" | "onSubmit" | "onSubmitCapture" | "onInvalid" | "onInvalidCapture" | "onLoad" | "onLoadCapture" | "onError" | "onErrorCapture" | "onKeyDown" | "onKeyDownCapture" | "onKeyPress" | "onKeyPressCapture" | "onKeyUp" | "onKeyUpCapture" | "onAbort" | "onAbortCapture" | "onCanPlay" | "onCanPlayCapture" | "onCanPlayThrough" | "onCanPlayThroughCapture" | "onDurationChange" | "onDurationChangeCapture" | "onEmptied" | "onEmptiedCapture" | "onEncrypted" | "onEncryptedCapture" | "onEnded" | "onEndedCapture" | "onLoadedData" | "onLoadedDataCapture" | "onLoadedMetadata" | "onLoadedMetadataCapture" | "onLoadStart" | "onLoadStartCapture" | "onPause" | "onPauseCapture" | "onPlay" | "onPlayCapture" | "onPlaying" | "onPlayingCapture" | "onProgress" | "onProgressCapture" | "onRateChange" | "onRateChangeCapture" | "onResize" | "onResizeCapture" | "onSeeked" | "onSeekedCapture" | "onSeeking" | "onSeekingCapture" | "onStalled" | "onStalledCapture" | "onSuspend" | "onSuspendCapture" | "onTimeUpdate" | "onTimeUpdateCapture" | "onVolumeChange" | "onVolumeChangeCapture" | "onWaiting" | "onWaitingCapture" | "onAuxClick" | "onAuxClickCapture" | "onClick" | "onClickCapture" | "onContextMenu" | "onContextMenuCapture" | "onDoubleClick" | "onDoubleClickCapture" | "onDrag" | "onDragCapture" | "onDragEnd" | "onDragEndCapture" | "onDragEnter" | "onDragEnterCapture" | "onDragExit" | "onDragExitCapture" | "onDragLeave" | "onDragLeaveCapture" | "onDragOver" | "onDragOverCapture" | "onDragStart" | "onDragStartCapture" | "onDrop" | "onDropCapture" | "onMouseDown" | "onMouseDownCapture" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseMoveCapture" | "onMouseOut" | "onMouseOutCapture" | "onMouseOver" | "onMouseOverCapture" | "onMouseUp" | "onMouseUpCapture" | "onSelect" | "onSelectCapture" | "onTouchCancel" | "onTouchCancelCapture" | "onTouchEnd" | "onTouchEndCapture" | "onTouchMove" | "onTouchMoveCapture" | "onTouchStart" | "onTouchStartCapture" | "onPointerDown" | "onPointerDownCapture" | "onPointerMove" | "onPointerMoveCapture" | "onPointerUp" | "onPointerUpCapture" | "onPointerCancel" | "onPointerCancelCapture" | "onPointerEnter" | "onPointerLeave" | "onPointerOver" | "onPointerOverCapture" | "onPointerOut" | "onPointerOutCapture" | "onGotPointerCapture" | "onGotPointerCaptureCapture" | "onLostPointerCapture" | "onLostPointerCaptureCapture" | "onScroll" | "onScrollCapture" | "onWheel" | "onWheelCapture" | "onAnimationStart" | "onAnimationStartCapture" | "onAnimationEnd" | "onAnimationEndCapture" | "onAnimationIteration" | "onAnimationIterationCapture" | "onTransitionEnd" | "onTransitionEndCapture">;
 
 // @public (undocumented)
 type BoxBaseProps = BoxCSSProperties & {
     $css?: string | CSSObject | FlattenSimpleInterpolation;
     hidden?: boolean;
-    as?: React.ElementType | keyof JSX.IntrinsicElements;
+    as?: React.ElementType;
 };
 
 // @public (undocumented)
@@ -1996,14 +1995,14 @@ $borderLeftBottomRadiusRounded: boolean | undefined;
 $borderRightBottomRadiusRounded: boolean | undefined;
 $fullScreened: boolean;
 $rowHeight: SIZE;
-$containerCss?: string | CSSObject | undefined;
-$css?: string | CSSObject | undefined;
-$isCollapsed?: boolean | undefined;
-$isEnabledCollapse?: boolean | undefined;
+$containerCss?: string | CSSObject;
+$css?: string | CSSObject;
+$isCollapsed?: boolean;
+$isEnabledCollapse?: boolean;
 $highlightActiveType: HighlightActiveType;
 $activeTheme: ActiveTheme;
 $appearanceVariant: AppearanceVariant;
-$isCoverOverlayActive?: boolean | undefined;
+$isCoverOverlayActive?: boolean;
 }, never>;
 
 // @public (undocumented)
@@ -2121,7 +2120,7 @@ type CustomCellStyleProps = {
 };
 
 // @public (undocumented)
-export const customColorGlobalVars: (theme: "light" | "dark" | "highContrastLight" | "highContrastDark" | "betaCoreLight" | "betaCoreDark") => string;
+export const customColorGlobalVars: (theme: ActiveTheme) => string;
 
 // @public (undocumented)
 export const customColorTokens: {
@@ -2839,7 +2838,7 @@ export function getRowWithoutServiceKeys<Row extends ObjectForExtending>(r: Row)
 export const getTableCanvasLoggerGroupIds: (items?: TableCanvasLoggerItem[] | null) => string[];
 
 // @public (undocumented)
-export const getTableHeightStyles: (tableContainerHeight: string | number | undefined, tableContainerMaxHeight: string | number | undefined, isHaveControlBlock: boolean | undefined, filtersAreVisible: boolean, fullScreened: boolean, paginationActiveInConfig: boolean, paginationHeight: number, paginationCustomSize: PaginationSize | undefined, isSearchingBellow: boolean, isCollapsed: boolean, collapseButtonPlacement?: 'inside' | 'above', controlBlockHeight?: number, minContentHeight?: number) => {
+export const getTableHeightStyles: (tableContainerHeight: string | number | undefined, tableContainerMaxHeight: string | number | undefined, isHaveControlBlock: boolean | undefined, filtersAreVisible: boolean, fullScreened: boolean, paginationActiveInConfig: boolean, paginationHeight: number, paginationCustomSize: PaginationSize | undefined, isSearchingBellow: boolean, isCollapsed: boolean, collapseButtonPlacement?: "inside" | "above", controlBlockHeight?: number, minContentHeight?: number) => {
     height: string | undefined;
     maxHeight: string | undefined;
 };
@@ -3233,7 +3232,7 @@ export type InfinityScrollConfig<RowType extends ObjectForExtending> = {
 type InteractionLockListener = (locked: boolean) => void;
 
 // @public (undocumented)
-export const isCanvasContent: (element: unknown) => element is string | CanvasEl;
+export const isCanvasContent: (element: unknown) => element is CanvasEl | string;
 
 // @public (undocumented)
 export const isCanvasEl: (element: unknown) => element is CanvasEl;
@@ -3242,11 +3241,7 @@ export const isCanvasEl: (element: unknown) => element is CanvasEl;
 export const isCanvasString: (element: unknown) => element is string;
 
 // @public (undocumented)
-export const isDetailPanelRow: <TRow extends ObjectForExtending>(r: TRow | DetailPanelRow<TRow>) => r is {
-    SERVICE_IS_DETAIL_PANEL_ROW: boolean;
-    SERVICE_ROW_DATA: TRow;
-    SERVICE_ROW_DETAIL_RENDER: RowDetailConfig<TRow>;
-};
+export const isDetailPanelRow: <TRow extends ObjectForExtending>(r: TRow | DetailPanelRow<TRow>) => r is Prettify<DetailPanelRow<TRow>>;
 
 // @public (undocumented)
 export function isGlideGridCellObj(cell: CellContent): cell is GridCell;
@@ -3258,7 +3253,7 @@ export function isGroupRow<RowType>(row: RowType | GroupRow<RowType>): row is Gr
 export function isNotGroupRow<RowType>(row: RowType | GroupRow<RowType>): row is RowType;
 
 // @public (undocumented)
-export const isRowWithDetailPanelRow: <TRow extends ObjectForExtending>(r: TRow | RowWithDetailPanel<TRow>) => r is RowWithDetailPanel<TRow> extends infer T ? { [K in keyof T]: RowWithDetailPanel<TRow>[K]; } : never;
+export const isRowWithDetailPanelRow: <TRow extends ObjectForExtending>(r: TRow | RowWithDetailPanel<TRow>) => r is Prettify<RowWithDetailPanel<TRow>>;
 
 // @public (undocumented)
 export const isTableCanvasLoggerGroup: (item: TableCanvasLoggerItem) => item is TableCanvasLoggerGroupItem;
@@ -4906,14 +4901,14 @@ export const TableFilterSelect: ({ value, onChange, mode, options, tabIndex, bef
 
 // @public (undocumented)
 export const TableFilterSelectList: StyledComponent<"ul", DefaultTheme, {
-$maxHeight?: string | undefined;
+$maxHeight?: string;
 }, never>;
 
 // @public (undocumented)
 export const TableFilterSelectListItem: StyledComponent<"li", DefaultTheme, {
-$css?: FlattenSimpleInterpolation | undefined;
-$size?: "big" | "small" | "medium" | undefined;
-$selected?: boolean | undefined;
+$css?: FlattenSimpleInterpolation;
+$size?: SIZE;
+$selected?: boolean;
 }, never>;
 
 // @public (undocumented)
@@ -4921,111 +4916,111 @@ export const TableFilterSelectSearchTextfield: StyledComponent<ForwardRefExoticC
 
 // @public (undocumented)
 export const TableFilterSelectTotalListItemContainer: StyledComponent<"div", DefaultTheme, {
-color?: string | undefined;
+color?: string | undefined | undefined;
 children?: ReactNode;
 key?: Key_2 | null | undefined;
-defaultChecked?: boolean | undefined;
+defaultChecked?: boolean | undefined | undefined;
 defaultValue?: string | number | readonly string[] | undefined;
-suppressContentEditableWarning?: boolean | undefined;
-suppressHydrationWarning?: boolean | undefined;
-accessKey?: string | undefined;
-autoFocus?: boolean | undefined;
+suppressContentEditableWarning?: boolean | undefined | undefined;
+suppressHydrationWarning?: boolean | undefined | undefined;
+accessKey?: string | undefined | undefined;
+autoFocus?: boolean | undefined | undefined;
 contentEditable?: "inherit" | (boolean | "true" | "false") | "plaintext-only" | undefined;
-contextMenu?: string | undefined;
-dir?: string | undefined;
+contextMenu?: string | undefined | undefined;
+dir?: string | undefined | undefined;
 draggable?: (boolean | "true" | "false") | undefined;
-hidden?: boolean | undefined;
-id?: string | undefined;
-lang?: string | undefined;
-nonce?: string | undefined;
-slot?: string | undefined;
+hidden?: boolean | undefined | undefined;
+id?: string | undefined | undefined;
+lang?: string | undefined | undefined;
+nonce?: string | undefined | undefined;
+slot?: string | undefined | undefined;
 spellCheck?: (boolean | "true" | "false") | undefined;
 style?: CSSProperties_2 | undefined;
-tabIndex?: number | undefined;
-title?: string | undefined;
-translate?: "yes" | "no" | undefined;
-radioGroup?: string | undefined;
+tabIndex?: number | undefined | undefined;
+title?: string | undefined | undefined;
+translate?: "yes" | "no" | undefined | undefined;
+radioGroup?: string | undefined | undefined;
 role?: AriaRole | undefined;
-about?: string | undefined;
-content?: string | undefined;
-datatype?: string | undefined;
+about?: string | undefined | undefined;
+content?: string | undefined | undefined;
+datatype?: string | undefined | undefined;
 inlist?: any;
-prefix?: string | undefined;
-property?: string | undefined;
-rel?: string | undefined;
-resource?: string | undefined;
-rev?: string | undefined;
-typeof?: string | undefined;
-vocab?: string | undefined;
-autoCapitalize?: string | undefined;
-autoCorrect?: string | undefined;
-autoSave?: string | undefined;
-itemProp?: string | undefined;
-itemScope?: boolean | undefined;
-itemType?: string | undefined;
-itemID?: string | undefined;
-itemRef?: string | undefined;
-results?: number | undefined;
-security?: string | undefined;
-unselectable?: "on" | "off" | undefined;
-inputMode?: "none" | "search" | "text" | "tel" | "url" | "email" | "numeric" | "decimal" | undefined;
-is?: string | undefined;
-"aria-activedescendant"?: string | undefined;
+prefix?: string | undefined | undefined;
+property?: string | undefined | undefined;
+rel?: string | undefined | undefined;
+resource?: string | undefined | undefined;
+rev?: string | undefined | undefined;
+typeof?: string | undefined | undefined;
+vocab?: string | undefined | undefined;
+autoCapitalize?: string | undefined | undefined;
+autoCorrect?: string | undefined | undefined;
+autoSave?: string | undefined | undefined;
+itemProp?: string | undefined | undefined;
+itemScope?: boolean | undefined | undefined;
+itemType?: string | undefined | undefined;
+itemID?: string | undefined | undefined;
+itemRef?: string | undefined | undefined;
+results?: number | undefined | undefined;
+security?: string | undefined | undefined;
+unselectable?: "on" | "off" | undefined | undefined;
+inputMode?: "none" | "text" | "tel" | "url" | "email" | "numeric" | "decimal" | "search" | undefined | undefined;
+is?: string | undefined | undefined;
+"aria-activedescendant"?: string | undefined | undefined;
 "aria-atomic"?: (boolean | "true" | "false") | undefined;
-"aria-autocomplete"?: "none" | "list" | "inline" | "both" | undefined;
-"aria-braillelabel"?: string | undefined;
-"aria-brailleroledescription"?: string | undefined;
+"aria-autocomplete"?: "none" | "inline" | "list" | "both" | undefined | undefined;
+"aria-braillelabel"?: string | undefined | undefined;
+"aria-brailleroledescription"?: string | undefined | undefined;
 "aria-busy"?: (boolean | "true" | "false") | undefined;
-"aria-checked"?: boolean | "true" | "false" | "mixed" | undefined;
-"aria-colcount"?: number | undefined;
-"aria-colindex"?: number | undefined;
-"aria-colindextext"?: string | undefined;
-"aria-colspan"?: number | undefined;
-"aria-controls"?: string | undefined;
-"aria-current"?: boolean | "time" | "step" | "true" | "false" | "page" | "location" | "date" | undefined;
-"aria-describedby"?: string | undefined;
-"aria-description"?: string | undefined;
-"aria-details"?: string | undefined;
+"aria-checked"?: boolean | "false" | "mixed" | "true" | undefined | undefined;
+"aria-colcount"?: number | undefined | undefined;
+"aria-colindex"?: number | undefined | undefined;
+"aria-colindextext"?: string | undefined | undefined;
+"aria-colspan"?: number | undefined | undefined;
+"aria-controls"?: string | undefined | undefined;
+"aria-current"?: boolean | "false" | "true" | "page" | "step" | "location" | "date" | "time" | undefined | undefined;
+"aria-describedby"?: string | undefined | undefined;
+"aria-description"?: string | undefined | undefined;
+"aria-details"?: string | undefined | undefined;
 "aria-disabled"?: (boolean | "true" | "false") | undefined;
-"aria-dropeffect"?: "none" | "link" | "copy" | "execute" | "move" | "popup" | undefined;
-"aria-errormessage"?: string | undefined;
+"aria-dropeffect"?: "none" | "copy" | "execute" | "link" | "move" | "popup" | undefined | undefined;
+"aria-errormessage"?: string | undefined | undefined;
 "aria-expanded"?: (boolean | "true" | "false") | undefined;
-"aria-flowto"?: string | undefined;
+"aria-flowto"?: string | undefined | undefined;
 "aria-grabbed"?: (boolean | "true" | "false") | undefined;
-"aria-haspopup"?: boolean | "dialog" | "menu" | "grid" | "true" | "false" | "listbox" | "tree" | undefined;
+"aria-haspopup"?: boolean | "false" | "true" | "menu" | "listbox" | "tree" | "grid" | "dialog" | undefined | undefined;
 "aria-hidden"?: (boolean | "true" | "false") | undefined;
-"aria-invalid"?: boolean | "true" | "false" | "grammar" | "spelling" | undefined;
-"aria-keyshortcuts"?: string | undefined;
-"aria-label"?: string | undefined;
-"aria-labelledby"?: string | undefined;
-"aria-level"?: number | undefined;
-"aria-live"?: "off" | "assertive" | "polite" | undefined;
+"aria-invalid"?: boolean | "false" | "true" | "grammar" | "spelling" | undefined | undefined;
+"aria-keyshortcuts"?: string | undefined | undefined;
+"aria-label"?: string | undefined | undefined;
+"aria-labelledby"?: string | undefined | undefined;
+"aria-level"?: number | undefined | undefined;
+"aria-live"?: "off" | "assertive" | "polite" | undefined | undefined;
 "aria-modal"?: (boolean | "true" | "false") | undefined;
 "aria-multiline"?: (boolean | "true" | "false") | undefined;
 "aria-multiselectable"?: (boolean | "true" | "false") | undefined;
-"aria-orientation"?: "vertical" | "horizontal" | undefined;
-"aria-owns"?: string | undefined;
-"aria-placeholder"?: string | undefined;
-"aria-posinset"?: number | undefined;
-"aria-pressed"?: boolean | "true" | "false" | "mixed" | undefined;
+"aria-orientation"?: "horizontal" | "vertical" | undefined | undefined;
+"aria-owns"?: string | undefined | undefined;
+"aria-placeholder"?: string | undefined | undefined;
+"aria-posinset"?: number | undefined | undefined;
+"aria-pressed"?: boolean | "false" | "mixed" | "true" | undefined | undefined;
 "aria-readonly"?: (boolean | "true" | "false") | undefined;
-"aria-relevant"?: "text" | "additions" | "additions removals" | "additions text" | "all" | "removals" | "removals additions" | "removals text" | "text additions" | "text removals" | undefined;
+"aria-relevant"?: "additions" | "additions removals" | "additions text" | "all" | "removals" | "removals additions" | "removals text" | "text" | "text additions" | "text removals" | undefined | undefined;
 "aria-required"?: (boolean | "true" | "false") | undefined;
-"aria-roledescription"?: string | undefined;
-"aria-rowcount"?: number | undefined;
-"aria-rowindex"?: number | undefined;
-"aria-rowindextext"?: string | undefined;
-"aria-rowspan"?: number | undefined;
+"aria-roledescription"?: string | undefined | undefined;
+"aria-rowcount"?: number | undefined | undefined;
+"aria-rowindex"?: number | undefined | undefined;
+"aria-rowindextext"?: string | undefined | undefined;
+"aria-rowspan"?: number | undefined | undefined;
 "aria-selected"?: (boolean | "true" | "false") | undefined;
-"aria-setsize"?: number | undefined;
-"aria-sort"?: "none" | "ascending" | "descending" | "other" | undefined;
-"aria-valuemax"?: number | undefined;
-"aria-valuemin"?: number | undefined;
-"aria-valuenow"?: number | undefined;
-"aria-valuetext"?: string | undefined;
+"aria-setsize"?: number | undefined | undefined;
+"aria-sort"?: "none" | "ascending" | "descending" | "other" | undefined | undefined;
+"aria-valuemax"?: number | undefined | undefined;
+"aria-valuemin"?: number | undefined | undefined;
+"aria-valuenow"?: number | undefined | undefined;
+"aria-valuetext"?: string | undefined | undefined;
 dangerouslySetInnerHTML?: {
 __html: string | TrustedHTML;
-} | undefined;
+} | undefined | undefined;
 onCopy?: ClipboardEventHandler<HTMLDivElement> | undefined;
 onCopyCapture?: ClipboardEventHandler<HTMLDivElement> | undefined;
 onCut?: ClipboardEventHandler<HTMLDivElement> | undefined;
@@ -5186,13 +5181,13 @@ onAnimationIteration?: AnimationEventHandler<HTMLDivElement> | undefined;
 onAnimationIterationCapture?: AnimationEventHandler<HTMLDivElement> | undefined;
 onTransitionEnd?: TransitionEventHandler<HTMLDivElement> | undefined;
 onTransitionEndCapture?: TransitionEventHandler<HTMLDivElement> | undefined;
-ref?: ((instance: HTMLDivElement | null) => void) | RefObject<HTMLDivElement> | null | undefined;
+ref?: ((instance: HTMLDivElement | null) => void | DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES[keyof DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES]) | RefObject<HTMLDivElement> | null | undefined;
 theme: DefaultTheme;
 className: string | undefined;
 } & BoxCSSProperties & {
-$css?: string | CSSObject | FlattenSimpleInterpolation | undefined;
-hidden?: boolean | undefined;
-as?: "symbol" | "object" | "s" | ComponentClass<any, any> | FunctionComponent<any> | "search" | "big" | "link" | "small" | "sub" | "sup" | "view" | "slot" | "style" | "title" | "a" | "abbr" | "address" | "area" | "article" | "aside" | "audio" | "b" | "base" | "bdi" | "bdo" | "blockquote" | "body" | "br" | "button" | "canvas" | "caption" | "center" | "cite" | "code" | "col" | "colgroup" | "data" | "datalist" | "dd" | "del" | "details" | "dfn" | "dialog" | "div" | "dl" | "dt" | "em" | "embed" | "fieldset" | "figcaption" | "figure" | "footer" | "form" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "head" | "header" | "hgroup" | "hr" | "html" | "i" | "iframe" | "img" | "input" | "ins" | "kbd" | "keygen" | "label" | "legend" | "li" | "main" | "map" | "mark" | "menu" | "menuitem" | "meta" | "meter" | "nav" | "noindex" | "noscript" | "ol" | "optgroup" | "option" | "output" | "p" | "param" | "picture" | "pre" | "progress" | "q" | "rp" | "rt" | "ruby" | "samp" | "script" | "section" | "select" | "source" | "span" | "strong" | "summary" | "table" | "template" | "tbody" | "td" | "textarea" | "tfoot" | "th" | "thead" | "time" | "tr" | "track" | "u" | "ul" | "var" | "video" | "wbr" | "webview" | "svg" | "animate" | "animateMotion" | "animateTransform" | "circle" | "clipPath" | "defs" | "desc" | "ellipse" | "feBlend" | "feColorMatrix" | "feComponentTransfer" | "feComposite" | "feConvolveMatrix" | "feDiffuseLighting" | "feDisplacementMap" | "feDistantLight" | "feDropShadow" | "feFlood" | "feFuncA" | "feFuncB" | "feFuncG" | "feFuncR" | "feGaussianBlur" | "feImage" | "feMerge" | "feMergeNode" | "feMorphology" | "feOffset" | "fePointLight" | "feSpecularLighting" | "feSpotLight" | "feTile" | "feTurbulence" | "filter" | "foreignObject" | "g" | "image" | "line" | "linearGradient" | "marker" | "mask" | "metadata" | "mpath" | "path" | "pattern" | "polygon" | "polyline" | "radialGradient" | "rect" | "set" | "stop" | "switch" | "text" | "textPath" | "tspan" | "use" | undefined;
+$css?: string | CSSObject | FlattenSimpleInterpolation;
+hidden?: boolean;
+as?: React.ElementType;
 } & {
 $listIsNonEmpty: boolean;
 $beforeList: boolean;
@@ -5579,7 +5574,7 @@ interface TooltipContextShape<T = unknown> {
 type TransferColumnConfig = Pick<ColumnConfigInternal<ObjectForExtending, unknown>, 'key' | 'name' | 'isServiceColumn' | 'copyData' | 'editable' | 'editingCell' | 'contentFormat' | 'subRow' | 'colSpan' | 'rowSpan'>;
 
 // @public (undocumented)
-export const useHeaderContext: <CustomType extends void | ObjectForExtending = undefined>() => CustomType extends ObjectForExtending ? CustomType & HeaderContextValueTypeInstance<ObjectForExtending> : HeaderContextValueTypeInstance<ObjectForExtending>;
+export const useHeaderContext: <CustomType extends ObjectForExtending | void = undefined>() => CustomType extends ObjectForExtending ? CustomType & HeaderContextValueTypeInstance<ObjectForExtending> : HeaderContextValueTypeInstance<ObjectForExtending>;
 
 // @public (undocumented)
 export const useLeftSidebar: () => LeftSidebarContextValue;
@@ -5591,7 +5586,7 @@ export const useRefTableGlobalContainerContext: () => default_2.MutableRefObject
 export const useRightSidebar: () => SidebarContextValue;
 
 // @public (undocumented)
-export const useRowContext: <CustomType extends void | ObjectForExtending = undefined>() => CustomType extends ObjectForExtending ? CustomType & RowContextV : RowContextV;
+export const useRowContext: <CustomType extends ObjectForExtending | void = undefined>() => CustomType extends ObjectForExtending ? CustomType & RowContextV : RowContextV;
 
 // @public (undocumented)
 export const useSidebar: () => SidebarContextValue;

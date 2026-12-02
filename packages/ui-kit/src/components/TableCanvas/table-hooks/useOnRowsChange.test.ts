@@ -136,7 +136,7 @@ describe('onRowsChange при изменении нескольких ячеек
       const branch: Nested = { ...leaf, id: 2, data: { children: [leaf] } };
       const root: Nested = { ...leaf, id: 1, data: { children: [branch] } };
       const flat = { ...leaf, treeId: '1.subRows.0.subRows.0' };
-      const onRowsChange = vi.fn<[Nested[], RowsChangeData<Nested>], void>();
+      const onRowsChange = vi.fn<(rows: Nested[], data: RowsChangeData<Nested>) => void>();
       const markEditedCells = vi.fn();
       const { result } = renderHook(() =>
         useOnRowsChange({
@@ -186,7 +186,7 @@ describe('onRowsChange при изменении нескольких ячеек
     const flatChild = { ...child, treeId: '4.subRows.0' };
     const after = { ...flatChild, price: 8, qty: 9 };
     const rows = [parent];
-    const onRowsChange = vi.fn<[Row[], RowsChangeData<Row>], void>();
+    const onRowsChange = vi.fn<(rows: Row[], data: RowsChangeData<Row>) => void>();
     const markEditedCells = vi.fn();
     const { result } = renderHook(() =>
       useOnRowsChange({

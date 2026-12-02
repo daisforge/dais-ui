@@ -1,19 +1,22 @@
 import path from 'node:path';
 
-// rollup — зависимость vite, версия закреплена в overrides корневого
-// package.json. Тест намеренно берёт тот же Rollup, которым собирается ui-kit,
-// а не добавляет отдельную зависимость
-// eslint-disable-next-line import/no-extraneous-dependencies
-import { type Plugin, rollup } from 'rollup';
+// rolldown — зависимость vite. Тест намеренно берёт тот же Rolldown, которым
+// собирается ui-kit, а не добавляет отдельную зависимость
+// eslint-disable-next-line import-x/no-extraneous-dependencies
+import { type Plugin, rolldown } from 'rolldown';
 import { describe, expect, it } from 'vitest';
 
+import {
+  createCodeSplitting,
+  PRESERVE_ENTRY_SIGNATURES,
+} from './vite-df-ui-chunks';
 import { checkChunkPurity } from './vite-df-ui-chunks.checks';
 
 /**
- * Проверка чистоты на настоящей сборке Rollup: chunk.modules и
- * getModuleInfo().importers расходятся с итоговыми импортами чанков
- * (реэкспорты выпадают из chunk.modules, вырезанные импорты остаются в
- * importers), и поддельный бандл этого не воспроизводит.
+ * Проверка чистоты на настоящей сборке Rolldown с той же нарезкой, что у
+ * плагина: chunk.modules и getModuleInfo().importers расходятся с итоговыми
+ * импортами чанков (реэкспорты выпадают из chunk.modules, вырезанные импорты
+ * остаются в importers), и поддельный бандл этого не воспроизводит.
  */
 
 const SRC = '/repo/packages/ui-kit/src/';
@@ -46,7 +49,8 @@ const virtualFiles = (files: Record<string, string>): Plugin => ({
 const build = async (files: Record<string, string>) => {
   let errors: string[] = [];
   const imports: Record<string, string[]> = {};
-  const bundle = await rollup({
+  const bundle = await rolldown({
+    preserveEntrySignatures: PRESERVE_ENTRY_SIGNATURES,
     input: {
       'components/Button/index': BUTTON,
       'components/Popup/index': POPUP,
@@ -68,24 +72,23 @@ const build = async (files: Record<string, string>) => {
       },
     ],
   });
+  // Те же опции нарезки, что у плагина vite-df-ui-chunks
   await bundle.generate({
     format: 'es',
-    manualChunks: (id) =>
-      MANUAL_CHUNKS.find((m) => m.modulePaths.some((p) => id.includes(p)))
-        ?.chunkName,
+    codeSplitting: createCodeSplitting(MANUAL_CHUNKS),
   });
   await bundle.close();
   return { errors, imports };
 };
 
-// Popup использует Helper, поэтому Rollup кладёт Helper в ручной чанк Popup
+// Helper без своего чанка нужен только ручному чанку Popup, поэтому лежит в нём
 const POPUP_USES_HELPER = {
   [POPUP]: `import { helper } from '../Helper/helper.js';
 export const popup = () => helper('popup');`,
   [HELPER]: `export const helper = (name) => 'help ' + name;`,
 };
 
-describe('checkChunkPurity на сборке Rollup', () => {
+describe('checkChunkPurity на сборке Rolldown', () => {
   it('находит чужой модуль, который импортируют из другого чанка', async () => {
     const { errors } = await build({
       ...POPUP_USES_HELPER,
@@ -95,7 +98,8 @@ export const button = () => helper('button');`,
 
     expect(errors).toHaveLength(1);
     expect(errors[0]).toContain('components/Helper');
-    expect(errors[0]).toContain('"Popup"');
+    // Rolldown объединяет ручной чанк Popup с одноимённой точкой входа
+    expect(errors[0]).toContain('чужом чанке "components/Popup/index"');
     expect(errors[0]).toContain('components/Button/index');
   });
 
@@ -115,7 +119,7 @@ export const button = () => helper('button');`,
     expect(errors[0]).toContain('components/Button/index');
   });
 
-  it('не сообщает о связи, которую Rollup вырезал при tree shaking', async () => {
+  it('не сообщает о связи, которую Rolldown вырезал при tree shaking', async () => {
     const { errors, imports } = await build({
       ...POPUP_USES_HELPER,
       [BUTTON]: `import { helper } from '../Helper/helper.js';
@@ -130,7 +134,7 @@ export const button = () => 'button';`,
     expect(errors).toEqual([]);
   });
 
-  // Проверка намеренно строгая: Rollup не сообщает, ради какого модуля чанк
+  // Проверка намеренно строгая: бандлер не сообщает, ради какого модуля чанк
   // загружается, поэтому импорт чужого модуля, используемый только в
   // мёртвом коде, считается связью, если чанк загружается по другой, живой
   // причине. Ошибка подсказывает удалить мёртвый код вместе с импортом

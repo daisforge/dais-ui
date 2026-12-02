@@ -18,7 +18,7 @@
  * мышь в (0,0), и ховер-подсветка (включена по умолчанию) не попадает в кадр.
  */
 import { createRows, type Row } from '@df-storybook/data/tableData';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   type ColumnConfig,
   type HighlightActiveType,

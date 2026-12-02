@@ -124,7 +124,7 @@ export const TableSettingsWithTabs: FC<{
 
   // Если только 1 таб - рендерим контент напрямую без переключалки
   if (tabs.length === 1) {
-    // eslint-disable-next-line react/jsx-no-useless-fragment
+    // eslint-disable-next-line @eslint-react/jsx-no-useless-fragment
     return <>{tabs[0] && tabs[0].content}</>;
   }
 

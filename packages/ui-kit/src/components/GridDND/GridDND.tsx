@@ -40,7 +40,6 @@ import {
 
 const DefaultGridItemInner: FC<{
   children: ReactNode;
-  // eslint-disable-next-line react/no-unused-prop-types
   isDraggable: boolean;
   className?: string;
 }> = ({ children, className }) => (

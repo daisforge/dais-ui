@@ -1,4 +1,4 @@
-/* eslint-disable import/no-unresolved -- Node ESM resolves SDK subpath exports; checked by the stdio tests. */
+/* eslint-disable import-x/no-unresolved -- Node ESM resolves SDK subpath exports; checked by the stdio tests. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { after, before, test } from 'node:test';

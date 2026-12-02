@@ -1,5 +1,5 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events */
-/* eslint-disable jsx-a11y/no-static-element-interactions */
+/* eslint-disable jsx-a11y-x/click-events-have-key-events */
+/* eslint-disable jsx-a11y-x/no-static-element-interactions */
 import { Box } from '@ui-kit/components/Box';
 import { Collapse } from '@ui-kit/components/Collapse';
 import { Flow } from '@ui-kit/components/Flow';
@@ -128,7 +128,7 @@ export const ControlBlockWithoutResize = ({
             {/* <SummaryCheckbox isHaveRightDivider={!!leftSideInner?.length} /> */}
 
             {resultLeftSightInner?.map((props, i, arr) => (
-              <React.Fragment key={props['key'] ?? `${props['text']}${i}` ?? i}>
+              <React.Fragment key={props['key'] ?? `${props['text']}${i}`}>
                 <ControlBlockButton
                   {...props}
                   index={i}

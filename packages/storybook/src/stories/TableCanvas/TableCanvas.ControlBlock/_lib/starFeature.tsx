@@ -22,7 +22,6 @@ export const STAR_OPTIONS = [
 ];
 
 type RowSize = 'big' | 'medium' | 'small';
-// eslint-disable-next-line react/no-unused-prop-types
 type RenderCtx = { rowSize: RowSize; isInDropdown: boolean };
 
 /**

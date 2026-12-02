@@ -176,7 +176,7 @@ export type SummaryCheckedFunc<
     getAllRowsInfo: () => ChildrenInfo<RowType, RowIdType>;
   } & (AdditionalPropsObj extends ObjectForExtending
     ? AdditionalPropsObj
-    : // eslint-disable-next-line @typescript-eslint/ban-types
+    : // eslint-disable-next-line @typescript-eslint/no-empty-object-type
       {}),
 ) => ReturnType;
 

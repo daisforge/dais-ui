@@ -6,13 +6,6 @@
     "tags": [],
     "implicitDependencies": ["ui-kit"],
     "targets": {
-        "lint": {
-            "executor": "@nx/eslint:lint",
-            "outputs": ["{options.outputFile}"],
-            "options": {
-                "lintFilePatterns": ["packages/storybook/**/*.{ts,tsx,js,jsx}"]
-            }
-        },
         "typecheck": {
             "executor": "nx:run-commands",
             "options": {
@@ -23,10 +16,8 @@
             }
         },
         "storybook": {
-            "executor": "@nx/storybook:storybook",
             "options": {
-                "port": 4400,
-                "configDir": "packages/storybook/.storybook"
+                "port": 4400
             },
             "configurations": {
                 "ci": {
@@ -35,11 +26,9 @@
             }
         },
         "build-storybook": {
-            "executor": "@nx/storybook:build",
-            "outputs": ["{options.outputDir}"],
+            "outputs": ["{workspaceRoot}/dist/storybook"],
             "options": {
-                "outputDir": "dist/storybook",
-                "configDir": "packages/storybook/.storybook"
+                "output-dir": "../../dist/storybook"
             },
             "configurations": {
                 "ci": {
