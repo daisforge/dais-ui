@@ -120,7 +120,10 @@ Squash-merge через GitHub заменяет тело коммита опис
 `layouts/`, интеграции с react-hook-form — в `formComponents/`).
 
 - **Обёртка над атомом sdds-finai** — только `index.ts` с реэкспортом (см.
-  `Badge`, `Button`).
+  `Badge`, `Button`). Реэкспорт не попадает в чанки, а свой код попадает: если
+  обёртка получает `<Name>.tsx`, заведи папке чанк в `MANUAL_UIKIT_COMP_CHUNKS`
+  — её код импортируют минимум две точки входа (`components/<Name>/index` и
+  корневой `index`), и без ручного чанка он уходит в общий или чужой чанк.
 - **Собственный компонент** (см. `ModalDF`, `DrawerDF`):
   - `<Name>.tsx` — компонент, `forwardRef`, compound-части через
     `Object.assign(Comp, { Header, Footer })`;

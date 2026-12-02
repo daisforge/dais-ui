@@ -329,7 +329,7 @@ import { datePickerClasses } from '@salutejs/sdds-finai';
 import { DatePickerPlacement } from '@salutejs/sdds-finai';
 import { DatePickerPlacementBasic } from '@salutejs/sdds-finai';
 import { DatePickerProps } from '@salutejs/sdds-finai';
-import { DatePickerRange } from '@salutejs/sdds-finai';
+import { DatePickerRange as DatePickerRange_2 } from '@salutejs/sdds-finai';
 import { DatePickerRangePlacement } from '@salutejs/sdds-finai';
 import { DatePickerRangeProps } from '@salutejs/sdds-finai';
 import { datePickerTokens } from '@salutejs/sdds-finai';
@@ -872,7 +872,7 @@ import { List } from '@salutejs/sdds-finai';
 import { ListItem } from '@salutejs/sdds-finai';
 import { ListProps } from '@salutejs/sdds-finai';
 import { MakePolymorphic } from '@salutejs/plasma-new-hope';
-import { Mask } from '@salutejs/sdds-finai';
+import { Mask as Mask_2 } from '@salutejs/sdds-finai';
 import { mediaQuery } from '@salutejs/sdds-finai';
 import { MediumProps } from '@salutejs/plasma-new-hope/types/components/Typography/Typography.types.js';
 import { MemoExoticComponent } from 'react';
@@ -1873,7 +1873,8 @@ import { SegmentIconItem } from '@salutejs/sdds-finai';
 import { SegmentItem } from '@salutejs/sdds-finai';
 import { SegmentItemProps } from '@salutejs/sdds-finai';
 import { SegmentProvider } from '@salutejs/sdds-finai';
-import { Select } from '@salutejs/sdds-finai';
+import { SelectItemOption } from '@salutejs/sdds-finai';
+import { SelectProps } from '@salutejs/sdds-finai';
 import { SetStateAction } from 'react';
 import { shadowDownHardL } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { shadowDownHardM } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -2109,7 +2110,7 @@ import { textXSBold } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textXSMedium } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { Theme as Theme_2 } from '@daisforge/glide-data-grid';
 import { ThemeProps } from 'styled-components';
-import { TimePicker } from '@salutejs/sdds-finai';
+import { TimePicker as TimePicker_2 } from '@salutejs/sdds-finai';
 import { timePickerClasses } from '@salutejs/sdds-finai';
 import { timePickerTokens } from '@salutejs/sdds-finai';
 import { Toast } from '@salutejs/sdds-finai';
@@ -5045,10 +5046,11 @@ export { DatePickerPlacementBasic }
 
 export { DatePickerProps }
 
-export { DatePickerRange }
+// @public (undocumented)
+export const DatePickerRange: typeof DatePickerRange_2;
 
 // @public (undocumented)
-export type DatePickerRangeCompProps = ComponentProps<typeof DatePickerRange>;
+export type DatePickerRangeCompProps = ComponentProps<typeof DatePickerRange_2>;
 
 export { DatePickerRangePlacement }
 
@@ -8987,7 +8989,8 @@ type LocalColumnInstance = Record<'key' | 'name' | 'width' | string, unknown>;
 // @public (undocumented)
 export const LVL_1_ROW_CLASS = "lvl-1-row";
 
-export { Mask }
+// @public (undocumented)
+export const Mask: typeof Mask_2;
 
 // @public (undocumented)
 type MassActionButtonProps = MassActionButtonPropsButton | MassActionButtonPropsLinkButton;
@@ -13133,7 +13136,8 @@ export { SegmentItemProps }
 
 export { SegmentProvider }
 
-export { Select }
+// @public (undocumented)
+export const Select: <K extends SelectItemOption>(props: SelectProps<K> & default_2.RefAttributes<HTMLButtonElement>) => default_2.ReactElement<any, string | default_2.JSXElementConstructor<any>> | null;
 
 // @public (undocumented)
 const SELECTING_KEYS: {
@@ -13287,6 +13291,8 @@ type SelectingRowConfig_2<RowType, RowIdType extends string | number> = {
     };
 };
 
+export { SelectItemOption }
+
 // @public (undocumented)
 export type SelectOptions = {
     value: string | number;
@@ -13298,6 +13304,8 @@ type SelectOptions_2 = {
     value: string | number;
     text: string | number;
 };
+
+export { SelectProps }
 
 export { shadowDownHardL }
 
@@ -15827,12 +15835,13 @@ export const throttleWithLastCall: <R, A extends unknown[]>(fn: (...args: A) => 
     cancel(): void;
 };
 
-export { TimePicker }
+// @public (undocumented)
+export const TimePicker: typeof TimePicker_2;
 
 export { timePickerClasses }
 
 // @public (undocumented)
-export type TimePickerProps = ComponentProps<typeof TimePicker>;
+export type TimePickerProps = ComponentProps<typeof TimePicker_2>;
 
 export { timePickerTokens }
 
