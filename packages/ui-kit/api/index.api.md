@@ -2712,10 +2712,12 @@ export interface BarChartProps {
     formatValue?: (value: number) => string;
     height?: number | string;
     minPointSize?: number;
+    mutedColor?: string;
     mutedOpacity?: number;
     onBoundaryNavigate?: (direction: -1 | 1) => void;
     onSelect?: (id: string) => void;
     reference?: BarChartReference;
+    selectedGlow?: number;
     selectedId?: string | null;
     series: readonly BarChartSeries[];
     showGrid?: boolean;

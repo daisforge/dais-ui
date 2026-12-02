@@ -9,7 +9,7 @@ import {
   TypographyWithAutoTooltip,
 } from '@ui-kit/components/Typography';
 import { IconArrowRight } from '@ui-kit/icons';
-import { dataBlue } from '@ui-kit/tokens';
+import { dataBlue, dataGray } from '@ui-kit/tokens';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import {
@@ -235,7 +235,9 @@ export function PeriodPlanCard({
   );
   const value = (
     <Styled.ValueLine $hasActual={actual != null}>
-      <Metric as="span">{metric}</Metric>
+      <Metric as="span" bold={false}>
+        {metric}
+      </Metric>
       <Styled.Unit forwardedAs="span">
         {actual == null ? `${unit}, план` : unit}
       </Styled.Unit>
@@ -282,10 +284,15 @@ export function PeriodPlanCard({
               }
             : undefined
         }
-        reference={{ value: targetPerPeriod, label: 'План' }}
+        reference={{
+          value: targetPerPeriod,
+          label: compact ? undefined : 'План',
+        }}
         barRadius={radius}
         barWidth={`${bandFill}%`}
         minPointSize={4}
+        mutedColor={dataGray}
+        selectedGlow={0.35}
         mutedOpacity={muted}
         showValueLabels={labels}
         showGrid={false}
@@ -347,6 +354,16 @@ export function PeriodPlanCard({
       </Styled.Header>
       {compact && (
         <>
+          {Number.isFinite(targetPerPeriod) && (
+            <Styled.PlanLegend>
+              <TextXS as="span">
+                {'План\u00a0'}
+                <Styled.PlanLegendValue forwardedAs="span" bold>
+                  {formatNumber(targetPerPeriod)}
+                </Styled.PlanLegendValue>
+              </TextXS>
+            </Styled.PlanLegend>
+          )}
           {chart}
           <Styled.CompactSummary>
             {value}

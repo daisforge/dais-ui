@@ -1,15 +1,14 @@
+import { TooltipBeta } from '@ui-kit/components/TooltipBeta';
 import { br, s } from '@ui-kit/constants';
 import {
   outlineAccent,
-  surfaceAccentMinor,
   surfaceSolidCard,
   textPrimary,
-  textSecondary,
-  textTertiary,
   textXS,
   textXSMedium,
 } from '@ui-kit/tokens';
 import { visuallyHiddenCss } from '@ui-kit/utils';
+import { Rectangle } from 'recharts';
 import styled, { css } from 'styled-components';
 
 import type { BarChartProps } from './types';
@@ -53,12 +52,14 @@ export const StyledReadout = styled.span`
 
 export const StyledCategories = styled.div<{
   $left: number;
-  $top: number;
   $right: number;
+  $height: number;
 }>`
   position: absolute;
-  inset: ${({ $top, $right, $left }) => `${$top}px ${$right}px 0 ${$left}px`};
+  inset: ${({ $right, $left }) => `auto ${$right}px 0 ${$left}px`};
+  height: ${({ $height }) => `${$height}px`};
   display: flex;
+  pointer-events: none;
 `;
 
 const categoryStyles = css`
@@ -85,6 +86,7 @@ export const StyledCategoryButton = styled.button`
   color: inherit;
   font: inherit;
   cursor: pointer;
+  pointer-events: auto;
 `;
 
 export const StyledCategoryInfo = styled.div`
@@ -93,30 +95,32 @@ export const StyledCategoryInfo = styled.div`
   height: 100%;
 `;
 
-export const StyledCaption = styled.span<{
-  $selected: boolean;
-  $current: boolean;
-  $future: boolean;
+export const StyledBarTooltip = styled(TooltipBeta)<{
+  $active: boolean;
 }>`
-  position: absolute;
-  right: 0;
-  bottom: ${() => s.x2};
-  left: 0;
-  margin: 0 auto;
-  box-sizing: border-box;
-  width: max-content;
-  max-width: 100%;
-  padding: ${() => s.x2} ${() => s.x4};
-  overflow: hidden;
-  border-radius: ${() => br.xs};
-  background: ${({ $selected }) =>
-    $selected ? surfaceAccentMinor : 'transparent'};
-  color: ${({ $selected, $current, $future }) => {
-    if ($selected || $current) return textPrimary;
-    return $future ? textTertiary : textSecondary;
-  }};
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  ${({ $current }) => ($current ? textXSMedium : undefined)}
+  ${({ $active }) =>
+    !$active &&
+    css`
+      && {
+        display: none;
+      }
+    `}
+`;
+
+export const StyledBarShape = styled(Rectangle)<{
+  $glow: number;
+  $color: string;
+}>`
+  ${({ $glow, $color }) =>
+    $glow > 0 &&
+    css`
+      filter: drop-shadow(
+        0 4px 6px
+          color-mix(
+            in srgb,
+            ${$color} ${Math.min(1, $glow * 1.4) * 100}%,
+            transparent
+          )
+      );
+    `}
 `;

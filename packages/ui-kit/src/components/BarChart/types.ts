@@ -75,6 +75,10 @@ export interface BarChartProps {
    * @default 0.45
    */
   mutedOpacity?: number;
+  /** Цвет остальных категорий, когда одна выбрана. По умолчанию сохраняется цвет ряда. */
+  mutedColor?: string;
+  /** Интенсивность свечения выбранного столбца от 0 до 1. По умолчанию 0. */
+  selectedGlow?: number;
   /**
    * Подписи значений у столбцов.
    * @default false

@@ -1,16 +1,16 @@
-import { TooltipBeta } from '@ui-kit/components/TooltipBeta';
 import {
   dataArctic,
   dataBlue,
   dataOrchid,
   dataYellow,
   outlineSolidPrimary,
+  textAccent,
   textPrimary,
   textSecondary,
 } from '@ui-kit/tokens';
 import {
+  type FocusEvent,
   forwardRef,
-  Fragment,
   type KeyboardEvent,
   useEffect,
   useMemo,
@@ -23,15 +23,19 @@ import {
   type BarShapeProps,
   CartesianGrid,
   type RechartsFillDefinitionProps,
-  Rectangle,
   ReferenceLine,
   ResponsiveContainer,
+  useChartWidth,
+  usePlotArea,
   XAxis,
   YAxis,
 } from 'recharts';
 
+import { axisFontSize, getAxisLabels } from './axisLabels';
+import { referenceScale } from './referenceScale';
 import {
-  StyledCaption,
+  StyledBarShape,
+  StyledBarTooltip,
   StyledCategories,
   StyledCategoryButton,
   StyledCategoryInfo,
@@ -45,18 +49,20 @@ import type { BarChartDatum, BarChartProps, BarChartSeries } from './types';
 const palette = [dataBlue, dataArctic, dataOrchid, dataYellow];
 const formatNumber = new Intl.NumberFormat('ru-RU').format;
 const yAxisWidth = 56;
-const xAxisHeight = 28;
+const defaultXAxisHeight = 38;
+const zeroHitHeight = 4;
 
 function FutureHatch({ id, color }: RechartsFillDefinitionProps) {
   return (
     <pattern
       id={id}
       patternUnits="userSpaceOnUse"
-      width={6}
-      height={6}
+      width={7}
+      height={7}
       patternTransform="rotate(45)"
     >
-      <line y2={6} stroke={color} strokeWidth={2} />
+      <rect width={7} height={7} fill={color} fillOpacity={0.04} />
+      <rect width={2.6} height={7} fill={color} fillOpacity={0.3} />
     </pattern>
   );
 }
@@ -74,10 +80,95 @@ function describeDatum(
   const details = series.flatMap((item) => {
     const value = valueOf(datum, item.key);
     if (value === null) return [];
-    const label = datum.isFuture ? item.futureLabel ?? item.label : item.label;
-    return `${label} ${formatValue(value)}`;
+    return describeValue(datum, item, formatValue(value));
   });
   return [datum.fullLabel ?? datum.label, ...details].join(' · ');
+}
+
+function describeValue(
+  datum: BarChartDatum,
+  item: BarChartSeries,
+  value: string,
+) {
+  const label = datum.isFuture ? item.futureLabel ?? item.label : item.label;
+  return `${label} ${value}`;
+}
+
+function CategoryAxisLabels({
+  data,
+  bottomInset,
+  currentId,
+  selectedId,
+  hoveredId,
+}: {
+  data: readonly BarChartDatum[];
+  bottomInset: number;
+  currentId?: string;
+  selectedId?: string;
+  hoveredId?: string;
+}) {
+  const plot = usePlotArea();
+  const chartWidth = useChartWidth();
+  if (!plot || !chartWidth || !data.length) return null;
+
+  const spacing = plot.width / data.length;
+  const labels = getAxisLabels(data, spacing, currentId, selectedId, hoveredId);
+  return (
+    <g pointerEvents="none">
+      {labels.map(({ at, text, mark, future }) => {
+        const strong = mark === 'current' || mark === 'selected';
+        const halfWidth = (text.length * axisFontSize * 0.62) / 2 + 1;
+        const center = plot.x + (at + 0.5) * spacing;
+        const x = Math.min(
+          Math.max(center, halfWidth),
+          Math.max(halfWidth, chartWidth - halfWidth),
+        );
+        return (
+          <text
+            key={data[at]?.id}
+            x={x}
+            y={plot.y + plot.height + bottomInset + 15}
+            dy="0.71em"
+            textAnchor="middle"
+            fontSize={axisFontSize}
+            fontWeight={mark !== 'ordinary' ? 600 : undefined}
+            fill={strong ? textAccent : textPrimary}
+            fillOpacity={future && mark === 'ordinary' ? 0.45 : undefined}
+          >
+            {text}
+          </text>
+        );
+      })}
+    </g>
+  );
+}
+
+function CategoryHitAreas({
+  data,
+  bottomInset,
+  onSelect,
+}: {
+  data: readonly BarChartDatum[];
+  bottomInset: number;
+  onSelect: (id: string) => void;
+}) {
+  const plot = usePlotArea();
+  if (!plot || !data.length) return null;
+  const width = plot.width / data.length;
+  return (
+    <g fill="transparent" cursor="pointer">
+      {data.map(({ id }, index) => (
+        <rect
+          key={id}
+          x={plot.x + index * width}
+          y={plot.y}
+          width={width}
+          height={plot.height + bottomInset}
+          onClick={() => onSelect(id)}
+        />
+      ))}
+    </g>
+  );
 }
 
 function ReferenceShape({
@@ -106,7 +197,7 @@ function ReferenceShape({
       <circle cx={x1} cy={y1} r={3} />
       <circle cx={x2} cy={y2} r={3} />
       {label && (
-        <text x={Math.min(x1, x2)} y={y1 - 7}>
+        <text x={Math.min(x1, x2) + 4} y={y1 - 9}>
           {label}
         </text>
       )}
@@ -132,6 +223,8 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
       barWidth,
       minPointSize = 0,
       mutedOpacity = 0.45,
+      mutedColor,
+      selectedGlow = 0,
       showValueLabels = false,
       showGrid = true,
       showYAxis = true,
@@ -145,6 +238,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
       useState(defaultSelectedId);
     const [readId, setReadId] = useState<string>();
     const [keyboardReadId, setKeyboardReadId] = useState<string>();
+    const [hoveredBar, setHoveredBar] = useState<{ id: string; key: string }>();
     const tooltipPortal = useRef<HTMLDivElement>(null);
     const categoryElements = useRef(new Map<string, HTMLElement>());
     const boundaryFocus = useRef<HTMLElement | null>(null);
@@ -160,11 +254,25 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
       : data.find((datum) => datum.id === readId)?.id ?? currentOrFirstId;
     const keyboardDatum = data.find((datum) => datum.id === keyboardReadId);
     const readout =
-      !selectable && showTooltip && keyboardDatum
+      showTooltip && keyboardDatum
         ? describeDatum(keyboardDatum, series, formatTooltipValue)
         : undefined;
     const planValue = reference?.value;
     const hasReference = planValue !== undefined && Number.isFinite(planValue);
+    const scale = useMemo(() => {
+      if (!hasReference) return undefined;
+      let low = Math.min(0, planValue);
+      let high = Math.max(0, planValue);
+      data.forEach((datum) => {
+        series.forEach(({ key }) => {
+          const value = valueOf(datum, key);
+          if (value === null) return;
+          low = Math.min(low, value);
+          high = Math.max(high, value);
+        });
+      });
+      return referenceScale(low, high);
+    }, [data, hasReference, planValue, series]);
     const planLabel =
       hasReference && reference?.label
         ? `${reference.label} ${formatValue(planValue)}`
@@ -174,12 +282,15 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
       data.some((datum) =>
         series.some(({ key }) => (valueOf(datum, key) ?? 0) < 0),
       );
+    const labelInset = hasLabelsBelowBars ? 14 : 0;
+    const defaultTop = showValueLabels ? 22 : 6;
     const margin = {
-      top: planLabel || showValueLabels ? 22 : 6,
-      bottom: hasLabelsBelowBars ? 14 : 0,
+      top: hasReference ? 18 : defaultTop,
+      bottom: labelInset + (hasReference ? 10 : 0),
       left: 4,
-      right: 6,
+      right: hasReference ? 18 : 6,
     };
+    const xAxisHeight = hasReference ? 30 : defaultXAxisHeight;
     const groupWidth =
       typeof barWidth === 'string'
         ? Math.min(100, Math.max(0, Number.parseFloat(barWidth)))
@@ -212,6 +323,19 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
       if (!controlled) setInternalSelection(nextId);
       onSelect?.(nextId);
     };
+
+    const selectFromPlot = (id: string) => {
+      categoryElements.current.get(id)?.focus();
+      setKeyboardReadId(undefined);
+      select(id);
+    };
+
+    const focusCategory = (event: FocusEvent<HTMLElement>, id: string) => {
+      if (!selectable) setReadId(id);
+      if (event.currentTarget.matches(':focus-visible')) setKeyboardReadId(id);
+    };
+
+    const clearReadout = () => setKeyboardReadId(undefined);
 
     const navigate = (event: KeyboardEvent<HTMLElement>, index: number) => {
       const { key, altKey, ctrlKey, metaKey, shiftKey } = event;
@@ -252,6 +376,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
       } else if (index !== nextIndex) {
         select(next.id);
         categoryElements.current.get(next.id)?.focus();
+        if (showTooltip) setKeyboardReadId(next.id);
       }
     };
 
@@ -262,6 +387,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
         $height={height}
         role="group"
         aria-label={ariaLabel}
+        onPointerMove={readout ? clearReadout : undefined}
       >
         {hasReference && (
           <StyledReferenceDescription>
@@ -300,23 +426,63 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
                 tickLine={false}
                 tick={{ fill: textSecondary }}
                 tickFormatter={formatValue}
+                domain={scale?.domain}
+                ticks={scale?.ticks}
+                allowDataOverflow={!!scale}
+              />
+              {selectable && (
+                <CategoryHitAreas
+                  data={data}
+                  bottomInset={margin.bottom}
+                  onSelect={selectFromPlot}
+                />
+              )}
+              <CategoryAxisLabels
+                data={data}
+                bottomInset={labelInset + (hasReference ? 7 : 0)}
+                currentId={currentId}
+                selectedId={selected?.id ?? keyboardReadId}
+                hoveredId={showTooltip ? hoveredBar?.id : undefined}
               />
               {series.map((item, index) => {
-                const color = item.color ?? palette[index % palette.length];
+                const color =
+                  item.color ?? palette[index % palette.length] ?? dataBlue;
                 const renderBar = (shape: BarShapeProps) => {
                   const { x, y, width, height, value, originalDataIndex } =
                     shape;
                   const datum = data[originalDataIndex];
                   if (!datum || typeof value !== 'number' || width <= 0)
                     return null;
-                  const fill = datum.isFuture ? shape.fill : color;
-                  return (
+                  const isMuted = !!selected && datum.id !== selected.id;
+                  const barColor = isMuted ? mutedColor ?? color : color;
+                  const fill = datum.isFuture
+                    ? { color: barColor, definition: FutureHatch }
+                    : barColor;
+                  const isHovered =
+                    hoveredBar?.id === datum.id && hoveredBar.key === item.key;
+                  const bar = (
                     <g
-                      opacity={
-                        selected && datum.id !== selected.id ? mutedOpacity : 1
+                      onPointerEnter={
+                        showTooltip
+                          ? () => setHoveredBar({ id: datum.id, key: item.key })
+                          : undefined
+                      }
+                      onPointerLeave={
+                        showTooltip
+                          ? () => {
+                              setHoveredBar((active) =>
+                                active?.id === datum.id &&
+                                active.key === item.key
+                                  ? undefined
+                                  : active,
+                              );
+                            }
+                          : undefined
                       }
                     >
-                      <Rectangle
+                      <StyledBarShape
+                        $glow={selected?.id === datum.id ? selectedGlow : 0}
+                        $color={barColor}
                         x={x}
                         y={y}
                         width={width}
@@ -324,12 +490,54 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
                         radius={barRadius}
                         fill={fill}
                       />
+                      {showTooltip && height === 0 && (
+                        // Нулевой столбец без minPointSize целиком лежит на оси.
+                        // Узкая область у оси сохраняет наведение без видимого столбца.
+                        <rect
+                          x={x}
+                          y={y - zeroHitHeight}
+                          width={width}
+                          height={zeroHitHeight}
+                          fill="transparent"
+                        />
+                      )}
+                    </g>
+                  );
+                  return (
+                    <g
+                      opacity={isMuted && !datum.isFuture ? mutedOpacity : 1}
+                      cursor={selectable ? 'pointer' : undefined}
+                      onClick={
+                        selectable ? () => selectFromPlot(datum.id) : undefined
+                      }
+                    >
+                      {showTooltip ? (
+                        <StyledBarTooltip
+                          $active={isHovered}
+                          hidden={!isHovered}
+                          target={bar}
+                          trigger="hover"
+                          placement="top"
+                          portal={tooltipPortal}
+                          flip
+                          shift
+                        >
+                          {`${datum.fullLabel ?? datum.label} · ${describeValue(
+                            datum,
+                            item,
+                            formatTooltipValue(value),
+                          )}`}
+                        </StyledBarTooltip>
+                      ) : (
+                        bar
+                      )}
                       {showValueLabels && (
                         <text
                           x={x + width / 2}
                           y={y + (value < 0 ? 13 : -5)}
                           textAnchor="middle"
                           fill={textPrimary}
+                          pointerEvents="none"
                         >
                           {formatValue(value)}
                         </text>
@@ -342,7 +550,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
                     key={item.key}
                     dataKey={keys[index]}
                     name={item.label}
-                    fill={{ color, definition: FutureHatch }}
+                    fill={color}
                     barSize={
                       typeof barWidth === 'number' ? barWidth : undefined
                     }
@@ -368,10 +576,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
         <StyledCategories
           $left={margin.left + (showYAxis ? yAxisWidth : 0)}
           $right={margin.right}
-          $top={margin.top}
-          onPointerMove={
-            readout ? () => setKeyboardReadId(undefined) : undefined
-          }
+          $height={xAxisHeight}
         >
           {data.map((datum, index) => {
             const isSelected = selected?.id === datum.id;
@@ -382,35 +587,34 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
               series,
               formatTooltipValue,
             );
-            const caption = (
-              <StyledCaption
-                aria-hidden="true"
-                $selected={isSelected}
-                $current={isCurrent}
-                $future={!!datum.isFuture}
-              >
-                {datum.label}
-              </StyledCaption>
-            );
             const attachCategory = (element: HTMLElement | null) => {
               if (element) categoryElements.current.set(datum.id, element);
               else categoryElements.current.delete(datum.id);
             };
-            const target = selectable ? (
+            return selectable ? (
               <StyledCategoryButton
+                key={datum.id}
                 ref={attachCategory}
                 aria-current={isCurrent || undefined}
                 aria-label={description}
                 aria-pressed={isSelected}
                 tabIndex={tabIndex}
                 type="button"
-                onClick={() => select(datum.id)}
+                onClick={(event) => {
+                  if (event.detail > 0) clearReadout();
+                  select(datum.id);
+                }}
+                onFocus={
+                  showTooltip
+                    ? (event) => focusCategory(event, datum.id)
+                    : undefined
+                }
+                onBlur={showTooltip ? clearReadout : undefined}
                 onKeyDown={(event) => navigate(event, index)}
-              >
-                {caption}
-              </StyledCategoryButton>
+              />
             ) : (
               <StyledCategoryInfo
+                key={datum.id}
                 ref={showTooltip ? attachCategory : undefined}
                 role="img"
                 aria-current={isCurrent || undefined}
@@ -418,37 +622,14 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
                 tabIndex={showTooltip ? tabIndex : undefined}
                 onFocus={
                   showTooltip
-                    ? (event) => {
-                        setReadId(datum.id);
-                        if (event.currentTarget.matches(':focus-visible'))
-                          setKeyboardReadId(datum.id);
-                      }
+                    ? (event) => focusCategory(event, datum.id)
                     : undefined
                 }
-                onBlur={
-                  showTooltip ? () => setKeyboardReadId(undefined) : undefined
-                }
+                onBlur={showTooltip ? clearReadout : undefined}
                 onKeyDown={
                   showTooltip ? (event) => navigate(event, index) : undefined
                 }
-              >
-                {caption}
-              </StyledCategoryInfo>
-            );
-            if (!showTooltip)
-              return <Fragment key={datum.id}>{target}</Fragment>;
-            return (
-              <TooltipBeta
-                key={datum.id}
-                target={target}
-                trigger="hover"
-                placement="top"
-                portal={tooltipPortal}
-                flip
-                shift
-              >
-                {description}
-              </TooltipBeta>
+              />
             );
           })}
         </StyledCategories>

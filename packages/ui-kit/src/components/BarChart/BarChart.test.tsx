@@ -4,6 +4,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -42,6 +43,14 @@ const data: BarChartDatum[] = [
   },
   { id: 'empty', label: 'Апр', values: {} },
 ];
+
+const months = 'янв фев мар апр май июн июл авг сен окт ноя дек'
+  .split(' ')
+  .map((label, index) => ({
+    id: String(index),
+    label,
+    values: { 'values.actual': index + 10 },
+  }));
 
 describe('BarChart', () => {
   beforeEach(() => {
@@ -100,7 +109,7 @@ describe('BarChart', () => {
 
   it('сохраняет выбор по идентификатору после перестановки и выбирает пропуск мышью', () => {
     const onSelect = vi.fn();
-    const { rerender } = render(
+    const { container, rerender } = render(
       <BarChart
         data={data}
         series={series}
@@ -133,29 +142,110 @@ describe('BarChart', () => {
     expect(onSelect).not.toHaveBeenCalled();
 
     const empty = screen.getByRole('button', { name: 'Апр' });
-    fireEvent.click(empty);
+    const emptyHitArea = container.querySelector(
+      'g[fill="transparent"][cursor="pointer"] > rect',
+    );
+    if (!emptyHitArea)
+      throw new Error('В области графика отсутствует полоса пустой категории');
+    fireEvent.click(emptyHitArea);
     expect(onSelect).toHaveBeenLastCalledWith('empty');
     expect(empty.getAttribute('aria-pressed')).toBe('true');
+    expect(document.activeElement).toBe(empty);
+
+    fireEvent.click(current);
+    expect(onSelect).toHaveBeenLastCalledWith('current');
   });
 
-  it('показывает полную подпись и значение будущего плана в подсказке', async () => {
-    render(
+  it('рисует план по округлённой шкале и оставляет отступы для его концов', () => {
+    const { container } = render(
+      <BarChart
+        data={[{ id: 'value', label: 'ноя', values: { 'values.actual': 97 } }]}
+        series={series}
+        reference={{ value: 89 }}
+        showYAxis={false}
+        showTooltip={false}
+      />,
+    );
+    const line = container.querySelector('g.recharts-reference-line line');
+    expect(line).not.toBeNull();
+    expect(Number(line?.getAttribute('y1'))).toBeCloseTo(
+      18 + (240 - 18 - 40) * 0.11,
+    );
+    const ends = [
+      Number(line?.getAttribute('x1')),
+      Number(line?.getAttribute('x2')),
+    ];
+    expect(Math.min(...ends)).toBe(4);
+    expect(Math.max(...ends)).toBe(622);
+  });
+
+  it.each([
+    ['path[fill^="url(#"]', 'Март 2026 · План 121 шт.'],
+    ['path[fill="#654321"]', 'Январь 2026 · Год назад 83 шт.'],
+    ['rect[fill="transparent"]', 'Январь 2026 · Факт 0 шт.'],
+  ])(
+    'привязывает подсказку «%s» к SVG выбранного ряда',
+    async (selector, description) => {
+      const { container } = render(
+        <BarChart
+          data={data}
+          series={series}
+          showValueLabels
+          formatTooltipValue={(value) => `${value} шт.`}
+        />,
+      );
+      const bar = container.querySelector(selector);
+      const anchor = bar?.parentElement;
+      if (!bar || !anchor || anchor.tagName !== 'g')
+        throw new Error('Якорь подсказки должен оборачивать SVG столбец');
+      expect(anchor.querySelector('text')).toBeNull();
+      const y = Number(bar.getAttribute('y'));
+      const height = Number(bar.getAttribute('height'));
+      const measureBar = vi
+        .spyOn(anchor, 'getBoundingClientRect')
+        .mockReturnValue(
+          new DOMRect(
+            Number(bar.getAttribute('x')),
+            Math.min(y, y + height),
+            Number(bar.getAttribute('width')),
+            Math.abs(height),
+          ),
+        );
+      expect(screen.queryByText(description)).toBeNull();
+
+      fireEvent.pointerOver(anchor);
+      fireEvent.mouseEnter(anchor);
+      expect(
+        (await screen.findByText(description)).closest('[hidden]'),
+      ).toBeNull();
+      await waitFor(() => expect(measureBar).toHaveBeenCalled());
+    },
+  );
+
+  it('применяет цвет приглушения к обычным и заштрихованным столбцам', () => {
+    const { container } = render(
       <BarChart
         data={data}
         series={series}
-        formatTooltipValue={(value) => `${value} шт.`}
+        defaultSelectedId="current"
+        mutedColor="#778899"
+        minPointSize={4}
+        showTooltip={false}
       />,
     );
-    const description = 'Март 2026 · План 121 шт.';
-    const future = screen.getByRole('img', { name: description });
-    expect(screen.queryByText(description)).toBeNull();
-
-    fireEvent.mouseEnter(future);
-    expect(await screen.findByText(description)).toBeDefined();
+    expect(container.querySelectorAll('path[fill="#123456"]')).toHaveLength(1);
+    expect(container.querySelectorAll('path[fill="#778899"]')).toHaveLength(2);
+    expect(
+      container.querySelector(
+        'pattern rect[fill="#778899"][width="2.6"][fill-opacity="0.3"]',
+      ),
+    ).not.toBeNull();
   });
 
   it('показывает значения обычного графика с клавиатуры через один переход по Tab', async () => {
-    render(<BarChart data={data} series={series} currentId="current" />);
+    const { container } = render(
+      <BarChart data={data} series={series} currentId="current" />,
+    );
     const currentText = 'Февраль 2026 · Факт -20';
     const futureText = 'Март 2026 · План 121';
     const current = screen.getByRole('img', { name: currentText });
@@ -165,7 +255,12 @@ describe('BarChart', () => {
 
     expect(current.getAttribute('aria-current')).toBe('true');
     expect(tabStops()).toEqual([current]);
-    fireEvent.mouseEnter(current);
+    const anchor = container.querySelector(
+      'path[fill="#123456"]',
+    )?.parentElement;
+    if (!anchor) throw new Error('В SVG отсутствует якорь подсказки');
+    fireEvent.pointerOver(anchor);
+    fireEvent.mouseEnter(anchor);
     const hoverTip = await screen.findByText(currentText);
     expect(hoverTip.closest('[hidden]')).toBeNull();
     act(() => current.focus());
@@ -189,6 +284,90 @@ describe('BarChart', () => {
         .queryAllByText(currentText)
         .every((text) => !!text.closest('[hidden]')),
     ).toBe(true);
+  });
+
+  it('показывает только одну подсказку при быстром переходе между столбцами', async () => {
+    const { container } = render(<BarChart data={data} series={series} />);
+    const first = container.querySelector(
+      'path[fill="#654321"]',
+    )?.parentElement;
+    const second = container.querySelector(
+      'path[fill^="url(#"]',
+    )?.parentElement;
+    if (!first || !second)
+      throw new Error('Нет SVG-якорей для проверки перехода');
+
+    fireEvent.pointerOver(first);
+    fireEvent.mouseEnter(first);
+    const firstTip = await screen.findByText('Январь 2026 · Год назад 83');
+    expect(firstTip.closest('[hidden]')).toBeNull();
+
+    // Floating UI может ещё удерживать первую подсказку после ухода указателя.
+    fireEvent.pointerOut(first);
+    fireEvent.pointerOver(second);
+    fireEvent.mouseEnter(second);
+    const secondTip = await screen.findByText('Март 2026 · План 121');
+    expect(firstTip.closest('[hidden]')).not.toBeNull();
+    expect(secondTip.closest('[hidden]')).toBeNull();
+
+    fireEvent.pointerOut(second);
+    expect(secondTip.closest('[hidden]')).not.toBeNull();
+  });
+
+  it.each([
+    [320, false],
+    [520, true],
+  ])(
+    'подбирает помесячную или поквартальную ось при ширине %s',
+    (width, wide) => {
+      vi.mocked(Element.prototype.getBoundingClientRect).mockReturnValue(
+        new DOMRect(0, 0, width, 240),
+      );
+      render(
+        <BarChart
+          data={months}
+          series={series}
+          currentId="10"
+          defaultSelectedId="10"
+          showYAxis={false}
+        />,
+      );
+      expect(screen.getByText('ноя').getAttribute('font-weight')).toBe('600');
+      expect(!!screen.queryByText('фев')).toBe(wide);
+      expect(!!screen.queryByText('1 кв.')).toBe(!wide);
+      expect(!!screen.queryByText('2 кв.')).toBe(!wide);
+      expect(!!screen.queryByText('3 кв.')).toBe(!wide);
+    },
+  );
+
+  it('прореживает дневные подписи и читает значения в режиме выбора с клавиатуры', async () => {
+    vi.mocked(Element.prototype.getBoundingClientRect).mockReturnValue(
+      new DOMRect(0, 0, 260, 240),
+    );
+    const days = months.map((month, index) => ({
+      ...month,
+      label: `${index + 10}.11`,
+    }));
+    render(
+      <BarChart
+        data={days}
+        series={series}
+        currentId="9"
+        defaultSelectedId="9"
+        showYAxis={false}
+      />,
+    );
+    const current = screen.getByRole('button', { name: /19\.11/ });
+    expect(screen.getByText('19.11')).toBeDefined();
+    expect(screen.queryByText(/кв\./)).toBeNull();
+    expect(screen.queryByText('18.11')).toBeNull();
+    act(() => current.focus());
+    expect(await screen.findByText('19.11 · Факт 19')).toBeDefined();
+    fireEvent.keyDown(current, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: /20\.11/ }),
+    );
+    expect(await screen.findByText('20.11 · Факт 20')).toBeDefined();
   });
 
   it('поддерживает выбор стрелкой и перенос фокуса при смене видимого диапазона', () => {

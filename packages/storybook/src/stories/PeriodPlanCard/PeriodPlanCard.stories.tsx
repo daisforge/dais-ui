@@ -1,7 +1,7 @@
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react';
-import { expect, userEvent, within } from '@storybook/test';
+import { expect, userEvent, waitFor, within } from '@storybook/test';
 import {
   PeriodPlanCard,
   type PeriodPlanData,
@@ -176,7 +176,7 @@ function PeriodPlanExample({
   );
 }
 
-function SizeExamples() {
+function SizeExamples({ title }: { title?: string }) {
   return (
     <div
       style={{
@@ -187,11 +187,7 @@ function SizeExamples() {
       }}
     >
       {periodPlanSizes.map((size) => (
-        <PeriodPlanExample
-          key={size}
-          size={size}
-          title="Продажи корпоративным клиентам по долгосрочным договорам"
-        />
+        <PeriodPlanExample key={size} size={size} title={title} />
       ))}
     </div>
   );
@@ -223,8 +219,11 @@ ${getFuncAsString(
 // Обращения поддержки
 <PeriodPlanExample scenario="support" />;
 
-// Размеры и длинный заголовок
+// Одинаковые данные во всех размерах
 <SizeExamples />;
+
+// Длинный заголовок
+<SizeExamples title="Продажи корпоративным клиентам по долгосрочным договорам" />;
 `;
 
 export const Sales: Story = {
@@ -263,7 +262,41 @@ export const Support: Story = {
 };
 
 export const Sizes: Story = {
-  name: 'Размеры и длинный заголовок',
+  name: 'Размеры S, M и L',
   ...storySourceDoc({ code: exampleCode }),
-  render: SizeExamples,
+  render: () => <SizeExamples />,
+  play: async ({ canvasElement }) => {
+    const cards = await within(canvasElement).findAllByRole('article');
+    await expect(cards).toHaveLength(periodPlanSizes.length);
+    await waitFor(async () => {
+      const layouts = cards.map((card) => {
+        const plot = card.querySelector('.recharts-surface');
+        const bars = card.querySelectorAll('.recharts-bar-rectangle path');
+        const action = within(card).getByRole('button', {
+          name: /Открыть отчёт/,
+        });
+        const bounds = card.getBoundingClientRect();
+        const button = action.getBoundingClientRect();
+
+        return {
+          plot: (plot?.getBoundingClientRect().height ?? 0) > 64,
+          bars: bars.length > 1,
+          action:
+            button.bottom <= bounds.bottom && button.right <= bounds.right,
+        };
+      });
+      await expect(layouts).toEqual(
+        cards.map(() => ({ plot: true, bars: true, action: true })),
+      );
+    });
+  },
+};
+
+export const LongTitle: Story = {
+  name: 'Длинный заголовок',
+  ...storySourceDoc({ code: exampleCode }),
+  render: () => (
+    <SizeExamples title="Продажи корпоративным клиентам по долгосрочным договорам" />
+  ),
+  play: Sizes.play,
 };
