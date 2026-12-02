@@ -352,6 +352,16 @@ dist/packages/ui-kit/
     └── ...
 ```
 
+### Отдельный импорт базового графика
+
+В приложении с Vite или webpack импортируйте нужный график по имени его каталога. Например, для линии достаточно одного импорта.
+
+```tsx
+import { LineChart } from '@daisforge/ui/components/LineChart';
+```
+
+Такие точки входа есть у `BarChart`, `LineChart`, `AreaChart`, `ComposedChart`, `PieChart` и `ScatterChart`. Каждая подключает свой компонент, общие утилиты и Recharts. Короткие пути рассчитаны на сборщик приложения с поддержкой зависимостей DAIS и стилей SDDS. Проверка охватывает клиентские ESM- и CommonJS-сборки.
+
 ### Manual Chunks (плагин `viteDFUIChunks`)
 
 **Цель**: Контролируемая код-сепарация для оптимизации

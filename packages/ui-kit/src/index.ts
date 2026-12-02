@@ -4,6 +4,7 @@ export * from './components/AiAgentPopover';
 export * from './components/AiAgentPopup';
 export * from './components/AnalyticalWidget';
 export * from './components/ApprovalCenter';
+export * from './components/AreaChart';
 export * from './components/AreaPlanCard';
 export * from './components/Attach';
 export * from './components/Autocomplete';
@@ -30,6 +31,14 @@ export * from './components/CodeField';
 export * from './components/CodeInput';
 export * from './components/Collapse';
 export * from './components/Combobox';
+export {
+  ComposedChart,
+  type ComposedChartAreaSeries,
+  type ComposedChartBarSeries,
+  type ComposedChartLineSeries,
+  type ComposedChartProps,
+  type ComposedChartSeries,
+} from './components/ComposedChart';
 export * from './components/Counter';
 export * from './components/DatePicker';
 export * from './components/DateTimePicker';
@@ -52,6 +61,11 @@ export * from './components/Indicator';
 export * from './components/InformationWrapper';
 export * from './components/KpiCard';
 export * from './components/LeftPanel';
+export {
+  LineChart,
+  type LineChartProps,
+  type LineChartSeries,
+} from './components/LineChart';
 export * from './components/Link';
 export * from './components/LinkButton';
 export * from './components/List';
@@ -72,6 +86,7 @@ export * from './components/PageLoader';
 export * from './components/PageTitle';
 export * from './components/Pagination';
 export * from './components/PeriodPlanCard';
+export * from './components/PieChart';
 export * from './components/Popover';
 export * from './components/PopoverBeta';
 export * from './components/PopoverDF';
@@ -83,6 +98,7 @@ export * from './components/Progress';
 export * from './components/Radiobox';
 export * from './components/Range';
 export * from './components/Rating';
+export * from './components/ScatterChart';
 export * from './components/Segment';
 export * from './components/Select';
 export {

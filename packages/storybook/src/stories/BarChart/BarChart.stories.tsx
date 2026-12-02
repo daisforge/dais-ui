@@ -21,6 +21,114 @@ type Story = StoryObj<typeof BarChart>;
 
 const preCode = `import { BarChart } from '@daisforge/ui';`;
 
+const playgroundArgs = {
+  ariaLabel: 'Продажи за полугодие, млн ₽',
+  data: [
+    {
+      id: 'jan',
+      label: 'янв',
+      fullLabel: 'Январь',
+      values: { actual: 38, plan: 30 },
+    },
+    {
+      id: 'feb',
+      label: 'фев',
+      fullLabel: 'Февраль',
+      values: { actual: 46, plan: 32 },
+    },
+    {
+      id: 'mar',
+      label: 'мар',
+      fullLabel: 'Март',
+      values: { actual: 42, plan: 39 },
+    },
+    {
+      id: 'apr',
+      label: 'апр',
+      fullLabel: 'Апрель',
+      values: { actual: 58, plan: 36 },
+    },
+    {
+      id: 'may',
+      label: 'май',
+      fullLabel: 'Май',
+      values: { actual: 54, plan: 47 },
+    },
+    {
+      id: 'jun',
+      label: 'июн',
+      fullLabel: 'Июнь',
+      values: { actual: 71, plan: 50 },
+    },
+  ],
+  series: [
+    { key: 'actual', label: 'Факт', color: 'var(--data-blue)' },
+    { key: 'plan', label: 'План', color: 'var(--data-yellow)' },
+  ],
+  currentId: 'jun',
+  reference: { value: 65, label: 'Цель' },
+  height: 280,
+  barWidth: 28,
+  barRadius: 6,
+  showGrid: true,
+  showYAxis: true,
+  showValueLabels: true,
+  showTooltip: true,
+} satisfies BarChartProps;
+
+function playgroundSource(args: BarChartProps) {
+  return `import { BarChart, type BarChartProps } from '@daisforge/ui/components/BarChart';
+
+const props: BarChartProps = ${JSON.stringify(args, null, 2)};
+
+export function SalesChart() {
+  return <BarChart {...props} />;
+}`;
+}
+
+const playgroundArgTypes = {
+  ariaLabel: { name: 'Доступное название', control: 'text' },
+  data: { name: 'Категории и значения', control: 'object' },
+  series: { name: 'Ряды и цвета', control: 'object' },
+  reference: { name: 'Горизонтальный ориентир', control: 'object' },
+  currentId: { name: 'Текущая категория', control: 'text' },
+  height: {
+    name: 'Высота графика, px',
+    control: { type: 'number', min: 120 },
+  },
+  barWidth: {
+    name: 'Ширина столбца, px',
+    control: { type: 'number', min: 1 },
+  },
+  barRadius: {
+    name: 'Скругление столбцов, px',
+    control: { type: 'number', min: 0 },
+  },
+  showGrid: { name: 'Сетка', control: 'boolean' },
+  showYAxis: { name: 'Ось Y', control: 'boolean' },
+  showValueLabels: { name: 'Подписи значений', control: 'boolean' },
+  showTooltip: { name: 'Подсказки', control: 'boolean' },
+} satisfies NonNullable<Story['argTypes']>;
+
+export const Playground = {
+  name: 'Песочница',
+  args: playgroundArgs,
+  argTypes: playgroundArgTypes,
+  parameters: {
+    controls: {
+      include: Object.values(playgroundArgTypes).map(({ name }) => name),
+    },
+    docs: {
+      source: {
+        type: 'dynamic',
+        transform: (_source: string, context: { args: BarChartProps }) =>
+          playgroundSource(context.args),
+      },
+    },
+  },
+  render: (args) => <BarChart {...args} />,
+} satisfies Story;
+
 export const Basic: Story = {
   name: 'Базовый пример',
   ...storySourceDoc({ preCode, previewSource: 'shown' }),

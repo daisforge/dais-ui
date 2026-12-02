@@ -6,6 +6,15 @@ import {
   RestrictedImport,
 } from './vite-df-ui-chunks.checks';
 
+const basicChartNames = [
+  'AreaChart',
+  'BarChart',
+  'ComposedChart',
+  'LineChart',
+  'PieChart',
+  'ScatterChart',
+];
+
 /**
  * modulePaths - должен заканчиваться на / чтобы исключить случайный перехват чужих чанков
  * @example modulePaths='packages/ui-kit/src/components/Table' во время
@@ -151,10 +160,14 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
     chunkName: 'AnalyticalWidget',
     modulePaths: ['packages/ui-kit/src/components/AnalyticalWidget/'],
   },
-  {
-    chunkName: 'BarChart',
-    modulePaths: ['packages/ui-kit/src/components/BarChart/'],
-  },
+  ...basicChartNames.map((chunkName) => ({
+    chunkName,
+    modulePaths: [`packages/ui-kit/src/components/${chunkName}/`],
+  })),
+  ...['baseChart', 'cartesianChart'].map((chunkName) => ({
+    chunkName,
+    modulePaths: [`packages/ui-kit/src/utils/${chunkName}/`],
+  })),
   {
     chunkName: 'PeriodPlanCard',
     modulePaths: ['packages/ui-kit/src/components/PeriodPlanCard/'],
@@ -424,7 +437,7 @@ export const RESTRICTED_IMPORTS: readonly RestrictedImport[] = [
   {
     target: 'recharts',
     allowedEntries: [
-      'components/BarChart/',
+      ...basicChartNames.map((name) => `components/${name}/`),
       'components/PeriodPlanCard/',
       'components/AreaPlanCard/',
       'components/TrendCard/',
@@ -510,6 +523,22 @@ export function viteDFUIChunks(): Plugin {
   return {
     name: 'vite-df-ui-chunks',
     generateBundle({ format }, bundle) {
+      // У отдельного импорта графика свои ESM/CJS-файлы и декларации типов.
+      if (format === 'es') {
+        basicChartNames.forEach((name) => {
+          this.emitFile({
+            type: 'asset',
+            fileName: `components/${name}/package.json`,
+            source: JSON.stringify({
+              type: 'module',
+              main: './index.cjs',
+              module: './index.mjs',
+              types: './index.d.ts',
+            }),
+          });
+        });
+      }
+
       const errors = [
         ...checkChunkPurity({
           bundle,
