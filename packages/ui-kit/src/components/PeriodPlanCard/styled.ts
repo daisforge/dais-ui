@@ -75,7 +75,9 @@ export const HeaderControl = styled.div`
   [role='combobox'] {
     --plasma-select-border-radius: 999px;
     --plasma-select-button-padding: 10px;
-    --plasma-select-target-height: calc(var(--plasma-select-font-line-height, 16px) + 8px);
+    --plasma-select-target-height: calc(
+      var(--plasma-select-font-line-height, 16px) + 8px
+    );
   }
 `;
 
