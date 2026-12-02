@@ -1,4 +1,3 @@
-/* eslint-disable import-x/no-extraneous-dependencies */
 import type { TableCanvasLoggerItem } from '@ui-kit/components/TableCanvas';
 
 const at = (hours: number, minutes: number, seconds: number) =>

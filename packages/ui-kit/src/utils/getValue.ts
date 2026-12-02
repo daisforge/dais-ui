@@ -18,7 +18,6 @@ export const getValue = <O extends Record<string, unknown>, K extends string>(
   const keys = path.split('.') as Array<keyof O>;
   let currentObj: unknown = obj;
 
-  // eslint-disable-next-line no-restricted-syntax
   for (const key of keys) {
     if (
       typeof currentObj === 'object' &&

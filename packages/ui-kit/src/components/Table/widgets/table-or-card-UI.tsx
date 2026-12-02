@@ -1,5 +1,3 @@
-/* eslint-disable jsx-a11y-x/click-events-have-key-events */
-/* eslint-disable jsx-a11y-x/no-static-element-interactions */
 import { Box } from '@ui-kit/components/Box';
 import type {
   MassActionsButtonProps,

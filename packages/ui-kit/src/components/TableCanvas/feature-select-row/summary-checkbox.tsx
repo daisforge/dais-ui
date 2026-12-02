@@ -17,7 +17,6 @@ import { getCheckboxMetricsByTheme } from './checkbox-metrics';
 import { useSelectingRowContext } from './selecting-contexts';
 import { ChildrenInfo } from './types';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const renderSummaryCheckbox = ({
   ctxs,
   theme,

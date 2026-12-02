@@ -1,5 +1,4 @@
 /* eslint-disable react-hooks/rules-of-hooks */
-/* eslint-disable import-x/no-extraneous-dependencies */
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import { Stories } from '@storybook/addon-docs/blocks';
 import type { Meta, StoryObj } from '@storybook/react-vite';

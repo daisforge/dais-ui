@@ -1,4 +1,3 @@
-/* eslint-disable no-restricted-syntax */
 import { Plugin } from 'vite';
 
 import PackageJson from '../package.json' with { type: 'json' };

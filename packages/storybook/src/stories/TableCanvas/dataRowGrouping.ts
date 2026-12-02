@@ -66,7 +66,6 @@ export interface RowForGrouping {
 
 export function createRowsForGrouping(): RowForGrouping[] {
   const rows: RowForGrouping[] = [];
-  // eslint-disable-next-line no-plusplus
   for (let i = 1; i < 10001; i++) {
     rows.push({
       id: i,

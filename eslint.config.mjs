@@ -48,6 +48,10 @@ export default [
       '**/generators/table-token-states/demo/**',
     ],
   },
+  {
+    // Неиспользуемый eslint-disable — ошибка: такие комментарии не копятся
+    linterOptions: { reportUnusedDisableDirectives: 'error' },
+  },
   js.configs.recommended,
   ...nx.configs['flat/base'],
   // typescript-eslint recommended и правила Nx для TS-файлов

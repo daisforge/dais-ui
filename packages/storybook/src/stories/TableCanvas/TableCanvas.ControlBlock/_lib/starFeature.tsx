@@ -1,5 +1,4 @@
 /* eslint-disable no-alert */
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Box } from '@ui-kit/components/Box';
 import { SplitIconButton } from '@ui-kit/components/TableCanvas';
 import { IconDone, IconStar } from '@ui-kit/icons';

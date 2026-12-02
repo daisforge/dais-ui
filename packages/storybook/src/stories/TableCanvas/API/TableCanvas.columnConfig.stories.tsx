@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 import DocArgsTemplate from '@df-storybook/templates/DocArgsTemplate.mdx';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { StoryColumnConfigTableCanvasComp } from '@ui-kit/components/StoriesUtils/storiesUtils.TableCanvas';

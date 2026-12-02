@@ -132,7 +132,6 @@ export const ControlBlockWithCustomFeatures: Story = {
                   <EmbedIconButton
                     size="m"
                     onClick={() => {
-                      // eslint-disable-next-line no-alert
                       alert('Click on refresh-feature in ControlBlock');
                     }}
                     style={{
@@ -150,7 +149,6 @@ export const ControlBlockWithCustomFeatures: Story = {
                   type: 'button',
                   label: 'Обновить',
                   onClick: () =>
-                    // eslint-disable-next-line no-alert
                     alert('Click for customFeatureRefresh2 in Sidebar'),
                   icon: <IconRefresh size="s" />,
                 },

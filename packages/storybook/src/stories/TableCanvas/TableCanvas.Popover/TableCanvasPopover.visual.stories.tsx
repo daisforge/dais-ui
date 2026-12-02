@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 /**
  * Скриншотные тесты Popover на canvas. Каждая история приводит таблицу к
  * одному состоянию (Popover открыт) и делает один снимок. `play` кликает или

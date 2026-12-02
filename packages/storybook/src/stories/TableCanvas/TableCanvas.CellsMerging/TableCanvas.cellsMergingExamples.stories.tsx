@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/rules-of-hooks, @typescript-eslint/no-use-before-define */
 /* eslint-disable react-hooks/rules-of-hooks */
 import { createSeededRandom } from '@df-storybook/data/tableData';
 import { StoryHint } from '@df-storybook/utils/StoryHint';

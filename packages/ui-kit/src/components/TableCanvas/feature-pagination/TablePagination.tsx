@@ -74,7 +74,6 @@ export const TablePagination = (
   const needsNavigationArrows = responsiveSlots && dynamicSlots === 1;
 
   // Вычисляем максимальную страницу: count - это количество записей, perPage - на странице
-  // eslint-disable-next-line prefer-destructuring
   const perPage = rest['perPage'];
   const maxPage = useMemo(() => {
     if (!count || !perPage) return undefined;

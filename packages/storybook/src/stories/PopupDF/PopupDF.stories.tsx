@@ -1,5 +1,3 @@
-/* eslint-disable import-x/no-extraneous-dependencies */
-/* eslint-disable react-hooks/rules-of-hooks */
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';

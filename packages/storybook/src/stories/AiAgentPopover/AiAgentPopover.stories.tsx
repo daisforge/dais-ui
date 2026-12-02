@@ -1,6 +1,4 @@
 /* eslint-disable no-alert */
-/* eslint-disable import-x/no-extraneous-dependencies */
-/* eslint-disable react-hooks/rules-of-hooks */
 
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';

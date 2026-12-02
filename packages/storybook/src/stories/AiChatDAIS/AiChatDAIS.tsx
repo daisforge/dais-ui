@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-use-before-define */
 import { generateId } from '@df-storybook/utils/generateId';
 import { Button } from '@ui-kit/components/Button';
 import { Chip } from '@ui-kit/components/Chip';

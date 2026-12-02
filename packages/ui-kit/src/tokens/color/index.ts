@@ -1,4 +1,3 @@
-/* eslint-disable simple-import-sort/exports */
 
 /**
  * Это автоматический сгенерированый файл

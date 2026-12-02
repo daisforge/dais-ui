@@ -447,7 +447,6 @@ export const MultipleFeatures: Story = {
                           <EmbedIconButton
                             size="m"
                             onClick={() => {
-                              // eslint-disable-next-line no-alert
                               alert(
                                 'Click on customFeatureRefresh in ControlBlock',
                               );
@@ -470,7 +469,6 @@ export const MultipleFeatures: Story = {
                     type: 'button',
                     label: 'Обновить',
                     onClick: () =>
-                      // eslint-disable-next-line no-alert
                       alert('Click for customFeatureRefresh in Sidebar'),
                     icon: <IconRefresh size="s" />,
                     'data-test-id': 'store3',
@@ -482,7 +480,6 @@ export const MultipleFeatures: Story = {
                     <EmbedIconButton
                       size="m"
                       onClick={() => {
-                        // eslint-disable-next-line no-alert
                         alert('Click on customFeature1 in ControlBlock');
                       }}
                       style={{
@@ -500,7 +497,6 @@ export const MultipleFeatures: Story = {
                     type: 'button',
                     label: 'Label1',
                     onClick: () =>
-                      // eslint-disable-next-line no-alert
                       alert('Click for customFeature1 in Sidebar'),
                     icon: <IconSber size="s" />,
                   },
@@ -512,7 +508,6 @@ export const MultipleFeatures: Story = {
                     <EmbedIconButton
                       size="m"
                       onClick={() => {
-                        // eslint-disable-next-line no-alert
                         alert('Click on customFeatureLabel2 in ControlBlock');
                       }}
                       title="custom feature 2"
@@ -531,7 +526,6 @@ export const MultipleFeatures: Story = {
                     type: 'button',
                     label: 'Label2',
                     onClick: () =>
-                      // eslint-disable-next-line no-alert
                       alert('Click for customFeatureLabel2 in sidebar'),
                     icon: <IconSber size="s" />,
                   },
@@ -543,7 +537,6 @@ export const MultipleFeatures: Story = {
                     <EmbedIconButton
                       size="m"
                       onClick={() => {
-                        // eslint-disable-next-line no-alert
                         alert('Click on customFeatureLabel3 in ControlBlock');
                       }}
                       title="custom feature 3"
@@ -562,7 +555,6 @@ export const MultipleFeatures: Story = {
                     type: 'button',
                     label: 'Label3',
                     onClick: () =>
-                      // eslint-disable-next-line no-alert
                       alert('Click for customFeatureLabel3 in Sidebar'),
                     icon: <IconSber size="s" />,
                   },
@@ -573,7 +565,6 @@ export const MultipleFeatures: Story = {
                     <EmbedIconButton
                       size="m"
                       onClick={() => {
-                        // eslint-disable-next-line no-alert
                         alert('Click on customFeatureStatus in ControlBlock');
                       }}
                       title="custom feature status"

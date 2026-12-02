@@ -3,7 +3,6 @@ import './lib/global.css';
 
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-// eslint-disable-next-line import-x/no-extraneous-dependencies
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { AnalyticalWidgetProps } from '@ui-kit/components/AnalyticalWidget';
 import {

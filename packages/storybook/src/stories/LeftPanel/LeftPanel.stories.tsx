@@ -468,7 +468,6 @@ export const LeftPanelExample: Story = {
                                 Aaa +{' '}
                                 {index % 2 === 0
                                   ? 'aaaaa aaaaaaaaa aaaaaaa aaaaaaaaa'.repeat(
-                                      // eslint-disable-next-line prettier/prettier
                                       10,
                                     )
                                   : ''}

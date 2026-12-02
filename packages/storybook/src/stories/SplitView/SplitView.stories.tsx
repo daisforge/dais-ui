@@ -1,4 +1,3 @@
-/* eslint-disable no-template-curly-in-string */
 /* eslint-disable react-hooks/rules-of-hooks */
 import { createRows, Row } from '@df-storybook/data/tableData';
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';

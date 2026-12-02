@@ -103,7 +103,6 @@ const pass = () => finish({ json: {} });
 const readStdin = async () => {
   if (process.stdin.isTTY) return {};
   let raw = '';
-  // eslint-disable-next-line no-restricted-syntax
   for await (const chunk of process.stdin) raw += chunk;
   try {
     return JSON.parse(raw);

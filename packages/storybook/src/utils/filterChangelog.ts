@@ -1,6 +1,3 @@
-/* eslint-disable no-continue */
-/* eslint-disable no-plusplus */
-/* eslint-disable @typescript-eslint/no-use-before-define */
 /**
  * Парсит CHANGELOG.md и возвращает только записи, относящиеся к указанному компоненту.
  * Поддерживает форматы:

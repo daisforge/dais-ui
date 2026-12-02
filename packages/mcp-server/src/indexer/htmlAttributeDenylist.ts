@@ -1,4 +1,3 @@
-/* eslint-disable no-continue */
 import { ts } from 'ts-morph';
 
 import { getProject } from './tsProject.js';

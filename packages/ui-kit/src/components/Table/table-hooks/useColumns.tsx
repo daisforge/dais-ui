@@ -1,5 +1,4 @@
 /* eslint-disable no-nested-ternary */
-/* eslint-disable @typescript-eslint/dot-notation */
 import React, { useMemo } from 'react';
 
 import { hideRowServiceKeysHandler } from '../data/hideServiceKeysHanlder';
@@ -270,7 +269,6 @@ export const useColumns = <
           return undefined;
         }
 
-        // eslint-disable-next-line @eslint-react/no-nested-component-definitions
         return (renderEditCellProps) => (
           <RenderEditCell
             renderEditCellProps={renderEditCellProps}

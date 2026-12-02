@@ -1,4 +1,3 @@
-/* eslint-disable no-await-in-loop -- Кадры нужно получать последовательно. */
 import fs from 'node:fs';
 import path from 'node:path';
 

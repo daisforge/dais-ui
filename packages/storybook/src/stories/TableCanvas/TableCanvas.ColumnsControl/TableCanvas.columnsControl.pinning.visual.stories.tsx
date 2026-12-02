@@ -256,20 +256,15 @@ export const DropdownOpens: Story = {
     // Холодный старт первой стори: контрл-блок дорисовывается/ре-рендерится и может
     // закрыть только что открытое меню. Переоткрываем до 3 попыток, пока пункты не
     // окажутся в портале (у остальных стори прогрев даёт предшествующий selectColumn).
-    // eslint-disable-next-line no-restricted-syntax
     for (let attempt = 0; attempt < 3; attempt += 1) {
-      // eslint-disable-next-line no-await-in-loop
       await openPinningMenu();
       try {
-        // eslint-disable-next-line no-await-in-loop
         await within(document.body).findByText('Закрепить столбцы', undefined, {
           timeout: 1500,
         });
-        // eslint-disable-next-line no-await-in-loop
         await within(document.body).findByText('Открепить всё');
         return;
       } catch {
-        // eslint-disable-next-line no-await-in-loop
         await settle();
       }
     }

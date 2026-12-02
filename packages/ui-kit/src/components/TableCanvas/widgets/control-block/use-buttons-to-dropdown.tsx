@@ -491,7 +491,6 @@ export const useButtonsToDropdownItems = (
     };
 
     // setRowSize вернётся в зависимости вместе с веткой rowSize
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeView, buttons, setActiveView, rowSize]);
 };
 

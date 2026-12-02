@@ -1,6 +1,5 @@
 import { ObjectForExtending } from '../types';
 
-/* eslint-disable @typescript-eslint/naming-convention */
 export function isAtBottom({
   event: { currentTarget: _currentTarget, target },
   scrollThreshold = 100,

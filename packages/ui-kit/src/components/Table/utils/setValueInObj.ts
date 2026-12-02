@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-/* eslint-disable no-plusplus */
 
 import { getValue } from '@ui-kit/utils';
 

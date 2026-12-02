@@ -1,5 +1,4 @@
 /* eslint-disable no-console */
-/* eslint-disable no-continue */
 /* eslint-disable no-lonely-if */
 import React, { useCallback, useRef } from 'react';
 

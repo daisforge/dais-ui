@@ -52,7 +52,6 @@ export const useFiltersList = <
       string,
       Map<string | number, string | number>
     >;
-    // eslint-disable-next-line no-restricted-syntax
     for (const option of Object.entries(options)) {
       const [key, value] = option as [FilterKey, Option[]];
       labelFromValueMaps[key] = new Map(
@@ -74,7 +73,6 @@ export const useFiltersList = <
       return;
     }
 
-    // eslint-disable-next-line no-restricted-syntax
     for (const option of Object.entries<(typeof filtersInfo)[FilterKey]>(
       filtersInfo,
     )) {
