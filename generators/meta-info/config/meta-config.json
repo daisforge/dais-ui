@@ -7,10 +7,10 @@
   "storybookBaseUrl": "http://df-storybook.sh5.dev-gen1-ds.dddddd.ru",
   "pages": [
     {
-      "title": "Как выбрать карточку графика",
-      "mdx": "packages/storybook/src/stories/ChartCards/ChartCards.mdx",
+      "title": "Графики/Карточки/DOCS",
+      "mdx": "packages/storybook/src/stories/ChartCards/DOCS.mdx",
       "category": "Графики/Карточки",
-      "description": "Выбор шаблона по вопросу пользователя, форме данных и взаимодействию."
+      "description": "Обзор карточек для дашборда. Что показывает каждая карточка, какие данные ей нужны и как выбрать вариант для задачи команды."
     },
     {
       "title": "Установка и использование",
