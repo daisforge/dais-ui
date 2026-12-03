@@ -184,11 +184,14 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
   })),
   {
     chunkName: 'baseChart',
-    modulePaths: ['packages/ui-kit/src/utils/baseChart/'],
+    modulePaths: ['packages/ui-kit/src/components/Charts/shared/ChartFrame/'],
   },
   {
     chunkName: 'cartesianChart',
-    modulePaths: ['packages/ui-kit/src/utils/cartesianChart/'],
+    modulePaths: [
+      'packages/ui-kit/src/components/Charts/model/cartesian/',
+      'packages/ui-kit/src/components/Charts/shared/CartesianPlot/',
+    ],
   },
   {
     chunkName: 'chartCardAccents',
@@ -196,15 +199,34 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
   },
   {
     chunkName: 'chartCardState',
-    modulePaths: ['packages/ui-kit/src/utils/chartCardState/'],
+    modulePaths: [
+      'packages/ui-kit/src/components/Charts/shared/ChartCardState/',
+      'packages/ui-kit/src/components/Charts/model/isChartCardPending.ts',
+    ],
+  },
+  {
+    chunkName: 'chartUtils',
+    modulePaths: ['packages/ui-kit/src/components/Charts/utils/'],
+  },
+  {
+    chunkName: 'chartPresentation',
+    modulePaths: [
+      'packages/ui-kit/src/components/Charts/shared/styles/',
+      'packages/ui-kit/src/components/Charts/shared/ChartCardArrow.tsx',
+    ],
   },
   {
     chunkName: 'compositionChart',
-    modulePaths: ['packages/ui-kit/src/utils/compositionChart/'],
+    modulePaths: [
+      'packages/ui-kit/src/components/Charts/model/composition/',
+      'packages/ui-kit/src/components/Charts/shared/CompositionCard/',
+    ],
   },
   {
     chunkName: 'chartPeriodSelect',
-    modulePaths: ['packages/ui-kit/src/shared/ui/ChartPeriodSelect/'],
+    modulePaths: [
+      'packages/ui-kit/src/components/Charts/shared/ChartPeriodSelect/',
+    ],
   },
   {
     chunkName: 'Autocomplete',

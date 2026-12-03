@@ -240,5 +240,5 @@ export * from './mixins';
 export * from './tokens';
 
 // utils
+export type { ChartCardLoadState } from './components/Charts/model/cardLoadState';
 export * from './utils';
-export type { ChartCardLoadState } from './utils/chartCardState/types';

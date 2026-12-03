@@ -1,9 +1,9 @@
 import type { ChartCardAccent } from '@ui-kit/components/Charts/constants/chartCardAccents';
-import type { ChartPeriodSelectProps } from '@ui-kit/shared/ui/ChartPeriodSelect';
 import type {
   ChartCardLoadOptions,
   ChartCardPropsWithLoadState,
-} from '@ui-kit/utils/chartCardState/types';
+} from '@ui-kit/components/Charts/model/cardLoadState';
+import type { ChartPeriodSelectProps } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/types';
 
 export type KpiSize = 'xs' | 's';
 

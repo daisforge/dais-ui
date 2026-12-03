@@ -1,5 +1,5 @@
-import { visibleParts } from '@ui-kit/utils/compositionChart/model';
-import { chartBodyHeight } from '@ui-kit/utils/compositionChart/styled';
+import { visibleParts } from '@ui-kit/components/Charts/model/composition/parts';
+import { chartBodyHeight } from '@ui-kit/components/Charts/shared/CompositionCard/styled';
 
 import type { DonutCardProps } from './types';
 

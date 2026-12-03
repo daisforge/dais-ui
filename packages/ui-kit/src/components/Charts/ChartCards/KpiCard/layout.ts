@@ -1,5 +1,6 @@
 import type { KpiCardInputProps } from './types';
 
+/** Выбирает компоновку KPI для отображения данных и скелетона. */
 export function resolveKpiLayout(
   {
     size = 's',

@@ -1,4 +1,8 @@
 import {
+  axisFontSize,
+  getAxisLabels,
+} from '@ui-kit/components/Charts/utils/axisLabels';
+import {
   dataArctic,
   dataBlue,
   dataOrchid,
@@ -8,7 +12,6 @@ import {
   textPrimary,
   textSecondary,
 } from '@ui-kit/tokens';
-import { axisFontSize, getAxisLabels } from '@ui-kit/utils/chartAxisLabels';
 import {
   type FocusEvent,
   forwardRef,

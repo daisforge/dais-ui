@@ -2,6 +2,7 @@ import {
   type ChartCardAccent,
   chartCardAccents,
 } from '@ui-kit/components/Charts/constants/chartCardAccents';
+import { chartPointerFocus } from '@ui-kit/components/Charts/shared/styles/chartPointerFocus';
 import {
   bodyS,
   surfaceTransparentCard,
@@ -12,7 +13,6 @@ import {
   textPrimary,
   textSecondary,
 } from '@ui-kit/tokens';
-import { chartPointerFocus } from '@ui-kit/utils/styles/chartPointerFocus';
 import styled from 'styled-components';
 
 export const Card = styled.article<{

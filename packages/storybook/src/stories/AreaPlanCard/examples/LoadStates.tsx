@@ -2,7 +2,7 @@ import {
   AreaPlanCard,
   type AreaPlanCardProps,
 } from '@ui-kit/components/Charts/ChartCards/AreaPlanCard';
-import type { ChartCardLoadState } from '@ui-kit/utils/chartCardState/types';
+import type { ChartCardLoadState } from '@ui-kit/components/Charts/model/cardLoadState';
 import { useCallback, useState } from 'react';
 
 export type LoadStatesExampleOptions = Pick<AreaPlanCardProps, 'size'> & {

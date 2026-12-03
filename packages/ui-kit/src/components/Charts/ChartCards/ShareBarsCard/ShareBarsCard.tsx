@@ -1,4 +1,35 @@
 import {
+  formatShare,
+  mutedPartColor,
+  partLabel,
+  prepareParts,
+  visibleParts,
+} from '@ui-kit/components/Charts/model/composition/parts';
+import { isChartCardPending } from '@ui-kit/components/Charts/model/isChartCardPending';
+import {
+  CompositionCardFrame,
+  CompositionCardStateFrame,
+  partInteractions,
+} from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardFrame';
+import {
+  CompositionArrow,
+  PartDot,
+} from '@ui-kit/components/Charts/shared/CompositionCard/styled';
+import {
+  Caption,
+  Columns,
+  Note,
+  Totals,
+  Value,
+} from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
+import { useCompositionSelection } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionSelection';
+import {
+  differenceUnit,
+  formatNumber,
+  formatSigned,
+  withUnit,
+} from '@ui-kit/components/Charts/utils/numberFormat';
+import {
   dataArctic,
   dataBlue,
   dataElectricBlue,
@@ -7,37 +38,6 @@ import {
   dataOrchid,
   dataYellow,
 } from '@ui-kit/tokens';
-import { isChartCardPending } from '@ui-kit/utils/chartCardState/ChartCardState';
-import {
-  differenceUnit,
-  formatNumber,
-  formatSigned,
-  withUnit,
-} from '@ui-kit/utils/chartNumberFormat';
-import {
-  CompositionCardFrame,
-  CompositionCardStateFrame,
-  partInteractions,
-} from '@ui-kit/utils/compositionChart/CompositionCardFrame';
-import {
-  formatShare,
-  mutedPartColor,
-  partLabel,
-  prepareParts,
-  visibleParts,
-} from '@ui-kit/utils/compositionChart/model';
-import {
-  CompositionArrow,
-  PartDot,
-} from '@ui-kit/utils/compositionChart/styled';
-import {
-  Caption,
-  Columns,
-  Note,
-  Totals,
-  Value,
-} from '@ui-kit/utils/compositionChart/summaryStyled';
-import { useCompositionSelection } from '@ui-kit/utils/compositionChart/useCompositionSelection';
 import {
   forwardRef,
   type NamedExoticComponent,
@@ -46,10 +46,10 @@ import {
 } from 'react';
 
 import { cls } from './classNames';
-import { ShareBarsCardSkeleton } from './ShareBarsCardSkeleton';
-import { ShareList, ShareStrip } from './ShareBarsPlots';
 import { ActiveNote, Body, ChartColumn, Dot, Dots, Name } from './styled';
 import type { ShareBarsCardInputProps, ShareBarsCardProps } from './types';
+import { ShareBarsCardSkeleton } from './ui/ShareBarsCardSkeleton';
+import { ShareList, ShareStrip } from './ui/ShareBarsPlots';
 
 const palette = [
   dataBlue,

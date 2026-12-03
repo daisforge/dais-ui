@@ -37619,6 +37619,12 @@
           "description": ""
         },
         {
+          "name": "activeSelectionRangeOutlineOpacity",
+          "type": "number | undefined",
+          "required": false,
+          "description": "Opacity of the accent-colored outline around the active multi-cell range, from 0 (hidden) to 1 (opaque)."
+        },
+        {
           "name": "allowedFillDirections",
           "type": "FillHandleDirection | undefined",
           "required": false,
@@ -64431,7 +64437,7 @@
       "definition": "export interface CartesianChartDatum {\n  /** Уникальный идентификатор категории. Подписи могут повторяться. */\n  id: string;\n  /** Короткая подпись категории на оси X. */\n  label: string;\n  /** Полная подпись категории в подсказке. */\n  fullLabel?: string;\n  /** Значения по ключам рядов. null и undefined обозначают пропуск. */\n  values: Readonly<Record<string, number | null | undefined>>;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { CartesianChartDatum } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/utils/cartesianChart/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/model/cartesian/types.ts"
     },
     "AreaPlanCardInputProps": {
       "name": "AreaPlanCardInputProps",
@@ -64445,21 +64451,21 @@
       "definition": "export interface PaceAreaData extends AreaData {\n  periods: readonly AreaPeriod[];\n  annualPlan: number;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { PaceAreaData } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/AreaPlanCard/model.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/AreaPlanCard/model/plan.ts"
     },
     "ChartPeriodSelectProps": {
       "name": "ChartPeriodSelectProps",
       "definition": "export interface ChartPeriodSelectProps {\n  /** Доступное название выбора периода. */\n  label: string;\n  /** Выбранный диапазон данных. */\n  value: string;\n  options: readonly { value: string; label: string }[];\n  /** Приложение обновляет данные карточки при выборе диапазона. */\n  onChange: (value: string) => void;\n}",
       "internal": true,
       "importNotice": "Тип \"ChartPeriodSelectProps\" не экспортируется из публичной точки входа — импортировать его нельзя. Определение приведено для понимания структуры: опишите нужную форму по месту либо возьмите её из типа, который экспортирован.",
-      "sourceFile": "packages/ui-kit/src/shared/ui/ChartPeriodSelect/index.tsx"
+      "sourceFile": "packages/ui-kit/src/components/Charts/shared/ChartPeriodSelect/types.ts"
     },
     "GapAreaData": {
       "name": "GapAreaData",
       "definition": "export interface GapAreaData extends AreaData {\n  periods: readonly (AreaPeriod & { plan: number | null })[];\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { GapAreaData } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/AreaPlanCard/model.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/AreaPlanCard/model/plan.ts"
     },
     "BarChartDatum": {
       "name": "BarChartDatum",
@@ -64529,14 +64535,14 @@
       "definition": "export interface CompositionCardData {\n  /** Заголовок карточки. */\n  title: string;\n  /** Заголовок для размера S. По умолчанию используется title. */\n  shortTitle?: string;\n  /** Период в подписи итога TreemapCard и ShareBarsCard размера M и в шапке, если не задан periodLabel. */\n  period?: string;\n  /** Единица измерения значений. */\n  unit?: string;\n  /** Категории для диаграммы. */\n  items: readonly CompositionCardItem[];\n  /** Итог предыдущего периода для сравнения в карточке полос долей или мозаике. */\n  previousTotal?: number;\n  /** Подпись после изменения итога, например «к 2025». */\n  comparisonLabel?: string;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { CompositionCardData } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/utils/compositionChart/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/model/composition/types.ts"
     },
     "ChartCardAction": {
       "name": "ChartCardAction",
       "definition": "export interface ChartCardAction {\n  /** Доступное название действия. */\n  label: string;\n  /** Вызывается при активации кнопки. */\n  onClick: () => void;\n}",
       "internal": true,
       "importNotice": "Тип \"ChartCardAction\" не экспортируется из публичной точки входа — импортировать его нельзя. Определение приведено для понимания структуры: опишите нужную форму по месту либо возьмите её из типа, который экспортирован.",
-      "sourceFile": "packages/ui-kit/src/utils/chartCardArrow.tsx"
+      "sourceFile": "packages/ui-kit/src/components/Charts/shared/ChartCardArrow.tsx"
     },
     "DropdownItemOption": {
       "name": "DropdownItemOption",
@@ -64641,7 +64647,7 @@
       "definition": "export interface CartesianCurveSeries\n  extends CartesianChartSeries,\n    CartesianCurveOptions {\n  /** Шаблон пунктира SVG, например \"4 3\". По умолчанию линия сплошная. */\n  dash?: string;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { CartesianCurveSeries } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/utils/cartesianChart/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/model/cartesian/types.ts"
     },
     "ItemOrGroup": {
       "name": "ItemOrGroup",
@@ -65201,7 +65207,7 @@
       "definition": "export type ChartCardPropsWithLoadState<\n  Props extends ChartCardLoadOptions,\n  DataKeys extends keyof Props,\n> = Props extends unknown\n  ?\n      | Props\n      | (Omit<Props, DataKeys | 'loadState'> &\n          Partial<Pick<Props, DataKeys>> &\n          ChartCardPendingState)\n  : never;",
       "internal": true,
       "importNotice": "Тип \"ChartCardPropsWithLoadState\" не экспортируется из публичной точки входа — импортировать его нельзя. Определение приведено для понимания структуры: опишите нужную форму по месту либо возьмите её из типа, который экспортирован.",
-      "sourceFile": "packages/ui-kit/src/utils/chartCardState/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/model/cardLoadState.ts"
     },
     "AreaPlanCardProps": {
       "name": "AreaPlanCardProps",
@@ -65222,14 +65228,14 @@
       "definition": "export type ChartCardPendingState = {\n  /** Для загрузки или ошибки данные можно не передавать. */\n  loadState: Exclude<ChartCardLoadState, 'ready'>;\n};",
       "internal": true,
       "importNotice": "Тип \"ChartCardPendingState\" не экспортируется из публичной точки входа — импортировать его нельзя. Определение приведено для понимания структуры: опишите нужную форму по месту либо возьмите её из типа, который экспортирован.",
-      "sourceFile": "packages/ui-kit/src/utils/chartCardState/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/model/cardLoadState.ts"
     },
     "AreaPeriod": {
       "name": "AreaPeriod",
       "definition": "interface AreaPeriod {\n  month: number;\n  actual: number | null;\n}",
       "internal": true,
       "importNotice": "Тип \"AreaPeriod\" не экспортируется из публичной точки входа — импортировать его нельзя. Определение приведено для понимания структуры: опишите нужную форму по месту либо возьмите её из типа, который экспортирован.",
-      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/AreaPlanCard/model.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/AreaPlanCard/model/plan.ts"
     },
     "BlockTitleSlotSizesProps": {
       "name": "BlockTitleSlotSizesProps",
@@ -65271,7 +65277,7 @@
       "definition": "export interface CompositionCardItem {\n  /** Идентификатор категории. Повторные значения с одинаковым id суммируются. */\n  id: string;\n  /** Название категории. */\n  name: string;\n  /** Положительное конечное значение категории. */\n  value: number;\n  /** Цвет категории. По умолчанию используется палитра SDDS. */\n  color?: string;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { CompositionCardItem } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/utils/compositionChart/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/model/composition/types.ts"
     },
     "ButtonCompProps": {
       "name": "ButtonCompProps",
@@ -66552,7 +66558,7 @@
       "definition": "export interface BaseCompositionCardProps extends ChartCardLoadOptions {\n  /** Заголовок, период и категории карточки. */\n  data: CompositionCardData;\n  /** Подпись периода в шапке. По умолчанию используется data.period. */\n  periodLabel?: string;\n  /** Управляемый выбор общего периода в шапке карточки. */\n  headerSelect?: ChartPeriodSelectProps;\n  /** Действие стрелки в правом нижнем углу. Кнопка видна при переданном действии. */\n  action?: ChartCardAction;\n  /** Цвет кнопки действия и фонового свечения. @default 'blue' */\n  accent?: ChartCardAccent;\n  /** Интенсивность фонового свечения от 0 до 1. @default 0.35 */\n  cardGlow?: number;\n  /**\n   * S — 250 × 250 px, M — 510 × 250 px.\n   * @default 's'\n   */\n  size?: 's' | 'm';\n  /**\n   * Число знаков после запятой у процентов.\n   * @default 0\n   */\n  digits?: 0 | 1;\n  /** Число знаков после запятой у значений и абсолютных отклонений (0–20). По умолчанию до двух знаков. */\n  valueDigits?: number;\n  /**\n   * Предел числа категорий вместе с «Прочим», от 2 до 6.\n   * @default 5\n   */\n  maxParts?: number;\n  /**\n   * Скругление углов карточки в пикселях.\n   * @default 20\n   */\n  cardRadius?: number;\n  /** CSS-класс карточки. */\n  className?: string;\n}",
       "internal": true,
       "importNotice": "Тип \"BaseCompositionCardProps\" не экспортируется из публичной точки входа — импортировать его нельзя. Определение приведено для понимания структуры: опишите нужную форму по месту либо возьмите её из типа, который экспортирован.",
-      "sourceFile": "packages/ui-kit/src/utils/compositionChart/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/model/composition/types.ts"
     },
     "TypographyVariant": {
       "name": "TypographyVariant",
@@ -66839,7 +66845,7 @@
       "definition": "export interface ChartCardLoadOptions {\n  /** Управляемое состояние карточки. @default 'ready' */\n  loadState?: ChartCardLoadState;\n  /** Действие кнопки «Обновить» в состоянии error. */\n  onRetry?: () => void;\n}",
       "internal": true,
       "importNotice": "Тип \"ChartCardLoadOptions\" не экспортируется из публичной точки входа — импортировать его нельзя. Определение приведено для понимания структуры: опишите нужную форму по месту либо возьмите её из типа, который экспортирован.",
-      "sourceFile": "packages/ui-kit/src/utils/chartCardState/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/model/cardLoadState.ts"
     },
     "AreaSize": {
       "name": "AreaSize",
@@ -66860,7 +66866,7 @@
       "definition": "export type ChartCardLoadState = 'ready' | 'loading' | 'error';",
       "importPath": "@daisforge/ui",
       "importStatement": "import { ChartCardLoadState } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/utils/chartCardState/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/model/cardLoadState.ts"
     },
     "LinkButtonProps": {
       "name": "LinkButtonProps",

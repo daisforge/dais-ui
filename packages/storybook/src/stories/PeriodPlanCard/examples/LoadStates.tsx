@@ -2,7 +2,7 @@ import {
   PeriodPlanCard,
   type PeriodPlanCardProps,
 } from '@ui-kit/components/Charts/ChartCards/PeriodPlanCard';
-import type { ChartCardLoadState } from '@ui-kit/utils/chartCardState/types';
+import type { ChartCardLoadState } from '@ui-kit/components/Charts/model/cardLoadState';
 import { useCallback, useState } from 'react';
 
 export type LoadStatesExampleOptions = Pick<PeriodPlanCardProps, 'size'>;

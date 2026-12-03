@@ -2,6 +2,9 @@ import {
   type ChartCardAccent,
   chartCardAccents,
 } from '@ui-kit/components/Charts/constants/chartCardAccents';
+import { ChartCardArrow } from '@ui-kit/components/Charts/shared/ChartCardArrow';
+import { cardGlowPercent } from '@ui-kit/components/Charts/shared/styles/cardGlow';
+import { chartPointerFocus } from '@ui-kit/components/Charts/shared/styles/chartPointerFocus';
 import { br, s } from '@ui-kit/constants';
 import {
   dataBlue,
@@ -14,9 +17,6 @@ import {
   textPrimary,
   textSecondary,
 } from '@ui-kit/tokens';
-import { ChartCardArrow } from '@ui-kit/utils/chartCardArrow';
-import { cardGlowPercent } from '@ui-kit/utils/chartCardState/cardGlow';
-import { chartPointerFocus } from '@ui-kit/utils/styles/chartPointerFocus';
 import styled, { css } from 'styled-components';
 
 import type { TrendCardSize } from './types';

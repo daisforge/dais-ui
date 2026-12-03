@@ -4,7 +4,7 @@ import type {
   CartesianChartSeries,
   CartesianCurveOptions,
   CartesianCurveSeries,
-} from '@ui-kit/utils/cartesianChart/types';
+} from '@ui-kit/components/Charts/model/cartesian/types';
 
 /** Ряд столбцов в комбинированном графике. */
 export interface ComposedChartBarSeries extends CartesianChartSeries {

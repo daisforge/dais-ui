@@ -1,5 +1,5 @@
-import type { ChartCardPropsWithLoadState } from '@ui-kit/utils/chartCardState/types';
-import type { BaseCompositionCardProps } from '@ui-kit/utils/compositionChart/types';
+import type { ChartCardPropsWithLoadState } from '@ui-kit/components/Charts/model/cardLoadState';
+import type { BaseCompositionCardProps } from '@ui-kit/components/Charts/model/composition/types';
 
 /** Карточка состава целого с прямоугольниками, площадь которых пропорциональна долям. */
 export interface TreemapCardProps

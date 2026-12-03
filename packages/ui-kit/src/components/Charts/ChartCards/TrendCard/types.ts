@@ -1,11 +1,11 @@
 import type { ChartCardAccent } from '@ui-kit/components/Charts/constants/chartCardAccents';
-import type { ChartPeriodSelectProps } from '@ui-kit/shared/ui/ChartPeriodSelect';
-import type { ChartCardAction } from '@ui-kit/utils/chartCardArrow';
 import type {
   ChartCardLoadOptions,
   ChartCardPendingState,
   ChartCardPropsWithLoadState,
-} from '@ui-kit/utils/chartCardState/types';
+} from '@ui-kit/components/Charts/model/cardLoadState';
+import type { ChartCardAction } from '@ui-kit/components/Charts/shared/ChartCardArrow';
+import type { ChartPeriodSelectProps } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/types';
 
 /** Размеры карточки из галереи динамики. */
 export const trendCardSizes = ['s', 'm', 'l'] as const;

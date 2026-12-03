@@ -3,6 +3,7 @@ import {
   type ChartCardAccent,
   chartCardAccents,
 } from '@ui-kit/components/Charts/constants/chartCardAccents';
+import { cardGlowPercent } from '@ui-kit/components/Charts/shared/styles/cardGlow';
 import { BodyS, TextXS } from '@ui-kit/components/Typography';
 import { br, s } from '@ui-kit/constants';
 import {
@@ -15,7 +16,6 @@ import {
   textSecondary,
   textXS,
 } from '@ui-kit/tokens';
-import { cardGlowPercent } from '@ui-kit/utils/chartCardState/cardGlow';
 import styled, { css } from 'styled-components';
 
 import type { PeriodPlanSize } from './types';

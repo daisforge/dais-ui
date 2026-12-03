@@ -2,6 +2,16 @@ import {
   BarChart,
   type BarChartSeries,
 } from '@ui-kit/components/Charts/BaseCharts/BarChart';
+import { isChartCardPending } from '@ui-kit/components/Charts/model/isChartCardPending';
+import { ChartCardState } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
+import { ChartPeriodSelect } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/ChartPeriodSelect';
+import {
+  differenceUnit,
+  formatNumber,
+  formatSigned,
+  withNonBreakingSpaces,
+  withUnit,
+} from '@ui-kit/components/Charts/utils/numberFormat';
 import {
   BodyS,
   BodyXS,
@@ -11,29 +21,17 @@ import {
   TypographyWithAutoTooltip,
 } from '@ui-kit/components/Typography';
 import { IconArrowRight } from '@ui-kit/icons';
-import { ChartPeriodSelect } from '@ui-kit/shared/ui/ChartPeriodSelect';
 import { dataBlue, dataGray } from '@ui-kit/tokens';
-import {
-  ChartCardState,
-  isChartCardPending,
-} from '@ui-kit/utils/chartCardState/ChartCardState';
-import {
-  differenceUnit,
-  formatNumber,
-  formatSigned,
-  withNonBreakingSpaces,
-  withUnit,
-} from '@ui-kit/utils/chartNumberFormat';
 import { useEffect, useMemo, useState } from 'react';
 
 import { getActual, getCurrentIndex, getSelectedIndex } from './model';
-import { PeriodPlanCardSkeleton } from './PeriodPlanCardSkeleton';
 import * as Styled from './styled';
 import {
   initialPeriodPlanAppearance,
   type PeriodPlanCardInputProps,
   type PeriodPlanCardProps,
 } from './types';
+import { PeriodPlanCardSkeleton } from './ui/PeriodPlanCardSkeleton';
 
 const compactPeriodCount = 6;
 const series: BarChartSeries[] = [

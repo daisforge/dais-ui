@@ -1,6 +1,6 @@
 import { Button } from '@ui-kit/components/Button';
+import type { ChartCardLoadState } from '@ui-kit/components/Charts/model/cardLoadState';
 import { Select } from '@ui-kit/components/Select';
-import type { ChartCardLoadState } from '@ui-kit/utils/chartCardState/types';
 import { type ComponentType, useState } from 'react';
 
 const previews = [

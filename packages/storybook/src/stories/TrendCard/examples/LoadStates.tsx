@@ -2,7 +2,7 @@ import {
   TrendCard,
   type TrendCardProps,
 } from '@ui-kit/components/Charts/ChartCards/TrendCard';
-import type { ChartCardLoadState } from '@ui-kit/utils/chartCardState/types';
+import type { ChartCardLoadState } from '@ui-kit/components/Charts/model/cardLoadState';
 import { useCallback, useState } from 'react';
 
 export type LoadStatesExampleOptions = Pick<TrendCardProps, 'size'> & {

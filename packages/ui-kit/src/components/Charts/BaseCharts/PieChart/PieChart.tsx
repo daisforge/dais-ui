@@ -1,10 +1,10 @@
-import { textPrimary } from '@ui-kit/tokens';
+import { seriesColor } from '@ui-kit/components/Charts/constants/seriesPalette';
 import {
   ChartFrame,
   tooltipItemStyle,
-} from '@ui-kit/utils/baseChart/ChartFrame';
-import { seriesColor } from '@ui-kit/utils/baseChart/palette';
-import { formatNumber } from '@ui-kit/utils/chartNumberFormat';
+} from '@ui-kit/components/Charts/shared/ChartFrame/ChartFrame';
+import { formatNumber } from '@ui-kit/components/Charts/utils/numberFormat';
+import { textPrimary } from '@ui-kit/tokens';
 import { forwardRef, useMemo } from 'react';
 import {
   Legend,

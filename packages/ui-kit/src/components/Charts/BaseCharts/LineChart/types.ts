@@ -2,7 +2,7 @@ import type {
   CartesianChartOptions,
   CartesianCurveOptions,
   CartesianCurveSeries,
-} from '@ui-kit/utils/cartesianChart/types';
+} from '@ui-kit/components/Charts/model/cartesian/types';
 
 /** Описание ряда линейного графика. */
 export type LineChartSeries = CartesianCurveSeries;

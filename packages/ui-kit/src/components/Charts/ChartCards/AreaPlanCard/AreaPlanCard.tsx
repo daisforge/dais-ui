@@ -1,27 +1,29 @@
 import { Button } from '@ui-kit/components/Button';
-import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
-import { s } from '@ui-kit/constants';
-import { IconArrowRight } from '@ui-kit/icons';
-import { ChartPeriodSelect } from '@ui-kit/shared/ui/ChartPeriodSelect';
-import { dataBlue, dataGreen, dataRed, textPrimary } from '@ui-kit/tokens';
-import { cardGlowPercent } from '@ui-kit/utils/chartCardState/cardGlow';
+import { isChartCardPending } from '@ui-kit/components/Charts/model/isChartCardPending';
 import {
   CardSkeletonBlock,
   CardSkeletonHeading,
   CardSkeletonPlot,
   ChartCardState,
-  isChartCardPending,
-} from '@ui-kit/utils/chartCardState/ChartCardState';
+} from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
+import { ChartPeriodSelect } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/ChartPeriodSelect';
+import { cardGlowPercent } from '@ui-kit/components/Charts/shared/styles/cardGlow';
 import {
   differenceUnit,
-  formatNumber,
-  formatSigned,
   withUnit as withUnitText,
-} from '@ui-kit/utils/chartNumberFormat';
+} from '@ui-kit/components/Charts/utils/numberFormat';
+import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
+import { s } from '@ui-kit/constants';
+import { IconArrowRight } from '@ui-kit/icons';
+import { dataBlue, dataGreen, dataRed, textPrimary } from '@ui-kit/tokens';
 import { useMemo, useState } from 'react';
 
-import { AreaPlot, type AreaPlotProps } from './AreaPlot';
-import { buildGapRows, buildPaceRows } from './model';
+import { buildGapRows, buildPaceRows } from './model/plan';
+import {
+  type AreaReadout,
+  getGapReadout,
+  getPaceReadout,
+} from './model/readout';
 import { Card } from './styled';
 import {
   type AreaCardOptions,
@@ -31,15 +33,8 @@ import {
   type GapAreaCardProps,
   type PaceAreaCardProps,
 } from './types';
+import { AreaPlot, type AreaPlotProps } from './ui/AreaPlot';
 
-type Tone = 'positive' | 'negative' | 'accent';
-type Readout = {
-  value: string | null;
-  status: string;
-  detail?: string;
-  compactStatus?: string;
-  tone?: Tone;
-};
 type AreaPeriod = { month: number; fullLabel: string };
 type Plot = Pick<AreaPlotProps, 'data' | 'series' | 'deviation' | 'gap'>;
 
@@ -47,16 +42,6 @@ const chartHeight: Record<AreaSize, number> = { s: 132, m: 186, l: 322 };
 const text = textPrimary;
 const upColors = { positive: dataGreen, negative: dataRed };
 const downColors = { positive: dataRed, negative: dataGreen };
-
-function comparisonTone(
-  value: number,
-  formatted: string,
-  better: NonNullable<AreaCardOptions['better']>,
-): Tone {
-  if (formatted === '0' || formatted.startsWith('0,')) return 'accent';
-  const isAbove = value > 0;
-  return isAbove === (better === 'up') ? 'positive' : 'negative';
-}
 
 function AreaCard<Period extends AreaPeriod>({
   size,
@@ -84,7 +69,7 @@ function AreaCard<Period extends AreaPeriod>({
   rows: readonly Period[];
   plot: Plot | null;
   empty: string;
-  readout: (row: Period) => Readout;
+  readout: (row: Period) => AreaReadout;
 }) {
   const [pinnedMonth, setPinnedMonth] = useState<number>();
   const [hoveredMonth, setHoveredMonth] = useState<number>();
@@ -257,7 +242,6 @@ function PaceAreaCard({
   better = 'up',
   ...options
 }: PaceAreaCardProps) {
-  const percentUnit = data.unit.trim() === '%' ? data.unit : '';
   const rows = useMemo(() => buildPaceRows(data), [data]);
   const chartData = useMemo(
     () => rows.map(({ label, gap }) => ({ label, gap })),
@@ -284,56 +268,9 @@ function PaceAreaCard({
       rows={rows}
       plot={plot}
       empty="Нет данных для расчёта темпа"
-      readout={({ actual, cumulative, gap }) => {
-        if (cumulative === null) {
-          return {
-            value: null,
-            status: actual === null ? 'Нет факта' : 'Нет накопленного факта',
-            compactStatus: actual === null ? undefined : 'Нет накопления',
-            detail:
-              actual === null
-                ? undefined
-                : 'Факт за месяц есть, накопление недоступно',
-          };
-        }
-        if (gap === null) {
-          return {
-            value: null,
-            status: Number.isFinite(data.annualPlan)
-              ? 'Отклонение недоступно'
-              : 'Нет годового плана',
-            detail: `накоплено ${withUnitText(
-              formatNumber(cumulative, valueDigits),
-              data.unit,
-            )}`,
-          };
-        }
-        const value = wholeDeviation
-          ? formatSigned(Math.round(gap))
-          : formatSigned(gap, valueDigits);
-        const tone = comparisonTone(gap, value, better);
-        const status = {
-          accent: 'идём по\u00a0плану',
-          positive:
-            better === 'down' ? 'ниже планового темпа' : 'опережаем план',
-          negative:
-            better === 'down'
-              ? 'выше планового темпа'
-              : 'отстаём от\u00a0плана',
-        }[tone];
-        return {
-          value,
-          status,
-          tone,
-          detail: `накоплено ${withUnitText(
-            formatNumber(cumulative, valueDigits),
-            percentUnit,
-          )} из\u00a0${withUnitText(
-            formatNumber(data.annualPlan, valueDigits),
-            percentUnit,
-          )}`,
-        };
-      }}
+      readout={(row) =>
+        getPaceReadout(row, data, wholeDeviation, valueDigits, better)
+      }
     />
   );
 }
@@ -376,42 +313,7 @@ function GapAreaCard({
       rows={rows}
       plot={plot}
       empty={'Нет факта и\u00a0плана'}
-      readout={({ actual, plan, delta, percent }) => {
-        if (actual === null) {
-          const planDetail =
-            plan === null
-              ? undefined
-              : `план ${withUnitText(
-                  formatNumber(plan, valueDigits),
-                  data.unit,
-                )}`;
-          return {
-            value: null,
-            status: 'Нет факта',
-            compactStatus: planDetail,
-            detail: planDetail,
-          };
-        }
-        const value = formatNumber(actual, valueDigits);
-        if (delta === null)
-          return {
-            value,
-            status: plan === null ? 'Нет плана' : 'Разница недоступна',
-          };
-        const difference = formatSigned(delta, valueDigits);
-        const absolute = `${withUnitText(
-          difference,
-          differenceUnit(data.unit),
-        )} к\u00a0плану`;
-        const tone = comparisonTone(delta, difference, better);
-        if (percent === null) return { value, status: absolute, tone };
-        return {
-          value,
-          status: `${formatNumber(Math.round(percent) || 0)}% плана`,
-          detail: absolute,
-          tone,
-        };
-      }}
+      readout={(row) => getGapReadout(row, data.unit, valueDigits, better)}
     />
   );
 }

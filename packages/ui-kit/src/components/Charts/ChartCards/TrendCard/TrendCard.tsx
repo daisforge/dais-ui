@@ -1,17 +1,15 @@
-import {
-  ChartCardState,
-  isChartCardPending,
-} from '@ui-kit/utils/chartCardState/ChartCardState';
+import { isChartCardPending } from '@ui-kit/components/Charts/model/isChartCardPending';
+import { ChartCardState } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
 
-import { BaselineChangeCard } from './BaselineChangeCard';
-import { EndLabelsCard } from './EndLabelsCard';
-import { ForecastCard } from './ForecastCard';
 import { PairCard } from './pairStyled';
-import { RangeScaleCard } from './RangeScaleCard';
 import { Card } from './styled';
-import { TrendCardSkeleton } from './TrendCardSkeleton';
-import { TrendPairCard } from './TrendPairCard';
 import type { TrendCardInputProps } from './types';
+import { TrendCardSkeleton } from './ui/TrendCardSkeleton';
+import { BaselineChangeCard } from './variants/BaselineChangeCard';
+import { EndLabelsCard } from './variants/EndLabelsCard';
+import { ForecastCard } from './variants/ForecastCard';
+import { RangeScaleCard } from './variants/RangeScaleCard';
+import { TrendPairCard } from './variants/TrendPairCard';
 
 export function TrendCard(props: TrendCardInputProps) {
   if (isChartCardPending(props)) {

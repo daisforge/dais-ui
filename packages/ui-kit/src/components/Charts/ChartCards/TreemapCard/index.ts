@@ -4,4 +4,4 @@ export type { ChartCardAccent } from '@ui-kit/components/Charts/constants/chartC
 export type {
   CompositionCardData,
   CompositionCardItem,
-} from '@ui-kit/utils/compositionChart/types';
+} from '@ui-kit/components/Charts/model/composition/types';

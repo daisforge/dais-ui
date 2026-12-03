@@ -1,11 +1,11 @@
 import {
-  CartesianPlot,
-  motionProps,
-} from '@ui-kit/utils/cartesianChart/CartesianPlot';
-import {
   curveProps,
   useCartesianSeries,
-} from '@ui-kit/utils/cartesianChart/series';
+} from '@ui-kit/components/Charts/model/cartesian/series';
+import {
+  CartesianPlot,
+  motionProps,
+} from '@ui-kit/components/Charts/shared/CartesianPlot/CartesianPlot';
 import { forwardRef } from 'react';
 import {
   Area,

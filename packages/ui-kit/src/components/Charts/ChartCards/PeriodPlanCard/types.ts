@@ -3,7 +3,7 @@ import type { ChartCardAccent } from '@ui-kit/components/Charts/constants/chartC
 import type {
   ChartCardLoadOptions,
   ChartCardPropsWithLoadState,
-} from '@ui-kit/utils/chartCardState/types';
+} from '@ui-kit/components/Charts/model/cardLoadState';
 
 export interface PeriodPlanPeriod {
   /** Уникальный идентификатор периода. */

@@ -1,5 +1,5 @@
 import { TreemapCard } from '@ui-kit/components/Charts/ChartCards/TreemapCard';
-import type { ChartCardLoadState } from '@ui-kit/utils/chartCardState/types';
+import type { ChartCardLoadState } from '@ui-kit/components/Charts/model/cardLoadState';
 import { useCallback, useState } from 'react';
 
 export function LoadStatesExample({

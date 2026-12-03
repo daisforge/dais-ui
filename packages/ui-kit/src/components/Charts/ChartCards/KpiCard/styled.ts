@@ -1,3 +1,4 @@
+import { chartPointerFocus } from '@ui-kit/components/Charts/shared/styles/chartPointerFocus';
 import { br, s } from '@ui-kit/constants';
 import {
   bodyM,
@@ -12,7 +13,6 @@ import {
   textSecondary,
   textXS,
 } from '@ui-kit/tokens';
-import { chartPointerFocus } from '@ui-kit/utils/styles/chartPointerFocus';
 import styled, { css } from 'styled-components';
 
 export const colorMix = (color: string, percent: number) =>

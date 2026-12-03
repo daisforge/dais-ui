@@ -2,7 +2,7 @@ import {
   DonutCard,
   type DonutCardProps,
 } from '@ui-kit/components/Charts/ChartCards/DonutCard';
-import type { ChartCardLoadState } from '@ui-kit/utils/chartCardState/types';
+import type { ChartCardLoadState } from '@ui-kit/components/Charts/model/cardLoadState';
 import { useCallback, useState } from 'react';
 
 export type LoadStatesExampleOptions = Pick<DonutCardProps, 'size' | 'layout'>;

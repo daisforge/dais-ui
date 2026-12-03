@@ -1,3 +1,4 @@
+import { chartPointerFocus } from '@ui-kit/components/Charts/shared/styles/chartPointerFocus';
 import { TooltipBeta } from '@ui-kit/components/TooltipBeta';
 import { br, s } from '@ui-kit/constants';
 import {
@@ -8,7 +9,6 @@ import {
   textXSMedium,
 } from '@ui-kit/tokens';
 import { visuallyHiddenCss } from '@ui-kit/utils';
-import { chartPointerFocus } from '@ui-kit/utils/styles/chartPointerFocus';
 import { Rectangle } from 'recharts';
 import styled, { css, keyframes } from 'styled-components';
 

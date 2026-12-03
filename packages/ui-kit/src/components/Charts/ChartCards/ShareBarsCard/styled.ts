@@ -1,7 +1,10 @@
+import {
+  ellipsis,
+  partButton,
+} from '@ui-kit/components/Charts/shared/CompositionCard/styled';
+import { wideCompositionPlotWidth } from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
 import { br, s } from '@ui-kit/constants';
 import { textAccent, textPrimary, textSecondary, textXS } from '@ui-kit/tokens';
-import { ellipsis, partButton } from '@ui-kit/utils/compositionChart/styled';
-import { wideCompositionPlotWidth } from '@ui-kit/utils/compositionChart/summaryStyled';
 import { Rectangle } from 'recharts';
 import styled from 'styled-components';
 

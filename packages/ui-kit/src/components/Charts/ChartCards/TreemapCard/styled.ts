@@ -1,12 +1,12 @@
-import { br, s } from '@ui-kit/constants';
-import { onLightTextPrimary, textPrimary } from '@ui-kit/tokens';
-import { CardSkeletonBlock } from '@ui-kit/utils/chartCardState/ChartCardState';
+import { CardSkeletonBlock } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
 import {
   chartBodyHeight,
   ellipsis,
   partButton,
-} from '@ui-kit/utils/compositionChart/styled';
-import { wideCompositionPlotWidth } from '@ui-kit/utils/compositionChart/summaryStyled';
+} from '@ui-kit/components/Charts/shared/CompositionCard/styled';
+import { wideCompositionPlotWidth } from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
+import { br, s } from '@ui-kit/constants';
+import { onLightTextPrimary, textPrimary } from '@ui-kit/tokens';
 import styled, { css } from 'styled-components';
 
 export const Plot = styled.div`

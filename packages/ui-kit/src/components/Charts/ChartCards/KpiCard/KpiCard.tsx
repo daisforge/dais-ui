@@ -1,5 +1,13 @@
 import { chartCardAccents as accents } from '@ui-kit/components/Charts/constants/chartCardAccents';
-import { ChartPeriodSelect } from '@ui-kit/shared/ui/ChartPeriodSelect';
+import { isChartCardPending } from '@ui-kit/components/Charts/model/isChartCardPending';
+import { ChartCardState } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
+import { ChartPeriodSelect } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/ChartPeriodSelect';
+import { cardGlowPercent } from '@ui-kit/components/Charts/shared/styles/cardGlow';
+import {
+  differenceUnit,
+  relativeChange,
+  withUnit,
+} from '@ui-kit/components/Charts/utils/numberFormat';
 import {
   surfaceSolidCard,
   surfaceTransparentSecondary,
@@ -10,16 +18,6 @@ import {
   textTertiary,
   textWarning,
 } from '@ui-kit/tokens';
-import { cardGlowPercent } from '@ui-kit/utils/chartCardState/cardGlow';
-import {
-  ChartCardState,
-  isChartCardPending,
-} from '@ui-kit/utils/chartCardState/ChartCardState';
-import {
-  differenceUnit,
-  relativeChange,
-  withUnit,
-} from '@ui-kit/utils/chartNumberFormat';
 import {
   forwardRef,
   type NamedExoticComponent,
@@ -29,19 +27,6 @@ import {
   useState,
 } from 'react';
 
-import {
-  CompareBars,
-  DotColumns,
-  DotProgress,
-  MiniSpark,
-  TrendArea,
-  TrendBar,
-} from './charts';
-import {
-  formatKpiDifference as signed,
-  formatKpiNumber as format,
-} from './format';
-import { KpiCardSkeleton } from './KpiCardSkeleton';
 import { resolveKpiLayout } from './layout';
 import {
   ArrowIcon,
@@ -69,6 +54,19 @@ import {
   ValueRow,
 } from './styled';
 import type { KpiCardInputProps, KpiCardProps } from './types';
+import { KpiCardSkeleton } from './ui/KpiCardSkeleton';
+import {
+  CompareBars,
+  DotColumns,
+  DotProgress,
+  MiniSpark,
+  TrendArea,
+  TrendBar,
+} from './ui/KpiIndicators';
+import {
+  formatKpiDifference as signed,
+  formatKpiNumber as format,
+} from './utils/format';
 
 const tone = {
   positive: textPositive,

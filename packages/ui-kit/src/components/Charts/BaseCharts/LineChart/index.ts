@@ -8,4 +8,4 @@ export type {
   CartesianChartSize,
   CartesianCurveOptions,
   CartesianCurveSeries,
-} from '@ui-kit/utils/cartesianChart/types';
+} from '@ui-kit/components/Charts/model/cartesian/types';

@@ -1,4 +1,24 @@
 import {
+  formatShare,
+  mutedPartColor,
+  partLabel,
+  prepareParts,
+} from '@ui-kit/components/Charts/model/composition/parts';
+import { isChartCardPending } from '@ui-kit/components/Charts/model/isChartCardPending';
+import {
+  CompositionCardFrame,
+  CompositionCardStateFrame,
+  partInteractions,
+} from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardFrame';
+import {
+  CompositionArrow,
+  compositionWidths,
+  Empty,
+  PartDot,
+} from '@ui-kit/components/Charts/shared/CompositionCard/styled';
+import { useCompositionSelection } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionSelection';
+import { formatNumber } from '@ui-kit/components/Charts/utils/numberFormat';
+import {
   dataArctic,
   dataArcticMinor,
   dataBlue,
@@ -24,26 +44,6 @@ import {
   dataYellowDark,
   dataYellowMinor,
 } from '@ui-kit/tokens';
-import { isChartCardPending } from '@ui-kit/utils/chartCardState/ChartCardState';
-import { formatNumber } from '@ui-kit/utils/chartNumberFormat';
-import {
-  CompositionCardFrame,
-  CompositionCardStateFrame,
-  partInteractions,
-} from '@ui-kit/utils/compositionChart/CompositionCardFrame';
-import {
-  formatShare,
-  mutedPartColor,
-  partLabel,
-  prepareParts,
-} from '@ui-kit/utils/compositionChart/model';
-import {
-  CompositionArrow,
-  compositionWidths,
-  Empty,
-  PartDot,
-} from '@ui-kit/utils/compositionChart/styled';
-import { useCompositionSelection } from '@ui-kit/utils/compositionChart/useCompositionSelection';
 import {
   forwardRef,
   type NamedExoticComponent,
@@ -54,10 +54,7 @@ import {
 import type { PieLabelRenderProps } from 'recharts';
 
 import { cls } from './classNames';
-import { DonutCardSkeleton } from './DonutCardSkeleton';
 import { resolveDonutLayout } from './layout';
-import { Ring } from './Ring';
-import { RingReadout } from './RingReadout';
 import {
   Bubble,
   Caption,
@@ -74,8 +71,11 @@ import {
   Sum,
   Value,
 } from './styled';
-import { useTextWidth } from './textWidth';
 import type { DonutCardInputProps, DonutCardProps } from './types';
+import { DonutCardSkeleton } from './ui/DonutCardSkeleton';
+import { Ring } from './ui/Ring';
+import { RingReadout } from './ui/RingReadout';
+import { useTextWidth } from './utils/textWidth';
 
 const palette = [
   dataBlue,

@@ -1,3 +1,7 @@
+import {
+  ellipsis,
+  partButton,
+} from '@ui-kit/components/Charts/shared/CompositionCard/styled';
 import { br, s } from '@ui-kit/constants';
 import {
   inverseTextPrimary,
@@ -8,7 +12,6 @@ import {
   textSecondary,
   textXS,
 } from '@ui-kit/tokens';
-import { ellipsis, partButton } from '@ui-kit/utils/compositionChart/styled';
 import { visuallyHiddenCss } from '@ui-kit/utils/styles/visuallyHidden';
 import { Sector } from 'recharts';
 import styled, { css } from 'styled-components';

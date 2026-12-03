@@ -1,32 +1,22 @@
-import { s } from '@ui-kit/constants';
-import { dataArctic, dataBlue, dataOrchid, dataYellow } from '@ui-kit/tokens';
-import {
-  CardSkeletonBlock,
-  isChartCardPending,
-} from '@ui-kit/utils/chartCardState/ChartCardState';
-import {
-  differenceUnit,
-  formatNumber,
-  formatSigned,
-  withUnit,
-} from '@ui-kit/utils/chartNumberFormat';
-import {
-  CompositionCardFrame,
-  CompositionCardStateFrame,
-  partInteractions,
-} from '@ui-kit/utils/compositionChart/CompositionCardFrame';
 import {
   formatShare,
   mutedPartColor,
   partLabel,
   prepareParts,
   visibleParts,
-} from '@ui-kit/utils/compositionChart/model';
+} from '@ui-kit/components/Charts/model/composition/parts';
+import { isChartCardPending } from '@ui-kit/components/Charts/model/isChartCardPending';
+import { CardSkeletonBlock } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
+import {
+  CompositionCardFrame,
+  CompositionCardStateFrame,
+  partInteractions,
+} from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardFrame';
 import {
   chartBodyHeight,
   CompositionArrow,
   Empty,
-} from '@ui-kit/utils/compositionChart/styled';
+} from '@ui-kit/components/Charts/shared/CompositionCard/styled';
 import {
   Caption,
   Columns,
@@ -34,8 +24,16 @@ import {
   Totals,
   Value,
   wideCompositionPlotWidth,
-} from '@ui-kit/utils/compositionChart/summaryStyled';
-import { useCompositionSelection } from '@ui-kit/utils/compositionChart/useCompositionSelection';
+} from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
+import { useCompositionSelection } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionSelection';
+import {
+  differenceUnit,
+  formatNumber,
+  formatSigned,
+  withUnit,
+} from '@ui-kit/components/Charts/utils/numberFormat';
+import { s } from '@ui-kit/constants';
+import { dataArctic, dataBlue, dataOrchid, dataYellow } from '@ui-kit/tokens';
 import {
   forwardRef,
   type NamedExoticComponent,
