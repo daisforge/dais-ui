@@ -85,19 +85,16 @@ export const mergeSameCloselyLocatedCols = <
       return;
     }
 
-    let nextIsSame = true;
     const nextColInd = ind + 1;
-    while (nextIsSame) {
+    while (true) {
       const col = arr[ind] as typeof _;
       const nextCol = arr[nextColInd];
       const isSame = col.key === nextCol?.key;
 
       if (nextColInd > arr.length - 1) {
-        nextIsSame = false;
         return;
       }
       if (!isSame) {
-        nextIsSame = false;
         return;
       }
 

@@ -74,7 +74,7 @@ export const getChipsArray = <
         let optionsAll: {
           value: string | number;
           text: string | number;
-        }[] = [];
+        }[];
 
         if (optionsType === 'constant') {
           optionsAll = curr.filtering.selectOptions.options ?? [];
