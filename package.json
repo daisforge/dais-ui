@@ -6,7 +6,7 @@
   "scripts": {
     "inst": "rm -rf node_modules && npm cache clean --force && npm i --ignore-scripts --verbose",
     "ci": "rm -rf node_modules && npm cache clean --force && npm ci --ignore-scripts --verbose",
-    "lint": "nx run-many --target=lint --debug --verbose",
+    "lint": "nx run-many --target=lint --verbose",
     "fix:lint": "nx run-many --target=lint --fix --verbose",
     "format:md": "prettier --write \"**/*.md\"",
     "format:md:check": "prettier --check \"**/*.md\"",
