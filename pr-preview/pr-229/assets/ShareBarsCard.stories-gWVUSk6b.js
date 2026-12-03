@@ -1,0 +1,104 @@
+import{r as h,b as n}from"./react-UEdzNlUe.js";import{s as y}from"./storySourceDoc-DI6d-aYW.js";import{S as i}from"./ShareBarsCard-OMZUihB7.js";import{L as R,p as F}from"./LoadStatePreviews-Bvgrc_ya.js";import{s as q}from"./showTemplateAction-Blx6AnqX.js";import{a as G,e as M,u as $,c as p}from"./compositionData-UNeh6XU3.js";import{C as E}from"./CompositionShowcase-BsUUyTMP.js";import{c as I,a as _}from"./compositionSource-BhEj4unj.js";import"./Switch-iwJiQNeE.js";import"./Table-jQ9G6fra.js";function S({initialLoadState:e="loading",size:a="m"}){const[s,r]=h.useState(e),o=h.useCallback(async()=>{r("loading"),await new Promise(t=>{window.setTimeout(t,1200)}),r("ready")},[]);return s!=="ready"?n.jsxDEV(i,{size:a,loadState:s,onRetry:o},void 0,!1,{fileName:"/home/runner/work/dais-ui/dais-ui/packages/storybook/src/stories/ShareBarsCard/examples/LoadStates.tsx",lineNumber:29,columnNumber:12},this):n.jsxDEV(i,{size:a,data:{title:"Заказы по регионам",unit:"шт.",items:[{id:"central",name:"Центр",value:64},{id:"north-west",name:"Северо-Запад",value:58},{id:"south",name:"Юг",value:42}]}},void 0,!1,{fileName:"/home/runner/work/dais-ui/dais-ui/packages/storybook/src/stories/ShareBarsCard/examples/LoadStates.tsx",lineNumber:33,columnNumber:5},this)}try{S.displayName="LoadStatesExample",S.__docgenInfo={description:"",displayName:"LoadStatesExample",props:{size:{defaultValue:{value:"m"},description:"",name:"size",required:!1,type:{name:"ShareBarsCardProps"}},initialLoadState:{defaultValue:{value:"loading"},description:"",name:"initialLoadState",required:!1,type:{name:"ChartCardLoadState"}}}}}catch{}const H=`import {
+  type ChartCardLoadState,
+  ShareBarsCard,
+  type ShareBarsCardProps,
+} from '@daisforge/ui';
+import { useCallback, useState } from 'react';
+
+export type LoadStatesExampleOptions = Pick<ShareBarsCardProps, 'size'>;
+
+export function LoadStatesExample({
+  initialLoadState = 'loading',
+  size = 'm',
+}: Partial<LoadStatesExampleOptions> & {
+  initialLoadState?: ChartCardLoadState;
+}) {
+  const [loadState, setLoadState] =
+    useState<ChartCardLoadState>(initialLoadState);
+
+  const retry = useCallback(async () => {
+    setLoadState('loading');
+    // Имитируем задержку запроса с успешным ответом.
+    await new Promise<void>((resolve) => {
+      window.setTimeout(resolve, 1200);
+    });
+    setLoadState('ready');
+  }, []);
+
+  if (loadState !== 'ready') {
+    return <ShareBarsCard size={size} loadState={loadState} onRetry={retry} />;
+  }
+
+  return (
+    <ShareBarsCard
+      size={size}
+      data={{
+        title: 'Заказы по регионам',
+        unit: 'шт.',
+        items: [
+          { id: 'central', name: 'Центр', value: 64 },
+          { id: 'north-west', name: 'Северо-Запад', value: 58 },
+          { id: 'south', name: 'Юг', value: 42 },
+        ],
+      }}
+    />
+  );
+}
+`;function D({scenario:e="expenses",periodSelect:a=!0,pinFirst:s,size:r,digits:o,valueDigits:t,maxParts:m,cardRadius:V,accent:A,cardGlow:O}){return{scenario:e,periodSelect:a,props:{size:r,digits:o,valueDigits:t,maxParts:m,cardRadius:V,accent:A,cardGlow:O,initialSelection:s?"first":void 0}}}function J(e){const{scenario:a,periodSelect:s,props:r}=D(e),{data:o,periodLabel:t,headerSelect:m}=$(p[a],s);return n.jsxDEV(i,{...r,data:{...o,period:t},periodLabel:t,headerSelect:m,action:{label:"Подробнее",onClick:q}},`${a}:${r.initialSelection??""}`,!1,{fileName:"/home/runner/work/dais-ui/dais-ui/packages/storybook/src/stories/ShareBarsCard/ShareBarsCard.stories.tsx",lineNumber:79,columnNumber:5},this)}const j=[{label:"S — 250 × 250 px",versions:p.expenses,props:{size:"s"}},{label:"M — 510 × 250 px",versions:p.expenses,props:{size:"m"}}],T=[{label:"Начальный выбор первой категории",versions:p.expenses,props:{size:"s",initialSelection:"first",maxParts:4}},{label:"Сравнение с предыдущим периодом",versions:p.support,props:{size:"m",digits:1}},{label:"Пустой набор данных",versions:[{id:"2026-12",label:"Декабрь",data:{title:"Обращения",unit:"шт.",items:[]}}],props:{size:"s"}}],K={title:"Графики/Аналитические шаблоны/Состав целого/Полосы долей (ShareBarsCard)",component:i,tags:["!autodocs"],parameters:{controls:{disable:!0}}},C={...G,pinFirst:{name:"Закрепить первую категорию",control:"boolean",description:'Показывает initialSelection="first" при первом рендере.'}},d={name:"Песочница",args:{data:M,scenario:"expenses",periodSelect:!0,pinFirst:!1,size:"s",digits:0,maxParts:5,cardRadius:20,cardGlow:.35},argTypes:C,parameters:{controls:{disable:!1,include:Object.values(C).map(({name:e})=>e)},docs:{source:{type:"dynamic",transform:(e,{args:a})=>{const{scenario:s,periodSelect:r,props:o}=D(a);return I("ShareBarsCard",s,r,o)}}}},render:J},Q=_("ShareBarsCard",j),u={name:"Размеры",...y({code:Q}),render:()=>n.jsxDEV(E,{card:i,examples:j,totalPeriod:!0},void 0,!1,{fileName:"/home/runner/work/dais-ui/dais-ui/packages/storybook/src/stories/ShareBarsCard/ShareBarsCard.stories.tsx",lineNumber:195,columnNumber:5},void 0)},U=_("ShareBarsCard",T),c={name:"Варианты",...y({code:U}),render:()=>n.jsxDEV(E,{card:i,examples:T,totalPeriod:!0},void 0,!1,{fileName:"/home/runner/work/dais-ui/dais-ui/packages/storybook/src/stories/ShareBarsCard/ShareBarsCard.stories.tsx",lineNumber:205,columnNumber:5},void 0)},l={name:"Загрузка и ошибка",...y({code:H,type:"code"}),render:()=>n.jsxDEV(R,{example:S,controls:[F(["m","s"])]},void 0,!1,{fileName:"/home/runner/work/dais-ui/dais-ui/packages/storybook/src/stories/ShareBarsCard/ShareBarsCard.stories.tsx",lineNumber:213,columnNumber:5},void 0)};var f,g,x;d.parameters={...d.parameters,docs:{...(f=d.parameters)==null?void 0:f.docs,source:{originalSource:`{
+  name: 'Песочница',
+  args: {
+    data: expenses,
+    scenario: 'expenses',
+    periodSelect: true,
+    pinFirst: false,
+    size: 's',
+    digits: 0,
+    maxParts: 5,
+    cardRadius: 20,
+    cardGlow: 0.35
+  },
+  argTypes: playgroundArgTypes,
+  parameters: {
+    controls: {
+      disable: false,
+      include: Object.values(playgroundArgTypes).map(({
+        name
+      }) => name)
+    },
+    docs: {
+      source: {
+        type: 'dynamic',
+        transform: (_source: string, {
+          args
+        }: StoryContext<StoryArgs>) => {
+          const {
+            scenario,
+            periodSelect,
+            props
+          } = getPlaygroundProps(args);
+          return compositionPlaygroundSource('ShareBarsCard', scenario, periodSelect, props);
+        }
+      }
+    }
+  },
+  render: ShareBarsPlayground
+}`,...(x=(g=d.parameters)==null?void 0:g.docs)==null?void 0:x.source}}};var b,v,B;u.parameters={...u.parameters,docs:{...(b=u.parameters)==null?void 0:b.docs,source:{originalSource:`{
+  name: 'Размеры',
+  ...storySourceDoc({
+    code: sizesCode
+  }),
+  render: () => <CompositionShowcase card={ShareBarsCard} examples={sizes} totalPeriod />
+}`,...(B=(v=u.parameters)==null?void 0:v.docs)==null?void 0:B.source}}};var L,P,w;c.parameters={...c.parameters,docs:{...(L=c.parameters)==null?void 0:L.docs,source:{originalSource:`{
+  name: 'Варианты',
+  ...storySourceDoc({
+    code: variantsCode
+  }),
+  render: () => <CompositionShowcase card={ShareBarsCard} examples={variants} totalPeriod />
+}`,...(w=(P=c.parameters)==null?void 0:P.docs)==null?void 0:w.source}}};var k,z,N;l.parameters={...l.parameters,docs:{...(k=l.parameters)==null?void 0:k.docs,source:{originalSource:`{
+  name: 'Загрузка и ошибка',
+  ...storySourceDoc({
+    code: loadStatesCode,
+    type: 'code'
+  }),
+  render: () => <LoadStatePreviews<LoadStatesExampleOptions> example={LoadStatesExample} controls={[previewSizes(['m', 's'])]} />
+}`,...(N=(z=l.parameters)==null?void 0:z.docs)==null?void 0:N.source}}};const W=["Playground","Sizes","Variants","LoadStates"],de=Object.freeze(Object.defineProperty({__proto__:null,LoadStates:l,Playground:d,Sizes:u,Variants:c,__namedExportsOrder:W,default:K},Symbol.toStringTag,{value:"Module"}));export{d as P,de as S};
