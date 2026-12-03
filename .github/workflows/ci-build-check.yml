@@ -28,13 +28,14 @@ jobs:
       - name: Prepare MCP for lint and typecheck
         run: npm run mcp:ci
 
-      - name: Lint
-        run: npm run lint
-
       # Файлы *.string.json, на которые опирается Storybook, в .gitignore.
-      # Без генерации storybook:typecheck падает (так же в Dockerfile.screenshots)
+      # Без генерации падают storybook:lint (import-x/no-unresolved) и
+      # storybook:typecheck (так же в Dockerfile.screenshots)
       - name: Generate Storybook docs utils
         run: npm run generate-storybook-docs-utils
+
+      - name: Lint
+        run: npm run lint
 
       # tsc по nx-проектам: ui-kit (код и тесты), storybook, mcp-server.
       # Цели идут параллельно, ~1,5 мин. До этого шага типы проверял только
