@@ -210,6 +210,13 @@ const config: StorybookConfig = {
       // резолвятся по неверным абсолютным путям и 404-ятся.
       return mergeConfig(config, {
         base: process.env.STORYBOOK_BASE_PATH || '/',
+        build: {
+          // Lightning CSS (минификатор Vite 8 по умолчанию) сводит
+          // translate3d(0, 0, 0) скроллера glide-data-grid к 2D translate(0, 0),
+          // и скроллер таблиц теряет свой GPU-слой. esbuild пишет translateZ(0)
+          // и слой сохраняет, как сборка на Vite 5.
+          cssMinify: 'esbuild',
+        },
       } as typeof config);
     }
     return mergeConfig(config, {
