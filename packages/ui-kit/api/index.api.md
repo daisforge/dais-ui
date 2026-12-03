@@ -353,11 +353,7 @@ import { DrawerHeaderProps } from '@salutejs/sdds-finai';
 import { DrawerProps } from '@salutejs/sdds-finai';
 import { Dropdown } from '@salutejs/sdds-finai';
 import { DropdownItemOption } from '@salutejs/sdds-finai';
-import { DropdownItemOption as DropdownItemOption_3 } from '@salutejs/plasma-new-hope';
-import { DropdownPlacement } from '@salutejs/plasma-new-hope/types/components/Dropdown/Dropdown.types.js';
 import { DropdownProps as DropdownProps_2 } from '@salutejs/sdds-finai';
-import { DropdownProps as DropdownProps_3 } from '@salutejs/plasma-new-hope';
-import { DropdownTrigger } from '@salutejs/plasma-new-hope/types/components/Dropdown/Dropdown.types.js';
 import { Dropzone } from '@salutejs/sdds-finai';
 import { DsplL } from '@salutejs/sdds-finai';
 import { dsplL } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -850,7 +846,6 @@ import { inverseTextWarningHover } from '@sddsjs/sdds_finai/theme/tokens/index.j
 import { inverseTextWarningMinor } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseTextWarningMinorActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseTextWarningMinorHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { ItemOption } from '@salutejs/plasma-new-hope';
 import { JSX as JSX_2 } from 'react/jsx-runtime';
 import { Key as Key_2 } from 'react';
 import { KeyboardEventHandler } from 'react';
@@ -2357,59 +2352,7 @@ export const AnalyticalWidget: {
     (input: AnalyticalWidgetProps): JSX_2.Element;
     Header: (input: AnalyticalWidgetHeaderProps) => JSX_2.Element;
     FilterIconButton: (input: IconButtonFilterProps) => JSX_2.Element;
-    DotsIconButton: ForwardRefExoticComponent<Omit<ButtonHTMLAttributes<HTMLButtonElement> & {
-    as?: keyof JSX.IntrinsicElements | React.ComponentType<unknown> | undefined;
-    forwardedAs?: keyof JSX.IntrinsicElements | React.ComponentType<unknown> | undefined;
-    } & {
-    children?: React.ReactNode;
-    disabled?: boolean;
-    isLoading?: boolean;
-    loader?: React.ReactNode;
-    position?: "top" | "bottom" | "center" | "center-left" | "center-right" | "top-left" | "top-right" | "bottom-left" | "bottom-right";
-    } & {
-    view?: "secondary" | "accent" | "info" | "negative" | "warning" | "positive" | "default";
-    size?: "s" | "m" | "l" | "xs";
-    } & RefAttributes<HTMLButtonElement>, "children" | "ref"> & {
-    dropdownProps?: ComponentProps<(<T extends DropdownItemOption_3>(props: Omit<DropdownProps_3<T>, "size" | "view"> & Pick<PropsType<    {
-    size: {
-    m: PolymorphicClassName;
-    s: PolymorphicClassName;
-    xs: PolymorphicClassName;
-    };
-    view: {
-    default: PolymorphicClassName;
-    };
-    }> & {
-    items: ItemOption[];
-    trigger?: DropdownTrigger;
-    placement?: DropdownPlacement;
-    children?: React.ReactNode;
-    variant?: "normal" | "tight";
-    zIndex?: React.CSSProperties["zIndex"];
-    listMaxHeight?: React.CSSProperties["height"];
-    listWidth?: React.CSSProperties["width"];
-    portal?: string | React.RefObject<HTMLElement | null>;
-    renderItem?: ((item: ItemOption) => React.ReactNode) | undefined;
-    beforeList?: React.ReactNode;
-    afterList?: React.ReactNode;
-    onToggle?: (isOpen: boolean, event?: React.SyntheticEvent | Event) => void;
-    alwaysOpened?: boolean;
-    onHover?: ((index: number, item: ItemOption) => void) | undefined;
-    onItemSelect?: ((item: ItemOption, event: React.SyntheticEvent) => void) | undefined;
-    openByRightClick?: boolean;
-    offset?: [number, number];
-    closeOnSelect?: boolean;
-    closeOnOverlayClick?: boolean;
-    itemRole?: string;
-    disabled?: boolean;
-    size?: string;
-    view?: string;
-    } & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement>, "size" | "view"> & React.RefAttributes<HTMLButtonElement>) => React.ReactElement | null)>;
-    iconSize?: ComponentProps<Icon>["size"];
-    iconOrientation?: "horizontal" | "vertical";
-    absolute?: boolean;
-    absoluteOffset?: number;
-    } & RefAttributes<HTMLButtonElement>>;
+    DotsIconButton: ForwardRefExoticComponent<AnalyticalWidgetIconButtonDotsProps & RefAttributes<HTMLButtonElement>>;
     Chips: (input: AnalyticalWidgetChipsGroupProps) => JSX_2.Element;
 };
 
@@ -2467,6 +2410,18 @@ interface AnalyticalWidgetHeaderProps {
     title?: ReactNode;
     titleLinkProps?: Omit<LinkCompProps, 'ref'>;
     titleTooltipProps?: Omit<TooltipProps, 'text' | 'target'>;
+}
+
+// @public (undocumented)
+interface AnalyticalWidgetIconButtonDotsProps extends Omit<EmbeddedButtonBetaCompProps, 'children' | 'ref'> {
+    absolute?: boolean;
+    absoluteOffset?: number;
+    // (undocumented)
+    dropdownProps?: ComponentProps<typeof Dropdown>;
+    // (undocumented)
+    iconOrientation?: 'horizontal' | 'vertical';
+    // (undocumented)
+    iconSize?: ComponentProps<typeof Icon>['size'];
 }
 
 // @public (undocumented)
@@ -5195,10 +5150,10 @@ type DropdownItemOption_2 = {
 };
 
 // @public (undocumented)
-type DropdownItemOption_4 = {
+type DropdownItemOption_3 = {
     value: string | number;
     label: string;
-    items?: Array<DropdownItemOption_4>;
+    items?: Array<DropdownItemOption_3>;
     disabled?: boolean;
     contentLeft?: ReactNode;
     contentRight?: ReactNode;
@@ -6648,50 +6603,7 @@ $css?: CSSObject | TemplateStringsArray;
 }, string | number>;
 
 // @public (undocumented)
-export const FiltersActionsTabs: StyledComponent<(props: (PropsType<    {
-view: {
-clear: PolymorphicClassName;
-filled: PolymorphicClassName;
-divider: PolymorphicClassName;
-};
-size: {
-xs: PolymorphicClassName;
-s: PolymorphicClassName;
-m: PolymorphicClassName;
-l: PolymorphicClassName;
-h6: PolymorphicClassName;
-h5: PolymorphicClassName;
-h4: PolymorphicClassName;
-h3: PolymorphicClassName;
-h2: PolymorphicClassName;
-h1: PolymorphicClassName;
-};
-stretch: {
-true: PolymorphicClassName;
-};
-disabled: {
-true: PolymorphicClassName;
-};
-pilled: {
-true: PolymorphicClassName;
-};
-}> & ((BaseTabsProps & CustomHorizontalTabsProps & RefAttributes<HTMLDivElement>) | (BaseTabsProps & CustomHeaderTabsProps & RefAttributes<HTMLDivElement>))) | (PropsType<    {
-view: {
-divider: PolymorphicClassName;
-};
-size: {
-xs: PolymorphicClassName;
-s: PolymorphicClassName;
-m: PolymorphicClassName;
-l: PolymorphicClassName;
-};
-stretch: {
-true: PolymorphicClassName;
-};
-disabled: {
-true: PolymorphicClassName;
-};
-}> & BaseTabsProps & CustomVerticalTabsProps & RefAttributes<HTMLDivElement>)) => JSX.Element, DefaultTheme, ({} & (Partial<(Omit<PropsType<    {
+export const FiltersActionsTabs: StyledComponent<(props: Parameters<typeof Tabs>[0]) => ReactElement, DefaultTheme, ({} & (Partial<(Omit<PropsType<    {
 view: {
 clear: PolymorphicClassName;
 filled: PolymorphicClassName;
@@ -12720,8 +12632,8 @@ export const rowIColumnStyles: FlattenSimpleInterpolation;
 type RowIdTypeInstance = string | number;
 
 // @public (undocumented)
-export type RowInstrumentsDropdownItemOption = Prettify<DropdownItemOption_4 & {
-    onItemSelect?: (item: DropdownItemOption_4, event: SyntheticEvent) => void;
+export type RowInstrumentsDropdownItemOption = Prettify<DropdownItemOption_3 & {
+    onItemSelect?: (item: DropdownItemOption_3, event: SyntheticEvent) => void;
 }>;
 
 // @public (undocumented)
@@ -12731,8 +12643,8 @@ export type RowInstrumentsType<RowType extends ObjectForExtending> = (rowProps: 
     onRowChange: (r: RowType) => void;
     additional: HeaderContextValueTypeInstance_2<RowType>;
 }) => {
-    items: (DropdownItemOption_4 & {
-        onItemSelect?: (item: DropdownItemOption_4, event: SyntheticEvent) => void;
+    items: (DropdownItemOption_3 & {
+        onItemSelect?: (item: DropdownItemOption_3, event: SyntheticEvent) => void;
     })[];
     dropdownProps?: Partial<DropdownProps> & {
         useItemContentAsButtonContent?: boolean;
@@ -12881,9 +12793,9 @@ type RowsGrouping_2<RowType extends ObjectForExtending> = {
                 hidden: string[];
             };
         }) => number;
-        defaultCustomItems?: DropdownItemOption_4[];
+        defaultCustomItems?: DropdownItemOption_3[];
         onItemSelect?: (props: {
-            item: DropdownItemOption_4;
+            item: DropdownItemOption_3;
             setGroupedCols: React.Dispatch<React.SetStateAction<string[]>>;
             columns: {
                 visible: string[];
@@ -13767,7 +13679,7 @@ export type StoriesMode = 'light' | 'dark';
 export type StoriesObjectFit = 'cover' | 'contain' | 'fill' | 'none' | 'scale-down';
 
 // @public (undocumented)
-export const StoriesPreview: (props: StoriesPreviewInternalProps) => JSX.Element;
+export const StoriesPreview: (props: StoriesPreviewInternalProps) => ReactElement;
 
 // @public (undocumented)
 interface StoriesPreviewInternalProps extends StoriesPreviewProps {
@@ -16949,10 +16861,10 @@ type TypographyVariant = keyof typeof typographyComponents;
 export const TypographyWithAutoTooltip: TypographyWithAutoTooltipComp;
 
 // @public (undocumented)
-export type TypographyWithAutoTooltipComp = <T extends TypographyVariant>(props: TypographyWithAutoTooltipProps<T>) => JSX.Element;
+export type TypographyWithAutoTooltipComp = <T extends TypographyVariant>(props: TypographyWithAutoTooltipProps<T>) => ReactElement;
 
 // @public (undocumented)
-export type TypographyWithAutoTooltipCompGeneric<T extends TypographyVariant> = (props: TypographyWithAutoTooltipProps<T>) => JSX.Element;
+export type TypographyWithAutoTooltipCompGeneric<T extends TypographyVariant> = (props: TypographyWithAutoTooltipProps<T>) => ReactElement;
 
 // @public (undocumented)
 export type TypographyWithAutoTooltipProps<T extends TypographyVariant> = {
