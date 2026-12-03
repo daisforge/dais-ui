@@ -130,8 +130,8 @@ export const Sizes: Story = {
       >
         {sizes.map((size) => (
           <Autocomplete
-            {...args}
             key={size}
+            {...args}
             size={size}
             label={`Size: ${size}`}
             placeholder="Начните вводить"

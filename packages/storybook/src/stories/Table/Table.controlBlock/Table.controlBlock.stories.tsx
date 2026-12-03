@@ -69,6 +69,24 @@ type UserFilter = 'all' | 'my' | 'team';
 
 `;
 
+const RefreshFeatureIcon = () => (
+  <EmbedIconButton
+    size="m"
+    onClick={() => {
+      alert('Click on refresh-feature in ControlBlock');
+    }}
+    style={{
+      width: '40px',
+      height: '40px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    }}
+  >
+    <IconRefresh size="s" />
+  </EmbedIconButton>
+);
+
 export const ControlBlockWithCustomFeatures: Story = {
   ...storySourceDoc({
     preCode,
@@ -128,23 +146,7 @@ export const ControlBlockWithCustomFeatures: Story = {
               },
               {
                 value: 'refresh-feature',
-                CustomIconRender: () => (
-                  <EmbedIconButton
-                    size="m"
-                    onClick={() => {
-                      alert('Click on refresh-feature in ControlBlock');
-                    }}
-                    style={{
-                      width: '40px',
-                      height: '40px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <IconRefresh size="s" />
-                  </EmbedIconButton>
-                ),
+                CustomIconRender: RefreshFeatureIcon,
                 details: {
                   type: 'button',
                   label: 'Обновить',

@@ -50,6 +50,110 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { SortColumn } from 'react-data-grid';
 `;
 
+const RefreshFeatureIcon = () => (
+  <StyledTooltipWrapper>
+    <Tooltip
+      text="Кастомная фича обновить"
+      trigger="hover"
+      mouseEnterDelay={750}
+      usePortal
+      animated
+      target={
+        <EmbedIconButton
+          size="m"
+          onClick={() => {
+            alert('Click on customFeatureRefresh in ControlBlock');
+          }}
+          style={{
+            width: '40px',
+            height: '40px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <IconRefresh size="s" />
+        </EmbedIconButton>
+      }
+    />
+  </StyledTooltipWrapper>
+);
+
+const CustomFeature1Icon = () => (
+  <EmbedIconButton
+    size="m"
+    onClick={() => {
+      alert('Click on customFeature1 in ControlBlock');
+    }}
+    style={{
+      width: '40px',
+      height: '40px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    }}
+  >
+    <IconSber size="s" />
+  </EmbedIconButton>
+);
+
+const Label2FeatureIcon = () => (
+  <EmbedIconButton
+    size="m"
+    onClick={() => {
+      alert('Click on customFeatureLabel2 in ControlBlock');
+    }}
+    title="custom feature 2"
+    style={{
+      width: '40px',
+      height: '40px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    }}
+  >
+    <IconSber size="s" />
+  </EmbedIconButton>
+);
+
+const Label3FeatureIcon = () => (
+  <EmbedIconButton
+    size="m"
+    onClick={() => {
+      alert('Click on customFeatureLabel3 in ControlBlock');
+    }}
+    title="custom feature 3"
+    style={{
+      width: '40px',
+      height: '40px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    }}
+  >
+    <IconSber size="s" />
+  </EmbedIconButton>
+);
+
+const StatusSelectFeatureIcon = () => (
+  <EmbedIconButton
+    size="m"
+    onClick={() => {
+      alert('Click on customFeatureStatus in ControlBlock');
+    }}
+    title="custom feature status"
+    style={{
+      width: '40px',
+      height: '40px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    }}
+  >
+    <IconSber size="s" />
+  </EmbedIconButton>
+);
+
 export const MultipleFeatures: Story = {
   name: 'Пример конфигурации с подключением множественных функциональных возможностей',
   ...storySourceDoc({
@@ -435,36 +539,7 @@ export const MultipleFeatures: Story = {
               customFeatures: [
                 {
                   value: 'customFeatureRefresh',
-                  CustomIconRender: () => (
-                    <StyledTooltipWrapper>
-                      <Tooltip
-                        text="Кастомная фича обновить"
-                        trigger="hover"
-                        mouseEnterDelay={750}
-                        usePortal
-                        animated
-                        target={
-                          <EmbedIconButton
-                            size="m"
-                            onClick={() => {
-                              alert(
-                                'Click on customFeatureRefresh in ControlBlock',
-                              );
-                            }}
-                            style={{
-                              width: '40px',
-                              height: '40px',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                            }}
-                          >
-                            <IconRefresh size="s" />
-                          </EmbedIconButton>
-                        }
-                      />
-                    </StyledTooltipWrapper>
-                  ),
+                  CustomIconRender: RefreshFeatureIcon,
                   details: {
                     type: 'button',
                     label: 'Обновить',
@@ -476,23 +551,7 @@ export const MultipleFeatures: Story = {
                 },
                 {
                   value: 'customFeature1',
-                  CustomIconRender: () => (
-                    <EmbedIconButton
-                      size="m"
-                      onClick={() => {
-                        alert('Click on customFeature1 in ControlBlock');
-                      }}
-                      style={{
-                        width: '40px',
-                        height: '40px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <IconSber size="s" />
-                    </EmbedIconButton>
-                  ),
+                  CustomIconRender: CustomFeature1Icon,
                   details: {
                     type: 'button',
                     label: 'Label1',
@@ -503,24 +562,7 @@ export const MultipleFeatures: Story = {
                 {
                   value: 'Label2',
                   label: 'Label2',
-                  CustomIconRender: () => (
-                    <EmbedIconButton
-                      size="m"
-                      onClick={() => {
-                        alert('Click on customFeatureLabel2 in ControlBlock');
-                      }}
-                      title="custom feature 2"
-                      style={{
-                        width: '40px',
-                        height: '40px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <IconSber size="s" />
-                    </EmbedIconButton>
-                  ),
+                  CustomIconRender: Label2FeatureIcon,
                   details: {
                     type: 'button',
                     label: 'Label2',
@@ -532,24 +574,7 @@ export const MultipleFeatures: Story = {
                 {
                   value: 'Label3',
                   label: 'Label3',
-                  CustomIconRender: () => (
-                    <EmbedIconButton
-                      size="m"
-                      onClick={() => {
-                        alert('Click on customFeatureLabel3 in ControlBlock');
-                      }}
-                      title="custom feature 3"
-                      style={{
-                        width: '40px',
-                        height: '40px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <IconSber size="s" />
-                    </EmbedIconButton>
-                  ),
+                  CustomIconRender: Label3FeatureIcon,
                   details: {
                     type: 'button',
                     label: 'Label3',
@@ -560,24 +585,7 @@ export const MultipleFeatures: Story = {
                 },
                 {
                   value: 'statusSelect',
-                  CustomIconRender: () => (
-                    <EmbedIconButton
-                      size="m"
-                      onClick={() => {
-                        alert('Click on customFeatureStatus in ControlBlock');
-                      }}
-                      title="custom feature status"
-                      style={{
-                        width: '40px',
-                        height: '40px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <IconSber size="s" />
-                    </EmbedIconButton>
-                  ),
+                  CustomIconRender: StatusSelectFeatureIcon,
                   details: {
                     type: 'select',
                     label: 'Статус',

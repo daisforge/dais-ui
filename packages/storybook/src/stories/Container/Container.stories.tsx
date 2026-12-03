@@ -154,8 +154,8 @@ export const Stretch: Story = {
 export const Split: Story = {
   args: {
     children: [
-      <Box height="100%" background="#ffdfdf" />,
-      <Box height="100%" background="#dfffdf" />,
+      <Box key="left" height="100%" background="#ffdfdf" />,
+      <Box key="right" height="100%" background="#dfffdf" />,
     ],
     stretch: true,
     split: true,
