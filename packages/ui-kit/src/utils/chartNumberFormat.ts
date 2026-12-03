@@ -1,15 +1,12 @@
-// Проект компилируется с ES2020, где тип Intl ещё не описывает режим min2.
-const grouping = { useGrouping: 'min2' } as unknown as Intl.NumberFormatOptions;
-
 const defaultNumberFormat = new Intl.NumberFormat('ru-RU', {
   maximumFractionDigits: 2,
-  ...grouping,
+  useGrouping: true,
 });
 
 const defaultSignedFormat = new Intl.NumberFormat('ru-RU', {
   maximumFractionDigits: 2,
   signDisplay: 'exceptZero',
-  ...grouping,
+  useGrouping: true,
 });
 
 const numberFormats = new Map<number, Intl.NumberFormat>();
@@ -29,7 +26,7 @@ function fixedFormat(
   const cached = formats.get(digits);
   if (cached) return cached;
   const formatter = new Intl.NumberFormat('ru-RU', {
-    ...grouping,
+    useGrouping: true,
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
     signDisplay,

@@ -12,12 +12,8 @@ export function formatKpiNumber(
 
   let formatter = formatters.get(digits);
   if (!formatter) {
-    // Типы ES2020 ещё не описывают группировку только с пяти цифр.
-    const grouping = {
-      useGrouping: 'min2',
-    } as unknown as Intl.NumberFormatOptions;
     formatter = new Intl.NumberFormat('ru-RU', {
-      ...grouping,
+      useGrouping: true,
       minimumFractionDigits: digits,
       maximumFractionDigits: digits,
     });

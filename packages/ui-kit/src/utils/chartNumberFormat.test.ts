@@ -2,6 +2,14 @@ import { expect, it } from 'vitest';
 
 import { formatNumber, formatSigned } from './chartNumberFormat';
 
+it('разбивает на разряды начиная с четырёх цифр при любой настройке точности', () => {
+  expect(formatNumber(999)).toBe('999');
+  expect(formatNumber(1000)).toBe('1\u00a0000');
+  expect(formatNumber(9999.5, 2)).toBe('9\u00a0999,50');
+  expect(formatSigned(1000)).toBe('+1\u00a0000');
+  expect(formatSigned(-1000, 2)).toBe('-1\u00a0000,00');
+});
+
 it('показывает заданное число знаков с завершающими нулями и без отрицательного нуля', () => {
   expect(formatNumber(12.5)).toBe('12,5');
   expect(formatNumber(12.5, 3)).toBe('12,500');
