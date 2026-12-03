@@ -66,7 +66,7 @@ npx nx lint @daisforge/ui-mcp        # eslint (тот же конфиг, что 
 npx nx build @daisforge/ui-mcp       # tsc -p tsconfig.lib.json → dist/
 ```
 
-`ts-morph` — devDependency (нужна только индексеру на этапе сборки индекса, не публикуется в рантайме MCP-сервера); соответствующее исключение для `import/no-extraneous-dependencies` настроено в `.eslintrc.json` только для `src/indexer/**`.
+`ts-morph` — devDependency (нужна только индексеру на этапе сборки индекса, не публикуется в рантайме MCP-сервера); соответствующее исключение для `import-x/no-extraneous-dependencies` настроено в `eslint.config.mjs` пакета только для `src/indexer/**` и `src/validate/**`.
 
 ## Сборка индекса
 

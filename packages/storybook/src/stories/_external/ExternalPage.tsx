@@ -74,7 +74,6 @@ if (mismatch.length) {
 }
 
 // Имя глобала — договорённость с внешним кодом страниц, менять нельзя.
-// eslint-disable-next-line no-underscore-dangle
 (globalThis as { __SB_SHARED__?: Record<string, unknown> }).__SB_SHARED__ =
   MODULES;
 

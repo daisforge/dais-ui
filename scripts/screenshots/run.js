@@ -1,12 +1,10 @@
-/* eslint-disable no-restricted-syntax, no-console -- Скрипт Node.js последовательно работает с файлами и процессами; ESM-импорты содержат расширения. */
+/* eslint-disable no-console -- Скрипт Node.js сообщает ошибки и итог прогона в терминал. */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
-// eslint-disable-next-line import/extensions -- Node.js ESM требует расширение файла.
 import { writeHtmlReport } from './report.js';
-// eslint-disable-next-line import/extensions -- Node.js ESM требует расширение файла.
 import { serveStatic } from './serve.js';
 
 // Точка входа готового Docker-контейнера: раздаёт Storybook, запускает проверки
@@ -86,13 +84,20 @@ const args = [
   '--outputFile',
   path.join(artifacts, 'jest.json'),
 ];
+// test-runner 0.26 запускает Jest через shell, склеивая аргументы пробелом
+// (0.18 вызывал jest.run с массивом). Экранируем фильтр, иначе `|`, скобки и
+// пробелы регулярного выражения разбирает shell.
+const shellQuote = (value) => `'${value.replaceAll("'", `'\\''`)}'`;
 if (process.env.SCREENSHOT_FILTER)
-  args.push('--testPathPattern', process.env.SCREENSHOT_FILTER);
+  args.push('--testPathPatterns', shellQuote(process.env.SCREENSHOT_FILTER));
 const child = spawn(process.execPath, args, {
   stdio: 'inherit',
   env: {
     ...process.env,
     CI: 'true',
+    // Jest 30 с ES-модулями (--experimental-vm-modules) к концу полного прогона
+    // превышает лимит кучи по умолчанию (~2 ГБ); лимит как у сборки в Dockerfile
+    NODE_OPTIONS: process.env.NODE_OPTIONS || '--max_old_space_size=4096',
     JEST_JUNIT_OUTPUT_DIR: artifacts,
     JEST_JUNIT_OUTPUT_NAME: 'junit.xml',
   },

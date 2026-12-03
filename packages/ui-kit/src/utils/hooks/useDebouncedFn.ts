@@ -11,7 +11,6 @@ export const useDebouncedFn = <F, A extends unknown[]>(
   const timeoutRef = useRef<NodeJS.Timeout>();
 
   const debounceFn = useCallback(
-    // eslint-disable-next-line func-names
     function (this: F, ...args: A) {
       // set debounce is active
       setIsDebouncing(true);

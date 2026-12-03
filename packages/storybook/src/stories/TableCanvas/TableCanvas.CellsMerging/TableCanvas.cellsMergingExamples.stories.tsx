@@ -1,9 +1,8 @@
-/* eslint-disable react-hooks/rules-of-hooks, @typescript-eslint/no-use-before-define */
 /* eslint-disable react-hooks/rules-of-hooks */
 import { createSeededRandom } from '@df-storybook/data/tableData';
 import { StoryHint } from '@df-storybook/utils/StoryHint';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   type ColumnConfig,
   type ColumnOrColumnGroupConfig,

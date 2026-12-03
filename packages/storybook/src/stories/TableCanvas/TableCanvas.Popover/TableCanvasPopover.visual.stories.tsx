@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 /**
  * Скриншотные тесты Popover на canvas. Каждая история приводит таблицу к
  * одному состоянию (Popover открыт) и делает один снимок. `play` кликает или
@@ -6,8 +5,7 @@
  * `screenshot.keepState` не сбрасывает мышь перед снимком. Эталонные PNG
  * создаёт test-runner (`-u`).
  */
-import type { Meta, StoryObj } from '@storybook/react';
-import { fireEvent, waitFor } from '@storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   Canvas,
   ColumnConfig,
@@ -16,6 +14,7 @@ import {
 } from '@ui-kit/components/TableCanvas';
 import { IconInfoCircleOutline } from '@ui-kit/icons';
 import React, { useMemo } from 'react';
+import { fireEvent, waitFor } from 'storybook/test';
 
 const meta: Meta = {
   title: 'Локальные компоненты/TableCanvas/Popover/Визуальные тесты',

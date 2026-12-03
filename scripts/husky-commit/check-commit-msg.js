@@ -1,5 +1,4 @@
 /* eslint-disable no-console */
-/* eslint-disable import/extensions */
 import fs from 'fs';
 import path from 'path';
 
@@ -65,7 +64,9 @@ const breakingChangeLineRegex = /^\s*BREAKING CHANGE/i;
 const validBreakingChangeLineRegex = /^BREAKING CHANGE: .+$/;
 
 const invalidBreakingChangeLine = bodyLines.find(
-  (line) => breakingChangeLineRegex.test(line) && !validBreakingChangeLineRegex.test(line.trim()),
+  (line) =>
+    breakingChangeLineRegex.test(line) &&
+    !validBreakingChangeLineRegex.test(line.trim()),
 );
 
 if (invalidBreakingChangeLine) {

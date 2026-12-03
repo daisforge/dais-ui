@@ -54,10 +54,13 @@ export const useMassActionsSidebar = (values: {
     }
 
     // Повторяем оба измерения после перехода, отменяя прежний таймер при смене панелей.
-    const timeoutId = setTimeout(() => {
-      valuesRef.current.calculatePosition();
-      valuesRef.current.calculateCompression();
-    }, SIDEBAR_DURATION * 1000 + 50);
+    const timeoutId = setTimeout(
+      () => {
+        valuesRef.current.calculatePosition();
+        valuesRef.current.calculateCompression();
+      },
+      SIDEBAR_DURATION * 1000 + 50,
+    );
     return () => clearTimeout(timeoutId);
   }, [
     rightIsOpen,

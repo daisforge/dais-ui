@@ -1,4 +1,3 @@
-/* eslint-disable no-await-in-loop -- Кадры нужно получать последовательно. */
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -127,6 +126,18 @@ export async function prepareScreenshotFrame(page: Page, timeoutMs: number) {
           resolve(performance.now() - started < budgetMs);
         });
       });
+    // Storybook 9+ в тестовом окружении (user agent StorybookTestRunner) после
+    // рендера ставит анимации на паузу в конечном кадре: стиль pauseAnimations
+    // разворачивает их (animation-direction: reverse) и отключает transition.
+    // finish() у развёрнутой анимации дал бы начальный кадр, а Canvas без
+    // переходов не получает transitionend. Снимаем паузу: дальше анимации
+    // завершаются, как без неё.
+    document.head.querySelectorAll('style').forEach((style) => {
+      if (
+        style.textContent?.includes('animation-play-state: paused !important')
+      )
+        style.remove();
+    });
     const filled: Animation[] = [];
     document.getAnimations().forEach((animation) => {
       const timing = animation.effect?.getComputedTiming();

@@ -6,8 +6,7 @@ import {
 } from '@df-storybook/data/tableData';
 import DocStoryTemplate from '@df-storybook/templates/DocStoryTemplate.mdx';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
-import { expect, within } from '@storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Calendar } from '@ui-kit/components/Calendar';
 import { DatePicker } from '@ui-kit/components/DatePicker';
 import { ModalDF } from '@ui-kit/components/ModalDF';
@@ -19,6 +18,7 @@ import {
 } from '@ui-kit/components/Table';
 import { TextField } from '@ui-kit/components/TextField';
 import React, { useMemo, useState } from 'react';
+import { expect, within } from 'storybook/test';
 
 const meta: Meta = {
   title: 'Локальные компоненты/Table/Filtering/Simple',

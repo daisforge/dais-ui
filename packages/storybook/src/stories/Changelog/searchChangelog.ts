@@ -1,8 +1,5 @@
-/* eslint-disable @typescript-eslint/no-use-before-define */
-
 import { generateId } from '@df-storybook/utils/generateId';
 
-/* eslint-disable no-restricted-syntax */
 function highlightText(text: string, query: string): string {
   const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const regex = new RegExp(`(${escaped})`, 'gi');

@@ -91,7 +91,7 @@ export const Default: StoryObj<typeof ComponentName> = {
 Оформление stories (без JSDoc, `storySourceDoc`, категории) — по
 [гайду документации](../../../generators/meta-info/GUIDE.md#3-stories--примеры).
 Взаимодействие (клик, ввод, открытие) проверяй `play`-функцией с `expect` из
-`@storybook/test`.
+`storybook/test`.
 
 ### Правила
 

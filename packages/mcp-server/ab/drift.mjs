@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-/* eslint-disable no-console */
 /**
  * Расхождение «индекс ↔ установленный пакет» (T10).
  *

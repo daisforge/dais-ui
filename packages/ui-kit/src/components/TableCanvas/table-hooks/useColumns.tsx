@@ -1,5 +1,4 @@
 /* eslint-disable no-nested-ternary */
-/* eslint-disable @typescript-eslint/dot-notation */
 
 import { SIZE } from '@ui-kit/components/TableCanvas';
 import { useCallback, useMemo, useRef } from 'react';
@@ -532,7 +531,6 @@ export const useColumns = <
           return undefined;
         }
 
-        // eslint-disable-next-line react/no-unstable-nested-components
         return (renderEditCellProps) => (
           <RenderEditCell
             editingCellInfo={renderEditCellProps}

@@ -1,4 +1,3 @@
-/* eslint-disable no-continue */
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -55,9 +54,8 @@ interface UsageCandidate {
 
 /**
  * "apps/**, packages/** кроме ui-kit" из формулировки задачи — в этом
- * чекауте физически есть только packages/storybook и packages/vite-project
- * (webpack-finportal-platform/webpack-project-finalheader из CLAUDE.md здесь
- * не выкачаны), но список считается динамически по содержимому apps/ и
+ * чекауте физически есть только packages/storybook и packages/vite-project,
+ * но список считается динамически по содержимому apps/ и
  * packages/, а не хардкодится — появятся новые пакеты-потребители, попадут
  * в поиск сами. mcp-server исключён явно: это сам MCP-сервер, а не
  * потребитель ui-kit, сканировать его src на JSX-вхождения бессмысленно.
@@ -322,15 +320,13 @@ export function buildUsageExamples(
     if (!top.length) return;
     result.set(
       name,
-      top.map(
-        (c, i): ExampleRecord => ({
-          exportName: top.length > 1 ? `Usage${i + 1}` : 'Usage',
-          displayName: `Использование в ${path.basename(c.sourceFile)}`,
-          type: 'usage',
-          code: c.code,
-          sourceFile: c.sourceFile,
-        }),
-      ),
+      top.map((c, i): ExampleRecord => ({
+        exportName: top.length > 1 ? `Usage${i + 1}` : 'Usage',
+        displayName: `Использование в ${path.basename(c.sourceFile)}`,
+        type: 'usage',
+        code: c.code,
+        sourceFile: c.sourceFile,
+      })),
     );
   });
 

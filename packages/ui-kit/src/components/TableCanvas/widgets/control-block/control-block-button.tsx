@@ -32,7 +32,6 @@ interface StyledButtonProps {
   $buttonStyles?: string | CSSObject | FlattenSimpleInterpolation;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const StyledButton: React.FC<ButtonProps & StyledButtonProps> = styled(
   Button,
 )<StyledButtonProps>`

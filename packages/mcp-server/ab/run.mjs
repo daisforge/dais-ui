@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-/* eslint-disable no-console */
 /**
  * T10 — прогон A/B-замера: каждая задача из `tasks.json` решается агентом
  * в нескольких «руках», различающихся ТОЛЬКО доступом к инструментам.
@@ -120,8 +119,8 @@ function mcpConfig(arm, workDir, beforeServer) {
     arm === 'pkg-mcp-before'
       ? beforeServer
       : ARMS[arm].stand === 'consumer'
-      ? path.join(workDir, 'node_modules/@daisforge/ui-mcp/dist/server.js')
-      : path.join(PKG_DIR, 'dist/server.js');
+        ? path.join(workDir, 'node_modules/@daisforge/ui-mcp/dist/server.js')
+        : path.join(PKG_DIR, 'dist/server.js');
   if (!fs.existsSync(entry)) {
     throw new Error(
       `Сервер для руки «${arm}» не найден: ${entry}\n${

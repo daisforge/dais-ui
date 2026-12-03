@@ -1,5 +1,3 @@
-/* eslint-disable no-continue */
-/* eslint-disable no-bitwise */
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -87,7 +85,9 @@ function isComponentLikeSymbol(symbol: TsSymbol): boolean {
   const name = symbol.getName();
   if (!/^[A-Z]/.test(name) || isAllCaps(name)) return false;
 
-  const real = symbol.isAlias() ? symbol.getAliasedSymbol() ?? symbol : symbol;
+  const real = symbol.isAlias()
+    ? (symbol.getAliasedSymbol() ?? symbol)
+    : symbol;
   const decl = real.getDeclarations()[0];
   // Классы движка Canvas не являются React class components.
   if (decl && Node.isClassDeclaration(decl)) {
