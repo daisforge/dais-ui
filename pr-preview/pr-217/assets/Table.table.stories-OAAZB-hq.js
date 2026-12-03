@@ -1,0 +1,26 @@
+import{b as r}from"./react-UEdzNlUe.js";import m from"./DocArgsTemplate-B6_Pt-9n.js";import{s as p}from"./storySourceDoc-tVKyHcEN.js";import{c as s}from"./Table-TMSKrYqs.js";import"./_commonjsHelpers-BosuxZz1.js";import"./vendor-yeW7oXin.js";import"./tslib-DoU9Jm1N.js";import"./_commonjs-dynamic-modules-TDtrdbi3.js";import"./react-is-CJ4CjPIR.js";import"./styled-components-D4vVH3N7.js";import"./@tanstack/react-virtual-k7j9O0lm.js";import"./WithTooltip-KJL26V4Q-aC6UzphQ.js";import"./preload-helper-DUkwVDNV.js";import"./index-Cu4lwwaE.js";import"./index-6DL4hqtk.js";import"./Switch-C1LgXlZE.js";import"./@sddsjs/sdds_finai-Bv0LRYjs.js";import"./@salutejs/sdds-finai-BpKUYiZ5.js";import"./Box-DwdMmXL-.js";import"./Collapse-Dew92NnE.js";import"./utils-IliT7xpE.js";import"./constants-YnncqoDz.js";import"./sharedUtilsDebug-BX_KjCjW.js";import"./@salutejs/plasma-icons-B5kqXqzp.js";import"./react-data-grid-CXwckb3k.js";import"./TableTabs-DduIN3f5.js";import"./TableCanvasSharedConstants-CqGDn8zL.js";import"./TableStateColors-CGhRd5g5.js";import"./sharedUiAnimatedCounter-CsbWgu9F.js";import"./sharedUiSearch-BtFcnfDb.js";import"./TextField-P2kCEUKP.js";import"./sharedUtilsInputs-CydHBkvU.js";import"./Typography-DeIIu-rk.js";import"./ListOfFilters-BEXlhz3F.js";import"./FiltersActions-DZgSq8_U.js";import"./IconButton-BkJehpqG.js";import"./Tooltip-BZDIZOUw.js";import"./lodash.isequal-mFNAsUE8.js";import"./Combobox-CHEyDsfJ.js";import"./NumberFormat-DddrGtwZ.js";import"./EmptyState-BG58p-4e.js";import"./unidentified@3x-M304chOH.js";import"./MassActions-JnpL8jM_.js";import"./Autocomplete-CJ11mGx-.js";const $={title:"Локальные компоненты/Table/API/Table",tags:["!autodocs"],parameters:{docs:{page:m}},component:s},n=`
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Badge,
+  Box,
+  Button,
+  ColumnConfig,
+  ColumnOrColumnGroupConfig,
+  RenderCellProps,
+  RowHeightFunc,
+  SIZES,
+  Select,
+  Switch,
+  Table,
+  TextField,
+} from '@daisforge/ui';
+import { IconAddOutline, IconBoxOutline, IconSber } from '@daisforge/ui/icons';
+`,o={...p({preCode:n,previewSource:"shown"}),name:"API",render:()=>r.jsxDEV(r.Fragment,{},void 0,!1,{fileName:"/home/runner/work/dais-ui/dais-ui/packages/storybook/src/stories/Table/API/Table.table.stories.tsx",lineNumber:47,columnNumber:17},void 0)};var e,t,i;o.parameters={...o.parameters,docs:{...(e=o.parameters)==null?void 0:e.docs,source:{originalSource:`{
+  ...storySourceDoc({
+    preCode,
+    previewSource: 'shown'
+  }),
+  name: 'API',
+  // eslint-disable-next-line react/jsx-no-useless-fragment
+  render: () => <></>
+}`,...(i=(t=o.parameters)==null?void 0:t.docs)==null?void 0:i.source}}};const oo=["Docs"];export{o as Docs,oo as __namedExportsOrder,$ as default};
