@@ -110,6 +110,9 @@ export default [
       // Не видит default у CommonJS-пакетов (typescript и т. п.); старый
       // eslint-plugin-import такие модули пропускал
       'import-x/default': 'off',
+      // Циклы видны в IDE и роняют линт. Без ignoreExternal правило обходит
+      // node_modules: `npm run lint` идёт 45 с вместо 26, находки те же
+      'import-x/no-cycle': ['error', { ignoreExternal: true }],
       'no-param-reassign': ['error', { props: false }],
       'no-console': 'error',
       'no-unused-vars': ['error', unusedVarsOptions],
