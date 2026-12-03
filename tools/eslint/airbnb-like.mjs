@@ -108,7 +108,7 @@ export const a11yRules = {
 
 /**
  * Аналоги правил eslint-plugin-react из airbnb в @eslint-react, которых нет в
- * его recommended. Строгость — как была в airbnb
+ * его recommended или которые там мягче. Строгость — как была в airbnb
  */
 export const reactRules = {
   '@eslint-react/dom-no-missing-button-type': 'error',
@@ -117,4 +117,5 @@ export const reactRules = {
   '@eslint-react/dom-no-string-style-prop': 'warn',
   '@eslint-react/no-unstable-context-value': 'error',
   '@eslint-react/jsx-no-useless-fragment': 'warn',
+  '@eslint-react/no-array-index-key': 'error',
 };
