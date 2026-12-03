@@ -661,10 +661,6 @@ npm run ui-kit:updateX
 npm run vite-project:build # Сборка тестового Vite-приложения
 ```
 
-Webpack-каталогов `packages/webpack-project-finalheader` и
-`packages/webpack-finportal-platform` в этой ветке нет. Сохранённые команды
-`webpack-project:*` / `finportal:*` требуют отдельных копий этих проектов.
-
 ### Generates
 
 ```bash

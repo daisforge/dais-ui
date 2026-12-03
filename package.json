@@ -63,19 +63,6 @@
     "meta": "node ./generators/meta-info/generate-meta.js",
     "meta:split": "node ./generators/meta-info/generate-meta.js --split",
     "meta:both": "node ./generators/meta-info/generate-meta.js --both",
-    "webpack-project:install": "node scripts/test-project-install-deps.js --webpack-project-finalheader --verbose",
-    "webpack-project:install-without-tgz": "npm i --prefix packages/webpack-project-finalheader --verbose",
-    "webpack-project:dev": "npm run dev --prefix ./packages/webpack-project-finalheader --verbose",
-    "webpack-project:build": "npm run build --prefix ./packages/webpack-project-finalheader --verbose",
-    "webpack-project:preview": "npm run preview --prefix ./packages/webpack-project-finalheader --verbose",
-    "webpack-project:ui-kit-build-check": "node scripts/test-project-ui-kit-build-check.js --webpack-project-finalheader --verbose",
-    "webpack-project:clear-after": "node scripts/test-project-clear-after.js --webpack-project-finalheader --verbose",
-    "finportal:install": "node scripts/test-project-install-deps.js --webpack-finportal-platform --verbose",
-    "finportal:install-without-tgz": "npm i --prefix packages/webpack-finportal-platform --verbose",
-    "finportal:dev": "npm run dev --prefix ./packages/webpack-finportal-platform --verbose",
-    "finportal:build": "npm run build --prefix ./packages/webpack-finportal-platform --verbose",
-    "finportal:ui-kit-build-check": "node scripts/test-project-ui-kit-build-check.js --webpack-finportal-platform --verbose",
-    "finportal:clear-after": "node scripts/test-project-clear-after.js --webpack-finportal-platform --verbose",
     "vite-project:install": "node scripts/test-project-install-deps.js",
     "vite-project:install-without-tgz": "npm i --prefix ./packages/vite-project --verbose",
     "vite-project:dev": "npm run dev --prefix ./packages/vite-project --verbose",
@@ -199,7 +186,7 @@
   "//": [
     "react-number-format - react-number-format@5.4.5 (нужен @daisforge/glide-data-grid) против вложенного 5.4.3 (точный пин у plasma-new-hope) --- НУЖНО ПОТОМ В daisforge/glide-data-grid снизить или",
     "engines.npm 11 + packageManager npm@11.21.3 — npm 10 и 11 по-разному раскладывают package-lock.json (флаги peer, resolution optional-зависимостей): один и тот же лок расходится на сотни строк. CI берёт node 24 из .nvmrc, а node 24 несёт npm 11. Node 22 тоже поддерживается (engines.node ^22.22.2 || >=24.15.0 — минимум для lerna 10), но в ней встроен npm 10: выполните один раз `corepack enable` — npm в этом репозитории сам переключится на 11.21.3. Без этого при engine-strict=true в .npmrc любая npm-команда упадёт с EBADENGINE — это намеренно. Версия Node здесь касается только разработки: потребители @daisforge/ui могут оставаться на Node 18/20 — engines в packages/ui-kit не задан.",
-    "workspaces — только ui-kit, НЕ packages/*. Тестовые проекты (vite-project, webpack-project-finalheader, webpack-finportal-platform) намеренно автономны: ставятся и запускаются через --prefix со своим node_modules, чтобы проверять ui-kit так, как его увидит внешний потребитель — установленным из tgz, без хойстинга из корня. Под glob packages/* они втягивались в корневой package-lock.json на машинах разработчиков, а CI (lerna version делает npm install --package-lock-only) каждый релиз вычищала их обратно — отсюда тысячи строк диффа в локе на релизных коммитах.",
+    "workspaces — только ui-kit, НЕ packages/*. Тестовый проект vite-project намеренно автономен: ставится и запускается через --prefix со своим node_modules, чтобы проверять ui-kit так, как его увидит внешний потребитель — установленным из tgz, без хойстинга из корня. Под glob packages/* тестовые проекты втягивались в корневой package-lock.json на машинах разработчиков, а CI (lerna version делает npm install --package-lock-only) каждый релиз вычищала их обратно — отсюда тысячи строк диффа в локе на релизных коммитах.",
     "sdds-finai 0.369.0 сам требует plasma-new-hope 0.390.0; override не нужен. Публичные темы dais-ui берём из @sddsjs/sdds_finai 0.2.3; его зависимость plasma-new-hope latest фиксируется lockfile."
   ],
   "overrides": {
