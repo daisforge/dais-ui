@@ -1,0 +1,30 @@
+import{j as t}from"./react-UEdzNlUe.js";import{e3 as i}from"./vendor-CMrD1JJm.js";import{M as n}from"./WithTooltip-KJL26V4Q-xlBoumld.js";import{T as e}from"./TypeSourceViewer-CsqKbnaz.js";import"./_commonjsHelpers-BosuxZz1.js";import"./tslib-DoU9Jm1N.js";import"./_commonjs-dynamic-modules-TDtrdbi3.js";import"./react-is-CJ4CjPIR.js";import"./styled-components-IKYyaUSI.js";import"./@tanstack/react-virtual-CdmqN7rh.js";import"./preload-helper-yjSLl_kn.js";import"./index-Cu4lwwaE.js";import"./index-Dcib-yB6.js";import"./types.string-D1noqxBy.js";function s(r){const a={h1:"h1",h2:"h2",h3:"h3",...i(),...r.components};return t.jsxs(t.Fragment,{children:[t.jsx(n,{title:"Графики/Аналитические шаблоны/Состав целого/Мозаика (TreemapCard)/API"}),`
+`,t.jsx(a.h1,{id:"treemapcard-api",children:"TreemapCard API"}),`
+`,t.jsx(a.h2,{id:"пропсы",children:"Пропсы"}),`
+`,t.jsx(a.h3,{id:"treemapcardinputprops",children:"TreemapCardInputProps"}),`
+`,t.jsx(e,{language:"ts",filePath:"packages/ui-kit/src/components/TreemapCard/types.ts",typeName:"TreemapCardInputProps"}),`
+`,t.jsx(a.h3,{id:"treemapcardprops",children:"TreemapCardProps"}),`
+`,t.jsx(e,{language:"ts",filePath:"packages/ui-kit/src/components/TreemapCard/types.ts",typeName:"TreemapCardProps"}),`
+`,t.jsx(a.h3,{id:"basecompositioncardprops",children:"BaseCompositionCardProps"}),`
+`,t.jsx(e,{language:"ts",filePath:"packages/ui-kit/src/utils/compositionChart/types.ts",typeName:"BaseCompositionCardProps"}),`
+`,t.jsx(a.h3,{id:"chartperiodselectprops",children:"ChartPeriodSelectProps"}),`
+`,t.jsx(e,{language:"ts",filePath:"packages/ui-kit/src/shared/ui/ChartPeriodSelect/index.tsx",typeName:"ChartPeriodSelectProps"}),`
+`,t.jsx(a.h3,{id:"chartcardaction",children:"ChartCardAction"}),`
+`,t.jsx(e,{language:"ts",filePath:"packages/ui-kit/src/utils/chartCardArrow.tsx",typeName:"ChartCardAction"}),`
+`,t.jsx(a.h2,{id:"загрузка-данных",children:"Загрузка данных"}),`
+`,t.jsx(a.h3,{id:"chartcardpropswithloadstate",children:"ChartCardPropsWithLoadState"}),`
+`,t.jsx(e,{language:"ts",filePath:"packages/ui-kit/src/utils/chartCardState/types.ts",typeName:"ChartCardPropsWithLoadState"}),`
+`,t.jsx(a.h3,{id:"chartcardloadoptions",children:"ChartCardLoadOptions"}),`
+`,t.jsx(e,{language:"ts",filePath:"packages/ui-kit/src/utils/chartCardState/types.ts",typeName:"ChartCardLoadOptions"}),`
+`,t.jsx(a.h3,{id:"chartcardloadstate",children:"ChartCardLoadState"}),`
+`,t.jsx(e,{language:"ts",filePath:"packages/ui-kit/src/utils/chartCardState/types.ts",typeName:"ChartCardLoadState"}),`
+`,t.jsx(a.h3,{id:"chartcardpendingstate",children:"ChartCardPendingState"}),`
+`,t.jsx(e,{language:"ts",filePath:"packages/ui-kit/src/utils/chartCardState/types.ts",typeName:"ChartCardPendingState"}),`
+`,t.jsx(a.h2,{id:"данные",children:"Данные"}),`
+`,t.jsx(a.h3,{id:"compositioncarddata",children:"CompositionCardData"}),`
+`,t.jsx(e,{language:"ts",filePath:"packages/ui-kit/src/utils/compositionChart/types.ts",typeName:"CompositionCardData"}),`
+`,t.jsx(a.h3,{id:"compositioncarditem",children:"CompositionCardItem"}),`
+`,t.jsx(e,{language:"ts",filePath:"packages/ui-kit/src/utils/compositionChart/types.ts",typeName:"CompositionCardItem"}),`
+`,t.jsx(a.h2,{id:"оформление",children:"Оформление"}),`
+`,t.jsx(a.h3,{id:"chartcardaccent",children:"ChartCardAccent"}),`
+`,t.jsx(e,{language:"ts",filePath:"packages/ui-kit/src/constants/chartCardAccents.ts",typeName:"ChartCardAccent"})]})}function y(r={}){const{wrapper:a}={...i(),...r.components};return a?t.jsx(a,{...r,children:t.jsx(s,{...r})}):s(r)}export{y as default};
