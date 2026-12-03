@@ -2,6 +2,7 @@ import {
   chartCardAccentControl,
   chartCardControlNames,
   chartCardGlowControl,
+  chartCardValueDigitsControl,
 } from '@df-storybook/utils/chartCardControls';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react';
@@ -48,7 +49,13 @@ const variantLabels: Record<TrendCardProps['variant'], string> = {
 
 type TrendStoryArgs = Pick<
   TrendCardProps,
-  'variant' | 'size' | 'cardRadius' | 'motion' | 'accent' | 'cardGlow'
+  | 'variant'
+  | 'size'
+  | 'cardRadius'
+  | 'motion'
+  | 'accent'
+  | 'cardGlow'
+  | 'valueDigits'
 > &
   TrendCardAppearance & {
     pairDataset: keyof typeof trendSamples;
@@ -130,6 +137,7 @@ const appearanceArgs = [
   'glow',
   'ticks',
   'motion',
+  'valueDigits',
 ];
 
 const meta: Meta<TrendStoryArgs & TrendCardProps> = {
@@ -184,6 +192,7 @@ const meta: Meta<TrendStoryArgs & TrendCardProps> = {
       'Подписи оси',
     ),
     motion: { name: 'Анимация', control: 'boolean' },
+    valueDigits: chartCardValueDigitsControl,
     forecastMode: {
       ...dataControl(
         { trend: 'По тренду', provided: 'Из данных' },
@@ -225,6 +234,7 @@ function getCardProps(
     motion,
     accent,
     cardGlow,
+    valueDigits,
     curve,
     stroke,
     fill,
@@ -232,7 +242,15 @@ function getCardProps(
     ticks,
   } = args;
   const appearance = { curve, stroke, fill, glow, ticks };
-  const shared = { size, cardRadius, motion, accent, cardGlow, appearance };
+  const shared = {
+    size,
+    cardRadius,
+    motion,
+    accent,
+    cardGlow,
+    appearance,
+    valueDigits,
+  };
 
   switch (variant) {
     case 'ends':
@@ -466,7 +484,14 @@ function cardStory(
   };
 }
 
-const lineArgs = ['size', 'cardRadius', 'curve', 'stroke', 'motion'];
+const lineArgs = [
+  'size',
+  'cardRadius',
+  'curve',
+  'stroke',
+  'motion',
+  'valueDigits',
+];
 const calendarLineArgs = [...lineArgs, 'fill', 'glow', 'ticks'];
 
 export const Pair: Story = {

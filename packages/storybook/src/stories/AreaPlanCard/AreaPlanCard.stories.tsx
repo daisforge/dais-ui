@@ -1,6 +1,7 @@
 import {
   chartCardAccentControl,
   chartCardGlowControl,
+  chartCardValueDigitsControl,
 } from '@df-storybook/utils/chartCardControls';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react';
@@ -51,6 +52,8 @@ type PlaygroundArgs = Omit<AreaAppearance, 'glow'> & {
   size: AreaSize;
   accent?: AreaPlanCardProps['accent'];
   cardGlow?: number;
+  valueDigits?: number;
+  better?: AreaPlanCardProps['better'];
   currentMonth: 'dataset' | number;
   cardRadius: number;
   wholeDeviation: boolean;
@@ -86,6 +89,8 @@ function getCardProps({
   stroke,
   fill,
   cardGlow,
+  valueDigits,
+  better,
   wholeDeviation,
   motion,
 }: PlaygroundArgs): AreaPlanCardProps {
@@ -98,6 +103,8 @@ function getCardProps({
     accent,
     cardRadius,
     cardGlow,
+    valueDigits,
+    better: better ?? (scenario === 'budget' ? 'down' : undefined),
     appearance: { curve, stroke, fill },
     motion,
   };
@@ -337,9 +344,21 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       control: { type: 'range', min: 0, max: 1, step: 0.05 },
     },
     cardGlow: chartCardGlowControl,
+    valueDigits: chartCardValueDigitsControl,
+    better: {
+      name: 'Благоприятное направление',
+      options: ['up', 'down'],
+      control: {
+        type: 'inline-radio',
+        labels: { up: 'Выше плана', down: 'Ниже плана' },
+      },
+      description:
+        'В примере расходов по умолчанию благоприятен результат ниже лимита.',
+    },
     motion: { name: 'Анимация', control: 'boolean' },
     wholeDeviation: {
       name: 'Округлять отклонение до целого',
+      description: 'Имеет приоритет над точностью значения отклонения.',
       if: { arg: 'variant', eq: 'pace' },
       control: 'boolean',
     },

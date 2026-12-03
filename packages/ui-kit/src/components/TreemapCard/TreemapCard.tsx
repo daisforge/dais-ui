@@ -106,6 +106,7 @@ const ReadyTreemapCard = forwardRef<HTMLElement, TreemapCardProps>(
       headerSelect,
       action,
       digits = 0,
+      valueDigits,
       maxParts,
       initialSelection,
       cardRadius,
@@ -136,7 +137,10 @@ const ReadyTreemapCard = forwardRef<HTMLElement, TreemapCardProps>(
     const diff = previousTotal === undefined ? NaN : total - previousTotal;
     const comparison =
       Number.isFinite(diff) && parts.length > 0
-        ? [withUnit(formatSigned(diff), differenceUnit(unit)), comparisonLabel]
+        ? [
+            withUnit(formatSigned(diff, valueDigits), differenceUnit(unit)),
+            comparisonLabel,
+          ]
             .filter(Boolean)
             .join(' ')
         : null;
@@ -157,7 +161,7 @@ const ReadyTreemapCard = forwardRef<HTMLElement, TreemapCardProps>(
           <TileButton
             type="button"
             title={part.members?.join(', ') ?? part.name}
-            aria-label={partLabel(part, digits, unit)}
+            aria-label={partLabel(part, digits, unit, valueDigits)}
             aria-pressed={pinnedKey === part.key}
             $color={dimmed ? mutedPartColor(part.color) : part.color}
             $muted={dimmed || part.members !== undefined}
@@ -205,7 +209,7 @@ const ReadyTreemapCard = forwardRef<HTMLElement, TreemapCardProps>(
               {active?.name ?? (period ? `Всего ${period}` : 'Всего')}
             </Caption>
             <Value $wide $percent={Boolean(unit?.startsWith('%'))}>
-              {formatNumber(active?.value ?? total)}
+              {formatNumber(active?.value ?? total, valueDigits)}
               {unit && <small>{unit}</small>}
             </Value>
             {active ? (
@@ -213,7 +217,9 @@ const ReadyTreemapCard = forwardRef<HTMLElement, TreemapCardProps>(
                 <Caption>
                   <b>{formatShare(active.share, digits)}</b> от итога
                 </Caption>
-                <Note>из {withUnit(formatNumber(total), unit ?? '')}</Note>
+                <Note>
+                  из {withUnit(formatNumber(total, valueDigits), unit ?? '')}
+                </Note>
               </>
             ) : (
               comparison && <Caption>{comparison}</Caption>

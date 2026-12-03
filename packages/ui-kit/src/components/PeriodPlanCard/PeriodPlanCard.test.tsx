@@ -31,6 +31,30 @@ const getAccent = () =>
     .replace(/\s/g, '');
 
 describe('PeriodPlanCard', () => {
+  it('показывает точность значений в таблице и при выборе столбца с клавиатуры', () => {
+    render(
+      <PeriodPlanCard
+        data={data}
+        size="l"
+        selectedPeriodId="jan"
+        valueDigits={3}
+        tooltip={{ showDelay: 0, animated: false }}
+      />,
+    );
+
+    expect(screen.getByRole('cell', { name: /87,500\sмлн\s₽/u })).toBeDefined();
+    expect(
+      screen.getByRole('cell', { name: /100,000\sмлн\s₽/u }),
+    ).toBeDefined();
+    expect(
+      screen.getByRole('cell', { name: /-12,500\sмлн\s₽/u }),
+    ).toBeDefined();
+    expect(screen.getByRole('cell', { name: '88%' })).toBeDefined();
+    const january = periodButton(/^Январь · Факт 87,500\sмлн\s₽$/u);
+    act(() => january.focus());
+    expect(screen.getByText('Январь · Факт 87,500 млн ₽')).toBeDefined();
+  });
+
   it.each(['s', 'm', 'l'] as const)(
     'применяет цвет и тень кнопки действия в размере %s',
     (size) => {

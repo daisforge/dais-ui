@@ -244,6 +244,8 @@ function buildComponentRecords(): WorkingComponentRecord[] {
         openProps: parsed.openProps,
         props: parsed.props,
         propsTypeName: parsed.propsTypeName,
+        propVariants: parsed.propVariants,
+        propVariantsOmitted: parsed.propVariantsOmitted,
         rawType: parsed.rawType,
         isGeneric: parsed.isGeneric || undefined,
         compoundParts: parsed.compoundParts,

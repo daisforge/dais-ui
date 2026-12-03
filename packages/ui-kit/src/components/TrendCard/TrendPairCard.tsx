@@ -31,9 +31,10 @@ function readout(
   baseLabel: string,
   unit: string,
   size: TrendCardSize,
+  valueDigits: number | undefined,
 ) {
   if (value === null) return { primary: '—', status: 'Нет значения' };
-  const current = formatNumber(value);
+  const current = formatNumber(value, valueDigits);
   if (base === null)
     return { primary: current, primaryUnit: unit, status: 'Нет базы' };
   const delta = value - base;
@@ -44,7 +45,10 @@ function readout(
       status: 'Разница недоступна',
     };
 
-  const absolute = formatSigned(roundToTenth(delta));
+  const absolute = formatSigned(
+    valueDigits === undefined ? roundToTenth(delta) : delta,
+    valueDigits,
+  );
   const deltaUnit = differenceUnit(unit);
   const detail = withUnitText(absolute, deltaUnit);
   const percent = relativeChange(delta, base);
@@ -91,6 +95,7 @@ export function TrendPairCard({
   cardRadius,
   accent,
   cardGlow,
+  valueDigits,
   appearance,
   motion,
 }: TrendPairCardProps) {
@@ -219,6 +224,7 @@ export function TrendPairCard({
                 baseline?.dateLabel ?? '',
                 data.unit,
                 size,
+                valueDigits,
               );
               return (
                 <div className="trend-pair-series" key={key}>

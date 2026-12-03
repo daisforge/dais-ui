@@ -45,12 +45,17 @@ type Plot = Pick<AreaPlotProps, 'data' | 'series' | 'deviation' | 'gap'>;
 
 const chartHeight: Record<AreaSize, number> = { s: 132, m: 186, l: 322 };
 const text = textPrimary;
-const green = dataGreen;
-const red = dataRed;
+const upColors = { positive: dataGreen, negative: dataRed };
+const downColors = { positive: dataRed, negative: dataGreen };
 
-function comparisonTone(value: number, formatted: string): Tone {
-  if (formatted === '0') return 'accent';
-  return value > 0 ? 'positive' : 'negative';
+function comparisonTone(
+  value: number,
+  formatted: string,
+  better: NonNullable<AreaCardOptions['better']>,
+): Tone {
+  if (formatted === '0' || formatted.startsWith('0,')) return 'accent';
+  const isAbove = value > 0;
+  return isAbove === (better === 'up') ? 'positive' : 'negative';
 }
 
 function AreaCard<Period extends AreaPeriod>({
@@ -248,6 +253,8 @@ function AreaCard<Period extends AreaPeriod>({
 function PaceAreaCard({
   data,
   wholeDeviation = false,
+  valueDigits,
+  better = 'up',
   ...options
 }: PaceAreaCardProps) {
   const percentUnit = data.unit.trim() === '%' ? data.unit : '';
@@ -256,11 +263,14 @@ function PaceAreaCard({
     () => rows.map(({ label, gap }) => ({ label, gap })),
     [rows],
   );
+  const colors = better === 'down' ? downColors : upColors;
   const plot: Plot | null = rows.some(({ gap }) => gap !== null)
     ? {
         data: chartData,
-        series: [{ key: 'gap', label: 'Отклонение от темпа', color: green }],
-        deviation: { positive: green, negative: red },
+        series: [
+          { key: 'gap', label: 'Отклонение от темпа', color: colors.positive },
+        ],
+        deviation: colors,
       }
     : null;
 
@@ -293,27 +303,33 @@ function PaceAreaCard({
               ? 'Отклонение недоступно'
               : 'Нет годового плана',
             detail: `накоплено ${withUnitText(
-              formatNumber(cumulative),
+              formatNumber(cumulative, valueDigits),
               data.unit,
             )}`,
           };
         }
-        const value = formatSigned(wholeDeviation ? Math.round(gap) : gap);
-        const tone = comparisonTone(gap, value);
+        const value = wholeDeviation
+          ? formatSigned(Math.round(gap))
+          : formatSigned(gap, valueDigits);
+        const tone = comparisonTone(gap, value, better);
         const status = {
           accent: 'идём по\u00a0плану',
-          positive: 'опережаем план',
-          negative: 'отстаём от\u00a0плана',
+          positive:
+            better === 'down' ? 'ниже планового темпа' : 'опережаем план',
+          negative:
+            better === 'down'
+              ? 'выше планового темпа'
+              : 'отстаём от\u00a0плана',
         }[tone];
         return {
           value,
           status,
           tone,
           detail: `накоплено ${withUnitText(
-            formatNumber(cumulative),
+            formatNumber(cumulative, valueDigits),
             percentUnit,
           )} из\u00a0${withUnitText(
-            formatNumber(data.annualPlan),
+            formatNumber(data.annualPlan, valueDigits),
             percentUnit,
           )}`,
         };
@@ -322,7 +338,12 @@ function PaceAreaCard({
   );
 }
 
-function GapAreaCard({ data, ...options }: GapAreaCardProps) {
+function GapAreaCard({
+  data,
+  valueDigits,
+  better = 'up',
+  ...options
+}: GapAreaCardProps) {
   const rows = useMemo(() => buildGapRows(data), [data]);
   const chartData = useMemo(
     () => rows.map(({ label, actual, plan }) => ({ label, actual, plan })),
@@ -337,7 +358,11 @@ function GapAreaCard({ data, ...options }: GapAreaCardProps) {
           { key: 'actual', label: 'Факт', color: dataBlue },
           { key: 'plan', label: 'План', color: text, dash: '3 4' },
         ],
-        gap: { fact: 'actual', plan: 'plan', positive: green, negative: red },
+        gap: {
+          fact: 'actual',
+          plan: 'plan',
+          ...(better === 'down' ? downColors : upColors),
+        },
       }
     : null;
 
@@ -356,7 +381,10 @@ function GapAreaCard({ data, ...options }: GapAreaCardProps) {
           const planDetail =
             plan === null
               ? undefined
-              : `план ${withUnitText(formatNumber(plan), data.unit)}`;
+              : `план ${withUnitText(
+                  formatNumber(plan, valueDigits),
+                  data.unit,
+                )}`;
           return {
             value: null,
             status: 'Нет факта',
@@ -364,18 +392,18 @@ function GapAreaCard({ data, ...options }: GapAreaCardProps) {
             detail: planDetail,
           };
         }
-        const value = formatNumber(actual);
+        const value = formatNumber(actual, valueDigits);
         if (delta === null)
           return {
             value,
             status: plan === null ? 'Нет плана' : 'Разница недоступна',
           };
-        const difference = formatSigned(delta);
+        const difference = formatSigned(delta, valueDigits);
         const absolute = `${withUnitText(
           difference,
           differenceUnit(data.unit),
         )} к\u00a0плану`;
-        const tone = comparisonTone(delta, difference);
+        const tone = comparisonTone(delta, difference, better);
         if (percent === null) return { value, status: absolute, tone };
         return {
           value,

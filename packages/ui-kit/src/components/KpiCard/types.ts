@@ -41,6 +41,8 @@ export interface KpiCardProps extends ChartCardLoadOptions {
   value: number | null;
   /** Единица измерения. */
   unit?: string;
+  /** Точное число знаков после запятой у значений и абсолютной разницы, от 0 до 20. Если задано, имеет приоритет над digits. */
+  valueDigits?: number;
   /** Число знаков после запятой от 0 до 20. @default 0 */
   digits?: number;
   /** База и подпись для сравнения. */

@@ -92,6 +92,8 @@ export interface PeriodPlanCardProps extends ChartCardLoadOptions {
   cardGlow?: number;
   /** Скругление карточки в пикселях. По умолчанию 20. */
   cardRadius?: number;
+  /** Число знаков после запятой у факта, плана и абсолютного отклонения (0–20). По умолчанию до двух знаков. */
+  valueDigits?: number;
   /** Настройки столбцов графика. */
   appearance?: Partial<PeriodPlanAppearance>;
   /** Настройки подсказки над столбцами. false скрывает её. По умолчанию задержка 300 мс и плавное появление. */

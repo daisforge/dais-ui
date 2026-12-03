@@ -213,7 +213,7 @@ export const CartesianPlot = forwardRef<HTMLDivElement, CartesianPlotProps>(
       showLegend = false,
       legendPosition = 'bottom',
       motion = false,
-      formatValue = formatNumber,
+      formatValue = (value) => formatNumber(value),
       formatTooltipValue = formatValue,
       includeZero = false,
       banded = false,

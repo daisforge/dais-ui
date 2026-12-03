@@ -59,6 +59,7 @@ function Details({
   completion,
   tone,
   unit,
+  valueDigits,
 }: {
   label: string;
   actual?: number;
@@ -67,18 +68,25 @@ function Details({
   completion?: number;
   tone: Styled.Tone;
   unit: string;
+  valueDigits?: number;
 }) {
   const rows: { name: string; value: string; tone?: Styled.Tone }[] = [
     {
       name: 'Факт',
-      value: actual == null ? 'ещё нет' : withUnit(formatNumber(actual), unit),
+      value:
+        actual == null
+          ? 'ещё нет'
+          : withUnit(formatNumber(actual, valueDigits), unit),
     },
-    { name: 'План', value: withUnit(formatNumber(target), unit) },
+    { name: 'План', value: withUnit(formatNumber(target, valueDigits), unit) },
   ];
   if (deviation != null) {
     rows.push({
       name: 'Отклонение',
-      value: withUnit(formatSigned(deviation), differenceUnit(unit)),
+      value: withUnit(
+        formatSigned(deviation, valueDigits),
+        differenceUnit(unit),
+      ),
       tone,
     });
   }
@@ -151,6 +159,7 @@ function ReadyPeriodPlanCard({
   cardRadius,
   accent,
   cardGlow,
+  valueDigits,
   appearance: {
     bandFill = initialPeriodPlanAppearance.bandFill,
     radius = initialPeriodPlanAppearance.radius,
@@ -216,20 +225,24 @@ function ReadyPeriodPlanCard({
     selected?.fullLabel ?? selected?.label ?? '',
   );
   const unit = withNonBreakingSpaces(data.unit);
+  const formatValue = (point: number) => formatNumber(point, valueDigits);
   const actual = getActual(selected);
   const deviation = actual == null ? undefined : actual - targetPerPeriod;
   const deviationText =
     deviation == null
       ? undefined
       : withNonBreakingSpaces(
-          `${withUnit(formatSigned(deviation), differenceUnit(unit))} к плану`,
+          `${withUnit(
+            formatSigned(deviation, valueDigits),
+            differenceUnit(unit),
+          )} к плану`,
         );
   const completion =
     actual != null && targetPerPeriod !== 0
       ? Math.round((actual / targetPerPeriod) * 100)
       : undefined;
   const tone = getTone(deviation, better);
-  const metric = formatNumber(actual ?? targetPerPeriod);
+  const metric = formatValue(actual ?? targetPerPeriod);
   const Metric = detailed ? H1 : H2;
 
   const period = (
@@ -312,8 +325,8 @@ function ReadyPeriodPlanCard({
         showGrid={false}
         showYAxis={false}
         tooltip={tooltip}
-        formatValue={formatNumber}
-        formatTooltipValue={(point) => withUnit(formatNumber(point), unit)}
+        formatValue={formatValue}
+        formatTooltipValue={(point) => withUnit(formatValue(point), unit)}
       />
     </Styled.ChartSlot>
   );
@@ -359,7 +372,7 @@ function ReadyPeriodPlanCard({
               <TextXS as="span">
                 {'План\u00a0'}
                 <Styled.PlanLegendValue forwardedAs="span" bold>
-                  {formatNumber(targetPerPeriod)}
+                  {formatValue(targetPerPeriod)}
                 </Styled.PlanLegendValue>
               </TextXS>
             </Styled.PlanLegend>
@@ -396,6 +409,7 @@ function ReadyPeriodPlanCard({
             completion={completion}
             tone={tone}
             unit={unit}
+            valueDigits={valueDigits}
           />
           {actionButton && (
             <Styled.CardFooter>{actionButton}</Styled.CardFooter>

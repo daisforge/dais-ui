@@ -4,6 +4,85 @@ import { expect, it, vi } from 'vitest';
 
 import { AreaPlanCard } from './AreaPlanCard';
 
+it('в pace оценивает траты ниже темпа как благоприятные и сохраняет знак отклонения', () => {
+  const props = {
+    variant: 'pace',
+    size: 'm',
+    motion: false,
+    valueDigits: 3,
+    data: {
+      title: 'Расходы',
+      unit: 'млн ₽',
+      year: 2026,
+      currentMonth: 2,
+      annualPlan: 120,
+      periods: [
+        { month: 1, actual: 10.25 },
+        { month: 2, actual: 9.625 },
+      ],
+    },
+  } as const;
+  const { rerender } = render(<AreaPlanCard {...props} />);
+
+  expect(
+    screen
+      .getByTitle('отстаём от плана')
+      .firstElementChild?.getAttribute('data-tone'),
+  ).toBe('negative');
+  rerender(<AreaPlanCard {...props} better="down" />);
+  expect(
+    screen
+      .getByTitle('ниже планового темпа')
+      .firstElementChild?.getAttribute('data-tone'),
+  ).toBe('positive');
+  expect(screen.getByTitle('-0,125 млн ₽')).toBeDefined();
+  expect(screen.getByTitle('накоплено 19,875 из 120,000')).toBeDefined();
+
+  fireEvent.keyDown(screen.getByRole('slider'), { key: 'Home' });
+  expect(
+    screen
+      .getByTitle('выше планового темпа')
+      .firstElementChild?.getAttribute('data-tone'),
+  ).toBe('negative');
+  expect(screen.getByTitle('+0,250 млн ₽')).toBeDefined();
+
+  rerender(<AreaPlanCard {...props} better="down" wholeDeviation />);
+  expect(screen.getByTitle('0 млн ₽')).toBeDefined();
+  expect(
+    screen
+      .getByTitle('идём по плану')
+      .firstElementChild?.getAttribute('data-tone'),
+  ).toBe('accent');
+  expect(screen.getByTitle('накоплено 10,250 из 120,000')).toBeDefined();
+});
+
+it('в gap меняет цвет отклонения для лимита и оставляет процент исполнения целым', () => {
+  const props = {
+    variant: 'gap',
+    size: 'm',
+    motion: false,
+    valueDigits: 2,
+    data: {
+      title: 'Расходы',
+      unit: '%',
+      year: 2026,
+      currentMonth: 1,
+      periods: [{ month: 1, actual: 39.5, plan: 40 }],
+    },
+  } as const;
+  const { rerender } = render(<AreaPlanCard {...props} />);
+
+  expect(
+    screen.getByTitle('99% плана').firstElementChild?.getAttribute('data-tone'),
+  ).toBe('negative');
+  rerender(<AreaPlanCard {...props} better="down" />);
+  expect(
+    screen.getByTitle('99% плана').firstElementChild?.getAttribute('data-tone'),
+  ).toBe('positive');
+  expect(screen.getByTitle('39,50%')).toBeDefined();
+  expect(screen.getByTitle('-0,50 п.п. к плану')).toBeDefined();
+});
+
 it.each(['s', 'm', 'l'] as const)(
   'в pace размера %s показывает дельту в п.п., а накопленный факт и план в процентах',
   (size) => {

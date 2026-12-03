@@ -59,6 +59,7 @@ export function EndLabelsCard({
   cardRadius,
   accent,
   cardGlow,
+  valueDigits,
   appearance,
   motion,
 }: EndLabelsCardProps) {
@@ -136,7 +137,7 @@ export function EndLabelsCard({
   const currentLabel = exactPeriodTitle(period ?? '');
   const who = selected?.label ?? data.totalLabel ?? 'Итого';
   const readoutLabel = currentLabel ? `${currentLabel}, ${who}` : who;
-  const num = value === null ? '—' : formatNumber(value);
+  const num = value === null ? '—' : formatNumber(value, valueDigits);
   const unit = value === null ? undefined : data.unit;
   const comparisonLabel = (data.comparisonLabel ?? 'с начала периода').replace(
     /^с /,
@@ -145,7 +146,7 @@ export function EndLabelsCard({
   const deltaUnit = differenceUnit(data.unit);
   const absolute =
     delta !== null && (change === null || data.unit.trim() === '%')
-      ? withUnitText(formatSigned(delta), deltaUnit)
+      ? withUnitText(formatSigned(delta, valueDigits), deltaUnit)
       : undefined;
   const relative =
     change === null ? undefined : `${formatSigned(Math.round(change))}%`;
@@ -178,6 +179,7 @@ export function EndLabelsCard({
             data={rows}
             categoryKey="period"
             series={series}
+            valueDigits={valueDigits}
             height={lineCardChartHeight[size]}
             appearance={{
               ...appearance,

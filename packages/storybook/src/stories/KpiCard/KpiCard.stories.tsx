@@ -2,6 +2,7 @@ import {
   chartCardAccentControl,
   chartCardControlNames,
   chartCardGlowControl,
+  chartCardValueDigitsControl,
 } from '@df-storybook/utils/chartCardControls';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react';
@@ -58,6 +59,7 @@ type KpiStoryArgs = Pick<
   | 'width'
   | 'plan'
   | 'expected'
+  | 'valueDigits'
 > & {
   variant: KpiKind;
   dataset: 'original' | 'alternate';
@@ -192,6 +194,7 @@ const meta: Meta<KpiStoryArgs & KpiCardProps> = {
       control: { type: 'range', min: 0, max: 1, step: 0.05 },
     },
     motion: { name: 'Анимация', control: 'boolean' },
+    valueDigits: chartCardValueDigitsControl,
     openDetails: { name: 'Действие «Подробнее»', control: 'boolean' },
     showPeriodSelect: {
       name: 'Выбор периода в шапке',
@@ -226,6 +229,7 @@ function getCardProps(
     ...demo,
     size,
     value: args.showValue ? args.valueOverride ?? demo.value : null,
+    valueDigits: args.valueDigits,
     cardRadius,
     width,
     glow,
@@ -472,7 +476,7 @@ function cardStory(controlArgs: readonly string[], variant?: KpiKind): Story {
   };
 }
 
-const valueArgs = ['showValue', 'valueOverride'];
+const valueArgs = ['showValue', 'valueOverride', 'valueDigits'];
 
 function variantStory(variant: KpiKind, variantArgs: readonly string[]): Story {
   const { original, alternate } = getKpiDemos(variant);

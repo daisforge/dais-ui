@@ -139,9 +139,10 @@ export const ScatterChart = forwardRef<HTMLDivElement, ScatterChartProps>(
       ? Math.max(minArea, maxPointArea)
       : Math.max(minArea, 320);
     const padding = Math.ceil(Math.sqrt(largestZ > 0 ? maxArea : minArea));
-    const formatX = xAxis?.formatValue ?? formatNumber;
-    const formatY = yAxis?.formatValue ?? formatNumber;
-    const formatZ = zAxis?.formatValue ?? formatNumber;
+    const defaultFormat = (value: number) => formatNumber(value);
+    const formatX = xAxis?.formatValue ?? defaultFormat;
+    const formatY = yAxis?.formatValue ?? defaultFormat;
+    const formatZ = zAxis?.formatValue ?? defaultFormat;
     const xLabel = xAxis?.label;
     const yLabel = yAxis?.label;
     const legend: LegendPayload[] = [...groups.values()].map(

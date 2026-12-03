@@ -123,6 +123,8 @@ export interface TrendCalendarData {
 interface TrendCardOptions extends ChartCardLoadOptions {
   /** Компоновка. По умолчанию s. */
   size?: TrendCardSize;
+  /** Точное число знаков после запятой у значений, подписей графика и абсолютных разниц, от 0 до 20. По умолчанию точность зависит от варианта и подписи. */
+  valueDigits?: number;
   /** Управляемый выбор общего периода в шапке. По умолчанию подпись статична. */
   headerSelect?: ChartPeriodSelectProps;
   /** Статичная подпись в шапке. По умолчанию используется период из данных. */

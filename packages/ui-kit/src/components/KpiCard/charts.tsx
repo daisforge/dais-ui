@@ -261,6 +261,15 @@ export function DotProgress({
   );
 }
 
+function trendAreaDomain([min, max]: readonly [number, number]): [
+  number,
+  number,
+] {
+  const isFlat = min === max;
+  const valuePad = isFlat ? Math.abs(min) * 0.1 || 1 : (max - min) * 0.1;
+  return [min - valuePad, isFlat ? max + valuePad : max];
+}
+
 export function TrendArea({
   series,
   color,
@@ -314,7 +323,7 @@ export function TrendArea({
           </filter>
         </defs>
         <XAxis dataKey="label" hide />
-        <YAxis hide domain={['dataMin - 6', 'dataMax']} />
+        <YAxis hide domain={trendAreaDomain} />
         <ReferenceLine
           x={series[last]?.label}
           stroke={color}
@@ -500,9 +509,8 @@ export function TrendBar({
   );
 }
 
-// Было и стало: две полоски от нуля, как любые столбики. Шкала общая, по большему значению.
-// Полоску рисует Recharts: у каждой строки свой BarChart в горизонтальной раскладке с общей шкалой 0-max,
-// подпись и значение над полоской обычным текстом
+// У каждой строки свой BarChart. Общая шкала включает ноль и оба значения,
+// чтобы полоски начинались в одной точке и шли в сторону своего знака.
 export function CompareBars({
   rows,
   width,
@@ -510,7 +518,10 @@ export function CompareBars({
   rows: { label: string; value: number; text: string; color: string }[];
   width: number;
 }) {
-  const max = Math.max(...rows.map((r) => Math.abs(r.value))) || 1;
+  const values = rows.map((row) => row.value);
+  const min = Math.min(0, ...values);
+  const max = Math.max(0, ...values);
+  const domain: [number, number] = [min, min === max ? 1 : max];
   const h = 8;
   return (
     <CompareRows>
@@ -527,11 +538,11 @@ export function CompareBars({
               layout="vertical"
               width={width}
               height={h + 2}
-              data={[{ k: r.label, value: Math.max(0, r.value) }]}
+              data={[{ k: r.label, value: r.value }]}
               margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
               barCategoryGap="0%"
             >
-              <XAxis type="number" domain={[0, max]} hide />
+              <XAxis type="number" domain={domain} hide />
               <YAxis type="category" dataKey="k" hide />
               <Bar
                 dataKey="value"

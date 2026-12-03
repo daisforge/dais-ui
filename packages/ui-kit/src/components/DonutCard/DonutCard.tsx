@@ -169,6 +169,7 @@ const ReadyDonutCard = forwardRef<HTMLElement, DonutCardProps>(
       action,
       size = 's',
       digits = 0,
+      valueDigits,
       maxParts,
       layout,
       cardRadius,
@@ -277,6 +278,7 @@ const ReadyDonutCard = forwardRef<HTMLElement, DonutCardProps>(
         total={total}
         unit={data.unit}
         digits={digits}
+        valueDigits={valueDigits}
         measure={textWidth}
       />
     );
@@ -319,7 +321,7 @@ const ReadyDonutCard = forwardRef<HTMLElement, DonutCardProps>(
             key={part.key}
             type="button"
             title={part.members?.join(', ') ?? part.name}
-            aria-label={partLabel(part, digits, data.unit)}
+            aria-label={partLabel(part, digits, data.unit, valueDigits)}
             aria-pressed={pinnedKey === part.key}
             $active={chosen}
             $sums={!compact && !caps}
@@ -344,7 +346,7 @@ const ReadyDonutCard = forwardRef<HTMLElement, DonutCardProps>(
             )}
             {!compact && !caps && (
               <Sum>
-                {formatNumber(part.value)}
+                {formatNumber(part.value, valueDigits)}
                 {percentUnit}
               </Sum>
             )}
@@ -403,7 +405,7 @@ const ReadyDonutCard = forwardRef<HTMLElement, DonutCardProps>(
                   aria-pressed={pinnedKey === part.key}
                   {...partInteractions(selection, part.key)}
                 >
-                  {partLabel(part, digits, data.unit)}
+                  {partLabel(part, digits, data.unit, valueDigits)}
                 </KeyboardButton>
               ))}
             </>
@@ -415,7 +417,7 @@ const ReadyDonutCard = forwardRef<HTMLElement, DonutCardProps>(
                 <div>
                   <Caption>Всего</Caption>
                   <Value>
-                    {formatNumber(total)}
+                    {formatNumber(total, valueDigits)}
                     {percentUnit}
                   </Value>
                   {data.unit && !percentUnit && <Caption>{data.unit}</Caption>}

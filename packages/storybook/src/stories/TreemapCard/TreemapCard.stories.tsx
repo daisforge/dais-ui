@@ -32,6 +32,7 @@ function getPlaygroundProps({
   scenario = 'expenses',
   periodSelect = true,
   digits,
+  valueDigits,
   maxParts,
   pinFirst,
   cardRadius,
@@ -44,7 +45,15 @@ function getPlaygroundProps({
   return {
     scenario,
     periodSelect,
-    props: { digits, maxParts, initialSelection, cardRadius, accent, cardGlow },
+    props: {
+      digits,
+      valueDigits,
+      maxParts,
+      initialSelection,
+      cardRadius,
+      accent,
+      cardGlow,
+    },
   };
 }
 
@@ -79,6 +88,7 @@ const playgroundArgTypes = {
   scenario: compositionArgTypes.scenario,
   periodSelect: compositionArgTypes.periodSelect,
   digits: compositionArgTypes.digits,
+  valueDigits: compositionArgTypes.valueDigits,
   maxParts: compositionArgTypes.maxParts,
   cardRadius: compositionArgTypes.cardRadius,
   accent: compositionArgTypes.accent,

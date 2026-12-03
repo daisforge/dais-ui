@@ -63,6 +63,7 @@ interface TrendLineChartProps extends PeriodInteraction {
   data: Row[];
   categoryKey: string;
   series: LineSeries[];
+  valueDigits?: number;
   title: string;
   height: number;
   appearance?: TrendCardAppearance;
@@ -242,7 +243,7 @@ function colorAroundBaseline(baseline: Baseline, value: number) {
   return value >= baseline.value ? baseline.up : baseline.down;
 }
 
-function rangeLabel(value: number, offset: number) {
+function rangeLabel(value: number, offset: number, valueDigits?: number) {
   return ({ viewBox }: { viewBox?: { x?: number; y?: number } }) => (
     <text
       x={viewBox?.x ?? 0}
@@ -251,7 +252,7 @@ function rangeLabel(value: number, offset: number) {
       fill={textSecondary}
       pointerEvents="none"
     >
-      {formatNumber(value)}
+      {formatNumber(value, valueDigits)}
     </text>
   );
 }
@@ -283,6 +284,7 @@ export function TrendLineChart({
   data,
   categoryKey,
   series,
+  valueDigits,
   title,
   height,
   appearance,
@@ -366,7 +368,10 @@ export function TrendLineChart({
     (width, item) =>
       Math.max(
         width,
-        textWidth(`${formatNumber(item.value)} ${item.name}`, endLabelFontSize),
+        textWidth(
+          `${formatNumber(item.value, valueDigits)} ${item.name}`,
+          endLabelFontSize,
+        ),
       ),
     0,
   );
@@ -597,14 +602,14 @@ export function TrendLineChart({
                   y={high}
                   stroke={surfaceTransparentSecondary}
                   strokeWidth={1}
-                  label={rangeLabel(high, -5)}
+                  label={rangeLabel(high, -5, valueDigits)}
                 />
                 {low !== high && (
                   <ReferenceLine
                     y={low}
                     stroke={surfaceTransparentSecondary}
                     strokeWidth={1}
-                    label={rangeLabel(low, 15)}
+                    label={rangeLabel(low, 15, valueDigits)}
                   />
                 )}
               </>
@@ -690,6 +695,7 @@ export function TrendLineChart({
                   ink={textPrimary}
                   paper={surfaceSolidCard}
                   accent={accent}
+                  valueDigits={valueDigits}
                   compare={compare}
                   baseRing={
                     baseline && { value: baseline.value, color: textSecondary }
@@ -703,6 +709,7 @@ export function TrendLineChart({
                   items={seriesEnds}
                   mode={seriesLabels}
                   count={data.length}
+                  valueDigits={valueDigits}
                   highlight={highlight}
                   onEnter={onHighlight && ((key) => onHighlight(key))}
                   onClick={onHighlight && ((key) => onHighlight(key, true))}

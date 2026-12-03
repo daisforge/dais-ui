@@ -135,9 +135,14 @@ export function prepareParts(
   }));
 }
 
-export function partLabel(part: CompositionPart, digits: 0 | 1, unit?: string) {
+export function partLabel(
+  part: CompositionPart,
+  digits: 0 | 1,
+  unit?: string,
+  valueDigits?: number,
+) {
   return `${part.name}, ${formatShare(part.share, digits)}, ${withUnit(
-    formatNumber(part.value),
+    formatNumber(part.value, valueDigits),
     unit ?? '',
   )}`;
 }

@@ -16,6 +16,17 @@ const data = {
 };
 
 describe('ShareBarsCard', () => {
+  it('показывает точность абсолютных значений и отклонения независимо от долей', () => {
+    render(<ShareBarsCard data={data} size="m" digits={1} valueDigits={3} />);
+
+    const category = screen.getByRole('button', {
+      name: /Аренда, 30,0%, 30,000\sмлн ₽/u,
+    });
+    expect(within(category).getByText('30,000')).toBeDefined();
+    expect(screen.getByText('100,000')).toBeDefined();
+    expect(screen.getByText('+30,000 млн ₽ к 2025')).toBeDefined();
+  });
+
   it.each(['s', 'm'] as const)(
     'в размере %s разделяет долю категории и разницу процентного итога с базой',
     (size) => {

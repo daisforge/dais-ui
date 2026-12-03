@@ -47,6 +47,10 @@ export interface CompoundPart {
   typeName?: string;
   rawType?: string;
   isGeneric?: true;
+  /** Ветви объединения в синтаксисе TypeScript, только различающиеся поля. */
+  propVariants?: string[];
+  /** Ветви различаются, но их описание превышает бюджет индекса. */
+  propVariantsOmitted?: true;
   /** Публичный тип допускает произвольные ключи; явно объявленные поля проверяются отдельно. */
   openProps?: true;
   props: PropRecord[];
@@ -157,6 +161,10 @@ export interface ComponentRecord {
   propsTypeName?: string;
   rawType?: string;
   isGeneric?: true;
+  /** Ветви объединения в синтаксисе TypeScript, только различающиеся поля. */
+  propVariants?: string[];
+  /** Ветви различаются, но их описание превышает бюджет индекса. */
+  propVariantsOmitted?: true;
   /** Публичный тип допускает произвольные ключи; явно объявленные поля проверяются отдельно. */
   openProps?: true;
   compoundParts?: CompoundPart[];

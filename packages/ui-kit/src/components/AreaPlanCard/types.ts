@@ -39,13 +39,17 @@ export interface AreaCardOptions extends ChartCardLoadOptions {
   /** Интенсивность фонового свечения от 0 до 1. По умолчанию используется appearance.glow или 0.35. */
   cardGlow?: number;
   cardRadius?: number;
+  /** Число знаков после запятой у значений и абсолютного отклонения (0–20). По умолчанию до двух знаков. */
+  valueDigits?: number;
+  /** Благоприятное направление отклонения от плана или темпа. @default 'up' */
+  better?: 'up' | 'down';
   appearance?: Partial<AreaAppearance>;
   motion?: boolean;
 }
 
 export interface PaceAreaCardProps extends AreaCardOptions {
   data: PaceAreaData;
-  /** Округлить показанное отклонение до целого, как на финансовом дашборде. */
+  /** Показать отклонение целым числом независимо от valueDigits. @default false */
   wholeDeviation?: boolean;
 }
 

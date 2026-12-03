@@ -134,7 +134,7 @@ function main(): void {
     server,
     index,
     'get_component_props',
-    'Полные пропсы компонента (собственные + унаследованные от атомарного @salutejs/sdds-finai компонента). part — для compound-частей (например "Header" у DrawerDF).',
+    'Пропсы компонента (собственные и унаследованные). Для объединения propVariants показывает различающиеся поля по ветвям, documentation ведёт в API при наличии страницы. part — для compound-частей (например "Header" у DrawerDF).',
     { name: z.string(), part: z.string().optional() },
     getComponentProps,
   );

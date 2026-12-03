@@ -55,6 +55,7 @@ interface EndLabelsLayerProps {
   items: SeriesEnd[];
   mode: 'even' | 'spread';
   count: number;
+  valueDigits?: number;
   highlight?: string;
   onEnter?: (key: string) => void;
   onClick?: (key: string) => void;
@@ -65,6 +66,7 @@ export function EndLabelsLayer({
   items,
   mode,
   count,
+  valueDigits,
   highlight,
   onEnter,
   onClick,
@@ -85,14 +87,18 @@ export function EndLabelsLayer({
     chartWidth - right - endLabelGutterStart - endLabelGutterEnd,
   );
   const points = items
-    .map((item) => ({
-      ...item,
-      x: plot.x + ((item.at + 0.5) * plot.width) / count,
-      y: Number(yScale(item.value)),
-      title: [item.name, formatNumber(item.value), item.period]
-        .filter(Boolean)
-        .join(' · '),
-    }))
+    .map((item) => {
+      const formattedValue = formatNumber(item.value, valueDigits);
+      return {
+        ...item,
+        x: plot.x + ((item.at + 0.5) * plot.width) / count,
+        y: Number(yScale(item.value)),
+        formattedValue,
+        title: [item.name, formattedValue, item.period]
+          .filter(Boolean)
+          .join(' · '),
+      };
+    })
     .sort((a, b) => a.y - b.y);
 
   // Пока места хватает, подписываем каждый ряд. При нехватке места оставляем
@@ -166,11 +172,11 @@ export function EndLabelsLayer({
       ))}
       {placed.map((point) => {
         const dim = highlight != null && highlight !== point.key;
-        const value = formatNumber(point.value);
         const displayValue =
-          textWidth(value) > textWidthAvailable - 12
+          valueDigits === undefined &&
+          textWidth(point.formattedValue) > textWidthAvailable - 12
             ? formatAxisTick(point.value)
-            : value;
+            : point.formattedValue;
         return (
           <SeriesHit
             key={point.key}
@@ -218,6 +224,7 @@ interface TopLayerProps {
   ink: string;
   paper: string;
   accent: string;
+  valueDigits?: number;
   compare?: { forecast: number; plan: number };
   baseRing?: { value: number; color: string };
 }
@@ -228,6 +235,7 @@ export function TopLayer({
   ink,
   paper,
   accent,
+  valueDigits,
   baseRing,
 }: TopLayerProps) {
   const plot = usePlotArea();
@@ -266,7 +274,7 @@ export function TopLayer({
         fontWeight={600}
         fill={accentText}
       >
-        ≈ {formatNumber(compare.forecast)}
+        ≈ {formatNumber(compare.forecast, valueDigits)}
       </text>,
       <text
         key="pt"
@@ -277,7 +285,7 @@ export function TopLayer({
         fontWeight={600}
         fill={ink}
       >
-        {formatNumber(compare.plan)}
+        {formatNumber(compare.plan, valueDigits)}
       </text>,
     );
   }

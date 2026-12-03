@@ -40,6 +40,28 @@ const supportGapPeriods = toPeriods(supportActual).map((period, index) => ({
   plan: supportPlan[index] ?? null,
 }));
 
+const budget = { ...financial, title: 'Расходы к лимиту' };
+const budgetGapPeriods = (periods: PaceAreaData['periods']) =>
+  periods.map((period) => ({ ...period, plan: 60 }));
+const currentBudget = toPeriods([
+  57.312,
+  61.2,
+  55.8,
+  63.25,
+  56.9,
+  59.43,
+  62.3,
+  60.7,
+  61.02,
+  57.75,
+  58.2,
+  null,
+]);
+const previousBudget = toPeriods([
+  58.54, 60.25, 60.2, 60.45, 59.9, 64.32, 63.06, 62.07, 60.92, 63.75, 60.22,
+  59.4,
+]);
+
 export const areaDemoData = {
   ok: {
     pace: {
@@ -69,6 +91,10 @@ export const areaDemoData = {
       periods: toPeriods(supportActual),
     },
     gap: { ...support, title: 'Обращения', periods: supportGapPeriods },
+  },
+  budget: {
+    pace: { ...budget, annualPlan: 720, periods: currentBudget },
+    gap: { ...budget, periods: budgetGapPeriods(currentBudget) },
   },
 } satisfies Record<string, { pace: PaceAreaData; gap: GapAreaData }>;
 
@@ -133,10 +159,26 @@ export const areaPreviousData = {
       })),
     },
   },
+  budget: {
+    pace: {
+      ...budget,
+      year: 2025,
+      currentMonth: 12,
+      annualPlan: 720,
+      periods: previousBudget,
+    },
+    gap: {
+      ...budget,
+      year: 2025,
+      currentMonth: 12,
+      periods: budgetGapPeriods(previousBudget),
+    },
+  },
 } satisfies Record<AreaScenario, { pace: PaceAreaData; gap: GapAreaData }>;
 
 export const areaScenarios = [
   ['ok', 'Финансы · опережение'],
   ['lag', 'Финансы · отставание'],
   ['support', 'Обращения поддержки'],
+  ['budget', 'Расходы · верхний лимит'],
 ] as const satisfies readonly (readonly [AreaScenario, string])[];

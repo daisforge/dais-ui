@@ -150,9 +150,11 @@ export function ShareList({
   selection,
   unit,
   digits,
+  valueDigits,
 }: ShareBarsPlotProps & {
   unit?: string;
   digits: 0 | 1;
+  valueDigits?: number;
 }) {
   const percentageWidth = digits ? 44 : 36;
   const percentUnit = unit?.trim() === '%' ? '%' : '';
@@ -205,14 +207,14 @@ export function ShareList({
             title={part.members?.join(', ') ?? part.name}
             $active={selection.active?.key === part.key}
             $shareWidth={percentageWidth}
-            aria-label={partLabel(part, digits, unit)}
+            aria-label={partLabel(part, digits, unit, valueDigits)}
             aria-pressed={selection.pinnedKey === part.key}
             {...partInteractions(selection, part.key)}
           >
             <Name>{part.name}</Name>
             <b>{formatShare(part.share, digits)}</b>
             <span>
-              {formatNumber(part.value)}
+              {formatNumber(part.value, valueDigits)}
               {percentUnit}
             </span>
           </RowButton>

@@ -6,6 +6,7 @@ import { getComponent } from '../dist/tools/getComponent.js';
 import { getComponentProps } from '../dist/tools/getComponentProps.js';
 import { getDocumentation } from '../dist/tools/getDocumentation.js';
 import { getFeatureExamples } from '../dist/tools/getFeatureExamples.js';
+import { getType } from '../dist/tools/getType.js';
 import { auditContracts } from '../dist/validate/auditContracts.js';
 import { checkIndexCompleteness } from '../dist/validate/checkCompleteness.js';
 import {
@@ -82,6 +83,113 @@ test('варианты TrendCard возвращают автономные пр�
   });
   assert.equal(response.error, undefined);
   assert.match(response.example.code, /forecastMode:\s*['"]provided['"]/);
+});
+
+test('TrendCard и AreaPlanCard сохраняют связь варианта, данных и состояния загрузки', () => {
+  for (const [name, mappings] of [
+    [
+      'TrendCard',
+      [
+        ['"pair"', 'TrendPairData'],
+        ['"ends"', 'TrendEndLabelsData'],
+        ['"forecast"', 'TrendForecastData'],
+        ['"change" | "scale"', 'TrendCalendarData'],
+      ],
+    ],
+    [
+      'AreaPlanCard',
+      [
+        ['"gap"', 'GapAreaData'],
+        ['"pace"', 'PaceAreaData'],
+      ],
+    ],
+  ]) {
+    const result = getComponentProps(index, { name });
+    const variants = result.propVariants;
+    assert.ok(variants, name);
+    assert.equal(variants.length, 2 * mappings.length + 1, name);
+    assert.ok(
+      result.props.some((prop) => prop.name === 'data' && !prop.required),
+    );
+    for (const [variant, data] of mappings) {
+      assert.ok(
+        variants.some(
+          (branch) =>
+            branch.includes(`data: ${data};`) &&
+            branch.includes(`variant: ${variant}`) &&
+            branch.includes('loadState?: ChartCardLoadState'),
+        ),
+        `${name} ${variant}: обязательные данные`,
+      );
+      assert.ok(
+        variants.some(
+          (branch) =>
+            branch.includes(`data?: ${data} | undefined;`) &&
+            branch.includes(`variant?: ${variant} | undefined`) &&
+            branch.includes('loadState: "error" | "loading"'),
+        ),
+        `${name} ${variant}: данные при загрузке или ошибке`,
+      );
+    }
+    assert.ok(
+      variants.some(
+        (branch) =>
+          branch.includes('data?: undefined;') &&
+          branch.includes('loadState: "error" | "loading"'),
+      ),
+      `${name}: загрузка или ошибка без данных`,
+    );
+    assert.ok(variants.every((branch) => !branch.includes('size')));
+    const exclusiveField =
+      name === 'TrendCard' ? 'currentMonth' : 'wholeDeviation';
+    const exclusiveVariant =
+      name === 'TrendCard' ? '"change" | "scale"' : '"pace"';
+    const exclusiveBranches = variants.filter((branch) =>
+      branch.includes(exclusiveField),
+    );
+    assert.equal(exclusiveBranches.length, 2, name);
+    assert.ok(
+      exclusiveBranches.every((branch) => branch.includes(exclusiveVariant)),
+    );
+    assert.deepEqual(result.documentation, {
+      tool: 'get_documentation',
+      arguments: { name, section: 'api' },
+    });
+
+    const inputType = getType(index, { name: `${name}InputProps` });
+    assert.equal(inputType.error, undefined);
+    assert.equal(inputType.importPath, '@daisforge/ui');
+    assert.equal(inputType.internal, undefined);
+    assert.match(inputType.definition, /ChartCardPropsWithLoadState/);
+    assert.deepEqual(inputType.documentation, result.documentation);
+    assert.ok(
+      getDocumentation(index, result.documentation.arguments).text.includes(
+        `### ${name}InputProps`,
+      ),
+    );
+  }
+});
+
+test('MCP сохраняет обычный ответ для компонента без ветвления', () => {
+  const result = getComponentProps(index, { name: 'DrawerDF' });
+  assert.equal(result.propVariants, undefined);
+  assert.equal(result.documentation, undefined);
+  assert.ok(result.props.some((prop) => prop.name === 'opened'));
+});
+
+test('пропуск объёмных ветвей Select явно отмечен и сохраняет плоские пропсы', () => {
+  const result = getComponentProps(index, { name: 'Select' });
+  assert.equal(result.propVariantsOmitted, true);
+  assert.equal(result.propVariants, undefined);
+  assert.match(result.warning, /Сочетания полей не раскрыты/);
+  assert.match(result.warning, /JSX-сигнатурах Select из "@daisforge\/ui"/);
+  assert.ok(result.inheritedProps.some((prop) => prop.name === 'label'));
+});
+
+test('промах в индексе не выдаётся за непубличный тип', () => {
+  const result = getType(index, { name: 'TrendPairDataWithTypo' });
+  assert.match(result.error, /TrendPairData/);
+  assert.doesNotMatch(result.error, /тип внутренний/);
 });
 
 test('каталог не предлагает непубличный DataEditor и классы движка Canvas', () => {

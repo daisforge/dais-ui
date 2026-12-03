@@ -47,6 +47,7 @@ export function ForecastCard({
   cardRadius,
   accent,
   cardGlow,
+  valueDigits,
   appearance,
   motion,
 }: ForecastCardProps) {
@@ -93,7 +94,9 @@ export function ForecastCard({
   const forecast = future && value !== null;
   const month = periodTitle(chartRows[sel]?.label);
   const num =
-    value === null ? '—' : `${forecast ? `≈${NB}` : ''}${formatNumber(value)}`;
+    value === null
+      ? '—'
+      : `${forecast ? `≈${NB}` : ''}${formatNumber(value, valueDigits)}`;
   const unit = value === null ? undefined : data.unit;
   const status = planStatus(value, selectedPlan, future);
   const delta =
@@ -101,7 +104,10 @@ export function ForecastCard({
   const deltaUnit = differenceUnit(data.unit);
   const absolute =
     delta !== null && Number.isFinite(delta)
-      ? `${withUnitText(formatSigned(delta), deltaUnit)} к${NB}плану`
+      ? `${withUnitText(
+          formatSigned(delta, valueDigits),
+          deltaUnit,
+        )} к${NB}плану`
       : undefined;
   const percentUnit = data.unit.trim() === '%' ? data.unit : '';
 
@@ -129,6 +135,7 @@ export function ForecastCard({
           data={chartRows}
           categoryKey="label"
           series={series}
+          valueDigits={valueDigits}
           height={lineCardChartHeight[size]}
           appearance={appearance}
           motion={motion}
@@ -161,10 +168,13 @@ export function ForecastCard({
           {!future && yearEndForecast !== null && (
             <FinalDetail>
               В{NB}декабре прогноз{' '}
-              {withUnitText(formatNumber(yearEndForecast), percentUnit)}
+              {withUnitText(
+                formatNumber(yearEndForecast, valueDigits),
+                percentUnit,
+              )}
               {decemberPlan !== null &&
                 `, план ${withUnitText(
-                  formatNumber(decemberPlan),
+                  formatNumber(decemberPlan, valueDigits),
                   percentUnit,
                 )}`}
               {yearEndDelta !== null && Number.isFinite(yearEndDelta) && (
@@ -172,7 +182,7 @@ export function ForecastCard({
                   {', '}
                   <Tone value={yearEndDelta}>
                     {withUnitText(
-                      formatSigned(yearEndDelta),
+                      formatSigned(yearEndDelta, valueDigits),
                       differenceUnit(percentUnit),
                     )}
                   </Tone>

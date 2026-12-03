@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { dataBlue, dataRed, onLightDataOrchid } from '@ui-kit/tokens';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import {
   type ChartCardAccent,
@@ -307,6 +307,133 @@ describe('TrendCard', () => {
     expect(screen.getByText('-5 п.п.')).toBeDefined();
     expect(screen.getByText(/прогноз 55%, план 60%/u)).toBeDefined();
   });
+
+  it('в паре использует заданную точность для значения и разницы', () => {
+    const props = {
+      variant: 'pair',
+      size: 'l',
+      data: {
+        ...pair,
+        points: [
+          { id: 'base', label: 'пн', values: [10, 4] },
+          { id: 'current', label: 'вт', values: [12.125, 6] },
+        ],
+      },
+    } satisfies TrendCardProps;
+    const { rerender } = render(<TrendCard {...props} motion={false} />);
+    expect(screen.getByTitle(/\+21,3% · \+2,1 шт\./u)).toBeDefined();
+
+    rerender(<TrendCard {...props} motion={false} valueDigits={3} />);
+    expect(screen.getByTitle('12,125 шт.')).toBeDefined();
+    expect(screen.getByTitle(/\+21,3% · \+2,125 шт\./u)).toBeDefined();
+  });
+
+  it('в ends задаёт точность суммы и разницы в процентных пунктах', () => {
+    render(
+      <TrendCard
+        variant="ends"
+        valueDigits={3}
+        motion={false}
+        data={{
+          ...calendar,
+          unit: '%',
+          periods: ['янв', 'фев'],
+          series: [{ id: 'report', label: 'Отчёт', values: [40, 50] }],
+        }}
+      />,
+    );
+
+    expect(screen.getByText('50,000')).toBeDefined();
+    expect(screen.getByText('+25% · +10,000 п.п.')).toBeDefined();
+  });
+
+  it('в ends сохраняет заданную точность в подписи линии', () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn();
+
+        disconnect = vi.fn();
+      },
+    );
+    const bounds = vi
+      .spyOn(Element.prototype, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(0, 0, 640, 240));
+    onTestFinished(() => {
+      bounds.mockRestore();
+      vi.unstubAllGlobals();
+    });
+
+    render(
+      <TrendCard
+        variant="ends"
+        size="m"
+        valueDigits={3}
+        motion={false}
+        data={{
+          ...calendar,
+          periods: ['янв', 'фев'],
+          series: [{ id: 'report', label: 'Отчёт', values: [40, 50] }],
+        }}
+      />,
+    );
+
+    const label = screen.getByRole('button', { name: 'Отчёт · 50,000 · фев' });
+    expect(label.textContent).toContain('50,000');
+  });
+
+  it('в прогнозе задаёт точность факта, плана и отклонений', () => {
+    render(
+      <TrendCard
+        variant="forecast"
+        size="m"
+        valueDigits={2}
+        motion={false}
+        data={{
+          ...forecast,
+          unit: '%',
+          periods: [
+            { month: 8, actual: 50, plan: 40 },
+            { month: 12, forecast: 55, plan: 60 },
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByText('50,00')).toBeDefined();
+    expect(screen.getByText('125% плана')).toBeDefined();
+    expect(screen.getByText('+10,00 п.п. к плану')).toBeDefined();
+    expect(screen.getByText('-5,00 п.п.')).toBeDefined();
+    expect(screen.getByText(/прогноз 55,00%, план 60,00%/u)).toBeDefined();
+  });
+
+  it.each([
+    { variant: 'change', comparison: '+3,125 п.п. к январю' },
+    { variant: 'scale', comparison: '+3,125 п.п. за месяц' },
+  ] as const)(
+    'в $variant задаёт точность значения и сравнения',
+    ({ variant, comparison }) => {
+      render(
+        <TrendCard
+          variant={variant}
+          size="m"
+          valueDigits={3}
+          motion={false}
+          data={{
+            ...calendar,
+            unit: '%',
+            months: [
+              { month: 1, value: 40 },
+              { month: 2, value: 43.125 },
+            ],
+          }}
+        />,
+      );
+
+      expect(screen.getByText('43,125')).toBeDefined();
+      expect(screen.getByText(comparison)).toBeDefined();
+    },
+  );
 
   it('ограничивает выбор месяца отчётным окном шкалы', () => {
     render(

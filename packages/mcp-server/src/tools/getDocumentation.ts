@@ -1,10 +1,23 @@
-import { isOkComponent, type RuntimeIndex, ToolError } from '../types.js';
+import {
+  type ComponentRecord,
+  isOkComponent,
+  type RuntimeIndex,
+  ToolError,
+} from '../types.js';
 import { findComponent } from './shared.js';
 
 interface DocumentationArgs {
   name?: string;
   section?: 'docs' | 'api';
   offset?: number;
+}
+
+export function apiDocumentationLink(record: ComponentRecord) {
+  if (!record.apiDocs) return undefined;
+  return {
+    tool: 'get_documentation' as const,
+    arguments: { name: record.name, section: 'api' as const },
+  };
 }
 
 /** Большие API-страницы читаются частями, чтобы транспорт не обрезал код посередине ответа. */

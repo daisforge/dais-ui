@@ -1,6 +1,7 @@
 import {
   chartCardAccentControl,
   chartCardGlowControl,
+  chartCardValueDigitsControl,
 } from '@df-storybook/utils/chartCardControls';
 import type { ArgTypes } from '@storybook/react';
 import type { CompositionCardData } from '@ui-kit/components/DonutCard';
@@ -111,6 +112,7 @@ export const compositionArgTypes = {
     options: [0, 1],
     description: 'Число знаков после запятой у долей.',
   },
+  valueDigits: chartCardValueDigitsControl,
   maxParts: {
     name: 'Предел категорий',
     control: { type: 'range', min: 2, max: 6, step: 1 },

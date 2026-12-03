@@ -25,6 +25,7 @@ interface RingReadoutProps {
   total: number;
   unit?: string;
   digits: 0 | 1;
+  valueDigits?: number;
   measure: (text: string, size?: number, weight?: number) => number;
 }
 
@@ -71,6 +72,7 @@ export function RingReadout({
   total,
   unit,
   digits,
+  valueDigits,
   measure,
 }: RingReadoutProps) {
   const percentUnit = unit?.trim() === '%' ? '%' : '';
@@ -86,7 +88,10 @@ export function RingReadout({
     },
     {
       key: 'total',
-      text: `${formatNumber(active?.value ?? total)}${percentUnit}`,
+      text: `${formatNumber(
+        active?.value ?? total,
+        valueDigits,
+      )}${percentUnit}`,
       size: 32,
       minSize: 14,
       color: textPrimary,

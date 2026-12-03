@@ -17,6 +17,24 @@ const data = {
 };
 
 describe('DonutCard', () => {
+  it('показывает точность значений в центре, списке и доступной подписи независимо от долей', () => {
+    render(
+      <DonutCard
+        data={data}
+        size="m"
+        layout="list"
+        digits={1}
+        valueDigits={3}
+      />,
+    );
+
+    expect(screen.getByText('100,000')).toBeDefined();
+    expect(screen.getByText('80,000')).toBeDefined();
+    expect(
+      screen.getByRole('button', { name: /Аренда, 80,0%, 80,000\sмлн ₽/u }),
+    ).toBeDefined();
+  });
+
   it.each([
     { size: 's', layout: 'caps' },
     { size: 's', layout: 'list' },

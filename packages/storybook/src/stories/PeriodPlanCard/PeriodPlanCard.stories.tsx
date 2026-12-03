@@ -1,6 +1,7 @@
 import {
   chartCardAccentControl,
   chartCardGlowControl,
+  chartCardValueDigitsControl,
 } from '@df-storybook/utils/chartCardControls';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 // eslint-disable-next-line import/no-extraneous-dependencies -- API превью входит в Storybook 8.
@@ -52,13 +53,19 @@ function PeriodPlanExample({
   cardRadius,
   accent,
   cardGlow,
+  valueDigits,
   appearance,
   tooltip,
   showAction = true,
   showRangeSelect = true,
 }: Pick<
   PeriodPlanCardProps,
-  'cardRadius' | 'accent' | 'cardGlow' | 'appearance' | 'tooltip'
+  | 'cardRadius'
+  | 'accent'
+  | 'cardGlow'
+  | 'valueDigits'
+  | 'appearance'
+  | 'tooltip'
 > & {
   scenario?: Scenario;
   size?: PeriodPlanSize;
@@ -87,6 +94,7 @@ function PeriodPlanExample({
       cardRadius={cardRadius}
       accent={accent}
       cardGlow={cardGlow}
+      valueDigits={valueDigits}
       appearance={appearance}
       tooltip={tooltip}
       selectedPeriodId={selectedPeriodId}
@@ -264,6 +272,7 @@ function exampleSource(
     cardRadius,
     accent,
     cardGlow,
+    valueDigits,
     showAction,
     showRangeSelect,
   } = args;
@@ -292,6 +301,11 @@ function exampleSource(
       ? ''
       : `
       cardGlow={${cardGlow}}`
+  }${
+    valueDigits === undefined
+      ? ''
+      : `
+      valueDigits={${valueDigits}}`
   }
       appearance={${JSON.stringify(getAppearance(args))}}
       tooltip={${JSON.stringify(getTooltip(args))}}
@@ -405,6 +419,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     },
     accent: chartCardAccentControl,
     cardGlow: chartCardGlowControl,
+    valueDigits: chartCardValueDigitsControl,
     bandFill: {
       name: 'Ширина столбцов, %',
       control: { type: 'range', min: 30, max: 90, step: 2 },
@@ -437,6 +452,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       cardRadius,
       accent,
       cardGlow,
+      valueDigits,
       size,
       showAction,
       showRangeSelect,
@@ -457,6 +473,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
         cardRadius={cardRadius}
         accent={accent}
         cardGlow={cardGlow}
+        valueDigits={valueDigits}
         appearance={getAppearance(args)}
         tooltip={getTooltip(args)}
         showAction={showAction}

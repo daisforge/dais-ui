@@ -24,11 +24,14 @@ import {
   isNamespace,
   isOpenContract,
 } from './publicContract.js';
-import { getRootExportNames } from './resolveImportPath.js';
+import { getRootExportNames, resolveTypeImport } from './resolveImportPath.js';
 import { getProject, UI_KIT_SRC } from './tsProject.js';
 import { canonicalTypeText, formatPropType } from './typeDisplay.js';
 
 export const MAX_RAW_TYPE_CHARS = 6000;
+const MAX_PROP_VARIANTS_CHARS = 2048;
+
+type PropVariants = Pick<CompoundPart, 'propVariants' | 'propVariantsOmitted'>;
 
 type RenderFunction = FunctionDeclaration | ArrowFunction | FunctionExpression;
 
@@ -60,7 +63,7 @@ interface CompoundAssignment {
   localDecl?: ExportedDeclarations;
 }
 
-export interface ParsedComponent {
+export interface ParsedComponent extends PropVariants {
   error?: undefined;
   name: string;
   description: string;
@@ -213,6 +216,21 @@ const propsTypeDeclNodes: Node[] = [];
 function recordPropsDeclForExpansion(ref: PropsRef | undefined): void {
   const node = ref?.decl ?? ref?.inlineParamNode;
   if (node) propsTypeDeclNodes.push(node);
+}
+
+function recordPublicInputProps(
+  barrel: SourceFile,
+  componentName: string,
+): void {
+  const name = `${componentName}InputProps`;
+  const decl = resolveExportedDeclaration(barrel, name);
+  if (
+    !decl ||
+    !resolveTypeImport(name, decl.getSourceFile().getFilePath()).importPath
+  )
+    return;
+  const symbol = decl.getSymbol();
+  if (symbol) recordTypeSymbolIfNew(symbol);
 }
 
 export function expandCollectedTypeRefs(maxDepth: number): void {
@@ -550,6 +568,40 @@ function sortProps(
     .map((e) => e.record);
 }
 
+/** Общие поля уже есть в плоском списке. Ветви сохраняют только отличия. */
+function describePropVariants(variants: PropRecord[][]): PropVariants {
+  const byName = variants.map(
+    (props) =>
+      new Map(
+        props.map(({ name, type, required }) => {
+          const key = /^[$A-Z_a-z][\w$]*$/u.test(name)
+            ? name
+            : JSON.stringify(name);
+          return [name, `${key}${required ? '' : '?'}: ${type}`];
+        }),
+      ),
+  );
+  const names = [...new Set(byName.flatMap((branch) => [...branch.keys()]))]
+    .sort()
+    .filter((name) =>
+      byName.some((branch) => branch.get(name) !== byName[0]?.get(name)),
+    );
+  if (names.length === 0) return {};
+  const propVariants = [
+    ...new Set(
+      byName.map((branch) => {
+        const fields = names.flatMap((name) => branch.get(name) ?? []);
+        return fields.length ? `{ ${fields.join('; ')} }` : '{}';
+      }),
+    ),
+  ].sort();
+  // Большие декартовы произведения атомарных API могут вытеснить плоский
+  // список пропсов из ответа. Сохраняем полное описание либо явный признак пропуска.
+  return JSON.stringify(propVariants).length > MAX_PROP_VARIANTS_CHARS
+    ? { propVariantsOmitted: true }
+    : { propVariants };
+}
+
 function extractPropsFromType(
   type: Type,
   atLocationNode: Node,
@@ -557,9 +609,11 @@ function extractPropsFromType(
   {
     truncate = true,
     onlyNames,
+    onUnion,
   }: {
     truncate?: boolean;
     onlyNames?: ReadonlySet<string>;
+    onUnion?: (variants: PropRecord[][]) => void;
   } = {},
 ): PropRecord[] {
   // Сначала объединяем полные типы ветвей; обрезаем только итог для ответа.
@@ -574,6 +628,7 @@ function extractPropsFromType(
         onlyNames,
       }),
     );
+    onUnion?.(variants);
     const names = [
       ...new Set(variants.flatMap((props) => props.map((prop) => prop.name))),
     ];
@@ -1134,6 +1189,7 @@ export function parseComponent({
   const propsRef =
     findPropsDeclaration(barrelSourceFile, name) ??
     findPropsDeclFromSignature(mainDecl, name);
+  recordPublicInputProps(barrelSourceFile, name);
   recordPropsDeclForExpansion(propsRef);
   let propsResolved: ResolvedPropsType = propsRef
     ? resolvePropsType(propsRef, defaultsMap)
@@ -1161,10 +1217,15 @@ export function parseComponent({
   const refine = (
     type: Type | undefined,
     original: PropRecord[],
-  ): PropRecord[] => {
-    if (!type) return original;
+  ): { props: PropRecord[] } & PropVariants => {
+    if (!type) return { props: original };
     if (type.isNever()) throw new Error(`Не удалось извлечь контракт ${name}`);
-    const actual = extractPropsFromType(type, mainDecl, defaultsMap);
+    let propVariants: PropVariants = {};
+    const actual = extractPropsFromType(type, mainDecl, defaultsMap, {
+      onUnion: (variants) => {
+        propVariants = describePropVariants(variants);
+      },
+    });
     const previous = new Map(original.map((prop) => [prop.name, prop]));
     const refined = actual.map((prop) => {
       const own = previous.get(prop.name);
@@ -1178,11 +1239,14 @@ export function parseComponent({
     // Открытая сигнатура не отменяет проверяемые явно объявленные поля.
     // Поля, стёртые публичным типом, сохраняются с предупреждением.
     const names = new Set(refined.map((prop) => prop.name));
-    return isOpenContract(type)
+    const props = isOpenContract(type)
       ? [...refined, ...original.filter((prop) => !names.has(prop.name))]
       : refined;
+    return { props, ...propVariants };
   };
-  propsResolved.props = namespace ? [] : refine(contract, propsResolved.props);
+  const actual = namespace
+    ? { props: [] }
+    : refine(contract, propsResolved.props);
   const compoundParts = namespace
     ? mainDecl
         .getType()
@@ -1193,7 +1257,7 @@ export function parseComponent({
             ? [
                 {
                   name: symbol.getName(),
-                  props: refine(type, []),
+                  ...refine(type, []),
                   openProps: isOpenContract(type) ? (true as const) : undefined,
                 },
               ]
@@ -1213,7 +1277,7 @@ export function parseComponent({
             partContract && isOpenContract(partContract)
               ? (true as const)
               : undefined,
-          props: refine(partContract, part.props),
+          ...refine(partContract, part.props),
         };
       });
 
@@ -1230,7 +1294,7 @@ export function parseComponent({
     atomicSubpath,
     declaredInUiKit,
     declarationFile: mainSourceFile.getFilePath(),
-    props: propsResolved.props,
+    ...actual,
     propsTypeName: propsResolved.typeName,
     rawType: propsResolved.rawType,
     isGeneric: propsResolved.isGeneric,

@@ -31,6 +31,12 @@ export const chartCardGlowControl = {
   control: { type: 'range' as const, min: 0, max: 1, step: 0.05 },
 };
 
+export const chartCardValueDigitsControl = {
+  name: 'Точность значений',
+  description: 'Число знаков после запятой у значений и абсолютных разниц.',
+  control: { type: 'number' as const, min: 0, max: 20, step: 1 },
+};
+
 export function chartCardControlNames<Key extends string>(
   argTypes: Partial<Record<Key, { name?: string }>> | undefined,
   keys: readonly Key[],

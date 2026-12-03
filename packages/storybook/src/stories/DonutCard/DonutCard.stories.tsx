@@ -41,6 +41,7 @@ function getPlaygroundProps({
   size,
   layout,
   digits,
+  valueDigits,
   maxParts,
   cardRadius,
   accent,
@@ -49,7 +50,16 @@ function getPlaygroundProps({
   return {
     scenario,
     periodSelect,
-    props: { size, layout, digits, maxParts, cardRadius, accent, cardGlow },
+    props: {
+      size,
+      layout,
+      digits,
+      valueDigits,
+      maxParts,
+      cardRadius,
+      accent,
+      cardGlow,
+    },
   };
 }
 

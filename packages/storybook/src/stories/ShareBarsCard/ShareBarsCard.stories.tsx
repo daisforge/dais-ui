@@ -44,6 +44,7 @@ function getPlaygroundProps({
   pinFirst,
   size,
   digits,
+  valueDigits,
   maxParts,
   cardRadius,
   accent,
@@ -58,6 +59,7 @@ function getPlaygroundProps({
     props: {
       size,
       digits,
+      valueDigits,
       maxParts,
       cardRadius,
       accent,

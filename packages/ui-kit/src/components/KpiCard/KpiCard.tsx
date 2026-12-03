@@ -191,6 +191,7 @@ const ReadyKpiCard = forwardRef<HTMLElement, KpiCardProps>(
       value,
       unit = '',
       digits: precision = 0,
+      valueDigits,
       compare: comparison,
       better,
       series,
@@ -253,11 +254,14 @@ const ReadyKpiCard = forwardRef<HTMLElement, KpiCardProps>(
     const isPercent = unit.trim() === '%';
     const deltaUnit = differenceUnit(unit);
     const differenceLabel = compare
-      ? `${withUnit(signed(difference, digits), deltaUnit)} ${compare.label}`
+      ? `${withUnit(signed(difference, digits, valueDigits), deltaUnit)} ${
+          compare.label
+        }`
       : '';
     const shown = useAnimatedValue(actual ?? 0, motion && actual != null);
-    const numberText = format(shown, digits);
-    const planText = plan == null ? '' : withUnit(format(plan, digits), unit);
+    const numberText = format(shown, digits, valueDigits);
+    const planText =
+      plan == null ? '' : withUnit(format(plan, digits, valueDigits), unit);
     const unitText = plan != null && compact ? `из ${planText}` : unit;
     const largeValueSize = numberText.replace(/\D/g, '').length <= 4 ? 56 : 44;
     const innerWidth = Math.max(1, width - 32);
@@ -491,13 +495,16 @@ const ReadyKpiCard = forwardRef<HTMLElement, KpiCardProps>(
                 {
                   label: 'Сейчас',
                   value: actual,
-                  text: withUnit(format(actual, digits), unit),
+                  text: withUnit(format(actual, digits, valueDigits), unit),
                   color,
                 },
                 {
                   label: 'База',
                   value: compare.base,
-                  text: withUnit(format(compare.base, digits), unit),
+                  text: withUnit(
+                    format(compare.base, digits, valueDigits),
+                    unit,
+                  ),
                   color: textTertiary,
                 },
               ]}
@@ -509,7 +516,7 @@ const ReadyKpiCard = forwardRef<HTMLElement, KpiCardProps>(
               <DifferenceRow $color={differenceColor}>
                 <Arrow up={difference >= 0} diagonal size={20} />
                 <Value as="span" $size={28} $lineHeight={32}>
-                  {signed(difference, digits)}
+                  {signed(difference, digits, valueDigits)}
                 </Value>
                 <DifferenceUnit>{deltaUnit}</DifferenceUnit>
               </DifferenceRow>

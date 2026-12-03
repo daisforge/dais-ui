@@ -114,6 +114,35 @@ describe('KpiCard', () => {
     expect(screen.getByText('100')).toBeDefined();
   });
 
+  it.each([
+    { value: 10, base: 20, zero: 0, ends: [100, 200] },
+    { value: -10, base: -20, zero: 200, ends: [100, 0] },
+    { value: -10, base: 30, zero: 50, ends: [0, 200] },
+  ])(
+    'рисует $value и $base по общей шкале от нуля',
+    ({ value, base, zero, ends }) => {
+      const { container } = render(
+        <KpiCard
+          title="Продажи"
+          value={value}
+          compare={{ base, label: 'к плану' }}
+          noChart="bars"
+          width={232}
+        />,
+      );
+
+      const bars = [
+        ...container.querySelectorAll('.recharts-bar-rectangle path'),
+      ];
+      expect(bars).toHaveLength(2);
+      for (const [index, bar] of bars.entries()) {
+        const path = bar.getAttribute('d');
+        expect(path).toMatch(new RegExp(`^M ${zero},`));
+        expect(path).toMatch(new RegExp(`L ${ends[index]},`));
+      }
+    },
+  );
+
   it('показывает исполнение и плановый темп при наличии факта', () => {
     const { rerender } = render(
       <KpiCard title="План" value={80} plan={100} expected={0.75} />,
@@ -126,6 +155,37 @@ describe('KpiCard', () => {
 
     expect(screen.getByText('Нет данных')).toBeDefined();
     expect(screen.queryByText(/по темпу/u)).toBeNull();
+  });
+
+  it('применяет valueDigits к значению и плану с приоритетом над digits', () => {
+    const props = { title: 'План', value: 80.125, plan: 100, expected: 0.75 };
+    const { rerender } = render(<KpiCard {...props} />);
+    expect(screen.getByText('80')).toBeDefined();
+
+    rerender(<KpiCard {...props} digits={1} />);
+    expect(screen.getByText('80,1')).toBeDefined();
+
+    rerender(<KpiCard {...props} digits={1} valueDigits={3} />);
+    expect(screen.getByText('80,125')).toBeDefined();
+    expect(screen.getByText(/из 100,000, по темпу 75%/u)).toBeDefined();
+    expect(screen.getByText('80% плана')).toBeDefined();
+  });
+
+  it('форматирует базу и абсолютную разницу отдельно от относительной', () => {
+    render(
+      <KpiCard
+        title="Доля"
+        unit="%"
+        value={12}
+        compare={{ base: 9, label: 'к прошлой неделе' }}
+        noChart="bars"
+        valueDigits={2}
+      />,
+    );
+
+    expect(screen.getByText('9,00%')).toBeDefined();
+    expect(screen.getByText('+3,00 п.п. к прошлой неделе')).toBeDefined();
+    expect(screen.getByText('+33,3%')).toBeDefined();
   });
 
   it('показывает мини-график начиная с третьей точки', () => {
@@ -144,6 +204,52 @@ describe('KpiCard', () => {
 
     expect(container.querySelector('.recharts-surface')).not.toBeNull();
   });
+
+  it('сохраняет геометрию мини-графика при смене масштаба значений', () => {
+    const series = [
+      { label: 'янв', value: -1 },
+      { label: 'фев', value: 1 },
+      { label: 'мар', value: 2 },
+    ];
+    const { rerender, container } = render(
+      <KpiCard title="Тренд" value={2} series={series} glow={0} />,
+    );
+    const curve = () =>
+      container
+        .querySelector('.recharts-area-curve')
+        ?.getAttribute('d')
+        ?.replace(/\d+(?:\.\d+)?/gu, (coordinate) =>
+          Number(coordinate).toFixed(2),
+        );
+    const original = curve();
+    expect(original).toMatch(/^M/u);
+
+    rerender(
+      <KpiCard
+        title="Тренд"
+        value={200}
+        series={series.map((point) => ({ ...point, value: point.value * 100 }))}
+        glow={0}
+      />,
+    );
+
+    expect(curve()).toBe(original);
+  });
+
+  it.each([-10, 0, 10])(
+    'рисует плоский мини-график для ряда из %s',
+    (value) => {
+      const series = ['янв', 'фев', 'мар'].map((label) => ({ label, value }));
+      const { container } = render(
+        <KpiCard title="Тренд" value={value} series={series} glow={0} />,
+      );
+
+      const curve = container
+        .querySelector('.recharts-area-curve')
+        ?.getAttribute('d');
+      expect(curve).toMatch(/^M[\d.]+,53C/u);
+    },
+  );
 
   it('передаёт нажатия кнопок вызывающему коду', () => {
     const onOpen = vi.fn();

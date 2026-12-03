@@ -2667,6 +2667,7 @@ interface AreaCardOptions extends ChartCardLoadOptions {
     };
     // (undocumented)
     appearance?: Partial<AreaAppearance>;
+    better?: 'up' | 'down';
     cardGlow?: number;
     // (undocumented)
     cardRadius?: number;
@@ -2676,6 +2677,7 @@ interface AreaCardOptions extends ChartCardLoadOptions {
     periodLabel?: string;
     // (undocumented)
     size: AreaSize;
+    valueDigits?: number;
 }
 
 // @public (undocumented)
@@ -2856,6 +2858,7 @@ interface BaseCompositionCardProps extends ChartCardLoadOptions {
     maxParts?: number;
     periodLabel?: string;
     size?: 's' | 'm';
+    valueDigits?: number;
 }
 
 // @public (undocumented)
@@ -9105,6 +9108,7 @@ export interface KpiCardProps extends ChartCardLoadOptions {
     toneColor?: boolean;
     unit?: string;
     value: number | null;
+    valueDigits?: number;
     width?: number;
 }
 
@@ -11887,6 +11891,7 @@ export interface PeriodPlanCardProps extends ChartCardLoadOptions {
     selectedPeriodId?: string;
     size: PeriodPlanSize;
     tooltip?: false | BarChartTooltipOptions;
+    valueDigits?: number;
 }
 
 // @public (undocumented)
@@ -17069,6 +17074,7 @@ interface TrendCardOptions extends ChartCardLoadOptions {
     motion?: boolean;
     periodLabel?: string;
     size?: TrendCardSize;
+    valueDigits?: number;
 }
 
 // @public

@@ -112,6 +112,7 @@ const ReadyShareBarsCard = forwardRef<HTMLElement, ShareBarsCardProps>(
       action,
       size = 's',
       digits = 0,
+      valueDigits,
       maxParts,
       initialSelection,
       cardRadius,
@@ -135,13 +136,16 @@ const ReadyShareBarsCard = forwardRef<HTMLElement, ShareBarsCardProps>(
     const diff = previousTotal === undefined ? NaN : total - previousTotal;
     const comparison =
       Number.isFinite(diff) && parts.length > 0
-        ? [withUnit(formatSigned(diff), differenceUnit(unit)), comparisonLabel]
+        ? [
+            withUnit(formatSigned(diff, valueDigits), differenceUnit(unit)),
+            comparisonLabel,
+          ]
             .filter(Boolean)
             .join(' ')
         : null;
     const value = (
       <Value $wide={wide} $percent={Boolean(unit?.startsWith('%'))}>
-        {formatNumber(wide ? total : active?.value ?? total)}
+        {formatNumber(wide ? total : active?.value ?? total, valueDigits)}
         {unit && <small>{unit}</small>}
       </Value>
     );
@@ -165,6 +169,7 @@ const ReadyShareBarsCard = forwardRef<HTMLElement, ShareBarsCardProps>(
                   parts={parts}
                   selection={selection}
                   digits={digits}
+                  valueDigits={valueDigits}
                   unit={unit}
                 />
               ) : (
@@ -201,7 +206,7 @@ const ReadyShareBarsCard = forwardRef<HTMLElement, ShareBarsCardProps>(
                         key={part.key}
                         type="button"
                         title={part.members?.join(', ') ?? part.name}
-                        aria-label={partLabel(part, digits, unit)}
+                        aria-label={partLabel(part, digits, unit, valueDigits)}
                         aria-pressed={pinnedKey === part.key}
                         $active={chosen}
                         {...partInteractions(selection, part.key)}

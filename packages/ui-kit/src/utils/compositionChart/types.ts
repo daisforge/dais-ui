@@ -56,6 +56,8 @@ export interface BaseCompositionCardProps extends ChartCardLoadOptions {
    * @default 0
    */
   digits?: 0 | 1;
+  /** Число знаков после запятой у значений и абсолютных отклонений (0–20). По умолчанию до двух знаков. */
+  valueDigits?: number;
   /**
    * Предел числа категорий вместе с «Прочим», от 2 до 6.
    * @default 5

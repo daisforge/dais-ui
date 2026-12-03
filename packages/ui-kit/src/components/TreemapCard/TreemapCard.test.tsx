@@ -19,6 +19,18 @@ const data = {
 };
 
 describe('TreemapCard', () => {
+  it('показывает точность итога, разницы и выбранной категории независимо от долей', () => {
+    render(<TreemapCard data={data} digits={1} valueDigits={3} />);
+
+    expect(screen.getByText('100,000')).toBeDefined();
+    expect(screen.getByText('+20,000 ₽ к декабрю')).toBeDefined();
+    fireEvent.click(
+      screen.getByRole('button', { name: /Аренда, 60,0%, 60,000\s₽/u }),
+    );
+    expect(screen.getByText('60,000')).toBeDefined();
+    expect(screen.getByText('из 100,000 ₽')).toBeDefined();
+  });
+
   it('показывает итог, складывает одинаковые категории и группирует малые доли', () => {
     render(<TreemapCard data={data} maxParts={2} digits={1} />);
 

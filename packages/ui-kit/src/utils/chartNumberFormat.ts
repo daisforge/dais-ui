@@ -1,16 +1,59 @@
 // Проект компилируется с ES2020, где тип Intl ещё не описывает режим min2.
 const grouping = { useGrouping: 'min2' } as unknown as Intl.NumberFormatOptions;
 
-export const formatNumber = new Intl.NumberFormat('ru-RU', {
+const defaultNumberFormat = new Intl.NumberFormat('ru-RU', {
   maximumFractionDigits: 2,
   ...grouping,
-}).format;
+});
 
-export const formatSigned = new Intl.NumberFormat('ru-RU', {
+const defaultSignedFormat = new Intl.NumberFormat('ru-RU', {
   maximumFractionDigits: 2,
   signDisplay: 'exceptZero',
   ...grouping,
-}).format;
+});
+
+const numberFormats = new Map<number, Intl.NumberFormat>();
+const signedFormats = new Map<number, Intl.NumberFormat>();
+
+function normalizeDigits(digits: number | undefined) {
+  return digits !== undefined && Number.isFinite(digits)
+    ? Math.max(0, Math.min(20, Math.trunc(digits)))
+    : undefined;
+}
+
+function fixedFormat(
+  formats: Map<number, Intl.NumberFormat>,
+  digits: number,
+  signDisplay?: Intl.NumberFormatOptions['signDisplay'],
+) {
+  const cached = formats.get(digits);
+  if (cached) return cached;
+  const formatter = new Intl.NumberFormat('ru-RU', {
+    ...grouping,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+    signDisplay,
+  });
+  formats.set(digits, formatter);
+  return formatter;
+}
+
+export function formatNumber(value: number, digits?: number) {
+  const precision = normalizeDigits(digits);
+  if (precision === undefined) return defaultNumberFormat.format(value);
+  const formatter = fixedFormat(numberFormats, precision);
+  const threshold = 0.5 / 10 ** precision;
+  return formatter.format(Math.abs(value) < threshold ? 0 : value);
+}
+
+export function formatSigned(value: number, digits?: number) {
+  const precision = normalizeDigits(digits);
+  const formatter =
+    precision === undefined
+      ? defaultSignedFormat
+      : fixedFormat(signedFormats, precision, 'exceptZero');
+  return formatter.format(value);
+}
 
 const hanging =
   /(?<=^|[\s\u00a0(«])(в|во|к|ко|и|а|но|да|или|ли|по|на|от|до|за|из|с|со|о|об|обо|у|для|без|при|про|над|под|через|после|перед|между|не|ни|как|что|чем) /giu;
