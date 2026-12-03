@@ -1,0 +1,1 @@
+import{dh as a,di as t,dj as e,dk as s,dl as r,dm as c,dn as l,dp as n,dq as _,dr as o,ds as h,dt as u,du as g}from"./@sddsjs/sdds_finai-CVC5YMFI.js";const d=[a,t,e,s,r,c];function m(i){return d[i%d.length]??a}const f={blue:a,"electric-blue":g,malachite:u,arctic:e,green:r,spring:h,yellow:t,orange:c,red:o,pink:_,fuchsia:n,orchid:s,gray:l};export{d as a,f as c,m as s};

@@ -1,1 +1,0 @@
-import{ds as a,dk as d,dt as t,du as e,dv as r,dm as s,di as c,dw as i,dl as l,dj as _,dx as n,dy as h,dh as o}from"./@sddsjs/sdds_finai-Cbyj5MhD.js";const g={blue:o,"electric-blue":h,malachite:n,arctic:_,green:l,spring:i,yellow:c,orange:s,red:r,pink:e,fuchsia:t,orchid:d,gray:a};export{g as c};

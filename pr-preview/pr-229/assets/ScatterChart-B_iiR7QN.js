@@ -1,0 +1,17 @@
+import{j as e}from"./react-UEdzNlUe.js";import{e3 as s}from"./vendor-BV0gV1VS.js";import{M as o,S as t}from"./WithTooltip-KJL26V4Q-CtG95DRM.js";import{S as c}from"./ScatterChart.stories-k_yFqO4X.js";import"./_commonjsHelpers-BosuxZz1.js";import"./tslib-DoU9Jm1N.js";import"./_commonjs-dynamic-modules-TDtrdbi3.js";import"./react-is-CJ4CjPIR.js";import"./styled-components-CxzYahXk.js";import"./@tanstack/react-virtual-C8mYwpch.js";import"./preload-helper-yjSLl_kn.js";import"./index-Cu4lwwaE.js";import"./index-Ccmmi3QR.js";import"./getFuncAsString-CE1JH100.js";import"./storySourceDoc-DI6d-aYW.js";import"./ScatterChart-BjUhFrwC.js";import"./chartCardAccents-CuZ1Mz6r.js";import"./@sddsjs/sdds_finai-CVC5YMFI.js";import"./baseChart-C85yM1b5.js";import"./constants-BFl4eytV.js";import"./recharts-vTQzgzgJ.js";import"./chartUtils-BBp4vsx5.js";function n(i){const r={a:"a",code:"code",h1:"h1",h2:"h2",li:"li",p:"p",pre:"pre",ul:"ul",...s(),...i.components};return e.jsxs(e.Fragment,{children:[e.jsx(o,{of:c,name:"Docs"}),`
+`,e.jsx(r.h1,{id:"scatterchart",children:"ScatterChart"}),`
+`,e.jsx(r.p,{children:"Точечная диаграмма показывает связь между двумя числовыми величинами. Для пузырьковой диаграммы добавьте третью величину, которая определяет площадь точки."}),`
+`,e.jsx(r.h2,{id:"использование",children:"Использование"}),`
+`,e.jsx(r.pre,{children:e.jsx(r.code,{className:"language-tsx",children:`import { ScatterChart } from '@daisforge/ui/components/Charts/BaseCharts/ScatterChart';
+`})}),`
+`,e.jsx(r.h2,{id:"ключевые-особенности",children:"Ключевые особенности"}),`
+`,e.jsxs(r.ul,{children:[`
+`,e.jsxs(r.li,{children:["Передайте ",e.jsx(r.code,{children:"x"})," и ",e.jsx(r.code,{children:"y"})," каждой точки. Необязательный ",e.jsx(r.code,{children:"z"})," задаёт площадь маркера между ",e.jsx(r.code,{children:"minPointArea"})," и ",e.jsx(r.code,{children:"maxPointArea"}),"."]}),`
+`,e.jsxs(r.li,{children:[e.jsx(r.code,{children:"xAxis"}),", ",e.jsx(r.code,{children:"yAxis"})," и ",e.jsx(r.code,{children:"zAxis"})," задают названия и формат значений. Настройки X и Y также применяются к подписям осей, настройки Z — к подписям у маркеров и подсказке."]}),`
+`,e.jsxs(r.li,{children:["Свяжите точку с серией через ",e.jsx(r.code,{children:"seriesKey"}),". В ",e.jsx(r.code,{children:"series"})," можно задать название и цвет для легенды. Палитра SDDS применяется по умолчанию."]}),`
+`,e.jsxs(r.li,{children:["В песочнице можно менять форму, размер и прозрачность маркеров, видимость осей, сетки, подписей, легенды и подсказки, а также включать анимацию через ",e.jsx(r.code,{children:"motion"}),"."]}),`
+`]}),`
+`,e.jsx(r.h2,{id:"особенности",children:"Особенности"}),`
+`,e.jsxs(r.p,{children:["Нули и отрицательные значения допустимы для ",e.jsx(r.code,{children:"x"})," и ",e.jsx(r.code,{children:"y"}),". Если координата пропущена или неконечна, точка пропускается. Нулевой ",e.jsx(r.code,{children:"z"})," отображается в подсказке и даёт минимальную площадь. Если ",e.jsx(r.code,{children:"z"})," пропущен, отрицателен или неконечен, точка сохраняет минимальную площадь, а значение размера опускается в подсказке."]}),`
+`,e.jsxs(r.p,{children:["Описание типов — в разделе ",e.jsx(r.a,{href:"?path=/docs/%D0%B3%D1%80%D0%B0%D1%84%D0%B8%D0%BA%D0%B8-%D0%B1%D0%B0%D0%B7%D0%BE%D0%B2%D1%8B%D0%B5-scatterchart-api--docs",children:"API"}),"."]}),`
+`,e.jsx(t,{})]})}function _(i={}){const{wrapper:r}={...s(),...i.components};return r?e.jsx(r,{...i,children:e.jsx(n,{...i})}):n(i)}export{_ as default};
