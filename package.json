@@ -63,6 +63,7 @@
     "meta": "node ./generators/meta-info/generate-meta.js",
     "meta:split": "node ./generators/meta-info/generate-meta.js --split",
     "meta:both": "node ./generators/meta-info/generate-meta.js --both",
+    "meta:test": "node --test generators/meta-info/",
     "webpack-project:install": "node scripts/test-project-install-deps.js --webpack-project-finalheader --verbose",
     "webpack-project:install-without-tgz": "npm i --prefix packages/webpack-project-finalheader --verbose",
     "webpack-project:dev": "npm run dev --prefix ./packages/webpack-project-finalheader --verbose",
