@@ -2182,7 +2182,7 @@ export interface AdaptiveFiltersBreakpointConfig {
 export { addFocus }
 
 // @public (undocumented)
-export function addNotification({ id: externalId, ...rest }: NotificationProps, timeout?: number | null): string;
+export function addNotification(input: NotificationProps, timeout?: number | null): string;
 
 // @public (undocumented)
 export const addSkeletonToCellInRow: <RowType extends ObjectForExtending = ObjectForExtending>(row: RowType, columnKeyForSkeleton: string) => RowType & {
@@ -2238,7 +2238,7 @@ export type AiAgentLeftPanelSectionItem = AiAgentLeftPanelItemBase & {
 };
 
 // @public (undocumented)
-export const AiAgentPopover: ({ opened: externalOpened, onToggle, children, target, offset: defaultOffset, placement, trigger, contentContainerClassNames, dragBoundary, draggable, positionState: externalPositionState, ignoreToggleOnDrag, defaultPosition, onPositionChange, calculateOffset, calculatePlacement, useStorage, resizable, onResizeStart, onResizeEnd, targetDataAttributes, ...rest }: AiAgentPopoverProps) => JSX_2.Element;
+export const AiAgentPopover: (input: AiAgentPopoverProps) => JSX_2.Element;
 
 // @public
 export type AiAgentPopoverCustomPlacement = 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left';
@@ -2354,9 +2354,9 @@ type AllowedFillDirections = 'horizontal' | 'vertical' | 'orthogonal' | 'any';
 
 // @public (undocumented)
 export const AnalyticalWidget: {
-    ({ size, scrollable, headerSlot, topSlot, middleSlot, contentSlot, classes, $css, }: AnalyticalWidgetProps): JSX_2.Element;
-    Header: ({ title, titleTooltipProps, badge, badgeStyles, subtitle, subtitleTooltipProps, infoTooltipText, infoTooltipProps, rightSlot, className, titleLinkProps, }: AnalyticalWidgetHeaderProps) => JSX_2.Element;
-    FilterIconButton: ({ redSquare, dropdownProps, iconSize, className, ...props }: IconButtonFilterProps) => JSX_2.Element;
+    (input: AnalyticalWidgetProps): JSX_2.Element;
+    Header: (input: AnalyticalWidgetHeaderProps) => JSX_2.Element;
+    FilterIconButton: (input: IconButtonFilterProps) => JSX_2.Element;
     DotsIconButton: ForwardRefExoticComponent<Omit<ButtonHTMLAttributes<HTMLButtonElement> & {
     as?: keyof JSX.IntrinsicElements | React.ComponentType<unknown> | undefined;
     forwardedAs?: keyof JSX.IntrinsicElements | React.ComponentType<unknown> | undefined;
@@ -2410,7 +2410,7 @@ export const AnalyticalWidget: {
     absolute?: boolean;
     absoluteOffset?: number;
     } & RefAttributes<HTMLButtonElement>>;
-    Chips: ({ chips, commonView, commonSize, opened, ...groupProps }: AnalyticalWidgetChipsGroupProps) => JSX_2.Element;
+    Chips: (input: AnalyticalWidgetChipsGroupProps) => JSX_2.Element;
 };
 
 // @public (undocumented)
@@ -2553,7 +2553,7 @@ export type AutocompleteProps = AutocompleteBaseProps & {
 };
 
 // @public (undocumented)
-export const AutocompleteSearch: ({ placeholder, size, value, onChange, handlerClear, onClear, disabled, readOnly, beforeListTotal, beforeListTotalEntity, ...restProps }: AutocompleteSearchProps) => JSX_2.Element;
+export const AutocompleteSearch: (input: AutocompleteSearchProps) => JSX_2.Element;
 
 // @public (undocumented)
 export type AutocompleteSearchProps = BaseAutocompliteSearchProps & ComponentProps<typeof Autocomplete>;
@@ -2645,7 +2645,7 @@ export type BlockGradientScrollProps = Omit<ComponentProps<'div'>, 'children' | 
 export type BlockGradientScrollVariant = 'white' | 'gray';
 
 // @public (undocumented)
-export const BlockTitle: ({ title, titleSize, titleTooltipProps, titleLeftSlot, titleRightSlot, description, topSlot, rightSlot, disableMediaAdaptive, containerProps, onBackButtonClick, }: BlockTitleProps) => JSX_2.Element;
+export const BlockTitle: (input: BlockTitleProps) => JSX_2.Element;
 
 // @public (undocumented)
 export type BlockTitleAdaptiveSlot = ReactNode | ((props: BlockTitleSlotSizesProps) => ReactNode);
@@ -3520,7 +3520,7 @@ export { Col }
 export { ColCount }
 
 // @public (undocumented)
-export const Collapse: ({ orientation, isOpen, children, duration, animation, sizeOnClose, sizeOnOpen, unMountOnClose, intContainerCss, extContainerCss, }: CollapseProps) => JSX_2.Element | null;
+export const Collapse: (input: CollapseProps) => JSX_2.Element | null;
 
 // @public
 export const COLLAPSE_BUTTON_WIDTH = 24;
@@ -4289,7 +4289,7 @@ type ControlBlockConfig_2 = {
 type ControlBlockSize = 'm' | 's' | 'xs';
 
 // @public (undocumented)
-export const ControlBlockSwitch: ({ checked, ...rest }: {
+export const ControlBlockSwitch: (input: {
     checked: boolean;
 } & SwitchProps) => JSX_2.Element;
 
@@ -4335,7 +4335,7 @@ export const createSafeResizeObserver: (callback: ResizeObserverCallback) => Res
 
 // @public (undocumented)
 export function createStore<Store>(initialState: Store): {
-    Provider: ({ children }: {
+    Provider: (input: {
         children: default_2.ReactNode;
     }) => JSX_2.Element;
     useStore: <SelectorOutput>(selector: (store: Store) => SelectorOutput) => [SelectorOutput, (value: Partial<Store>) => void];
@@ -5082,11 +5082,11 @@ export { DrawerContentProps }
 
 // @public (undocumented)
 export const DrawerDF: {
-    ({ main, header, footer, showBackButton, onBackClick, ...restProps }: DrawerDFProps): JSX_2.Element;
-    Content: ({ className, children, refEl, fixedWidth, style, ...props }: DrawerDFContentProps) => JSX_2.Element;
-    Header: ({ className, children, refEl, fixedWidth, style, title, subTitle, badge, rightBlock, footerBlock, ...props }: DrawerDFHeaderProps) => JSX_2.Element;
-    DotsIconButton: ({ dropdownProps, iconSize, ...props }: DrawerDFDotsIconButtonProps) => JSX_2.Element;
-    Footer: ({ className, children, refEl, ...props }: DrawerDFFooterProps) => JSX_2.Element;
+    (input: DrawerDFProps): JSX_2.Element;
+    Content: (input: DrawerDFContentProps) => JSX_2.Element;
+    Header: (input: DrawerDFHeaderProps) => JSX_2.Element;
+    DotsIconButton: (input: DrawerDFDotsIconButtonProps) => JSX_2.Element;
+    Footer: (input: DrawerDFFooterProps) => JSX_2.Element;
 };
 
 // @public (undocumented)
@@ -5111,7 +5111,7 @@ export const drawerDFClassNames: {
 };
 
 // @public (undocumented)
-export const DrawerDFContent: ({ className, children, refEl, fixedWidth, style, ...props }: DrawerDFContentProps) => JSX_2.Element;
+export const DrawerDFContent: (input: DrawerDFContentProps) => JSX_2.Element;
 
 // @public (undocumented)
 type DrawerDFContentProps = BoxProps & {
@@ -5128,7 +5128,7 @@ type DrawerDFDotsIconButtonProps = ComponentProps<typeof IconButton> & {
 };
 
 // @public (undocumented)
-export const DrawerDFFooter: ({ className, children, refEl, ...props }: DrawerDFFooterProps) => JSX_2.Element;
+export const DrawerDFFooter: (input: DrawerDFFooterProps) => JSX_2.Element;
 
 // @public (undocumented)
 type DrawerDFFooterProps = BoxProps & {
@@ -5136,7 +5136,7 @@ type DrawerDFFooterProps = BoxProps & {
 };
 
 // @public (undocumented)
-export const DrawerDFHeader: ({ className, children, refEl, fixedWidth, style, title, subTitle, badge, rightBlock, footerBlock, ...props }: DrawerDFHeaderProps) => JSX_2.Element;
+export const DrawerDFHeader: (input: DrawerDFHeaderProps) => JSX_2.Element;
 
 // @public (undocumented)
 type DrawerDFHeaderProps = BoxProps & {
@@ -5841,7 +5841,7 @@ type FiltersActionsComponent = typeof FiltersActionsRoot & {
 };
 
 // @public (undocumented)
-export const FiltersActionsDotsIconButton: ({ dropdownProps, iconSize, ...props }: FiltersActionsDotsIconButtonProps) => JSX_2.Element;
+export const FiltersActionsDotsIconButton: (input: FiltersActionsDotsIconButtonProps) => JSX_2.Element;
 
 // @public (undocumented)
 type FiltersActionsDotsIconButtonProps = ComponentProps<typeof IconButton> & {
@@ -6142,7 +6142,7 @@ export interface FiltersActionsResizeDimensions {
 }
 
 // @public (undocumented)
-const FiltersActionsRoot: ({ mainBlock, listOfFilters, activeButtonsBlock, mainBlockElementsWidth, containerProps, mainBlockProps: { $css, ref: externalRef, ...restMainBlockProps }, onResize, }: FiltersActionsProps) => JSX_2.Element;
+const FiltersActionsRoot: (input: FiltersActionsProps) => JSX_2.Element;
 
 // @public (undocumented)
 const FiltersActionsSegmentItem: StyledComponent<FunctionComponent<PropsType<    {
@@ -6881,47 +6881,47 @@ const FONTS_CONFIG: {
 };
 
 // @public
-export const FormAutocomplete: <TFieldValues extends FieldValues>({ name, options, label, onChange: handleChange, onChangeInput: handleChangeInput, leftHelper, onBlur: handleBlur, view, required: propsRequired, ...rest }: FormAutocompleteProps<TFieldValues>) => ReturnType<typeof Autocomplete>;
+export const FormAutocomplete: <TFieldValues extends FieldValues>(input: FormAutocompleteProps<TFieldValues>) => ReturnType<typeof Autocomplete>;
 
 // @public (undocumented)
 export type FormAutocompleteProps<TFieldValues extends FieldValues> = TMutationRegister<TFieldValues> & TPropsFromAutocomplete & TProps;
 
 // @public
-export const FormCheckbox: <TFieldValues extends FieldValues>({ label, name, options, onChange: handleChange, ...rest }: FormCheckboxProps<TFieldValues>) => JSX_2.Element;
+export const FormCheckbox: <TFieldValues extends FieldValues>(input: FormCheckboxProps<TFieldValues>) => JSX_2.Element;
 
 // @public (undocumented)
 export type FormCheckboxProps<TFieldValues extends FieldValues> = TMutationRegister<TFieldValues> & TPropsFromCheckbox & TProps_2;
 
 // @public
-export const FormCombobox: <TFieldValues extends FieldValues>({ name, options, label, helperText, items, onChange: handleChange, onBlur: handleBlur, placeholder, disabled, view, required: propsRequired, multiple, ...rest }: FormComboboxProps<TFieldValues>) => ReturnType<typeof Combobox>;
+export const FormCombobox: <TFieldValues extends FieldValues>(input: FormComboboxProps<TFieldValues>) => ReturnType<typeof Combobox>;
 
 // @public (undocumented)
 export type FormComboboxProps<TFieldValues extends FieldValues> = TMutationRegister<TFieldValues> & TPropsFromCombobox & TProps_3;
 
 // @public
-export const FormDatePicker: <TFieldValues extends FieldValues>({ name, options, portal, label, onChange: handleChange, textHint, format, invalidFormatMessage, size, requiredPlacement, maskWithFormat, offset, leftHelper, defaultDate, ref, min: propsMin, max: propsMax, opened: propsOpened, required: propsRequired, ...rest }: FormDatePickerProps<TFieldValues>) => JSX_2.Element;
+export const FormDatePicker: <TFieldValues extends FieldValues>(input: FormDatePickerProps<TFieldValues>) => JSX_2.Element;
 
 // @public (undocumented)
 export type FormDatePickerProps<TFieldValues extends FieldValues> = TMutationRegister<TFieldValues> & TPropsFromDatePicker & TProps_4;
 
 // @public
-export const FormDatePickerRange: <TFieldValues extends FieldValues>({ name, options, portal, label, onChange: handleChange, textHint, format, invalidFormatMessage, ref, min: propsMin, max: propsMax, onChangeFirstValue, onChangeSecondValue, defaultFirstDate, defaultSecondDate, required: propsRequired, ...rest }: TMutationDatePickerRangeProps<TFieldValues>) => JSX_2.Element;
+export const FormDatePickerRange: <TFieldValues extends FieldValues>(input: TMutationDatePickerRangeProps<TFieldValues>) => JSX_2.Element;
 
 // @public
-export const FormMask: <TFieldValues extends FieldValues>({ name, options, leftHelper, view, label, onChange: handleChange, onBlur: handleBlur, required: propsRequired, ...rest }: FormMaskProps<TFieldValues>) => JSX_2.Element;
+export const FormMask: <TFieldValues extends FieldValues>(input: FormMaskProps<TFieldValues>) => JSX_2.Element;
 
 // @public (undocumented)
 export type FormMaskProps<TFieldValues extends FieldValues> = TMutationRegister<TFieldValues> & TPropsFromMask & TProps_6;
 
 // @public (undocumented)
-export const FormNumberFormat: <TFieldValues extends FieldValues>({ name, label, options, onChange: handleChange, onBlur: handleBlur, view, isAllowed, leftHelper, ref, required: propsRequired, ...rest }: FormNumberFormatProps<TFieldValues>) => JSX_2.Element;
+export const FormNumberFormat: <TFieldValues extends FieldValues>(input: FormNumberFormatProps<TFieldValues>) => JSX_2.Element;
 
 // @public (undocumented)
 export type FormNumberFormatProps<TFieldValues extends FieldValues> = TMutationRegister<TFieldValues> & TPropsFromNumberFormat & TProps_7;
 
 // @public (undocumented)
 export const FormRadiobox: {
-    ({ name, value, ...rest }: FormRadioboxProps): JSX_2.Element;
+    (input: FormRadioboxProps): JSX_2.Element;
     displayName: string;
 };
 
@@ -6932,7 +6932,7 @@ export type FormRadioboxProps = {
 } & Omit<NativeRadioboxProps, 'value' | 'defaultChecked' | 'ref'>;
 
 // @public (undocumented)
-export const FormRadioGroup: <TFieldValues extends FieldValues>({ name, children, options, onChange: handleChange, label, hintText, hintHasArrow, hintTrigger, titleCaption, radioGroupMode, size, ...rest }: FormRadioGroupProps<TFieldValues>) => JSX_2.Element;
+export const FormRadioGroup: <TFieldValues extends FieldValues>(input: FormRadioGroupProps<TFieldValues>) => JSX_2.Element;
 
 // @public (undocumented)
 export type FormRadioGroupProps<TFieldValues extends FieldValues> = TMutationRegister<TFieldValues> & {
@@ -6959,7 +6959,7 @@ export type FormSegmentGroupProps<TFieldValues extends FieldValues> = TMutationR
 };
 
 // @public
-export const FormSelect: <TFieldValues extends FieldValues>({ name, options, items, onChange: handleChange, onBlur: handleBlur, label, helperText, view, required: propsRequired, multiselect, ...rest }: FormSelectProps<TFieldValues>) => ReturnType<typeof Select>;
+export const FormSelect: <TFieldValues extends FieldValues>(input: FormSelectProps<TFieldValues>) => ReturnType<typeof Select>;
 
 // @public (undocumented)
 export type FormSelectProps<TFieldValues extends FieldValues> = TMutationRegister<TFieldValues> & TPropsFromSelect & TProps_9 & {
@@ -6967,19 +6967,19 @@ export type FormSelectProps<TFieldValues extends FieldValues> = TMutationRegiste
 };
 
 // @public
-export const FormSwitch: <TFieldValues extends FieldValues>({ label, name, options, onChange: handleChange, ...rest }: FormSwitchProps<TFieldValues>) => JSX_2.Element;
+export const FormSwitch: <TFieldValues extends FieldValues>(input: FormSwitchProps<TFieldValues>) => JSX_2.Element;
 
 // @public (undocumented)
 export type FormSwitchProps<TFieldValues extends FieldValues> = TMutationRegister<TFieldValues> & TPropsFromSwitch & TProps_10;
 
 // @public (undocumented)
-export const FormTextArea: <TFieldValues extends FieldValues>({ name, options, onChange: handleChange, label, leftHelper, onBlur: handleBlur, onFocus: handleFocus, view, showClearButton, required: propsRequired, ...rest }: FormTextAreaProps<TFieldValues>) => ReturnType<typeof TextArea>;
+export const FormTextArea: <TFieldValues extends FieldValues>(input: FormTextAreaProps<TFieldValues>) => ReturnType<typeof TextArea>;
 
 // @public (undocumented)
 export type FormTextAreaProps<TFieldValues extends FieldValues> = TMutationRegister<TFieldValues> & TPropsFromTextArea & TProps_11;
 
 // @public
-export const FormTextField: <TFieldValues extends FieldValues>({ name, options, onChange: handleChange, leftHelper, label, onFocus: handleFocus, onBlur: handleBlur, view, required: propsRequired, ...rest }: FormTextFieldProps<TFieldValues>) => ReturnType<typeof TextField>;
+export const FormTextField: <TFieldValues extends FieldValues>(input: FormTextFieldProps<TFieldValues>) => ReturnType<typeof TextField>;
 
 // @public (undocumented)
 export type FormTextFieldProps<TFieldValues extends FieldValues> = TMutationRegister<TFieldValues> & TPropsFromTextField & TProps_12;
@@ -7087,7 +7087,7 @@ const getCustomColors: (activeTheme: ActiveTheme_2) => {
 };
 
 // @public
-export const getCustomScrollbar: ({ width, height, borderRadius, isThin, thumbColor, thumbColorHover, trackColor, trackColorHover, theme, }?: ScrollbarStylesProps) => FlattenInterpolation<ThemeProps<DefaultTheme>>;
+export const getCustomScrollbar: (input?: ScrollbarStylesProps) => FlattenInterpolation<ThemeProps<DefaultTheme>>;
 
 // @public
 export const getDefaultScrollbar: () => FlattenInterpolation<ThemeProps<DefaultTheme>>;
@@ -7102,16 +7102,16 @@ export const getErrorView: <TView extends string>(error: FieldError | undefined,
 export const getIsRequired: <TFieldValues extends FieldValues>(optionsRequired: RegisterOptions<FieldValues, Path<TFieldValues>> | undefined) => boolean;
 
 // @public (undocumented)
-export const getMFReactDOMClient: (reactDomClient: typeof default_3, { identifierPrefix }: TGetMFReactDOMClientParams) => typeof default_3;
+export const getMFReactDOMClient: (reactDomClient: typeof default_3, input: TGetMFReactDOMClientParams) => typeof default_3;
 
 // @public
-export const getPriorityRequired: <TFieldValues extends FieldValues>({ options, ruleName, }: THasValidationRuleProps<TFieldValues>) => boolean;
+export const getPriorityRequired: <TFieldValues extends FieldValues>(input: THasValidationRuleProps<TFieldValues>) => boolean;
 
 // @public (undocumented)
 export function getRowWithoutServiceKeys<Row extends ObjectForExtending>(r: Row): Row;
 
 // @public (undocumented)
-export const getRuleValue: <T extends ValidationValue>({ rule, typeValue, }: TGetRuleValueProps<T>) => T | undefined;
+export const getRuleValue: <T extends ValidationValue>(input: TGetRuleValueProps<T>) => T | undefined;
 
 // @public (undocumented)
 export const getTableHeightStyles: (tableContainerHeight: string | number | undefined, tableContainerMaxHeight: string | number | undefined, isHaveControlBlock: boolean | undefined, filtersAreVisible: boolean, fullScreened: boolean, paginationActiveInConfig: boolean, paginationHeight: number, paginationCustomSize: PaginationSize | undefined, isSearchingBellow: boolean, isCollapsed: boolean, collapseButtonPlacement?: "inside" | "above") => {
@@ -7150,7 +7150,7 @@ type GlideSizes = typeof SIZES_2;
 export const GlobalPopoverStyles: GlobalStyleComponent<    {}, DefaultTheme>;
 
 // @public (undocumented)
-export const GlobalStyle: ({ theme, }: {
+export const GlobalStyle: (input: {
     theme?: GlobalStyleTheme;
 }) => JSX_2.Element;
 
@@ -7161,7 +7161,7 @@ export { Grid }
 
 // @public (undocumented)
 export const GridDND: default_2.ForwardRefExoticComponent<GridDNDProps & default_2.RefAttributes<GridDNDRef>> & {
-    ItemWrapper: ({ item, actionsSlot, children, }: GridDNDItemWrapperProps) => JSX_2.Element;
+    ItemWrapper: (input: GridDNDItemWrapperProps) => JSX_2.Element;
 };
 
 // @public (undocumented)
@@ -7368,7 +7368,7 @@ export { h6Medium }
 type HandleExpandDetail<RowType extends ObjectForExtending_2> = (row: RowType) => void;
 
 // @public
-export const hasValidationRule: <TFieldValues extends FieldValues>({ options, ruleName, }: THasValidationRuleProps<TFieldValues>) => boolean;
+export const hasValidationRule: <TFieldValues extends FieldValues>(input: THasValidationRuleProps<TFieldValues>) => boolean;
 
 // @public
 type HeaderAlignment = {
@@ -7550,7 +7550,7 @@ interface IClickStreamProviderProps extends PropsWithChildren {
 export { IconButton }
 
 // @public (undocumented)
-export const IconButtonDots: ({ dropdownProps, iconSize, iconOrientation, ...props }: IconButtonDotsProps) => JSX_2.Element;
+export const IconButtonDots: (input: IconButtonDotsProps) => JSX_2.Element;
 
 // @public (undocumented)
 type IconButtonDotsProps = IconButtonProps & {
@@ -7560,7 +7560,7 @@ type IconButtonDotsProps = IconButtonProps & {
 };
 
 // @public (undocumented)
-export const IconButtonFilter: ({ redSquare, dropdownProps, iconSize, className, ...props }: IconButtonFilterProps) => JSX_2.Element;
+export const IconButtonFilter: (input: IconButtonFilterProps) => JSX_2.Element;
 
 // @public (undocumented)
 export const iconButtonFilterClassNames: {
@@ -7593,7 +7593,7 @@ type IconsPropType = {
 };
 
 // @public (undocumented)
-export const IconSvgSprite: ({ iconUrl, size, color, style, className, }: IconSvgSpriteProps) => JSX_2.Element;
+export const IconSvgSprite: (input: IconSvgSpriteProps) => JSX_2.Element;
 
 // @public (undocumented)
 export type IconSvgSpriteProps = {
@@ -8712,8 +8712,8 @@ export type LayoutVariant = keyof typeof LAYOUT_VARIANTS;
 
 // @public (undocumented)
 export const LeftPanel: {
-    ({ widthState, minWidth: minWidthProp, maxWidth, disableMediaAdaptive, collapseState, containerProps, contentProps, collapsedContentProps, expandedContent, collapsedContent, collapsedFooterContent, showToggleButton, showResizeable, onResize, onToggleCollapse, }: LeftPanelProps): JSX_2.Element;
-    LeftPanelToggleButton: ({ onClick, collapsed, isAbsolute, isAdaptive1280, ...rest }: ToggleButtonProps) => JSX_2.Element;
+    (input: LeftPanelProps): JSX_2.Element;
+    LeftPanelToggleButton: (input: ToggleButtonProps) => JSX_2.Element;
 };
 
 // @public (undocumented)
@@ -8747,7 +8747,7 @@ export type LeftPanelSlotSizesProps = {
 };
 
 // @public (undocumented)
-export const LeftPanelToggleButton: ({ onClick, collapsed, isAbsolute, isAdaptive1280, ...rest }: ToggleButtonProps) => JSX_2.Element;
+export const LeftPanelToggleButton: (input: ToggleButtonProps) => JSX_2.Element;
 
 // @public
 export type LeftSidebarConfig = TableCanvasSidebarConfig;
@@ -8849,7 +8849,7 @@ export const LIST_WIDTH: Record<keyof typeof SIZES, string>;
 export { ListItem }
 
 // @public (undocumented)
-export const ListOfFilters: default_2.MemoExoticComponent<({ opened, items, clearAll, size, paddingTop, maxLengthInGroup, ellipsisLabel, sizeOnOpen, leftSlot, paddingInline, maxHeight, chipStyle, renderGroupLabel, renderChipLabel, showResetAllFiltersButton, extraCss, }: ListOfFiltersProps) => JSX_2.Element>;
+export const ListOfFilters: default_2.MemoExoticComponent<(input: ListOfFiltersProps) => JSX_2.Element>;
 
 // @public (undocumented)
 export const listOfFiltersClassNames: {
@@ -8863,7 +8863,7 @@ export const listOfFiltersClassNames: {
 };
 
 // @public (undocumented)
-const ListOfFiltersLazy: LazyExoticComponent<MemoExoticComponent<({ opened, items, clearAll, size, paddingTop, maxLengthInGroup, ellipsisLabel, sizeOnOpen, leftSlot, paddingInline, maxHeight, chipStyle, renderGroupLabel, renderChipLabel, showResetAllFiltersButton, extraCss, }: ListOfFiltersProps) => JSX_2.Element>>;
+const ListOfFiltersLazy: LazyExoticComponent<MemoExoticComponent<(input: ListOfFiltersProps) => JSX_2.Element>>;
 
 // @public (undocumented)
 export type ListOfFiltersProps = {
@@ -8930,12 +8930,12 @@ type MassActionButtonPropsLinkButton = DataAttributes_2 & Partial<LinkButtonProp
 
 // @public
 export const MassActions: {
-    ({ containerRef, leftSection, middleSection, buttons, sidebarConfig, isHaveSomeFeatureInSidebar, collapsedDropdownProps, selectedCount, show, useTableDropdown, enableDebugLogs, bottom, minPadding, size, }: MassActionsProps): JSX_2.Element | null;
+    (input: MassActionsProps): JSX_2.Element | null;
     Counter: FC<MassActionsCounterProps>;
 };
 
 // @public (undocumented)
-export const MassActionsButton: ({ type, view, showLabel, text, buttonStyles, dropdown, useTableDropdown, ...buttonProps }: MassActionsButtonProps & {
+export const MassActionsButton: (input: MassActionsButtonProps & {
     showLabel?: boolean;
     buttonStyles?: string | CSSObject | FlattenSimpleInterpolation;
     useTableDropdown?: boolean;
@@ -9095,7 +9095,7 @@ export type ModalCompProps = ComponentProps<typeof Modal>;
 export const ModalDF: ModalDFComponent;
 
 // @public (undocumented)
-export const ModalDFBackIconButton: ({ iconSize, ...props }: ModalDFBackIconButtonProps) => JSX_2.Element;
+export const ModalDFBackIconButton: (input: ModalDFBackIconButtonProps) => JSX_2.Element;
 
 // @public (undocumented)
 type ModalDFBackIconButtonProps = ComponentProps<typeof IconButton> & {
@@ -9172,7 +9172,7 @@ export const ModalDFContent: typeof Box;
 export const ModalDFDivider: typeof Divider;
 
 // @public (undocumented)
-export const ModalDFDotsIconButton: ({ dropdownProps, iconSize, ...props }: ModalDFDotsIconButtonProps) => JSX_2.Element;
+export const ModalDFDotsIconButton: (input: ModalDFDotsIconButtonProps) => JSX_2.Element;
 
 // @public (undocumented)
 type ModalDFDotsIconButtonProps = ComponentProps<typeof IconButton> & {
@@ -9181,7 +9181,7 @@ type ModalDFDotsIconButtonProps = ComponentProps<typeof IconButton> & {
 };
 
 // @public (undocumented)
-export function ModalDFFooter({ leftBlock, rightBlock, ...rest }: ModalDFFooterProps): JSX_2.Element;
+export function ModalDFFooter(input: ModalDFFooterProps): JSX_2.Element;
 
 // @public (undocumented)
 type ModalDFFooterProps = Omit<BoxProps, 'children'> & {
@@ -9190,7 +9190,7 @@ type ModalDFFooterProps = Omit<BoxProps, 'children'> & {
 };
 
 // @public (undocumented)
-export function ModalDFHeader({ title, badge, subTitle, rightBlock, onBackClick, showServiceButtons, showBackButton, ...rest }: ModalDFHeaderProps): JSX_2.Element;
+export function ModalDFHeader(input: ModalDFHeaderProps): JSX_2.Element;
 
 // @public (undocumented)
 type ModalDFHeaderProps = Omit<BoxProps, 'children'> & {
@@ -9221,7 +9221,7 @@ export type ModalDFProps = {
 } & Omit<ModalCompProps, 'hasBody'>;
 
 // @public (undocumented)
-export const ModalDFServiceButtons: ({ hasBackground, ...restProps }: ModalDFServiceButtonsProps) => JSX_2.Element;
+export const ModalDFServiceButtons: (input: ModalDFServiceButtonsProps) => JSX_2.Element;
 
 // @public (undocumented)
 type ModalDFServiceButtonsProps = ComponentProps<typeof StyledServiceButtons>;
@@ -9254,7 +9254,7 @@ type NativeRadioboxProps = ComponentProps<typeof Radiobox>;
 type NativeRadioGroupProps = ComponentProps<typeof RadioGroup>;
 
 // @public (undocumented)
-export const NoRowsFallback: ({ text }: {
+export const NoRowsFallback: (input: {
     text?: string;
 }) => JSX_2.Element;
 
@@ -11177,7 +11177,7 @@ export { OverlayProps }
 export { overlaySoft }
 
 // @public (undocumented)
-export const PageLayout: ({ paddingTop, paddingBottom, minHeight, children, className, }: PageLayoutProps) => JSX_2.Element;
+export const PageLayout: (input: PageLayoutProps) => JSX_2.Element;
 
 // @public (undocumented)
 export type PageLayoutProps = {
@@ -11377,13 +11377,13 @@ type PopoverDFBaseProps = {
 };
 
 // @public (undocumented)
-export function PopoverDFBody({ children, ...rest }: PopoverDFBodyProps): JSX_2.Element;
+export function PopoverDFBody(input: PopoverDFBodyProps): JSX_2.Element;
 
 // @public (undocumented)
 export type PopoverDFBodyProps = BoxProps;
 
 // @public (undocumented)
-export function PopoverDFFooter({ children, ...rest }: PopoverDFFooterProps): JSX_2.Element;
+export function PopoverDFFooter(input: PopoverDFFooterProps): JSX_2.Element;
 
 // @public
 export type PopoverDFFooterProps = BoxProps & {
@@ -11391,7 +11391,7 @@ export type PopoverDFFooterProps = BoxProps & {
 };
 
 // @public (undocumented)
-export function PopoverDFHeader({ title, description, bottomBlock, showCloseButton, onClose, ...rest }: PopoverDFHeaderProps): JSX_2.Element;
+export function PopoverDFHeader(input: PopoverDFHeaderProps): JSX_2.Element;
 
 // @public (undocumented)
 export type PopoverDFHeaderProps = Omit<BoxProps, 'children'> & {
@@ -11429,13 +11429,13 @@ export const PopupDF: ForwardRefExoticComponent<Omit<PopupDFProps, "ref"> & RefA
 };
 
 // @public (undocumented)
-export function PopupDFBody({ children, ...rest }: PopupDFBodyProps): JSX_2.Element;
+export function PopupDFBody(input: PopupDFBodyProps): JSX_2.Element;
 
 // @public (undocumented)
 export type PopupDFBodyProps = BoxProps;
 
 // @public (undocumented)
-export function PopupDFFooter({ children, ...rest }: PopupDFFooterProps): JSX_2.Element;
+export function PopupDFFooter(input: PopupDFFooterProps): JSX_2.Element;
 
 // @public (undocumented)
 export type PopupDFFooterProps = BoxProps & {
@@ -11443,7 +11443,7 @@ export type PopupDFFooterProps = BoxProps & {
 };
 
 // @public (undocumented)
-export function PopupDFHeader({ title, description, subHeader, rightBlock, showCloseButton, onBackButtonClick, onClose, ...rest }: PopupDFHeaderProps): JSX_2.Element;
+export function PopupDFHeader(input: PopupDFHeaderProps): JSX_2.Element;
 
 // @public (undocumented)
 export type PopupDFHeaderProps = Omit<BoxProps, 'children'> & {
@@ -11562,7 +11562,7 @@ type ReadonlyBehavior = 'skip' | 'abort';
 export { RectSkeleton }
 
 // @public
-export const RedDot: ({ visible, offset }: RedDotProps) => JSX_2.Element;
+export const RedDot: (input: RedDotProps) => JSX_2.Element;
 
 // @public (undocumented)
 export type RedDotProps = {
@@ -13529,7 +13529,7 @@ export { Spinner }
 export { SpinnerProps }
 
 // @public (undocumented)
-export const SplitView: ({ mainContent, sidebar, style, refContainer, $css, onTransitionEnd: onTransitionEndExt, onResize, headerHeight, insidePageLayout, disableMediaAdaptive, ...restProps }: SplitViewProps) => JSX_2.Element;
+export const SplitView: (input: SplitViewProps) => JSX_2.Element;
 
 // @public (undocumented)
 export type SplitViewAdaptiveContent = ReactNode | ((props: SplitViewSlotSizesProps) => ReactNode);
@@ -14196,7 +14196,7 @@ activeTheme: GlobalStyleTheme;
 }, never>;
 
 // @public (undocumented)
-export const styledTestRootIsolatedThemeProviderLayoutMixin: ({ isLightBase, theme, }: {
+export const styledTestRootIsolatedThemeProviderLayoutMixin: (input: {
     isLightBase: boolean;
     theme: keyof typeof sddsThemeMap;
 }) => FlattenInterpolation<ThemeProps<DefaultTheme>>;
@@ -14495,7 +14495,7 @@ export { surfaceWarningMinorHover }
 export const Switch: ForwardRefExoticComponent<Omit<BaseSwitchProps, "ref"> & RefAttributes<HTMLInputElement>>;
 
 // @public (undocumented)
-const SwitcherFilter: ({ ...props }: SwitcherFilterProps) => JSX_2.Element;
+const SwitcherFilter: (input: SwitcherFilterProps) => JSX_2.Element;
 
 // @public (undocumented)
 type SwitcherFilterProps = SwitchProps;
@@ -14513,7 +14513,7 @@ export { TabItemProps }
 export { TabItemRefs }
 
 // @public (undocumented)
-export function Table<FilterStateType extends ObjectForExtending, RowIdType extends string | number, HeaderContextValueType extends ObjectForExtending, RowContextValueType extends ObjectForExtending, RowType extends ObjectForExtending, SummaryRowType = unknown>({ tableConfig: tableConfigExternal, columnConfig: colsOrGroupColsConfig, rows, topSummaryRows, bottomSummaryRows, headerContextValue, rowContextValue, refTable, refTableContainer: refTableContainerExternal, }: TableProps<FilterStateType, RowIdType, HeaderContextValueType, RowContextValueType, RowType, SummaryRowType>): JSX_2.Element;
+export function Table<FilterStateType extends ObjectForExtending, RowIdType extends string | number, HeaderContextValueType extends ObjectForExtending, RowContextValueType extends ObjectForExtending, RowType extends ObjectForExtending, SummaryRowType = unknown>(input: TableProps<FilterStateType, RowIdType, HeaderContextValueType, RowContextValueType, RowType, SummaryRowType>): JSX_2.Element;
 
 // @public (undocumented)
 export const TABLE_BORDER_RADIUS = 8;
@@ -14525,7 +14525,7 @@ const TABLE_COLOR_THEMES: readonly ["light", "dark", "betaCoreLight", "betaCoreD
 export const tableBorderRadius: (borderTopLeftRadiusRounded: boolean | undefined, borderTopRightRadiusRounded: boolean | undefined, borderBottomLeftRadiusRounded: boolean | undefined, borderBottomRightRadiusRounded: boolean | undefined) => FlattenSimpleInterpolation;
 
 // @public (undocumented)
-export function TableCanvas<FilterStateType extends ObjectForExtending_2, RowIdType extends string | number, HeaderContextValueType extends ObjectForExtending_2, RowContextValueType extends ObjectForExtending_2, RowType extends ObjectForExtending_2, SummaryRowType = unknown>({ tableConfig: tableConfigExternal, columnConfig: colsOrGroupColsConfig, rows, bottomSummaryRows, headerContextValue, rowContextValue, refTable, refTableContainer: refTableContainerExternal, }: TableProps_2<FilterStateType, RowIdType, HeaderContextValueType, RowContextValueType, RowType, SummaryRowType>): JSX_2.Element;
+export function TableCanvas<FilterStateType extends ObjectForExtending_2, RowIdType extends string | number, HeaderContextValueType extends ObjectForExtending_2, RowContextValueType extends ObjectForExtending_2, RowType extends ObjectForExtending_2, SummaryRowType = unknown>(input: TableProps_2<FilterStateType, RowIdType, HeaderContextValueType, RowContextValueType, RowType, SummaryRowType>): JSX_2.Element;
 
 // @public (undocumented)
 export type TableCanvasChangedCell<RowId = string | number> = {
@@ -14887,7 +14887,7 @@ type TableContentStateFrame = {
 type TableContentStateOverlay = TableContentStateEmptyOverlay | TableContentStateErrorOverlay;
 
 // @public (undocumented)
-export const TableContract: ({ fetcher, stylesBeforeLoad, onRowMutationError, }: {
+export const TableContract: (input: {
     fetcher: FetcherFunc;
     stylesBeforeLoad?: CSSProperties;
     onRowMutationError?: (error: ErrorInstance) => void;
@@ -14910,7 +14910,7 @@ type TableDropdownProps_2 = DropdownProps & {
 };
 
 // @public (undocumented)
-export const TableFilterSelect: ({ value, onChange, mode, options, tabIndex, beforeList, afterList, size, listMaxHeight, width, }: (Single | Multiple) & {
+export const TableFilterSelect: (input: (Single | Multiple) & {
     options: {
         text: string;
         value: string;
@@ -15378,7 +15378,7 @@ export { TableSDDSProps }
 
 // @public (undocumented)
 export const TableTabs: {
-    <T extends TabId>({ children, activeTabIdState, tabs, tabsProps, tabsAndPanelsContainerCss, tabsContainerOptions, rightSlot, size, collapsing, }: PropsWithChildren & {
+    <T extends TabId>(input: PropsWithChildren & {
         tabs: TCustomOrNotTab<T>[];
         activeTabIdState?: [T, ((newV: T) => void) | ((oldV: T) => T)];
         tabsProps?: TTabsProps;
@@ -15388,7 +15388,7 @@ export const TableTabs: {
         size?: TableTabsSize;
         collapsing?: TableTabsCollapseConfig;
     }): JSX_2.Element;
-    TabPanel: <T extends TabId>({ children, tabId, unmountOnClose, className, style, ...boxProps }: {
+    TabPanel: <T extends TabId>(input: {
         tabId: T;
         unmountOnClose?: boolean;
     } & BoxProps) => false | JSX_2.Element;
@@ -15485,7 +15485,7 @@ type TDatePickerProps = DatePickerCompProps;
 type TDatePickerRangeProps = ComponentProps<typeof DatePickerRange>;
 
 // @public (undocumented)
-export const TestGlobalIsolatedStyleWithReplace: ({ theme, scopeSelector, }: {
+export const TestGlobalIsolatedStyleWithReplace: (input: {
     theme?: GlobalStyleTheme;
     scopeSelector: string;
 }) => JSX_2.Element;
@@ -15494,7 +15494,7 @@ export const TestGlobalIsolatedStyleWithReplace: ({ theme, scopeSelector, }: {
 export const testGlobalPopoverStylesMixin: FlattenSimpleInterpolation;
 
 // @public (undocumented)
-export const TestRootIsolatedThemeProviderLayout: ({ theme, className, children, ...props }: {
+export const TestRootIsolatedThemeProviderLayout: (input: {
     theme?: GlobalStyleTheme;
 } & ComponentProps<"div">) => JSX_2.Element;
 
@@ -15951,7 +15951,7 @@ export { Tour }
 export { TourProps }
 
 // @public (undocumented)
-export const tourPulseMixin: ({ backgroundColor, borderColor, borderColorFade, shadowColor, shadowColorFade, inset, borderRadius, duration, timingFunction, iterationCount, pointerEventsNone, }?: TourPulseMixinOptions) => FlattenSimpleInterpolation;
+export const tourPulseMixin: (input?: TourPulseMixinOptions) => FlattenSimpleInterpolation;
 
 // @public (undocumented)
 export type TourPulseMixinOptions = {
@@ -16379,7 +16379,7 @@ export type TWithDigitalTrace<T, E = IDigitalTraceContext> = {
 };
 
 // @public (undocumented)
-export function Typography<T extends TypographyVariant>({ variant, children, refTypography, ...props }: TypographyProps<T>): JSX_2.Element;
+export function Typography<T extends TypographyVariant>(input: TypographyProps<T>): JSX_2.Element;
 
 // @public (undocumented)
 export namespace Typography {
@@ -16987,7 +16987,7 @@ export type UrlAction = [param: 'sortKey', payload: readonly SortColumn[]] | [pa
 export const useActiveTheme: () => ActiveThemeGlobal;
 
 // @public
-export const useAdaptiveFilters: ({ items, width, breakpoints, }: UseAdaptiveFiltersParams) => UseAdaptiveFiltersResult;
+export const useAdaptiveFilters: (input: UseAdaptiveFiltersParams) => UseAdaptiveFiltersResult;
 
 // @public
 export interface UseAdaptiveFiltersParams {
@@ -17035,7 +17035,7 @@ export const useDropdownItemClickHandler: (handlerMap: Map<string, (item: Dropdo
 export const useEventBus: () => EventBus;
 
 // @public (undocumented)
-export const useFiltersList: <FilterKey extends string, OrderKey extends string = FilterKey>({ filters, filtersInfo, options, updateFilters, updateAllFilters, order, }: {
+export const useFiltersList: <FilterKey extends string, OrderKey extends string = FilterKey>(input: {
     filters: Record<FilterKey, unknown>;
     filtersInfo: Record<FilterKey, {
         label: string;
@@ -17216,7 +17216,7 @@ export const WidgetContent: typeof Box;
 export const WidgetDivider: typeof Divider;
 
 // @public (undocumented)
-export function WidgetFooter({ leftBlock, rightBlock, topBlock, children, ...rest }: {
+export function WidgetFooter(input: {
     leftBlock?: ReactNode;
     rightBlock?: ReactNode;
     topBlock?: ReactNode;
@@ -17224,7 +17224,7 @@ export function WidgetFooter({ leftBlock, rightBlock, topBlock, children, ...res
 } & BoxProps): JSX_2.Element;
 
 // @public (undocumented)
-export function WidgetHeader({ title, titleSize, titleLeftSlot, titleRightSlot, badge, badgeMarginTop, subTitle, rightBlock, bottomBlock, onBackClick, showBackButton, fullScreened, toggleFullScreened, onClose, iconButtonsPin, titleTooltipProps, ...rest }: {
+export function WidgetHeader(input: {
     titleLeftSlot?: ReactNode;
     titleRightSlot?: ReactNode;
     title?: ReactNode;
@@ -17245,7 +17245,7 @@ export function WidgetHeader({ title, titleSize, titleLeftSlot, titleRightSlot, 
 } & Omit<BoxProps, 'children'>): JSX_2.Element;
 
 // @public (undocumented)
-export const WidgetIconButtonBack: ({ iconSize, ...props }: WidgetIconButtonBackProps) => JSX_2.Element;
+export const WidgetIconButtonBack: (input: WidgetIconButtonBackProps) => JSX_2.Element;
 
 // @public (undocumented)
 type WidgetIconButtonBackProps = ComponentProps<typeof IconButton> & {
@@ -17253,7 +17253,7 @@ type WidgetIconButtonBackProps = ComponentProps<typeof IconButton> & {
 };
 
 // @public (undocumented)
-export const WidgetIconButtonDots: ({ dropdownProps, iconSize, iconOrientation, ...props }: IconButtonDotsProps) => JSX_2.Element;
+export const WidgetIconButtonDots: (input: IconButtonDotsProps) => JSX_2.Element;
 
 // @public (undocumented)
 type WidgetProps = ComponentProps<'div'> & {
@@ -17262,7 +17262,7 @@ type WidgetProps = ComponentProps<'div'> & {
 };
 
 // @public (undocumented)
-export const WidgetServiceButtons: ({ fullScreened, toggleFullScreened, onClose, iconButtonsPin, ...restProps }: BoxProps & {
+export const WidgetServiceButtons: (input: BoxProps & {
     iconButtonsPin?: ComponentProps<typeof IconButton>["pin"];
     fullScreened?: boolean | null;
     toggleFullScreened?: () => void;

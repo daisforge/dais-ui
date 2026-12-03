@@ -4179,7 +4179,7 @@ type SpanCellAlign = {
 };
 
 // @public
-export const SplitIconButton: ({ icon, onIconClick, iconTooltip, chevronIcon, chevronSize, size, items, onItemSelect, onChevronClick, onToggle, dropdownProps, domMetadata, iconDomMetadata, chevronDomMetadata, }: SplitIconButtonProps) => JSX_2.Element;
+export const SplitIconButton: (input: SplitIconButtonProps) => JSX_2.Element;
 
 // @public (undocumented)
 export type SplitIconButtonProps = {
@@ -4361,7 +4361,7 @@ export const TABLE_GLIDE_SIZES: {
 export const tableBorderRadius: (borderTopLeftRadiusRounded: boolean | undefined, borderTopRightRadiusRounded: boolean | undefined, borderBottomLeftRadiusRounded: boolean | undefined, borderBottomRightRadiusRounded: boolean | undefined) => FlattenSimpleInterpolation;
 
 // @public (undocumented)
-export function TableCanvas<FilterStateType extends ObjectForExtending, RowIdType extends string | number, HeaderContextValueType extends ObjectForExtending, RowContextValueType extends ObjectForExtending, RowType extends ObjectForExtending, SummaryRowType = unknown>({ tableConfig: tableConfigExternal, columnConfig: colsOrGroupColsConfig, rows, bottomSummaryRows, headerContextValue, rowContextValue, refTable, refTableContainer: refTableContainerExternal, }: TableProps<FilterStateType, RowIdType, HeaderContextValueType, RowContextValueType, RowType, SummaryRowType>): JSX_2.Element;
+export function TableCanvas<FilterStateType extends ObjectForExtending, RowIdType extends string | number, HeaderContextValueType extends ObjectForExtending, RowContextValueType extends ObjectForExtending, RowType extends ObjectForExtending, SummaryRowType = unknown>(input: TableProps<FilterStateType, RowIdType, HeaderContextValueType, RowContextValueType, RowType, SummaryRowType>): JSX_2.Element;
 
 // @public (undocumented)
 export type TableCanvasChangedCell<RowId = string | number> = {
@@ -4886,7 +4886,7 @@ type TableDropdownProps = DropdownProps & {
 };
 
 // @public (undocumented)
-export const TableFilterSelect: ({ value, onChange, mode, options, tabIndex, beforeList, afterList, size, listMaxHeight, width, }: (Single | Multiple) & {
+export const TableFilterSelect: (input: (Single | Multiple) & {
     options: {
         text: string;
         value: string;
@@ -5250,7 +5250,7 @@ export type TableGlideCustomProps<R extends ObjectForExtending_2, SR = unknown> 
 };
 
 // @public (undocumented)
-export const TableGlideInstance: <R extends ObjectForExtending, SR = unknown>({ columns, className, headerHeight, groupHeaderRowHeight, onColumnResize, onColumnProposeMove, onVisibleRegionChanged, refTable, onCellContextMenu, onHeaderContextMenu, rows, portalEventTargetRef, containerProps, contentStateOverlay, renderOverlayFeatures, fullScreened, onRowsChange, CellReadOnlyEditor, onCellClicked: onCellClickedExternal, stickyColumnsConfig, stickyRowsConfig, ...rest }: TableGlideInstanceProps<R, SR>) => JSX_2.Element;
+export const TableGlideInstance: <R extends ObjectForExtending, SR = unknown>(input: TableGlideInstanceProps<R, SR>) => JSX_2.Element;
 
 // @public (undocumented)
 export type TableGlideInstanceContextMenu<R extends ObjectForExtending, SR = unknown, CustomCtxs extends ObjectForExtending = {}> = {
