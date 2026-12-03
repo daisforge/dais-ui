@@ -8521,7 +8521,10 @@ export function isNotGroupRow<RowType>(row: RowType | GroupRow<RowType>): row is
 // @public
 export interface ISplitContainerProps extends IContainerBaseProps {
     // (undocumented)
-    children?: [ReactElement, ReactElement] | [ReactElement, ReactElement, ReactElement];
+    children?: [
+    ReactElement,
+    ReactElement
+    ] | [ReactElement, ReactElement, ReactElement];
     fixedWidth?: string;
     gap?: string;
     minColWidth?: string;
