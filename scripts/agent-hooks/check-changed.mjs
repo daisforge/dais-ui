@@ -41,7 +41,7 @@ import { createWorktree } from './worktree.mjs';
 
 const PACKAGES = ['ui-kit', 'storybook', 'mcp-server'];
 const LINT_RE =
-  /^(packages\/(ui-kit|storybook|mcp-server)\/.+\.(ts|tsx)|scripts\/.+\.mjs)$/;
+  /^(packages\/(ui-kit|storybook|mcp-server)\/.+\.(ts|tsx)|scripts\/.+\.m?js)$/;
 const TS_RELEVANT_RE = /\.(ts|tsx)$|(^|\/)tsconfig[^/]*\.json$/;
 // Изменение этих файлов влияет на типы во всех пакетах.
 const ROOT_TS_INPUTS = [

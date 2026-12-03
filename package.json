@@ -10,7 +10,7 @@
     "fix:lint": "nx run-many --target=lint --fix --verbose",
     "format:md": "prettier --write \"**/*.md\"",
     "format:md:check": "prettier --check \"**/*.md\"",
-    "lint:scripts": "eslint \"scripts/**/*.mjs\"",
+    "lint:scripts": "eslint \"scripts/**/*.{js,mjs}\"",
     "lint:plugins": "eslint \"plugins/**/*.ts\"",
     "skills:sync": "node scripts/agent-hooks/sync-skills.mjs",
     "skills:check": "node scripts/agent-hooks/sync-skills.mjs --check",
@@ -231,7 +231,7 @@
   "lint-staged": {
     "*.md": "prettier --write",
     "packages/{ui-kit,storybook,mcp-server}/**/*.{ts,tsx}": "eslint --fix",
-    "scripts/**/*.mjs": "eslint --fix",
+    "scripts/**/*.{js,mjs}": "eslint --fix",
     ".{agents,claude}/skills/**": "node scripts/agent-hooks/sync-skills.mjs --check"
   }
 }

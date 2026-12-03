@@ -1,4 +1,4 @@
-/* eslint-disable no-restricted-syntax, no-console -- Скрипт Node.js последовательно работает с файлами и процессами; ESM-импорты содержат расширения. */
+/* eslint-disable no-console -- Скрипт Node.js сообщает ошибки и итог прогона в терминал. */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';

@@ -1,5 +1,5 @@
 /* eslint-disable no-console */
-/* eslint-disable no-restricted-syntax */
+
 import path from 'path';
 
 import {
