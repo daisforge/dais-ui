@@ -106,3 +106,9 @@ jobs:
             echo "::error::Проверка отчётов о публичном API не прошла. Причина и diff — в логе шага выше, порядок работы — в Contributing.md, раздел «Отчёт о публичном API»."
             exit 1
           }
+
+      # .d.ts собранного пакета глазами потребителя: tsc со skipLibCheck: false
+      # на самом старом, нашем и самом новом TypeScript и @types/react.
+      # Ошибки в .d.ts зависимостей печатаются сводкой и проверку не роняют.
+      - name: Check d.ts in consumer projects
+        run: npm run api:dts-check

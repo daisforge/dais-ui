@@ -12,10 +12,13 @@ import React, { ComponentProps, forwardRef } from 'react';
 
 import { StyledAbsoluteDots } from './AnalyticalWidgetIconButtonDots.styled';
 
-type AnalyticalWidgetIconButtonDotsProps = Omit<
+// Интерфейс, а не type: .d.ts ссылается на интерфейс по имени, а type
+// разворачивает вместе с пропсами EmbeddedButtonBeta и глобальным JSX из типов
+// sdds-finai, которого нет в @types/react 19.
+export interface AnalyticalWidgetIconButtonDotsProps extends Omit<
   EmbeddedButtonBetaCompProps,
   'children' | 'ref'
-> & {
+> {
   dropdownProps?: ComponentProps<typeof Dropdown>;
   iconSize?: ComponentProps<typeof Icon>['size'];
   iconOrientation?: 'horizontal' | 'vertical';
@@ -30,7 +33,7 @@ type AnalyticalWidgetIconButtonDotsProps = Omit<
    * @default 12
    */
   absoluteOffset?: number;
-};
+}
 
 export const AnalyticalWidgetIconButtonDots = forwardRef<
   HTMLButtonElement,

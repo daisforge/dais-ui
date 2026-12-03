@@ -1,6 +1,6 @@
 import { Spinner } from '@ui-kit/components/Spinner';
 import { ImageLoaderStatus } from '@ui-kit/utils/hooks';
-import { ReactNode } from 'react';
+import { ReactElement, ReactNode } from 'react';
 
 import { storiesClassNames } from '../../Stories.constants';
 import { StorySlide } from '../../Stories.types';
@@ -27,7 +27,7 @@ export const StoriesContent = ({
   slide,
   status,
   errorNode,
-}: StoriesContentProps): JSX.Element => {
+}: StoriesContentProps): ReactElement => {
   const objectFit = slide.objectFit ?? 'cover';
   const loaded = status === 'loaded';
 

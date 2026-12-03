@@ -100,8 +100,13 @@ const SIZES_OBJ = {
   },
 } as const;
 
-export const getCurrentSizeIcon = (currentSize: SIZE) =>
-  SIZES_OBJ[currentSize].icon;
+// Без явного типа .d.ts ссылается на IconProps из
+// 'node_modules/@salutejs/plasma-icons/scalable': подпути scalable нет в
+// exports пакета, и у потребителя этот импорт не разрешается. Тип иконки
+// берём через @ui-kit/icons; у всех трёх иконок он один и тот же.
+export const getCurrentSizeIcon = (
+  currentSize: SIZE,
+): typeof IconRowHeightOutline => SIZES_OBJ[currentSize].icon;
 
 export const getCurrentSizeLabel = (currentSize: SIZE) =>
   SIZES_OBJ[currentSize].tooltip;
