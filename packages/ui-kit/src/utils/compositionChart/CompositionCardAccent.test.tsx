@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
-import { DonutCard } from '@ui-kit/components/DonutCard';
-import { ShareBarsCard } from '@ui-kit/components/ShareBarsCard';
-import { dataBlue, onLightDataOrchid } from '@ui-kit/tokens';
+import { DonutCard } from '@ui-kit/components/Charts/ChartCards/DonutCard';
+import { ShareBarsCard } from '@ui-kit/components/Charts/ChartCards/ShareBarsCard';
+import { dataBlue, dataOrchid } from '@ui-kit/tokens';
 import { expect, it } from 'vitest';
 
 const data = {
@@ -26,11 +26,11 @@ it.each([
     expectAccent(dataBlue);
 
     rerender(<Card data={data} accent="orchid" />);
-    expectAccent(onLightDataOrchid);
+    expectAccent(dataOrchid);
 
     for (const loadState of ['loading', 'error'] as const) {
       rerender(<Card loadState={loadState} accent="orchid" />);
-      expectAccent(onLightDataOrchid);
+      expectAccent(dataOrchid);
     }
   },
 );

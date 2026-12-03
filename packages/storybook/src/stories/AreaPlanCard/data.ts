@@ -1,7 +1,7 @@
 import type {
   GapAreaData,
   PaceAreaData,
-} from '@ui-kit/components/AreaPlanCard';
+} from '@ui-kit/components/Charts/ChartCards/AreaPlanCard';
 
 const financial = { year: 2026, currentMonth: 11, unit: 'млн ₽' };
 const support = { year: 2027, currentMonth: 10, unit: 'шт.' };

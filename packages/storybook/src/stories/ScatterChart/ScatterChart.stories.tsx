@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import {
   ScatterChart,
   type ScatterChartProps,
-} from '@ui-kit/components/ScatterChart';
+} from '@ui-kit/components/Charts/BaseCharts/ScatterChart';
 
 const meta: Meta<typeof ScatterChart> = {
   title: 'Графики/Базовые/ScatterChart',

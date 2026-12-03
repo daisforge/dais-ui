@@ -1,19 +1,11 @@
 import { Plugin } from 'vite';
 
+import { chartComponents } from './chartEntries';
 import {
   checkChunkPurity,
   checkRestrictedImports,
   RestrictedImport,
 } from './vite-df-ui-chunks.checks';
-
-const basicChartNames = [
-  'AreaChart',
-  'BarChart',
-  'ComposedChart',
-  'LineChart',
-  'PieChart',
-  'ScatterChart',
-];
 
 /**
  * modulePaths - должен заканчиваться на / чтобы исключить случайный перехват чужих чанков
@@ -160,29 +152,22 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
     chunkName: 'AnalyticalWidget',
     modulePaths: ['packages/ui-kit/src/components/AnalyticalWidget/'],
   },
-  ...basicChartNames.map((chunkName) => ({
-    chunkName,
-    modulePaths: [`packages/ui-kit/src/components/${chunkName}/`],
-  })),
-  ...['baseChart', 'cartesianChart'].map((chunkName) => ({
-    chunkName,
-    modulePaths: [`packages/ui-kit/src/utils/${chunkName}/`],
+  ...chartComponents.map(({ name, sourceDir }) => ({
+    chunkName: name,
+    modulePaths: [`packages/ui-kit/src/${sourceDir}/`],
   })),
   {
-    chunkName: 'PeriodPlanCard',
-    modulePaths: ['packages/ui-kit/src/components/PeriodPlanCard/'],
+    chunkName: 'baseChart',
+    modulePaths: ['packages/ui-kit/src/utils/baseChart/'],
   },
-  ...[
-    'AreaPlanCard',
-    'DonutCard',
-    'KpiCard',
-    'ShareBarsCard',
-    'TreemapCard',
-    'TrendCard',
-  ].map((chunkName) => ({
-    chunkName,
-    modulePaths: [`packages/ui-kit/src/components/${chunkName}/`],
-  })),
+  {
+    chunkName: 'cartesianChart',
+    modulePaths: ['packages/ui-kit/src/utils/cartesianChart/'],
+  },
+  {
+    chunkName: 'chartCardAccents',
+    modulePaths: ['packages/ui-kit/src/components/Charts/constants/'],
+  },
   {
     chunkName: 'chartCardState',
     modulePaths: ['packages/ui-kit/src/utils/chartCardState/'],
@@ -445,16 +430,7 @@ const GRID_DND_ENTRIES = ['components/GridDND/'];
 export const RESTRICTED_IMPORTS: readonly RestrictedImport[] = [
   {
     target: 'recharts',
-    allowedEntries: [
-      ...basicChartNames.map((name) => `components/${name}/`),
-      'components/PeriodPlanCard/',
-      'components/AreaPlanCard/',
-      'components/TrendCard/',
-      'components/DonutCard/',
-      'components/ShareBarsCard/',
-      'components/TreemapCard/',
-      'components/KpiCard/',
-    ],
+    allowedEntries: chartComponents.map(({ entryDir }) => `${entryDir}/`),
     reason: 'движок визуализации графиков и аналитических карточек',
   },
   {
@@ -533,22 +509,6 @@ export function viteDFUIChunks(): Plugin {
   return {
     name: 'vite-df-ui-chunks',
     generateBundle({ format }, bundle) {
-      // У отдельного импорта графика свои ESM/CJS-файлы и декларации типов.
-      if (format === 'es') {
-        basicChartNames.forEach((name) => {
-          this.emitFile({
-            type: 'asset',
-            fileName: `components/${name}/package.json`,
-            source: JSON.stringify({
-              type: 'module',
-              main: './index.cjs',
-              module: './index.mjs',
-              types: './index.d.ts',
-            }),
-          });
-        });
-      }
-
       const errors = [
         ...checkChunkPurity({
           bundle,

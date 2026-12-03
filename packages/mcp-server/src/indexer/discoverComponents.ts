@@ -7,6 +7,7 @@ import type { Symbol as TsSymbol } from 'ts-morph';
 import { Node, SymbolFlags } from 'ts-morph';
 
 import type { ComponentGroup } from '../types.js';
+import { CHART_SOURCE_GROUPS } from './chartSourceGroups.js';
 import { resolveImportPath } from './resolveImportPath.js';
 import { getProject, UI_KIT_SRC } from './tsProject.js';
 
@@ -18,10 +19,10 @@ export interface ComponentEntry {
   folderName: string;
 }
 
-const GROUPS: { dir: string; group: ComponentGroup }[] = [
-  { dir: 'components', group: 'components' },
-  { dir: 'formComponents', group: 'formComponents' },
-  { dir: 'layouts', group: 'layouts' },
+const GROUPS: { dirs: string[]; group: ComponentGroup }[] = [
+  { dirs: ['components', ...CHART_SOURCE_GROUPS], group: 'components' },
+  { dirs: ['formComponents'], group: 'formComponents' },
+  { dirs: ['layouts'], group: 'layouts' },
 ];
 
 // Папки, физически лежащие рядом с компонентами, но не являющиеся ими —
@@ -107,8 +108,8 @@ function isComponentLikeSymbol(symbol: TsSymbol): boolean {
 }
 
 /**
- * Обходит packages/ui-kit/src/{components,formComponents,layouts} и
- * возвращает список реально экспортируемых компонентов. Одна папка может
+ * Обходит packages/ui-kit/src/{components,formComponents,layouts}, включая
+ * вложенные группы графиков. Одна папка может
  * содержать НЕСКОЛЬКО компонентов (FormDatePickers → FormDatePicker +
  * FormDatePickerRange; Segment → SegmentGroup/SegmentItem/...; IconButton →
  * IconButton/IconButtonDots/IconButtonFilter) — поэтому не полагаемся на
@@ -119,14 +120,23 @@ export function discoverComponents(): ComponentEntry[] {
   const project = getProject();
   const entries: ComponentEntry[] = [];
 
-  for (const { dir, group } of GROUPS) {
-    const groupDir = path.join(UI_KIT_SRC, dir);
-    if (!fs.existsSync(groupDir)) continue;
+  for (const { dirs, group } of GROUPS) {
+    const folders = dirs.flatMap((dir) => {
+      const groupDir = path.join(UI_KIT_SRC, dir);
+      if (!fs.existsSync(groupDir)) return [];
 
-    for (const folderName of fs.readdirSync(groupDir)) {
+      return fs.readdirSync(groupDir).map((folderName) => ({
+        folderName,
+        compDir: path.join(groupDir, folderName),
+      }));
+    });
+    if (dirs.length > 1) {
+      // Перенос в Charts сохраняет прежний порядок обхода компонентов.
+      folders.sort((a, b) => a.folderName.localeCompare(b.folderName, 'en'));
+    }
+
+    for (const { compDir, folderName } of folders) {
       if (EXCLUDED_DIRS.has(folderName)) continue;
-
-      const compDir = path.join(groupDir, folderName);
       if (!fs.statSync(compDir).isDirectory()) continue;
 
       const barrelPath = findBarrelPath(compDir);

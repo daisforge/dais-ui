@@ -1,8 +1,8 @@
 import {
-  type ChartCardLoadState,
   ShareBarsCard,
   type ShareBarsCardProps,
-} from '@daisforge/ui';
+} from '@ui-kit/components/Charts/ChartCards/ShareBarsCard';
+import type { ChartCardLoadState } from '@ui-kit/utils/chartCardState/types';
 import { useCallback, useState } from 'react';
 
 export type LoadStatesExampleOptions = Pick<ShareBarsCardProps, 'size'>;

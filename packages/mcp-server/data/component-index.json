@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T15:09:42.021Z",
+  "generatedAt": "2026-12-03T18:53:10.872Z",
   "libVersion": "1.30.1",
   "components": {
     "Accordion": {
@@ -1776,7 +1776,7 @@
         }
       ],
       "propsTypeName": "AreaChartProps",
-      "sourceFile": "packages/ui-kit/src/components/AreaChart/AreaChart.tsx",
+      "sourceFile": "packages/ui-kit/src/components/Charts/BaseCharts/AreaChart/AreaChart.tsx",
       "type": "standalone",
       "category": "Графики/Базовые",
       "hint": "Готовые ряды с заливкой под линиями для собственной компоновки.",
@@ -1952,7 +1952,7 @@
         "{ data?: PaceAreaData | undefined; loadState: \"error\" | \"loading\"; variant?: \"pace\" | undefined; wholeDeviation?: boolean | undefined }",
         "{ data?: undefined; loadState: \"error\" | \"loading\"; variant?: \"gap\" | \"pace\" | undefined }"
       ],
-      "sourceFile": "packages/ui-kit/src/components/AreaPlanCard/AreaPlanCard.tsx",
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/AreaPlanCard/AreaPlanCard.tsx",
       "type": "composition",
       "category": "Графики/Аналитические шаблоны",
       "hint": "Отклонение от темпа годового плана или разница факта и отдельной цели за каждый месяц.",
@@ -3894,7 +3894,7 @@
         }
       ],
       "propsTypeName": "BarChartProps",
-      "sourceFile": "packages/ui-kit/src/components/BarChart/BarChart.tsx",
+      "sourceFile": "packages/ui-kit/src/components/Charts/BaseCharts/BarChart/BarChart.tsx",
       "type": "standalone",
       "category": "Графики/Базовые",
       "hint": "Группы столбцов, управляемый выбор категории и горизонтальный ориентир.",
@@ -8726,7 +8726,7 @@
         }
       ],
       "propsTypeName": "ComposedChartProps",
-      "sourceFile": "packages/ui-kit/src/components/ComposedChart/ComposedChart.tsx",
+      "sourceFile": "packages/ui-kit/src/components/Charts/BaseCharts/ComposedChart/ComposedChart.tsx",
       "type": "standalone",
       "category": "Графики/Базовые",
       "hint": "Факт столбцами и переменный план линией по датам или категориям.",
@@ -11150,7 +11150,7 @@
         "{ data: CompositionCardData; loadState?: ChartCardLoadState | undefined }",
         "{ data?: CompositionCardData | undefined; loadState: \"error\" | \"loading\" }"
       ],
-      "sourceFile": "packages/ui-kit/src/components/DonutCard/DonutCard.tsx",
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/DonutCard/DonutCard.tsx",
       "type": "composition",
       "category": "Графики/Аналитические шаблоны",
       "hint": "Покажите общий итог кольцом и вклад каждой категории за один срез.",
@@ -16827,7 +16827,7 @@
         "{ loadState: \"error\" | \"loading\"; value?: null | number | undefined }",
         "{ loadState?: ChartCardLoadState | undefined; title: string; value: null | number }"
       ],
-      "sourceFile": "packages/ui-kit/src/components/KpiCard/KpiCard.tsx",
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/KpiCard/KpiCard.tsx",
       "type": "composition",
       "category": "Графики/Аналитические шаблоны",
       "hint": "Текущее значение KPI, изменение к прошлому периоду или доля выполнения цели.",
@@ -17537,7 +17537,7 @@
         }
       ],
       "propsTypeName": "LineChartProps",
-      "sourceFile": "packages/ui-kit/src/components/LineChart/LineChart.tsx",
+      "sourceFile": "packages/ui-kit/src/components/Charts/BaseCharts/LineChart/LineChart.tsx",
       "type": "standalone",
       "category": "Графики/Базовые",
       "hint": "Можно отобразить готовый ряд пунктиром или выбрать форму кривой для каждого ряда.",
@@ -25662,7 +25662,7 @@
         "{ data: PeriodPlanData; loadState?: ChartCardLoadState | undefined }",
         "{ data?: PeriodPlanData | undefined; loadState: \"error\" | \"loading\" }"
       ],
-      "sourceFile": "packages/ui-kit/src/components/PeriodPlanCard/PeriodPlanCard.tsx",
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/PeriodPlanCard/PeriodPlanCard.tsx",
       "type": "composition",
       "category": "Графики/Аналитические шаблоны",
       "hint": "Факт по дням с общей целью на каждый день. Поддерживаются и другие упорядоченные периоды.",
@@ -25784,7 +25784,7 @@
         }
       ],
       "propsTypeName": "PieChartProps",
-      "sourceFile": "packages/ui-kit/src/components/PieChart/PieChart.tsx",
+      "sourceFile": "packages/ui-kit/src/components/Charts/BaseCharts/PieChart/PieChart.tsx",
       "type": "standalone",
       "category": "Графики/Базовые",
       "hint": "Настраиваемая круговая или кольцевая диаграмма для собственной компоновки.",
@@ -30857,7 +30857,7 @@
         }
       ],
       "propsTypeName": "ScatterChartProps",
-      "sourceFile": "packages/ui-kit/src/components/ScatterChart/ScatterChart.tsx",
+      "sourceFile": "packages/ui-kit/src/components/Charts/BaseCharts/ScatterChart/ScatterChart.tsx",
       "type": "standalone",
       "category": "Графики/Базовые",
       "keywords": [
@@ -32084,7 +32084,7 @@
         "{ data: CompositionCardData; loadState?: ChartCardLoadState | undefined }",
         "{ data?: CompositionCardData | undefined; loadState: \"error\" | \"loading\" }"
       ],
-      "sourceFile": "packages/ui-kit/src/components/ShareBarsCard/ShareBarsCard.tsx",
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/ShareBarsCard/ShareBarsCard.tsx",
       "type": "composition",
       "category": "Графики/Аналитические шаблоны",
       "hint": "Общий итог и вклад каждой категории в виде горизонтальных полос с долями.",
@@ -45740,7 +45740,7 @@
         "{ data: CompositionCardData; loadState?: ChartCardLoadState | undefined }",
         "{ data?: CompositionCardData | undefined; loadState: \"error\" | \"loading\" }"
       ],
-      "sourceFile": "packages/ui-kit/src/components/TreemapCard/TreemapCard.tsx",
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/TreemapCard/TreemapCard.tsx",
       "type": "composition",
       "category": "Графики/Аналитические шаблоны",
       "hint": "Покажите доли категорий в общем итоге площадью прямоугольников.",
@@ -45884,7 +45884,7 @@
         "{ data?: TrendPairData | undefined; loadState: \"error\" | \"loading\"; variant?: \"pair\" | undefined }",
         "{ data?: undefined; loadState: \"error\" | \"loading\"; variant?: \"change\" | \"ends\" | \"forecast\" | \"pair\" | \"scale\" | undefined }"
       ],
-      "sourceFile": "packages/ui-kit/src/components/TrendCard/TrendCard.tsx",
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/TrendCard/TrendCard.tsx",
       "type": "composition",
       "category": "Графики/Аналитические шаблоны",
       "hint": "Сравните два ряда во времени, выделите изменение к январю или покажите факт и продолжите линию прогнозом пунктиром.",
@@ -64424,7 +64424,7 @@
       "definition": "export interface AreaChartSeries extends CartesianCurveSeries {\n  /** Непрозрачность заливки от 0 до 1. По умолчанию используется fillOpacity графика. */\n  fillOpacity?: number;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { AreaChartSeries } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/AreaChart/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/BaseCharts/AreaChart/types.ts"
     },
     "CartesianChartDatum": {
       "name": "CartesianChartDatum",
@@ -64438,14 +64438,14 @@
       "definition": "export type AreaPlanCardInputProps =\n  | ChartCardPropsWithLoadState<AreaPlanCardProps, 'data' | 'variant'>\n  | (AreaCardOptions &\n      ChartCardPendingState & {\n        variant?: AreaPlanCardProps['variant'];\n        data?: undefined;\n      });",
       "importPath": "@daisforge/ui",
       "importStatement": "import { AreaPlanCardInputProps } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/AreaPlanCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/AreaPlanCard/types.ts"
     },
     "PaceAreaData": {
       "name": "PaceAreaData",
       "definition": "export interface PaceAreaData extends AreaData {\n  periods: readonly AreaPeriod[];\n  annualPlan: number;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { PaceAreaData } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/AreaPlanCard/model.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/AreaPlanCard/model.ts"
     },
     "ChartPeriodSelectProps": {
       "name": "ChartPeriodSelectProps",
@@ -64459,35 +64459,35 @@
       "definition": "export interface GapAreaData extends AreaData {\n  periods: readonly (AreaPeriod & { plan: number | null })[];\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { GapAreaData } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/AreaPlanCard/model.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/AreaPlanCard/model.ts"
     },
     "BarChartDatum": {
       "name": "BarChartDatum",
       "definition": "export interface BarChartDatum {\n  /** Уникальный идентификатор категории. Сохраняет выбор при перестановке данных. */\n  id: string;\n  /** Подпись под столбцом. */\n  label: string;\n  /** Полная подпись для подсказки и доступного названия. */\n  fullLabel?: string;\n  /** Столбцы категории рисуются штриховкой. */\n  isFuture?: boolean;\n  /** Значения по ключам рядов. null и undefined обозначают пропуск. */\n  values: Readonly<Record<string, number | null | undefined>>;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { BarChartDatum } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/BarChart/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/BaseCharts/BarChart/types.ts"
     },
     "BarChartSeries": {
       "name": "BarChartSeries",
       "definition": "export interface BarChartSeries {\n  /** Уникальный ключ ряда в values. */\n  key: string;\n  /** Название ряда в подсказке и доступном названии. */\n  label: string;\n  /** Название ряда для будущих категорий. По умолчанию используется label. */\n  futureLabel?: string;\n  /** Цвет столбцов. По умолчанию используется палитра данных SDDS. */\n  color?: string;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { BarChartSeries } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/BarChart/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/BaseCharts/BarChart/types.ts"
     },
     "BarChartReference": {
       "name": "BarChartReference",
       "definition": "export interface BarChartReference {\n  /** Значение ориентира на числовой оси. */\n  value: number;\n  /** Название ориентира. Вместе с ним отображается значение. */\n  label?: string;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { BarChartReference } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/BarChart/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/BaseCharts/BarChart/types.ts"
     },
     "BarChartTooltipOptions": {
       "name": "BarChartTooltipOptions",
       "definition": "export interface BarChartTooltipOptions {\n  /**\n   * Задержка визуальной подсказки при наведении или при переходе с клавиатуры, в миллисекундах.\n   * @default 300\n   */\n  showDelay?: number;\n  /**\n   * Плавное появление визуальной подсказки с учётом системной настройки уменьшения движения.\n   * @default true\n   */\n  animated?: boolean;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { BarChartTooltipOptions } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/BarChart/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/BaseCharts/BarChart/types.ts"
     },
     "BlockTitleAdaptiveSlot": {
       "name": "BlockTitleAdaptiveSlot",
@@ -64508,7 +64508,7 @@
       "definition": "export type ComposedChartSeries =\n  | ComposedChartBarSeries\n  | ComposedChartAreaSeries\n  | ComposedChartLineSeries;",
       "importPath": "@daisforge/ui",
       "importStatement": "import { ComposedChartSeries } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/ComposedChart/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/BaseCharts/ComposedChart/types.ts"
     },
     "DatePickerPlacementBasic": {
       "name": "DatePickerPlacementBasic",
@@ -64522,7 +64522,7 @@
       "definition": "export type DonutCardInputProps = ChartCardPropsWithLoadState<\n  DonutCardProps,\n  'data'\n>;",
       "importPath": "@daisforge/ui",
       "importStatement": "import { DonutCardInputProps } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/DonutCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/DonutCard/types.ts"
     },
     "CompositionCardData": {
       "name": "CompositionCardData",
@@ -64606,21 +64606,21 @@
       "definition": "export type KpiCardInputProps = ChartCardPropsWithLoadState<\n  KpiCardProps,\n  'title' | 'value'\n>;",
       "importPath": "@daisforge/ui",
       "importStatement": "import { KpiCardInputProps } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/KpiCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/KpiCard/types.ts"
     },
     "KpiCompare": {
       "name": "KpiCompare",
       "definition": "export interface KpiCompare {\n  /** Значение, с которым сравнивается показатель. */\n  base: number;\n  /** Подпись сравнения, например «к октябрю». */\n  label: string;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { KpiCompare } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/KpiCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/KpiCard/types.ts"
     },
     "KpiPoint": {
       "name": "KpiPoint",
       "definition": "export interface KpiPoint {\n  /** Подпись точки. */\n  label: string;\n  /** Значение за период. */\n  value: number;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { KpiPoint } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/KpiCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/KpiCard/types.ts"
     },
     "PanelCollapsedContentProps": {
       "name": "PanelCollapsedContentProps",
@@ -64704,56 +64704,56 @@
       "definition": "export type PeriodPlanCardInputProps = ChartCardPropsWithLoadState<\n  PeriodPlanCardProps,\n  'data'\n>;",
       "importPath": "@daisforge/ui",
       "importStatement": "import { PeriodPlanCardInputProps } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/PeriodPlanCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/PeriodPlanCard/types.ts"
     },
     "PeriodPlanData": {
       "name": "PeriodPlanData",
       "definition": "export interface PeriodPlanData {\n  /** Заголовок карточки. */\n  title: string;\n  /**\n   * Подпись общего периода, если у карточки не задан periodLabel.\n   * @deprecated Используйте periodLabel в пропсах карточки.\n   */\n  periodLabel?: string;\n  /** Единица измерения. */\n  unit: string;\n  /** Плановое значение на один период. */\n  targetPerPeriod: number;\n  /** Идентификатор текущего периода. */\n  currentPeriodId: string;\n  /** Периоды идут в порядке отображения и сравнения. */\n  periods: readonly PeriodPlanPeriod[];\n  /** Направление положительного отклонения от плана. */\n  better?: 'up' | 'down';\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { PeriodPlanData } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/PeriodPlanCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/PeriodPlanCard/types.ts"
     },
     "PeriodPlanHeaderSelect": {
       "name": "PeriodPlanHeaderSelect",
       "definition": "export interface PeriodPlanHeaderSelect {\n  /** Подпись селекта. */\n  label: string;\n  /** Выбранное значение. */\n  value: string;\n  /** Варианты выбора общего периода. */\n  options: readonly { value: string; label: string }[];\n  /** Вызывается при выборе варианта. */\n  onChange: (value: string) => void;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { PeriodPlanHeaderSelect } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/PeriodPlanCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/PeriodPlanCard/types.ts"
     },
     "PeriodPlanAction": {
       "name": "PeriodPlanAction",
       "definition": "export interface PeriodPlanAction {\n  /** Доступное имя кнопки с иконкой. */\n  label: string;\n  /** Вызывается при нажатии кнопки. */\n  onClick: () => void;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { PeriodPlanAction } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/PeriodPlanCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/PeriodPlanCard/types.ts"
     },
     "PieChartDatum": {
       "name": "PieChartDatum",
       "definition": "export interface PieChartDatum {\n  /** Уникальный идентификатор категории. */\n  id: string;\n  /** Название категории в легенде, подписи и подсказке. */\n  label: string;\n  /** Неотрицательное значение. null обозначает пропуск. */\n  value: number | null;\n  /** Цвет сектора. По умолчанию используется палитра данных SDDS. */\n  color?: string;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { PieChartDatum } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/PieChart/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/BaseCharts/PieChart/types.ts"
     },
     "ScatterChartDatum": {
       "name": "ScatterChartDatum",
       "definition": "export interface ScatterChartDatum {\n  /** Координата по оси X. null обозначает пропуск. */\n  x: number | null;\n  /** Координата по оси Y. null обозначает пропуск. */\n  y: number | null;\n  /** Неотрицательное значение для размера маркера. Без него применяется минимальная площадь. */\n  z?: number | null;\n  /** Ключ серии, определяющей цвет точки. */\n  seriesKey?: string;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { ScatterChartDatum } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/ScatterChart/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/BaseCharts/ScatterChart/types.ts"
     },
     "ScatterChartSeries": {
       "name": "ScatterChartSeries",
       "definition": "export interface ScatterChartSeries {\n  /** Уникальный ключ, который задаётся в data[].seriesKey. */\n  key: string;\n  /** Название серии в легенде и подсказке. */\n  label: string;\n  /** Цвет серии. По умолчанию используется палитра данных SDDS. */\n  color?: string;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { ScatterChartSeries } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/ScatterChart/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/BaseCharts/ScatterChart/types.ts"
     },
     "ScatterChartAxis": {
       "name": "ScatterChartAxis",
       "definition": "export interface ScatterChartAxis {\n  /** Название координаты в подсказке и заголовок видимой оси. По умолчанию используются X, Y, Z в подсказке. */\n  label?: string;\n  /** Форматирование в подписях и подсказке. По умолчанию применяется локаль ru-RU. */\n  formatValue?: (value: number) => string;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { ScatterChartAxis } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/ScatterChart/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/BaseCharts/ScatterChart/types.ts"
     },
     "SelectItemOption": {
       "name": "SelectItemOption",
@@ -64767,7 +64767,7 @@
       "definition": "export type ShareBarsCardInputProps = ChartCardPropsWithLoadState<\n  ShareBarsCardProps,\n  'data'\n>;",
       "importPath": "@daisforge/ui",
       "importStatement": "import { ShareBarsCardInputProps } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/ShareBarsCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/ShareBarsCard/types.ts"
     },
     "StepItemProps": {
       "name": "StepItemProps",
@@ -65040,49 +65040,49 @@
       "definition": "export type TreemapCardInputProps = ChartCardPropsWithLoadState<\n  TreemapCardProps,\n  'data'\n>;",
       "importPath": "@daisforge/ui",
       "importStatement": "import { TreemapCardInputProps } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/TreemapCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/TreemapCard/types.ts"
     },
     "TrendCardInputProps": {
       "name": "TrendCardInputProps",
       "definition": "export type TrendCardInputProps =\n  | ChartCardPropsWithLoadState<TrendCardProps, 'data' | 'variant'>\n  | (TrendCardOptions &\n      ChartCardPendingState & {\n        variant?: TrendCardProps['variant'];\n        data?: undefined;\n      });",
       "importPath": "@daisforge/ui",
       "importStatement": "import { TrendCardInputProps } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/TrendCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/TrendCard/types.ts"
     },
     "TrendCardAppearance": {
       "name": "TrendCardAppearance",
       "definition": "export interface TrendCardAppearance {\n  /** Тип кривой. По умолчанию straight у pair и smooth у остальных вариантов. */\n  curve?: 'straight' | 'smooth';\n  /** Толщина линии в px. По умолчанию 2 у pair и 2.5 у остальных вариантов. */\n  stroke?: number;\n  /** Непрозрачность заливки под линией от 0 до 1. По умолчанию 0.1. */\n  fill?: number;\n  /** Интенсивность свечения выбранной точки от 0 до 1. По умолчанию 0.5. */\n  glow?: number;\n  /** Как разрежать подписи месяцев. По умолчанию quarters. */\n  ticks?: 'skip' | 'quarters';\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { TrendCardAppearance } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/TrendCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/TrendCard/types.ts"
     },
     "TrendPairData": {
       "name": "TrendPairData",
       "definition": "export interface TrendPairData {\n  title: string;\n  shortTitle?: string;\n  /**\n   * Подпись периода в шапке, если у карточки не задан periodLabel.\n   * @deprecated Используйте periodLabel в пропсах карточки.\n   */\n  period?: string;\n  unit: string;\n  series: readonly [TrendPairSeries, TrendPairSeries];\n  /** Первый период задаёт базу сравнения. Последний выбран по умолчанию. */\n  points: readonly TrendPairPoint[];\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { TrendPairData } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/TrendCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/TrendCard/types.ts"
     },
     "TrendEndLabelsData": {
       "name": "TrendEndLabelsData",
       "definition": "export interface TrendEndLabelsData {\n  title: string;\n  shortTitle?: string;\n  year: number;\n  unit: string;\n  /** Первый период задаёт базу сравнения, последний считается текущим. */\n  periods: readonly string[];\n  series: readonly TrendEndSeries[];\n  totalLabel?: string;\n  shareLabel?: string;\n  comparisonLabel?: string;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { TrendEndLabelsData } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/TrendCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/TrendCard/types.ts"
     },
     "TrendForecastData": {
       "name": "TrendForecastData",
       "definition": "export interface TrendForecastData {\n  title: string;\n  year: number;\n  unit: string;\n  /** Номер текущего календарного месяца от 1 до 12. */\n  currentMonth: number;\n  /** По одной записи на месяц, в произвольном порядке. */\n  periods: readonly TrendForecastPeriod[];\n  /** По умолчанию прогноз рассчитывается по тренду. */\n  forecastMode?: 'trend' | 'provided';\n  actualLabel?: string;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { TrendForecastData } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/TrendCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/TrendCard/types.ts"
     },
     "TrendCalendarData": {
       "name": "TrendCalendarData",
       "definition": "export interface TrendCalendarData {\n  title: string;\n  shortTitle?: string;\n  year: number;\n  unit: string;\n  label: string;\n  /** Пропущенный месяц равнозначен значению null. */\n  months: readonly TrendCalendarMonth[];\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { TrendCalendarData } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/TrendCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/TrendCard/types.ts"
     },
     "THandleChange": {
       "name": "THandleChange",
@@ -65208,14 +65208,14 @@
       "definition": "export type AreaPlanCardProps =\n  | ({ variant: 'pace' } & PaceAreaCardProps)\n  | ({ variant: 'gap' } & GapAreaCardProps);",
       "importPath": "@daisforge/ui",
       "importStatement": "import { AreaPlanCardProps } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/AreaPlanCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/AreaPlanCard/types.ts"
     },
     "AreaCardOptions": {
       "name": "AreaCardOptions",
       "definition": "export interface AreaCardOptions extends ChartCardLoadOptions {\n  size: AreaSize;\n  /** Статичная подпись периода. По умолчанию показывается год из данных. */\n  periodLabel?: string;\n  /** Выбор набора данных в шапке вместо подписи периода. */\n  headerSelect?: ChartPeriodSelectProps;\n  /** Действие в нижнем углу карточки. */\n  action?: { label: string; onClick: () => void };\n  /** Цвет кнопки действия и фонового свечения. @default 'blue' */\n  accent?: ChartCardAccent;\n  /** Интенсивность фонового свечения от 0 до 1. По умолчанию используется appearance.glow или 0.35. */\n  cardGlow?: number;\n  cardRadius?: number;\n  /** Число знаков после запятой у значений и абсолютного отклонения (0–20). По умолчанию до двух знаков. */\n  valueDigits?: number;\n  /** Благоприятное направление отклонения от плана или темпа. @default 'up' */\n  better?: 'up' | 'down';\n  appearance?: Partial<AreaAppearance>;\n  motion?: boolean;\n}",
       "internal": true,
       "importNotice": "Тип \"AreaCardOptions\" не экспортируется из публичной точки входа — импортировать его нельзя. Определение приведено для понимания структуры: опишите нужную форму по месту либо возьмите её из типа, который экспортирован.",
-      "sourceFile": "packages/ui-kit/src/components/AreaPlanCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/AreaPlanCard/types.ts"
     },
     "ChartCardPendingState": {
       "name": "ChartCardPendingState",
@@ -65229,7 +65229,7 @@
       "definition": "interface AreaPeriod {\n  month: number;\n  actual: number | null;\n}",
       "internal": true,
       "importNotice": "Тип \"AreaPeriod\" не экспортируется из публичной точки входа — импортировать его нельзя. Определение приведено для понимания структуры: опишите нужную форму по месту либо возьмите её из типа, который экспортирован.",
-      "sourceFile": "packages/ui-kit/src/components/AreaPlanCard/model.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/AreaPlanCard/model.ts"
     },
     "BlockTitleSlotSizesProps": {
       "name": "BlockTitleSlotSizesProps",
@@ -65243,28 +65243,28 @@
       "definition": "export interface ComposedChartBarSeries extends CartesianChartSeries {\n  /** Отображать ряд столбцами. */\n  kind: 'bar';\n  /** Ширина столбца в пикселях. По умолчанию применяется barWidth графика. */\n  barWidth?: number;\n  /** Радиус скругления столбца в пикселях. По умолчанию применяется barRadius графика. */\n  barRadius?: number;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { ComposedChartBarSeries } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/ComposedChart/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/BaseCharts/ComposedChart/types.ts"
     },
     "ComposedChartAreaSeries": {
       "name": "ComposedChartAreaSeries",
       "definition": "export interface ComposedChartAreaSeries extends AreaChartSeries {\n  /** Отображать ряд областью. */\n  kind: 'area';\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { ComposedChartAreaSeries } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/ComposedChart/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/BaseCharts/ComposedChart/types.ts"
     },
     "ComposedChartLineSeries": {
       "name": "ComposedChartLineSeries",
       "definition": "export interface ComposedChartLineSeries extends CartesianCurveSeries {\n  /** Отображать ряд линией. */\n  kind: 'line';\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { ComposedChartLineSeries } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/ComposedChart/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/BaseCharts/ComposedChart/types.ts"
     },
     "DonutCardProps": {
       "name": "DonutCardProps",
       "definition": "export interface DonutCardProps extends BaseCompositionCardProps {\n  /**\n   * caps — проценты у дуг. list — список с долями.\n   * @default 'caps'\n   */\n  layout?: 'caps' | 'list';\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { DonutCardProps } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/DonutCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/DonutCard/types.ts"
     },
     "CompositionCardItem": {
       "name": "CompositionCardItem",
@@ -65292,7 +65292,7 @@
       "definition": "export interface KpiCardProps extends ChartCardLoadOptions {\n  /** CSS-класс карточки. */\n  className?: string;\n  /** Размер карточки. @default 's' */\n  size?: KpiSize;\n  /** Заголовок показателя. */\n  title: string;\n  /** Подпись периода или разреза. */\n  subtitle?: string;\n  /** Значение показателя. null отображается как «Нет данных». */\n  value: number | null;\n  /** Единица измерения. */\n  unit?: string;\n  /** Точное число знаков после запятой у значений и абсолютной разницы, от 0 до 20. Если задано, имеет приоритет над digits. */\n  valueDigits?: number;\n  /** Число знаков после запятой от 0 до 20. @default 0 */\n  digits?: number;\n  /** База и подпись для сравнения. */\n  compare?: KpiCompare;\n  /** Направление положительного изменения. */\n  better?: 'up' | 'down';\n  /** История показателя. Для мини-графика нужны хотя бы три точки. */\n  series?: readonly KpiPoint[];\n  /** Вид мини-графика в XS. @default 'line' */\n  sparkShape?: KpiSparkShape;\n  /** Плановое значение для шкалы исполнения. */\n  plan?: number;\n  /** Плановая доля на отчётную дату от 0 до 1. */\n  expected?: number;\n  /** Подпись под числом в S. В XS используется, если нет subtitle. */\n  note?: string;\n  /** Цвет карточки из палитры данных SDDS. @default 'blue' */\n  accent?: KpiAccent;\n  /** Интенсивность фонового свечения от 0 до 1. По умолчанию равна glow, а в загрузке, ошибке и без значения — 0. */\n  cardGlow?: number;\n  /** Выбирать цвет акцента по оценке результата. @default false */\n  toneColor?: boolean;\n  /**\n   * Подпись периода в шапке, если не задан periodLabel.\n   * @deprecated Используйте periodLabel.\n   */\n  period?: string;\n  /** Подпись периода в шапке. По умолчанию используется period. */\n  periodLabel?: string;\n  /** Управляемый выбор набора данных. Заменяет подпись периода и её обработчик. */\n  headerSelect?: ChartPeriodSelectProps;\n  /** Свечение графика и фона карточки от 0 до 1. Для фона можно отдельно задать cardGlow. @default 0.35 */\n  glow?: number;\n  /** Свечение под круглой кнопкой S от 0 до 1. @default 0.6 */\n  buttonGlow?: number;\n  /** Свечение последней точки графика S от 0 до 1. @default 0.15 */\n  pointGlow?: number;\n  /** Непрозрачность заливки под линией от 0 до 1. @default 0.15 */\n  fill?: number;\n  /** Радиус карточки в пикселях. @default 20 */\n  cardRadius?: number;\n  /** Ширина карточки в пикселях. @default 250 */\n  width?: number;\n  /** Анимировать число и график при появлении. @default false */\n  motion?: boolean;\n  /** Компоновка S без графика. Вариантам bars и delta нужна база. @default 'plain' */\n  noChart?: KpiNoChart;\n  /** Действие круглой кнопки «Подробнее». */\n  onOpen?: () => void;\n  /** Действие при нажатии на период в шапке S. */\n  onPeriodClick?: () => void;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { KpiCardProps } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/KpiCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/KpiCard/types.ts"
     },
     "LeftPanelSlotSizesProps": {
       "name": "LeftPanelSlotSizesProps",
@@ -65355,21 +65355,21 @@
       "definition": "export interface PeriodPlanCardProps extends ChartCardLoadOptions {\n  /** Данные показателя. */\n  data: PeriodPlanData;\n  /** Компоновка карточки. */\n  size: PeriodPlanSize;\n  /** Подпись общего периода в шапке. По умолчанию используется data.periodLabel. */\n  periodLabel?: string;\n  /** Управляемый селект общего периода в шапке. */\n  headerSelect?: PeriodPlanHeaderSelect;\n  /** Действие в правом нижнем углу карточки. */\n  action?: PeriodPlanAction;\n  /** Цвет кнопки действия и фонового свечения. По умолчанию кнопка использует цвет акцента темы, а свечение синее. */\n  accent?: ChartCardAccent;\n  /** Интенсивность фонового свечения от 0 до 1. По умолчанию 0.35 с кнопкой действия и 0 без неё. */\n  cardGlow?: number;\n  /** Скругление карточки в пикселях. По умолчанию 20. */\n  cardRadius?: number;\n  /** Число знаков после запятой у факта, плана и абсолютного отклонения (0–20). По умолчанию до двух знаков. */\n  valueDigits?: number;\n  /** Настройки столбцов графика. */\n  appearance?: Partial<PeriodPlanAppearance>;\n  /** Настройки подсказки над столбцами. false скрывает её. По умолчанию задержка 300 мс и плавное появление. */\n  tooltip?: false | BarChartTooltipOptions;\n  /** Управляемый выбор периода по идентификатору. */\n  selectedPeriodId?: string;\n  /** Вызывается при выборе периода на графике и при возврате к текущему. */\n  onSelectedPeriodChange?: (id: string) => void;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { PeriodPlanCardProps } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/PeriodPlanCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/PeriodPlanCard/types.ts"
     },
     "PeriodPlanPeriod": {
       "name": "PeriodPlanPeriod",
       "definition": "export interface PeriodPlanPeriod {\n  /** Уникальный идентификатор периода. */\n  id: string;\n  /** Короткая подпись на оси графика. */\n  label: string;\n  /** Полная подпись в карточке и подсказке. По умолчанию используется label. */\n  fullLabel?: string;\n  /** Фактическое значение. null обозначает отсутствие факта. */\n  actual: number | null;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { PeriodPlanPeriod } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/PeriodPlanCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/PeriodPlanCard/types.ts"
     },
     "ShareBarsCardProps": {
       "name": "ShareBarsCardProps",
       "definition": "export interface ShareBarsCardProps extends BaseCompositionCardProps {\n  /** Закрепить первую видимую категорию при первом показе карточки. */\n  initialSelection?: 'first';\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { ShareBarsCardProps } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/ShareBarsCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/ShareBarsCard/types.ts"
     },
     "StoryAssetType": {
       "name": "StoryAssetType",
@@ -65810,56 +65810,56 @@
       "definition": "export interface TreemapCardProps\n  extends Omit<BaseCompositionCardProps, 'size'> {\n  /** Размер M, 510 × 250 px. @default 'm' */\n  size?: 'm';\n  /** Закрепить наибольшую видимую категорию при первом показе карточки. */\n  initialSelection?: 'first';\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { TreemapCardProps } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/TreemapCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/TreemapCard/types.ts"
     },
     "TrendCardProps": {
       "name": "TrendCardProps",
       "definition": "export type TrendCardProps = TrendCardOptions &\n  (\n    | { variant: 'pair'; data: TrendPairData }\n    | { variant: 'ends'; data: TrendEndLabelsData }\n    | { variant: 'forecast'; data: TrendForecastData }\n    | {\n        variant: 'change' | 'scale';\n        data: TrendCalendarData;\n        /** Конец отчётного окна от 1 до 12. По умолчанию последний месяц из данных. */\n        currentMonth?: number;\n      }\n  );",
       "importPath": "@daisforge/ui",
       "importStatement": "import { TrendCardProps } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/TrendCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/TrendCard/types.ts"
     },
     "TrendCardOptions": {
       "name": "TrendCardOptions",
       "definition": "interface TrendCardOptions extends ChartCardLoadOptions {\n  /** Компоновка. По умолчанию s. */\n  size?: TrendCardSize;\n  /** Точное число знаков после запятой у значений, подписей графика и абсолютных разниц, от 0 до 20. По умолчанию точность зависит от варианта и подписи. */\n  valueDigits?: number;\n  /** Управляемый выбор общего периода в шапке. По умолчанию подпись статична. */\n  headerSelect?: ChartPeriodSelectProps;\n  /** Статичная подпись в шапке. По умолчанию используется период из данных. */\n  periodLabel?: string;\n  /** Действие стрелки в правом нижнем углу. Кнопка видна при переданном действии. */\n  action?: ChartCardAction;\n  /** Цвет кнопки действия и фонового свечения. По умолчанию синий, у change зависит от направления изменения. */\n  accent?: ChartCardAccent;\n  /** Интенсивность фонового свечения от 0 до 1. @default 0.35 */\n  cardGlow?: number;\n  /** Скругление карточки в px. По умолчанию 20. */\n  cardRadius?: number;\n  /** Настройки отображения линий. */\n  appearance?: TrendCardAppearance;\n  /** Анимировать появление линий. По умолчанию true. */\n  motion?: boolean;\n}",
       "internal": true,
       "importNotice": "Тип \"TrendCardOptions\" не экспортируется из публичной точки входа — импортировать его нельзя. Определение приведено для понимания структуры: опишите нужную форму по месту либо возьмите её из типа, который экспортирован.",
-      "sourceFile": "packages/ui-kit/src/components/TrendCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/TrendCard/types.ts"
     },
     "TrendPairSeries": {
       "name": "TrendPairSeries",
       "definition": "export interface TrendPairSeries {\n  name: string;\n  color?: string;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { TrendPairSeries } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/TrendCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/TrendCard/types.ts"
     },
     "TrendPairPoint": {
       "name": "TrendPairPoint",
       "definition": "export interface TrendPairPoint {\n  /** Стабильный уникальный ключ. Подписи могут совпадать. */\n  id: string;\n  label: string;\n  values: readonly [number | null, number | null];\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { TrendPairPoint } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/TrendCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/TrendCard/types.ts"
     },
     "TrendEndSeries": {
       "name": "TrendEndSeries",
       "definition": "export interface TrendEndSeries {\n  /** Уникальный идентификатор ряда, сохраняется при перестановке. */\n  id: string;\n  label: string;\n  values: readonly (number | null)[];\n  color?: string;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { TrendEndSeries } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/TrendCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/TrendCard/types.ts"
     },
     "TrendForecastPeriod": {
       "name": "TrendForecastPeriod",
       "definition": "export interface TrendForecastPeriod {\n  /** Номер календарного месяца от 1 до 12. */\n  month: number;\n  actual?: number | null;\n  plan?: number | null;\n  forecast?: number | null;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { TrendForecastPeriod } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/TrendCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/TrendCard/types.ts"
     },
     "TrendCalendarMonth": {
       "name": "TrendCalendarMonth",
       "definition": "export interface TrendCalendarMonth {\n  /** Номер календарного месяца от 1 до 12. */\n  month: number;\n  value: number | null;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { TrendCalendarMonth } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/TrendCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/TrendCard/types.ts"
     },
     "TReturnUseChangedFormContext": {
       "name": "TReturnUseChangedFormContext",
@@ -65936,14 +65936,14 @@
       "definition": "export interface PaceAreaCardProps extends AreaCardOptions {\n  data: PaceAreaData;\n  /** Показать отклонение целым числом независимо от valueDigits. @default false */\n  wholeDeviation?: boolean;\n}",
       "internal": true,
       "importNotice": "Тип \"PaceAreaCardProps\" не экспортируется из публичной точки входа — импортировать его нельзя. Определение приведено для понимания структуры: опишите нужную форму по месту либо возьмите её из типа, который экспортирован.",
-      "sourceFile": "packages/ui-kit/src/components/AreaPlanCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/AreaPlanCard/types.ts"
     },
     "GapAreaCardProps": {
       "name": "GapAreaCardProps",
       "definition": "export interface GapAreaCardProps extends AreaCardOptions {\n  data: GapAreaData;\n}",
       "internal": true,
       "importNotice": "Тип \"GapAreaCardProps\" не экспортируется из публичной точки входа — импортировать его нельзя. Определение приведено для понимания структуры: опишите нужную форму по месту либо возьмите её из типа, который экспортирован.",
-      "sourceFile": "packages/ui-kit/src/components/AreaPlanCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/AreaPlanCard/types.ts"
     },
     "AutocompleteBaseProps": {
       "name": "AutocompleteBaseProps",
@@ -66041,28 +66041,28 @@
       "definition": "export type KpiSize = 'xs' | 's';",
       "importPath": "@daisforge/ui",
       "importStatement": "import { KpiSize } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/KpiCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/KpiCard/types.ts"
     },
     "KpiSparkShape": {
       "name": "KpiSparkShape",
       "definition": "export type KpiSparkShape = 'columns' | 'dots' | 'line';",
       "importPath": "@daisforge/ui",
       "importStatement": "import { KpiSparkShape } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/KpiCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/KpiCard/types.ts"
     },
     "KpiAccent": {
       "name": "KpiAccent",
       "definition": "export type KpiAccent = ChartCardAccent;",
       "importPath": "@daisforge/ui",
       "importStatement": "import { KpiAccent } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/KpiCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/KpiCard/types.ts"
     },
     "KpiNoChart": {
       "name": "KpiNoChart",
       "definition": "export type KpiNoChart = 'plain' | 'big' | 'bars' | 'delta';",
       "importPath": "@daisforge/ui",
       "importStatement": "import { KpiNoChart } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/KpiCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/KpiCard/types.ts"
     },
     "ToggleButtonProps": {
       "name": "ToggleButtonProps",
@@ -66076,7 +66076,7 @@
       "definition": "export type LineChartSeries = CartesianCurveSeries;",
       "importPath": "@daisforge/ui",
       "importStatement": "import { LineChartSeries } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/LineChart/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/BaseCharts/LineChart/types.ts"
     },
     "MassActionsSize": {
       "name": "MassActionsSize",
@@ -66181,28 +66181,28 @@
       "definition": "export type PeriodPlanSize = (typeof periodPlanSizes)[number];",
       "importPath": "@daisforge/ui",
       "importStatement": "import { PeriodPlanSize } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/PeriodPlanCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/PeriodPlanCard/types.ts"
     },
     "ChartCardAccent": {
       "name": "ChartCardAccent",
       "definition": "export type ChartCardAccent =\n  | 'blue'\n  | 'electric-blue'\n  | 'malachite'\n  | 'arctic'\n  | 'green'\n  | 'spring'\n  | 'yellow'\n  | 'orange'\n  | 'red'\n  | 'pink'\n  | 'fuchsia'\n  | 'orchid'\n  | 'gray';",
       "importPath": "@daisforge/ui",
       "importStatement": "import { ChartCardAccent } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/constants/chartCardAccents.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/constants/chartCardAccents.ts"
     },
     "PeriodPlanAppearance": {
       "name": "PeriodPlanAppearance",
       "definition": "export interface PeriodPlanAppearance {\n  /** Ширина столбца в процентах от ширины периода. */\n  bandFill: number;\n  /** Скругление столбца в пикселях. */\n  radius: number;\n  /** Непрозрачность невыбранных столбцов от 0 до 1. */\n  muted: number;\n  /** Показывать значения над столбцами. */\n  labels: boolean;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { PeriodPlanAppearance } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/PeriodPlanCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/PeriodPlanCard/types.ts"
     },
     "PieChartLabels": {
       "name": "PieChartLabels",
       "definition": "export type PieChartLabels = 'none' | 'category' | 'value' | 'percent';",
       "importPath": "@daisforge/ui",
       "importStatement": "import { PieChartLabels } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/PieChart/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/BaseCharts/PieChart/types.ts"
     },
     "PopoverDFBaseProps": {
       "name": "PopoverDFBaseProps",
@@ -66230,7 +66230,7 @@
       "definition": "export type ScatterChartShape =\n  | 'circle'\n  | 'cross'\n  | 'diamond'\n  | 'square'\n  | 'star'\n  | 'triangle';",
       "importPath": "@daisforge/ui",
       "importStatement": "import { ScatterChartShape } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/ScatterChart/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/BaseCharts/ScatterChart/types.ts"
     },
     "SplitViewAdaptiveContent": {
       "name": "SplitViewAdaptiveContent",
@@ -66846,14 +66846,14 @@
       "definition": "export type AreaSize = (typeof areaSizes)[number];",
       "importPath": "@daisforge/ui",
       "importStatement": "import { AreaSize } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/AreaPlanCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/AreaPlanCard/types.ts"
     },
     "AreaAppearance": {
       "name": "AreaAppearance",
       "definition": "export interface AreaAppearance {\n  curve: 'smooth' | 'straight';\n  stroke: number;\n  fill: number;\n  /** Интенсивность фонового свечения от 0 до 1. Уступает приоритет cardGlow. @default 0.35 */\n  glow: number;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { AreaAppearance } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/AreaPlanCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/AreaPlanCard/types.ts"
     },
     "ChartCardLoadState": {
       "name": "ChartCardLoadState",
@@ -67147,7 +67147,7 @@
       "definition": "export type TrendCardSize = (typeof trendCardSizes)[number];",
       "importPath": "@daisforge/ui",
       "importStatement": "import { TrendCardSize } from '@daisforge/ui';",
-      "sourceFile": "packages/ui-kit/src/components/TrendCard/types.ts"
+      "sourceFile": "packages/ui-kit/src/components/Charts/ChartCards/TrendCard/types.ts"
     },
     "TRules": {
       "name": "TRules",

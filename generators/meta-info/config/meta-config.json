@@ -80,11 +80,11 @@
       "minimalUsage": "<AreaPlanCard size=\"m\" variant=\"pace\" data={{ title: 'Выручка', unit: 'млн ₽', year: 2026, currentMonth: 2, annualPlan: 120, periods: [{ month: 1, actual: 8 }, { month: 2, actual: 14 }] }} />",
       "examples": [
         {
-          "file": "examples/Finance.tsx",
+          "file": "examples/Finance.tsx.txt",
           "title": "Расходы относительно годового плана"
         },
         {
-          "file": "examples/Support.tsx",
+          "file": "examples/Support.tsx.txt",
           "title": "Отклонение числа обращений от плана"
         }
       ],
@@ -108,40 +108,40 @@
       ],
       "examples": [
         {
-          "file": "examples/finance.tsx",
+          "file": "examples/finance.tsx.txt",
           "title": "Динамика финансового показателя"
         },
-        { "file": "examples/support.tsx", "title": "Динамика обращений" }
+        { "file": "examples/support.tsx.txt", "title": "Динамика обращений" }
       ],
       "features": [
         {
           "dir": "TrendCard.pair",
           "examples": [
-            { "file": "Pair.tsx", "title": "Сравнение двух рядов во времени" }
+            { "file": "Pair.tsx.txt", "title": "Сравнение двух рядов во времени" }
           ]
         },
         {
           "dir": "TrendCard.ends",
           "examples": [
-            { "file": "Ends.tsx", "title": "Общий итог и вклад каждого ряда" }
+            { "file": "Ends.tsx.txt", "title": "Общий итог и вклад каждого ряда" }
           ]
         },
         {
           "dir": "TrendCard.forecast",
           "examples": [
-            { "file": "Forecast.tsx", "title": "Факт и прогноз пунктиром" }
+            { "file": "Forecast.tsx.txt", "title": "Факт и прогноз пунктиром" }
           ]
         },
         {
           "dir": "TrendCard.scale",
           "examples": [
-            { "file": "Scale.tsx", "title": "Минимум и максимум за год" }
+            { "file": "Scale.tsx.txt", "title": "Минимум и максимум за год" }
           ]
         },
         {
           "dir": "TrendCard.change",
           "examples": [
-            { "file": "Change.tsx", "title": "Изменение показателя к январю" }
+            { "file": "Change.tsx.txt", "title": "Изменение показателя к январю" }
           ]
         }
       ],
@@ -169,8 +169,8 @@
       ],
       "minimalUsage": "<DonutCard size=\"m\" data={{ title: 'Расходы', unit: 'тыс. ₽', items: [{ id: 'rent', name: 'Аренда', value: 60 }, { id: 'other', name: 'Прочее', value: 40 }] }} />",
       "examples": [
-        { "file": "examples/Expenses.tsx", "title": "Структура расходов" },
-        { "file": "examples/Support.tsx", "title": "Структура обращений" }
+        { "file": "examples/Expenses.tsx.txt", "title": "Структура расходов" },
+        { "file": "examples/Support.tsx.txt", "title": "Структура обращений" }
       ],
       "type": "composition",
       "category": "Графики/Аналитические шаблоны",
@@ -194,7 +194,7 @@
       "minimalUsage": "<TreemapCard data={{ title: 'Расходы', items: [{ id: 'rent', name: 'Аренда', value: 60 }, { id: 'other', name: 'Прочее', value: 40 }] }} />",
       "examples": [
         {
-          "file": "examples/Expenses.tsx",
+          "file": "examples/Expenses.tsx.txt",
           "title": "Структура расходов"
         }
       ],
@@ -220,11 +220,11 @@
       "minimalUsage": "<ShareBarsCard size=\"m\" data={{ title: 'Обращения', unit: 'шт.', items: [{ id: 'chat', name: 'Чат', value: 48 }, { id: 'phone', name: 'Телефон', value: 52 }] }} />",
       "examples": [
         {
-          "file": "examples/Expenses.tsx",
+          "file": "examples/Expenses.tsx.txt",
           "title": "Сравнение статей расходов"
         },
         {
-          "file": "examples/Support.tsx",
+          "file": "examples/Support.tsx.txt",
           "title": "Сравнение категорий обращений"
         }
       ],
@@ -249,8 +249,8 @@
       ],
       "minimalUsage": "<KpiCard title=\"Заявки\" value={80} unit=\"шт.\" plan={100} />",
       "examples": [
-        { "file": "examples/finance.tsx", "title": "Финансовый показатель" },
-        { "file": "examples/support.tsx", "title": "Показатель поддержки" }
+        { "file": "examples/finance.tsx.txt", "title": "Финансовый показатель" },
+        { "file": "examples/support.tsx.txt", "title": "Показатель поддержки" }
       ],
       "type": "composition",
       "category": "Графики/Аналитические шаблоны",
@@ -288,8 +288,8 @@
       ],
       "minimalUsage": "<PeriodPlanCard size=\"s\" data={{ title: 'Заявки', unit: 'шт.', targetPerPeriod: 50, currentPeriodId: 'tue', periods: [{ id: 'mon', label: 'Пн', actual: 46 }, { id: 'tue', label: 'Вт', actual: 58 }] }} />",
       "examples": [
-        { "file": "examples/Sales.tsx", "title": "Продажи по месяцам" },
-        { "file": "examples/Support.tsx", "title": "Обращения по дням" }
+        { "file": "examples/Sales.tsx.txt", "title": "Продажи по месяцам" },
+        { "file": "examples/Support.tsx.txt", "title": "Обращения по дням" }
       ],
       "type": "composition",
       "category": "Графики/Аналитические шаблоны",

@@ -11,13 +11,14 @@ import {
   AreaPlanCard,
   type AreaPlanCardProps,
   type AreaSize,
-} from '@ui-kit/components/AreaPlanCard';
+} from '@ui-kit/components/Charts/ChartCards/AreaPlanCard';
 import { useState } from 'react';
 
 import {
   LoadStatePreviews,
   previewSizes,
 } from '../ChartCards/LoadStatePreviews';
+import { loadStatesSourceDoc } from '../ChartCards/loadStatesSourceDoc';
 import { showTemplateAction } from '../ChartCards/showTemplateAction';
 import {
   areaDemoData,
@@ -446,7 +447,7 @@ export const Variants: Story = {
 
 export const LoadStates: Story = {
   name: 'Загрузка и ошибка',
-  ...storySourceDoc({ code: loadStatesCode, type: 'code' }),
+  ...loadStatesSourceDoc(loadStatesCode),
   render: () => (
     <LoadStatePreviews<LoadStatesExampleOptions>
       example={LoadStatesExample}

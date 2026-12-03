@@ -4,23 +4,12 @@ export * from './components/AiAgentPopover';
 export * from './components/AiAgentPopup';
 export * from './components/AnalyticalWidget';
 export * from './components/ApprovalCenter';
-export * from './components/AreaChart';
-export {
-  type AreaAppearance,
-  AreaPlanCard,
-  type AreaPlanCardInputProps,
-  type AreaPlanCardProps,
-  type AreaSize,
-  type GapAreaData,
-  type PaceAreaData,
-} from './components/AreaPlanCard';
 export * from './components/Attach';
 export * from './components/Autocomplete';
 export * from './components/AutocompleteSearch';
 export * from './components/Avatar';
 export * from './components/AvatarGroup';
 export * from './components/Badge';
-export * from './components/BarChart';
 export * from './components/BlockGradientScroll';
 export * from './components/BlockTitle';
 export * from './components/Box';
@@ -32,13 +21,8 @@ export * from './components/Calendar';
 export * from './components/Card';
 export * from './components/Carousel';
 export * from './components/Cell';
-export * from './components/Checkbox';
-export * from './components/Chip';
-export * from './components/ChipGroup';
-export * from './components/CodeField';
-export * from './components/CodeInput';
-export * from './components/Collapse';
-export * from './components/Combobox';
+export * from './components/Charts/BaseCharts/AreaChart';
+export * from './components/Charts/BaseCharts/BarChart';
 export {
   ComposedChart,
   type ComposedChartAreaSeries,
@@ -46,18 +30,82 @@ export {
   type ComposedChartLineSeries,
   type ComposedChartProps,
   type ComposedChartSeries,
-} from './components/ComposedChart';
-export * from './components/Counter';
-export * from './components/DatePicker';
-export * from './components/DateTimePicker';
-export * from './components/Divider';
+} from './components/Charts/BaseCharts/ComposedChart';
+export {
+  LineChart,
+  type LineChartProps,
+  type LineChartSeries,
+} from './components/Charts/BaseCharts/LineChart';
+export * from './components/Charts/BaseCharts/PieChart';
+export * from './components/Charts/BaseCharts/ScatterChart';
+export {
+  type AreaAppearance,
+  AreaPlanCard,
+  type AreaPlanCardInputProps,
+  type AreaPlanCardProps,
+  type AreaSize,
+  type GapAreaData,
+  type PaceAreaData,
+} from './components/Charts/ChartCards/AreaPlanCard';
 export {
   type CompositionCardData,
   type CompositionCardItem,
   DonutCard,
   type DonutCardInputProps,
   type DonutCardProps,
-} from './components/DonutCard';
+} from './components/Charts/ChartCards/DonutCard';
+export * from './components/Charts/ChartCards/KpiCard';
+export {
+  initialPeriodPlanAppearance,
+  type PeriodPlanAction,
+  type PeriodPlanAppearance,
+  PeriodPlanCard,
+  type PeriodPlanCardInputProps,
+  type PeriodPlanCardProps,
+  type PeriodPlanData,
+  type PeriodPlanHeaderSelect,
+  type PeriodPlanPeriod,
+  type PeriodPlanSize,
+  periodPlanSizes,
+} from './components/Charts/ChartCards/PeriodPlanCard';
+export {
+  ShareBarsCard,
+  type ShareBarsCardInputProps,
+  type ShareBarsCardProps,
+} from './components/Charts/ChartCards/ShareBarsCard';
+export {
+  TreemapCard,
+  type TreemapCardInputProps,
+  type TreemapCardProps,
+} from './components/Charts/ChartCards/TreemapCard';
+export {
+  type TrendCalendarData,
+  type TrendCalendarMonth,
+  TrendCard,
+  type TrendCardAppearance,
+  type TrendCardInputProps,
+  type TrendCardProps,
+  type TrendCardSize,
+  trendCardSizes,
+  type TrendEndLabelsData,
+  type TrendEndSeries,
+  type TrendForecastData,
+  type TrendForecastPeriod,
+  type TrendPairData,
+  type TrendPairPoint,
+  type TrendPairSeries,
+} from './components/Charts/ChartCards/TrendCard';
+export * from './components/Checkbox';
+export * from './components/Chip';
+export * from './components/ChipGroup';
+export * from './components/CodeField';
+export * from './components/CodeInput';
+export * from './components/Collapse';
+export * from './components/Combobox';
+export * from './components/Counter';
+export * from './components/DatePicker';
+export * from './components/DateTimePicker';
+export * from './components/Divider';
 export * from './components/Drawer';
 export * from './components/DrawerDF';
 export * from './components/Dropdown';
@@ -73,13 +121,7 @@ export * from './components/IconSvgSprite';
 export * from './components/Image';
 export * from './components/Indicator';
 export * from './components/InformationWrapper';
-export * from './components/KpiCard';
 export * from './components/LeftPanel';
-export {
-  LineChart,
-  type LineChartProps,
-  type LineChartSeries,
-} from './components/LineChart';
 export * from './components/Link';
 export * from './components/LinkButton';
 export * from './components/List';
@@ -99,20 +141,6 @@ export * from './components/Overlay';
 export * from './components/PageLoader';
 export * from './components/PageTitle';
 export * from './components/Pagination';
-export {
-  initialPeriodPlanAppearance,
-  type PeriodPlanAction,
-  type PeriodPlanAppearance,
-  PeriodPlanCard,
-  type PeriodPlanCardInputProps,
-  type PeriodPlanCardProps,
-  type PeriodPlanData,
-  type PeriodPlanHeaderSelect,
-  type PeriodPlanPeriod,
-  type PeriodPlanSize,
-  periodPlanSizes,
-} from './components/PeriodPlanCard';
-export * from './components/PieChart';
 export * from './components/Popover';
 export * from './components/PopoverBeta';
 export * from './components/PopoverDF';
@@ -124,14 +152,8 @@ export * from './components/Progress';
 export * from './components/Radiobox';
 export * from './components/Range';
 export * from './components/Rating';
-export * from './components/ScatterChart';
 export * from './components/Segment';
 export * from './components/Select';
-export {
-  ShareBarsCard,
-  type ShareBarsCardInputProps,
-  type ShareBarsCardProps,
-} from './components/ShareBarsCard';
 export * from './components/Sheet';
 export * from './components/Skeleton';
 export * from './components/Slider';
@@ -171,36 +193,14 @@ export * from './components/TooltipBeta';
 export * from './components/Tour';
 export * from './components/TourWidget';
 export * from './components/Tree';
-export {
-  TreemapCard,
-  type TreemapCardInputProps,
-  type TreemapCardProps,
-} from './components/TreemapCard';
-export {
-  type TrendCalendarData,
-  type TrendCalendarMonth,
-  TrendCard,
-  type TrendCardAppearance,
-  type TrendCardInputProps,
-  type TrendCardProps,
-  type TrendCardSize,
-  trendCardSizes,
-  type TrendEndLabelsData,
-  type TrendEndSeries,
-  type TrendForecastData,
-  type TrendForecastPeriod,
-  type TrendPairData,
-  type TrendPairPoint,
-  type TrendPairSeries,
-} from './components/TrendCard';
 export * from './components/Typography';
 export * from './components/TypographyWithCollapse';
 export * from './components/ViewContainer';
 export * from './components/Widget';
 
 // constants
+export type { ChartCardAccent } from './components/Charts/constants/chartCardAccents';
 export * from './constants';
-export type { ChartCardAccent } from './constants/chartCardAccents';
 
 // types
 export type * from './types';

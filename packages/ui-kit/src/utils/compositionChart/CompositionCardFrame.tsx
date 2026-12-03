@@ -1,4 +1,4 @@
-import type { ChartCardAccent } from '@ui-kit/constants/chartCardAccents';
+import type { ChartCardAccent } from '@ui-kit/components/Charts/constants/chartCardAccents';
 import {
   ChartPeriodSelect,
   type ChartPeriodSelectProps,

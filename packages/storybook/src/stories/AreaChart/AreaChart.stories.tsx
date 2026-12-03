@@ -1,7 +1,10 @@
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react';
-import { AreaChart, type AreaChartProps } from '@ui-kit/components/AreaChart';
+import {
+  AreaChart,
+  type AreaChartProps,
+} from '@ui-kit/components/Charts/BaseCharts/AreaChart';
 
 const meta: Meta<typeof AreaChart> = {
   title: 'Графики/Базовые/AreaChart',

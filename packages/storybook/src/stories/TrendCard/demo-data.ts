@@ -4,7 +4,7 @@ import type {
   TrendForecastData,
   TrendPairData,
   TrendPairPoint,
-} from '@ui-kit/components/TrendCard';
+} from '@ui-kit/components/Charts/ChartCards/TrendCard';
 
 const NB = '\u00a0';
 

@@ -309,7 +309,7 @@ function buildStorybookUrl(title) {
 
 function readConsumerExamples(dir, examples) {
   return examples.map(({ file, title }) => ({
-    exportName: file.split('/').pop().replace(/\.tsx$/, ''),
+    exportName: file.split('/').pop().replace(/\.tsx(?:\.txt)?$/, ''),
     displayName: title,
     type: 'full-code',
     code: readFileSync(join(dir, file), 'utf8').trim(),

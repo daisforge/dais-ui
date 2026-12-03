@@ -11,13 +11,14 @@ import {
   KpiCard,
   type KpiCardProps,
   type KpiSize,
-} from '@ui-kit/components/KpiCard';
+} from '@ui-kit/components/Charts/ChartCards/KpiCard';
 import { useState } from 'react';
 
 import {
   LoadStatePreviews,
   previewSizes,
 } from '../ChartCards/LoadStatePreviews';
+import { loadStatesSourceDoc } from '../ChartCards/loadStatesSourceDoc';
 import { showTemplateAction } from '../ChartCards/showTemplateAction';
 import {
   getKpiDemos,
@@ -619,7 +620,7 @@ export const Variants: Story = {
 
 export const LoadStates: Story = {
   name: 'Загрузка и ошибка',
-  ...storySourceDoc({ code: loadStatesCode, type: 'code' }),
+  ...loadStatesSourceDoc(loadStatesCode),
   render: () => (
     <LoadStatePreviews<LoadStatesExampleOptions>
       example={LoadStatesExample}

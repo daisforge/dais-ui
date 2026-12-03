@@ -1,8 +1,8 @@
 import {
-  type ChartCardLoadState,
   PeriodPlanCard,
   type PeriodPlanCardProps,
-} from '@daisforge/ui';
+} from '@ui-kit/components/Charts/ChartCards/PeriodPlanCard';
+import type { ChartCardLoadState } from '@ui-kit/utils/chartCardState/types';
 import { useCallback, useState } from 'react';
 
 export type LoadStatesExampleOptions = Pick<PeriodPlanCardProps, 'size'>;

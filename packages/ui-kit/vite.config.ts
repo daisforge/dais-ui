@@ -8,6 +8,10 @@ import pkgJSON from './package.json';
 import { libInjectCss } from 'vite-plugin-lib-inject-css';
 
 import { glob } from 'glob';
+import {
+  chartEntryNames,
+  writeChartPackageEntries,
+} from '../../plugins/chartEntries';
 import { viteDFUIChunks } from '../../plugins/vite-df-ui-chunks';
 import { vitePluginRollupOutputChunkFileNames } from '../../plugins/vitePluginRollupOutputChunkFileNames';
 import { viteDFUISuppressWarnings } from '../../plugins/vite-df-ui-suppress-warnings';
@@ -36,6 +40,8 @@ export default defineConfig(() => {
       dts({
         entryRoot: 'src',
         tsconfigPath: join(__dirname, 'tsconfig.lib.json'),
+        // vite-plugin-dts завершает запись деклараций один раз на сборку.
+        afterBuild: writeChartPackageEntries,
       }),
       libInjectCss(),
       viteDFUIChunks(),
@@ -77,18 +83,19 @@ export default defineConfig(() => {
           return Object.fromEntries(
             files.map((file) => {
               const normalizedFile = normalizePath(file);
+              const entryName = normalizePath(
+                relative(
+                  srcDir,
+                  normalizedFile.slice(
+                    0,
+                    normalizedFile.length - extname(normalizedFile).length,
+                  ),
+                ),
+              );
               return [
                 // 1. The name of the entry point
                 // src/components/Button/index.ts becomes components/Button/index
-                normalizePath(
-                  relative(
-                    srcDir,
-                    normalizedFile.slice(
-                      0,
-                      normalizedFile.length - extname(normalizedFile).length,
-                    ),
-                  ),
-                ),
+                chartEntryNames.get(entryName) ?? entryName,
                 // 2. The absolute path to the entry file
                 // src/components/Button/index.ts becomes YOUR_PATH/digital_finance_ui/packages/ui-kit/src/components/Button/index.ts
                 normalizedFile,

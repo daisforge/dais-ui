@@ -1,8 +1,8 @@
 import {
   AreaPlanCard,
   type AreaPlanCardProps,
-  type ChartCardLoadState,
-} from '@daisforge/ui';
+} from '@ui-kit/components/Charts/ChartCards/AreaPlanCard';
+import type { ChartCardLoadState } from '@ui-kit/utils/chartCardState/types';
 import { useCallback, useState } from 'react';
 
 export type LoadStatesExampleOptions = Pick<AreaPlanCardProps, 'size'> & {

@@ -1,7 +1,10 @@
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react';
-import { LineChart, type LineChartProps } from '@ui-kit/components/LineChart';
+import {
+  LineChart,
+  type LineChartProps,
+} from '@ui-kit/components/Charts/BaseCharts/LineChart';
 
 const meta: Meta<typeof LineChart> = {
   title: 'Графики/Базовые/LineChart',

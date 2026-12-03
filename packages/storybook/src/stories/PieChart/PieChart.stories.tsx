@@ -1,7 +1,10 @@
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react';
-import { PieChart, type PieChartProps } from '@ui-kit/components/PieChart';
+import {
+  PieChart,
+  type PieChartProps,
+} from '@ui-kit/components/Charts/BaseCharts/PieChart';
 
 const meta: Meta<typeof PieChart> = {
   title: 'Графики/Базовые/PieChart',

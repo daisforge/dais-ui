@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import {
   ComposedChart,
   type ComposedChartProps,
-} from '@ui-kit/components/ComposedChart';
+} from '@ui-kit/components/Charts/BaseCharts/ComposedChart';
 
 const meta: Meta<typeof ComposedChart> = {
   title: 'Графики/Базовые/ComposedChart',

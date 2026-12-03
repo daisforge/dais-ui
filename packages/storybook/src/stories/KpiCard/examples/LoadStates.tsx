@@ -1,8 +1,8 @@
 import {
-  type ChartCardLoadState,
   KpiCard,
   type KpiCardProps,
-} from '@daisforge/ui';
+} from '@ui-kit/components/Charts/ChartCards/KpiCard';
+import type { ChartCardLoadState } from '@ui-kit/utils/chartCardState/types';
 import { useCallback, useState } from 'react';
 
 const layouts = {

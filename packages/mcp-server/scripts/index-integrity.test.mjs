@@ -28,6 +28,48 @@ const props = (name, part) => {
   return [...result.props, ...(result.inheritedProps || [])];
 };
 
+test('MCP индексирует базовые графики и карточки из папки Charts', () => {
+  const chartGroups = {
+    BaseCharts: [
+      'AreaChart',
+      'BarChart',
+      'ComposedChart',
+      'LineChart',
+      'PieChart',
+      'ScatterChart',
+    ],
+    ChartCards: [
+      'AreaPlanCard',
+      'DonutCard',
+      'KpiCard',
+      'PeriodPlanCard',
+      'ShareBarsCard',
+      'TreemapCard',
+      'TrendCard',
+    ],
+  };
+  for (const [group, names] of Object.entries(chartGroups)) {
+    for (const name of names) {
+      const component = index.components[name];
+      assert.equal(component?.group, 'components', name);
+      assert.equal(component.folderName, name);
+      assert.equal(component.importPath, '@daisforge/ui', name);
+      const sourceDir = `packages/ui-kit/src/components/Charts/${group}/${name}`;
+      assert.equal(component.sourceFile, `${sourceDir}/${name}.tsx`);
+
+      if (group === 'ChartCards') {
+        const type = index.types[component.propsTypeName];
+        assert.equal(type?.importPath, '@daisforge/ui', name);
+        assert.equal(type.sourceFile, `${sourceDir}/types.ts`);
+        assert.ok(
+          getComponentProps(index, { name }).propVariants?.length,
+          name,
+        );
+      }
+    }
+  }
+});
+
 test('выбор аналитического шаблона доступен отдельной страницей MCP', () => {
   const name = 'Графики/Аналитические шаблоны/Docs';
   assert.ok(getDocumentation(index).pages.includes(name));

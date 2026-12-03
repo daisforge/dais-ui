@@ -138,6 +138,42 @@ describe('checkChunkPurity', () => {
     expect(errors[0]).toContain('components/Button/index');
   });
 
+  it('плоская точка входа карточки допускает код только из своей вложенной папки', () => {
+    const donutDir = `${SRC}components/Charts/ChartCards/DonutCard`;
+    const donut = `${donutDir}/DonutCard.tsx`;
+    const shareBars = `${SRC}components/Charts/ChartCards/ShareBarsCard/ShareBarsCard.tsx`;
+    const entry = 'components/DonutCard/index';
+    const bundle = makeBundle([
+      {
+        fileName: `${entry}.mjs`,
+        name: entry,
+        isEntry: true,
+        facadeModuleId: `${donutDir}/index.ts`,
+        modules: { [donut]: 100, [shareBars]: 50 },
+      },
+      {
+        fileName: 'index.mjs',
+        name: 'index',
+        isEntry: true,
+        modules: { [`${SRC}index.ts`]: 30 },
+        imports: [`${entry}.mjs`],
+      },
+    ]);
+
+    const errors = checkChunkPurity({
+      bundle,
+      manualChunks: MANUAL_CHUNKS,
+      getModuleInfo: makeGetModuleInfo({
+        [donut]: [`${SRC}index.ts`],
+        [shareBars]: [`${SRC}index.ts`],
+      }),
+    });
+
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain('ShareBarsCard/ShareBarsCard.tsx');
+    expect(errors[0]).not.toContain('DonutCard/DonutCard.tsx');
+  });
+
   it('импорт через пустой index.ts и фасад точки входа — ошибка', () => {
     const bundle = makeBundle([
       {

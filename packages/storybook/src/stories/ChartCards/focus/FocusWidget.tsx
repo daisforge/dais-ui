@@ -1,10 +1,16 @@
-import { AreaPlanCard, type AreaSize } from '@ui-kit/components/AreaPlanCard';
-import { DonutCard } from '@ui-kit/components/DonutCard';
-import { KpiCard, type KpiCardProps } from '@ui-kit/components/KpiCard';
-import { PeriodPlanCard } from '@ui-kit/components/PeriodPlanCard';
-import { ShareBarsCard } from '@ui-kit/components/ShareBarsCard';
-import { TreemapCard } from '@ui-kit/components/TreemapCard';
-import { TrendCard } from '@ui-kit/components/TrendCard';
+import {
+  AreaPlanCard,
+  type AreaSize,
+} from '@ui-kit/components/Charts/ChartCards/AreaPlanCard';
+import { DonutCard } from '@ui-kit/components/Charts/ChartCards/DonutCard';
+import {
+  KpiCard,
+  type KpiCardProps,
+} from '@ui-kit/components/Charts/ChartCards/KpiCard';
+import { PeriodPlanCard } from '@ui-kit/components/Charts/ChartCards/PeriodPlanCard';
+import { ShareBarsCard } from '@ui-kit/components/Charts/ChartCards/ShareBarsCard';
+import { TreemapCard } from '@ui-kit/components/Charts/ChartCards/TreemapCard';
+import { TrendCard } from '@ui-kit/components/Charts/ChartCards/TrendCard';
 import { useState } from 'react';
 
 import { areaDemoData, areaPreviousData } from '../../AreaPlanCard/data';

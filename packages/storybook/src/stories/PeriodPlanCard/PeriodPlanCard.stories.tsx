@@ -14,13 +14,14 @@ import {
   type PeriodPlanCardProps,
   type PeriodPlanSize,
   periodPlanSizes,
-} from '@ui-kit/components/PeriodPlanCard';
+} from '@ui-kit/components/Charts/ChartCards/PeriodPlanCard';
 import { type ReactNode, useState } from 'react';
 
 import {
   LoadStatePreviews,
   previewSizes,
 } from '../ChartCards/LoadStatePreviews';
+import { loadStatesSourceDoc } from '../ChartCards/loadStatesSourceDoc';
 import { showTemplateAction } from '../ChartCards/showTemplateAction';
 import { rangesByScenario } from './data';
 import {
@@ -555,7 +556,7 @@ export const Variants: Story = {
 
 export const LoadStates: Story = {
   name: 'Загрузка и ошибка',
-  ...storySourceDoc({ code: loadStatesCode, type: 'code' }),
+  ...loadStatesSourceDoc(loadStatesCode),
   render: () => (
     <LoadStatePreviews<LoadStatesExampleOptions>
       example={LoadStatesExample}

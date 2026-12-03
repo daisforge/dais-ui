@@ -1,4 +1,4 @@
-import type { PeriodPlanData } from '@ui-kit/components/PeriodPlanCard';
+import type { PeriodPlanData } from '@ui-kit/components/Charts/ChartCards/PeriodPlanCard';
 
 type Scenario = 'sales' | 'support';
 

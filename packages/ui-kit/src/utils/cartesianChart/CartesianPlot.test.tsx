@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { AreaChart } from '@ui-kit/components/AreaChart';
-import { ComposedChart } from '@ui-kit/components/ComposedChart';
-import { LineChart } from '@ui-kit/components/LineChart';
+import { AreaChart } from '@ui-kit/components/Charts/BaseCharts/AreaChart';
+import { ComposedChart } from '@ui-kit/components/Charts/BaseCharts/ComposedChart';
+import { LineChart } from '@ui-kit/components/Charts/BaseCharts/LineChart';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { CartesianChartDatum } from './types';

@@ -3,9 +3,10 @@ import type { ArgTypes, Meta, StoryContext, StoryObj } from '@storybook/react';
 import {
   TreemapCard,
   type TreemapCardProps,
-} from '@ui-kit/components/TreemapCard';
+} from '@ui-kit/components/Charts/ChartCards/TreemapCard';
 
 import { LoadStatePreviews } from '../ChartCards/LoadStatePreviews';
+import { loadStatesSourceDoc } from '../ChartCards/loadStatesSourceDoc';
 import { showTemplateAction } from '../ChartCards/showTemplateAction';
 import {
   compositionArgTypes,
@@ -15,9 +16,8 @@ import {
   useCompositionPeriod,
 } from '../DonutCard/compositionData';
 import { compositionPlaygroundSource } from '../DonutCard/compositionSource';
-import { ExpensesExample } from './examples/Expenses';
-// eslint-disable-next-line import/extensions -- Vite читает исходный TSX из файла через ?raw.
-import expensesCode from './examples/Expenses.tsx?raw';
+// eslint-disable-next-line import/extensions -- Vite читает текст примера через ?raw.
+import expensesCode from './examples/Expenses.tsx.txt?raw';
 import { LoadStatesExample } from './examples/LoadStates';
 // eslint-disable-next-line import/extensions -- Vite читает исходный TSX из файла через ?raw.
 import loadStatesCode from './examples/LoadStates.tsx?raw';
@@ -139,11 +139,22 @@ export const Playground: Story = {
 export const Expenses: Story = {
   name: 'Структура расходов',
   ...storySourceDoc({ code: expensesCode, type: 'code' }),
-  render: () => <ExpensesExample />,
+  render: () => (
+    <TreemapCard
+      data={{
+        title: expenses.title,
+        unit: expenses.unit,
+        previousTotal: expenses.previousTotal,
+        comparisonLabel: 'к 2025 году',
+        items: expenses.items.filter(({ id }) => id !== 'travel'),
+      }}
+      periodLabel="за 2026 год"
+    />
+  ),
 };
 
 export const LoadStates: Story = {
   name: 'Загрузка и ошибка',
-  ...storySourceDoc({ code: loadStatesCode, type: 'code' }),
+  ...loadStatesSourceDoc(loadStatesCode),
   render: () => <LoadStatePreviews example={LoadStatesExample} controls={[]} />,
 };

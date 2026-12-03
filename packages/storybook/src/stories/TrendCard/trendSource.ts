@@ -1,4 +1,4 @@
-import type { TrendCardProps } from '@ui-kit/components/TrendCard';
+import type { TrendCardProps } from '@ui-kit/components/Charts/ChartCards/TrendCard';
 
 import { templateActionSource } from '../ChartCards/showTemplateAction';
 

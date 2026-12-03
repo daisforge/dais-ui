@@ -1,4 +1,4 @@
-import type { KpiCardProps } from '@ui-kit/components/KpiCard';
+import type { KpiCardProps } from '@ui-kit/components/Charts/ChartCards/KpiCard';
 
 import { getKpiDemos } from '../../KpiCard/demo-data';
 

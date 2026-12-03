@@ -3,24 +3,30 @@ import {
   AreaPlanCard,
   type AreaPlanCardInputProps,
   type GapAreaData,
-} from '@ui-kit/components/AreaPlanCard';
-import { DonutCard, type DonutCardProps } from '@ui-kit/components/DonutCard';
-import { KpiCard, type KpiCardProps } from '@ui-kit/components/KpiCard';
+} from '@ui-kit/components/Charts/ChartCards/AreaPlanCard';
+import {
+  DonutCard,
+  type DonutCardProps,
+} from '@ui-kit/components/Charts/ChartCards/DonutCard';
+import {
+  KpiCard,
+  type KpiCardProps,
+} from '@ui-kit/components/Charts/ChartCards/KpiCard';
 import {
   PeriodPlanCard,
   type PeriodPlanCardInputProps,
   type PeriodPlanCardProps,
-} from '@ui-kit/components/PeriodPlanCard';
+} from '@ui-kit/components/Charts/ChartCards/PeriodPlanCard';
 import {
   ShareBarsCard,
   type ShareBarsCardProps,
-} from '@ui-kit/components/ShareBarsCard';
-import { TreemapCard } from '@ui-kit/components/TreemapCard';
+} from '@ui-kit/components/Charts/ChartCards/ShareBarsCard';
+import { TreemapCard } from '@ui-kit/components/Charts/ChartCards/TreemapCard';
 import {
   TrendCard,
   type TrendCardInputProps,
   type TrendForecastData,
-} from '@ui-kit/components/TrendCard';
+} from '@ui-kit/components/Charts/ChartCards/TrendCard';
 import {
   cloneElement,
   type ComponentRef,

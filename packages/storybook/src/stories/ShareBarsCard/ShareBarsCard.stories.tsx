@@ -3,12 +3,13 @@ import type { ArgTypes, Meta, StoryContext, StoryObj } from '@storybook/react';
 import {
   ShareBarsCard,
   type ShareBarsCardProps,
-} from '@ui-kit/components/ShareBarsCard';
+} from '@ui-kit/components/Charts/ChartCards/ShareBarsCard';
 
 import {
   LoadStatePreviews,
   previewSizes,
 } from '../ChartCards/LoadStatePreviews';
+import { loadStatesSourceDoc } from '../ChartCards/loadStatesSourceDoc';
 import { showTemplateAction } from '../ChartCards/showTemplateAction';
 import {
   compositionArgTypes,
@@ -208,7 +209,7 @@ export const Variants: Story = {
 
 export const LoadStates: Story = {
   name: 'Загрузка и ошибка',
-  ...storySourceDoc({ code: loadStatesCode, type: 'code' }),
+  ...loadStatesSourceDoc(loadStatesCode),
   render: () => (
     <LoadStatePreviews<LoadStatesExampleOptions>
       example={LoadStatesExample}

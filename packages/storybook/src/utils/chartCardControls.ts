@@ -1,7 +1,7 @@
 import {
   type ChartCardAccent,
   chartCardAccents,
-} from '@ui-kit/constants/chartCardAccents';
+} from '@ui-kit/components/Charts/constants/chartCardAccents';
 
 const accentLabels: Record<ChartCardAccent, string> = {
   blue: 'Синий',

@@ -1,12 +1,16 @@
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { ArgTypes, Meta, StoryContext, StoryObj } from '@storybook/react';
 import { expect, userEvent, within } from '@storybook/test';
-import { DonutCard, type DonutCardProps } from '@ui-kit/components/DonutCard';
+import {
+  DonutCard,
+  type DonutCardProps,
+} from '@ui-kit/components/Charts/ChartCards/DonutCard';
 
 import {
   LoadStatePreviews,
   previewSizes,
 } from '../ChartCards/LoadStatePreviews';
+import { loadStatesSourceDoc } from '../ChartCards/loadStatesSourceDoc';
 import { showTemplateAction } from '../ChartCards/showTemplateAction';
 import {
   compositionArgTypes,
@@ -198,7 +202,7 @@ export const Variants: Story = {
 
 export const LoadStates: Story = {
   name: 'Загрузка и ошибка',
-  ...storySourceDoc({ code: loadStatesCode, type: 'code' }),
+  ...loadStatesSourceDoc(loadStatesCode),
   render: () => (
     <LoadStatePreviews<LoadStatesExampleOptions>
       example={LoadStatesExample}

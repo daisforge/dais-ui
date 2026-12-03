@@ -4,7 +4,7 @@ import {
   chartCardValueDigitsControl,
 } from '@df-storybook/utils/chartCardControls';
 import type { ArgTypes } from '@storybook/react';
-import type { CompositionCardData } from '@ui-kit/components/DonutCard';
+import type { CompositionCardData } from '@ui-kit/components/Charts/ChartCards/DonutCard';
 import { useState } from 'react';
 
 export const expenses = {

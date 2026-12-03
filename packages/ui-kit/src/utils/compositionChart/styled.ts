@@ -1,8 +1,8 @@
-import { br, s } from '@ui-kit/constants';
 import {
   type ChartCardAccent,
   chartCardAccents,
-} from '@ui-kit/constants/chartCardAccents';
+} from '@ui-kit/components/Charts/constants/chartCardAccents';
+import { br, s } from '@ui-kit/constants';
 import {
   onDarkTextPrimary,
   outlineAccent,

@@ -1,5 +1,4 @@
-import { chartCardElement } from '@df-storybook/utils/chartCardSource';
-import type { CompositionCardData } from '@ui-kit/components/DonutCard';
+import type { CompositionCardData } from '@ui-kit/components/Charts/ChartCards/DonutCard';
 
 import { templateActionSource } from '../ChartCards/showTemplateAction';
 import {
@@ -10,6 +9,23 @@ import {
 import type { CompositionExample } from './CompositionShowcase';
 
 type CompositionCardName = 'DonutCard' | 'ShareBarsCard' | 'TreemapCard';
+
+function chartCardElement(
+  component: CompositionCardName | 'ExampleCard',
+  props: object,
+  expressions: Record<string, string>,
+) {
+  const values = Object.fromEntries(
+    Object.entries(props).map(([name, value]) => [
+      name,
+      JSON.stringify(value, null, 2),
+    ]),
+  );
+  const attributes = Object.entries({ ...values, ...expressions })
+    .filter(([, value]) => value !== undefined)
+    .map(([name, value]) => `  ${name}={${value}}`);
+  return [`<${component}`, ...attributes, '/>'].join('\n');
+}
 
 function dataSource({ items, ...data }: CompositionCardData, indent = '') {
   const fields = Object.entries(data).map(

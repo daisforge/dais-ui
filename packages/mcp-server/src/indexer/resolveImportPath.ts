@@ -2,6 +2,7 @@ import path from 'node:path';
 
 import type { ExportedDeclarations, Node } from 'ts-morph';
 
+import { CHART_SOURCE_GROUPS } from './chartSourceGroups.js';
 import { getProject, UI_KIT_SRC } from './tsProject.js';
 
 const ROOT_BARREL_PATH = path.join(UI_KIT_SRC, 'index.ts');
@@ -65,14 +66,23 @@ function isExportedFromRoot(name: string, sourceFilePath: string): boolean {
   );
 }
 
-/** "packages/ui-kit/src/components/TableCanvas/types.ts" → { group: "components", folderName: "TableCanvas" }. */
+interface ComponentFolder {
+  group: string;
+  folderName: string;
+  sourceDir: string;
+}
+
+/** У графиков физическая папка вложена в Charts, а публичный подпуть плоский. */
 export function deriveGroupAndFolder(
   absoluteFilePath: string,
-): { group: string; folderName: string } | undefined {
-  const rel = path.relative(UI_KIT_SRC, absoluteFilePath);
-  const [group, folderName] = rel.split(path.sep);
+): ComponentFolder | undefined {
+  const parts = path.relative(UI_KIT_SRC, absoluteFilePath).split(path.sep);
+  const [group] = parts;
+  const directory = parts.slice(0, 3).join('/');
+  const depth = CHART_SOURCE_GROUPS.some((dir) => dir === directory) ? 4 : 2;
+  const folderName = parts[depth - 1];
   if (!group || !folderName || group.startsWith('..')) return undefined;
-  return { group, folderName };
+  return { group, folderName, sourceDir: parts.slice(0, depth).join('/') };
 }
 
 /**
@@ -97,7 +107,7 @@ export function resolveImportPath(
   };
 }
 
-let cachedPublicFolders: ReadonlySet<string> | undefined;
+let cachedPublicFolders: ReadonlyMap<string, ComponentFolder> | undefined;
 
 /**
  * Папки, из которых корневой баррель реально что-то экспортирует, — то есть
@@ -109,13 +119,13 @@ let cachedPublicFolders: ReadonlySet<string> | undefined;
  * "публичность" папки определяется по корневому баррелю, а не по факту
  * существования файла.
  */
-function getPublicFolders(): ReadonlySet<string> {
+function getPublicFolders(): ReadonlyMap<string, ComponentFolder> {
   if (!cachedPublicFolders) {
-    const folders = new Set<string>();
+    const folders = new Map<string, ComponentFolder>();
     getRootExportedDecls().forEach((decls) => {
       decls.forEach((decl) => {
-        const parts = deriveGroupAndFolder(decl.getSourceFile().getFilePath());
-        if (parts) folders.add(`${parts.group}/${parts.folderName}`);
+        const folder = deriveGroupAndFolder(decl.getSourceFile().getFilePath());
+        if (folder) folders.set(`${folder.group}/${folder.folderName}`, folder);
       });
     });
     cachedPublicFolders = folders;
@@ -131,12 +141,11 @@ function getPublicFolders(): ReadonlySet<string> {
  * отдельный от легаси-`Table`).
  */
 function isExportedFromFolderBarrel(
-  group: string,
-  folderName: string,
+  sourceDir: string,
   name: string,
   sourceFilePath: string,
 ): boolean {
-  const barrelPath = path.join(UI_KIT_SRC, group, folderName, 'index.ts');
+  const barrelPath = path.join(UI_KIT_SRC, sourceDir, 'index.ts');
   const barrel = getProject().getSourceFile(barrelPath);
   if (!barrel) return false;
 
@@ -159,28 +168,26 @@ function isExportedFromFolderBarrel(
 function findPublicExportSite(
   name: string,
   sourceFilePath: string,
-): { group: string; folderName: string } | undefined {
+): ComponentFolder | undefined {
   const publicFolders = getPublicFolders();
   const own = deriveGroupAndFolder(sourceFilePath);
   const ownKey = own ? `${own.group}/${own.folderName}` : undefined;
 
   const ordered = [
     ...(ownKey && publicFolders.has(ownKey) ? [ownKey] : []),
-    ...[...publicFolders].filter((folder) => folder !== ownKey).sort(),
+    ...[...publicFolders.keys()].filter((folder) => folder !== ownKey).sort(),
   ];
 
   const hit = ordered.find((key) => {
-    const [group, folderName] = key.split('/');
+    const folder = publicFolders.get(key);
     return Boolean(
-      group &&
-        folderName &&
-        isExportedFromFolderBarrel(group, folderName, name, sourceFilePath),
+      folder &&
+        isExportedFromFolderBarrel(folder.sourceDir, name, sourceFilePath),
     );
   });
   if (!hit) return undefined;
 
-  const [group, folderName] = hit.split('/');
-  return group && folderName ? { group, folderName } : undefined;
+  return publicFolders.get(hit);
 }
 
 export interface ResolvedTypeImport {

@@ -1,4 +1,4 @@
-import type { DonutCardProps } from '@ui-kit/components/DonutCard';
+import type { DonutCardProps } from '@ui-kit/components/Charts/ChartCards/DonutCard';
 import type { ComponentType } from 'react';
 
 import { showTemplateAction } from '../ChartCards/showTemplateAction';
