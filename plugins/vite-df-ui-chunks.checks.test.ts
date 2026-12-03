@@ -1,6 +1,7 @@
 import type { Rollup } from 'vite';
 import { describe, expect, it } from 'vitest';
 
+import { RESTRICTED_IMPORTS } from './vite-df-ui-chunks';
 import {
   checkChunkPurity,
   checkRestrictedImports,
@@ -138,11 +139,11 @@ describe('checkChunkPurity', () => {
     expect(errors[0]).toContain('components/Button/index');
   });
 
-  it('плоская точка входа карточки допускает код только из своей вложенной папки', () => {
+  it('вложенная точка входа карточки допускает код только из своей папки', () => {
     const donutDir = `${SRC}components/Charts/ChartCards/DonutCard`;
     const donut = `${donutDir}/DonutCard.tsx`;
     const shareBars = `${SRC}components/Charts/ChartCards/ShareBarsCard/ShareBarsCard.tsx`;
-    const entry = 'components/DonutCard/index';
+    const entry = 'components/Charts/ChartCards/DonutCard/index';
     const bundle = makeBundle([
       {
         fileName: `${entry}.mjs`,
@@ -284,6 +285,25 @@ describe('checkRestrictedImports', () => {
       entry('index', { imports: ['chunks/Table.mjs'] }),
     ]);
     expect(errors).toEqual([]);
+  });
+
+  it('Recharts разрешён для вложенных графиков, но недоступен соседним входам', () => {
+    const imports = ['recharts'];
+    const errors = run(
+      [
+        entry('components/Charts/BaseCharts/BarChart/index', { imports }),
+        entry('components/Charts/ChartCards/DonutCard/index', { imports }),
+        entry('components/Charts/ChartCards/DonutCardPreview/index', {
+          imports,
+        }),
+      ],
+      RESTRICTED_IMPORTS.filter(({ target }) => target === 'recharts'),
+    );
+
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain(
+      'components/Charts/ChartCards/DonutCardPreview/index → recharts',
+    );
   });
 
   it('запрещённая точка входа — ошибка с путём до чанка и до CSS', () => {

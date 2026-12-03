@@ -42,7 +42,7 @@ export default meta;
 
 type Story = StoryObj<typeof LineChart>;
 
-const preCode = `import { LineChart } from '@daisforge/ui/components/LineChart';`;
+const preCode = `import { LineChart } from '@daisforge/ui/components/Charts/BaseCharts/LineChart';`;
 
 export const Basic: Story = {
   name: 'Базовый пример',
@@ -158,7 +158,7 @@ function getConfigurableArgs(): LineChartProps {
 
 // Генератор исходников примеров читает вызов без завершающей запятой.
 // prettier-ignore
-const configurableCode = `import { LineChart, type LineChartProps } from '@daisforge/ui/components/LineChart';
+const configurableCode = `import { LineChart, type LineChartProps } from '@daisforge/ui/components/Charts/BaseCharts/LineChart';
 
 ${getFuncAsString(
   'packages/storybook/src/stories/LineChart/LineChart.stories.tsx',

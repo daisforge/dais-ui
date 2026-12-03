@@ -43,7 +43,7 @@ export default meta;
 
 type Story = StoryObj<typeof AreaChart>;
 
-const preCode = `import { AreaChart } from '@daisforge/ui/components/AreaChart';`;
+const preCode = `import { AreaChart } from '@daisforge/ui/components/Charts/BaseCharts/AreaChart';`;
 
 export const Basic: Story = {
   name: 'Базовый пример',
@@ -140,7 +140,7 @@ function getConfigurableArgs(): AreaChartProps {
 
 // Генератор исходников примеров читает вызов без завершающей запятой.
 // prettier-ignore
-const configurableCode = `import { AreaChart, type AreaChartProps } from '@daisforge/ui/components/AreaChart';
+const configurableCode = `import { AreaChart, type AreaChartProps } from '@daisforge/ui/components/Charts/BaseCharts/AreaChart';
 
 ${getFuncAsString(
   'packages/storybook/src/stories/AreaChart/AreaChart.stories.tsx',

@@ -98,7 +98,7 @@ function getPlaygroundProps({
 }
 
 function playgroundSource(args: BarChartProps) {
-  return `import { BarChart, type BarChartProps } from '@daisforge/ui/components/BarChart';
+  return `import { BarChart, type BarChartProps } from '@daisforge/ui/components/Charts/BaseCharts/BarChart';
 
 const props: BarChartProps = ${JSON.stringify(args, null, 2)};
 

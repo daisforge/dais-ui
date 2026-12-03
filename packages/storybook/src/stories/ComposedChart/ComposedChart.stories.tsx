@@ -45,7 +45,7 @@ export default meta;
 
 type Story = StoryObj<typeof ComposedChart>;
 
-const preCode = `import { ComposedChart } from '@daisforge/ui/components/ComposedChart';`;
+const preCode = `import { ComposedChart } from '@daisforge/ui/components/Charts/BaseCharts/ComposedChart';`;
 
 export const Basic: Story = {
   name: 'Базовый пример',
@@ -168,7 +168,7 @@ function getConfigurableArgs(): ComposedChartProps {
 
 // Генератор исходников примеров читает вызов без завершающей запятой.
 // prettier-ignore
-const configurableCode = `import { ComposedChart, type ComposedChartProps } from '@daisforge/ui/components/ComposedChart';
+const configurableCode = `import { ComposedChart, type ComposedChartProps } from '@daisforge/ui/components/Charts/BaseCharts/ComposedChart';
 
 ${getFuncAsString(
   'packages/storybook/src/stories/ComposedChart/ComposedChart.stories.tsx',

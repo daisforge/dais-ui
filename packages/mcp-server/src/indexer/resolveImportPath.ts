@@ -72,7 +72,7 @@ interface ComponentFolder {
   sourceDir: string;
 }
 
-/** У графиков физическая папка вложена в Charts, а публичный подпуть плоский. */
+/** У графиков подпуть вложен в Charts, а ключ типа использует имя компонента. */
 export function deriveGroupAndFolder(
   absoluteFilePath: string,
 ): ComponentFolder | undefined {
@@ -221,7 +221,7 @@ export function resolveTypeImport(
 
   const site = findPublicExportSite(name, sourceFilePath);
   if (site) {
-    const importPath = `${ROOT_IMPORT_PATH}/${site.group}/${site.folderName}`;
+    const importPath = `${ROOT_IMPORT_PATH}/${site.sourceDir}`;
     return {
       importPath,
       importStatement: `import { ${name} } from '${importPath}';`,

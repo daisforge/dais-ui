@@ -1,11 +1,37 @@
 import { Plugin } from 'vite';
 
-import { chartComponents } from './chartEntries';
 import {
   checkChunkPurity,
   checkRestrictedImports,
   RestrictedImport,
 } from './vite-df-ui-chunks.checks';
+
+const chartGroups = {
+  BaseCharts: [
+    'AreaChart',
+    'BarChart',
+    'ComposedChart',
+    'LineChart',
+    'PieChart',
+    'ScatterChart',
+  ],
+  ChartCards: [
+    'AreaPlanCard',
+    'DonutCard',
+    'KpiCard',
+    'PeriodPlanCard',
+    'ShareBarsCard',
+    'TreemapCard',
+    'TrendCard',
+  ],
+} as const;
+
+const chartComponents = Object.entries(chartGroups).flatMap(([group, names]) =>
+  names.map((name) => ({
+    name,
+    sourceDir: `components/Charts/${group}/${name}/`,
+  })),
+);
 
 /**
  * modulePaths - должен заканчиваться на / чтобы исключить случайный перехват чужих чанков
@@ -154,7 +180,7 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
   },
   ...chartComponents.map(({ name, sourceDir }) => ({
     chunkName: name,
-    modulePaths: [`packages/ui-kit/src/${sourceDir}/`],
+    modulePaths: [`packages/ui-kit/src/${sourceDir}`],
   })),
   {
     chunkName: 'baseChart',
@@ -430,7 +456,7 @@ const GRID_DND_ENTRIES = ['components/GridDND/'];
 export const RESTRICTED_IMPORTS: readonly RestrictedImport[] = [
   {
     target: 'recharts',
-    allowedEntries: chartComponents.map(({ entryDir }) => `${entryDir}/`),
+    allowedEntries: chartComponents.map(({ sourceDir }) => sourceDir),
     reason: 'движок визуализации графиков и аналитических карточек',
   },
   {

@@ -2,6 +2,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
 
+import {
+  deriveGroupAndFolder,
+  resolveTypeImport,
+} from '../dist/indexer/resolveImportPath.js';
+import { getProject, UI_KIT_SRC } from '../dist/indexer/tsProject.js';
 import { getComponent } from '../dist/tools/getComponent.js';
 import { getComponentProps } from '../dist/tools/getComponentProps.js';
 import { getDocumentation } from '../dist/tools/getDocumentation.js';
@@ -65,9 +70,46 @@ test('MCP индексирует базовые графики и карточк
           getComponentProps(index, { name }).propVariants?.length,
           name,
         );
+      } else {
+        const examples = (component.examples ?? []).map(({ code }) => code);
+        assert.ok(
+          [component.docs, ...examples]
+            .join('\n')
+            .includes(`@daisforge/ui/components/Charts/${group}/${name}`),
+          name,
+        );
       }
     }
   }
+});
+
+test('MCP сохраняет вложенную папку TrendCard и корневой импорт публичного типа', () => {
+  const project = getProject();
+  const source = (name) =>
+    project
+      .getSourceFileOrThrow(
+        `${UI_KIT_SRC}/components/Charts/ChartCards/${name}/types.ts`,
+      )
+      .getFilePath();
+
+  const trendSource = source('TrendCard');
+  assert.deepEqual(deriveGroupAndFolder(trendSource), {
+    group: 'components',
+    folderName: 'TrendCard',
+    sourceDir: 'components/Charts/ChartCards/TrendCard',
+  });
+  assert.equal(
+    resolveTypeImport('TrendCardSize', trendSource).importPath,
+    '@daisforge/ui',
+  );
+  assert.equal(
+    resolveTypeImport('TrendCardOptions', trendSource).internal,
+    true,
+  );
+  assert.equal(
+    resolveTypeImport('TrendCardSize', source('AreaPlanCard')).internal,
+    true,
+  );
 });
 
 test('выбор аналитического шаблона доступен отдельной страницей MCP', () => {

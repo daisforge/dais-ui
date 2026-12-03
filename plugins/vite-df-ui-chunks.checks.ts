@@ -1,5 +1,3 @@
-import { posix } from 'node:path';
-
 import type { Rollup } from 'vite';
 
 /**
@@ -100,10 +98,7 @@ const isAtHome = (
 ) => {
   if (chunk.isEntry) {
     if (chunk.name === ROOT_ENTRY) return true;
-    const sourceDir = chunk.facadeModuleId?.includes(UI_KIT_SRC)
-      ? posix.dirname(toSrcPath(chunk.facadeModuleId))
-      : chunk.name.replace(/\/?index$/, '');
-    return id.includes(`${UI_KIT_SRC}${sourceDir}/`);
+    return id.includes(`${UI_KIT_SRC}${chunk.name.replace(/\/?index$/, '')}/`);
   }
   return getOwner(id, manualChunks)?.chunkName === chunk.name;
 };

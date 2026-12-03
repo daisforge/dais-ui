@@ -26,7 +26,7 @@ export default meta;
 
 type Story = StoryObj<typeof PieChart>;
 
-const preCode = `import { PieChart } from '@daisforge/ui/components/PieChart';`;
+const preCode = `import { PieChart } from '@daisforge/ui/components/Charts/BaseCharts/PieChart';`;
 
 export const Basic: Story = {
   name: 'Базовый пример',
@@ -69,7 +69,7 @@ function PlaygroundExample(args: Partial<PieChartProps>) {
 
 // Генератор метаданных читает вызов getFuncAsString без завершающей запятой.
 // prettier-ignore
-const playgroundCode = `import { PieChart, type PieChartProps } from '@daisforge/ui/components/PieChart';
+const playgroundCode = `import { PieChart, type PieChartProps } from '@daisforge/ui/components/Charts/BaseCharts/PieChart';
 
 ${getFuncAsString(
   'packages/storybook/src/stories/PieChart/PieChart.stories.tsx',

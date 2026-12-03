@@ -27,7 +27,7 @@ export default meta;
 
 type Story = StoryObj<typeof ScatterChart>;
 
-const preCode = `import { ScatterChart } from '@daisforge/ui/components/ScatterChart';`;
+const preCode = `import { ScatterChart } from '@daisforge/ui/components/Charts/BaseCharts/ScatterChart';`;
 
 export const Basic: Story = {
   name: 'Базовый пример',
@@ -90,7 +90,7 @@ function PlaygroundExample(args: Partial<ScatterChartProps>) {
 
 // Генератор метаданных читает вызов getFuncAsString без завершающей запятой.
 // prettier-ignore
-const playgroundCode = `import { ScatterChart, type ScatterChartProps } from '@daisforge/ui/components/ScatterChart';
+const playgroundCode = `import { ScatterChart, type ScatterChartProps } from '@daisforge/ui/components/Charts/BaseCharts/ScatterChart';
 
 ${getFuncAsString(
   'packages/storybook/src/stories/ScatterChart/ScatterChart.stories.tsx',
