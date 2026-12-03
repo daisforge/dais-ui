@@ -229,7 +229,10 @@ function scanFile(
     false,
     scriptKind,
   );
-  const relSourceFile = path.relative(REPO_ROOT, filePath);
+  const relSourceFile = path
+    .relative(REPO_ROOT, filePath)
+    .split(path.sep)
+    .join('/');
   const imports = collectUiKitImports(sourceFile);
   if (!imports.named.size && !imports.namespaces.size) return; // файл вообще не импортирует ui-kit — сканировать нечего
 
@@ -325,7 +328,7 @@ export function buildUsageExamples(
       top.map(
         (c, i): ExampleRecord => ({
           exportName: top.length > 1 ? `Usage${i + 1}` : 'Usage',
-          displayName: `Использование в ${path.basename(c.sourceFile)}`,
+          displayName: `Использование в ${path.posix.basename(c.sourceFile)}`,
           type: 'usage',
           code: c.code,
           sourceFile: c.sourceFile,

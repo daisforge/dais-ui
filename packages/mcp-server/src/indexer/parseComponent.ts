@@ -610,10 +610,12 @@ function extractPropsFromType(
     truncate = true,
     onlyNames,
     onUnion,
+    requiredBranchDeclarations,
   }: {
     truncate?: boolean;
     onlyNames?: ReadonlySet<string>;
     onUnion?: (variants: PropRecord[][]) => void;
+    requiredBranchDeclarations?: ReadonlySet<Node>;
   } = {},
 ): PropRecord[] {
   // Сначала объединяем полные типы ветвей; обрезаем только итог для ответа.
@@ -622,10 +624,25 @@ function extractPropsFromType(
   const entries: { record: PropRecord; ownFile: boolean }[] = [];
 
   if (type.isUnion()) {
-    const variants = type.getUnionTypes().map((variant) =>
+    const branches = type.getUnionTypes();
+    // Optional в соседней ветви может совпасть с DOM-атрибутом по имени
+    // и типу. Сохраняем поле, если то же объявление обязательно в другой ветви.
+    const requiredDeclarations = onUnion
+      ? new Set(
+          branches
+            .flatMap((branch) => branch.getProperties())
+            .filter((prop) => !(prop.getFlags() & SymbolFlags.Optional))
+            .flatMap((prop) => prop.getDeclarations())
+            .filter(
+              (declaration) => !declaration.getSourceFile().isInNodeModules(),
+            ),
+        )
+      : requiredBranchDeclarations;
+    const variants = branches.map((variant) =>
       extractPropsFromType(variant, atLocationNode, defaultsMap, {
         truncate: false,
         onlyNames,
+        requiredBranchDeclarations: requiredDeclarations,
       }),
     );
     onUnion?.(variants);
@@ -664,7 +681,15 @@ function extractPropsFromType(
     const optional = Boolean(symbol.getFlags() & SymbolFlags.Optional);
     // Для обычного каталога убираем общий DOM API. При выборке по именам
     // проверяем запрошенные поля напрямую по публичному контракту.
-    if (!onlyNames && isNoiseProp(name, fullTypeText, !optional)) continue;
+    if (
+      !onlyNames &&
+      isNoiseProp(name, fullTypeText, !optional) &&
+      !symbol
+        .getDeclarations()
+        .some((declaration) => requiredBranchDeclarations?.has(declaration))
+    ) {
+      continue;
+    }
 
     if (propType) collectNamedTypeRefs(propType, new Set());
 

@@ -100,7 +100,7 @@ function main(): void {
     server,
     index,
     'get_documentation',
-    'Документация Storybook. Без name перечисляет общие руководства, в том числе по выбору карточки графика. Передайте название руководства или компонента. Для описания API компонента укажите section: api. Продолжение доступно по nextOffset.',
+    'Документация Storybook. Без name возвращает список общих руководств. Передайте в name название руководства или компонента. Для API компонента укажите section: api. Чтобы прочитать продолжение, передайте nextOffset в offset.',
     {
       name: z.string().optional(),
       section: z.enum(['docs', 'api']).optional(),
@@ -134,7 +134,7 @@ function main(): void {
     server,
     index,
     'get_component_props',
-    'Пропсы компонента (собственные и унаследованные). Для объединения propVariants показывает различающиеся поля по ветвям, documentation ведёт в API при наличии страницы. part — для compound-частей (например "Header" у DrawerDF).',
+    'Пропсы компонента, включая унаследованные от атомарного компонента @salutejs/sdds-finai. Если в ответе есть propVariants, в нём перечислены различающиеся поля вариантов. Для части составного компонента укажите part (например "Header" у DrawerDF).',
     { name: z.string(), part: z.string().optional() },
     getComponentProps,
   );

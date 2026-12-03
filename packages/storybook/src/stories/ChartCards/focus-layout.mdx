@@ -1,0 +1,126 @@
+import { Meta } from '@storybook/blocks';
+import * as FocusScreenStories from './FocusScreen.stories';
+
+<Meta of={FocusScreenStories} name="Docs" />
+
+# Компоновка аналитических шаблонов
+
+Сначала подберите карточку для каждого вопроса к данным. Ключевой итог можно показать в KPI, сравнение с целью — в столбцах, структуру итога — в кольце или полосах долей. Правила выбора и требования к данным описаны в руководстве [«Графики/Аналитические шаблоны/Docs»](?path=/docs/графики-аналитические-шаблоны-docs--docs).
+
+[Экран «В фокусе»](?path=/story/графики-аналитические-шаблоны-компоновка--focus) показывает, как уложить карточки в адаптивную сетку. Используйте `GridDND`, если он принят в продукте. У каждой записи в `items` есть стабильный `id` и размер слота `type`. Сетка размещает слоты, а приложение решает, какая карточка и какой набор данных соответствуют каждому `id`.
+
+| Слот GridDND | Ячейки | Размер в «В фокусе» |
+| ------------ | ------ | ------------------- |
+| `s`          | 1 × 1  | 250 × 250 px        |
+| `m`          | 2 × 1  | 510 × 250 px        |
+| `l`          | 2 × 2  | 510 × 510 px        |
+
+В «В фокусе» базовая ячейка равна 250 px, зазор — 10 px. Две KPI-карточки `xs` высотой 120 px с зазором 10 px занимают один слот `s`. Размер слота и размер карточки согласуйте с API шаблона.
+
+## Пример на три колонки
+
+Две KPI-карточки занимают одну колонку, столбцы — две соседние. При смене периода селект обновляет данные столбцов, а стрелка вызывает действие приложения. Сетка использует `isDraggable={false}` и `isResizable={false}`. На узком экране минимальный пример прокручивается по горизонтали. В истории «В фокусе» сетка дополнительно переключается между двумя, тремя и четырьмя колонками.
+
+```tsx
+import {
+  GridDND,
+  GridDNDClassNames,
+  KpiCard,
+  PeriodPlanCard,
+  type GridDNDItems,
+} from '@daisforge/ui';
+import { useState } from 'react';
+import styled from 'styled-components';
+
+const ScrollableGrid = styled.div`
+  overflow-x: auto;
+  margin: -4px;
+  padding: 4px;
+
+  .${GridDNDClassNames.gridItem} {
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+  }
+`;
+
+const items: GridDNDItems[] = [
+  { id: 'summary', type: 's' },
+  { id: 'periods', type: 'm' },
+];
+const periodOptions = [
+  { value: 'current', label: 'Эта неделя' },
+  { value: 'previous', label: 'Прошлая неделя' },
+];
+const report = [
+  { id: 'mon', label: 'Пн', current: 46, previous: 38 },
+  { id: 'tue', label: 'Вт', current: 58, previous: 51 },
+  { id: 'wed', label: 'Ср', current: 52, previous: 47 },
+];
+
+export function AnalyticsGrid({ onDetails }: { onDetails: () => void }) {
+  const [week, setWeek] = useState('current');
+  const source = week === 'previous' ? 'previous' : 'current';
+  const periods = report.map((day) => ({
+    id: day.id,
+    label: day.label,
+    actual: day[source],
+  }));
+  const total = periods.reduce((sum, day) => sum + day.actual, 0);
+
+  return (
+    <ScrollableGrid>
+      <GridDND
+        items={items}
+        containerStyle={{ width: 770 }}
+        breakpoints={{ lg: 0 }}
+        cols={{ lg: 3 }}
+        rowHeights={{ lg: 250 }}
+        margin={[10, 10]}
+        containerPadding={[0, 0]}
+        compactType={null}
+        smartCompact={false}
+        isDraggable={false}
+        isResizable={false}
+      >
+        {({ id }) =>
+          id === 'summary' ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <KpiCard
+                size="xs"
+                title="Итого за период"
+                value={total}
+                unit="шт."
+              />
+              <KpiCard
+                size="xs"
+                title="Среднее за день"
+                value={total / periods.length}
+                unit="шт."
+              />
+            </div>
+          ) : (
+            <PeriodPlanCard
+              size="m"
+              data={{
+                title: 'Показатель по дням',
+                unit: 'шт.',
+                targetPerPeriod: 50,
+                currentPeriodId: 'wed',
+                periods,
+              }}
+              headerSelect={{
+                label: 'Период',
+                value: week,
+                options: periodOptions,
+                onChange: setWeek,
+              }}
+              action={{ label: 'Подробнее', onClick: onDetails }}
+            />
+          )
+        }
+      </GridDND>
+    </ScrollableGrid>
+  );
+}
+```

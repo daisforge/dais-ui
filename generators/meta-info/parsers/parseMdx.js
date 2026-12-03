@@ -8,34 +8,21 @@
  */
 
 import { readFileSync } from 'fs';
-import { dirname, resolve } from 'path';
 
 import { getStrWithReplacedNewLineSymbols } from '../../helpers.js';
 
-export function parseMdx(filePath, typesMap, argTypesMapping) {
-  let content = readFileSync(filePath, 'utf8');
-  content = getStrWithReplacedNewLineSymbols(content);
-  const sources = new Map(
-    Array.from(
-      content.matchAll(
-        /^import (\w+) from ['"](\.\/[^'"]+\.tsx)\?raw['"];?\s*$/gm,
-      ),
-      ([, name, file]) => [name, resolve(dirname(filePath), file)],
-    ),
+function parseProse(prose, typesMap, argTypesMapping) {
+  let content = prose;
+  // Убираем импорты страницы MDX, включая многострочные.
+  content = content.replace(
+    /^import\s[\s\S]*?from\s+['"][^'"]+['"];?\s*$/gm,
+    '',
   );
-  // убираем import-строки (однострочные и многострочные)
-  // Импорты внутри примеров Markdown должны остаться в коде потребителя.
-  content = content
-    .split(/(^```[^\n]*\n[\s\S]*?^```[ \t]*$)/gm)
-    .map((part, i) =>
-      i % 2
-        ? part
-        : part.replace(/^import\s[\s\S]*?from\s+['"][^'"]+['"];?\s*$/gm, ''),
-    )
-    .join('');
-
   content = content.replace(/<Meta[\s\S]*?\/>/g, '');
-  content = content.replace(/<(?:Stories|Canvas|Controls)\b[^>]*\/>/g, '');
+  content = content.replace(
+    /^[ \t]*<(?:Stories|Canvas|Controls)(?=[\s/])[^>]*\/>/gm,
+    '',
+  );
   content = content.replace(/<Title>([\s\S]*?)<\/Title>/g, '# $1');
   content = content.replace(
     /<(?:IconGallery|IconItem|IconSvgSprite)[^>]*\/>/g,
@@ -49,7 +36,7 @@ export function parseMdx(filePath, typesMap, argTypesMapping) {
   // подставляем типы вместо TypeSourceViewer
   content = content.replace(
     /<TypeSourceViewer[\s\S]*?filePath=["']([^"']+)["'][\s\S]*?typeName=["']([^"']+)["'][\s\S]*?\/>/g,
-    (match, fp, tn) => {
+    (_match, fp, tn) => {
       const key = `${fp}$$$${tn}`;
       const typeSource = typesMap[key];
       if (typeSource) {
@@ -62,7 +49,7 @@ export function parseMdx(filePath, typesMap, argTypesMapping) {
   // обратный порядок атрибутов
   content = content.replace(
     /<TypeSourceViewer[\s\S]*?typeName=["']([^"']+)["'][\s\S]*?filePath=["']([^"']+)["'][\s\S]*?\/>/g,
-    (match, tn, fp) => {
+    (_match, tn, fp) => {
       const key = `${fp}$$$${tn}`;
       const typeSource = typesMap[key];
       if (typeSource) {
@@ -76,7 +63,7 @@ export function parseMdx(filePath, typesMap, argTypesMapping) {
   if (argTypesMapping) {
     content = content.replace(
       /<CustomArgTypes[\s\S]*?of=\{(\w+)\}[\s\S]*?\/>/g,
-      (match, compName) => {
+      (_match, compName) => {
         const mapping = argTypesMapping[compName];
         if (mapping) {
           const key = `${mapping.filePath}$$$${mapping.typeName}`;
@@ -91,24 +78,46 @@ export function parseMdx(filePath, typesMap, argTypesMapping) {
     );
   }
 
-  // убираем лишние пустые строки
-  content = content.replace(
-    /<Source\b[^>]*\bcode=\{(\w+)\}[^>]*\/>/g,
-    (tag, name) =>
-      sources.has(name)
-        ? [
-            '',
-            '```tsx',
-            readFileSync(sources.get(name), 'utf8').trim(),
-            '```',
-            '',
-          ].join('\n')
-        : tag,
-  );
-  content = content.replace(/\n{3,}/g, '\n\n');
-  content = content.trim();
+  return content.replace(/\n{3,}/g, '\n\n');
+}
 
-  return content;
+export function parseMdx(filePath, typesMap, argTypesMapping) {
+  const content = getStrWithReplacedNewLineSymbols(
+    readFileSync(filePath, 'utf8'),
+  );
+  const parts = [];
+  let start = 0;
+  let exampleStart = 0;
+  let fence = '';
+
+  // В примерах сохраняем исходный код вместе с импортами и JSX.
+  Array.from(content.matchAll(/^ {0,3}(`{3,}|~{3,})([^\n]*)$/gm)).forEach(
+    (match) => {
+      const [line, marker, info] = match;
+      if (!fence) {
+        parts.push(
+          parseProse(
+            content.slice(start, match.index),
+            typesMap,
+            argTypesMapping,
+          ),
+        );
+        exampleStart = match.index;
+        fence = marker;
+      } else if (marker.startsWith(fence) && info.trim() === '') {
+        start = match.index + line.length;
+        parts.push(content.slice(exampleStart, start));
+        fence = '';
+      }
+    },
+  );
+
+  parts.push(
+    fence
+      ? content.slice(exampleStart)
+      : parseProse(content.slice(start), typesMap, argTypesMapping),
+  );
+  return parts.join('').trim();
 }
 
 export function extractTitleFromMdx(filePath) {

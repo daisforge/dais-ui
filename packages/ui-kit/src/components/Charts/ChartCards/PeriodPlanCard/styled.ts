@@ -180,14 +180,19 @@ export const CompactSummary = styled.div`
   flex: none;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  column-gap: ${s.x4};
   min-height: calc(4 * var(--plasma-typo-text-xs-line-height) + 2px);
   margin-top: ${s.x3};
+
+  > ${OpenButton} {
+    grid-area: 1 / 2 / span 2;
+    place-self: end;
+    margin-inline-start: ${s.x4};
+  }
 `;
 
 export const CompactCaption = styled.div`
   display: flex;
-  grid-area: 2 / 1 / auto / -1;
+  grid-area: 2 / 1;
   flex-wrap: wrap;
   align-items: center;
   column-gap: ${s.x4};
