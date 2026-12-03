@@ -101,9 +101,14 @@ export const RenderCell = <
       return null;
     }
     const rowData = getDetailPanelRowData(row);
+    // renderRowDetail из конфигурации таблицы рендерится как компонент, чтобы
+    // в нём работали хуки. Правило считает созданием компонента любой вызов
+    // функции в рендере
+    // eslint-disable-next-line @eslint-react/static-components
     const RenderFunc = getDetailPanelRender(row);
 
     return (
+      // eslint-disable-next-line @eslint-react/static-components -- см. RenderFunc выше
       <RenderFunc
         {...{
           row: rowData,

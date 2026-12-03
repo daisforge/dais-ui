@@ -120,8 +120,8 @@ export const Sizes: Story = {
       >
         {sizes.map((size) => (
           <AutocompleteSearch
-            {...args}
             key={size}
+            {...args}
             size={size}
             placeholder={`Size: ${size}`}
             value={values[size]}

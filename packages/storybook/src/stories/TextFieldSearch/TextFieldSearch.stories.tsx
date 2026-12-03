@@ -102,8 +102,8 @@ export const Sizes: Story = {
       >
         {sizes.map((size) => (
           <TextFieldSearch
-            {...args}
             key={size}
+            {...args}
             size={size}
             placeholder={`Size: ${size}`}
             value={values[size]}

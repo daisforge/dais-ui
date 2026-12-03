@@ -351,6 +351,40 @@ describe('ApprovalCenter', () => {
   });
 
   describe('жизненный цикл', () => {
+    // React предупреждает о key один раз на компонент, поэтому тест идёт
+    // первым из тех, что рендерят кнопки шага
+    it('кнопки шага и этапов рендерятся без предупреждения о key', () => {
+      const consoleError = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
+      const buttons = [
+        { text: 'Добавить', contentLeft: null, onClick: vi.fn() },
+        { text: 'Удалить', contentLeft: null, onClick: vi.fn() },
+      ];
+
+      renderApprovalCenter({
+        tabs: { active: 'LIFE_CYCLE', available: ['LIFE_CYCLE'] },
+        lifeCycle: [
+          { ...draftStep, buttons },
+          {
+            ...draftStep,
+            title: 'Согласование',
+            stages: [{ status: 'WAIT', title: 'Юрист' }],
+            buttons,
+          },
+        ],
+      });
+
+      const missingKeyWarnings = consoleError.mock.calls.filter(([message]) =>
+        String(message).includes('unique "key"'),
+      );
+
+      expect(screen.getAllByRole('button', { name: 'Добавить' })).toHaveLength(
+        2,
+      );
+      expect(missingKeyWarnings).toHaveLength(0);
+    });
+
     it('вызывает onClick кнопки шага', () => {
       const onClick = vi.fn();
 

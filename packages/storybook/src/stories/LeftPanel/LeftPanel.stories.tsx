@@ -438,8 +438,8 @@ export const LeftPanelExample: Story = {
               {/* Основной список */}
               <Widget.Content>
                 <List>
-                  {contentItems.map((_, index) => (
-                    <FullWidthListItem>
+                  {contentItems.map((item, index) => (
+                    <FullWidthListItem key={item.value}>
                       <div
                         style={{
                           display: 'flex',

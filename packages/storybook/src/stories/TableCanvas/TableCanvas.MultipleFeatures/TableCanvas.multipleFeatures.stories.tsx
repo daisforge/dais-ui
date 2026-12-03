@@ -64,6 +64,43 @@ const SELECTION_MODE_OPTIONS: Array<{
   { label: 'disabled', value: 'disabled' },
 ];
 
+const RefreshFeatureIcon = () => (
+  <EmbedIconButton
+    size="m"
+    onClick={() => {
+      alert('Click on customFeatureRefresh in ControlBlock');
+    }}
+    style={{
+      width: '40px',
+      height: '40px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    }}
+  >
+    <IconRefresh size="s" />
+  </EmbedIconButton>
+);
+
+const StatusSelectFeatureIcon = () => (
+  <EmbedIconButton
+    size="m"
+    onClick={() => {
+      alert('Click on statusSelect in ControlBlock');
+    }}
+    title="custom feature status"
+    style={{
+      width: '40px',
+      height: '40px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    }}
+  >
+    <IconSb size="s" />
+  </EmbedIconButton>
+);
+
 export const MultipleFeatures: Story = {
   ...storySourceDoc({
     preCode,
@@ -418,23 +455,7 @@ export const MultipleFeatures: Story = {
                 },
                 {
                   value: 'customFeatureRefresh',
-                  CustomIconRender: () => (
-                    <EmbedIconButton
-                      size="m"
-                      onClick={() => {
-                        alert('Click on customFeatureRefresh in ControlBlock');
-                      }}
-                      style={{
-                        width: '40px',
-                        height: '40px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <IconRefresh size="s" />
-                    </EmbedIconButton>
-                  ),
+                  CustomIconRender: RefreshFeatureIcon,
                   details: {
                     type: 'button',
                     label: 'Обновить',
@@ -450,24 +471,7 @@ export const MultipleFeatures: Story = {
                 },
                 {
                   value: 'statusSelect',
-                  CustomIconRender: () => (
-                    <EmbedIconButton
-                      size="m"
-                      onClick={() => {
-                        alert('Click on statusSelect in ControlBlock');
-                      }}
-                      title="custom feature status"
-                      style={{
-                        width: '40px',
-                        height: '40px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <IconSb size="s" />
-                    </EmbedIconButton>
-                  ),
+                  CustomIconRender: StatusSelectFeatureIcon,
                   details: {
                     type: 'select',
                     label: 'Статус',

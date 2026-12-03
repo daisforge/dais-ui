@@ -138,6 +138,7 @@ const LifeCycle = (props: LifeCycleProps) => {
           <LifeCycleButtonsWrapper>
             {item.buttons.map((button) => (
               <LifeCycleStyledButton
+                key={button.text}
                 text={button.text}
                 contentLeft={button.contentLeft}
                 view="secondary"
@@ -158,6 +159,7 @@ const LifeCycle = (props: LifeCycleProps) => {
           <LifeCycleButtonsWrapper>
             {item.buttons.map((button) => (
               <LifeCycleStyledButton
+                key={button.text}
                 text={button.text}
                 contentLeft={button.contentLeft}
                 view="secondary"
