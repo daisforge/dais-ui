@@ -131,9 +131,9 @@ describe('KpiCard', () => {
         />,
       );
 
-      const bars = [
-        ...container.querySelectorAll('.recharts-bar-rectangle path'),
-      ];
+      const bars = Array.from(
+        container.querySelectorAll('.recharts-bar-rectangle path'),
+      );
       expect(bars).toHaveLength(2);
       for (const [index, bar] of bars.entries()) {
         const path = bar.getAttribute('d');
