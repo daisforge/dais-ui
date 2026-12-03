@@ -108,6 +108,7 @@ interface LayoutProps {
   action?: ChartCardAction;
   cardRadius?: number;
   accent?: ChartCardAccent;
+  cardGlow?: number;
   defaultAccent?: string;
   chart: ReactNode;
   num: string;
@@ -125,6 +126,7 @@ export function Layout({
   action,
   cardRadius,
   accent,
+  cardGlow,
   defaultAccent,
   chart,
   num,
@@ -137,6 +139,7 @@ export function Layout({
       $size={size}
       $radius={cardRadius}
       $accent={accent}
+      $glow={cardGlow}
       $defaultAccent={defaultAccent}
       $solid
       $hasPeriodSelect={headerSelect !== undefined}

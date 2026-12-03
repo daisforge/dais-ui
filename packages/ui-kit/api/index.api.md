@@ -2653,7 +2653,6 @@ export interface AreaAppearance {
     curve: 'smooth' | 'straight';
     // (undocumented)
     fill: number;
-    // (undocumented)
     glow: number;
     // (undocumented)
     stroke: number;
@@ -2668,6 +2667,7 @@ interface AreaCardOptions extends ChartCardLoadOptions {
     };
     // (undocumented)
     appearance?: Partial<AreaAppearance>;
+    cardGlow?: number;
     // (undocumented)
     cardRadius?: number;
     headerSelect?: ChartPeriodSelectProps;
@@ -2847,6 +2847,7 @@ type BaseAutocompliteSearchProps = {
 interface BaseCompositionCardProps extends ChartCardLoadOptions {
     accent?: ChartCardAccent;
     action?: ChartCardAction;
+    cardGlow?: number;
     cardRadius?: number;
     className?: string;
     data: CompositionCardData;
@@ -9077,6 +9078,7 @@ export interface KpiCardProps extends ChartCardLoadOptions {
     accent?: KpiAccent;
     better?: 'up' | 'down';
     buttonGlow?: number;
+    cardGlow?: number;
     cardRadius?: number;
     className?: string;
     compare?: KpiCompare;
@@ -11876,6 +11878,7 @@ export interface PeriodPlanCardProps extends ChartCardLoadOptions {
     accent?: ChartCardAccent;
     action?: PeriodPlanAction;
     appearance?: Partial<PeriodPlanAppearance>;
+    cardGlow?: number;
     cardRadius?: number;
     data: PeriodPlanData;
     headerSelect?: PeriodPlanHeaderSelect;
@@ -17001,6 +17004,18 @@ export { Tree }
 
 export { TreeItem }
 
+// @public (undocumented)
+export const TreemapCard: NamedExoticComponent<TreemapCardInputProps & RefAttributes<HTMLElement>>;
+
+// @public
+export type TreemapCardInputProps = ChartCardPropsWithLoadState<TreemapCardProps, 'data'>;
+
+// @public
+export interface TreemapCardProps extends Omit<BaseCompositionCardProps, 'size'> {
+    initialSelection?: 'first';
+    size?: 'm';
+}
+
 export { TreeProps }
 
 // @public
@@ -17048,6 +17063,7 @@ interface TrendCardOptions extends ChartCardLoadOptions {
     accent?: ChartCardAccent;
     action?: ChartCardAction;
     appearance?: TrendCardAppearance;
+    cardGlow?: number;
     cardRadius?: number;
     headerSelect?: ChartPeriodSelectProps;
     motion?: boolean;

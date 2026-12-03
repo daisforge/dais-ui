@@ -1,6 +1,7 @@
 import {
   chartCardAccentControl,
   chartCardControlNames,
+  chartCardGlowControl,
 } from '@df-storybook/utils/chartCardControls';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react';
@@ -45,6 +46,7 @@ type KpiStoryArgs = Pick<
   | 'size'
   | 'cardRadius'
   | 'glow'
+  | 'cardGlow'
   | 'buttonGlow'
   | 'pointGlow'
   | 'fill'
@@ -172,8 +174,9 @@ const meta: Meta<KpiStoryArgs & KpiCardProps> = {
     },
     accent: chartCardAccentControl,
     toneColor: { name: 'Акцент по результату', control: 'boolean' },
+    cardGlow: chartCardGlowControl,
     glow: {
-      name: 'Свечение карточки',
+      name: 'Свечение графика',
       control: { type: 'range', min: 0, max: 1, step: 0.05 },
     },
     buttonGlow: {
@@ -210,6 +213,7 @@ function getCardProps(
     cardRadius,
     width,
     glow,
+    cardGlow,
     buttonGlow,
     pointGlow,
     fill,
@@ -225,6 +229,7 @@ function getCardProps(
     cardRadius,
     width,
     glow,
+    cardGlow,
     buttonGlow,
     accent: accent ?? demo.accent,
     toneColor: toneColor ?? demo.toneColor,
@@ -432,6 +437,7 @@ const visualArgs = [
   'accent',
   'toneColor',
   'glow',
+  'cardGlow',
   'buttonGlow',
   'motion',
 ];
@@ -517,6 +523,7 @@ export const Progress: Story = {
 
 export const Playground: Story = {
   name: 'Песочница',
+  args: { cardGlow: 0.35 },
   ...cardStory([
     'variant',
     'dataset',

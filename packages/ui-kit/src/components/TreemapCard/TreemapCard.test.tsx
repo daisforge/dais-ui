@@ -1,0 +1,83 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+
+import { TreemapCard } from './TreemapCard';
+
+const data = {
+  title: 'Расходы',
+  unit: '₽',
+  period: 'за январь',
+  previousTotal: 80,
+  comparisonLabel: 'к декабрю',
+  items: [
+    { id: 'travel', name: 'Поездки', value: 10 },
+    { id: 'rent', name: 'Аренда', value: 40 },
+    { id: 'rent', name: 'Аренда', value: 20 },
+    { id: 'training', name: 'Обучение', value: 30 },
+    { id: 'other', name: 'Пропущенное значение', value: 0 },
+  ],
+};
+
+describe('TreemapCard', () => {
+  it('показывает итог, складывает одинаковые категории и группирует малые доли', () => {
+    render(<TreemapCard data={data} maxParts={2} digits={1} />);
+
+    expect(screen.getByText('Всего за январь')).toBeDefined();
+    expect(screen.getByText(/\+20.*к декабрю/)).toBeDefined();
+    expect(screen.getByRole('button', { name: /Аренда, 60,0%/ })).toBeDefined();
+    expect(screen.getByRole('button', { name: /Прочее, 40,0%/ })).toBeDefined();
+    expect(screen.queryByRole('button', { name: /Поездки/ })).toBeNull();
+    expect(screen.getByRole('article', { name: 'Расходы' })).toBeDefined();
+  });
+
+  it('возвращает закреплённую категорию после наведения и снимает закрепление', () => {
+    render(<TreemapCard data={data} initialSelection="first" />);
+
+    const rent = screen.getByRole('button', { name: /Аренда, 60%/ });
+    const training = screen.getByRole('button', { name: /Обучение, 30%/ });
+    expect(rent.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.mouseEnter(training);
+    expect(screen.getByText('30')).toBeDefined();
+    fireEvent.mouseLeave(training);
+    expect(screen.getByText('60')).toBeDefined();
+
+    fireEvent.click(rent);
+    expect(rent.getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByText('Всего за январь')).toBeDefined();
+  });
+
+  it('учитывает выбранный период и позволяет явно скрыть его в итоге', () => {
+    const headerSelect = {
+      label: 'Период данных',
+      value: 'feb',
+      options: [{ value: 'feb', label: 'за февраль' }],
+      onChange: vi.fn(),
+    };
+    const onClick = vi.fn();
+    const { rerender } = render(
+      <TreemapCard
+        data={data}
+        headerSelect={headerSelect}
+        action={{ label: 'Подробнее', onClick }}
+      />,
+    );
+
+    expect(screen.getByText('Всего за февраль')).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Подробнее' }));
+    expect(onClick).toHaveBeenCalledOnce();
+
+    rerender(
+      <TreemapCard
+        data={data}
+        headerSelect={headerSelect}
+        periodLabel="за I квартал"
+      />,
+    );
+    expect(screen.getByText('Всего за I квартал')).toBeDefined();
+
+    rerender(<TreemapCard data={{ ...data, items: [] }} periodLabel="" />);
+    expect(screen.getByRole('status').textContent).toBe('Нет данных');
+    expect(screen.getByText('Всего')).toBeDefined();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+});

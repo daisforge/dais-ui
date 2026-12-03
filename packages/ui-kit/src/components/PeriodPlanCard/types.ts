@@ -88,6 +88,8 @@ export interface PeriodPlanCardProps extends ChartCardLoadOptions {
   action?: PeriodPlanAction;
   /** Цвет кнопки действия и фонового свечения. По умолчанию кнопка использует цвет акцента темы, а свечение синее. */
   accent?: ChartCardAccent;
+  /** Интенсивность фонового свечения от 0 до 1. По умолчанию 0.35 с кнопкой действия и 0 без неё. */
+  cardGlow?: number;
   /** Скругление карточки в пикселях. По умолчанию 20. */
   cardRadius?: number;
   /** Настройки столбцов графика. */

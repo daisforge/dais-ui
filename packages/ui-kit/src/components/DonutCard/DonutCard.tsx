@@ -128,6 +128,7 @@ export const DonutCard: NamedExoticComponent<
       size = 's',
       cardRadius,
       accent,
+      cardGlow,
       loadState,
       onRetry,
     } = props;
@@ -137,6 +138,7 @@ export const DonutCard: NamedExoticComponent<
         size={size}
         cardRadius={cardRadius}
         accent={accent}
+        cardGlow={cardGlow}
         ring
         hasPeriod={Boolean(headerSelect || (periodLabel ?? data?.period))}
         loadState={loadState}
@@ -171,6 +173,7 @@ const ReadyDonutCard = forwardRef<HTMLElement, DonutCardProps>(
       layout,
       cardRadius,
       accent,
+      cardGlow,
       className,
     },
     ref,
@@ -357,6 +360,7 @@ const ReadyDonutCard = forwardRef<HTMLElement, DonutCardProps>(
         size={size}
         cardRadius={cardRadius}
         accent={accent}
+        cardGlow={cardGlow}
         title={title}
         period={periodLabel ?? data.period}
         headerSelect={headerSelect}

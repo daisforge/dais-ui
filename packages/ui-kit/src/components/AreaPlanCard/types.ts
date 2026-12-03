@@ -12,6 +12,7 @@ export interface AreaAppearance {
   curve: 'smooth' | 'straight';
   stroke: number;
   fill: number;
+  /** Интенсивность фонового свечения от 0 до 1. Уступает приоритет cardGlow. @default 0.35 */
   glow: number;
 }
 
@@ -35,6 +36,8 @@ export interface AreaCardOptions extends ChartCardLoadOptions {
   action?: { label: string; onClick: () => void };
   /** Цвет кнопки действия и фонового свечения. @default 'blue' */
   accent?: ChartCardAccent;
+  /** Интенсивность фонового свечения от 0 до 1. По умолчанию используется appearance.glow или 0.35. */
+  cardGlow?: number;
   cardRadius?: number;
   appearance?: Partial<AreaAppearance>;
   motion?: boolean;

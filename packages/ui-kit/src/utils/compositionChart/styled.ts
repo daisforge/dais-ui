@@ -14,6 +14,7 @@ import {
   textXS,
 } from '@ui-kit/tokens';
 import { ChartCardArrow } from '@ui-kit/utils/chartCardArrow';
+import { cardGlowPercent } from '@ui-kit/utils/chartCardState/cardGlow';
 import { chartPointerFocus } from '@ui-kit/utils/styles/chartPointerFocus';
 import styled, { css } from 'styled-components';
 
@@ -24,11 +25,13 @@ export const Card = styled.article<{
   $width: number;
   $radius?: number;
   $accent?: ChartCardAccent;
+  $glow?: number;
   $ring: boolean;
   $hasPeriodSelect: boolean;
 }>`
   ${chartPointerFocus}
   --composition-accent: ${({ $accent = 'blue' }) => chartCardAccents[$accent]};
+  --chart-card-glow: ${({ $glow }) => cardGlowPercent($glow)}%;
   box-sizing: border-box;
   position: relative;
   width: ${({ $width }) => $width}px;
@@ -42,7 +45,7 @@ export const Card = styled.article<{
       120% 90% at 100% 100%,
       color-mix(
           in ${({ $ring }) => ($ring ? 'oklab' : 'oklch')},
-          var(--composition-accent) 9%,
+          var(--composition-accent) var(--chart-card-glow),
           transparent
         )
         0%,

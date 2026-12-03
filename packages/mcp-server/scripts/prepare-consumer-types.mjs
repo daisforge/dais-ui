@@ -46,6 +46,7 @@ const examplesToCheck = [
   'KpiCard',
   'PeriodPlanCard',
   'ShareBarsCard',
+  'TreemapCard',
   'TrendCard',
 ];
 const usageExamples = examplesToCheck.map((name) => {

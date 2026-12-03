@@ -4,17 +4,10 @@ import {
   visiblePartCount,
   visibleParts,
 } from '@ui-kit/utils/compositionChart/model';
+import { Columns, Totals } from '@ui-kit/utils/compositionChart/summaryStyled';
 import styled from 'styled-components';
 
-import {
-  Body,
-  ChartColumn,
-  Columns,
-  Dots,
-  rowHeight,
-  Strip,
-  Totals,
-} from './styled';
+import { Body, ChartColumn, Dots, rowHeight, Strip } from './styled';
 import type { ShareBarsCardProps } from './types';
 
 const Row = styled.div`

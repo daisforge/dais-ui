@@ -122,12 +122,14 @@ function Details({
 /** Карточка показателя со столбчатым графиком факта и линией плана. */
 export function PeriodPlanCard(props: PeriodPlanCardInputProps) {
   if (isChartCardPending(props)) {
-    const { action, size, cardRadius, accent, loadState, onRetry } = props;
+    const { action, size, cardRadius, accent, cardGlow, loadState, onRetry } =
+      props;
     return (
       <Styled.Card
         $size={size}
         $radius={cardRadius}
         $accent={accent}
+        $glow={cardGlow}
         $hasAction={Boolean(action)}
       >
         <ChartCardState loadState={loadState} onRetry={onRetry}>
@@ -148,6 +150,7 @@ function ReadyPeriodPlanCard({
   action,
   cardRadius,
   accent,
+  cardGlow,
   appearance: {
     bandFill = initialPeriodPlanAppearance.bandFill,
     radius = initialPeriodPlanAppearance.radius,
@@ -320,6 +323,7 @@ function ReadyPeriodPlanCard({
       $size={size}
       $radius={cardRadius}
       $accent={accent}
+      $glow={cardGlow}
       $hasAction={Boolean(action)}
       aria-label={title}
     >

@@ -15,6 +15,7 @@ import {
   textSecondary,
   textXS,
 } from '@ui-kit/tokens';
+import { cardGlowPercent } from '@ui-kit/utils/chartCardState/cardGlow';
 import styled, { css } from 'styled-components';
 
 import type { PeriodPlanSize } from './types';
@@ -35,9 +36,12 @@ export const Card = styled.article<{
   $size: PeriodPlanSize;
   $radius?: number;
   $accent?: ChartCardAccent;
+  $glow?: number;
   $hasAction: boolean;
 }>`
   --period-plan-accent: ${({ $accent = 'blue' }) => chartCardAccents[$accent]};
+  --chart-card-glow: ${({ $glow, $hasAction }) =>
+    cardGlowPercent($glow ?? ($hasAction ? undefined : 0))}%;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -50,12 +54,16 @@ export const Card = styled.article<{
   color: ${textPrimary};
   font-variant-numeric: tabular-nums;
 
-  ${({ $hasAction }) =>
-    $hasAction &&
+  ${({ $glow, $hasAction }) =>
+    ($glow !== undefined || $hasAction) &&
     css`
       background-image: radial-gradient(
         120% 90% at 100% 100%,
-        color-mix(in oklch, var(--period-plan-accent) 9%, transparent),
+        color-mix(
+          in oklch,
+          var(--period-plan-accent) var(--chart-card-glow),
+          transparent
+        ),
         transparent 62%
       );
     `}

@@ -30,6 +30,13 @@ import {
   CompositionArrow,
   PartDot,
 } from '@ui-kit/utils/compositionChart/styled';
+import {
+  Caption,
+  Columns,
+  Note,
+  Totals,
+  Value,
+} from '@ui-kit/utils/compositionChart/summaryStyled';
 import { useCompositionSelection } from '@ui-kit/utils/compositionChart/useCompositionSelection';
 import {
   forwardRef,
@@ -41,19 +48,7 @@ import {
 import { cls } from './classNames';
 import { ShareBarsCardSkeleton } from './ShareBarsCardSkeleton';
 import { ShareList, ShareStrip } from './ShareBarsPlots';
-import {
-  ActiveNote,
-  Body,
-  Caption,
-  ChartColumn,
-  Columns,
-  Dot,
-  Dots,
-  Name,
-  Note,
-  Totals,
-  Value,
-} from './styled';
+import { ActiveNote, Body, ChartColumn, Dot, Dots, Name } from './styled';
 import type { ShareBarsCardInputProps, ShareBarsCardProps } from './types';
 
 const palette = [
@@ -78,6 +73,7 @@ export const ShareBarsCard: NamedExoticComponent<
       size = 's',
       cardRadius,
       accent,
+      cardGlow,
       loadState,
       onRetry,
     } = props;
@@ -87,6 +83,7 @@ export const ShareBarsCard: NamedExoticComponent<
         size={size}
         cardRadius={cardRadius}
         accent={accent}
+        cardGlow={cardGlow}
         hasPeriod={Boolean(headerSelect || (periodLabel ?? data?.period))}
         loadState={loadState}
         onRetry={onRetry}
@@ -119,6 +116,7 @@ const ReadyShareBarsCard = forwardRef<HTMLElement, ShareBarsCardProps>(
       initialSelection,
       cardRadius,
       accent,
+      cardGlow,
       className,
     },
     ref,
@@ -154,6 +152,7 @@ const ReadyShareBarsCard = forwardRef<HTMLElement, ShareBarsCardProps>(
         size={size}
         cardRadius={cardRadius}
         accent={accent}
+        cardGlow={cardGlow}
         title={title}
         period={periodLabel ?? data.period}
         headerSelect={headerSelect}

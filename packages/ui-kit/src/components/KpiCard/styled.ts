@@ -27,6 +27,7 @@ export const Card = styled.article<{
   $glow: number;
 }>`
   ${chartPointerFocus}
+  --chart-card-glow: ${({ $glow }) => $glow}%;
   ${css(bodyM)}
   box-sizing: border-box;
   display: flex;
@@ -38,7 +39,11 @@ export const Card = styled.article<{
   background-color: ${surfaceTransparentCard};
   background-image: radial-gradient(
     120% 90% at 100% 100%,
-    ${({ $color, $glow }) => colorMix($color, $glow * 26)},
+    color-mix(
+      in oklch,
+      ${({ $color }) => $color} var(--chart-card-glow),
+      transparent
+    ),
     transparent 62%
   );
   color: ${textPrimary};

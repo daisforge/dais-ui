@@ -40,6 +40,7 @@ export function BaselineChangeCard({
   action,
   cardRadius,
   accent,
+  cardGlow,
   currentMonth,
   appearance,
   motion,
@@ -102,6 +103,7 @@ export function BaselineChangeCard({
       action={action}
       cardRadius={cardRadius}
       accent={accent}
+      cardGlow={cardGlow}
       period={periodLabel ?? year}
       title={title}
       short={shortTitle}

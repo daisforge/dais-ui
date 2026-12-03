@@ -10,6 +10,7 @@ import {
   textTertiary,
   textWarning,
 } from '@ui-kit/tokens';
+import { cardGlowPercent } from '@ui-kit/utils/chartCardState/cardGlow';
 import {
   ChartCardState,
   isChartCardPending,
@@ -148,6 +149,8 @@ export const KpiCard: NamedExoticComponent<
       cardRadius,
       width = defaultWidth,
       title,
+      accent = 'blue',
+      cardGlow,
       loadState,
       onRetry,
     } = props;
@@ -160,8 +163,8 @@ export const KpiCard: NamedExoticComponent<
         $hasPeriodSelect={false}
         $width={width}
         $radius={cardRadius}
-        $color={accents.gray}
-        $glow={0}
+        $color={accents[cardGlow === undefined ? 'gray' : accent]}
+        $glow={cardGlow === undefined ? 0 : cardGlowPercent(cardGlow)}
         ref={ref}
       >
         <ChartCardState
@@ -201,6 +204,7 @@ const ReadyKpiCard = forwardRef<HTMLElement, KpiCardProps>(
       periodLabel,
       headerSelect,
       glow = 0.35,
+      cardGlow,
       buttonGlow = 0.6,
       pointGlow = 0.15,
       fill = 0.15,
@@ -307,6 +311,7 @@ const ReadyKpiCard = forwardRef<HTMLElement, KpiCardProps>(
       </Open>
     );
 
+    const legacyCardGlow = actual == null ? 0 : Math.round(glow * 26);
     const cardProps = {
       className,
       $compact: compact,
@@ -314,7 +319,8 @@ const ReadyKpiCard = forwardRef<HTMLElement, KpiCardProps>(
       $width: width,
       $radius: cardRadius,
       $color: color,
-      $glow: actual == null ? 0 : glow,
+      $glow:
+        cardGlow === undefined ? legacyCardGlow : cardGlowPercent(cardGlow),
       ref,
     };
     const progressProps = {

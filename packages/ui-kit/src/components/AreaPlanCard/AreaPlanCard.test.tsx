@@ -77,12 +77,12 @@ it('использует синий акцент по умолчанию и со
   const { rerender } = render(<AreaPlanCard {...props} />);
 
   expectAccent(dataBlue);
-  expect(style().getPropertyValue('--area-glow')).toBe('9%');
+  expect(style().getPropertyValue('--chart-card-glow')).toBe('9%');
 
   const appearance = { glow: 0.5 };
   rerender(<AreaPlanCard {...props} accent="orchid" appearance={appearance} />);
   expectAccent(onLightDataOrchid);
-  expect(style().getPropertyValue('--area-glow')).toBe('13%');
+  expect(style().getPropertyValue('--chart-card-glow')).toBe('13%');
 
   for (const loadState of ['loading', 'error'] as const) {
     rerender(
@@ -94,7 +94,7 @@ it('использует синий акцент по умолчанию и со
       />,
     );
     expectAccent(onLightDataOrchid);
-    expect(style().getPropertyValue('--area-glow')).toBe('13%');
+    expect(style().getPropertyValue('--chart-card-glow')).toBe('13%');
   }
 });
 

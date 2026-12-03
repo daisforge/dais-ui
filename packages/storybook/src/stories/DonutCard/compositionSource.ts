@@ -9,7 +9,7 @@ import {
 } from './compositionData';
 import type { CompositionExample } from './CompositionShowcase';
 
-type CompositionCardName = 'DonutCard' | 'ShareBarsCard';
+type CompositionCardName = 'DonutCard' | 'ShareBarsCard' | 'TreemapCard';
 
 function dataSource({ items, ...data }: CompositionCardData, indent = '') {
   const fields = Object.entries(data).map(

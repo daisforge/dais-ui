@@ -15,6 +15,7 @@ import {
   textSecondary,
 } from '@ui-kit/tokens';
 import { ChartCardArrow } from '@ui-kit/utils/chartCardArrow';
+import { cardGlowPercent } from '@ui-kit/utils/chartCardState/cardGlow';
 import { chartPointerFocus } from '@ui-kit/utils/styles/chartPointerFocus';
 import styled, { css } from 'styled-components';
 
@@ -24,12 +25,14 @@ export const Card = styled.article<{
   $size: TrendCardSize;
   $radius?: number;
   $accent?: ChartCardAccent;
+  $glow?: number;
   $defaultAccent?: string;
   $solid?: boolean;
   $hasPeriodSelect?: boolean;
 }>`
   --trend-accent: ${({ $accent, $defaultAccent = dataBlue }) =>
     $accent === undefined ? $defaultAccent : chartCardAccents[$accent]};
+  --chart-card-glow: ${({ $glow }) => cardGlowPercent($glow)}%;
   box-sizing: border-box;
   display: flex;
   flex: none;
@@ -41,7 +44,12 @@ export const Card = styled.article<{
   border-radius: ${({ $radius }) => ($radius == null ? br.l : `${$radius}px`)};
   background: radial-gradient(
       120% 90% at 100% 100%,
-      color-mix(in oklab, var(--trend-accent) 9%, transparent) 0%,
+      color-mix(
+          in oklab,
+          var(--trend-accent) var(--chart-card-glow),
+          transparent
+        )
+        0%,
       transparent 62%
     ),
     ${({ $solid }) =>

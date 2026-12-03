@@ -20,6 +20,7 @@ export function TrendCard(props: TrendCardInputProps) {
       variant = 'pair',
       cardRadius,
       accent,
+      cardGlow,
       loadState,
       onRetry,
     } = props;
@@ -29,6 +30,7 @@ export function TrendCard(props: TrendCardInputProps) {
         $size={size}
         $radius={cardRadius}
         $accent={accent}
+        $glow={cardGlow}
         $solid={variant !== 'pair'}
         data-slot={size}
       >

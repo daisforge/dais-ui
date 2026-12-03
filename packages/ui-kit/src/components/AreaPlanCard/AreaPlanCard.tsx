@@ -4,6 +4,7 @@ import { s } from '@ui-kit/constants';
 import { IconArrowRight } from '@ui-kit/icons';
 import { ChartPeriodSelect } from '@ui-kit/shared/ui/ChartPeriodSelect';
 import { dataBlue, dataGreen, dataRed, textPrimary } from '@ui-kit/tokens';
+import { cardGlowPercent } from '@ui-kit/utils/chartCardState/cardGlow';
 import {
   CardSkeletonBlock,
   CardSkeletonHeading,
@@ -59,6 +60,7 @@ function AreaCard<Period extends AreaPeriod>({
   headerSelect,
   cardRadius,
   accent,
+  cardGlow,
   appearance,
   motion = true,
   title,
@@ -113,7 +115,11 @@ function AreaCard<Period extends AreaPeriod>({
       data-slot={size}
       $radius={cardRadius}
       $accent={accent}
-      $glow={glow}
+      $glow={
+        cardGlow === undefined
+          ? Math.round(glow * 26)
+          : cardGlowPercent(cardGlow)
+      }
       $hasPeriodSelect={Boolean(headerSelect)}
     >
       <header className="av-card-head">
@@ -388,6 +394,7 @@ export function AreaPlanCard(props: AreaPlanCardInputProps) {
       size,
       cardRadius,
       accent,
+      cardGlow,
       appearance,
       headerSelect,
       periodLabel,
@@ -400,7 +407,11 @@ export function AreaPlanCard(props: AreaPlanCardInputProps) {
         data-slot={size}
         $radius={cardRadius}
         $accent={accent}
-        $glow={appearance?.glow ?? defaultAreaAppearance.glow}
+        $glow={
+          cardGlow === undefined
+            ? Math.round((appearance?.glow ?? defaultAreaAppearance.glow) * 26)
+            : cardGlowPercent(cardGlow)
+        }
         $hasPeriodSelect={false}
       >
         <ChartCardState loadState={loadState} onRetry={onRetry}>

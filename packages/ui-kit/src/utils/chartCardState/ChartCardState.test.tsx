@@ -15,12 +15,18 @@ import {
   ShareBarsCard,
   type ShareBarsCardProps,
 } from '@ui-kit/components/ShareBarsCard';
+import { TreemapCard } from '@ui-kit/components/TreemapCard';
 import {
   TrendCard,
   type TrendCardInputProps,
   type TrendForecastData,
 } from '@ui-kit/components/TrendCard';
-import { type ComponentRef, type ComponentType, createRef } from 'react';
+import {
+  cloneElement,
+  type ComponentRef,
+  type ComponentType,
+  createRef,
+} from 'react';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import type { ChartCardLoadState } from './types';
@@ -28,6 +34,7 @@ import type { ChartCardLoadState } from './types';
 type PendingProps = {
   loadState: 'loading' | 'error';
   onRetry?: () => void;
+  cardGlow?: number;
 };
 
 const title = 'Выручка';
@@ -106,6 +113,15 @@ const cases = [
     ready: <ShareBarsCard data={compositionData} size="m" cardRadius={12} />,
   },
   {
+    name: 'TreemapCard',
+    width: 510,
+    height: 250,
+    pending: (props: PendingProps) => (
+      <TreemapCard {...props} cardRadius={12} />
+    ),
+    ready: <TreemapCard data={compositionData} cardRadius={12} />,
+  },
+  {
     name: 'KpiCard XS',
     width: 220,
     height: 120,
@@ -132,6 +148,30 @@ function expectFrame(width: number, height: number) {
 }
 
 describe('Состояния аналитических карточек', () => {
+  it.each(cases)(
+    '$name регулирует интенсивность фона во всех состояниях',
+    ({ name, pending, ready }) => {
+      const glow = () =>
+        getComputedStyle(screen.getByRole('article')).getPropertyValue(
+          '--chart-card-glow',
+        );
+      const { rerender } = render(ready);
+      expect(glow()).toBe(
+        name === 'KpiCard XS' || name === 'PeriodPlanCard' ? '0%' : '9%',
+      );
+
+      rerender(cloneElement(ready, { cardGlow: 1 }));
+      expect(glow()).toBe('26%');
+      rerender(cloneElement(ready, { cardGlow: 0 }));
+      expect(glow()).toBe('0%');
+
+      rerender(pending({ loadState: 'loading', cardGlow: 0 }));
+      expect(glow()).toBe('0%');
+      rerender(pending({ loadState: 'error', cardGlow: 0.5 }));
+      expect(glow()).toBe('13%');
+    },
+  );
+
   it.each(cases)(
     '$name принимает загрузку и ошибку без данных и сохраняет габариты',
     ({ width, height, pending, ready }) => {

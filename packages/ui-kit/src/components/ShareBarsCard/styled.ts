@@ -1,6 +1,7 @@
 import { br, s } from '@ui-kit/constants';
 import { textAccent, textPrimary, textSecondary, textXS } from '@ui-kit/tokens';
 import { ellipsis, partButton } from '@ui-kit/utils/compositionChart/styled';
+import { wideCompositionPlotWidth } from '@ui-kit/utils/compositionChart/summaryStyled';
 import { Rectangle } from 'recharts';
 import styled from 'styled-components';
 
@@ -8,52 +9,6 @@ export const Body = styled.div`
   display: flex;
   flex-direction: column;
   height: 100%;
-`;
-
-export const Columns = styled.div`
-  display: flex;
-  height: 100%;
-  gap: ${s.x12};
-`;
-
-export const Totals = styled.div`
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: ${s.x1};
-`;
-
-export const Caption = styled.span`
-  color: ${textSecondary};
-  font-size: 14px;
-  line-height: 18px;
-`;
-
-export const Value = styled.div<{ $wide: boolean; $percent: boolean }>`
-  ${ellipsis}
-  display: block;
-  flex-shrink: 0;
-  font-weight: 400;
-  font-size: ${({ $wide }) => ($wide ? 40 : 32)}px;
-  line-height: ${({ $wide }) => ($wide ? 46 : 38)}px;
-  letter-spacing: -0.02em;
-
-  small {
-    margin-left: ${({ $percent }) => ($percent ? 0 : '5px')};
-    font-size: 14px;
-    letter-spacing: normal;
-    color: ${textSecondary};
-  }
-`;
-
-export const Note = styled.span`
-  ${textXS}
-  flex-shrink: 0;
-  letter-spacing: normal;
-  color: ${textSecondary};
-  overflow: hidden;
-  text-overflow: ellipsis;
 `;
 
 export const ActiveNote = styled.span`
@@ -112,14 +67,13 @@ export const Name = styled.span`
   ${ellipsis}
 `;
 
-export const rowsWidth = 298;
 export const columnNameWidth = 104;
 export const amountWidth = 34;
 export const rowHeight = 28;
 
 export const ChartColumn = styled.div`
   display: flex;
-  flex: 0 0 ${rowsWidth}px;
+  flex: 0 0 ${wideCompositionPlotWidth}px;
   flex-direction: column;
   justify-content: center;
 `;

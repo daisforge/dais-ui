@@ -1,4 +1,7 @@
-import { chartCardAccentControl } from '@df-storybook/utils/chartCardControls';
+import {
+  chartCardAccentControl,
+  chartCardGlowControl,
+} from '@df-storybook/utils/chartCardControls';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 // eslint-disable-next-line import/no-extraneous-dependencies -- API превью входит в Storybook 8.
 import { useArgs } from '@storybook/preview-api';
@@ -48,13 +51,14 @@ function PeriodPlanExample({
   onSelectionChange,
   cardRadius,
   accent,
+  cardGlow,
   appearance,
   tooltip,
   showAction = true,
   showRangeSelect = true,
 }: Pick<
   PeriodPlanCardProps,
-  'cardRadius' | 'accent' | 'appearance' | 'tooltip'
+  'cardRadius' | 'accent' | 'cardGlow' | 'appearance' | 'tooltip'
 > & {
   scenario?: Scenario;
   size?: PeriodPlanSize;
@@ -82,6 +86,7 @@ function PeriodPlanExample({
       size={size}
       cardRadius={cardRadius}
       accent={accent}
+      cardGlow={cardGlow}
       appearance={appearance}
       tooltip={tooltip}
       selectedPeriodId={selectedPeriodId}
@@ -211,6 +216,7 @@ const defaultArgs: PlaygroundArgs = {
   size: 'm',
   ...defaultPeriods,
   cardRadius: 20,
+  cardGlow: 0.35,
   showAction: true,
   showRangeSelect: true,
   showDataTooltip: true,
@@ -253,7 +259,14 @@ function exampleSource(
     includePreamble?: boolean;
   } = {},
 ) {
-  const { rangeValue, cardRadius, accent, showAction, showRangeSelect } = args;
+  const {
+    rangeValue,
+    cardRadius,
+    accent,
+    cardGlow,
+    showAction,
+    showRangeSelect,
+  } = args;
   const scenario = getScenario(rangeValue);
   const availableRanges = rangesByScenario[scenario];
   const range =
@@ -274,6 +287,11 @@ function exampleSource(
       ? `
       accent=${JSON.stringify(accent)}`
       : ''
+  }${
+    cardGlow === undefined
+      ? ''
+      : `
+      cardGlow={${cardGlow}}`
   }
       appearance={${JSON.stringify(getAppearance(args))}}
       tooltip={${JSON.stringify(getTooltip(args))}}
@@ -386,6 +404,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       control: { type: 'range', min: 8, max: 28, step: 1 },
     },
     accent: chartCardAccentControl,
+    cardGlow: chartCardGlowControl,
     bandFill: {
       name: 'Ширина столбцов, %',
       control: { type: 'range', min: 30, max: 90, step: 2 },
@@ -417,6 +436,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       rangeValue,
       cardRadius,
       accent,
+      cardGlow,
       size,
       showAction,
       showRangeSelect,
@@ -436,6 +456,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
         }
         cardRadius={cardRadius}
         accent={accent}
+        cardGlow={cardGlow}
         appearance={getAppearance(args)}
         tooltip={getTooltip(args)}
         showAction={showAction}

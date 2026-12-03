@@ -28,13 +28,20 @@ interface CompositionCardFrameProps {
   headerSelect?: ChartPeriodSelectProps;
   cardRadius?: number;
   accent?: ChartCardAccent;
+  cardGlow?: number;
   ring?: boolean;
 }
 
 type CompositionCardStateFrameProps = ChartCardPendingState &
   Pick<
     CompositionCardFrameProps,
-    'accent' | 'cardRadius' | 'children' | 'className' | 'ring' | 'size'
+    | 'accent'
+    | 'cardGlow'
+    | 'cardRadius'
+    | 'children'
+    | 'className'
+    | 'ring'
+    | 'size'
   > & {
     onRetry?: () => void;
     hasPeriod?: boolean;
@@ -51,6 +58,7 @@ export const CompositionCardStateFrame = forwardRef<
       size,
       cardRadius,
       accent,
+      cardGlow,
       ring = false,
       hasPeriod,
       loadState,
@@ -64,6 +72,7 @@ export const CompositionCardStateFrame = forwardRef<
       $width={compositionWidths[size]}
       $radius={cardRadius}
       $accent={accent}
+      $glow={cardGlow}
       $ring={ring}
       $hasPeriodSelect={false}
     >
@@ -91,6 +100,7 @@ export const CompositionCardFrame = forwardRef<
       headerSelect,
       cardRadius,
       accent,
+      cardGlow,
       ring = false,
     },
     ref,
@@ -104,6 +114,7 @@ export const CompositionCardFrame = forwardRef<
         $width={compositionWidths[size]}
         $radius={cardRadius}
         $accent={accent}
+        $glow={cardGlow}
         $ring={ring}
         $hasPeriodSelect={headerSelect !== undefined}
       >

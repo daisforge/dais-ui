@@ -58,6 +58,8 @@ import * as KpiCardStories from './KpiCard.stories';
 
 <Canvas of={KpiCardStories.Variants} />
 
+Интенсивность фонового свечения задаёт `cardGlow` от 0 до 1. Если его опустить, для фона используется `glow`. Параметры `buttonGlow` и `pointGlow` управляют отдельными эффектами.
+
 ## Загрузка и ошибка
 
 Передайте `loadState="loading"` на время запроса и `loadState="error"`, если запрос завершился ошибкой. В этих состояниях `value` и `title` можно опустить. После успешного ответа передайте данные и верните `loadState="ready"` или опустите `loadState`.

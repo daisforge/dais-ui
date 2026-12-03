@@ -38,7 +38,7 @@ test('выбор аналитического шаблона доступен о
   }
   assert.match(content, /selectedPeriodId/);
 
-  const storybookUrl = index.guides.pages[name].storybookUrl;
+  const { storybookUrl } = index.guides.pages[name];
   const paths = Array.from(content.matchAll(/\]\(([^)]+)\)/g), ([, href]) => {
     const path = new URL(href, storybookUrl).searchParams.get('path') ?? '';
     assert.match(
@@ -54,6 +54,7 @@ test('выбор аналитического шаблона доступен о
     'AreaPlanCard',
     'DonutCard',
     'ShareBarsCard',
+    'TreemapCard',
     'KpiCard',
   ]) {
     const suffix = `-${component.toLowerCase()}--docs`;

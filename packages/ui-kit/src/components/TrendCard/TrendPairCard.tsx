@@ -90,6 +90,7 @@ export function TrendPairCard({
   action,
   cardRadius,
   accent,
+  cardGlow,
   appearance,
   motion,
 }: TrendPairCardProps) {
@@ -140,6 +141,7 @@ export function TrendPairCard({
       $size={size}
       $radius={cardRadius}
       $accent={accent}
+      $glow={cardGlow}
       $hasPeriodSelect={headerSelect !== undefined}
       data-slot={size}
       aria-label={data.title}

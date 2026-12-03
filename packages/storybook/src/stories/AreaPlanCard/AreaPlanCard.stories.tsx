@@ -1,4 +1,7 @@
-import { chartCardAccentControl } from '@df-storybook/utils/chartCardControls';
+import {
+  chartCardAccentControl,
+  chartCardGlowControl,
+} from '@df-storybook/utils/chartCardControls';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, userEvent, within } from '@storybook/test';
@@ -42,11 +45,12 @@ const variants = ['pace', 'gap'] as const;
 const months = Array.from({ length: 12 }, (_, index) => index + 1);
 const monthFormat = new Intl.DateTimeFormat('ru', { month: 'long' });
 
-type PlaygroundArgs = AreaAppearance & {
+type PlaygroundArgs = Omit<AreaAppearance, 'glow'> & {
   scenario: AreaScenario;
   variant: AreaPlanCardProps['variant'];
   size: AreaSize;
   accent?: AreaPlanCardProps['accent'];
+  cardGlow?: number;
   currentMonth: 'dataset' | number;
   cardRadius: number;
   wholeDeviation: boolean;
@@ -64,7 +68,7 @@ const defaultArgs: PlaygroundArgs = {
   curve: 'smooth',
   stroke: 2,
   fill: 0.5,
-  glow: 0.35,
+  cardGlow: 0.35,
   wholeDeviation: true,
   motion: true,
   showAction: true,
@@ -81,7 +85,7 @@ function getCardProps({
   curve,
   stroke,
   fill,
-  glow,
+  cardGlow,
   wholeDeviation,
   motion,
 }: PlaygroundArgs): AreaPlanCardProps {
@@ -93,7 +97,8 @@ function getCardProps({
     size,
     accent,
     cardRadius,
-    appearance: { curve, stroke, fill, glow },
+    cardGlow,
+    appearance: { curve, stroke, fill },
     motion,
   };
   return variant === 'pace'
@@ -331,10 +336,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       name: 'Непрозрачность области',
       control: { type: 'range', min: 0, max: 1, step: 0.05 },
     },
-    glow: {
-      name: 'Свечение карточки',
-      control: { type: 'range', min: 0, max: 1, step: 0.05 },
-    },
+    cardGlow: chartCardGlowControl,
     motion: { name: 'Анимация', control: 'boolean' },
     wholeDeviation: {
       name: 'Округлять отклонение до целого',

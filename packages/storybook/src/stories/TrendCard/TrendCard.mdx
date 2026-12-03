@@ -60,6 +60,8 @@ import * as TrendCardStories from './TrendCard.stories';
 
 <Canvas of={TrendCardStories.Variants} />
 
+`cardGlow` задаёт интенсивность фонового свечения от 0 до 1. Свечение точки регулируется через `appearance.glow`.
+
 ## Загрузка и ошибка
 
 Передайте `loadState="loading"` на время запроса и `loadState="error"`, если запрос завершился ошибкой. В этих состояниях можно опустить `data` и `variant`, если они пока неизвестны. Без `variant` заполнители соответствуют компоновке `pair`. После успешного ответа передайте данные и вариант и верните `loadState="ready"` или опустите `loadState`.

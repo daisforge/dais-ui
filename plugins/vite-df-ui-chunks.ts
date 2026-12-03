@@ -172,12 +172,17 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
     chunkName: 'PeriodPlanCard',
     modulePaths: ['packages/ui-kit/src/components/PeriodPlanCard/'],
   },
-  ...['AreaPlanCard', 'DonutCard', 'KpiCard', 'ShareBarsCard', 'TrendCard'].map(
-    (chunkName) => ({
-      chunkName,
-      modulePaths: [`packages/ui-kit/src/components/${chunkName}/`],
-    }),
-  ),
+  ...[
+    'AreaPlanCard',
+    'DonutCard',
+    'KpiCard',
+    'ShareBarsCard',
+    'TreemapCard',
+    'TrendCard',
+  ].map((chunkName) => ({
+    chunkName,
+    modulePaths: [`packages/ui-kit/src/components/${chunkName}/`],
+  })),
   {
     chunkName: 'chartCardState',
     modulePaths: ['packages/ui-kit/src/utils/chartCardState/'],
@@ -447,6 +452,7 @@ export const RESTRICTED_IMPORTS: readonly RestrictedImport[] = [
       'components/TrendCard/',
       'components/DonutCard/',
       'components/ShareBarsCard/',
+      'components/TreemapCard/',
       'components/KpiCard/',
     ],
     reason: 'движок визуализации графиков и аналитических карточек',

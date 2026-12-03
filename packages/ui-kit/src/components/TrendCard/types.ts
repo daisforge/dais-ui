@@ -131,6 +131,8 @@ interface TrendCardOptions extends ChartCardLoadOptions {
   action?: ChartCardAction;
   /** Цвет кнопки действия и фонового свечения. По умолчанию синий, у change зависит от направления изменения. */
   accent?: ChartCardAccent;
+  /** Интенсивность фонового свечения от 0 до 1. @default 0.35 */
+  cardGlow?: number;
   /** Скругление карточки в px. По умолчанию 20. */
   cardRadius?: number;
   /** Настройки отображения линий. */

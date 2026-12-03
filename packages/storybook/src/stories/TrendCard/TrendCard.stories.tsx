@@ -1,6 +1,7 @@
 import {
   chartCardAccentControl,
   chartCardControlNames,
+  chartCardGlowControl,
 } from '@df-storybook/utils/chartCardControls';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react';
@@ -47,7 +48,7 @@ const variantLabels: Record<TrendCardProps['variant'], string> = {
 
 type TrendStoryArgs = Pick<
   TrendCardProps,
-  'variant' | 'size' | 'cardRadius' | 'motion' | 'accent'
+  'variant' | 'size' | 'cardRadius' | 'motion' | 'accent' | 'cardGlow'
 > &
   TrendCardAppearance & {
     pairDataset: keyof typeof trendSamples;
@@ -122,6 +123,7 @@ const datasetArgs = Object.keys(datasetControls);
 const appearanceArgs = [
   'cardRadius',
   'accent',
+  'cardGlow',
   'curve',
   'stroke',
   'fill',
@@ -143,6 +145,7 @@ const meta: Meta<TrendStoryArgs & TrendCardProps> = {
     changeDataset: 'original',
     scaleDataset: 'original',
     motion: true,
+    cardGlow: 0.35,
   },
   argTypes: {
     ...datasetControls,
@@ -161,6 +164,7 @@ const meta: Meta<TrendStoryArgs & TrendCardProps> = {
       control: { type: 'range', min: 0, max: 32, step: 1 },
     },
     accent: chartCardAccentControl,
+    cardGlow: chartCardGlowControl,
     curve: dataControl({ straight: 'Прямая', smooth: 'Сглаженная' }, 'Линия'),
     stroke: {
       name: 'Толщина линии, px',
@@ -215,10 +219,20 @@ function getCardProps(
   args: TrendStoryArgs,
   variant = args.variant,
 ): TrendCardProps {
-  const { size, cardRadius, motion, accent, curve, stroke, fill, glow, ticks } =
-    args;
+  const {
+    size,
+    cardRadius,
+    motion,
+    accent,
+    cardGlow,
+    curve,
+    stroke,
+    fill,
+    glow,
+    ticks,
+  } = args;
   const appearance = { curve, stroke, fill, glow, ticks };
-  const shared = { size, cardRadius, motion, accent, appearance };
+  const shared = { size, cardRadius, motion, accent, cardGlow, appearance };
 
   switch (variant) {
     case 'ends':

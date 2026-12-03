@@ -44,11 +44,12 @@ function getPlaygroundProps({
   maxParts,
   cardRadius,
   accent,
+  cardGlow,
 }: StoryArgs) {
   return {
     scenario,
     periodSelect,
-    props: { size, layout, digits, maxParts, cardRadius, accent },
+    props: { size, layout, digits, maxParts, cardRadius, accent, cardGlow },
   };
 }
 
@@ -143,6 +144,7 @@ export const Playground: Story = {
     digits: 0,
     maxParts: 5,
     cardRadius: 20,
+    cardGlow: 0.35,
   },
   argTypes: playgroundArgTypes,
   parameters: {

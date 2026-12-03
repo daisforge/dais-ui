@@ -3,6 +3,7 @@ import { DonutCard } from '@ui-kit/components/DonutCard';
 import { KpiCard, type KpiCardProps } from '@ui-kit/components/KpiCard';
 import { PeriodPlanCard } from '@ui-kit/components/PeriodPlanCard';
 import { ShareBarsCard } from '@ui-kit/components/ShareBarsCard';
+import { TreemapCard } from '@ui-kit/components/TreemapCard';
 import { TrendCard } from '@ui-kit/components/TrendCard';
 import { useState } from 'react';
 
@@ -21,7 +22,6 @@ import {
   trendSamples,
 } from '../../TrendCard/demo-data';
 import { showTemplateAction } from '../showTemplateAction';
-import { FocusExpenseMosaic } from './FocusExpenseMosaic';
 import { kpiBudgetPair, kpiProgressPair, kpiReports } from './kpiData';
 
 type KpiReportId = keyof typeof kpiReports;
@@ -211,12 +211,17 @@ function CompositionFocus({
   variant,
 }: {
   size: 's' | 'm';
-  variant: 'caps' | 'list' | 'shares';
+  variant: 'caps' | 'list' | 'shares' | 'treemap';
 }) {
   const { data, periodLabel, headerSelect } = useCompositionPeriod(
     compositionScenarios.expenses,
   );
   const props = { size, headerSelect, periodLabel, action };
+  if (variant === 'treemap') {
+    return (
+      <TreemapCard data={data} headerSelect={headerSelect} action={action} />
+    );
+  }
   return variant === 'shares' ? (
     <ShareBarsCard {...props} data={{ ...data, period: periodLabel }} />
   ) : (
@@ -261,7 +266,7 @@ export function FocusWidget({ id }: { id: FocusWidgetId }) {
     case 'shares-m':
       return <CompositionFocus size="m" variant="shares" />;
     case 'shares-m2':
-      return <FocusExpenseMosaic />;
+      return <CompositionFocus size="m" variant="treemap" />;
     default: {
       const unknownId: never = id;
       throw new Error(`Неизвестный виджет «${unknownId}»`);

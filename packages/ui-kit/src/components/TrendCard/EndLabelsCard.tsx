@@ -58,6 +58,7 @@ export function EndLabelsCard({
   action,
   cardRadius,
   accent,
+  cardGlow,
   appearance,
   motion,
 }: EndLabelsCardProps) {
@@ -166,6 +167,7 @@ export function EndLabelsCard({
       action={action}
       cardRadius={cardRadius}
       accent={accent}
+      cardGlow={cardGlow}
       period={periodLabel ?? data.year}
       title={data.title}
       short={data.shortTitle}

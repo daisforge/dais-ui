@@ -59,6 +59,8 @@ export interface KpiCardProps extends ChartCardLoadOptions {
   note?: string;
   /** Цвет карточки из палитры данных SDDS. @default 'blue' */
   accent?: KpiAccent;
+  /** Интенсивность фонового свечения от 0 до 1. По умолчанию равна glow, а в загрузке, ошибке и без значения — 0. */
+  cardGlow?: number;
   /** Выбирать цвет акцента по оценке результата. @default false */
   toneColor?: boolean;
   /**
@@ -70,7 +72,7 @@ export interface KpiCardProps extends ChartCardLoadOptions {
   periodLabel?: string;
   /** Управляемый выбор набора данных. Заменяет подпись периода и её обработчик. */
   headerSelect?: ChartPeriodSelectProps;
-  /** Свечение карточки и графика от 0 до 1. @default 0.35 */
+  /** Свечение графика и фона карточки от 0 до 1. Для фона можно отдельно задать cardGlow. @default 0.35 */
   glow?: number;
   /** Свечение под круглой кнопкой S от 0 до 1. @default 0.6 */
   buttonGlow?: number;

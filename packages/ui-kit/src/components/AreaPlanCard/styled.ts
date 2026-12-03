@@ -23,7 +23,7 @@ export const Card = styled.article<{
 }>`
   & {
     --area-accent: ${({ $accent = 'blue' }) => chartCardAccents[$accent]};
-    --area-glow: ${({ $glow }) => Math.round($glow * 26)}%;
+    --chart-card-glow: ${({ $glow }) => $glow}%;
     box-sizing: border-box;
     display: flex;
     flex: none;
@@ -35,7 +35,12 @@ export const Card = styled.article<{
     border-radius: ${({ $radius = 20 }) => $radius}px;
     background: radial-gradient(
         120% 90% at 100% 100%,
-        color-mix(in oklab, var(--area-accent) var(--area-glow), transparent) 0%,
+        color-mix(
+            in oklab,
+            var(--area-accent) var(--chart-card-glow),
+            transparent
+          )
+          0%,
         transparent 62%
       ),
       ${surfaceTransparentCard};

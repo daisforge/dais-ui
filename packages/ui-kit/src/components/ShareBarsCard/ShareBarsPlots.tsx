@@ -6,6 +6,7 @@ import {
   mutedPartColor,
   partLabel,
 } from '@ui-kit/utils/compositionChart/model';
+import { wideCompositionPlotWidth } from '@ui-kit/utils/compositionChart/summaryStyled';
 import type { CompositionSelection } from '@ui-kit/utils/compositionChart/useCompositionSelection';
 import { useMemo } from 'react';
 import { Bar, BarChart, type BarShapeProps, XAxis, YAxis } from 'recharts';
@@ -18,7 +19,6 @@ import {
   RowButton,
   RowButtons,
   rowHeight,
-  rowsWidth,
   Shape,
   Strip,
 } from './styled';
@@ -174,7 +174,7 @@ export function ShareList({
   return (
     <ListPlot>
       <BarChart
-        width={rowsWidth}
+        width={wideCompositionPlotWidth}
         height={rowHeight * parts.length}
         data={parts}
         layout="vertical"

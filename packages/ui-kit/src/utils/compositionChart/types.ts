@@ -21,13 +21,13 @@ export interface CompositionCardData {
   title: string;
   /** Заголовок для размера S. По умолчанию используется title. */
   shortTitle?: string;
-  /** Период в подписи итога ShareBarsCard размера M и в шапке, если не задан periodLabel. */
+  /** Период в подписи итога TreemapCard и ShareBarsCard размера M и в шапке, если не задан periodLabel. */
   period?: string;
   /** Единица измерения значений. */
   unit?: string;
   /** Категории для диаграммы. */
   items: readonly CompositionCardItem[];
-  /** Итог предыдущего периода для сравнения в карточке полос долей. */
+  /** Итог предыдущего периода для сравнения в карточке полос долей или мозаике. */
   previousTotal?: number;
   /** Подпись после изменения итога, например «к 2025». */
   comparisonLabel?: string;
@@ -44,6 +44,8 @@ export interface BaseCompositionCardProps extends ChartCardLoadOptions {
   action?: ChartCardAction;
   /** Цвет кнопки действия и фонового свечения. @default 'blue' */
   accent?: ChartCardAccent;
+  /** Интенсивность фонового свечения от 0 до 1. @default 0.35 */
+  cardGlow?: number;
   /**
    * S — 250 × 250 px, M — 510 × 250 px.
    * @default 's'

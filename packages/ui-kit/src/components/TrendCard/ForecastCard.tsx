@@ -46,6 +46,7 @@ export function ForecastCard({
   action,
   cardRadius,
   accent,
+  cardGlow,
   appearance,
   motion,
 }: ForecastCardProps) {
@@ -119,6 +120,7 @@ export function ForecastCard({
       action={action}
       cardRadius={cardRadius}
       accent={accent}
+      cardGlow={cardGlow}
       period={periodLabel ?? data.year}
       title={data.title}
       chart={
