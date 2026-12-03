@@ -11,6 +11,9 @@
     ]
   },
   "exclude": [
+    // у test/screenshots и test/redraw свои tsconfig (lib ES2022), их проверяют
+    // screenshot:typecheck и redraw:typecheck
+    "test/**",
     "jest.config.ts",
     "**/*.spec.ts",
     "**/*.test.ts",

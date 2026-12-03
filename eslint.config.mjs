@@ -168,8 +168,6 @@ export default [
       '@eslint-react/no-missing-key': 'warn',
       '@eslint-react/jsx-no-key-after-spread': 'warn',
       '@eslint-react/dom-no-flush-sync': 'warn',
-      'no-useless-assignment': 'warn',
-      'preserve-caught-error': 'warn',
     },
   },
   // CLI-скрипты для Node: вывод в консоль — результат их работы

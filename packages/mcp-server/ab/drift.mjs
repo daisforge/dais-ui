@@ -92,7 +92,7 @@ function main() {
       `(индекс ${index.libVersion} против установленного ${installedPkg.version}).`,
   );
 
-  let output = '';
+  let output;
   try {
     output = execFileSync(TSC, ['-p', 'tsconfig.json', '--pretty', 'false'], {
       cwd: SANDBOX,

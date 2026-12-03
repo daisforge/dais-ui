@@ -69,6 +69,7 @@ async function stableCapture(
           `Screenshot did not stabilize: capture exceeded the ${timeoutMs} ms deadline. ${
             'message' in error ? String(error.message) : ''
           }`,
+          { cause: error },
         );
       throw error;
     }

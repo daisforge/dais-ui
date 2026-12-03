@@ -162,7 +162,7 @@ HeaderCellInfoGlideInstance<any, unknown>): CanvasEl => {
 
   const checkedAll = (() => {
     if (typeof summaryChecked !== 'undefined') {
-      let checkedAll = false;
+      let checkedAll: boolean;
       if (typeof summaryChecked.checked === 'boolean') {
         checkedAll = summaryChecked.checked;
       } else {
@@ -418,7 +418,7 @@ export const SummaryCheckbox = ({
 
   const checkedAll = (() => {
     if (typeof summaryChecked !== 'undefined') {
-      let checkedAll = false;
+      let checkedAll: boolean;
       if (typeof summaryChecked.checked === 'boolean') {
         checkedAll = summaryChecked.checked;
       } else {
