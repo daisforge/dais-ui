@@ -610,6 +610,7 @@ async function resolveRemote(opts: Options): Promise<{
     if (opts.onMissing === 'fail') {
       throw new Error(
         `Версия ${opts.lib}@${requested} не опубликована на CDN (${message}).`,
+        { cause: error },
       );
     }
     if (opts.onMissing === 'keep') {

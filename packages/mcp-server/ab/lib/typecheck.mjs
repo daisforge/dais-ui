@@ -86,7 +86,7 @@ export function typecheckFiles(files, label = 'run', opts = {}) {
     'utf8',
   );
 
-  let output = '';
+  let output;
   try {
     output = execFileSync(
       TSC_BIN,

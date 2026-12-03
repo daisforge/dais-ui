@@ -54,6 +54,7 @@ async function main() {
   } catch (error) {
     throw new Error(
       `Произошла ошибка при попытке тестирования билда ui-kit на локальном проекте. Информация об ошибке: ${error.message}`,
+      { cause: error },
     );
   } finally {
     // Очистка в finally - но только если не было успешной очистки в try
