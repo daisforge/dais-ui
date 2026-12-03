@@ -1,0 +1,41 @@
+import{j as a}from"./react-UEdzNlUe.js";import{e3 as n}from"./vendor-CMrD1JJm.js";import{M as i}from"./WithTooltip-KJL26V4Q-xlBoumld.js";import{T as t}from"./TypeSourceViewer-DdQhaHrt.js";import"./_commonjsHelpers-BosuxZz1.js";import"./tslib-DoU9Jm1N.js";import"./_commonjs-dynamic-modules-TDtrdbi3.js";import"./react-is-CJ4CjPIR.js";import"./styled-components-IKYyaUSI.js";import"./@tanstack/react-virtual-CdmqN7rh.js";import"./preload-helper-yjSLl_kn.js";import"./index-Cu4lwwaE.js";import"./index-Dcib-yB6.js";import"./types.string-B-reYAx5.js";function s(r){const e={h1:"h1",h2:"h2",h3:"h3",...n(),...r.components};return a.jsxs(a.Fragment,{children:[a.jsx(i,{title:"Графики/Аналитические шаблоны/Факт и план/Области (AreaPlanCard)/API"}),`
+`,a.jsx(e.h1,{id:"areaplancard-api",children:"AreaPlanCard API"}),`
+`,a.jsx(e.h2,{id:"пропсы",children:"Пропсы"}),`
+`,a.jsx(e.h3,{id:"areaplancardinputprops",children:"AreaPlanCardInputProps"}),`
+`,a.jsx(t,{language:"ts",filePath:"packages/ui-kit/src/components/AreaPlanCard/types.ts",typeName:"AreaPlanCardInputProps"}),`
+`,a.jsx(e.h3,{id:"areaplancardprops",children:"AreaPlanCardProps"}),`
+`,a.jsx(t,{language:"ts",filePath:"packages/ui-kit/src/components/AreaPlanCard/types.ts",typeName:"AreaPlanCardProps"}),`
+`,a.jsx(e.h3,{id:"paceareacardprops",children:"PaceAreaCardProps"}),`
+`,a.jsx(t,{language:"ts",filePath:"packages/ui-kit/src/components/AreaPlanCard/types.ts",typeName:"PaceAreaCardProps"}),`
+`,a.jsx(e.h3,{id:"gapareacardprops",children:"GapAreaCardProps"}),`
+`,a.jsx(t,{language:"ts",filePath:"packages/ui-kit/src/components/AreaPlanCard/types.ts",typeName:"GapAreaCardProps"}),`
+`,a.jsx(e.h3,{id:"areacardoptions",children:"AreaCardOptions"}),`
+`,a.jsx(t,{language:"ts",filePath:"packages/ui-kit/src/components/AreaPlanCard/types.ts",typeName:"AreaCardOptions"}),`
+`,a.jsx(e.h3,{id:"chartperiodselectprops",children:"ChartPeriodSelectProps"}),`
+`,a.jsx(t,{language:"ts",filePath:"packages/ui-kit/src/shared/ui/ChartPeriodSelect/index.tsx",typeName:"ChartPeriodSelectProps"}),`
+`,a.jsx(e.h2,{id:"загрузка-данных",children:"Загрузка данных"}),`
+`,a.jsx(e.h3,{id:"chartcardpropswithloadstate",children:"ChartCardPropsWithLoadState"}),`
+`,a.jsx(t,{language:"ts",filePath:"packages/ui-kit/src/utils/chartCardState/types.ts",typeName:"ChartCardPropsWithLoadState"}),`
+`,a.jsx(e.h3,{id:"chartcardloadoptions",children:"ChartCardLoadOptions"}),`
+`,a.jsx(t,{language:"ts",filePath:"packages/ui-kit/src/utils/chartCardState/types.ts",typeName:"ChartCardLoadOptions"}),`
+`,a.jsx(e.h3,{id:"chartcardloadstate",children:"ChartCardLoadState"}),`
+`,a.jsx(t,{language:"ts",filePath:"packages/ui-kit/src/utils/chartCardState/types.ts",typeName:"ChartCardLoadState"}),`
+`,a.jsx(e.h3,{id:"chartcardpendingstate",children:"ChartCardPendingState"}),`
+`,a.jsx(t,{language:"ts",filePath:"packages/ui-kit/src/utils/chartCardState/types.ts",typeName:"ChartCardPendingState"}),`
+`,a.jsx(e.h2,{id:"данные",children:"Данные"}),`
+`,a.jsx(e.h3,{id:"paceareadata",children:"PaceAreaData"}),`
+`,a.jsx(t,{language:"ts",filePath:"packages/ui-kit/src/components/AreaPlanCard/model.ts",typeName:"PaceAreaData"}),`
+`,a.jsx(e.h3,{id:"gapareadata",children:"GapAreaData"}),`
+`,a.jsx(t,{language:"ts",filePath:"packages/ui-kit/src/components/AreaPlanCard/model.ts",typeName:"GapAreaData"}),`
+`,a.jsx(e.h3,{id:"areadata",children:"AreaData"}),`
+`,a.jsx(t,{language:"ts",filePath:"packages/ui-kit/src/components/AreaPlanCard/model.ts",typeName:"AreaData"}),`
+`,a.jsx(e.h3,{id:"areaperiod",children:"AreaPeriod"}),`
+`,a.jsx(t,{language:"ts",filePath:"packages/ui-kit/src/components/AreaPlanCard/model.ts",typeName:"AreaPeriod"}),`
+`,a.jsx(e.h2,{id:"размер-и-оформление",children:"Размер и оформление"}),`
+`,a.jsx(e.h3,{id:"areasize",children:"AreaSize"}),`
+`,a.jsx(t,{language:"ts",filePath:"packages/ui-kit/src/components/AreaPlanCard/types.ts",typeName:"areaSizes"}),`
+`,a.jsx(t,{language:"ts",filePath:"packages/ui-kit/src/components/AreaPlanCard/types.ts",typeName:"AreaSize"}),`
+`,a.jsx(e.h3,{id:"areaappearance",children:"AreaAppearance"}),`
+`,a.jsx(t,{language:"ts",filePath:"packages/ui-kit/src/components/AreaPlanCard/types.ts",typeName:"AreaAppearance"}),`
+`,a.jsx(e.h3,{id:"chartcardaccent",children:"ChartCardAccent"}),`
+`,a.jsx(t,{language:"ts",filePath:"packages/ui-kit/src/constants/chartCardAccents.ts",typeName:"ChartCardAccent"})]})}function k(r={}){const{wrapper:e}={...n(),...r.components};return e?a.jsx(e,{...r,children:a.jsx(s,{...r})}):s(r)}export{k as default};

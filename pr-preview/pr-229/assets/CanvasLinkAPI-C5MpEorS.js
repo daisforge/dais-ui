@@ -1,0 +1,6 @@
+import{j as n}from"./react-UEdzNlUe.js";import{e3 as s}from"./vendor-CMrD1JJm.js";import{M as o}from"./WithTooltip-KJL26V4Q-xlBoumld.js";import{T as e}from"./TypeSourceViewer-DdQhaHrt.js";import"./_commonjsHelpers-BosuxZz1.js";import"./tslib-DoU9Jm1N.js";import"./_commonjs-dynamic-modules-TDtrdbi3.js";import"./react-is-CJ4CjPIR.js";import"./styled-components-IKYyaUSI.js";import"./@tanstack/react-virtual-CdmqN7rh.js";import"./preload-helper-yjSLl_kn.js";import"./index-Cu4lwwaE.js";import"./index-Dcib-yB6.js";import"./types.string-B-reYAx5.js";function a(i){const t={h1:"h1",h2:"h2",...s(),...i.components};return n.jsxs(n.Fragment,{children:[n.jsx(o,{title:"Локальные компоненты/TableCanvas/CanvasElements/CanvasLink/API"}),`
+`,n.jsx(t.h1,{id:"canvaslink-api",children:"Canvas.Link API"}),`
+`,n.jsx(t.h2,{id:"canvaslinkoptions",children:"CanvasLinkOptions"}),`
+`,n.jsx(e,{language:"ts",filePath:"packages/ui-kit/src/components/TableGlide/lib/canvas/primitives/CanvasLink.ts",typeName:"CanvasLinkOptions"}),`
+`,n.jsx(t.h2,{id:"linkview",children:"LinkView"}),`
+`,n.jsx(e,{language:"ts",filePath:"packages/ui-kit/src/components/TableGlide/lib/canvas/primitives/CanvasLink.ts",typeName:"LinkView"})]})}function L(i={}){const{wrapper:t}={...s(),...i.components};return t?n.jsx(t,{...i,children:n.jsx(a,{...i})}):a(i)}export{L as default};

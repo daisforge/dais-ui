@@ -1,0 +1,12 @@
+import{r as f,b as a}from"./react-UEdzNlUe.js";import{s as o,c as g}from"./constants-C6GWE--G.js";import{S as s,dv as y,dw as b,dx as x,dy as _,dz as k,cW as r,dA as C,F as t,E as l,w as N,T as v,dB as S}from"./@sddsjs/sdds_finai-CTcnfA4b.js";import{q as n}from"./styled-components-IKYyaUSI.js";import{R as w,a as F}from"./recharts-DQPS5PjI.js";const i=[s,y,b,x,_,k];function j(e){return i[e%i.length]??s}const P={color:r},D={graphicalItems:i.map(e=>({fill:e,stroke:e})),typography:{color:t,fontFamily:"inherit",fontSize:"inherit"},pageBackground:v,grid:{stroke:N},axis:{stroke:l},legend:{labelStyle:{color:t}},cursor:{stroke:s,strokeDasharray:"3 3",fill:"transparent"},tooltip:{contentStyle:{backgroundColor:C,color:r,border:0,borderRadius:g.s,padding:`${o.x4} ${o.x8}`},labelStyle:{color:r}}},E=n.div`
+  min-width: 0;
+  width: 100%;
+  height: ${({$height:e})=>typeof e=="number"?`${e}px`:e};
+  color: ${()=>t};
+  ${()=>S}
+`,V=n.div`
+  display: grid;
+  height: 100%;
+  place-items: center;
+  color: ${()=>l};
+`,u=f.forwardRef(({children:e,className:d,height:m=240,ariaLabel:c,emptyText:p="Нет данных для отображения"},h)=>a.jsxDEV(E,{ref:h,className:d,$height:m,role:"group","aria-label":c,children:e?a.jsxDEV(w,{value:D,children:a.jsxDEV(F,{width:"100%",height:"100%",minWidth:0,children:e},void 0,!1,{fileName:"/home/runner/work/dais-ui/dais-ui/packages/ui-kit/src/utils/baseChart/ChartFrame.tsx",lineNumber:97,columnNumber:11},void 0)},void 0,!1,{fileName:"/home/runner/work/dais-ui/dais-ui/packages/ui-kit/src/utils/baseChart/ChartFrame.tsx",lineNumber:96,columnNumber:9},void 0):a.jsxDEV(V,{role:"status",children:p},void 0,!1,{fileName:"/home/runner/work/dais-ui/dais-ui/packages/ui-kit/src/utils/baseChart/ChartFrame.tsx",lineNumber:102,columnNumber:9},void 0)},void 0,!1,{fileName:"/home/runner/work/dais-ui/dais-ui/packages/ui-kit/src/utils/baseChart/ChartFrame.tsx",lineNumber:88,columnNumber:5},void 0));try{u.displayName="ChartFrame",u.__docgenInfo={description:"",displayName:"ChartFrame",props:{className:{defaultValue:null,description:"",name:"className",required:!1,type:{name:"string"}},height:{defaultValue:{value:"240"},description:"",name:"height",required:!1,type:{name:"string | number"}},ariaLabel:{defaultValue:null,description:"",name:"ariaLabel",required:!1,type:{name:"string"}},emptyText:{defaultValue:{value:"Нет данных для отображения"},description:"",name:"emptyText",required:!1,type:{name:"string"}}}}}catch{}export{u as C,j as s,P as t};
