@@ -199,6 +199,7 @@ Codex — `.codex/hooks.json`, работает после доверия про
 | вид компонента        | `npm run screenshot:test -- <Name>` (Docker)        |
 | экспорты, зависимости | `npm run build`, `npm run ui-kit:circular-check`    |
 | публичное API ui-kit  | `npm run api:update`, diff `packages/ui-kit/api`    |
+| типы в `.d.ts`        | `npm run api:dts-check` (после сборки ui-kit)       |
 | импорт из компонента  | `npx nx build ui-kit` (проверка чанков)             |
 | meta-config, MDX, MCP | `npm run mcp:check`                                 |
 | Markdown              | `npm run format:md`                                 |
@@ -269,5 +270,6 @@ Codex — `.codex/hooks.json`, работает после доверия про
 - Процесс контрибьюта и ревью — [Contributing.md](Contributing.md).
 - CI — `.github/workflows/`: обязательный `ci-build-check.yml` (lint,
   typecheck, Markdown, тесты скриптов и плагинов, сборка с проверкой чанков,
-  отчёт о публичном API); необязательные `screenshots.yml`, `mcp-check.yml`.
+  отчёт о публичном API, `.d.ts` у потребителя); необязательные
+  `screenshots.yml`, `mcp-check.yml`.
 - Storybook: https://daisforge.github.io/dais-ui/
