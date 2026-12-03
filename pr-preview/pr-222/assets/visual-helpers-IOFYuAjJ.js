@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";var t,n,r,i,a;function o(){return(o=e((()=>{({expect:t,fireEvent:n,waitFor:r,within:i}=__STORYBOOK_MODULE_TEST__),a=e=>async({canvasElement:n})=>{await r(()=>t(i(n).getByText(e)).toBeVisible(),{timeout:1e4})}})))()}export{a as n,o as t};

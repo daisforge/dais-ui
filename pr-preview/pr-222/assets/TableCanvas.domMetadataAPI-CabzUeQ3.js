@@ -1,0 +1,10 @@
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4p.js";import{_ as n,d as r}from"./blocks-GpZbEV-P.js";import{mt as i,pt as a}from"./vendor-D2qwZbwG.js";import{n as o,t as s}from"./TypeSourceViewer-BT5uS6A7.js";function c(e){let t={h1:`h1`,h2:`h2`,...i(),...e.components};return(0,u.jsxs)(u.Fragment,{children:[(0,u.jsx)(r,{title:`Локальные компоненты/TableCanvas/DomMetadata/API`}),`
+`,(0,u.jsx)(t.h1,{id:`dommetadata-api`,children:`DomMetadata API`}),`
+`,(0,u.jsx)(t.h2,{id:`dommetadata`,children:`DomMetadata`}),`
+`,(0,u.jsx)(s,{filePath:`packages/ui-kit/src/components/TableCanvas/types/additional.type.ts`,typeName:`DomMetadata`,language:`ts`}),`
+`,(0,u.jsx)(t.h2,{id:`dom_metadata_actions`,children:`DOM_METADATA_ACTIONS`}),`
+`,(0,u.jsx)(s,{filePath:`packages/ui-kit/src/components/TableCanvas/types/dom-metadata-actions.ts`,typeName:`DOM_METADATA_ACTIONS`,language:`ts`}),`
+`,(0,u.jsx)(t.h2,{id:`dommetadataaction`,children:`DomMetadataAction`}),`
+`,(0,u.jsx)(s,{filePath:`packages/ui-kit/src/components/TableCanvas/types/dom-metadata-actions.ts`,typeName:`DomMetadataAction`,language:`ts`}),`
+`,(0,u.jsx)(t.h2,{id:`columnscontrolconfig`,children:`ColumnsControlConfig`}),`
+`,(0,u.jsx)(s,{filePath:`packages/ui-kit/src/components/TableCanvas/feature-column-control/types.ts`,typeName:`ColumnsControlConfig`,language:`ts`})]})}function l(e={}){let{wrapper:t}={...i(),...e.components};return t?(0,u.jsx)(t,{...e,children:(0,u.jsx)(c,{...e})}):c(e)}var u;function d(){return(d=e((()=>{u=t(),a(),n(),o()})))()}d();export{l as default};

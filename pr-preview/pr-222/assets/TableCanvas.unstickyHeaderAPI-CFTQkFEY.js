@@ -1,0 +1,6 @@
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4p.js";import{_ as n,d as r}from"./blocks-GpZbEV-P.js";import{mt as i,pt as a}from"./vendor-D2qwZbwG.js";function o(e){let t={code:`code`,h1:`h1`,h2:`h2`,p:`p`,pre:`pre`,...i(),...e.components};return(0,c.jsxs)(c.Fragment,{children:[(0,c.jsx)(r,{title:`Локальные компоненты/TableCanvas/UnstickyHeader/API`}),`
+`,(0,c.jsx)(t.h1,{id:`unstickyheader-api`,children:`UnstickyHeader API`}),`
+`,(0,c.jsx)(t.h2,{id:`tableconfigunstickyheader`,children:`tableConfig.unstickyHeader`}),`
+`,(0,c.jsx)(t.pre,{children:(0,c.jsx)(t.code,{className:`language-ts`,children:`unstickyHeader?: boolean; // default: false
+`})}),`
+`,(0,c.jsxs)(t.p,{children:[`При `,(0,c.jsx)(t.code,{children:`true`}),` шапка таблицы перестаёт быть закреплённой и уезжает вверх вместе со скроллом контента. Работает со всеми уровнями group headers.`]})]})}function s(e={}){let{wrapper:t}={...i(),...e.components};return t?(0,c.jsx)(t,{...e,children:(0,c.jsx)(o,{...e})}):o(e)}var c;function l(){return(l=e((()=>{c=t(),a(),n()})))()}l();export{s as default};
