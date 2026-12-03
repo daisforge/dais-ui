@@ -1,8 +1,11 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const StorybookEnvironment = require('@storybook/test-runner/playwright/custom-environment.js');
+// С test-runner 0.26 окружение — ES-модуль: require отдаёт namespace с default
+const {
+  default: StorybookEnvironment,
+} = require('@storybook/test-runner/playwright/custom-environment.js');
 
-// Jest загружает это CommonJS-окружение внутри Docker через test-runner-jest.config.js.
+// Jest загружает это CommonJS-окружение внутри Docker через test-runner-jest.config.cjs.
 // При ошибке render, play или preVisit хук postVisit не вызывается.
 // Собираем диагностику этих сбоев через события тестового окружения Jest.
 module.exports = class ScreenshotEnvironment extends StorybookEnvironment {

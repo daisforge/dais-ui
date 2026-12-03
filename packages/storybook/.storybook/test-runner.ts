@@ -148,7 +148,13 @@ const config: TestRunnerConfig = {
           viewport: { width: 1280, height: 720 },
         });
         try {
-          await checkPersistedColumnOrder(await scenario.newPage(), page.url());
+          // test-runner переключает stories внутри одного iframe.html, а
+          // Storybook 10 не пишет id story в его адрес — открываем по явному
+          const storyUrl = new URL(
+            `iframe.html?id=${encodeURIComponent(persistedOrderStoryId)}&viewMode=story`,
+            page.url(),
+          ).toString();
+          await checkPersistedColumnOrder(await scenario.newPage(), storyUrl);
         } finally {
           await scenario.close();
           await page.evaluate(
@@ -165,7 +171,7 @@ const config: TestRunnerConfig = {
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(path.join(dir, 'actual.png'), image);
       const baseline = path.resolve(
-        __dirname,
+        import.meta.dirname,
         '../__snapshots__',
         `${context.id}.png`,
       );

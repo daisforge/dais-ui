@@ -44,6 +44,7 @@ export default [
       '**/*.config.js',
       '**/*.config.ts',
       '**/*.config.mjs',
+      '**/*.config.cjs',
       '**/generators/table-token-states/code/**',
       '**/generators/table-token-states/demo/**',
     ],
