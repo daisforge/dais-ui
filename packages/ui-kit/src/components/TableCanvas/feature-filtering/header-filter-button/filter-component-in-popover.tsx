@@ -14,6 +14,11 @@ import { useFocusSearchInput } from '../use-focus-search-input';
 import { inputStopPropagation } from '../utils';
 import { FilterComponentInPopoverProps } from './types';
 
+// Заглушка для незаданных beforeList и afterList. Объявлена вне рендера:
+// новая функция на каждый рендер — новый тип компонента, и React
+// перемонтировал бы слот
+const EmptyListSlot = () => null;
+
 const PFX = '[FilterComponentInPopover]';
 // Диагностика: общий флаг фильтра window.__TABLE_CANVAS_FILTER_DEBUG__ = true.
 const filterDebug = createDebugLogger('TABLE_CANVAS_FILTER');
@@ -213,8 +218,8 @@ const FilterComponentInPopoverInner = <
 
     return [];
   })();
-  const BeforeList = columnConfigFiltering?.beforeList ?? (() => undefined);
-  const AfterList = columnConfigFiltering?.afterList ?? (() => undefined);
+  const BeforeList = columnConfigFiltering?.beforeList ?? EmptyListSlot;
+  const AfterList = columnConfigFiltering?.afterList ?? EmptyListSlot;
 
   return (
     <HeaderFilterList key={columnConfig.key} size={rowSize}>

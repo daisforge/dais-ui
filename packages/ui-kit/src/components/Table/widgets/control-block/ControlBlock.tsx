@@ -463,6 +463,8 @@ export const ControlBlock = ({
       />
     ) : (
       filteredLeftSideInner.map((props, i) => (
+        // Индекс различает кнопки без key с одинаковым text
+        // eslint-disable-next-line @eslint-react/no-array-index-key
         <React.Fragment key={props['key'] ?? `${props['text']}${i}`}>
           <div ref={(el) => registerFeaturesRef(el, i, 'leftSideInner')}>
             <ControlBlockButton
@@ -491,6 +493,8 @@ export const ControlBlock = ({
           i === arr.length - 1 && featureRightButtons.length === 0;
 
         return (
+          // Индекс различает кнопки без key с одинаковым text
+          // eslint-disable-next-line @eslint-react/no-array-index-key
           <React.Fragment key={props['key'] ?? `${props['text']}${i}`}>
             <div ref={(el) => registerFeaturesRef(el, i, 'rightSideInner')}>
               <ControlBlockButton
@@ -556,6 +560,8 @@ export const ControlBlock = ({
             /> */}
             {/* В featureLeftButtons попадает только EditRowFeature, если активна */}
             {featureLeftButtons.map((props, i, arr) => (
+              // Индекс различает кнопки без key с одинаковым text
+              // eslint-disable-next-line @eslint-react/no-array-index-key
               <React.Fragment key={props['key'] ?? `${props['text']}${i}`}>
                 <ControlBlockButton
                   {...props}
@@ -634,9 +640,10 @@ export const ControlBlock = ({
                 const isLastBtnInnArray =
                   i === arr.length - 1 && visibleIcons.length > 0;
                 return (
+                  // Индекс различает кнопки без key с одинаковым text
+                  // eslint-disable-next-line @eslint-react/no-array-index-key
                   <React.Fragment key={props['key'] ?? `${props['text']}${i}`}>
                     <ControlBlockButton
-                      key={props['key'] ?? `${props['text']}${i}`}
                       {...props}
                       index={i}
                       showLabel={
