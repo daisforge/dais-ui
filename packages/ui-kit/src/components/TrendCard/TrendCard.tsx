@@ -1,11 +1,43 @@
+import {
+  ChartCardState,
+  isChartCardPending,
+} from '@ui-kit/utils/chartCardState/ChartCardState';
+
 import { BaselineChangeCard } from './BaselineChangeCard';
 import { EndLabelsCard } from './EndLabelsCard';
 import { ForecastCard } from './ForecastCard';
+import { PairCard } from './pairStyled';
 import { RangeScaleCard } from './RangeScaleCard';
+import { Card } from './styled';
+import { TrendCardSkeleton } from './TrendCardSkeleton';
 import { TrendPairCard } from './TrendPairCard';
-import type { TrendCardProps } from './types';
+import type { TrendCardInputProps } from './types';
 
-export function TrendCard(props: TrendCardProps) {
+export function TrendCard(props: TrendCardInputProps) {
+  if (isChartCardPending(props)) {
+    const {
+      size = 's',
+      variant = 'pair',
+      cardRadius,
+      accent,
+      loadState,
+      onRetry,
+    } = props;
+    const Frame = variant === 'pair' ? PairCard : Card;
+    return (
+      <Frame
+        $size={size}
+        $radius={cardRadius}
+        $accent={accent}
+        $solid={variant !== 'pair'}
+        data-slot={size}
+      >
+        <ChartCardState loadState={loadState} onRetry={onRetry}>
+          <TrendCardSkeleton {...props} />
+        </ChartCardState>
+      </Frame>
+    );
+  }
   const { variant } = props;
   switch (variant) {
     case 'pair':

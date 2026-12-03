@@ -1,5 +1,11 @@
+import type { ChartCardAccent } from '@ui-kit/constants/chartCardAccents';
 import type { ChartPeriodSelectProps } from '@ui-kit/shared/ui/ChartPeriodSelect';
 import type { ChartCardAction } from '@ui-kit/utils/chartCardArrow';
+import type {
+  ChartCardLoadOptions,
+  ChartCardPendingState,
+  ChartCardPropsWithLoadState,
+} from '@ui-kit/utils/chartCardState/types';
 
 /** Размеры карточки из галереи динамики. */
 export const trendCardSizes = ['s', 'm', 'l'] as const;
@@ -114,7 +120,7 @@ export interface TrendCalendarData {
   months: readonly TrendCalendarMonth[];
 }
 
-interface TrendCardOptions {
+interface TrendCardOptions extends ChartCardLoadOptions {
   /** Компоновка. По умолчанию s. */
   size?: TrendCardSize;
   /** Управляемый выбор общего периода в шапке. По умолчанию подпись статична. */
@@ -123,6 +129,8 @@ interface TrendCardOptions {
   periodLabel?: string;
   /** Действие стрелки в правом нижнем углу. Кнопка видна при переданном действии. */
   action?: ChartCardAction;
+  /** Цвет кнопки действия и фонового свечения. По умолчанию синий, у change зависит от направления изменения. */
+  accent?: ChartCardAccent;
   /** Скругление карточки в px. По умолчанию 20. */
   cardRadius?: number;
   /** Настройки отображения линий. */
@@ -144,3 +152,12 @@ export type TrendCardProps = TrendCardOptions &
         currentMonth?: number;
       }
   );
+
+/** Пропсы карточки динамики для всех состояний загрузки. */
+export type TrendCardInputProps =
+  | ChartCardPropsWithLoadState<TrendCardProps, 'data' | 'variant'>
+  | (TrendCardOptions &
+      ChartCardPendingState & {
+        variant?: TrendCardProps['variant'];
+        data?: undefined;
+      });

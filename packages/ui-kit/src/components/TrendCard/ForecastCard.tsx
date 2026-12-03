@@ -1,4 +1,5 @@
 import { dataBlue, textPrimary } from '@ui-kit/tokens';
+import { differenceUnit } from '@ui-kit/utils/chartNumberFormat';
 import { type ComponentProps, useMemo } from 'react';
 
 import {
@@ -10,7 +11,7 @@ import {
   Tone,
   usePick,
 } from './CardLayout';
-import { buildForecastRows } from './forecast';
+import { buildForecastRows, getYearEndForecast } from './forecast';
 import {
   formatNumber,
   formatSigned,
@@ -44,6 +45,7 @@ export function ForecastCard({
   periodLabel,
   action,
   cardRadius,
+  accent,
   appearance,
   motion,
 }: ForecastCardProps) {
@@ -95,13 +97,16 @@ export function ForecastCard({
   const status = planStatus(value, selectedPlan, future);
   const delta =
     value !== null && selectedPlan !== null ? value - selectedPlan : null;
+  const deltaUnit = differenceUnit(data.unit);
+  const absolute =
+    delta !== null && Number.isFinite(delta)
+      ? `${withUnitText(formatSigned(delta), deltaUnit)} к${NB}плану`
+      : undefined;
+  const percentUnit = data.unit.trim() === '%' ? data.unit : '';
 
   const december = rows[rows.length - 1];
   const decemberPlan = december?.plan ?? null;
-  const yearEndForecast =
-    showForecast && december && december.month > data.currentMonth
-      ? december.fc
-      : null;
+  const yearEndForecast = getYearEndForecast(rows, data.currentMonth);
   const yearEndDelta =
     yearEndForecast !== null && decemberPlan !== null
       ? yearEndForecast - decemberPlan
@@ -113,6 +118,7 @@ export function ForecastCard({
       headerSelect={headerSelect}
       action={action}
       cardRadius={cardRadius}
+      accent={accent}
       period={periodLabel ?? data.year}
       title={data.title}
       chart={
@@ -139,6 +145,7 @@ export function ForecastCard({
       cap={
         <>
           {forecast ? 'прогноз' : month} · {status}
+          {selectedPlan === 0 && absolute && ` · ${absolute}`}
         </>
       }
       side={
@@ -148,19 +155,25 @@ export function ForecastCard({
           </Caption>
           <Big value={num} unit={unit} size={40} />
           <Caption>{status}</Caption>
-          {delta !== null && Number.isFinite(delta) && (
-            <Detail>
-              {withUnitText(formatSigned(delta), data.unit)} к{NB}плану
-            </Detail>
-          )}
+          {absolute && <Detail>{absolute}</Detail>}
           {!future && yearEndForecast !== null && (
             <FinalDetail>
-              В{NB}декабре прогноз {formatNumber(yearEndForecast)}
-              {decemberPlan !== null && `, план ${formatNumber(decemberPlan)}`}
+              В{NB}декабре прогноз{' '}
+              {withUnitText(formatNumber(yearEndForecast), percentUnit)}
+              {decemberPlan !== null &&
+                `, план ${withUnitText(
+                  formatNumber(decemberPlan),
+                  percentUnit,
+                )}`}
               {yearEndDelta !== null && Number.isFinite(yearEndDelta) && (
                 <>
                   {', '}
-                  <Tone value={yearEndDelta}>{formatSigned(yearEndDelta)}</Tone>
+                  <Tone value={yearEndDelta}>
+                    {withUnitText(
+                      formatSigned(yearEndDelta),
+                      differenceUnit(percentUnit),
+                    )}
+                  </Tone>
                 </>
               )}
             </FinalDetail>

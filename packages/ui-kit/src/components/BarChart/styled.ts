@@ -8,8 +8,9 @@ import {
   textXSMedium,
 } from '@ui-kit/tokens';
 import { visuallyHiddenCss } from '@ui-kit/utils';
+import { chartPointerFocus } from '@ui-kit/utils/styles/chartPointerFocus';
 import { Rectangle } from 'recharts';
-import styled, { css } from 'styled-components';
+import styled, { css, keyframes } from 'styled-components';
 
 import type { BarChartProps } from './types';
 
@@ -27,10 +28,7 @@ export const StyledRoot = styled.div<{
 export const StyledGraph = styled.div`
   height: 100%;
 
-  /* При удержании мыши браузер фокусирует SVG-группу всех столбцов. */
-  svg g:focus:not(:focus-visible) {
-    outline: none;
-  }
+  ${chartPointerFocus}
 `;
 
 export const StyledReferenceDescription = styled.span`
@@ -38,7 +36,26 @@ export const StyledReferenceDescription = styled.span`
   ${visuallyHiddenCss}
 `;
 
-export const StyledReadout = styled.span`
+const fadeIn = keyframes`
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+`;
+
+const tooltipAnimation = css<{ $animated: boolean }>`
+  ${({ $animated }) =>
+    $animated &&
+    css`
+      @media (prefers-reduced-motion: no-preference) {
+        animation: ${fadeIn} 150ms ease-out;
+      }
+    `}
+`;
+
+export const StyledReadout = styled.span<{ $animated: boolean }>`
   position: absolute;
   z-index: 1;
   top: ${() => s.x4};
@@ -53,6 +70,7 @@ export const StyledReadout = styled.span`
   ${() => textXSMedium}
   overflow-wrap: anywhere;
   pointer-events: none;
+  ${tooltipAnimation}
 `;
 
 export const StyledCategories = styled.div<{
@@ -102,6 +120,7 @@ export const StyledCategoryInfo = styled.div`
 
 export const StyledBarTooltip = styled(TooltipBeta)<{
   $active: boolean;
+  $animated: boolean;
 }>`
   ${({ $active }) =>
     !$active &&
@@ -110,6 +129,7 @@ export const StyledBarTooltip = styled(TooltipBeta)<{
         display: none;
       }
     `}
+  ${tooltipAnimation}
 `;
 
 export const StyledBarShape = styled(Rectangle)<{

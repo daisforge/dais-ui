@@ -12,6 +12,7 @@ import {
   textSecondary,
   textXS,
 } from '@ui-kit/tokens';
+import { chartPointerFocus } from '@ui-kit/utils/styles/chartPointerFocus';
 import styled, { css } from 'styled-components';
 
 export const colorMix = (color: string, percent: number) =>
@@ -25,6 +26,7 @@ export const Card = styled.article<{
   $color: string;
   $glow: number;
 }>`
+  ${chartPointerFocus}
   ${css(bodyM)}
   box-sizing: border-box;
   display: flex;

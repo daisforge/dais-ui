@@ -5,14 +5,17 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 # ShareBarsCard API
 
-Из `@daisforge/ui` доступны `ShareBarsCard`, `ShareBarsCardProps`,
-`CompositionCardData` и `CompositionCardItem`.
-
 ## Пропсы
 
-### ShareBarsCardProps
+### ShareBarsCardInputProps
 
-`initialSelection: 'first'` закрепляет первую категорию при первом показе. Категории упорядочены по убыванию значения, поэтому первой будет крупнейшая.
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/ShareBarsCard/types.ts"
+  typeName="ShareBarsCardInputProps"
+/>
+
+### ShareBarsCardProps
 
 <TypeSourceViewer
   language="ts"
@@ -22,19 +25,13 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 ### BaseCompositionCardProps
 
-`periodLabel` задаёт подпись в шапке. Если проп не передан, используется `data.period`. Передайте `headerSelect` для управляемого выбора периода.
-
-`size` принимает `s` или `m`. Число категорий `maxParts` включает «Прочее» и ограничено диапазоном от 2 до 6.
-
 <TypeSourceViewer
   language="ts"
   filePath="packages/ui-kit/src/utils/compositionChart/types.ts"
   typeName="BaseCompositionCardProps"
 />
 
-### Выбор периода
-
-При `onChange` обновите `headerSelect.value` и `data`. Для типизации настроек используйте `NonNullable<ShareBarsCardProps['headerSelect']>`.
+### ChartPeriodSelectProps
 
 <TypeSourceViewer
   language="ts"
@@ -42,9 +39,7 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="ChartPeriodSelectProps"
 />
 
-### Действие карточки
-
-Передайте `action`, чтобы показать кнопку со стрелкой. Для типизации используйте `NonNullable<ShareBarsCardProps['action']>`.
+### ChartCardAction
 
 <TypeSourceViewer
   language="ts"
@@ -52,11 +47,43 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="ChartCardAction"
 />
 
+## Загрузка данных
+
+### ChartCardPropsWithLoadState
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/utils/chartCardState/types.ts"
+  typeName="ChartCardPropsWithLoadState"
+/>
+
+### ChartCardLoadOptions
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/utils/chartCardState/types.ts"
+  typeName="ChartCardLoadOptions"
+/>
+
+### ChartCardLoadState
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/utils/chartCardState/types.ts"
+  typeName="ChartCardLoadState"
+/>
+
+### ChartCardPendingState
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/utils/chartCardState/types.ts"
+  typeName="ChartCardPendingState"
+/>
+
 ## Данные
 
 ### CompositionCardData
-
-Итог и доли рассчитываются из `items`. `previousTotal` задаёт базу сравнения с итогом карточки, `comparisonLabel` дополняет подпись разницы. В размере `s` сведения о выбранной категории заменяют подпись сравнения. В размере `m` поле `data.period` также входит в подпись итога.
 
 <TypeSourceViewer
   language="ts"
@@ -66,10 +93,18 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 ### CompositionCardItem
 
-Категории с одинаковым `id` суммируются. Значения `value` должны быть положительными и конечными. Если категорий больше `maxParts`, карточка объединяет самые малые в «Прочее».
-
 <TypeSourceViewer
   language="ts"
   filePath="packages/ui-kit/src/utils/compositionChart/types.ts"
   typeName="CompositionCardItem"
+/>
+
+## Оформление
+
+### ChartCardAccent
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/constants/chartCardAccents.ts"
+  typeName="ChartCardAccent"
 />

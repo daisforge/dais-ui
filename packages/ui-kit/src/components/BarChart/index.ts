@@ -4,4 +4,5 @@ export type {
   BarChartProps,
   BarChartReference,
   BarChartSeries,
+  BarChartTooltipOptions,
 } from './types';

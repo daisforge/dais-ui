@@ -1,4 +1,8 @@
 import {
+  type ChartCardAccent,
+  chartCardAccents,
+} from '@ui-kit/constants/chartCardAccents';
+import {
   bodyS,
   surfaceTransparentCard,
   surfaceTransparentSecondary,
@@ -8,10 +12,18 @@ import {
   textPrimary,
   textSecondary,
 } from '@ui-kit/tokens';
+import { chartPointerFocus } from '@ui-kit/utils/styles/chartPointerFocus';
 import styled from 'styled-components';
 
-export const Card = styled.article<{ $hasPeriodSelect: boolean }>`
+export const Card = styled.article<{
+  $hasPeriodSelect: boolean;
+  $radius?: number;
+  $accent?: ChartCardAccent;
+  $glow: number;
+}>`
   & {
+    --area-accent: ${({ $accent = 'blue' }) => chartCardAccents[$accent]};
+    --area-glow: ${({ $glow }) => Math.round($glow * 26)}%;
     box-sizing: border-box;
     display: flex;
     flex: none;
@@ -20,6 +32,7 @@ export const Card = styled.article<{ $hasPeriodSelect: boolean }>`
     max-width: 100%;
     height: 250px;
     padding: 16px;
+    border-radius: ${({ $radius = 20 }) => $radius}px;
     background: radial-gradient(
         120% 90% at 100% 100%,
         color-mix(in oklab, var(--area-accent) var(--area-glow), transparent) 0%,
@@ -191,7 +204,9 @@ export const Card = styled.article<{ $hasPeriodSelect: boolean }>`
     width: 32px;
     height: 32px;
     border-radius: 50%;
+  }
 
+  & button.av-card-open {
     background: var(--area-accent);
     box-shadow: 0 2px 12px
       color-mix(in oklab, var(--area-accent) 45%, transparent);
@@ -253,11 +268,5 @@ export const Card = styled.article<{ $hasPeriodSelect: boolean }>`
     right: 0;
   }
 
-  & :is(.recharts-surface, .recharts-wrapper):focus:not(:focus-visible) {
-    outline: none;
-  }
-
-  & .av-card-plot svg g:focus:not(:focus-visible) {
-    outline: none;
-  }
+  ${chartPointerFocus}
 `;

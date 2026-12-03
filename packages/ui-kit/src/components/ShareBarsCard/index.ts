@@ -1,5 +1,6 @@
 export { ShareBarsCard } from './ShareBarsCard';
-export type { ShareBarsCardProps } from './types';
+export type { ShareBarsCardInputProps, ShareBarsCardProps } from './types';
+export type { ChartCardAccent } from '@ui-kit/constants/chartCardAccents';
 export type {
   CompositionCardData,
   CompositionCardItem,

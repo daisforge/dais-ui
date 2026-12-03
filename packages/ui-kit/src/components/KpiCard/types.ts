@@ -1,4 +1,9 @@
+import type { ChartCardAccent } from '@ui-kit/constants/chartCardAccents';
 import type { ChartPeriodSelectProps } from '@ui-kit/shared/ui/ChartPeriodSelect';
+import type {
+  ChartCardLoadOptions,
+  ChartCardPropsWithLoadState,
+} from '@ui-kit/utils/chartCardState/types';
 
 export type KpiSize = 'xs' | 's';
 
@@ -6,20 +11,7 @@ export type KpiNoChart = 'plain' | 'big' | 'bars' | 'delta';
 
 export type KpiSparkShape = 'columns' | 'dots' | 'line';
 
-export type KpiAccent =
-  | 'blue'
-  | 'electric-blue'
-  | 'malachite'
-  | 'arctic'
-  | 'green'
-  | 'spring'
-  | 'yellow'
-  | 'orange'
-  | 'red'
-  | 'pink'
-  | 'fuchsia'
-  | 'orchid'
-  | 'gray';
+export type KpiAccent = ChartCardAccent;
 
 export interface KpiPoint {
   /** Подпись точки. */
@@ -36,7 +28,7 @@ export interface KpiCompare {
 }
 
 /** Карточка показателя с числом, сравнением, рядом значений или выполнением плана. */
-export interface KpiCardProps {
+export interface KpiCardProps extends ChartCardLoadOptions {
   /** CSS-класс карточки. */
   className?: string;
   /** Размер карточки. @default 's' */
@@ -99,3 +91,9 @@ export interface KpiCardProps {
   /** Действие при нажатии на период в шапке S. */
   onPeriodClick?: () => void;
 }
+
+/** Пропсы карточки показателя для всех состояний загрузки. */
+export type KpiCardInputProps = ChartCardPropsWithLoadState<
+  KpiCardProps,
+  'title' | 'value'
+>;

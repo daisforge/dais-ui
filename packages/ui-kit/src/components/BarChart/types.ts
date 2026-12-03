@@ -32,6 +32,20 @@ export interface BarChartReference {
   label?: string;
 }
 
+/** Настройки подсказки над данными столбчатого графика. */
+export interface BarChartTooltipOptions {
+  /**
+   * Задержка визуальной подсказки при наведении или при переходе с клавиатуры, в миллисекундах.
+   * @default 300
+   */
+  showDelay?: number;
+  /**
+   * Плавное появление визуальной подсказки с учётом системной настройки уменьшения движения.
+   * @default true
+   */
+  animated?: boolean;
+}
+
 export interface BarChartProps {
   /** Категории в порядке отображения. */
   data: readonly BarChartDatum[];
@@ -100,6 +114,8 @@ export interface BarChartProps {
    * @default true
    */
   showTooltip?: boolean;
+  /** Настройки подсказки над данными. false скрывает её, сохраняя наведение и навигацию. */
+  tooltip?: false | BarChartTooltipOptions;
   /** Форматирование значений. По умолчанию применяется локаль ru-RU. */
   formatValue?: (value: number) => string;
   /** Форматирование значений в подсказке. По умолчанию используется formatValue. */

@@ -148,22 +148,23 @@ for (let idx = 0; idx < total; idx++) {
     } else {
       components[name] = processComplexComponent(resolved, entry);
     }
+    if (entry.minimalUsage) components[name].minimalUsage = entry.minimalUsage;
     if (entry.examples?.length) {
       components[name].consumerExamples = true;
-      components[name].stories = entry.examples.map(({ file, title }) => ({
-        exportName: file
-          .split('/')
-          .pop()
-          .replace(/\.tsx$/, ''),
-        displayName: title,
-        type: 'full-code',
-        code: readFileSync(join(storiesBase, name, file), 'utf8').trim(),
-      }));
+      components[name].stories = readConsumerExamples(
+        resolved.dir,
+        entry.examples
+      );
     }
   } catch (err) {
     clearProgress();
     console.error(`[ERROR] Ошибка при обработке ${name}:`, err.message);
-    if (entry.examples?.length) throw err;
+    if (
+      entry.examples?.length ||
+      entry.features?.some((feature) => feature.examples?.length)
+    ) {
+      throw err;
+    }
   }
 }
 
@@ -304,6 +305,15 @@ function writeSplitFiles(output, cfg) {
 function buildStorybookUrl(title) {
   if (!storybookBaseUrl || !title) return null;
   return `${storybookBaseUrl}/?path=/docs/${toId(title, 'docs')}`;
+}
+
+function readConsumerExamples(dir, examples) {
+  return examples.map(({ file, title }) => ({
+    exportName: file.split('/').pop().replace(/\.tsx$/, ''),
+    displayName: title,
+    type: 'full-code',
+    code: readFileSync(join(dir, file), 'utf8').trim(),
+  }));
 }
 
 // --- Обработка простого компонента (строка в конфиге) ---
@@ -483,6 +493,13 @@ function processComplexComponent(resolved, entry) {
           featureTitleFallback = meta.title;
         }
       }
+    }
+
+    if (feature.examples?.length) {
+      featureResult.stories = readConsumerExamples(
+        feature.dir,
+        feature.examples
+      );
     }
 
     featureResult.storybookUrl = buildStorybookUrl(

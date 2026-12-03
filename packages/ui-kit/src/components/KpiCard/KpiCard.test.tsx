@@ -80,6 +80,25 @@ describe('KpiCard', () => {
     expect(screen.queryByText(/Infinity|∞/u)).toBeNull();
   });
 
+  it.each(['xs', 's'] as const)(
+    'в размере %s сохраняет знак изменения к отрицательной базе',
+    (size) => {
+      render(
+        <KpiCard
+          size={size}
+          title="Показатель"
+          unit="%"
+          value={-50}
+          compare={{ base: -100, label: 'к прошлой неделе' }}
+          better="up"
+        />,
+      );
+
+      expect(screen.getByText('+50,0%')).toBeDefined();
+      expect(screen.getByText('+50 п.п. к прошлой неделе')).toBeDefined();
+    },
+  );
+
   it('показывает текущее и базовое значения в сравнении полосами', () => {
     render(
       <KpiCard

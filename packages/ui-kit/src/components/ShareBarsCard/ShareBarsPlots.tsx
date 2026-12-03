@@ -155,6 +155,7 @@ export function ShareList({
   digits: 0 | 1;
 }) {
   const percentageWidth = digits ? 44 : 36;
+  const percentUnit = unit?.trim() === '%' ? '%' : '';
   const maximum = Math.max(1, ...parts.map(({ share }) => share));
   const shape = ({ x, y, width, height, index }: BarShapeProps) => {
     const part = parts[index];
@@ -210,7 +211,10 @@ export function ShareList({
           >
             <Name>{part.name}</Name>
             <b>{formatShare(part.share, digits)}</b>
-            <span>{formatNumber(part.value)}</span>
+            <span>
+              {formatNumber(part.value)}
+              {percentUnit}
+            </span>
           </RowButton>
         ))}
       </RowButtons>

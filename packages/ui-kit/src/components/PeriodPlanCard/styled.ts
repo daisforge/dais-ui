@@ -2,6 +2,10 @@ import { Button } from '@ui-kit/components/Button';
 import { BodyS, TextXS } from '@ui-kit/components/Typography';
 import { br, s } from '@ui-kit/constants';
 import {
+  type ChartCardAccent,
+  chartCardAccents,
+} from '@ui-kit/constants/chartCardAccents';
+import {
   dataBlue,
   surfaceTransparentCard,
   surfaceTransparentSecondary,
@@ -23,11 +27,17 @@ const toneColor = {
   neutral: textSecondary,
 };
 
+export const OpenButton = styled(Button)`
+  flex: none;
+`;
+
 export const Card = styled.article<{
   $size: PeriodPlanSize;
   $radius?: number;
+  $accent?: ChartCardAccent;
   $hasAction: boolean;
 }>`
+  --period-plan-accent: ${({ $accent = 'blue' }) => chartCardAccents[$accent]};
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -45,9 +55,19 @@ export const Card = styled.article<{
     css`
       background-image: radial-gradient(
         120% 90% at 100% 100%,
-        color-mix(in oklch, ${dataBlue} 9%, transparent),
+        color-mix(in oklch, var(--period-plan-accent) 9%, transparent),
         transparent 62%
       );
+    `}
+
+  ${({ $accent }) =>
+    $accent !== undefined &&
+    css`
+      & button${OpenButton} {
+        background: var(--period-plan-accent);
+        box-shadow: 0 2px 12px
+          color-mix(in oklab, var(--period-plan-accent) 45%, transparent);
+      }
     `}
 `;
 
@@ -203,10 +223,6 @@ export const Unit = styled(BodyS)`
 
 export const Caption = styled(TextXS)<{ $tone?: Tone }>`
   color: ${({ $tone = 'neutral' }) => toneColor[$tone]};
-`;
-
-export const OpenButton = styled(Button)`
-  flex: none;
 `;
 
 export const CardFooter = styled.footer`

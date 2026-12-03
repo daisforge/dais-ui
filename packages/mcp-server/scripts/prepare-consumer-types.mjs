@@ -41,6 +41,12 @@ const examplesToCheck = [
   ...forms.map(({ name }) => name),
   'TableFilterSelect',
   'TableContract',
+  'AreaPlanCard',
+  'DonutCard',
+  'KpiCard',
+  'PeriodPlanCard',
+  'ShareBarsCard',
+  'TrendCard',
 ];
 const usageExamples = examplesToCheck.map((name) => {
   const response = getComponent(index, { name });

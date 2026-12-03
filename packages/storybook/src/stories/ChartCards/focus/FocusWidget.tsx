@@ -1,0 +1,270 @@
+import { AreaPlanCard, type AreaSize } from '@ui-kit/components/AreaPlanCard';
+import { DonutCard } from '@ui-kit/components/DonutCard';
+import { KpiCard, type KpiCardProps } from '@ui-kit/components/KpiCard';
+import { PeriodPlanCard } from '@ui-kit/components/PeriodPlanCard';
+import { ShareBarsCard } from '@ui-kit/components/ShareBarsCard';
+import { TrendCard } from '@ui-kit/components/TrendCard';
+import { useState } from 'react';
+
+import { areaDemoData, areaPreviousData } from '../../AreaPlanCard/data';
+import {
+  compositionScenarios,
+  useCompositionPeriod,
+} from '../../DonutCard/compositionData';
+import { rangesByScenario } from '../../PeriodPlanCard/data';
+import {
+  baselineChangeDatasets,
+  forecastDatasets,
+  previousBaselineChangeValues,
+  previousForecastDatasets,
+  trendPairPeriodLabels,
+  trendSamples,
+} from '../../TrendCard/demo-data';
+import { showTemplateAction } from '../showTemplateAction';
+import { FocusExpenseMosaic } from './FocusExpenseMosaic';
+import { kpiBudgetPair, kpiProgressPair, kpiReports } from './kpiData';
+
+type KpiReportId = keyof typeof kpiReports;
+
+export type FocusWidgetId =
+  | KpiReportId
+  | 'kpi-pair'
+  | 'kpi-dots'
+  | 'focus-m'
+  | 'line-m'
+  | 'area-m'
+  | 'ring-m'
+  | 'shares-m'
+  | 'focus-s'
+  | 'line-s'
+  | 'area-s'
+  | 'ring-s'
+  | 'shares-s'
+  | 'area-l'
+  | 'shares-m2'
+  | 'ring-m2'
+  | 'line-s2';
+
+const action = { label: 'Подробнее', onClick: showTemplateAction };
+const years = [
+  { value: '2026', label: '2026' },
+  { value: '2025', label: '2025' },
+];
+
+function useReportYear() {
+  const [year, setYear] = useState('2026');
+  return {
+    current: year === '2026',
+    headerSelect: {
+      label: 'Год отчёта',
+      value: year,
+      options: years,
+      onChange: setYear,
+    },
+  };
+}
+
+function KpiStack({ cards }: { cards: [KpiCardProps, KpiCardProps] }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      {cards.map((card) => (
+        <KpiCard
+          {...card}
+          key={card.title}
+          size="xs"
+          onOpen={showTemplateAction}
+        />
+      ))}
+    </div>
+  );
+}
+
+function KpiReport({ id }: { id: KpiReportId }) {
+  const [period, setPeriod] = useState('current');
+  const reports = kpiReports[id];
+  const data = period === 'current' ? reports.current : reports.alternate;
+  const budget = id === 'kpi-budget';
+  return (
+    <KpiCard
+      {...data}
+      size="s"
+      onOpen={showTemplateAction}
+      headerSelect={{
+        label: `Период для показателя «${data.title}»`,
+        value: period,
+        options: [
+          { value: 'current', label: budget ? 'Год' : 'Месяц' },
+          { value: 'alternate', label: budget ? 'Месяц' : 'Квартал' },
+        ],
+        onChange: setPeriod,
+      }}
+    />
+  );
+}
+
+const salesRanges = rangesByScenario.sales;
+const salesOptions = salesRanges.map(({ label, value }) => ({ label, value }));
+
+function SalesFocus({ size }: { size: 's' | 'm' }) {
+  const [year, setYear] = useState(salesRanges[0].value);
+  const range =
+    salesRanges.find(({ value }) => value === year) ?? salesRanges[0];
+  return (
+    <PeriodPlanCard
+      data={range.data}
+      periodLabel={range.label}
+      size={size}
+      headerSelect={{
+        label: 'Год продаж',
+        value: range.value,
+        options: salesOptions,
+        onChange: setYear,
+      }}
+      action={action}
+    />
+  );
+}
+
+function AreaFocus({ size }: { size: AreaSize }) {
+  const { current, headerSelect } = useReportYear();
+  const sample = current ? areaDemoData.ok : areaPreviousData.ok;
+  return size === 's' ? (
+    <AreaPlanCard
+      variant="gap"
+      data={sample.gap}
+      size={size}
+      headerSelect={headerSelect}
+      action={action}
+    />
+  ) : (
+    <AreaPlanCard
+      variant="pace"
+      data={sample.pace}
+      size={size}
+      wholeDeviation
+      headerSelect={headerSelect}
+      action={action}
+    />
+  );
+}
+
+const { balances } = trendSamples;
+const halfMonth = balances.points.slice(0, 16);
+const balancesToMidMonth = { ...balances, points: halfMonth };
+const balancePeriods = [
+  { value: 'full', label: trendPairPeriodLabels.balances },
+  { value: 'half', label: `По ${halfMonth[halfMonth.length - 1]?.label}` },
+];
+
+function BalanceFocus() {
+  const [period, setPeriod] = useState('full');
+  return (
+    <TrendCard
+      variant="pair"
+      data={period === 'full' ? balances : balancesToMidMonth}
+      size="m"
+      headerSelect={{
+        label: 'Период остатков',
+        value: period,
+        options: balancePeriods,
+        onChange: setPeriod,
+      }}
+      action={action}
+    />
+  );
+}
+
+const previousChange = {
+  ...baselineChangeDatasets.original,
+  year: 2025,
+  months: previousBaselineChangeValues.original.map((value, index) => ({
+    month: index + 1,
+    value,
+  })),
+};
+
+function SalesTrendFocus({ variant }: { variant: 'forecast' | 'change' }) {
+  const { current, headerSelect } = useReportYear();
+  return variant === 'forecast' ? (
+    <TrendCard
+      variant={variant}
+      data={
+        current ? forecastDatasets.original : previousForecastDatasets.original
+      }
+      size="s"
+      headerSelect={headerSelect}
+      action={action}
+    />
+  ) : (
+    <TrendCard
+      variant={variant}
+      data={current ? baselineChangeDatasets.original : previousChange}
+      size="s"
+      headerSelect={headerSelect}
+      action={action}
+    />
+  );
+}
+
+function CompositionFocus({
+  size,
+  variant,
+}: {
+  size: 's' | 'm';
+  variant: 'caps' | 'list' | 'shares';
+}) {
+  const { data, periodLabel, headerSelect } = useCompositionPeriod(
+    compositionScenarios.expenses,
+  );
+  const props = { size, headerSelect, periodLabel, action };
+  return variant === 'shares' ? (
+    <ShareBarsCard {...props} data={{ ...data, period: periodLabel }} />
+  ) : (
+    <DonutCard {...props} data={data} layout={variant} />
+  );
+}
+
+export function FocusWidget({ id }: { id: FocusWidgetId }) {
+  switch (id) {
+    case 'kpi-pair':
+      return <KpiStack cards={kpiBudgetPair} />;
+    case 'kpi-dots':
+      return <KpiStack cards={kpiProgressPair} />;
+    case 'kpi-people':
+    case 'kpi-it':
+    case 'kpi-budget':
+      return <KpiReport id={id} />;
+    case 'focus-s':
+      return <SalesFocus size="s" />;
+    case 'focus-m':
+      return <SalesFocus size="m" />;
+    case 'area-s':
+      return <AreaFocus size="s" />;
+    case 'area-m':
+      return <AreaFocus size="m" />;
+    case 'area-l':
+      return <AreaFocus size="l" />;
+    case 'line-m':
+      return <BalanceFocus />;
+    case 'line-s':
+      return <SalesTrendFocus variant="forecast" />;
+    case 'line-s2':
+      return <SalesTrendFocus variant="change" />;
+    case 'ring-s':
+      return <CompositionFocus size="s" variant="caps" />;
+    case 'ring-m':
+      return <CompositionFocus size="m" variant="caps" />;
+    case 'ring-m2':
+      return <CompositionFocus size="m" variant="list" />;
+    case 'shares-s':
+      return <CompositionFocus size="s" variant="shares" />;
+    case 'shares-m':
+      return <CompositionFocus size="m" variant="shares" />;
+    case 'shares-m2':
+      return <FocusExpenseMosaic />;
+    default: {
+      const unknownId: never = id;
+      throw new Error(`Неизвестный виджет «${unknownId}»`);
+    }
+  }
+}

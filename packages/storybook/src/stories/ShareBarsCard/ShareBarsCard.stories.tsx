@@ -5,6 +5,10 @@ import {
   type ShareBarsCardProps,
 } from '@ui-kit/components/ShareBarsCard';
 
+import {
+  LoadStatePreviews,
+  previewSizes,
+} from '../ChartCards/LoadStatePreviews';
 import { showTemplateAction } from '../ChartCards/showTemplateAction';
 import {
   compositionArgTypes,
@@ -21,6 +25,12 @@ import {
   compositionPlaygroundSource,
   compositionShowcaseSource,
 } from '../DonutCard/compositionSource';
+import {
+  LoadStatesExample,
+  type LoadStatesExampleOptions,
+} from './examples/LoadStates';
+// eslint-disable-next-line import/extensions -- Vite читает исходный TSX из файла через ?raw.
+import loadStatesCode from './examples/LoadStates.tsx?raw';
 
 type StoryArgs = ShareBarsCardProps & {
   scenario?: CompositionScenario;
@@ -36,6 +46,7 @@ function getPlaygroundProps({
   digits,
   maxParts,
   cardRadius,
+  accent,
 }: StoryArgs) {
   const initialSelection: ShareBarsCardProps['initialSelection'] = pinFirst
     ? 'first'
@@ -43,7 +54,7 @@ function getPlaygroundProps({
   return {
     scenario,
     periodSelect,
-    props: { size, digits, maxParts, cardRadius, initialSelection },
+    props: { size, digits, maxParts, cardRadius, accent, initialSelection },
   };
 }
 
@@ -146,7 +157,6 @@ export const Playground: Story = {
       include: Object.values(playgroundArgTypes).map(({ name }) => name),
     },
     docs: {
-      canvas: { sourceState: 'shown' },
       source: {
         type: 'dynamic',
         transform: (_source: string, { args }: StoryContext<StoryArgs>) => {
@@ -168,7 +178,7 @@ const sizesCode = compositionShowcaseSource('ShareBarsCard', sizes);
 
 export const Sizes: Story = {
   name: 'Размеры',
-  ...storySourceDoc({ code: sizesCode, previewSource: 'shown' }),
+  ...storySourceDoc({ code: sizesCode }),
   render: () => (
     <CompositionShowcase card={ShareBarsCard} examples={sizes} totalPeriod />
   ),
@@ -178,8 +188,19 @@ const variantsCode = compositionShowcaseSource('ShareBarsCard', variants);
 
 export const Variants: Story = {
   name: 'Варианты',
-  ...storySourceDoc({ code: variantsCode, previewSource: 'shown' }),
+  ...storySourceDoc({ code: variantsCode }),
   render: () => (
     <CompositionShowcase card={ShareBarsCard} examples={variants} totalPeriod />
+  ),
+};
+
+export const LoadStates: Story = {
+  name: 'Загрузка и ошибка',
+  ...storySourceDoc({ code: loadStatesCode, type: 'code' }),
+  render: () => (
+    <LoadStatePreviews<LoadStatesExampleOptions>
+      example={LoadStatesExample}
+      controls={[previewSizes(['m', 's'])]}
+    />
   ),
 };

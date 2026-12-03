@@ -45,6 +45,12 @@ export interface ArgTypesMapping {
   };
 }
 
+/** Самостоятельный пример, путь считается от папки компонента или фичи. */
+export interface ConsumerExampleConfig {
+  file: string;
+  title: string;
+}
+
 /** Конфигурация простого компонента (минимальный набор полей) */
 export interface SimpleComponentConfig {
   name: string;
@@ -74,7 +80,10 @@ export interface SimpleComponentConfig {
   keywords?: string[];
 
   /** Автономные примеры для потребителя вместо внутреннего кода демонстрационного стенда. */
-  examples?: { file: string; title: string }[];
+  examples?: ConsumerExampleConfig[];
+
+  /** Самодостаточное JSX-выражение для get_component, использующее публичный импорт компонента. */
+  minimalUsage?: string;
 
   /**
    * Оверрайд роли экспорта относительно папки (primary/part/internal) —
@@ -120,8 +129,8 @@ export interface ComplexComponentConfig extends SimpleComponentConfig {
     argTypesMapping?: ArgTypesMapping;
   };
 
-  /** Список подпапок-фич (например ["TableCanvas.Filtering"]) */
-  features?: string[];
+  /** Подпапки-фичи. Объект задаёт потребительские примеры вместо stories. */
+  features?: (string | { dir: string; examples: ConsumerExampleConfig[] })[];
 
   /** Подпапки, которые НЕ являются фичами — пропускаются */
   exclude?: string[];

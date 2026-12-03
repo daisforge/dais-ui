@@ -1,7 +1,11 @@
 import { dataBlue, dataOrchid } from '@ui-kit/tokens';
+import {
+  differenceUnit,
+  relativeChange,
+} from '@ui-kit/utils/chartNumberFormat';
 import { useEffect, useMemo, useState } from 'react';
 
-import { CardHeading } from './CardLayout';
+import { CardHeading, pairCardChartHeight } from './CardLayout';
 import { formatNumber, formatSigned, withUnitText } from './format';
 import { PairCard, SeriesDot } from './pairStyled';
 import { Corner, EmptyPlot } from './styled';
@@ -14,7 +18,6 @@ const seriesKeys = [
   { key: 'first', at: 0, defaultColor: dataBlue },
   { key: 'second', at: 1, defaultColor: dataOrchid },
 ] as const;
-const chartHeight: Record<TrendCardSize, number> = { s: 112, m: 190, l: 300 };
 
 function roundToTenth(value: number) {
   return Math.abs(value) <= Number.MAX_VALUE / 10
@@ -42,8 +45,9 @@ function readout(
     };
 
   const absolute = formatSigned(roundToTenth(delta));
-  const detail = withUnitText(absolute, unit);
-  const percent = base === 0 ? null : finite((delta / base) * 100);
+  const deltaUnit = differenceUnit(unit);
+  const detail = withUnitText(absolute, deltaUnit);
+  const percent = relativeChange(delta, base);
   const relative =
     percent === null ? null : `${formatSigned(roundToTenth(percent))}%`;
   const tone = delta >= 0 ? 'positive' : 'negative';
@@ -63,7 +67,7 @@ function readout(
   if (relative === null) {
     return {
       primary: absolute,
-      primaryUnit: unit,
+      primaryUnit: deltaUnit,
       status: unavailable,
       title: detail + context,
       primaryTone: tone,
@@ -85,6 +89,7 @@ export function TrendPairCard({
   periodLabel,
   action,
   cardRadius,
+  accent,
   appearance,
   motion,
 }: TrendPairCardProps) {
@@ -134,6 +139,7 @@ export function TrendPairCard({
     <PairCard
       $size={size}
       $radius={cardRadius}
+      $accent={accent}
       $hasPeriodSelect={headerSelect !== undefined}
       data-slot={size}
       aria-label={data.title}
@@ -152,7 +158,7 @@ export function TrendPairCard({
               data={rows}
               categoryKey="dateLabel"
               series={series}
-              height={chartHeight[size]}
+              height={pairCardChartHeight[size]}
               appearance={{
                 ...appearance,
                 stroke: appearance?.stroke ?? 2,
@@ -174,7 +180,9 @@ export function TrendPairCard({
               tail
             />
           ) : (
-            <EmptyPlot $height={chartHeight[size]}>Нет данных</EmptyPlot>
+            <EmptyPlot $height={pairCardChartHeight[size]}>
+              Нет данных
+            </EmptyPlot>
           )}
         </div>
         <div className="trend-pair-readout">

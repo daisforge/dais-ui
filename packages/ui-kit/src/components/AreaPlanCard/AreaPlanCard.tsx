@@ -1,21 +1,30 @@
 import { Button } from '@ui-kit/components/Button';
 import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
+import { s } from '@ui-kit/constants';
 import { IconArrowRight } from '@ui-kit/icons';
 import { ChartPeriodSelect } from '@ui-kit/shared/ui/ChartPeriodSelect';
 import { dataBlue, dataGreen, dataRed, textPrimary } from '@ui-kit/tokens';
 import {
+  CardSkeletonBlock,
+  CardSkeletonHeading,
+  CardSkeletonPlot,
+  ChartCardState,
+  isChartCardPending,
+} from '@ui-kit/utils/chartCardState/ChartCardState';
+import {
+  differenceUnit,
   formatNumber,
   formatSigned,
   withUnit as withUnitText,
 } from '@ui-kit/utils/chartNumberFormat';
-import { type CSSProperties, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { AreaPlot, type AreaPlotProps } from './AreaPlot';
 import { buildGapRows, buildPaceRows } from './model';
 import { Card } from './styled';
 import {
   type AreaCardOptions,
-  type AreaPlanCardProps,
+  type AreaPlanCardInputProps,
   type AreaSize,
   defaultAreaAppearance,
   type GapAreaCardProps,
@@ -48,7 +57,8 @@ function AreaCard<Period extends AreaPeriod>({
   action,
   periodLabel,
   headerSelect,
-  cardRadius = 20,
+  cardRadius,
+  accent,
   appearance,
   motion = true,
   title,
@@ -97,17 +107,13 @@ function AreaCard<Period extends AreaPeriod>({
     ...defaultAreaAppearance,
     ...appearance,
   };
-  const style = {
-    borderRadius: cardRadius,
-    '--area-accent': dataBlue,
-    '--area-glow': `${Math.round(glow * 26)}%`,
-  } as CSSProperties;
-
   return (
     <Card
       aria-label={title}
       data-slot={size}
-      style={style}
+      $radius={cardRadius}
+      $accent={accent}
+      $glow={glow}
       $hasPeriodSelect={Boolean(headerSelect)}
     >
       <header className="av-card-head">
@@ -238,6 +244,7 @@ function PaceAreaCard({
   wholeDeviation = false,
   ...options
 }: PaceAreaCardProps) {
+  const percentUnit = data.unit.trim() === '%' ? data.unit : '';
   const rows = useMemo(() => buildPaceRows(data), [data]);
   const chartData = useMemo(
     () => rows.map(({ label, gap }) => ({ label, gap })),
@@ -255,7 +262,7 @@ function PaceAreaCard({
     <AreaCard
       {...options}
       title={data.title}
-      unit={data.unit}
+      unit={differenceUnit(data.unit)}
       year={data.year}
       currentMonth={data.currentMonth}
       rows={rows}
@@ -296,8 +303,12 @@ function PaceAreaCard({
           value,
           status,
           tone,
-          detail: `накоплено ${formatNumber(cumulative)} из\u00a0${formatNumber(
-            data.annualPlan,
+          detail: `накоплено ${withUnitText(
+            formatNumber(cumulative),
+            percentUnit,
+          )} из\u00a0${withUnitText(
+            formatNumber(data.annualPlan),
+            percentUnit,
           )}`,
         };
       }}
@@ -354,7 +365,10 @@ function GapAreaCard({ data, ...options }: GapAreaCardProps) {
             status: plan === null ? 'Нет плана' : 'Разница недоступна',
           };
         const difference = formatSigned(delta);
-        const absolute = `${withUnitText(difference, data.unit)} к\u00a0плану`;
+        const absolute = `${withUnitText(
+          difference,
+          differenceUnit(data.unit),
+        )} к\u00a0плану`;
         const tone = comparisonTone(delta, difference);
         if (percent === null) return { value, status: absolute, tone };
         return {
@@ -368,7 +382,52 @@ function GapAreaCard({ data, ...options }: GapAreaCardProps) {
   );
 }
 
-export function AreaPlanCard(props: AreaPlanCardProps) {
+export function AreaPlanCard(props: AreaPlanCardInputProps) {
+  if (isChartCardPending(props)) {
+    const {
+      size,
+      cardRadius,
+      accent,
+      appearance,
+      headerSelect,
+      periodLabel,
+      loadState,
+      onRetry,
+    } = props;
+    const compact = size === 's';
+    return (
+      <Card
+        data-slot={size}
+        $radius={cardRadius}
+        $accent={accent}
+        $glow={appearance?.glow ?? defaultAreaAppearance.glow}
+        $hasPeriodSelect={false}
+      >
+        <ChartCardState loadState={loadState} onRetry={onRetry}>
+          <header className="av-card-head">
+            <CardSkeletonHeading
+              period={Boolean(headerSelect) || periodLabel !== ''}
+            />
+          </header>
+          <div className="av-card-body">
+            <div className="av-card-plot">
+              <CardSkeletonPlot
+                data-chart-placeholder="plot"
+                width="100%"
+                height={chartHeight[size]}
+              />
+            </div>
+            <div className="av-card-readout" data-chart-placeholder="summary">
+              <CardSkeletonBlock
+                width={compact ? '42%' : '70%'}
+                height={compact ? s.x16 : s.x20}
+              />
+            </div>
+          </div>
+        </ChartCardState>
+      </Card>
+    );
+  }
   const { variant } = props;
   return variant === 'pace' ? (
     <PaceAreaCard {...props} />

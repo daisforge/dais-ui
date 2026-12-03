@@ -256,6 +256,14 @@ function rangeLabel(value: number, offset: number) {
   );
 }
 
+const plotTop = 18;
+const plotBottom = 10;
+const periodAxisHeight = 30;
+
+export function getTrendPlotHeight(height: number) {
+  return height - plotTop - plotBottom - periodAxisHeight;
+}
+
 function collectEnds(
   data: Row[],
   series: LineSeries[],
@@ -545,7 +553,7 @@ export function TrendLineChart({
           <ComposedChart
             data={chartRows}
             accessibilityLayer={false}
-            margin={{ top: 18, right, bottom: 10, left: 0 }}
+            margin={{ top: plotTop, right, bottom: plotBottom, left: 0 }}
             onMouseLeave={() => {
               onHover?.();
               onHighlight?.();
@@ -563,6 +571,7 @@ export function TrendLineChart({
               )}
             </defs>
             <XAxis
+              height={periodAxisHeight}
               axisLine={false}
               tickLine={false}
               tickMargin={9}

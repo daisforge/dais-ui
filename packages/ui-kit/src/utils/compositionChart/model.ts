@@ -37,6 +37,22 @@ export function visibleParts(maxParts = 5) {
     : 5;
 }
 
+function isPositivePartValue(value: number) {
+  return value > 0 && Number.isFinite(value);
+}
+
+export function visiblePartCount(
+  items: readonly CompositionCardItem[],
+  maxParts: number,
+) {
+  const ids = new Set<string>();
+  for (const { id, value } of items) {
+    if (isPositivePartValue(value)) ids.add(id);
+    if (ids.size === maxParts) break;
+  }
+  return ids.size;
+}
+
 function sum(values: readonly number[]) {
   return values.reduce((total, value) => total + value, 0);
 }
@@ -70,13 +86,13 @@ export function prepareParts(
   >();
   const positiveValues = items
     .map(({ value }) => value)
-    .filter((value) => value > 0 && Number.isFinite(value));
+    .filter(isPositivePartValue);
   // Масштабируем только при переполнении, чтобы веса сохраняли пропорции.
   const scale = Number.isFinite(sum(positiveValues))
     ? 1
     : positiveValues.reduce((largest, value) => Math.max(largest, value), 0);
   items.forEach((item, index) => {
-    if (!(item.value > 0) || !Number.isFinite(item.value)) return;
+    if (!isPositivePartValue(item.value)) return;
     const key = `item:${item.id}`;
     const previous = categories.get(key);
     if (previous) {

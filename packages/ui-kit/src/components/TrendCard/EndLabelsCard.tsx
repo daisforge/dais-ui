@@ -4,6 +4,10 @@ import {
   dataOrchid,
   dataSpring,
 } from '@ui-kit/tokens';
+import {
+  differenceUnit,
+  relativeChange,
+} from '@ui-kit/utils/chartNumberFormat';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import {
@@ -14,7 +18,12 @@ import {
   pctText,
   Tone,
 } from './CardLayout';
-import { exactPeriodTitle, formatNumber, formatSigned } from './format';
+import {
+  exactPeriodTitle,
+  formatNumber,
+  formatSigned,
+  withUnitText,
+} from './format';
 import { Caption, Detail, PlotFrame, SummaryLabel } from './styled';
 import { finite, type Row, TrendLineChart } from './TrendLineChart';
 import type { TrendCardProps } from './types';
@@ -48,6 +57,7 @@ export function EndLabelsCard({
   periodLabel,
   action,
   cardRadius,
+  accent,
   appearance,
   motion,
 }: EndLabelsCardProps) {
@@ -107,10 +117,9 @@ export function EndLabelsCard({
   const base = selected
     ? finite(rows[0]?.[selected.key])
     : totalOf(series.map(({ key }) => finite(rows[0]?.[key])));
+  const delta = value !== null && base !== null ? finite(value - base) : null;
   const change =
-    value !== null && base !== null && base !== 0
-      ? finite(((value - base) / Math.abs(base)) * 100)
-      : null;
+    delta !== null && base !== null ? relativeChange(delta, base) : null;
   const share =
     selected &&
     value !== null &&
@@ -132,10 +141,18 @@ export function EndLabelsCard({
     /^с /,
     `с${NB}`,
   );
+  const deltaUnit = differenceUnit(data.unit);
+  const absolute =
+    delta !== null && (change === null || data.unit.trim() === '%')
+      ? withUnitText(formatSigned(delta), deltaUnit)
+      : undefined;
+  const relative =
+    change === null ? undefined : `${formatSigned(Math.round(change))}%`;
+  const difference = [relative, absolute].filter(Boolean).join(' · ');
   const comparison =
-    change === null ? undefined : (
+    delta === null ? undefined : (
       <>
-        <Tone value={change}>{formatSigned(Math.round(change))}%</Tone>
+        <Tone value={delta}>{difference}</Tone>
         {comparisonLabel && ` ${comparisonLabel}`}
       </>
     );
@@ -148,6 +165,7 @@ export function EndLabelsCard({
       headerSelect={headerSelect}
       action={action}
       cardRadius={cardRadius}
+      accent={accent}
       period={periodLabel ?? data.year}
       title={data.title}
       short={data.shortTitle}

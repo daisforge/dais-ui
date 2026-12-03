@@ -1,7 +1,102 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { dataBlue, onLightDataOrchid } from '@ui-kit/tokens';
 import { expect, it, vi } from 'vitest';
 
 import { AreaPlanCard } from './AreaPlanCard';
+
+it.each(['s', 'm', 'l'] as const)(
+  'в pace размера %s показывает дельту в п.п., а накопленный факт и план в процентах',
+  (size) => {
+    render(
+      <AreaPlanCard
+        variant="pace"
+        size={size}
+        motion={false}
+        data={{
+          title: 'Выполнение',
+          unit: '%',
+          year: 2026,
+          currentMonth: 6,
+          annualPlan: 80,
+          periods: [10, 10, 10, 10, 5, 5].map((actual, index) => ({
+            month: index + 1,
+            actual,
+          })),
+        }}
+      />,
+    );
+
+    expect(screen.getByTitle('+10 п.п.').title).toBe('+10\u00a0п.п.');
+    expect(screen.getByTitle('накоплено 50% из 80%').title).toBe(
+      'накоплено 50% из\u00a080%',
+    );
+  },
+);
+
+it.each([40, 0])(
+  'в gap с планом %s разделяет абсолютную разницу и исполнение',
+  (plan) => {
+    render(
+      <AreaPlanCard
+        variant="gap"
+        size="m"
+        motion={false}
+        data={{
+          title: 'Выполнение',
+          unit: '%',
+          year: 2026,
+          currentMonth: 1,
+          periods: [{ month: 1, actual: 50, plan }],
+        }}
+      />,
+    );
+
+    expect(screen.getByTitle('50%')).toBeDefined();
+    expect(screen.getByTitle(`+${50 - plan} п.п. к плану`).title).toBe(
+      `+${50 - plan}\u00a0п.п. к\u00a0плану`,
+    );
+    if (plan) expect(screen.getByTitle('125% плана')).toBeDefined();
+    else expect(screen.queryByTitle(/% плана/u)).toBeNull();
+  },
+);
+
+it('использует синий акцент по умолчанию и сохраняет выбранный акцент при загрузке и ошибке', () => {
+  const data = {
+    title: 'Выпуск продукции',
+    unit: 'шт.',
+    year: 2026,
+    currentMonth: 1,
+    periods: [{ month: 1, actual: 10, plan: 12 }],
+  };
+  const props = { variant: 'gap', size: 's', motion: false, data } as const;
+  const style = () => getComputedStyle(screen.getByRole('article'));
+  const expectAccent = (token: string) => {
+    const accent = style().getPropertyValue('--area-accent');
+    expect(accent.replace(/\s/g, '')).toBe(token.replace(/\s/g, ''));
+  };
+  const { rerender } = render(<AreaPlanCard {...props} />);
+
+  expectAccent(dataBlue);
+  expect(style().getPropertyValue('--area-glow')).toBe('9%');
+
+  const appearance = { glow: 0.5 };
+  rerender(<AreaPlanCard {...props} accent="orchid" appearance={appearance} />);
+  expectAccent(onLightDataOrchid);
+  expect(style().getPropertyValue('--area-glow')).toBe('13%');
+
+  for (const loadState of ['loading', 'error'] as const) {
+    rerender(
+      <AreaPlanCard
+        size="s"
+        loadState={loadState}
+        accent="orchid"
+        appearance={appearance}
+      />,
+    );
+    expectAccent(onLightDataOrchid);
+    expect(style().getPropertyValue('--area-glow')).toBe('13%');
+  }
+});
 
 it('при смене набора данных сохраняет селект и сбрасывает выбранный месяц', () => {
   const data = {

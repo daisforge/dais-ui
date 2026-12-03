@@ -1,18 +1,6 @@
+import { chartCardAccents as accents } from '@ui-kit/constants/chartCardAccents';
 import { ChartPeriodSelect } from '@ui-kit/shared/ui/ChartPeriodSelect';
 import {
-  dataBlue,
-  onLightDataArctic,
-  onLightDataElectricBlue,
-  onLightDataFuchsia,
-  onLightDataGray,
-  onLightDataGreen,
-  onLightDataMalachite,
-  onLightDataOrange,
-  onLightDataOrchid,
-  onLightDataPink,
-  onLightDataRed,
-  onLightDataSpring,
-  onLightDataYellow,
   surfaceSolidCard,
   surfaceTransparentSecondary,
   textNegative,
@@ -22,8 +10,23 @@ import {
   textTertiary,
   textWarning,
 } from '@ui-kit/tokens';
-import { withUnit } from '@ui-kit/utils/chartNumberFormat';
-import { forwardRef, type ReactNode, useEffect, useState } from 'react';
+import {
+  ChartCardState,
+  isChartCardPending,
+} from '@ui-kit/utils/chartCardState/ChartCardState';
+import {
+  differenceUnit,
+  relativeChange,
+  withUnit,
+} from '@ui-kit/utils/chartNumberFormat';
+import {
+  forwardRef,
+  type NamedExoticComponent,
+  type ReactNode,
+  type RefAttributes,
+  useEffect,
+  useState,
+} from 'react';
 
 import {
   CompareBars,
@@ -37,6 +40,8 @@ import {
   formatKpiDifference as signed,
   formatKpiNumber as format,
 } from './format';
+import { KpiCardSkeleton } from './KpiCardSkeleton';
+import { resolveKpiLayout } from './layout';
 import {
   ArrowIcon,
   Body,
@@ -62,24 +67,7 @@ import {
   Value,
   ValueRow,
 } from './styled';
-import type { KpiAccent, KpiCardProps } from './types';
-
-// Для свечения нужны яркие оттенки. В тёмной теме это те же цвета, что у inverse-data.
-const accents: Record<KpiAccent, string> = {
-  blue: dataBlue,
-  'electric-blue': onLightDataElectricBlue,
-  malachite: onLightDataMalachite,
-  arctic: onLightDataArctic,
-  green: onLightDataGreen,
-  spring: onLightDataSpring,
-  yellow: onLightDataYellow,
-  orange: onLightDataOrange,
-  red: onLightDataRed,
-  pink: onLightDataPink,
-  fuchsia: onLightDataFuchsia,
-  orchid: onLightDataOrchid,
-  gray: onLightDataGray,
-};
+import type { KpiCardInputProps, KpiCardProps } from './types';
 
 const tone = {
   positive: textPositive,
@@ -148,7 +136,49 @@ function Arrow({
   );
 }
 
-export const KpiCard = forwardRef<HTMLElement, KpiCardProps>(
+const defaultWidth = 250;
+
+export const KpiCard: NamedExoticComponent<
+  KpiCardInputProps & RefAttributes<HTMLElement>
+> = forwardRef<HTMLElement, KpiCardInputProps>((props, ref) => {
+  if (isChartCardPending(props)) {
+    const {
+      className,
+      size = 's',
+      cardRadius,
+      width = defaultWidth,
+      title,
+      loadState,
+      onRetry,
+    } = props;
+    const compact = size === 'xs';
+    return (
+      <Card
+        className={className}
+        aria-label={title}
+        $compact={compact}
+        $hasPeriodSelect={false}
+        $width={width}
+        $radius={cardRadius}
+        $color={accents.gray}
+        $glow={0}
+        ref={ref}
+      >
+        <ChartCardState
+          compact={compact}
+          loadState={loadState}
+          onRetry={onRetry}
+        >
+          <KpiCardSkeleton {...props} />
+        </ChartCardState>
+      </Card>
+    );
+  }
+
+  return <ReadyKpiCard {...props} ref={ref} />;
+});
+
+const ReadyKpiCard = forwardRef<HTMLElement, KpiCardProps>(
   (
     {
       className,
@@ -175,7 +205,7 @@ export const KpiCard = forwardRef<HTMLElement, KpiCardProps>(
       pointGlow = 0.15,
       fill = 0.15,
       cardRadius,
-      width = 250,
+      width = defaultWidth,
       motion = false,
       noChart = 'plain',
       onOpen,
@@ -183,22 +213,16 @@ export const KpiCard = forwardRef<HTMLElement, KpiCardProps>(
     },
     ref,
   ) => {
-    const compact = size === 'xs';
+    const { compact, actual, compare, plan, spark, bare } = resolveKpiLayout({
+      size,
+      value,
+      compare: comparison,
+      plan: target,
+      series,
+      noChart,
+    });
     const headerPeriod = periodLabel ?? period;
     const digits = Math.max(0, Math.min(20, Math.trunc(precision) || 0));
-    const actual = value != null && Number.isFinite(value) ? value : null;
-    const compare =
-      actual != null && comparison && Number.isFinite(comparison.base)
-        ? comparison
-        : undefined;
-    const plan =
-      actual != null && target != null && Number.isFinite(target) && target > 0
-        ? target
-        : undefined;
-    const spark =
-      actual != null && plan == null && series && series.length >= 3
-        ? series
-        : undefined;
     const share = plan == null ? 0 : (actual ?? 0) / plan;
     const pace =
       expected != null && Number.isFinite(expected)
@@ -217,16 +241,15 @@ export const KpiCard = forwardRef<HTMLElement, KpiCardProps>(
     const selectedColor =
       toneColor && state !== 'neutral' ? toneAccent[state] : accents[accent];
     const color = actual == null ? accents.gray : selectedColor;
+    const relativePercent = compare
+      ? relativeChange(difference, compare.base)
+      : null;
     const relative =
-      compare && compare.base !== 0
-        ? `${signed((difference / compare.base) * 100, 1)}%`
-        : undefined;
+      relativePercent === null ? undefined : `${signed(relativePercent, 1)}%`;
     const isPercent = unit.trim() === '%';
-    const differenceUnit = isPercent ? 'п.п.' : unit;
+    const deltaUnit = differenceUnit(unit);
     const differenceLabel = compare
-      ? `${withUnit(signed(difference, digits), differenceUnit)} ${
-          compare.label
-        }`
+      ? `${withUnit(signed(difference, digits), deltaUnit)} ${compare.label}`
       : '';
     const shown = useAnimatedValue(actual ?? 0, motion && actual != null);
     const numberText = format(shown, digits);
@@ -234,11 +257,6 @@ export const KpiCard = forwardRef<HTMLElement, KpiCardProps>(
     const unitText = plan != null && compact ? `из ${planText}` : unit;
     const largeValueSize = numberText.replace(/\D/g, '').length <= 4 ? 56 : 44;
     const innerWidth = Math.max(1, width - 32);
-    const compareLayout = compare ? noChart : 'big';
-    const bare =
-      compact || actual == null || plan != null || spark || noChart === 'plain'
-        ? 'plain'
-        : compareLayout;
 
     const numberAt = (
       fontSize: number,
@@ -487,7 +505,7 @@ export const KpiCard = forwardRef<HTMLElement, KpiCardProps>(
                 <Value as="span" $size={28} $lineHeight={32}>
                   {signed(difference, digits)}
                 </Value>
-                <DifferenceUnit>{differenceUnit}</DifferenceUnit>
+                <DifferenceUnit>{deltaUnit}</DifferenceUnit>
               </DifferenceRow>
               <DifferenceCaption>
                 {relative && (

@@ -1,3 +1,5 @@
+import { relativeChange } from '@ui-kit/utils/chartNumberFormat';
+
 import type { TrendCalendarMonth } from './types';
 
 const monthCount = 12;
@@ -48,9 +50,5 @@ export function buildBaselineChangeRows(
 export function compareToJanuary(value: number | null, january: number | null) {
   const delta = calendarDelta(value, january);
   if (delta === null || january === null) return { delta: null, percent: null };
-  const percent = january === 0 ? null : (delta / Math.abs(january)) * 100;
-  return {
-    delta,
-    percent: percent !== null && Number.isFinite(percent) ? percent : null,
-  };
+  return { delta, percent: relativeChange(delta, january) };
 }

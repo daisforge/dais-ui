@@ -1,5 +1,7 @@
+import type { ChartCardAccent } from '@ui-kit/constants/chartCardAccents';
 import type { ChartPeriodSelectProps } from '@ui-kit/shared/ui/ChartPeriodSelect';
 import type { ChartCardAction } from '@ui-kit/utils/chartCardArrow';
+import type { ChartCardLoadOptions } from '@ui-kit/utils/chartCardState/types';
 
 /** Значение одной категории состава. */
 export interface CompositionCardItem {
@@ -31,7 +33,7 @@ export interface CompositionCardData {
   comparisonLabel?: string;
 }
 
-export interface BaseCompositionCardProps {
+export interface BaseCompositionCardProps extends ChartCardLoadOptions {
   /** Заголовок, период и категории карточки. */
   data: CompositionCardData;
   /** Подпись периода в шапке. По умолчанию используется data.period. */
@@ -40,6 +42,8 @@ export interface BaseCompositionCardProps {
   headerSelect?: ChartPeriodSelectProps;
   /** Действие стрелки в правом нижнем углу. Кнопка видна при переданном действии. */
   action?: ChartCardAction;
+  /** Цвет кнопки действия и фонового свечения. @default 'blue' */
+  accent?: ChartCardAccent;
   /**
    * S — 250 × 250 px, M — 510 × 250 px.
    * @default 's'

@@ -1,3 +1,4 @@
+import { chartCardAccentControl } from '@df-storybook/utils/chartCardControls';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 // eslint-disable-next-line import/no-extraneous-dependencies -- API превью входит в Storybook 8.
 import { useArgs } from '@storybook/preview-api';
@@ -7,13 +8,23 @@ import {
   initialPeriodPlanAppearance,
   PeriodPlanCard,
   type PeriodPlanCardProps,
-  type PeriodPlanData,
   type PeriodPlanSize,
   periodPlanSizes,
 } from '@ui-kit/components/PeriodPlanCard';
 import { type ReactNode, useState } from 'react';
 
+import {
+  LoadStatePreviews,
+  previewSizes,
+} from '../ChartCards/LoadStatePreviews';
 import { showTemplateAction } from '../ChartCards/showTemplateAction';
+import { rangesByScenario } from './data';
+import {
+  LoadStatesExample,
+  type LoadStatesExampleOptions,
+} from './examples/LoadStates';
+// eslint-disable-next-line import/extensions -- Vite читает исходный TSX из файла через ?raw.
+import loadStatesCode from './examples/LoadStates.tsx?raw';
 
 const meta: Meta<typeof PeriodPlanCard> = {
   title:
@@ -25,106 +36,9 @@ const meta: Meta<typeof PeriodPlanCard> = {
 export default meta;
 
 type Story = StoryObj<typeof PeriodPlanCard>;
-type Scenario = 'sales' | 'support';
+type Scenario = keyof typeof rangesByScenario;
 type Selection = { rangeValue: string; periodId?: string };
 const longTitle = 'Продажи корпоративным клиентам по долгосрочным договорам';
-
-function getDemoRanges(scenario: Scenario) {
-  function sales(
-    year: number,
-    plan: number,
-    month: number,
-    actuals: (number | null)[],
-  ) {
-    const labels = [
-      'янв',
-      'фев',
-      'мар',
-      'апр',
-      'май',
-      'июн',
-      'июл',
-      'авг',
-      'сен',
-      'окт',
-      'ноя',
-      'дек',
-    ];
-    const fullLabels = [
-      'Январь',
-      'Февраль',
-      'Март',
-      'Апрель',
-      'Май',
-      'Июнь',
-      'Июль',
-      'Август',
-      'Сентябрь',
-      'Октябрь',
-      'Ноябрь',
-      'Декабрь',
-    ];
-    const id = (monthNumber: number) =>
-      `${year}-${String(monthNumber).padStart(2, '0')}`;
-    const label = String(year);
-    const data: PeriodPlanData = {
-      title: 'Продажи',
-      unit: 'млн ₽',
-      targetPerPeriod: plan,
-      currentPeriodId: id(month),
-      better: 'up',
-      periods: labels.map((periodLabel, index) => ({
-        id: id(index + 1),
-        label: periodLabel,
-        fullLabel: `${fullLabels[index] ?? periodLabel} ${year}`,
-        actual: actuals[index] ?? null,
-      })),
-    };
-    return { label, value: label, data };
-  }
-
-  function support(
-    firstDay: number,
-    plan: number,
-    day: number,
-    actuals: (number | null)[],
-  ) {
-    const weekdays = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
-    const id = (dayNumber: number) => `2026-11-${dayNumber}`;
-    const label = `${firstDay}–${firstDay + 6} нояб.`;
-    const data: PeriodPlanData = {
-      title: 'Обработано обращений',
-      unit: 'шт.',
-      targetPerPeriod: plan,
-      currentPeriodId: id(day),
-      better: 'up',
-      periods: weekdays.map((periodLabel, index) => ({
-        id: id(firstDay + index),
-        label: periodLabel,
-        fullLabel: `${firstDay + index} ноября 2026`,
-        actual: actuals[index] ?? null,
-      })),
-    };
-    return { label, value: id(firstDay), data };
-  }
-
-  if (scenario === 'support') {
-    return [
-      support(23, 120, 25, [110, 0, 108, null, null, null, null]),
-      support(16, 105, 22, [92, 116, null, 104, 127, 81, 109]),
-    ] as const;
-  }
-
-  return [
-    sales(2026, 70, 11, [38, 46, 42, 58, 54, 71, 68, 83, 76, 89, 84, null]),
-    sales(2025, 65, 12, [42, 51, 47, 53, 61, 58, 64, 69, 73, 70, 66, 75]),
-  ] as const;
-}
-
-const rangesByScenario = {
-  sales: getDemoRanges('sales'),
-  support: getDemoRanges('support'),
-};
 
 function PeriodPlanExample({
   scenario = 'sales',
@@ -133,10 +47,15 @@ function PeriodPlanExample({
   selection: controlledSelection,
   onSelectionChange,
   cardRadius,
+  accent,
   appearance,
+  tooltip,
   showAction = true,
   showRangeSelect = true,
-}: Pick<PeriodPlanCardProps, 'cardRadius' | 'appearance'> & {
+}: Pick<
+  PeriodPlanCardProps,
+  'cardRadius' | 'accent' | 'appearance' | 'tooltip'
+> & {
   scenario?: Scenario;
   size?: PeriodPlanSize;
   title?: string;
@@ -162,7 +81,9 @@ function PeriodPlanExample({
       periodLabel={range.label}
       size={size}
       cardRadius={cardRadius}
+      accent={accent}
       appearance={appearance}
+      tooltip={tooltip}
       selectedPeriodId={selectedPeriodId}
       onSelectedPeriodChange={(periodId) =>
         setSelection({ rangeValue: range.value, periodId })
@@ -249,6 +170,9 @@ type PlaygroundArgs = typeof initialPeriodPlanAppearance & {
   cardRadius: number;
   showAction: boolean;
   showRangeSelect: boolean;
+  showDataTooltip: boolean;
+  tooltipShowDelay: number;
+  tooltipAnimated: boolean;
 } & Partial<Record<PeriodArg, string>> &
   Partial<PeriodPlanCardProps>;
 
@@ -289,6 +213,9 @@ const defaultArgs: PlaygroundArgs = {
   cardRadius: 20,
   showAction: true,
   showRangeSelect: true,
+  showDataTooltip: true,
+  tooltipShowDelay: 300,
+  tooltipAnimated: true,
   ...initialPeriodPlanAppearance,
 };
 
@@ -300,6 +227,16 @@ function getScenario(rangeValue: string): Scenario {
 
 function getAppearance({ bandFill, radius, muted, labels }: PlaygroundArgs) {
   return { bandFill, radius, muted, labels };
+}
+
+function getTooltip({
+  showDataTooltip,
+  tooltipShowDelay,
+  tooltipAnimated,
+}: PlaygroundArgs): PeriodPlanCardProps['tooltip'] {
+  return showDataTooltip
+    ? { showDelay: tooltipShowDelay, animated: tooltipAnimated }
+    : false;
 }
 
 function exampleSource(
@@ -316,7 +253,7 @@ function exampleSource(
     includePreamble?: boolean;
   } = {},
 ) {
-  const { rangeValue, cardRadius, showAction, showRangeSelect } = args;
+  const { rangeValue, cardRadius, accent, showAction, showRangeSelect } = args;
   const scenario = getScenario(rangeValue);
   const availableRanges = rangesByScenario[scenario];
   const range =
@@ -332,8 +269,14 @@ function exampleSource(
   const isGallery = sizes.length > 1;
   const props = `data={data}
       periodLabel={range.label}
-      cardRadius={${cardRadius}}
+      cardRadius={${cardRadius}}${
+    accent
+      ? `
+      accent=${JSON.stringify(accent)}`
+      : ''
+  }
       appearance={${JSON.stringify(getAppearance(args))}}
+      tooltip={${JSON.stringify(getTooltip(args))}}
       selectedPeriodId={selectedPeriodId}
       onSelectedPeriodChange={(periodId) => setSelection({ rangeValue: range.value, periodId })}${
         showRangeSelect
@@ -419,6 +362,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     periodLabel: { table: { disable: true } },
     action: { table: { disable: true } },
     appearance: { table: { disable: true } },
+    tooltip: { table: { disable: true } },
     selectedPeriodId: { table: { disable: true } },
     onSelectedPeriodChange: { table: { disable: true } },
     rangeValue: {
@@ -441,6 +385,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       name: 'Скругление карточки, px',
       control: { type: 'range', min: 8, max: 28, step: 1 },
     },
+    accent: chartCardAccentControl,
     bandFill: {
       name: 'Ширина столбцов, %',
       control: { type: 'range', min: 30, max: 90, step: 2 },
@@ -454,10 +399,28 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       control: { type: 'range', min: 0.1, max: 0.6, step: 0.02 },
     },
     labels: { name: 'Значения над столбцами', control: 'boolean' },
+    showDataTooltip: { name: 'Подсказки над столбцами', control: 'boolean' },
+    tooltipShowDelay: {
+      name: 'Задержка подсказки, мс',
+      if: { arg: 'showDataTooltip' },
+      control: { type: 'number', min: 0, step: 50 },
+    },
+    tooltipAnimated: {
+      name: 'Плавное появление подсказки',
+      if: { arg: 'showDataTooltip' },
+      control: 'boolean',
+    },
   },
   render: function Render() {
     const [args, updateArgs] = useArgs<PlaygroundArgs>();
-    const { rangeValue, cardRadius, size, showAction, showRangeSelect } = args;
+    const {
+      rangeValue,
+      cardRadius,
+      accent,
+      size,
+      showAction,
+      showRangeSelect,
+    } = args;
 
     return (
       <PeriodPlanExample
@@ -472,7 +435,9 @@ export const Playground: StoryObj<PlaygroundArgs> = {
           })
         }
         cardRadius={cardRadius}
+        accent={accent}
         appearance={getAppearance(args)}
+        tooltip={getTooltip(args)}
         showAction={showAction}
         showRangeSelect={showRangeSelect}
       />
@@ -548,4 +513,15 @@ export const Variants: Story = {
       }),
     ).toBeVisible();
   },
+};
+
+export const LoadStates: Story = {
+  name: 'Загрузка и ошибка',
+  ...storySourceDoc({ code: loadStatesCode, type: 'code' }),
+  render: () => (
+    <LoadStatePreviews<LoadStatesExampleOptions>
+      example={LoadStatesExample}
+      controls={[previewSizes(['m', 's', 'l'])]}
+    />
+  ),
 };

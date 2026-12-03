@@ -199,12 +199,12 @@ export interface ComponentRecord {
   importStatement: string;
   examples: ExampleRecord[];
   /**
-   * Синтетический `<Component requiredProp={placeholder} />` из обязательных
-   * пропсов — всегда вычислен, независимо от того, есть ли реальные examples.
+   * Краткое JSX-выражение из метаконфига или синтетический
+   * `<Component requiredProp={placeholder} />` из обязательных пропсов.
    * Раньше это был единственный "пример" (type: 'synthesized') внутри
    * examples[] — вынесен в отдельное поле (TASKS.md T3), чтобы
    * exampleTitles: [] честно означало «настоящих примеров нет», а не тратило
-   * вызов get_component_examples на строку, уже известную из importStatement.
+   * вызов get_component_examples.
    */
   minimalUsage: string;
 }
@@ -304,6 +304,7 @@ export interface ComponentMeta {
   docs?: string;
   apiDocs?: string;
   stories?: ExampleRecord[];
+  minimalUsage?: string;
   features?: Record<string, FeatureMeta>;
   /** См. одноимённые поля ComponentRecord — TASKS.md T9. */
   supersededBy?: string;

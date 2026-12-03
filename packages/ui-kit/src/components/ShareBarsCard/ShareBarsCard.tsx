@@ -7,13 +7,16 @@ import {
   dataOrchid,
   dataYellow,
 } from '@ui-kit/tokens';
+import { isChartCardPending } from '@ui-kit/utils/chartCardState/ChartCardState';
 import {
+  differenceUnit,
   formatNumber,
   formatSigned,
   withUnit,
 } from '@ui-kit/utils/chartNumberFormat';
 import {
   CompositionCardFrame,
+  CompositionCardStateFrame,
   partInteractions,
 } from '@ui-kit/utils/compositionChart/CompositionCardFrame';
 import {
@@ -28,9 +31,15 @@ import {
   PartDot,
 } from '@ui-kit/utils/compositionChart/styled';
 import { useCompositionSelection } from '@ui-kit/utils/compositionChart/useCompositionSelection';
-import { forwardRef, useMemo } from 'react';
+import {
+  forwardRef,
+  type NamedExoticComponent,
+  type RefAttributes,
+  useMemo,
+} from 'react';
 
 import { cls } from './classNames';
+import { ShareBarsCardSkeleton } from './ShareBarsCardSkeleton';
 import { ShareList, ShareStrip } from './ShareBarsPlots';
 import {
   ActiveNote,
@@ -45,7 +54,7 @@ import {
   Totals,
   Value,
 } from './styled';
-import type { ShareBarsCardProps } from './types';
+import type { ShareBarsCardInputProps, ShareBarsCardProps } from './types';
 
 const palette = [
   dataBlue,
@@ -57,7 +66,47 @@ const palette = [
   dataOrange,
 ];
 
-export const ShareBarsCard = forwardRef<HTMLElement, ShareBarsCardProps>(
+export const ShareBarsCard: NamedExoticComponent<
+  ShareBarsCardInputProps & RefAttributes<HTMLElement>
+> = forwardRef<HTMLElement, ShareBarsCardInputProps>((props, ref) => {
+  if (isChartCardPending(props)) {
+    const {
+      className,
+      data,
+      headerSelect,
+      periodLabel,
+      size = 's',
+      cardRadius,
+      accent,
+      loadState,
+      onRetry,
+    } = props;
+    return (
+      <CompositionCardStateFrame
+        className={[cls.root, className].filter(Boolean).join(' ')}
+        size={size}
+        cardRadius={cardRadius}
+        accent={accent}
+        hasPeriod={Boolean(headerSelect || (periodLabel ?? data?.period))}
+        loadState={loadState}
+        onRetry={onRetry}
+        ref={ref}
+      >
+        <ShareBarsCardSkeleton
+          data={data}
+          size={size}
+          maxParts={props.maxParts}
+        />
+      </CompositionCardStateFrame>
+    );
+  }
+
+  return <ReadyShareBarsCard {...props} ref={ref} />;
+});
+
+ShareBarsCard.displayName = 'ShareBarsCard';
+
+const ReadyShareBarsCard = forwardRef<HTMLElement, ShareBarsCardProps>(
   (
     {
       data,
@@ -69,6 +118,7 @@ export const ShareBarsCard = forwardRef<HTMLElement, ShareBarsCardProps>(
       maxParts,
       initialSelection,
       cardRadius,
+      accent,
       className,
     },
     ref,
@@ -87,7 +137,7 @@ export const ShareBarsCard = forwardRef<HTMLElement, ShareBarsCardProps>(
     const diff = previousTotal === undefined ? NaN : total - previousTotal;
     const comparison =
       Number.isFinite(diff) && parts.length > 0
-        ? [withUnit(formatSigned(diff), unit ?? ''), comparisonLabel]
+        ? [withUnit(formatSigned(diff), differenceUnit(unit)), comparisonLabel]
             .filter(Boolean)
             .join(' ')
         : null;
@@ -103,6 +153,7 @@ export const ShareBarsCard = forwardRef<HTMLElement, ShareBarsCardProps>(
         className={[cls.root, className].filter(Boolean).join(' ')}
         size={size}
         cardRadius={cardRadius}
+        accent={accent}
         title={title}
         period={periodLabel ?? data.period}
         headerSelect={headerSelect}

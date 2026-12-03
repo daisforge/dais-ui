@@ -69,6 +69,7 @@ describe('BarChart', () => {
 
   afterEach(() => {
     cleanup();
+    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
@@ -242,7 +243,8 @@ describe('BarChart', () => {
     ).not.toBeNull();
   });
 
-  it('показывает значения обычного графика с клавиатуры через один переход по Tab', async () => {
+  it('показывает значения обычного графика с клавиатуры после задержки 300 мс', async () => {
+    vi.useFakeTimers();
     const { container } = render(
       <BarChart data={data} series={series} currentId="current" />,
     );
@@ -261,10 +263,16 @@ describe('BarChart', () => {
     if (!anchor) throw new Error('В SVG отсутствует якорь подсказки');
     fireEvent.pointerOver(anchor);
     fireEvent.mouseEnter(anchor);
-    const hoverTip = await screen.findByText(currentText);
+    await act(() => vi.advanceTimersByTimeAsync(299));
+    expect(screen.queryByText(currentText)).toBeNull();
+    await act(() => vi.advanceTimersByTimeAsync(1));
+    const hoverTip = screen.getByText(currentText);
     expect(hoverTip.closest('[hidden]')).toBeNull();
     act(() => current.focus());
     expect(hoverTip.closest('[hidden]')).not.toBeNull();
+    act(() => vi.advanceTimersByTime(299));
+    expect(screen.getAllByText(currentText)).toEqual([hoverTip]);
+    act(() => vi.advanceTimersByTime(1));
     expect(
       screen
         .getAllByText(currentText)
@@ -278,12 +286,31 @@ describe('BarChart', () => {
     fireEvent.keyDown(current, { key: 'ArrowRight' });
     expect(document.activeElement).toBe(future);
     expect(tabStops()).toEqual([future]);
-    expect(await screen.findByText(futureText)).toBeDefined();
+    expect(screen.queryByText(futureText)).toBeNull();
+    act(() => vi.advanceTimersByTime(300));
+    expect(screen.getByText(futureText)).toBeDefined();
     expect(
       screen
         .queryAllByText(currentText)
         .every((text) => !!text.closest('[hidden]')),
     ).toBe(true);
+  });
+
+  it('не показывает подсказку над пустой категорией, доступной для выбора', async () => {
+    vi.useFakeTimers();
+    const { container } = render(
+      <BarChart data={data} series={series} onSelect={vi.fn()} />,
+    );
+    const emptyHitArea = container.querySelector(
+      'g[fill="transparent"] > rect:last-child',
+    );
+    expect(screen.getByRole('button', { name: 'Апр' })).toBeDefined();
+    if (!emptyHitArea) throw new Error('В SVG отсутствует область выбора');
+
+    fireEvent.pointerOver(emptyHitArea);
+    fireEvent.mouseEnter(emptyHitArea);
+    await act(() => vi.advanceTimersByTimeAsync(300));
+    expect(container.querySelector('[data-tooltip-open]')).toBeNull();
   });
 
   it('показывает только одну подсказку при быстром переходе между столбцами', async () => {
@@ -312,6 +339,86 @@ describe('BarChart', () => {
 
     fireEvent.pointerOut(second);
     expect(secondTip.closest('[hidden]')).not.toBeNull();
+  });
+
+  it('отсчитывает задержку заново при переходе на соседний столбец', async () => {
+    vi.useFakeTimers();
+    const { container } = render(
+      <BarChart data={data} series={series} tooltip={{ showDelay: 100 }} />,
+    );
+    const first = container.querySelector(
+      'path[fill="#654321"]',
+    )?.parentElement;
+    const second = container.querySelector(
+      'path[fill^="url(#"]',
+    )?.parentElement;
+    if (!first || !second)
+      throw new Error('Нет SVG-якорей для проверки задержки');
+
+    fireEvent.pointerOver(first);
+    fireEvent.mouseEnter(first);
+    await act(() => vi.advanceTimersByTimeAsync(60));
+    expect(screen.queryByText('Январь 2026 · Год назад 83')).toBeNull();
+
+    fireEvent.pointerOut(first);
+    fireEvent.mouseLeave(first);
+    fireEvent.pointerOver(second);
+    fireEvent.mouseEnter(second);
+    await act(() => vi.advanceTimersByTimeAsync(40));
+    expect(screen.queryByText('Январь 2026 · Год назад 83')).toBeNull();
+    expect(screen.queryByText('Март 2026 · План 121')).toBeNull();
+
+    await act(() => vi.advanceTimersByTimeAsync(60));
+    expect(
+      screen.getByText('Март 2026 · План 121').closest('[hidden]'),
+    ).toBeNull();
+  });
+
+  it('отменяет показ при уходе и отключении, сохраняя подсветку и выбор', async () => {
+    vi.useFakeTimers();
+    vi.mocked(Element.prototype.getBoundingClientRect).mockReturnValue(
+      new DOMRect(0, 120, 120, 240),
+    );
+    const onSelect = vi.fn();
+    const props = { data, series, onSelect };
+    const { container, rerender } = render(
+      <BarChart {...props} tooltip={{ showDelay: 100 }} />,
+    );
+    const getAnchor = () =>
+      container.querySelector('path[fill="#654321"]')?.parentElement;
+    const description = 'Январь 2026 · Год назад 83';
+    const anchor = getAnchor();
+    if (!anchor) throw new Error('Нет SVG-якоря для проверки отмены');
+
+    fireEvent.pointerOver(anchor);
+    fireEvent.mouseEnter(anchor);
+    fireEvent.pointerOut(anchor);
+    fireEvent.mouseLeave(anchor);
+    await act(() => vi.advanceTimersByTimeAsync(100));
+    expect(screen.queryByText(description)).toBeNull();
+
+    fireEvent.pointerOver(anchor);
+    fireEvent.mouseEnter(anchor);
+    rerender(<BarChart {...props} tooltip={false} />);
+    const disabledAnchor = getAnchor();
+    if (!disabledAnchor) throw new Error('Нет столбца без подсказки');
+    fireEvent.pointerOver(disabledAnchor);
+    fireEvent.mouseEnter(disabledAnchor);
+    await act(() => vi.advanceTimersByTimeAsync(100));
+    expect(screen.queryByText(description)).toBeNull();
+    expect(screen.getByText('Янв').getAttribute('font-weight')).toBe('600');
+    fireEvent.click(disabledAnchor);
+    expect(onSelect).toHaveBeenLastCalledWith('previous');
+
+    rerender(
+      <BarChart {...props} tooltip={{ showDelay: 0, animated: false }} />,
+    );
+    const enabledAnchor = getAnchor();
+    if (!enabledAnchor) throw new Error('Нет столбца с подсказкой');
+    expect(screen.queryByText(description)).toBeNull();
+    fireEvent.pointerOver(enabledAnchor);
+    fireEvent.mouseEnter(enabledAnchor);
+    expect(screen.getByText(description).closest('[hidden]')).toBeNull();
   });
 
   it.each([

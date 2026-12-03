@@ -96,6 +96,28 @@ describe('DonutCard', () => {
     expect(category.getAttribute('aria-pressed')).toBe('false');
   });
 
+  it('подписывает процентные значения отдельно от долей состава', () => {
+    render(
+      <DonutCard
+        layout="list"
+        size="m"
+        data={{
+          ...data,
+          unit: '%',
+          items: [
+            { id: 'rent', name: 'Аренда', value: 40 },
+            { id: 'phone', name: 'Связь', value: 10 },
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByText('50%')).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Аренда, 80%, 40%' }));
+    expect(screen.getAllByText('40%')).toHaveLength(2);
+    expect(screen.getAllByText('80%')).toHaveLength(2);
+  });
+
   it('показывает в кольце выбранное значение в списке размера M', () => {
     render(<DonutCard data={data} layout="list" size="m" />);
 

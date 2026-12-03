@@ -4,6 +4,8 @@ import { test } from 'node:test';
 
 import { getComponent } from '../dist/tools/getComponent.js';
 import { getComponentProps } from '../dist/tools/getComponentProps.js';
+import { getDocumentation } from '../dist/tools/getDocumentation.js';
+import { getFeatureExamples } from '../dist/tools/getFeatureExamples.js';
 import { auditContracts } from '../dist/validate/auditContracts.js';
 import { checkIndexCompleteness } from '../dist/validate/checkCompleteness.js';
 import {
@@ -24,6 +26,62 @@ const props = (name, part) => {
   assert.equal(result.error, undefined);
   return [...result.props, ...(result.inheritedProps || [])];
 };
+
+test('выбор аналитического шаблона доступен отдельной страницей MCP', () => {
+  const name = 'Графики/Аналитические шаблоны/Docs';
+  assert.ok(getDocumentation(index).pages.includes(name));
+  let page = getDocumentation(index, { name });
+  let content = page.text;
+  while (page.nextOffset !== undefined) {
+    page = getDocumentation(index, { name, offset: page.nextOffset });
+    content += page.text;
+  }
+  assert.match(content, /selectedPeriodId/);
+
+  const storybookUrl = index.guides.pages[name].storybookUrl;
+  const paths = Array.from(content.matchAll(/\]\(([^)]+)\)/g), ([, href]) => {
+    const path = new URL(href, storybookUrl).searchParams.get('path') ?? '';
+    assert.match(
+      path,
+      /^\/(?:docs|story)\/графики-аналитические-шаблоны-/u,
+      href,
+    );
+    return path;
+  });
+  for (const component of [
+    'TrendCard',
+    'PeriodPlanCard',
+    'AreaPlanCard',
+    'DonutCard',
+    'ShareBarsCard',
+    'KpiCard',
+  ]) {
+    const suffix = `-${component.toLowerCase()}--docs`;
+    assert.ok(
+      paths.some((path) => path.startsWith('/docs/') && path.endsWith(suffix)),
+      component,
+    );
+    assert.ok(getDocumentation(index, { name: component }).text, component);
+  }
+});
+
+test('варианты TrendCard возвращают автономные примеры, прогноз доступен по заголовку', () => {
+  const component = 'TrendCard';
+  for (const feature of ['pair', 'ends', 'forecast', 'scale', 'change']) {
+    const response = getFeatureExamples(index, { component, feature });
+    assert.equal(response.error, undefined);
+    assert.equal(response.titles.length, 1, feature);
+    assert.match(response.example.code, /from ['"]@daisforge\/ui['"]/, feature);
+    assert.ok(response.example.code.includes(`variant="${feature}"`), feature);
+  }
+  const response = getFeatureExamples(index, {
+    component,
+    feature: 'forecast',
+    title: 'Факт и прогноз пунктиром',
+  });
+  assert.equal(response.error, undefined);
+  assert.match(response.example.code, /forecastMode:\s*['"]provided['"]/);
+});
 
 test('каталог не предлагает непубличный DataEditor и классы движка Canvas', () => {
   [

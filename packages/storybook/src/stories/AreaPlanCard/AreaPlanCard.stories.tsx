@@ -1,6 +1,7 @@
+import { chartCardAccentControl } from '@df-storybook/utils/chartCardControls';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react';
-import { expect, within } from '@storybook/test';
+import { expect, userEvent, within } from '@storybook/test';
 import {
   type AreaAppearance,
   AreaPlanCard,
@@ -9,6 +10,10 @@ import {
 } from '@ui-kit/components/AreaPlanCard';
 import { useState } from 'react';
 
+import {
+  LoadStatePreviews,
+  previewSizes,
+} from '../ChartCards/LoadStatePreviews';
 import { showTemplateAction } from '../ChartCards/showTemplateAction';
 import {
   areaDemoData,
@@ -16,6 +21,12 @@ import {
   type AreaScenario,
   areaScenarios,
 } from './data';
+import {
+  LoadStatesExample,
+  type LoadStatesExampleOptions,
+} from './examples/LoadStates';
+// eslint-disable-next-line import/extensions -- Vite читает исходный TSX из файла через ?raw.
+import loadStatesCode from './examples/LoadStates.tsx?raw';
 
 const meta: Meta<typeof AreaPlanCard> = {
   title: 'Графики/Аналитические шаблоны/Факт и план/Области (AreaPlanCard)',
@@ -35,6 +46,7 @@ type PlaygroundArgs = AreaAppearance & {
   scenario: AreaScenario;
   variant: AreaPlanCardProps['variant'];
   size: AreaSize;
+  accent?: AreaPlanCardProps['accent'];
   currentMonth: 'dataset' | number;
   cardRadius: number;
   wholeDeviation: boolean;
@@ -63,6 +75,7 @@ function getCardProps({
   scenario,
   variant,
   size,
+  accent,
   currentMonth,
   cardRadius,
   curve,
@@ -78,6 +91,7 @@ function getCardProps({
     currentMonth === 'dataset' ? selectedData.currentMonth : currentMonth;
   const options = {
     size,
+    accent,
     cardRadius,
     appearance: { curve, stroke, fill, glow },
     motion,
@@ -300,6 +314,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       name: 'Скругление карточки, px',
       control: { type: 'range', min: 8, max: 28, step: 1 },
     },
+    accent: chartCardAccentControl,
     curve: {
       name: 'Форма линии',
       options: ['smooth', 'straight'],
@@ -406,4 +421,58 @@ export const Variants: Story = {
       ))}
     </div>
   ),
+};
+
+export const LoadStates: Story = {
+  name: 'Загрузка и ошибка',
+  ...storySourceDoc({ code: loadStatesCode, type: 'code' }),
+  render: () => (
+    <LoadStatePreviews<LoadStatesExampleOptions>
+      example={LoadStatesExample}
+      controls={[
+        previewSizes(['m', 's', 'l']),
+        {
+          label: 'Вариант',
+          options: [
+            { label: 'Факт и план по месяцам', props: { variant: 'gap' } },
+            { label: 'Темп годового плана', props: { variant: 'pace' } },
+            {
+              label: 'Вариант станет известен после загрузки',
+              props: { variant: 'unknown' },
+            },
+          ],
+        },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    if (process.env.STORYBOOK_SCREENSHOT_TEST !== '1') return;
+
+    const canvas = within(canvasElement);
+    const options = within(canvasElement.ownerDocument.body);
+    const variant = canvas.getByRole('combobox', { name: 'Вариант' });
+    const show = (name: string) =>
+      userEvent.click(canvas.getByRole('button', { name }));
+
+    await userEvent.click(variant);
+    await userEvent.click(
+      options.getByRole('treeitem', { name: 'Темп годового плана' }),
+    );
+    await expect(variant).toHaveTextContent('Темп годового плана');
+
+    await show('Показать данные');
+    await expect(canvas.getByText('накоплено 95 из 360')).toBeVisible();
+    await show('Показать ошибку');
+    await expect(canvas.getByRole('alert')).toBeVisible();
+    await expect(variant).toHaveTextContent('Темп годового плана');
+
+    await userEvent.click(variant);
+    await userEvent.click(
+      options.getByRole('treeitem', { name: 'Факт и план по месяцам' }),
+    );
+    await show('Показать загрузку');
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      'Загрузка данных',
+    );
+  },
 };

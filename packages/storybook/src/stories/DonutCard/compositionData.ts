@@ -1,3 +1,4 @@
+import { chartCardAccentControl } from '@df-storybook/utils/chartCardControls';
 import type { ArgTypes } from '@storybook/react';
 import type { CompositionCardData } from '@ui-kit/components/DonutCard';
 import { useState } from 'react';
@@ -117,6 +118,7 @@ export const compositionArgTypes = {
     control: { type: 'number', min: 0 },
     description: 'Скругление карточки в пикселях.',
   },
+  accent: chartCardAccentControl,
 } satisfies Partial<ArgTypes>;
 
 export function useCompositionPeriod(

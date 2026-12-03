@@ -129,23 +129,23 @@ const providedForecastData = {
   ],
 } satisfies TrendForecastData;
 
-const responseTime = {
-  title: 'Время ответа',
+const resolutionRate = {
+  title: 'Доля решённых обращений',
   year: 2026,
-  unit: 'мс',
-  label: 'Среднее время ответа',
+  unit: '%',
+  label: 'Решено обращений',
   months: [
-    { month: 1, value: 41.8 },
-    { month: 2, value: 41.7 },
-    { month: 3, value: 42.05 },
-    { month: 4, value: 41.95 },
-    { month: 5, value: 42.3 },
+    { month: 1, value: 75 },
+    { month: 2, value: 76.5 },
+    { month: 3, value: 78 },
+    { month: 4, value: 78.9 },
+    { month: 5, value: 81 },
     { month: 6, value: null },
-    { month: 7, value: 42.1 },
-    { month: 8, value: 41.85 },
-    { month: 9, value: 41.75 },
-    { month: 10, value: 42.2 },
-    { month: 11, value: 42.45 },
+    { month: 7, value: 82 },
+    { month: 8, value: 83.3 },
+    { month: 9, value: 84.1 },
+    { month: 10, value: 85 },
+    { month: 11, value: 87 },
   ],
 } satisfies TrendCalendarData;
 
@@ -332,7 +332,7 @@ export const rangeScaleDatasets = {
       794.8, 795.2, 794.1, 796, 795.7, 797.1, 796.8, 795.8, 794.7, 795.1, 796.4,
     ]),
   },
-  responseTime,
+  resolutionRate,
 } satisfies Record<string, TrendCalendarData>;
 
 const previousForecastSamples = {
@@ -391,17 +391,5 @@ export const previousRangeScaleValues = {
   alternate: [
     789.3, 789.7, 790.2, 789.9, 791.1, 792.8, 793.4, 791.3, 792.2, 793.6, 794.1,
   ],
-  responseTime: [
-    42.1,
-    42.07,
-    42.25,
-    42.18,
-    42.27,
-    null,
-    41.98,
-    42.05,
-    42.26,
-    42.34,
-    42.31,
-  ],
+  resolutionRate: [73.1, 73.8, 74, 75.5, 76, null, 76.6, 77, 78, 79.9, 81],
 } satisfies Record<keyof typeof rangeScaleDatasets, readonly (number | null)[]>;

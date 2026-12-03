@@ -1,4 +1,7 @@
-import { chartCardControlNames } from '@df-storybook/utils/chartCardControls';
+import {
+  chartCardAccentControl,
+  chartCardControlNames,
+} from '@df-storybook/utils/chartCardControls';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react';
 import {
@@ -10,6 +13,10 @@ import {
 } from '@ui-kit/components/TrendCard';
 import { useState } from 'react';
 
+import {
+  LoadStatePreviews,
+  previewSizes,
+} from '../ChartCards/LoadStatePreviews';
 import { showTemplateAction } from '../ChartCards/showTemplateAction';
 import {
   baselineChangeDatasets,
@@ -22,6 +29,12 @@ import {
   trendPairPeriodLabels,
   trendSamples,
 } from './demo-data';
+import {
+  LoadStatesExample,
+  type LoadStatesExampleOptions,
+} from './examples/LoadStates';
+// eslint-disable-next-line import/extensions -- Vite читает исходный TSX из файла через ?raw.
+import loadStatesCode from './examples/LoadStates.tsx?raw';
 import { type TrendReports, trendSource } from './trendSource';
 
 const variantLabels: Record<TrendCardProps['variant'], string> = {
@@ -34,7 +47,7 @@ const variantLabels: Record<TrendCardProps['variant'], string> = {
 
 type TrendStoryArgs = Pick<
   TrendCardProps,
-  'variant' | 'size' | 'cardRadius' | 'motion'
+  'variant' | 'size' | 'cardRadius' | 'motion' | 'accent'
 > &
   TrendCardAppearance & {
     pairDataset: keyof typeof trendSamples;
@@ -99,7 +112,7 @@ const datasetControls = {
     {
       original: 'Численность',
       alternate: 'Активные карты',
-      responseTime: 'Время ответа',
+      resolutionRate: 'Доля решённых обращений',
     },
     'Шкала по данным',
   ),
@@ -108,6 +121,7 @@ const datasetControls = {
 const datasetArgs = Object.keys(datasetControls);
 const appearanceArgs = [
   'cardRadius',
+  'accent',
   'curve',
   'stroke',
   'fill',
@@ -146,6 +160,7 @@ const meta: Meta<TrendStoryArgs & TrendCardProps> = {
       name: 'Скругление, px',
       control: { type: 'range', min: 0, max: 32, step: 1 },
     },
+    accent: chartCardAccentControl,
     curve: dataControl({ straight: 'Прямая', smooth: 'Сглаженная' }, 'Линия'),
     stroke: {
       name: 'Толщина линии, px',
@@ -200,9 +215,10 @@ function getCardProps(
   args: TrendStoryArgs,
   variant = args.variant,
 ): TrendCardProps {
-  const { size, cardRadius, motion, curve, stroke, fill, glow, ticks } = args;
+  const { size, cardRadius, motion, accent, curve, stroke, fill, glow, ticks } =
+    args;
   const appearance = { curve, stroke, fill, glow, ticks };
-  const shared = { size, cardRadius, motion, appearance };
+  const shared = { size, cardRadius, motion, accent, appearance };
 
   switch (variant) {
     case 'ends':
@@ -519,4 +535,32 @@ export const Variants: Story = {
     },
   },
   render: (args) => <TrendGallery cards={getVariants(args)} />,
+};
+
+export const LoadStates: Story = {
+  name: 'Загрузка и ошибка',
+  ...storySourceDoc({ code: loadStatesCode, type: 'code' }),
+  render: () => (
+    <LoadStatePreviews<LoadStatesExampleOptions>
+      example={LoadStatesExample}
+      controls={[
+        previewSizes(['m', 's', 'l']),
+        {
+          label: 'Вариант',
+          options: [
+            ...(['pair', 'ends', 'forecast', 'change', 'scale'] as const).map(
+              (variant) => ({
+                label: variantLabels[variant],
+                props: { variant },
+              }),
+            ),
+            {
+              label: 'Вариант станет известен после загрузки',
+              props: { variant: 'unknown' },
+            },
+          ],
+        },
+      ]}
+    />
+  ),
 };

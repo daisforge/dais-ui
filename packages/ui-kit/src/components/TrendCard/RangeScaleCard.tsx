@@ -1,4 +1,5 @@
 import { dataBlue } from '@ui-kit/tokens';
+import { differenceUnit } from '@ui-kit/utils/chartNumberFormat';
 import { type ComponentProps, useMemo } from 'react';
 
 import { buildCalendarWindow, calendarDelta } from './calendar';
@@ -8,6 +9,7 @@ import {
   formatSigned,
   periodTitle,
   shortMonthLabel,
+  withUnitText,
 } from './format';
 import { Caption, Detail } from './styled';
 import { TrendLineChart } from './TrendLineChart';
@@ -25,6 +27,7 @@ export function RangeScaleCard({
   periodLabel,
   action,
   cardRadius,
+  accent,
   currentMonth,
   appearance,
   motion,
@@ -61,13 +64,17 @@ export function RangeScaleCard({
 
   const num = value === null ? '—' : formatNumber(value);
   const numUnit = value === null ? undefined : unit;
+  const deltaUnit = unit.trim() === '%' ? differenceUnit(unit) : '';
   let monthlyChange = 'Изменение за месяц недоступно';
   if (!hasValues) monthlyChange = 'Нет данных';
   else if (value === null) monthlyChange = 'Нет значения';
   else if (selectedIndex === 0) monthlyChange = 'Нет данных за декабрь';
   else if (previous === null) monthlyChange = 'Нет данных за прошлый месяц';
   else if (monthlyDelta !== null)
-    monthlyChange = `${formatSigned(monthlyDelta)} за${NB}месяц`;
+    monthlyChange = `${withUnitText(
+      formatSigned(monthlyDelta),
+      deltaUnit,
+    )} за${NB}месяц`;
   let januaryChange: string | undefined;
   if (value !== null) {
     januaryChange =
@@ -75,7 +82,10 @@ export function RangeScaleCard({
         ? 'Нет данных за январь'
         : 'Изменение с января недоступно';
     if (januaryDelta !== null)
-      januaryChange = `${formatSigned(januaryDelta)} с${NB}января`;
+      januaryChange = `${withUnitText(
+        formatSigned(januaryDelta),
+        deltaUnit,
+      )} с${NB}января`;
   }
 
   return (
@@ -84,6 +94,7 @@ export function RangeScaleCard({
       headerSelect={headerSelect}
       action={action}
       cardRadius={cardRadius}
+      accent={accent}
       period={periodLabel ?? year}
       title={title}
       short={shortTitle}

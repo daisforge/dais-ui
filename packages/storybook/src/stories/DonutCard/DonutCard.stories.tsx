@@ -1,7 +1,12 @@
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { ArgTypes, Meta, StoryContext, StoryObj } from '@storybook/react';
+import { expect, userEvent, within } from '@storybook/test';
 import { DonutCard, type DonutCardProps } from '@ui-kit/components/DonutCard';
 
+import {
+  LoadStatePreviews,
+  previewSizes,
+} from '../ChartCards/LoadStatePreviews';
 import { showTemplateAction } from '../ChartCards/showTemplateAction';
 import {
   compositionArgTypes,
@@ -18,6 +23,12 @@ import {
   compositionPlaygroundSource,
   compositionShowcaseSource,
 } from './compositionSource';
+import {
+  LoadStatesExample,
+  type LoadStatesExampleOptions,
+} from './examples/LoadStates';
+// eslint-disable-next-line import/extensions -- Vite читает исходный TSX из файла через ?raw.
+import loadStatesCode from './examples/LoadStates.tsx?raw';
 
 type StoryArgs = DonutCardProps & {
   scenario?: CompositionScenario;
@@ -32,11 +43,12 @@ function getPlaygroundProps({
   digits,
   maxParts,
   cardRadius,
+  accent,
 }: StoryArgs) {
   return {
     scenario,
     periodSelect,
-    props: { size, layout, digits, maxParts, cardRadius },
+    props: { size, layout, digits, maxParts, cardRadius, accent },
   };
 }
 
@@ -139,7 +151,6 @@ export const Playground: Story = {
       include: Object.values(playgroundArgTypes).map(({ name }) => name),
     },
     docs: {
-      canvas: { sourceState: 'shown' },
       source: {
         type: 'dynamic',
         transform: (_source: string, { args }: StoryContext<StoryArgs>) => {
@@ -161,7 +172,7 @@ const sizesCode = compositionShowcaseSource('DonutCard', sizes);
 
 export const Sizes: Story = {
   name: 'Размеры',
-  ...storySourceDoc({ code: sizesCode, previewSource: 'shown' }),
+  ...storySourceDoc({ code: sizesCode }),
   render: () => <CompositionShowcase card={DonutCard} examples={sizes} />,
 };
 
@@ -169,6 +180,56 @@ const variantsCode = compositionShowcaseSource('DonutCard', variants);
 
 export const Variants: Story = {
   name: 'Варианты',
-  ...storySourceDoc({ code: variantsCode, previewSource: 'shown' }),
+  ...storySourceDoc({ code: variantsCode }),
   render: () => <CompositionShowcase card={DonutCard} examples={variants} />,
+};
+
+export const LoadStates: Story = {
+  name: 'Загрузка и ошибка',
+  ...storySourceDoc({ code: loadStatesCode, type: 'code' }),
+  render: () => (
+    <LoadStatePreviews<LoadStatesExampleOptions>
+      example={LoadStatesExample}
+      controls={[
+        previewSizes(['m', 's']),
+        {
+          label: 'Раскладка',
+          options: [
+            { label: 'Список категорий', props: { layout: 'list' } },
+            { label: 'Проценты у дуг', props: { layout: 'caps' } },
+          ],
+        },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    if (process.env.STORYBOOK_SCREENSHOT_TEST !== '1') return;
+
+    const canvas = within(canvasElement);
+    const options = within(canvasElement.ownerDocument.body);
+    const size = canvas.getByRole('combobox', { name: 'Размер карточки' });
+    const layout = canvas.getByRole('combobox', { name: 'Раскладка' });
+
+    size.focus();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+    await expect(size).toHaveTextContent('S');
+    await expect(canvas.getByRole('article')).toHaveStyle({ width: '250px' });
+
+    await userEvent.click(layout);
+    await userEvent.click(
+      options.getByRole('treeitem', { name: 'Проценты у дуг' }),
+    );
+    await expect(layout).toHaveTextContent('Проценты у дуг');
+    await expect(size).toHaveTextContent('S');
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      'Загрузка данных',
+    );
+
+    await userEvent.click(layout);
+    await userEvent.click(
+      options.getByRole('treeitem', { name: 'Список категорий' }),
+    );
+    await userEvent.click(size);
+    await userEvent.click(options.getByRole('treeitem', { name: 'M' }));
+  },
 };

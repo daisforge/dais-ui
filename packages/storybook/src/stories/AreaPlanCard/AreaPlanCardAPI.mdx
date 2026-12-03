@@ -5,17 +5,17 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 # AreaPlanCard API
 
-Из `@daisforge/ui` доступны `AreaPlanCard`, `AreaPlanCardProps`, `AreaSize`, `AreaAppearance`, `PaceAreaData` и `GapAreaData`.
-
-```ts
-import { AreaPlanCard, type AreaPlanCardProps } from '@daisforge/ui';
-```
-
 ## Пропсы
 
-### AreaPlanCardProps
+### AreaPlanCardInputProps
 
-`variant` определяет форму `data`. Используйте `pace` для накопленного отклонения от равномерного годового плана, `gap` для помесячного сравнения факта и плана.
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/AreaPlanCard/types.ts"
+  typeName="AreaPlanCardInputProps"
+/>
+
+### AreaPlanCardProps
 
 <TypeSourceViewer
   language="ts"
@@ -24,8 +24,6 @@ import { AreaPlanCard, type AreaPlanCardProps } from '@daisforge/ui';
 />
 
 ### PaceAreaCardProps
-
-`wholeDeviation` округляет отображаемое отклонение до целого.
 
 <TypeSourceViewer
   language="ts"
@@ -43,17 +41,13 @@ import { AreaPlanCard, type AreaPlanCardProps } from '@daisforge/ui';
 
 ### AreaCardOptions
 
-`size` обязателен. `periodLabel` задаёт подпись в шапке, по умолчанию отображается `data.year`. Передайте `headerSelect` для управляемого выбора периода. `action.label` задаёт доступное имя кнопки, `action.onClick` вызывается при её активации.
-
 <TypeSourceViewer
   language="ts"
   filePath="packages/ui-kit/src/components/AreaPlanCard/types.ts"
   typeName="AreaCardOptions"
 />
 
-### Выбор периода
-
-При `onChange` обновите `headerSelect.value` и `data`. Для типизации настроек используйте `NonNullable<AreaPlanCardProps['headerSelect']>`.
+### ChartPeriodSelectProps
 
 <TypeSourceViewer
   language="ts"
@@ -61,11 +55,43 @@ import { AreaPlanCard, type AreaPlanCardProps } from '@daisforge/ui';
   typeName="ChartPeriodSelectProps"
 />
 
+## Загрузка данных
+
+### ChartCardPropsWithLoadState
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/utils/chartCardState/types.ts"
+  typeName="ChartCardPropsWithLoadState"
+/>
+
+### ChartCardLoadOptions
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/utils/chartCardState/types.ts"
+  typeName="ChartCardLoadOptions"
+/>
+
+### ChartCardLoadState
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/utils/chartCardState/types.ts"
+  typeName="ChartCardLoadState"
+/>
+
+### ChartCardPendingState
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/utils/chartCardState/types.ts"
+  typeName="ChartCardPendingState"
+/>
+
 ## Данные
 
 ### PaceAreaData
-
-`annualPlan` распределяется равномерно по 12 месяцам. Накопленный факт за месяц рассчитывается, если есть факт за каждый месяц с начала года до этого месяца.
 
 <TypeSourceViewer
   language="ts"
@@ -75,8 +101,6 @@ import { AreaPlanCard, type AreaPlanCardProps } from '@daisforge/ui';
 
 ### GapAreaData
 
-Для отсутствующего факта или плана передайте `null`. Процент исполнения рассчитывается при ненулевом плане и наличии факта.
-
 <TypeSourceViewer
   language="ts"
   filePath="packages/ui-kit/src/components/AreaPlanCard/model.ts"
@@ -85,8 +109,6 @@ import { AreaPlanCard, type AreaPlanCardProps } from '@daisforge/ui';
 
 ### AreaData
 
-`currentMonth` — последний отчётный месяц, от 1 до 12. Факт за следующие месяцы не отображается.
-
 <TypeSourceViewer
   language="ts"
   filePath="packages/ui-kit/src/components/AreaPlanCard/model.ts"
@@ -94,8 +116,6 @@ import { AreaPlanCard, type AreaPlanCardProps } from '@daisforge/ui';
 />
 
 ### AreaPeriod
-
-Указывайте по одной записи на календарный месяц. Карточка размещает месяцы на оси по номеру `month`, от 1 до 12. Для аннотации элемента используйте `PaceAreaData['periods'][number]` или `GapAreaData['periods'][number]`.
 
 <TypeSourceViewer
   language="ts"
@@ -107,7 +127,11 @@ import { AreaPlanCard, type AreaPlanCardProps } from '@daisforge/ui';
 
 ### AreaSize
 
-Поддерживаются размеры `s`, `m` и `l`.
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/AreaPlanCard/types.ts"
+  typeName="areaSizes"
+/>
 
 <TypeSourceViewer
   language="ts"
@@ -117,10 +141,16 @@ import { AreaPlanCard, type AreaPlanCardProps } from '@daisforge/ui';
 
 ### AreaAppearance
 
-В `appearance` можно передать только нужные поля. По умолчанию `curve` равен `'smooth'`, `stroke` — `2` px, `fill` — `0.5`, `glow` — `0.35`.
-
 <TypeSourceViewer
   language="ts"
   filePath="packages/ui-kit/src/components/AreaPlanCard/types.ts"
   typeName="AreaAppearance"
+/>
+
+### ChartCardAccent
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/constants/chartCardAccents.ts"
+  typeName="ChartCardAccent"
 />

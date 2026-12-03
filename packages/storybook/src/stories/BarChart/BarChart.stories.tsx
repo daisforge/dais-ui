@@ -19,6 +19,11 @@ export default meta;
 
 type Story = StoryObj<typeof BarChart>;
 
+type PlaygroundArgs = Omit<BarChartProps, 'tooltip'> & {
+  tooltipShowDelay: number;
+  tooltipAnimated: boolean;
+};
+
 const preCode = `import { BarChart } from '@daisforge/ui';`;
 
 const playgroundArgs = {
@@ -74,7 +79,20 @@ const playgroundArgs = {
   showYAxis: true,
   showValueLabels: true,
   showTooltip: true,
-} satisfies BarChartProps;
+  tooltipShowDelay: 300,
+  tooltipAnimated: true,
+} satisfies PlaygroundArgs;
+
+function getPlaygroundProps({
+  tooltipShowDelay,
+  tooltipAnimated,
+  ...props
+}: PlaygroundArgs): BarChartProps {
+  return {
+    ...props,
+    tooltip: { showDelay: tooltipShowDelay, animated: tooltipAnimated },
+  };
+}
 
 function playgroundSource(args: BarChartProps) {
   return `import { BarChart, type BarChartProps } from '@daisforge/ui/components/BarChart';
@@ -108,7 +126,17 @@ const playgroundArgTypes = {
   showYAxis: { name: 'Ось Y', control: 'boolean' },
   showValueLabels: { name: 'Подписи значений', control: 'boolean' },
   showTooltip: { name: 'Подсказки', control: 'boolean' },
-} satisfies NonNullable<Story['argTypes']>;
+  tooltipShowDelay: {
+    name: 'Задержка подсказки, мс',
+    if: { arg: 'showTooltip' },
+    control: { type: 'number', min: 0, step: 50 },
+  },
+  tooltipAnimated: {
+    name: 'Плавное появление подсказки',
+    if: { arg: 'showTooltip' },
+    control: 'boolean',
+  },
+} satisfies NonNullable<StoryObj<PlaygroundArgs>['argTypes']>;
 
 export const Playground = {
   name: 'Песочница',
@@ -121,13 +149,13 @@ export const Playground = {
     docs: {
       source: {
         type: 'dynamic',
-        transform: (_source: string, context: { args: BarChartProps }) =>
-          playgroundSource(context.args),
+        transform: (_source: string, context: { args: PlaygroundArgs }) =>
+          playgroundSource(getPlaygroundProps(context.args)),
       },
     },
   },
-  render: (args) => <BarChart {...args} />,
-} satisfies Story;
+  render: (args) => <BarChart {...getPlaygroundProps(args)} />,
+} satisfies StoryObj<PlaygroundArgs>;
 
 export const Basic: Story = {
   name: 'Базовый пример',

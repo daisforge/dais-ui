@@ -1,5 +1,9 @@
 import { br, s } from '@ui-kit/constants';
 import {
+  type ChartCardAccent,
+  chartCardAccents,
+} from '@ui-kit/constants/chartCardAccents';
+import {
   dataBlue,
   onDarkTextPrimary,
   surfaceSolidCard,
@@ -11,6 +15,7 @@ import {
   textSecondary,
 } from '@ui-kit/tokens';
 import { ChartCardArrow } from '@ui-kit/utils/chartCardArrow';
+import { chartPointerFocus } from '@ui-kit/utils/styles/chartPointerFocus';
 import styled, { css } from 'styled-components';
 
 import type { TrendCardSize } from './types';
@@ -18,11 +23,13 @@ import type { TrendCardSize } from './types';
 export const Card = styled.article<{
   $size: TrendCardSize;
   $radius?: number;
-  $accent?: string;
+  $accent?: ChartCardAccent;
+  $defaultAccent?: string;
   $solid?: boolean;
   $hasPeriodSelect?: boolean;
 }>`
-  --trend-accent: ${({ $accent = dataBlue }) => $accent};
+  --trend-accent: ${({ $accent, $defaultAccent = dataBlue }) =>
+    $accent === undefined ? $defaultAccent : chartCardAccents[$accent]};
   box-sizing: border-box;
   display: flex;
   flex: none;
@@ -61,10 +68,7 @@ export const Card = styled.article<{
     overflow: visible;
   }
 
-  .recharts-wrapper:focus:not(:focus-visible),
-  .recharts-surface:focus:not(:focus-visible) {
-    outline: none;
-  }
+  ${chartPointerFocus}
 `;
 
 const ellipsis = css`

@@ -68,3 +68,11 @@ export function buildForecastRows(data: TrendForecastData): ForecastRow[] {
   if (data.forecastMode !== 'provided') projectTrend(rows, data.currentMonth);
   return rows;
 }
+
+export function getYearEndForecast(
+  rows: readonly ForecastRow[],
+  currentMonth: number,
+) {
+  const december = rows[rows.length - 1];
+  return december && december.month > currentMonth ? december.fc : null;
+}

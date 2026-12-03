@@ -73,6 +73,7 @@ export function RingReadout({
   digits,
   measure,
 }: RingReadoutProps) {
+  const percentUnit = unit?.trim() === '%' ? '%' : '';
   const lines: ReadoutLine[] = [
     {
       key: 'caption',
@@ -85,7 +86,7 @@ export function RingReadout({
     },
     {
       key: 'total',
-      text: formatNumber(active?.value ?? total),
+      text: `${formatNumber(active?.value ?? total)}${percentUnit}`,
       size: 32,
       minSize: 14,
       color: textPrimary,
@@ -101,7 +102,7 @@ export function RingReadout({
       weight: 600,
       optional: true,
     });
-  } else if (unit) {
+  } else if (unit && !percentUnit) {
     lines.push({
       key: 'unit',
       text: unit,

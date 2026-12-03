@@ -1,17 +1,17 @@
 import { type TrendCalendarData, TrendCard } from '@daisforge/ui';
 
-const responseTime: TrendCalendarData = {
-  title: 'Время ответа поддержки',
+const resolutionRate: TrendCalendarData = {
+  title: 'Доля решённых обращений',
   year: 2026,
-  unit: 'мин',
-  label: 'Среднее время ответа',
+  unit: '%',
+  label: 'Решено обращений',
   months: [
-    { month: 1, value: 6.4 },
-    { month: 2, value: 5.85 },
-    { month: 3, value: 5.2 },
+    { month: 1, value: 75 },
+    { month: 2, value: 78 },
+    { month: 3, value: 81 },
     { month: 4, value: null },
-    { month: 5, value: 5.35 },
-    { month: 6, value: 4.75 },
+    { month: 5, value: 85 },
+    { month: 6, value: 87 },
   ],
 };
 
@@ -40,15 +40,15 @@ export function SupportTrends() {
       />
       <TrendCard
         variant="change"
-        data={responseTime}
-        periodLabel={String(responseTime.year)}
+        data={resolutionRate}
+        periodLabel={String(resolutionRate.year)}
         currentMonth={5}
         action={action}
       />
       <TrendCard
         variant="scale"
-        data={responseTime}
-        periodLabel={String(responseTime.year)}
+        data={resolutionRate}
+        periodLabel={String(resolutionRate.year)}
         currentMonth={6}
         action={action}
       />

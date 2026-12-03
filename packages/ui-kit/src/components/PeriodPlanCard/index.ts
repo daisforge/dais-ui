@@ -3,6 +3,7 @@ export {
   initialPeriodPlanAppearance,
   type PeriodPlanAction,
   type PeriodPlanAppearance,
+  type PeriodPlanCardInputProps,
   type PeriodPlanCardProps,
   type PeriodPlanData,
   type PeriodPlanHeaderSelect,
@@ -10,3 +11,4 @@ export {
   type PeriodPlanSize,
   periodPlanSizes,
 } from './types';
+export type { ChartCardAccent } from '@ui-kit/constants/chartCardAccents';

@@ -1,4 +1,5 @@
 import { dataBlue, dataGreen, dataRed } from '@ui-kit/tokens';
+import { differenceUnit } from '@ui-kit/utils/chartNumberFormat';
 import { type ComponentProps, useMemo } from 'react';
 
 import { buildBaselineChangeRows, compareToJanuary } from './calendar';
@@ -16,6 +17,7 @@ import {
   formatSigned,
   periodTitle,
   shortMonthLabel,
+  withUnitText,
 } from './format';
 import { Caption, Detail, PlotFrame } from './styled';
 import { TrendLineChart } from './TrendLineChart';
@@ -37,6 +39,7 @@ export function BaselineChangeCard({
   periodLabel,
   action,
   cardRadius,
+  accent,
   currentMonth,
   appearance,
   motion,
@@ -69,15 +72,20 @@ export function BaselineChangeCard({
   const num = value === null ? '—' : formatNumber(value);
   const numUnit = value === null ? undefined : unit;
   const { delta, percent } = compareToJanuary(value, january);
-  const color = delta === null ? undefined : baselineColor(delta);
+  const isPercent = unit.trim() === '%';
+  const deltaUnit = differenceUnit(unit);
+  const defaultAccent = delta === null ? undefined : baselineColor(delta);
   let status = 'Сравнение недоступно';
   if (!hasValues) status = 'Нет данных';
   else if (value === null) status = 'Нет значения';
   else if (january === null) status = 'Нет данных за январь';
   const comparison = (change: number, withUnit: boolean) => (
     <Tone value={change}>
-      {formatSigned(change)}
-      {withUnit && unit && ` ${unit}`} к{NB}январю
+      {withUnitText(
+        formatSigned(change),
+        withUnit || isPercent ? deltaUnit : '',
+      )}{' '}
+      к{NB}январю
     </Tone>
   );
   let direction: string | undefined;
@@ -93,10 +101,11 @@ export function BaselineChangeCard({
       headerSelect={headerSelect}
       action={action}
       cardRadius={cardRadius}
+      accent={accent}
       period={periodLabel ?? year}
       title={title}
       short={shortTitle}
-      color={color}
+      defaultAccent={defaultAccent}
       chart={
         hasValues ? (
           <TrendLineChart
@@ -118,7 +127,10 @@ export function BaselineChangeCard({
                 ? undefined
                 : {
                     value: january,
-                    label: `Уровень января, ${formatNumber(january)}`,
+                    label: `Уровень января, ${withUnitText(
+                      formatNumber(january),
+                      isPercent ? unit : '',
+                    )}`,
                     up: dataGreen,
                     down: dataRed,
                   }
@@ -147,7 +159,8 @@ export function BaselineChangeCard({
           <Caption>{delta === null ? status : comparison(delta, true)}</Caption>
           {delta !== null && january !== null && (
             <Detail>
-              в{NB}январе {formatNumber(january)}
+              в{NB}январе{' '}
+              {withUnitText(formatNumber(january), isPercent ? unit : '')}
               {direction && `, ${direction}`}
             </Detail>
           )}

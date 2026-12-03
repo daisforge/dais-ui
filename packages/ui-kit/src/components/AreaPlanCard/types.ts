@@ -1,4 +1,10 @@
+import type { ChartCardAccent } from '@ui-kit/constants/chartCardAccents';
 import type { ChartPeriodSelectProps } from '@ui-kit/shared/ui/ChartPeriodSelect';
+import type {
+  ChartCardLoadOptions,
+  ChartCardPendingState,
+  ChartCardPropsWithLoadState,
+} from '@ui-kit/utils/chartCardState/types';
 
 import type { GapAreaData, PaceAreaData } from './model';
 
@@ -19,7 +25,7 @@ export const defaultAreaAppearance: AreaAppearance = {
 export const areaSizes = ['s', 'm', 'l'] as const;
 export type AreaSize = (typeof areaSizes)[number];
 
-export interface AreaCardOptions {
+export interface AreaCardOptions extends ChartCardLoadOptions {
   size: AreaSize;
   /** Статичная подпись периода. По умолчанию показывается год из данных. */
   periodLabel?: string;
@@ -27,6 +33,8 @@ export interface AreaCardOptions {
   headerSelect?: ChartPeriodSelectProps;
   /** Действие в нижнем углу карточки. */
   action?: { label: string; onClick: () => void };
+  /** Цвет кнопки действия и фонового свечения. @default 'blue' */
+  accent?: ChartCardAccent;
   cardRadius?: number;
   appearance?: Partial<AreaAppearance>;
   motion?: boolean;
@@ -46,3 +54,12 @@ export interface GapAreaCardProps extends AreaCardOptions {
 export type AreaPlanCardProps =
   | ({ variant: 'pace' } & PaceAreaCardProps)
   | ({ variant: 'gap' } & GapAreaCardProps);
+
+/** Пропсы карточки с заливкой для всех состояний загрузки. */
+export type AreaPlanCardInputProps =
+  | ChartCardPropsWithLoadState<AreaPlanCardProps, 'data' | 'variant'>
+  | (AreaCardOptions &
+      ChartCardPendingState & {
+        variant?: AreaPlanCardProps['variant'];
+        data?: undefined;
+      });

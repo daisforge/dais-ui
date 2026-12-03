@@ -288,9 +288,11 @@ function buildComponentRecords(): WorkingComponentRecord[] {
       ...r,
       importPath,
       importStatement,
-      minimalUsage: synthesizeMinimalUsage(r, (names) =>
-        entry ? extractSelectedPublicProps(entry, names, false) : [],
-      ),
+      minimalUsage:
+        r.minimalUsage ??
+        synthesizeMinimalUsage(r, (names) =>
+          entry ? extractSelectedPublicProps(entry, names, false) : [],
+        ),
     };
   });
 

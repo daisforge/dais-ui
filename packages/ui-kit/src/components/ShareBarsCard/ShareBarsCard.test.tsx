@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ShareBarsCard } from './ShareBarsCard';
@@ -16,6 +16,35 @@ const data = {
 };
 
 describe('ShareBarsCard', () => {
+  it.each(['s', 'm'] as const)(
+    'в размере %s разделяет долю категории и разницу процентного итога с базой',
+    (size) => {
+      render(
+        <ShareBarsCard
+          size={size}
+          data={{
+            ...data,
+            unit: '%',
+            previousTotal: 30,
+            items: data.items.map((item) => ({
+              ...item,
+              value: item.value / 2,
+            })),
+          }}
+        />,
+      );
+
+      expect(screen.getByText('+20 п.п. к 2025')).toBeDefined();
+      const category = screen.getByRole('button', {
+        name: 'Оплата труда, 60%, 30%',
+      });
+      if (size === 'm') {
+        expect(within(category).getByText('60%')).toBeDefined();
+        expect(within(category).getByText('30%')).toBeDefined();
+      }
+    },
+  );
+
   it.each(['s', 'm'] as const)(
     'сохраняет переход на пустых данных в размере %s',
     (size) => {

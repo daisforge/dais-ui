@@ -179,6 +179,10 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
     }),
   ),
   {
+    chunkName: 'chartCardState',
+    modulePaths: ['packages/ui-kit/src/utils/chartCardState/'],
+  },
+  {
     chunkName: 'compositionChart',
     modulePaths: ['packages/ui-kit/src/utils/compositionChart/'],
   },

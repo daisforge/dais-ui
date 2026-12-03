@@ -51,7 +51,7 @@ interface GetComponentPayload {
   ownPropsCount?: number;
   inheritedPropsCount?: number;
   compoundParts: string[];
-  /** Синтетическая заглушка из обязательных пропсов — есть всегда, в отличие от exampleTitles (см. TASKS.md T3). */
+  /** Краткое JSX-выражение из метаконфига или заглушка из обязательных пропсов. */
   minimalUsage: string;
   /** Настоящие примеры (full-code/usage/args-only) — [] честно значит "нет", не тратьте вызов get_component_examples. */
   exampleTitles: string[];

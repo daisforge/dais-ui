@@ -1,3 +1,4 @@
+import type { ChartCardAccent } from '@ui-kit/constants/chartCardAccents';
 import {
   ChartPeriodSelect,
   type ChartPeriodSelectProps,
@@ -32,6 +33,12 @@ export const lineCardChartHeight: Record<TrendCardSize, number> = {
   s: 124,
   m: 190,
   l: 310,
+};
+
+export const pairCardChartHeight: Record<TrendCardSize, number> = {
+  s: 112,
+  m: 190,
+  l: 300,
 };
 
 export const NB = '\u00a0';
@@ -100,7 +107,8 @@ interface LayoutProps {
   headerSelect?: ChartPeriodSelectProps;
   action?: ChartCardAction;
   cardRadius?: number;
-  color?: string;
+  accent?: ChartCardAccent;
+  defaultAccent?: string;
   chart: ReactNode;
   num: string;
   unit?: string;
@@ -116,7 +124,8 @@ export function Layout({
   headerSelect,
   action,
   cardRadius,
-  color,
+  accent,
+  defaultAccent,
   chart,
   num,
   unit,
@@ -127,7 +136,8 @@ export function Layout({
     <Card
       $size={size}
       $radius={cardRadius}
-      $accent={color}
+      $accent={accent}
+      $defaultAccent={defaultAccent}
       $solid
       $hasPeriodSelect={headerSelect !== undefined}
       aria-label={title}
@@ -138,16 +148,44 @@ export function Layout({
         period={period}
         headerSelect={headerSelect}
       />
+      <CardLayoutBody
+        size={size}
+        chart={chart}
+        compactSummary={
+          <>
+            <Big value={num} unit={unit} size={32} />
+            <CompactDetail>{cap}</CompactDetail>
+          </>
+        }
+        side={side}
+        corner={<Corner action={action} />}
+      />
+    </Card>
+  );
+}
+
+export function CardLayoutBody({
+  size,
+  chart,
+  compactSummary,
+  side,
+  corner,
+}: {
+  size: TrendCardSize;
+  chart: ReactNode;
+  compactSummary: ReactNode;
+  side: ReactNode;
+  corner: ReactNode;
+}) {
+  return (
+    <>
       {size === 's' && (
         <>
           <CompactPlot>{chart}</CompactPlot>
           <CompactSpacer />
           <CompactFooter>
-            <CompactSummary>
-              <Big value={num} unit={unit} size={32} />
-              <CompactDetail>{cap}</CompactDetail>
-            </CompactSummary>
-            <Corner action={action} />
+            <CompactSummary>{compactSummary}</CompactSummary>
+            {corner}
           </CompactFooter>
         </>
       )}
@@ -156,7 +194,7 @@ export function Layout({
           <SidePlot>{chart}</SidePlot>
           <SideArea>
             <Summary>{side}</Summary>
-            <Corner action={action} />
+            {corner}
           </SideArea>
         </SideBySide>
       )}
@@ -165,11 +203,11 @@ export function Layout({
           <LargePlot>{chart}</LargePlot>
           <LargeFooter>
             <Summary>{side}</Summary>
-            <Corner action={action} />
+            {corner}
           </LargeFooter>
         </>
       )}
-    </Card>
+    </>
   );
 }
 

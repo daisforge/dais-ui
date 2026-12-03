@@ -24,9 +24,11 @@ import {
   dataYellowDark,
   dataYellowMinor,
 } from '@ui-kit/tokens';
+import { isChartCardPending } from '@ui-kit/utils/chartCardState/ChartCardState';
 import { formatNumber } from '@ui-kit/utils/chartNumberFormat';
 import {
   CompositionCardFrame,
+  CompositionCardStateFrame,
   partInteractions,
 } from '@ui-kit/utils/compositionChart/CompositionCardFrame';
 import {
@@ -34,20 +36,26 @@ import {
   mutedPartColor,
   partLabel,
   prepareParts,
-  visibleParts,
 } from '@ui-kit/utils/compositionChart/model';
 import {
-  chartBodyHeight,
   CompositionArrow,
   compositionWidths,
   Empty,
   PartDot,
 } from '@ui-kit/utils/compositionChart/styled';
 import { useCompositionSelection } from '@ui-kit/utils/compositionChart/useCompositionSelection';
-import { forwardRef, useMemo, useRef } from 'react';
+import {
+  forwardRef,
+  type NamedExoticComponent,
+  type RefAttributes,
+  useMemo,
+  useRef,
+} from 'react';
 import type { PieLabelRenderProps } from 'recharts';
 
 import { cls } from './classNames';
+import { DonutCardSkeleton } from './DonutCardSkeleton';
+import { resolveDonutLayout } from './layout';
 import { Ring } from './Ring';
 import { RingReadout } from './RingReadout';
 import {
@@ -67,7 +75,7 @@ import {
   Value,
 } from './styled';
 import { useTextWidth } from './textWidth';
-import type { DonutCardProps } from './types';
+import type { DonutCardInputProps, DonutCardProps } from './types';
 
 const palette = [
   dataBlue,
@@ -99,12 +107,6 @@ const palette = [
 const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(max, value));
 
-const geometry = {
-  caps: { radius: 69, thickness: 16 },
-  compactList: { radius: 36, thickness: 12 },
-  wideList: { radius: 89, thickness: 20 },
-};
-
 function labelAnchor(horizontal: number) {
   if (horizontal > 0.3) return 'start';
   if (horizontal < -0.3) return 'end';
@@ -114,7 +116,49 @@ function labelAnchor(horizontal: number) {
 const anchorOffsets = { start: 0, middle: 0.5, end: 1 };
 const bubbleOffsets = { start: -4, middle: 0, end: 4 };
 
-export const DonutCard = forwardRef<HTMLElement, DonutCardProps>(
+export const DonutCard: NamedExoticComponent<
+  DonutCardInputProps & RefAttributes<HTMLElement>
+> = forwardRef<HTMLElement, DonutCardInputProps>((props, ref) => {
+  if (isChartCardPending(props)) {
+    const {
+      className,
+      data,
+      headerSelect,
+      periodLabel,
+      size = 's',
+      cardRadius,
+      accent,
+      loadState,
+      onRetry,
+    } = props;
+    return (
+      <CompositionCardStateFrame
+        className={[cls.root, className].filter(Boolean).join(' ')}
+        size={size}
+        cardRadius={cardRadius}
+        accent={accent}
+        ring
+        hasPeriod={Boolean(headerSelect || (periodLabel ?? data?.period))}
+        loadState={loadState}
+        onRetry={onRetry}
+        ref={ref}
+      >
+        <DonutCardSkeleton
+          data={data}
+          size={size}
+          layout={props.layout}
+          maxParts={props.maxParts}
+        />
+      </CompositionCardStateFrame>
+    );
+  }
+
+  return <ReadyDonutCard {...props} ref={ref} />;
+});
+
+DonutCard.displayName = 'DonutCard';
+
+const ReadyDonutCard = forwardRef<HTMLElement, DonutCardProps>(
   (
     {
       data,
@@ -124,16 +168,15 @@ export const DonutCard = forwardRef<HTMLElement, DonutCardProps>(
       size = 's',
       digits = 0,
       maxParts,
-      layout = 'caps',
+      layout,
       cardRadius,
+      accent,
       className,
     },
     ref,
   ) => {
-    const compact = size === 's';
-    const caps = layout === 'caps';
-    const limit = visibleParts(maxParts);
-    const max = compact && !caps ? Math.min(5, limit) : limit;
+    const { compact, caps, smallList, max, chartSize, radius, thickness } =
+      resolveDonutLayout({ size, layout, maxParts });
     const parts = useMemo(
       () => prepareParts(data.items, palette, max, digits),
       [data.items, digits, max],
@@ -141,10 +184,6 @@ export const DonutCard = forwardRef<HTMLElement, DonutCardProps>(
     const selection = useCompositionSelection(parts, undefined, 90);
     const { active, pinnedKey } = selection;
     const total = parts.reduce((sum, part) => sum + part.value, 0);
-    const smallList = compact && !caps;
-    const chartSize = smallList ? 80 : chartBodyHeight;
-    const listGeometry = compact ? geometry.compactList : geometry.wideList;
-    const { radius, thickness } = caps ? geometry.caps : listGeometry;
     const title = compact ? data.shortTitle ?? data.title : data.title;
     const body = useRef<HTMLDivElement>(null);
     const textWidth = useTextWidth(body);
@@ -258,6 +297,7 @@ export const DonutCard = forwardRef<HTMLElement, DonutCardProps>(
           ),
         ) + 2
       : undefined;
+    const percentUnit = data.unit?.trim() === '%' ? '%' : '';
     const legend = () =>
       parts.map((part) => {
         const chosen = active?.key === part.key;
@@ -299,7 +339,12 @@ export const DonutCard = forwardRef<HTMLElement, DonutCardProps>(
                 {share}
               </>
             )}
-            {!compact && !caps && <Sum>{formatNumber(part.value)}</Sum>}
+            {!compact && !caps && (
+              <Sum>
+                {formatNumber(part.value)}
+                {percentUnit}
+              </Sum>
+            )}
           </LegendItem>
         );
       });
@@ -311,6 +356,7 @@ export const DonutCard = forwardRef<HTMLElement, DonutCardProps>(
         className={[cls.root, className].filter(Boolean).join(' ')}
         size={size}
         cardRadius={cardRadius}
+        accent={accent}
         title={title}
         period={periodLabel ?? data.period}
         headerSelect={headerSelect}
@@ -364,8 +410,11 @@ export const DonutCard = forwardRef<HTMLElement, DonutCardProps>(
                 {ring}
                 <div>
                   <Caption>Всего</Caption>
-                  <Value>{formatNumber(total)}</Value>
-                  {data.unit && <Caption>{data.unit}</Caption>}
+                  <Value>
+                    {formatNumber(total)}
+                    {percentUnit}
+                  </Value>
+                  {data.unit && !percentUnit && <Caption>{data.unit}</Caption>}
                 </div>
               </CompactHeader>
               <CompactLegend>{legend()}</CompactLegend>

@@ -26,3 +26,13 @@ export function withUnit(value: string, unit: string) {
   if (!unit) return value;
   return unit.startsWith('%') ? `${value}${unit}` : `${value}\u00a0${unit}`;
 }
+
+export function differenceUnit(unit = '') {
+  return unit.trim() === '%' ? 'п.п.' : unit;
+}
+
+export function relativeChange(delta: number, base: number) {
+  if (base === 0) return null;
+  const percent = (delta / Math.abs(base)) * 100;
+  return Number.isFinite(percent) ? percent : null;
+}

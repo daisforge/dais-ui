@@ -1,3 +1,10 @@
+import type { BarChartTooltipOptions } from '@ui-kit/components/BarChart';
+import type { ChartCardAccent } from '@ui-kit/constants/chartCardAccents';
+import type {
+  ChartCardLoadOptions,
+  ChartCardPropsWithLoadState,
+} from '@ui-kit/utils/chartCardState/types';
+
 export interface PeriodPlanPeriod {
   /** Уникальный идентификатор периода. */
   id: string;
@@ -68,7 +75,7 @@ export interface PeriodPlanAction {
   onClick: () => void;
 }
 
-export interface PeriodPlanCardProps {
+export interface PeriodPlanCardProps extends ChartCardLoadOptions {
   /** Данные показателя. */
   data: PeriodPlanData;
   /** Компоновка карточки. */
@@ -79,12 +86,22 @@ export interface PeriodPlanCardProps {
   headerSelect?: PeriodPlanHeaderSelect;
   /** Действие в правом нижнем углу карточки. */
   action?: PeriodPlanAction;
+  /** Цвет кнопки действия и фонового свечения. По умолчанию кнопка использует цвет акцента темы, а свечение синее. */
+  accent?: ChartCardAccent;
   /** Скругление карточки в пикселях. По умолчанию 20. */
   cardRadius?: number;
   /** Настройки столбцов графика. */
   appearance?: Partial<PeriodPlanAppearance>;
+  /** Настройки подсказки над столбцами. false скрывает её. По умолчанию задержка 300 мс и плавное появление. */
+  tooltip?: false | BarChartTooltipOptions;
   /** Управляемый выбор периода по идентификатору. */
   selectedPeriodId?: string;
   /** Вызывается при выборе периода на графике и при возврате к текущему. */
   onSelectedPeriodChange?: (id: string) => void;
 }
+
+/** Пропсы карточки исполнения плана для всех состояний загрузки. */
+export type PeriodPlanCardInputProps = ChartCardPropsWithLoadState<
+  PeriodPlanCardProps,
+  'data'
+>;

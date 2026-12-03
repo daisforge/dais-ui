@@ -3,6 +3,7 @@ export {
   type TrendCalendarData,
   type TrendCalendarMonth,
   type TrendCardAppearance,
+  type TrendCardInputProps,
   type TrendCardProps,
   type TrendCardSize,
   trendCardSizes,
@@ -14,3 +15,4 @@ export {
   type TrendPairPoint,
   type TrendPairSeries,
 } from './types';
+export type { ChartCardAccent } from '@ui-kit/constants/chartCardAccents';

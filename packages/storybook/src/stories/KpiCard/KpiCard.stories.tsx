@@ -1,4 +1,7 @@
-import { chartCardControlNames } from '@df-storybook/utils/chartCardControls';
+import {
+  chartCardAccentControl,
+  chartCardControlNames,
+} from '@df-storybook/utils/chartCardControls';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, within } from '@storybook/test';
@@ -9,6 +12,10 @@ import {
 } from '@ui-kit/components/KpiCard';
 import { useState } from 'react';
 
+import {
+  LoadStatePreviews,
+  previewSizes,
+} from '../ChartCards/LoadStatePreviews';
 import { showTemplateAction } from '../ChartCards/showTemplateAction';
 import {
   getKpiDemos,
@@ -16,6 +23,12 @@ import {
   type KpiKind,
   kpiPeriods,
 } from './demo-data';
+import {
+  LoadStatesExample,
+  type LoadStatesExampleOptions,
+} from './examples/LoadStates';
+// eslint-disable-next-line import/extensions -- Vite читает исходный TSX из файла через ?raw.
+import loadStatesCode from './examples/LoadStates.tsx?raw';
 
 const variants: KpiKind[] = ['number', 'delta', 'spark', 'progress'];
 const sizes: KpiSize[] = ['xs', 's'];
@@ -157,25 +170,7 @@ const meta: Meta<KpiStoryArgs & KpiCardProps> = {
       name: 'Скругление, px',
       control: { type: 'range', min: 0, max: 32, step: 1 },
     },
-    accent: {
-      name: 'Акцент',
-      options: [
-        'blue',
-        'electric-blue',
-        'malachite',
-        'arctic',
-        'green',
-        'spring',
-        'yellow',
-        'orange',
-        'red',
-        'pink',
-        'fuchsia',
-        'orchid',
-        'gray',
-      ],
-      control: 'select',
-    },
+    accent: chartCardAccentControl,
     toneColor: { name: 'Акцент по результату', control: 'boolean' },
     glow: {
       name: 'Свечение карточки',
@@ -607,6 +602,28 @@ export const Variants: Story = {
       {...args}
       cards={getVariants(args)}
       labels={galleryVariantLabels}
+    />
+  ),
+};
+
+export const LoadStates: Story = {
+  name: 'Загрузка и ошибка',
+  ...storySourceDoc({ code: loadStatesCode, type: 'code' }),
+  render: () => (
+    <LoadStatePreviews<LoadStatesExampleOptions>
+      example={LoadStatesExample}
+      controls={[
+        previewSizes(['s', 'xs']),
+        {
+          label: 'Содержимое',
+          options: [
+            { label: 'Сравнение с базой', props: { layout: 'comparison' } },
+            { label: 'Одно число', props: { layout: 'number' } },
+            { label: 'Мини-график', props: { layout: 'sparkline' } },
+            { label: 'Выполнение плана', props: { layout: 'plan' } },
+          ],
+        },
+      ]}
     />
   ),
 };

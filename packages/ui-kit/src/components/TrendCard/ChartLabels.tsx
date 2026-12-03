@@ -14,6 +14,10 @@ const endLabelRowHeight = 16;
 export const endLabelGutterStart = 21;
 export const endLabelGutterEnd = 4;
 
+export function getEndLabelCapacity(plotHeight: number) {
+  return Math.max(0, Math.floor(plotHeight / endLabelRowHeight));
+}
+
 /** Раздвижка подписей по высоте: не ближе gap, в пределах lo-hi, порядок как у концов линий */
 function spread<T extends { y: number }>(
   items: T[],
@@ -94,9 +98,7 @@ export function EndLabelsLayer({
   // Пока места хватает, подписываем каждый ряд. При нехватке места оставляем
   // точки всех рядов и отдаём одну из видимых строк выделенному ряду.
   const capacity =
-    textWidthAvailable > 0
-      ? Math.max(0, Math.floor((bottom - top) / endLabelRowHeight) + 1)
-      : 0;
+    textWidthAvailable > 0 ? getEndLabelCapacity(plot.height) : 0;
   let visible = points;
   if (capacity === 0) {
     visible = [];

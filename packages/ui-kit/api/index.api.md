@@ -882,6 +882,7 @@ import { ModalProps } from '@salutejs/sdds-finai';
 import { MouseEvent as MouseEvent_2 } from 'react';
 import { MouseEventHandler } from 'react';
 import { MutableRefObject } from 'react';
+import { NamedExoticComponent } from 'react';
 import { Note } from '@salutejs/sdds-finai';
 import { noteClasses } from '@salutejs/sdds-finai';
 import { noteTokens } from '@salutejs/sdds-finai';
@@ -2659,7 +2660,8 @@ export interface AreaAppearance {
 }
 
 // @public (undocumented)
-interface AreaCardOptions {
+interface AreaCardOptions extends ChartCardLoadOptions {
+    accent?: ChartCardAccent;
     action?: {
         label: string;
         onClick: () => void;
@@ -2710,7 +2712,13 @@ interface AreaPeriod {
 }
 
 // @public (undocumented)
-export function AreaPlanCard(props: AreaPlanCardProps): JSX_2.Element;
+export function AreaPlanCard(props: AreaPlanCardInputProps): JSX_2.Element;
+
+// @public
+export type AreaPlanCardInputProps = ChartCardPropsWithLoadState<AreaPlanCardProps, 'data' | 'variant'> | (AreaCardOptions & ChartCardPendingState & {
+    variant?: AreaPlanCardProps['variant'];
+    data?: undefined;
+});
 
 // @public
 export type AreaPlanCardProps = ({
@@ -2803,6 +2811,7 @@ export interface BarChartProps {
     showTooltip?: boolean;
     showValueLabels?: boolean;
     showYAxis?: boolean;
+    tooltip?: false | BarChartTooltipOptions;
 }
 
 // @public
@@ -2819,6 +2828,12 @@ export interface BarChartSeries {
     label: string;
 }
 
+// @public
+export interface BarChartTooltipOptions {
+    animated?: boolean;
+    showDelay?: number;
+}
+
 // @public (undocumented)
 type BaseAutocompliteSearchProps = {
     size?: 'xs' | 's';
@@ -2829,7 +2844,8 @@ type BaseAutocompliteSearchProps = {
 };
 
 // @public (undocumented)
-interface BaseCompositionCardProps {
+interface BaseCompositionCardProps extends ChartCardLoadOptions {
+    accent?: ChartCardAccent;
     action?: ChartCardAction;
     cardRadius?: number;
     className?: string;
@@ -3752,11 +3768,31 @@ type CellTransferConfig = {
     onBeforeFill?: (data: string[][], meta: FillMeta) => string[][] | false;
 };
 
+// @public
+export type ChartCardAccent = 'blue' | 'electric-blue' | 'malachite' | 'arctic' | 'green' | 'spring' | 'yellow' | 'orange' | 'red' | 'pink' | 'fuchsia' | 'orchid' | 'gray';
+
 // @public (undocumented)
 interface ChartCardAction {
     label: string;
     onClick: () => void;
 }
+
+// @public (undocumented)
+interface ChartCardLoadOptions {
+    loadState?: ChartCardLoadState;
+    onRetry?: () => void;
+}
+
+// @public
+export type ChartCardLoadState = 'ready' | 'loading' | 'error';
+
+// @public (undocumented)
+type ChartCardPendingState = {
+    loadState: Exclude<ChartCardLoadState, 'ready'>;
+};
+
+// @public
+type ChartCardPropsWithLoadState<Props extends ChartCardLoadOptions, DataKeys extends keyof Props> = Props extends unknown ? Props | (Omit<Props, DataKeys | 'loadState'> & Partial<Pick<Props, DataKeys>> & ChartCardPendingState) : never;
 
 // @public (undocumented)
 interface ChartPeriodSelectProps {
@@ -5450,7 +5486,10 @@ type DomMetadata_2 = {
 export type DomMetadataAction = (typeof DOM_METADATA_ACTIONS)[keyof typeof DOM_METADATA_ACTIONS];
 
 // @public (undocumented)
-export const DonutCard: ForwardRefExoticComponent<DonutCardProps & RefAttributes<HTMLElement>>;
+export const DonutCard: NamedExoticComponent<DonutCardInputProps & RefAttributes<HTMLElement>>;
+
+// @public
+export type DonutCardInputProps = ChartCardPropsWithLoadState<DonutCardProps, 'data'>;
 
 // @public
 export interface DonutCardProps extends BaseCompositionCardProps {
@@ -9025,13 +9064,16 @@ type KeyTextConfig_2 = {
 };
 
 // @public (undocumented)
-export type KpiAccent = 'blue' | 'electric-blue' | 'malachite' | 'arctic' | 'green' | 'spring' | 'yellow' | 'orange' | 'red' | 'pink' | 'fuchsia' | 'orchid' | 'gray';
+export type KpiAccent = ChartCardAccent;
 
 // @public (undocumented)
-export const KpiCard: ForwardRefExoticComponent<KpiCardProps & RefAttributes<HTMLElement>>;
+export const KpiCard: NamedExoticComponent<KpiCardInputProps & RefAttributes<HTMLElement>>;
 
 // @public
-export interface KpiCardProps {
+export type KpiCardInputProps = ChartCardPropsWithLoadState<KpiCardProps, 'title' | 'value'>;
+
+// @public
+export interface KpiCardProps extends ChartCardLoadOptions {
     accent?: KpiAccent;
     better?: 'up' | 'down';
     buttonGlow?: number;
@@ -11824,10 +11866,14 @@ export interface PeriodPlanAppearance {
 }
 
 // @public
-export function PeriodPlanCard({ data, size, periodLabel, headerSelect, action, cardRadius, appearance: { bandFill, radius, muted, labels, }, selectedPeriodId, onSelectedPeriodChange, }: PeriodPlanCardProps): JSX_2.Element;
+export function PeriodPlanCard(props: PeriodPlanCardInputProps): JSX_2.Element;
+
+// @public
+export type PeriodPlanCardInputProps = ChartCardPropsWithLoadState<PeriodPlanCardProps, 'data'>;
 
 // @public (undocumented)
-export interface PeriodPlanCardProps {
+export interface PeriodPlanCardProps extends ChartCardLoadOptions {
+    accent?: ChartCardAccent;
     action?: PeriodPlanAction;
     appearance?: Partial<PeriodPlanAppearance>;
     cardRadius?: number;
@@ -11837,6 +11883,7 @@ export interface PeriodPlanCardProps {
     periodLabel?: string;
     selectedPeriodId?: string;
     size: PeriodPlanSize;
+    tooltip?: false | BarChartTooltipOptions;
 }
 
 // @public (undocumented)
@@ -13887,7 +13934,10 @@ export { shadowUpSoftM }
 export { shadowUpSoftS }
 
 // @public (undocumented)
-export const ShareBarsCard: ForwardRefExoticComponent<ShareBarsCardProps & RefAttributes<HTMLElement>>;
+export const ShareBarsCard: NamedExoticComponent<ShareBarsCardInputProps & RefAttributes<HTMLElement>>;
+
+// @public
+export type ShareBarsCardInputProps = ChartCardPropsWithLoadState<ShareBarsCardProps, 'data'>;
 
 // @public
 export interface ShareBarsCardProps extends BaseCompositionCardProps {
@@ -16976,7 +17026,7 @@ export interface TrendCalendarMonth {
 }
 
 // @public (undocumented)
-export function TrendCard(props: TrendCardProps): JSX_2.Element;
+export function TrendCard(props: TrendCardInputProps): JSX_2.Element;
 
 // @public
 export interface TrendCardAppearance {
@@ -16987,8 +17037,15 @@ export interface TrendCardAppearance {
     ticks?: 'skip' | 'quarters';
 }
 
+// @public
+export type TrendCardInputProps = ChartCardPropsWithLoadState<TrendCardProps, 'data' | 'variant'> | (TrendCardOptions & ChartCardPendingState & {
+    variant?: TrendCardProps['variant'];
+    data?: undefined;
+});
+
 // @public (undocumented)
-interface TrendCardOptions {
+interface TrendCardOptions extends ChartCardLoadOptions {
+    accent?: ChartCardAccent;
     action?: ChartCardAction;
     appearance?: TrendCardAppearance;
     cardRadius?: number;

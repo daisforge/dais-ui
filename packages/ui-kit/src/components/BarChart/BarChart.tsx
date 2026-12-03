@@ -229,6 +229,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
       showGrid = true,
       showYAxis = true,
       showTooltip = true,
+      tooltip,
       formatValue = formatNumber,
       formatTooltipValue = formatValue,
     },
@@ -237,7 +238,14 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
     const [internalSelection, setInternalSelection] =
       useState(defaultSelectedId);
     const [readId, setReadId] = useState<string>();
-    const [keyboardReadId, setKeyboardReadId] = useState<string>();
+    const [keyboardFocus, setKeyboardFocus] = useState<{
+      id: string;
+      tipRequested: boolean;
+    }>();
+    const [visibleKeyboardTip, setVisibleKeyboardTip] = useState<{
+      datum: BarChartDatum;
+      delay: number;
+    }>();
     const [hoveredBar, setHoveredBar] = useState<{ id: string; key: string }>();
     const tooltipPortal = useRef<HTMLDivElement>(null);
     const categoryElements = useRef(new Map<string, HTMLElement>());
@@ -252,10 +260,26 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
     const tabId = selectable
       ? selected?.id ?? currentOrFirstId
       : data.find((datum) => datum.id === readId)?.id ?? currentOrFirstId;
+    const keyboardReadId = keyboardFocus?.id;
     const keyboardDatum = data.find((datum) => datum.id === keyboardReadId);
+    const tooltipEnabled = showTooltip && tooltip !== false;
+    const requestedDelay = tooltip === false ? 0 : tooltip?.showDelay ?? 300;
+    const tooltipAnimated = tooltip !== false && (tooltip?.animated ?? true);
+    const tooltipDelay =
+      Number.isFinite(requestedDelay) && requestedDelay > 0
+        ? requestedDelay
+        : 0;
+    const keyboardTip = useMemo(
+      () =>
+        tooltipEnabled && keyboardFocus?.tipRequested && keyboardDatum
+          ? { datum: keyboardDatum, delay: tooltipDelay }
+          : undefined,
+      [keyboardDatum, keyboardFocus, tooltipDelay, tooltipEnabled],
+    );
     const readout =
-      showTooltip && keyboardDatum
-        ? describeDatum(keyboardDatum, series, formatTooltipValue)
+      keyboardTip &&
+      (keyboardTip.delay === 0 || keyboardTip === visibleKeyboardTip)
+        ? describeDatum(keyboardTip.datum, series, formatTooltipValue)
         : undefined;
     const planValue = reference?.value;
     const hasReference = planValue !== undefined && Number.isFinite(planValue);
@@ -307,6 +331,20 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
     );
 
     useEffect(() => {
+      if (!tooltipEnabled) {
+        setKeyboardFocus((current) =>
+          current?.tipRequested ? { ...current, tipRequested: false } : current,
+        );
+      }
+      if (!keyboardTip?.delay) return undefined;
+      const timer = setTimeout(
+        () => setVisibleKeyboardTip(keyboardTip),
+        keyboardTip.delay,
+      );
+      return () => clearTimeout(timer);
+    }, [keyboardTip, tooltipEnabled]);
+
+    useEffect(() => {
       const previous = boundaryFocus.current;
       boundaryFocus.current = null;
       if (
@@ -326,16 +364,20 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
 
     const selectFromPlot = (id: string) => {
       categoryElements.current.get(id)?.focus();
-      setKeyboardReadId(undefined);
+      clearReadout();
       select(id);
+    };
+
+    const showKeyboardDatum = (id: string) => {
+      setKeyboardFocus({ id, tipRequested: tooltipEnabled });
     };
 
     const focusCategory = (event: FocusEvent<HTMLElement>, id: string) => {
       if (!selectable) setReadId(id);
-      if (event.currentTarget.matches(':focus-visible')) setKeyboardReadId(id);
+      if (event.currentTarget.matches(':focus-visible')) showKeyboardDatum(id);
     };
 
-    const clearReadout = () => setKeyboardReadId(undefined);
+    const clearReadout = () => setKeyboardFocus(undefined);
 
     const navigate = (event: KeyboardEvent<HTMLElement>, index: number) => {
       const { key, altKey, ctrlKey, metaKey, shiftKey } = event;
@@ -364,7 +406,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
         const nextId = next?.id ?? data[index]?.id;
         if (nextId !== undefined) {
           categoryElements.current.get(nextId)?.focus();
-          setKeyboardReadId(nextId);
+          showKeyboardDatum(nextId);
         }
         return;
       }
@@ -376,7 +418,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
       } else if (index !== nextIndex) {
         select(next.id);
         categoryElements.current.get(next.id)?.focus();
-        if (showTooltip) setKeyboardReadId(next.id);
+        if (showTooltip) showKeyboardDatum(next.id);
       }
     };
 
@@ -387,7 +429,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
         $height={height}
         role="group"
         aria-label={ariaLabel}
-        onPointerMove={readout ? clearReadout : undefined}
+        onPointerMove={keyboardReadId ? clearReadout : undefined}
       >
         {hasReference && (
           <StyledReferenceDescription>
@@ -511,12 +553,15 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
                         selectable ? () => selectFromPlot(datum.id) : undefined
                       }
                     >
-                      {showTooltip ? (
+                      {tooltipEnabled ? (
                         <StyledBarTooltip
+                          key={datum.id}
                           $active={isHovered}
+                          $animated={tooltipAnimated}
                           hidden={!isHovered}
                           target={bar}
                           trigger="hover"
+                          delayOpen={tooltipDelay}
                           placement="top"
                           portal={tooltipPortal}
                           flip
@@ -571,8 +616,12 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
             </RechartsBarChart>
           </ResponsiveContainer>
         </StyledGraph>
-        <div ref={tooltipPortal} hidden={!!readout} />
-        {readout && <StyledReadout aria-hidden="true">{readout}</StyledReadout>}
+        <div ref={tooltipPortal} hidden={!!keyboardTip} />
+        {readout && (
+          <StyledReadout $animated={tooltipAnimated} aria-hidden="true">
+            {readout}
+          </StyledReadout>
+        )}
         <StyledCategories
           $left={margin.left + (showYAxis ? yAxisWidth : 0)}
           $right={margin.right}

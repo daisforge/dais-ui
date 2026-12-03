@@ -1,7 +1,12 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { dataBlue, onLightDataOrchid } from '@ui-kit/tokens';
 import { describe, expect, it, vi } from 'vitest';
 
-import { PeriodPlanCard, type PeriodPlanData } from './index';
+import {
+  type ChartCardAccent,
+  PeriodPlanCard,
+  type PeriodPlanData,
+} from './index';
 
 const data: PeriodPlanData = {
   title: 'Выручка',
@@ -20,7 +25,91 @@ const data: PeriodPlanData = {
 const periodButton = (label: RegExp) =>
   screen.getByRole('button', { name: label });
 
+const getAccent = () =>
+  getComputedStyle(screen.getByRole('article'))
+    .getPropertyValue('--period-plan-accent')
+    .replace(/\s/g, '');
+
 describe('PeriodPlanCard', () => {
+  it.each(['s', 'm', 'l'] as const)(
+    'применяет цвет и тень кнопки действия в размере %s',
+    (size) => {
+      const action = { label: 'Открыть отчёт', onClick: vi.fn() };
+      const accent: ChartCardAccent = 'orchid';
+      const { rerender } = render(
+        <PeriodPlanCard data={data} size={size} action={action} />,
+      );
+      const button = () => screen.getByRole('button', { name: action.label });
+      expect(getAccent()).toBe(dataBlue.replace(/\s/g, ''));
+      expect(getComputedStyle(button()).boxShadow).not.toContain(
+        '--period-plan-accent',
+      );
+
+      rerender(
+        <PeriodPlanCard
+          data={data}
+          size={size}
+          action={action}
+          accent={accent}
+        />,
+      );
+      expect(getAccent()).toBe(onLightDataOrchid.replace(/\s/g, ''));
+      expect(getComputedStyle(button()).boxShadow).toContain(
+        '--period-plan-accent',
+      );
+      fireEvent.click(button());
+      expect(action.onClick).toHaveBeenCalledOnce();
+    },
+  );
+
+  it.each(['loading', 'error'] as const)(
+    'сохраняет акцент в состоянии %s',
+    (loadState) => {
+      render(
+        <PeriodPlanCard
+          loadState={loadState}
+          size="m"
+          accent="orchid"
+          action={{ label: 'Открыть отчёт', onClick: vi.fn() }}
+        />,
+      );
+      expect(getAccent()).toBe(onLightDataOrchid.replace(/\s/g, ''));
+      expect(
+        screen.queryByRole('button', { name: 'Открыть отчёт' }),
+      ).toBeNull();
+    },
+  );
+
+  it.each(['s', 'm', 'l'] as const)(
+    'при процентном показателе в размере %s сохраняет долю плана, а разницу показывает в п.п.',
+    (size) => {
+      render(
+        <PeriodPlanCard
+          size={size}
+          data={{
+            ...data,
+            unit: '%',
+            targetPerPeriod: 40,
+            periods: [{ id: 'feb', label: 'фев', actual: 50 }],
+          }}
+        />,
+      );
+
+      if (size === 'l') {
+        expect(screen.getByRole('cell', { name: '50%' })).toBeDefined();
+        expect(screen.getByRole('cell', { name: '40%' })).toBeDefined();
+        expect(
+          screen.getByRole('cell', { name: '+10\u00a0п.п.' }),
+        ).toBeDefined();
+        expect(screen.getByRole('cell', { name: '125%' })).toBeDefined();
+      } else {
+        expect(screen.getByText('125% плана')).toBeDefined();
+        if (size === 'm')
+          expect(screen.getByText('+10 п.п. к плану')).toBeDefined();
+      }
+    },
+  );
+
   it('показывает факт, план, отклонение и исполнение в подробной карточке', () => {
     render(<PeriodPlanCard data={data} size="l" />);
 
@@ -40,6 +129,25 @@ describe('PeriodPlanCard', () => {
       table.getByRole('cell', { name: '+20\u00a0млн\u00a0₽' }),
     ).toBeDefined();
     expect(table.getByRole('cell', { name: '120%' })).toBeDefined();
+  });
+
+  it('в компактной карточке при нулевом плане показывает абсолютное отклонение вместо доли', () => {
+    render(
+      <PeriodPlanCard
+        size="s"
+        data={{
+          ...data,
+          unit: '%',
+          targetPerPeriod: 0,
+          periods: [{ id: 'feb', label: 'фев', actual: 10 }],
+        }}
+      />,
+    );
+
+    expect(screen.getByText('+10 п.п. к плану').textContent).toBe(
+      '+10\u00a0п.п. к\u00a0плану',
+    );
+    expect(screen.queryByText(/% плана/u)).toBeNull();
   });
 
   it('при выборе будущего периода показывает плановое число и возвращает к текущему', () => {
@@ -146,6 +254,66 @@ describe('PeriodPlanCard', () => {
 
     expect(onSelectedPeriodChange).toHaveBeenLastCalledWith('4');
     expect(periodButton(/Период 4\b/u)).toBeDefined();
+  });
+
+  it('настраивает показ с клавиатуры и сохраняет выбор периода без подсказки', () => {
+    vi.useFakeTimers();
+    try {
+      const onSelectedPeriodChange = vi.fn();
+      const props = { data, size: 'm', onSelectedPeriodChange } as const;
+      const { rerender } = render(
+        <PeriodPlanCard {...props} tooltip={{ showDelay: 100 }} />,
+      );
+      const febReadout = 'Февраль · Факт 120 млн ₽';
+      const marReadout = 'Март · План 100 млн ₽';
+      const feb = periodButton(/^Февраль · Факт 120\sмлн\s₽$/u);
+      const mar = periodButton(/^Март · План 100\sмлн\s₽$/u);
+
+      act(() => feb.focus());
+      act(() => vi.advanceTimersByTime(60));
+      expect(screen.queryByText(febReadout)).toBeNull();
+      fireEvent.keyDown(feb, { key: 'ArrowRight' });
+      expect(document.activeElement).toBe(mar);
+      expect(onSelectedPeriodChange).toHaveBeenLastCalledWith('mar');
+      act(() => vi.advanceTimersByTime(40));
+      expect(screen.queryByText(febReadout)).toBeNull();
+      expect(screen.queryByText(marReadout)).toBeNull();
+      act(() => vi.advanceTimersByTime(60));
+      expect(screen.getByText(marReadout)).toBeDefined();
+
+      fireEvent.keyDown(mar, { key: 'ArrowLeft' });
+      act(() => feb.blur());
+      act(() => vi.advanceTimersByTime(100));
+      expect(screen.queryByText(febReadout)).toBeNull();
+
+      act(() => feb.focus());
+      rerender(<PeriodPlanCard {...props} tooltip={false} />);
+      act(() => vi.advanceTimersByTime(100));
+      expect(screen.queryByText(febReadout)).toBeNull();
+      fireEvent.keyDown(feb, { key: 'ArrowRight' });
+      expect(mar.getAttribute('aria-pressed')).toBe('true');
+      expect(screen.queryByText(marReadout)).toBeNull();
+      expect(screen.getByRole('heading', { name: 'Выручка' })).toBeDefined();
+
+      rerender(<PeriodPlanCard {...props} />);
+      expect(screen.queryByText(marReadout)).toBeNull();
+      fireEvent.keyDown(mar, { key: 'ArrowLeft' });
+      act(() => vi.advanceTimersByTime(299));
+      expect(screen.queryByText(febReadout)).toBeNull();
+      act(() => vi.advanceTimersByTime(1));
+      expect(screen.getByText(febReadout)).toBeDefined();
+
+      rerender(
+        <PeriodPlanCard
+          {...props}
+          tooltip={{ showDelay: 0, animated: false }}
+        />,
+      );
+      fireEvent.keyDown(feb, { key: 'ArrowRight' });
+      expect(screen.getByText(marReadout)).toBeDefined();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('вызывает действие по нажатию доступной кнопки', () => {

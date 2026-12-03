@@ -103,6 +103,7 @@ export * from './components/Segment';
 export * from './components/Select';
 export {
   ShareBarsCard,
+  type ShareBarsCardInputProps,
   type ShareBarsCardProps,
 } from './components/ShareBarsCard';
 export * from './components/Sheet';
@@ -192,3 +193,4 @@ export * from './tokens';
 
 // utils
 export * from './utils';
+export type { ChartCardLoadState } from './utils/chartCardState/types';

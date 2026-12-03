@@ -1,3 +1,30 @@
+import {
+  type ChartCardAccent,
+  chartCardAccents,
+} from '@ui-kit/constants/chartCardAccents';
+
+const accentLabels: Record<ChartCardAccent, string> = {
+  blue: 'Синий',
+  'electric-blue': 'Электрик',
+  malachite: 'Малахитовый',
+  arctic: 'Арктический',
+  green: 'Зелёный',
+  spring: 'Весенний',
+  yellow: 'Жёлтый',
+  orange: 'Оранжевый',
+  red: 'Красный',
+  pink: 'Розовый',
+  fuchsia: 'Фуксия',
+  orchid: 'Орхидея',
+  gray: 'Серый',
+};
+
+export const chartCardAccentControl = {
+  name: 'Акцент',
+  options: Object.keys(chartCardAccents),
+  control: { type: 'select' as const, labels: accentLabels },
+};
+
 export function chartCardControlNames<Key extends string>(
   argTypes: Partial<Record<Key, { name?: string }>> | undefined,
   keys: readonly Key[],

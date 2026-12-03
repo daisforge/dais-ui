@@ -11,6 +11,11 @@ import { IconArrowRight } from '@ui-kit/icons';
 import { ChartPeriodSelect } from '@ui-kit/shared/ui/ChartPeriodSelect';
 import { dataBlue, dataGray } from '@ui-kit/tokens';
 import {
+  ChartCardState,
+  isChartCardPending,
+} from '@ui-kit/utils/chartCardState/ChartCardState';
+import {
+  differenceUnit,
   formatNumber,
   formatSigned,
   withNonBreakingSpaces,
@@ -18,33 +23,19 @@ import {
 } from '@ui-kit/utils/chartNumberFormat';
 import { useEffect, useMemo, useState } from 'react';
 
+import { getActual, getCurrentIndex, getSelectedIndex } from './model';
+import { PeriodPlanCardSkeleton } from './PeriodPlanCardSkeleton';
 import * as Styled from './styled';
 import {
   initialPeriodPlanAppearance,
+  type PeriodPlanCardInputProps,
   type PeriodPlanCardProps,
-  type PeriodPlanPeriod,
 } from './types';
 
 const compactPeriodCount = 6;
 const series: BarChartSeries[] = [
   { key: 'actual', label: 'Факт', futureLabel: 'План', color: dataBlue },
 ];
-
-function getActual(period?: PeriodPlanPeriod) {
-  return period?.actual != null && Number.isFinite(period.actual)
-    ? period.actual
-    : undefined;
-}
-
-function getCurrentIndex(periods: readonly PeriodPlanPeriod[], id: string) {
-  const index = periods.findIndex((period) => period.id === id);
-  if (index >= 0) return index;
-
-  for (let index = periods.length - 1; index >= 0; index -= 1) {
-    if (getActual(periods[index]) != null) return index;
-  }
-  return -1;
-}
 
 function getTone(
   deviation: number | undefined,
@@ -87,7 +78,7 @@ function Details({
   if (deviation != null) {
     rows.push({
       name: 'Отклонение',
-      value: withUnit(formatSigned(deviation), unit),
+      value: withUnit(formatSigned(deviation), differenceUnit(unit)),
       tone,
     });
   }
@@ -129,19 +120,41 @@ function Details({
 }
 
 /** Карточка показателя со столбчатым графиком факта и линией плана. */
-export function PeriodPlanCard({
+export function PeriodPlanCard(props: PeriodPlanCardInputProps) {
+  if (isChartCardPending(props)) {
+    const { action, size, cardRadius, accent, loadState, onRetry } = props;
+    return (
+      <Styled.Card
+        $size={size}
+        $radius={cardRadius}
+        $accent={accent}
+        $hasAction={Boolean(action)}
+      >
+        <ChartCardState loadState={loadState} onRetry={onRetry}>
+          <PeriodPlanCardSkeleton {...props} />
+        </ChartCardState>
+      </Styled.Card>
+    );
+  }
+
+  return <ReadyPeriodPlanCard {...props} />;
+}
+
+function ReadyPeriodPlanCard({
   data,
   size,
   periodLabel,
   headerSelect,
   action,
   cardRadius,
+  accent,
   appearance: {
     bandFill = initialPeriodPlanAppearance.bandFill,
     radius = initialPeriodPlanAppearance.radius,
     muted = initialPeriodPlanAppearance.muted,
     labels = initialPeriodPlanAppearance.labels,
   } = {},
+  tooltip,
   selectedPeriodId,
   onSelectedPeriodChange,
 }: PeriodPlanCardProps) {
@@ -164,9 +177,7 @@ export function PeriodPlanCard({
   const currentIndex = getCurrentIndex(periods, currentPeriodId);
   const uncontrolledId = hasPickedPeriod ? pickedId : undefined;
   const requestedId = controlled ? selectedPeriodId : uncontrolledId;
-  const requestedIndex = periods.findIndex(({ id }) => id === requestedId);
-  const selectedIndex =
-    requestedIndex < 0 ? Math.max(0, currentIndex) : requestedIndex;
+  const selectedIndex = getSelectedIndex(periods, currentIndex, requestedId);
   const selected = periods[selectedIndex];
   const current = periods[currentIndex];
   const compact = size === 's';
@@ -204,6 +215,12 @@ export function PeriodPlanCard({
   const unit = withNonBreakingSpaces(data.unit);
   const actual = getActual(selected);
   const deviation = actual == null ? undefined : actual - targetPerPeriod;
+  const deviationText =
+    deviation == null
+      ? undefined
+      : withNonBreakingSpaces(
+          `${withUnit(formatSigned(deviation), differenceUnit(unit))} к плану`,
+        );
   const completion =
     actual != null && targetPerPeriod !== 0
       ? Math.round((actual / targetPerPeriod) * 100)
@@ -291,7 +308,7 @@ export function PeriodPlanCard({
         showValueLabels={labels}
         showGrid={false}
         showYAxis={false}
-        showTooltip
+        tooltip={tooltip}
         formatValue={formatNumber}
         formatTooltipValue={(point) => withUnit(formatNumber(point), unit)}
       />
@@ -302,6 +319,7 @@ export function PeriodPlanCard({
     <Styled.Card
       $size={size}
       $radius={cardRadius}
+      $accent={accent}
       $hasAction={Boolean(action)}
       aria-label={title}
     >
@@ -348,7 +366,13 @@ export function PeriodPlanCard({
             {actionButton}
             <Styled.CompactCaption>
               {period}
-              {planInfo}
+              {deviationText && targetPerPeriod === 0 ? (
+                <Styled.Caption forwardedAs="span" medium $tone={tone}>
+                  {deviationText}
+                </Styled.Caption>
+              ) : (
+                planInfo
+              )}
             </Styled.CompactCaption>
           </Styled.CompactSummary>
         </>
@@ -382,12 +406,8 @@ export function PeriodPlanCard({
             {value}
             <div>
               {planInfo}
-              {deviation != null && (
-                <Styled.Caption>
-                  {withNonBreakingSpaces(
-                    `${withUnit(formatSigned(deviation), unit)} к плану`,
-                  )}
-                </Styled.Caption>
+              {deviationText && (
+                <Styled.Caption>{deviationText}</Styled.Caption>
               )}
             </div>
             {actionButton && (

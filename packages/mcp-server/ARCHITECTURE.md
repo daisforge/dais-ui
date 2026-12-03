@@ -286,7 +286,7 @@
 
 ### 1.8 `synthesizeExample.ts` — `minimalUsage` (T3)
 
-`synthesizeMinimalUsage` генерирует `<Component requiredProp={placeholder} />` из обязательных пропсов — для КАЖДОГО компонента, независимо от того, есть ли у него настоящие примеры. У компонента с `compoundParts` самозакрывающийся тег — не минимальный пример, а неработающий (весь контент живёт в частях), поэтому там генерируется парный тег с перечислением реально найденных частей в комментарии; вложенность частей друг в друга НЕ выдумывается — её показывает только настоящий пример из `get_component_examples`. Результат кладётся в отдельное поле записи `minimalUsage`, а не в `examples[]` (до T3 это был единственный "пример" внутри `examples[]` с `type: "synthesized"`). Вынесено намеренно: `exampleTitles: []` в ответе `get_component` теперь честно означает «настоящих примеров нет», а не тратит вызов `get_component_examples` на строку, и так выводимую из `importStatement`.
+Индекс использует `minimalUsage` из метаконфига, если оно задано. В остальных случаях `synthesizeMinimalUsage` генерирует `<Component requiredProp={placeholder} />` из обязательных пропсов. У компонента с `compoundParts` самозакрывающийся тег — не минимальный пример, а неработающий (весь контент живёт в частях), поэтому там генерируется парный тег с перечислением реально найденных частей в комментарии; вложенность частей друг в друга НЕ выдумывается — её показывает только настоящий пример из `get_component_examples`. Результат кладётся в отдельное поле записи `minimalUsage`, а не в `examples[]` (до T3 это был единственный "пример" внутри `examples[]` с `type: "synthesized"`). Вынесено намеренно: `exampleTitles: []` в ответе `get_component` теперь честно означает «настоящих примеров нет», а не тратит вызов `get_component_examples` на строку, и так выводимую из `importStatement`.
 
 ### 1.8a `collectUsageExamples.ts` — реальные примеры из монорепо (T3)
 
@@ -362,7 +362,7 @@
       "propsTypeName", "rawType", "isGeneric",
       "compoundParts": [{ "name", "props", ... }],
       "examples": [{ "exportName", "displayName", "type", "code", "sourceFile" }], // type: full-code|usage|vendor|args-only, до 4 суммарно; sourceFile только у usage (T3)
-      "minimalUsage",                    // синтетическая заглушка из required-пропсов, есть всегда (T3, §1.8)
+      "minimalUsage",                    // пример из метаконфига или заготовка из обязательных пропсов (T3, §1.8)
       "hasCuratedMeta", "curatedStories", "docs", "apiDocs",
       "sourceFile"
     }

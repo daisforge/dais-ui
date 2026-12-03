@@ -1,6 +1,9 @@
 import { br, s } from '@ui-kit/constants';
 import {
-  dataBlue,
+  type ChartCardAccent,
+  chartCardAccents,
+} from '@ui-kit/constants/chartCardAccents';
+import {
   onDarkTextPrimary,
   outlineAccent,
   surfaceTransparentCard,
@@ -11,6 +14,7 @@ import {
   textXS,
 } from '@ui-kit/tokens';
 import { ChartCardArrow } from '@ui-kit/utils/chartCardArrow';
+import { chartPointerFocus } from '@ui-kit/utils/styles/chartPointerFocus';
 import styled, { css } from 'styled-components';
 
 export const compositionWidths = { s: 250, m: 510 };
@@ -19,9 +23,12 @@ export const chartBodyHeight = 186;
 export const Card = styled.article<{
   $width: number;
   $radius?: number;
+  $accent?: ChartCardAccent;
   $ring: boolean;
   $hasPeriodSelect: boolean;
 }>`
+  ${chartPointerFocus}
+  --composition-accent: ${({ $accent = 'blue' }) => chartCardAccents[$accent]};
   box-sizing: border-box;
   position: relative;
   width: ${({ $width }) => $width}px;
@@ -35,7 +42,7 @@ export const Card = styled.article<{
       120% 90% at 100% 100%,
       color-mix(
           in ${({ $ring }) => ($ring ? 'oklab' : 'oklch')},
-          ${dataBlue} 9%,
+          var(--composition-accent) 9%,
           transparent
         )
         0%,
@@ -110,8 +117,9 @@ export const CompositionArrow = styled(ChartCardArrow)`
   height: ${s.x16};
   border-radius: 50%;
   color: ${onDarkTextPrimary};
-  background: ${dataBlue};
-  box-shadow: 0 2px 12px color-mix(in oklch, ${dataBlue} 45%, transparent);
+  background: var(--composition-accent);
+  box-shadow: 0 2px 12px
+    color-mix(in oklch, var(--composition-accent) 45%, transparent);
 `;
 
 export const PartDot = styled.i<{ $color: string }>`

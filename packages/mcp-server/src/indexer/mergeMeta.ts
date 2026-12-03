@@ -56,6 +56,9 @@ export function mergeMeta(
     ...(componentMeta.scope ? { scope: componentMeta.scope } : {}),
     ...(componentMeta.docs ? { docs: componentMeta.docs } : {}),
     ...(componentMeta.apiDocs ? { apiDocs: componentMeta.apiDocs } : {}),
+    ...(componentMeta.minimalUsage
+      ? { minimalUsage: componentMeta.minimalUsage }
+      : {}),
     ...(componentMeta.stories?.length
       ? { [exampleKey]: componentMeta.stories }
       : {}),
