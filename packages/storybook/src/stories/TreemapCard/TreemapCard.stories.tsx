@@ -31,7 +31,7 @@ type StoryArgs = TreemapCardProps & {
 function getPlaygroundProps({
   scenario = 'expenses',
   periodSelect = true,
-  digits,
+  shareDigits,
   valueDigits,
   maxParts,
   pinFirst,
@@ -46,7 +46,7 @@ function getPlaygroundProps({
     scenario,
     periodSelect,
     props: {
-      digits,
+      shareDigits,
       valueDigits,
       maxParts,
       initialSelection,
@@ -87,7 +87,7 @@ type Story = StoryObj<StoryArgs>;
 const playgroundArgTypes = {
   scenario: compositionArgTypes.scenario,
   periodSelect: compositionArgTypes.periodSelect,
-  digits: compositionArgTypes.digits,
+  shareDigits: compositionArgTypes.shareDigits,
   valueDigits: compositionArgTypes.valueDigits,
   maxParts: compositionArgTypes.maxParts,
   cardRadius: compositionArgTypes.cardRadius,
@@ -107,7 +107,7 @@ export const Playground: Story = {
     scenario: 'expenses',
     periodSelect: true,
     pinFirst: false,
-    digits: 0,
+    shareDigits: 0,
     maxParts: 5,
     cardRadius: 20,
     cardGlow: 0.35,

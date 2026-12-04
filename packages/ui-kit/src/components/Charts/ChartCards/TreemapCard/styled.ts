@@ -35,16 +35,19 @@ export const TileButton = styled.button<{ $color: string; $muted: boolean }>`
   ${({ $muted }) =>
     !$muted &&
     css`
-      background-color: color(from var(--treemap-tile-color) srgb r g b / 1);
       color: ${onLightTextPrimary};
 
-      /* Y в XYZ D65 — относительная яркость. Порог 0.179 даёт больший
-         контраст чёрного или белого текста с цветом категории. */
-      --treemap-ink: clamp(0, (0.17913 - y) * 10000, 1);
-      color: color(
-        from var(--treemap-tile-color) xyz-d65 calc(var(--treemap-ink) * 0.9505)
-          var(--treemap-ink) calc(var(--treemap-ink) * 1.089)
-      );
+      @supports (color: color(from red xyz-d65 x y z)) {
+        background-color: color(from var(--treemap-tile-color) srgb r g b / 1);
+        /* Y в XYZ D65 — относительная яркость. Порог 0.179 даёт больший
+           контраст чёрного или белого текста с цветом категории. */
+        --treemap-ink: clamp(0, (0.17913 - y) * 10000, 1);
+        color: color(
+          from var(--treemap-tile-color) xyz-d65
+            calc(var(--treemap-ink) * 0.9505) var(--treemap-ink)
+            calc(var(--treemap-ink) * 1.089)
+        );
+      }
     `}
 
   span {

@@ -31,9 +31,7 @@ type TickProps = {
   y?: number | string;
   payload?: { value?: unknown; offset?: number };
 };
-// Подписи периодов в «Фокусе» (решения дизайнера 29.11): выбранный голубым без подложки и виден всегда,
-// текущий жирный, прошлые серые, будущие бледнее. Соседи уступают выбранному место по ширине подписи.
-// Если месяцы не помещаются, кварталы «1 кв.» у начала квартала, выбранный месяц вместо своего квартала
+// Если месяцы не помещаются, показываем кварталы. Выбранный месяц занимает место своего квартала.
 function labelColor(future: boolean, current: boolean) {
   if (future) return tertiaryText;
   return current ? accentText : secondaryText;
@@ -63,7 +61,7 @@ function FocusTick({ x: sourceX, y: sourceY, payload }: TickProps) {
   const band = 2 * Number(payload?.offset ?? 0);
   const fs = 12;
   // С ровным шагом запас между подписями больше: первая сдвинута от края и ближе ко второй.
-  // Месяцу нужно не меньше 30 px, как на странице эскизов: иначе «янв фев мар» стоят вплотную
+  // Минимальный шаг 30 px оставляет пробел между соседними месяцами.
   const need = every
     ? longest * fs * 0.58 + 14
     : Math.max(30, longest * fs * 0.58 + 6);
@@ -183,7 +181,6 @@ function FocusTick({ x: sourceX, y: sourceY, payload }: TickProps) {
     if (Math.abs(x - curX) < curHalf + half + 4) return <g />;
   }
   const isFut = cur != null && index > cur;
-  // Текущий жирным голубым, как выбранный (решение дизайнера 30.11)
   return word(text, x, 'middle', labelColor(isFut, isCur), isCur, full);
 }
 export const renderFocusTick = (props: TickProps) => <FocusTick {...props} />;

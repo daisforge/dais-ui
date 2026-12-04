@@ -93,6 +93,15 @@ const CASES = [
   ['сетка дашборда из графиков без перетаскивания', ['GridDND']],
 ];
 
+// Для точных названий типов графика первым должен быть профильный компонент.
+const TOP_HIT_CASES = [
+  ['столбчатый график', 'BarChart'],
+  ['гистограмма', 'BarChart'],
+  ['круговой график', 'PieChart'],
+  ['точечный график', 'ScatterChart'],
+  ['sparkline', 'KpiCard'],
+];
+
 const label = (r) =>
   r.kind === 'feature' ? `${r.component}/${r.feature}` : r.name;
 
@@ -117,6 +126,22 @@ for (const [query, expected] of CASES) {
 console.log(
   `search_components: попаданий в топ-3 — ${hits} из ${CASES.length}`,
 );
+let topHits = 0;
+for (const [query, expected] of TOP_HIT_CASES) {
+  const { results } = searchComponents(index, { query, limit: 1 });
+  const first = results[0] && label(results[0]);
+  if (first === expected) topHits += 1;
+  else
+    misses.push(
+      `${query}\n      ждали на первом месте: ${expected}\n      получено: ${
+        first ?? '(пусто)'
+      }`,
+    );
+}
+console.log(
+  `search_components: попаданий на первое место — ${topHits} из ${TOP_HIT_CASES.length}`,
+);
+
 if (misses.length > 0) {
   console.log(`\nпромахи:\n    ${misses.join('\n    ')}`);
 }

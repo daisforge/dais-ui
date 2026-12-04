@@ -1,5 +1,6 @@
+import { ChartCardFrame } from '@ui-kit/components/Charts/shared/styles/ChartCardFrame';
 import { chartPointerFocus } from '@ui-kit/components/Charts/shared/styles/chartPointerFocus';
-import { br, s } from '@ui-kit/constants';
+import { s } from '@ui-kit/constants';
 import {
   bodyM,
   bodyMBold,
@@ -7,7 +8,6 @@ import {
   bodyS,
   bodySBold,
   onDarkTextPrimary,
-  surfaceTransparentCard,
   surfaceTransparentSecondary,
   textPrimary,
   textSecondary,
@@ -18,34 +18,22 @@ import styled, { css } from 'styled-components';
 export const colorMix = (color: string, percent: number) =>
   `color-mix(in oklch, ${color} ${Math.round(percent)}%, transparent)`;
 
-export const Card = styled.article<{
+export const Card = styled(ChartCardFrame).attrs<{ $color: string }>(
+  ({ $color }) => ({ $cardAccent: $color, $glowSpace: 'oklch' }),
+)<{
   $compact: boolean;
   $hasPeriodSelect: boolean;
   $width: number;
   $radius?: number;
   $color: string;
-  $glow: number;
 }>`
   ${chartPointerFocus}
-  --chart-card-glow: ${({ $glow }) => $glow}%;
   ${css(bodyM)}
-  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   width: ${({ $width }) => $width}px;
   height: ${({ $compact }) => ($compact ? 120 : 250)}px;
   padding: ${({ $compact }) => ($compact ? s.x6 : s.x8)} ${s.x8};
-  border-radius: ${({ $radius }) => ($radius == null ? br.l : `${$radius}px`)};
-  background-color: ${surfaceTransparentCard};
-  background-image: radial-gradient(
-    120% 90% at 100% 100%,
-    color-mix(
-      in oklch,
-      ${({ $color }) => $color} var(--chart-card-glow),
-      transparent
-    ),
-    transparent 62%
-  );
   color: ${textPrimary};
   font-variant-numeric: tabular-nums;
   letter-spacing: normal;

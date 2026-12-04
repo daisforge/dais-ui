@@ -147,7 +147,7 @@ it('использует синий акцент по умолчанию и со
     currentMonth: 1,
     periods: [{ month: 1, actual: 10, plan: 12 }],
   };
-  const props = { variant: 'gap', size: 's', motion: false, data } as const;
+  const props = { variant: 'gap', motion: false, data } as const;
   const style = () => getComputedStyle(screen.getByRole('article'));
   const expectAccent = (token: string) => {
     const accent = style().getPropertyValue('--area-accent');
@@ -156,10 +156,10 @@ it('использует синий акцент по умолчанию и со
   const { rerender } = render(<AreaPlanCard {...props} />);
 
   expectAccent(dataBlue);
+  expect(style().width).toBe('250px');
   expect(style().getPropertyValue('--chart-card-glow')).toBe('9%');
 
-  const appearance = { glow: 0.5 };
-  rerender(<AreaPlanCard {...props} accent="orchid" appearance={appearance} />);
+  rerender(<AreaPlanCard {...props} accent="orchid" cardGlow={0.5} />);
   expectAccent(dataOrchid);
   expect(style().getPropertyValue('--chart-card-glow')).toBe('13%');
 
@@ -169,7 +169,7 @@ it('использует синий акцент по умолчанию и со
         size="s"
         loadState={loadState}
         accent="orchid"
-        appearance={appearance}
+        cardGlow={0.5}
       />,
     );
     expectAccent(dataOrchid);
@@ -219,8 +219,15 @@ it('при смене набора данных сохраняет селект 
   expect(screen.queryByText('Отчётный год')).toBeNull();
 
   const select = screen.getByRole('combobox');
-  fireEvent.keyDown(screen.getByRole('slider'), { key: 'Home' });
-  expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('1');
+  const slider = screen.getByRole('slider');
+  expect(slider.getAttribute('aria-valuetext')).toMatch(
+    /^Февраль, 15\sшт\., 125% плана/u,
+  );
+  fireEvent.keyDown(slider, { key: 'Home' });
+  expect(slider.getAttribute('aria-valuenow')).toBe('1');
+  expect(slider.getAttribute('aria-valuetext')).toMatch(
+    /^Январь, 10\sшт\., 83% плана/u,
+  );
   rerender(
     <AreaPlanCard
       {...props}

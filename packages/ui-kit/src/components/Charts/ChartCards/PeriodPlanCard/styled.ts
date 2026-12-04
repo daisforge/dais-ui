@@ -3,12 +3,11 @@ import {
   type ChartCardAccent,
   chartCardAccents,
 } from '@ui-kit/components/Charts/constants/chartCardAccents';
-import { cardGlowPercent } from '@ui-kit/components/Charts/shared/styles/cardGlow';
+import { ChartCardFrame } from '@ui-kit/components/Charts/shared/styles/ChartCardFrame';
 import { BodyS, TextXS } from '@ui-kit/components/Typography';
-import { br, s } from '@ui-kit/constants';
+import { s } from '@ui-kit/constants';
 import {
   dataBlue,
-  surfaceTransparentCard,
   surfaceTransparentSecondary,
   textNegative,
   textPositive,
@@ -32,7 +31,19 @@ export const OpenButton = styled(Button)`
   flex: none;
 `;
 
-export const Card = styled.article<{
+interface PeriodPlanFrameProps {
+  $accent?: ChartCardAccent;
+  $glow?: number;
+  $hasAction: boolean;
+}
+
+export const Card = styled(ChartCardFrame).attrs<PeriodPlanFrameProps>(
+  ({ $glow, $hasAction }) => ({
+    $cardAccent: 'var(--period-plan-accent)',
+    $glow: $glow ?? ($hasAction ? undefined : 0),
+    $glowSpace: 'oklch',
+  }),
+)<{
   $size: PeriodPlanSize;
   $radius?: number;
   $accent?: ChartCardAccent;
@@ -40,33 +51,12 @@ export const Card = styled.article<{
   $hasAction: boolean;
 }>`
   --period-plan-accent: ${({ $accent = 'blue' }) => chartCardAccents[$accent]};
-  --chart-card-glow: ${({ $glow, $hasAction }) =>
-    cardGlowPercent($glow ?? ($hasAction ? undefined : 0))}%;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
   width: ${({ $size }) => ($size === 's' ? 250 : 510)}px;
   max-width: 100%;
   height: ${({ $size }) => ($size === 'l' ? 510 : 250)}px;
   padding: ${s.x8};
-  border-radius: ${({ $radius }) => ($radius == null ? br.l : `${$radius}px`)};
-  background-color: ${surfaceTransparentCard};
   color: ${textPrimary};
   font-variant-numeric: tabular-nums;
-
-  ${({ $glow, $hasAction }) =>
-    ($glow !== undefined || $hasAction) &&
-    css`
-      background-image: radial-gradient(
-        120% 90% at 100% 100%,
-        color-mix(
-          in oklch,
-          var(--period-plan-accent) var(--chart-card-glow),
-          transparent
-        ),
-        transparent 62%
-      );
-    `}
 
   ${({ $accent }) =>
     $accent !== undefined &&

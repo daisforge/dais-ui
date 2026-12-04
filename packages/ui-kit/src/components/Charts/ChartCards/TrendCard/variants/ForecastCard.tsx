@@ -30,23 +30,18 @@ function planStatus(
   plan: number | null,
   future: boolean,
 ) {
-  if (value === null) return future ? 'Нет прогноза' : 'Нет факта';
-  if (plan === null) return 'Нет плана';
-  if (plan === 0) return 'Нулевой план';
+  if (value === null) return { text: future ? 'Нет прогноза' : 'Нет факта' };
+  if (plan === null) return { text: 'Нет плана' };
+  if (plan === 0) return { text: 'Нулевой план' };
   const done = (value / plan) * 100;
-  if (!Number.isFinite(done)) return 'Процент недоступен';
-  return <Tone value={value - plan}>{pctText(done)} плана</Tone>;
+  if (!Number.isFinite(done)) return { text: 'Процент недоступен' };
+  return { text: `${pctText(done)} плана`, delta: value - plan };
 }
 
 export function ForecastCard({
   data,
   size = 's',
-  headerSelect,
-  periodLabel,
   action,
-  cardRadius,
-  accent,
-  cardGlow,
   valueDigits,
   appearance,
   motion,
@@ -98,7 +93,17 @@ export function ForecastCard({
       ? '—'
       : `${forecast ? `≈${NB}` : ''}${formatNumber(value, valueDigits)}`;
   const unit = value === null ? undefined : data.unit;
-  const status = planStatus(value, selectedPlan, future);
+  const { text: statusText, delta: statusDelta } = planStatus(
+    value,
+    selectedPlan,
+    future,
+  );
+  const status =
+    statusDelta === undefined ? (
+      statusText
+    ) : (
+      <Tone value={statusDelta}>{statusText}</Tone>
+    );
   const delta =
     value !== null && selectedPlan !== null ? value - selectedPlan : null;
   const deltaUnit = differenceUnit(data.unit);
@@ -122,13 +127,7 @@ export function ForecastCard({
   return (
     <Layout
       size={size}
-      headerSelect={headerSelect}
       action={action}
-      cardRadius={cardRadius}
-      accent={accent}
-      cardGlow={cardGlow}
-      period={periodLabel ?? data.year}
-      title={data.title}
       chart={
         <TrendLineChart
           title={data.title}
@@ -141,6 +140,14 @@ export function ForecastCard({
           motion={motion}
           currentIndex={now}
           selectedIndex={sel}
+          selectionText={[
+            month,
+            value === null ? undefined : withUnitText(num, unit),
+            forecast ? 'прогноз' : undefined,
+            statusText,
+          ]
+            .filter(Boolean)
+            .join(', ')}
           onHover={onHover}
           onSelect={onSelect}
           isolatedDots

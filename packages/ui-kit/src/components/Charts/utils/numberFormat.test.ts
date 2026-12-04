@@ -1,6 +1,10 @@
 import { expect, it } from 'vitest';
 
-import { formatNumber, formatSigned } from './numberFormat';
+import {
+  formatNumber,
+  formatSigned,
+  withNonBreakingSpaces,
+} from './numberFormat';
 
 it('разбивает на разряды начиная с четырёх цифр при любой настройке точности', () => {
   expect(formatNumber(999)).toBe('999');
@@ -25,4 +29,10 @@ it('ограничивает точность и использует обычн
   expect(formatSigned(1.25, 30)).toBe(`+1,25${'0'.repeat(18)}`);
   expect(formatNumber(12.5, Infinity)).toBe('12,5');
   expect(formatNumber(12.5, NaN)).toBe('12,5');
+});
+
+it('связывает соседние короткие слова и сохраняет границы слов и кавычки', () => {
+  expect(withNonBreakingSpaces('И до мая («в плане»), слово пока здесь')).toBe(
+    'И\u00a0до\u00a0мая («в\u00a0плане»), слово пока здесь',
+  );
 });

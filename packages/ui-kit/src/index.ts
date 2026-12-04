@@ -40,6 +40,7 @@ export * from './components/Charts/BaseCharts/PieChart';
 export * from './components/Charts/BaseCharts/ScatterChart';
 export {
   type AreaAppearance,
+  type AreaCardOptions,
   AreaPlanCard,
   type AreaPlanCardInputProps,
   type AreaPlanCardProps,
@@ -57,13 +58,11 @@ export {
 export * from './components/Charts/ChartCards/KpiCard';
 export {
   initialPeriodPlanAppearance,
-  type PeriodPlanAction,
   type PeriodPlanAppearance,
   PeriodPlanCard,
   type PeriodPlanCardInputProps,
   type PeriodPlanCardProps,
   type PeriodPlanData,
-  type PeriodPlanHeaderSelect,
   type PeriodPlanPeriod,
   type PeriodPlanSize,
   periodPlanSizes,
@@ -84,6 +83,7 @@ export {
   TrendCard,
   type TrendCardAppearance,
   type TrendCardInputProps,
+  type TrendCardOptions,
   type TrendCardProps,
   type TrendCardSize,
   trendCardSizes,
@@ -240,5 +240,14 @@ export * from './mixins';
 export * from './tokens';
 
 // utils
-export type { ChartCardLoadState } from './components/Charts/model/cardLoadState';
+export type { ChartCardBaseProps } from './components/Charts/model/cardBaseProps';
+export type {
+  ChartCardLoadOptions,
+  ChartCardLoadState,
+  ChartCardPendingState,
+  ChartCardPropsWithLoadState,
+} from './components/Charts/model/cardLoadState';
+export type { BaseCompositionCardProps } from './components/Charts/model/composition/types';
+export type { ChartCardAction } from './components/Charts/shared/ChartCardArrow';
+export type { ChartPeriodSelectProps } from './components/Charts/shared/ChartPeriodSelect/types';
 export * from './utils';

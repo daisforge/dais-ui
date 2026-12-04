@@ -1,11 +1,8 @@
-import type { ChartCardAccent } from '@ui-kit/components/Charts/constants/chartCardAccents';
+import type { ChartCardBaseProps } from '@ui-kit/components/Charts/model/cardBaseProps';
 import type {
-  ChartCardLoadOptions,
   ChartCardPendingState,
   ChartCardPropsWithLoadState,
 } from '@ui-kit/components/Charts/model/cardLoadState';
-import type { ChartCardAction } from '@ui-kit/components/Charts/shared/ChartCardArrow';
-import type { ChartPeriodSelectProps } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/types';
 
 /** Размеры карточки из галереи динамики. */
 export const trendCardSizes = ['s', 'm', 'l'] as const;
@@ -22,7 +19,7 @@ export interface TrendCardAppearance {
   /** Непрозрачность заливки под линией от 0 до 1. По умолчанию 0.1. */
   fill?: number;
   /** Интенсивность свечения выбранной точки от 0 до 1. По умолчанию 0.5. */
-  glow?: number;
+  pointGlow?: number;
   /** Как разрежать подписи месяцев. По умолчанию quarters. */
   ticks?: 'skip' | 'quarters';
 }
@@ -45,11 +42,6 @@ export interface TrendPairPoint {
 export interface TrendPairData {
   title: string;
   shortTitle?: string;
-  /**
-   * Подпись периода в шапке, если у карточки не задан periodLabel.
-   * @deprecated Используйте periodLabel в пропсах карточки.
-   */
-  period?: string;
   unit: string;
   series: readonly [TrendPairSeries, TrendPairSeries];
   /** Первый период задаёт базу сравнения. Последний выбран по умолчанию. */
@@ -85,22 +77,32 @@ export interface TrendForecastPeriod {
   month: number;
   actual?: number | null;
   plan?: number | null;
+  /** Прогноз на будущий месяц в режиме provided. */
   forecast?: number | null;
 }
 
 /** Сравнение факта и плана с прогнозом до конца года. */
-export interface TrendForecastData {
+export type TrendForecastData = {
   title: string;
   year: number;
   unit: string;
   /** Номер текущего календарного месяца от 1 до 12. */
   currentMonth: number;
-  /** По одной записи на месяц, в произвольном порядке. */
-  periods: readonly TrendForecastPeriod[];
-  /** По умолчанию прогноз рассчитывается по тренду. */
-  forecastMode?: 'trend' | 'provided';
   actualLabel?: string;
-}
+} & (
+  | {
+      /** По умолчанию прогноз рассчитывается по тренду. */
+      forecastMode?: 'trend';
+      /** По одной записи на месяц без готового прогноза. */
+      periods: readonly (TrendForecastPeriod & { forecast?: never })[];
+    }
+  | {
+      /** Использует готовый прогноз из записей будущих месяцев. */
+      forecastMode: 'provided';
+      /** По одной записи на месяц, в произвольном порядке. */
+      periods: readonly TrendForecastPeriod[];
+    }
+);
 
 /** Значение показателя за календарный месяц. */
 export interface TrendCalendarMonth {
@@ -120,23 +122,14 @@ export interface TrendCalendarData {
   months: readonly TrendCalendarMonth[];
 }
 
-interface TrendCardOptions extends ChartCardLoadOptions {
-  /** Компоновка. По умолчанию s. */
+/** Общие настройки вариантов карточки динамики. */
+export interface TrendCardOptions extends ChartCardBaseProps<TrendCardSize> {
+  /** Компоновка карточки. @default 's' */
   size?: TrendCardSize;
-  /** Точное число знаков после запятой у значений, подписей графика и абсолютных разниц, от 0 до 20. По умолчанию точность зависит от варианта и подписи. */
-  valueDigits?: number;
-  /** Управляемый выбор общего периода в шапке. По умолчанию подпись статична. */
-  headerSelect?: ChartPeriodSelectProps;
-  /** Статичная подпись в шапке. По умолчанию используется период из данных. */
+  /** Статичная подпись периода. По умолчанию у календарных вариантов показывается год. */
   periodLabel?: string;
-  /** Действие стрелки в правом нижнем углу. Кнопка видна при переданном действии. */
-  action?: ChartCardAction;
   /** Цвет кнопки действия и фонового свечения. По умолчанию синий, у change зависит от направления изменения. */
-  accent?: ChartCardAccent;
-  /** Интенсивность фонового свечения от 0 до 1. @default 0.35 */
-  cardGlow?: number;
-  /** Скругление карточки в px. По умолчанию 20. */
-  cardRadius?: number;
+  accent?: ChartCardBaseProps<TrendCardSize>['accent'];
   /** Настройки отображения линий. */
   appearance?: TrendCardAppearance;
   /** Анимировать появление линий. По умолчанию true. */
@@ -152,6 +145,8 @@ export type TrendCardProps = TrendCardOptions &
     | {
         variant: 'change' | 'scale';
         data: TrendCalendarData;
+        /** Благоприятное направление изменения относительно января в варианте change. @default 'up' */
+        better?: 'up' | 'down';
         /** Конец отчётного окна от 1 до 12. По умолчанию последний месяц из данных. */
         currentMonth?: number;
       }

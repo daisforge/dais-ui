@@ -1,5 +1,10 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { dataBlue, dataOrchid } from '@ui-kit/tokens';
+import {
+  dataBlue,
+  dataOrchid,
+  textNegative,
+  textSecondary,
+} from '@ui-kit/tokens';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
@@ -10,7 +15,6 @@ import {
 
 const data: PeriodPlanData = {
   title: 'Выручка',
-  periodLabel: '2026',
   unit: 'млн ₽',
   targetPerPeriod: 100,
   currentPeriodId: 'feb',
@@ -31,6 +35,29 @@ const getAccent = () =>
     .replace(/\s/g, '');
 
 describe('PeriodPlanCard', () => {
+  it('показывает нейтральный цвет, когда отклонение округляется до нуля', () => {
+    const report = {
+      ...data,
+      better: 'down' as const,
+      targetPerPeriod: 0.3,
+      currentPeriodId: 'jan',
+      periods: [{ id: 'jan', label: 'Январь', actual: 0.1 + 0.2 }],
+    };
+    render(<PeriodPlanCard data={report} valueDigits={2} />);
+    expect(getComputedStyle(screen.getByRole('article')).width).toBe('250px');
+
+    const completion = screen.getByText(/^100%\sплана$/u);
+    const colors = Array.from(document.styleSheets).flatMap((sheet) =>
+      Array.from(sheet.cssRules).flatMap((rule) =>
+        rule instanceof CSSStyleRule && completion.matches(rule.selectorText)
+          ? [rule.style.getPropertyValue('color').replace(/\s/gu, '')]
+          : [],
+      ),
+    );
+    expect(colors).toContain(textSecondary.replace(/\s/gu, ''));
+    expect(colors).not.toContain(textNegative.replace(/\s/gu, ''));
+  });
+
   it('показывает точность значений в таблице и при выборе столбца с клавиатуры', () => {
     render(
       <PeriodPlanCard
@@ -135,7 +162,7 @@ describe('PeriodPlanCard', () => {
   );
 
   it('показывает факт, план, отклонение и исполнение в подробной карточке', () => {
-    render(<PeriodPlanCard data={data} size="l" />);
+    render(<PeriodPlanCard data={data} size="l" periodLabel="2026" />);
 
     expect(screen.getByRole('heading', { name: 'Выручка' })).toBeDefined();
     expect(screen.getByText('2026')).toBeDefined();

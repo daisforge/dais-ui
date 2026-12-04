@@ -47,7 +47,7 @@ const variants = ['pace', 'gap'] as const;
 const months = Array.from({ length: 12 }, (_, index) => index + 1);
 const monthFormat = new Intl.DateTimeFormat('ru', { month: 'long' });
 
-type PlaygroundArgs = Omit<AreaAppearance, 'glow'> & {
+type PlaygroundArgs = AreaAppearance & {
   scenario: AreaScenario;
   variant: AreaPlanCardProps['variant'];
   size: AreaSize;
@@ -405,9 +405,10 @@ export const Playground: StoryObj<PlaygroundArgs> = {
   ),
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole('slider', { name: 'Месяц графика' }),
-    ).toHaveAttribute('aria-valuetext', 'Ноябрь');
+    const month = canvas.getByRole('slider', { name: 'Месяц графика' });
+    await expect(month.getAttribute('aria-valuetext')).toMatch(
+      /^Ноябрь, \+10\sмлн ₽, опережаем план, накоплено 652 из\s700$/u,
+    );
     if (args.showPeriodSelect) {
       await expect(
         canvas.getByRole('combobox', { name: 'Год отчёта' }),

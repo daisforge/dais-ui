@@ -4,6 +4,7 @@ export {
   type TrendCalendarMonth,
   type TrendCardAppearance,
   type TrendCardInputProps,
+  type TrendCardOptions,
   type TrendCardProps,
   type TrendCardSize,
   trendCardSizes,

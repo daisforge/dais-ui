@@ -12,6 +12,7 @@ import {
   type TrendCardAppearance,
   type TrendCardProps,
   trendCardSizes,
+  type TrendForecastData,
 } from '@ui-kit/components/Charts/ChartCards/TrendCard';
 import { useState } from 'react';
 
@@ -66,6 +67,7 @@ type TrendStoryArgs = Pick<
     scaleDataset: keyof typeof rangeScaleDatasets;
     forecastMonth?: number;
     changeMonth?: number;
+    better?: 'up' | 'down';
     scaleMonth?: number;
     forecastMode?: 'trend' | 'provided';
   };
@@ -135,7 +137,7 @@ const appearanceArgs = [
   'curve',
   'stroke',
   'fill',
-  'glow',
+  'pointGlow',
   'ticks',
   'motion',
   'valueDigits',
@@ -184,7 +186,7 @@ const meta: Meta<TrendStoryArgs & TrendCardProps> = {
       description: 'Варианты forecast, change и scale.',
       control: { type: 'range', min: 0, max: 1, step: 0.05 },
     },
-    glow: {
+    pointGlow: {
       name: 'Свечение точки',
       control: { type: 'range', min: 0, max: 1, step: 0.05 },
     },
@@ -208,6 +210,10 @@ const meta: Meta<TrendStoryArgs & TrendCardProps> = {
         'Введите номер от 1 до 12. Пустое значение берётся из набора.',
       control: { type: 'number', min: 1, max: 12, step: 1 },
     },
+    better: dataControl(
+      { up: 'Выше — лучше', down: 'Ниже — лучше' },
+      'Оценка изменения',
+    ),
     changeMonth: {
       name: 'Конец окна сравнения с январём',
       description:
@@ -225,6 +231,25 @@ const meta: Meta<TrendStoryArgs & TrendCardProps> = {
 
 export default meta;
 
+function forecastReport(
+  data: TrendForecastData,
+  forecastMode: TrendForecastData['forecastMode'],
+  currentMonth: number,
+): TrendForecastData {
+  if (forecastMode === 'provided')
+    return { ...data, currentMonth, forecastMode };
+  return {
+    ...data,
+    currentMonth,
+    forecastMode,
+    periods: data.periods.map(({ month, actual, plan }) => ({
+      month,
+      actual,
+      plan,
+    })),
+  };
+}
+
 function getCardProps(
   args: TrendStoryArgs,
   variant = args.variant,
@@ -239,10 +264,10 @@ function getCardProps(
     curve,
     stroke,
     fill,
-    glow,
+    pointGlow,
     ticks,
   } = args;
-  const appearance = { curve, stroke, fill, glow, ticks };
+  const appearance = { curve, stroke, fill, pointGlow, ticks };
   const shared = {
     size,
     cardRadius,
@@ -261,11 +286,11 @@ function getCardProps(
       return {
         ...shared,
         variant,
-        data: {
-          ...data,
-          currentMonth: args.forecastMonth ?? data.currentMonth,
-          forecastMode: args.forecastMode ?? data.forecastMode,
-        },
+        data: forecastReport(
+          data,
+          args.forecastMode ?? data.forecastMode,
+          args.forecastMonth ?? data.currentMonth,
+        ),
       };
     }
     case 'change':
@@ -274,6 +299,7 @@ function getCardProps(
         variant,
         data: baselineChangeDatasets[args.changeDataset],
         currentMonth: args.changeMonth,
+        better: args.better,
       };
     case 'scale':
       return {
@@ -342,11 +368,11 @@ function getCardReports(
       const { currentMonth, forecastMode } = props.data;
       previous = {
         ...props,
-        data: {
-          ...previousForecastDatasets[args.forecastDataset],
-          currentMonth,
+        data: forecastReport(
+          previousForecastDatasets[args.forecastDataset],
           forecastMode,
-        },
+          currentMonth,
+        ),
       };
       currentLabel = String(props.data.year);
       previousLabel = String(previous.data.year);
@@ -447,6 +473,7 @@ const selectionControls = {
   forecastMode: forVariant('forecastMode', 'forecast'),
   forecastMonth: forVariant('forecastMonth', 'forecast'),
   changeMonth: forVariant('changeMonth', 'change'),
+  better: forVariant('better', 'change'),
   scaleMonth: forVariant('scaleMonth', 'scale'),
 };
 
@@ -493,11 +520,11 @@ const lineArgs = [
   'motion',
   'valueDigits',
 ];
-const calendarLineArgs = [...lineArgs, 'fill', 'glow', 'ticks'];
+const calendarLineArgs = [...lineArgs, 'fill', 'pointGlow', 'ticks'];
 
 export const Pair: Story = {
   name: 'Сравнение двух рядов',
-  ...cardStory(['pairDataset', ...lineArgs, 'glow'], 'pair'),
+  ...cardStory(['pairDataset', ...lineArgs, 'pointGlow'], 'pair'),
 };
 
 export const Ends: Story = {
@@ -520,7 +547,10 @@ export const Scale: Story = {
 
 export const Change: Story = {
   name: 'Изменение от начала года',
-  ...cardStory(['changeDataset', ...calendarLineArgs, 'changeMonth'], 'change'),
+  ...cardStory(
+    ['changeDataset', ...calendarLineArgs, 'changeMonth', 'better'],
+    'change',
+  ),
 };
 
 export const Playground: Story = {

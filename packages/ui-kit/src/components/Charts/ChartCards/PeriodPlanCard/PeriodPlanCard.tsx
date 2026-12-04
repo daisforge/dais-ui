@@ -3,7 +3,10 @@ import {
   type BarChartSeries,
 } from '@ui-kit/components/Charts/BaseCharts/BarChart';
 import { isChartCardPending } from '@ui-kit/components/Charts/model/isChartCardPending';
-import { ChartCardState } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
+import {
+  CardSkeletonBlock,
+  ChartCardState,
+} from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
 import { ChartPeriodSelect } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/ChartPeriodSelect';
 import {
   differenceUnit,
@@ -20,9 +23,10 @@ import {
   TextXS,
   TypographyWithAutoTooltip,
 } from '@ui-kit/components/Typography';
+import { s } from '@ui-kit/constants';
 import { IconArrowRight } from '@ui-kit/icons';
 import { dataBlue, dataGray } from '@ui-kit/tokens';
-import { useEffect, useMemo, useState } from 'react';
+import { forwardRef, useEffect, useMemo, useState } from 'react';
 
 import { getActual, getCurrentIndex, getSelectedIndex } from './model';
 import * as Styled from './styled';
@@ -129,37 +133,86 @@ function Details({
 }
 
 /** Карточка показателя со столбчатым графиком факта и линией плана. */
-export function PeriodPlanCard(props: PeriodPlanCardInputProps) {
-  if (isChartCardPending(props)) {
-    const { action, size, cardRadius, accent, cardGlow, loadState, onRetry } =
-      props;
+export const PeriodPlanCard = forwardRef<HTMLElement, PeriodPlanCardInputProps>(
+  (props, ref) => {
+    const {
+      size = 's',
+      className,
+      action,
+      cardRadius,
+      accent,
+      cardGlow,
+      data,
+      headerSelect,
+      periodLabel,
+    } = props;
+    const pending = isChartCardPending(props);
+    const title = data?.title;
     return (
       <Styled.Card
+        ref={ref}
+        className={className}
         $size={size}
         $radius={cardRadius}
         $accent={accent}
         $glow={cardGlow}
         $hasAction={Boolean(action)}
+        aria-label={title}
       >
-        <ChartCardState loadState={loadState} onRetry={onRetry}>
-          <PeriodPlanCardSkeleton {...props} />
-        </ChartCardState>
+        <Styled.Header>
+          {title !== undefined && (
+            <Styled.HeaderTitle>
+              <TypographyWithAutoTooltip
+                variant="BodyM"
+                bold
+                lines={2}
+                role="heading"
+                aria-level={4}
+                tooltipText={title}
+              >
+                {withNonBreakingSpaces(title)}
+              </TypographyWithAutoTooltip>
+            </Styled.HeaderTitle>
+          )}
+          {title === undefined && props.loadState === 'loading' && (
+            <CardSkeletonBlock
+              aria-hidden="true"
+              data-chart-placeholder="title"
+              width="58%"
+              height={s.x10}
+            />
+          )}
+          {(headerSelect || periodLabel) && (
+            <Styled.HeaderControl>
+              {headerSelect ? (
+                <ChartPeriodSelect {...headerSelect} />
+              ) : (
+                <Styled.PeriodBadge forwardedAs="span">
+                  {periodLabel}
+                </Styled.PeriodBadge>
+              )}
+            </Styled.HeaderControl>
+          )}
+        </Styled.Header>
+        {pending ? (
+          <ChartCardState loadState={props.loadState} onRetry={props.onRetry}>
+            <PeriodPlanCardSkeleton {...props} size={size} />
+          </ChartCardState>
+        ) : (
+          <ReadyPeriodPlanCard {...props} size={size} />
+        )}
       </Styled.Card>
     );
-  }
+  },
+);
 
-  return <ReadyPeriodPlanCard {...props} />;
-}
+PeriodPlanCard.displayName = 'PeriodPlanCard';
 
 function ReadyPeriodPlanCard({
   data,
-  size,
-  periodLabel,
+  size = 's',
   headerSelect,
   action,
-  cardRadius,
-  accent,
-  cardGlow,
   valueDigits,
   appearance: {
     bandFill = initialPeriodPlanAppearance.bandFill,
@@ -172,7 +225,6 @@ function ReadyPeriodPlanCard({
   onSelectedPeriodChange,
 }: PeriodPlanCardProps) {
   const { title, targetPerPeriod, currentPeriodId, periods, better } = data;
-  const headerPeriod = periodLabel ?? data.periodLabel;
   const scope = headerSelect?.value;
   const controlled = selectedPeriodId !== undefined;
   const [picked, setPicked] = useState<{
@@ -242,7 +294,12 @@ function ReadyPeriodPlanCard({
     actual != null && targetPerPeriod !== 0
       ? Math.round((actual / targetPerPeriod) * 100)
       : undefined;
-  const tone = getTone(deviation, better);
+  const displayedDeviation =
+    deviation == null ||
+    formatSigned(deviation, valueDigits) === formatSigned(0, valueDigits)
+      ? undefined
+      : deviation;
+  const tone = getTone(displayedDeviation, better);
   const metric = formatValue(actual ?? targetPerPeriod);
   const Metric = detailed ? H1 : H2;
 
@@ -333,39 +390,7 @@ function ReadyPeriodPlanCard({
   );
 
   return (
-    <Styled.Card
-      $size={size}
-      $radius={cardRadius}
-      $accent={accent}
-      $glow={cardGlow}
-      $hasAction={Boolean(action)}
-      aria-label={title}
-    >
-      <Styled.Header>
-        <Styled.HeaderTitle>
-          <TypographyWithAutoTooltip
-            variant="BodyM"
-            bold
-            lines={2}
-            role="heading"
-            aria-level={4}
-            tooltipText={title}
-          >
-            {withNonBreakingSpaces(title)}
-          </TypographyWithAutoTooltip>
-        </Styled.HeaderTitle>
-        {(headerSelect || headerPeriod) && (
-          <Styled.HeaderControl>
-            {headerSelect ? (
-              <ChartPeriodSelect {...headerSelect} />
-            ) : (
-              <Styled.PeriodBadge forwardedAs="span">
-                {headerPeriod}
-              </Styled.PeriodBadge>
-            )}
-          </Styled.HeaderControl>
-        )}
-      </Styled.Header>
+    <>
       {compact && (
         <>
           {Number.isFinite(targetPerPeriod) && (
@@ -435,6 +460,6 @@ function ReadyPeriodPlanCard({
           </Styled.SummaryRail>
         </Styled.SideBySide>
       )}
-    </Styled.Card>
+    </>
   );
 }

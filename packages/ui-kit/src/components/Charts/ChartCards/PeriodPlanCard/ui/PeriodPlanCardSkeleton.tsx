@@ -1,6 +1,5 @@
 import {
   CardSkeletonBlock,
-  CardSkeletonHeading,
   CardSkeletonPlot,
 } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
 import { s } from '@ui-kit/constants';
@@ -10,10 +9,6 @@ import { getActual, getCurrentIndex, getSelectedIndex } from '../model';
 import * as Styled from '../styled';
 import type { PeriodPlanCardInputProps } from '../types';
 
-const Header = styled(Styled.Header)`
-  justify-content: space-between;
-`;
-
 const DetailRow = styled.div`
   display: flex;
   align-items: center;
@@ -22,15 +17,10 @@ const DetailRow = styled.div`
 `;
 
 export function PeriodPlanCardSkeleton({
-  size,
+  size = 's',
   data,
-  headerSelect,
-  periodLabel,
   selectedPeriodId,
-}: Pick<
-  PeriodPlanCardInputProps,
-  'size' | 'data' | 'headerSelect' | 'periodLabel' | 'selectedPeriodId'
->) {
+}: Pick<PeriodPlanCardInputProps, 'size' | 'data' | 'selectedPeriodId'>) {
   const chart = (
     <Styled.ChartSlot $size={size}>
       <CardSkeletonPlot
@@ -62,11 +52,6 @@ export function PeriodPlanCardSkeleton({
 
   return (
     <>
-      <Header>
-        <CardSkeletonHeading
-          period={Boolean(headerSelect || (periodLabel ?? data?.periodLabel))}
-        />
-      </Header>
       {size === 's' && (
         <>
           {hasPlan && (

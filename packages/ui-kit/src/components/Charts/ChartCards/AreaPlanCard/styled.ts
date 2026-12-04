@@ -2,10 +2,10 @@ import {
   type ChartCardAccent,
   chartCardAccents,
 } from '@ui-kit/components/Charts/constants/chartCardAccents';
+import { ChartCardFrame } from '@ui-kit/components/Charts/shared/styles/ChartCardFrame';
 import { chartPointerFocus } from '@ui-kit/components/Charts/shared/styles/chartPointerFocus';
 import {
   bodyS,
-  surfaceTransparentCard,
   surfaceTransparentSecondary,
   textAccent,
   textNegative,
@@ -15,35 +15,20 @@ import {
 } from '@ui-kit/tokens';
 import styled from 'styled-components';
 
-export const Card = styled.article<{
+export const Card = styled(ChartCardFrame).attrs({
+  $cardAccent: 'var(--area-accent)',
+})<{
   $hasPeriodSelect: boolean;
   $radius?: number;
   $accent?: ChartCardAccent;
-  $glow: number;
 }>`
   & {
     --area-accent: ${({ $accent = 'blue' }) => chartCardAccents[$accent]};
-    --chart-card-glow: ${({ $glow }) => $glow}%;
-    box-sizing: border-box;
-    display: flex;
     flex: none;
-    flex-direction: column;
     width: 250px;
     max-width: 100%;
     height: 250px;
     padding: 16px;
-    border-radius: ${({ $radius = 20 }) => $radius}px;
-    background: radial-gradient(
-        120% 90% at 100% 100%,
-        color-mix(
-            in oklab,
-            var(--area-accent) var(--chart-card-glow),
-            transparent
-          )
-          0%,
-        transparent 62%
-      ),
-      ${surfaceTransparentCard};
     color: ${textPrimary};
     ${bodyS}
     font-size: 14px;

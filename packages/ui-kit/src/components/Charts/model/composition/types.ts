@@ -1,7 +1,4 @@
-import type { ChartCardAccent } from '@ui-kit/components/Charts/constants/chartCardAccents';
-import type { ChartCardLoadOptions } from '@ui-kit/components/Charts/model/cardLoadState';
-import type { ChartCardAction } from '@ui-kit/components/Charts/shared/ChartCardArrow';
-import type { ChartPeriodSelectProps } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/types';
+import type { ChartCardBaseProps } from '@ui-kit/components/Charts/model/cardBaseProps';
 
 /** Значение одной категории состава. */
 export interface CompositionCardItem {
@@ -33,19 +30,12 @@ export interface CompositionCardData {
   comparisonLabel?: string;
 }
 
-export interface BaseCompositionCardProps extends ChartCardLoadOptions {
+export interface BaseCompositionCardProps
+  extends ChartCardBaseProps<'s' | 'm'> {
   /** Заголовок, период и категории карточки. */
   data: CompositionCardData;
   /** Подпись периода в шапке. По умолчанию используется data.period. */
   periodLabel?: string;
-  /** Управляемый выбор общего периода в шапке карточки. */
-  headerSelect?: ChartPeriodSelectProps;
-  /** Действие стрелки в правом нижнем углу. Кнопка видна при переданном действии. */
-  action?: ChartCardAction;
-  /** Цвет кнопки действия и фонового свечения. @default 'blue' */
-  accent?: ChartCardAccent;
-  /** Интенсивность фонового свечения от 0 до 1. @default 0.35 */
-  cardGlow?: number;
   /**
    * S — 250 × 250 px, M — 510 × 250 px.
    * @default 's'
@@ -55,19 +45,10 @@ export interface BaseCompositionCardProps extends ChartCardLoadOptions {
    * Число знаков после запятой у процентов.
    * @default 0
    */
-  digits?: 0 | 1;
-  /** Число знаков после запятой у значений и абсолютных отклонений (0–20). По умолчанию до двух знаков. */
-  valueDigits?: number;
+  shareDigits?: 0 | 1;
   /**
    * Предел числа категорий вместе с «Прочим», от 2 до 6.
    * @default 5
    */
   maxParts?: number;
-  /**
-   * Скругление углов карточки в пикселях.
-   * @default 20
-   */
-  cardRadius?: number;
-  /** CSS-класс карточки. */
-  className?: string;
 }

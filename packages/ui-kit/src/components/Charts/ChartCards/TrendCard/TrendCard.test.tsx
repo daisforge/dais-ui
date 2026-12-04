@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { dataBlue, dataOrchid, dataRed } from '@ui-kit/tokens';
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { dataBlue, dataGreen, dataOrchid, dataRed } from '@ui-kit/tokens';
+import { describe, expect, expectTypeOf, it, onTestFinished, vi } from 'vitest';
 
 import {
   type ChartCardAccent,
@@ -56,6 +56,49 @@ const getAccent = () =>
     .replace(/\s/g, '');
 
 describe('TrendCard', () => {
+  it('оценивает рост расходов как неблагоприятный и озвучивает значение месяца', () => {
+    const data = {
+      ...calendar,
+      title: 'Расходы',
+      unit: 'млн ₽',
+      months: [
+        { month: 1, value: 100 },
+        { month: 2, value: 120 },
+      ],
+    };
+    const { rerender } = render(
+      <TrendCard variant="change" data={data} size="m" />,
+    );
+    const plot = screen.getByRole('slider', { name: 'Расходы' });
+    expect(getAccent()).toBe(dataGreen.replace(/\s/g, ''));
+    rerender(<TrendCard variant="change" data={data} size="m" better="down" />);
+    expect(getAccent()).toBe(dataRed.replace(/\s/g, ''));
+    fireEvent.keyDown(plot, { key: 'Home' });
+    expect(plot.getAttribute('aria-valuetext')).toMatch(/Январь, 100\sмлн ₽/u);
+    fireEvent.keyDown(plot, { key: 'ArrowRight' });
+    expect(plot.getAttribute('aria-valuenow')).toBe('2');
+    expect(plot.getAttribute('aria-valuetext')).toMatch(
+      /Февраль, 120\sмлн ₽, \+20\sмлн ₽ к январю/u,
+    );
+  });
+
+  it('требует режима provided для готового прогноза', () => {
+    type ForecastWithValue = {
+      title: string;
+      year: number;
+      unit: string;
+      currentMonth: number;
+      periods: readonly { month: number; forecast: number }[];
+    };
+    expectTypeOf<ForecastWithValue>().not.toMatchTypeOf<TrendForecastData>();
+    expectTypeOf<
+      ForecastWithValue & { forecastMode: 'trend' }
+    >().not.toMatchTypeOf<TrendForecastData>();
+    expectTypeOf<
+      ForecastWithValue & { forecastMode: 'provided' }
+    >().toMatchTypeOf<TrendForecastData>();
+  });
+
   it.each<TrendCardProps>([
     { variant: 'pair', data: { ...pair, points: [] }, size: 's' },
     { variant: 'forecast', data: forecast, size: 'm' },
@@ -130,7 +173,8 @@ describe('TrendCard', () => {
     render(
       <TrendCard
         variant="pair"
-        data={{ ...pair, period: 'Старый период', points: [] }}
+        data={{ ...pair, points: [] }}
+        periodLabel="Старый период"
         headerSelect={{
           label: 'Год отчёта',
           value: '2026',
@@ -166,7 +210,7 @@ describe('TrendCard', () => {
 
     expect(screen.getByText('38')).toBeDefined();
     expect(screen.getByText('Нет значения')).toBeDefined();
-    fireEvent.keyDown(screen.getByRole('application', { name: 'Обращения' }), {
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'Обращения' }), {
       key: 'ArrowLeft',
     });
 
@@ -177,7 +221,7 @@ describe('TrendCard', () => {
 
   it('различает пропуск внешнего прогноза и нулевой план', () => {
     render(<TrendCard variant="forecast" data={forecast} size="m" />);
-    const plot = screen.getByRole('application', { name: 'Внешний прогноз' });
+    const plot = screen.getByRole('slider', { name: 'Внешний прогноз' });
 
     expect(screen.getByText('92')).toBeDefined();
     fireEvent.keyDown(plot, { key: 'ArrowRight' });
@@ -455,7 +499,7 @@ describe('TrendCard', () => {
       />,
     );
 
-    const plot = screen.getByRole('application', { name: 'Время ответа' });
+    const plot = screen.getByRole('slider', { name: 'Время ответа' });
     fireEvent.keyDown(plot, { key: 'End' });
     expect(screen.getByText('Февраль 2026')).toBeDefined();
     fireEvent.keyDown(plot, { key: 'Home' });

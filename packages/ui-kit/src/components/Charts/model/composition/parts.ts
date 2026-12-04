@@ -1,3 +1,4 @@
+import { seriesPalette } from '@ui-kit/components/Charts/constants/seriesPalette';
 import {
   formatNumber,
   withUnit,
@@ -16,7 +17,6 @@ export interface CompositionPart {
   members?: string[];
 }
 
-const otherColor = `color-mix(in oklch, ${dataGray} 70%, transparent)`;
 const shareFormats = {
   0: new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }),
   1: new Intl.NumberFormat('ru-RU', {
@@ -78,14 +78,14 @@ function roundShares(fractions: number[], digits: 0 | 1) {
 /** Готовит категории для кольца, полос и мозаики. Объединяет записи с одинаковым id, мелкие доли собирает в «Прочее». */
 export function prepareParts(
   items: readonly CompositionCardItem[],
-  palette: readonly string[],
   maxParts: number,
   digits: 0 | 1,
 ): CompositionPart[] {
   const categories = new Map<
     string,
-    Omit<CompositionPart, 'share' | 'fraction'> & {
+    Omit<CompositionPart, 'share' | 'fraction' | 'color'> & {
       weight: number;
+      color?: string;
     }
   >();
   const positiveValues = items
@@ -95,7 +95,7 @@ export function prepareParts(
   const scale = Number.isFinite(sum(positiveValues))
     ? 1
     : positiveValues.reduce((largest, value) => Math.max(largest, value), 0);
-  items.forEach((item, index) => {
+  items.forEach((item) => {
     if (!isPositivePartValue(item.value)) return;
     const key = `item:${item.id}`;
     const previous = categories.get(key);
@@ -109,7 +109,7 @@ export function prepareParts(
       name: item.name,
       value: item.value,
       weight: item.value / scale,
-      color: item.color ?? palette[index % palette.length] ?? dataGray,
+      color: item.color,
     });
   });
   const ranked = [...categories.values()].sort((a, b) => b.weight - a.weight);
@@ -123,7 +123,7 @@ export function prepareParts(
       name: 'Прочее',
       value: sum(rest.map(({ value }) => value)),
       weight: sum(rest.map(({ weight }) => weight)),
-      color: otherColor,
+      color: dataGray,
       members: [...categories.values()]
         .filter(({ key }) => restKeys.has(key))
         .map(({ name }) => name),
@@ -132,8 +132,13 @@ export function prepareParts(
   const totalWeight = sum(kept.map(({ weight }) => weight));
   const fractions = kept.map(({ weight }) => weight / totalWeight);
   const shares = roundShares(fractions, digits);
-  return kept.map(({ weight: _weight, ...part }, index) => ({
+  const explicitColors = new Set(kept.map(({ color }) => color));
+  const availableColors = seriesPalette
+    .filter((color) => !explicitColors.has(color))
+    .values();
+  return kept.map(({ weight: _weight, color, ...part }, index) => ({
     ...part,
+    color: color ?? availableColors.next().value ?? dataGray,
     fraction: fractions[index] ?? 0,
     share: shares[index] ?? 0,
   }));

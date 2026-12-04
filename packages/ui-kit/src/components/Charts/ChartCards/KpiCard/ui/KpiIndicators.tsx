@@ -60,16 +60,26 @@ export function DotColumns({
           </filter>
         </defs>
         <XAxis dataKey="label" hide />
-        <YAxis hide domain={[0, 'dataMax']} />
+        <YAxis
+          hide
+          domain={[
+            (min: number) => Math.min(0, min),
+            (max: number) => Math.max(0, max),
+          ]}
+        />
         <Bar
           dataKey="value"
-          isAnimationActive={motion}
+          isAnimationActive={motion ? 'auto' : false}
           animationDuration={900}
           shape={({ x, y, width: w, height: h, index }: BarShapeProps) => {
             const cell = Math.min(w / 2, 3);
             const r = cell - 0.4;
             const step = cell * 2 + 0.6;
-            const count = Math.max(1, Math.round(h / step));
+            const magnitude = Math.abs(h);
+            const count = Math.max(1, Math.round(magnitude / step));
+            const spacing = Math.min(step, magnitude / count);
+            const zero = y + h;
+            const direction = h < 0 ? 1 : -1;
             return (
               <g
                 key={index}
@@ -80,7 +90,7 @@ export function DotColumns({
                   <circle
                     key={i}
                     cx={x + w / 2}
-                    cy={y + h - step / 2 - i * step}
+                    cy={zero + direction * spacing * (i + 0.5)}
                     r={r}
                     fill={color}
                   />
@@ -148,7 +158,7 @@ export function MiniSpark({
           stroke={shape === 'line' ? color : 'none'}
           strokeWidth={2}
           fill={shape === 'line' ? `url(#m${id})` : 'none'}
-          isAnimationActive={motion}
+          isAnimationActive={motion ? 'auto' : false}
           animationDuration={900}
           activeDot={false}
           dot={(p: { cx?: number; cy?: number; index?: number }) => {
@@ -301,7 +311,7 @@ export function TrendArea({
         accessibilityLayer={false}
         width={width + pad * 2}
         height={64 + pad * 2}
-        data={series}
+        data={series.map((point, index) => ({ ...point, index }))}
         margin={{ top: 12 + pad, right: 10 + pad, bottom: 2 + pad, left: pad }}
       >
         <defs>
@@ -322,10 +332,10 @@ export function TrendArea({
             <feGaussianBlur stdDeviation="5" />
           </filter>
         </defs>
-        <XAxis dataKey="label" hide />
+        <XAxis dataKey="index" hide />
         <YAxis hide domain={trendAreaDomain} />
         <ReferenceLine
-          x={series[last]?.label}
+          x={last}
           stroke={color}
           strokeDasharray="2 3"
           strokeOpacity={0.6}
@@ -338,7 +348,7 @@ export function TrendArea({
             strokeWidth={2}
             fill="none"
             filter={`url(#g${id})`}
-            isAnimationActive={motion}
+            isAnimationActive={motion ? 'auto' : false}
             animationDuration={900}
             activeDot={false}
             dot={false}
@@ -350,13 +360,13 @@ export function TrendArea({
           stroke={color}
           strokeWidth={2}
           fill={`url(#f${id})`}
-          isAnimationActive={motion}
+          isAnimationActive={motion ? 'auto' : false}
           animationDuration={900}
           activeDot={false}
           dot={false}
         />
         <ReferenceDot
-          x={series[last]?.label}
+          x={last}
           y={series[last]?.value}
           r={4}
           ifOverflow="visible"
@@ -458,7 +468,7 @@ export function TrendBar({
           dataKey="value"
           barSize={h}
           background={{ fill: track, radius: h / 2 }}
-          isAnimationActive={motion}
+          isAnimationActive={motion ? 'auto' : false}
           animationDuration={900}
           animationEasing="ease-out"
           shape={({ x, y, width: w, height: bh }: BarShapeProps) => (

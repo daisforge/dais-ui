@@ -3,13 +3,12 @@ import {
   chartCardAccents,
 } from '@ui-kit/components/Charts/constants/chartCardAccents';
 import { ChartCardArrow } from '@ui-kit/components/Charts/shared/ChartCardArrow';
-import { cardGlowPercent } from '@ui-kit/components/Charts/shared/styles/cardGlow';
+import { ChartCardFrame } from '@ui-kit/components/Charts/shared/styles/ChartCardFrame';
 import { chartPointerFocus } from '@ui-kit/components/Charts/shared/styles/chartPointerFocus';
-import { br, s } from '@ui-kit/constants';
+import { s } from '@ui-kit/constants';
 import {
   onDarkTextPrimary,
   outlineAccent,
-  surfaceTransparentCard,
   surfaceTransparentSecondary,
   textPrimary,
   textS,
@@ -21,7 +20,12 @@ import styled, { css } from 'styled-components';
 export const compositionWidths = { s: 250, m: 510 };
 export const chartBodyHeight = 186;
 
-export const Card = styled.article<{
+export const Card = styled(ChartCardFrame).attrs<{ $ring: boolean }>(
+  ({ $ring }) => ({
+    $cardAccent: 'var(--composition-accent)',
+    $glowSpace: $ring ? 'oklab' : 'oklch',
+  }),
+)<{
   $width: number;
   $radius?: number;
   $accent?: ChartCardAccent;
@@ -31,27 +35,10 @@ export const Card = styled.article<{
 }>`
   ${chartPointerFocus}
   --composition-accent: ${({ $accent = 'blue' }) => chartCardAccents[$accent]};
-  --chart-card-glow: ${({ $glow }) => cardGlowPercent($glow)}%;
-  box-sizing: border-box;
   position: relative;
   width: ${({ $width }) => $width}px;
   height: 250px;
-  display: flex;
-  flex-direction: column;
   padding: ${s.x8};
-  border-radius: ${({ $radius }) =>
-    $radius === undefined ? br.l : `${$radius}px`};
-  background: radial-gradient(
-      120% 90% at 100% 100%,
-      color-mix(
-          in ${({ $ring }) => ($ring ? 'oklab' : 'oklch')},
-          var(--composition-accent) var(--chart-card-glow),
-          transparent
-        )
-        0%,
-      transparent 62%
-    ),
-    ${surfaceTransparentCard};
   color: ${textPrimary};
   ${textS}
   font-size: ${({ $ring }) => ($ring ? 16 : 14)}px;
@@ -103,7 +90,8 @@ export const Period = styled.span<{ $ring: boolean }>`
   }
 `;
 
-export const Body = styled.div`
+export const Body = styled.div<{ $pending?: boolean }>`
+  display: ${({ $pending }) => ($pending ? 'flex' : 'block')};
   position: relative;
   flex: 1;
   min-height: 0;

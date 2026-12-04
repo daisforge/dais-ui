@@ -221,16 +221,18 @@ function recordPropsDeclForExpansion(ref: PropsRef | undefined): void {
 function recordPublicInputProps(
   barrel: SourceFile,
   componentName: string,
-): void {
+): string | undefined {
   const name = `${componentName}InputProps`;
   const decl = resolveExportedDeclaration(barrel, name);
   if (
     !decl ||
     !resolveTypeImport(name, decl.getSourceFile().getFilePath()).importPath
   )
-    return;
+    return undefined;
   const symbol = decl.getSymbol();
-  if (symbol) recordTypeSymbolIfNew(symbol);
+  if (!symbol) return undefined;
+  recordTypeSymbolIfNew(symbol);
+  return name;
 }
 
 export function expandCollectedTypeRefs(maxDepth: number): void {
@@ -683,7 +685,7 @@ function extractPropsFromType(
     // проверяем запрошенные поля напрямую по публичному контракту.
     if (
       !onlyNames &&
-      isNoiseProp(name, fullTypeText, !optional) &&
+      isNoiseProp(symbol, fullTypeText, !optional) &&
       !symbol
         .getDeclarations()
         .some((declaration) => requiredBranchDeclarations?.has(declaration))
@@ -1214,7 +1216,7 @@ export function parseComponent({
   const propsRef =
     findPropsDeclaration(barrelSourceFile, name) ??
     findPropsDeclFromSignature(mainDecl, name);
-  recordPublicInputProps(barrelSourceFile, name);
+  const inputPropsName = recordPublicInputProps(barrelSourceFile, name);
   recordPropsDeclForExpansion(propsRef);
   let propsResolved: ResolvedPropsType = propsRef
     ? resolvePropsType(propsRef, defaultsMap)
@@ -1320,7 +1322,7 @@ export function parseComponent({
     declaredInUiKit,
     declarationFile: mainSourceFile.getFilePath(),
     ...actual,
-    propsTypeName: propsResolved.typeName,
+    propsTypeName: inputPropsName ?? propsResolved.typeName,
     rawType: propsResolved.rawType,
     isGeneric: propsResolved.isGeneric,
     compoundParts: compoundParts.length > 0 ? compoundParts : undefined,

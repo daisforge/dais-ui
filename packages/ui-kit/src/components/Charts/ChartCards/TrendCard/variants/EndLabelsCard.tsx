@@ -54,12 +54,7 @@ function totalOf(values: readonly (number | null)[]) {
 export function EndLabelsCard({
   data,
   size = 's',
-  headerSelect,
-  periodLabel,
   action,
-  cardRadius,
-  accent,
-  cardGlow,
   valueDigits,
   appearance,
   motion,
@@ -165,14 +160,7 @@ export function EndLabelsCard({
   return (
     <Layout
       size={size}
-      headerSelect={headerSelect}
       action={action}
-      cardRadius={cardRadius}
-      accent={accent}
-      cardGlow={cardGlow}
-      period={periodLabel ?? data.year}
-      title={data.title}
-      short={data.shortTitle}
       chart={
         hasReadings ? (
           <TrendLineChart

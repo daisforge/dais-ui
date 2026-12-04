@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
 import { test } from 'node:test';
 
 import {
@@ -8,6 +9,7 @@ import {
 } from '../dist/indexer/resolveImportPath.js';
 import { getProject, UI_KIT_SRC } from '../dist/indexer/tsProject.js';
 import { getComponent } from '../dist/tools/getComponent.js';
+import { getComponentExamples } from '../dist/tools/getComponentExamples.js';
 import { getComponentProps } from '../dist/tools/getComponentProps.js';
 import { getDocumentation } from '../dist/tools/getDocumentation.js';
 import { getFeatureExamples } from '../dist/tools/getFeatureExamples.js';
@@ -34,51 +36,85 @@ const props = (name, part) => {
 };
 
 test('MCP индексирует базовые графики и карточки из папки Charts', () => {
-  const chartGroups = {
-    BaseCharts: [
-      'AreaChart',
-      'BarChart',
-      'ComposedChart',
-      'LineChart',
-      'PieChart',
-      'ScatterChart',
-    ],
-    ChartCards: [
-      'AreaPlanCard',
-      'DonutCard',
-      'KpiCard',
-      'PeriodPlanCard',
-      'ShareBarsCard',
-      'TreemapCard',
-      'TrendCard',
-    ],
-  };
-  for (const [group, names] of Object.entries(chartGroups)) {
-    for (const name of names) {
-      const component = index.components[name];
-      assert.equal(component?.group, 'components', name);
-      assert.equal(component.folderName, name);
-      assert.equal(component.importPath, '@daisforge/ui', name);
-      const sourceDir = `packages/ui-kit/src/components/Charts/${group}/${name}`;
-      assert.equal(component.sourceFile, `${sourceDir}/${name}.tsx`);
+  const { components } = JSON.parse(
+    fs.readFileSync(
+      new URL(
+        '../../../generators/meta-info/config/meta-config.json',
+        import.meta.url,
+      ),
+      'utf8',
+    ),
+  );
+  const charts = components.filter(({ category }) =>
+    category?.startsWith('Графики/'),
+  );
+  assert.ok(charts.length);
+  for (const { name, category } of charts) {
+    const component = index.components[name];
+    assert.equal(component?.group, 'components', name);
+    assert.equal(component.folderName, name);
+    assert.equal(component.importPath, '@daisforge/ui', name);
+    const sourceDir = path.posix.dirname(component.sourceFile);
+    assert.ok(
+      sourceDir.startsWith('packages/ui-kit/src/components/Charts/'),
+      name,
+    );
+    assert.equal(component.sourceFile, `${sourceDir}/${name}.tsx`);
 
-      if (group === 'ChartCards') {
-        const type = index.types[component.propsTypeName];
-        assert.equal(type?.importPath, '@daisforge/ui', name);
-        assert.equal(type.sourceFile, `${sourceDir}/types.ts`);
-        assert.ok(
-          getComponentProps(index, { name }).propVariants?.length,
-          name,
-        );
-      } else {
-        const examples = (component.examples ?? []).map(({ code }) => code);
-        assert.ok(
-          [component.docs, ...examples]
-            .join('\n')
-            .includes(`@daisforge/ui/components/Charts/${group}/${name}`),
-          name,
+    if (category === 'Графики/Аналитические шаблоны') {
+      const { props, propsTypeName, propVariants } = getComponentProps(index, {
+        name,
+      });
+      for (const field of [
+        'className',
+        'size',
+        'action',
+        'headerSelect',
+        'periodLabel',
+        'accent',
+        'cardGlow',
+        'cardRadius',
+        'valueDigits',
+        'loadState',
+        'onRetry',
+      ]) {
+        assert.equal(
+          props.find((prop) => prop.name === field)?.required,
+          false,
+          `${name}.${field}`,
         );
       }
+      assert.equal(propsTypeName, `${name}InputProps`);
+      const type = index.types[propsTypeName];
+      assert.equal(type?.importPath, '@daisforge/ui', name);
+      assert.equal(type.sourceFile, `${sourceDir}/types.ts`);
+      assert.ok(propVariants?.length, name);
+    } else {
+      const { titles } = getComponentExamples(index, { name });
+      assert.deepEqual(titles, getComponent(index, { name }).exampleTitles);
+      assert.equal(
+        new Set(titles.map((title) => title.toLowerCase())).size,
+        titles.length,
+      );
+      for (const [ordinal, title] of titles.entries()) {
+        const { example } = getComponentExamples(index, { name, title });
+        assert.deepEqual(example, component.examples[ordinal], title);
+        if (example.type === 'usage') {
+          assert.doesNotMatch(example.sourceFile, /\\/);
+          assert.ok(
+            fs.existsSync(
+              new URL(`../../../${example.sourceFile}`, import.meta.url),
+            ),
+          );
+        }
+      }
+      const examples = component.examples.map(({ code }) => code);
+      assert.ok(
+        [component.docs, ...examples]
+          .join('\n')
+          .includes(sourceDir.replace('packages/ui-kit/src', '@daisforge/ui')),
+        name,
+      );
     }
   }
 });
@@ -103,13 +139,27 @@ test('MCP сохраняет вложенную папку TrendCard и корн
     '@daisforge/ui',
   );
   assert.equal(
-    resolveTypeImport('TrendCardOptions', trendSource).internal,
-    true,
-  );
-  assert.equal(
     resolveTypeImport('TrendCardSize', source('AreaPlanCard')).internal,
     true,
   );
+});
+
+test('MCP указывает корневой импорт общих типов карточек', () => {
+  for (const name of [
+    'AreaCardOptions',
+    'BaseCompositionCardProps',
+    'ChartCardAction',
+    'ChartCardBaseProps',
+    'ChartCardLoadOptions',
+    'ChartCardPendingState',
+    'ChartCardPropsWithLoadState',
+    'ChartPeriodSelectProps',
+    'TrendCardOptions',
+  ]) {
+    const result = getType(index, { name });
+    assert.equal(result.importPath, '@daisforge/ui', name);
+    assert.equal(result.internal, undefined, name);
+  }
 });
 
 test('выбор аналитического шаблона доступен отдельной страницей MCP', () => {
@@ -300,6 +350,36 @@ test('Canvas сохраняет публичный импорт и типизи�
   assert.ok(props('Canvas', 'Text').some((prop) => prop.name === 'children'));
   assert.ok(props('Canvas', 'Button').some((prop) => prop.name === 'onClick'));
   assert.deepEqual(props('Canvas'), []);
+});
+
+test('MCP возвращает JSON-пример и схему ответа TableContract', () => {
+  const name = 'TableContract';
+  const storyDir = new URL(
+    '../../storybook/src/stories/TableContract/',
+    import.meta.url,
+  );
+  const readJson = (filename) =>
+    JSON.parse(fs.readFileSync(new URL(filename, storyDir), 'utf8'));
+
+  let page = getDocumentation(index, { name });
+  let content = page.text;
+  while (page.nextOffset !== undefined) {
+    page = getDocumentation(index, { name, offset: page.nextOffset });
+    content += page.text;
+  }
+  assert.doesNotMatch(content, /<Source[^>]*code=\{JSON\.stringify/);
+  const blocks = Array.from(
+    content.matchAll(/^```json\n([\s\S]*?)^```$/gm),
+    ([, json]) => JSON.parse(json),
+  );
+  assert.ok(
+    blocks.some(
+      (value) =>
+        JSON.stringify(value) ===
+        JSON.stringify(readJson('examples.json').simple),
+    ),
+  );
+  assert.deepEqual(blocks.at(-1), readJson('types.schema.json'));
 });
 
 test('TableContract получает собственный inline-контракт вместо пропсов кнопки', () => {

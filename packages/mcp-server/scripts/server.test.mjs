@@ -39,6 +39,58 @@ test('руководства, Docs и API читаются отдельно, д�
       ToolError,
   );
 });
+test('пагинация переносит код целиком или делит его по строкам', () => {
+  const name = 'Примеры';
+  const introduction = `${'А'.repeat(7900)}\n\n`;
+  const shortBlock = `\`\`\`tsx\n${'const value = 42;\n'.repeat(10)}\`\`\`\n\n`;
+  const longBlock = `~~~json\n${'"длинная строка",\n'.repeat(1000)}~~~\n`;
+  const docs = introduction + shortBlock + longBlock;
+  const index = { guides: { pages: { [name]: { docs } } }, components: {} };
+
+  const first = getDocumentation(index, { name });
+  assert.equal(first.text, introduction);
+  const second = getDocumentation(index, { name, offset: first.nextOffset });
+  assert.equal(second.text, shortBlock);
+
+  let offset = second.nextOffset;
+  let received = first.text + second.text;
+  while (offset !== undefined) {
+    const page = getDocumentation(index, { name, offset });
+    assert.ok(page.text.length > 0 && page.text.length <= 8000);
+    assert.ok(page.text.endsWith('\n'));
+    received += page.text;
+    if (page.nextOffset !== undefined) {
+      assert.equal(page.nextOffset, received.length);
+    }
+    offset = page.nextOffset;
+  }
+  assert.equal(received, docs);
+});
+
+test('смещение за концом страницы возвращает длину документа', () => {
+  const name = 'Примеры';
+  const docs = 'Короткая страница';
+  const index = { guides: { pages: { [name]: { docs } } }, components: {} };
+  for (const offset of [-1, 0.5, docs.length, 999999]) {
+    const result = getDocumentation(index, { name, offset });
+    assert.ok(result instanceof ToolError);
+    assert.match(result.error, new RegExp(`Длина текста — ${docs.length}`));
+  }
+});
+
+test('длинная строка без переносов не разрывает суррогатную пару', () => {
+  const name = 'Примеры';
+  const prefix = 'А'.repeat(7999);
+  const docs = `${prefix}🪐`;
+  const index = { guides: { pages: { [name]: { docs } } }, components: {} };
+  const page = getDocumentation(index, { name });
+  assert.equal(page.text, prefix);
+  assert.equal(
+    getDocumentation(index, { name, offset: page.nextOffset }).text,
+    '🪐',
+  );
+});
+
 const transport = new StdioClientTransport({
   command: process.execPath,
   args: [fileURLToPath(new URL('../dist/server.js', import.meta.url))],

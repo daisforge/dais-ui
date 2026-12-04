@@ -61,6 +61,7 @@ interface PeriodInteraction {
 }
 
 interface TrendLineChartProps extends PeriodInteraction {
+  selectionText?: string;
   data: Row[];
   categoryKey: string;
   series: LineSeries[];
@@ -287,6 +288,7 @@ export function TrendLineChart({
   appearance,
   motion = true,
   selectedIndex,
+  selectionText,
   currentIndex,
   tickEvery,
   tail = false,
@@ -420,7 +422,7 @@ export function TrendLineChart({
       ? { plan: lastPlan, forecast: lastForecast }
       : undefined;
   const fill = appearance?.fill ?? 0.1;
-  const glow = appearance?.glow ?? 0.5;
+  const pointGlow = appearance?.pointGlow ?? 0.5;
   const lineWidth = appearance?.stroke ?? 2.5;
   const shape = appearance?.curve === 'straight' ? 'linear' : 'monotone';
   const fillId = baseline ? `${uid}-baseline-fill` : `${uid}-fill`;
@@ -431,12 +433,18 @@ export function TrendLineChart({
   } as const;
   const clipId = tail ? `${uid}-past` : undefined;
 
+  const active = Math.max(
+    0,
+    Math.min(selectable, selected ?? currentIndex ?? 0),
+  );
+
   function navigate(event: KeyboardEvent<HTMLDivElement>) {
-    const active = selected ?? currentIndex ?? 0;
     switch (event.key) {
+      case 'ArrowDown':
       case 'ArrowLeft':
         onSelect?.(Math.max(0, active - 1));
         break;
+      case 'ArrowUp':
       case 'ArrowRight':
         onSelect?.(Math.min(selectable, active + 1));
         break;
@@ -483,13 +491,13 @@ export function TrendLineChart({
       const pointColor = line === fact ? color : line.color;
       return (
         <g key={index} pointerEvents="none">
-          {glow > 0 && (
+          {pointGlow > 0 && (
             <circle
               cx={cx}
               cy={cy}
               r={12}
               fill={pointColor}
-              opacity={glow * 0.9}
+              opacity={pointGlow * 0.9}
               filter={`url(#${uid}-blur)`}
             />
           )}
@@ -545,7 +553,13 @@ export function TrendLineChart({
     <PlotFrame
       $height={height}
       $clipId={clipId}
-      role={selectable >= 0 ? 'application' : 'group'}
+      role={selectable >= 0 ? 'slider' : 'group'}
+      aria-valuemin={selectable >= 0 ? 1 : undefined}
+      aria-valuemax={selectable >= 0 ? selectable + 1 : undefined}
+      aria-valuenow={selectable >= 0 ? active + 1 : undefined}
+      aria-valuetext={
+        selectable >= 0 ? selectionText ?? labels[active] : undefined
+      }
       aria-label={title}
       tabIndex={selectable >= 0 ? 0 : undefined}
       onKeyDown={selectable >= 0 ? navigate : undefined}
@@ -566,7 +580,7 @@ export function TrendLineChart({
                 <stop offset="0" stopColor={accent} stopOpacity={fill} />
                 <stop offset="1" stopColor={accent} stopOpacity={0} />
               </linearGradient>
-              {glow > 0 && (
+              {pointGlow > 0 && (
                 <filter id={`${uid}-blur`} x="-2" y="-2" width="5" height="5">
                   <feGaussianBlur stdDeviation="5" />
                 </filter>

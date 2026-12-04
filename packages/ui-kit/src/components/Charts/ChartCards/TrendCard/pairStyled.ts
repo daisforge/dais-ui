@@ -19,7 +19,7 @@ export const SeriesDot = styled.span<{ $color: string }>`
 `;
 
 export const PairCard = styled(Card)`
-  &[data-slot='l'] {
+  &[data-variant='pair'][data-slot='l'] {
     padding: ${s.x10};
   }
 

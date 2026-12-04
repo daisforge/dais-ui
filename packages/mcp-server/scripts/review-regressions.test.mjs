@@ -35,7 +35,7 @@ function checkKpiProps(runtimeIndex) {
   assert.match(pending, /value\?: /);
   assert.match(ready, /title: string;/);
   assert.match(ready, /value: /);
-  assert.ok(props.every(({ name }) => name !== 'className'));
+  assert.equal(props.find(({ name }) => name === 'className')?.required, false);
 }
 
 test('KpiCard сохраняет заголовок во всех ветвях публичного контракта', () => {

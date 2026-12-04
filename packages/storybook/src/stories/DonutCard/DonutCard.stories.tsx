@@ -44,7 +44,7 @@ function getPlaygroundProps({
   periodSelect = true,
   size,
   layout,
-  digits,
+  shareDigits,
   valueDigits,
   maxParts,
   cardRadius,
@@ -57,7 +57,7 @@ function getPlaygroundProps({
     props: {
       size,
       layout,
-      digits,
+      shareDigits,
       valueDigits,
       maxParts,
       cardRadius,
@@ -108,7 +108,7 @@ const variants: readonly Example[] = [
   {
     label: 'Список категорий со значениями в M',
     versions: compositionScenarios.support,
-    props: { size: 'm', layout: 'list', digits: 1 },
+    props: { size: 'm', layout: 'list', shareDigits: 1 },
   },
   {
     label: 'Пустой набор данных',
@@ -155,7 +155,7 @@ export const Playground: Story = {
     periodSelect: true,
     size: 's',
     layout: 'caps',
-    digits: 0,
+    shareDigits: 0,
     maxParts: 5,
     cardRadius: 20,
     cardGlow: 0.35,

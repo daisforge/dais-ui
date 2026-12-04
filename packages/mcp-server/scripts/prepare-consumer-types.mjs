@@ -6,10 +6,20 @@ import { getComponentExamples } from '../dist/tools/getComponentExamples.js';
 import { getComponentProps } from '../dist/tools/getComponentProps.js';
 import { getDocumentation } from '../dist/tools/getDocumentation.js';
 import { getFeatureExamples } from '../dist/tools/getFeatureExamples.js';
+import { getType } from '../dist/tools/getType.js';
 
 const index = JSON.parse(
   fs.readFileSync(
     new URL('../data/component-index.json', import.meta.url),
+    'utf8',
+  ),
+);
+const { components: componentConfig } = JSON.parse(
+  fs.readFileSync(
+    new URL(
+      '../../../generators/meta-info/config/meta-config.json',
+      import.meta.url,
+    ),
     'utf8',
   ),
 );
@@ -45,15 +55,6 @@ const examplesToCheck = [
   'TableFilterSelect',
   'TableContract',
 ];
-const chartCards = [
-  'AreaPlanCard',
-  'DonutCard',
-  'KpiCard',
-  'PeriodPlanCard',
-  'ShareBarsCard',
-  'TreemapCard',
-  'TrendCard',
-];
 const usageExamples = examplesToCheck.map((name) => {
   const response = getComponent(index, { name });
   assert.equal(response.error, undefined);
@@ -74,9 +75,13 @@ fs.writeFileSync(
 const chartExamplesDir = new URL('../.probe/chart-examples/', import.meta.url);
 fs.mkdirSync(chartExamplesDir, { recursive: true });
 
-function writeExamples(name, getExamples) {
+function writeExamples(name, entries, getExamples) {
   const { titles } = getExamples();
-  assert.ok(titles?.length, `${name}: нет примеров`);
+  assert.deepEqual(
+    titles,
+    entries.map(({ title }) => title),
+    name,
+  );
   assert.equal(
     new Set(titles.map((title) => title.toLowerCase())).size,
     titles.length,
@@ -98,20 +103,36 @@ function writeExamples(name, getExamples) {
   });
 }
 
-const chartImports = chartCards.flatMap((name) => {
-  const component = getComponent(index, { name });
-  assert.equal(component.error, undefined);
-  return [
-    ...writeExamples(name, (title) =>
-      getComponentExamples(index, { name, title }),
-    ),
-    ...component.features.flatMap(({ feature }) =>
-      writeExamples(`${name}-${feature}`, (title) =>
+const exampleImports = componentConfig.flatMap(
+  ({ name, examples, features }) => [
+    ...(examples
+      ? writeExamples(name, examples, (title) =>
+          getComponentExamples(index, { name, title }),
+        )
+      : []),
+    ...(features ?? []).flatMap(({ dir, examples: featureExamples }) => {
+      if (!featureExamples) return [];
+      const feature = dir.replace(`${name}.`, '');
+      return writeExamples(`${name}-${feature}`, featureExamples, (title) =>
         getFeatureExamples(index, { component: name, feature, title }),
-      ),
-    ),
-  ];
-});
+      );
+    }),
+  ],
+);
+
+// Используем тип, который подсказал get_component_props, и его публичный импорт.
+const pendingExamples = componentConfig
+  .filter(({ category }) => category === 'Графики/Аналитические шаблоны')
+  .flatMap(({ name }) => {
+    const { propsTypeName } = getComponentProps(index, { name });
+    const type = getType(index, { name: propsTypeName });
+    assert.equal(type.error, undefined);
+    assert.ok(type.importStatement, propsTypeName);
+    return [
+      type.importStatement,
+      `void ({ loadState: 'loading' } satisfies ${propsTypeName});`,
+    ];
+  });
 const layout = getDocumentation(index, {
   name: 'Графики/Аналитические шаблоны/Компоновка',
 });
@@ -121,9 +142,9 @@ assert.ok(
   'Компоновка: нет полного примера GridDND в документации MCP',
 );
 fs.writeFileSync(new URL('AnalyticsGrid.tsx', chartExamplesDir), layoutCode);
-chartImports.push("import './chart-examples/AnalyticsGrid';");
+exampleImports.push("import './chart-examples/AnalyticsGrid';");
 
 fs.writeFileSync(
   new URL('../.probe/consumer-chart-examples.ts', import.meta.url),
-  `${chartImports.join('\n')}\n`,
+  `${[...exampleImports, ...pendingExamples].join('\n')}\n`,
 );

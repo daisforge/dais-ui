@@ -15,7 +15,6 @@ import {
 import {
   PeriodPlanCard,
   type PeriodPlanCardInputProps,
-  type PeriodPlanCardProps,
 } from '@ui-kit/components/Charts/ChartCards/PeriodPlanCard';
 import {
   ShareBarsCard,
@@ -224,42 +223,42 @@ describe('Состояния аналитических карточек', () =>
     },
   );
 
-  it('сохраняет ref и класс на корневой карточке в каждом состоянии', () => {
-    const ref = createRef<HTMLElement>();
-    const props = { ref, className: 'report-card' };
-    const { rerender } = render(<DonutCard {...props} loadState="loading" />);
-
-    expect(ref.current).toBe(screen.getByRole('article'));
-    expect(ref.current?.classList.contains('report-card')).toBe(true);
-
-    rerender(<DonutCard {...props} loadState="error" />);
-    expect(ref.current).toBe(screen.getByRole('article'));
-    expect(ref.current?.classList.contains('report-card')).toBe(true);
-
-    rerender(<DonutCard {...props} data={compositionData} />);
-    expect(ref.current).toBe(screen.getByRole('article', { name: title }));
-    expect(ref.current?.classList.contains('report-card')).toBe(true);
-  });
-
-  it('при обновлении оставляет готовые данные у вызывающего кода до снятия загрузки', () => {
-    const renderCard = (loadState: ChartCardLoadState) => {
-      const props: PeriodPlanCardProps = {
-        data: periodData,
-        size: 's',
-        loadState,
+  it.each(cases)(
+    '$name сохраняет шапку и фокус при смене состояния',
+    ({ ready }) => {
+      const ref = createRef<HTMLElement>();
+      const headerSelect = {
+        label: 'Период',
+        value: 'jan',
+        options: [
+          { value: 'jan', label: 'Январь' },
+          { value: 'feb', label: 'Февраль' },
+        ],
+        onChange: vi.fn(),
       };
-      return <PeriodPlanCard {...props} />;
-    };
-    const { rerender } = render(renderCard('ready'));
-    expect(screen.getByRole('heading', { name: title })).toBeDefined();
-
-    rerender(renderCard('loading'));
-    expect(screen.queryByRole('heading', { name: title })).toBeNull();
-    expect(screen.getByRole('status').textContent).toBe('Загрузка данных');
-
-    rerender(renderCard('ready'));
-    expect(screen.getByRole('heading', { name: title })).toBeDefined();
-  });
+      const card = (loadState: ChartCardLoadState) =>
+        cloneElement(ready, {
+          ref,
+          className: 'report-card',
+          headerSelect,
+          loadState,
+        });
+      const { rerender } = render(card('ready'));
+      const root = screen.getByRole('article');
+      const titleNode = screen.getByRole('heading', { name: title });
+      const select = screen.getByRole('combobox');
+      select.focus();
+      expect(document.activeElement).toBe(select);
+      for (const state of ['loading', 'error', 'ready'] as const) {
+        rerender(card(state));
+        expect(ref.current).toBe(root);
+        expect(root.classList.contains('report-card')).toBe(true);
+        expect(screen.getByRole('heading', { name: title })).toBe(titleNode);
+        expect(screen.getByRole('combobox')).toBe(select);
+        expect(document.activeElement).toBe(select);
+      }
+    },
+  );
 
   it('сохраняет обязательность данных и связь данных с вариантом', () => {
     expectTypeOf<{
@@ -359,7 +358,7 @@ describe('Компоновка скелетонов карточек', () => {
     expect(
       placeholder(container, 'legend')?.firstElementChild?.children,
     ).toHaveLength(1);
-    expect(placeholder(container, 'header-period')).not.toBeNull();
+    expect(screen.getByText('Январь')).toBeDefined();
     expect(placeholder(container, 'total')).toBeNull();
 
     rerender(
@@ -417,6 +416,7 @@ describe('Компоновка скелетонов карточек', () => {
     const { container, rerender } = render(
       <AreaPlanCard size="m" loadState="loading" periodLabel="" />,
     );
+    expect(placeholder(container, 'title')).not.toBeNull();
     expect(placeholder(container, 'plot')).not.toBeNull();
     expect(placeholder(container, 'summary')).not.toBeNull();
     expect(placeholder(container, 'header-period')).toBeNull();
@@ -427,10 +427,11 @@ describe('Компоновка скелетонов карточек', () => {
         size="s"
         variant="gap"
         loadState="loading"
+        periodLabel="Январь"
         action={action}
       />,
     );
-    expect(placeholder(container, 'header-period')).not.toBeNull();
+    expect(screen.getByText('Январь')).toBeDefined();
     expect(placeholder(container, 'action')).toBeNull();
     expect(placeholder(container, 'summary')?.children).toHaveLength(1);
     expect(screen.queryByRole('button')).toBeNull();
@@ -586,7 +587,7 @@ describe('Компоновка скелетонов карточек', () => {
           compare={{ base: 100, label: 'Сравнение' }}
           subtitle="Показатель"
           note="Подпись"
-          onOpen={vi.fn()}
+          action={action}
         />,
       );
       expect(placeholder(container, 'value')).not.toBeNull();

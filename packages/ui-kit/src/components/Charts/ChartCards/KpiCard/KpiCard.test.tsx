@@ -5,12 +5,12 @@ import { KpiCard } from './index';
 
 describe('KpiCard', () => {
   it.each(['xs', 's'] as const)(
-    'в размере %s показывает periodLabel вместо period и уступает место селекту',
+    'в размере %s показывает periodLabel и уступает место селекту',
     (size) => {
       const props = {
         title: 'Показатель',
         value: 10,
-        period: 'За месяц',
+        periodLabel: 'За месяц',
         size,
       };
       const { rerender } = render(<KpiCard {...props} />);
@@ -28,7 +28,6 @@ describe('KpiCard', () => {
         <KpiCard
           {...props}
           periodLabel="За квартал"
-          onPeriodClick={vi.fn()}
           headerSelect={{
             label: 'Период данных',
             options: [
@@ -48,21 +47,21 @@ describe('KpiCard', () => {
 
   it('сохраняет полную длинную подпись периода и кнопку открытия в XS', () => {
     const periodLabel = 'С января по декабрь отчётного года';
-    const onOpen = vi.fn();
+    const onClick = vi.fn();
     render(
       <KpiCard
         size="xs"
         title="Показатель"
         value={10}
         periodLabel={periodLabel}
-        onOpen={onOpen}
+        action={{ label: 'Открыть показатель', onClick }}
       />,
     );
 
     expect(screen.getByRole('heading', { name: 'Показатель' })).toBeDefined();
     expect(screen.getByTitle(periodLabel).textContent).toBe(periodLabel);
-    fireEvent.click(screen.getByRole('button', { name: 'Подробнее' }));
-    expect(onOpen).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: 'Открыть показатель' }));
+    expect(onClick).toHaveBeenCalledOnce();
   });
 
   it('показывает абсолютное сравнение с нулевой базой', () => {
@@ -157,15 +156,11 @@ describe('KpiCard', () => {
     expect(screen.queryByText(/по темпу/u)).toBeNull();
   });
 
-  it('применяет valueDigits к значению и плану с приоритетом над digits', () => {
+  it('показывает до двух знаков и применяет valueDigits к значению и плану', () => {
     const props = { title: 'План', value: 80.125, plan: 100, expected: 0.75 };
     const { rerender } = render(<KpiCard {...props} />);
-    expect(screen.getByText('80')).toBeDefined();
-
-    rerender(<KpiCard {...props} digits={1} />);
-    expect(screen.getByText('80,1')).toBeDefined();
-
-    rerender(<KpiCard {...props} digits={1} valueDigits={3} />);
+    expect(screen.getByText('80,13')).toBeDefined();
+    rerender(<KpiCard {...props} valueDigits={3} />);
     expect(screen.getByText('80,125')).toBeDefined();
     expect(screen.getByText(/из 100,000, по темпу 75%/u)).toBeDefined();
     expect(screen.getByText('80% плана')).toBeDefined();
@@ -212,7 +207,7 @@ describe('KpiCard', () => {
       { label: 'мар', value: 2 },
     ];
     const { rerender, container } = render(
-      <KpiCard title="Тренд" value={2} series={series} glow={0} />,
+      <KpiCard title="Тренд" value={2} series={series} chartGlow={0} />,
     );
     const curve = () =>
       container
@@ -229,7 +224,7 @@ describe('KpiCard', () => {
         title="Тренд"
         value={200}
         series={series.map((point) => ({ ...point, value: point.value * 100 }))}
-        glow={0}
+        chartGlow={0}
       />,
     );
 
@@ -241,7 +236,7 @@ describe('KpiCard', () => {
     (value) => {
       const series = ['янв', 'фев', 'мар'].map((label) => ({ label, value }));
       const { container } = render(
-        <KpiCard title="Тренд" value={value} series={series} glow={0} />,
+        <KpiCard title="Тренд" value={value} series={series} chartGlow={0} />,
       );
 
       const curve = container
@@ -251,23 +246,19 @@ describe('KpiCard', () => {
     },
   );
 
-  it('передаёт нажатия кнопок вызывающему коду', () => {
-    const onOpen = vi.fn();
-    const onPeriodClick = vi.fn();
+  it('кнопка действия использует переданное название и обработчик', () => {
+    const onClick = vi.fn();
     render(
       <KpiCard
         title="План"
         value={80}
-        period="Месяц"
-        onOpen={onOpen}
-        onPeriodClick={onPeriodClick}
+        periodLabel="Месяц"
+        action={{ label: 'Открыть план', onClick }}
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Месяц' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Подробнее' }));
-
-    expect(onPeriodClick).toHaveBeenCalledTimes(1);
-    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Месяц').tagName).toBe('SPAN');
+    fireEvent.click(screen.getByRole('button', { name: 'Открыть план' }));
+    expect(onClick).toHaveBeenCalledOnce();
   });
 });

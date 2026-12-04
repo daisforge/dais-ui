@@ -44,7 +44,7 @@ function getPlaygroundProps({
   periodSelect = true,
   pinFirst,
   size,
-  digits,
+  shareDigits,
   valueDigits,
   maxParts,
   cardRadius,
@@ -59,7 +59,7 @@ function getPlaygroundProps({
     periodSelect,
     props: {
       size,
-      digits,
+      shareDigits,
       valueDigits,
       maxParts,
       cardRadius,
@@ -114,7 +114,7 @@ const variants: readonly Example[] = [
   {
     label: 'Сравнение с предыдущим периодом',
     versions: compositionScenarios.support,
-    props: { size: 'm', digits: 1 },
+    props: { size: 'm', shareDigits: 1 },
   },
   {
     label: 'Пустой набор данных',
@@ -158,7 +158,7 @@ export const Playground: Story = {
     periodSelect: true,
     pinFirst: false,
     size: 's',
-    digits: 0,
+    shareDigits: 0,
     maxParts: 5,
     cardRadius: 20,
     cardGlow: 0.35,

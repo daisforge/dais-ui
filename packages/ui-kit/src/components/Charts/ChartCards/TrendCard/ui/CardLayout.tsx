@@ -1,11 +1,11 @@
-import type { ChartCardAccent } from '@ui-kit/components/Charts/constants/chartCardAccents';
 import type { ChartCardAction } from '@ui-kit/components/Charts/shared/ChartCardArrow';
+import { CardSkeletonBlock } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
 import { ChartPeriodSelect } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/ChartPeriodSelect';
 import type { ChartPeriodSelectProps } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/types';
+import { s } from '@ui-kit/constants';
 import { type ReactNode, useState } from 'react';
 
 import {
-  Card,
   CompactDetail,
   CompactFooter,
   CompactPlot,
@@ -74,15 +74,28 @@ export function CardHeading({
   fullTitle = title,
   period,
   headerSelect,
+  loading,
 }: {
-  title: string;
+  title?: string;
   fullTitle?: string;
   period?: string | number;
   headerSelect?: ChartPeriodSelectProps;
+  loading?: boolean;
 }) {
+  if (title === undefined && !headerSelect && period === undefined && !loading)
+    return null;
+
   return (
     <Header>
-      <Title title={fullTitle}>{title}</Title>
+      {title !== undefined && <Title title={fullTitle}>{title}</Title>}
+      {title === undefined && loading && (
+        <CardSkeletonBlock
+          data-chart-placeholder="header-title"
+          width="55%"
+          height={s.x10}
+        />
+      )}
+      {title === undefined && !loading && <span />}
       {headerSelect ? (
         <ChartPeriodSelect {...headerSelect} />
       ) : (
@@ -99,15 +112,7 @@ export function CardHeading({
 
 interface LayoutProps {
   size: TrendCardSize;
-  title: string;
-  short?: string;
-  period: number | string;
-  headerSelect?: ChartPeriodSelectProps;
   action?: ChartCardAction;
-  cardRadius?: number;
-  accent?: ChartCardAccent;
-  cardGlow?: number;
-  defaultAccent?: string;
   chart: ReactNode;
   num: string;
   unit?: string;
@@ -117,15 +122,7 @@ interface LayoutProps {
 
 export function Layout({
   size,
-  title,
-  short,
-  period,
-  headerSelect,
   action,
-  cardRadius,
-  accent,
-  cardGlow,
-  defaultAccent,
   chart,
   num,
   unit,
@@ -133,35 +130,18 @@ export function Layout({
   side,
 }: LayoutProps) {
   return (
-    <Card
-      $size={size}
-      $radius={cardRadius}
-      $accent={accent}
-      $glow={cardGlow}
-      $defaultAccent={defaultAccent}
-      $solid
-      $hasPeriodSelect={headerSelect !== undefined}
-      aria-label={title}
-    >
-      <CardHeading
-        title={size === 's' ? short ?? title : title}
-        fullTitle={title}
-        period={period}
-        headerSelect={headerSelect}
-      />
-      <CardLayoutBody
-        size={size}
-        chart={chart}
-        compactSummary={
-          <>
-            <Big value={num} unit={unit} size={32} />
-            <CompactDetail>{cap}</CompactDetail>
-          </>
-        }
-        side={side}
-        corner={<Corner action={action} />}
-      />
-    </Card>
+    <CardLayoutBody
+      size={size}
+      chart={chart}
+      compactSummary={
+        <>
+          <Big value={num} unit={unit} size={32} />
+          <CompactDetail>{cap}</CompactDetail>
+        </>
+      }
+      side={side}
+      corner={<Corner action={action} />}
+    />
   );
 }
 

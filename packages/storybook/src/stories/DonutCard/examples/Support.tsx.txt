@@ -51,7 +51,7 @@ export function Support() {
       periodLabel={periodLabel}
       size="m"
       layout="list"
-      digits={1}
+      shareDigits={1}
       action={{
         label: 'Подробнее',
         onClick: () => window.alert('Нажата стрелка шаблона'),

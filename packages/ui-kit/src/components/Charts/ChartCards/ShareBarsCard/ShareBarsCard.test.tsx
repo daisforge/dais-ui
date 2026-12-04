@@ -17,7 +17,9 @@ const data = {
 
 describe('ShareBarsCard', () => {
   it('показывает точность абсолютных значений и отклонения независимо от долей', () => {
-    render(<ShareBarsCard data={data} size="m" digits={1} valueDigits={3} />);
+    render(
+      <ShareBarsCard data={data} size="m" shareDigits={1} valueDigits={3} />,
+    );
 
     const category = screen.getByRole('button', {
       name: /Аренда, 30,0%, 30,000\sмлн ₽/u,
@@ -100,7 +102,7 @@ describe('ShareBarsCard', () => {
   });
 
   it('в размере M сохраняет общий итог при выборе строки', () => {
-    render(<ShareBarsCard data={data} size="m" digits={1} />);
+    render(<ShareBarsCard data={data} size="m" shareDigits={1} />);
 
     const rent = screen.getByRole('button', { name: /Аренда, 30,0%/ });
     fireEvent.click(rent);

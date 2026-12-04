@@ -194,7 +194,7 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
     ],
   },
   {
-    chunkName: 'chartCardAccents',
+    chunkName: 'chartColors',
     modulePaths: ['packages/ui-kit/src/components/Charts/constants/'],
   },
   {

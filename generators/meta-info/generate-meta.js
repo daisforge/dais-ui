@@ -31,7 +31,7 @@
  */
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'fs';
-import { join, dirname } from 'path';
+import { basename, join, dirname } from 'path';
 import { execSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { toId } from '@storybook/csf';
@@ -40,6 +40,7 @@ import { copyTypeAsStringSync } from '../storybook/copy-types-as-string.js';
 import { resolveComponent } from './parsers/resolveComponent.js';
 import {
   parseMdx,
+  parseTableContractBackendMdx,
   extractCategoryFromMdx,
   extractTitleFromMdx,
 } from './parsers/parseMdx.js';
@@ -421,7 +422,11 @@ function processComplexComponent(resolved, entry) {
   // Docs — корневая документация
   for (const mdxPath of resolved.docsMdx) {
     if (!storybookTitle) storybookTitle = extractTitleFromMdx(mdxPath);
-    const markdown = parseMdx(mdxPath, typesMap, argTypesMapping);
+    const markdown =
+      resolved.name === 'TableContract' &&
+      basename(mdxPath) === 'Docs.backend.mdx'
+        ? parseTableContractBackendMdx(mdxPath, typesMap, argTypesMapping)
+        : parseMdx(mdxPath, typesMap, argTypesMapping);
     result.docs += (result.docs ? '\n\n' : '') + markdown;
   }
 

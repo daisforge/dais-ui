@@ -8,6 +8,7 @@
  */
 
 import { readFileSync } from 'fs';
+import { dirname, join } from 'path';
 
 import { getStrWithReplacedNewLineSymbols } from '../../helpers.js';
 
@@ -118,6 +119,40 @@ export function parseMdx(filePath, typesMap, argTypesMapping) {
       : parseProse(content.slice(start), typesMap, argTypesMapping),
   );
   return parts.join('').trim();
+}
+
+// Данные этих двух примеров уже используются в Storybook. Подставляем JSON
+// из тех же файлов, чтобы примеры можно было скопировать из Markdown.
+export function parseTableContractBackendMdx(
+  filePath,
+  typesMap,
+  argTypesMapping,
+) {
+  const dir = dirname(filePath);
+  const examples = JSON.parse(readFileSync(join(dir, 'examples.json'), 'utf8'));
+  const schema = JSON.parse(
+    readFileSync(join(dir, 'types.schema.json'), 'utf8'),
+  );
+  const snippets = [
+    [
+      '<Source language="json" code={JSON.stringify(EXAMPLES[\'simple\'], null, 2)} />',
+      examples.simple,
+    ],
+    [
+      '<Source code={JSON.stringify(ContractResponseSchema, null, 2)} />',
+      schema,
+    ],
+  ];
+
+  return snippets.reduce((markdown, [source, value]) => {
+    if (!markdown.includes(source) || value === undefined) {
+      throw new Error(`Не найден JSON-пример TableContract: ${source}`);
+    }
+    return markdown.replace(
+      source,
+      () => `\n\`\`\`json\n${JSON.stringify(value, null, 2)}\n\`\`\`\n`,
+    );
+  }, parseMdx(filePath, typesMap, argTypesMapping));
 }
 
 export function extractTitleFromMdx(filePath) {

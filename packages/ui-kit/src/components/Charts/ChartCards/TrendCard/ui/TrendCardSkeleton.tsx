@@ -1,6 +1,5 @@
 import {
   CardSkeletonBlock,
-  CardSkeletonHeading,
   CardSkeletonPlot,
   CardSkeletonStack,
 } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
@@ -9,7 +8,6 @@ import { s } from '@ui-kit/constants';
 import styled from 'styled-components';
 
 import { buildForecastRows, getYearEndForecast } from '../model/forecast';
-import { Header } from '../styled';
 import type { TrendCardInputProps } from '../types';
 import {
   CardLayoutBody,
@@ -41,50 +39,33 @@ const EndLabels = styled(CardSkeletonStack)`
 `;
 
 export function TrendCardSkeleton(props: TrendCardInputProps) {
-  const {
-    size = 's',
-    variant: requestedVariant,
-    data,
-    periodLabel,
-    headerSelect,
-  } = props;
+  const { size = 's', variant: requestedVariant, data } = props;
   const variant = requestedVariant ?? 'pair';
-  const period =
-    periodLabel ??
-    (variant === 'pair' ? data && 'period' in data && data.period : true);
-  const heading = (
-    <Header>
-      <CardSkeletonHeading period={Boolean(headerSelect || period)} />
-    </Header>
-  );
   if (variant === 'pair') {
     return (
-      <>
-        {heading}
-        <div className="trend-pair-body">
-          <div className="trend-pair-plot">
-            <CardSkeletonPlot
-              data-chart-placeholder="plot"
-              width="100%"
-              height={pairCardChartHeight[size]}
-            />
-          </div>
-          <div className="trend-pair-readout" data-chart-placeholder="summary">
-            <div
-              className="trend-pair-series-list"
-              data-chart-placeholder="series"
-            >
-              {[0, 1].map((index) => (
-                <CardSkeletonBlock
-                  key={index}
-                  width="86%"
-                  height={size === 's' ? s.x12 : s.x16}
-                />
-              ))}
-            </div>
+      <div className="trend-pair-body">
+        <div className="trend-pair-plot">
+          <CardSkeletonPlot
+            data-chart-placeholder="plot"
+            width="100%"
+            height={pairCardChartHeight[size]}
+          />
+        </div>
+        <div className="trend-pair-readout" data-chart-placeholder="summary">
+          <div
+            className="trend-pair-series-list"
+            data-chart-placeholder="series"
+          >
+            {[0, 1].map((index) => (
+              <CardSkeletonBlock
+                key={index}
+                width="86%"
+                height={size === 's' ? s.x12 : s.x16}
+              />
+            ))}
           </div>
         </div>
-      </>
+      </div>
     );
   }
 
@@ -137,33 +118,30 @@ export function TrendCardSkeleton(props: TrendCardInputProps) {
   );
 
   return (
-    <>
-      {heading}
-      <CardLayoutBody
-        size={size}
-        chart={chart}
-        compactSummary={
-          <CompactSummary data-chart-placeholder="summary">
-            <CardSkeletonBlock width="64%" height={s.x16} />
-          </CompactSummary>
-        }
-        side={
-          <SideSummary data-chart-placeholder="summary">
+    <CardLayoutBody
+      size={size}
+      chart={chart}
+      compactSummary={
+        <CompactSummary data-chart-placeholder="summary">
+          <CardSkeletonBlock width="64%" height={s.x16} />
+        </CompactSummary>
+      }
+      side={
+        <SideSummary data-chart-placeholder="summary">
+          <CardSkeletonBlock
+            width="70%"
+            height={variant === 'scale' ? s.x16 : s.x20}
+          />
+          {showForecastDetail && (
             <CardSkeletonBlock
-              width="70%"
-              height={variant === 'scale' ? s.x16 : s.x20}
+              data-chart-placeholder="forecast-detail"
+              width="87%"
+              height={s.x8}
             />
-            {showForecastDetail && (
-              <CardSkeletonBlock
-                data-chart-placeholder="forecast-detail"
-                width="87%"
-                height={s.x8}
-              />
-            )}
-          </SideSummary>
-        }
-        corner={null}
-      />
-    </>
+          )}
+        </SideSummary>
+      }
+      corner={null}
+    />
   );
 }

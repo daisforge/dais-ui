@@ -323,17 +323,26 @@ export function buildUsageExamples(
   candidates.forEach((list, name) => {
     const top = pickRichest(list);
     if (!top.length) return;
+    const filenames = top.map((candidate) =>
+      path.posix.basename(candidate.sourceFile),
+    );
     result.set(
       name,
-      top.map(
-        (c, i): ExampleRecord => ({
-          exportName: top.length > 1 ? `Usage${i + 1}` : 'Usage',
-          displayName: `Использование в ${path.posix.basename(c.sourceFile)}`,
+      top.map((candidate, index): ExampleRecord => {
+        const exportName = top.length > 1 ? `Usage${index + 1}` : 'Usage';
+        const filename = filenames[index];
+        const sameNameCount = filenames.filter(
+          (file) => file === filename,
+        ).length;
+        const suffix = sameNameCount > 1 ? ` (${index + 1})` : '';
+        return {
+          exportName,
+          displayName: `Использование в ${filename}${suffix}`,
           type: 'usage',
-          code: c.code,
-          sourceFile: c.sourceFile,
-        }),
-      ),
+          code: candidate.code,
+          sourceFile: candidate.sourceFile,
+        };
+      }),
     );
   });
 

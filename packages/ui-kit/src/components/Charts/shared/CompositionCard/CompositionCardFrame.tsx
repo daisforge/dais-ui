@@ -1,9 +1,6 @@
 import type { ChartCardAccent } from '@ui-kit/components/Charts/constants/chartCardAccents';
-import type { ChartCardPendingState } from '@ui-kit/components/Charts/model/cardLoadState';
-import {
-  CardSkeletonHeading,
-  ChartCardState,
-} from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
+import type { ChartCardLoadState } from '@ui-kit/components/Charts/model/cardLoadState';
+import { CardSkeletonHeading } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
 import { ChartPeriodSelect } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/ChartPeriodSelect';
 import type { ChartPeriodSelectProps } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/types';
 import { forwardRef, type ReactNode, useId } from 'react';
@@ -21,7 +18,8 @@ interface CompositionCardFrameProps {
   children: ReactNode;
   className: string;
   size: keyof typeof compositionWidths;
-  title: string;
+  title?: string;
+  loadState?: ChartCardLoadState;
   period?: string;
   headerSelect?: ChartPeriodSelectProps;
   cardRadius?: number;
@@ -29,60 +27,6 @@ interface CompositionCardFrameProps {
   cardGlow?: number;
   ring?: boolean;
 }
-
-type CompositionCardStateFrameProps = ChartCardPendingState &
-  Pick<
-    CompositionCardFrameProps,
-    | 'accent'
-    | 'cardGlow'
-    | 'cardRadius'
-    | 'children'
-    | 'className'
-    | 'ring'
-    | 'size'
-  > & {
-    onRetry?: () => void;
-    hasPeriod?: boolean;
-  };
-
-export const CompositionCardStateFrame = forwardRef<
-  HTMLElement,
-  CompositionCardStateFrameProps
->(
-  (
-    {
-      children,
-      className,
-      size,
-      cardRadius,
-      accent,
-      cardGlow,
-      ring = false,
-      hasPeriod,
-      loadState,
-      onRetry,
-    },
-    ref,
-  ) => (
-    <Card
-      ref={ref}
-      className={className}
-      $width={compositionWidths[size]}
-      $radius={cardRadius}
-      $accent={accent}
-      $glow={cardGlow}
-      $ring={ring}
-      $hasPeriodSelect={false}
-    >
-      <ChartCardState loadState={loadState} onRetry={onRetry}>
-        <Header $ring={ring}>
-          <CardSkeletonHeading period={hasPeriod} />
-        </Header>
-        <Body>{children}</Body>
-      </ChartCardState>
-    </Card>
-  ),
-);
 
 export const CompositionCardFrame = forwardRef<
   HTMLElement,
@@ -94,6 +38,7 @@ export const CompositionCardFrame = forwardRef<
       className,
       size,
       title,
+      loadState,
       period,
       headerSelect,
       cardRadius,
@@ -107,7 +52,7 @@ export const CompositionCardFrame = forwardRef<
     return (
       <Card
         ref={ref}
-        aria-labelledby={titleId}
+        aria-labelledby={title ? titleId : undefined}
         className={className}
         $width={compositionWidths[size]}
         $radius={cardRadius}
@@ -117,9 +62,12 @@ export const CompositionCardFrame = forwardRef<
         $hasPeriodSelect={headerSelect !== undefined}
       >
         <Header $ring={ring}>
-          <CardTitle id={titleId} title={title}>
-            {title}
-          </CardTitle>
+          {title && (
+            <CardTitle id={titleId} title={title}>
+              {title}
+            </CardTitle>
+          )}
+          {!title && loadState === 'loading' && <CardSkeletonHeading />}
           {headerSelect ? (
             <ChartPeriodSelect {...headerSelect} />
           ) : (
@@ -130,7 +78,9 @@ export const CompositionCardFrame = forwardRef<
             )
           )}
         </Header>
-        <Body>{children}</Body>
+        <Body $pending={loadState === 'loading' || loadState === 'error'}>
+          {children}
+        </Body>
       </Card>
     );
   },

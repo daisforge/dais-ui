@@ -53,12 +53,16 @@ export function formatSigned(value: number, digits?: number) {
   return formatter.format(value);
 }
 
-const hanging =
-  /(?<=^|[\s\u00a0(«])(в|во|к|ко|и|а|но|да|или|ли|по|на|от|до|за|из|с|со|о|об|обо|у|для|без|при|про|над|под|через|после|перед|между|не|ни|как|что|чем) /giu;
+const hangingWordGroups =
+  /(^|[\s(«])((?:(?:в|во|к|ко|и|а|но|да|или|ли|по|на|от|до|за|из|с|со|о|об|обо|у|для|без|при|про|над|под|через|после|перед|между|не|ни|как|что|чем) )+)/giu;
 
 export function withNonBreakingSpaces(text: string) {
   return text
-    .replace(hanging, '$1\u00a0')
+    .replace(
+      hangingWordGroups,
+      (_, prefix: string, words: string) =>
+        prefix + words.replace(/ /g, '\u00a0'),
+    )
     .replace(/([+\-−]?\d[\d,.]*%?) (?=[^\s\d])/gu, '$1\u00a0')
     .replace(/ ₽/gu, '\u00a0₽');
 }

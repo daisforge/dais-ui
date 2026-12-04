@@ -2,6 +2,7 @@ export { AreaPlanCard } from './AreaPlanCard';
 export type { GapAreaData, PaceAreaData } from './model/plan';
 export type {
   AreaAppearance,
+  AreaCardOptions,
   AreaPlanCardInputProps,
   AreaPlanCardProps,
   AreaSize,

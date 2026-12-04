@@ -2,12 +2,10 @@ import { Button } from '@ui-kit/components/Button';
 import { isChartCardPending } from '@ui-kit/components/Charts/model/isChartCardPending';
 import {
   CardSkeletonBlock,
-  CardSkeletonHeading,
   CardSkeletonPlot,
   ChartCardState,
 } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
 import { ChartPeriodSelect } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/ChartPeriodSelect';
-import { cardGlowPercent } from '@ui-kit/components/Charts/shared/styles/cardGlow';
 import {
   differenceUnit,
   withUnit as withUnitText,
@@ -16,7 +14,7 @@ import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
 import { s } from '@ui-kit/constants';
 import { IconArrowRight } from '@ui-kit/icons';
 import { dataBlue, dataGreen, dataRed, textPrimary } from '@ui-kit/tokens';
-import { useMemo, useState } from 'react';
+import { forwardRef, useMemo, useState } from 'react';
 
 import { buildGapRows, buildPaceRows } from './model/plan';
 import {
@@ -44,13 +42,9 @@ const upColors = { positive: dataGreen, negative: dataRed };
 const downColors = { positive: dataRed, negative: dataGreen };
 
 function AreaCard<Period extends AreaPeriod>({
-  size,
+  size = 's',
   action,
-  periodLabel,
   headerSelect,
-  cardRadius,
-  accent,
-  cardGlow,
   appearance,
   motion = true,
   title,
@@ -95,143 +89,114 @@ function AreaCard<Period extends AreaPeriod>({
     compactStatus = status,
     tone,
   } = readout(selected);
-  const { glow, curve, stroke, fill } = {
+  const { curve, stroke, fill } = {
     ...defaultAreaAppearance,
     ...appearance,
   };
   return (
-    <Card
-      aria-label={title}
-      data-slot={size}
-      $radius={cardRadius}
-      $accent={accent}
-      $glow={
-        cardGlow === undefined
-          ? Math.round(glow * 26)
-          : cardGlowPercent(cardGlow)
-      }
-      $hasPeriodSelect={Boolean(headerSelect)}
-    >
-      <header className="av-card-head">
-        <div className="av-title">
-          <TypographyWithAutoTooltip
-            variant="BodyM"
-            bold
-            lines={1}
-            role="heading"
-            aria-level={4}
-            tooltipText={title}
-          >
-            {title}
-          </TypographyWithAutoTooltip>
-        </div>
-        {headerSelect ? (
-          <ChartPeriodSelect {...headerSelect} />
-        ) : (
-          periodLabel !== '' && (
-            <span className="av-card-year" title={periodLabel}>
-              {periodLabel ?? year}
-            </span>
-          )
-        )}
-      </header>
-      <div className="av-card-body">
-        {plot ? (
-          <div
-            className="av-card-plot"
-            role="slider"
-            tabIndex={0}
-            aria-label="Месяц графика"
-            aria-valuemin={1}
-            aria-valuemax={rows.length}
-            aria-valuenow={selected.month}
-            aria-valuetext={selected.fullLabel}
-            onKeyDown={(event) => {
-              const next = {
-                ArrowLeft: selectedIndex - 1,
-                ArrowRight: selectedIndex + 1,
-                Home: 0,
-                End: rows.length - 1,
-              }[event.key as 'ArrowLeft' | 'ArrowRight' | 'Home' | 'End'];
-              if (next === undefined || !plot) return;
-              event.preventDefault();
-              setHoveredMonth(undefined);
-              setPinnedMonth(
-                rows[Math.max(0, Math.min(rows.length - 1, next))]?.month,
-              );
-            }}
-          >
-            <AreaPlot
-              {...plot}
-              title={title}
-              categoryKey="label"
-              height={chartHeight[size]}
-              grid={size === 'l'}
-              motion={motion}
-              curve={curve === 'smooth' ? 'monotone' : 'linear'}
-              strokeWidth={stroke}
-              opacity={fill}
-              currentIndex={currentIndex}
-              selectedIndex={selectedIndex}
-              selectMissingPeriods
-              onSelect={(index) => setPinnedMonth(rows[index]?.month)}
-              onHover={(index) =>
-                setHoveredMonth(
-                  index === undefined ? undefined : rows[index]?.month,
-                )
-              }
-            />
-          </div>
-        ) : (
-          <div className="av-card-plot av-card-empty">{empty}</div>
-        )}
-        <div className="av-card-readout">
-          <span
-            className="av-card-period"
-            title={`${selected.fullLabel} ${year}`}
-          >
-            {selected.fullLabel} {year}
-          </span>
-          <div
-            className="av-card-value"
-            title={value === null ? undefined : withUnitText(value, unit)}
-          >
-            <span>{value ?? '—'}</span>
-            {value !== null && unit && <small>{withUnitText('', unit)}</small>}
-          </div>
-          <span className="av-card-status" title={status}>
-            <span data-tone={tone}>{status}</span>
-          </span>
-          <span
-            className="av-card-status av-card-compact-status"
-            title={[selected.fullLabel, status, detail]
-              .filter(Boolean)
-              .join(', ')}
-          >
-            <span>{selected.fullLabel}</span>{' '}
-            <span data-tone={tone}>{compactStatus}</span>
-          </span>
-          {detail && (
-            <span className="av-card-detail" title={detail}>
-              {detail}
-            </span>
-          )}
-        </div>
-        {action && (
-          <Button
-            className="av-card-open"
-            type="button"
-            size="xs"
-            view="accent"
-            square
-            pin="circle-circle"
-            aria-label={action.label}
-            onClick={() => action.onClick()}
-            contentLeft={<IconArrowRight size="xs" aria-hidden="true" />}
+    <div className="av-card-body">
+      {plot ? (
+        <div
+          className="av-card-plot"
+          role="slider"
+          tabIndex={0}
+          aria-label="Месяц графика"
+          aria-valuemin={1}
+          aria-valuemax={rows.length}
+          aria-valuenow={selected.month}
+          aria-valuetext={[
+            selected.fullLabel,
+            value === null ? undefined : withUnitText(value, unit),
+            status,
+            detail,
+          ]
+            .filter(Boolean)
+            .join(', ')}
+          onKeyDown={(event) => {
+            const next = {
+              ArrowLeft: selectedIndex - 1,
+              ArrowRight: selectedIndex + 1,
+              Home: 0,
+              End: rows.length - 1,
+            }[event.key as 'ArrowLeft' | 'ArrowRight' | 'Home' | 'End'];
+            if (next === undefined || !plot) return;
+            event.preventDefault();
+            setHoveredMonth(undefined);
+            setPinnedMonth(
+              rows[Math.max(0, Math.min(rows.length - 1, next))]?.month,
+            );
+          }}
+        >
+          <AreaPlot
+            {...plot}
+            title={title}
+            categoryKey="label"
+            height={chartHeight[size]}
+            grid={size === 'l'}
+            motion={motion}
+            curve={curve === 'smooth' ? 'monotone' : 'linear'}
+            strokeWidth={stroke}
+            opacity={fill}
+            currentIndex={currentIndex}
+            selectedIndex={selectedIndex}
+            selectMissingPeriods
+            onSelect={(index) => setPinnedMonth(rows[index]?.month)}
+            onHover={(index) =>
+              setHoveredMonth(
+                index === undefined ? undefined : rows[index]?.month,
+              )
+            }
           />
+        </div>
+      ) : (
+        <div className="av-card-plot av-card-empty">{empty}</div>
+      )}
+      <div className="av-card-readout">
+        <span
+          className="av-card-period"
+          title={`${selected.fullLabel} ${year}`}
+        >
+          {selected.fullLabel} {year}
+        </span>
+        <div
+          className="av-card-value"
+          title={value === null ? undefined : withUnitText(value, unit)}
+        >
+          <span>{value ?? '—'}</span>
+          {value !== null && unit && <small>{withUnitText('', unit)}</small>}
+        </div>
+        <span className="av-card-status" title={status}>
+          <span data-tone={tone}>{status}</span>
+        </span>
+        <span
+          className="av-card-status av-card-compact-status"
+          title={[selected.fullLabel, status, detail]
+            .filter(Boolean)
+            .join(', ')}
+        >
+          <span>{selected.fullLabel}</span>{' '}
+          <span data-tone={tone}>{compactStatus}</span>
+        </span>
+        {detail && (
+          <span className="av-card-detail" title={detail}>
+            {detail}
+          </span>
         )}
       </div>
-    </Card>
+      {action && (
+        <Button
+          className="av-card-open"
+          type="button"
+          size="xs"
+          view="accent"
+          square
+          pin="circle-circle"
+          aria-label={action.label}
+          onClick={() => action.onClick()}
+          contentLeft={<IconArrowRight size="xs" aria-hidden="true" />}
+        />
+      )}
+    </div>
   );
 }
 
@@ -318,38 +283,25 @@ function GapAreaCard({
   );
 }
 
-export function AreaPlanCard(props: AreaPlanCardInputProps) {
-  if (isChartCardPending(props)) {
+export const AreaPlanCard = forwardRef<HTMLElement, AreaPlanCardInputProps>(
+  (props, ref) => {
     const {
-      size,
+      size = 's',
+      className,
       cardRadius,
       accent,
       cardGlow,
-      appearance,
       headerSelect,
       periodLabel,
-      loadState,
-      onRetry,
+      data,
     } = props;
-    const compact = size === 's';
-    return (
-      <Card
-        data-slot={size}
-        $radius={cardRadius}
-        $accent={accent}
-        $glow={
-          cardGlow === undefined
-            ? Math.round((appearance?.glow ?? defaultAreaAppearance.glow) * 26)
-            : cardGlowPercent(cardGlow)
-        }
-        $hasPeriodSelect={false}
-      >
-        <ChartCardState loadState={loadState} onRetry={onRetry}>
-          <header className="av-card-head">
-            <CardSkeletonHeading
-              period={Boolean(headerSelect) || periodLabel !== ''}
-            />
-          </header>
+    const pending = isChartCardPending(props);
+    const title = data?.title;
+    const period = periodLabel ?? (data ? String(data.year) : undefined);
+    let body;
+    if (pending) {
+      body = (
+        <ChartCardState loadState={props.loadState} onRetry={props.onRetry}>
           <div className="av-card-body">
             <div className="av-card-plot">
               <CardSkeletonPlot
@@ -360,19 +312,69 @@ export function AreaPlanCard(props: AreaPlanCardInputProps) {
             </div>
             <div className="av-card-readout" data-chart-placeholder="summary">
               <CardSkeletonBlock
-                width={compact ? '42%' : '70%'}
-                height={compact ? s.x16 : s.x20}
+                width={size === 's' ? '42%' : '70%'}
+                height={size === 's' ? s.x16 : s.x20}
               />
             </div>
           </div>
         </ChartCardState>
+      );
+    } else {
+      body =
+        props.variant === 'pace' ? (
+          <PaceAreaCard {...props} />
+        ) : (
+          <GapAreaCard {...props} />
+        );
+    }
+    return (
+      <Card
+        ref={ref}
+        className={className}
+        aria-label={title}
+        data-slot={size}
+        $radius={cardRadius}
+        $accent={accent}
+        $glow={cardGlow}
+        $hasPeriodSelect={headerSelect !== undefined}
+      >
+        <header className="av-card-head">
+          {title !== undefined && (
+            <div className="av-title">
+              <TypographyWithAutoTooltip
+                variant="BodyM"
+                bold
+                lines={1}
+                role="heading"
+                aria-level={4}
+                tooltipText={title}
+              >
+                {title}
+              </TypographyWithAutoTooltip>
+            </div>
+          )}
+          {title === undefined && props.loadState === 'loading' && (
+            <CardSkeletonBlock
+              aria-hidden="true"
+              data-chart-placeholder="title"
+              width="58%"
+              height={s.x10}
+            />
+          )}
+          {headerSelect ? (
+            <ChartPeriodSelect {...headerSelect} />
+          ) : (
+            period && (
+              <span className="av-card-year" title={period}>
+                {period}
+              </span>
+            )
+          )}
+        </header>
+        {body}
       </Card>
     );
-  }
-  const { variant } = props;
-  return variant === 'pace' ? (
-    <PaceAreaCard {...props} />
-  ) : (
-    <GapAreaCard {...props} />
-  );
-}
+  },
+);
+
+AreaPlanCard.displayName = 'AreaPlanCard';

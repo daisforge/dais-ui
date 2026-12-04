@@ -2653,31 +2653,19 @@ export interface AreaAppearance {
     curve: 'smooth' | 'straight';
     // (undocumented)
     fill: number;
-    glow: number;
     // (undocumented)
     stroke: number;
 }
 
 // @public (undocumented)
-interface AreaCardOptions extends ChartCardLoadOptions {
-    accent?: ChartCardAccent;
-    action?: {
-        label: string;
-        onClick: () => void;
-    };
+export interface AreaCardOptions extends ChartCardBaseProps<AreaSize> {
     // (undocumented)
     appearance?: Partial<AreaAppearance>;
     better?: 'up' | 'down';
-    cardGlow?: number;
-    // (undocumented)
-    cardRadius?: number;
-    headerSelect?: ChartPeriodSelectProps;
     // (undocumented)
     motion?: boolean;
     periodLabel?: string;
-    // (undocumented)
-    size: AreaSize;
-    valueDigits?: number;
+    size?: AreaSize;
 }
 
 // @public (undocumented)
@@ -2714,7 +2702,7 @@ interface AreaPeriod {
 }
 
 // @public (undocumented)
-export function AreaPlanCard(props: AreaPlanCardInputProps): JSX_2.Element;
+export const AreaPlanCard: ForwardRefExoticComponent<AreaPlanCardInputProps & RefAttributes<HTMLElement>>;
 
 // @public
 export type AreaPlanCardInputProps = ChartCardPropsWithLoadState<AreaPlanCardProps, 'data' | 'variant'> | (AreaCardOptions & ChartCardPendingState & {
@@ -2846,19 +2834,12 @@ type BaseAutocompliteSearchProps = {
 };
 
 // @public (undocumented)
-interface BaseCompositionCardProps extends ChartCardLoadOptions {
-    accent?: ChartCardAccent;
-    action?: ChartCardAction;
-    cardGlow?: number;
-    cardRadius?: number;
-    className?: string;
+export interface BaseCompositionCardProps extends ChartCardBaseProps<'s' | 'm'> {
     data: CompositionCardData;
-    digits?: 0 | 1;
-    headerSelect?: ChartPeriodSelectProps;
     maxParts?: number;
     periodLabel?: string;
+    shareDigits?: 0 | 1;
     size?: 's' | 'm';
-    valueDigits?: number;
 }
 
 // @public (undocumented)
@@ -3776,13 +3757,26 @@ type CellTransferConfig = {
 export type ChartCardAccent = 'blue' | 'electric-blue' | 'malachite' | 'arctic' | 'green' | 'spring' | 'yellow' | 'orange' | 'red' | 'pink' | 'fuchsia' | 'orchid' | 'gray';
 
 // @public (undocumented)
-interface ChartCardAction {
+export interface ChartCardAction {
     label: string;
     onClick: () => void;
 }
 
+// @public
+export interface ChartCardBaseProps<Size extends string = 'xs' | 's' | 'm' | 'l'> extends ChartCardLoadOptions {
+    accent?: ChartCardAccent;
+    action?: ChartCardAction;
+    cardGlow?: number;
+    cardRadius?: number;
+    className?: string;
+    headerSelect?: ChartPeriodSelectProps;
+    periodLabel?: string;
+    size?: Size;
+    valueDigits?: number;
+}
+
 // @public (undocumented)
-interface ChartCardLoadOptions {
+export interface ChartCardLoadOptions {
     loadState?: ChartCardLoadState;
     onRetry?: () => void;
 }
@@ -3791,15 +3785,15 @@ interface ChartCardLoadOptions {
 export type ChartCardLoadState = 'ready' | 'loading' | 'error';
 
 // @public (undocumented)
-type ChartCardPendingState = {
+export type ChartCardPendingState = {
     loadState: Exclude<ChartCardLoadState, 'ready'>;
 };
 
 // @public
-type ChartCardPropsWithLoadState<Props extends ChartCardLoadOptions, DataKeys extends keyof Props> = Props extends unknown ? Props | (Omit<Props, DataKeys | 'loadState'> & Partial<Pick<Props, DataKeys>> & ChartCardPendingState) : never;
+export type ChartCardPropsWithLoadState<Props extends ChartCardLoadOptions, DataKeys extends keyof Props> = Props extends unknown ? Props | (Omit<Props, DataKeys | 'loadState'> & Partial<Pick<Props, DataKeys>> & ChartCardPendingState) : never;
 
 // @public (undocumented)
-interface ChartPeriodSelectProps {
+export interface ChartPeriodSelectProps {
     label: string;
     onChange: (value: string) => void;
     // (undocumented)
@@ -9077,27 +9071,18 @@ export const KpiCard: NamedExoticComponent<KpiCardInputProps & RefAttributes<HTM
 export type KpiCardInputProps = ChartCardPropsWithLoadState<KpiCardProps, 'title' | 'value'>;
 
 // @public
-export interface KpiCardProps extends ChartCardLoadOptions {
+export interface KpiCardProps extends ChartCardBaseProps<KpiSize> {
     accent?: KpiAccent;
     better?: 'up' | 'down';
     buttonGlow?: number;
     cardGlow?: number;
-    cardRadius?: number;
-    className?: string;
+    chartGlow?: number;
     compare?: KpiCompare;
-    digits?: number;
     expected?: number;
     fill?: number;
-    glow?: number;
-    headerSelect?: ChartPeriodSelectProps;
     motion?: boolean;
     noChart?: KpiNoChart;
     note?: string;
-    onOpen?: () => void;
-    onPeriodClick?: () => void;
-    // @deprecated
-    period?: string;
-    periodLabel?: string;
     plan?: number;
     pointGlow?: number;
     series?: readonly KpiPoint[];
@@ -9108,7 +9093,6 @@ export interface KpiCardProps extends ChartCardLoadOptions {
     toneColor?: boolean;
     unit?: string;
     value: number | null;
-    valueDigits?: number;
     width?: number;
 }
 
@@ -11858,12 +11842,6 @@ type PasteMeta = {
 };
 
 // @public (undocumented)
-export interface PeriodPlanAction {
-    label: string;
-    onClick: () => void;
-}
-
-// @public (undocumented)
 export interface PeriodPlanAppearance {
     bandFill: number;
     labels: boolean;
@@ -11872,49 +11850,31 @@ export interface PeriodPlanAppearance {
 }
 
 // @public
-export function PeriodPlanCard(props: PeriodPlanCardInputProps): JSX_2.Element;
+export const PeriodPlanCard: ForwardRefExoticComponent<(PeriodPlanCardProps | (Omit<PeriodPlanCardProps, "data" | "loadState"> & Partial<Pick<PeriodPlanCardProps, "data">> & ChartCardPendingState)) & RefAttributes<HTMLElement>>;
 
 // @public
 export type PeriodPlanCardInputProps = ChartCardPropsWithLoadState<PeriodPlanCardProps, 'data'>;
 
 // @public (undocumented)
-export interface PeriodPlanCardProps extends ChartCardLoadOptions {
-    accent?: ChartCardAccent;
-    action?: PeriodPlanAction;
+export interface PeriodPlanCardProps extends ChartCardBaseProps<PeriodPlanSize> {
+    accent?: ChartCardBaseProps<PeriodPlanSize>['accent'];
     appearance?: Partial<PeriodPlanAppearance>;
     cardGlow?: number;
-    cardRadius?: number;
     data: PeriodPlanData;
-    headerSelect?: PeriodPlanHeaderSelect;
     onSelectedPeriodChange?: (id: string) => void;
-    periodLabel?: string;
     selectedPeriodId?: string;
-    size: PeriodPlanSize;
+    size?: PeriodPlanSize;
     tooltip?: false | BarChartTooltipOptions;
-    valueDigits?: number;
 }
 
 // @public (undocumented)
 export interface PeriodPlanData {
     better?: 'up' | 'down';
     currentPeriodId: string;
-    // @deprecated
-    periodLabel?: string;
     periods: readonly PeriodPlanPeriod[];
     targetPerPeriod: number;
     title: string;
     unit: string;
-}
-
-// @public (undocumented)
-export interface PeriodPlanHeaderSelect {
-    label: string;
-    onChange: (value: string) => void;
-    options: readonly {
-        value: string;
-        label: string;
-    }[];
-    value: string;
 }
 
 // @public (undocumented)
@@ -17046,13 +17006,13 @@ export interface TrendCalendarMonth {
 }
 
 // @public (undocumented)
-export function TrendCard(props: TrendCardInputProps): JSX_2.Element;
+export const TrendCard: NamedExoticComponent<TrendCardInputProps & RefAttributes<HTMLElement>>;
 
 // @public
 export interface TrendCardAppearance {
     curve?: 'straight' | 'smooth';
     fill?: number;
-    glow?: number;
+    pointGlow?: number;
     stroke?: number;
     ticks?: 'skip' | 'quarters';
 }
@@ -17063,18 +17023,13 @@ export type TrendCardInputProps = ChartCardPropsWithLoadState<TrendCardProps, 'd
     data?: undefined;
 });
 
-// @public (undocumented)
-interface TrendCardOptions extends ChartCardLoadOptions {
-    accent?: ChartCardAccent;
-    action?: ChartCardAction;
+// @public
+export interface TrendCardOptions extends ChartCardBaseProps<TrendCardSize> {
+    accent?: ChartCardBaseProps<TrendCardSize>['accent'];
     appearance?: TrendCardAppearance;
-    cardGlow?: number;
-    cardRadius?: number;
-    headerSelect?: ChartPeriodSelectProps;
     motion?: boolean;
     periodLabel?: string;
     size?: TrendCardSize;
-    valueDigits?: number;
 }
 
 // @public
@@ -17090,6 +17045,7 @@ export type TrendCardProps = TrendCardOptions & ({
 } | {
     variant: 'change' | 'scale';
     data: TrendCalendarData;
+    better?: 'up' | 'down';
     currentMonth?: number;
 });
 
@@ -17132,25 +17088,26 @@ export interface TrendEndSeries {
 }
 
 // @public
-export interface TrendForecastData {
-    // (undocumented)
-    actualLabel?: string;
-    currentMonth: number;
-    forecastMode?: 'trend' | 'provided';
-    periods: readonly TrendForecastPeriod[];
-    // (undocumented)
+export type TrendForecastData = {
     title: string;
-    // (undocumented)
-    unit: string;
-    // (undocumented)
     year: number;
-}
+    unit: string;
+    currentMonth: number;
+    actualLabel?: string;
+} & ({
+    forecastMode?: 'trend';
+    periods: readonly (TrendForecastPeriod & {
+        forecast?: never;
+    })[];
+} | {
+    forecastMode: 'provided';
+    periods: readonly TrendForecastPeriod[];
+});
 
 // @public
 export interface TrendForecastPeriod {
     // (undocumented)
     actual?: number | null;
-    // (undocumented)
     forecast?: number | null;
     month: number;
     // (undocumented)
@@ -17159,8 +17116,6 @@ export interface TrendForecastPeriod {
 
 // @public
 export interface TrendPairData {
-    // @deprecated
-    period?: string;
     points: readonly TrendPairPoint[];
     // (undocumented)
     series: readonly [TrendPairSeries, TrendPairSeries];

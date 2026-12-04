@@ -74,12 +74,7 @@ function KpiStack({ cards }: { cards: [KpiCardProps, KpiCardProps] }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       {cards.map((card) => (
-        <KpiCard
-          {...card}
-          key={card.title}
-          size="xs"
-          onOpen={showTemplateAction}
-        />
+        <KpiCard {...card} key={card.title} size="xs" action={action} />
       ))}
     </div>
   );
@@ -94,7 +89,7 @@ function KpiReport({ id }: { id: KpiReportId }) {
     <KpiCard
       {...data}
       size="s"
-      onOpen={showTemplateAction}
+      action={action}
       headerSelect={{
         label: `Период для показателя «${data.title}»`,
         value: period,

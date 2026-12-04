@@ -3,12 +3,12 @@ import { dataBlue, dataOrchid } from '@ui-kit/tokens';
 import { useEffect, useMemo, useState } from 'react';
 
 import { getPairReadout } from '../model/pairReadout';
-import { PairCard, SeriesDot } from '../pairStyled';
+import { SeriesDot } from '../pairStyled';
 import { Corner, EmptyPlot } from '../styled';
 import type { TrendCardProps } from '../types';
-import { CardHeading, pairCardChartHeight } from '../ui/CardLayout';
+import { pairCardChartHeight } from '../ui/CardLayout';
 import { TrendLineChart } from '../ui/TrendLineChart';
-import { withUnitText } from '../utils/format';
+import { formatNumber, withUnitText } from '../utils/format';
 
 type TrendPairCardProps = Extract<TrendCardProps, { variant: 'pair' }>;
 
@@ -20,12 +20,7 @@ const seriesKeys = [
 export function TrendPairCard({
   data,
   size = 's',
-  headerSelect,
-  periodLabel,
   action,
-  cardRadius,
-  accent,
-  cardGlow,
   valueDigits,
   appearance,
   motion,
@@ -70,122 +65,112 @@ export function TrendPairCard({
   const selectedIndex = hoverIndex ?? pinIndex ?? rows.length - 1;
   const selected = rows[selectedIndex];
   const baseline = rows[0];
-  const title = size === 's' ? data.shortTitle ?? data.title : data.title;
 
   return (
-    <PairCard
-      $size={size}
-      $radius={cardRadius}
-      $accent={accent}
-      $glow={cardGlow}
-      $hasPeriodSelect={headerSelect !== undefined}
-      data-slot={size}
-      aria-label={data.title}
-    >
-      <CardHeading
-        title={title}
-        fullTitle={data.title}
-        period={periodLabel ?? data.period}
-        headerSelect={headerSelect}
-      />
-      <div className="trend-pair-body">
-        <div className="trend-pair-plot">
-          {selected ? (
-            <TrendLineChart
-              title={data.title}
-              data={rows}
-              categoryKey="dateLabel"
-              series={series}
-              height={pairCardChartHeight[size]}
-              appearance={{
-                ...appearance,
-                stroke: appearance?.stroke ?? 2,
-                curve: appearance?.curve ?? 'straight',
-                fill: 0,
-                ticks: 'skip',
-              }}
-              motion={motion}
-              tickEvery={
-                rows.length > 5 ? Math.ceil(rows.length / 5) : undefined
-              }
-              selectedIndex={selectedIndex}
-              onHover={(index) =>
-                setHoveredId(
-                  index === undefined ? undefined : rows[index]?.pointId,
-                )
-              }
-              onSelect={(index) => setPinnedId(rows[index]?.pointId)}
-              tail
-            />
-          ) : (
-            <EmptyPlot $height={pairCardChartHeight[size]}>
-              Нет данных
-            </EmptyPlot>
-          )}
-        </div>
-        <div className="trend-pair-readout">
-          {selected && (
-            <div className="trend-pair-readout-head">
-              <div className="trend-pair-period" title={selected.dateLabel}>
-                {selected.dateLabel}
-              </div>
-              {size === 'l' && baseline?.dateLabel && (
-                <div
-                  className="trend-pair-baseline"
-                  title={`Изменение с ${baseline.dateLabel}`}
-                >
-                  Изменение с&nbsp;{baseline.dateLabel}
-                </div>
-              )}
+    <div className="trend-pair-body">
+      <div className="trend-pair-plot">
+        {selected ? (
+          <TrendLineChart
+            title={data.title}
+            data={rows}
+            categoryKey="dateLabel"
+            series={series}
+            height={pairCardChartHeight[size]}
+            appearance={{
+              ...appearance,
+              stroke: appearance?.stroke ?? 2,
+              curve: appearance?.curve ?? 'straight',
+              fill: 0,
+              ticks: 'skip',
+            }}
+            motion={motion}
+            tickEvery={rows.length > 5 ? Math.ceil(rows.length / 5) : undefined}
+            selectedIndex={selectedIndex}
+            selectionText={[
+              selected.dateLabel,
+              ...series.map(({ key, label }) => {
+                const value = selected[key];
+                return `${label}, ${
+                  value === null
+                    ? 'нет значения'
+                    : withUnitText(formatNumber(value, valueDigits), data.unit)
+                }`;
+              }),
+            ].join(', ')}
+            onHover={(index) =>
+              setHoveredId(
+                index === undefined ? undefined : rows[index]?.pointId,
+              )
+            }
+            onSelect={(index) => setPinnedId(rows[index]?.pointId)}
+            tail
+          />
+        ) : (
+          <EmptyPlot $height={pairCardChartHeight[size]}>Нет данных</EmptyPlot>
+        )}
+      </div>
+      <div className="trend-pair-readout">
+        {selected && (
+          <div className="trend-pair-readout-head">
+            <div className="trend-pair-period" title={selected.dateLabel}>
+              {selected.dateLabel}
             </div>
-          )}
-          <div className="trend-pair-series-list">
-            {series.map(({ key, label, color }) => {
-              const {
-                primary,
-                primaryUnit,
-                primaryTone,
-                status,
-                title,
-                context = '',
-                detailTone,
-              } = getPairReadout(
-                selected?.[key] ?? null,
-                baseline?.[key] ?? null,
-                baseline?.dateLabel ?? '',
-                data.unit,
-                size,
-                valueDigits,
-              );
-              return (
-                <div className="trend-pair-series" key={key}>
-                  <div className="trend-pair-series-name" title={label}>
-                    <SeriesDot aria-hidden="true" $color={color} />
-                    <span>{label}</span>
-                  </div>
-                  <div
-                    className="trend-pair-value"
-                    data-tone={primaryTone}
-                    title={title ?? withUnitText(primary, primaryUnit)}
-                  >
-                    <span>{primary}</span>
-                    {primaryUnit && (
-                      <small>{withUnitText('', primaryUnit)}</small>
-                    )}
-                  </div>
-                  <div className="trend-pair-detail" title={status + context}>
-                    <span data-tone={detailTone}>{status}</span>
-                    {size !== 's' && context}
-                  </div>
-                </div>
-              );
-            })}
+            {size === 'l' && baseline?.dateLabel && (
+              <div
+                className="trend-pair-baseline"
+                title={`Изменение с ${baseline.dateLabel}`}
+              >
+                Изменение с&nbsp;{baseline.dateLabel}
+              </div>
+            )}
           </div>
-        </div>
-        <div className="trend-pair-open">
-          <Corner action={action} />
+        )}
+        <div className="trend-pair-series-list">
+          {series.map(({ key, label, color }) => {
+            const {
+              primary,
+              primaryUnit,
+              primaryTone,
+              status,
+              title,
+              context = '',
+              detailTone,
+            } = getPairReadout(
+              selected?.[key] ?? null,
+              baseline?.[key] ?? null,
+              baseline?.dateLabel ?? '',
+              data.unit,
+              size,
+              valueDigits,
+            );
+            return (
+              <div className="trend-pair-series" key={key}>
+                <div className="trend-pair-series-name" title={label}>
+                  <SeriesDot aria-hidden="true" $color={color} />
+                  <span>{label}</span>
+                </div>
+                <div
+                  className="trend-pair-value"
+                  data-tone={primaryTone}
+                  title={title ?? withUnitText(primary, primaryUnit)}
+                >
+                  <span>{primary}</span>
+                  {primaryUnit && (
+                    <small>{withUnitText('', primaryUnit)}</small>
+                  )}
+                </div>
+                <div className="trend-pair-detail" title={status + context}>
+                  <span data-tone={detailTone}>{status}</span>
+                  {size !== 's' && context}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
-    </PairCard>
+      <div className="trend-pair-open">
+        <Corner action={action} />
+      </div>
+    </div>
   );
 }

@@ -47,7 +47,7 @@ type KpiStoryArgs = Pick<
   KpiCardProps,
   | 'size'
   | 'cardRadius'
-  | 'glow'
+  | 'chartGlow'
   | 'cardGlow'
   | 'buttonGlow'
   | 'pointGlow'
@@ -178,7 +178,7 @@ const meta: Meta<KpiStoryArgs & KpiCardProps> = {
     accent: chartCardAccentControl,
     toneColor: { name: 'Акцент по результату', control: 'boolean' },
     cardGlow: chartCardGlowControl,
-    glow: {
+    chartGlow: {
       name: 'Свечение графика',
       control: { type: 'range', min: 0, max: 1, step: 0.05 },
     },
@@ -216,7 +216,7 @@ function getCardProps(
     size,
     cardRadius,
     width,
-    glow,
+    chartGlow,
     cardGlow,
     buttonGlow,
     pointGlow,
@@ -230,10 +230,10 @@ function getCardProps(
     ...demo,
     size,
     value: args.showValue ? args.valueOverride ?? demo.value : null,
-    valueDigits: args.valueDigits,
+    valueDigits: args.valueDigits ?? demo.valueDigits,
     cardRadius,
     width,
-    glow,
+    chartGlow,
     cardGlow,
     buttonGlow,
     accent: accent ?? demo.accent,
@@ -316,7 +316,11 @@ function KpiExample({
             }
           : undefined
       }
-      onOpen={openDetails ? showTemplateAction : undefined}
+      action={
+        openDetails
+          ? { label: 'Подробнее', onClick: showTemplateAction }
+          : undefined
+      }
     />
   );
 }
@@ -363,7 +367,7 @@ function KpiExample({ periods }: { periods: typeof cards[number]['periods'] }) {
           : ''
       }${
     openDetails
-      ? "\n      onOpen={() => window.alert('Нажата стрелка шаблона')}"
+      ? "\n      action={{ label: 'Подробнее', onClick: () => window.alert('Нажата стрелка шаблона') }}"
       : ''
   }
     />
@@ -441,7 +445,7 @@ const visualArgs = [
   'cardRadius',
   'accent',
   'toneColor',
-  'glow',
+  'chartGlow',
   'cardGlow',
   'buttonGlow',
   'motion',

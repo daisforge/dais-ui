@@ -29,18 +29,13 @@ type RangeScaleCardProps = Extract<
 export function RangeScaleCard({
   data,
   size = 's',
-  headerSelect,
-  periodLabel,
   action,
-  cardRadius,
-  accent,
-  cardGlow,
   valueDigits,
   currentMonth,
   appearance,
   motion,
 }: RangeScaleCardProps) {
-  const { title, shortTitle, year, label, unit, months } = data;
+  const { title, year, label, unit, months } = data;
   const { rows, currentIndex, hasValues } = useMemo(() => {
     const calendar = buildCalendarWindow(months, currentMonth);
     return {
@@ -99,14 +94,7 @@ export function RangeScaleCard({
   return (
     <Layout
       size={size}
-      headerSelect={headerSelect}
       action={action}
-      cardRadius={cardRadius}
-      accent={accent}
-      cardGlow={cardGlow}
-      period={periodLabel ?? year}
-      title={title}
-      short={shortTitle}
       chart={
         <TrendLineChart
           title={title}
@@ -119,6 +107,14 @@ export function RangeScaleCard({
           motion={motion}
           currentIndex={currentIndex}
           selectedIndex={selectedIndex}
+          selectionText={[
+            month,
+            value === null ? undefined : withUnitText(num, unit),
+            monthlyChange,
+            januaryChange,
+          ]
+            .filter(Boolean)
+            .join(', ')}
           lastSelectable={currentIndex}
           onHover={onHover}
           onSelect={onSelect}

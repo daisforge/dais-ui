@@ -1,4 +1,4 @@
-import type { TrendForecastData } from '../types';
+import type { TrendForecastData, TrendForecastPeriod } from '../types';
 
 interface ForecastRow {
   month: number;
@@ -45,7 +45,9 @@ function projectTrend(rows: ForecastRow[], currentMonth: number): void {
 }
 
 export function buildForecastRows(data: TrendForecastData): ForecastRow[] {
-  const periods = new Map(data.periods.map((period) => [period.month, period]));
+  const periods = new Map<number, TrendForecastPeriod>(
+    data.periods.map((period) => [period.month, period]),
+  );
   const rows = Array.from({ length: monthCount }, (_, index) => {
     const month = index + 1;
     const period = periods.get(month);

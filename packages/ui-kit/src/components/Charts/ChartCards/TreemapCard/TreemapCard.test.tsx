@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { dataBlue } from '@ui-kit/tokens';
 import { describe, expect, it, vi } from 'vitest';
 
 import { TreemapCard } from './TreemapCard';
@@ -19,8 +20,29 @@ const data = {
 };
 
 describe('TreemapCard', () => {
+  it('назначает пяти видимым категориям разные цвета и сохраняет заданный цвет', () => {
+    const items = [50, 40, 30, 20, 10].map((value, index) => ({
+      id: String(index),
+      name: `Категория ${index}`,
+      value,
+      color: index === 4 ? dataBlue : undefined,
+    }));
+    render(<TreemapCard data={{ ...data, items }} />);
+    const colors = screen
+      .getAllByRole('button', { name: /^Категория /u })
+      .map((part) =>
+        getComputedStyle(part).getPropertyValue('--treemap-tile-color').trim(),
+      );
+    expect(colors).toHaveLength(5);
+    expect(new Set(colors).size).toBe(5);
+    const custom = screen.getByRole('button', { name: /^Категория 4,/u });
+    expect(
+      getComputedStyle(custom).getPropertyValue('--treemap-tile-color').trim(),
+    ).toBe(dataBlue.replace(/\s/gu, ''));
+  });
+
   it('показывает точность итога, разницы и выбранной категории независимо от долей', () => {
-    render(<TreemapCard data={data} digits={1} valueDigits={3} />);
+    render(<TreemapCard data={data} shareDigits={1} valueDigits={3} />);
 
     expect(screen.getByText('100,000')).toBeDefined();
     expect(screen.getByText('+20,000 ₽ к декабрю')).toBeDefined();
@@ -32,7 +54,7 @@ describe('TreemapCard', () => {
   });
 
   it('показывает итог, складывает одинаковые категории и группирует малые доли', () => {
-    render(<TreemapCard data={data} maxParts={2} digits={1} />);
+    render(<TreemapCard data={data} maxParts={2} shareDigits={1} />);
 
     expect(screen.getByText('Всего за январь')).toBeDefined();
     expect(screen.getByText(/\+20.*к декабрю/)).toBeDefined();

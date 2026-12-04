@@ -23,7 +23,7 @@ describe('DonutCard', () => {
         data={data}
         size="m"
         layout="list"
-        digits={1}
+        shareDigits={1}
         valueDigits={3}
       />,
     );

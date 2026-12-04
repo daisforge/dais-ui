@@ -1,11 +1,12 @@
+import fs from 'node:fs';
 import path from 'node:path';
 
 import type { ExportedDeclarations, Node } from 'ts-morph';
 
-import { CHART_SOURCE_GROUPS } from './chartSourceGroups.js';
 import { getProject, UI_KIT_SRC } from './tsProject.js';
 
 const ROOT_BARREL_PATH = path.join(UI_KIT_SRC, 'index.ts');
+export const CHARTS_DIR = path.join(UI_KIT_SRC, 'components', 'Charts');
 const ROOT_IMPORT_PATH = '@daisforge/ui';
 
 let cachedRootExportedDecls:
@@ -72,17 +73,34 @@ interface ComponentFolder {
   sourceDir: string;
 }
 
+export function findBarrelPath(dir: string): string | undefined {
+  return ['index.ts', 'index.tsx']
+    .map((filename) => path.join(dir, filename))
+    .find((file) => fs.existsSync(file));
+}
+
 /** У графиков подпуть вложен в Charts, а ключ типа использует имя компонента. */
 export function deriveGroupAndFolder(
   absoluteFilePath: string,
 ): ComponentFolder | undefined {
   const parts = path.relative(UI_KIT_SRC, absoluteFilePath).split(path.sep);
-  const [group] = parts;
-  const directory = parts.slice(0, 3).join('/');
-  const depth = CHART_SOURCE_GROUPS.some((dir) => dir === directory) ? 4 : 2;
-  const folderName = parts[depth - 1];
-  if (!group || !folderName || group.startsWith('..')) return undefined;
-  return { group, folderName, sourceDir: parts.slice(0, depth).join('/') };
+  const [group, firstFolder] = parts;
+  if (!group || !firstFolder || group.startsWith('..')) return undefined;
+
+  let depth = 2;
+  if (path.join(UI_KIT_SRC, group, firstFolder) === CHARTS_DIR) {
+    for (let candidate = parts.length - 1; candidate > 2; candidate -= 1) {
+      if (findBarrelPath(path.join(UI_KIT_SRC, ...parts.slice(0, candidate)))) {
+        depth = candidate;
+        break;
+      }
+    }
+  }
+  return {
+    group,
+    folderName: parts[depth - 1] ?? firstFolder,
+    sourceDir: parts.slice(0, depth).join('/'),
+  };
 }
 
 /**
@@ -145,8 +163,11 @@ function isExportedFromFolderBarrel(
   name: string,
   sourceFilePath: string,
 ): boolean {
-  const barrelPath = path.join(UI_KIT_SRC, sourceDir, 'index.ts');
-  const barrel = getProject().getSourceFile(barrelPath);
+  const dir = path.join(UI_KIT_SRC, sourceDir);
+  const project = getProject();
+  const barrel =
+    project.getSourceFile(path.join(dir, 'index.ts')) ??
+    project.getSourceFile(path.join(dir, 'index.tsx'));
   if (!barrel) return false;
 
   return (

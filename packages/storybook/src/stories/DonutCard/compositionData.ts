@@ -106,7 +106,7 @@ export const compositionArgTypes = {
     options: ['s', 'm'],
     description: 'S — 250 × 250 px, M — 510 × 250 px.',
   },
-  digits: {
+  shareDigits: {
     name: 'Точность долей',
     control: 'inline-radio',
     options: [0, 1],

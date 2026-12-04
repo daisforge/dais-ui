@@ -7,8 +7,11 @@ import type { Symbol as TsSymbol } from 'ts-morph';
 import { Node, SymbolFlags } from 'ts-morph';
 
 import type { ComponentGroup } from '../types.js';
-import { CHART_SOURCE_GROUPS } from './chartSourceGroups.js';
-import { resolveImportPath } from './resolveImportPath.js';
+import {
+  CHARTS_DIR,
+  findBarrelPath,
+  resolveImportPath,
+} from './resolveImportPath.js';
 import { getProject, UI_KIT_SRC } from './tsProject.js';
 
 export interface ComponentEntry {
@@ -19,11 +22,7 @@ export interface ComponentEntry {
   folderName: string;
 }
 
-const GROUPS: { dirs: string[]; group: ComponentGroup }[] = [
-  { dirs: ['components', ...CHART_SOURCE_GROUPS], group: 'components' },
-  { dirs: ['formComponents'], group: 'formComponents' },
-  { dirs: ['layouts'], group: 'layouts' },
-];
+const GROUPS: ComponentGroup[] = ['components', 'formComponents', 'layouts'];
 
 // Папки, физически лежащие рядом с компонентами, но не являющиеся ими —
 // внутренние Storybook-хелперы и т.п. Небольшой явный список, а не эвристика,
@@ -75,12 +74,18 @@ function isAllCaps(name: string): boolean {
   return /^[A-Z0-9_]+$/.test(name);
 }
 
-function findBarrelPath(compDir: string): string | undefined {
-  const indexTs = path.join(compDir, 'index.ts');
-  if (fs.existsSync(indexTs)) return indexTs;
-  const indexTsx = path.join(compDir, 'index.tsx');
-  if (fs.existsSync(indexTsx)) return indexTsx;
-  return undefined;
+function childDirs(dir: string): string[] {
+  return fs
+    .readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !EXCLUDED_DIRS.has(entry.name))
+    .map((entry) => path.join(dir, entry.name));
+}
+
+// В Charts компоненты лежат во вложенных группах. Сам баррель отмечает
+// границу компонента, поэтому в его внутренние папки не заходим.
+function findChartFolders(dir: string): string[] {
+  if (findBarrelPath(dir)) return [dir];
+  return childDirs(dir).flatMap(findChartFolders);
 }
 
 /** PascalCase-значение (не тип, не хук, не ALL_CAPS-константа, не enum). */
@@ -120,25 +125,21 @@ export function discoverComponents(): ComponentEntry[] {
   const project = getProject();
   const entries: ComponentEntry[] = [];
 
-  for (const { dirs, group } of GROUPS) {
-    const folders = dirs.flatMap((dir) => {
-      const groupDir = path.join(UI_KIT_SRC, dir);
-      if (!fs.existsSync(groupDir)) return [];
-
-      return fs.readdirSync(groupDir).map((folderName) => ({
-        folderName,
-        compDir: path.join(groupDir, folderName),
-      }));
-    });
-    if (dirs.length > 1) {
-      // Перенос в Charts сохраняет прежний порядок обхода компонентов.
-      folders.sort((a, b) => a.folderName.localeCompare(b.folderName, 'en'));
+  for (const group of GROUPS) {
+    const groupDir = path.join(UI_KIT_SRC, group);
+    if (!fs.existsSync(groupDir)) continue;
+    const folders = childDirs(groupDir).flatMap((dir) =>
+      dir === CHARTS_DIR ? findChartFolders(dir) : [dir],
+    );
+    if (group === 'components') {
+      // Вложенные графики сохраняют алфавитный порядок обхода компонентов.
+      folders.sort((a, b) =>
+        path.basename(a).localeCompare(path.basename(b), 'en'),
+      );
     }
 
-    for (const { compDir, folderName } of folders) {
-      if (EXCLUDED_DIRS.has(folderName)) continue;
-      if (!fs.statSync(compDir).isDirectory()) continue;
-
+    for (const compDir of folders) {
+      const folderName = path.basename(compDir);
       const barrelPath = findBarrelPath(compDir);
       if (!barrelPath) continue;
 

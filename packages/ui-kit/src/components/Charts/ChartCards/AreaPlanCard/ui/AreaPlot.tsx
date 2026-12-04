@@ -18,10 +18,12 @@ import {
   Area,
   CartesianGrid,
   ComposedChart,
+  Curve,
   DefaultZIndexes,
   Line,
   ResponsiveContainer,
   usePlotArea,
+  useXAxisScale,
   useYAxisScale,
   XAxis,
   YAxis,
@@ -60,7 +62,6 @@ export interface AreaPlotProps {
   onSelect: (index: number) => void;
   onHover: (index: number | undefined) => void;
 }
-const GAP = '__gap';
 const X = '__x';
 const num = (v: unknown) =>
   typeof v === 'number' && Number.isFinite(v) ? v : undefined;
@@ -78,9 +79,7 @@ type TickProps = {
   index?: number;
   payload?: { value?: unknown; index?: number };
 };
-// Подписи месяцев общей раскладкой (charts/shared.tsx): выбранный и текущий жирным голубым
-// без подложки, будущие бледнее. Если месяцы не помещаются, кварталы, выбранный месяц
-// (он же месяц под курсором) встаёт вместо подписи своего квартала
+// Если месяцы не помещаются, показываем кварталы. Выбранный месяц занимает место своего квартала.
 function FocusTick({ payload, x: tickX, y: tickY }: TickProps) {
   const info = useContext(TickContext);
   const plot = usePlotArea();
@@ -141,105 +140,76 @@ interface LayerProps {
 const at = (mode: LayerProps['mode'], i: number) =>
   mode === 'deviation' ? i + 1 : i + 0.5;
 
-// Заливка и линия цветом по знаку. Отклонение: граница цвета на нуле, по высоте.
-// Разрыв: граница в точках пересечения факта и плана, по ширине
-function Paint({
+// У отклонения граница цветов проходит через ноль.
+function DeviationPaint({
   positive,
   negative,
-  mode,
   uid,
   fill,
-  values,
-  plans,
-}: Pick<
-  LayerProps,
-  'positive' | 'negative' | 'mode' | 'uid' | 'fill' | 'values' | 'plans'
->) {
+}: Pick<LayerProps, 'positive' | 'negative' | 'uid' | 'fill'>) {
   const plot = usePlotArea();
   const yScale = useYAxisScale();
   if (!plot || !yScale) return null;
-  const pos = positive;
-  const neg = negative;
-  if (mode === 'deviation') {
-    const z = Math.min(
-      1,
-      Math.max(0, (Number(yScale(0)) - plot.y) / plot.height),
-    );
-    const vertical = (id: string, a: number, b: number) => (
-      <linearGradient
-        id={id}
-        gradientUnits="userSpaceOnUse"
-        x1={0}
-        x2={0}
-        y1={plot.y}
-        y2={plot.y + plot.height}
-      >
-        <stop offset={0} stopColor={pos} stopOpacity={a} />
-        <stop offset={z} stopColor={pos} stopOpacity={a} />
-        <stop offset={z} stopColor={neg} stopOpacity={b} />
-        <stop offset={1} stopColor={neg} stopOpacity={b} />
-      </linearGradient>
-    );
-    return (
-      <defs>
-        {vertical(
-          `${uid}-fill`,
-          Math.min(1, 0.48 * fill),
-          Math.min(1, 0.4 * fill),
-        )}
-        {vertical(`${uid}-stroke`, 1, 1)}
-      </defs>
-    );
-  }
-  // Пересечения факта и плана между соседними месяцами, по прямой между точками
-  const n = values.length;
-  const diff = values.map((f, i) => {
-    const pl = plans[i];
-    return f != null && pl != null ? f - pl : undefined;
-  });
-  const alpha = (color: string) =>
-    Math.min(1, (color === pos ? 0.6 : 0.52) * fill);
-  const stops: { at: number; color: string }[] = [];
-  let side: number | undefined;
-  diff.forEach((d, i) => {
-    if (d == null) return;
-    const s = d >= 0 ? 1 : -1;
-    if (side != null && s !== side) {
-      const prev = diff[i - 1];
-      // После разрыва цвет меняется в начале нового отрезка.
-      const t = prev == null ? 1 : prev / (prev - d);
-      const x = at('gap', i - 1 + t) / n;
-      stops.push(
-        { at: x, color: side > 0 ? pos : neg },
-        { at: x, color: s > 0 ? pos : neg },
-      );
-    }
-    side = s;
-  });
-  const first = diff.find((d) => d != null);
-  const start = first != null && first >= 0 ? pos : neg;
-  const end = side != null && side > 0 ? pos : neg;
+  const zero = Math.min(
+    1,
+    Math.max(0, (Number(yScale(0)) - plot.y) / plot.height),
+  );
+  const vertical = (id: string, a: number, b: number) => (
+    <linearGradient
+      id={id}
+      gradientUnits="userSpaceOnUse"
+      x1={0}
+      x2={0}
+      y1={plot.y}
+      y2={plot.y + plot.height}
+    >
+      <stop offset={0} stopColor={positive} stopOpacity={a} />
+      <stop offset={zero} stopColor={positive} stopOpacity={a} />
+      <stop offset={zero} stopColor={negative} stopOpacity={b} />
+      <stop offset={1} stopColor={negative} stopOpacity={b} />
+    </linearGradient>
+  );
   return (
     <defs>
-      <linearGradient
-        id={`${uid}-fill`}
-        gradientUnits="userSpaceOnUse"
-        x1={plot.x}
-        x2={plot.x + plot.width}
-        y1={0}
-        y2={0}
-      >
-        <stop offset={0} stopColor={start} stopOpacity={alpha(start)} />
-        {stops.map((s) => (
-          <stop
-            key={`${s.at}-${s.color}`}
-            offset={s.at}
-            stopColor={s.color}
-            stopOpacity={alpha(s.color)}
-          />
-        ))}
-        <stop offset={1} stopColor={end} stopOpacity={alpha(end)} />
-      </linearGradient>
+      {vertical(
+        `${uid}-fill`,
+        Math.min(1, 0.48 * fill),
+        Math.min(1, 0.4 * fill),
+      )}
+      {vertical(`${uid}-stroke`, 1, 1)}
+    </defs>
+  );
+}
+
+function GapClips({
+  uid,
+  curve,
+  values,
+  plans,
+}: Pick<LayerProps, 'uid' | 'values' | 'plans'> & {
+  curve: NonNullable<AreaPlotProps['curve']>;
+}) {
+  const plot = usePlotArea();
+  const xScale = useXAxisScale();
+  const yScale = useYAxisScale();
+  if (!plot || !xScale || !yScale) return null;
+  // Пересекаем заливки до нижнего края с областями над другой кривой.
+  // Recharts строит линии и маски одной интерполяцией, включая разрывы в данных.
+  const above = (points: (number | undefined)[]) => (
+    <Curve
+      type={curve}
+      layout="horizontal"
+      points={points.map((value, index) => ({
+        x: xScale(at('gap', index)) ?? null,
+        y: value == null ? null : yScale(value) ?? null,
+      }))}
+      baseLine={plot.y}
+    />
+  );
+  return (
+    <defs>
+      <clipPath id={`${uid}-above-fact`}>{above(values)}</clipPath>
+      <clipPath id={`${uid}-above-plan`}>{above(plans)}</clipPath>
     </defs>
   );
 }
@@ -428,16 +398,8 @@ export function AreaPlot({
         { [X]: 0, [valueKey]: 0 } as Row,
         ...data.map((r, i) => ({ ...r, [X]: i + 1 })),
       ];
-    return data.map((r, i) => {
-      const f = num(r[valueKey]);
-      const pl = num(r[planKey ?? '']);
-      return {
-        ...r,
-        [X]: i + 0.5,
-        [GAP]: f != null && pl != null ? [pl, f] : null,
-      };
-    });
-  }, [data, mode, valueKey, planKey]);
+    return data.map((r, i) => ({ ...r, [X]: at('gap', i) }));
+  }, [data, mode, valueKey]);
   const values = useMemo(
     () => data.map((r) => num(r[valueKey])),
     [data, valueKey],
@@ -470,12 +432,12 @@ export function AreaPlot({
     if (mode === 'deviation') {
       const lo = Math.min(0, ...vals);
       const hi = Math.max(0, ...vals);
-      const pad = (hi - lo) * 0.18 + 2;
+      const pad = (hi - lo) * 0.18 || 1;
       return [lo - pad, hi + pad];
     }
     const lo = Math.min(...vals);
     const hi = Math.max(...vals);
-    const pad = (hi - lo) * 0.2 || 1;
+    const pad = (hi - lo) * 0.2 || Math.abs(lo) * 0.2 || 1;
     return [lo - pad * 1.6, hi + pad];
   }, [mode, values, plans]);
 
@@ -565,7 +527,11 @@ export function AreaPlot({
                 verticalValues={[3, 6, 9]}
               />
             )}
-            <Paint {...layer} />
+            {mode === 'deviation' ? (
+              <DeviationPaint {...layer} />
+            ) : (
+              <GapClips {...layer} curve={curve} />
+            )}
             <Back {...layer} />
             {mode === 'deviation' ? (
               <Area
@@ -587,10 +553,26 @@ export function AreaPlot({
             ) : (
               <>
                 <Area
-                  dataKey={GAP}
+                  dataKey={valueKey}
                   type={curve}
-                  fill={`url(#${uid}-fill)`}
-                  fillOpacity={1}
+                  baseValue={domain[0]}
+                  clipPath={`url(#${uid}-above-plan)`}
+                  fill={positive}
+                  fillOpacity={Math.min(1, 0.6 * opacity)}
+                  stroke="none"
+                  dot={false}
+                  activeDot={false}
+                  legendType="none"
+                  tooltipType="none"
+                  {...motionProps}
+                />
+                <Area
+                  dataKey={planKey}
+                  type={curve}
+                  baseValue={domain[0]}
+                  clipPath={`url(#${uid}-above-fact)`}
+                  fill={negative}
+                  fillOpacity={Math.min(1, 0.52 * opacity)}
                   stroke="none"
                   dot={false}
                   activeDot={false}

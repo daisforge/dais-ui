@@ -3,14 +3,12 @@ import {
   chartCardAccents,
 } from '@ui-kit/components/Charts/constants/chartCardAccents';
 import { ChartCardArrow } from '@ui-kit/components/Charts/shared/ChartCardArrow';
-import { cardGlowPercent } from '@ui-kit/components/Charts/shared/styles/cardGlow';
+import { ChartCardFrame } from '@ui-kit/components/Charts/shared/styles/ChartCardFrame';
 import { chartPointerFocus } from '@ui-kit/components/Charts/shared/styles/chartPointerFocus';
-import { br, s } from '@ui-kit/constants';
+import { s } from '@ui-kit/constants';
 import {
   dataBlue,
   onDarkTextPrimary,
-  surfaceSolidCard,
-  surfaceTransparentCard,
   surfaceTransparentSecondary,
   textNegative,
   textPositive,
@@ -21,7 +19,9 @@ import styled, { css } from 'styled-components';
 
 import type { TrendCardSize } from './types';
 
-export const Card = styled.article<{
+export const Card = styled(ChartCardFrame).attrs({
+  $cardAccent: 'var(--trend-accent)',
+})<{
   $size: TrendCardSize;
   $radius?: number;
   $accent?: ChartCardAccent;
@@ -32,30 +32,11 @@ export const Card = styled.article<{
 }>`
   --trend-accent: ${({ $accent, $defaultAccent = dataBlue }) =>
     $accent === undefined ? $defaultAccent : chartCardAccents[$accent]};
-  --chart-card-glow: ${({ $glow }) => cardGlowPercent($glow)}%;
-  box-sizing: border-box;
-  display: flex;
   flex: none;
-  flex-direction: column;
   width: ${({ $size }) => ($size === 's' ? 250 : 510)}px;
   max-width: 100%;
   height: ${({ $size }) => ($size === 'l' ? 510 : 250)}px;
   padding: ${s.x8};
-  border-radius: ${({ $radius }) => ($radius == null ? br.l : `${$radius}px`)};
-  background: radial-gradient(
-      120% 90% at 100% 100%,
-      color-mix(
-          in oklab,
-          var(--trend-accent) var(--chart-card-glow),
-          transparent
-        )
-        0%,
-      transparent 62%
-    ),
-    ${({ $solid }) =>
-      $solid
-        ? `linear-gradient(${surfaceTransparentCard}, ${surfaceTransparentCard}), ${surfaceSolidCard}`
-        : surfaceTransparentCard};
   color: ${textPrimary};
   font-family: var(
     --plasma-typo-body-font-family,
