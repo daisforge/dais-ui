@@ -114,9 +114,9 @@ describe('KpiCard', () => {
   });
 
   it.each([
-    { value: 10, base: 20, zero: 0, ends: [100, 200] },
-    { value: -10, base: -20, zero: 200, ends: [100, 0] },
-    { value: -10, base: 30, zero: 50, ends: [0, 200] },
+    { value: 10, base: 20, zero: 0, ends: [109, 218] },
+    { value: -10, base: -20, zero: 218, ends: [109, 0] },
+    { value: -10, base: 30, zero: 54.5, ends: [0, 218] },
   ])(
     'рисует $value и $base по общей шкале от нуля',
     ({ value, base, zero, ends }) => {
@@ -126,7 +126,6 @@ describe('KpiCard', () => {
           value={value}
           compare={{ base, label: 'к плану' }}
           noChart="bars"
-          width={232}
         />,
       );
 
@@ -136,8 +135,8 @@ describe('KpiCard', () => {
       expect(bars).toHaveLength(2);
       for (const [index, bar] of bars.entries()) {
         const path = bar.getAttribute('d');
-        expect(path).toMatch(new RegExp(`^M ${zero},`));
-        expect(path).toMatch(new RegExp(`L ${ends[index]},`));
+        expect(path).toContain(`M ${zero},`);
+        expect(path).toContain(`L ${ends[index]},`);
       }
     },
   );
@@ -207,7 +206,7 @@ describe('KpiCard', () => {
       { label: 'мар', value: 2 },
     ];
     const { rerender, container } = render(
-      <KpiCard title="Тренд" value={2} series={series} chartGlow={0} />,
+      <KpiCard title="Тренд" value={2} series={series} />,
     );
     const curve = () =>
       container
@@ -224,7 +223,6 @@ describe('KpiCard', () => {
         title="Тренд"
         value={200}
         series={series.map((point) => ({ ...point, value: point.value * 100 }))}
-        chartGlow={0}
       />,
     );
 
@@ -236,7 +234,7 @@ describe('KpiCard', () => {
     (value) => {
       const series = ['янв', 'фев', 'мар'].map((label) => ({ label, value }));
       const { container } = render(
-        <KpiCard title="Тренд" value={value} series={series} chartGlow={0} />,
+        <KpiCard title="Тренд" value={value} series={series} />,
       );
 
       const curve = container

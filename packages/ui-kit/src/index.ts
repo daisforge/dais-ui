@@ -22,7 +22,6 @@ export * from './components/Card';
 export * from './components/Carousel';
 export * from './components/Cell';
 export {
-  type AreaAppearance,
   type AreaCardOptions,
   AreaPlanCard,
   type AreaPlanCardInputProps,
@@ -65,7 +64,6 @@ export {
   type TrendCalendarData,
   type TrendCalendarMonth,
   TrendCard,
-  type TrendCardAppearance,
   type TrendCardInputProps,
   type TrendCardOptions,
   type TrendCardProps,

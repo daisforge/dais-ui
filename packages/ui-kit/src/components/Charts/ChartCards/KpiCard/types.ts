@@ -38,7 +38,7 @@ export interface KpiCardProps extends ChartCardBaseProps<KpiSize> {
   unit?: string;
   /** База и подпись для сравнения. */
   compare?: KpiCompare;
-  /** Благоприятное направление для сравнения и плана. Для плана по умолчанию up, для сравнения без настройки цвет нейтральный. */
+  /** Благоприятное направление для сравнения и плана. Без него оценка нейтральная. */
   better?: 'up' | 'down';
   /** История показателя. Для мини-графика нужны хотя бы три точки. */
   series?: readonly KpiPoint[];
@@ -50,20 +50,8 @@ export interface KpiCardProps extends ChartCardBaseProps<KpiSize> {
   expected?: number;
   /** Подпись под числом в S. В XS используется, если нет subtitle. */
   note?: string;
-  /** Цвет карточки из палитры данных SDDS. @default 'blue' */
+  /** Цвет карточки без оценки результата. @default 'blue' */
   accent?: KpiAccent;
-  /** Выбирать цвет акцента по оценке результата. @default false */
-  toneColor?: boolean;
-  /** Интенсивность свечения графика от 0 до 1. @default 0.35 */
-  chartGlow?: number;
-  /** Свечение под круглой кнопкой S от 0 до 1. @default 0.6 */
-  buttonGlow?: number;
-  /** Свечение последней точки графика S от 0 до 1. @default 0.15 */
-  pointGlow?: number;
-  /** Ширина карточки в пикселях. @default 250 */
-  width?: number;
-  /** Анимировать число и график при появлении. @default false */
-  motion?: boolean;
   /** Компоновка S без графика. Вариантам bars и delta нужна база. @default 'plain' */
   noChart?: KpiNoChart;
 }

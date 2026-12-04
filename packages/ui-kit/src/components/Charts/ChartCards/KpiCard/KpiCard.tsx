@@ -13,7 +13,10 @@ import {
   withUnit,
 } from '@ui-kit/components/Charts/utils/numberFormat';
 import {
-  surfaceSolidCard,
+  dataGray,
+  dataGreen,
+  dataOrange,
+  dataRed,
   surfaceTransparentSecondary,
   textNegative,
   textPositive,
@@ -27,8 +30,6 @@ import {
   type NamedExoticComponent,
   type ReactNode,
   type RefAttributes,
-  useEffect,
-  useState,
 } from 'react';
 
 import { resolveKpiLayout } from './layout';
@@ -45,6 +46,7 @@ import {
   Emphasis,
   Footer,
   Header,
+  kpiCardWidth,
   NoData,
   Open,
   Percent,
@@ -76,9 +78,9 @@ const tone = {
 };
 
 const toneAccent = {
-  positive: accents.green,
-  warning: accents.orange,
-  negative: accents.red,
+  positive: dataGreen,
+  warning: dataOrange,
+  negative: dataRed,
 };
 
 function getPlanTone(
@@ -86,47 +88,13 @@ function getPlanTone(
   expected: number | undefined,
   better: KpiCardInputProps['better'],
 ): keyof typeof tone {
+  if (!better) return 'neutral';
+
   const distance =
     better === 'down' ? (expected ?? 1) - share : share - (expected ?? 1);
   if (distance >= 0) return 'positive';
   if (expected == null) return better === 'down' ? 'negative' : 'neutral';
-  return distance >= -0.1 ? 'warning' : 'negative';
-}
-
-function useAnimatedValue(target: number, motion: boolean) {
-  const [shown, setShown] = useState(target);
-  useEffect(() => {
-    if (!motion) return undefined;
-    const reducedMotion = window.matchMedia?.(
-      '(prefers-reduced-motion: reduce)',
-    );
-    let frame = 0;
-    const startAnimation = () => {
-      cancelAnimationFrame(frame);
-      if (reducedMotion?.matches) {
-        setShown(target);
-        return;
-      }
-
-      const start = performance.now();
-      const tick = (now: number) => {
-        const elapsed = Math.max(0, Math.min(1, (now - start) / 900));
-        setShown(target * (1 - (1 - elapsed) ** 3));
-        if (elapsed < 1) frame = requestAnimationFrame(tick);
-      };
-
-      setShown(0);
-      frame = requestAnimationFrame(tick);
-    };
-
-    startAnimation();
-    reducedMotion?.addEventListener?.('change', startAnimation);
-    return () => {
-      cancelAnimationFrame(frame);
-      reducedMotion?.removeEventListener?.('change', startAnimation);
-    };
-  }, [target, motion]);
-  return motion ? shown : target;
+  return distance >= -0.1 - Number.EPSILON ? 'warning' : 'negative';
 }
 
 function Arrow({
@@ -158,7 +126,8 @@ function Arrow({
   );
 }
 
-const defaultWidth = 250;
+const chartGlow = 0.35;
+const pointRing = 'var(--chart-card-point-ring)';
 
 export const KpiCard: NamedExoticComponent<
   KpiCardInputProps & RefAttributes<HTMLElement>
@@ -179,14 +148,8 @@ export const KpiCard: NamedExoticComponent<
     expected,
     note,
     accent = 'blue',
-    toneColor = false,
     periodLabel,
     headerSelect,
-    chartGlow: glow = 0.35,
-    buttonGlow = 0.6,
-    pointGlow = 0.15,
-    width = defaultWidth,
-    motion = false,
     noChart = 'plain',
     action,
   } = props;
@@ -216,8 +179,8 @@ export const KpiCard: NamedExoticComponent<
   const differenceColor = tone[compareState];
   const state = plan == null ? compareState : planState;
   const selectedColor =
-    toneColor && state !== 'neutral' ? toneAccent[state] : accents[accent];
-  const color = actual == null ? accents.gray : selectedColor;
+    state === 'neutral' ? accents[accent] : toneAccent[state];
+  const color = actual == null ? dataGray : selectedColor;
   const relativePercent = compare
     ? relativeChange(difference, compare.base)
     : null;
@@ -228,16 +191,12 @@ export const KpiCard: NamedExoticComponent<
   const differenceLabel = compare
     ? `${withUnit(signed(difference, valueDigits), deltaUnit)} ${compare.label}`
     : '';
-  const shown = useAnimatedValue(
-    actual ?? 0,
-    !pending && motion && actual != null,
-  );
-  const numberText = format(shown, valueDigits);
+  const numberText = format(actual ?? 0, valueDigits);
   const planText =
     plan == null ? '' : withUnit(format(plan, valueDigits), unit);
   const unitText = plan != null && compact ? `из ${planText}` : unit;
   const largeValueSize = numberText.replace(/\D/g, '').length <= 4 ? 56 : 44;
-  const innerWidth = Math.max(1, width - 32);
+  const innerWidth = kpiCardWidth - 32;
 
   const numberAt = (fontSize: number, lineHeight: number, large?: boolean) => (
     <Value $size={fontSize} $lineHeight={lineHeight}>
@@ -262,7 +221,7 @@ export const KpiCard: NamedExoticComponent<
       onClick={() => action.onClick()}
       $compact={compact}
       $color={color}
-      $glow={actual == null ? 0 : buttonGlow}
+      $glow={actual == null ? 0 : 0.6}
     >
       {compact ? (
         <Arrow up diagonal />
@@ -285,8 +244,7 @@ export const KpiCard: NamedExoticComponent<
     className,
     $compact: compact,
     $hasPeriodSelect: Boolean(headerSelect),
-    $width: width,
-    $color: pending ? accents.gray : color,
+    $color: pending ? dataGray : color,
     $glow: pending || actual == null ? 0 : undefined,
     ref,
   };
@@ -294,7 +252,7 @@ export const KpiCard: NamedExoticComponent<
     share,
     color,
     track: surfaceTransparentSecondary,
-    glow,
+    glow: chartGlow,
     width: innerWidth,
     expected: pace,
     tick: textSecondary,
@@ -369,19 +327,13 @@ export const KpiCard: NamedExoticComponent<
           </SummaryText>
           {spark &&
             (sparkShape === 'columns' ? (
-              <DotColumns
-                series={spark}
-                color={color}
-                glow={glow}
-                motion={motion}
-              />
+              <DotColumns series={spark} color={color} glow={chartGlow} />
             ) : (
               <MiniSpark
                 series={spark}
                 color={color}
-                glow={glow}
+                ring={pointRing}
                 shape={sparkShape}
-                motion={motion}
               />
             ))}
           {plan != null && (
@@ -487,20 +439,12 @@ export const KpiCard: NamedExoticComponent<
           <TrendArea
             series={spark}
             color={color}
-            ring={surfaceSolidCard}
-            glow={glow}
-            pointGlow={pointGlow}
-            motion={motion}
+            ring={pointRing}
+            glow={chartGlow}
             width={innerWidth}
           />
         )}
-        {plan != null && (
-          <TrendBar
-            {...progressProps}
-            ring={surfaceSolidCard}
-            motion={motion}
-          />
-        )}
+        {plan != null && <TrendBar {...progressProps} ring={pointRing} />}
       </Body>
       <Footer>
         <span>{foot}</span>

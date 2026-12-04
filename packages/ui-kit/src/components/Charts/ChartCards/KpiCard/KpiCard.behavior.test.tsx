@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
-import { chartCardAccents } from '@ui-kit/components/Charts/constants/chartCardAccents';
-import { expect, it, vi } from 'vitest';
+import { dataGreen, dataOrange, dataOrchid, dataRed } from '@ui-kit/tokens';
+import { expect, it } from 'vitest';
 
 import { KpiCard } from './KpiCard';
 
@@ -81,31 +81,73 @@ it('сохраняет дробную разницу и округляет то�
   expect(screen.getByText('0 к прошлому месяцу')).toBeDefined();
 });
 
-it('считает превышение лимита неблагоприятным при better down', () => {
-  const props = { title: 'Расходы', value: 120, plan: 100, toneColor: true };
+it('красит шкалу плана по оценке и использует цвет семейства без направления', () => {
+  const props = {
+    title: 'Расходы',
+    value: 120,
+    plan: 100,
+    accent: 'orchid',
+  } as const;
   const { container, rerender } = render(<KpiCard {...props} />);
   const progressEnd = () =>
     container
       .querySelector('.recharts-bar-rectangle circle')
       ?.getAttribute('fill');
-  expect(progressEnd()).toBe(chartCardAccents.green);
+  expect(progressEnd()).toBe(dataOrchid);
   rerender(<KpiCard {...props} better="down" />);
   expect(screen.getByText('120% плана')).toBeDefined();
-  expect(progressEnd()).toBe(chartCardAccents.red);
+  expect(progressEnd()).toBe(dataRed);
+  rerender(<KpiCard {...props} better="up" />);
+  expect(progressEnd()).toBe(dataGreen);
+  rerender(<KpiCard {...props} better="up" expected={0.75} value={70} />);
+  expect(progressEnd()).toBe(dataOrange);
+  rerender(<KpiCard {...props} better="up" value={80} />);
+  expect(progressEnd()).toBe(dataOrchid);
 });
 
-it('сразу показывает значение при системном уменьшении движения', () => {
-  const matches = vi.fn(() => ({
-    matches: true,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
-  vi.stubGlobal('matchMedia', matches);
-  try {
-    render(<KpiCard title="Продажи" value={20} series={series} motion />);
-    expect(screen.getByText('20')).toBeDefined();
-    expect(matches).toHaveBeenCalledWith('(prefers-reduced-motion: reduce)');
-  } finally {
-    vi.unstubAllGlobals();
-  }
+it.each([
+  { better: 'up', expected: 0.4, atThreshold: 30, beyondThreshold: 29 },
+  { better: 'down', expected: 0.3, atThreshold: 40, beyondThreshold: 41 },
+] as const)(
+  'при better=$better сохраняет оранжевый цвет на границе 10 п.п.',
+  ({ better, expected, atThreshold, beyondThreshold }) => {
+    const props = { title: 'Показатель', plan: 100, better, expected };
+    const { container, rerender } = render(
+      <KpiCard {...props} value={atThreshold} />,
+    );
+    const progressEnd = () =>
+      container
+        .querySelector('.recharts-bar-rectangle circle')
+        ?.getAttribute('fill');
+
+    expect(progressEnd()).toBe(dataOrange);
+    rerender(<KpiCard {...props} value={beyondThreshold} />);
+    expect(progressEnd()).toBe(dataRed);
+  },
+);
+
+it.each([
+  ['xs', 3.5],
+  ['s', 4.5],
+] as const)(
+  'рисует последнюю точку мини-графика со свечением в размере %s',
+  (size, radius) => {
+    const { container } = render(
+      <KpiCard title="Продажи" value={20} series={series} size={size} />,
+    );
+    const point = container.querySelector(`circle[r="${radius}"]`);
+    expect(point?.getAttribute('stroke')).toBe('var(--chart-card-point-ring)');
+    expect(point?.getAttribute('stroke-width')).toBe('2');
+    const halo = point?.previousElementSibling;
+    expect(Number(halo?.getAttribute('r'))).toBeCloseTo(radius * 2.7);
+    expect(halo?.getAttribute('opacity')).toBe('0.45');
+  },
+);
+
+it('сразу показывает новое значение показателя', () => {
+  const { rerender } = render(<KpiCard title="Продажи" value={20} />);
+  expect(screen.getByText('20')).toBeDefined();
+
+  rerender(<KpiCard title="Продажи" value={35} />);
+  expect(screen.getByText('35')).toBeDefined();
 });

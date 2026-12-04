@@ -212,6 +212,8 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
     chunkName: 'chartPresentation',
     modulePaths: [
       'packages/ui-kit/src/components/Charts/shared/styles/',
+      'packages/ui-kit/src/components/Charts/shared/PointGlow/',
+      'packages/ui-kit/src/components/Charts/shared/useTemplateColors.ts',
       'packages/ui-kit/src/components/Charts/shared/ChartCardArrow.tsx',
     ],
   },

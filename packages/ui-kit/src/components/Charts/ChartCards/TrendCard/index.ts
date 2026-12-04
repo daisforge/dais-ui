@@ -2,7 +2,6 @@ export { TrendCard } from './TrendCard';
 export {
   type TrendCalendarData,
   type TrendCalendarMonth,
-  type TrendCardAppearance,
   type TrendCardInputProps,
   type TrendCardOptions,
   type TrendCardProps,

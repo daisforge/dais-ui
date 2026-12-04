@@ -6,7 +6,6 @@ import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, userEvent, within } from '@storybook/test';
 import {
-  type AreaAppearance,
   AreaPlanCard,
   type AreaPlanCardProps,
   type AreaSize,
@@ -46,7 +45,7 @@ const variants = ['pace', 'gap'] as const;
 const months = Array.from({ length: 12 }, (_, index) => index + 1);
 const monthFormat = new Intl.DateTimeFormat('ru', { month: 'long' });
 
-type PlaygroundArgs = AreaAppearance & {
+type PlaygroundArgs = {
   scenario: AreaScenario;
   variant: AreaPlanCardProps['variant'];
   size: AreaSize;
@@ -55,7 +54,6 @@ type PlaygroundArgs = AreaAppearance & {
   better?: AreaPlanCardProps['better'];
   currentMonth: 'dataset' | number;
   wholeDeviation: boolean;
-  motion: boolean;
   showAction: boolean;
   showPeriodSelect: boolean;
 };
@@ -65,9 +63,7 @@ const defaultArgs: PlaygroundArgs = {
   variant: 'pace',
   size: 'm',
   currentMonth: 'dataset',
-  curve: 'smooth',
   wholeDeviation: true,
-  motion: true,
   showAction: true,
   showPeriodSelect: true,
 };
@@ -78,11 +74,9 @@ function getCardProps({
   size,
   accent,
   currentMonth,
-  curve,
   valueDigits,
   better,
   wholeDeviation,
-  motion,
 }: PlaygroundArgs): AreaPlanCardProps {
   const sample = areaDemoData[scenario];
   const selectedData = sample[variant];
@@ -93,8 +87,6 @@ function getCardProps({
     accent,
     valueDigits,
     better: better ?? (scenario === 'budget' ? 'down' : undefined),
-    appearance: { curve },
-    motion,
   };
   return variant === 'pace'
     ? {
@@ -311,14 +303,6 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       },
     },
     accent: chartCardAccentControl,
-    curve: {
-      name: 'Форма линии',
-      options: ['smooth', 'straight'],
-      control: {
-        type: 'inline-radio',
-        labels: { smooth: 'Плавная', straight: 'Прямая' },
-      },
-    },
     valueDigits: chartCardValueDigitsControl,
     better: {
       name: 'Благоприятное направление',
@@ -330,7 +314,6 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       description:
         'В примере расходов по умолчанию благоприятен результат ниже лимита.',
     },
-    motion: { name: 'Анимация', control: 'boolean' },
     wholeDeviation: {
       name: 'Округлять отклонение до целого',
       description: 'Имеет приоритет над точностью значения отклонения.',
@@ -342,7 +325,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
   },
   parameters: {
     controls: {
-      exclude: ['data', 'action', 'appearance', 'headerSelect', 'periodLabel'],
+      exclude: ['data', 'action', 'headerSelect', 'periodLabel'],
     },
     docs: {
       description: {
@@ -381,7 +364,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     const canvas = within(canvasElement);
     const month = canvas.getByRole('slider', { name: 'Месяц графика' });
     await expect(month.getAttribute('aria-valuetext')).toMatch(
-      /^Ноябрь, \+10\sмлн ₽, опережаем план, накоплено 652 из\s700$/u,
+      /^Ноябрь, \+10\sмлн ₽, выше планового темпа, накоплено 652 из\s700$/u,
     );
     if (args.showPeriodSelect) {
       await expect(

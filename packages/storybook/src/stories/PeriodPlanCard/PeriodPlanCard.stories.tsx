@@ -226,8 +226,8 @@ function getScenario(rangeValue: string): Scenario {
     : 'sales';
 }
 
-function getAppearance({ bandFill, labels }: PlaygroundArgs) {
-  return { bandFill, labels };
+function getAppearance({ labels }: PlaygroundArgs) {
+  return { labels };
 }
 
 function getTooltip({
@@ -388,10 +388,6 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     showRangeSelect: { name: 'Переключатель диапазона', control: 'boolean' },
     accent: chartCardAccentControl,
     valueDigits: chartCardValueDigitsControl,
-    bandFill: {
-      name: 'Ширина столбцов, %',
-      control: { type: 'range', min: 30, max: 90, step: 2 },
-    },
     labels: { name: 'Значения над столбцами', control: 'boolean' },
     showDataTooltip: { name: 'Подсказки над столбцами', control: 'boolean' },
     tooltipShowDelay: {

@@ -10,20 +10,9 @@ export const trendCardSizes = ['s', 'm', 'l'] as const;
 /** S — компактная карточка, M — диаграмма и сводка рядом, L — диаграмма над сводкой. */
 export type TrendCardSize = (typeof trendCardSizes)[number];
 
-/** Оформление линий в карточке. */
-export interface TrendCardAppearance {
-  /** Тип кривой. По умолчанию straight у pair и smooth у остальных вариантов. */
-  curve?: 'straight' | 'smooth';
-  /** Интенсивность свечения выбранной точки от 0 до 1. По умолчанию 0.5. */
-  pointGlow?: number;
-  /** Как разрежать подписи месяцев. По умолчанию quarters. */
-  ticks?: 'skip' | 'quarters';
-}
-
-/** Ряд для сравнения. Цвет по умолчанию берётся из палитры темы. */
+/** Ряд для сравнения. Цвет определяется позицией ряда в паре. */
 export interface TrendPairSeries {
   name: string;
-  color?: string;
 }
 
 /** Два значения в одном периоде. */
@@ -50,7 +39,6 @@ export interface TrendEndSeries {
   id: string;
   label: string;
   values: readonly (number | null)[];
-  color?: string;
 }
 
 /** Сравнение нескольких рядов без отдельной легенды. */
@@ -124,25 +112,43 @@ export interface TrendCardOptions extends ChartCardBaseProps<TrendCardSize> {
   size?: TrendCardSize;
   /** Статичная подпись периода. По умолчанию у календарных вариантов показывается год. */
   periodLabel?: string;
-  /** Цвет кнопки действия и фонового свечения. По умолчанию синий, у change зависит от направления изменения. */
+  /** Цвет кнопки и фонового свечения без оценки. По умолчанию синий. */
   accent?: ChartCardBaseProps<TrendCardSize>['accent'];
-  /** Настройки отображения линий. */
-  appearance?: TrendCardAppearance;
-  /** Анимировать появление линий. По умолчанию true. */
-  motion?: boolean;
 }
 
 /** Карточка динамики. Поле variant определяет форму данных и способ сравнения. */
 export type TrendCardProps = TrendCardOptions &
   (
-    | { variant: 'pair'; data: TrendPairData }
-    | { variant: 'ends'; data: TrendEndLabelsData }
-    | { variant: 'forecast'; data: TrendForecastData }
     | {
-        variant: 'change' | 'scale';
-        data: TrendCalendarData;
-        /** Благоприятное направление изменения относительно января в варианте change. @default 'up' */
+        variant: 'pair';
+        data: TrendPairData;
+        /** Благоприятное направление изменения относительно первого периода. Без него оценка нейтральная. */
         better?: 'up' | 'down';
+      }
+    | {
+        variant: 'ends';
+        data: TrendEndLabelsData;
+        /** Благоприятное направление изменения относительно начала периода. Без него оценка нейтральная. */
+        better?: 'up' | 'down';
+      }
+    | {
+        variant: 'forecast';
+        data: TrendForecastData;
+        /** Благоприятное направление отклонения от плана. Без него оценка нейтральная. */
+        better?: 'up' | 'down';
+      }
+    | {
+        variant: 'change';
+        data: TrendCalendarData;
+        /** Благоприятное направление изменения относительно января. Без него оценка нейтральная. */
+        better?: 'up' | 'down';
+        /** Конец отчётного окна от 1 до 12. По умолчанию последний месяц из данных. */
+        currentMonth?: number;
+      }
+    | {
+        variant: 'scale';
+        data: TrendCalendarData;
+        better?: never;
         /** Конец отчётного окна от 1 до 12. По умолчанию последний месяц из данных. */
         currentMonth?: number;
       }

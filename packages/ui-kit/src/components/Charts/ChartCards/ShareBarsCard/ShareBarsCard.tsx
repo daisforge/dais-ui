@@ -1,8 +1,8 @@
 import {
+  type CompositionPart,
   formatShare,
   mutedPartColor,
   partLabel,
-  prepareParts,
   visibleParts,
 } from '@ui-kit/components/Charts/model/composition/parts';
 import { isChartCardPending } from '@ui-kit/components/Charts/model/isChartCardPending';
@@ -22,6 +22,7 @@ import {
   Totals,
   Value,
 } from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
+import { useCompositionParts } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionParts';
 import { useCompositionSelection } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionSelection';
 import {
   differenceUnit,
@@ -33,7 +34,6 @@ import {
   forwardRef,
   type NamedExoticComponent,
   type RefAttributes,
-  useMemo,
 } from 'react';
 
 import { cls } from './classNames';
@@ -53,6 +53,12 @@ export const ShareBarsCard: NamedExoticComponent<
     accent,
     size = 's',
   } = props;
+  const pending = isChartCardPending(props);
+  const parts = useCompositionParts(
+    pending ? undefined : props.data.items,
+    visibleParts(props.maxParts),
+    props.shareDigits ?? 0,
+  );
   return (
     <CompositionCardFrame
       ref={ref}
@@ -64,7 +70,7 @@ export const ShareBarsCard: NamedExoticComponent<
       accent={accent}
       loadState={props.loadState}
     >
-      {isChartCardPending(props) ? (
+      {pending ? (
         <ChartCardState loadState={props.loadState} onRetry={props.onRetry}>
           <ShareBarsCardSkeleton
             data={data}
@@ -73,7 +79,7 @@ export const ShareBarsCard: NamedExoticComponent<
           />
         </ChartCardState>
       ) : (
-        <ReadyShareBarsCard {...props} />
+        <ReadyShareBarsCard {...props} parts={parts} />
       )}
     </CompositionCardFrame>
   );
@@ -87,14 +93,9 @@ function ReadyShareBarsCard({
   size = 's',
   shareDigits: digits = 0,
   valueDigits,
-  maxParts,
   initialSelection,
-}: ShareBarsCardProps) {
-  const max = visibleParts(maxParts);
-  const parts = useMemo(
-    () => prepareParts(data.items, max, digits),
-    [data.items, digits, max],
-  );
+  parts,
+}: ShareBarsCardProps & { parts: CompositionPart[] }) {
   const selection = useCompositionSelection(parts, initialSelection);
   const { active, pinnedKey } = selection;
   const total = parts.reduce((sum, part) => sum + part.value, 0);

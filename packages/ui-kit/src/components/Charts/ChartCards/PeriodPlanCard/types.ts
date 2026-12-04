@@ -35,14 +35,11 @@ export const periodPlanSizes = ['s', 'm', 'l'] as const;
 export type PeriodPlanSize = (typeof periodPlanSizes)[number];
 
 export interface PeriodPlanAppearance {
-  /** Ширина столбца в процентах от ширины периода. */
-  bandFill: number;
   /** Показывать значения над столбцами. */
   labels: boolean;
 }
 
 export const initialPeriodPlanAppearance: PeriodPlanAppearance = {
-  bandFill: 64,
   labels: false,
 };
 
@@ -52,7 +49,7 @@ export interface PeriodPlanCardProps
   data: PeriodPlanData;
   /** Компоновка карточки. @default 's' */
   size?: PeriodPlanSize;
-  /** Цвет кнопки действия и фонового свечения. По умолчанию кнопка использует цвет акцента темы, а свечение синее. */
+  /** Цвет кнопки и фонового свечения без оценки текущего периода. @default 'blue' */
   accent?: ChartCardBaseProps<PeriodPlanSize>['accent'];
   /** Настройки столбцов графика. */
   appearance?: Partial<PeriodPlanAppearance>;

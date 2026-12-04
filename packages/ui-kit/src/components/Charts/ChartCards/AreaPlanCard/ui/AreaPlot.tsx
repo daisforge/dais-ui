@@ -1,7 +1,7 @@
+import { PointGlow } from '@ui-kit/components/Charts/shared/PointGlow/PointGlow';
 import { getAxisLabels } from '@ui-kit/components/Charts/utils/axisLabels';
 import {
-  dataGreen,
-  dataRed,
+  dataBlue,
   outlineSolidPrimary,
   textAccent,
   textPrimary,
@@ -31,10 +31,15 @@ import {
 } from 'recharts';
 
 type Row = Record<string, string | number | null>;
+interface DeviationColors {
+  positive: string;
+  negative: string;
+  matched?: string;
+}
 export interface AreaPlotProps {
   title: string;
   height: number;
-  motion: boolean;
+  motion?: boolean;
   data: Row[];
   categoryKey: string;
   series: {
@@ -44,15 +49,12 @@ export interface AreaPlotProps {
     dash?: string;
     strokeColor?: string;
   }[];
-  deviation?: { positive: string; negative: string; zeroLabel?: string };
-  gap?: {
-    positive: string;
-    negative: string;
+  deviation?: DeviationColors & { zeroLabel?: string };
+  gap?: DeviationColors & {
     fact: string;
     plan: string;
     planLabel?: string;
   };
-  curve?: 'monotone' | 'linear';
   grid?: boolean;
   currentIndex: number;
   selectedIndex: number;
@@ -61,6 +63,8 @@ export interface AreaPlotProps {
   onHover: (index: number | undefined) => void;
 }
 const X = '__x';
+const curve = 'monotone';
+const ring = 'var(--chart-card-point-ring)';
 const factLineWidth = 2;
 const num = (v: unknown) =>
   typeof v === 'number' && Number.isFinite(v) ? v : undefined;
@@ -115,7 +119,7 @@ function FocusTick({ payload, x: tickX, y: tickY }: TickProps) {
 }
 const renderFocusTick = (props: TickProps) => <FocusTick {...props} />;
 
-interface LayerProps {
+interface LayerProps extends DeviationColors {
   labels: TickInfo['labels'];
   mode: 'deviation' | 'gap';
   /** Значения по месяцам: отклонение или факт */
@@ -123,8 +127,6 @@ interface LayerProps {
   /** План по месяцам, только у разрыва */
   plans: (number | undefined)[];
   selected?: number;
-  positive: string;
-  negative: string;
   accent: string;
   ink: string;
   uid: string;
@@ -176,12 +178,9 @@ function DeviationPaint({
 
 function GapClips({
   uid,
-  curve,
   values,
   plans,
-}: Pick<LayerProps, 'uid' | 'values' | 'plans'> & {
-  curve: NonNullable<AreaPlotProps['curve']>;
-}) {
+}: Pick<LayerProps, 'uid' | 'values' | 'plans'>) {
   const plot = usePlotArea();
   const xScale = useXAxisScale();
   const yScale = useYAxisScale();
@@ -260,11 +259,13 @@ function Back({
 function Front({
   labels,
   values,
+  plans,
   selected,
   mode,
   accent,
   positive,
   negative,
+  matched,
   interactive,
   hover,
   selectMissingPeriods,
@@ -273,11 +274,13 @@ function Front({
   LayerProps,
   | 'labels'
   | 'values'
+  | 'plans'
   | 'selected'
   | 'mode'
   | 'accent'
   | 'positive'
   | 'negative'
+  | 'matched'
   | 'interactive'
   | 'hover'
   | 'selectMissingPeriods'
@@ -293,8 +296,15 @@ function Front({
   if (v != null && selected != null) {
     const x = plot.x + at(mode, selected) * band;
     const y = Number(yScale(v));
-    const deviationColor = v >= 0 ? positive : negative;
-    const color = mode === 'gap' ? accent : deviationColor;
+    const plan = plans[selected];
+    let delta: number | null = v;
+    if (mode === 'gap') delta = plan === undefined ? null : v - plan;
+    let color = accent;
+    if (delta !== null && Number.isFinite(delta)) {
+      if (delta > 0) color = positive;
+      else if (delta < 0) color = negative;
+      else color = matched ?? accent;
+    }
     mark = (
       <g pointerEvents="none">
         {mode === 'deviation' ? (
@@ -316,8 +326,7 @@ function Front({
             strokeDasharray="2 3"
           />
         )}
-        <circle cx={x} cy={y} r={8} fill={color} fillOpacity={0.22} />
-        <circle cx={x} cy={y} r={4} fill={color} />
+        <PointGlow cx={x} cy={y} color={color} ring={ring} />
       </g>
     );
   }
@@ -348,7 +357,7 @@ function Front({
   );
 }
 
-const focusMargin = { top: 10, right: 0, bottom: 0, left: 0 };
+const focusMargin = { top: 16, right: 6, bottom: 0, left: 6 };
 
 export function AreaPlot({
   data,
@@ -356,12 +365,11 @@ export function AreaPlot({
   series,
   title,
   height,
-  motion,
+  motion = true,
 
   // В «Фокусе» сетки по умолчанию нет. В большой карточке её включают свойством grid
   grid = false,
 
-  curve = 'monotone',
   deviation,
   gap,
   selectedIndex,
@@ -377,8 +385,8 @@ export function AreaPlot({
   const ink = textPrimary;
   const factSeries = series.find((s) => s.key === valueKey);
   const accent = factSeries?.strokeColor ?? factSeries?.color ?? ink;
-  const { positive, negative } = deviation ??
-    gap ?? { positive: dataGreen, negative: dataRed };
+  const { positive, negative, matched } = deviation ??
+    gap ?? { positive: dataBlue, negative: dataBlue };
   const n = data.length;
 
   // Ряды для Recharts. Отклонение: точка нуля в начале года, дальше значение на конце месяца.
@@ -470,6 +478,7 @@ export function AreaPlot({
     selected,
     positive,
     negative,
+    matched,
     accent,
     ink,
     uid,
@@ -520,7 +529,7 @@ export function AreaPlot({
             {mode === 'deviation' ? (
               <DeviationPaint {...layer} />
             ) : (
-              <GapClips {...layer} curve={curve} />
+              <GapClips {...layer} />
             )}
             <Back {...layer} />
             {mode === 'deviation' ? (

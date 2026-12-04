@@ -34,7 +34,6 @@ export function SupportIndicator() {
       }
       better="down"
       series={november ? supportRequests : supportRequests.slice(0, 3)}
-      toneColor
       action={{ label: 'Подробнее', onClick: () => window.alert('Нажата стрелка шаблона') }}
     />
   );

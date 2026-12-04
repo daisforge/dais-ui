@@ -31,13 +31,12 @@ function dataSource({ items, ...data }: CompositionCardData, indent = '') {
   const fields = Object.entries(data).map(
     ([name, value]) => `  ${name}: ${JSON.stringify(value)},`,
   );
-  const itemLines = items.map(({ id, name, value, color }) => {
-    const colorProp =
-      color === undefined ? '' : `, color: ${JSON.stringify(color)}`;
-    return `    { id: ${JSON.stringify(id)}, name: ${JSON.stringify(
-      name,
-    )}, value: ${value}${colorProp} },`;
-  });
+  const itemLines = items.map(
+    ({ id, name, value }) =>
+      `    { id: ${JSON.stringify(id)}, name: ${JSON.stringify(
+        name,
+      )}, value: ${value} },`,
+  );
   return ['{', ...fields, '  items: [', ...itemLines, '  ],', '}'].join(
     `\n${indent}`,
   );

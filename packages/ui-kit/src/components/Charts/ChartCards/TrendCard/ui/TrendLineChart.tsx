@@ -1,7 +1,7 @@
+import { PointGlow } from '@ui-kit/components/Charts/shared/PointGlow/PointGlow';
 import { finite } from '@ui-kit/components/Charts/utils/finiteValue';
 import {
   dataBlue,
-  surfaceSolidCard,
   surfaceTransparentSecondary,
   textPrimary,
   textSecondary,
@@ -24,7 +24,6 @@ import {
 } from 'recharts';
 
 import { EmptyPlot, PlotFrame, PointerLine } from '../styled';
-import type { TrendCardAppearance } from '../types';
 import { formatNumber, shortMonthLabel } from '../utils/format';
 import {
   endLabelFontSize,
@@ -68,10 +67,9 @@ interface TrendLineChartProps extends PeriodInteraction {
   valueDigits?: number;
   title: string;
   height: number;
-  appearance?: TrendCardAppearance;
+  selectedColor?: string;
   lineWidth?: number;
   fill?: number;
-  motion?: boolean;
   selectedIndex?: number;
   currentIndex?: number;
   tickEvery?: number;
@@ -239,8 +237,13 @@ function LineAnnotations({
   );
 }
 
-function colorAroundBaseline(baseline: Baseline, value: number) {
-  return value >= baseline.value ? baseline.up : baseline.down;
+function colorAroundBaseline(
+  baseline: Baseline,
+  value: number,
+  neutral: string,
+) {
+  if (value === baseline.value) return neutral;
+  return value > baseline.value ? baseline.up : baseline.down;
 }
 
 function rangeLabel(value: number, offset: number, valueDigits?: number) {
@@ -258,6 +261,7 @@ function rangeLabel(value: number, offset: number, valueDigits?: number) {
 }
 
 const plotTop = 18;
+const ring = 'var(--chart-card-point-ring)';
 const plotBottom = 10;
 const periodAxisHeight = 30;
 
@@ -287,10 +291,9 @@ export function TrendLineChart({
   valueDigits,
   title,
   height,
-  appearance,
+  selectedColor,
   lineWidth = 2.5,
   fill = 0.1,
-  motion = true,
   selectedIndex,
   selectionText,
   currentIndex,
@@ -333,7 +336,7 @@ export function TrendLineChart({
     ? Math.min(lastSelectable ?? data.length - 1, data.length - 1)
     : -1;
   const quarterTicks =
-    (appearance?.ticks ?? 'quarters') === 'quarters' &&
+    !tail &&
     (!seriesLabels ||
       (labels.length <= 12 &&
         labels.every((label, index) => label === shortMonthLabel(index + 1))));
@@ -416,8 +419,8 @@ export function TrendLineChart({
   const selectedValue = factAtSelected ?? read(selected, forecastLine?.key);
   const color =
     baseline && selectedValue !== null
-      ? colorAroundBaseline(baseline, selectedValue)
-      : accent;
+      ? colorAroundBaseline(baseline, selectedValue, accent)
+      : selectedColor ?? accent;
   const planStart = planStartLabel ? read(0, planLine?.key) : null;
   const lastPlan = read(data.length - 1, planLine?.key);
   const lastForecast = read(data.length - 1, forecastLine?.key);
@@ -425,11 +428,10 @@ export function TrendLineChart({
     endCompare && lastPlan !== null && lastForecast !== null
       ? { plan: lastPlan, forecast: lastForecast }
       : undefined;
-  const pointGlow = appearance?.pointGlow ?? 0.5;
-  const shape = appearance?.curve === 'straight' ? 'linear' : 'monotone';
+  const shape = tail ? 'linear' : 'monotone';
   const fillId = baseline ? `${uid}-baseline-fill` : `${uid}-fill`;
   const rhythm = {
-    isAnimationActive: motion ? 'auto' : false,
+    isAnimationActive: 'auto',
     animationDuration: 700,
     animationEasing: 'ease-out',
   } as const;
@@ -484,34 +486,15 @@ export function TrendLineChart({
             cx={cx}
             cy={cy}
             r={3.5}
-            fill={surfaceSolidCard}
+            fill={ring}
             stroke={line.color}
             strokeWidth={2}
           />
         );
       }
-      const pointColor = line === fact ? color : line.color;
+      const pointColor = line === fact || line.forecast ? color : line.color;
       return (
-        <g key={index} pointerEvents="none">
-          {pointGlow > 0 && (
-            <circle
-              cx={cx}
-              cy={cy}
-              r={12}
-              fill={pointColor}
-              opacity={pointGlow * 0.9}
-              filter={`url(#${uid}-blur)`}
-            />
-          )}
-          <circle
-            cx={cx}
-            cy={cy}
-            r={4.5}
-            fill={pointColor}
-            stroke={surfaceSolidCard}
-            strokeWidth={2}
-          />
-        </g>
+        <PointGlow key={index} cx={cx} cy={cy} color={pointColor} ring={ring} />
       );
     }
 
@@ -531,7 +514,7 @@ export function TrendLineChart({
       return <g key={index} />;
     let pointColor = lineColor(line);
     if (line === fact && baseline)
-      pointColor = colorAroundBaseline(baseline, value);
+      pointColor = colorAroundBaseline(baseline, value, pointColor);
 
     return (
       <circle
@@ -539,7 +522,7 @@ export function TrendLineChart({
         cx={cx}
         cy={cy}
         r={3}
-        fill={line.forecast ? surfaceSolidCard : pointColor}
+        fill={line.forecast ? ring : pointColor}
         stroke={line.forecast ? line.color : undefined}
         strokeWidth={line.forecast ? 1.5 : undefined}
         pointerEvents={onHighlight ? undefined : 'none'}
@@ -582,11 +565,6 @@ export function TrendLineChart({
                 <stop offset="0" stopColor={accent} stopOpacity={fill} />
                 <stop offset="1" stopColor={accent} stopOpacity={0} />
               </linearGradient>
-              {pointGlow > 0 && (
-                <filter id={`${uid}-blur`} x="-2" y="-2" width="5" height="5">
-                  <feGaussianBlur stdDeviation="5" />
-                </filter>
-              )}
             </defs>
             <XAxis
               height={periodAxisHeight}
@@ -706,7 +684,7 @@ export function TrendLineChart({
                   count={data.length}
                   selected={selected}
                   ink={textPrimary}
-                  paper={surfaceSolidCard}
+                  paper={ring}
                   accent={accent}
                   valueDigits={valueDigits}
                   compare={compare}

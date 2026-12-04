@@ -1,7 +1,9 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import {
   dataBlue,
+  dataGreen,
   dataOrchid,
+  dataRed,
   textNegative,
   textSecondary,
 } from '@ui-kit/tokens';
@@ -34,16 +36,15 @@ const getAccent = () =>
     .getPropertyValue('--period-plan-accent')
     .replace(/\s/g, '');
 
+class ResizeObserverMock {
+  observe = vi.fn();
+
+  disconnect = vi.fn();
+}
+
 describe('PeriodPlanCard', () => {
   it('сохраняет скругление и непрозрачность столбцов при передаче прежних настроек', () => {
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe = vi.fn();
-
-        disconnect = vi.fn();
-      },
-    );
+    vi.stubGlobal('ResizeObserver', ResizeObserverMock);
 
     const bounds = vi
       .spyOn(Element.prototype, 'getBoundingClientRect')
@@ -56,7 +57,7 @@ describe('PeriodPlanCard', () => {
       const roundedPath = unselectedBar()?.getAttribute('d');
       expect(roundedPath).toBeTruthy();
 
-      const appearance = { bandFill: 64, radius: 0, muted: 0.8 };
+      const appearance = { labels: false, radius: 0, muted: 0.8 };
       rerender(<PeriodPlanCard data={data} appearance={appearance} />);
 
       expect(unselectedBar()?.getAttribute('d')).toBe(roundedPath);
@@ -65,6 +66,79 @@ describe('PeriodPlanCard', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it.each([3, 18])(
+    'ограничивает ширину столбцов и сохраняет всю полосу для выбора для %s периодов',
+    (periodCount) => {
+      vi.stubGlobal('ResizeObserver', ResizeObserverMock);
+      const bounds = vi
+        .spyOn(Element.prototype, 'getBoundingClientRect')
+        .mockReturnValue(new DOMRect(0, 0, 510, 240));
+
+      try {
+        const onSelectedPeriodChange = vi.fn();
+        const periods = [
+          ...data.periods,
+          ...Array.from(
+            { length: periodCount - data.periods.length },
+            (_, index) => ({
+              id: String(index),
+              label: String(index),
+              actual: 110,
+            }),
+          ),
+        ];
+        const { container } = render(
+          <PeriodPlanCard
+            data={{ ...data, periods }}
+            size="m"
+            appearance={{ labels: true }}
+            onSelectedPeriodChange={onSelectedPeriodChange}
+          />,
+        );
+        const bars = Array.from(
+          container.querySelectorAll('path.recharts-rectangle'),
+        );
+        const hitAreas = Array.from(
+          container.querySelectorAll(
+            'g[fill="transparent"][cursor="pointer"] > rect',
+          ),
+        );
+        expect(bars).toHaveLength(periodCount);
+        expect(hitAreas).toHaveLength(periodCount);
+        const center = (element: Element) =>
+          Number(element.getAttribute('x')) +
+          Number(element.getAttribute('width')) / 2;
+
+        bars.forEach((bar, index) => {
+          const hit = hitAreas[index];
+          if (!hit) throw new Error('Нет полосы выбора периода');
+          const label = bar
+            .closest('.recharts-bar-rectangle')
+            ?.querySelector('text');
+          const band = Number(hit.getAttribute('width'));
+          expect(Number(bar.getAttribute('width'))).toBe(
+            Math.min(32, Math.round(band * 0.64)),
+          );
+          expect(Math.abs(center(bar) - center(hit))).toBeLessThan(1);
+          expect(
+            Math.abs(Number(label?.getAttribute('x')) - center(hit)),
+          ).toBeLessThan(1);
+        });
+
+        const january = hitAreas[0];
+        if (!january) throw new Error('Нет полосы выбора января');
+        fireEvent.click(january);
+        expect(onSelectedPeriodChange).toHaveBeenLastCalledWith('jan');
+        expect(periodButton(/Январь/u).getAttribute('aria-pressed')).toBe(
+          'true',
+        );
+      } finally {
+        bounds.mockRestore();
+        vi.unstubAllGlobals();
+      }
+    },
+  );
 
   it('показывает нейтральный цвет, когда отклонение округляется до нуля', () => {
     const report = {
@@ -114,31 +188,39 @@ describe('PeriodPlanCard', () => {
   });
 
   it.each(['s', 'm', 'l'] as const)(
-    'применяет цвет и тень кнопки действия в размере %s',
+    'применяет цвет и тень кнопки действия по текущему периоду в размере %s',
     (size) => {
       const action = { label: 'Открыть отчёт', onClick: vi.fn() };
       const accent: ChartCardAccent = 'orchid';
-      const { rerender } = render(
-        <PeriodPlanCard data={data} size={size} action={action} />,
-      );
+      const props = { size, action, accent };
+      const { rerender } = render(<PeriodPlanCard {...props} data={data} />);
       const button = () => screen.getByRole('button', { name: action.label });
-      expect(getAccent()).toBe(dataBlue.replace(/\s/g, ''));
-      expect(getComputedStyle(button()).boxShadow).not.toContain(
-        '--period-plan-accent',
-      );
-
-      rerender(
-        <PeriodPlanCard
-          data={data}
-          size={size}
-          action={action}
-          accent={accent}
-        />,
-      );
-      expect(getAccent()).toBe(dataOrchid.replace(/\s/g, ''));
+      expect(getAccent()).toBe(dataGreen.replace(/\s/g, ''));
       expect(getComputedStyle(button()).boxShadow).toContain(
         '--period-plan-accent',
       );
+
+      fireEvent.click(periodButton(/Январь/u));
+      expect(getAccent()).toBe(dataGreen.replace(/\s/g, ''));
+
+      rerender(
+        <PeriodPlanCard {...props} data={{ ...data, better: 'down' }} />,
+      );
+      expect(getAccent()).toBe(dataRed.replace(/\s/g, ''));
+
+      rerender(
+        <PeriodPlanCard {...props} data={{ ...data, better: undefined }} />,
+      );
+      expect(getAccent()).toBe(dataOrchid.replace(/\s/g, ''));
+
+      rerender(
+        <PeriodPlanCard
+          size={size}
+          action={action}
+          data={{ ...data, better: undefined }}
+        />,
+      );
+      expect(getAccent()).toBe(dataBlue.replace(/\s/g, ''));
       fireEvent.click(button());
       expect(action.onClick).toHaveBeenCalledOnce();
     },

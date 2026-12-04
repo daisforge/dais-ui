@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { DonutCard } from '@ui-kit/components/Charts/ChartCards/DonutCard';
 import { ShareBarsCard } from '@ui-kit/components/Charts/ChartCards/ShareBarsCard';
+import { TreemapCard } from '@ui-kit/components/Charts/ChartCards/TreemapCard';
 import { dataBlue, dataOrchid } from '@ui-kit/tokens';
 import { expect, it } from 'vitest';
 
@@ -12,6 +13,7 @@ const data = {
 it.each([
   ['DonutCard', DonutCard],
   ['ShareBarsCard', ShareBarsCard],
+  ['TreemapCard', TreemapCard],
 ] as const)(
   '%s использует синий акцент по умолчанию и сохраняет выбранный акцент в состояниях загрузки и ошибки',
   (_, Card) => {

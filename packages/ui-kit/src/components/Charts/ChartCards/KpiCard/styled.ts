@@ -18,19 +18,20 @@ import styled, { css } from 'styled-components';
 export const colorMix = (color: string, percent: number) =>
   `color-mix(in oklch, ${color} ${Math.round(percent)}%, transparent)`;
 
+export const kpiCardWidth = 250;
+
 export const Card = styled(ChartCardFrame).attrs<{ $color: string }>(
   ({ $color }) => ({ $cardAccent: $color, $glowSpace: 'oklch' }),
 )<{
   $compact: boolean;
   $hasPeriodSelect: boolean;
-  $width: number;
   $color: string;
 }>`
   ${chartPointerFocus}
   ${css(bodyM)}
   display: flex;
   flex-direction: column;
-  width: ${({ $width }) => $width}px;
+  width: ${kpiCardWidth}px;
   height: ${({ $compact }) => ($compact ? 120 : 250)}px;
   padding: ${({ $compact }) => ($compact ? s.x6 : s.x8)} ${s.x8};
   color: ${textPrimary};

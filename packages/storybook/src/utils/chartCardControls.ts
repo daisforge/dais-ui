@@ -8,15 +8,10 @@ const accentLabels: Record<ChartCardAccent, string> = {
   'electric-blue': 'Электрик',
   malachite: 'Малахитовый',
   arctic: 'Арктический',
-  green: 'Зелёный',
   spring: 'Весенний',
   yellow: 'Жёлтый',
-  orange: 'Оранжевый',
-  red: 'Красный',
-  pink: 'Розовый',
   fuchsia: 'Фуксия',
   orchid: 'Орхидея',
-  gray: 'Серый',
 };
 
 export const chartCardAccentControl = {

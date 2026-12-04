@@ -1,8 +1,8 @@
 import {
+  type CompositionPart,
   formatShare,
   mutedPartColor,
   partLabel,
-  prepareParts,
   visibleParts,
 } from '@ui-kit/components/Charts/model/composition/parts';
 import { isChartCardPending } from '@ui-kit/components/Charts/model/isChartCardPending';
@@ -27,6 +27,7 @@ import {
   Value,
   wideCompositionPlotWidth,
 } from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
+import { useCompositionParts } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionParts';
 import { useCompositionSelection } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionSelection';
 import {
   differenceUnit,
@@ -53,6 +54,12 @@ export const TreemapCard: NamedExoticComponent<
   TreemapCardInputProps & RefAttributes<HTMLElement>
 > = forwardRef<HTMLElement, TreemapCardInputProps>((props, ref) => {
   const { className, data, headerSelect, periodLabel, accent } = props;
+  const pending = isChartCardPending(props);
+  const parts = useCompositionParts(
+    pending ? undefined : props.data.items,
+    visibleParts(props.maxParts),
+    props.shareDigits ?? 0,
+  );
   return (
     <CompositionCardFrame
       ref={ref}
@@ -64,7 +71,7 @@ export const TreemapCard: NamedExoticComponent<
       accent={accent}
       loadState={props.loadState}
     >
-      {isChartCardPending(props) ? (
+      {pending ? (
         <ChartCardState loadState={props.loadState} onRetry={props.onRetry}>
           <Columns>
             <SkeletonMosaic data-chart-placeholder="treemap">
@@ -78,7 +85,7 @@ export const TreemapCard: NamedExoticComponent<
           </Columns>
         </ChartCardState>
       ) : (
-        <ReadyTreemapCard {...props} />
+        <ReadyTreemapCard {...props} parts={parts} />
       )}
     </CompositionCardFrame>
   );
@@ -93,14 +100,9 @@ function ReadyTreemapCard({
   action,
   shareDigits: digits = 0,
   valueDigits,
-  maxParts,
   initialSelection,
-}: TreemapCardProps) {
-  const max = visibleParts(maxParts);
-  const parts = useMemo(
-    () => prepareParts(data.items, max, digits),
-    [data.items, digits, max],
-  );
+  parts,
+}: TreemapCardProps & { parts: CompositionPart[] }) {
   // Доли сохраняют геометрию даже при переполнении суммы исходных значений.
   const tree = useMemo(
     () => parts.map(({ fraction }) => ({ fraction })),

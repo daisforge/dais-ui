@@ -1,9 +1,7 @@
-import { seriesPalette } from '@ui-kit/components/Charts/constants/seriesPalette';
 import {
   formatNumber,
   withUnit,
 } from '@ui-kit/components/Charts/utils/numberFormat';
-import { dataGray } from '@ui-kit/tokens';
 
 import type { CompositionCardItem } from './types';
 
@@ -80,12 +78,11 @@ export function prepareParts(
   items: readonly CompositionCardItem[],
   maxParts: number,
   digits: 0 | 1,
-): CompositionPart[] {
+): Omit<CompositionPart, 'color'>[] {
   const categories = new Map<
     string,
     Omit<CompositionPart, 'share' | 'fraction' | 'color'> & {
       weight: number;
-      color?: string;
     }
   >();
   const positiveValues = items
@@ -109,7 +106,6 @@ export function prepareParts(
       name: item.name,
       value: item.value,
       weight: item.value / scale,
-      color: item.color,
     });
   });
   const ranked = [...categories.values()].sort((a, b) => b.weight - a.weight);
@@ -123,7 +119,6 @@ export function prepareParts(
       name: 'Прочее',
       value: sum(rest.map(({ value }) => value)),
       weight: sum(rest.map(({ weight }) => weight)),
-      color: dataGray,
       members: [...categories.values()]
         .filter(({ key }) => restKeys.has(key))
         .map(({ name }) => name),
@@ -132,13 +127,8 @@ export function prepareParts(
   const totalWeight = sum(kept.map(({ weight }) => weight));
   const fractions = kept.map(({ weight }) => weight / totalWeight);
   const shares = roundShares(fractions, digits);
-  const explicitColors = new Set(kept.map(({ color }) => color));
-  const availableColors = seriesPalette
-    .filter((color) => !explicitColors.has(color))
-    .values();
-  return kept.map(({ weight: _weight, color, ...part }, index) => ({
+  return kept.map(({ weight: _weight, ...part }, index) => ({
     ...part,
-    color: color ?? availableColors.next().value ?? dataGray,
     fraction: fractions[index] ?? 0,
     share: shares[index] ?? 0,
   }));

@@ -24,12 +24,12 @@ export const Card = styled(ChartCardFrame).attrs({
 })<{
   $size: TrendCardSize;
   $accent?: ChartCardAccent;
-  $defaultAccent?: string;
+  $comparisonColor?: string;
   $solid?: boolean;
   $hasPeriodSelect?: boolean;
 }>`
-  --trend-accent: ${({ $accent, $defaultAccent = dataBlue }) =>
-    $accent === undefined ? $defaultAccent : chartCardAccents[$accent]};
+  --trend-accent: ${({ $accent, $comparisonColor }) =>
+    $comparisonColor ?? ($accent ? chartCardAccents[$accent] : dataBlue)};
   flex: none;
   width: ${({ $size }) => ($size === 's' ? 250 : 510)}px;
   max-width: 100%;
@@ -218,9 +218,13 @@ export const Value = styled.div<{ $size: number }>`
   }
 `;
 
-export const ToneText = styled.span<{ $positive: boolean }>`
-  color: ${({ $positive }) => ($positive ? textPositive : textNegative)};
-  font-weight: 600;
+export const ToneText = styled.span<{ $positive?: boolean }>`
+  ${({ $positive }) =>
+    $positive !== undefined &&
+    css`
+      color: ${$positive ? textPositive : textNegative};
+      font-weight: 600;
+    `}
 `;
 
 export const PlotFrame = styled.div<{ $height: number; $clipId?: string }>`

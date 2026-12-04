@@ -1,8 +1,4 @@
 import { Button } from '@ui-kit/components/Button';
-import {
-  type ChartCardAccent,
-  chartCardAccents,
-} from '@ui-kit/components/Charts/constants/chartCardAccents';
 import { ChartCardFrame } from '@ui-kit/components/Charts/shared/styles/ChartCardFrame';
 import { BodyS, TextXS } from '@ui-kit/components/Typography';
 import { s } from '@ui-kit/constants';
@@ -32,7 +28,7 @@ export const OpenButton = styled(Button)`
 `;
 
 interface PeriodPlanFrameProps {
-  $accent?: ChartCardAccent;
+  $color: string;
   $hasAction: boolean;
 }
 
@@ -44,10 +40,10 @@ export const Card = styled(ChartCardFrame).attrs<PeriodPlanFrameProps>(
   }),
 )<{
   $size: PeriodPlanSize;
-  $accent?: ChartCardAccent;
+  $color: string;
   $hasAction: boolean;
 }>`
-  --period-plan-accent: ${({ $accent = 'blue' }) => chartCardAccents[$accent]};
+  --period-plan-accent: ${({ $color }) => $color};
   width: ${({ $size }) => ($size === 's' ? 250 : 510)}px;
   max-width: 100%;
   height: ${({ $size }) => ($size === 'l' ? 510 : 250)}px;
@@ -55,15 +51,11 @@ export const Card = styled(ChartCardFrame).attrs<PeriodPlanFrameProps>(
   color: ${textPrimary};
   font-variant-numeric: tabular-nums;
 
-  ${({ $accent }) =>
-    $accent !== undefined &&
-    css`
-      & button${OpenButton} {
-        background: var(--period-plan-accent);
-        box-shadow: 0 2px 12px
-          color-mix(in oklab, var(--period-plan-accent) 45%, transparent);
-      }
-    `}
+  & button${OpenButton} {
+    background: var(--period-plan-accent);
+    box-shadow: 0 2px 12px
+      color-mix(in oklab, var(--period-plan-accent) 45%, transparent);
+  }
 `;
 
 export const Header = styled.header`

@@ -7,6 +7,7 @@ import {
 
 import type { TrendCardSize } from '../types';
 import { withUnitText } from '../utils/format';
+import { getTrendTone, type TrendBetter } from './tone';
 
 function roundToTenth(value: number) {
   return Math.abs(value) <= Number.MAX_VALUE / 10
@@ -22,6 +23,7 @@ export function getPairReadout(
   unit: string,
   size: TrendCardSize,
   valueDigits: number | undefined,
+  better: TrendBetter,
 ) {
   if (value === null) return { primary: '—', status: 'Нет значения' };
   const current = formatNumber(value, valueDigits);
@@ -44,7 +46,7 @@ export function getPairReadout(
   const percent = relativeChange(delta, base);
   const relative =
     percent === null ? null : `${formatSigned(roundToTenth(percent))}%`;
-  const tone = delta >= 0 ? 'positive' : 'negative';
+  const tone = getTrendTone(delta, better);
   const unavailable = base === 0 ? 'Нулевая база' : 'Процент недоступен';
 
   if (size === 'l') {
@@ -53,7 +55,7 @@ export function getPairReadout(
       primaryUnit: unit,
       status: relative === null ? detail : `${relative} · ${detail}`,
       context: relative === null ? ` · ${unavailable}` : '',
-      detailTone: delta === 0 ? undefined : tone,
+      detailTone: tone,
     };
   }
 

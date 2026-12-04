@@ -1,5 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { dataBlue, dataGreen, dataOrchid, dataRed } from '@ui-kit/tokens';
+import {
+  dataArctic,
+  dataBlue,
+  dataGreen,
+  dataOrchid,
+  dataRed,
+} from '@ui-kit/tokens';
 import { describe, expect, expectTypeOf, it, onTestFinished, vi } from 'vitest';
 
 import {
@@ -56,6 +62,11 @@ const getAccent = () =>
     .replace(/\s/g, '');
 
 function mockChartBounds() {
+  vi.stubGlobal('matchMedia', () => ({
+    matches: true,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -88,16 +99,80 @@ describe('TrendCard', () => {
       <TrendCard variant="change" data={data} size="m" />,
     );
     const plot = screen.getByRole('slider', { name: 'Расходы' });
-    expect(getAccent()).toBe(dataGreen.replace(/\s/g, ''));
-    rerender(<TrendCard variant="change" data={data} size="m" better="down" />);
+    expect(getAccent()).toBe(dataBlue.replace(/\s/g, ''));
+    expect(
+      screen.getByText(/\+20 млн ₽ к январю/u).dataset['tone'],
+    ).toBeUndefined();
+    rerender(
+      <TrendCard
+        variant="change"
+        data={data}
+        size="m"
+        better="down"
+        accent="orchid"
+      />,
+    );
     expect(getAccent()).toBe(dataRed.replace(/\s/g, ''));
     fireEvent.keyDown(plot, { key: 'Home' });
     expect(plot.getAttribute('aria-valuetext')).toMatch(/Январь, 100\sмлн ₽/u);
+    expect(getAccent()).toBe(dataRed.replace(/\s/g, ''));
     fireEvent.keyDown(plot, { key: 'ArrowRight' });
     expect(plot.getAttribute('aria-valuenow')).toBe('2');
     expect(plot.getAttribute('aria-valuetext')).toMatch(
       /Февраль, 120\sмлн ₽, \+20\sмлн ₽ к январю/u,
     );
+  });
+
+  it('в прогнозе использует факт текущего месяца для акцента при выборе других месяцев', () => {
+    const { rerender } = render(
+      <TrendCard variant="forecast" size="m" data={forecast} accent="orchid" />,
+    );
+    expect(getAccent()).toBe(dataOrchid.replace(/\s/g, ''));
+    expect(screen.getByText('102% плана').dataset['tone']).toBeUndefined();
+
+    rerender(
+      <TrendCard
+        variant="forecast"
+        size="m"
+        data={forecast}
+        better="down"
+        accent="orchid"
+      />,
+    );
+    expect(getAccent()).toBe(dataRed.replace(/\s/g, ''));
+    expect(screen.getByText('102% плана').dataset['tone']).toBe('negative');
+    expect(screen.getByText('-2').dataset['tone']).toBe('positive');
+
+    fireEvent.keyDown(screen.getByRole('slider'), { key: 'End' });
+    expect(screen.getByText('98% плана').dataset['tone']).toBe('positive');
+    expect(getAccent()).toBe(dataRed.replace(/\s/g, ''));
+
+    rerender(
+      <TrendCard
+        variant="forecast"
+        data={{ ...forecast, periods: [{ month: 8, actual: 90, plan: 90 }] }}
+        better="down"
+      />,
+    );
+    expect(getAccent()).toBe(dataGreen.replace(/\s/g, ''));
+  });
+
+  it('в паре оценивает рост по better, сохраняя цвет семейства для кнопки', () => {
+    const { rerender } = render(
+      <TrendCard variant="pair" size="l" data={pair} accent="orchid" />,
+    );
+    expect(screen.getByText(/\+40,7%/u).dataset['tone']).toBeUndefined();
+    rerender(
+      <TrendCard
+        variant="pair"
+        size="l"
+        data={pair}
+        better="down"
+        accent="orchid"
+      />,
+    );
+    expect(screen.getByText(/\+40,7%/u).dataset['tone']).toBe('negative');
+    expect(getAccent()).toBe(dataOrchid.replace(/\s/g, ''));
   });
 
   const calendarWithValues = {
@@ -147,16 +222,17 @@ describe('TrendCard', () => {
     'в $props.variant использует стандартное оформление даже при передаче удалённых пропсов',
     ({ props, width, filled }) => {
       mockChartBounds();
-      const { rerender } = render(<TrendCard {...props} motion={false} />);
+      const { rerender } = render(<TrendCard {...props} />);
       const card = screen.getByRole('article');
       const radius = getComputedStyle(card).borderRadius;
       const removedProps = {
         cardRadius: 0,
         cardGlow: 0,
-        appearance: { pointGlow: 0, stroke: 5, fill: 0 },
+        appearance: { curve: 'straight', pointGlow: 0, stroke: 5, fill: 0 },
+        motion: false,
       };
 
-      rerender(<TrendCard {...props} {...removedProps} motion={false} />);
+      rerender(<TrendCard {...props} {...removedProps} />);
 
       expect(getComputedStyle(card).borderRadius).toBe(radius);
       expect(getComputedStyle(card).getPropertyValue('--chart-card-glow')).toBe(
@@ -205,7 +281,6 @@ describe('TrendCard', () => {
       render(
         <TrendCard
           {...props}
-          motion={false}
           action={{ label, onClick }}
           accent={accent}
           periodLabel="Отчётный год"
@@ -242,11 +317,11 @@ describe('TrendCard', () => {
       ],
     };
     const { rerender } = render(
-      <TrendCard variant="change" data={changeData} motion={false} />,
+      <TrendCard variant="change" data={changeData} />,
     );
-    expect(getAccent()).toBe(dataRed.replace(/\s/g, ''));
+    expect(getAccent()).toBe(dataBlue.replace(/\s/g, ''));
 
-    rerender(<TrendCard variant="pair" data={pair} motion={false} />);
+    rerender(<TrendCard variant="pair" data={pair} />);
     expect(getAccent()).toBe(dataBlue.replace(/\s/g, ''));
 
     rerender(<TrendCard loadState="loading" accent="orchid" />);
@@ -451,10 +526,10 @@ describe('TrendCard', () => {
         ],
       },
     } satisfies TrendCardProps;
-    const { rerender } = render(<TrendCard {...props} motion={false} />);
+    const { rerender } = render(<TrendCard {...props} />);
     expect(screen.getByTitle(/\+21,3% · \+2,1 шт\./u)).toBeDefined();
 
-    rerender(<TrendCard {...props} motion={false} valueDigits={3} />);
+    rerender(<TrendCard {...props} valueDigits={3} />);
     expect(screen.getByTitle('12,125 шт.')).toBeDefined();
     expect(screen.getByTitle(/\+21,3% · \+2,125 шт\./u)).toBeDefined();
   });
@@ -464,7 +539,6 @@ describe('TrendCard', () => {
       <TrendCard
         variant="ends"
         valueDigits={3}
-        motion={false}
         data={{
           ...calendar,
           unit: '%',
@@ -478,6 +552,43 @@ describe('TrendCard', () => {
     expect(screen.getByText('+25% · +10,000 п.п.')).toBeDefined();
   });
 
+  it('в ends закрепляет цвет за рядом при перестановке, добавляя пятый цвет палитры', () => {
+    mockChartBounds();
+    const series = Array.from({ length: 5 }, (_, i) => ({
+      id: String(i),
+      label: `Ряд ${i + 1}`,
+      values: [i * 10, i * 10 + 3],
+    }));
+    const data = { ...calendar, periods: ['янв', 'фев'], series };
+    const { rerender } = render(
+      <TrendCard variant="ends" size="l" data={data} />,
+    );
+    const colorOf = (name: string) =>
+      screen
+        .getByRole('button', { name: new RegExp(name, 'u') })
+        .querySelector('circle[r="3"], circle[r="3.5"]')
+        ?.getAttribute('fill');
+
+    expect(colorOf('Ряд 1')).toBe(dataBlue);
+    expect(colorOf('Ряд 5')).toBe(dataArctic);
+    const difference = screen.getByText('+15%');
+    expect(difference.dataset['tone']).toBeUndefined();
+
+    rerender(
+      <TrendCard
+        variant="ends"
+        size="l"
+        better="down"
+        data={{ ...data, series: [...series].reverse() }}
+      />,
+    );
+
+    expect(colorOf('Ряд 1')).toBe(dataBlue);
+    expect(colorOf('Ряд 5')).toBe(dataArctic);
+    expect(screen.getByText('+15%').dataset['tone']).toBe('negative');
+    expect(getAccent()).toBe(dataBlue.replace(/\s/g, ''));
+  });
+
   it('в ends сохраняет заданную точность в подписи линии', () => {
     mockChartBounds();
 
@@ -486,7 +597,6 @@ describe('TrendCard', () => {
         variant="ends"
         size="m"
         valueDigits={3}
-        motion={false}
         data={{
           ...calendar,
           periods: ['янв', 'фев'],
@@ -505,7 +615,6 @@ describe('TrendCard', () => {
         variant="forecast"
         size="m"
         valueDigits={2}
-        motion={false}
         data={{
           ...forecast,
           unit: '%',
@@ -535,7 +644,6 @@ describe('TrendCard', () => {
           variant={variant}
           size="m"
           valueDigits={3}
-          motion={false}
           data={{
             ...calendar,
             unit: '%',

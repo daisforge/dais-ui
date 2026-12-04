@@ -6,12 +6,6 @@ import type {
 
 import type { GapAreaData, PaceAreaData } from './model/plan';
 
-/** Оформление линии графика. */
-export interface AreaAppearance {
-  /** Тип кривой. @default 'smooth' */
-  curve: 'smooth' | 'straight';
-}
-
 export const areaSizes = ['s', 'm', 'l'] as const;
 export type AreaSize = (typeof areaSizes)[number];
 
@@ -20,10 +14,8 @@ export interface AreaCardOptions extends ChartCardBaseProps<AreaSize> {
   size?: AreaSize;
   /** Статичная подпись периода. По умолчанию показывается год из данных. */
   periodLabel?: string;
-  /** Благоприятное направление отклонения от плана или темпа. @default 'up' */
+  /** Благоприятное направление отклонения от плана или темпа. Без него оценка нейтральная. */
   better?: 'up' | 'down';
-  appearance?: Partial<AreaAppearance>;
-  motion?: boolean;
 }
 
 export interface PaceAreaCardProps extends AreaCardOptions {
