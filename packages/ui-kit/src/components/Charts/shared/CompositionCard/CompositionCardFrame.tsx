@@ -22,9 +22,7 @@ interface CompositionCardFrameProps {
   loadState?: ChartCardLoadState;
   period?: string;
   headerSelect?: ChartPeriodSelectProps;
-  cardRadius?: number;
   accent?: ChartCardAccent;
-  cardGlow?: number;
   ring?: boolean;
 }
 
@@ -41,9 +39,7 @@ export const CompositionCardFrame = forwardRef<
       loadState,
       period,
       headerSelect,
-      cardRadius,
       accent,
-      cardGlow,
       ring = false,
     },
     ref,
@@ -55,9 +51,7 @@ export const CompositionCardFrame = forwardRef<
         aria-labelledby={title ? titleId : undefined}
         className={className}
         $width={compositionWidths[size]}
-        $radius={cardRadius}
         $accent={accent}
-        $glow={cardGlow}
         $ring={ring}
         $hasPeriodSelect={headerSelect !== undefined}
       >

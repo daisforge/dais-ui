@@ -33,21 +33,18 @@ export const OpenButton = styled(Button)`
 
 interface PeriodPlanFrameProps {
   $accent?: ChartCardAccent;
-  $glow?: number;
   $hasAction: boolean;
 }
 
 export const Card = styled(ChartCardFrame).attrs<PeriodPlanFrameProps>(
-  ({ $glow, $hasAction }) => ({
+  ({ $hasAction }) => ({
     $cardAccent: 'var(--period-plan-accent)',
-    $glow: $glow ?? ($hasAction ? undefined : 0),
+    $glow: $hasAction ? undefined : 0,
     $glowSpace: 'oklch',
   }),
 )<{
   $size: PeriodPlanSize;
-  $radius?: number;
   $accent?: ChartCardAccent;
-  $glow?: number;
   $hasAction: boolean;
 }>`
   --period-plan-accent: ${({ $accent = 'blue' }) => chartCardAccents[$accent]};

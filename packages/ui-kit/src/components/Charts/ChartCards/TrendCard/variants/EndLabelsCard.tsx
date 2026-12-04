@@ -170,11 +170,9 @@ export function EndLabelsCard({
             series={series}
             valueDigits={valueDigits}
             height={lineCardChartHeight[size]}
-            appearance={{
-              ...appearance,
-              stroke: (appearance?.stroke ?? 2.5) * 0.85,
-              fill: 0,
-            }}
+            appearance={appearance}
+            lineWidth={2.5 * 0.85}
+            fill={0}
             motion={motion}
             currentIndex={currentIndex}
             valuePad={[0.08, 0.06]}

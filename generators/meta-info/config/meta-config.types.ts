@@ -140,7 +140,15 @@ export interface ComplexComponentConfig extends SimpleComponentConfig {
   };
 
   /** Подпапки-фичи. Объект задаёт потребительские примеры вместо stories. */
-  features?: (string | { dir: string; examples: ConsumerExampleConfig[] })[];
+  features?: (
+    | string
+    | {
+        dir: string;
+        /** Точный заголовок раздела корневой документации фичи. */
+        docsHeading?: string;
+        examples: ConsumerExampleConfig[];
+      }
+  )[];
 
   /** Подпапки, которые НЕ являются фичами — пропускаются */
   exclude?: string[];

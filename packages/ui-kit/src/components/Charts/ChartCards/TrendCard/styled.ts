@@ -23,9 +23,7 @@ export const Card = styled(ChartCardFrame).attrs({
   $cardAccent: 'var(--trend-accent)',
 })<{
   $size: TrendCardSize;
-  $radius?: number;
   $accent?: ChartCardAccent;
-  $glow?: number;
   $defaultAccent?: string;
   $solid?: boolean;
   $hasPeriodSelect?: boolean;

@@ -1,6 +1,5 @@
 import {
   chartCardAccentControl,
-  chartCardGlowControl,
   chartCardValueDigitsControl,
 } from '@df-storybook/utils/chartCardControls';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
@@ -52,11 +51,9 @@ type PlaygroundArgs = AreaAppearance & {
   variant: AreaPlanCardProps['variant'];
   size: AreaSize;
   accent?: AreaPlanCardProps['accent'];
-  cardGlow?: number;
   valueDigits?: number;
   better?: AreaPlanCardProps['better'];
   currentMonth: 'dataset' | number;
-  cardRadius: number;
   wholeDeviation: boolean;
   motion: boolean;
   showAction: boolean;
@@ -68,11 +65,7 @@ const defaultArgs: PlaygroundArgs = {
   variant: 'pace',
   size: 'm',
   currentMonth: 'dataset',
-  cardRadius: 20,
   curve: 'smooth',
-  stroke: 2,
-  fill: 0.5,
-  cardGlow: 0.35,
   wholeDeviation: true,
   motion: true,
   showAction: true,
@@ -85,11 +78,7 @@ function getCardProps({
   size,
   accent,
   currentMonth,
-  cardRadius,
   curve,
-  stroke,
-  fill,
-  cardGlow,
   valueDigits,
   better,
   wholeDeviation,
@@ -102,11 +91,9 @@ function getCardProps({
   const options = {
     size,
     accent,
-    cardRadius,
-    cardGlow,
     valueDigits,
     better: better ?? (scenario === 'budget' ? 'down' : undefined),
-    appearance: { curve, stroke, fill },
+    appearance: { curve },
     motion,
   };
   return variant === 'pace'
@@ -323,10 +310,6 @@ export const Playground: StoryObj<PlaygroundArgs> = {
         },
       },
     },
-    cardRadius: {
-      name: 'Скругление карточки, px',
-      control: { type: 'range', min: 8, max: 28, step: 1 },
-    },
     accent: chartCardAccentControl,
     curve: {
       name: 'Форма линии',
@@ -336,15 +319,6 @@ export const Playground: StoryObj<PlaygroundArgs> = {
         labels: { smooth: 'Плавная', straight: 'Прямая' },
       },
     },
-    stroke: {
-      name: 'Толщина линии, px',
-      control: { type: 'range', min: 1, max: 5, step: 1 },
-    },
-    fill: {
-      name: 'Непрозрачность области',
-      control: { type: 'range', min: 0, max: 1, step: 0.05 },
-    },
-    cardGlow: chartCardGlowControl,
     valueDigits: chartCardValueDigitsControl,
     better: {
       name: 'Благоприятное направление',

@@ -77,12 +77,12 @@ export function TrendPairCard({
             series={series}
             height={pairCardChartHeight[size]}
             appearance={{
-              ...appearance,
-              stroke: appearance?.stroke ?? 2,
               curve: appearance?.curve ?? 'straight',
-              fill: 0,
+              pointGlow: appearance?.pointGlow,
               ticks: 'skip',
             }}
+            lineWidth={2}
+            fill={0}
             motion={motion}
             tickEvery={rows.length > 5 ? Math.ceil(rows.length / 5) : undefined}
             selectedIndex={selectedIndex}

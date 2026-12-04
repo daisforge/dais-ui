@@ -1,6 +1,5 @@
 import {
   chartCardAccentControl,
-  chartCardGlowControl,
   chartCardValueDigitsControl,
 } from '@df-storybook/utils/chartCardControls';
 import type { ArgTypes } from '@storybook/react';
@@ -118,13 +117,7 @@ export const compositionArgTypes = {
     control: { type: 'range', min: 2, max: 6, step: 1 },
     description: 'Предел числа категорий вместе с «Прочим».',
   },
-  cardRadius: {
-    name: 'Скругление карточки',
-    control: { type: 'number', min: 0 },
-    description: 'Скругление карточки в пикселях.',
-  },
   accent: chartCardAccentControl,
-  cardGlow: chartCardGlowControl,
 } satisfies Partial<ArgTypes>;
 
 export function useCompositionPeriod(

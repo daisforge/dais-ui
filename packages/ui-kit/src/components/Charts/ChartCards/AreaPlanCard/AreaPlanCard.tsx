@@ -27,7 +27,6 @@ import {
   type AreaCardOptions,
   type AreaPlanCardInputProps,
   type AreaSize,
-  defaultAreaAppearance,
   type GapAreaCardProps,
   type PaceAreaCardProps,
 } from './types';
@@ -89,10 +88,7 @@ function AreaCard<Period extends AreaPeriod>({
     compactStatus = status,
     tone,
   } = readout(selected);
-  const { curve, stroke, fill } = {
-    ...defaultAreaAppearance,
-    ...appearance,
-  };
+  const { curve } = { curve: 'smooth', ...appearance };
   return (
     <div className="av-card-body">
       {plot ? (
@@ -135,8 +131,6 @@ function AreaCard<Period extends AreaPeriod>({
             grid={size === 'l'}
             motion={motion}
             curve={curve === 'smooth' ? 'monotone' : 'linear'}
-            strokeWidth={stroke}
-            opacity={fill}
             currentIndex={currentIndex}
             selectedIndex={selectedIndex}
             selectMissingPeriods
@@ -288,9 +282,7 @@ export const AreaPlanCard = forwardRef<HTMLElement, AreaPlanCardInputProps>(
     const {
       size = 's',
       className,
-      cardRadius,
       accent,
-      cardGlow,
       headerSelect,
       periodLabel,
       data,
@@ -333,9 +325,7 @@ export const AreaPlanCard = forwardRef<HTMLElement, AreaPlanCardInputProps>(
         className={className}
         aria-label={title}
         data-slot={size}
-        $radius={cardRadius}
         $accent={accent}
-        $glow={cardGlow}
         $hasPeriodSelect={headerSelect !== undefined}
       >
         <header className="av-card-head">

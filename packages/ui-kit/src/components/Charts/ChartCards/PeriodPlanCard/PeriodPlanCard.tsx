@@ -139,9 +139,7 @@ export const PeriodPlanCard = forwardRef<HTMLElement, PeriodPlanCardInputProps>(
       size = 's',
       className,
       action,
-      cardRadius,
       accent,
-      cardGlow,
       data,
       headerSelect,
       periodLabel,
@@ -153,9 +151,7 @@ export const PeriodPlanCard = forwardRef<HTMLElement, PeriodPlanCardInputProps>(
         ref={ref}
         className={className}
         $size={size}
-        $radius={cardRadius}
         $accent={accent}
-        $glow={cardGlow}
         $hasAction={Boolean(action)}
         aria-label={title}
       >
@@ -216,8 +212,6 @@ function ReadyPeriodPlanCard({
   valueDigits,
   appearance: {
     bandFill = initialPeriodPlanAppearance.bandFill,
-    radius = initialPeriodPlanAppearance.radius,
-    muted = initialPeriodPlanAppearance.muted,
     labels = initialPeriodPlanAppearance.labels,
   } = {},
   tooltip,
@@ -373,12 +367,12 @@ function ReadyPeriodPlanCard({
           value: targetPerPeriod,
           label: compact ? undefined : 'План',
         }}
-        barRadius={radius}
+        barRadius={8}
         barWidth={`${bandFill}%`}
         minPointSize={4}
         mutedColor={dataGray}
         selectedGlow={0.35}
-        mutedOpacity={muted}
+        mutedOpacity={0.28}
         showValueLabels={labels}
         showGrid={false}
         showYAxis={false}

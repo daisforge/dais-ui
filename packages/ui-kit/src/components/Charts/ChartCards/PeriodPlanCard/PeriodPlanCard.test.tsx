@@ -35,6 +35,37 @@ const getAccent = () =>
     .replace(/\s/g, '');
 
 describe('PeriodPlanCard', () => {
+  it('сохраняет скругление и непрозрачность столбцов при передаче прежних настроек', () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn();
+
+        disconnect = vi.fn();
+      },
+    );
+
+    const bounds = vi
+      .spyOn(Element.prototype, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(0, 0, 510, 240));
+
+    try {
+      const { container, rerender } = render(<PeriodPlanCard data={data} />);
+      const unselectedBar = () =>
+        container.querySelector('g[opacity="0.28"] .recharts-rectangle');
+      const roundedPath = unselectedBar()?.getAttribute('d');
+      expect(roundedPath).toBeTruthy();
+
+      const appearance = { bandFill: 64, radius: 0, muted: 0.8 };
+      rerender(<PeriodPlanCard data={data} appearance={appearance} />);
+
+      expect(unselectedBar()?.getAttribute('d')).toBe(roundedPath);
+    } finally {
+      bounds.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('показывает нейтральный цвет, когда отклонение округляется до нуля', () => {
     const report = {
       ...data,

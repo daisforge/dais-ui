@@ -35,9 +35,7 @@ function getPlaygroundProps({
   valueDigits,
   maxParts,
   pinFirst,
-  cardRadius,
   accent,
-  cardGlow,
 }: StoryArgs) {
   const initialSelection: TreemapCardProps['initialSelection'] = pinFirst
     ? 'first'
@@ -50,9 +48,7 @@ function getPlaygroundProps({
       valueDigits,
       maxParts,
       initialSelection,
-      cardRadius,
       accent,
-      cardGlow,
     },
   };
 }
@@ -90,9 +86,7 @@ const playgroundArgTypes = {
   shareDigits: compositionArgTypes.shareDigits,
   valueDigits: compositionArgTypes.valueDigits,
   maxParts: compositionArgTypes.maxParts,
-  cardRadius: compositionArgTypes.cardRadius,
   accent: compositionArgTypes.accent,
-  cardGlow: compositionArgTypes.cardGlow,
   pinFirst: {
     name: 'Закрепить первую категорию',
     description: 'Показывает initialSelection="first" при первом рендере.',
@@ -109,8 +103,6 @@ export const Playground: Story = {
     pinFirst: false,
     shareDigits: 0,
     maxParts: 5,
-    cardRadius: 20,
-    cardGlow: 0.35,
   },
   argTypes: playgroundArgTypes,
   parameters: {

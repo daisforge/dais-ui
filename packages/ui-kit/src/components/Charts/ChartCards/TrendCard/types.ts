@@ -14,10 +14,6 @@ export type TrendCardSize = (typeof trendCardSizes)[number];
 export interface TrendCardAppearance {
   /** Тип кривой. По умолчанию straight у pair и smooth у остальных вариантов. */
   curve?: 'straight' | 'smooth';
-  /** Толщина линии в px. По умолчанию 2 у pair и 2.5 у остальных вариантов. */
-  stroke?: number;
-  /** Непрозрачность заливки под линией от 0 до 1. По умолчанию 0.1. */
-  fill?: number;
   /** Интенсивность свечения выбранной точки от 0 до 1. По умолчанию 0.5. */
   pointGlow?: number;
   /** Как разрежать подписи месяцев. По умолчанию quarters. */

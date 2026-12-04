@@ -27,9 +27,7 @@ export const Card = styled(ChartCardFrame).attrs<{ $ring: boolean }>(
   }),
 )<{
   $width: number;
-  $radius?: number;
   $accent?: ChartCardAccent;
-  $glow?: number;
   $ring: boolean;
   $hasPeriodSelect: boolean;
 }>`

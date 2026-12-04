@@ -9,7 +9,6 @@ import styled from 'styled-components';
 import { cardGlowPercent } from './cardGlow';
 
 export const ChartCardFrame = styled.article<{
-  $radius?: number;
   $cardAccent?: string;
   $glow?: number;
   $solid?: boolean;
@@ -19,7 +18,7 @@ export const ChartCardFrame = styled.article<{
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  border-radius: ${({ $radius }) => ($radius == null ? br.l : `${$radius}px`)};
+  border-radius: ${br.l};
   background-color: ${({ $solid }) =>
     $solid ? surfaceSolidCard : surfaceTransparentCard};
   background-image: ${({ $solid }) =>

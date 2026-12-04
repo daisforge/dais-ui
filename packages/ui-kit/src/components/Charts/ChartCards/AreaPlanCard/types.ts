@@ -6,17 +6,11 @@ import type {
 
 import type { GapAreaData, PaceAreaData } from './model/plan';
 
+/** Оформление линии графика. */
 export interface AreaAppearance {
+  /** Тип кривой. @default 'smooth' */
   curve: 'smooth' | 'straight';
-  stroke: number;
-  fill: number;
 }
-
-export const defaultAreaAppearance: AreaAppearance = {
-  curve: 'smooth',
-  stroke: 2,
-  fill: 0.5,
-};
 
 export const areaSizes = ['s', 'm', 'l'] as const;
 export type AreaSize = (typeof areaSizes)[number];

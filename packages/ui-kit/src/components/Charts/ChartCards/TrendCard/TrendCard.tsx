@@ -26,9 +26,7 @@ export const TrendCard: NamedExoticComponent<
   const {
     size = 's',
     variant = 'pair',
-    cardRadius,
     accent,
-    cardGlow,
     className,
     headerSelect,
     periodLabel,
@@ -102,9 +100,7 @@ export const TrendCard: NamedExoticComponent<
       className={className}
       aria-label={data?.title}
       $size={size}
-      $radius={cardRadius}
       $accent={accent}
-      $glow={cardGlow}
       $defaultAccent={defaultAccent}
       $solid={variant !== 'pair'}
       $hasPeriodSelect={headerSelect !== undefined}

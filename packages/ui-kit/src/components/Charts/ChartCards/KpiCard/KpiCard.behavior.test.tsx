@@ -10,6 +10,24 @@ const series = [
   { label: 'Пн', value: 20 },
 ];
 
+it.each(['xs', 's'] as const)(
+  'сохраняет заливку под линией в размере %s при передаче прежней настройки',
+  (size) => {
+    const props = { title: 'Продажи', value: 20, series, size };
+    const { container, rerender } = render(<KpiCard {...props} />);
+    const fillOpacity = () =>
+      container
+        .querySelector('linearGradient stop[offset="0"]')
+        ?.getAttribute('stop-opacity');
+    expect(Number(fillOpacity())).toBeCloseTo(0.21);
+
+    const legacyProps = { fill: 0.65 };
+    rerender(<KpiCard {...props} {...legacyProps} />);
+
+    expect(Number(fillOpacity())).toBeCloseTo(0.21);
+  },
+);
+
 it('рисует точку и пунктир на последней позиции при повторяющейся подписи', () => {
   const { container } = render(
     <KpiCard title="Продажи" value={20} series={series} />,

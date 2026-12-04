@@ -106,12 +106,13 @@ export function resolveComplexComponent(config, storiesBase) {
 
   for (const feature of features) {
     const featureName = typeof feature === 'string' ? feature : feature.dir;
-    const examples = typeof feature === 'string' ? undefined : feature.examples;
+    const { examples, docsHeading } =
+      typeof feature === 'string' ? {} : feature;
     if (exclude.includes(featureName)) continue;
 
     const featureDir = join(dir, featureName);
     if (!existsSync(featureDir) || !statSync(featureDir).isDirectory()) {
-      if (examples?.length) {
+      if (examples?.length || docsHeading) {
         throw new Error(`Папка фичи не найдена: ${featureDir}`);
       }
       continue;
@@ -122,6 +123,7 @@ export function resolveComplexComponent(config, storiesBase) {
       name: featureName.replace(`${name}.`, ''),
       dir: featureDir,
       examples,
+      docsHeading,
       docsMdx: featureFiles
         .filter((f) => f.endsWith('.mdx') && !f.toLowerCase().includes('api'))
         .map((f) => join(featureDir, f)),

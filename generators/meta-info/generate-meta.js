@@ -42,6 +42,7 @@ import {
   parseMdx,
   parseTableContractBackendMdx,
   extractCategoryFromMdx,
+  extractMarkdownSection,
   extractTitleFromMdx,
 } from './parsers/parseMdx.js';
 import { parseStories } from './parsers/parseStories.js';
@@ -170,7 +171,9 @@ for (let idx = 0; idx < total; idx++) {
     if (
       entry.examples?.length ||
       entry.extraExamples?.length ||
-      entry.features?.some((feature) => feature.examples?.length)
+      entry.features?.some(
+        (feature) => feature.examples?.length || feature.docsHeading,
+      )
     ) {
       throw err;
     }
@@ -497,6 +500,10 @@ function processComplexComponent(resolved, entry) {
     }
   }
 
+  result.storybookUrl = buildStorybookUrl(
+    storybookTitle || storybookTitleFallback,
+  );
+
   // Features — подпапки, каждая как мини-компонент
   for (const feature of resolved.features) {
     let featureTitle = null;
@@ -508,10 +515,22 @@ function processComplexComponent(resolved, entry) {
       stories: [],
     };
 
-    for (const mdxPath of feature.docsMdx) {
-      if (!featureTitle) featureTitle = extractTitleFromMdx(mdxPath);
-      const markdown = parseMdx(mdxPath, typesMap, argTypesMapping);
-      featureResult.docs += (featureResult.docs ? '\n\n' : '') + markdown;
+    if (feature.docsHeading) {
+      featureResult.docs = extractMarkdownSection(
+        result.docs,
+        feature.docsHeading,
+      );
+      if (!featureResult.docs) {
+        throw new Error(
+          `Раздел фичи ${feature.name} не найден: ${feature.docsHeading}`,
+        );
+      }
+    } else {
+      for (const mdxPath of feature.docsMdx) {
+        if (!featureTitle) featureTitle = extractTitleFromMdx(mdxPath);
+        const markdown = parseMdx(mdxPath, typesMap, argTypesMapping);
+        featureResult.docs += (featureResult.docs ? '\n\n' : '') + markdown;
+      }
     }
 
     for (const mdxPath of feature.apiMdx) {
@@ -543,15 +562,12 @@ function processComplexComponent(resolved, entry) {
       );
     }
 
-    featureResult.storybookUrl = buildStorybookUrl(
-      featureTitle || featureTitleFallback
-    );
+    featureResult.storybookUrl = feature.docsHeading
+      ? result.storybookUrl
+      : buildStorybookUrl(featureTitle || featureTitleFallback);
     result.features[feature.name] = featureResult;
   }
 
-  result.storybookUrl = buildStorybookUrl(
-    storybookTitle || storybookTitleFallback
-  );
   return result;
 
   function pickBestTitle(title, componentName) {

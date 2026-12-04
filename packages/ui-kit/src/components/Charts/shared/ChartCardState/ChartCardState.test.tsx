@@ -26,6 +26,7 @@ import {
   type TrendCardInputProps,
   type TrendForecastData,
 } from '@ui-kit/components/Charts/ChartCards/TrendCard';
+import { br } from '@ui-kit/constants';
 import {
   cloneElement,
   type ComponentRef,
@@ -39,7 +40,6 @@ import type { ChartCardLoadState } from '../../model/cardLoadState';
 type PendingProps = {
   loadState: 'loading' | 'error';
   onRetry?: () => void;
-  cardGlow?: number;
 };
 
 const title = 'Выручка';
@@ -58,13 +58,12 @@ const cases = [
     width: 510,
     height: 510,
     pending: (props: PendingProps) => (
-      <TrendCard {...props} variant="pair" size="l" cardRadius={12} />
+      <TrendCard {...props} variant="pair" size="l" />
     ),
     ready: (
       <TrendCard
         variant="pair"
         size="l"
-        cardRadius={12}
         data={{
           title,
           unit: '₽',
@@ -79,13 +78,12 @@ const cases = [
     width: 510,
     height: 250,
     pending: (props: PendingProps) => (
-      <AreaPlanCard {...props} variant="gap" size="m" cardRadius={12} />
+      <AreaPlanCard {...props} variant="gap" size="m" />
     ),
     ready: (
       <AreaPlanCard
         variant="gap"
         size="m"
-        cardRadius={12}
         data={{ title, unit: '₽', year: 2026, currentMonth: 1, periods: [] }}
       />
     ),
@@ -94,54 +92,38 @@ const cases = [
     name: 'PeriodPlanCard',
     width: 510,
     height: 510,
-    pending: (props: PendingProps) => (
-      <PeriodPlanCard {...props} size="l" cardRadius={12} />
-    ),
-    ready: <PeriodPlanCard data={periodData} size="l" cardRadius={12} />,
+    pending: (props: PendingProps) => <PeriodPlanCard {...props} size="l" />,
+    ready: <PeriodPlanCard data={periodData} size="l" />,
   },
   {
     name: 'DonutCard',
     width: 250,
     height: 250,
-    pending: (props: PendingProps) => (
-      <DonutCard {...props} size="s" cardRadius={12} />
-    ),
-    ready: <DonutCard data={compositionData} size="s" cardRadius={12} />,
+    pending: (props: PendingProps) => <DonutCard {...props} size="s" />,
+    ready: <DonutCard data={compositionData} size="s" />,
   },
   {
     name: 'ShareBarsCard',
     width: 510,
     height: 250,
-    pending: (props: PendingProps) => (
-      <ShareBarsCard {...props} size="m" cardRadius={12} />
-    ),
-    ready: <ShareBarsCard data={compositionData} size="m" cardRadius={12} />,
+    pending: (props: PendingProps) => <ShareBarsCard {...props} size="m" />,
+    ready: <ShareBarsCard data={compositionData} size="m" />,
   },
   {
     name: 'TreemapCard',
     width: 510,
     height: 250,
-    pending: (props: PendingProps) => (
-      <TreemapCard {...props} cardRadius={12} />
-    ),
-    ready: <TreemapCard data={compositionData} cardRadius={12} />,
+    pending: (props: PendingProps) => <TreemapCard {...props} />,
+    ready: <TreemapCard data={compositionData} />,
   },
   {
     name: 'KpiCard XS',
     width: 220,
     height: 120,
     pending: (props: PendingProps) => (
-      <KpiCard {...props} size="xs" width={220} cardRadius={12} />
+      <KpiCard {...props} size="xs" width={220} />
     ),
-    ready: (
-      <KpiCard
-        title={title}
-        value={null}
-        size="xs"
-        width={220}
-        cardRadius={12}
-      />
-    ),
+    ready: <KpiCard title={title} value={null} size="xs" width={220} />,
   },
 ];
 
@@ -149,31 +131,26 @@ function expectFrame(width: number, height: number) {
   const styles = getComputedStyle(screen.getByRole('article'));
   expect(styles.width).toBe(`${width}px`);
   expect(styles.height).toBe(`${height}px`);
-  expect(styles.borderRadius).toBe('12px');
+  expect(styles.borderRadius.replace(/\s/g, '')).toBe(br.l.replace(/\s/g, ''));
 }
 
 describe('Состояния аналитических карточек', () => {
   it.each(cases)(
-    '$name регулирует интенсивность фона во всех состояниях',
+    '$name сохраняет штатное свечение при смене состояния',
     ({ name, pending, ready }) => {
+      const expectedGlow =
+        name === 'KpiCard XS' || name === 'PeriodPlanCard' ? '0%' : '9%';
       const glow = () =>
         getComputedStyle(screen.getByRole('article')).getPropertyValue(
           '--chart-card-glow',
         );
+
       const { rerender } = render(ready);
-      expect(glow()).toBe(
-        name === 'KpiCard XS' || name === 'PeriodPlanCard' ? '0%' : '9%',
-      );
-
-      rerender(cloneElement(ready, { cardGlow: 1 }));
-      expect(glow()).toBe('26%');
-      rerender(cloneElement(ready, { cardGlow: 0 }));
-      expect(glow()).toBe('0%');
-
-      rerender(pending({ loadState: 'loading', cardGlow: 0 }));
-      expect(glow()).toBe('0%');
-      rerender(pending({ loadState: 'error', cardGlow: 0.5 }));
-      expect(glow()).toBe('13%');
+      expect(glow()).toBe(expectedGlow);
+      rerender(pending({ loadState: 'loading' }));
+      expect(glow()).toBe(expectedGlow);
+      rerender(pending({ loadState: 'error' }));
+      expect(glow()).toBe(expectedGlow);
     },
   );
 

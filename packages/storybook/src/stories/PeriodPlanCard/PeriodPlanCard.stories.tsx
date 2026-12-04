@@ -1,6 +1,5 @@
 import {
   chartCardAccentControl,
-  chartCardGlowControl,
   chartCardValueDigitsControl,
 } from '@df-storybook/utils/chartCardControls';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
@@ -51,9 +50,7 @@ function PeriodPlanExample({
   title,
   selection: controlledSelection,
   onSelectionChange,
-  cardRadius,
   accent,
-  cardGlow,
   valueDigits,
   appearance,
   tooltip,
@@ -61,12 +58,7 @@ function PeriodPlanExample({
   showRangeSelect = true,
 }: Pick<
   PeriodPlanCardProps,
-  | 'cardRadius'
-  | 'accent'
-  | 'cardGlow'
-  | 'valueDigits'
-  | 'appearance'
-  | 'tooltip'
+  'accent' | 'valueDigits' | 'appearance' | 'tooltip'
 > & {
   scenario?: Scenario;
   size?: PeriodPlanSize;
@@ -92,9 +84,7 @@ function PeriodPlanExample({
       data={data}
       periodLabel={range.label}
       size={size}
-      cardRadius={cardRadius}
       accent={accent}
-      cardGlow={cardGlow}
       valueDigits={valueDigits}
       appearance={appearance}
       tooltip={tooltip}
@@ -181,7 +171,6 @@ type PeriodArg = `period-${string}`;
 type PlaygroundArgs = typeof initialPeriodPlanAppearance & {
   rangeValue: string;
   size: PeriodPlanSize;
-  cardRadius: number;
   showAction: boolean;
   showRangeSelect: boolean;
   showDataTooltip: boolean;
@@ -224,8 +213,6 @@ const defaultArgs: PlaygroundArgs = {
   rangeValue: rangesByScenario.sales[0].value,
   size: 'm',
   ...defaultPeriods,
-  cardRadius: 20,
-  cardGlow: 0.35,
   showAction: true,
   showRangeSelect: true,
   showDataTooltip: true,
@@ -240,8 +227,8 @@ function getScenario(rangeValue: string): Scenario {
     : 'sales';
 }
 
-function getAppearance({ bandFill, radius, muted, labels }: PlaygroundArgs) {
-  return { bandFill, radius, muted, labels };
+function getAppearance({ bandFill, labels }: PlaygroundArgs) {
+  return { bandFill, labels };
 }
 
 function getTooltip({
@@ -268,15 +255,7 @@ function exampleSource(
     includePreamble?: boolean;
   } = {},
 ) {
-  const {
-    rangeValue,
-    cardRadius,
-    accent,
-    cardGlow,
-    valueDigits,
-    showAction,
-    showRangeSelect,
-  } = args;
+  const { rangeValue, accent, valueDigits, showAction, showRangeSelect } = args;
   const scenario = getScenario(rangeValue);
   const availableRanges = rangesByScenario[scenario];
   const range =
@@ -291,18 +270,12 @@ function exampleSource(
   );
   const isGallery = sizes.length > 1;
   const props = `data={data}
-      periodLabel={range.label}
-      cardRadius={${cardRadius}}${
-    accent
-      ? `
+      periodLabel={range.label}${
+        accent
+          ? `
       accent=${JSON.stringify(accent)}`
-      : ''
-  }${
-    cardGlow === undefined
-      ? ''
-      : `
-      cardGlow={${cardGlow}}`
-  }${
+          : ''
+      }${
     valueDigits === undefined
       ? ''
       : `
@@ -414,24 +387,11 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     ...periodControls,
     showAction: { name: 'Кнопка действия', control: 'boolean' },
     showRangeSelect: { name: 'Переключатель диапазона', control: 'boolean' },
-    cardRadius: {
-      name: 'Скругление карточки, px',
-      control: { type: 'range', min: 8, max: 28, step: 1 },
-    },
     accent: chartCardAccentControl,
-    cardGlow: chartCardGlowControl,
     valueDigits: chartCardValueDigitsControl,
     bandFill: {
       name: 'Ширина столбцов, %',
       control: { type: 'range', min: 30, max: 90, step: 2 },
-    },
-    radius: {
-      name: 'Скругление столбцов, px',
-      control: { type: 'range', min: 0, max: 12, step: 4 },
-    },
-    muted: {
-      name: 'Непрозрачность остальных столбцов',
-      control: { type: 'range', min: 0.1, max: 0.6, step: 0.02 },
     },
     labels: { name: 'Значения над столбцами', control: 'boolean' },
     showDataTooltip: { name: 'Подсказки над столбцами', control: 'boolean' },
@@ -450,9 +410,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     const [args, updateArgs] = useArgs<PlaygroundArgs>();
     const {
       rangeValue,
-      cardRadius,
       accent,
-      cardGlow,
       valueDigits,
       size,
       showAction,
@@ -471,9 +429,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
               periodId ?? defaultPeriods[periodArg(nextRange)],
           })
         }
-        cardRadius={cardRadius}
         accent={accent}
-        cardGlow={cardGlow}
         valueDigits={valueDigits}
         appearance={getAppearance(args)}
         tooltip={getTooltip(args)}

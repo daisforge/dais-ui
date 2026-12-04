@@ -1,7 +1,6 @@
 import {
   chartCardAccentControl,
   chartCardControlNames,
-  chartCardGlowControl,
   chartCardValueDigitsControl,
 } from '@df-storybook/utils/chartCardControls';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
@@ -46,12 +45,9 @@ const variantLabels: Record<KpiKind, string> = {
 type KpiStoryArgs = Pick<
   KpiCardProps,
   | 'size'
-  | 'cardRadius'
   | 'chartGlow'
-  | 'cardGlow'
   | 'buttonGlow'
   | 'pointGlow'
-  | 'fill'
   | 'sparkShape'
   | 'motion'
   | 'accent'
@@ -171,13 +167,8 @@ const meta: Meta<KpiStoryArgs & KpiCardProps> = {
       name: 'Ширина, px',
       control: { type: 'range', min: 220, max: 400, step: 10 },
     },
-    cardRadius: {
-      name: 'Скругление, px',
-      control: { type: 'range', min: 0, max: 32, step: 1 },
-    },
     accent: chartCardAccentControl,
     toneColor: { name: 'Акцент по результату', control: 'boolean' },
-    cardGlow: chartCardGlowControl,
     chartGlow: {
       name: 'Свечение графика',
       control: { type: 'range', min: 0, max: 1, step: 0.05 },
@@ -188,10 +179,6 @@ const meta: Meta<KpiStoryArgs & KpiCardProps> = {
     },
     pointGlow: {
       name: 'Свечение точки в S',
-      control: { type: 'range', min: 0, max: 1, step: 0.05 },
-    },
-    fill: {
-      name: 'Заливка под линией',
       control: { type: 'range', min: 0, max: 1, step: 0.05 },
     },
     motion: { name: 'Анимация', control: 'boolean' },
@@ -214,13 +201,10 @@ function getCardProps(
   const demo = getKpiDemos(variant, period)[args.dataset];
   const {
     size,
-    cardRadius,
     width,
     chartGlow,
-    cardGlow,
     buttonGlow,
     pointGlow,
-    fill,
     sparkShape,
     accent,
     toneColor,
@@ -231,10 +215,8 @@ function getCardProps(
     size,
     value: args.showValue ? args.valueOverride ?? demo.value : null,
     valueDigits: args.valueDigits ?? demo.valueDigits,
-    cardRadius,
     width,
     chartGlow,
-    cardGlow,
     buttonGlow,
     accent: accent ?? demo.accent,
     toneColor: toneColor ?? demo.toneColor,
@@ -252,7 +234,6 @@ function getCardProps(
       return {
         ...props,
         sparkShape,
-        fill,
         pointGlow,
       };
     case 'progress':
@@ -431,7 +412,6 @@ const selectionControls = {
   numberLayout: forVariant('numberLayout', 'number'),
   comparisonLayout: forVariant('comparisonLayout', 'delta'),
   sparkShape: forVariant('sparkShape', 'spark'),
-  fill: forVariant('fill', 'spark'),
   pointGlow: forVariant('pointGlow', 'spark'),
   better: forVariant('better', 'delta'),
   plan: forVariant('plan', 'progress'),
@@ -442,11 +422,9 @@ const selectionControls = {
 const sourceOptions = storySourceDoc({ type: 'dynamic' }, 'lastLevel');
 const visualArgs = [
   'width',
-  'cardRadius',
   'accent',
   'toneColor',
   'chartGlow',
-  'cardGlow',
   'buttonGlow',
   'motion',
 ];
@@ -454,7 +432,6 @@ const layoutArgs = [
   'numberLayout',
   'comparisonLayout',
   'sparkShape',
-  'fill',
   'pointGlow',
 ];
 const actionArgs = ['openDetails', 'showPeriodSelect'];
@@ -522,7 +499,7 @@ export const Delta: Story = {
 
 export const Spark: Story = {
   name: 'Показатель с мини-графиком',
-  ...variantStory('spark', ['sparkShape', 'fill', 'pointGlow']),
+  ...variantStory('spark', ['sparkShape', 'pointGlow']),
 };
 
 export const Progress: Story = {
@@ -532,7 +509,6 @@ export const Progress: Story = {
 
 export const Playground: Story = {
   name: 'Песочница',
-  args: { cardGlow: 0.35 },
   ...cardStory([
     'variant',
     'dataset',

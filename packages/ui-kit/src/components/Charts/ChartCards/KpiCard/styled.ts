@@ -24,7 +24,6 @@ export const Card = styled(ChartCardFrame).attrs<{ $color: string }>(
   $compact: boolean;
   $hasPeriodSelect: boolean;
   $width: number;
-  $radius?: number;
   $color: string;
 }>`
   ${chartPointerFocus}

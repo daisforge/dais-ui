@@ -47,9 +47,7 @@ function getPlaygroundProps({
   shareDigits,
   valueDigits,
   maxParts,
-  cardRadius,
   accent,
-  cardGlow,
 }: StoryArgs) {
   const initialSelection: ShareBarsCardProps['initialSelection'] = pinFirst
     ? 'first'
@@ -62,9 +60,7 @@ function getPlaygroundProps({
       shareDigits,
       valueDigits,
       maxParts,
-      cardRadius,
       accent,
-      cardGlow,
       initialSelection,
     },
   };
@@ -160,8 +156,6 @@ export const Playground: Story = {
     size: 's',
     shareDigits: 0,
     maxParts: 5,
-    cardRadius: 20,
-    cardGlow: 0.35,
   },
   argTypes: playgroundArgTypes,
   parameters: {

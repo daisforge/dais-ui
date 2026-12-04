@@ -55,6 +55,24 @@ const getAccent = () =>
     .getPropertyValue('--trend-accent')
     .replace(/\s/g, '');
 
+function mockChartBounds() {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe = vi.fn();
+
+      disconnect = vi.fn();
+    },
+  );
+  const bounds = vi
+    .spyOn(Element.prototype, 'getBoundingClientRect')
+    .mockReturnValue(new DOMRect(0, 0, 640, 240));
+  onTestFinished(() => {
+    bounds.mockRestore();
+    vi.unstubAllGlobals();
+  });
+}
+
 describe('TrendCard', () => {
   it('оценивает рост расходов как неблагоприятный и озвучивает значение месяца', () => {
     const data = {
@@ -81,6 +99,75 @@ describe('TrendCard', () => {
       /Февраль, 120\sмлн ₽, \+20\sмлн ₽ к январю/u,
     );
   });
+
+  const calendarWithValues = {
+    ...calendar,
+    months: [
+      { month: 1, value: 10 },
+      { month: 2, value: 12 },
+    ],
+  };
+
+  it.each<{ props: TrendCardProps; width: number; filled: boolean }>([
+    { props: { variant: 'pair', data: pair }, width: 2, filled: false },
+    {
+      props: {
+        variant: 'ends',
+        data: {
+          ...calendar,
+          periods: ['янв', 'фев'],
+          series: [{ id: 'report', label: 'Отчёт', values: [40, 50] }],
+        },
+      },
+      width: 2.125,
+      filled: false,
+    },
+    {
+      props: {
+        variant: 'forecast',
+        data: {
+          ...forecast,
+          periods: [{ month: 7, actual: 89 }, ...forecast.periods],
+        },
+      },
+      width: 2.5,
+      filled: true,
+    },
+    {
+      props: { variant: 'change', data: calendarWithValues },
+      width: 2.5,
+      filled: true,
+    },
+    {
+      props: { variant: 'scale', data: calendarWithValues },
+      width: 2.5,
+      filled: true,
+    },
+  ])(
+    'в $props.variant использует стандартное оформление даже при передаче удалённых пропсов',
+    ({ props, width, filled }) => {
+      mockChartBounds();
+      const { rerender } = render(<TrendCard {...props} motion={false} />);
+      const card = screen.getByRole('article');
+      const radius = getComputedStyle(card).borderRadius;
+      const removedProps = {
+        cardRadius: 0,
+        cardGlow: 0,
+        appearance: { pointGlow: 0, stroke: 5, fill: 0 },
+      };
+
+      rerender(<TrendCard {...props} {...removedProps} motion={false} />);
+
+      expect(getComputedStyle(card).borderRadius).toBe(radius);
+      expect(getComputedStyle(card).getPropertyValue('--chart-card-glow')).toBe(
+        '9%',
+      );
+      expect(
+        card.querySelector(`.recharts-line-curve[stroke-width="${width}"]`),
+      ).not.toBeNull();
+      expect(Boolean(card.querySelector('.recharts-area-area'))).toBe(filled);
+    },
+  );
 
   it('требует режима provided для готового прогноза', () => {
     type ForecastWithValue = {
@@ -392,21 +479,7 @@ describe('TrendCard', () => {
   });
 
   it('в ends сохраняет заданную точность в подписи линии', () => {
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe = vi.fn();
-
-        disconnect = vi.fn();
-      },
-    );
-    const bounds = vi
-      .spyOn(Element.prototype, 'getBoundingClientRect')
-      .mockReturnValue(new DOMRect(0, 0, 640, 240));
-    onTestFinished(() => {
-      bounds.mockRestore();
-      vi.unstubAllGlobals();
-    });
+    mockChartBounds();
 
     render(
       <TrendCard

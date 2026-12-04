@@ -19,10 +19,6 @@ export interface ChartCardBaseProps<
   periodLabel?: string;
   /** Цвет кнопки действия и фонового свечения. По умолчанию зависит от карточки. */
   accent?: ChartCardAccent;
-  /** Интенсивность фонового свечения от 0 до 1. @default 0.35 */
-  cardGlow?: number;
-  /** Скругление карточки в пикселях. @default 20 */
-  cardRadius?: number;
   /** Точное число знаков после запятой у значений и абсолютного отклонения, от 0 до 20. Точность по умолчанию зависит от карточки. */
   valueDigits?: number;
 }

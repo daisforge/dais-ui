@@ -52,8 +52,6 @@ export interface KpiCardProps extends ChartCardBaseProps<KpiSize> {
   note?: string;
   /** Цвет карточки из палитры данных SDDS. @default 'blue' */
   accent?: KpiAccent;
-  /** Интенсивность фонового свечения от 0 до 1. По умолчанию 0.35 со значением, 0 при загрузке, ошибке и отсутствии значения. */
-  cardGlow?: number;
   /** Выбирать цвет акцента по оценке результата. @default false */
   toneColor?: boolean;
   /** Интенсивность свечения графика от 0 до 1. @default 0.35 */
@@ -62,8 +60,6 @@ export interface KpiCardProps extends ChartCardBaseProps<KpiSize> {
   buttonGlow?: number;
   /** Свечение последней точки графика S от 0 до 1. @default 0.15 */
   pointGlow?: number;
-  /** Непрозрачность заливки под линией от 0 до 1. @default 0.15 */
-  fill?: number;
   /** Ширина карточки в пикселях. @default 250 */
   width?: number;
   /** Анимировать число и график при появлении. @default false */

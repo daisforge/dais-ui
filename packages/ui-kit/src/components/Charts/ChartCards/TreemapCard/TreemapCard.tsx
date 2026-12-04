@@ -52,15 +52,7 @@ const tileGap = 3;
 export const TreemapCard: NamedExoticComponent<
   TreemapCardInputProps & RefAttributes<HTMLElement>
 > = forwardRef<HTMLElement, TreemapCardInputProps>((props, ref) => {
-  const {
-    className,
-    data,
-    headerSelect,
-    periodLabel,
-    cardRadius,
-    accent,
-    cardGlow,
-  } = props;
+  const { className, data, headerSelect, periodLabel, accent } = props;
   return (
     <CompositionCardFrame
       ref={ref}
@@ -69,9 +61,7 @@ export const TreemapCard: NamedExoticComponent<
       title={data?.title}
       period={periodLabel ?? data?.period}
       headerSelect={headerSelect}
-      cardRadius={cardRadius}
       accent={accent}
-      cardGlow={cardGlow}
       loadState={props.loadState}
     >
       {isChartCardPending(props) ? (
