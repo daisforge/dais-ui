@@ -1,0 +1,6 @@
+import{j as e}from"./react-UEdzNlUe.js";import{e3 as n}from"./vendor-BV0gV1VS.js";import{M as a}from"./WithTooltip-KJL26V4Q-CtG95DRM.js";import{T as o}from"./TypeSourceViewer-CTx3djUx.js";import"./_commonjsHelpers-BosuxZz1.js";import"./tslib-DoU9Jm1N.js";import"./_commonjs-dynamic-modules-TDtrdbi3.js";import"./react-is-CJ4CjPIR.js";import"./styled-components-CxzYahXk.js";import"./@tanstack/react-virtual-C8mYwpch.js";import"./preload-helper-yjSLl_kn.js";import"./index-Cu4lwwaE.js";import"./index-Ccmmi3QR.js";import"./types.string-DI9TEl6S.js";function r(t){const i={h1:"h1",h2:"h2",...n(),...t.components};return e.jsxs(e.Fragment,{children:[e.jsx(a,{title:"Локальные компоненты/Table/Sidebar/API"}),`
+`,e.jsx(i.h1,{id:"sidebar-api",children:"Sidebar API"}),`
+`,e.jsx(i.h2,{id:"sidebarconfig",children:"SidebarConfig"}),`
+`,e.jsx(o,{language:"ts",filePath:"packages/ui-kit/src/components/Table/types/table-config.type.ts",typeName:"SidebarConfig"}),`
+`,e.jsx(i.h2,{id:"sidebartab",children:"SidebarTab"}),`
+`,e.jsx(o,{language:"ts",filePath:"packages/ui-kit/src/components/Table/widgets/control-block/types.ts",typeName:"SidebarTab"})]})}function S(t={}){const{wrapper:i}={...n(),...t.components};return i?e.jsx(i,{...t,children:e.jsx(r,{...t})}):r(t)}export{S as default};
