@@ -1,5 +1,239 @@
 # MCP для графиков: один инструмент `get_chart_guide`
 
+## Статус на 2026-12-04 и следующие шаги
+
+Этот раздел — рабочий план. Разделы ниже описывают исходные решения; где они
+расходятся с этим разделом, верен этот раздел. Раздел «Исполнение» устарел:
+работу продолжает автор PR 229.
+
+### Что уже сделано
+
+- Этап 1: задачи `chart-*`, фикстуры и метрики графиков в `ab/`. Базовый
+  замер, по 15 прогонов на вариант:
+
+  | Вариант         | Карточка | Режим | Слот в сетке |
+  | --------------- | -------: | ----: | -----------: |
+  | Без MCP (`pkg`) |      93% |   67% |          87% |
+  | MCP из PR 229   |      53% |    0% |          47% |
+
+- Этап 2, п. 1–7: базовые графики убраны из корня ui-kit (в `v1.30.1` их
+  нет, поэтому `@deprecated` не нужен), тексты `selection.md` и `grid.md`,
+  примеры `.tsx`, фичи `AreaPlanCard.pace` и `.gap`, раздел `charts` в
+  метаконфиге, режимы в индексаторе, `get_chart_guide`, ссылки `chartGuide`
+  в общих инструментах, тесты, документация.
+- Этап 3: у KpiCard `action`; `ChartCardAction` и `ChartPeriodSelectProps`
+  экспортированы.
+- Этап 4: меню «Графики/…», страницы гайдов читают те же `selection.md` и
+  `grid.md`, что и MCP; страницы базовых графиков удалены.
+- Проблемы PR 229 из раздела «Для новой сессии» исправлены: `parseMdx`
+  больше не режет код, в индексе нет путей Windows.
+
+Проверено 2026-12-04 на коммите `12ab081ed4`: CI `mcp` (ubuntu, windows);
+локально `npm test` в mcp-server, `ui-kit:typecheck`, `storybook:typecheck`,
+`nx build ui-kit`, `node scripts/api-report.mjs` — прошли.
+`ui-kit:circular-check` — 25 циклов, ни одного в `Charts`.
+
+**Важно:** PR 231 направлен в ветку PR 229, а не в `develop`, поэтому
+`ci-build-check` (lint, typecheck, сборка, отчёт API) в нём не запускается —
+только `mcp`. После каждого шага запускай проверки шага локально.
+
+### Следующие шаги
+
+Каждый шаг — отдельный коммит. Делай шаги по порядку: шаг 5 добавляет текст
+и упадёт без запаса из шага 1. Если проверка шага падает, не переходи к
+следующему, а исправляй причину.
+
+#### Шаг 1. Освободить место в ответе `get_chart_guide()`
+
+Ответ без аргументов — 21 858 символов. Тест `руководства описывают только
+доступные карточки и режимы и помещаются в бюджет` в
+`scripts/index-integrity.test.mjs` допускает 22 500 (90% от
+`RESPONSE_BUDGET_CHARS` = 25 000). Любой новый абзац в гайдах его уронит.
+
+1. `packages/mcp-server/src/tools/getChartGuide.ts`, функция
+   `guideOverview`: убрать поле `chooseWhen` из элементов `cards`. Оставить
+   `name`, `modes`, `sizes`. Тот же текст есть в разделе карточки в
+   `selection.md`.
+2. `scripts/server.test.mjs`, строка с
+   `cards.every(({ chooseWhen, sizes }) => …)`: проверять только
+   `sizes.length`.
+3. `scripts/index-integrity.test.mjs`, цикл
+   `for (const { name, sizes, chooseWhen } of overview.cards)`: убрать
+   `chooseWhen` и `assert.ok(chooseWhen?.trim(), name)`.
+4. Не трогать `chooseWhen` в ответе `get_component` (проверка
+   `assert.ok(chart.chooseWhen)` в `server.test.mjs` остаётся).
+
+Проверка: `npm test --prefix packages/mcp-server` — 0 fail. Размер:
+
+```sh
+node --input-type=module -e "import fs from 'node:fs'; import { getChartGuide } from './packages/mcp-server/dist/tools/getChartGuide.js'; const i = JSON.parse(fs.readFileSync('packages/mcp-server/data/component-index.json', 'utf8')); console.log(JSON.stringify(getChartGuide(i), null, 2).length)"
+```
+
+Готово, если размер не больше 21 000. Лимит в тесте не повышать.
+
+#### Шаг 2. Описания инструментов — вариант 2 из замера на Terra
+
+На Terra с текущими описаниями агент взял KpiCard в 0 из 3 запусков, с
+вариантом 2 — в 3 из 3. Файл `packages/mcp-server/src/server.ts`.
+
+1. `search_components`: подсказку `chartHint` перенести из конца описания в
+   начало и заменить текстом: «Для экрана с показателями, выполнением цели,
+   сравнением с базой или долями сначала откройте get_chart_guide({}).
+   Формулируйте запрос как бизнес-задачу: что пользователь должен увидеть
+   или сделать.» Если в экспериментальной копии Павла текст другой — взять
+   его. Подсказка остаётся условной: только когда есть `firstChartCard`.
+2. `list_components`: не менять.
+3. `get_chart_guide`: описание «Карточки графиков и показателей для экранов
+   с данными: динамика, сравнение с планом или базой, доли и одно число
+   (KPI, в том числе две KPI в одном слоте). Без аргументов — как выбрать
+   карточку и разместить её в сетке GridDND; с card и mode — пропсы, типы
+   данных и пример выбранной карточки.»
+4. Не добавлять в описания ссылку на
+   `get_component_examples({ name: "GridDND" })`: на Terra она снизила выбор
+   KpiCard до 1 из 3.
+
+Проверка: `npm test --prefix packages/mcp-server`; `npm run mcp:inspect` —
+в списке инструментов новые описания.
+
+#### Шаг 3. Поиск: совпадение с началом слова вместо подстроки
+
+`"ввести серийный номер и отправить форму"` выдаёт первым
+`AreaPlanCard/pace`: `summary.includes("номер")` срабатывает внутри слова
+«равномерным». Так же устроен поиск в `develop`, поэтому правка меняет
+выдачу для всех компонентов — упомянуть в описании PR.
+
+Файл `packages/mcp-server/src/tools/searchComponents.ts`.
+
+1. Добавить функцию `hasWordStart(text: string, word: string): boolean`:
+   `true`, если `word` стоит в начале слова в `text`. Регулярное выражение
+   `(?:^|[^\p{L}\p{N}])` + экранированное слово, флаг `u`. Экранирование:
+   `word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')`. Создавать выражение один
+   раз на слово запроса, а не в цикле по компонентам.
+2. Заменить `.includes(w)` на `hasWordStart(…, w)` для текстов `docs`,
+   `category`, `summary`, `apiDocs`, `definition`.
+3. В именах (`name`, `featureName`, `componentName`) оставить `includes`:
+   имена слитные, `tablecanvas` должен находиться по `canvas`.
+
+Проверка:
+
+1. До правки: `npm run mcp:search-eval > /tmp/se-before.txt`.
+2. После правки: `npm run mcp:search-eval > /tmp/se-after.txt`, затем
+   `diff /tmp/se-before.txt /tmp/se-after.txt`. Ни один кейс, прошедший до
+   правки, не должен упасть.
+3. `npm test --prefix packages/mcp-server` — 0 fail.
+
+#### Шаг 4. Когда поиск отдаёт `chartGuide`, и негативные кейсы
+
+Сейчас ссылка `chartGuide` в ответе поиска есть, только если в запросе слово
+из `charts.searchTerms` или в выдаче не меньше двух карточек. Запрос `KPI`
+выдаёт первым KpiCard, но без ссылки.
+
+1. `searchComponents.ts`, блок с `hasSeveralChartCards`: ссылка нужна, если
+   в запросе слово из `searchTerms` **или** среди первых трёх результатов
+   есть карточка графика (`kind: "component"`) или фича карточки.
+2. `ab/search-eval.mjs`: добавить группу `NEGATIVE_CASES` по образцу
+   `TOP_HIT_CASES` — в первых трёх результатах нет карточек графиков и в
+   ответе нет `chartGuide`. Запросы: «процент загрузки файла», «ввести
+   серийный номер и отправить форму», «прогресс загрузки», «форма заявки».
+   Нарушение — ошибка, как в остальных группах.
+3. Там же группа `CHART_GUIDE_CASES` — в ответе есть `chartGuide`:
+   «процент выполнения плана», «выполнение плана», «KPI», «доля категорий».
+4. Набор Павла из 27 запросов разделить пополам. Первую половину добавить в
+   `CASES`. Вторую не добавлять в тесты и не смотреть при настройке: на ней
+   проверить итог в конце шага. Набор взять у Павла.
+
+Проверка: `npm run mcp:search-eval`, `npm test --prefix packages/mcp-server`.
+В отчёте — попадание в первые три на отложенной половине до и после шагов
+3–4.
+
+#### Шаг 5. GridDND — способ компоновки по умолчанию
+
+На Terra при свободной раскладке агент не взял GridDND ни разу из 9, даже
+открыв руководство. Когда слоты заданы словами — сетку взял в 5 из 5, но
+точные размеры слотов получил в 3 из 5.
+
+1. `packages/storybook/src/stories/ChartCards/grid.md`, первый абзац:
+   вместо «рекомендуем `GridDND`» — «Экран из нескольких карточек собирайте
+   в `GridDND` из `@daisforge/ui`, а не в CSS grid или flex: сетка задаёт
+   размеры слотов, число колонок по ширине экрана и порядок карточек.»
+2. Там же, в конце — раздел «Как проверить раскладку», 3–4 строки: при
+   ширине области от 1030 px — четыре колонки, слот S — 250 × 250 px,
+   L — 510 × 510 px; при 800 px — три колонки и те же размеры. Размеры
+   смотреть у элементов с классом `GridDNDClassNames.gridItem`.
+3. `getChartGuide.ts`, `guideOverview`, поле `nextSteps`: добавить
+   «Несколько карточек на экране — в GridDND:
+   get_component_examples({ name: "GridDND", title: "Дашборд карточек
+   графиков в сетке" }).»
+
+Проверка: `npm run mcp:build-index`, `npm test --prefix packages/mcp-server`
+(тест бюджета из шага 1 и тест имён карточек в гайдах),
+`npx nx run storybook:typecheck`, `npm run format:md`.
+
+#### Шаг 6. Индекс и полная проверка MCP
+
+`npm run mcp:check`. Индекс коммитить только сгенерированный, руками не
+править. Если `committed-index.test.mjs` падает — пересобрать индекс
+`npm run mcp:build-index` и закоммитить.
+
+#### Шаг 7. Повторный A/B-замер
+
+Нужен Claude Code CLI. Бюджет — до $0.5 на прогон (флаг `--budget`), 21
+прогон — до $10.
+
+```sh
+cd packages/mcp-server
+node ab/prepare-consumer.mjs --ui-source local --mcp-source local --path ~/.claude-ab-charts-guide
+node ab/run.mjs --sandbox ~/.claude-ab-charts-guide --arms pkg-both --tag guide --repeat 3 \
+  --tasks chart-two-series,chart-shares,chart-plan,chart-kpi-data,chart-kpi-search,form-profile,attach-upload
+node ab/score.mjs --sandbox ~/.claude-ab-charts-guide --arms pkg-both.guide --out guide
+```
+
+Отчёт — `.probe/ab/report.guide.md`. Перед подсчётом проверь, что у каждого
+транскрипта в `.probe/ab/runs/pkg-both.guide/` есть строка `result`.
+
+Готово, если в задачах `chart-*` (15 прогонов):
+
+- карточка ≥ 90%, режим ≥ 67%, слот ≥ 87% — не хуже варианта без MCP;
+- `get_chart_guide` вызван хотя бы в 13 из 15 прогонов.
+
+В `form-profile` и `attach-upload` (6 прогонов) агент не вызывает
+`get_chart_guide` и не берёт карточки графиков: так проверяем, что подсказка
+не мешает обычным задачам.
+
+Если цели не достигнуты — записать в отчёт, на каком шаге агент ошибся
+(выбор, режим, данные, сетка), и не подгонять описания под эти 5 задач.
+
+Задачу Павла «экран руководителя смены» добавить в `ab/tasks.json` по
+образцу `chart-kpi-data`, когда он пришлёт текст задания и ожидаемые
+карточки.
+
+#### Шаг 8. Описание PR
+
+- Публичное API ui-kit: из корня убраны базовые графики (не опубликованы,
+  в `v1.30.1` их нет); `BarChartTooltipOptions` экспортируется через
+  PeriodPlanCard.
+- MCP: новый `get_chart_guide`; удалены `get_documentation` и
+  `propVariants` из PR 229; поиск ищет совпадение с началом слова (шаг 3).
+- Результаты замера из шага 7 и список проверок с результатами.
+
+### Не делать
+
+- Не менять API карточек: правки — через автора PR 229.
+- Не повышать лимит бюджета и не ослаблять проверки в тестах.
+- Не править `component-index.json` и `_docs/meta` руками.
+- Не коммитить `.probe/`.
+
+### Открытые вопросы
+
+- Deep-пути `@daisforge/ui/components/Charts/BaseCharts/*` остаются: vite
+  собирает каждый `src/**/index.ts`. Закрыть их или оставить — решает
+  команда.
+- На Terra 3 из 20 экранов не прошли strict TypeScript из-за одной ошибки
+  в обработчике файла у `Attach`. Нужен код из отчёта Павла; это отдельная
+  задача, не для этого PR.
+- Отложенный набор формулировок продуктовых команд для проверки поиска —
+  кто собирает.
+
 ## Контекст
 
 Цель: внешний агент получает опубликованный `@daisforge/ui` и MCP, без доступа
