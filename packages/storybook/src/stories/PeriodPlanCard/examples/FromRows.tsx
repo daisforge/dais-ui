@@ -1,4 +1,7 @@
-import { PeriodPlanCard, type PeriodPlanData } from '@daisforge/ui';
+import {
+  PeriodPlanCard,
+  type PeriodPlanData,
+} from '@ui-kit/components/Charts/ChartCards/PeriodPlanCard';
 
 // Строки таблицы: факт по дням, у будущих дней факта нет.
 const rows: { date: string; day: string; tickets: number | null }[] = [

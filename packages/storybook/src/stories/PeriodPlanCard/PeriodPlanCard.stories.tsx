@@ -31,8 +31,7 @@ import {
 import loadStatesCode from './examples/LoadStates.tsx?raw';
 
 const meta: Meta<typeof PeriodPlanCard> = {
-  title:
-    'Графики/Аналитические шаблоны/Факт и план/Факт по периодам и общий план (PeriodPlanCard)',
+  title: 'Графики/PeriodPlanCard',
   component: PeriodPlanCard,
   tags: ['!autodocs'],
 };

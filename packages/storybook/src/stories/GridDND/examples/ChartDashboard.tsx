@@ -1,11 +1,11 @@
+import { DonutCard } from '@ui-kit/components/Charts/ChartCards/DonutCard';
+import { KpiCard } from '@ui-kit/components/Charts/ChartCards/KpiCard';
+import { TrendCard } from '@ui-kit/components/Charts/ChartCards/TrendCard';
 import {
-  DonutCard,
   GridDND,
   GridDNDClassNames,
   type GridDNDItems,
-  KpiCard,
-  TrendCard,
-} from '@daisforge/ui';
+} from '@ui-kit/components/GridDND';
 
 const cell = 250;
 const gap = 10;

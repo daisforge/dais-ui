@@ -1,4 +1,7 @@
-import { type CompositionCardData, ShareBarsCard } from '@daisforge/ui';
+import {
+  type CompositionCardData,
+  ShareBarsCard,
+} from '@ui-kit/components/Charts/ChartCards/ShareBarsCard';
 
 // Строки таблицы: число обращений по каналу.
 const rows = [

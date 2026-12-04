@@ -6,7 +6,7 @@ import type {
   PropRecord,
   RuntimeIndex,
 } from '../types.js';
-import { isOkComponent, ToolError } from '../types.js';
+import { CHART_CATEGORY, isOkComponent, ToolError } from '../types.js';
 import { findFeature } from './shared.js';
 
 export interface GetChartGuideArgs {
@@ -14,35 +14,75 @@ export interface GetChartGuideArgs {
   mode?: string;
 }
 
+export interface ChartGuideLink {
+  tool: 'get_chart_guide';
+  arguments: GetChartGuideArgs;
+}
+
 type ChartCard = ComponentRecord & {
   chartModes: NonNullable<ComponentRecord['chartModes']>;
 };
 
-/** Карточки графиков индекса — компоненты с режимами, в порядке имён. */
+export function isChartCard(record: ComponentRecord): record is ChartCard {
+  return (
+    record.category === CHART_CATEGORY &&
+    Boolean(record.chartModes?.modes.length)
+  );
+}
+
 export function listChartCards(index: RuntimeIndex): ChartCard[] {
   return Object.values(index.components)
     .filter(isOkComponent)
-    .filter((c): c is ChartCard => Boolean(c.chartModes))
+    .filter(isChartCard)
     .sort((a, b) => a.name.localeCompare(b.name, 'en'));
 }
 
-/** Инструмент нужен, только если в индексе есть и карточки, и руководство. */
-export function hasChartGuide(index: RuntimeIndex): boolean {
-  return Boolean(index.charts) && listChartCards(index).length > 0;
+export function chartGuideLink(args: GetChartGuideArgs = {}): ChartGuideLink {
+  return { tool: 'get_chart_guide', arguments: args };
 }
 
-function literalValues(type: string | undefined): string[] {
-  return [...(type ?? '').matchAll(/"([^"]*)"/g)].map((m) => m[1] ?? '');
+export function cardChartGuide(
+  index: RuntimeIndex,
+  record: ComponentRecord,
+): ChartGuideLink | undefined {
+  return index.charts && isChartCard(record)
+    ? chartGuideLink({ card: record.name })
+    : undefined;
 }
 
 function modeValues(card: ChartCard): string[] {
   return card.chartModes.modes.flatMap((m) => (m.value ? [m.value] : []));
 }
 
-/** Размеры — из типа пропа size основной ветви: `"s" | "m" | "l" | undefined`. */
-function cardSizes(card: ChartCard): string[] {
-  const size = card.chartModes.modes[0]?.props.find((p) => p.name === 'size');
-  return literalValues(size?.type);
+export function chartModeSummary(record: ComponentRecord) {
+  if (!isChartCard(record) || !record.chartModes.prop) return undefined;
+  return { prop: record.chartModes.prop, values: modeValues(record) };
+}
+
+const CARD_SIZES = ['xs', 's', 'm', 'l'];
+
+/** size может быть union-литералом или ссылкой на тип (например KpiSize). */
+function cardSizes(
+  index: RuntimeIndex,
+  card: ChartCard,
+  modes = card.chartModes.modes,
+): string[] {
+  const sizeTypes = modes.flatMap((mode) => {
+    const size = mode.props.find((prop) => prop.name === 'size');
+    return size?.type.split('|').map((part) => part.trim()) ?? [];
+  });
+  const sizes = new Set(
+    sizeTypes.flatMap((part) => {
+      const definition =
+        index.types[`${card.name}.${part}`]?.definition ??
+        index.types[part]?.definition ??
+        part;
+      return [...definition.matchAll(/['"](xs|s|m|l)['"]/g)].map(
+        (match) => match[1],
+      );
+    }),
+  );
+  return CARD_SIZES.filter((size) => sizes.has(size));
 }
 
 const STORYBOOK_LINK_RE = /\]\(\?path=/;
@@ -86,16 +126,15 @@ function describeProp({
   };
 }
 
-function gridNote(card: ChartCard): string {
-  const sizes = cardSizes(card);
-  const kpiPair = sizes.includes('xs')
+function gridNote(sizes: string[]): string {
+  const slotSizes = sizes.filter((size) => size !== 'xs');
+  const sameSize = slotSizes.length
+    ? ` Для размеров ${slotSizes.join(', ')} type элемента равен size карточки.`
+    : '';
+  const xsPair = sizes.includes('xs')
     ? ' Две карточки size="xs" друг под другом занимают один слот type: "s".'
     : '';
-  return (
-    `Добавьте элемент { id, type } в items GridDND и верните карточку для этого id в функции-ребёнке. ` +
-    `type элемента равен size карточки (${sizes.join(', ')}).${kpiPair} ` +
-    'Куда ставить по роли карточки — get_chart_guide() → grid.'
-  );
+  return `Добавьте элемент { id, type } в items GridDND и верните карточку для этого id в функции-ребёнке.${sameSize}${xsPair} Куда ставить по роли карточки — get_chart_guide() → grid.`;
 }
 
 const NEXT_STEPS_CARD =
@@ -112,7 +151,7 @@ function guideOverview(index: RuntimeIndex) {
         name: card.name,
         chooseWhen: card.chooseWhen ?? card.hint ?? card.description,
         ...(modes.length ? { modes } : {}),
-        sizes: cardSizes(card),
+        sizes: cardSizes(index, card),
       };
     }),
     nextSteps:
@@ -145,11 +184,12 @@ function modeDetails(
   const feature = mode.value
     ? findFeature(index, card.name, mode.value)
     : undefined;
-  const example = firstExample(feature?.stories) ??
-    firstExample(card.examples) ?? {
-      title: 'Минимальный пример',
-      code: card.minimalUsage,
-    };
+  const example = mode.value
+    ? firstExample(feature?.stories)
+    : firstExample(card.examples) ?? {
+        title: 'Минимальный пример',
+        code: card.minimalUsage,
+      };
   return {
     card: card.name,
     ...(mode.value ? { mode: mode.value } : {}),
@@ -168,7 +208,7 @@ function modeDetails(
       ...featureNotes(feature),
       ...(card.gotchas ?? []),
     ],
-    grid: gridNote(card),
+    grid: gridNote(cardSizes(index, card, [mode])),
     dataVersionNotice: index.dataVersionNotice,
     nextSteps: NEXT_STEPS_CARD,
   };
@@ -184,7 +224,11 @@ export function getChartGuide(
   index: RuntimeIndex,
   { card: cardName, mode }: GetChartGuideArgs = {},
 ) {
-  if (!cardName) return guideOverview(index);
+  if (cardName === undefined) {
+    return mode === undefined
+      ? guideOverview(index)
+      : new ToolError('Чтобы выбрать mode, укажите имя карточки в card.');
+  }
 
   const cards = listChartCards(index);
   const card = cards.find(
@@ -206,13 +250,13 @@ export function getChartGuide(
       index,
       card,
       only,
-      mode
+      mode !== undefined
         ? `У ${card.name} нет режимов, mode "${mode}" не используется.`
         : undefined,
     );
   }
 
-  if (!mode) return modeChoice(index, card);
+  if (mode === undefined) return modeChoice(index, card);
 
   const found = card.chartModes.modes.find(
     (m) => m.value?.toLowerCase() === mode.toLowerCase(),

@@ -81,11 +81,11 @@
           "dir": "AreaPlanCard.pace",
           "examples": [
             {
-              "file": "PaceFromRows.tsx.txt",
+              "file": "PaceFromRows.tsx",
               "title": "Факт и темп годового плана из строк таблицы"
             },
             {
-              "file": "Pace.tsx.txt",
+              "file": "Pace.tsx",
               "title": "Факт и темп годового плана"
             }
           ]
@@ -94,11 +94,11 @@
           "dir": "AreaPlanCard.gap",
           "examples": [
             {
-              "file": "GapFromRows.tsx.txt",
+              "file": "GapFromRows.tsx",
               "title": "Факт и план по месяцам из строк таблицы"
             },
             {
-              "file": "Gap.tsx.txt",
+              "file": "Gap.tsx",
               "title": "Факт и план по месяцам"
             }
           ]
@@ -129,7 +129,7 @@
           "docsHeading": "Сравнение двух рядов во времени",
           "examples": [
             {
-              "file": "PairFromRows.tsx.txt",
+              "file": "PairFromRows.tsx",
               "title": "Два ряда из строк таблицы"
             },
             {
@@ -143,7 +143,7 @@
           "docsHeading": "Общий итог и вклад каждого ряда",
           "examples": [
             {
-              "file": "EndsFromRows.tsx.txt",
+              "file": "EndsFromRows.tsx",
               "title": "Ряды-части из строк таблицы"
             },
             {
@@ -157,7 +157,7 @@
           "docsHeading": "Факт и прогноз пунктиром",
           "examples": [
             {
-              "file": "ForecastFromRows.tsx.txt",
+              "file": "ForecastFromRows.tsx",
               "title": "Факт, план и прогноз из строк таблицы"
             },
             {
@@ -171,7 +171,7 @@
           "docsHeading": "Минимум и максимум за отчётный период",
           "examples": [
             {
-              "file": "ScaleFromRows.tsx.txt",
+              "file": "ScaleFromRows.tsx",
               "title": "Минимум и максимум из строк таблицы"
             },
             {
@@ -185,7 +185,7 @@
           "docsHeading": "Изменение показателя к январю",
           "examples": [
             {
-              "file": "ChangeFromRows.tsx.txt",
+              "file": "ChangeFromRows.tsx",
               "title": "Изменение к январю из строк таблицы"
             },
             {
@@ -220,7 +220,7 @@
       "minimalUsage": "<DonutCard size=\"m\" data={{ title: 'Расходы', unit: 'тыс. ₽', items: [{ id: 'rent', name: 'Аренда', value: 60 }, { id: 'other', name: 'Прочее', value: 40 }] }} />",
       "examples": [
         {
-          "file": "examples/FromRows.tsx.txt",
+          "file": "examples/FromRows.tsx",
           "title": "Состав расходов из строк таблицы"
         },
         {
@@ -254,7 +254,7 @@
       "minimalUsage": "<TreemapCard data={{ title: 'Расходы', items: [{ id: 'rent', name: 'Аренда', value: 60 }, { id: 'other', name: 'Прочее', value: 40 }] }} />",
       "examples": [
         {
-          "file": "examples/FromRows.tsx.txt",
+          "file": "examples/FromRows.tsx",
           "title": "Мозаика расходов из строк таблицы"
         },
         {
@@ -284,7 +284,7 @@
       "minimalUsage": "<ShareBarsCard size=\"m\" data={{ title: 'Обращения', unit: 'шт.', items: [{ id: 'chat', name: 'Чат', value: 48 }, { id: 'phone', name: 'Телефон', value: 52 }] }} />",
       "examples": [
         {
-          "file": "examples/FromRows.tsx.txt",
+          "file": "examples/FromRows.tsx",
           "title": "Доли каналов из строк таблицы"
         },
         {
@@ -318,7 +318,7 @@
       "minimalUsage": "<KpiCard title=\"Заявки\" value={80} unit=\"шт.\" plan={100} />",
       "examples": [
         {
-          "file": "examples/FromRows.tsx.txt",
+          "file": "examples/FromRows.tsx",
           "title": "Показатель с историей из строк таблицы"
         },
         {
@@ -354,7 +354,7 @@
       "minimalUsage": "<PeriodPlanCard size=\"s\" data={{ title: 'Заявки', unit: 'шт.', targetPerPeriod: 50, currentPeriodId: 'tue', periods: [{ id: 'mon', label: 'Пн', actual: 46 }, { id: 'tue', label: 'Вт', actual: 58 }] }} />",
       "examples": [
         {
-          "file": "examples/FromRows.tsx.txt",
+          "file": "examples/FromRows.tsx",
           "title": "Факт по дням из строк таблицы"
         },
         {
@@ -598,7 +598,7 @@
       ],
       "extraExamples": [
         {
-          "file": "examples/ChartDashboard.tsx.txt",
+          "file": "examples/ChartDashboard.tsx",
           "title": "Дашборд карточек графиков в сетке"
         }
       ]

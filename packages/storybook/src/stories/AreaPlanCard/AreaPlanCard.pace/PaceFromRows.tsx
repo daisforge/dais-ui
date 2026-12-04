@@ -1,4 +1,7 @@
-import { AreaPlanCard, type PaceAreaData } from '@daisforge/ui';
+import {
+  AreaPlanCard,
+  type PaceAreaData,
+} from '@ui-kit/components/Charts/ChartCards/AreaPlanCard';
 
 // Строки таблицы: факт по месяцам с января, пустая ячейка приходит как null.
 const rows: { month: string; revenue: number | null }[] = [

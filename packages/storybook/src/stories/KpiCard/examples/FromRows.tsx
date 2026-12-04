@@ -1,4 +1,7 @@
-import { KpiCard, type KpiPoint } from '@daisforge/ui';
+import {
+  KpiCard,
+  type KpiPoint,
+} from '@ui-kit/components/Charts/ChartCards/KpiCard';
 
 // Строки таблицы: выручка по месяцам, последняя строка — текущий месяц.
 const rows = [

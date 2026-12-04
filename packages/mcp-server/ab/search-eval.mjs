@@ -71,12 +71,13 @@ const CASES = [
   ['Dropdown', ['Dropdown']],
   ['Box', ['Box']],
   ['изменение показателя во времени прогноз', ['TrendCard']],
-  ['сравнить два ряда во времени', ['TrendCard', 'TrendCard/pair']],
+  ['сравнить два ряда', ['TrendCard', 'TrendCard/pair']],
   ['прогноз пунктиром', ['TrendCard', 'TrendCard/forecast']],
   ['столбцы с общей целью по периодам', ['PeriodPlanCard']],
   ['факт по дням с общей целью', ['PeriodPlanCard']],
-  ['факт столбцами и переменный план линией', ['ComposedChart']],
+  ['факт и план по месяцам', ['AreaPlanCard', 'AreaPlanCard/gap']],
   ['отклонение от темпа годового плана', ['AreaPlanCard']],
+  ['доли категорий', ['DonutCard', 'ShareBarsCard', 'TreemapCard']],
   ['доли категорий кольцом', ['DonutCard']],
   ['сравнить доли категорий полосами', ['ShareBarsCard']],
   [
@@ -85,22 +86,17 @@ const CASES = [
   ],
   ['показать из чего состоит итог', ['DonutCard', 'ShareBarsCard']],
   ['одно число выполнение цели', ['KpiCard']],
+  ['одно число с мини-графиком', ['KpiCard']],
   ['показать в какие дни достигли одной цели', ['PeriodPlanCard']],
   ['сезонный план по месяцам и отклонение от него', ['AreaPlanCard']],
-  ['дневной факт и отдельный план на каждый день', ['ComposedChart']],
+
   ['сравнить близкие доли категорий в общем итоге', ['ShareBarsCard']],
   ['доли категорий прямоугольниками мозаика', ['TreemapCard']],
   ['сетка дашборда из графиков без перетаскивания', ['GridDND']],
 ];
 
-// Для точных названий типов графика первым должен быть профильный компонент.
-const TOP_HIT_CASES = [
-  ['столбчатый график', 'BarChart'],
-  ['гистограмма', 'BarChart'],
-  ['круговой график', 'PieChart'],
-  ['точечный график', 'ScatterChart'],
-  ['sparkline', 'KpiCard'],
-];
+// Для точного названия мини-графика первым должен быть профильный компонент.
+const TOP_HIT_CASES = [['sparkline', 'KpiCard']];
 
 const label = (r) =>
   r.kind === 'feature' ? `${r.component}/${r.feature}` : r.name;

@@ -133,7 +133,7 @@ const appearanceArgs = [
 ];
 
 const meta: Meta<TrendStoryArgs & TrendCardProps> = {
-  title: 'Графики/Аналитические шаблоны/Динамика (TrendCard)',
+  title: 'Графики/TrendCard',
   component: TrendCard,
   tags: ['!autodocs'],
   args: {

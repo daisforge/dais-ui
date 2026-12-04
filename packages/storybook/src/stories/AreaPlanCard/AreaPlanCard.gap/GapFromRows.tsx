@@ -1,4 +1,7 @@
-import { AreaPlanCard, type GapAreaData } from '@daisforge/ui';
+import {
+  AreaPlanCard,
+  type GapAreaData,
+} from '@ui-kit/components/Charts/ChartCards/AreaPlanCard';
 
 // Строки таблицы: факт и план каждого месяца, у будущих месяцев факта нет.
 const rows: { month: string; done: number | null; target: number }[] = [

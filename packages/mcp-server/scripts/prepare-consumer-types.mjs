@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
+import { toToolResult } from '../dist/toolResponse.js';
+import { getChartGuide } from '../dist/tools/getChartGuide.js';
 import { getComponent } from '../dist/tools/getComponent.js';
 import { getComponentExamples } from '../dist/tools/getComponentExamples.js';
 import { getComponentProps } from '../dist/tools/getComponentProps.js';
@@ -74,6 +76,13 @@ fs.writeFileSync(
 const chartExamplesDir = new URL('../.probe/chart-examples/', import.meta.url);
 fs.mkdirSync(chartExamplesDir, { recursive: true });
 
+function writeExample(filename, { code }, label) {
+  assert.ok(code?.trim(), label);
+  assert.doesNotMatch(code, /(?:@ui-kit|@df-storybook|@storybook)\//u, label);
+  fs.writeFileSync(new URL(`${filename}.tsx`, chartExamplesDir), code);
+  return `import './chart-examples/${filename}';`;
+}
+
 // exact: false — у компонента есть и другие примеры, проверяем только заявленные.
 function writeExamples(name, entries, getExamples, { exact = true } = {}) {
   const { titles: allTitles } = getExamples();
@@ -95,15 +104,7 @@ function writeExamples(name, entries, getExamples, { exact = true } = {}) {
     const { example } = getExamples(title);
     const label = `${name} / ${title}`;
     assert.equal(example?.type, 'full-code', label);
-    assert.ok(example.code?.trim(), label);
-    assert.doesNotMatch(
-      example.code,
-      /(?:@ui-kit|@df-storybook|@storybook)\//,
-      label,
-    );
-    const filename = `${name}-${ordinal + 1}.tsx`;
-    fs.writeFileSync(new URL(filename, chartExamplesDir), example.code);
-    return `import './chart-examples/${filename.slice(0, -4)}';`;
+    return writeExample(`${name}-${ordinal + 1}`, example, label);
   });
 }
 
@@ -132,6 +133,32 @@ const exampleImports = componentConfig.flatMap(
   ],
 );
 
+// Проверяем ровно тот ответ, который получает потребитель. Бюджетирование не должно
+// скрывать пример и превращать ответ в raw.
+const { cards } = JSON.parse(
+  toToolResult(getChartGuide(index)).content[0].text,
+);
+assert.ok(cards?.length, 'get_chart_guide: нет списка карточек');
+const guideImports = cards.flatMap(({ name: card, modes = [undefined] }) =>
+  modes.map((mode) => {
+    const label = [card, mode].filter(Boolean).join('/');
+    const result = toToolResult(getChartGuide(index, { card, mode }));
+    assert.equal(result.isError, undefined, label);
+    const { example } = JSON.parse(result.content[0].text);
+    assert.ok(example?.title, label);
+    assert.match(example.code, /\brows\b/u, label);
+    return writeExample(`Guide-${label.replace('/', '-')}`, example, label);
+  }),
+);
+
+const grid = getComponentExamples(index, {
+  name: 'GridDND',
+  title: 'Дашборд карточек графиков в сетке',
+});
+assert.equal(grid.example?.type, 'full-code');
+assert.match(grid.example.code, /<GridDND\b/u);
+const gridImport = writeExample('Guide-GridDND', grid.example, 'GridDND');
+
 // Используем тип, который подсказал get_component_props, и его публичный импорт.
 const pendingExamples = componentConfig
   .filter(({ category }) => category === 'Графики')
@@ -147,5 +174,7 @@ const pendingExamples = componentConfig
   });
 fs.writeFileSync(
   new URL('../.probe/consumer-chart-examples.ts', import.meta.url),
-  `${[...exampleImports, ...pendingExamples].join('\n')}\n`,
+  `${[...exampleImports, ...guideImports, gridImport, ...pendingExamples].join(
+    '\n',
+  )}\n`,
 );

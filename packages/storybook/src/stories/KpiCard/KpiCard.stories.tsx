@@ -72,7 +72,7 @@ type KpiStoryArgs = Pick<
 type Story = StoryObj<KpiStoryArgs>;
 
 const meta: Meta<KpiStoryArgs & KpiCardProps> = {
-  title: 'Графики/Аналитические шаблоны/Показатели KPI (KpiCard)',
+  title: 'Графики/KpiCard',
   component: KpiCard,
   tags: ['!autodocs'],
   args: {

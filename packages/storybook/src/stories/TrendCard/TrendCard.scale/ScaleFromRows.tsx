@@ -1,4 +1,7 @@
-import { TrendCard, type TrendCalendarData } from '@daisforge/ui';
+import {
+  type TrendCalendarData,
+  TrendCard,
+} from '@ui-kit/components/Charts/ChartCards/TrendCard';
 
 // Строки таблицы: месяц приходит датой, значение может отсутствовать.
 const rows: { date: string; sales: number | null }[] = [

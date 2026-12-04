@@ -70,7 +70,7 @@ function TreemapPlayground(args: StoryArgs) {
 }
 
 const meta: Meta<StoryArgs> = {
-  title: 'Графики/Аналитические шаблоны/Состав целого/Мозаика (TreemapCard)',
+  title: 'Графики/TreemapCard',
   component: TreemapCard,
   tags: ['!autodocs'],
   parameters: { controls: { disable: true } },

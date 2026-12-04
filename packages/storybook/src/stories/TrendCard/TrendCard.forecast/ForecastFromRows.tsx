@@ -1,4 +1,7 @@
-import { TrendCard, type TrendForecastData } from '@daisforge/ui';
+import {
+  TrendCard,
+  type TrendForecastData,
+} from '@ui-kit/components/Charts/ChartCards/TrendCard';
 
 // Строки таблицы: факт есть у прошедших месяцев, прогноз — у будущих.
 const rows: {

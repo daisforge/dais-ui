@@ -352,7 +352,13 @@ function readConsumerExamples(dir, examples) {
     exportName: file.split('/').pop().replace(/\.tsx(?:\.txt)?$/, ''),
     displayName: title,
     type: 'full-code',
-    code: readFileSync(join(dir, file), 'utf8').trim(),
+    // Storybook проверяет TSX по исходникам, потребитель импортирует тот же API из пакета.
+    code: readFileSync(join(dir, file), 'utf8')
+      .trim()
+      .replace(
+        /from '@ui-kit\/components\/(?:Charts\/ChartCards\/\w+|GridDND)'/g,
+        "from '@daisforge/ui'"
+      ),
   }));
 }
 

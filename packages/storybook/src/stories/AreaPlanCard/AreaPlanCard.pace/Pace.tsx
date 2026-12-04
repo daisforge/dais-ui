@@ -1,4 +1,4 @@
-import { AreaPlanCard } from '@daisforge/ui';
+import { AreaPlanCard } from '@ui-kit/components/Charts/ChartCards/AreaPlanCard';
 
 export default function Example() {
   return (

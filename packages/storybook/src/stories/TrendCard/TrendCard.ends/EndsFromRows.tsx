@@ -1,4 +1,7 @@
-import { TrendCard, type TrendEndLabelsData } from '@daisforge/ui';
+import {
+  TrendCard,
+  type TrendEndLabelsData,
+} from '@ui-kit/components/Charts/ChartCards/TrendCard';
 
 // Строки таблицы: по одной на месяц, темы в столбцах.
 const rows = [

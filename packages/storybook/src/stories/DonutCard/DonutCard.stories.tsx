@@ -120,7 +120,7 @@ const variants: readonly Example[] = [
 ];
 
 const meta: Meta<StoryArgs> = {
-  title: 'Графики/Аналитические шаблоны/Состав целого/Кольцо (DonutCard)',
+  title: 'Графики/DonutCard',
   component: DonutCard,
   tags: ['!autodocs'],
   parameters: { controls: { disable: true } },

@@ -13,6 +13,7 @@ import { z } from 'zod';
 
 import { resolveIndex } from './resolveIndex.js';
 import { toToolResult } from './toolResponse.js';
+import { getChartGuide, listChartCards } from './tools/getChartGuide.js';
 import { getComponent } from './tools/getComponent.js';
 import { getComponentExamples } from './tools/getComponentExamples.js';
 import { getComponentProps } from './tools/getComponentProps.js';
@@ -78,12 +79,32 @@ function main(): void {
     fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
   ) as { name: string; version: string };
   const server = new McpServer({ name: pkg.name, version: pkg.version });
+  const [firstChartCard, ...otherChartCards] = index.charts
+    ? listChartCards(index).map((card) => card.name)
+    : [];
+  const chartHint = firstChartCard
+    ? ' Для визуализации данных начните с get_chart_guide.'
+    : '';
+
+  if (firstChartCard) {
+    registerJsonTool(
+      server,
+      index,
+      'get_chart_guide',
+      'Графики для данных: как выбрать карточку под форму данных, настроить и разместить в сетке дашборда. Без аргументов — выбор и сетка, с card и mode — всё для вёрстки выбранной карточки.',
+      {
+        card: z.enum([firstChartCard, ...otherChartCards]).optional(),
+        mode: z.string().optional(),
+      },
+      getChartGuide,
+    );
+  }
 
   registerJsonTool(
     server,
     index,
     'list_components',
-    'Список компонентов @daisforge/ui с фильтрами по типу (wrapper/composition/standalone/form), категории ("Локальные компоненты" / "Композиции" / "Формы" — количество по типам отдаёт list_categories), scope. По умолчанию — только самостоятельные компоненты (role: "primary"): слоты вроде DrawerDFHeader и служебные примитивы вроде CanvasRect скрыты, они видны через relatedExports в карточке владельца (get_component) или напрямую по имени; role: "all" снимает фильтр. Без limit список бюджетируется автоматически (см. shown/total/truncationNotice в ответе); limit/offset — явная пагинация.',
+    `Список компонентов @daisforge/ui с фильтрами по типу (wrapper/composition/standalone/form), категории ("Локальные компоненты" / "Композиции" / "Формы" — количество по типам отдаёт list_categories), scope. По умолчанию — только самостоятельные компоненты (role: "primary"): слоты вроде DrawerDFHeader и служебные примитивы вроде CanvasRect скрыты, они видны через relatedExports в карточке владельца (get_component) или напрямую по имени; role: "all" снимает фильтр. Без limit список бюджетируется автоматически (см. shown/total/truncationNotice в ответе); limit/offset — явная пагинация.${chartHint}`,
     {
       type: z.string().optional(),
       category: z.string().optional(),
@@ -99,7 +120,7 @@ function main(): void {
     server,
     index,
     'search_components',
-    'Поиск по свободному запросу (рус/англ) сразу по трём сущностям: компоненты, их фичи и типы (в том числе по тексту определения типа — так находится нужное имя, когда оно заранее неизвестно: "отрисовать свою ячейку" → CellContent/ColumnConfig). Включает disambiguation-подсказки (например "таблица" → TableCanvas).',
+    `Поиск по свободному запросу (рус/англ) сразу по трём сущностям: компоненты, их фичи и типы (в том числе по тексту определения типа — так находится нужное имя, когда оно заранее неизвестно: "отрисовать свою ячейку" → CellContent/ColumnConfig). Включает disambiguation-подсказки (например "таблица" → TableCanvas).${chartHint}`,
     {
       query: z.string(),
       limit: z.number().int().positive().max(50).optional(),

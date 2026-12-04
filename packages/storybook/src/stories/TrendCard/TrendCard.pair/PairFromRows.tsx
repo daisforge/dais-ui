@@ -1,4 +1,7 @@
-import { TrendCard, type TrendPairData } from '@daisforge/ui';
+import {
+  TrendCard,
+  type TrendPairData,
+} from '@ui-kit/components/Charts/ChartCards/TrendCard';
 
 // Строки таблицы, как после чтения CSV или ответа API.
 const rows = [

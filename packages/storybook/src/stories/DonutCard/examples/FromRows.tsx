@@ -1,4 +1,7 @@
-import { type CompositionCardData, DonutCard } from '@daisforge/ui';
+import {
+  type CompositionCardData,
+  DonutCard,
+} from '@ui-kit/components/Charts/ChartCards/DonutCard';
 
 // Строки таблицы: сумма расходов по статье.
 const rows = [

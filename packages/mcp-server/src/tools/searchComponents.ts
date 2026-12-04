@@ -5,6 +5,12 @@ import type {
   TypeRecord,
 } from '../types.js';
 import { isOkComponent } from '../types.js';
+import type { ChartGuideLink } from './getChartGuide.js';
+import {
+  chartGuideLink,
+  chartModeSummary,
+  listChartCards,
+} from './getChartGuide.js';
 import {
   COMPONENT_SEARCH_HINTS,
   FEATURE_SEARCH_HINTS,
@@ -216,6 +222,7 @@ interface FeatureResult {
   feature: string;
   summary: string;
   legacy?: true;
+  chartGuide?: ChartGuideLink;
 }
 
 interface TypeResult {
@@ -261,11 +268,23 @@ const EMPTY_RESULT_NOTICE =
 export function searchComponents(
   index: RuntimeIndex,
   { query, limit = 15 }: SearchComponentsArgs = {},
-): { results: SearchResult[]; notice?: string } {
+): { results: SearchResult[]; chartGuide?: ChartGuideLink; notice?: string } {
   const tokens = tokenize(query);
   if (tokens.length === 0) {
     return { results: [], notice: EMPTY_RESULT_NOTICE };
   }
+
+  const chartCards = new Map(
+    (index.charts ? listChartCards(index) : []).map((card) => [
+      card.name,
+      card,
+    ]),
+  );
+  const chartQuery =
+    chartCards.size > 0 &&
+    index.charts?.searchTerms.some((term) =>
+      tokens.includes(term.toLowerCase()),
+    );
 
   const componentResults: ComponentHit[] = Object.values(index.components)
     .filter(isOkComponent)
@@ -338,6 +357,12 @@ export function searchComponents(
         parentComponent: hit.record.parentComponent,
       };
     }
+    const card = chartCards.get(hit.record.component);
+    const mode = card
+      ? chartModeSummary(card)?.values.find(
+          (value) => value.toLowerCase() === hit.record.feature.toLowerCase(),
+        )
+      : undefined;
     return {
       kind: hit.kind,
       score: hit.score,
@@ -345,10 +370,25 @@ export function searchComponents(
       feature: hit.record.feature,
       summary: hit.record.summary,
       legacy: hit.record.legacy || undefined,
+      ...(mode
+        ? { chartGuide: chartGuideLink({ card: hit.record.component, mode }) }
+        : {}),
     };
   });
 
-  return results.length > 0
-    ? { results }
+  const hasSeveralChartCards =
+    results.filter(
+      (result) => result.kind === 'component' && chartCards.has(result.name),
+    ).length >= 2;
+  const chartGuide =
+    chartQuery || hasSeveralChartCards ? chartGuideLink() : undefined;
+  if (results.length) return chartGuide ? { results, chartGuide } : { results };
+  return chartGuide
+    ? {
+        results,
+        chartGuide,
+        notice:
+          'Ничего не найдено. Для визуализации данных начните с get_chart_guide().',
+      }
     : { results, notice: EMPTY_RESULT_NOTICE };
 }

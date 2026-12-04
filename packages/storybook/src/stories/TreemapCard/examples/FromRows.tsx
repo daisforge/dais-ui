@@ -1,4 +1,7 @@
-import { type CompositionCardData, TreemapCard } from '@daisforge/ui';
+import {
+  type CompositionCardData,
+  TreemapCard,
+} from '@ui-kit/components/Charts/ChartCards/TreemapCard';
 
 // Строки таблицы: сумма расходов по статье.
 const rows = [
