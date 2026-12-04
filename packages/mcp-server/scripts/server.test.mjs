@@ -199,6 +199,13 @@ test('руководство даёт выбор по данным и разме
   assert.match(grid, /GridDND/u);
   assert.match(nextSteps, /get_chart_guide/u);
   assert.ok(cards.every(({ sizes }) => sizes.length));
+  const title = 'Дашборд карточек графиков в сетке';
+  assert.ok(nextSteps.includes(title));
+  const { example } = await callJson('get_component_examples', {
+    name: 'GridDND',
+    title,
+  });
+  assert.match(example.code, /<GridDND\b/u);
 });
 
 test('руководство объясняет выбор режима и отдаёт контракт выбранного режима', async () => {

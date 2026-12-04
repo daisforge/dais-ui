@@ -154,7 +154,8 @@ function guideOverview(index: RuntimeIndex) {
       };
     }),
     nextSteps:
-      'get_chart_guide({ card, mode }) — пропсы, типы данных и пример выбранной карточки в выбранном режиме.',
+      'get_chart_guide({ card, mode }) — пропсы, типы данных и пример выбранной карточки в выбранном режиме. ' +
+      'Несколько карточек на экране размещайте в GridDND. Откройте get_component_examples({ name: "GridDND", title: "Дашборд карточек графиков в сетке" }).',
   };
 }
 

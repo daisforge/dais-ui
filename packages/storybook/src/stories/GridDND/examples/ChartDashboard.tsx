@@ -6,10 +6,13 @@ import {
   GridDNDClassNames,
   type GridDNDItems,
 } from '@ui-kit/components/GridDND';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 const cell = 250;
 const gap = 10;
 const widthFor = (columns: number) => columns * (cell + gap) - gap;
+const gridWidths = { lg: widthFor(4), md: widthFor(3), sm: widthFor(2) };
+const availableWidths = [gridWidths.lg, gridWidths.md, gridWidths.sm];
 
 // Порядок чтения слева направо и сверху вниз. type элемента равен size карточки.
 const items: GridDNDItems[] = [
@@ -81,20 +84,43 @@ function Card({ id }: { id: string }) {
 }
 
 export default function Example() {
+  const areaRef = useRef<HTMLDivElement>(null);
+  const [gridWidth, setGridWidth] = useState(gridWidths.lg);
+
+  useLayoutEffect(() => {
+    const area = areaRef.current;
+    if (!area) return undefined;
+
+    // Выбираем число колонок по внешней области и сохраняем ширину ячейки.
+    const updateWidth = () => {
+      const { clientWidth } = area;
+      const fittingWidth = availableWidths.find(
+        (width) => width <= clientWidth,
+      );
+      setGridWidth(fittingWidth ?? gridWidths.sm);
+    };
+    updateWidth();
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(area);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div style={{ width: widthFor(4), maxWidth: '100%' }}>
+    <div ref={areaRef} style={{ maxWidth: '100%', overflowX: 'auto' }}>
       {/* У карточки свой фон и скругление, поэтому ячейку делаем прозрачной. */}
       <style>
         {`.${GridDNDClassNames.gridItem} { background: transparent; box-shadow: none; border-radius: 0; overflow: visible; }`}
       </style>
       <GridDND
         items={items}
-        containerStyle={{ width: widthFor(4) }}
+        containerStyle={{ width: gridWidth, marginInline: 'auto' }}
         containerPadding={[0, 0]}
         margin={[gap, gap]}
         cols={{ lg: 4, md: 3, sm: 2 }}
         rowHeights={{ lg: cell, md: cell, sm: cell }}
-        breakpoints={{ lg: widthFor(4) - 1, md: widthFor(3) - 1, sm: 0 }}
+        breakpoints={{ lg: gridWidths.lg - 1, md: gridWidths.md - 1, sm: 0 }}
+        compactType={null}
+        smartCompact={false}
         isDraggable={false}
         isResizable={false}
       >
