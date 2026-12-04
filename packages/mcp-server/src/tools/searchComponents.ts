@@ -23,6 +23,8 @@ export interface SearchComponentsArgs {
   limit?: number;
 }
 
+type HasWordStart = (text: string, word: string) => boolean;
+
 const LEGACY_PENALTY_FACTOR = 0.6;
 /**
  * По роли (см. classifyRole.ts) НЕ фильтруем — агент может целенаправленно
@@ -97,7 +99,11 @@ function includesPositively(text: string, word: string): boolean {
   return !/не\s*$/.test(before);
 }
 
-function scoreComponent(component: ComponentRecord, tokens: string[]): number {
+function scoreComponent(
+  component: ComponentRecord,
+  tokens: string[],
+  hasWordStart: HasWordStart,
+): number {
   const name = component.name.toLowerCase();
   const hint = (component.hint || '').toLowerCase();
   const description = (component.description || '').toLowerCase();
@@ -112,8 +118,8 @@ function scoreComponent(component: ComponentRecord, tokens: string[]): number {
     if (includesPositively(hint, w)) score += 20;
     if (includesPositively(keywords, w)) score += 20;
     if (includesPositively(description, w)) score += 10;
-    if (docs.includes(w)) score += 4;
-    if (category.includes(w)) score += 2;
+    if (hasWordStart(docs, w)) score += 4;
+    if (hasWordStart(category, w)) score += 2;
   });
 
   // Мультипликативный штраф, а не вычитание — иначе единственное совпадение
@@ -126,7 +132,11 @@ function scoreComponent(component: ComponentRecord, tokens: string[]): number {
   return score;
 }
 
-function scoreFeature(feature: FeatureRecord, tokens: string[]): number {
+function scoreFeature(
+  feature: FeatureRecord,
+  tokens: string[],
+  hasWordStart: HasWordStart,
+): number {
   const featureName = feature.feature.toLowerCase();
   const componentName = feature.component.toLowerCase();
   const summary = (feature.summary || '').toLowerCase();
@@ -138,9 +148,9 @@ function scoreFeature(feature: FeatureRecord, tokens: string[]): number {
     if (featureName === w) score += 80;
     else if (featureName.includes(w)) score += 15;
     if (componentName.includes(w)) score += 10;
-    if (summary.includes(w)) score += 10;
-    if (docs.includes(w)) score += 4;
-    if (apiDocs.includes(w)) score += 3;
+    if (hasWordStart(summary, w)) score += 10;
+    if (hasWordStart(docs, w)) score += 4;
+    if (hasWordStart(apiDocs, w)) score += 3;
   });
 
   if (feature.legacy && score > 0) score *= LEGACY_PENALTY_FACTOR;
@@ -159,7 +169,11 @@ function scoreFeature(feature: FeatureRecord, tokens: string[]): number {
  * legacy и internal-роль: они полезны для понимания структуры, но ответом на
  * "что импортировать" быть не могут.
  */
-function scoreType(record: TypeRecord, tokens: string[]): number {
+function scoreType(
+  record: TypeRecord,
+  tokens: string[],
+  hasWordStart: HasWordStart,
+): number {
   const name = record.name.toLowerCase();
   const definition = record.definition.toLowerCase();
 
@@ -167,7 +181,7 @@ function scoreType(record: TypeRecord, tokens: string[]): number {
   tokens.forEach((w) => {
     if (name === w) score += 90;
     else if (name.includes(w)) score += 15;
-    if (definition.includes(w)) score += 3;
+    if (hasWordStart(definition, w)) score += 3;
   });
 
   if (record.internal && score > 0) score *= INTERNAL_PENALTY_FACTOR;
@@ -274,6 +288,18 @@ export function searchComponents(
     return { results: [], notice: EMPTY_RESULT_NOTICE };
   }
 
+  const wordStarts = new Map(
+    [...new Set(tokens)].map((word) => [
+      word,
+      new RegExp(
+        `(?:^|[^\\p{L}\\p{N}])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
+        'u',
+      ),
+    ]),
+  );
+  const hasWordStart: HasWordStart = (text, word) =>
+    wordStarts.get(word)?.test(text) ?? false;
+
   const chartCards = new Map(
     (index.charts ? listChartCards(index) : []).map((card) => [
       card.name,
@@ -291,7 +317,7 @@ export function searchComponents(
     .map(
       (c): ComponentHit => ({
         kind: 'component',
-        score: scoreComponent(c, tokens),
+        score: scoreComponent(c, tokens, hasWordStart),
         record: c,
       }),
     )
@@ -301,7 +327,7 @@ export function searchComponents(
     .map(
       (f): FeatureHit => ({
         kind: 'feature',
-        score: scoreFeature(f, tokens),
+        score: scoreFeature(f, tokens, hasWordStart),
         record: f,
       }),
     )
@@ -311,7 +337,7 @@ export function searchComponents(
     .map(
       ([key, record]): TypeHit => ({
         kind: 'type',
-        score: scoreType(record, tokens),
+        score: scoreType(record, tokens, hasWordStart),
         key,
         record,
       }),
