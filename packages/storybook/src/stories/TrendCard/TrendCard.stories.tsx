@@ -1,7 +1,6 @@
 import {
   chartCardAccentControl,
   chartCardControlNames,
-  chartCardGlowControl,
   chartCardValueDigitsControl,
 } from '@df-storybook/utils/chartCardControls';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
@@ -51,13 +50,7 @@ const variantLabels: Record<TrendCardProps['variant'], string> = {
 
 type TrendStoryArgs = Pick<
   TrendCardProps,
-  | 'variant'
-  | 'size'
-  | 'cardRadius'
-  | 'motion'
-  | 'accent'
-  | 'cardGlow'
-  | 'valueDigits'
+  'variant' | 'size' | 'motion' | 'accent' | 'valueDigits'
 > &
   TrendCardAppearance & {
     pairDataset: keyof typeof trendSamples;
@@ -131,12 +124,8 @@ const datasetControls = {
 
 const datasetArgs = Object.keys(datasetControls);
 const appearanceArgs = [
-  'cardRadius',
   'accent',
-  'cardGlow',
   'curve',
-  'stroke',
-  'fill',
   'pointGlow',
   'ticks',
   'motion',
@@ -156,7 +145,6 @@ const meta: Meta<TrendStoryArgs & TrendCardProps> = {
     changeDataset: 'original',
     scaleDataset: 'original',
     motion: true,
-    cardGlow: 0.35,
   },
   argTypes: {
     ...datasetControls,
@@ -170,22 +158,8 @@ const meta: Meta<TrendStoryArgs & TrendCardProps> = {
       options: trendCardSizes,
       control: { type: 'inline-radio', labels: { s: 'S', m: 'M', l: 'L' } },
     },
-    cardRadius: {
-      name: 'Скругление, px',
-      control: { type: 'range', min: 0, max: 32, step: 1 },
-    },
     accent: chartCardAccentControl,
-    cardGlow: chartCardGlowControl,
     curve: dataControl({ straight: 'Прямая', smooth: 'Сглаженная' }, 'Линия'),
-    stroke: {
-      name: 'Толщина линии, px',
-      control: { type: 'range', min: 1, max: 5, step: 0.5 },
-    },
-    fill: {
-      name: 'Заливка под линией',
-      description: 'Варианты forecast, change и scale.',
-      control: { type: 'range', min: 0, max: 1, step: 0.05 },
-    },
     pointGlow: {
       name: 'Свечение точки',
       control: { type: 'range', min: 0, max: 1, step: 0.05 },
@@ -254,26 +228,12 @@ function getCardProps(
   args: TrendStoryArgs,
   variant = args.variant,
 ): TrendCardProps {
-  const {
-    size,
-    cardRadius,
-    motion,
-    accent,
-    cardGlow,
-    valueDigits,
-    curve,
-    stroke,
-    fill,
-    pointGlow,
-    ticks,
-  } = args;
-  const appearance = { curve, stroke, fill, pointGlow, ticks };
+  const { size, motion, accent, valueDigits, curve, pointGlow, ticks } = args;
+  const appearance = { curve, pointGlow, ticks };
   const shared = {
     size,
-    cardRadius,
     motion,
     accent,
-    cardGlow,
     appearance,
     valueDigits,
   };
@@ -512,15 +472,8 @@ function cardStory(
   };
 }
 
-const lineArgs = [
-  'size',
-  'cardRadius',
-  'curve',
-  'stroke',
-  'motion',
-  'valueDigits',
-];
-const calendarLineArgs = [...lineArgs, 'fill', 'pointGlow', 'ticks'];
+const lineArgs = ['size', 'curve', 'motion', 'valueDigits'];
+const calendarLineArgs = [...lineArgs, 'pointGlow', 'ticks'];
 
 export const Pair: Story = {
   name: 'Сравнение двух рядов',

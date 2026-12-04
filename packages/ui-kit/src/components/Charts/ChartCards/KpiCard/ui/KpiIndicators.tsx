@@ -104,18 +104,18 @@ export function DotColumns({
   );
 }
 
+const lineFillOpacity = 0.21;
+
 export function MiniSpark({
   series,
   color,
   glow,
-  fill,
   shape,
   motion,
 }: {
   series: readonly KpiPoint[];
   color: string;
   glow: number;
-  fill: number;
   shape: 'dots' | 'line';
   motion: boolean;
 }) {
@@ -133,11 +133,7 @@ export function MiniSpark({
       >
         <defs>
           <linearGradient id={`m${id}`} x1="0" y1="0" x2="0" y2="1">
-            <stop
-              offset="0"
-              stopColor={color}
-              stopOpacity={Math.min(1, fill * 1.4)}
-            />
+            <stop offset="0" stopColor={color} stopOpacity={lineFillOpacity} />
             <stop offset="1" stopColor={color} stopOpacity={0} />
           </linearGradient>
           <filter id={`n${id}`} x="-1" y="-1" width="3" height="3">
@@ -286,7 +282,6 @@ export function TrendArea({
   ring,
   glow,
   pointGlow,
-  fill,
   motion,
   width,
 }: {
@@ -295,13 +290,11 @@ export function TrendArea({
   ring: string;
   glow: number;
   pointGlow: number;
-  fill: number;
   motion: boolean;
   width: number;
 }) {
   const id = useId().replace(/:/g, '');
   const last = series.length - 1;
-  const top = Math.min(1, fill * 1.4);
   // Recharts не даёт svg выходить за край, поэтому вокруг графика прозрачный запас
   // под свечение, а сам блок сдвинут назад: линия стоит там же, где без запаса
   const pad = 16;
@@ -316,7 +309,7 @@ export function TrendArea({
       >
         <defs>
           <linearGradient id={`f${id}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor={color} stopOpacity={top} />
+            <stop offset="0" stopColor={color} stopOpacity={lineFillOpacity} />
             <stop offset="1" stopColor={color} stopOpacity={0} />
           </linearGradient>
           <filter id={`g${id}`} x="-0.2" y="-1" width="1.4" height="3">

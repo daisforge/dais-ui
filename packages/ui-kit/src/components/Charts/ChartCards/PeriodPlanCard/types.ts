@@ -34,18 +34,12 @@ export type PeriodPlanSize = (typeof periodPlanSizes)[number];
 export interface PeriodPlanAppearance {
   /** Ширина столбца в процентах от ширины периода. */
   bandFill: number;
-  /** Скругление столбца в пикселях. */
-  radius: number;
-  /** Непрозрачность невыбранных столбцов от 0 до 1. */
-  muted: number;
   /** Показывать значения над столбцами. */
   labels: boolean;
 }
 
 export const initialPeriodPlanAppearance: PeriodPlanAppearance = {
   bandFill: 64,
-  radius: 8,
-  muted: 0.28,
   labels: false,
 };
 
@@ -57,8 +51,6 @@ export interface PeriodPlanCardProps
   size?: PeriodPlanSize;
   /** Цвет кнопки действия и фонового свечения. По умолчанию кнопка использует цвет акцента темы, а свечение синее. */
   accent?: ChartCardBaseProps<PeriodPlanSize>['accent'];
-  /** Интенсивность фонового свечения от 0 до 1. По умолчанию 0.35 с кнопкой действия и 0 без неё. */
-  cardGlow?: number;
   /** Настройки столбцов графика. */
   appearance?: Partial<PeriodPlanAppearance>;
   /** Настройки подсказки над столбцами. false скрывает её. По умолчанию задержка 300 мс и плавное появление. */

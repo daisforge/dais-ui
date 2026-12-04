@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { dataBlue, dataOrchid } from '@ui-kit/tokens';
-import { expect, it, vi } from 'vitest';
+import { expect, it, onTestFinished, vi } from 'vitest';
 
 import { AreaPlanCard } from './AreaPlanCard';
 
@@ -159,9 +159,12 @@ it('использует синий акцент по умолчанию и со
   expect(style().width).toBe('250px');
   expect(style().getPropertyValue('--chart-card-glow')).toBe('9%');
 
-  rerender(<AreaPlanCard {...props} accent="orchid" cardGlow={0.5} />);
+  const removedProps = { cardRadius: 0, cardGlow: 0 };
+  const radius = style().borderRadius;
+  rerender(<AreaPlanCard {...props} {...removedProps} accent="orchid" />);
   expectAccent(dataOrchid);
-  expect(style().getPropertyValue('--chart-card-glow')).toBe('13%');
+  expect(style().getPropertyValue('--chart-card-glow')).toBe('9%');
+  expect(style().borderRadius).toBe(radius);
 
   for (const loadState of ['loading', 'error'] as const) {
     rerender(
@@ -169,13 +172,75 @@ it('использует синий акцент по умолчанию и со
         size="s"
         loadState={loadState}
         accent="orchid"
-        cardGlow={0.5}
+        {...removedProps}
       />,
     );
     expectAccent(dataOrchid);
-    expect(style().getPropertyValue('--chart-card-glow')).toBe('13%');
+    expect(style().getPropertyValue('--chart-card-glow')).toBe('9%');
+    expect(style().borderRadius).toBe(radius);
   }
 });
+
+it.each(['pace', 'gap'] as const)(
+  'в %s сохраняет толщину и заливку при передаче удалённых настроек',
+  (variant) => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn();
+
+        disconnect = vi.fn();
+      },
+    );
+    const bounds = vi
+      .spyOn(Element.prototype, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(0, 0, 640, 240));
+    onTestFinished(() => {
+      bounds.mockRestore();
+      vi.unstubAllGlobals();
+    });
+    const data = {
+      title: 'Выпуск продукции',
+      unit: 'шт.',
+      year: 2026,
+      currentMonth: 2,
+      annualPlan: 120,
+      periods: [
+        { month: 1, actual: 10, plan: 12 },
+        { month: 2, actual: 15, plan: 12 },
+      ],
+    };
+    const appearance = { curve: 'smooth', stroke: 5, fill: 0 } as const;
+
+    const options = { data, appearance, motion: false };
+    render(
+      variant === 'pace' ? (
+        <AreaPlanCard variant="pace" {...options} />
+      ) : (
+        <AreaPlanCard variant="gap" {...options} />
+      ),
+    );
+
+    const card = screen.getByRole('article');
+    const factLine = card.querySelector(
+      variant === 'pace'
+        ? '.recharts-area-curve[stroke-width="2"]'
+        : '.recharts-line-curve[stroke-width="2"]',
+    );
+    expect(factLine).not.toBeNull();
+    const areas = card.querySelectorAll('.recharts-area-area');
+    if (variant === 'pace') {
+      expect(areas).toHaveLength(1);
+      expect(
+        card.querySelector('linearGradient stop[stop-opacity="0.24"]'),
+      ).not.toBeNull();
+    } else {
+      expect(
+        Array.from(areas, (area) => area.getAttribute('fill-opacity')),
+      ).toEqual(['0.3', '0.26']);
+    }
+  },
+);
 
 it('при смене набора данных сохраняет селект и сбрасывает выбранный месяц', () => {
   const data = {

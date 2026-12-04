@@ -183,11 +183,8 @@ export const KpiCard: NamedExoticComponent<
     periodLabel,
     headerSelect,
     chartGlow: glow = 0.35,
-    cardGlow,
     buttonGlow = 0.6,
     pointGlow = 0.15,
-    fill = 0.15,
-    cardRadius,
     width = defaultWidth,
     motion = false,
     noChart = 'plain',
@@ -289,9 +286,8 @@ export const KpiCard: NamedExoticComponent<
     $compact: compact,
     $hasPeriodSelect: Boolean(headerSelect),
     $width: width,
-    $radius: cardRadius,
-    $color: pending ? accents[cardGlow === undefined ? 'gray' : accent] : color,
-    $glow: cardGlow ?? (pending || actual == null ? 0 : undefined),
+    $color: pending ? accents.gray : color,
+    $glow: pending || actual == null ? 0 : undefined,
     ref,
   };
   const progressProps = {
@@ -384,7 +380,6 @@ export const KpiCard: NamedExoticComponent<
                 series={spark}
                 color={color}
                 glow={glow}
-                fill={fill}
                 shape={sparkShape}
                 motion={motion}
               />
@@ -495,7 +490,6 @@ export const KpiCard: NamedExoticComponent<
             ring={surfaceSolidCard}
             glow={glow}
             pointGlow={pointGlow}
-            fill={fill}
             motion={motion}
             width={innerWidth}
           />

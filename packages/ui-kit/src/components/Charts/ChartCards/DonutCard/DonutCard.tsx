@@ -71,9 +71,7 @@ export const DonutCard: NamedExoticComponent<
     data,
     headerSelect,
     periodLabel,
-    cardRadius,
     accent,
-    cardGlow,
     size = 's',
   } = props;
   return (
@@ -84,9 +82,7 @@ export const DonutCard: NamedExoticComponent<
       title={size === 's' ? data?.shortTitle ?? data?.title : data?.title}
       period={periodLabel ?? data?.period}
       headerSelect={headerSelect}
-      cardRadius={cardRadius}
       accent={accent}
-      cardGlow={cardGlow}
       loadState={props.loadState}
       ring
     >

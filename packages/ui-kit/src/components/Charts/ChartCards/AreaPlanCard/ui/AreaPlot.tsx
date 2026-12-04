@@ -52,9 +52,7 @@ export interface AreaPlotProps {
     plan: string;
     planLabel?: string;
   };
-  strokeWidth?: number;
   curve?: 'monotone' | 'linear';
-  opacity?: number;
   grid?: boolean;
   currentIndex: number;
   selectedIndex: number;
@@ -63,6 +61,7 @@ export interface AreaPlotProps {
   onHover: (index: number | undefined) => void;
 }
 const X = '__x';
+const factLineWidth = 2;
 const num = (v: unknown) =>
   typeof v === 'number' && Number.isFinite(v) ? v : undefined;
 
@@ -128,7 +127,6 @@ interface LayerProps {
   negative: string;
   accent: string;
   ink: string;
-  fill: number;
   uid: string;
   label: string;
   hover: (i: number | undefined) => void;
@@ -145,8 +143,7 @@ function DeviationPaint({
   positive,
   negative,
   uid,
-  fill,
-}: Pick<LayerProps, 'positive' | 'negative' | 'uid' | 'fill'>) {
+}: Pick<LayerProps, 'positive' | 'negative' | 'uid'>) {
   const plot = usePlotArea();
   const yScale = useYAxisScale();
   if (!plot || !yScale) return null;
@@ -171,11 +168,7 @@ function DeviationPaint({
   );
   return (
     <defs>
-      {vertical(
-        `${uid}-fill`,
-        Math.min(1, 0.48 * fill),
-        Math.min(1, 0.4 * fill),
-      )}
+      {vertical(`${uid}-fill`, 0.24, 0.2)}
       {vertical(`${uid}-stroke`, 1, 1)}
     </defs>
   );
@@ -368,9 +361,7 @@ export function AreaPlot({
   // В «Фокусе» сетки по умолчанию нет. В большой карточке её включают свойством grid
   grid = false,
 
-  strokeWidth = 2,
   curve = 'monotone',
-  opacity = 0.5,
   deviation,
   gap,
   selectedIndex,
@@ -481,7 +472,6 @@ export function AreaPlot({
     negative,
     accent,
     ink,
-    fill: opacity,
     uid,
     label: deviation
       ? deviation.zeroLabel ?? 'По плану'
@@ -542,7 +532,7 @@ export function AreaPlot({
                 fill={`url(#${uid}-fill)`}
                 fillOpacity={1}
                 stroke={`url(#${uid}-stroke)`}
-                strokeWidth={strokeWidth}
+                strokeWidth={factLineWidth}
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 dot={false}
@@ -558,7 +548,7 @@ export function AreaPlot({
                   baseValue={domain[0]}
                   clipPath={`url(#${uid}-above-plan)`}
                   fill={positive}
-                  fillOpacity={Math.min(1, 0.6 * opacity)}
+                  fillOpacity={0.3}
                   stroke="none"
                   dot={false}
                   activeDot={false}
@@ -572,7 +562,7 @@ export function AreaPlot({
                   baseValue={domain[0]}
                   clipPath={`url(#${uid}-above-fact)`}
                   fill={negative}
-                  fillOpacity={Math.min(1, 0.52 * opacity)}
+                  fillOpacity={0.26}
                   stroke="none"
                   dot={false}
                   activeDot={false}
@@ -597,7 +587,7 @@ export function AreaPlot({
                   name={factSeries?.label ?? valueKey}
                   type={curve}
                   stroke={accent}
-                  strokeWidth={strokeWidth}
+                  strokeWidth={factLineWidth}
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   dot={false}

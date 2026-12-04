@@ -25,12 +25,6 @@ export const chartCardAccentControl = {
   control: { type: 'select' as const, labels: accentLabels },
 };
 
-export const chartCardGlowControl = {
-  name: 'Свечение карточки',
-  description: 'Интенсивность фонового свечения. 0 отключает свечение.',
-  control: { type: 'range' as const, min: 0, max: 1, step: 0.05 },
-};
-
 export const chartCardValueDigitsControl = {
   name: 'Точность значений',
   description: 'Число знаков после запятой у значений и абсолютных разниц.',

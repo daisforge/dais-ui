@@ -19,7 +19,6 @@ export const Card = styled(ChartCardFrame).attrs({
   $cardAccent: 'var(--area-accent)',
 })<{
   $hasPeriodSelect: boolean;
-  $radius?: number;
   $accent?: ChartCardAccent;
 }>`
   & {

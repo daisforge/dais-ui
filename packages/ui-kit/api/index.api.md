@@ -2647,14 +2647,9 @@ type ApprovalCenterTabs = {
     titles?: Partial<Record<TabVariant, string>>;
 };
 
-// @public (undocumented)
+// @public
 export interface AreaAppearance {
-    // (undocumented)
     curve: 'smooth' | 'straight';
-    // (undocumented)
-    fill: number;
-    // (undocumented)
-    stroke: number;
 }
 
 // @public (undocumented)
@@ -3766,8 +3761,6 @@ export interface ChartCardAction {
 export interface ChartCardBaseProps<Size extends string = 'xs' | 's' | 'm' | 'l'> extends ChartCardLoadOptions {
     accent?: ChartCardAccent;
     action?: ChartCardAction;
-    cardGlow?: number;
-    cardRadius?: number;
     className?: string;
     headerSelect?: ChartPeriodSelectProps;
     periodLabel?: string;
@@ -9075,11 +9068,9 @@ export interface KpiCardProps extends ChartCardBaseProps<KpiSize> {
     accent?: KpiAccent;
     better?: 'up' | 'down';
     buttonGlow?: number;
-    cardGlow?: number;
     chartGlow?: number;
     compare?: KpiCompare;
     expected?: number;
-    fill?: number;
     motion?: boolean;
     noChart?: KpiNoChart;
     note?: string;
@@ -11845,8 +11836,6 @@ type PasteMeta = {
 export interface PeriodPlanAppearance {
     bandFill: number;
     labels: boolean;
-    muted: number;
-    radius: number;
 }
 
 // @public
@@ -11859,7 +11848,6 @@ export type PeriodPlanCardInputProps = ChartCardPropsWithLoadState<PeriodPlanCar
 export interface PeriodPlanCardProps extends ChartCardBaseProps<PeriodPlanSize> {
     accent?: ChartCardBaseProps<PeriodPlanSize>['accent'];
     appearance?: Partial<PeriodPlanAppearance>;
-    cardGlow?: number;
     data: PeriodPlanData;
     onSelectedPeriodChange?: (id: string) => void;
     selectedPeriodId?: string;
@@ -17011,9 +16999,7 @@ export const TrendCard: NamedExoticComponent<TrendCardInputProps & RefAttributes
 // @public
 export interface TrendCardAppearance {
     curve?: 'straight' | 'smooth';
-    fill?: number;
     pointGlow?: number;
-    stroke?: number;
     ticks?: 'skip' | 'quarters';
 }
 

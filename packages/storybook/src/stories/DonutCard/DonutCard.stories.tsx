@@ -47,9 +47,7 @@ function getPlaygroundProps({
   shareDigits,
   valueDigits,
   maxParts,
-  cardRadius,
   accent,
-  cardGlow,
 }: StoryArgs) {
   return {
     scenario,
@@ -60,9 +58,7 @@ function getPlaygroundProps({
       shareDigits,
       valueDigits,
       maxParts,
-      cardRadius,
       accent,
-      cardGlow,
     },
   };
 }
@@ -157,8 +153,6 @@ export const Playground: Story = {
     layout: 'caps',
     shareDigits: 0,
     maxParts: 5,
-    cardRadius: 20,
-    cardGlow: 0.35,
   },
   argTypes: playgroundArgTypes,
   parameters: {

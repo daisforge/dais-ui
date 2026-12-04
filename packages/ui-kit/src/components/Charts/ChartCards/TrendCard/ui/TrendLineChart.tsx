@@ -69,6 +69,8 @@ interface TrendLineChartProps extends PeriodInteraction {
   title: string;
   height: number;
   appearance?: TrendCardAppearance;
+  lineWidth?: number;
+  fill?: number;
   motion?: boolean;
   selectedIndex?: number;
   currentIndex?: number;
@@ -286,6 +288,8 @@ export function TrendLineChart({
   title,
   height,
   appearance,
+  lineWidth = 2.5,
+  fill = 0.1,
   motion = true,
   selectedIndex,
   selectionText,
@@ -421,9 +425,7 @@ export function TrendLineChart({
     endCompare && lastPlan !== null && lastForecast !== null
       ? { plan: lastPlan, forecast: lastForecast }
       : undefined;
-  const fill = appearance?.fill ?? 0.1;
   const pointGlow = appearance?.pointGlow ?? 0.5;
-  const lineWidth = appearance?.stroke ?? 2.5;
   const shape = appearance?.curve === 'straight' ? 'linear' : 'monotone';
   const fillId = baseline ? `${uid}-baseline-fill` : `${uid}-fill`;
   const rhythm = {
