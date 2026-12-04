@@ -158,7 +158,10 @@ function main() {
     });
 
     for (const id of taskIds) {
-      const t = parseTranscript(path.join(runDir, `${id}.jsonl`), `${id}.tsx`);
+      const t = parseTranscript(
+        path.join(runDir, `${id}.jsonl`),
+        `${taskIdOf(id)}.tsx`,
+      );
       const dest = path.resolve(armDir, `${id}.tsx`);
       const exists = fs.existsSync(dest);
       const code = exists ? fs.readFileSync(dest, 'utf8') : '';
