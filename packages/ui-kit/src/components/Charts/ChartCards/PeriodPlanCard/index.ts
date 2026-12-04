@@ -1,5 +1,6 @@
 export { PeriodPlanCard } from './PeriodPlanCard';
 export {
+  type BarChartTooltipOptions,
   initialPeriodPlanAppearance,
   type PeriodPlanAppearance,
   type PeriodPlanCardInputProps,

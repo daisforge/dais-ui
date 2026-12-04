@@ -2669,20 +2669,6 @@ export interface AreaCardOptions extends ChartCardBaseProps<AreaSize> {
 }
 
 // @public (undocumented)
-export const AreaChart: ForwardRefExoticComponent<AreaChartProps & RefAttributes<HTMLDivElement>>;
-
-// @public
-export interface AreaChartProps extends CartesianChartOptions, CartesianCurveOptions {
-    fillOpacity?: number;
-    series: readonly AreaChartSeries[];
-}
-
-// @public
-export interface AreaChartSeries extends CartesianCurveSeries {
-    fillOpacity?: number;
-}
-
-// @public (undocumented)
 interface AreaData {
     currentMonth: number;
     // (undocumented)
@@ -2763,60 +2749,6 @@ export { Badge }
 export type BadgeCompProps = ComponentProps<typeof Badge>;
 
 export { BadgeProps }
-
-// @public (undocumented)
-export const BarChart: ForwardRefExoticComponent<BarChartProps & RefAttributes<HTMLDivElement>>;
-
-// @public
-export interface BarChartDatum {
-    fullLabel?: string;
-    id: string;
-    isFuture?: boolean;
-    label: string;
-    values: Readonly<Record<string, number | null | undefined>>;
-}
-
-// @public (undocumented)
-export interface BarChartProps {
-    ariaLabel?: string;
-    barRadius?: number;
-    barWidth?: number | `${number}%`;
-    className?: string;
-    currentId?: string;
-    data: readonly BarChartDatum[];
-    defaultSelectedId?: string | null;
-    formatTooltipValue?: (value: number) => string;
-    formatValue?: (value: number) => string;
-    height?: number | string;
-    minPointSize?: number;
-    mutedColor?: string;
-    mutedOpacity?: number;
-    onBoundaryNavigate?: (direction: -1 | 1) => void;
-    onSelect?: (id: string) => void;
-    reference?: BarChartReference;
-    selectedGlow?: number;
-    selectedId?: string | null;
-    series: readonly BarChartSeries[];
-    showGrid?: boolean;
-    showTooltip?: boolean;
-    showValueLabels?: boolean;
-    showYAxis?: boolean;
-    tooltip?: false | BarChartTooltipOptions;
-}
-
-// @public
-export interface BarChartReference {
-    label?: string;
-    value: number;
-}
-
-// @public
-export interface BarChartSeries {
-    color?: string;
-    futureLabel?: string;
-    key: string;
-    label: string;
-}
 
 // @public
 export interface BarChartTooltipOptions {
@@ -3532,61 +3464,6 @@ export { CarouselItem }
 
 // @public (undocumented)
 export type CarouselItemCompProps = ComponentProps<typeof CarouselItem>;
-
-// @public
-export type CartesianChartCurve = 'linear' | 'monotone' | 'step' | 'natural';
-
-// @public
-export interface CartesianChartDatum {
-    fullLabel?: string;
-    id: string;
-    label: string;
-    values: Readonly<Record<string, number | null | undefined>>;
-}
-
-// @public
-export interface CartesianChartOptions {
-    animationDuration?: number;
-    ariaLabel?: string;
-    className?: string;
-    data: readonly CartesianChartDatum[];
-    formatTooltipValue?: (value: number) => string;
-    formatValue?: (value: number) => string;
-    gridDirection?: 'soft' | 'horizontal' | 'vertical' | 'both';
-    height?: number | string;
-    legendPosition?: 'top' | 'bottom';
-    motion?: boolean;
-    showGrid?: boolean;
-    showLegend?: boolean;
-    showTooltip?: boolean;
-    showXAxis?: boolean;
-    showYAxis?: boolean;
-    size?: CartesianChartSize;
-    yAxisSide?: 'left' | 'right';
-}
-
-// @public
-export interface CartesianChartSeries {
-    color?: string;
-    key: string;
-    label: string;
-}
-
-// @public
-export type CartesianChartSize = 's' | 'm' | 'l';
-
-// @public
-export interface CartesianCurveOptions {
-    connectNulls?: boolean;
-    curve?: CartesianChartCurve;
-    showDots?: boolean;
-    strokeWidth?: number;
-}
-
-// @public
-export interface CartesianCurveSeries extends CartesianChartSeries, CartesianCurveOptions {
-    dash?: string;
-}
 
 export { Cell }
 
@@ -4353,37 +4230,6 @@ export type Comparator<Row extends ObjectForExtending> = (a: Row, b: Row) => num
 type Comparator_2<Row extends ObjectForExtending_2> = (a: Row, b: Row) => number;
 
 export { compatible_typo_theme }
-
-// @public (undocumented)
-export const ComposedChart: ForwardRefExoticComponent<ComposedChartProps & RefAttributes<HTMLDivElement>>;
-
-// @public
-export interface ComposedChartAreaSeries extends AreaChartSeries {
-    kind: 'area';
-}
-
-// @public
-export interface ComposedChartBarSeries extends CartesianChartSeries {
-    barRadius?: number;
-    barWidth?: number;
-    kind: 'bar';
-}
-
-// @public
-export interface ComposedChartLineSeries extends CartesianCurveSeries {
-    kind: 'line';
-}
-
-// @public
-export interface ComposedChartProps extends CartesianChartOptions, CartesianCurveOptions {
-    barRadius?: number;
-    barWidth?: number;
-    fillOpacity?: number;
-    series: readonly ComposedChartSeries[];
-}
-
-// @public
-export type ComposedChartSeries = ComposedChartBarSeries | ComposedChartAreaSeries | ComposedChartLineSeries;
 
 // @public
 export interface CompositionCardData {
@@ -9279,17 +9125,6 @@ export { lightOverlayHard }
 
 export { lightOverlaySoft }
 
-// @public (undocumented)
-export const LineChart: ForwardRefExoticComponent<LineChartProps & RefAttributes<HTMLDivElement>>;
-
-// @public
-export interface LineChartProps extends CartesianChartOptions, CartesianCurveOptions {
-    series: readonly LineChartSeries[];
-}
-
-// @public
-export type LineChartSeries = CartesianCurveSeries;
-
 export { LineSkeleton }
 
 export { Link }
@@ -11891,37 +11726,6 @@ export type PeriodPlanSize = (typeof periodPlanSizes)[number];
 // @public (undocumented)
 export const periodPlanSizes: readonly ["s", "m", "l"];
 
-// @public (undocumented)
-export const PieChart: ForwardRefExoticComponent<PieChartProps & RefAttributes<HTMLDivElement>>;
-
-// @public
-export interface PieChartDatum {
-    color?: string;
-    id: string;
-    label: string;
-    value: number | null;
-}
-
-// @public
-export type PieChartLabels = 'none' | 'category' | 'value' | 'percent';
-
-// @public
-export interface PieChartProps {
-    ariaLabel?: string;
-    className?: string;
-    cornerRadius?: number;
-    data: readonly PieChartDatum[];
-    formatTooltipValue?: (value: number) => string;
-    formatValue?: (value: number) => string;
-    gap?: number;
-    height?: number | string;
-    hole?: number;
-    labels?: PieChartLabels;
-    motion?: boolean;
-    showLegend?: boolean;
-    showTooltip?: boolean;
-}
-
 // @public
 type PinningMenuConfig = {
     enable?: boolean;
@@ -13549,57 +13353,6 @@ export const s: {
     readonly x40: "var(--spacing-40x, 5rem)";
     readonly x60: "var(--spacing-60x, 7.5rem)";
 };
-
-// @public (undocumented)
-export const ScatterChart: ForwardRefExoticComponent<ScatterChartProps & RefAttributes<HTMLDivElement>>;
-
-// @public
-export interface ScatterChartAxis {
-    formatValue?: (value: number) => string;
-    label?: string;
-}
-
-// @public
-export interface ScatterChartDatum {
-    seriesKey?: string;
-    x: number | null;
-    y: number | null;
-    z?: number | null;
-}
-
-// @public
-export interface ScatterChartProps {
-    ariaLabel?: string;
-    className?: string;
-    color?: string;
-    data: readonly ScatterChartDatum[];
-    height?: number | string;
-    maxPointArea?: number;
-    minPointArea?: number;
-    motion?: boolean;
-    opacity?: number;
-    series?: readonly ScatterChartSeries[];
-    shape?: ScatterChartShape;
-    showGrid?: boolean;
-    showLegend?: boolean;
-    showTooltip?: boolean;
-    showValueLabels?: boolean;
-    showXAxis?: boolean;
-    showYAxis?: boolean;
-    xAxis?: ScatterChartAxis;
-    yAxis?: ScatterChartAxis;
-    zAxis?: ScatterChartAxis;
-}
-
-// @public
-export interface ScatterChartSeries {
-    color?: string;
-    key: string;
-    label: string;
-}
-
-// @public
-export type ScatterChartShape = 'circle' | 'cross' | 'diamond' | 'square' | 'star' | 'triangle';
 
 // @public (undocumented)
 export function scopeTheme(themeTokens: TemplateStringsArray, selector: string): string;

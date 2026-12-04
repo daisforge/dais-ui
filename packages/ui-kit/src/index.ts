@@ -21,23 +21,6 @@ export * from './components/Calendar';
 export * from './components/Card';
 export * from './components/Carousel';
 export * from './components/Cell';
-export * from './components/Charts/BaseCharts/AreaChart';
-export * from './components/Charts/BaseCharts/BarChart';
-export {
-  ComposedChart,
-  type ComposedChartAreaSeries,
-  type ComposedChartBarSeries,
-  type ComposedChartLineSeries,
-  type ComposedChartProps,
-  type ComposedChartSeries,
-} from './components/Charts/BaseCharts/ComposedChart';
-export {
-  LineChart,
-  type LineChartProps,
-  type LineChartSeries,
-} from './components/Charts/BaseCharts/LineChart';
-export * from './components/Charts/BaseCharts/PieChart';
-export * from './components/Charts/BaseCharts/ScatterChart';
 export {
   type AreaAppearance,
   type AreaCardOptions,
@@ -57,6 +40,7 @@ export {
 } from './components/Charts/ChartCards/DonutCard';
 export * from './components/Charts/ChartCards/KpiCard';
 export {
+  type BarChartTooltipOptions,
   initialPeriodPlanAppearance,
   type PeriodPlanAppearance,
   PeriodPlanCard,

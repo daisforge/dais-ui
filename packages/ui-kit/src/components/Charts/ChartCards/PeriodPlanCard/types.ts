@@ -2,6 +2,9 @@ import type { BarChartTooltipOptions } from '@ui-kit/components/Charts/BaseChart
 import type { ChartCardBaseProps } from '@ui-kit/components/Charts/model/cardBaseProps';
 import type { ChartCardPropsWithLoadState } from '@ui-kit/components/Charts/model/cardLoadState';
 
+// Тип входит в публичный PeriodPlanCardProps, а сам BarChart наружу не отдаётся.
+export type { BarChartTooltipOptions };
+
 export interface PeriodPlanPeriod {
   /** Уникальный идентификатор периода. */
   id: string;
