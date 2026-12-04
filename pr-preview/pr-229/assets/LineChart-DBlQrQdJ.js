@@ -1,0 +1,15 @@
+import{j as e}from"./react-UEdzNlUe.js";import{e3 as o}from"./vendor-BV0gV1VS.js";import{M as s,S as c}from"./WithTooltip-KJL26V4Q-CtG95DRM.js";import{L as d}from"./LineChart.stories-BkZWojyd.js";import"./_commonjsHelpers-BosuxZz1.js";import"./tslib-DoU9Jm1N.js";import"./_commonjs-dynamic-modules-TDtrdbi3.js";import"./react-is-CJ4CjPIR.js";import"./styled-components-CxzYahXk.js";import"./@tanstack/react-virtual-C8mYwpch.js";import"./preload-helper-yjSLl_kn.js";import"./index-Cu4lwwaE.js";import"./index-Ccmmi3QR.js";import"./getFuncAsString-CE1JH100.js";import"./storySourceDoc-DI6d-aYW.js";import"./LineChart-9BLVUckR.js";import"./cartesianChart-jM76xH1v.js";import"./baseChart-Bs21SiN0.js";import"./constants-21JrdrBx.js";import"./@sddsjs/sdds_finai-DP4jjeRt.js";import"./chartColors-B3g9mDlh.js";import"./recharts-BNRtcEw3.js";import"./chartUtils-DSf3bq4H.js";function r(n){const i={a:"a",code:"code",h1:"h1",h2:"h2",li:"li",p:"p",ul:"ul",...o(),...n.components};return e.jsxs(e.Fragment,{children:[e.jsx(s,{of:d,name:"Docs"}),`
+`,e.jsx(i.h1,{id:"linechart",children:"LineChart"}),`
+`,e.jsx(i.p,{children:"Линейный график показывает динамику показателей по категориям, например заявок по месяцам или обращений по неделям."}),`
+`,e.jsx(i.h2,{id:"ключевые-особенности",children:"Ключевые особенности"}),`
+`,e.jsxs(i.ul,{children:[`
+`,e.jsxs(i.li,{children:["Ключи ",e.jsx(i.code,{children:"series[].key"})," связывают линии со значениями в ",e.jsx(i.code,{children:"data[].values"}),"."]}),`
+`,e.jsxs(i.li,{children:[e.jsx(i.code,{children:"curve"}),", ",e.jsx(i.code,{children:"strokeWidth"}),", ",e.jsx(i.code,{children:"showDots"})," и ",e.jsx(i.code,{children:"connectNulls"})," можно задать для всего графика или отдельно для каждого ряда. ",e.jsx(i.code,{children:"dash"})," задаёт пунктир отдельного ряда."]}),`
+`,e.jsxs(i.li,{children:[e.jsx(i.code,{children:"size"})," задаёт предустановленную высоту. ",e.jsx(i.code,{children:"height"})," позволяет указать свою высоту."]}),`
+`,e.jsx(i.li,{children:"В песочнице можно изменить данные и ряды, высоту, оси, сетку, легенду, подсказку и анимацию."}),`
+`]}),`
+`,e.jsx(i.h2,{id:"особенности",children:"Особенности"}),`
+`,e.jsxs(i.p,{children:["Передавайте уникальный ",e.jsx(i.code,{children:"id"})," для каждой категории. ",e.jsx(i.code,{children:"label"})," может повторяться, а ",e.jsx(i.code,{children:"fullLabel"})," уточняет категорию в подсказке. Значения ",e.jsx(i.code,{children:"null"})," и ",e.jsx(i.code,{children:"undefined"})," оставляют разрыв. Включите ",e.jsx(i.code,{children:"connectNulls"}),", если соседние участки нужно соединить."]}),`
+`,e.jsx(i.p,{children:"Подсказка показывает значения в порядке рядов. Чтобы открыть её с клавиатуры, перейдите на график клавишей Tab и используйте стрелки влево и вправо."}),`
+`,e.jsxs(i.p,{children:["Описание типов — в разделе ",e.jsx(i.a,{href:"?path=/docs/%D0%B3%D1%80%D0%B0%D1%84%D0%B8%D0%BA%D0%B8-%D0%B1%D0%B0%D0%B7%D0%BE%D0%B2%D1%8B%D0%B5-linechart-api--docs",children:"API"}),"."]}),`
+`,e.jsx(c,{})]})}function A(n={}){const{wrapper:i}={...o(),...n.components};return i?e.jsx(i,{...n,children:e.jsx(r,{...n})}):r(n)}export{A as default};

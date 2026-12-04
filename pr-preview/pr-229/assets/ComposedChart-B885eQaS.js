@@ -1,0 +1,15 @@
+import{j as e}from"./react-UEdzNlUe.js";import{e3 as n}from"./vendor-BV0gV1VS.js";import{M as s,S as d}from"./WithTooltip-KJL26V4Q-CtG95DRM.js";import{C as c}from"./ComposedChart.stories-CsBRssky.js";import"./_commonjsHelpers-BosuxZz1.js";import"./tslib-DoU9Jm1N.js";import"./_commonjs-dynamic-modules-TDtrdbi3.js";import"./react-is-CJ4CjPIR.js";import"./styled-components-CxzYahXk.js";import"./@tanstack/react-virtual-C8mYwpch.js";import"./preload-helper-yjSLl_kn.js";import"./index-Cu4lwwaE.js";import"./index-Ccmmi3QR.js";import"./getFuncAsString-CE1JH100.js";import"./storySourceDoc-DI6d-aYW.js";import"./ComposedChart-BQd-Wm3a.js";import"./cartesianChart-jM76xH1v.js";import"./baseChart-Bs21SiN0.js";import"./constants-21JrdrBx.js";import"./@sddsjs/sdds_finai-DP4jjeRt.js";import"./chartColors-B3g9mDlh.js";import"./recharts-BNRtcEw3.js";import"./chartUtils-DSf3bq4H.js";function o(r){const i={a:"a",code:"code",h1:"h1",h2:"h2",li:"li",p:"p",ul:"ul",...n(),...r.components};return e.jsxs(e.Fragment,{children:[e.jsx(s,{of:c,name:"Docs"}),`
+`,e.jsx(i.h1,{id:"composedchart",children:"ComposedChart"}),`
+`,e.jsx(i.p,{children:"Комбинированный график показывает столбцы, области и линии на общей числовой шкале. Его можно использовать для сравнения продаж, плана и прогноза по одним периодам."}),`
+`,e.jsx(i.h2,{id:"ключевые-особенности",children:"Ключевые особенности"}),`
+`,e.jsxs(i.ul,{children:[`
+`,e.jsxs(i.li,{children:[e.jsx(i.code,{children:"kind"})," определяет вид ряда: ",e.jsx(i.code,{children:"bar"}),", ",e.jsx(i.code,{children:"area"})," или ",e.jsx(i.code,{children:"line"}),". Ключ ряда связывает его со значениями в ",e.jsx(i.code,{children:"data[].values"}),"."]}),`
+`,e.jsxs(i.li,{children:[e.jsx(i.code,{children:"barRadius"})," и ",e.jsx(i.code,{children:"barWidth"})," настраивают столбцы, ",e.jsx(i.code,{children:"fillOpacity"})," меняет заливку областей, а ",e.jsx(i.code,{children:"curve"}),", ",e.jsx(i.code,{children:"dash"})," и ",e.jsx(i.code,{children:"showDots"})," задают вид линий."]}),`
+`,e.jsxs(i.li,{children:["Ряды следуют порядку ",e.jsx(i.code,{children:"series"})," в легенде и подсказке."]}),`
+`,e.jsx(i.li,{children:"В песочнице можно изменить данные и ряды, высоту, оси, сетку, легенду, подсказку и анимацию."}),`
+`]}),`
+`,e.jsx(i.h2,{id:"особенности",children:"Особенности"}),`
+`,e.jsxs(i.p,{children:["Передавайте ряды с сопоставимыми единицами измерения. У каждой категории должен быть уникальный ",e.jsx(i.code,{children:"id"}),". Для отсутствующего столбца передайте ",e.jsx(i.code,{children:"null"})," или ",e.jsx(i.code,{children:"undefined"}),"."]}),`
+`,e.jsx(i.p,{children:"Подсказка показывает значения в порядке рядов. Чтобы открыть её с клавиатуры, перейдите на график клавишей Tab и используйте стрелки влево и вправо."}),`
+`,e.jsxs(i.p,{children:["Описание типов — в разделе ",e.jsx(i.a,{href:"?path=/docs/%D0%B3%D1%80%D0%B0%D1%84%D0%B8%D0%BA%D0%B8-%D0%B1%D0%B0%D0%B7%D0%BE%D0%B2%D1%8B%D0%B5-composedchart-api--docs",children:"API"}),"."]}),`
+`,e.jsx(d,{})]})}function _(r={}){const{wrapper:i}={...n(),...r.components};return i?e.jsx(i,{...r,children:e.jsx(o,{...r})}):o(r)}export{_ as default};
