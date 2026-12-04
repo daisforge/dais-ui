@@ -72,8 +72,6 @@ test('MCP индексирует базовые графики и карточк
         'headerSelect',
         'periodLabel',
         'accent',
-        'cardGlow',
-        'cardRadius',
         'valueDigits',
         'loadState',
         'onRetry',
@@ -83,6 +81,9 @@ test('MCP индексирует базовые графики и карточк
           false,
           `${name}.${field}`,
         );
+      }
+      for (const field of ['cardGlow', 'cardRadius']) {
+        assert.ok(!props.some((prop) => prop.name === field), `${name}.${field}`);
       }
       assert.equal(propsTypeName, `${name}InputProps`);
       const type = index.types[propsTypeName];
@@ -227,7 +228,8 @@ test('TrendCard и AreaPlanCard сохраняют связь варианта, 
         ['"pair"', 'TrendPairData'],
         ['"ends"', 'TrendEndLabelsData'],
         ['"forecast"', 'TrendForecastData'],
-        ['"change" | "scale"', 'TrendCalendarData'],
+        ['"change"', 'TrendCalendarData'],
+        ['"scale"', 'TrendCalendarData'],
       ],
     ],
     [
@@ -276,15 +278,19 @@ test('TrendCard и AreaPlanCard сохраняют связь варианта, 
     assert.ok(variants.every((branch) => !branch.includes('size')));
     const exclusiveField =
       name === 'TrendCard' ? 'currentMonth' : 'wholeDeviation';
-    const exclusiveVariant =
-      name === 'TrendCard' ? '"change" | "scale"' : '"pace"';
+    const allowedVariants =
+      name === 'TrendCard' ? ['"change"', '"scale"'] : ['"pace"'];
     const exclusiveBranches = variants.filter((branch) =>
       branch.includes(exclusiveField),
     );
-    assert.equal(exclusiveBranches.length, 2, name);
-    assert.ok(
-      exclusiveBranches.every((branch) => branch.includes(exclusiveVariant)),
-    );
+    assert.equal(exclusiveBranches.length, 2 * allowedVariants.length, name);
+    for (const variant of allowedVariants) {
+      assert.equal(
+        exclusiveBranches.filter((branch) => branch.includes(variant)).length,
+        2,
+        `${name} ${variant}: ${exclusiveField} есть в готовом состоянии и при загрузке`,
+      );
+    }
     assert.deepEqual(result.documentation, {
       tool: 'get_documentation',
       arguments: { name, section: 'api' },
