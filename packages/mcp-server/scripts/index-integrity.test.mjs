@@ -242,7 +242,7 @@ test('MCP сохраняет вложенную папку TrendCard и корн
 
 test('MCP указывает корневой импорт общих типов карточек', () => {
   for (const name of [
-    'AreaCardOptions',
+    'AreaPlanCardOptions',
     'BaseCompositionCardProps',
     'ChartCardAction',
     'ChartCardBaseProps',

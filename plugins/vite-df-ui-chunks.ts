@@ -206,7 +206,10 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
   },
   {
     chunkName: 'chartUtils',
-    modulePaths: ['packages/ui-kit/src/components/Charts/utils/'],
+    modulePaths: [
+      'packages/ui-kit/src/components/Charts/utils/',
+      'packages/ui-kit/src/components/Charts/model/getPlanComparisonTone.ts',
+    ],
   },
   {
     chunkName: 'chartPresentation',

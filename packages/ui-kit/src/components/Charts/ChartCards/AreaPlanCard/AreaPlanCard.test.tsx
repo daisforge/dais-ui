@@ -89,19 +89,21 @@ it('в gap меняет цвет отклонения для лимита и о�
   expect(screen.getByTitle('39,50%')).toBeDefined();
   expect(screen.getByTitle('-0,50 п.п. к плану')).toBeDefined();
 
-  rerender(
-    <AreaPlanCard
-      {...props}
-      better="down"
-      data={{ ...props.data, periods: [{ month: 1, actual: 40, plan: 40 }] }}
-    />,
-  );
-  expect(
-    screen
-      .getByTitle('100% плана')
-      .firstElementChild?.getAttribute('data-tone'),
-  ).toBe('positive');
-  expectAccent(dataGreen);
+  for (const better of ['up', 'down'] as const) {
+    rerender(
+      <AreaPlanCard
+        {...props}
+        better={better}
+        data={{ ...props.data, periods: [{ month: 1, actual: 40, plan: 40 }] }}
+      />,
+    );
+    expect(
+      screen
+        .getByTitle('100% плана')
+        .firstElementChild?.getAttribute('data-tone'),
+    ).toBe('positive');
+    expectAccent(dataGreen);
+  }
 });
 
 it.each(['s', 'm', 'l'] as const)(

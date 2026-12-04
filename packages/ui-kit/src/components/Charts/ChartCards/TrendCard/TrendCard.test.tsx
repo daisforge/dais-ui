@@ -147,14 +147,22 @@ describe('TrendCard', () => {
     expect(screen.getByText('98% плана').dataset['tone']).toBe('positive');
     expect(getAccent()).toBe(dataRed.replace(/\s/g, ''));
 
-    rerender(
-      <TrendCard
-        variant="forecast"
-        data={{ ...forecast, periods: [{ month: 8, actual: 90, plan: 90 }] }}
-        better="down"
-      />,
-    );
-    expect(getAccent()).toBe(dataGreen.replace(/\s/g, ''));
+    for (const better of ['up', 'down'] as const) {
+      rerender(
+        <TrendCard
+          variant="forecast"
+          size="m"
+          data={{
+            ...forecast,
+            year: forecast.year + 1,
+            periods: [{ month: 8, actual: 90, plan: 90 }],
+          }}
+          better={better}
+        />,
+      );
+      expect(getAccent()).toBe(dataGreen.replace(/\s/g, ''));
+      expect(screen.getByText('100% плана').dataset['tone']).toBe('positive');
+    }
   });
 
   it('в паре оценивает рост по better, сохраняя цвет семейства для кнопки', () => {

@@ -5,7 +5,6 @@ const data: PeriodPlanData = {
   title: 'Продажи',
   unit: 'млн ₽',
   targetPerPeriod: 70,
-  better: 'up',
   currentPeriodId: '2026-11',
   periods: [
     { id: '2026-10', label: 'окт', fullLabel: 'Октябрь 2026', actual: 89 },
@@ -21,6 +20,7 @@ export function SalesReport() {
   return (
     <PeriodPlanCard
       data={data}
+      better="up"
       periodLabel="IV квартал 2026"
       size="m"
       selectedPeriodId={selectedPeriodId}

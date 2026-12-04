@@ -61,7 +61,7 @@ export function chartModeSummary(record: ComponentRecord) {
 
 const CARD_SIZES = ['xs', 's', 'm', 'l'];
 
-/** size может быть union-литералом или ссылкой на тип (например KpiSize). */
+/** size может быть union-литералом или ссылкой на тип (например KpiCardSize). */
 function cardSizes(
   index: RuntimeIndex,
   card: ChartCard,

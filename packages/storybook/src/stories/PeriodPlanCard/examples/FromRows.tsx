@@ -24,5 +24,12 @@ const data: PeriodPlanData = {
 };
 
 export default function Example() {
-  return <PeriodPlanCard size="m" data={data} periodLabel="23–29 ноября" />;
+  return (
+    <PeriodPlanCard
+      size="m"
+      data={data}
+      better="up"
+      periodLabel="23–29 ноября"
+    />
+  );
 }

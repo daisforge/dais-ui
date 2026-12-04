@@ -3,6 +3,7 @@ import {
   type BarChartSeries,
 } from '@ui-kit/components/Charts/BaseCharts/BarChart';
 import { chartCardAccents } from '@ui-kit/components/Charts/constants/chartCardAccents';
+import { getPlanComparisonTone } from '@ui-kit/components/Charts/model/getPlanComparisonTone';
 import { isChartCardPending } from '@ui-kit/components/Charts/model/isChartCardPending';
 import {
   CardSkeletonBlock,
@@ -32,7 +33,7 @@ import { forwardRef, useEffect, useMemo, useState } from 'react';
 import { getActual, getCurrentIndex, getSelectedIndex } from './model';
 import * as Styled from './styled';
 import {
-  initialPeriodPlanAppearance,
+  initialPeriodPlanCardAppearance,
   type PeriodPlanCardInputProps,
   type PeriodPlanCardProps,
 } from './types';
@@ -51,14 +52,12 @@ function getTone(
   valueDigits?: number,
 ): Styled.Tone {
   if (
-    !deviation ||
-    !better ||
+    deviation &&
     formatSigned(deviation, valueDigits) === formatSigned(0, valueDigits)
   ) {
     return 'neutral';
   }
-  const increased = deviation > 0;
-  return increased === (better === 'up') ? 'positive' : 'negative';
+  return getPlanComparisonTone(deviation, better) ?? 'neutral';
 }
 
 function getCompactStart(length: number, current: number, selected: number) {
@@ -151,6 +150,7 @@ export const PeriodPlanCard = forwardRef<HTMLElement, PeriodPlanCardInputProps>(
       action,
       accent = 'blue',
       data,
+      better,
       headerSelect,
       periodLabel,
       valueDigits,
@@ -165,7 +165,7 @@ export const PeriodPlanCard = forwardRef<HTMLElement, PeriodPlanCardInputProps>(
       !pending && data && currentActual != null
         ? currentActual - data.targetPerPeriod
         : undefined;
-    const currentTone = getTone(currentDeviation, data?.better, valueDigits);
+    const currentTone = getTone(currentDeviation, better, valueDigits);
     const color =
       currentTone === 'neutral'
         ? chartCardAccents[accent]
@@ -235,17 +235,18 @@ PeriodPlanCard.displayName = 'PeriodPlanCard';
 
 function ReadyPeriodPlanCard({
   data,
+  better,
   currentIndex,
   size = 's',
   headerSelect,
   action,
   valueDigits,
-  appearance: { labels = initialPeriodPlanAppearance.labels } = {},
+  appearance: { labels = initialPeriodPlanCardAppearance.labels } = {},
   tooltip,
   selectedPeriodId,
   onSelectedPeriodChange,
 }: PeriodPlanCardProps & { currentIndex: number }) {
-  const { title, targetPerPeriod, periods, better } = data;
+  const { title, targetPerPeriod, periods } = data;
   const scope = headerSelect?.value;
   const controlled = selectedPeriodId !== undefined;
   const [picked, setPicked] = useState<{

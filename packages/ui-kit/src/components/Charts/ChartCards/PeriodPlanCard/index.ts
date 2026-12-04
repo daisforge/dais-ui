@@ -1,13 +1,13 @@
 export { PeriodPlanCard } from './PeriodPlanCard';
 export {
   type BarChartTooltipOptions,
-  initialPeriodPlanAppearance,
-  type PeriodPlanAppearance,
+  initialPeriodPlanCardAppearance,
+  type PeriodPlanCardAppearance,
   type PeriodPlanCardInputProps,
   type PeriodPlanCardProps,
+  type PeriodPlanCardSize,
+  periodPlanCardSizes,
   type PeriodPlanData,
   type PeriodPlanPeriod,
-  type PeriodPlanSize,
-  periodPlanSizes,
 } from './types';
 export type { ChartCardAccent } from '@ui-kit/components/Charts/constants/chartCardAccents';

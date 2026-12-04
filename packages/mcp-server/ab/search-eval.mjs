@@ -16,8 +16,8 @@
  * задача — ловить деградацию, а не фиксировать текущую выдачу до строчки.
  */
 import { resolveIndex } from '../dist/resolveIndex.js';
-import { searchComponents } from '../dist/tools/searchComponents.js';
 import { listChartCards } from '../dist/tools/getChartGuide.js';
+import { searchComponents } from '../dist/tools/searchComponents.js';
 
 /** [запрос, любое из этих имён должно попасть в топ-3]. Фича записывается как "Компонент/Фича". */
 const CASES = [

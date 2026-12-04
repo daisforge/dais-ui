@@ -22,11 +22,12 @@ export * from './components/Card';
 export * from './components/Carousel';
 export * from './components/Cell';
 export {
-  type AreaCardOptions,
   AreaPlanCard,
   type AreaPlanCardInputProps,
+  type AreaPlanCardOptions,
   type AreaPlanCardProps,
-  type AreaSize,
+  type AreaPlanCardSize,
+  areaPlanCardSizes,
   type GapAreaData,
   type PaceAreaData,
 } from './components/Charts/ChartCards/AreaPlanCard';
@@ -40,15 +41,15 @@ export {
 export * from './components/Charts/ChartCards/KpiCard';
 export {
   type BarChartTooltipOptions,
-  initialPeriodPlanAppearance,
-  type PeriodPlanAppearance,
+  initialPeriodPlanCardAppearance,
   PeriodPlanCard,
+  type PeriodPlanCardAppearance,
   type PeriodPlanCardInputProps,
   type PeriodPlanCardProps,
+  type PeriodPlanCardSize,
+  periodPlanCardSizes,
   type PeriodPlanData,
   type PeriodPlanPeriod,
-  type PeriodPlanSize,
-  periodPlanSizes,
 } from './components/Charts/ChartCards/PeriodPlanCard';
 export {
   ShareBarsCard,

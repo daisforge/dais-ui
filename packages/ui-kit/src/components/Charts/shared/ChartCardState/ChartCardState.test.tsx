@@ -554,11 +554,11 @@ describe('Компоновка скелетонов карточек', () => {
 
   it.each(['plain', 'big', 'bars', 'delta'] as const)(
     'поддерживает компоновку KPI %s без графика',
-    (noChart) => {
+    (layout) => {
       const { container } = render(
         <KpiCard
           loadState="loading"
-          noChart={noChart}
+          layout={layout}
           compare={{ base: 100, label: 'Сравнение' }}
           subtitle="Показатель"
           note="Подпись"
@@ -567,11 +567,9 @@ describe('Компоновка скелетонов карточек', () => {
       );
       expect(placeholder(container, 'value')).not.toBeNull();
       expect(Boolean(placeholder(container, 'compare-bars'))).toBe(
-        noChart === 'bars',
+        layout === 'bars',
       );
-      expect(Boolean(placeholder(container, 'delta'))).toBe(
-        noChart === 'delta',
-      );
+      expect(Boolean(placeholder(container, 'delta'))).toBe(layout === 'delta');
       expect(placeholder(container, 'spark')).toBeNull();
       expect(placeholder(container, 'plan')).toBeNull();
       expect(placeholder(container, 'action')).toBeNull();

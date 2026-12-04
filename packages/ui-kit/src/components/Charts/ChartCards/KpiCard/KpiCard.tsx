@@ -1,4 +1,5 @@
 import { chartCardAccents as accents } from '@ui-kit/components/Charts/constants/chartCardAccents';
+import { getPlanComparisonTone } from '@ui-kit/components/Charts/model/getPlanComparisonTone';
 import { isChartCardPending } from '@ui-kit/components/Charts/model/isChartCardPending';
 import {
   CardSkeletonHeading,
@@ -88,13 +89,11 @@ function getPlanTone(
   expected: number | undefined,
   better: KpiCardInputProps['better'],
 ): keyof typeof tone {
-  if (!better) return 'neutral';
-
-  const distance =
-    better === 'down' ? (expected ?? 1) - share : share - (expected ?? 1);
-  if (distance >= 0) return 'positive';
+  const deviation = share - (expected ?? 1);
+  const comparisonTone = getPlanComparisonTone(deviation, better);
+  if (comparisonTone !== 'negative') return comparisonTone ?? 'neutral';
   if (expected == null) return better === 'down' ? 'negative' : 'neutral';
-  return distance >= -0.1 - Number.EPSILON ? 'warning' : 'negative';
+  return Math.abs(deviation) <= 0.1 + Number.EPSILON ? 'warning' : 'negative';
 }
 
 function Arrow({
@@ -150,7 +149,7 @@ export const KpiCard: NamedExoticComponent<
     accent = 'blue',
     periodLabel,
     headerSelect,
-    noChart = 'plain',
+    layout = 'plain',
     action,
   } = props;
   const pending = isChartCardPending(props);
@@ -160,7 +159,7 @@ export const KpiCard: NamedExoticComponent<
     compare: comparison,
     plan: target,
     series,
-    noChart,
+    layout,
   });
   const headerPeriod = periodLabel;
   const share = plan == null ? 0 : (actual ?? 0) / plan;

@@ -106,6 +106,29 @@ it('красит шкалу плана по оценке и использует
 });
 
 it.each([
+  { better: 'up', expected: 0.75 },
+  { better: 'down', expected: 0.75 },
+] as const)(
+  'при better=$better окрашивает шкалу в зелёный при точном выполнении плана или темпа',
+  ({ better, expected }) => {
+    const props = { title: 'Показатель', plan: 100, better };
+    const { container, rerender } = render(<KpiCard {...props} value={100} />);
+    const progressEnd = () =>
+      container
+        .querySelector('.recharts-bar-rectangle circle')
+        ?.getAttribute('fill');
+
+    expect(screen.getByText('100% плана')).toBeDefined();
+    expect(progressEnd()).toBe(dataGreen);
+
+    rerender(<KpiCard {...props} expected={expected} value={75} />);
+
+    expect(screen.getByText('75% плана')).toBeDefined();
+    expect(progressEnd()).toBe(dataGreen);
+  },
+);
+
+it.each([
   { better: 'up', expected: 0.4, atThreshold: 30, beyondThreshold: 29 },
   { better: 'down', expected: 0.3, atThreshold: 40, beyondThreshold: 41 },
 ] as const)(

@@ -1,11 +1,10 @@
 export { KpiCard } from './KpiCard';
 export type {
-  KpiAccent,
   KpiCardInputProps,
+  KpiCardLayout,
   KpiCardProps,
+  KpiCardSize,
+  KpiCardSparkShape,
   KpiCompare,
-  KpiNoChart,
   KpiPoint,
-  KpiSize,
-  KpiSparkShape,
 } from './types';

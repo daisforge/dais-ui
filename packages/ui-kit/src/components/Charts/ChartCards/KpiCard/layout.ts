@@ -8,10 +8,10 @@ export function resolveKpiLayout(
     compare: comparison,
     plan: target,
     series,
-    noChart = 'plain',
+    layout = 'plain',
   }: Pick<
     KpiCardInputProps,
-    'size' | 'value' | 'compare' | 'plan' | 'series' | 'noChart'
+    'size' | 'value' | 'compare' | 'plan' | 'series' | 'layout'
   >,
   loading = false,
 ) {
@@ -30,9 +30,9 @@ export function resolveKpiLayout(
     hasMetric && plan == null && series && series.length >= 3
       ? series
       : undefined;
-  const compareLayout = compare ? noChart : 'big';
+  const compareLayout = compare ? layout : 'big';
   const bare =
-    compact || !hasMetric || plan != null || spark || noChart === 'plain'
+    compact || !hasMetric || plan != null || spark || layout === 'plain'
       ? 'plain'
       : compareLayout;
   return { compact, actual, hasMetric, compare, plan, spark, bare };
