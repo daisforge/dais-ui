@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 // eslint-disable-next-line import/extensions
-import { parseMdx } from './parseMdx.js';
+import { extractMarkdownSection, parseMdx } from './parseMdx.js';
 
 function parsePage(content) {
   const dir = mkdtempSync(join(tmpdir(), 'meta-mdx-'));
@@ -60,4 +60,34 @@ test('сохраняет содержимое примеров и не раск�
   ].join('\n');
 
   assert.equal(parsePage(content), [sample, source].join('\n'));
+});
+
+test('возвращает раздел фичи с подразделами и пропускает заголовки внутри кода', () => {
+  const section = [
+    '### Динамика',
+    'Описание фичи.',
+    '#### Пример',
+    '~~~~md',
+    '### Заголовок в коде',
+    '~~~',
+    '## Ещё один заголовок в коде',
+    '~~~~',
+  ].join('\n');
+  const content = [
+    '# Карточка',
+    '```md',
+    '### Динамика',
+    '```',
+    '## Варианты',
+    section,
+    '### Прогноз',
+    'Описание прогноза.',
+  ].join('\n');
+
+  assert.equal(extractMarkdownSection(content, 'Динамика'), section);
+  assert.equal(
+    extractMarkdownSection(content, 'Прогноз'),
+    '### Прогноз\nОписание прогноза.',
+  );
+  assert.equal(extractMarkdownSection(content, 'Заголовок в коде'), '');
 });

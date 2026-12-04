@@ -13,16 +13,11 @@
       "description": "Выбор шаблона для динамики, факта и плана, состава целого и KPI. Настройка периода, действия, цвета акцента и состояния запроса."
     },
     {
-      "title": "Графики/Аналитические шаблоны/Сетка",
-      "mdx": "packages/storybook/src/stories/ChartCards/grid.mdx",
-      "category": "Графики/Аналитические шаблоны",
-      "description": "Как раскладывать аналитические шаблоны на GridDND: структура страницы, размеры XS, S, M, L, порядок виджетов для 4, 3 и 2 колонок, пустые раскладки."
-    },
-    {
       "title": "Графики/Аналитические шаблоны/Компоновка",
       "mdx": "packages/storybook/src/stories/ChartCards/focus-layout.mdx",
+      "example": "focus/AnalyticsGrid.tsx",
       "category": "Графики/Аналитические шаблоны",
-      "description": "Сетка аналитических карточек в GridDND: размеры слотов, две XS в одном S, работающий селект и действие при отключённом перетаскивании."
+      "description": "Размеры виджетов и выбор раскладки на две, три или четыре колонки. Примеры GridDND с парой KPI XS, выбором периода и выключенным перетаскиванием."
     },
     {
       "title": "Установка и использование",
@@ -128,30 +123,35 @@
       "features": [
         {
           "dir": "TrendCard.pair",
+          "docsHeading": "Сравнение двух рядов во времени",
           "examples": [
             { "file": "Pair.tsx.txt", "title": "Сравнение двух рядов во времени" }
           ]
         },
         {
           "dir": "TrendCard.ends",
+          "docsHeading": "Общий итог и вклад каждого ряда",
           "examples": [
             { "file": "Ends.tsx.txt", "title": "Общий итог и вклад каждого ряда" }
           ]
         },
         {
           "dir": "TrendCard.forecast",
+          "docsHeading": "Факт и прогноз пунктиром",
           "examples": [
             { "file": "Forecast.tsx.txt", "title": "Факт и прогноз пунктиром" }
           ]
         },
         {
           "dir": "TrendCard.scale",
+          "docsHeading": "Минимум и максимум за отчётный период",
           "examples": [
             { "file": "Scale.tsx.txt", "title": "Минимум и максимум за год" }
           ]
         },
         {
           "dir": "TrendCard.change",
+          "docsHeading": "Изменение показателя к январю",
           "examples": [
             { "file": "Change.tsx.txt", "title": "Изменение показателя к январю" }
           ]

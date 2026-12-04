@@ -1,3 +1,4 @@
+import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Button } from '@ui-kit/components/Button';
 import {
@@ -20,7 +21,14 @@ import { createSafeResizeObserver } from '@ui-kit/utils';
 import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 
+import { AnalyticsGrid } from './focus/AnalyticsGrid';
+// eslint-disable-next-line import/extensions -- Исходник того же примера для Show code.
+import analyticsGridCode from './focus/AnalyticsGrid.tsx?raw';
+import { DashboardGrid } from './focus/DashboardGrid';
+// eslint-disable-next-line import/extensions -- Vite читает исходник примера для Show code.
+import dashboardGridSource from './focus/DashboardGrid.tsx?raw';
 import { FocusWidget, type FocusWidgetId } from './focus/FocusWidget';
+import { showTemplateAction } from './showTemplateAction';
 
 const cellSize = 250;
 const gap = 10;
@@ -281,4 +289,47 @@ export default meta;
 export const Focus: StoryObj<typeof meta> = {
   name: 'В фокусе',
   render: () => <FocusScreen />,
+};
+
+const mainChartWidgets: Record<string, FocusWidgetId> = {
+  l1: 'area-l',
+  s1: 'kpi-pair',
+  s2: 'focus-s',
+  s3: 'line-s',
+  s4: 'shares-s',
+  m1: 'ring-m',
+  m2: 'line-m',
+};
+
+export const MainChartLayout: StoryObj<typeof meta> = {
+  name: 'Главный график в сетке',
+  ...storySourceDoc({
+    code: dashboardGridSource.replace(
+      "'@ui-kit/components/GridDND'",
+      "'@daisforge/ui'",
+    ),
+    type: 'code',
+    previewSource: 'hidden',
+  }),
+  render: () => (
+    <DashboardGrid
+      renderWidget={(id) => {
+        const widget = mainChartWidgets[id];
+        return widget && <FocusWidget id={widget} />;
+      }}
+    />
+  ),
+};
+
+export const ThreeColumns: StoryObj<typeof meta> = {
+  name: 'Три колонки',
+  ...storySourceDoc({
+    code: analyticsGridCode.replace(
+      /from '@ui-kit\/components\/[^']+'/g,
+      "from '@daisforge/ui'",
+    ),
+    type: 'code',
+    previewSource: 'hidden',
+  }),
+  render: () => <AnalyticsGrid onDetails={showTemplateAction} />,
 };

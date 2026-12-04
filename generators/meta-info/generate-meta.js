@@ -42,6 +42,7 @@ import {
   parseMdx,
   parseTableContractBackendMdx,
   extractCategoryFromMdx,
+  extractMarkdownSection,
   extractTitleFromMdx,
 } from './parsers/parseMdx.js';
 import { parseStories } from './parsers/parseStories.js';
@@ -162,7 +163,9 @@ for (let idx = 0; idx < total; idx++) {
     console.error(`[ERROR] Ошибка при обработке ${name}:`, err.message);
     if (
       entry.examples?.length ||
-      entry.features?.some((feature) => feature.examples?.length)
+      entry.features?.some(
+        (feature) => feature.examples?.length || feature.docsHeading,
+      )
     ) {
       throw err;
     }
@@ -186,7 +189,17 @@ for (const page of pagesConfig) {
       continue;
     }
     const pageTitle = extractTitleFromMdx(mdxAbs) || page.title;
-    const pageDocs = parseMdx(mdxAbs, typesMap, null);
+    let pageDocs = parseMdx(mdxAbs, typesMap, null);
+    if (page.example) {
+      // Show code в Storybook и документация агента читают один исходник.
+      const source = readFileSync(join(dirname(mdxAbs), page.example), 'utf8')
+        .trim()
+        .replace(/from '@ui-kit\/components\/[^']+'/g, "from '@daisforge/ui'");
+      // Пример целиком доступен уже в первой порции get_documentation.
+      const [intro, ...sections] = pageDocs.split(/(?=^## )/m);
+      const example = ['```tsx', source, '```'].join('\n');
+      pageDocs = [intro.trimEnd(), example, sections.join('')].join('\n\n');
+    }
     pages[page.title || pageTitle] = {
       title: pageTitle,
       category: page.category || null,
@@ -195,6 +208,7 @@ for (const page of pagesConfig) {
       storybookUrl: buildStorybookUrl(pageTitle),
     };
   } catch (err) {
+    if (page.example) throw err;
     console.error(
       `[ERROR] Ошибка при обработке страницы ${page.mdx}:`,
       err.message
@@ -461,6 +475,10 @@ function processComplexComponent(resolved, entry) {
     }
   }
 
+  result.storybookUrl = buildStorybookUrl(
+    storybookTitle || storybookTitleFallback,
+  );
+
   // Features — подпапки, каждая как мини-компонент
   for (const feature of resolved.features) {
     let featureTitle = null;
@@ -472,10 +490,22 @@ function processComplexComponent(resolved, entry) {
       stories: [],
     };
 
-    for (const mdxPath of feature.docsMdx) {
-      if (!featureTitle) featureTitle = extractTitleFromMdx(mdxPath);
-      const markdown = parseMdx(mdxPath, typesMap, argTypesMapping);
-      featureResult.docs += (featureResult.docs ? '\n\n' : '') + markdown;
+    if (feature.docsHeading) {
+      featureResult.docs = extractMarkdownSection(
+        result.docs,
+        feature.docsHeading,
+      );
+      if (!featureResult.docs) {
+        throw new Error(
+          `Раздел фичи ${feature.name} не найден: ${feature.docsHeading}`,
+        );
+      }
+    } else {
+      for (const mdxPath of feature.docsMdx) {
+        if (!featureTitle) featureTitle = extractTitleFromMdx(mdxPath);
+        const markdown = parseMdx(mdxPath, typesMap, argTypesMapping);
+        featureResult.docs += (featureResult.docs ? '\n\n' : '') + markdown;
+      }
     }
 
     for (const mdxPath of feature.apiMdx) {
@@ -507,15 +537,12 @@ function processComplexComponent(resolved, entry) {
       );
     }
 
-    featureResult.storybookUrl = buildStorybookUrl(
-      featureTitle || featureTitleFallback
-    );
+    featureResult.storybookUrl = feature.docsHeading
+      ? result.storybookUrl
+      : buildStorybookUrl(featureTitle || featureTitleFallback);
     result.features[feature.name] = featureResult;
   }
 
-  result.storybookUrl = buildStorybookUrl(
-    storybookTitle || storybookTitleFallback
-  );
   return result;
 
   function pickBestTitle(title, componentName) {

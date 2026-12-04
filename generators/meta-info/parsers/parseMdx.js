@@ -121,6 +121,35 @@ export function parseMdx(filePath, typesMap, argTypesMapping) {
   return parts.join('').trim();
 }
 
+// Секции документации по вариантам берём из уже разобранной корневой страницы.
+export function extractMarkdownSection(markdown, heading) {
+  const tokens = markdown.matchAll(
+    /^ {0,3}(?:(`{3,}|~{3,})[^\n]*|(#{1,6})[ \t]+(.+))$/gm,
+  );
+  let fence = '';
+  let start;
+  let level;
+
+  const end = Array.from(tokens).find((token) => {
+    const [line, marker, hashes, title] = token;
+    if (marker) {
+      if (!fence) fence = marker;
+      else if (marker.startsWith(fence) && line.trim() === marker) fence = '';
+      return false;
+    }
+    if (fence) return false;
+
+    if (start !== undefined) return hashes.length <= level;
+    if (title.trim() === heading) {
+      start = token.index;
+      level = hashes.length;
+    }
+    return false;
+  });
+
+  return start === undefined ? '' : markdown.slice(start, end?.index).trim();
+}
+
 // Данные этих двух примеров уже используются в Storybook. Подставляем JSON
 // из тех же файлов, чтобы примеры можно было скопировать из Markdown.
 export function parseTableContractBackendMdx(

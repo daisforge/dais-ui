@@ -130,7 +130,15 @@ export interface ComplexComponentConfig extends SimpleComponentConfig {
   };
 
   /** Подпапки-фичи. Объект задаёт потребительские примеры вместо stories. */
-  features?: (string | { dir: string; examples: ConsumerExampleConfig[] })[];
+  features?: (
+    | string
+    | {
+        dir: string;
+        /** Точный заголовок раздела корневой документации фичи. */
+        docsHeading?: string;
+        examples: ConsumerExampleConfig[];
+      }
+  )[];
 
   /** Подпапки, которые НЕ являются фичами — пропускаются */
   exclude?: string[];
@@ -152,6 +160,8 @@ export interface PageConfig {
   title: string;
   /** Путь к MDX относительно КОРНЯ проекта */
   mdx: string;
+  /** Исходник живого примера, относительно каталога MDX. Включается в текст страницы для агента. */
+  example?: string;
   /** Категория для группировки (опционально) */
   category?: string;
   /** Краткое описание для AI-агента (опционально) */
