@@ -61,7 +61,7 @@
     },
     {
       "files": [
-        "ab/fixtures/*.tsx"
+        "ab/fixtures/**/*.tsx"
       ],
       "rules": {
         "react/function-component-definition": "off",

@@ -21,6 +21,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import { scoreChart } from './lib/chartScore.mjs';
 import {
   AB_DIR,
   GENERATED_DIR,
@@ -40,6 +41,18 @@ const ARM_TITLES = {
   src: 'src — исходники, без MCP',
   'src-mcp': 'src-mcp — исходники + MCP',
 };
+
+/** Рука с меткой (`pkg-both.pr229`): заголовок берётся от руки, метка — в скобках. */
+const armTitle = (armDir) => {
+  const [arm, tag] = armDir.split('.');
+  const title = ARM_TITLES[arm] || arm;
+  return tag ? `${title} (${tag})` : title;
+};
+
+/** Прогон из --repeat называется <задача>@<номер>. */
+const taskIdOf = (runId) => runId.split('@')[0];
+
+const rate = (xs) => (xs.length ? xs.filter(Boolean).length / xs.length : null);
 
 const avg = (nums) => {
   const xs = nums.filter((n) => typeof n === 'number');
@@ -175,11 +188,13 @@ function main() {
         else invented += 1;
       }
 
-      const expected = taskById.get(id)?.expect || [];
+      const task = taskById.get(taskIdOf(id));
+      const expected = task?.expect || [];
+      const chart = task?.chart && exists ? scoreChart(code, task.chart) : null;
       rows.push({
         arm,
         taskId: id,
-        level: taskById.get(id)?.level,
+        level: task?.level,
         wroteFile: exists,
         passes: diags ? diags.length === 0 : false,
         invented: diags ? invented : null,
@@ -193,6 +208,10 @@ function main() {
         toolCalls: t.toolCalls,
         mcpCalls: t.mcpCalls,
         sourceCalls: t.sourceCalls,
+        chartGuideCalls: t.toolSequence.filter((n) =>
+          n.endsWith('__get_chart_guide'),
+        ).length,
+        chart,
         costUsd: t.costUsd,
         numTurns: t.numTurns,
         durationMs: t.durationMs,
@@ -220,6 +239,24 @@ function main() {
       })(),
       toolCallsBeforeCode: avg(armRows.map((r) => r.toolCallsBeforeCode)),
       toolCalls: avg(armRows.map((r) => r.toolCalls)),
+      charts: (() => {
+        const xs = armRows.filter((r) => r.level === 'chart');
+        if (xs.length === 0) return null;
+        const scored = xs.map((r) => r.chart).filter(Boolean);
+        return {
+          runs: xs.length,
+          passRate: rate(xs.map((r) => r.passes)),
+          cardOk: rate(xs.map((r) => r.chart?.cardOk)),
+          modeOk: rate(
+            scored.filter((c) => c.modeOk !== null).map((c) => c.modeOk),
+          ),
+          valuesOk: rate(xs.map((r) => r.chart?.valuesOk)),
+          gridOk: rate(xs.map((r) => r.chart?.gridOk)),
+          chartGuideUsed: rate(xs.map((r) => r.chartGuideCalls > 0)),
+          toolCallsBeforeCode: avg(xs.map((r) => r.toolCallsBeforeCode)),
+          costUsd: avg(xs.map((r) => r.costUsd)),
+        };
+      })(),
       costUsd: avg(armRows.map((r) => r.costUsd)),
       durationSec: avg(
         armRows.map((r) => (r.durationMs ? r.durationMs / 1000 : null)),
@@ -232,9 +269,12 @@ function main() {
     if (/^tsconfig\.score-.*\.json$/.test(f)) fs.rmSync(path.join(sandbox, f));
   }
 
+  // --out <имя> пишет results.<имя>.json и report.<имя>.md: варианты,
+  // посчитанные против разных песочниц, не затирают друг друга.
+  const suffix = argv.out ? `.${argv.out}` : '';
   fs.mkdirSync(OUT_ROOT, { recursive: true });
   fs.writeFileSync(
-    path.join(OUT_ROOT, 'results.json'),
+    path.join(OUT_ROOT, `results${suffix}.json`),
     `${JSON.stringify(
       {
         generatedAt: new Date().toISOString(),
@@ -256,7 +296,7 @@ function main() {
   md.push('|---|---|---|---|---|---|---|---|---|');
   for (const a of perArm) {
     md.push(
-      `| ${ARM_TITLES[a.arm] || a.arm} | ${a.tasks} | ${a.wroteFile} | ${pct(
+      `| ${armTitle(a.arm)} | ${a.tasks} | ${a.wroteFile} | ${pct(
         a.passRate,
       )} | ` +
         `${fmt(a.inventedPerTask)} | ${pct(a.pickedExpectedRate)} | ${fmt(
@@ -282,6 +322,26 @@ function main() {
       )} | ${fmt(a.durationSec, 0)} |`,
     );
   }
+  const chartArms = perArm.filter((a) => a.charts);
+  if (chartArms.length > 0) {
+    md.push('');
+    md.push('### Задачи на графики');
+    md.push('');
+    md.push(
+      '| Рука | Прогонов | tsc | Карточка | Режим | Числа из таблицы | Слот сетки = размер | get_chart_guide | Тулов до кода | $/прогон |',
+    );
+    md.push('|---|---|---|---|---|---|---|---|---|---|');
+    for (const a of chartArms) {
+      const c = a.charts;
+      md.push(
+        `| ${armTitle(a.arm)} | ${c.runs} | ${pct(c.passRate)} | ${pct(
+          c.cardOk,
+        )} | ${pct(c.modeOk)} | ${pct(c.valuesOk)} | ${pct(c.gridOk)} | ${pct(
+          c.chartGuideUsed,
+        )} | ${fmt(c.toolCallsBeforeCode)} | ${fmt(c.costUsd, 3)} |`,
+      );
+    }
+  }
   md.push('');
   md.push('### Разбивка по задачам');
   md.push('');
@@ -305,12 +365,12 @@ function main() {
   }
 
   const report = `${md.join('\n')}\n`;
-  fs.writeFileSync(path.join(OUT_ROOT, 'report.md'), report, 'utf8');
+  fs.writeFileSync(path.join(OUT_ROOT, `report${suffix}.md`), report, 'utf8');
   console.log(report);
   console.log(
     `Подробности: ${path.relative(
       PKG_DIR,
-      path.join(OUT_ROOT, 'results.json'),
+      path.join(OUT_ROOT, `results${suffix}.json`),
     )}`,
   );
 }
