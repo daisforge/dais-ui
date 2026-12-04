@@ -198,7 +198,7 @@ test('руководство даёт выбор по данным и разме
   assert.match(selection, /^# Как выбрать график/mu);
   assert.match(grid, /GridDND/u);
   assert.match(nextSteps, /get_chart_guide/u);
-  assert.ok(cards.every(({ chooseWhen, sizes }) => chooseWhen && sizes.length));
+  assert.ok(cards.every(({ sizes }) => sizes.length));
 });
 
 test('руководство объясняет выбор режима и отдаёт контракт выбранного режима', async () => {

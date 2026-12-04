@@ -149,7 +149,6 @@ function guideOverview(index: RuntimeIndex) {
       const modes = modeValues(card);
       return {
         name: card.name,
-        chooseWhen: card.chooseWhen ?? card.hint ?? card.description,
         ...(modes.length ? { modes } : {}),
         sizes: cardSizes(index, card),
       };

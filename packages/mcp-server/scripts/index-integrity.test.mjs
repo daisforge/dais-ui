@@ -57,7 +57,7 @@ test('MCP индексирует семь карточек с публичным
       .sort(),
     names,
   );
-  for (const { name, sizes, chooseWhen } of overview.cards) {
+  for (const { name, sizes } of overview.cards) {
     const component = index.components[name];
     const sourceDir = `packages/ui-kit/src/components/Charts/ChartCards/${name}`;
     assert.equal(component.group, 'components', name);
@@ -65,7 +65,6 @@ test('MCP индексирует семь карточек с публичным
     assert.equal(component.importPath, '@daisforge/ui', name);
     assert.equal(component.sourceFile, `${sourceDir}/${name}.tsx`, name);
     assert.deepEqual([...sizes].sort(), chartCardSizes[name], name);
-    assert.ok(chooseWhen?.trim(), name);
 
     const { props, propsTypeName } = getComponentProps(index, { name });
     for (const field of [
