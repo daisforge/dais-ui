@@ -12,6 +12,7 @@ import { findFeature } from './shared.js';
 export interface GetChartGuideArgs {
   card?: string;
   mode?: string;
+  section?: 'common';
 }
 
 export interface ChartGuideLink {
@@ -137,7 +138,11 @@ function gridNote(sizes: string[]): string {
   return `Добавьте элемент { id, type } в items GridDND и верните карточку для этого id в функции-ребёнке.${sameSize}${xsPair} Куда ставить по роли карточки — get_chart_guide() → grid.`;
 }
 
+const NEXT_STEPS_COMMON =
+  'get_chart_guide({ section: "common" }) — общие настройки карточек (период, акцент, точность, загрузка, данные из API) и правила текста; достаточно одного вызова на задачу.';
+
 const NEXT_STEPS_CARD =
+  `${NEXT_STEPS_COMMON} ` +
   'get_type({ name }) — общие типы карточек (ChartCardAccent, ChartPeriodSelectProps и др.); ' +
   'get_component_examples({ name: "GridDND" }) — пример дашборда на сетке.';
 
@@ -149,12 +154,14 @@ function guideOverview(index: RuntimeIndex) {
       const modes = modeValues(card);
       return {
         name: card.name,
+        chooseWhen: card.chooseWhen ?? card.hint ?? card.description,
         ...(modes.length ? { modes } : {}),
         sizes: cardSizes(index, card),
       };
     }),
     nextSteps:
       'get_chart_guide({ card, mode }) — пропсы, типы данных и пример выбранной карточки в выбранном режиме. ' +
+      `${NEXT_STEPS_COMMON} ` +
       'Несколько карточек на экране размещайте в GridDND. Откройте get_component_examples({ name: "GridDND", title: "Дашборд карточек графиков в сетке" }).',
   };
 }
@@ -222,8 +229,19 @@ function modeDetails(
  */
 export function getChartGuide(
   index: RuntimeIndex,
-  { card: cardName, mode }: GetChartGuideArgs = {},
+  { card: cardName, mode, section }: GetChartGuideArgs = {},
 ) {
+  if (section === 'common') {
+    if (cardName !== undefined || mode !== undefined) {
+      return new ToolError('section используется без card и mode.');
+    }
+    return {
+      commonProps: index.charts?.commonPropsGuide ?? '',
+      ...(index.charts?.textRules ? { textRules: index.charts.textRules } : {}),
+      dataVersionNotice: index.dataVersionNotice,
+    };
+  }
+
   if (cardName === undefined) {
     return mode === undefined
       ? guideOverview(index)

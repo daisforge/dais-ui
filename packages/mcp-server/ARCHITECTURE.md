@@ -344,7 +344,9 @@
 
 ### 1.10a Руководство по аналитическим карточкам
 
-Генератор метаданных читает `charts.selectionGuide` и `charts.gridGuide` из файлов Markdown, которые одновременно используются в Storybook. Пути задаются в `meta-config.json` относительно каталога stories. Индекс сохраняет эти тексты и `searchTerms` в разделе `charts`.
+Генератор метаданных читает `charts.selectionGuide`, `charts.gridGuide` и `charts.commonPropsGuide` из файлов Markdown, которые одновременно используются в Storybook. Пути задаются в `meta-config.json` относительно каталога stories. Если настроено `charts.textRules`, генератор извлекает выбранные разделы из редполитики. Индекс сохраняет весь раздел `charts` из метаданных.
+
+Вызов `get_chart_guide({ section: "common" })` отдаёт `commonProps` и, если они есть в индексе, правила текста `textRules` с полями `notice` и `text`. Вместе с ними инструмент передаёт уведомление о версии данных, когда оно доступно. Агент получает этот раздел один раз на задачу. Параметр `section` несовместим с `card` и `mode`.
 
 `chartModes.ts` строит `chartModes` аналитической карточки из ветвей публичного типа пропсов. Ветки загрузки и ошибки с обязательным `loadState` исключаются из выбора режима. Если основных ветвей несколько, индексатор ищет обязательный пропс с непересекающимися строковыми литералами и связывает каждое его значение с соответствующими полями. Названные типы данных добавляются к режиму, а общие типы остаются доступны через `get_type`. Описание и примеры режима берутся из метаданных соответствующей фичи.
 
@@ -378,7 +380,8 @@
     { "component", "feature", "legacy", "summary", "docs", "apiDocs", "api", "stories" }
   ],
   "guides": { "installation": { "title", "description", "docs" } },
-  "charts": { "selectionGuide", "gridGuide", "searchTerms" } // если в индексе есть аналитические карточки
+  // Если в индексе есть аналитические карточки; textRules опционален
+  "charts": { "selectionGuide", "gridGuide", "commonPropsGuide", "textRules", "searchTerms" }
 }
 ```
 
@@ -413,7 +416,7 @@
 | `get_component({name})`                                               | **компактная** карточка — без полных доков, без тел примеров; у `part`/`internal` — `parentComponent`; у владельца папки — `relatedExports`; у compound-part дубликатов (§1.6a) — `compoundPartOf` вместо повторных пропсов |
 | `get_component_props({name, part?})`                                  | полные пропсы: own + inheritedProps; `part` — для compound-частей                                                                                                                                                           |
 | `get_type({name})`                                                    | определение именованного типа и публичный импорт                                                                                                                                                                            |
-| `get_chart_guide({card?, mode?})`                                     | обзор выбора и сетки, режимы карточки или пропсы, типы и пример выбранного режима                                                                                                                                           |
+| `get_chart_guide({card?, mode?, section?})`                           | обзор выбора и сетки, API карточки и режима или общий раздел с настройками и правилами текста (`section: "common"`)                                                                                                         |
 | `get_component_examples({name, title?})`                              | примеры кода                                                                                                                                                                                                                |
 | `list_features({component})`                                          | список фичей компонента                                                                                                                                                                                                     |
 | `get_feature({component, feature})`                                   | доки+API одной фичи (без тел примеров)                                                                                                                                                                                      |

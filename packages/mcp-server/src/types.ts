@@ -148,6 +148,10 @@ export interface ChartsGuide {
   selectionGuide: string;
   /** Как поставить карточку в сетку дашборда — markdown. */
   gridGuide: string;
+  /** Общие настройки карточек — markdown. */
+  commonPropsGuide?: string;
+  /** Правила оформления текстов, если подключены в метаконфиге. */
+  textRules?: { notice: string; text: string };
   /** Слова запроса, по которым search_components подсказывает get_chart_guide. */
   searchTerms: string[];
 }

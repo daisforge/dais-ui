@@ -57,7 +57,7 @@ test('MCP индексирует семь карточек с публичным
       .sort(),
     names,
   );
-  for (const { name, sizes } of overview.cards) {
+  for (const { name, sizes, chooseWhen } of overview.cards) {
     const component = index.components[name];
     const sourceDir = `packages/ui-kit/src/components/Charts/ChartCards/${name}`;
     assert.equal(component.group, 'components', name);
@@ -65,6 +65,8 @@ test('MCP индексирует семь карточек с публичным
     assert.equal(component.importPath, '@daisforge/ui', name);
     assert.equal(component.sourceFile, `${sourceDir}/${name}.tsx`, name);
     assert.deepEqual([...sizes].sort(), chartCardSizes[name], name);
+    assert.ok(chooseWhen?.trim(), name);
+    assert.equal(chooseWhen, component.chooseWhen, name);
 
     const { props, propsTypeName } = getComponentProps(index, { name });
     for (const field of [
@@ -198,13 +200,18 @@ test('руководства описывают только доступные 
     [...modes].sort(),
   ]);
   assert.deepEqual(sections.sort(), expectedSections.sort());
-  for (const guide of [selection, grid]) {
+  const { commonProps } = getChartGuide(index, { section: 'common' });
+  for (const guide of [selection, grid, commonProps]) {
     const references = [...guide.matchAll(/\b([A-Z]\w+Card)\b/gu)];
     assert.ok(references.length > 0);
     for (const [, name] of references) assert.ok(byName.has(name), name);
   }
 
   const json = JSON.stringify(response, null, 2);
+  assert.ok(
+    json.length <= 20_000,
+    `Обзор: ${json.length} символов, лимит 20 000`,
+  );
   assert.ok(
     json.length <= RESPONSE_BUDGET_CHARS * 0.9,
     'Нужен запас в 10% бюджета для гайдов',
@@ -213,6 +220,81 @@ test('руководства описывают только доступные 
     JSON.parse(toToolResult(response).content[0].text),
     JSON.parse(json),
   );
+});
+
+test('размеры в grid.md совпадают с типами карточек', () => {
+  const { grid, cards } = getChartGuide(index);
+  const section = grid
+    .split(/^## /mu)
+    .find((part) => part.split(/\r?\n/u, 1)[0] === 'Размеры карточек');
+  assert.ok(section, 'В grid.md отсутствует раздел «Размеры карточек»');
+  const rows = section
+    .split(/\r?\n/u)
+    .filter((line) => line.startsWith('|'))
+    .slice(2);
+  const sizesByCard = new Map();
+  for (const row of rows) {
+    const [, names, sizes] = row.split('|').map((cell) => cell.trim());
+    assert.ok(names && sizes, row);
+    for (const name of names.split(', ')) {
+      assert.ok(!sizesByCard.has(name), `${name} встречается в таблице дважды`);
+      sizesByCard.set(name, sizes.toLowerCase().split(', ').sort());
+    }
+  }
+  assert.deepEqual(
+    [...sizesByCard.keys()].sort(),
+    cards.map(({ name }) => name).sort(),
+  );
+  for (const { name, sizes } of cards) {
+    assert.deepEqual(sizesByCard.get(name), [...sizes].sort(), name);
+  }
+});
+
+test('grid.md режется на 6 частей для focus-layout.mdx', () => {
+  const { grid } = getChartGuide(index);
+  // focus-layout.mdx деструктурирует ровно шесть частей руководства.
+  assert.equal(
+    grid.split(/(?=^### |^## Если состав экрана отличается)/m).length,
+    6,
+  );
+});
+
+test('ответы руководства по карточкам и режимам помещаются в бюджет', () => {
+  const { cards } = getChartGuide(index);
+  const limit = RESPONSE_BUDGET_CHARS * 0.9;
+  for (const { name, modes } of cards) {
+    for (const mode of [undefined, ...(modes ?? [])]) {
+      const response = getChartGuide(index, { card: name, mode });
+      const size = JSON.stringify(response, null, 2).length;
+      const label = mode ? `${name}/${mode}` : name;
+      assert.ok(size <= limit, `${label}: ${size} символов, лимит ${limit}`);
+    }
+  }
+});
+
+test('настройки карточек и правила текста помещаются в бюджет ответа', () => {
+  const common = getChartGuide(index, { section: 'common' });
+  assert.equal(common.commonProps, index.charts.commonPropsGuide);
+  const size = JSON.stringify(common, null, 2).length;
+  const limit = RESPONSE_BUDGET_CHARS * 0.9;
+  assert.ok(size <= limit, `${size} символов, лимит ${limit}`);
+  if (common.textRules) {
+    assert.doesNotMatch(common.textRules.text, /\{\{|</u);
+  }
+});
+
+test('общий раздел поддерживает индекс без новых полей руководства', () => {
+  const dataVersionNotice = 'Используется прежний индекс';
+  const { selectionGuide, gridGuide, searchTerms } = index.charts;
+  const legacyIndex = {
+    ...index,
+    charts: { selectionGuide, gridGuide, searchTerms },
+    dataVersionNotice,
+  };
+  assert.deepEqual(getChartGuide(legacyIndex, { section: 'common' }), {
+    commonProps: '',
+    dataVersionNotice,
+  });
 });
 
 test('MCP сохраняет вложенную папку TrendCard и корневой импорт публичного типа', () => {

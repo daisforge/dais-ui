@@ -108,6 +108,8 @@ test('сервер регистрирует руководство с переч
     cards.map(({ name }) => name).sort(),
   );
   assert.equal(schema.properties.mode.type, 'string');
+  assert.deepEqual(schema.properties.section.enum, ['common']);
+  assert.ok(!schema.required?.includes('section'));
   assert.ok(!schema.required?.includes('card'));
   assert.ok(!schema.required?.includes('mode'));
   for (const name of ['list_components', 'search_components']) {
@@ -192,13 +194,14 @@ test('сервер с индексом без графиков сохраняе�
 });
 
 test('руководство даёт выбор по данным и размещение в сетке', async () => {
-  const { selection, grid, cards, nextSteps } = await callJson(
-    'get_chart_guide',
-  );
+  const overview = await callJson('get_chart_guide');
+  const { selection, grid, cards, nextSteps } = overview;
+  assert.ok(!Object.hasOwn(overview, 'commonProps'));
+  assert.ok(!Object.hasOwn(overview, 'textRules'));
   assert.match(selection, /^# Как выбрать график/mu);
   assert.match(grid, /GridDND/u);
-  assert.match(nextSteps, /get_chart_guide/u);
-  assert.ok(cards.every(({ sizes }) => sizes.length));
+  assert.match(nextSteps, /get_chart_guide\(\{ section: "common" \}\)/u);
+  assert.ok(cards.every(({ chooseWhen, sizes }) => chooseWhen && sizes.length));
   const title = 'Дашборд карточек графиков в сетке';
   assert.ok(nextSteps.includes(title));
   const { example } = await callJson('get_component_examples', {
@@ -208,10 +211,27 @@ test('руководство даёт выбор по данным и разме
   assert.match(example.code, /<GridDND\b/u);
 });
 
+test('общий раздел отдаёт настройки карточек и правила текста из выбранного индекса', async () => {
+  const index = JSON.parse(
+    fs.readFileSync(
+      new URL('../data/component-index.json', import.meta.url),
+      'utf8',
+    ),
+  );
+  const common = await callJson('get_chart_guide', { section: 'common' });
+  assert.match(common.commonProps, /^# Общие настройки карточек/mu);
+  assert.deepEqual(common.textRules, index.charts.textRules);
+  if (index.charts.textRules) {
+    assert.ok(common.textRules.text.trim());
+    assert.ok(common.textRules.notice.trim());
+  }
+});
+
 test('руководство объясняет выбор режима и отдаёт контракт выбранного режима', async () => {
   const choice = await callJson('get_chart_guide', { card: 'TrendCard' });
   assert.equal(choice.card, 'TrendCard');
   assert.equal(choice.modeProp, 'variant');
+  assert.ok(choice.chooseWhen?.trim());
   assert.deepEqual(choice.modes.map(({ mode }) => mode).sort(), [
     'change',
     'ends',
@@ -227,6 +247,9 @@ test('руководство объясняет выбор режима и от�
     mode: 'PAIR',
   });
   assert.equal(pair.mode, 'pair');
+  assert.ok(!Object.hasOwn(pair, 'commonProps'));
+  assert.ok(!Object.hasOwn(pair, 'textRules'));
+  assert.match(pair.nextSteps, /^get_chart_guide\(\{ section: "common" \}\)/u);
   assert.match(pair.importStatement, /TrendCard.+@daisforge\/ui/u);
   assert.equal(pair.props[0]?.name, 'variant');
   for (const [name, type] of [
@@ -269,6 +292,14 @@ test('руководство отклоняет неизвестную карт�
     [{ card: 'MissingChartCard' }, /TrendCard/u],
     [{ card: 'TrendCard', mode: 'missing' }, /pair/u],
     [{ mode: 'pair' }, /card/u],
+    [
+      { section: 'common', card: 'KpiCard' },
+      /section используется без card и mode/u,
+    ],
+    [
+      { section: 'common', mode: 'pair' },
+      /section используется без card и mode/u,
+    ],
   ]) {
     const result = await client.callTool({
       name: 'get_chart_guide',
