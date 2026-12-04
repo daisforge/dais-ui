@@ -8,7 +8,8 @@ import {
 import type { AreaCardOptions } from '../types';
 import type { GapAreaRow, PaceAreaData, PaceAreaRow } from './plan';
 
-type Tone = 'positive' | 'negative' | 'accent';
+type ComparisonTone = 'positive' | 'negative';
+type Tone = ComparisonTone | 'accent';
 export type AreaReadout = {
   value: string | null;
   status: string;
@@ -17,14 +18,28 @@ export type AreaReadout = {
   tone?: Tone;
 };
 
+export function getAreaTone(
+  value: number | null,
+  better: AreaCardOptions['better'],
+): ComparisonTone | undefined {
+  if (value === null || !better) return undefined;
+  if (value === 0) return 'positive';
+  const increased = value > 0;
+  return increased === (better === 'up') ? 'positive' : 'negative';
+}
+
+function isFormattedZero(value: string) {
+  return value === '0' || value.startsWith('0,');
+}
+
 function comparisonTone(
   value: number,
   formatted: string,
-  better: NonNullable<AreaCardOptions['better']>,
-): Tone {
-  if (formatted === '0' || formatted.startsWith('0,')) return 'accent';
-  const isAbove = value > 0;
-  return isAbove === (better === 'up') ? 'positive' : 'negative';
+  better: AreaCardOptions['better'],
+): Tone | undefined {
+  if (!better) return undefined;
+  if (value !== 0 && isFormattedZero(formatted)) return 'accent';
+  return getAreaTone(value, better);
 }
 
 export function getPaceReadout(
@@ -32,7 +47,7 @@ export function getPaceReadout(
   data: PaceAreaData,
   wholeDeviation: boolean,
   valueDigits: number | undefined,
-  better: NonNullable<AreaCardOptions['better']>,
+  better: AreaCardOptions['better'],
 ): AreaReadout {
   const percentUnit = data.unit.trim() === '%' ? data.unit : '';
   if (cumulative === null) {
@@ -62,12 +77,14 @@ export function getPaceReadout(
     ? formatSigned(Math.round(gap))
     : formatSigned(gap, valueDigits);
   const tone = comparisonTone(gap, value, better);
-  const status = {
-    accent: 'идём по\u00a0плану',
-    positive: better === 'down' ? 'ниже планового темпа' : 'опережаем план',
-    negative:
-      better === 'down' ? 'выше планового темпа' : 'отстаём от\u00a0плана',
-  }[tone];
+  let status = 'идём по\u00a0плану';
+  if (!isFormattedZero(value)) {
+    if (gap > 0)
+      status = better === 'up' ? 'опережаем план' : 'выше планового темпа';
+    else
+      status =
+        better === 'up' ? 'отстаём от\u00a0плана' : 'ниже планового темпа';
+  }
   return {
     value,
     status,
@@ -86,7 +103,7 @@ export function getGapReadout(
   { actual, plan, delta, percent }: GapAreaRow,
   unit: string,
   valueDigits: number | undefined,
-  better: NonNullable<AreaCardOptions['better']>,
+  better: AreaCardOptions['better'],
 ): AreaReadout {
   if (actual === null) {
     const planDetail =

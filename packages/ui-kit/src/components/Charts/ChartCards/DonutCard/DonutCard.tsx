@@ -1,8 +1,8 @@
 import {
+  type CompositionPart,
   formatShare,
   mutedPartColor,
   partLabel,
-  prepareParts,
 } from '@ui-kit/components/Charts/model/composition/parts';
 import { isChartCardPending } from '@ui-kit/components/Charts/model/isChartCardPending';
 import { ChartCardState } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
@@ -16,13 +16,13 @@ import {
   Empty,
   PartDot,
 } from '@ui-kit/components/Charts/shared/CompositionCard/styled';
+import { useCompositionParts } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionParts';
 import { useCompositionSelection } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionSelection';
 import { formatNumber } from '@ui-kit/components/Charts/utils/numberFormat';
 import {
   forwardRef,
   type NamedExoticComponent,
   type RefAttributes,
-  useMemo,
   useRef,
 } from 'react';
 import type { PieLabelRenderProps } from 'recharts';
@@ -74,6 +74,13 @@ export const DonutCard: NamedExoticComponent<
     accent,
     size = 's',
   } = props;
+  const pending = isChartCardPending(props);
+  const chartLayout = resolveDonutLayout(props);
+  const parts = useCompositionParts(
+    pending ? undefined : props.data.items,
+    chartLayout.max,
+    props.shareDigits ?? 0,
+  );
   return (
     <CompositionCardFrame
       ref={ref}
@@ -86,7 +93,7 @@ export const DonutCard: NamedExoticComponent<
       loadState={props.loadState}
       ring
     >
-      {isChartCardPending(props) ? (
+      {pending ? (
         <ChartCardState loadState={props.loadState} onRetry={props.onRetry}>
           <DonutCardSkeleton
             data={data}
@@ -96,7 +103,7 @@ export const DonutCard: NamedExoticComponent<
           />
         </ChartCardState>
       ) : (
-        <ReadyDonutCard {...props} />
+        <ReadyDonutCard {...props} parts={parts} chartLayout={chartLayout} />
       )}
     </CompositionCardFrame>
   );
@@ -110,15 +117,14 @@ function ReadyDonutCard({
   size = 's',
   shareDigits: digits = 0,
   valueDigits,
-  maxParts,
-  layout,
-}: DonutCardProps) {
-  const { compact, caps, smallList, max, chartSize, radius, thickness } =
-    resolveDonutLayout({ size, layout, maxParts });
-  const parts = useMemo(
-    () => prepareParts(data.items, max, digits),
-    [data.items, digits, max],
-  );
+  parts,
+  chartLayout,
+}: DonutCardProps & {
+  parts: CompositionPart[];
+  chartLayout: ReturnType<typeof resolveDonutLayout>;
+}) {
+  const { compact, caps, smallList, chartSize, radius, thickness } =
+    chartLayout;
   const selection = useCompositionSelection(parts, undefined, 90);
   const { active, pinnedKey } = selection;
   const total = parts.reduce((sum, part) => sum + part.value, 0);

@@ -1,4 +1,5 @@
 /* eslint-disable react/no-unstable-nested-components -- Recharts вызывает shape и dot как функции отрисовки, без монтирования компонента. */
+import { PointGlow } from '@ui-kit/components/Charts/shared/PointGlow/PointGlow';
 import { type SVGProps, useId } from 'react';
 import {
   Area,
@@ -29,12 +30,10 @@ export function DotColumns({
   series,
   color,
   glow,
-  motion,
 }: {
   series: readonly KpiPoint[];
   color: string;
   glow: number;
-  motion: boolean;
 }) {
   const id = useId().replace(/:/g, '');
   const last = series.length - 1;
@@ -69,8 +68,7 @@ export function DotColumns({
         />
         <Bar
           dataKey="value"
-          isAnimationActive={motion ? 'auto' : false}
-          animationDuration={900}
+          isAnimationActive={false}
           shape={({ x, y, width: w, height: h, index }: BarShapeProps) => {
             const cell = Math.min(w / 2, 3);
             const r = cell - 0.4;
@@ -109,19 +107,17 @@ const lineFillOpacity = 0.21;
 export function MiniSpark({
   series,
   color,
-  glow,
+  ring,
   shape,
-  motion,
 }: {
   series: readonly KpiPoint[];
   color: string;
-  glow: number;
+  ring: string;
   shape: 'dots' | 'line';
-  motion: boolean;
 }) {
   const id = useId().replace(/:/g, '');
   const last = series.length - 1;
-  const pad = 8;
+  const pad = 16;
   return (
     <Plot aria-hidden="true" $padding={pad}>
       <AreaChart
@@ -136,15 +132,6 @@ export function MiniSpark({
             <stop offset="0" stopColor={color} stopOpacity={lineFillOpacity} />
             <stop offset="1" stopColor={color} stopOpacity={0} />
           </linearGradient>
-          <filter id={`n${id}`} x="-1" y="-1" width="3" height="3">
-            <feDropShadow
-              dx="0"
-              dy="0"
-              stdDeviation="1.5"
-              floodColor={color}
-              floodOpacity={glow * 0.9}
-            />
-          </filter>
         </defs>
         <XAxis dataKey="label" hide />
         <YAxis hide domain={['dataMin', 'dataMax']} />
@@ -154,21 +141,31 @@ export function MiniSpark({
           stroke={shape === 'line' ? color : 'none'}
           strokeWidth={2}
           fill={shape === 'line' ? `url(#m${id})` : 'none'}
-          isAnimationActive={motion ? 'auto' : false}
-          animationDuration={900}
+          isAnimationActive={false}
           activeDot={false}
           dot={(p: { cx?: number; cy?: number; index?: number }) => {
             const isLast = p.index === last;
-            if (shape === 'line' && !isLast) return <g key={p.index} />;
+            if (isLast) {
+              return (
+                <PointGlow
+                  key={p.index}
+                  cx={p.cx}
+                  cy={p.cy}
+                  color={color}
+                  ring={ring}
+                  r={3.5}
+                />
+              );
+            }
+            if (shape === 'line') return <g key={p.index} />;
             return (
               <circle
                 key={p.index}
                 cx={p.cx}
                 cy={p.cy}
-                r={isLast ? 3.5 : 2.4}
+                r={2.4}
                 fill={color}
-                opacity={isLast ? 1 : 0.85}
-                filter={isLast && glow > 0 ? `url(#n${id})` : undefined}
+                opacity={0.85}
               />
             );
           }}
@@ -281,16 +278,12 @@ export function TrendArea({
   color,
   ring,
   glow,
-  pointGlow,
-  motion,
   width,
 }: {
   series: readonly KpiPoint[];
   color: string;
   ring: string;
   glow: number;
-  pointGlow: number;
-  motion: boolean;
   width: number;
 }) {
   const id = useId().replace(/:/g, '');
@@ -321,9 +314,6 @@ export function TrendArea({
               floodOpacity={glow * 0.9}
             />
           </filter>
-          <filter id={`b${id}`} x="-2" y="-2" width="5" height="5">
-            <feGaussianBlur stdDeviation="5" />
-          </filter>
         </defs>
         <XAxis dataKey="index" hide />
         <YAxis hide domain={trendAreaDomain} />
@@ -341,8 +331,7 @@ export function TrendArea({
             strokeWidth={2}
             fill="none"
             filter={`url(#g${id})`}
-            isAnimationActive={motion ? 'auto' : false}
-            animationDuration={900}
+            isAnimationActive={false}
             activeDot={false}
             dot={false}
           />
@@ -353,8 +342,7 @@ export function TrendArea({
           stroke={color}
           strokeWidth={2}
           fill={`url(#f${id})`}
-          isAnimationActive={motion ? 'auto' : false}
-          animationDuration={900}
+          isAnimationActive={false}
           activeDot={false}
           dot={false}
         />
@@ -363,27 +351,8 @@ export function TrendArea({
           y={series[last]?.value}
           r={4}
           ifOverflow="visible"
-          shape={(p: { cx?: number; cy?: number }) => (
-            <g>
-              {pointGlow > 0 && (
-                <circle
-                  cx={p.cx}
-                  cy={p.cy}
-                  r={12}
-                  fill={color}
-                  opacity={pointGlow * 0.9}
-                  filter={`url(#b${id})`}
-                />
-              )}
-              <circle
-                cx={p.cx}
-                cy={p.cy}
-                r={4.5}
-                fill={color}
-                stroke={ring}
-                strokeWidth={2}
-              />
-            </g>
+          shape={(dot: { cx?: number; cy?: number }) => (
+            <PointGlow cx={dot.cx} cy={dot.cy} color={color} ring={ring} />
           )}
         />
       </AreaChart>
@@ -397,7 +366,6 @@ export function TrendBar({
   track,
   ring,
   glow,
-  motion,
   expected,
   tick,
   width,
@@ -407,7 +375,6 @@ export function TrendBar({
   track: string;
   ring: string;
   glow: number;
-  motion: boolean;
   expected?: number;
   tick: string;
   width: number;
@@ -461,9 +428,7 @@ export function TrendBar({
           dataKey="value"
           barSize={h}
           background={{ fill: track, radius: h / 2 }}
-          isAnimationActive={motion ? 'auto' : false}
-          animationDuration={900}
-          animationEasing="ease-out"
+          isAnimationActive={false}
           shape={({ x, y, width: w, height: bh }: BarShapeProps) => (
             <g>
               <rect

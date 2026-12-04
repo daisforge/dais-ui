@@ -3,12 +3,7 @@ import {
   differenceUnit,
   relativeChange,
 } from '@ui-kit/components/Charts/utils/numberFormat';
-import {
-  dataBlue,
-  dataFuchsiaMinor,
-  dataOrchid,
-  dataSpring,
-} from '@ui-kit/tokens';
+import { dataBlue } from '@ui-kit/tokens';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { Caption, Detail, PlotFrame, SummaryLabel } from '../styled';
@@ -29,9 +24,9 @@ import {
   withUnitText,
 } from '../utils/format';
 
-type EndLabelsCardProps = Extract<TrendCardProps, { variant: 'ends' }>;
-
-const defaultColors = [dataBlue, dataOrchid, dataFuchsiaMinor, dataSpring];
+type EndLabelsCardProps = Extract<TrendCardProps, { variant: 'ends' }> & {
+  colors: ReadonlyMap<string, string>;
+};
 
 function chartKey(id: string) {
   // Recharts трактует точки и скобки в ключах как путь к вложенному полю.
@@ -56,20 +51,20 @@ export function EndLabelsCard({
   size = 's',
   action,
   valueDigits,
-  appearance,
-  motion,
+  better,
+  colors,
 }: EndLabelsCardProps) {
   const [hoveredId, setHoveredId] = useState<string>();
   const [pinnedId, setPinnedId] = useState<string>();
   const series = useMemo(
     () =>
-      data.series.map(({ id, label, color }, index) => ({
+      data.series.map(({ id, label }) => ({
         id,
         key: chartKey(id),
         label,
-        color: color ?? defaultColors[index % defaultColors.length] ?? dataBlue,
+        color: colors.get(id) ?? dataBlue,
       })),
-    [data.series],
+    [colors, data.series],
   );
   const rows = useMemo<Row[]>(
     () =>
@@ -150,7 +145,9 @@ export function EndLabelsCard({
   const comparison =
     delta === null ? undefined : (
       <>
-        <Tone value={delta}>{difference}</Tone>
+        <Tone value={delta} better={better}>
+          {difference}
+        </Tone>
         {comparisonLabel && ` ${comparisonLabel}`}
       </>
     );
@@ -170,10 +167,8 @@ export function EndLabelsCard({
             series={series}
             valueDigits={valueDigits}
             height={lineCardChartHeight[size]}
-            appearance={appearance}
             lineWidth={2.5 * 0.85}
             fill={0}
-            motion={motion}
             currentIndex={currentIndex}
             valuePad={[0.08, 0.06]}
             isolatedDots

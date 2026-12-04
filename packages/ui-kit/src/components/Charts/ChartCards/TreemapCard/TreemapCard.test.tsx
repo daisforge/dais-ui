@@ -1,5 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { dataBlue } from '@ui-kit/tokens';
+import {
+  dataArctic,
+  dataBlue,
+  dataBlueMild,
+  dataFuchsiaMinor,
+  dataGray,
+  dataMalachiteMinor,
+  dataOrchid,
+  dataSpring,
+} from '@ui-kit/tokens';
 import { describe, expect, it, vi } from 'vitest';
 
 import { TreemapCard } from './TreemapCard';
@@ -20,25 +29,76 @@ const data = {
 };
 
 describe('TreemapCard', () => {
-  it('назначает пяти видимым категориям разные цвета и сохраняет заданный цвет', () => {
-    const items = [50, 40, 30, 20, 10].map((value, index) => ({
+  it('красит категории по убыванию доли и сохраняет цвета при смене периода', () => {
+    const items = [40, 20, 60, 30, 50, 10].map((value, index) => ({
       id: String(index),
       name: `Категория ${index}`,
       value,
-      color: index === 4 ? dataBlue : undefined,
     }));
-    render(<TreemapCard data={{ ...data, items }} />);
-    const colors = screen
-      .getAllByRole('button', { name: /^Категория /u })
-      .map((part) =>
-        getComputedStyle(part).getPropertyValue('--treemap-tile-color').trim(),
-      );
-    expect(colors).toHaveLength(5);
-    expect(new Set(colors).size).toBe(5);
-    const custom = screen.getByRole('button', { name: /^Категория 4,/u });
+    const colorOf = (name: string) => {
+      const part = screen.getByRole('button', {
+        name: new RegExp(`^${name},`),
+      });
+      return getComputedStyle(part)
+        .getPropertyValue('--treemap-tile-color')
+        .replace(/\s/gu, '');
+    };
+    const colorsOf = (names: string[]) => names.map(colorOf);
+    const normalizeColors = (colors: string[]) =>
+      colors.map((color) => color.replace(/\s/gu, ''));
+    const { rerender } = render(
+      <TreemapCard data={{ ...data, items }} maxParts={6} />,
+    );
+
+    const names = [2, 4, 0, 3, 1, 5].map((id) => `Категория ${id}`);
+    const firstColors = normalizeColors([
+      dataBlue,
+      dataOrchid,
+      dataFuchsiaMinor,
+      dataSpring,
+      dataArctic,
+      dataBlueMild,
+    ]);
+    expect(colorsOf(names)).toEqual(firstColors);
+
+    rerender(<TreemapCard loadState="loading" maxParts={6} />);
+    const nextItems = [
+      { id: 'new', name: 'Новая категория', value: 205 },
+      ...items.map((item, index) => ({
+        ...item,
+        value: [70, 100, 90, 10, 80, 20][index] ?? 0,
+      })),
+    ];
+    rerender(
+      <TreemapCard
+        data={{ ...data, period: 'за февраль', items: nextItems }}
+        maxParts={6}
+      />,
+    );
+
     expect(
-      getComputedStyle(custom).getPropertyValue('--treemap-tile-color').trim(),
-    ).toBe(dataBlue.replace(/\s/gu, ''));
+      colorsOf([
+        'Новая категория',
+        'Категория 1',
+        'Категория 2',
+        'Категория 4',
+        'Категория 0',
+        'Прочее',
+      ]),
+    ).toEqual(
+      normalizeColors([
+        dataMalachiteMinor,
+        dataArctic,
+        dataBlue,
+        dataOrchid,
+        dataFuchsiaMinor,
+        dataGray,
+      ]),
+    );
+    expect(screen.queryByRole('button', { name: /^Категория 5,/u })).toBeNull();
+
+    rerender(<TreemapCard data={{ ...data, items }} maxParts={6} />);
+    expect(colorsOf(names)).toEqual(firstColors);
   });
 
   it('показывает точность итога, разницы и выбранной категории независимо от долей', () => {

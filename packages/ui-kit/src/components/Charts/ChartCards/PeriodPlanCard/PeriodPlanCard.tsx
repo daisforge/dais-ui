@@ -2,6 +2,7 @@ import {
   BarChart,
   type BarChartSeries,
 } from '@ui-kit/components/Charts/BaseCharts/BarChart';
+import { chartCardAccents } from '@ui-kit/components/Charts/constants/chartCardAccents';
 import { isChartCardPending } from '@ui-kit/components/Charts/model/isChartCardPending';
 import {
   CardSkeletonBlock,
@@ -25,7 +26,7 @@ import {
 } from '@ui-kit/components/Typography';
 import { s } from '@ui-kit/constants';
 import { IconArrowRight } from '@ui-kit/icons';
-import { dataBlue, dataGray } from '@ui-kit/tokens';
+import { dataBlue, dataGray, dataGreen, dataRed } from '@ui-kit/tokens';
 import { forwardRef, useEffect, useMemo, useState } from 'react';
 
 import { getActual, getCurrentIndex, getSelectedIndex } from './model';
@@ -42,11 +43,20 @@ const series: BarChartSeries[] = [
   { key: 'actual', label: 'Факт', futureLabel: 'План', color: dataBlue },
 ];
 
+const toneAccent = { positive: dataGreen, negative: dataRed };
+
 function getTone(
   deviation: number | undefined,
   better?: 'up' | 'down',
+  valueDigits?: number,
 ): Styled.Tone {
-  if (!deviation || !better) return 'neutral';
+  if (
+    !deviation ||
+    !better ||
+    formatSigned(deviation, valueDigits) === formatSigned(0, valueDigits)
+  ) {
+    return 'neutral';
+  }
   const increased = deviation > 0;
   return increased === (better === 'up') ? 'positive' : 'negative';
 }
@@ -139,19 +149,34 @@ export const PeriodPlanCard = forwardRef<HTMLElement, PeriodPlanCardInputProps>(
       size = 's',
       className,
       action,
-      accent,
+      accent = 'blue',
       data,
       headerSelect,
       periodLabel,
+      valueDigits,
     } = props;
     const pending = isChartCardPending(props);
     const title = data?.title;
+    const currentIndex = data
+      ? getCurrentIndex(data.periods, data.currentPeriodId)
+      : -1;
+    const currentActual = getActual(data?.periods[currentIndex]);
+    const currentDeviation =
+      !pending && data && currentActual != null
+        ? currentActual - data.targetPerPeriod
+        : undefined;
+    const currentTone = getTone(currentDeviation, data?.better, valueDigits);
+    const color =
+      currentTone === 'neutral'
+        ? chartCardAccents[accent]
+        : toneAccent[currentTone];
+
     return (
       <Styled.Card
         ref={ref}
         className={className}
         $size={size}
-        $accent={accent}
+        $color={color}
         $hasAction={Boolean(action)}
         aria-label={title}
       >
@@ -195,7 +220,11 @@ export const PeriodPlanCard = forwardRef<HTMLElement, PeriodPlanCardInputProps>(
             <PeriodPlanCardSkeleton {...props} size={size} />
           </ChartCardState>
         ) : (
-          <ReadyPeriodPlanCard {...props} size={size} />
+          <ReadyPeriodPlanCard
+            {...props}
+            currentIndex={currentIndex}
+            size={size}
+          />
         )}
       </Styled.Card>
     );
@@ -206,19 +235,17 @@ PeriodPlanCard.displayName = 'PeriodPlanCard';
 
 function ReadyPeriodPlanCard({
   data,
+  currentIndex,
   size = 's',
   headerSelect,
   action,
   valueDigits,
-  appearance: {
-    bandFill = initialPeriodPlanAppearance.bandFill,
-    labels = initialPeriodPlanAppearance.labels,
-  } = {},
+  appearance: { labels = initialPeriodPlanAppearance.labels } = {},
   tooltip,
   selectedPeriodId,
   onSelectedPeriodChange,
-}: PeriodPlanCardProps) {
-  const { title, targetPerPeriod, currentPeriodId, periods, better } = data;
+}: PeriodPlanCardProps & { currentIndex: number }) {
+  const { title, targetPerPeriod, periods, better } = data;
   const scope = headerSelect?.value;
   const controlled = selectedPeriodId !== undefined;
   const [picked, setPicked] = useState<{
@@ -233,7 +260,6 @@ function ReadyPeriodPlanCard({
     if (picked && !hasPickedPeriod) setPicked(undefined);
   }, [picked, hasPickedPeriod]);
 
-  const currentIndex = getCurrentIndex(periods, currentPeriodId);
   const uncontrolledId = hasPickedPeriod ? pickedId : undefined;
   const requestedId = controlled ? selectedPeriodId : uncontrolledId;
   const selectedIndex = getSelectedIndex(periods, currentIndex, requestedId);
@@ -288,12 +314,7 @@ function ReadyPeriodPlanCard({
     actual != null && targetPerPeriod !== 0
       ? Math.round((actual / targetPerPeriod) * 100)
       : undefined;
-  const displayedDeviation =
-    deviation == null ||
-    formatSigned(deviation, valueDigits) === formatSigned(0, valueDigits)
-      ? undefined
-      : deviation;
-  const tone = getTone(displayedDeviation, better);
+  const tone = getTone(deviation, better, valueDigits);
   const metric = formatValue(actual ?? targetPerPeriod);
   const Metric = detailed ? H1 : H2;
 
@@ -368,7 +389,8 @@ function ReadyPeriodPlanCard({
           label: compact ? undefined : 'План',
         }}
         barRadius={8}
-        barWidth={`${bandFill}%`}
+        barWidth="64%"
+        maxBarSize={32}
         minPointSize={4}
         mutedColor={dataGray}
         selectedGlow={0.35}

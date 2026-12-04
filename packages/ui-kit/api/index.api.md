@@ -2647,18 +2647,9 @@ type ApprovalCenterTabs = {
     titles?: Partial<Record<TabVariant, string>>;
 };
 
-// @public
-export interface AreaAppearance {
-    curve: 'smooth' | 'straight';
-}
-
 // @public (undocumented)
 export interface AreaCardOptions extends ChartCardBaseProps<AreaSize> {
-    // (undocumented)
-    appearance?: Partial<AreaAppearance>;
     better?: 'up' | 'down';
-    // (undocumented)
-    motion?: boolean;
     periodLabel?: string;
     size?: AreaSize;
 }
@@ -2783,6 +2774,7 @@ export interface BarChartProps {
     formatTooltipValue?: (value: number) => string;
     formatValue?: (value: number) => string;
     height?: number | string;
+    maxBarSize?: number;
     minPointSize?: number;
     mutedColor?: string;
     mutedOpacity?: number;
@@ -3749,7 +3741,7 @@ type CellTransferConfig = {
 };
 
 // @public
-export type ChartCardAccent = 'blue' | 'electric-blue' | 'malachite' | 'arctic' | 'green' | 'spring' | 'yellow' | 'orange' | 'red' | 'pink' | 'fuchsia' | 'orchid' | 'gray';
+export type ChartCardAccent = 'blue' | 'electric-blue' | 'orchid' | 'fuchsia' | 'malachite' | 'arctic' | 'spring' | 'yellow';
 
 // @public (undocumented)
 export interface ChartCardAction {
@@ -4391,7 +4383,6 @@ export interface CompositionCardData {
 
 // @public
 export interface CompositionCardItem {
-    color?: string;
     id: string;
     name: string;
     value: number;
@@ -9067,24 +9058,18 @@ export type KpiCardInputProps = ChartCardPropsWithLoadState<KpiCardProps, 'title
 export interface KpiCardProps extends ChartCardBaseProps<KpiSize> {
     accent?: KpiAccent;
     better?: 'up' | 'down';
-    buttonGlow?: number;
-    chartGlow?: number;
     compare?: KpiCompare;
     expected?: number;
-    motion?: boolean;
     noChart?: KpiNoChart;
     note?: string;
     plan?: number;
-    pointGlow?: number;
     series?: readonly KpiPoint[];
     size?: KpiSize;
     sparkShape?: KpiSparkShape;
     subtitle?: string;
     title: string;
-    toneColor?: boolean;
     unit?: string;
     value: number | null;
-    width?: number;
 }
 
 // @public (undocumented)
@@ -11834,7 +11819,6 @@ type PasteMeta = {
 
 // @public (undocumented)
 export interface PeriodPlanAppearance {
-    bandFill: number;
     labels: boolean;
 }
 
@@ -16994,14 +16978,7 @@ export interface TrendCalendarMonth {
 }
 
 // @public (undocumented)
-export const TrendCard: NamedExoticComponent<TrendCardInputProps & RefAttributes<HTMLElement>>;
-
-// @public
-export interface TrendCardAppearance {
-    curve?: 'straight' | 'smooth';
-    pointGlow?: number;
-    ticks?: 'skip' | 'quarters';
-}
+export const TrendCard: NamedExoticComponent<TrendCardProps & RefAttributes<HTMLElement>> & NamedExoticComponent<TrendCardInputProps & RefAttributes<HTMLElement>>;
 
 // @public
 export type TrendCardInputProps = ChartCardPropsWithLoadState<TrendCardProps, 'data' | 'variant'> | (TrendCardOptions & ChartCardPendingState & {
@@ -17012,8 +16989,6 @@ export type TrendCardInputProps = ChartCardPropsWithLoadState<TrendCardProps, 'd
 // @public
 export interface TrendCardOptions extends ChartCardBaseProps<TrendCardSize> {
     accent?: ChartCardBaseProps<TrendCardSize>['accent'];
-    appearance?: TrendCardAppearance;
-    motion?: boolean;
     periodLabel?: string;
     size?: TrendCardSize;
 }
@@ -17022,16 +16997,24 @@ export interface TrendCardOptions extends ChartCardBaseProps<TrendCardSize> {
 export type TrendCardProps = TrendCardOptions & ({
     variant: 'pair';
     data: TrendPairData;
+    better?: 'up' | 'down';
 } | {
     variant: 'ends';
     data: TrendEndLabelsData;
+    better?: 'up' | 'down';
 } | {
     variant: 'forecast';
     data: TrendForecastData;
+    better?: 'up' | 'down';
 } | {
-    variant: 'change' | 'scale';
+    variant: 'change';
     data: TrendCalendarData;
     better?: 'up' | 'down';
+    currentMonth?: number;
+} | {
+    variant: 'scale';
+    data: TrendCalendarData;
+    better?: never;
     currentMonth?: number;
 });
 
@@ -17064,8 +17047,6 @@ export interface TrendEndLabelsData {
 
 // @public
 export interface TrendEndSeries {
-    // (undocumented)
-    color?: string;
     id: string;
     // (undocumented)
     label: string;
@@ -17124,8 +17105,6 @@ export interface TrendPairPoint {
 
 // @public
 export interface TrendPairSeries {
-    // (undocumented)
-    color?: string;
     // (undocumented)
     name: string;
 }

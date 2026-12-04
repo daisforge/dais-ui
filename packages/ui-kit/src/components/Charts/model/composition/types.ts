@@ -8,8 +8,6 @@ export interface CompositionCardItem {
   name: string;
   /** Положительное конечное значение категории. */
   value: number;
-  /** Цвет категории. По умолчанию используется палитра SDDS. */
-  color?: string;
 }
 
 /** Данные для карточек состава целого. */

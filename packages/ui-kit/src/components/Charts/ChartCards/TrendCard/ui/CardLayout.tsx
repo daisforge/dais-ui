@@ -5,6 +5,7 @@ import type { ChartPeriodSelectProps } from '@ui-kit/components/Charts/shared/Ch
 import { s } from '@ui-kit/constants';
 import { type ReactNode, useState } from 'react';
 
+import { getTrendTone, type TrendBetter } from '../model/tone';
 import {
   CompactDetail,
   CompactFooter,
@@ -44,12 +45,21 @@ export const pctText = (value: number) => `${formatNumber(Math.round(value))}%`;
 
 export function Tone({
   value,
+  better,
+  target,
   children,
 }: {
   value: number;
+  better: TrendBetter;
+  target?: boolean;
   children: ReactNode;
 }) {
-  return <ToneText $positive={value >= 0}>{children}</ToneText>;
+  const tone = getTrendTone(value, better, target);
+  return (
+    <ToneText data-tone={tone} $positive={tone && tone === 'positive'}>
+      {children}
+    </ToneText>
+  );
 }
 
 export function Big({

@@ -224,6 +224,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
       reference,
       barRadius = 4,
       barWidth,
+      maxBarSize,
       minPointSize = 0,
       mutedOpacity = 0.45,
       mutedColor,
@@ -321,6 +322,10 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
     const groupWidth =
       typeof barWidth === 'string'
         ? Math.min(100, Math.max(0, Number.parseFloat(barWidth)))
+        : undefined;
+    const fixedBarWidth =
+      typeof barWidth === 'number'
+        ? Math.min(barWidth, maxBarSize ?? barWidth)
         : undefined;
     const chartData = useMemo(() => Array.from(data), [data]);
     const keys = useMemo(
@@ -599,9 +604,8 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
                     dataKey={keys[index]}
                     name={item.label}
                     fill={color}
-                    barSize={
-                      typeof barWidth === 'number' ? barWidth : undefined
-                    }
+                    barSize={fixedBarWidth}
+                    maxBarSize={maxBarSize}
                     minPointSize={minPointSize}
                     isAnimationActive={false}
                     shape={renderBar}

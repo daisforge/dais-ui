@@ -1,8 +1,9 @@
 import { differenceUnit } from '@ui-kit/components/Charts/utils/numberFormat';
-import { dataBlue, dataGreen, dataRed } from '@ui-kit/tokens';
+import { dataBlue } from '@ui-kit/tokens';
 import { type ComponentProps, useMemo } from 'react';
 
 import { compareToJanuary } from '../model/calendar';
+import { getTrendColor } from '../model/tone';
 import { Caption, Detail, PlotFrame } from '../styled';
 import type { TrendCalendarMonth, TrendCardProps } from '../types';
 import {
@@ -12,7 +13,7 @@ import {
   NB,
   pctText,
   Tone,
-  type usePick,
+  usePick,
 } from '../ui/CardLayout';
 import { TrendLineChart } from '../ui/TrendLineChart';
 import {
@@ -25,10 +26,9 @@ import {
 
 type BaselineChangeCardProps = Extract<
   TrendCardProps,
-  { variant: 'change' | 'scale' }
+  { variant: 'change' }
 > & {
   rows: readonly TrendCalendarMonth[];
-  selection: ReturnType<typeof usePick>;
 };
 
 export function BaselineChangeCard({
@@ -37,10 +37,7 @@ export function BaselineChangeCard({
   action,
   valueDigits,
   rows: sourceRows,
-  selection,
-  better = 'up',
-  appearance,
-  motion,
+  better,
 }: BaselineChangeCardProps) {
   const { year, title, unit, label } = data;
   const rows = useMemo(
@@ -57,7 +54,11 @@ export function BaselineChangeCard({
   );
 
   const currentIndex = rows.length - 1;
-  const { selectedIndex, onHover, onSelect } = selection;
+  const { selectedIndex, onHover, onSelect } = usePick(
+    currentIndex,
+    currentIndex,
+    year,
+  );
   const selected = rows[selectedIndex];
   const january = rows[0]?.value ?? null;
   const value = selected?.value ?? null;
@@ -68,7 +69,6 @@ export function BaselineChangeCard({
   const { delta, percent } = compareToJanuary(value, january);
   const isPercent = unit.trim() === '%';
   const deltaUnit = differenceUnit(unit);
-  const changeSign = better === 'down' ? -1 : 1;
   let status = 'Сравнение недоступно';
   if (!hasValues) status = 'Нет данных';
   else if (value === null) status = 'Нет значения';
@@ -79,7 +79,7 @@ export function BaselineChangeCard({
       includeUnit || isPercent ? deltaUnit : '',
     );
   const comparison = (change: number, withUnit: boolean) => (
-    <Tone value={change * changeSign}>
+    <Tone value={change} better={better}>
       {comparisonValue(change, withUnit)} к{NB}январю
     </Tone>
   );
@@ -102,8 +102,6 @@ export function BaselineChangeCard({
             categoryKey="month"
             series={series}
             height={lineCardChartHeight[size]}
-            appearance={appearance}
-            motion={motion}
             currentIndex={currentIndex}
             selectedIndex={selectedIndex}
             selectionText={[
@@ -128,8 +126,8 @@ export function BaselineChangeCard({
                       formatNumber(january, valueDigits),
                       isPercent ? unit : '',
                     )}`,
-                    up: better === 'down' ? dataRed : dataGreen,
-                    down: better === 'down' ? dataGreen : dataRed,
+                    up: getTrendColor(1, better) ?? dataBlue,
+                    down: getTrendColor(-1, better) ?? dataBlue,
                   }
             }
           />

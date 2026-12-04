@@ -1,6 +1,6 @@
 import { isChartCardPending } from '@ui-kit/components/Charts/model/isChartCardPending';
 import { ChartCardState } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
-import { dataGreen, dataRed } from '@ui-kit/tokens';
+import { useTemplateColors } from '@ui-kit/components/Charts/shared/useTemplateColors';
 import {
   forwardRef,
   type NamedExoticComponent,
@@ -10,9 +10,11 @@ import {
 } from 'react';
 
 import { buildBaselineChangeRows, calendarDelta } from './model/calendar';
+import { buildForecastRows } from './model/forecast';
+import { getTrendColor } from './model/tone';
 import { PairCard } from './pairStyled';
-import type { TrendCardInputProps } from './types';
-import { CardHeading, usePick } from './ui/CardLayout';
+import type { TrendCardInputProps, TrendCardProps } from './types';
+import { CardHeading } from './ui/CardLayout';
 import { TrendCardSkeleton } from './ui/TrendCardSkeleton';
 import { BaselineChangeCard } from './variants/BaselineChangeCard';
 import { EndLabelsCard } from './variants/EndLabelsCard';
@@ -20,103 +22,119 @@ import { ForecastCard } from './variants/ForecastCard';
 import { RangeScaleCard } from './variants/RangeScaleCard';
 import { TrendPairCard } from './variants/TrendPairCard';
 
+const noSeries: readonly string[] = [];
+
+// Сигнатура для готовых данных допускает выбор календарного варианта переменной.
 export const TrendCard: NamedExoticComponent<
-  TrendCardInputProps & RefAttributes<HTMLElement>
-> = forwardRef<HTMLElement, TrendCardInputProps>((props, ref) => {
-  const {
-    size = 's',
-    variant = 'pair',
-    accent,
-    className,
-    headerSelect,
-    periodLabel,
-    data,
-  } = props;
-  const changeData = props.variant === 'change' ? props.data : undefined;
-  const currentMonth =
-    props.variant === 'change' && 'currentMonth' in props
-      ? props.currentMonth
-      : undefined;
-  const rows = useMemo(
-    () =>
-      changeData
-        ? buildBaselineChangeRows(changeData.months, currentMonth)
-        : [],
-    [changeData, currentMonth],
-  );
-  const currentIndex = rows.length - 1;
-  const selection = usePick(currentIndex, currentIndex, changeData?.year);
-  const delta = calendarDelta(
-    rows[selection.selectedIndex]?.value ?? null,
-    rows[0]?.value ?? null,
-  );
-  const better =
-    props.variant === 'change' && 'better' in props ? props.better : undefined;
-  const direction = better === 'down' ? -1 : 1;
-  let defaultAccent;
-  if (delta !== null) {
-    defaultAccent = delta * direction >= 0 ? dataGreen : dataRed;
-  }
-
-  let content: ReactNode;
-  if (isChartCardPending(props)) {
-    content = (
-      <ChartCardState
-        loadState={props.loadState}
-        onRetry={props.onRetry}
-        compact={size === 's'}
-      >
-        <TrendCardSkeleton {...props} />
-      </ChartCardState>
+  TrendCardProps & RefAttributes<HTMLElement>
+> &
+  NamedExoticComponent<TrendCardInputProps & RefAttributes<HTMLElement>> =
+  forwardRef<HTMLElement, TrendCardInputProps>((props, ref) => {
+    const {
+      size = 's',
+      variant = 'pair',
+      accent,
+      className,
+      headerSelect,
+      periodLabel,
+      data,
+    } = props;
+    const changeData = props.variant === 'change' ? props.data : undefined;
+    const forecastData = props.variant === 'forecast' ? props.data : undefined;
+    const endSeries = props.variant === 'ends' ? props.data?.series : undefined;
+    const currentMonth =
+      props.variant === 'change' && 'currentMonth' in props
+        ? props.currentMonth
+        : undefined;
+    const changeRows = useMemo(
+      () =>
+        changeData
+          ? buildBaselineChangeRows(changeData.months, currentMonth)
+          : [],
+      [changeData, currentMonth],
     );
-  } else {
-    switch (props.variant) {
-      case 'pair':
-        content = <TrendPairCard {...props} />;
-        break;
-      case 'ends':
-        content = <EndLabelsCard {...props} />;
-        break;
-      case 'forecast':
-        content = <ForecastCard {...props} />;
-        break;
-      case 'change':
-        content = (
-          <BaselineChangeCard {...props} rows={rows} selection={selection} />
-        );
-        break;
-      case 'scale':
-        content = <RangeScaleCard {...props} />;
-        break;
-    }
-  }
+    const forecastRows = useMemo(
+      () => (forecastData ? buildForecastRows(forecastData) : []),
+      [forecastData],
+    );
+    const endIds = useMemo(
+      () => endSeries?.map(({ id }) => id) ?? noSeries,
+      [endSeries],
+    );
+    const endColors = useTemplateColors(endIds);
 
-  const shortTitle = data && 'shortTitle' in data ? data.shortTitle : undefined;
-  const period =
-    periodLabel ?? (data && 'year' in data ? data.year : undefined);
-  return (
-    <PairCard
-      ref={ref}
-      className={className}
-      aria-label={data?.title}
-      $size={size}
-      $accent={accent}
-      $defaultAccent={defaultAccent}
-      $solid={variant !== 'pair'}
-      $hasPeriodSelect={headerSelect !== undefined}
-      data-slot={size}
-      data-variant={variant}
-    >
-      <CardHeading
-        title={size === 's' ? shortTitle ?? data?.title : data?.title}
-        fullTitle={data?.title}
-        period={period}
-        headerSelect={headerSelect}
-        loading={props.loadState === 'loading'}
-      />
-      {content}
-    </PairCard>
-  );
-});
+    let comparisonColor: string | undefined;
+    let content: ReactNode;
+    if (isChartCardPending(props)) {
+      content = (
+        <ChartCardState
+          loadState={props.loadState}
+          onRetry={props.onRetry}
+          compact={size === 's'}
+        >
+          <TrendCardSkeleton {...props} />
+        </ChartCardState>
+      );
+    } else {
+      switch (props.variant) {
+        case 'pair':
+          content = <TrendPairCard {...props} />;
+          break;
+        case 'ends':
+          content = <EndLabelsCard {...props} colors={endColors} />;
+          break;
+        case 'forecast': {
+          const current = forecastRows[props.data.currentMonth - 1];
+          const delta = calendarDelta(
+            current?.fact ?? null,
+            current?.plan ?? null,
+          );
+          comparisonColor = getTrendColor(delta, props.better, true);
+          content = <ForecastCard {...props} rows={forecastRows} />;
+          break;
+        }
+        case 'change': {
+          const delta = calendarDelta(
+            changeRows[changeRows.length - 1]?.value ?? null,
+            changeRows[0]?.value ?? null,
+          );
+          comparisonColor = getTrendColor(delta, props.better);
+          content = <BaselineChangeCard {...props} rows={changeRows} />;
+          break;
+        }
+        case 'scale':
+          content = <RangeScaleCard {...props} />;
+          break;
+      }
+    }
+
+    const shortTitle =
+      data && 'shortTitle' in data ? data.shortTitle : undefined;
+    const period =
+      periodLabel ?? (data && 'year' in data ? data.year : undefined);
+    return (
+      <PairCard
+        ref={ref}
+        className={className}
+        aria-label={data?.title}
+        $size={size}
+        $accent={accent}
+        $comparisonColor={comparisonColor}
+        $solid={variant !== 'pair'}
+        $hasPeriodSelect={headerSelect !== undefined}
+        data-slot={size}
+        data-variant={variant}
+      >
+        <CardHeading
+          title={size === 's' ? shortTitle ?? data?.title : data?.title}
+          fullTitle={data?.title}
+          period={period}
+          headerSelect={headerSelect}
+          loading={props.loadState === 'loading'}
+        />
+        {content}
+      </PairCard>
+    );
+  });
 
 TrendCard.displayName = 'TrendCard';

@@ -45,15 +45,9 @@ const variantLabels: Record<KpiKind, string> = {
 type KpiStoryArgs = Pick<
   KpiCardProps,
   | 'size'
-  | 'chartGlow'
-  | 'buttonGlow'
-  | 'pointGlow'
   | 'sparkShape'
-  | 'motion'
   | 'accent'
-  | 'toneColor'
   | 'better'
-  | 'width'
   | 'plan'
   | 'expected'
   | 'valueDigits'
@@ -163,25 +157,7 @@ const meta: Meta<KpiStoryArgs & KpiCardProps> = {
         'Доля плана на отчётную дату от 0 до 1. Учитывается, когда включена отметка планового темпа. Пустое поле оставляет долю из выбранного набора.',
       control: { type: 'number', min: 0, max: 1, step: 0.01 },
     },
-    width: {
-      name: 'Ширина, px',
-      control: { type: 'range', min: 220, max: 400, step: 10 },
-    },
     accent: chartCardAccentControl,
-    toneColor: { name: 'Акцент по результату', control: 'boolean' },
-    chartGlow: {
-      name: 'Свечение графика',
-      control: { type: 'range', min: 0, max: 1, step: 0.05 },
-    },
-    buttonGlow: {
-      name: 'Свечение кнопки в S',
-      control: { type: 'range', min: 0, max: 1, step: 0.05 },
-    },
-    pointGlow: {
-      name: 'Свечение точки в S',
-      control: { type: 'range', min: 0, max: 1, step: 0.05 },
-    },
-    motion: { name: 'Анимация', control: 'boolean' },
     valueDigits: chartCardValueDigitsControl,
     openDetails: { name: 'Действие «Подробнее»', control: 'boolean' },
     showPeriodSelect: {
@@ -199,28 +175,13 @@ function getCardProps(
   period?: KpiDemoPeriod,
 ): KpiCardProps {
   const demo = getKpiDemos(variant, period)[args.dataset];
-  const {
-    size,
-    width,
-    chartGlow,
-    buttonGlow,
-    pointGlow,
-    sparkShape,
-    accent,
-    toneColor,
-    motion,
-  } = args;
+  const { size, sparkShape, accent } = args;
   const props: KpiCardProps = {
     ...demo,
     size,
     value: args.showValue ? args.valueOverride ?? demo.value : null,
     valueDigits: args.valueDigits ?? demo.valueDigits,
-    width,
-    chartGlow,
-    buttonGlow,
     accent: accent ?? demo.accent,
-    toneColor: toneColor ?? demo.toneColor,
-    motion,
   };
 
   switch (variant) {
@@ -234,11 +195,11 @@ function getCardProps(
       return {
         ...props,
         sparkShape,
-        pointGlow,
       };
     case 'progress':
       return {
         ...props,
+        better: args.better ?? demo.better,
         plan: args.plan ?? demo.plan,
         expected: args.showExpected
           ? args.expected ?? demo.expected
@@ -412,28 +373,15 @@ const selectionControls = {
   numberLayout: forVariant('numberLayout', 'number'),
   comparisonLayout: forVariant('comparisonLayout', 'delta'),
   sparkShape: forVariant('sparkShape', 'spark'),
-  pointGlow: forVariant('pointGlow', 'spark'),
-  better: forVariant('better', 'delta'),
+  better: meta.argTypes?.better,
   plan: forVariant('plan', 'progress'),
   showExpected: forVariant('showExpected', 'progress'),
   expected: forVariant('expected', 'progress'),
 };
 
 const sourceOptions = storySourceDoc({ type: 'dynamic' }, 'lastLevel');
-const visualArgs = [
-  'width',
-  'accent',
-  'toneColor',
-  'chartGlow',
-  'buttonGlow',
-  'motion',
-];
-const layoutArgs = [
-  'numberLayout',
-  'comparisonLayout',
-  'sparkShape',
-  'pointGlow',
-];
+const visualArgs = ['accent'];
+const layoutArgs = ['numberLayout', 'comparisonLayout', 'sparkShape'];
 const actionArgs = ['openDetails', 'showPeriodSelect'];
 const sizeLabels = ['XS', 'S'];
 const galleryVariantLabels = variants.map((variant) => variantLabels[variant]);
@@ -499,12 +447,12 @@ export const Delta: Story = {
 
 export const Spark: Story = {
   name: 'Показатель с мини-графиком',
-  ...variantStory('spark', ['sparkShape', 'pointGlow']),
+  ...variantStory('spark', ['sparkShape']),
 };
 
 export const Progress: Story = {
   name: 'Выполнение плана',
-  ...variantStory('progress', ['plan', 'showExpected', 'expected']),
+  ...variantStory('progress', ['better', 'plan', 'showExpected', 'expected']),
 };
 
 export const Playground: Story = {

@@ -39,7 +39,6 @@ export {
 export * from './components/Charts/BaseCharts/PieChart';
 export * from './components/Charts/BaseCharts/ScatterChart';
 export {
-  type AreaAppearance,
   type AreaCardOptions,
   AreaPlanCard,
   type AreaPlanCardInputProps,
@@ -81,7 +80,6 @@ export {
   type TrendCalendarData,
   type TrendCalendarMonth,
   TrendCard,
-  type TrendCardAppearance,
   type TrendCardInputProps,
   type TrendCardOptions,
   type TrendCardProps,

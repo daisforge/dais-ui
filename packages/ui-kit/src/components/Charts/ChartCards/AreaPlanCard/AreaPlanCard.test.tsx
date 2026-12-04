@@ -1,14 +1,19 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { dataBlue, dataOrchid } from '@ui-kit/tokens';
+import { dataBlue, dataGreen, dataOrchid, dataRed } from '@ui-kit/tokens';
 import { expect, it, onTestFinished, vi } from 'vitest';
 
 import { AreaPlanCard } from './AreaPlanCard';
+
+const style = () => getComputedStyle(screen.getByRole('article'));
+function expectAccent(token: string) {
+  const accent = style().getPropertyValue('--area-accent');
+  expect(accent.replace(/\s/g, '')).toBe(token.replace(/\s/g, ''));
+}
 
 it('в pace оценивает траты ниже темпа как благоприятные и сохраняет знак отклонения', () => {
   const props = {
     variant: 'pace',
     size: 'm',
-    motion: false,
     valueDigits: 3,
     data: {
       title: 'Расходы',
@@ -22,14 +27,16 @@ it('в pace оценивает траты ниже темпа как благо�
       ],
     },
   } as const;
-  const { rerender } = render(<AreaPlanCard {...props} />);
+  const { rerender } = render(<AreaPlanCard {...props} accent="orchid" />);
 
+  expectAccent(dataOrchid);
   expect(
     screen
-      .getByTitle('отстаём от плана')
+      .getByTitle('ниже планового темпа')
       .firstElementChild?.getAttribute('data-tone'),
-  ).toBe('negative');
-  rerender(<AreaPlanCard {...props} better="down" />);
+  ).toBeNull();
+  rerender(<AreaPlanCard {...props} better="down" accent="orchid" />);
+  expectAccent(dataGreen);
   expect(
     screen
       .getByTitle('ниже планового темпа')
@@ -39,6 +46,7 @@ it('в pace оценивает траты ниже темпа как благо�
   expect(screen.getByTitle('накоплено 19,875 из 120,000')).toBeDefined();
 
   fireEvent.keyDown(screen.getByRole('slider'), { key: 'Home' });
+  expectAccent(dataGreen);
   expect(
     screen
       .getByTitle('выше планового темпа')
@@ -60,7 +68,6 @@ it('в gap меняет цвет отклонения для лимита и о�
   const props = {
     variant: 'gap',
     size: 'm',
-    motion: false,
     valueDigits: 2,
     data: {
       title: 'Расходы',
@@ -74,13 +81,27 @@ it('в gap меняет цвет отклонения для лимита и о�
 
   expect(
     screen.getByTitle('99% плана').firstElementChild?.getAttribute('data-tone'),
-  ).toBe('negative');
+  ).toBeNull();
   rerender(<AreaPlanCard {...props} better="down" />);
   expect(
     screen.getByTitle('99% плана').firstElementChild?.getAttribute('data-tone'),
   ).toBe('positive');
   expect(screen.getByTitle('39,50%')).toBeDefined();
   expect(screen.getByTitle('-0,50 п.п. к плану')).toBeDefined();
+
+  rerender(
+    <AreaPlanCard
+      {...props}
+      better="down"
+      data={{ ...props.data, periods: [{ month: 1, actual: 40, plan: 40 }] }}
+    />,
+  );
+  expect(
+    screen
+      .getByTitle('100% плана')
+      .firstElementChild?.getAttribute('data-tone'),
+  ).toBe('positive');
+  expectAccent(dataGreen);
 });
 
 it.each(['s', 'm', 'l'] as const)(
@@ -90,7 +111,6 @@ it.each(['s', 'm', 'l'] as const)(
       <AreaPlanCard
         variant="pace"
         size={size}
-        motion={false}
         data={{
           title: 'Выполнение',
           unit: '%',
@@ -119,7 +139,6 @@ it.each([40, 0])(
       <AreaPlanCard
         variant="gap"
         size="m"
-        motion={false}
         data={{
           title: 'Выполнение',
           unit: '%',
@@ -147,12 +166,7 @@ it('использует синий акцент по умолчанию и со
     currentMonth: 1,
     periods: [{ month: 1, actual: 10, plan: 12 }],
   };
-  const props = { variant: 'gap', motion: false, data } as const;
-  const style = () => getComputedStyle(screen.getByRole('article'));
-  const expectAccent = (token: string) => {
-    const accent = style().getPropertyValue('--area-accent');
-    expect(accent.replace(/\s/g, '')).toBe(token.replace(/\s/g, ''));
-  };
+  const props = { variant: 'gap', data } as const;
   const { rerender } = render(<AreaPlanCard {...props} />);
 
   expectAccent(dataBlue);
@@ -163,6 +177,8 @@ it('использует синий акцент по умолчанию и со
   const radius = style().borderRadius;
   rerender(<AreaPlanCard {...props} {...removedProps} accent="orchid" />);
   expectAccent(dataOrchid);
+  rerender(<AreaPlanCard {...props} better="up" accent="orchid" />);
+  expectAccent(dataRed);
   expect(style().getPropertyValue('--chart-card-glow')).toBe('9%');
   expect(style().borderRadius).toBe(radius);
 
@@ -184,6 +200,11 @@ it('использует синий акцент по умолчанию и со
 it.each(['pace', 'gap'] as const)(
   'в %s сохраняет толщину и заливку при передаче удалённых настроек',
   (variant) => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
     vi.stubGlobal(
       'ResizeObserver',
       class {
@@ -203,14 +224,15 @@ it.each(['pace', 'gap'] as const)(
       title: 'Выпуск продукции',
       unit: 'шт.',
       year: 2026,
-      currentMonth: 2,
+      currentMonth: 3,
       annualPlan: 120,
       periods: [
         { month: 1, actual: 10, plan: 12 },
         { month: 2, actual: 15, plan: 12 },
+        { month: 3, actual: 13, plan: 12 },
       ],
     };
-    const appearance = { curve: 'smooth', stroke: 5, fill: 0 } as const;
+    const appearance = { curve: 'straight', stroke: 5, fill: 0 } as const;
 
     const options = { data, appearance, motion: false };
     render(
@@ -227,14 +249,27 @@ it.each(['pace', 'gap'] as const)(
         ? '.recharts-area-curve[stroke-width="2"]'
         : '.recharts-line-curve[stroke-width="2"]',
     );
-    expect(factLine).not.toBeNull();
+    expect(factLine?.getAttribute('d')).toContain('C');
+    expect(card.querySelector('circle[r="4.5"]')?.getAttribute('fill')).toBe(
+      dataBlue,
+    );
+    expect(card.querySelector('feGaussianBlur')).not.toBeNull();
     const areas = card.querySelectorAll('.recharts-area-area');
     if (variant === 'pace') {
       expect(areas).toHaveLength(1);
       expect(
+        Array.from(card.querySelectorAll('linearGradient stop'), (stop) =>
+          stop.getAttribute('stop-color'),
+        ),
+      ).toEqual(Array(8).fill(dataBlue));
+      expect(
         card.querySelector('linearGradient stop[stop-opacity="0.24"]'),
       ).not.toBeNull();
     } else {
+      expect(Array.from(areas, (area) => area.getAttribute('fill'))).toEqual([
+        dataBlue,
+        dataBlue,
+      ]);
       expect(
         Array.from(areas, (area) => area.getAttribute('fill-opacity')),
       ).toEqual(['0.3', '0.26']);
@@ -263,7 +298,7 @@ it('при смене набора данных сохраняет селект 
     options,
     onChange: vi.fn(),
   };
-  const props = { variant: 'gap', size: 's', motion: false, data } as const;
+  const props = { variant: 'gap', size: 's', data } as const;
   const { rerender } = render(
     <AreaPlanCard {...props} periodLabel="Отчётный год" />,
   );

@@ -45,7 +45,6 @@ const it = {
   compare: { base: 13, label: 'к октябрю' },
   better: 'down',
   series: points([14, 13, 15, 14, 15, 14, 13, 14, 14, 13, 12]),
-  accent: 'green',
 } satisfies KpiCardProps;
 
 const novemberExpenses = 57;

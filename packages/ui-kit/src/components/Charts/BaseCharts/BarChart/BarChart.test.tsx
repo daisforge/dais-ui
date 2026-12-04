@@ -108,6 +108,28 @@ describe('BarChart', () => {
     ).toBe('Цель 150');
   });
 
+  it.each([80, '64%'] as const)(
+    'ограничивает ширину столбца %s только при заданном maxBarSize',
+    (barWidth) => {
+      const props = {
+        data: data.slice(1, 2),
+        series: series.slice(0, 1),
+        showYAxis: false,
+        showTooltip: false,
+        barWidth,
+      };
+      const { container, rerender } = render(<BarChart {...props} />);
+      const getWidth = () =>
+        Number(
+          container.querySelector('.recharts-rectangle')?.getAttribute('width'),
+        );
+      expect(getWidth()).toBeGreaterThan(32);
+
+      rerender(<BarChart {...props} maxBarSize={32} />);
+      expect(getWidth()).toBe(32);
+    },
+  );
+
   it('сохраняет выбор по идентификатору после перестановки и выбирает пропуск мышью', () => {
     const onSelect = vi.fn();
     const { container, rerender } = render(

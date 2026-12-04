@@ -16,9 +16,15 @@ import { IconArrowRight } from '@ui-kit/icons';
 import { dataBlue, dataGreen, dataRed, textPrimary } from '@ui-kit/tokens';
 import { forwardRef, useMemo, useState } from 'react';
 
-import { buildGapRows, buildPaceRows } from './model/plan';
+import {
+  buildGapRows,
+  buildPaceRows,
+  type GapAreaRow,
+  type PaceAreaRow,
+} from './model/plan';
 import {
   type AreaReadout,
+  getAreaTone,
   getGapReadout,
   getPaceReadout,
 } from './model/readout';
@@ -39,13 +45,17 @@ const chartHeight: Record<AreaSize, number> = { s: 132, m: 186, l: 322 };
 const text = textPrimary;
 const upColors = { positive: dataGreen, negative: dataRed };
 const downColors = { positive: dataRed, negative: dataGreen };
+const neutralColors = { positive: dataBlue, negative: dataBlue };
+
+function deviationColors(better: AreaCardOptions['better']) {
+  if (!better) return neutralColors;
+  return better === 'down' ? downColors : upColors;
+}
 
 function AreaCard<Period extends AreaPeriod>({
   size = 's',
   action,
   headerSelect,
-  appearance,
-  motion = true,
   title,
   unit,
   year,
@@ -88,7 +98,6 @@ function AreaCard<Period extends AreaPeriod>({
     compactStatus = status,
     tone,
   } = readout(selected);
-  const { curve } = { curve: 'smooth', ...appearance };
   return (
     <div className="av-card-body">
       {plot ? (
@@ -129,8 +138,6 @@ function AreaCard<Period extends AreaPeriod>({
             categoryKey="label"
             height={chartHeight[size]}
             grid={size === 'l'}
-            motion={motion}
-            curve={curve === 'smooth' ? 'monotone' : 'linear'}
             currentIndex={currentIndex}
             selectedIndex={selectedIndex}
             selectMissingPeriods
@@ -198,22 +205,22 @@ function PaceAreaCard({
   data,
   wholeDeviation = false,
   valueDigits,
-  better = 'up',
+  better,
+  rows,
   ...options
-}: PaceAreaCardProps) {
-  const rows = useMemo(() => buildPaceRows(data), [data]);
+}: PaceAreaCardProps & { rows: PaceAreaRow[] }) {
   const chartData = useMemo(
     () => rows.map(({ label, gap }) => ({ label, gap })),
     [rows],
   );
-  const colors = better === 'down' ? downColors : upColors;
+  const colors = deviationColors(better);
   const plot: Plot | null = rows.some(({ gap }) => gap !== null)
     ? {
         data: chartData,
         series: [
           { key: 'gap', label: 'Отклонение от темпа', color: colors.positive },
         ],
-        deviation: colors,
+        deviation: { ...colors, ...(better && { matched: dataGreen }) },
       }
     : null;
 
@@ -237,10 +244,10 @@ function PaceAreaCard({
 function GapAreaCard({
   data,
   valueDigits,
-  better = 'up',
+  better,
+  rows,
   ...options
-}: GapAreaCardProps) {
-  const rows = useMemo(() => buildGapRows(data), [data]);
+}: GapAreaCardProps & { rows: GapAreaRow[] }) {
   const chartData = useMemo(
     () => rows.map(({ label, actual, plan }) => ({ label, actual, plan })),
     [rows],
@@ -257,7 +264,8 @@ function GapAreaCard({
         gap: {
           fact: 'actual',
           plan: 'plan',
-          ...(better === 'down' ? downColors : upColors),
+          ...deviationColors(better),
+          ...(better && { matched: dataGreen }),
         },
       }
     : null;
@@ -287,7 +295,20 @@ export const AreaPlanCard = forwardRef<HTMLElement, AreaPlanCardInputProps>(
       periodLabel,
       data,
     } = props;
+    const pace = props.variant === 'pace' ? props.data : undefined;
+    const gap = props.variant === 'gap' ? props.data : undefined;
+    const paceRows = useMemo(() => (pace ? buildPaceRows(pace) : []), [pace]);
+    const gapRows = useMemo(() => (gap ? buildGapRows(gap) : []), [gap]);
     const pending = isChartCardPending(props);
+    const currentMonth = data?.currentMonth;
+    const deviation =
+      props.variant === 'pace'
+        ? paceRows.find(({ month }) => month === currentMonth)?.gap
+        : gapRows.find(({ month }) => month === currentMonth)?.delta;
+    const tone = pending
+      ? undefined
+      : getAreaTone(deviation ?? null, props.better);
+    const comparisonColor = tone && (tone === 'positive' ? dataGreen : dataRed);
     const title = data?.title;
     const period = periodLabel ?? (data ? String(data.year) : undefined);
     let body;
@@ -314,9 +335,9 @@ export const AreaPlanCard = forwardRef<HTMLElement, AreaPlanCardInputProps>(
     } else {
       body =
         props.variant === 'pace' ? (
-          <PaceAreaCard {...props} />
+          <PaceAreaCard {...props} rows={paceRows} />
         ) : (
-          <GapAreaCard {...props} />
+          <GapAreaCard {...props} rows={gapRows} />
         );
     }
     return (
@@ -326,6 +347,7 @@ export const AreaPlanCard = forwardRef<HTMLElement, AreaPlanCardInputProps>(
         aria-label={title}
         data-slot={size}
         $accent={accent}
+        $comparisonColor={comparisonColor}
         $hasPeriodSelect={headerSelect !== undefined}
       >
         <header className="av-card-head">

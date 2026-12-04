@@ -2,7 +2,9 @@ import { differenceUnit } from '@ui-kit/components/Charts/utils/numberFormat';
 import { dataBlue, textPrimary } from '@ui-kit/tokens';
 import { type ComponentProps, useMemo } from 'react';
 
-import { buildForecastRows, getYearEndForecast } from '../model/forecast';
+import { calendarDelta } from '../model/calendar';
+import { type buildForecastRows, getYearEndForecast } from '../model/forecast';
+import { getTrendColor } from '../model/tone';
 import { Caption, Detail, FinalDetail } from '../styled';
 import type { TrendCardProps } from '../types';
 import {
@@ -23,19 +25,21 @@ import {
   withUnitText,
 } from '../utils/format';
 
-type ForecastCardProps = Extract<TrendCardProps, { variant: 'forecast' }>;
+type ForecastCardProps = Extract<TrendCardProps, { variant: 'forecast' }> & {
+  rows: ReturnType<typeof buildForecastRows>;
+};
 
 function planStatus(
   value: number | null,
   plan: number | null,
   future: boolean,
 ) {
-  if (value === null) return { text: future ? 'Нет прогноза' : 'Нет факта' };
-  if (plan === null) return { text: 'Нет плана' };
-  if (plan === 0) return { text: 'Нулевой план' };
+  if (value === null) return future ? 'Нет прогноза' : 'Нет факта';
+  if (plan === null) return 'Нет плана';
+  if (plan === 0) return 'Нулевой план';
   const done = (value / plan) * 100;
-  if (!Number.isFinite(done)) return { text: 'Процент недоступен' };
-  return { text: `${pctText(done)} плана`, delta: value - plan };
+  if (!Number.isFinite(done)) return 'Процент недоступен';
+  return `${pctText(done)} плана`;
 }
 
 export function ForecastCard({
@@ -43,21 +47,17 @@ export function ForecastCard({
   size = 's',
   action,
   valueDigits,
-  appearance,
-  motion,
+  better,
+  rows,
 }: ForecastCardProps) {
   // Recharts считает новый массив новыми данными и заново рисует линии.
-  const { rows, chartRows, showForecast } = useMemo(() => {
-    const rows = buildForecastRows(data);
-    const showForecast = rows.some(
-      ({ month, fc }) => month > data.currentMonth && fc !== null,
-    );
-    const chartRows = rows.map((row) => ({
-      ...row,
-      label: shortMonthLabel(row.month),
-    }));
-    return { rows, chartRows, showForecast };
-  }, [data]);
+  const chartRows = useMemo(
+    () => rows.map((row) => ({ ...row, label: shortMonthLabel(row.month) })),
+    [rows],
+  );
+  const showForecast = rows.some(
+    ({ month, fc }) => month > data.currentMonth && fc !== null,
+  );
   const series = useMemo<
     ComponentProps<typeof TrendLineChart>['series']
   >(() => {
@@ -93,36 +93,29 @@ export function ForecastCard({
       ? '—'
       : `${forecast ? `≈${NB}` : ''}${formatNumber(value, valueDigits)}`;
   const unit = value === null ? undefined : data.unit;
-  const { text: statusText, delta: statusDelta } = planStatus(
-    value,
-    selectedPlan,
-    future,
-  );
+  const delta = calendarDelta(value, selectedPlan);
+  const statusText = planStatus(value, selectedPlan, future);
   const status =
-    statusDelta === undefined ? (
+    delta === null || selectedPlan === 0 ? (
       statusText
     ) : (
-      <Tone value={statusDelta}>{statusText}</Tone>
+      <Tone value={delta} better={better} target>
+        {statusText}
+      </Tone>
     );
-  const delta =
-    value !== null && selectedPlan !== null ? value - selectedPlan : null;
   const deltaUnit = differenceUnit(data.unit);
   const absolute =
-    delta !== null && Number.isFinite(delta)
-      ? `${withUnitText(
-          formatSigned(delta, valueDigits),
-          deltaUnit,
-        )} к${NB}плану`
-      : undefined;
+    delta === null ? undefined : (
+      <Tone value={delta} better={better} target>
+        {withUnitText(formatSigned(delta, valueDigits), deltaUnit)} к{NB}плану
+      </Tone>
+    );
   const percentUnit = data.unit.trim() === '%' ? data.unit : '';
 
   const december = rows[rows.length - 1];
   const decemberPlan = december?.plan ?? null;
   const yearEndForecast = getYearEndForecast(rows, data.currentMonth);
-  const yearEndDelta =
-    yearEndForecast !== null && decemberPlan !== null
-      ? yearEndForecast - decemberPlan
-      : null;
+  const yearEndDelta = calendarDelta(yearEndForecast, decemberPlan);
 
   return (
     <Layout
@@ -136,8 +129,7 @@ export function ForecastCard({
           series={series}
           valueDigits={valueDigits}
           height={lineCardChartHeight[size]}
-          appearance={appearance}
-          motion={motion}
+          selectedColor={getTrendColor(delta, better, true)}
           currentIndex={now}
           selectedIndex={sel}
           selectionText={[
@@ -161,7 +153,7 @@ export function ForecastCard({
       cap={
         <>
           {forecast ? 'прогноз' : month} · {status}
-          {selectedPlan === 0 && absolute && ` · ${absolute}`}
+          {selectedPlan === 0 && absolute && <> · {absolute}</>}
         </>
       }
       side={
@@ -184,10 +176,10 @@ export function ForecastCard({
                   formatNumber(decemberPlan, valueDigits),
                   percentUnit,
                 )}`}
-              {yearEndDelta !== null && Number.isFinite(yearEndDelta) && (
+              {yearEndDelta !== null && (
                 <>
                   {', '}
-                  <Tone value={yearEndDelta}>
+                  <Tone value={yearEndDelta} better={better} target>
                     {withUnitText(
                       formatSigned(yearEndDelta, valueDigits),
                       differenceUnit(percentUnit),

@@ -20,9 +20,11 @@ export const Card = styled(ChartCardFrame).attrs({
 })<{
   $hasPeriodSelect: boolean;
   $accent?: ChartCardAccent;
+  $comparisonColor?: string;
 }>`
   & {
-    --area-accent: ${({ $accent = 'blue' }) => chartCardAccents[$accent]};
+    --area-accent: ${({ $accent = 'blue', $comparisonColor }) =>
+      $comparisonColor ?? chartCardAccents[$accent]};
     flex: none;
     width: 250px;
     max-width: 100%;

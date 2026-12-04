@@ -8,7 +8,6 @@ import type { Meta, StoryObj } from '@storybook/react';
 import {
   type TrendCalendarData,
   TrendCard,
-  type TrendCardAppearance,
   type TrendCardProps,
   trendCardSizes,
   type TrendForecastData,
@@ -50,20 +49,19 @@ const variantLabels: Record<TrendCardProps['variant'], string> = {
 
 type TrendStoryArgs = Pick<
   TrendCardProps,
-  'variant' | 'size' | 'motion' | 'accent' | 'valueDigits'
-> &
-  TrendCardAppearance & {
-    pairDataset: keyof typeof trendSamples;
-    endsDataset: keyof typeof endLabelsDatasets;
-    forecastDataset: keyof typeof forecastDatasets;
-    changeDataset: keyof typeof baselineChangeDatasets;
-    scaleDataset: keyof typeof rangeScaleDatasets;
-    forecastMonth?: number;
-    changeMonth?: number;
-    better?: 'up' | 'down';
-    scaleMonth?: number;
-    forecastMode?: 'trend' | 'provided';
-  };
+  'variant' | 'size' | 'accent' | 'valueDigits'
+> & {
+  pairDataset: keyof typeof trendSamples;
+  endsDataset: keyof typeof endLabelsDatasets;
+  forecastDataset: keyof typeof forecastDatasets;
+  changeDataset: keyof typeof baselineChangeDatasets;
+  scaleDataset: keyof typeof rangeScaleDatasets;
+  forecastMonth?: number;
+  changeMonth?: number;
+  better?: 'up' | 'down';
+  scaleMonth?: number;
+  forecastMode?: 'trend' | 'provided';
+};
 
 type Story = StoryObj<TrendStoryArgs>;
 
@@ -123,14 +121,7 @@ const datasetControls = {
 };
 
 const datasetArgs = Object.keys(datasetControls);
-const appearanceArgs = [
-  'accent',
-  'curve',
-  'pointGlow',
-  'ticks',
-  'motion',
-  'valueDigits',
-];
+const appearanceArgs = ['accent', 'better', 'valueDigits'];
 
 const meta: Meta<TrendStoryArgs & TrendCardProps> = {
   title: 'Графики/Аналитические шаблоны/Динамика (TrendCard)',
@@ -144,7 +135,6 @@ const meta: Meta<TrendStoryArgs & TrendCardProps> = {
     forecastDataset: 'original',
     changeDataset: 'original',
     scaleDataset: 'original',
-    motion: true,
   },
   argTypes: {
     ...datasetControls,
@@ -159,16 +149,6 @@ const meta: Meta<TrendStoryArgs & TrendCardProps> = {
       control: { type: 'inline-radio', labels: { s: 'S', m: 'M', l: 'L' } },
     },
     accent: chartCardAccentControl,
-    curve: dataControl({ straight: 'Прямая', smooth: 'Сглаженная' }, 'Линия'),
-    pointGlow: {
-      name: 'Свечение точки',
-      control: { type: 'range', min: 0, max: 1, step: 0.05 },
-    },
-    ticks: dataControl(
-      { skip: 'Прореженные', quarters: 'По кварталам' },
-      'Подписи оси',
-    ),
-    motion: { name: 'Анимация', control: 'boolean' },
     valueDigits: chartCardValueDigitsControl,
     forecastMode: {
       ...dataControl(
@@ -228,24 +208,23 @@ function getCardProps(
   args: TrendStoryArgs,
   variant = args.variant,
 ): TrendCardProps {
-  const { size, motion, accent, valueDigits, curve, pointGlow, ticks } = args;
-  const appearance = { curve, pointGlow, ticks };
-  const shared = {
-    size,
-    motion,
-    accent,
-    appearance,
-    valueDigits,
-  };
+  const { size, accent, valueDigits } = args;
+  const shared = { size, accent, valueDigits };
 
   switch (variant) {
     case 'ends':
-      return { ...shared, variant, data: endLabelsDatasets[args.endsDataset] };
+      return {
+        ...shared,
+        variant,
+        better: args.better,
+        data: endLabelsDatasets[args.endsDataset],
+      };
     case 'forecast': {
       const data = forecastDatasets[args.forecastDataset];
       return {
         ...shared,
         variant,
+        better: args.better,
         data: forecastReport(
           data,
           args.forecastMode ?? data.forecastMode,
@@ -272,6 +251,7 @@ function getCardProps(
       return {
         ...shared,
         variant: 'pair',
+        better: args.better,
         data: trendSamples[args.pairDataset],
       };
   }
@@ -433,7 +413,7 @@ const selectionControls = {
   forecastMode: forVariant('forecastMode', 'forecast'),
   forecastMonth: forVariant('forecastMonth', 'forecast'),
   changeMonth: forVariant('changeMonth', 'change'),
-  better: forVariant('better', 'change'),
+  better: { ...meta.argTypes?.better, if: { arg: 'variant', neq: 'scale' } },
   scaleMonth: forVariant('scaleMonth', 'scale'),
 };
 
@@ -472,36 +452,35 @@ function cardStory(
   };
 }
 
-const lineArgs = ['size', 'curve', 'motion', 'valueDigits'];
-const calendarLineArgs = [...lineArgs, 'pointGlow', 'ticks'];
+const lineArgs = ['size', 'accent', 'valueDigits'];
 
 export const Pair: Story = {
   name: 'Сравнение двух рядов',
-  ...cardStory(['pairDataset', ...lineArgs, 'pointGlow'], 'pair'),
+  ...cardStory(['pairDataset', ...lineArgs, 'better'], 'pair'),
 };
 
 export const Ends: Story = {
   name: 'Подписи у концов линий',
-  ...cardStory(['endsDataset', ...lineArgs, 'ticks'], 'ends'),
+  ...cardStory(['endsDataset', ...lineArgs, 'better'], 'ends'),
 };
 
 export const Forecast: Story = {
   name: 'Прогноз пунктиром',
   ...cardStory(
-    ['forecastDataset', ...calendarLineArgs, 'forecastMode', 'forecastMonth'],
+    ['forecastDataset', ...lineArgs, 'better', 'forecastMode', 'forecastMonth'],
     'forecast',
   ),
 };
 
 export const Scale: Story = {
   name: 'Шкала по данным',
-  ...cardStory(['scaleDataset', ...calendarLineArgs, 'scaleMonth'], 'scale'),
+  ...cardStory(['scaleDataset', ...lineArgs, 'scaleMonth'], 'scale'),
 };
 
 export const Change: Story = {
   name: 'Изменение от начала года',
   ...cardStory(
-    ['changeDataset', ...calendarLineArgs, 'changeMonth', 'better'],
+    ['changeDataset', ...lineArgs, 'changeMonth', 'better'],
     'change',
   ),
 };

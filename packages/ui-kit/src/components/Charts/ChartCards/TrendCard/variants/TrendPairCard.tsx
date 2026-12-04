@@ -1,5 +1,6 @@
+import { templatePalette } from '@ui-kit/components/Charts/constants/templatePalette';
 import { finite } from '@ui-kit/components/Charts/utils/finiteValue';
-import { dataBlue, dataOrchid } from '@ui-kit/tokens';
+import { dataBlue } from '@ui-kit/tokens';
 import { useEffect, useMemo, useState } from 'react';
 
 import { getPairReadout } from '../model/pairReadout';
@@ -13,8 +14,8 @@ import { formatNumber, withUnitText } from '../utils/format';
 type TrendPairCardProps = Extract<TrendCardProps, { variant: 'pair' }>;
 
 const seriesKeys = [
-  { key: 'first', at: 0, defaultColor: dataBlue },
-  { key: 'second', at: 1, defaultColor: dataOrchid },
+  { key: 'first', at: 0 },
+  { key: 'second', at: 1 },
 ] as const;
 
 export function TrendPairCard({
@@ -22,8 +23,7 @@ export function TrendPairCard({
   size = 's',
   action,
   valueDigits,
-  appearance,
-  motion,
+  better,
 }: TrendPairCardProps) {
   const [hoveredId, setHoveredId] = useState<string>();
   const [pinnedId, setPinnedId] = useState<string>();
@@ -52,10 +52,10 @@ export function TrendPairCard({
 
   const series = useMemo(
     () =>
-      seriesKeys.map(({ key, at, defaultColor }) => ({
+      seriesKeys.map(({ key, at }) => ({
         key,
         label: data.series[at].name,
-        color: data.series[at].color ?? defaultColor,
+        color: templatePalette[at] ?? dataBlue,
       })),
     [data.series],
   );
@@ -76,14 +76,8 @@ export function TrendPairCard({
             categoryKey="dateLabel"
             series={series}
             height={pairCardChartHeight[size]}
-            appearance={{
-              curve: appearance?.curve ?? 'straight',
-              pointGlow: appearance?.pointGlow,
-              ticks: 'skip',
-            }}
             lineWidth={2}
             fill={0}
-            motion={motion}
             tickEvery={rows.length > 5 ? Math.ceil(rows.length / 5) : undefined}
             selectedIndex={selectedIndex}
             selectionText={[
@@ -142,6 +136,7 @@ export function TrendPairCard({
               data.unit,
               size,
               valueDigits,
+              better,
             );
             return (
               <div className="trend-pair-series" key={key}>

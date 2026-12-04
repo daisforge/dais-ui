@@ -21,10 +21,7 @@ import {
   withUnitText,
 } from '../utils/format';
 
-type RangeScaleCardProps = Extract<
-  TrendCardProps,
-  { variant: 'change' | 'scale' }
->;
+type RangeScaleCardProps = Extract<TrendCardProps, { variant: 'scale' }>;
 
 export function RangeScaleCard({
   data,
@@ -32,8 +29,6 @@ export function RangeScaleCard({
   action,
   valueDigits,
   currentMonth,
-  appearance,
-  motion,
 }: RangeScaleCardProps) {
   const { title, year, label, unit, months } = data;
   const { rows, currentIndex, hasValues } = useMemo(() => {
@@ -103,8 +98,6 @@ export function RangeScaleCard({
           series={series}
           valueDigits={valueDigits}
           height={lineCardChartHeight[size]}
-          appearance={appearance}
-          motion={motion}
           currentIndex={currentIndex}
           selectedIndex={selectedIndex}
           selectionText={[

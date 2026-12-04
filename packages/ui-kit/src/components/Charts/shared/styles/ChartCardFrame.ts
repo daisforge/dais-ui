@@ -8,12 +8,27 @@ import styled from 'styled-components';
 
 import { cardGlowPercent } from './cardGlow';
 
+// В тёмных темах FinAI слой карточки имеет alpha 15/255. Цвет кольца
+// воспроизводит этот слой над фоном Storybook и экрана «В фокусе».
+// Для premultiplied color-mix вес слоя равен 1 / (2 - alpha).
+const ringMix = `color-mix(in srgb, ${surfaceTransparentCard} 51.5152%, ${surfaceSolidCard})`;
+
 export const ChartCardFrame = styled.article<{
   $cardAccent?: string;
   $glow?: number;
   $solid?: boolean;
   $glowSpace?: 'oklab' | 'oklch';
 }>`
+  --chart-card-point-ring: ${surfaceSolidCard};
+
+  @supports (color: color-mix(in srgb, black, white)) {
+    --chart-card-point-ring: ${ringMix};
+  }
+
+  @supports (color: rgb(from black r g b / 1)) {
+    --chart-card-point-ring: rgb(from ${ringMix} r g b / 1);
+  }
+
   --chart-card-glow: ${({ $glow }) => cardGlowPercent($glow)}%;
   box-sizing: border-box;
   display: flex;

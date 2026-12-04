@@ -118,12 +118,10 @@ const cases = [
   },
   {
     name: 'KpiCard XS',
-    width: 220,
+    width: 250,
     height: 120,
-    pending: (props: PendingProps) => (
-      <KpiCard {...props} size="xs" width={220} />
-    ),
-    ready: <KpiCard title={title} value={null} size="xs" width={220} />,
+    pending: (props: PendingProps) => <KpiCard {...props} size="xs" />,
+    ready: <KpiCard title={title} value={null} size="xs" />,
   },
 ];
 
