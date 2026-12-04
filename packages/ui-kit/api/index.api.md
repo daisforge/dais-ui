@@ -2648,13 +2648,6 @@ type ApprovalCenterTabs = {
 };
 
 // @public (undocumented)
-export interface AreaCardOptions extends ChartCardBaseProps<AreaSize> {
-    better?: 'up' | 'down';
-    periodLabel?: string;
-    size?: AreaSize;
-}
-
-// @public (undocumented)
 export const AreaChart: ForwardRefExoticComponent<AreaChartProps & RefAttributes<HTMLDivElement>>;
 
 // @public
@@ -2691,10 +2684,17 @@ interface AreaPeriod {
 export const AreaPlanCard: ForwardRefExoticComponent<AreaPlanCardInputProps & RefAttributes<HTMLElement>>;
 
 // @public
-export type AreaPlanCardInputProps = ChartCardPropsWithLoadState<AreaPlanCardProps, 'data' | 'variant'> | (AreaCardOptions & ChartCardPendingState & {
+export type AreaPlanCardInputProps = ChartCardPropsWithLoadState<AreaPlanCardProps, 'data' | 'variant'> | (AreaPlanCardOptions & ChartCardPendingState & {
     variant?: AreaPlanCardProps['variant'];
     data?: undefined;
 });
+
+// @public (undocumented)
+export interface AreaPlanCardOptions extends ChartCardBaseProps<AreaPlanCardSize> {
+    better?: 'up' | 'down';
+    periodLabel?: string;
+    size?: AreaPlanCardSize;
+}
 
 // @public
 export type AreaPlanCardProps = ({
@@ -2704,10 +2704,10 @@ export type AreaPlanCardProps = ({
 } & GapAreaCardProps);
 
 // @public (undocumented)
-export type AreaSize = (typeof areaSizes)[number];
+export type AreaPlanCardSize = (typeof areaPlanCardSizes)[number];
 
 // @public (undocumented)
-const areaSizes: readonly ["s", "m", "l"];
+export const areaPlanCardSizes: readonly ["s", "m", "l"];
 
 export { Attach }
 
@@ -7416,7 +7416,7 @@ type FullScreenObj_2 = {
 export const fullScreenStyles: FlattenInterpolation<ThemeProps<DefaultTheme>>;
 
 // @public (undocumented)
-interface GapAreaCardProps extends AreaCardOptions {
+interface GapAreaCardProps extends AreaPlanCardOptions {
     // (undocumented)
     data: GapAreaData;
 }
@@ -8081,7 +8081,7 @@ export { informationWrapperTokens }
 export const INITIAL_POSITION_CALCULATION_DELAY = 100;
 
 // @public (undocumented)
-export const initialPeriodPlanAppearance: PeriodPlanAppearance;
+export const initialPeriodPlanCardAppearance: PeriodPlanCardAppearance;
 
 // @public (undocumented)
 export function injectDigitalTraceContextHeader(headers: Headers, context?: IDigitalTraceContext): Headers;
@@ -9046,31 +9046,37 @@ type KeyTextConfig_2 = {
 };
 
 // @public (undocumented)
-export type KpiAccent = ChartCardAccent;
-
-// @public (undocumented)
 export const KpiCard: NamedExoticComponent<KpiCardInputProps & RefAttributes<HTMLElement>>;
 
 // @public
 export type KpiCardInputProps = ChartCardPropsWithLoadState<KpiCardProps, 'title' | 'value'>;
 
+// @public (undocumented)
+export type KpiCardLayout = 'plain' | 'big' | 'bars' | 'delta';
+
 // @public
-export interface KpiCardProps extends ChartCardBaseProps<KpiSize> {
-    accent?: KpiAccent;
+export interface KpiCardProps extends ChartCardBaseProps<KpiCardSize> {
+    accent?: ChartCardAccent;
     better?: 'up' | 'down';
     compare?: KpiCompare;
     expected?: number;
-    noChart?: KpiNoChart;
+    layout?: KpiCardLayout;
     note?: string;
     plan?: number;
     series?: readonly KpiPoint[];
-    size?: KpiSize;
-    sparkShape?: KpiSparkShape;
+    size?: KpiCardSize;
+    sparkShape?: KpiCardSparkShape;
     subtitle?: string;
     title: string;
     unit?: string;
     value: number | null;
 }
+
+// @public (undocumented)
+export type KpiCardSize = 'xs' | 's';
+
+// @public (undocumented)
+export type KpiCardSparkShape = 'columns' | 'dots' | 'line';
 
 // @public (undocumented)
 export interface KpiCompare {
@@ -9079,19 +9085,10 @@ export interface KpiCompare {
 }
 
 // @public (undocumented)
-export type KpiNoChart = 'plain' | 'big' | 'bars' | 'delta';
-
-// @public (undocumented)
 export interface KpiPoint {
     label: string;
     value: number;
 }
-
-// @public (undocumented)
-export type KpiSize = 'xs' | 's';
-
-// @public (undocumented)
-export type KpiSparkShape = 'columns' | 'dots' | 'line';
 
 // @public (undocumented)
 export const Layout: default_2.FC<LayoutProps>;
@@ -11655,7 +11652,7 @@ export { OverlayProps }
 export { overlaySoft }
 
 // @public (undocumented)
-interface PaceAreaCardProps extends AreaCardOptions {
+interface PaceAreaCardProps extends AreaPlanCardOptions {
     // (undocumented)
     data: PaceAreaData;
     wholeDeviation?: boolean;
@@ -11817,31 +11814,37 @@ type PasteMeta = {
     selection: GridSelection;
 };
 
-// @public (undocumented)
-export interface PeriodPlanAppearance {
-    labels: boolean;
-}
-
 // @public
 export const PeriodPlanCard: ForwardRefExoticComponent<(PeriodPlanCardProps | (Omit<PeriodPlanCardProps, "data" | "loadState"> & Partial<Pick<PeriodPlanCardProps, "data">> & ChartCardPendingState)) & RefAttributes<HTMLElement>>;
+
+// @public (undocumented)
+export interface PeriodPlanCardAppearance {
+    labels: boolean;
+}
 
 // @public
 export type PeriodPlanCardInputProps = ChartCardPropsWithLoadState<PeriodPlanCardProps, 'data'>;
 
 // @public (undocumented)
-export interface PeriodPlanCardProps extends ChartCardBaseProps<PeriodPlanSize> {
-    accent?: ChartCardBaseProps<PeriodPlanSize>['accent'];
-    appearance?: Partial<PeriodPlanAppearance>;
+export interface PeriodPlanCardProps extends ChartCardBaseProps<PeriodPlanCardSize> {
+    accent?: ChartCardBaseProps<PeriodPlanCardSize>['accent'];
+    appearance?: Partial<PeriodPlanCardAppearance>;
+    better?: 'up' | 'down';
     data: PeriodPlanData;
     onSelectedPeriodChange?: (id: string) => void;
     selectedPeriodId?: string;
-    size?: PeriodPlanSize;
+    size?: PeriodPlanCardSize;
     tooltip?: false | BarChartTooltipOptions;
 }
 
 // @public (undocumented)
+export type PeriodPlanCardSize = (typeof periodPlanCardSizes)[number];
+
+// @public (undocumented)
+export const periodPlanCardSizes: readonly ["s", "m", "l"];
+
+// @public (undocumented)
 export interface PeriodPlanData {
-    better?: 'up' | 'down';
     currentPeriodId: string;
     periods: readonly PeriodPlanPeriod[];
     targetPerPeriod: number;
@@ -11856,12 +11859,6 @@ export interface PeriodPlanPeriod {
     id: string;
     label: string;
 }
-
-// @public (undocumented)
-export type PeriodPlanSize = (typeof periodPlanSizes)[number];
-
-// @public (undocumented)
-export const periodPlanSizes: readonly ["s", "m", "l"];
 
 // @public (undocumented)
 export const PieChart: ForwardRefExoticComponent<PieChartProps & RefAttributes<HTMLDivElement>>;

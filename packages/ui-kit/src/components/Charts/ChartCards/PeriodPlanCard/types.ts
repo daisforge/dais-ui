@@ -24,32 +24,32 @@ export interface PeriodPlanData {
   currentPeriodId: string;
   /** Периоды идут в порядке отображения и сравнения. */
   periods: readonly PeriodPlanPeriod[];
-  /** Направление положительного отклонения от плана. */
-  better?: 'up' | 'down';
 }
 
-export const periodPlanSizes = ['s', 'm', 'l'] as const;
-export type PeriodPlanSize = (typeof periodPlanSizes)[number];
+export const periodPlanCardSizes = ['s', 'm', 'l'] as const;
+export type PeriodPlanCardSize = (typeof periodPlanCardSizes)[number];
 
-export interface PeriodPlanAppearance {
+export interface PeriodPlanCardAppearance {
   /** Показывать значения над столбцами. */
   labels: boolean;
 }
 
-export const initialPeriodPlanAppearance: PeriodPlanAppearance = {
+export const initialPeriodPlanCardAppearance: PeriodPlanCardAppearance = {
   labels: false,
 };
 
 export interface PeriodPlanCardProps
-  extends ChartCardBaseProps<PeriodPlanSize> {
+  extends ChartCardBaseProps<PeriodPlanCardSize> {
   /** Данные показателя. */
   data: PeriodPlanData;
+  /** Благоприятное направление отклонения от плана. Без него оценка нейтральная. */
+  better?: 'up' | 'down';
   /** Компоновка карточки. @default 's' */
-  size?: PeriodPlanSize;
+  size?: PeriodPlanCardSize;
   /** Цвет кнопки и фонового свечения без оценки текущего периода. @default 'blue' */
-  accent?: ChartCardBaseProps<PeriodPlanSize>['accent'];
+  accent?: ChartCardBaseProps<PeriodPlanCardSize>['accent'];
   /** Настройки столбцов графика. */
-  appearance?: Partial<PeriodPlanAppearance>;
+  appearance?: Partial<PeriodPlanCardAppearance>;
   /** Настройки подсказки над столбцами. false скрывает её. По умолчанию задержка 300 мс и плавное появление. */
   tooltip?: false | BarChartTooltipOptions;
   /** Управляемый выбор периода по идентификатору. */

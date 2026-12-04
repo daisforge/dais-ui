@@ -6,25 +6,26 @@ import type {
 
 import type { GapAreaData, PaceAreaData } from './model/plan';
 
-export const areaSizes = ['s', 'm', 'l'] as const;
-export type AreaSize = (typeof areaSizes)[number];
+export const areaPlanCardSizes = ['s', 'm', 'l'] as const;
+export type AreaPlanCardSize = (typeof areaPlanCardSizes)[number];
 
-export interface AreaCardOptions extends ChartCardBaseProps<AreaSize> {
+export interface AreaPlanCardOptions
+  extends ChartCardBaseProps<AreaPlanCardSize> {
   /** Компоновка карточки. @default 's' */
-  size?: AreaSize;
+  size?: AreaPlanCardSize;
   /** Статичная подпись периода. По умолчанию показывается год из данных. */
   periodLabel?: string;
   /** Благоприятное направление отклонения от плана или темпа. Без него оценка нейтральная. */
   better?: 'up' | 'down';
 }
 
-export interface PaceAreaCardProps extends AreaCardOptions {
+export interface PaceAreaCardProps extends AreaPlanCardOptions {
   data: PaceAreaData;
   /** Показать отклонение целым числом независимо от valueDigits. @default false */
   wholeDeviation?: boolean;
 }
 
-export interface GapAreaCardProps extends AreaCardOptions {
+export interface GapAreaCardProps extends AreaPlanCardOptions {
   data: GapAreaData;
 }
 
@@ -36,7 +37,7 @@ export type AreaPlanCardProps =
 /** Пропсы карточки с заливкой для всех состояний загрузки. */
 export type AreaPlanCardInputProps =
   | ChartCardPropsWithLoadState<AreaPlanCardProps, 'data' | 'variant'>
-  | (AreaCardOptions &
+  | (AreaPlanCardOptions &
       ChartCardPendingState & {
         variant?: AreaPlanCardProps['variant'];
         data?: undefined;

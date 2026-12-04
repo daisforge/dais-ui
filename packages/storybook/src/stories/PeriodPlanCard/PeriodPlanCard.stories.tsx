@@ -8,11 +8,11 @@ import { useArgs } from '@storybook/preview-api';
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, waitFor, within } from '@storybook/test';
 import {
-  initialPeriodPlanAppearance,
+  initialPeriodPlanCardAppearance,
   PeriodPlanCard,
   type PeriodPlanCardProps,
-  type PeriodPlanSize,
-  periodPlanSizes,
+  type PeriodPlanCardSize,
+  periodPlanCardSizes,
 } from '@ui-kit/components/Charts/ChartCards/PeriodPlanCard';
 import { type ReactNode, useState } from 'react';
 
@@ -61,7 +61,7 @@ function PeriodPlanExample({
   'accent' | 'valueDigits' | 'appearance' | 'tooltip'
 > & {
   scenario?: Scenario;
-  size?: PeriodPlanSize;
+  size?: PeriodPlanCardSize;
   title?: string;
   selection?: Selection;
   onSelectionChange?: (selection: Selection) => void;
@@ -82,6 +82,7 @@ function PeriodPlanExample({
   return (
     <PeriodPlanCard
       data={data}
+      better="up"
       periodLabel={range.label}
       size={size}
       accent={accent}
@@ -133,7 +134,7 @@ async function checkSizeLayouts(canvasElement: HTMLElement, title: string) {
   const cards = await within(canvasElement).findAllByRole('article', {
     name: title,
   });
-  await expect(cards).toHaveLength(periodPlanSizes.length);
+  await expect(cards).toHaveLength(periodPlanCardSizes.length);
   await waitFor(async () => {
     const layouts = cards.map((card) => {
       const plot = card.querySelector('.recharts-surface');
@@ -168,9 +169,9 @@ async function checkSizeLayouts(canvasElement: HTMLElement, title: string) {
 
 type PeriodArg = `period-${string}`;
 
-type PlaygroundArgs = typeof initialPeriodPlanAppearance & {
+type PlaygroundArgs = typeof initialPeriodPlanCardAppearance & {
   rangeValue: string;
-  size: PeriodPlanSize;
+  size: PeriodPlanCardSize;
   showAction: boolean;
   showRangeSelect: boolean;
   showDataTooltip: boolean;
@@ -218,7 +219,7 @@ const defaultArgs: PlaygroundArgs = {
   showDataTooltip: true,
   tooltipShowDelay: 300,
   tooltipAnimated: true,
-  ...initialPeriodPlanAppearance,
+  ...initialPeriodPlanCardAppearance,
 };
 
 function getScenario(rangeValue: string): Scenario {
@@ -249,7 +250,7 @@ function exampleSource(
     name = 'PeriodPlanExample',
     includePreamble = true,
   }: {
-    sizes?: readonly PeriodPlanSize[];
+    sizes?: readonly PeriodPlanCardSize[];
     title?: string;
     name?: string;
     includePreamble?: boolean;
@@ -270,6 +271,7 @@ function exampleSource(
   );
   const isGallery = sizes.length > 1;
   const props = `data={data}
+      better="up"
       periodLabel={range.label}${
         accent
           ? `
@@ -304,14 +306,14 @@ function exampleSource(
       : ''
   }`;
   const preamble = `import { PeriodPlanCard, type PeriodPlanData${
-    isGallery ? ', type PeriodPlanSize' : ''
+    isGallery ? ', type PeriodPlanCardSize' : ''
   } } from '@daisforge/ui';
 import { useState } from 'react';
 
 `;
   const rangesCode = JSON.stringify(data, null, 2).replace(/\n/g, '\n  ');
   const declaration = isGallery
-    ? `function ${name}Card({ size }: { size: PeriodPlanSize })`
+    ? `function ${name}Card({ size }: { size: PeriodPlanCardSize })`
     : `export function ${name}()`;
   const gallery = isGallery
     ? `
@@ -363,7 +365,11 @@ export const Playground: StoryObj<PlaygroundArgs> = {
   args: defaultArgs,
   argTypes: {
     data: { table: { disable: true } },
-    size: { name: 'Размер', options: periodPlanSizes, control: 'inline-radio' },
+    size: {
+      name: 'Размер',
+      options: periodPlanCardSizes,
+      control: 'inline-radio',
+    },
     headerSelect: { table: { disable: true } },
     periodLabel: { table: { disable: true } },
     action: { table: { disable: true } },
@@ -454,11 +460,11 @@ export const Playground: StoryObj<PlaygroundArgs> = {
 export const Sizes: Story = {
   name: 'Размеры',
   ...storySourceDoc({
-    code: exampleSource(defaultArgs, { sizes: periodPlanSizes }),
+    code: exampleSource(defaultArgs, { sizes: periodPlanCardSizes }),
   }),
   render: () => (
     <SizeExamples>
-      {periodPlanSizes.map((size) => (
+      {periodPlanCardSizes.map((size) => (
         <PeriodPlanExample key={size} size={size} />
       ))}
     </SizeExamples>
@@ -471,7 +477,7 @@ export const Variants: Story = {
   ...storySourceDoc({
     code: [
       exampleSource(defaultArgs, {
-        sizes: periodPlanSizes,
+        sizes: periodPlanCardSizes,
         title: longTitle,
         name: 'LongTitleExample',
       }),
@@ -490,7 +496,7 @@ export const Variants: Story = {
   }),
   render: () => (
     <SizeExamples>
-      {periodPlanSizes.map((size) => (
+      {periodPlanCardSizes.map((size) => (
         <PeriodPlanExample key={size} size={size} title={longTitle} />
       ))}
       <PeriodPlanExample scenario="support" size="s" />

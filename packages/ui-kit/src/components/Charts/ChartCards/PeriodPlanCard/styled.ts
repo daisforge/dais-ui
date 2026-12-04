@@ -13,7 +13,7 @@ import {
 } from '@ui-kit/tokens';
 import styled, { css } from 'styled-components';
 
-import type { PeriodPlanSize } from './types';
+import type { PeriodPlanCardSize } from './types';
 
 export type Tone = 'positive' | 'negative' | 'neutral';
 
@@ -39,7 +39,7 @@ export const Card = styled(ChartCardFrame).attrs<PeriodPlanFrameProps>(
     $glowSpace: 'oklch',
   }),
 )<{
-  $size: PeriodPlanSize;
+  $size: PeriodPlanCardSize;
   $color: string;
   $hasAction: boolean;
 }>`
@@ -119,7 +119,7 @@ export const PlanLegendValue = styled(TextXS)`
   color: ${textPrimary};
 `;
 
-export const ChartSlot = styled.div<{ $size: PeriodPlanSize }>`
+export const ChartSlot = styled.div<{ $size: PeriodPlanCardSize }>`
   width: 100%;
   min-width: 0;
   min-height: 0;

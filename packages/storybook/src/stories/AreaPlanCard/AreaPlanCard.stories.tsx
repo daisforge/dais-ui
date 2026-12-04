@@ -8,7 +8,8 @@ import { expect, userEvent, within } from '@storybook/test';
 import {
   AreaPlanCard,
   type AreaPlanCardProps,
-  type AreaSize,
+  type AreaPlanCardSize,
+  areaPlanCardSizes,
 } from '@ui-kit/components/Charts/ChartCards/AreaPlanCard';
 import { useState } from 'react';
 
@@ -40,7 +41,6 @@ const meta: Meta<typeof AreaPlanCard> = {
 export default meta;
 type Story = StoryObj<typeof AreaPlanCard>;
 
-const sizes = ['s', 'm', 'l'] as const satisfies readonly AreaSize[];
 const variants = ['pace', 'gap'] as const;
 const months = Array.from({ length: 12 }, (_, index) => index + 1);
 const monthFormat = new Intl.DateTimeFormat('ru', { month: 'long' });
@@ -48,7 +48,7 @@ const monthFormat = new Intl.DateTimeFormat('ru', { month: 'long' });
 type PlaygroundArgs = {
   scenario: AreaScenario;
   variant: AreaPlanCardProps['variant'];
-  size: AreaSize;
+  size: AreaPlanCardSize;
   accent?: AreaPlanCardProps['accent'];
   valueDigits?: number;
   better?: AreaPlanCardProps['better'];
@@ -232,7 +232,7 @@ const galleryStyle = {
   alignItems: 'start',
 } as const;
 
-const sizeCards = sizes.map((size) =>
+const sizeCards = areaPlanCardSizes.map((size) =>
   getCardPeriods(getCardProps({ ...defaultArgs, size }), defaultArgs.scenario),
 );
 const variantCards = [
@@ -285,7 +285,11 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       options: areaScenarios.map(([id]) => id),
       control: { type: 'select', labels: Object.fromEntries(areaScenarios) },
     },
-    size: { name: 'Размер', options: sizes, control: 'inline-radio' },
+    size: {
+      name: 'Размер',
+      options: areaPlanCardSizes,
+      control: 'inline-radio',
+    },
     currentMonth: {
       name: 'Текущий месяц',
       options: ['dataset', ...months],

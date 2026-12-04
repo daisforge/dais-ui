@@ -2,13 +2,11 @@ import type { ChartCardAccent } from '@ui-kit/components/Charts/constants/chartC
 import type { ChartCardBaseProps } from '@ui-kit/components/Charts/model/cardBaseProps';
 import type { ChartCardPropsWithLoadState } from '@ui-kit/components/Charts/model/cardLoadState';
 
-export type KpiSize = 'xs' | 's';
+export type KpiCardSize = 'xs' | 's';
 
-export type KpiNoChart = 'plain' | 'big' | 'bars' | 'delta';
+export type KpiCardLayout = 'plain' | 'big' | 'bars' | 'delta';
 
-export type KpiSparkShape = 'columns' | 'dots' | 'line';
-
-export type KpiAccent = ChartCardAccent;
+export type KpiCardSparkShape = 'columns' | 'dots' | 'line';
 
 export interface KpiPoint {
   /** Подпись точки. */
@@ -25,9 +23,9 @@ export interface KpiCompare {
 }
 
 /** Карточка показателя с числом, сравнением, рядом значений или выполнением плана. */
-export interface KpiCardProps extends ChartCardBaseProps<KpiSize> {
+export interface KpiCardProps extends ChartCardBaseProps<KpiCardSize> {
   /** Размер карточки. @default 's' */
-  size?: KpiSize;
+  size?: KpiCardSize;
   /** Заголовок показателя. */
   title: string;
   /** Подпись периода или разреза. */
@@ -43,7 +41,7 @@ export interface KpiCardProps extends ChartCardBaseProps<KpiSize> {
   /** История показателя. Для мини-графика нужны хотя бы три точки. */
   series?: readonly KpiPoint[];
   /** Вид мини-графика в XS. @default 'line' */
-  sparkShape?: KpiSparkShape;
+  sparkShape?: KpiCardSparkShape;
   /** Плановое значение для шкалы исполнения. */
   plan?: number;
   /** Плановая доля на отчётную дату от 0 до 1. */
@@ -51,9 +49,9 @@ export interface KpiCardProps extends ChartCardBaseProps<KpiSize> {
   /** Подпись под числом в S. В XS используется, если нет subtitle. */
   note?: string;
   /** Цвет карточки без оценки результата. @default 'blue' */
-  accent?: KpiAccent;
-  /** Компоновка S без графика. Вариантам bars и delta нужна база. @default 'plain' */
-  noChart?: KpiNoChart;
+  accent?: ChartCardAccent;
+  /** Компоновка S без мини-графика и шкалы плана. Вариантам bars и delta нужна база. @default 'plain' */
+  layout?: KpiCardLayout;
 }
 
 /** Пропсы карточки показателя для всех состояний загрузки. */

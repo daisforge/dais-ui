@@ -15,7 +15,7 @@ export function useTextWidth(root: RefObject<HTMLElement>) {
     const family = getComputedStyle(node).fontFamily;
     setMeasurement({ context, family });
     let active = true;
-    document.fonts.ready.then(() => {
+    document.fonts?.ready.then(() => {
       if (active) setMeasurement({ context, family });
     });
     return () => {

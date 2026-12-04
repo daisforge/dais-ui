@@ -9,7 +9,7 @@ const layouts = {
   number: {},
   comparison: {
     compare: { base: 88, label: 'к прошлой неделе' },
-    noChart: 'bars',
+    layout: 'bars',
   },
   sparkline: {
     series: [

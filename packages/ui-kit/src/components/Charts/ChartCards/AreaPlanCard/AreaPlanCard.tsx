@@ -1,4 +1,5 @@
 import { Button } from '@ui-kit/components/Button';
+import { getPlanComparisonTone } from '@ui-kit/components/Charts/model/getPlanComparisonTone';
 import { isChartCardPending } from '@ui-kit/components/Charts/model/isChartCardPending';
 import {
   CardSkeletonBlock,
@@ -24,15 +25,14 @@ import {
 } from './model/plan';
 import {
   type AreaReadout,
-  getAreaTone,
   getGapReadout,
   getPaceReadout,
 } from './model/readout';
 import { Card } from './styled';
 import {
-  type AreaCardOptions,
   type AreaPlanCardInputProps,
-  type AreaSize,
+  type AreaPlanCardOptions,
+  type AreaPlanCardSize,
   type GapAreaCardProps,
   type PaceAreaCardProps,
 } from './types';
@@ -41,13 +41,17 @@ import { AreaPlot, type AreaPlotProps } from './ui/AreaPlot';
 type AreaPeriod = { month: number; fullLabel: string };
 type Plot = Pick<AreaPlotProps, 'data' | 'series' | 'deviation' | 'gap'>;
 
-const chartHeight: Record<AreaSize, number> = { s: 132, m: 186, l: 322 };
+const chartHeight: Record<AreaPlanCardSize, number> = {
+  s: 132,
+  m: 186,
+  l: 322,
+};
 const text = textPrimary;
 const upColors = { positive: dataGreen, negative: dataRed };
 const downColors = { positive: dataRed, negative: dataGreen };
 const neutralColors = { positive: dataBlue, negative: dataBlue };
 
-function deviationColors(better: AreaCardOptions['better']) {
+function deviationColors(better: AreaPlanCardOptions['better']) {
   if (!better) return neutralColors;
   return better === 'down' ? downColors : upColors;
 }
@@ -64,7 +68,7 @@ function AreaCard<Period extends AreaPeriod>({
   plot,
   empty,
   readout,
-}: AreaCardOptions & {
+}: AreaPlanCardOptions & {
   title: string;
   unit: string;
   year: number;
@@ -307,7 +311,7 @@ export const AreaPlanCard = forwardRef<HTMLElement, AreaPlanCardInputProps>(
         : gapRows.find(({ month }) => month === currentMonth)?.delta;
     const tone = pending
       ? undefined
-      : getAreaTone(deviation ?? null, props.better);
+      : getPlanComparisonTone(deviation, props.better);
     const comparisonColor = tone && (tone === 'positive' ? dataGreen : dataRed);
     const title = data?.title;
     const period = periodLabel ?? (data ? String(data.year) : undefined);

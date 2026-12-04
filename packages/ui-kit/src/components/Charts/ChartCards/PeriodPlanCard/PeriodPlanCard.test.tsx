@@ -5,6 +5,7 @@ import {
   dataOrchid,
   dataRed,
   textNegative,
+  textPositive,
   textSecondary,
 } from '@ui-kit/tokens';
 import { describe, expect, it, vi } from 'vitest';
@@ -20,7 +21,6 @@ const data: PeriodPlanData = {
   unit: 'млн ₽',
   targetPerPeriod: 100,
   currentPeriodId: 'feb',
-  better: 'up',
   periods: [
     { id: 'jan', label: 'янв', fullLabel: 'Январь', actual: 87.5 },
     { id: 'feb', label: 'фев', fullLabel: 'Февраль', actual: 120 },
@@ -35,6 +35,17 @@ const getAccent = () =>
   getComputedStyle(screen.getByRole('article'))
     .getPropertyValue('--period-plan-accent')
     .replace(/\s/g, '');
+
+const getCompletionColors = () => {
+  const completion = screen.getByText(/^100%\sплана$/u);
+  return Array.from(document.styleSheets).flatMap((sheet) =>
+    Array.from(sheet.cssRules).flatMap((rule) =>
+      rule instanceof CSSStyleRule && completion.matches(rule.selectorText)
+        ? [rule.style.getPropertyValue('color').replace(/\s/gu, '')]
+        : [],
+    ),
+  );
+};
 
 class ResizeObserverMock {
   observe = vi.fn();
@@ -143,25 +154,46 @@ describe('PeriodPlanCard', () => {
   it('показывает нейтральный цвет, когда отклонение округляется до нуля', () => {
     const report = {
       ...data,
-      better: 'down' as const,
       targetPerPeriod: 0.3,
       currentPeriodId: 'jan',
       periods: [{ id: 'jan', label: 'Январь', actual: 0.1 + 0.2 }],
     };
-    render(<PeriodPlanCard data={report} valueDigits={2} />);
+    render(<PeriodPlanCard data={report} better="down" valueDigits={2} />);
     expect(getComputedStyle(screen.getByRole('article')).width).toBe('250px');
 
-    const completion = screen.getByText(/^100%\sплана$/u);
-    const colors = Array.from(document.styleSheets).flatMap((sheet) =>
-      Array.from(sheet.cssRules).flatMap((rule) =>
-        rule instanceof CSSStyleRule && completion.matches(rule.selectorText)
-          ? [rule.style.getPropertyValue('color').replace(/\s/gu, '')]
-          : [],
-      ),
-    );
+    const colors = getCompletionColors();
     expect(colors).toContain(textSecondary.replace(/\s/gu, ''));
     expect(colors).not.toContain(textNegative.replace(/\s/gu, ''));
   });
+
+  it.each(['up', 'down'] as const)(
+    'окрашивает исполнение и акцент карточки в зелёный при точном выполнении плана для better=%s',
+    (better) => {
+      const report = {
+        ...data,
+        periods: [{ id: 'feb', label: 'Февраль', actual: 100 }],
+      };
+      const action = { label: 'Открыть отчёт', onClick: vi.fn() };
+      const { rerender } = render(
+        <PeriodPlanCard data={report} accent="orchid" action={action} />,
+      );
+      expect(getAccent()).toBe(dataOrchid.replace(/\s/gu, ''));
+      expect(getCompletionColors()).toContain(
+        textSecondary.replace(/\s/gu, ''),
+      );
+
+      rerender(
+        <PeriodPlanCard
+          data={report}
+          better={better}
+          accent="orchid"
+          action={action}
+        />,
+      );
+      expect(getAccent()).toBe(dataGreen.replace(/\s/gu, ''));
+      expect(getCompletionColors()).toContain(textPositive.replace(/\s/gu, ''));
+    },
+  );
 
   it('показывает точность значений в таблице и при выборе столбца с клавиатуры', () => {
     render(
@@ -193,7 +225,9 @@ describe('PeriodPlanCard', () => {
       const action = { label: 'Открыть отчёт', onClick: vi.fn() };
       const accent: ChartCardAccent = 'orchid';
       const props = { size, action, accent };
-      const { rerender } = render(<PeriodPlanCard {...props} data={data} />);
+      const { rerender } = render(
+        <PeriodPlanCard {...props} data={data} better="up" />,
+      );
       const button = () => screen.getByRole('button', { name: action.label });
       expect(getAccent()).toBe(dataGreen.replace(/\s/g, ''));
       expect(getComputedStyle(button()).boxShadow).toContain(
@@ -203,23 +237,13 @@ describe('PeriodPlanCard', () => {
       fireEvent.click(periodButton(/Январь/u));
       expect(getAccent()).toBe(dataGreen.replace(/\s/g, ''));
 
-      rerender(
-        <PeriodPlanCard {...props} data={{ ...data, better: 'down' }} />,
-      );
+      rerender(<PeriodPlanCard {...props} data={data} better="down" />);
       expect(getAccent()).toBe(dataRed.replace(/\s/g, ''));
 
-      rerender(
-        <PeriodPlanCard {...props} data={{ ...data, better: undefined }} />,
-      );
+      rerender(<PeriodPlanCard {...props} data={data} />);
       expect(getAccent()).toBe(dataOrchid.replace(/\s/g, ''));
 
-      rerender(
-        <PeriodPlanCard
-          size={size}
-          action={action}
-          data={{ ...data, better: undefined }}
-        />,
-      );
+      rerender(<PeriodPlanCard size={size} action={action} data={data} />);
       expect(getAccent()).toBe(dataBlue.replace(/\s/g, ''));
       fireEvent.click(button());
       expect(action.onClick).toHaveBeenCalledOnce();

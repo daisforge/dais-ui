@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { DonutCard } from './DonutCard';
 
@@ -17,6 +17,29 @@ const data = {
 };
 
 describe('DonutCard', () => {
+  it('измеряет подписи через canvas без API загрузки шрифтов', () => {
+    const measureText = vi.fn((text: string) => ({ width: text.length * 7 }));
+    vi.stubGlobal('CanvasRenderingContext2D', class {});
+    // Для измерения текста карточке нужны только measureText и запись font.
+    const context = {
+      font: '',
+      measureText,
+    } as unknown as CanvasRenderingContext2D;
+    const getContext = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue(context);
+    onTestFinished(() => {
+      getContext.mockRestore();
+      vi.unstubAllGlobals();
+    });
+
+    expect(document.fonts).toBeUndefined();
+    render(<DonutCard data={data} />);
+
+    expect(screen.getByRole('article', { name: 'Расходы' })).toBeDefined();
+    expect(measureText).toHaveBeenCalled();
+  });
+
   it('показывает точность значений в центре, списке и доступной подписи независимо от долей', () => {
     render(
       <DonutCard

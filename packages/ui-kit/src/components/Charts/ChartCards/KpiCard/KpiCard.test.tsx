@@ -104,7 +104,7 @@ describe('KpiCard', () => {
         title="Продажи"
         value={104}
         compare={{ base: 100, label: 'к плану' }}
-        noChart="bars"
+        layout="bars"
       />,
     );
 
@@ -125,7 +125,7 @@ describe('KpiCard', () => {
           title="Продажи"
           value={value}
           compare={{ base, label: 'к плану' }}
-          noChart="bars"
+          layout="bars"
         />,
       );
 
@@ -172,7 +172,7 @@ describe('KpiCard', () => {
         unit="%"
         value={12}
         compare={{ base: 9, label: 'к прошлой неделе' }}
-        noChart="bars"
+        layout="bars"
         valueDigits={2}
       />,
     );

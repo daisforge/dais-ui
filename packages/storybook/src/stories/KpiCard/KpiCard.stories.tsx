@@ -9,7 +9,7 @@ import { expect, within } from '@storybook/test';
 import {
   KpiCard,
   type KpiCardProps,
-  type KpiSize,
+  type KpiCardSize,
 } from '@ui-kit/components/Charts/ChartCards/KpiCard';
 import { useState } from 'react';
 
@@ -33,7 +33,7 @@ import {
 import loadStatesCode from './examples/LoadStates.tsx?raw';
 
 const variants: KpiKind[] = ['number', 'delta', 'spark', 'progress'];
-const sizes: KpiSize[] = ['xs', 's'];
+const sizes: KpiCardSize[] = ['xs', 's'];
 const defaultActionOptions = { openDetails: true, showPeriodSelect: true };
 const variantLabels: Record<KpiKind, string> = {
   number: 'Одно число',
@@ -188,7 +188,7 @@ function getCardProps(
     case 'delta':
       return {
         ...props,
-        noChart: args.comparisonLayout,
+        layout: args.comparisonLayout,
         better: args.better ?? demo.better,
       };
     case 'spark':
@@ -206,7 +206,7 @@ function getCardProps(
           : undefined,
       };
     default:
-      return { ...props, noChart: args.numberLayout };
+      return { ...props, layout: args.numberLayout };
   }
 }
 

@@ -1,3 +1,4 @@
+import { getPlanComparisonTone } from '@ui-kit/components/Charts/model/getPlanComparisonTone';
 import {
   differenceUnit,
   formatNumber,
@@ -5,7 +6,7 @@ import {
   withUnit as withUnitText,
 } from '@ui-kit/components/Charts/utils/numberFormat';
 
-import type { AreaCardOptions } from '../types';
+import type { AreaPlanCardOptions } from '../types';
 import type { GapAreaRow, PaceAreaData, PaceAreaRow } from './plan';
 
 type ComparisonTone = 'positive' | 'negative';
@@ -18,16 +19,6 @@ export type AreaReadout = {
   tone?: Tone;
 };
 
-export function getAreaTone(
-  value: number | null,
-  better: AreaCardOptions['better'],
-): ComparisonTone | undefined {
-  if (value === null || !better) return undefined;
-  if (value === 0) return 'positive';
-  const increased = value > 0;
-  return increased === (better === 'up') ? 'positive' : 'negative';
-}
-
 function isFormattedZero(value: string) {
   return value === '0' || value.startsWith('0,');
 }
@@ -35,11 +26,11 @@ function isFormattedZero(value: string) {
 function comparisonTone(
   value: number,
   formatted: string,
-  better: AreaCardOptions['better'],
+  better: AreaPlanCardOptions['better'],
 ): Tone | undefined {
   if (!better) return undefined;
   if (value !== 0 && isFormattedZero(formatted)) return 'accent';
-  return getAreaTone(value, better);
+  return getPlanComparisonTone(value, better);
 }
 
 export function getPaceReadout(
@@ -47,7 +38,7 @@ export function getPaceReadout(
   data: PaceAreaData,
   wholeDeviation: boolean,
   valueDigits: number | undefined,
-  better: AreaCardOptions['better'],
+  better: AreaPlanCardOptions['better'],
 ): AreaReadout {
   const percentUnit = data.unit.trim() === '%' ? data.unit : '';
   if (cumulative === null) {
@@ -103,7 +94,7 @@ export function getGapReadout(
   { actual, plan, delta, percent }: GapAreaRow,
   unit: string,
   valueDigits: number | undefined,
-  better: AreaCardOptions['better'],
+  better: AreaPlanCardOptions['better'],
 ): AreaReadout {
   if (actual === null) {
     const planDetail =

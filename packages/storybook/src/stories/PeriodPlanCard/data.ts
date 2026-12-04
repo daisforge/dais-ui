@@ -45,7 +45,6 @@ function getDemoRanges(scenario: Scenario) {
       unit: 'млн ₽',
       targetPerPeriod: plan,
       currentPeriodId: id(month),
-      better: 'up',
       periods: labels.map((periodLabel, index) => ({
         id: id(index + 1),
         label: periodLabel,
@@ -70,7 +69,6 @@ function getDemoRanges(scenario: Scenario) {
       unit: 'шт.',
       targetPerPeriod: plan,
       currentPeriodId: id(day),
-      better: 'up',
       periods: weekdays.map((periodLabel, index) => ({
         id: id(firstDay + index),
         label: periodLabel,

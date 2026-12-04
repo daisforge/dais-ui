@@ -1,6 +1,6 @@
 import {
   AreaPlanCard,
-  type AreaSize,
+  type AreaPlanCardSize,
 } from '@ui-kit/components/Charts/ChartCards/AreaPlanCard';
 import { DonutCard } from '@ui-kit/components/Charts/ChartCards/DonutCard';
 import {
@@ -113,6 +113,7 @@ function SalesFocus({ size }: { size: 's' | 'm' }) {
   return (
     <PeriodPlanCard
       data={range.data}
+      better="up"
       periodLabel={range.label}
       size={size}
       headerSelect={{
@@ -126,7 +127,7 @@ function SalesFocus({ size }: { size: 's' | 'm' }) {
   );
 }
 
-function AreaFocus({ size }: { size: AreaSize }) {
+function AreaFocus({ size }: { size: AreaPlanCardSize }) {
   const { current, headerSelect } = useReportYear();
   const sample = current ? areaDemoData.ok : areaPreviousData.ok;
   return size === 's' ? (

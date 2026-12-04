@@ -1,3 +1,4 @@
+import { getPlanComparisonTone } from '@ui-kit/components/Charts/model/getPlanComparisonTone';
 import { dataGreen, dataRed } from '@ui-kit/tokens';
 
 import type { TrendCardProps } from '../types';
@@ -12,8 +13,8 @@ export function getTrendTone(
   better: TrendBetter,
   target = false,
 ) {
-  if (!better || delta === null || !Number.isFinite(delta)) return undefined;
-  if (delta === 0) return target ? 'positive' : undefined;
+  if (target) return getPlanComparisonTone(delta, better);
+  if (!better || !delta || !Number.isFinite(delta)) return undefined;
   const increased = delta > 0;
   return increased === (better === 'up') ? 'positive' : 'negative';
 }
