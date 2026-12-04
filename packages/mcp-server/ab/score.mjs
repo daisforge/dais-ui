@@ -106,6 +106,9 @@ function main() {
     fs.readFileSync(path.join(AB_DIR, 'tasks.json'), 'utf8'),
   );
   const taskById = new Map(tasks.map((t) => [t.id, t]));
+  const commonArms = String(argv['common-arms'] ?? '')
+    .split(',')
+    .map((arm) => arm.trim());
 
   const arms = argv.arms
     ? String(argv.arms)
@@ -211,9 +214,8 @@ function main() {
         toolCalls: t.toolCalls,
         mcpCalls: t.mcpCalls,
         sourceCalls: t.sourceCalls,
-        chartGuideCalls: t.toolSequence.filter((n) =>
-          n.endsWith('__get_chart_guide'),
-        ).length,
+        chartGuideCalls: t.chartGuideCalls,
+        commonGuideUsed: t.commonGuideUsed,
         chart,
         costUsd: t.costUsd,
         numTurns: t.numTurns,
@@ -248,6 +250,10 @@ function main() {
         const scored = xs.map((r) => r.chart).filter(Boolean);
         return {
           runs: xs.length,
+          scoredAnswers: scored.length,
+          editorialViolations: scored.length
+            ? scored.reduce((sum, c) => sum + c.editorialViolations.length, 0)
+            : null,
           passRate: rate(xs.map((r) => r.passes)),
           cardOk: rate(xs.map((r) => r.chart?.cardOk)),
           modeOk: rate(
@@ -256,6 +262,9 @@ function main() {
           valuesOk: rate(xs.map((r) => r.chart?.valuesOk)),
           gridOk: rate(xs.map((r) => r.chart?.gridOk)),
           chartGuideUsed: rate(xs.map((r) => r.chartGuideCalls > 0)),
+          commonGuideRuns: xs.filter((r) => r.commonGuideUsed === true).length,
+          commonGuideUnknown: xs.filter((r) => r.commonGuideUsed === null)
+            .length,
           toolCallsBeforeCode: avg(xs.map((r) => r.toolCallsBeforeCode)),
           costUsd: avg(xs.map((r) => r.costUsd)),
         };
@@ -331,18 +340,46 @@ function main() {
     md.push('### Задачи на графики');
     md.push('');
     md.push(
-      '| Рука | Прогонов | tsc | Карточка | Режим | Числа из таблицы | Слот сетки = размер | get_chart_guide | Тулов до кода | $/прогон |',
+      '| Рука | Прогонов | tsc | Карточка | Режим | Числа из таблицы | Слот сетки = размер | get_chart_guide | Вызвали common | Нарушений редполитики / ответов | Тулов до кода | $/прогон |',
     );
-    md.push('|---|---|---|---|---|---|---|---|---|---|');
+    md.push('|---|---|---|---|---|---|---|---|---|---|---|---|');
     for (const a of chartArms) {
       const c = a.charts;
+      const common = `${c.commonGuideRuns}/${c.runs}${
+        c.commonGuideUnknown ? ` (${c.commonGuideUnknown} без данных)` : ''
+      }`;
+      const editorial = c.scoredAnswers
+        ? `${c.editorialViolations} / ${c.scoredAnswers}`
+        : '—';
       md.push(
         `| ${armTitle(a.arm)} | ${c.runs} | ${pct(c.passRate)} | ${pct(
           c.cardOk,
         )} | ${pct(c.modeOk)} | ${pct(c.valuesOk)} | ${pct(c.gridOk)} | ${pct(
           c.chartGuideUsed,
-        )} | ${fmt(c.toolCallsBeforeCode)} | ${fmt(c.costUsd, 3)} |`,
+        )} | ${common} | ${editorial} | ${fmt(c.toolCallsBeforeCode)} | ${fmt(
+          c.costUsd,
+          3,
+        )} |`,
       );
+    }
+    for (const a of chartArms) {
+      const c = a.charts;
+      if (!commonArms.includes(a.arm) && c.commonGuideRuns === 0) continue;
+      if ((c.commonGuideRuns + c.commonGuideUnknown) * 2 < c.runs) {
+        md.push('');
+        md.push(
+          `В руке ${armTitle(
+            a.arm,
+          )} раздел common вызвали реже чем в половине прогонов. По плану следует вернуть сокращённые общие правила в ответ по карточке.`,
+        );
+      } else if (c.commonGuideRuns * 2 < c.runs) {
+        md.push('');
+        md.push(
+          `Для руки ${armTitle(
+            a.arm,
+          )} журналов недостаточно, чтобы проверить порог 50% вызовов common.`,
+        );
+      }
     }
   }
   md.push('');

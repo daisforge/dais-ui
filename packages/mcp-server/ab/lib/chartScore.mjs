@@ -1,3 +1,5 @@
+import ts from 'typescript';
+
 import { dashboardFixtureIds, gridItemsOf } from './chartFixtures.mjs';
 
 /**
@@ -39,6 +41,76 @@ function literalProp(text, prop) {
 }
 
 const normalizeNumbers = (code) => code.replace(/(\d)_(?=\d)/g, '$1');
+
+const EDITORIAL_RULES = [
+  ['space-before-percent', /\d+(?:[.,]\d+)?[ \u00a0]+%/g],
+  // \b не находит границы слова на кириллице.
+  [
+    'missing-abbreviation-period',
+    /(?<![\p{L}\p{N}_])(?:руб|тыс)(?![\p{L}\p{N}_.])/giu,
+  ],
+  ['extra-abbreviation-period', /(?<![\p{L}\p{N}_])(?:млн|млрд)\./giu],
+  [
+    'month-period',
+    /(?<![\p{L}\p{N}_])(?:янв|фев|мар|апр|июн|июл|авг|сен|окт|ноя|дек)\./giu,
+  ],
+];
+
+function isTitleValue(node) {
+  let value = node;
+  while (
+    ts.isJsxExpression(value.parent) ||
+    ts.isParenthesizedExpression(value.parent)
+  ) {
+    value = value.parent;
+  }
+  const prop = value.parent;
+  return (
+    (ts.isJsxAttribute(prop) || ts.isPropertyAssignment(prop)) &&
+    prop.initializer === value &&
+    'text' in prop.name &&
+    prop.name.text === 'title'
+  );
+}
+
+/** Ищет нарушения в статическом тексте ответа, используя синтаксис TSX. */
+export function editorialViolations(code) {
+  const source = ts.createSourceFile(
+    'answer.tsx',
+    code,
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  const violations = [];
+
+  function visit(node) {
+    if (ts.isStringLiteralLike(node) || ts.isJsxText(node)) {
+      const { line } = source.getLineAndCharacterOfPosition(
+        node.getStart(source),
+      );
+      const inJsx = ts.isJsxText(node) || ts.isJsxAttribute(node.parent);
+      const value = inJsx
+        ? node.text.replace(/&nbsp;|&#160;|&#x0*a0;/gi, '\u00a0')
+        : node.text;
+      for (const [rule, pattern] of EDITORIAL_RULES) {
+        for (const [text] of value.matchAll(pattern)) {
+          violations.push({ rule, text, line: line + 1 });
+        }
+      }
+      if (
+        ts.isStringLiteralLike(node) &&
+        isTitleValue(node) &&
+        value.trimEnd().endsWith('.')
+      ) {
+        violations.push({ rule: 'title-period', text: value, line: line + 1 });
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+
+  visit(source);
+  return violations;
+}
 
 /**
  * Метрики задачи на графики по тексту ответа. Проверки текстовые: они
@@ -87,5 +159,6 @@ export function scoreChart(code, chart) {
     cardSizes: sizes,
     newGridItems: newItems,
     gridOk,
+    editorialViolations: editorialViolations(code),
   };
 }

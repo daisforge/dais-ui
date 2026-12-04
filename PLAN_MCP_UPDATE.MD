@@ -182,14 +182,16 @@ node --input-type=module -e "import fs from 'node:fs'; import { getChartGuide } 
 
 ```sh
 cd packages/mcp-server
-node ab/prepare-consumer.mjs --ui-source local --mcp-source local --path ~/.claude-ab-charts-guide
-node ab/run.mjs --sandbox ~/.claude-ab-charts-guide --arms pkg-both --tag guide --repeat 3 \
+node ab/prepare-consumer.mjs --ui-source local --mcp-source local --path ~/.claude-ab-charts-guide-common
+node ab/run.mjs --sandbox ~/.claude-ab-charts-guide-common --arms pkg-both --tag guide-common --repeat 3 \
   --tasks chart-two-series,chart-shares,chart-plan,chart-kpi-data,chart-kpi-search,form-profile,attach-upload
-node ab/score.mjs --sandbox ~/.claude-ab-charts-guide --arms pkg-both.guide --out guide
+node ab/score.mjs --sandbox ~/.claude-ab-charts-guide-common --arms pkg-both.guide-common \
+  --common-arms pkg-both.guide-common --out guide-common
 ```
 
-Отчёт — `.probe/ab/report.guide.md`. Перед подсчётом проверь, что у каждого
-транскрипта в `.probe/ab/runs/pkg-both.guide/` есть строка `result`.
+Отчёт — `packages/mcp-server/.probe/ab/report.guide-common.md`. Перед подсчётом
+проверь, что у каждого транскрипта в
+`packages/mcp-server/.probe/ab/runs/pkg-both.guide-common/` есть строка `result`.
 
 Готово, если в задачах `chart-*` (15 прогонов):
 
