@@ -402,12 +402,13 @@ export function searchComponents(
     };
   });
 
-  const hasSeveralChartCards =
-    results.filter(
-      (result) => result.kind === 'component' && chartCards.has(result.name),
-    ).length >= 2;
+  const hasTopChartCard = results.slice(0, 3).some((result) => {
+    if (result.kind === 'component') return chartCards.has(result.name);
+    if (result.kind === 'feature') return chartCards.has(result.component);
+    return false;
+  });
   const chartGuide =
-    chartQuery || hasSeveralChartCards ? chartGuideLink() : undefined;
+    chartQuery || hasTopChartCard ? chartGuideLink() : undefined;
   if (results.length) return chartGuide ? { results, chartGuide } : { results };
   return chartGuide
     ? {
