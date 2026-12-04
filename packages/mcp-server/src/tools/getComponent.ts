@@ -139,11 +139,6 @@ export function getComponent(
         features.length ? '; list_features({component}) — фичи компонента' : ''
       }`;
 
-  const docsHint = record.docs ? '; get_documentation({name}) — Docs' : '';
-  const apiHint = record.apiDocs
-    ? '; get_documentation({name, section: "api"}) — описание API'
-    : '';
-
   return {
     name: record.name,
     apiKind: record.apiKind,
@@ -183,6 +178,6 @@ export function getComponent(
       legacy: f.legacy || undefined,
     })),
     dataVersionNotice: index.dataVersionNotice,
-    nextSteps: `${nextSteps}${docsHint}${apiHint}`,
+    nextSteps,
   };
 }

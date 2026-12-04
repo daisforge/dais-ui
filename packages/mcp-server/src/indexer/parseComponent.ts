@@ -29,9 +29,6 @@ import { getProject, UI_KIT_SRC } from './tsProject.js';
 import { canonicalTypeText, formatPropType } from './typeDisplay.js';
 
 export const MAX_RAW_TYPE_CHARS = 6000;
-const MAX_PROP_VARIANTS_CHARS = 2048;
-
-type PropVariants = Pick<CompoundPart, 'propVariants' | 'propVariantsOmitted'>;
 
 type RenderFunction = FunctionDeclaration | ArrowFunction | FunctionExpression;
 
@@ -63,7 +60,7 @@ interface CompoundAssignment {
   localDecl?: ExportedDeclarations;
 }
 
-export interface ParsedComponent extends PropVariants {
+export interface ParsedComponent {
   error?: undefined;
   name: string;
   description: string;
@@ -88,6 +85,8 @@ export interface ParsedComponent extends PropVariants {
   compoundParts?: CompoundPart[];
   openProps?: true;
   apiKind?: 'namespace';
+  /** Пропсы каждой ветви публичного объединения — сырьё для режимов карточек графиков. */
+  unionBranches?: PropRecord[][];
 }
 
 export interface ParseFailure {
@@ -568,40 +567,6 @@ function sortProps(
       return a.record.name.localeCompare(b.record.name);
     })
     .map((e) => e.record);
-}
-
-/** Общие поля уже есть в плоском списке. Ветви сохраняют только отличия. */
-function describePropVariants(variants: PropRecord[][]): PropVariants {
-  const byName = variants.map(
-    (props) =>
-      new Map(
-        props.map(({ name, type, required }) => {
-          const key = /^[$A-Z_a-z][\w$]*$/u.test(name)
-            ? name
-            : JSON.stringify(name);
-          return [name, `${key}${required ? '' : '?'}: ${type}`];
-        }),
-      ),
-  );
-  const names = [...new Set(byName.flatMap((branch) => [...branch.keys()]))]
-    .sort()
-    .filter((name) =>
-      byName.some((branch) => branch.get(name) !== byName[0]?.get(name)),
-    );
-  if (names.length === 0) return {};
-  const propVariants = [
-    ...new Set(
-      byName.map((branch) => {
-        const fields = names.flatMap((name) => branch.get(name) ?? []);
-        return fields.length ? `{ ${fields.join('; ')} }` : '{}';
-      }),
-    ),
-  ].sort();
-  // Большие декартовы произведения атомарных API могут вытеснить плоский
-  // список пропсов из ответа. Сохраняем полное описание либо явный признак пропуска.
-  return JSON.stringify(propVariants).length > MAX_PROP_VARIANTS_CHARS
-    ? { propVariantsOmitted: true }
-    : { propVariants };
 }
 
 function extractPropsFromType(
@@ -1244,13 +1209,13 @@ export function parseComponent({
   const refine = (
     type: Type | undefined,
     original: PropRecord[],
-  ): { props: PropRecord[] } & PropVariants => {
+  ): { props: PropRecord[]; unionBranches?: PropRecord[][] } => {
     if (!type) return { props: original };
     if (type.isNever()) throw new Error(`Не удалось извлечь контракт ${name}`);
-    let propVariants: PropVariants = {};
+    let unionBranches: PropRecord[][] | undefined;
     const actual = extractPropsFromType(type, mainDecl, defaultsMap, {
       onUnion: (variants) => {
-        propVariants = describePropVariants(variants);
+        unionBranches = variants;
       },
     });
     const previous = new Map(original.map((prop) => [prop.name, prop]));
@@ -1269,7 +1234,7 @@ export function parseComponent({
     const props = isOpenContract(type)
       ? [...refined, ...original.filter((prop) => !names.has(prop.name))]
       : refined;
-    return { props, ...propVariants };
+    return { props, unionBranches };
   };
   const actual = namespace
     ? { props: [] }
@@ -1284,7 +1249,7 @@ export function parseComponent({
             ? [
                 {
                   name: symbol.getName(),
-                  ...refine(type, []),
+                  props: refine(type, []).props,
                   openProps: isOpenContract(type) ? (true as const) : undefined,
                 },
               ]
@@ -1304,7 +1269,7 @@ export function parseComponent({
             partContract && isOpenContract(partContract)
               ? (true as const)
               : undefined,
-          ...refine(partContract, part.props),
+          props: refine(partContract, part.props).props,
         };
       });
 

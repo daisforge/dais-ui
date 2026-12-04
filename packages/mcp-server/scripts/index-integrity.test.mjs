@@ -11,7 +11,6 @@ import { getProject, UI_KIT_SRC } from '../dist/indexer/tsProject.js';
 import { getComponent } from '../dist/tools/getComponent.js';
 import { getComponentExamples } from '../dist/tools/getComponentExamples.js';
 import { getComponentProps } from '../dist/tools/getComponentProps.js';
-import { getDocumentation } from '../dist/tools/getDocumentation.js';
 import { getFeatureExamples } from '../dist/tools/getFeatureExamples.js';
 import { getType } from '../dist/tools/getType.js';
 import { auditContracts } from '../dist/validate/auditContracts.js';
@@ -45,11 +44,9 @@ test('MCP индексирует базовые графики и карточк
       'utf8',
     ),
   );
-  const charts = components.filter(({ category }) =>
-    category?.startsWith('Графики/'),
-  );
+  const charts = components.filter(({ category }) => category === 'Графики');
   assert.ok(charts.length);
-  for (const { name, category } of charts) {
+  for (const { name } of charts) {
     const component = index.components[name];
     assert.equal(component?.group, 'components', name);
     assert.equal(component.folderName, name);
@@ -61,8 +58,10 @@ test('MCP индексирует базовые графики и карточк
     );
     assert.equal(component.sourceFile, `${sourceDir}/${name}.tsx`);
 
-    if (category === 'Графики/Аналитические шаблоны') {
-      const { props, propsTypeName, propVariants } = getComponentProps(index, {
+    if (
+      sourceDir.startsWith('packages/ui-kit/src/components/Charts/ChartCards/')
+    ) {
+      const { props, propsTypeName } = getComponentProps(index, {
         name,
       });
       for (const field of [
@@ -88,7 +87,6 @@ test('MCP индексирует базовые графики и карточк
       const type = index.types[propsTypeName];
       assert.equal(type?.importPath, '@daisforge/ui', name);
       assert.equal(type.sourceFile, `${sourceDir}/types.ts`);
-      assert.ok(propVariants?.length, name);
     } else {
       const { titles } = getComponentExamples(index, { name });
       assert.deepEqual(titles, getComponent(index, { name }).exampleTitles);
@@ -162,45 +160,6 @@ test('MCP указывает корневой импорт общих типов
   }
 });
 
-test('выбор аналитического шаблона доступен отдельной страницей MCP', () => {
-  const name = 'Графики/Аналитические шаблоны/Docs';
-  assert.ok(getDocumentation(index).pages.includes(name));
-  let page = getDocumentation(index, { name });
-  let content = page.text;
-  while (page.nextOffset !== undefined) {
-    page = getDocumentation(index, { name, offset: page.nextOffset });
-    content += page.text;
-  }
-  assert.match(content, /selectedPeriodId/);
-
-  const { storybookUrl } = index.guides.pages[name];
-  const paths = Array.from(content.matchAll(/\]\(([^)]+)\)/g), ([, href]) => {
-    const path = new URL(href, storybookUrl).searchParams.get('path') ?? '';
-    assert.match(
-      path,
-      /^\/(?:docs|story)\/графики-аналитические-шаблоны-/u,
-      href,
-    );
-    return path;
-  });
-  for (const component of [
-    'TrendCard',
-    'PeriodPlanCard',
-    'AreaPlanCard',
-    'DonutCard',
-    'ShareBarsCard',
-    'TreemapCard',
-    'KpiCard',
-  ]) {
-    const suffix = `-${component.toLowerCase()}--docs`;
-    assert.ok(
-      paths.some((path) => path.startsWith('/docs/') && path.endsWith(suffix)),
-      component,
-    );
-    assert.ok(getDocumentation(index, { name: component }).text, component);
-  }
-});
-
 test('варианты TrendCard возвращают автономные примеры, прогноз доступен по заголовку', () => {
   const component = 'TrendCard';
   for (const feature of ['pair', 'ends', 'forecast', 'scale', 'change']) {
@@ -219,111 +178,14 @@ test('варианты TrendCard возвращают автономные пр�
   assert.match(response.example.code, /forecastMode:\s*['"]provided['"]/);
 });
 
-test('TrendCard и AreaPlanCard сохраняют связь варианта, данных и состояния загрузки', () => {
-  for (const [name, mappings] of [
-    [
-      'TrendCard',
-      [
-        ['"pair"', 'TrendPairData'],
-        ['"ends"', 'TrendEndLabelsData'],
-        ['"forecast"', 'TrendForecastData'],
-        ['"change" | "scale"', 'TrendCalendarData'],
-      ],
-    ],
-    [
-      'AreaPlanCard',
-      [
-        ['"gap"', 'GapAreaData'],
-        ['"pace"', 'PaceAreaData'],
-      ],
-    ],
-  ]) {
-    const result = getComponentProps(index, { name });
-    const variants = result.propVariants;
-    assert.ok(variants, name);
-    assert.equal(variants.length, 2 * mappings.length + 1, name);
-    assert.ok(
-      result.props.some((prop) => prop.name === 'data' && !prop.required),
-    );
-    for (const [variant, data] of mappings) {
-      assert.ok(
-        variants.some(
-          (branch) =>
-            branch.includes(`data: ${data};`) &&
-            branch.includes(`variant: ${variant}`) &&
-            branch.includes('loadState?: ChartCardLoadState'),
-        ),
-        `${name} ${variant}: обязательные данные`,
-      );
-      assert.ok(
-        variants.some(
-          (branch) =>
-            branch.includes(`data?: ${data} | undefined;`) &&
-            branch.includes(`variant?: ${variant} | undefined`) &&
-            branch.includes('loadState: "error" | "loading"'),
-        ),
-        `${name} ${variant}: данные при загрузке или ошибке`,
-      );
-    }
-    assert.ok(
-      variants.some(
-        (branch) =>
-          branch.includes('data?: undefined;') &&
-          branch.includes('loadState: "error" | "loading"'),
-      ),
-      `${name}: загрузка или ошибка без данных`,
-    );
-    assert.ok(variants.every((branch) => !branch.includes('size')));
-    const exclusiveField =
-      name === 'TrendCard' ? 'currentMonth' : 'wholeDeviation';
-    const exclusiveVariant =
-      name === 'TrendCard' ? '"change" | "scale"' : '"pace"';
-    const exclusiveBranches = variants.filter((branch) =>
-      branch.includes(exclusiveField),
-    );
-    assert.equal(exclusiveBranches.length, 2, name);
-    assert.ok(
-      exclusiveBranches.every((branch) => branch.includes(exclusiveVariant)),
-    );
-    assert.deepEqual(result.documentation, {
-      tool: 'get_documentation',
-      arguments: { name, section: 'api' },
-    });
-
+test('InputProps карточек экспортируются из корня и не помечены внутренними', () => {
+  for (const name of ['TrendCard', 'AreaPlanCard']) {
     const inputType = getType(index, { name: `${name}InputProps` });
     assert.equal(inputType.error, undefined);
     assert.equal(inputType.importPath, '@daisforge/ui');
     assert.equal(inputType.internal, undefined);
     assert.match(inputType.definition, /ChartCardPropsWithLoadState/);
-    assert.deepEqual(inputType.documentation, result.documentation);
-    assert.ok(
-      getDocumentation(index, result.documentation.arguments).text.includes(
-        `### ${name}InputProps`,
-      ),
-    );
   }
-});
-
-test('MCP сохраняет обычный ответ для компонента без ветвления', () => {
-  const result = getComponentProps(index, { name: 'DrawerDF' });
-  assert.equal(result.propVariants, undefined);
-  assert.equal(result.documentation, undefined);
-  assert.ok(result.props.some((prop) => prop.name === 'opened'));
-});
-
-test('пропуск объёмных ветвей Select явно отмечен и сохраняет плоские пропсы', () => {
-  const result = getComponentProps(index, { name: 'Select' });
-  assert.equal(result.propVariantsOmitted, true);
-  assert.equal(result.propVariants, undefined);
-  assert.match(result.warning, /Сочетания полей не раскрыты/);
-  assert.match(result.warning, /JSX-сигнатурах Select из "@daisforge\/ui"/);
-  assert.ok(result.inheritedProps.some((prop) => prop.name === 'label'));
-});
-
-test('промах в индексе не выдаётся за непубличный тип', () => {
-  const result = getType(index, { name: 'TrendPairDataWithTypo' });
-  assert.match(result.error, /TrendPairData/);
-  assert.doesNotMatch(result.error, /тип внутренний/);
 });
 
 test('каталог не предлагает непубличный DataEditor и классы движка Canvas', () => {
@@ -350,36 +212,6 @@ test('Canvas сохраняет публичный импорт и типизи�
   assert.ok(props('Canvas', 'Text').some((prop) => prop.name === 'children'));
   assert.ok(props('Canvas', 'Button').some((prop) => prop.name === 'onClick'));
   assert.deepEqual(props('Canvas'), []);
-});
-
-test('MCP возвращает JSON-пример и схему ответа TableContract', () => {
-  const name = 'TableContract';
-  const storyDir = new URL(
-    '../../storybook/src/stories/TableContract/',
-    import.meta.url,
-  );
-  const readJson = (filename) =>
-    JSON.parse(fs.readFileSync(new URL(filename, storyDir), 'utf8'));
-
-  let page = getDocumentation(index, { name });
-  let content = page.text;
-  while (page.nextOffset !== undefined) {
-    page = getDocumentation(index, { name, offset: page.nextOffset });
-    content += page.text;
-  }
-  assert.doesNotMatch(content, /<Source[^>]*code=\{JSON\.stringify/);
-  const blocks = Array.from(
-    content.matchAll(/^```json\n([\s\S]*?)^```$/gm),
-    ([, json]) => JSON.parse(json),
-  );
-  assert.ok(
-    blocks.some(
-      (value) =>
-        JSON.stringify(value) ===
-        JSON.stringify(readJson('examples.json').simple),
-    ),
-  );
-  assert.deepEqual(blocks.at(-1), readJson('types.schema.json'));
 });
 
 test('TableContract получает собственный inline-контракт вместо пропсов кнопки', () => {

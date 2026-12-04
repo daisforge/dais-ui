@@ -16,7 +16,6 @@ import { toToolResult } from './toolResponse.js';
 import { getComponent } from './tools/getComponent.js';
 import { getComponentExamples } from './tools/getComponentExamples.js';
 import { getComponentProps } from './tools/getComponentProps.js';
-import { getDocumentation } from './tools/getDocumentation.js';
 import { getFeature } from './tools/getFeature.js';
 import { getFeatureExamples } from './tools/getFeatureExamples.js';
 import { getInstallationGuide } from './tools/getInstallationGuide.js';
@@ -99,19 +98,6 @@ function main(): void {
   registerJsonTool(
     server,
     index,
-    'get_documentation',
-    'Документация Storybook. Без name возвращает список общих руководств. Передайте в name название руководства или компонента. Для API компонента укажите section: api. Чтобы прочитать продолжение, передайте nextOffset в offset.',
-    {
-      name: z.string().optional(),
-      section: z.enum(['docs', 'api']).optional(),
-      offset: z.number().int().nonnegative().optional(),
-    },
-    getDocumentation,
-  );
-
-  registerJsonTool(
-    server,
-    index,
     'search_components',
     'Поиск по свободному запросу (рус/англ) сразу по трём сущностям: компоненты, их фичи и типы (в том числе по тексту определения типа — так находится нужное имя, когда оно заранее неизвестно: "отрисовать свою ячейку" → CellContent/ColumnConfig). Включает disambiguation-подсказки (например "таблица" → TableCanvas).',
     {
@@ -134,7 +120,7 @@ function main(): void {
     server,
     index,
     'get_component_props',
-    'Пропсы компонента, включая унаследованные от атомарного компонента @salutejs/sdds-finai. Если в ответе есть propVariants, в нём перечислены различающиеся поля вариантов. Для части составного компонента укажите part (например "Header" у DrawerDF).',
+    'Полные пропсы компонента (собственные + унаследованные от атомарного @salutejs/sdds-finai компонента). part — для compound-частей (например "Header" у DrawerDF).',
     { name: z.string(), part: z.string().optional() },
     getComponentProps,
   );

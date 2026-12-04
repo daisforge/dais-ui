@@ -1,29 +1,8 @@
 import type { RuntimeIndex, TypeRecord } from '../types.js';
 import { isOkComponent, ToolError } from '../types.js';
-import { apiDocumentationLink } from './getDocumentation.js';
 
 export interface GetTypeArgs {
   name?: string;
-}
-
-interface TypePayload extends TypeRecord {
-  documentation?: ReturnType<typeof apiDocumentationLink>;
-}
-
-function withInputPropsDocumentation(
-  index: RuntimeIndex,
-  record: TypeRecord,
-): TypePayload {
-  if (!record.importPath || !record.name.endsWith('InputProps')) return record;
-  const component =
-    index.components[record.name.slice(0, -'InputProps'.length)];
-  if (
-    !component ||
-    !isOkComponent(component) ||
-    !component.apiDocs?.includes(record.name)
-  )
-    return record;
-  return { ...record, documentation: apiDocumentationLink(component) };
 }
 
 /** Сколько похожих имён показывать при промахе — список подсказок, а не выгрузка индекса. */
@@ -147,20 +126,20 @@ function findComponentByPropsTypeName(
 export function getType(
   index: RuntimeIndex,
   { name }: GetTypeArgs = {},
-): TypePayload | ToolError {
+): TypeRecord | ToolError {
   if (!name) {
     return new ToolError('Не указано имя типа.');
   }
 
   const direct = index.types[name];
-  if (direct) return withInputPropsDocumentation(index, direct);
+  if (direct) return direct;
 
   const lowerName = name.toLowerCase();
 
   const ciKeyMatch = Object.entries(index.types).find(
     ([key]) => key.toLowerCase() === lowerName,
   );
-  if (ciKeyMatch) return withInputPropsDocumentation(index, ciKeyMatch[1]);
+  if (ciKeyMatch) return ciKeyMatch[1];
 
   const candidates = Object.entries(index.types).filter(
     ([, t]) => t.name.toLowerCase() === lowerName,
@@ -188,8 +167,8 @@ export function getType(
       `Тип "${name}" не найден в индексе. Похожие имена: ${similar.join(
         ', ',
       )}. ` +
-        'Отсутствие типа в индексе не определяет, экспортируется ли он из пакета. ' +
-        'Проверьте get_documentation с section: "api" для нужного компонента.',
+        'Если нужного нет и среди них — тип внутренний для ui-kit и наружу не экспортирован; ' +
+        'его форму можно увидеть в определении типа, который на него ссылается.',
     );
   }
 

@@ -10,6 +10,7 @@ import type { ComponentGroup } from '../types.js';
 import {
   CHARTS_DIR,
   findBarrelPath,
+  isRootExportName,
   resolveImportPath,
 } from './resolveImportPath.js';
 import { getProject, UI_KIT_SRC } from './tsProject.js';
@@ -142,6 +143,12 @@ export function discoverComponents(): ComponentEntry[] {
       const folderName = path.basename(compDir);
       const barrelPath = findBarrelPath(compDir);
       if (!barrelPath) continue;
+      // Внутри Charts есть и внутренние строительные блоки карточек (базовые
+      // графики): у них свои баррели, но из корня библиотеки они не
+      // экспортируются, и предлагать их агенту нельзя.
+      const insideCharts =
+        compDir.startsWith(`${CHARTS_DIR}${path.sep}`) &&
+        compDir !== CHARTS_DIR;
 
       const barrelSourceFile = project.getSourceFileOrThrow(barrelPath);
       const seen = new Set<string>();
@@ -150,6 +157,7 @@ export function discoverComponents(): ComponentEntry[] {
         const name = symbol.getName();
         if (seen.has(name) || EXCLUDED_NAMES.has(name)) continue;
         if (!isComponentLikeSymbol(symbol)) continue;
+        if (insideCharts && !isRootExportName(name)) continue;
         seen.add(name);
         entries.push({ name, dir: compDir, group, barrelPath, folderName });
       }

@@ -4,7 +4,6 @@ import type {
   RuntimeIndex,
 } from '../types.js';
 import { isOkComponent, ToolError } from '../types.js';
-import { apiDocumentationLink } from './getDocumentation.js';
 import { findComponent } from './shared.js';
 
 export interface GetComponentPropsArgs {
@@ -12,13 +11,7 @@ export interface GetComponentPropsArgs {
   part?: string;
 }
 
-interface ConditionalPropsPayload {
-  propVariants?: string[];
-  propVariantsOmitted?: true;
-  documentation?: ReturnType<typeof apiDocumentationLink>;
-}
-
-interface CompoundPartPropsPayload extends ConditionalPropsPayload {
+interface CompoundPartPropsPayload {
   name: string;
   part: string;
   propsTypeName?: string;
@@ -28,7 +21,7 @@ interface CompoundPartPropsPayload extends ConditionalPropsPayload {
   warning?: string;
 }
 
-interface ComponentPropsPayload extends ConditionalPropsPayload {
+interface ComponentPropsPayload {
   name: string;
   propsTypeName?: string;
   rawType?: string;
@@ -41,24 +34,6 @@ interface ComponentPropsPayload extends ConditionalPropsPayload {
   compoundPartOf?: { component: string; part: string };
   dataVersionNotice?: string;
   warning?: string;
-}
-
-function conditionalPropsWarning(
-  { propVariants, propVariantsOmitted, documentation }: ConditionalPropsPayload,
-  publicName: string,
-  importPath: string,
-  warning: string | undefined,
-): string | undefined {
-  if (!propVariants && !propVariantsOmitted) return warning;
-  const documentationNotice = documentation
-    ? 'См. страницу API по вызову из documentation. '
-    : '';
-  const notice = propVariants
-    ? 'propVariants — ветви объединения только с различающимися полями. ' +
-      'Сочетания и обязательность этих полей определяются внутри каждой ветви. ' +
-      'Общие поля перечислены в props и, если есть, inheritedProps.'
-    : `Ветви объединения превышают бюджет индекса. Сочетания полей не раскрыты. ${documentationNotice}Полный контракт — в JSX-сигнатурах ${publicName} из "${importPath}".`;
-  return warning ? `${notice} ${warning}` : notice;
 }
 
 /**
@@ -109,48 +84,25 @@ export function getComponentProps(
       );
     }
     const compoundPartProps = compoundPart.props || [];
-    const conditionalProps = {
-      propVariants: compoundPart.propVariants,
-      propVariantsOmitted: compoundPart.propVariantsOmitted,
-      documentation:
-        compoundPart.propVariants || compoundPart.propVariantsOmitted
-          ? apiDocumentationLink(record)
-          : undefined,
-    };
     return {
       name: record.name,
       part: compoundPart.name,
       propsTypeName: compoundPart.typeName,
-      ...conditionalProps,
       rawType: compoundPart.rawType,
       isGeneric: compoundPart.isGeneric || undefined,
       props: compoundPartProps,
-      warning: conditionalPropsWarning(
-        conditionalProps,
-        `${record.name}.${compoundPart.name}`,
-        record.importPath,
-        genericEmptyPropsWarning(
-          compoundPart.isGeneric,
-          compoundPartProps.length,
-          compoundPart.openProps,
-        ),
+      warning: genericEmptyPropsWarning(
+        compoundPart.isGeneric,
+        compoundPartProps.length,
+        compoundPart.openProps,
       ),
     };
   }
 
   const props = record.props || [];
-  const conditionalProps = {
-    propVariants: record.propVariants,
-    propVariantsOmitted: record.propVariantsOmitted,
-    documentation:
-      record.propVariants || record.propVariantsOmitted
-        ? apiDocumentationLink(record)
-        : undefined,
-  };
   return {
     name: record.name,
     propsTypeName: record.propsTypeName,
-    ...conditionalProps,
     rawType: record.rawType,
     isGeneric: record.isGeneric || undefined,
     props,
@@ -159,15 +111,10 @@ export function getComponentProps(
     atomicDataMissing: record.atomicDataMissing || undefined,
     compoundPartOf: record.compoundPartOf,
     dataVersionNotice: index.dataVersionNotice,
-    warning: conditionalPropsWarning(
-      conditionalProps,
-      record.name,
-      record.importPath,
-      genericEmptyPropsWarning(
-        record.isGeneric,
-        props.length,
-        record.openProps,
-      ),
+    warning: genericEmptyPropsWarning(
+      record.isGeneric,
+      props.length,
+      record.openProps,
     ),
   };
 }
