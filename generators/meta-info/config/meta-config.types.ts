@@ -27,7 +27,11 @@ export type ComponentScope = 'general' | 'internal';
  * Берётся из <Meta title="Категория/Компонент" /> в MDX,
  * но может быть задана явно в конфиге.
  */
-export type ComponentCategory = 'Локальные компоненты' | 'Композиции' | 'Формы';
+export type ComponentCategory =
+  | 'Локальные компоненты'
+  | 'Композиции'
+  | 'Формы'
+  | 'Графики';
 
 /**
  * Маппинг Story-компонента на реальный тип из исходников.
@@ -81,6 +85,12 @@ export interface SimpleComponentConfig {
 
   /** Автономные примеры для потребителя вместо внутреннего кода демонстрационного стенда. */
   examples?: ConsumerExampleConfig[];
+
+  /**
+   * Дополнительные примеры: файлы читаются как `examples`, но добавляются
+   * перед примерами из stories и не заменяют их (consumerExamples не выставляется).
+   */
+  extraExamples?: ConsumerExampleConfig[];
 
   /** Самодостаточное JSX-выражение для get_component, использующее публичный импорт компонента. */
   minimalUsage?: string;
@@ -158,6 +168,19 @@ export interface PageConfig {
   description?: string;
 }
 
+/**
+ * Раздел «Графики»: тексты гайдов для инструмента get_chart_guide.
+ * Попадает в выходной JSON полем верхнего уровня `charts` с текстами файлов.
+ */
+export interface ChartsConfig {
+  /** Гайд «Как выбрать график», путь относительно storiesBase */
+  selectionGuide: string;
+  /** Гайд «Сетка дашборда», путь относительно storiesBase */
+  gridGuide: string;
+  /** Слова запросов, по которым поиск подсказывает get_chart_guide (целыми токенами) */
+  searchTerms: string[];
+}
+
 /** Корневая структура meta-config.json */
 export interface MetaConfig {
   /** Папка для выходного JSON (относительно корня проекта) */
@@ -184,6 +207,9 @@ export interface MetaConfig {
 
   /** Базовый URL Storybook-инстанса (без trailing slash) */
   storybookBaseUrl?: string;
+
+  /** Гайды по выбору графика и сетке дашборда */
+  charts?: ChartsConfig;
 
   /** Standalone-страницы вне storiesBase (интро, установка/использование) */
   pages?: PageConfig[];

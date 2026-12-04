@@ -5,19 +5,41 @@
   "storiesBase": "packages/storybook/src/stories",
   "instructionsFile": "config/instructions.md",
   "storybookBaseUrl": "http://df-storybook.sh5.dev-gen1-ds.dddddd.ru",
+  "charts": {
+    "selectionGuide": "ChartCards/selection.md",
+    "gridGuide": "ChartCards/grid.md",
+    "searchTerms": [
+      "график",
+      "графики",
+      "графика",
+      "графиков",
+      "графику",
+      "графиком",
+      "диаграмма",
+      "диаграммы",
+      "диаграмму",
+      "диаграмм",
+      "визуализировать",
+      "визуализация",
+      "визуализации",
+      "визуализацию",
+      "дашборд",
+      "дашборды",
+      "дашборда",
+      "дашборде",
+      "дашбордов",
+      "chart",
+      "charts",
+      "graph",
+      "graphs",
+      "plot",
+      "dashboard",
+      "dashboards",
+      "visualization",
+      "visualize"
+    ]
+  },
   "pages": [
-    {
-      "title": "Графики/Аналитические шаблоны/Docs",
-      "mdx": "packages/storybook/src/stories/ChartCards/docs.mdx",
-      "category": "Графики/Аналитические шаблоны",
-      "description": "Выбор шаблона для динамики, факта и плана, состава целого и KPI. Настройка периода, действия, цвета акцента и состояния запроса."
-    },
-    {
-      "title": "Графики/Аналитические шаблоны/Компоновка",
-      "mdx": "packages/storybook/src/stories/ChartCards/focus-layout.mdx",
-      "category": "Графики/Аналитические шаблоны",
-      "description": "Сетка аналитических карточек в GridDND: размеры слотов, две XS в одном S, работающий селект и действие при отключённом перетаскивании."
-    },
     {
       "title": "Установка и использование",
       "mdx": "packages/storybook/src/storybook-intro/intro.mdx",
@@ -27,61 +49,12 @@
   ],
   "components": [
     {
-      "name": "AreaChart",
-      "type": "standalone",
-      "category": "Графики/Базовые",
-      "description": "Области показывают изменение значений рядов по периодам и позволяют сравнивать их вклад.",
-      "hint": "Готовые ряды с заливкой под линиями для собственной компоновки.",
-      "chooseWhen": "Нужны области для переданных числовых рядов. Для расчёта месячного отклонения или накопленного темпа используйте AreaPlanCard.",
-      "keywords": ["область", "график с заливкой", "area chart"]
-    },
-    {
-      "name": "ComposedChart",
-      "type": "standalone",
-      "category": "Графики/Базовые",
-      "description": "Совмещает ряды разных типов на общей шкале категорий.",
-      "hint": "Дневной факт и отдельный план на каждый день. Факт столбцами, план линией по датам или категориям.",
-      "chooseWhen": "Нужны линии, области и столбцы на одной оси категорий. Например, дневной факт и отдельный план на каждый день.",
-      "keywords": [
-        "комбинированный график",
-        "линии и столбцы",
-        "переменный план по дням",
-        "composed chart"
-      ]
-    },
-    {
-      "name": "LineChart",
-      "type": "standalone",
-      "category": "Графики/Базовые",
-      "description": "Линии показывают динамику одного или нескольких рядов по категориям.",
-      "hint": "Можно отобразить готовый ряд пунктиром или выбрать форму кривой для каждого ряда.",
-      "chooseWhen": "Есть готовые ряды и нужна линейная диаграмма с собственными подписями и расчётами.",
-      "keywords": ["линейный график", "динамика рядов", "line chart"]
-    },
-    {
-      "name": "PieChart",
-      "type": "standalone",
-      "category": "Графики/Базовые",
-      "description": "Секторная или кольцевая диаграмма показывает доли категорий в общем итоге.",
-      "hint": "Настраиваемая круговая или кольцевая диаграмма для собственной компоновки.",
-      "chooseWhen": "Нужна только диаграмма с секторами. Для карточки с итогом используйте DonutCard.",
-      "keywords": ["секторы", "круговая диаграмма", "круговой график", "pie chart", "кольцо"]
-    },
-    {
-      "name": "ScatterChart",
-      "type": "standalone",
-      "category": "Графики/Базовые",
-      "description": "Точки показывают связь двух числовых величин. Размер точки может передавать третью величину.",
-      "chooseWhen": "У каждого наблюдения есть два числовых значения для осей X и Y. Размер точки можно связать с третьим значением.",
-      "keywords": ["точечная диаграмма", "точечный график", "облако точек", "scatter chart"]
-    },
-    {
       "name": "AreaPlanCard",
       "hint": "Отклонение от темпа годового плана или разница факта и отдельной цели за каждый месяц.",
       "chooseWhen": "Нужна накопленная разница с равномерным темпом годового плана или разница факта и плана за отдельный календарный месяц.",
       "gotchas": [
         "Для pace нужны годовой план и факты за все месяцы с января. Пропуск делает накопленный итог неизвестным.",
-        "В gap план задаётся на календарный месяц. Для разных целей по дням используйте ComposedChart с отдельным рядом плана."
+        "В gap план задаётся на календарный месяц. Разные цели по дням карточка не поддерживает: для одной цели на каждый день используйте PeriodPlanCard."
       ],
       "minimalUsage": "<AreaPlanCard size=\"m\" variant=\"pace\" data={{ title: 'Выручка', unit: 'млн ₽', year: 2026, currentMonth: 2, annualPlan: 120, periods: [{ month: 1, actual: 8 }, { month: 2, actual: 14 }] }} />",
       "examples": [
@@ -95,13 +68,41 @@
         }
       ],
       "type": "composition",
-      "category": "Графики/Аналитические шаблоны",
+      "category": "Графики",
       "description": "Сравнение накопленного факта с темпом годового плана или разрыва с планом по месяцам",
       "keywords": [
         "области",
         "отклонение от темпа годового плана",
         "разрыв с планом по месяцам",
         "факт и план"
+      ],
+      "features": [
+        {
+          "dir": "AreaPlanCard.pace",
+          "examples": [
+            {
+              "file": "PaceFromRows.tsx.txt",
+              "title": "Факт и темп годового плана из строк таблицы"
+            },
+            {
+              "file": "Pace.tsx.txt",
+              "title": "Факт и темп годового плана"
+            }
+          ]
+        },
+        {
+          "dir": "AreaPlanCard.gap",
+          "examples": [
+            {
+              "file": "GapFromRows.tsx.txt",
+              "title": "Факт и план по месяцам из строк таблицы"
+            },
+            {
+              "file": "Gap.tsx.txt",
+              "title": "Факт и план по месяцам"
+            }
+          ]
+        }
       ]
     },
     {
@@ -117,42 +118,80 @@
           "file": "examples/finance.tsx.txt",
           "title": "Динамика финансового показателя"
         },
-        { "file": "examples/support.tsx.txt", "title": "Динамика обращений" }
+        {
+          "file": "examples/support.tsx.txt",
+          "title": "Динамика обращений"
+        }
       ],
       "features": [
         {
           "dir": "TrendCard.pair",
           "examples": [
-            { "file": "Pair.tsx.txt", "title": "Сравнение двух рядов во времени" }
+            {
+              "file": "PairFromRows.tsx.txt",
+              "title": "Два ряда из строк таблицы"
+            },
+            {
+              "file": "Pair.tsx.txt",
+              "title": "Сравнение двух рядов во времени"
+            }
           ]
         },
         {
           "dir": "TrendCard.ends",
           "examples": [
-            { "file": "Ends.tsx.txt", "title": "Общий итог и вклад каждого ряда" }
+            {
+              "file": "EndsFromRows.tsx.txt",
+              "title": "Ряды-части из строк таблицы"
+            },
+            {
+              "file": "Ends.tsx.txt",
+              "title": "Общий итог и вклад каждого ряда"
+            }
           ]
         },
         {
           "dir": "TrendCard.forecast",
           "examples": [
-            { "file": "Forecast.tsx.txt", "title": "Факт и прогноз пунктиром" }
+            {
+              "file": "ForecastFromRows.tsx.txt",
+              "title": "Факт, план и прогноз из строк таблицы"
+            },
+            {
+              "file": "Forecast.tsx.txt",
+              "title": "Факт и прогноз пунктиром"
+            }
           ]
         },
         {
           "dir": "TrendCard.scale",
           "examples": [
-            { "file": "Scale.tsx.txt", "title": "Минимум и максимум за год" }
+            {
+              "file": "ScaleFromRows.tsx.txt",
+              "title": "Минимум и максимум из строк таблицы"
+            },
+            {
+              "file": "Scale.tsx.txt",
+              "title": "Минимум и максимум за год"
+            }
           ]
         },
         {
           "dir": "TrendCard.change",
           "examples": [
-            { "file": "Change.tsx.txt", "title": "Изменение показателя к январю" }
+            {
+              "file": "ChangeFromRows.tsx.txt",
+              "title": "Изменение к январю из строк таблицы"
+            },
+            {
+              "file": "Change.tsx.txt",
+              "title": "Изменение показателя к январю"
+            }
           ]
         }
       ],
       "type": "composition",
-      "category": "Графики/Аналитические шаблоны",
+      "category": "Графики",
       "description": "Динамика показателя, сопоставление рядов, прогноз и изменение от начала года",
       "minimalUsage": "<TrendCard variant=\"pair\" data={{ title: 'Обращения', unit: 'шт.', series: [{ name: 'Чат' }, { name: 'Телефон' }], points: [{ id: 'mon', label: 'Пн', values: [12, 8] }, { id: 'tue', label: 'Вт', values: [16, 10] }] }} />",
       "keywords": [
@@ -175,11 +214,21 @@
       ],
       "minimalUsage": "<DonutCard size=\"m\" data={{ title: 'Расходы', unit: 'тыс. ₽', items: [{ id: 'rent', name: 'Аренда', value: 60 }, { id: 'other', name: 'Прочее', value: 40 }] }} />",
       "examples": [
-        { "file": "examples/Expenses.tsx.txt", "title": "Структура расходов" },
-        { "file": "examples/Support.tsx.txt", "title": "Структура обращений" }
+        {
+          "file": "examples/FromRows.tsx.txt",
+          "title": "Состав расходов из строк таблицы"
+        },
+        {
+          "file": "examples/Expenses.tsx.txt",
+          "title": "Структура расходов"
+        },
+        {
+          "file": "examples/Support.tsx.txt",
+          "title": "Структура обращений"
+        }
       ],
       "type": "composition",
-      "category": "Графики/Аналитические шаблоны",
+      "category": "Графики",
       "description": "Распределение целого по категориям в виде кольца",
       "keywords": [
         "кольцо",
@@ -200,12 +249,16 @@
       "minimalUsage": "<TreemapCard data={{ title: 'Расходы', items: [{ id: 'rent', name: 'Аренда', value: 60 }, { id: 'other', name: 'Прочее', value: 40 }] }} />",
       "examples": [
         {
+          "file": "examples/FromRows.tsx.txt",
+          "title": "Мозаика расходов из строк таблицы"
+        },
+        {
           "file": "examples/Expenses.tsx.txt",
           "title": "Структура расходов"
         }
       ],
       "type": "composition",
-      "category": "Графики/Аналитические шаблоны",
+      "category": "Графики",
       "description": "Распределение целого по категориям в виде мозаики",
       "keywords": [
         "мозаика",
@@ -221,10 +274,14 @@
       "chooseWhen": "Нужно сравнить близкие доли по длине полос и видеть точные значения и подписи рядом с категориями в размере M.",
       "gotchas": [
         "Доли рассчитываются от суммы положительных значений за один срез.",
-        "При превышении maxParts мелкие категории объединяются в «Прочее». Если нужно показать каждую категорию, выберите настраиваемый график или таблицу."
+        "При превышении maxParts мелкие категории объединяются в «Прочее». Показать больше шести категорий отдельно карточка не может: maxParts не больше 6."
       ],
       "minimalUsage": "<ShareBarsCard size=\"m\" data={{ title: 'Обращения', unit: 'шт.', items: [{ id: 'chat', name: 'Чат', value: 48 }, { id: 'phone', name: 'Телефон', value: 52 }] }} />",
       "examples": [
+        {
+          "file": "examples/FromRows.tsx.txt",
+          "title": "Доли каналов из строк таблицы"
+        },
         {
           "file": "examples/Expenses.tsx.txt",
           "title": "Сравнение статей расходов"
@@ -235,7 +292,7 @@
         }
       ],
       "type": "composition",
-      "category": "Графики/Аналитические шаблоны",
+      "category": "Графики",
       "description": "Сравнение долей категорий горизонтальными полосами",
       "keywords": [
         "полосы долей",
@@ -255,11 +312,21 @@
       ],
       "minimalUsage": "<KpiCard title=\"Заявки\" value={80} unit=\"шт.\" plan={100} />",
       "examples": [
-        { "file": "examples/finance.tsx.txt", "title": "Финансовый показатель" },
-        { "file": "examples/support.tsx.txt", "title": "Показатель поддержки" }
+        {
+          "file": "examples/FromRows.tsx.txt",
+          "title": "Показатель с историей из строк таблицы"
+        },
+        {
+          "file": "examples/finance.tsx.txt",
+          "title": "Финансовый показатель"
+        },
+        {
+          "file": "examples/support.tsx.txt",
+          "title": "Показатель поддержки"
+        }
       ],
       "type": "composition",
-      "category": "Графики/Аналитические шаблоны",
+      "category": "Графики",
       "description": "Компактный числовой показатель, его изменение, мини-график и выполнение плана",
       "keywords": [
         "KPI",
@@ -272,36 +339,30 @@
       ]
     },
     {
-      "name": "BarChart",
-      "type": "standalone",
-      "category": "Графики/Базовые",
-      "description": "Настраиваемая столбчатая диаграмма для сравнения значений по категориям",
-      "hint": "Группы столбцов, управляемый выбор категории и горизонтальный ориентир.",
-      "chooseWhen": "Нужно сравнить значения по категориям или несколько рядов столбцов в своей компоновке. Для готовой карточки с одной целью на период используйте PeriodPlanCard.",
-      "keywords": [
-        "столбчатая диаграмма",
-        "столбчатый график",
-        "гистограмма",
-        "bar chart",
-        "группы столбцов",
-        "сравнение значений по категориям"
-      ]
-    },
-    {
       "name": "PeriodPlanCard",
       "hint": "Покажите, в какие дни достигли одной цели. Факт по дням с общей целью на каждый день. Поддерживаются и другие упорядоченные периоды.",
       "chooseWhen": "Каждый столбец показывает факт за свой период, а одна горизонтальная линия задаёт одинаковую цель для всех периодов.",
       "gotchas": [
         "Каждому периоду нужен стабильный id. selectedPeriodId выбирает столбец внутри набора, headerSelect переключает набор данных.",
-        "Для разных целей по календарным месяцам используйте AreaPlanCard в режиме gap. Для разных дневных целей используйте ряд плана в ComposedChart."
+        "Для разных целей по календарным месяцам используйте AreaPlanCard в режиме gap. Разные цели по дням карточка не поддерживает."
       ],
       "minimalUsage": "<PeriodPlanCard size=\"s\" data={{ title: 'Заявки', unit: 'шт.', targetPerPeriod: 50, currentPeriodId: 'tue', periods: [{ id: 'mon', label: 'Пн', actual: 46 }, { id: 'tue', label: 'Вт', actual: 58 }] }} />",
       "examples": [
-        { "file": "examples/Sales.tsx.txt", "title": "Продажи по месяцам" },
-        { "file": "examples/Support.tsx.txt", "title": "Обращения по дням" }
+        {
+          "file": "examples/FromRows.tsx.txt",
+          "title": "Факт по дням из строк таблицы"
+        },
+        {
+          "file": "examples/Sales.tsx.txt",
+          "title": "Продажи по месяцам"
+        },
+        {
+          "file": "examples/Support.tsx.txt",
+          "title": "Обращения по дням"
+        }
       ],
       "type": "composition",
-      "category": "Графики/Аналитические шаблоны",
+      "category": "Графики",
       "description": "Карточка показателя с диаграммой, сравнением факта и плана, выбором периода и действием",
       "keywords": [
         "факт по дням",
@@ -447,7 +508,12 @@
       "type": "composition",
       "category": "Локальные компоненты",
       "description": "Сворачиваемый текст с многоточием, настраиваемым числом видимых строк и кнопкой раскрытия при переполнении.",
-      "keywords": ["сворачиваемый текст", "показать полностью", "ограничение строк", "line clamp"]
+      "keywords": [
+        "сворачиваемый текст",
+        "показать полностью",
+        "ограничение строк",
+        "line clamp"
+      ]
     },
     {
       "name": "PageTitle",
@@ -519,11 +585,17 @@
       "scope": "internal",
       "scopeNote": "Создан для конкретной команды. Специализированный grid с drag-and-drop.",
       "description": "Адаптивная сетка карточек-виджетов с drag-and-drop и изменением порядка/размера",
-      "hint": "Сетка дашборда из графиков с перетаскиванием или без него. Пример с аналитическими карточками в руководстве «Графики/Аналитические шаблоны/Компоновка».",
+      "hint": "Сетка дашборда из графиков с перетаскиванием или без него. Пример с аналитическими карточками в руководстве по сетке карточек (get_chart_guide).",
       "keywords": [
         "drag and drop grid",
         "перетаскивание карточек",
         "dashboard widgets"
+      ],
+      "extraExamples": [
+        {
+          "file": "examples/ChartDashboard.tsx.txt",
+          "title": "Дашборд карточек графиков в сетке"
+        }
       ]
     },
     {

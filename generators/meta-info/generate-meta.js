@@ -157,11 +157,19 @@ for (let idx = 0; idx < total; idx++) {
         entry.examples
       );
     }
+    // Дополнительные примеры идут перед примерами из stories и не заменяют их.
+    if (entry.extraExamples?.length) {
+      components[name].stories = [
+        ...readConsumerExamples(resolved.dir, entry.extraExamples),
+        ...(components[name].stories ?? []),
+      ];
+    }
   } catch (err) {
     clearProgress();
     console.error(`[ERROR] Ошибка при обработке ${name}:`, err.message);
     if (
       entry.examples?.length ||
+      entry.extraExamples?.length ||
       entry.features?.some((feature) => feature.examples?.length)
     ) {
       throw err;
@@ -202,6 +210,32 @@ for (const page of pagesConfig) {
   }
 }
 
+// --- Шаг 2.6: гайды по графикам ---
+// Тексты читаются как есть (без parseMdx): индексатор MCP отдаёт их агенту
+// инструментом get_chart_guide. Отсутствующий файл — ошибка, а не пропуск.
+
+function readChartsSection(chartsConfig) {
+  if (!chartsConfig) return undefined;
+  const readGuide = (key) => {
+    const relative = chartsConfig[key];
+    if (!relative) {
+      throw new Error(`charts.${key}: путь к гайду не задан`);
+    }
+    const absolute = join(storiesBase, relative);
+    if (!existsSync(absolute)) {
+      throw new Error(`charts.${key}: файл не найден: ${absolute}`);
+    }
+    return readFileSync(absolute, 'utf8').trim();
+  };
+  return {
+    selectionGuide: readGuide('selectionGuide'),
+    gridGuide: readGuide('gridGuide'),
+    searchTerms: chartsConfig.searchTerms ?? [],
+  };
+}
+
+const charts = readChartsSection(config.charts);
+
 // --- Шаг 3: запись JSON ---
 
 // Инструкция для AI-агента из отдельного файла
@@ -217,6 +251,7 @@ const output = {
   generatedAt: new Date().toISOString(),
   version: '1.0.0',
   instructions,
+  ...(charts ? { charts } : {}),
   pages,
   components,
 };
@@ -287,6 +322,7 @@ function writeSplitFiles(output, cfg) {
     generatedAt: output.generatedAt,
     version: output.version,
     instructions: output.instructions,
+    ...(output.charts ? { charts: output.charts } : {}),
     pages: output.pages,
     components: names,
   };
