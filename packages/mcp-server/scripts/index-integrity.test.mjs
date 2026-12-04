@@ -83,7 +83,10 @@ test('MCP индексирует базовые графики и карточк
         );
       }
       for (const field of ['cardGlow', 'cardRadius']) {
-        assert.ok(!props.some((prop) => prop.name === field), `${name}.${field}`);
+        assert.ok(
+          !props.some((prop) => prop.name === field),
+          `${name}.${field}`,
+        );
       }
       assert.equal(propsTypeName, `${name}InputProps`);
       const type = index.types[propsTypeName];
