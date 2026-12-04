@@ -121,33 +121,42 @@ export function parseMdx(filePath, typesMap, argTypesMapping) {
   return parts.join('').trim();
 }
 
-// Секции документации по вариантам берём из уже разобранной корневой страницы.
-export function extractMarkdownSection(markdown, heading) {
+export function findMarkdownHeadings(markdown) {
   const tokens = markdown.matchAll(
     /^ {0,3}(?:(`{3,}|~{3,})[^\n]*|(#{1,6})[ \t]+(.+))$/gm,
   );
   let fence = '';
-  let start;
-  let level;
 
-  const end = Array.from(tokens).find((token) => {
+  return Array.from(tokens).flatMap((token) => {
     const [line, marker, hashes, title] = token;
     if (marker) {
       if (!fence) fence = marker;
       else if (marker.startsWith(fence) && line.trim() === marker) fence = '';
-      return false;
+      return [];
     }
-    if (fence) return false;
+    if (fence) return [];
 
-    if (start !== undefined) return hashes.length <= level;
-    if (title.trim() === heading) {
-      start = token.index;
-      level = hashes.length;
-    }
-    return false;
+    return [
+      {
+        title: title.trim(),
+        level: hashes.length,
+        index: token.index,
+        length: line.length,
+      },
+    ];
   });
+}
 
-  return start === undefined ? '' : markdown.slice(start, end?.index).trim();
+// Секции документации по вариантам берём из уже разобранной корневой страницы.
+export function extractMarkdownSection(markdown, heading) {
+  const headings = findMarkdownHeadings(markdown);
+  const start = headings.find(({ title }) => title === heading);
+  if (!start) return '';
+  const end = headings.find(
+    ({ index, level }) => index > start.index && level <= start.level,
+  );
+
+  return markdown.slice(start.index, end?.index).trim();
 }
 
 // Данные этих двух примеров уже используются в Storybook. Подставляем JSON

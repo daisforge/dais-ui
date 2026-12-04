@@ -176,6 +176,18 @@ export interface PageConfig {
   description?: string;
 }
 
+type ChartTextRulesSource = { file: string } & (
+  | { sections: string[]; exclude?: never }
+  | { sections?: never; exclude?: string[] }
+);
+
+interface ChartTextRulesConfig {
+  notice: string;
+  variables?: Record<string, string>;
+  /** Пути к MDX относительно корня репозитория */
+  sources: ChartTextRulesSource[];
+}
+
 /**
  * Раздел «Графики»: тексты гайдов для инструмента get_chart_guide.
  * Попадает в выходной JSON полем верхнего уровня `charts` с текстами файлов.
@@ -185,6 +197,10 @@ export interface ChartsConfig {
   selectionGuide: string;
   /** Гайд «Сетка дашборда», путь относительно storiesBase */
   gridGuide: string;
+  /** Гайд «Общие настройки карточек», путь относительно storiesBase */
+  commonPropsGuide: string;
+  /** Разделы редполитики для правил оформления текста карточек */
+  textRules?: ChartTextRulesConfig;
   /** Слова запросов, по которым поиск подсказывает get_chart_guide (целыми токенами) */
   searchTerms: string[];
 }

@@ -36,6 +36,7 @@ import { execSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { toId } from '@storybook/csf';
 
+import { getStrWithReplacedNewLineSymbols } from '../helpers.js';
 import { copyTypeAsStringSync } from '../storybook/copy-types-as-string.js';
 import { resolveComponent } from './parsers/resolveComponent.js';
 import {
@@ -46,6 +47,7 @@ import {
   extractTitleFromMdx,
 } from './parsers/parseMdx.js';
 import { parseStories } from './parsers/parseStories.js';
+import { readTextRules } from './parsers/readTextRules.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -214,8 +216,8 @@ for (const page of pagesConfig) {
 }
 
 // --- Шаг 2.6: гайды по графикам ---
-// Тексты читаются как есть (без parseMdx): индексатор MCP отдаёт их агенту
-// инструментом get_chart_guide. Отсутствующий файл — ошибка, а не пропуск.
+// Индексатор MCP отдаёт эти тексты инструментом get_chart_guide.
+// Markdown читаем целиком, из MDX редполитики берём указанные разделы.
 
 function readChartsSection(chartsConfig) {
   if (!chartsConfig) return undefined;
@@ -228,11 +230,13 @@ function readChartsSection(chartsConfig) {
     if (!existsSync(absolute)) {
       throw new Error(`charts.${key}: файл не найден: ${absolute}`);
     }
-    return readFileSync(absolute, 'utf8').trim();
+    return getStrWithReplacedNewLineSymbols(readFileSync(absolute, 'utf8')).trim();
   };
   return {
     selectionGuide: readGuide('selectionGuide'),
     gridGuide: readGuide('gridGuide'),
+    commonPropsGuide: readGuide('commonPropsGuide'),
+    textRules: readTextRules(chartsConfig.textRules, ROOT),
     searchTerms: chartsConfig.searchTerms ?? [],
   };
 }

@@ -8,6 +8,29 @@
   "charts": {
     "selectionGuide": "ChartCards/selection.md",
     "gridGuide": "ChartCards/grid.md",
+    "commonPropsGuide": "ChartCards/common-props.md",
+    "textRules": {
+      "notice": "По предварительной редполитике: она ещё не прошла ревью редактора.",
+      "variables": { "Название": "FinAI" },
+      "sources": [
+        {
+          "file": "packages/docs/editorial-policy/editorial-policy-widgets.mdx",
+          "exclude": ["Статусы"]
+        },
+        {
+          "file": "packages/docs/editorial-policy/editorial-policy-typography.mdx",
+          "sections": [
+            "Числа",
+            "Даты",
+            "Сокращения",
+            "Деньги и валюты",
+            "Знаки % и №",
+            "Короткое тире (–)",
+            "Минус (−)"
+          ]
+        }
+      ]
+    },
     "searchTerms": [
       "график",
       "графики",
@@ -596,7 +619,7 @@
       "scope": "internal",
       "scopeNote": "Создан для конкретной команды. Специализированный grid с drag-and-drop.",
       "description": "Адаптивная сетка карточек-виджетов с drag-and-drop и изменением порядка/размера",
-      "hint": "Сетка дашборда из графиков с перетаскиванием или без него. Пример с аналитическими карточками в руководстве по сетке карточек (get_chart_guide).",
+      "hint": "Сетка дашборда из карточек, с перетаскиванием или без него. Готовый дашборд из карточек графиков — get_component_examples({ name: \"GridDND\", title: \"Дашборд карточек графиков в сетке\" }), правила слотов — get_chart_guide().",
       "keywords": [
         "drag and drop grid",
         "перетаскивание карточек",
