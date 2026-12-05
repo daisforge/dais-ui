@@ -170,7 +170,8 @@ export const useFilteredRows = <
             );
           }
           return col.filtering.filter.filteringType(
-            filterValue as unknown as string[],
+            // Пропущенный ключ multiple соответствует пустому выбору, как в меню колонки.
+            (filters[col.filtering.keyInFilterState] ?? []) as string[],
             rowValue.toString(),
           );
         }
