@@ -63,46 +63,30 @@ if (
 // Раздаём собранный стенд внутри контейнера; внешний доступ к сети тестам не нужен.
 // 127.0.0.1 — адрес самого контейнера, 4400 — выбранный нами порт сервера.
 // Порт не публикуется на хост: соседние контейнеры и локальный Storybook ему не мешают.
-// Сервер и test-runner используют общий адрес, поэтому порт меняется в одном месте.
-const { server, url: serverUrl } = await serveStatic({
-  root: 'dist/storybook',
-  port: 4400,
-});
-// Один worker использует фиксированные настройки Chromium; фильтр выбирает файлы stories.
-// jest.json нужен для сверки количества тестов, junit.xml — для просмотра результатов в CI.
-const args = [
-  require.resolve('@storybook/test-runner/dist/test-storybook.js'),
-  '--url',
-  serverUrl,
-  '--config-dir',
-  'packages/storybook/.storybook',
-  '--ci',
-  '--maxWorkers=1',
-  '--json',
-  '--junit',
-  '--',
-  '--outputFile',
-  path.join(artifacts, 'jest.json'),
-];
-// test-runner 0.26 запускает Jest через shell, склеивая аргументы пробелом
-// (0.18 вызывал jest.run с массивом). Экранируем фильтр, иначе `|`, скобки и
-// пробелы регулярного выражения разбирает shell.
-const shellQuote = (value) => `'${value.replaceAll("'", `'\\''`)}'`;
-if (process.env.SCREENSHOT_FILTER)
-  args.push('--testPathPatterns', shellQuote(process.env.SCREENSHOT_FILTER));
-const child = spawn(process.execPath, args, {
-  stdio: 'inherit',
-  env: {
-    ...process.env,
-    CI: 'true',
-    // Jest 30 с ES-модулями (--experimental-vm-modules) к концу полного прогона
-    // превышает лимит кучи по умолчанию (~2 ГБ); лимит как у сборки в Dockerfile
-    NODE_OPTIONS: process.env.NODE_OPTIONS || '--max_old_space_size=4096',
-    JEST_JUNIT_OUTPUT_DIR: artifacts,
-    JEST_JUNIT_OUTPUT_NAME: 'junit.xml',
+// Порт передаётся конфигу Playwright, поэтому меняется в одном месте.
+const port = 4400;
+const { server } = await serveStatic({ root: 'dist/storybook', port });
+// Playwright Test с конфигом скриншотов: stories берутся из index.json собранного стенда,
+// фильтр (SCREENSHOT_FILTER) — регулярное выражение пути story-файла.
+// playwright.json нужен для сверки количества тестов, junit.xml — для просмотра в CI.
+const cli = path.join(
+  path.dirname(require.resolve('playwright/package.json')),
+  'cli.js',
+);
+const child = spawn(
+  process.execPath,
+  [
+    cli,
+    'test',
+    '--config',
+    'packages/storybook/test/screenshots/playwright.config.ts',
+  ],
+  {
+    stdio: 'inherit',
+    env: { ...process.env, CI: 'true', SCREENSHOT_PORT: String(port) },
   },
-});
-// Передаём остановку контейнера дочернему процессу, чтобы завершить и test-runner.
+);
+// Передаём остановку контейнера дочернему процессу, чтобы завершить и Playwright.
 for (const signal of ['SIGINT', 'SIGTERM'])
   process.on(signal, () => child.kill(signal));
 const status = await new Promise((resolve) => {
@@ -113,8 +97,8 @@ const status = await new Promise((resolve) => {
   child.on('exit', (code) => resolve(code ?? 1));
 });
 server.close();
-// Объединяем результаты Jest и захвата PNG в машинный и HTML-отчёты.
-// Записи stories создают test-runner.ts и environment.cjs, включая skip и ранние ошибки.
+// Объединяем результаты Playwright и захвата PNG в машинный и HTML-отчёты.
+// Записи stories создаёт stories.spec.ts, включая skip и ошибки render и play.
 const records = fs.existsSync(path.join(artifacts, 'stories'))
   ? fs
       .readdirSync(path.join(artifacts, 'stories'))
@@ -123,14 +107,20 @@ const records = fs.existsSync(path.join(artifacts, 'stories'))
         JSON.parse(fs.readFileSync(path.join(artifacts, 'stories', n), 'utf8')),
       )
   : [];
-const jest = fs.existsSync(path.join(artifacts, 'jest.json'))
-  ? JSON.parse(fs.readFileSync(path.join(artifacts, 'jest.json'), 'utf8'))
+const report = fs.existsSync(path.join(artifacts, 'playwright.json'))
+  ? JSON.parse(fs.readFileSync(path.join(artifacts, 'playwright.json'), 'utf8'))
   : {};
+// skipped у Playwright — тесты, которые не запускались; screenshot.skip — это passed.
+const stats = report.stats ?? {};
 const summary = {
   mode,
-  tests: jest.numTotalTests ?? 0,
-  passed: jest.numPassedTests ?? 0,
-  failed: jest.numFailedTests ?? 0,
+  tests:
+    (stats.expected ?? 0) +
+    (stats.unexpected ?? 0) +
+    (stats.flaky ?? 0) +
+    (stats.skipped ?? 0),
+  passed: stats.expected ?? 0,
+  failed: (stats.unexpected ?? 0) + (stats.flaky ?? 0),
   screenshots: records.filter((r) => r.status !== 'skipped').length,
   skipped: records.filter((r) => r.status === 'skipped'),
   records,
@@ -140,7 +130,7 @@ fs.writeFileSync(
   JSON.stringify(summary, null, 2),
 );
 writeHtmlReport(artifacts, summary);
-// Нулевой код Jest недостаточен: каждая выполненная story должна попасть в отчёт.
+// Нулевой код Playwright недостаточен: каждая выполненная story должна попасть в отчёт.
 // Пустой или неполный запуск не разрешает заменять эталоны.
 if (
   status === 0 &&

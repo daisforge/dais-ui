@@ -41,8 +41,8 @@ function isSyntaxValid(code: string, filePath: string): boolean {
 // В остальных случаях стори НУЖНЫ и включаются:
 //   - локальный dev-сервер (`storybook`);
 //   - превью PR (pr-preview-storybook.yml);
-//   - прогон скриншот-тестов (test-runner читает этот конфиг под jest — там
-//     NODE_ENV=test, НЕ production), иначе он их не находит (0 matches).
+//   - сборка для скриншот-тестов (STORYBOOK_SCREENSHOT_TEST=1, флаг ниже):
+//     раннер берёт stories из её index.json.
 // Постоянный флаг отдельной тестовой сборки: локальные ресурсы и визуальные stories.
 // В обычной сборке Storybook и в приложениях-потребителях он не включается.
 const isScreenshotBuild = process.env.STORYBOOK_SCREENSHOT_TEST === '1';
