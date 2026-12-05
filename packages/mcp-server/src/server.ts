@@ -78,10 +78,26 @@ function main(): void {
   const pkg = JSON.parse(
     fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
   ) as { name: string; version: string };
-  const server = new McpServer({ name: pkg.name, version: pkg.version });
   const [firstChartCard, ...otherChartCards] = index.charts
     ? listChartCards(index).map((card) => card.name)
     : [];
+  // Клиент сам показывает instructions агенту при подключении (в Claude Code —
+  // в системном промпте), поэтому задача без слова «график» тоже ведёт к
+  // руководству: агенту не нужно заранее знать про get_chart_guide.
+  const instructions = [
+    '@daisforge/ui — React-компоненты дизайн-системы. С чего начать:',
+    ...(firstChartCard
+      ? [
+          '- Экран с показателями — выполнение цели или плана, сравнение с прошлым периодом или базой, доли, динамика, одно число (KPI) — get_chart_guide({}). Там выбор готовой карточки по данным, сетка дашборда и пример. Не собирайте такие карточки вручную.',
+        ]
+      : []),
+    '- Остальной интерфейс — search_components по задаче пользователя, затем get_component и get_component_props.',
+    '- Установка и подключение — get_installation_guide().',
+  ].join('\n');
+  const server = new McpServer(
+    { name: pkg.name, version: pkg.version },
+    { instructions },
+  );
   const chartHint = firstChartCard
     ? ' Для визуализации данных начните с get_chart_guide.'
     : '';

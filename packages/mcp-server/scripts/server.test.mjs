@@ -120,6 +120,12 @@ test('сервер регистрирует руководство с переч
   }
 });
 
+test('инструкции сервера ведут к руководству по графикам и к поиску', () => {
+  const instructions = client.getInstructions();
+  assert.ok(instructions?.includes('get_chart_guide({})'));
+  assert.ok(instructions.includes('search_components'));
+});
+
 test('сервер с индексом без графиков сохраняет прежний набор инструментов', async () => {
   const probe = new URL('../.probe/', import.meta.url);
   fs.mkdirSync(probe, { recursive: true });
@@ -180,6 +186,8 @@ test('сервер с индексом без графиков сохраняе�
     for (const { description } of legacyTools) {
       assert.doesNotMatch(description, /get_chart_guide/);
     }
+    assert.doesNotMatch(legacyClient.getInstructions(), /get_chart_guide/);
+    assert.match(legacyClient.getInstructions(), /search_components/);
     const button = await callJson(
       'get_component',
       { name: 'Button' },
