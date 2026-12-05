@@ -66,24 +66,22 @@ export const LeftPanelBlock = () => {
           <Widget.Header
             title="Title"
             $css={{ overflow: 'hidden', padding: 0 }}
+            // Группа переключателей
             bottomBlock={
-              <>
-                {/* Группа переключателей */}
-                <SegmentProvider defaultSelected={['item_0']}>
-                  <SegmentGroup hasBackground size="xs" stretch>
-                    {items.map((_, i) => (
-                      <SegmentItem
-                        view="secondary"
-                        // eslint-disable-next-line @eslint-react/no-array-index-key
-                        key={`item:${i}`}
-                        value={`item_${i}`}
-                        label={`Label ${i + 1}`}
-                        size="s"
-                      />
-                    ))}
-                  </SegmentGroup>
-                </SegmentProvider>
-              </>
+              <SegmentProvider defaultSelected={['item_0']}>
+                <SegmentGroup hasBackground size="xs" stretch>
+                  {items.map((_, i) => (
+                    <SegmentItem
+                      view="secondary"
+                      // eslint-disable-next-line @eslint-react/no-array-index-key
+                      key={`item:${i}`}
+                      value={`item_${i}`}
+                      label={`Label ${i + 1}`}
+                      size="s"
+                    />
+                  ))}
+                </SegmentGroup>
+              </SegmentProvider>
             }
           />
           {/* Основной список */}
