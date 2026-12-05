@@ -38,7 +38,7 @@ export const useMassActionsSidebar = ({
   useEffect(() => {
     // Если сайдбар не настроен, ничего не делаем
     if (!sidebarConfig) {
-      return;
+      return undefined;
     }
 
     const prevSidebarOpen = prevSidebarOpenRef.current;
@@ -51,8 +51,12 @@ export const useMassActionsSidebar = ({
     if (!sidebarStateChanged) {
       // Если состояние не изменилось, просто пересчитываем позицию
       calculatePosition();
-      return;
+      return undefined;
     }
+
+    // Уточнение позиции после анимации; снимается при следующем запуске
+    // эффекта и при размонтировании
+    let refineTimer: ReturnType<typeof setTimeout> | undefined;
 
     if (isSidebarOpen) {
       // Сайдбар открылся
@@ -72,7 +76,7 @@ export const useMassActionsSidebar = ({
         setIsCollapsed(true);
 
         // После завершения анимации уточняем позицию (на случай погрешностей)
-        setTimeout(() => {
+        refineTimer = setTimeout(() => {
           calculatePosition();
         }, ANIMATION_COMPLETE_DELAY);
       } else {
@@ -97,7 +101,7 @@ export const useMassActionsSidebar = ({
         setIsCollapsed(false);
 
         // После завершения анимации уточняем позицию
-        setTimeout(() => {
+        refineTimer = setTimeout(() => {
           calculatePosition();
         }, ANIMATION_COMPLETE_DELAY);
       } else {
@@ -106,6 +110,8 @@ export const useMassActionsSidebar = ({
         calculatePosition();
       }
     }
+
+    return () => clearTimeout(refineTimer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isSidebarOpen, sidebarWidth, getContainerWidth]);
 
