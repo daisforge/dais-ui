@@ -47,14 +47,17 @@ export function Tone({
   value,
   better,
   target,
+  valueDigits,
   children,
 }: {
   value: number;
   better: TrendBetter;
   target?: boolean;
+  /** Точность показанного отклонения от плана, см. getTrendTone. */
+  valueDigits?: number;
   children: ReactNode;
 }) {
-  const tone = getTrendTone(value, better, target);
+  const tone = getTrendTone(value, better, target, valueDigits);
   return (
     <ToneText data-tone={tone} $positive={tone && tone === 'positive'}>
       {children}

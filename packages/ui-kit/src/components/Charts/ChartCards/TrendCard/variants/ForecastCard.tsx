@@ -99,14 +99,14 @@ export function ForecastCard({
     delta === null || selectedPlan === 0 ? (
       statusText
     ) : (
-      <Tone value={delta} better={better} target>
+      <Tone value={delta} better={better} target valueDigits={valueDigits}>
         {statusText}
       </Tone>
     );
   const deltaUnit = differenceUnit(data.unit);
   const absolute =
     delta === null ? undefined : (
-      <Tone value={delta} better={better} target>
+      <Tone value={delta} better={better} target valueDigits={valueDigits}>
         {withUnitText(formatSigned(delta, valueDigits), deltaUnit)} к{NB}плану
       </Tone>
     );
@@ -129,7 +129,7 @@ export function ForecastCard({
           series={series}
           valueDigits={valueDigits}
           height={lineCardChartHeight[size]}
-          selectedColor={getTrendColor(delta, better, true)}
+          selectedColor={getTrendColor(delta, better, true, valueDigits)}
           currentIndex={now}
           selectedIndex={sel}
           selectionText={[
@@ -179,7 +179,12 @@ export function ForecastCard({
               {yearEndDelta !== null && (
                 <>
                   {', '}
-                  <Tone value={yearEndDelta} better={better} target>
+                  <Tone
+                    value={yearEndDelta}
+                    better={better}
+                    target
+                    valueDigits={valueDigits}
+                  >
                     {withUnitText(
                       formatSigned(yearEndDelta, valueDigits),
                       differenceUnit(percentUnit),

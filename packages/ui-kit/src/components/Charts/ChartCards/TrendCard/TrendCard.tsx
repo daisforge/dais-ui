@@ -89,7 +89,12 @@ export const TrendCard: NamedExoticComponent<
             current?.fact ?? null,
             current?.plan ?? null,
           );
-          comparisonColor = getTrendColor(delta, props.better, true);
+          comparisonColor = getTrendColor(
+            delta,
+            props.better,
+            true,
+            props.valueDigits,
+          );
           content = <ForecastCard {...props} rows={forecastRows} />;
           break;
         }

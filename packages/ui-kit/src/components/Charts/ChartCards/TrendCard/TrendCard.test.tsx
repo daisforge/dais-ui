@@ -165,6 +165,39 @@ describe('TrendCard', () => {
     }
   });
 
+  it('в прогнозе не оценивает цветом отклонение от плана, которое после округления равно нулю', () => {
+    const nearPlan: TrendForecastData = {
+      ...forecast,
+      periods: [{ month: 8, actual: 89.7, plan: 90 }],
+    };
+    const { rerender } = render(
+      <TrendCard
+        variant="forecast"
+        size="m"
+        data={nearPlan}
+        better="up"
+        valueDigits={0}
+        accent="orchid"
+      />,
+    );
+    expect(getAccent()).toBe(dataOrchid.replace(/\s/g, ''));
+    expect(screen.getByText('100% плана').dataset['tone']).toBeUndefined();
+
+    // С двумя знаками то же отклонение видно, и оно оценивается.
+    rerender(
+      <TrendCard
+        variant="forecast"
+        size="m"
+        data={nearPlan}
+        better="up"
+        valueDigits={2}
+        accent="orchid"
+      />,
+    );
+    expect(getAccent()).toBe(dataRed.replace(/\s/g, ''));
+    expect(screen.getByText('100% плана').dataset['tone']).toBe('negative');
+  });
+
   it('в паре оценивает рост по better, сохраняя цвет семейства для кнопки', () => {
     const { rerender } = render(
       <TrendCard variant="pair" size="l" data={pair} accent="orchid" />,
