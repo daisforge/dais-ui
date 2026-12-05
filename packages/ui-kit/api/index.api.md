@@ -2736,12 +2736,6 @@ export type BadgeCompProps = ComponentProps<typeof Badge>;
 
 export { BadgeProps }
 
-// @public
-export interface BarChartTooltipOptions {
-    animated?: boolean;
-    showDelay?: number;
-}
-
 // @public (undocumented)
 type BaseAutocompliteSearchProps = {
     size?: 'xs' | 's';
@@ -11668,7 +11662,7 @@ export interface PeriodPlanCardProps extends ChartCardBaseProps<PeriodPlanCardSi
     onSelectedPeriodChange?: (id: string) => void;
     selectedPeriodId?: string;
     size?: PeriodPlanCardSize;
-    tooltip?: false | BarChartTooltipOptions;
+    tooltip?: false | PeriodPlanCardTooltipOptions;
 }
 
 // @public (undocumented)
@@ -11676,6 +11670,12 @@ export type PeriodPlanCardSize = (typeof periodPlanCardSizes)[number];
 
 // @public (undocumented)
 export const periodPlanCardSizes: readonly ["s", "m", "l"];
+
+// @public
+export interface PeriodPlanCardTooltipOptions {
+    animated?: boolean;
+    showDelay?: number;
+}
 
 // @public (undocumented)
 export interface PeriodPlanData {

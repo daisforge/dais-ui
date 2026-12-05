@@ -1,9 +1,26 @@
-import type { BarChartTooltipOptions } from '@ui-kit/components/Charts/BaseCharts/BarChart';
 import type { ChartCardBaseProps } from '@ui-kit/components/Charts/model/cardBaseProps';
 import type { ChartCardPropsWithLoadState } from '@ui-kit/components/Charts/model/cardLoadState';
 
-// Тип входит в публичный PeriodPlanCardProps, а сам BarChart наружу не отдаётся.
-export type { BarChartTooltipOptions };
+/**
+ * Настройки подсказки над столбцами.
+ *
+ * Свой тип, а не реэкспорт BarChartTooltipOptions: BarChart наружу не
+ * отдаётся, и имя внутреннего графика не должно попадать в публичное API.
+ * Карточка передаёт настройки в BarChart как есть, поэтому расхождение полей
+ * поймает проверка типов.
+ */
+export interface PeriodPlanCardTooltipOptions {
+  /**
+   * Задержка визуальной подсказки при наведении или при переходе с клавиатуры, в миллисекундах.
+   * @default 300
+   */
+  showDelay?: number;
+  /**
+   * Плавное появление визуальной подсказки с учётом системной настройки уменьшения движения.
+   * @default true
+   */
+  animated?: boolean;
+}
 
 export interface PeriodPlanPeriod {
   /** Уникальный идентификатор периода. */
@@ -54,7 +71,7 @@ export interface PeriodPlanCardProps
   /** Настройки столбцов графика. */
   appearance?: Partial<PeriodPlanCardAppearance>;
   /** Настройки подсказки над столбцами. false скрывает её. По умолчанию задержка 300 мс и плавное появление. */
-  tooltip?: false | BarChartTooltipOptions;
+  tooltip?: false | PeriodPlanCardTooltipOptions;
   /** Управляемый выбор периода по идентификатору. */
   selectedPeriodId?: string;
   /** Вызывается при выборе периода на графике и при возврате к текущему. */

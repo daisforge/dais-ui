@@ -1,12 +1,12 @@
 export { PeriodPlanCard } from './PeriodPlanCard';
 export {
-  type BarChartTooltipOptions,
   initialPeriodPlanCardAppearance,
   type PeriodPlanCardAppearance,
   type PeriodPlanCardInputProps,
   type PeriodPlanCardProps,
   type PeriodPlanCardSize,
   periodPlanCardSizes,
+  type PeriodPlanCardTooltipOptions,
   type PeriodPlanData,
   type PeriodPlanPeriod,
 } from './types';

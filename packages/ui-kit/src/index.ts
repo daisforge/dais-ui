@@ -40,7 +40,6 @@ export {
 } from './components/Charts/ChartCards/DonutCard';
 export * from './components/Charts/ChartCards/KpiCard';
 export {
-  type BarChartTooltipOptions,
   initialPeriodPlanCardAppearance,
   PeriodPlanCard,
   type PeriodPlanCardAppearance,
@@ -48,6 +47,7 @@ export {
   type PeriodPlanCardProps,
   type PeriodPlanCardSize,
   periodPlanCardSizes,
+  type PeriodPlanCardTooltipOptions,
   type PeriodPlanData,
   type PeriodPlanPeriod,
 } from './components/Charts/ChartCards/PeriodPlanCard';
