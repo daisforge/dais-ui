@@ -45,17 +45,17 @@
 
 ### Инструменты и технологии
 
-| Категория        | Технология                                         |
-| ---------------- | -------------------------------------------------- |
-| **Моно-репо**    | Lerna + Nx (v24)                                   |
-| **Сборка**       | Vite (v8, Rolldown) с плагинами                    |
-| **Язык**         | TypeScript 5.9                                     |
-| **React**        | 18.3.1                                             |
-| **Стили**        | styled-components 5.3.11                           |
-| **UI-фреймворк** | @salutejs/sdds-finai (Plasma Design System)        |
-| **Тестирование** | Vitest + @storybook/test-runner (screenshot tests) |
-| **Линтинг**      | ESLint 10 + Prettier 3 + Husky                     |
-| **State 管理**   | SWR, react-hook-form, Zod                          |
+| Категория        | Технология                                  |
+| ---------------- | ------------------------------------------- |
+| **Моно-репо**    | Lerna + Nx (v24)                            |
+| **Сборка**       | Vite (v8, Rolldown) с плагинами             |
+| **Язык**         | TypeScript 5.9                              |
+| **React**        | 18.3.1                                      |
+| **Стили**        | styled-components 5.3.11                    |
+| **UI-фреймворк** | @salutejs/sdds-finai (Plasma Design System) |
+| **Тестирование** | Vitest + Playwright Test (screenshot tests) |
+| **Линтинг**      | ESLint 10 + Prettier 3 + Husky              |
+| **State 管理**   | SWR, react-hook-form, Zod                   |
 
 ---
 
@@ -208,11 +208,11 @@ export const getTokenValue = (token: string, fallback?: string) => {
 
 ### Виды тестов
 
-| Тип         | Движок                              | Покрытие                               |
-| ----------- | ----------------------------------- | -------------------------------------- |
-| Юнит-тесты  | Vitest                              | Небольшое (5 файлов на момент анализа) |
-| Скриншотные | @storybook/test-runner + pixelmatch | Storybook stories                      |
-| Type-check  | TypeScript                          | Всё при сборке                         |
+| Тип         | Движок                       | Покрытие                               |
+| ----------- | ---------------------------- | -------------------------------------- |
+| Юнит-тесты  | Vitest                       | Небольшое (5 файлов на момент анализа) |
+| Скриншотные | Playwright Test + pixelmatch | Storybook stories                      |
+| Type-check  | TypeScript                   | Всё при сборке                         |
 
 ### Конфигурация Vitest
 

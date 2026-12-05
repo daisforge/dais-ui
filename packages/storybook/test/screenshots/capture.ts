@@ -12,10 +12,16 @@ export interface ScreenshotParameters {
   capture?: 'root' | 'page';
   /** Ожидаемые ошибки ресурсов в примерах запасного состояния: подстроки URL. */
   allowedResourceErrors?: string[];
+  /**
+   * Снимать на новой странице: story меняет состояние, которое переживает
+   * переключение stories (модули, глобальные обработчики). Следующая story тоже
+   * начнёт с новой страницы. Причина — в комментарии рядом с параметром.
+   */
+  freshPage?: boolean;
 }
 
-// test-runner 0.18 может повторить посещение при потере контекста исполнения.
-// Повтор явно завершаем ошибкой, чтобы внутренний retry не скрывал нестабильность.
+// Повторное посещение story (дубль id или повтор после сбоя) завершаем ошибкой,
+// чтобы повтор не скрывал нестабильность.
 export function beginVisit(artifacts: string, id: string) {
   const folder = path.join(artifacts, 'stories');
   const file = path.join(folder, `${id}.json`);
@@ -58,7 +64,7 @@ async function stableCapture(
       frame = await capture(remainingMs(), remainingMs);
     } catch (error) {
       options.onUnstable?.(frames);
-      // Ошибка Playwright может прийти из другого VM-контекста Jest, где другой Error.
+      // Тайм-аут узнаём по имени: его бросают и Playwright, и remainingMs выше.
       if (
         error &&
         typeof error === 'object' &&
