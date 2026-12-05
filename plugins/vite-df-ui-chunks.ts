@@ -1,5 +1,38 @@
 import { Plugin } from 'vite';
 
+import {
+  checkChunkPurity,
+  checkRestrictedImports,
+  RestrictedImport,
+} from './vite-df-ui-chunks.checks';
+
+const chartGroups = {
+  BaseCharts: [
+    'AreaChart',
+    'BarChart',
+    'ComposedChart',
+    'LineChart',
+    'PieChart',
+    'ScatterChart',
+  ],
+  ChartCards: [
+    'AreaPlanCard',
+    'DonutCard',
+    'KpiCard',
+    'PeriodPlanCard',
+    'ShareBarsCard',
+    'TreemapCard',
+    'TrendCard',
+  ],
+} as const;
+
+const chartComponents = Object.entries(chartGroups).flatMap(([group, names]) =>
+  names.map((name) => ({
+    name,
+    sourceDir: `components/Charts/${group}/${name}/`,
+  })),
+);
+
 /**
  * modulePaths - должен заканчиваться на / чтобы исключить случайный перехват чужих чанков
  * @example modulePaths='packages/ui-kit/src/components/Table' во время
@@ -15,6 +48,21 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
     modulePaths: ['packages/ui-kit/src/mixins/'],
   },
   // components chunks
+  // Общие контролы в отдельных чанках позволяют TableCanvas обходиться без
+  // CSS старой таблицы. Это работает для ESM с tree shaking и отдельной точки
+  // входа TableCanvas в CJS. Корневой index.cjs загружает также старую Table.
+  {
+    chunkName: 'Combobox',
+    modulePaths: ['packages/ui-kit/src/components/Combobox/'],
+  },
+  {
+    chunkName: 'Select',
+    modulePaths: ['packages/ui-kit/src/components/Select/'],
+  },
+  {
+    chunkName: 'Switch',
+    modulePaths: ['packages/ui-kit/src/components/Switch/'],
+  },
   {
     chunkName: 'Table',
     modulePaths: ['packages/ui-kit/src/components/Table/'],
@@ -32,6 +80,15 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
     // оба брали константы отсюда, а не друг у друга (иначе меж-чанковый цикл).
     chunkName: 'TableCanvasSharedConstants',
     modulePaths: ['packages/ui-kit/src/components/TableCanvasSharedConstants/'],
+  },
+  {
+    // Сгенерированные цвета состояний таблицы берёт и старая Table. Без
+    // отдельного чанка Table загружала весь TableGlide вместе с его CSS.
+    // Стоит ДО TableGlide: чанк выбирается по первому совпадению пути
+    chunkName: 'TableStateColors',
+    modulePaths: [
+      'packages/ui-kit/src/components/TableGlide/theming/table-colors.generated.ts',
+    ],
   },
   {
     chunkName: 'TableGlide',
@@ -64,6 +121,10 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
   {
     chunkName: 'DatePicker',
     modulePaths: ['packages/ui-kit/src/components/DatePicker/'],
+  },
+  {
+    chunkName: 'TimePicker',
+    modulePaths: ['packages/ui-kit/src/components/TimePicker/'],
   },
   {
     chunkName: 'ModalDF',
@@ -117,6 +178,61 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
     chunkName: 'AnalyticalWidget',
     modulePaths: ['packages/ui-kit/src/components/AnalyticalWidget/'],
   },
+  ...chartComponents.map(({ name, sourceDir }) => ({
+    chunkName: name,
+    modulePaths: [`packages/ui-kit/src/${sourceDir}`],
+  })),
+  {
+    chunkName: 'baseChart',
+    modulePaths: ['packages/ui-kit/src/components/Charts/shared/ChartFrame/'],
+  },
+  {
+    chunkName: 'cartesianChart',
+    modulePaths: [
+      'packages/ui-kit/src/components/Charts/model/cartesian/',
+      'packages/ui-kit/src/components/Charts/shared/CartesianPlot/',
+    ],
+  },
+  {
+    chunkName: 'chartColors',
+    modulePaths: ['packages/ui-kit/src/components/Charts/constants/'],
+  },
+  {
+    chunkName: 'chartCardState',
+    modulePaths: [
+      'packages/ui-kit/src/components/Charts/shared/ChartCardState/',
+      'packages/ui-kit/src/components/Charts/model/isChartCardPending.ts',
+    ],
+  },
+  {
+    chunkName: 'chartUtils',
+    modulePaths: [
+      'packages/ui-kit/src/components/Charts/utils/',
+      'packages/ui-kit/src/components/Charts/model/getPlanComparisonTone.ts',
+    ],
+  },
+  {
+    chunkName: 'chartPresentation',
+    modulePaths: [
+      'packages/ui-kit/src/components/Charts/shared/styles/',
+      'packages/ui-kit/src/components/Charts/shared/PointGlow/',
+      'packages/ui-kit/src/components/Charts/shared/useTemplateColors.ts',
+      'packages/ui-kit/src/components/Charts/shared/ChartCardArrow.tsx',
+    ],
+  },
+  {
+    chunkName: 'compositionChart',
+    modulePaths: [
+      'packages/ui-kit/src/components/Charts/model/composition/',
+      'packages/ui-kit/src/components/Charts/shared/CompositionCard/',
+    ],
+  },
+  {
+    chunkName: 'chartPeriodSelect',
+    modulePaths: [
+      'packages/ui-kit/src/components/Charts/shared/ChartPeriodSelect/',
+    ],
+  },
   {
     chunkName: 'Autocomplete',
     modulePaths: ['packages/ui-kit/src/components/Autocomplete/'],
@@ -132,6 +248,10 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
   {
     chunkName: 'TextField',
     modulePaths: ['packages/ui-kit/src/components/TextField/'],
+  },
+  {
+    chunkName: 'Mask',
+    modulePaths: ['packages/ui-kit/src/components/Mask/'],
   },
   {
     chunkName: 'NumberFormat',
@@ -177,6 +297,20 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
   {
     chunkName: 'PageLoader',
     modulePaths: ['packages/ui-kit/src/components/PageLoader/'],
+  },
+  {
+    chunkName: 'TypographyWithCollapse',
+    modulePaths: ['packages/ui-kit/src/components/TypographyWithCollapse/'],
+  },
+  // Typography и Tooltip используются почти везде. Без своих чанков Rollup
+  // клал их в AiAgentPopup, и любой импорт Typography загружал AiAgentPopup
+  {
+    chunkName: 'Typography',
+    modulePaths: ['packages/ui-kit/src/components/Typography/'],
+  },
+  {
+    chunkName: 'Tooltip',
+    modulePaths: ['packages/ui-kit/src/components/Tooltip/'],
   },
   {
     chunkName: 'PageTitle',
@@ -236,6 +370,10 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
     modulePaths: ['packages/ui-kit/src/formComponents/utils/'],
   },
   {
+    chunkName: 'FormSegments',
+    modulePaths: ['packages/ui-kit/src/formComponents/FormSegments/'],
+  },
+  {
     chunkName: 'MassActions',
     modulePaths: ['packages/ui-kit/src/components/MassActions/'],
   },
@@ -275,6 +413,11 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
     modulePaths: ['packages/ui-kit/src/shared/ui/Search/'],
   },
   {
+    // Используют Table и standalone MassActions
+    chunkName: 'sharedUiAnimatedCounter',
+    modulePaths: ['packages/ui-kit/src/shared/ui/AnimatedCounter/'],
+  },
+  {
     chunkName: 'sharedUtilsInputs',
     modulePaths: ['packages/ui-kit/src/shared/utils/inputs/'],
   },
@@ -285,6 +428,11 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
   {
     chunkName: 'sharedUtilsCopy',
     modulePaths: ['packages/ui-kit/src/shared/utils/copy/'],
+  },
+  {
+    // Используют TableCanvas и TableGlide. Без своего чанка лежал в TableGlide
+    chunkName: 'sharedUtilsSearch',
+    modulePaths: ['packages/ui-kit/src/shared/utils/search/'],
   },
   {
     // Общая сборка resizable-конфига атомарного Popup: используют PopupDF
@@ -319,6 +467,57 @@ export const ALL_MANUAL_UIKIT_CHUNKS = [
   ...MANUAL_UIKIT_COMP_CHUNKS,
   ...VENDOR_CHUNK,
 ] as const;
+
+const LEGACY_TABLE_ENTRIES = ['components/Table/', 'components/TableContract/'];
+const GLIDE_TABLE_ENTRIES = [
+  'components/TableGlide/',
+  'components/TableCanvas/',
+];
+const GRID_DND_ENTRIES = ['components/GridDND/'];
+
+/**
+ * Тяжёлые чанки и CSS из node_modules: какие точки входа могут их загружать.
+ * Остальные точки входа получат ошибку сборки с путём, по которому загрузка
+ * произошла. Корневая точка входа index разрешена всегда.
+ */
+export const RESTRICTED_IMPORTS: readonly RestrictedImport[] = [
+  {
+    target: 'recharts',
+    allowedEntries: chartComponents.map(({ sourceDir }) => sourceDir),
+    reason: 'движок визуализации графиков и аналитических карточек',
+  },
+  {
+    target: 'Table',
+    allowedEntries: LEGACY_TABLE_ENTRIES,
+    reason: 'старая таблица на react-data-grid',
+  },
+  {
+    target: 'react-data-grid/lib/styles.css',
+    allowedEntries: LEGACY_TABLE_ENTRIES,
+    reason:
+      'CSS старой таблицы, при повторной загрузке дублируется на странице',
+  },
+  {
+    target: 'TableGlide',
+    allowedEntries: GLIDE_TABLE_ENTRIES,
+    reason: 'таблица на glide-data-grid',
+  },
+  {
+    target: '@daisforge/glide-data-grid/dist/index.css',
+    allowedEntries: GLIDE_TABLE_ENTRIES,
+    reason: 'CSS glide-data-grid',
+  },
+  {
+    target: 'GridDND',
+    allowedEntries: GRID_DND_ENTRIES,
+    reason: 'сетка с drag-and-drop',
+  },
+  {
+    target: 'react-grid-layout/css/styles.css',
+    allowedEntries: GRID_DND_ENTRIES,
+    reason: 'CSS react-grid-layout',
+  },
+];
 
 const calledChunks = new Set();
 // const notCalledChunks = () =>
@@ -362,6 +561,26 @@ const manualChunks = (id: string) => {
 export function viteDFUIChunks(): Plugin {
   return {
     name: 'vite-df-ui-chunks',
+    generateBundle({ format }, bundle) {
+      const errors = [
+        ...checkChunkPurity({
+          bundle,
+          manualChunks: MANUAL_UIKIT_COMP_CHUNKS,
+          getModuleInfo: (id) => this.getModuleInfo(id),
+        }),
+        ...checkRestrictedImports(
+          { bundle, manualChunks: MANUAL_UIKIT_COMP_CHUNKS },
+          RESTRICTED_IMPORTS,
+        ),
+      ];
+      if (errors.length) {
+        this.error(
+          `Граф чанков (${format}) нарушает правила изоляции:\n- ${errors.join(
+            '\n- ',
+          )}`,
+        );
+      }
+    },
     config(_config) {
       return {
         build: {

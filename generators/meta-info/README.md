@@ -10,6 +10,7 @@
 npm run meta          # один общий файл (режим по умолчанию)
 npm run meta:split    # по файлу на компонент
 npm run meta:both     # и то, и другое сразу
+npm run meta:test     # тесты парсеров (node --test), без генерации
 ```
 
 Либо напрямую через node с флагом:
@@ -55,6 +56,7 @@ generators/meta-info/
     ├── resolveComponent.js           ← поиск файлов компонента на диске
     ├── parseMdx.js                   ← MDX → чистый Markdown
     ├── parseStories.js               ← .stories.tsx → массив примеров с кодом
+    ├── parseStories.test.mjs         ← тесты резолва getFuncAsString/getTypeAsString
     └── extractRender.js              ← низкоуровневый парсер текста (скобки, render, args)
 ```
 
@@ -196,8 +198,9 @@ generate-storybook-func-as-string-json.js   →  functions.string.json
 | `features[]`          | Подпапки-фичи, каждая обрабатывается как мини-компонент со своими docs/api/stories      |
 | `exclude[]`           | Подпапки, которые нужно пропустить                                                      |
 | `hint`                | Подсказка AI-агенту для разрешения неоднозначностей (TableCanvas vs Table vs TableTabs) |
-| `category`            | Категория: "Локальные компоненты", "Композиции", "Формы"                                |
+| `category`            | Категория: "Локальные компоненты", "Композиции", "Формы", "Графики"                     |
 | `scope`               | `"internal"` — компонент для конкретной команды; `"general"` — для всех                 |
+| `extraExamples[]`     | `{ file, title }` — файлы примеров, которые добавляются перед примерами из stories      |
 
 ### Откуда берётся category
 
@@ -230,7 +233,10 @@ MDX — это Markdown с JSX-компонентами. В Storybook-е MDX и�
 В MDX-файле встречается:
 
 ```jsx
-<TypeSourceViewer filePath="packages/ui-kit/src/components/EmptyState/EmptyState.types.ts" typeName="EmptyStateProps" />
+<TypeSourceViewer
+  filePath="packages/ui-kit/src/components/EmptyState/EmptyState.types.ts"
+  typeName="EmptyStateProps"
+/>
 ```
 
 Парсер:
@@ -427,7 +433,10 @@ export const DrawerExample: Story = {
   render: DrawerWithOneMainContent,
 };
 
-const drawerCode = `import { DrawerDF } from '...';\n\n${getFuncAsString('path', 'DrawerWithOneMainContent')}`;
+const drawerCode = `import { DrawerDF } from '...';\n\n${getFuncAsString(
+  'path',
+  'DrawerWithOneMainContent',
+)}`;
 ```
 
 **Признак**: `render: ИмяФункции` (идентификатор с заглавной буквы, не стрелка).
@@ -485,29 +494,46 @@ parameters: {
 Шаблонные строки в preCode и code-переменных могут содержать интерполяции:
 
 ```tsx
-const myCode = `import { Button } from '...';\n\n${getFuncAsString('path/to/file', 'MyFunction')}`;
+const myCode = `import { Button } from '...';\n\n${getFuncAsString(
+  'path/to/file',
+  'MyFunction',
+)}`;
 ```
 
-Функция `resolveInterpolations()` заменяет два типа интерполяций:
+Функция `resolveInterpolations()` заменяет три типа интерполяций:
 
 1. **`${getFuncAsString('filePath', 'funcName')}`** → реальный код функции из `funcsMap`:
+
    - Формирует ключ `"filePath$$$funcName"`
    - Ищет в `funcsMap` (из functions.string.json)
    - Если не нашёл → `// [meta-info] funcName не найдена (ключ: ...)`
 
-2. **`${varName}`** → содержимое переменной:
-   - Ищет `const varName = \`...\`` в файле
-   - Подставляет содержимое шаблонной строки
+2. **`${getTypeAsString('filePath', 'typeName')}`** → текст типа из `typesMap` (из types.string.json):
+
+   - С третьим аргументом `true` тип оборачивается переносами строк, как в Storybook
+   - Если не нашёл → `// [meta-info] Тип typeName не найден (ключ: ...)`
+
+3. **`${varName}`** → значение переменной из файла:
+   - `const varName = \`...\`` — содержимое шаблонной строки, в нём интерполяции тоже резолвятся (до 5 уровней вложенности)
+   - `const varName = getFuncAsString(...)` или `getTypeAsString(...)` — код функции или текст типа
    - Если не нашёл → оставляет `${varName}` как есть (может быть код типа `${i + 1}`)
+
+Вызовы `getFuncAsString` и `getTypeAsString` распознаются в любом виде, который
+даёт Prettier: в одну строку или многострочно с запятой после последнего
+аргумента. Аргументы должны быть строковыми литералами. Подставленный код
+функций и типов повторно не разбирается: его `${...}` — часть примера.
 
 Пример — PageLayout, где preCode используется в нескольких стори:
 
 ```tsx
 const preCode = `import { PageLayout } from '@daisforge/ui';`;
-const pageLayoutCode = `${preCode}\n\n${getFuncAsString('path', 'PageLayoutExample')}`;
+const pageLayoutCode = `${preCode}\n\n${getFuncAsString(
+  'path',
+  'PageLayoutExample',
+)}`;
 ```
 
-Парсер сначала заменит `${getFuncAsString(...)}` на реальный код, потом `${preCode}` на содержимое переменной.
+Парсер заменит `${preCode}` на содержимое переменной, а `${getFuncAsString(...)}` — на реальный код.
 
 ---
 
@@ -735,12 +761,14 @@ generators/meta-info/
 - Правильно ли записан `getFuncAsString` в stories-файле
 - Запустился ли `generate-storybook-func-as-string-json.js` без ошибок
 
-### Код стори содержит `${getFuncAsString(...)}`
+### Код стори содержит `${getFuncAsString(...)}` или `${getTypeAsString(...)}`
 
 Интерполяция не резолвилась. Проверь:
 
 - preCode содержит `${getFuncAsString(...)}` — `extractInlineRenderCode` должен вызывать `resolveInterpolations`
-- Формат вызова: `getFuncAsString('путь', 'имя')` — одинарные кавычки, два аргумента
+- Аргументы — строковые литералы: `getFuncAsString('путь', 'имя')`. Переменная вместо пути или имени не резолвится
+- Посчитать нерезолвленные вызовы в индексе MCP:
+  `grep -o '\${get\(Func\|Type\)AsString(' packages/mcp-server/data/component-index.json | wc -l`
 
 ### Нет типов в api[] у сложного компонента
 

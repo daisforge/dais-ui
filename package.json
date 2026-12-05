@@ -8,10 +8,18 @@
     "ci": "rm -rf node_modules && npm cache clean --force && npm ci --ignore-scripts --verbose",
     "lint": "nx run-many --target=lint --debug --verbose",
     "fix:lint": "nx run-many --target=lint --fix --verbose",
+    "format:md": "prettier --write \"**/*.md\"",
+    "format:md:check": "prettier --check \"**/*.md\"",
     "lint:scripts": "eslint \"scripts/**/*.mjs\"",
+    "lint:plugins": "eslint \"plugins/**/*.ts\"",
+    "skills:sync": "node scripts/agent-hooks/sync-skills.mjs",
+    "skills:check": "node scripts/agent-hooks/sync-skills.mjs --check",
+    "agent-hooks:test": "node --test scripts/agent-hooks/",
     "typecheck": "nx run-many --target=typecheck --verbose",
     "test": "nx run-many --target=test --verbose",
     "build": "NODE_OPTIONS=\"--max_old_space_size=4096\" NODE_ENV=production NX_DAEMON=false nx run-many --target=build --parallel=1 --verbose",
+    "api:update": "NODE_OPTIONS=\"--max_old_space_size=4096\" npx nx build ui-kit && node scripts/api-report.mjs --local",
+    "api:check": "node scripts/api-report.mjs",
     "postbuild": "npm run meta && node ./packages/mcp-server/dist/indexer/buildIndex.js && npm run storybook:build",
     "mcp:i": "npm install --prefix packages/mcp-server",
     "mcp:ci": "npm ci --prefix packages/mcp-server",
@@ -37,6 +45,8 @@
     "table-colors:test": "cd generators/table-token-states && vitest run code",
     "white-label:test": "cd scripts/white-label && vitest run",
     "storybook-package:test": "cd scripts/storybook-package && vitest run",
+    "plugins:test": "cd plugins && vitest run",
+    "plugins:typecheck": "tsc -p plugins/tsconfig.typecheck.json",
     "table-colors:typecheck": "cd generators/table-token-states && tsc -p tsconfig.json",
     "table-colors:palette": "cd generators/table-token-states && tsx emit-table-colors.ts",
     "table-colors:designer-docs": "cd generators/table-token-states && tsx code/generate.ts code/table-token-states.output.json docs/table-token-sources.md docs/table-semantic-tokens.csv docs/table-token-map.csv",
@@ -53,6 +63,7 @@
     "meta": "node ./generators/meta-info/generate-meta.js",
     "meta:split": "node ./generators/meta-info/generate-meta.js --split",
     "meta:both": "node ./generators/meta-info/generate-meta.js --both",
+    "meta:test": "node --test generators/meta-info/",
     "webpack-project:install": "node scripts/test-project-install-deps.js --webpack-project-finalheader --verbose",
     "webpack-project:install-without-tgz": "npm i --prefix packages/webpack-project-finalheader --verbose",
     "webpack-project:dev": "npm run dev --prefix ./packages/webpack-project-finalheader --verbose",
@@ -82,12 +93,13 @@
     "redraw:test": "node scripts/redraw/docker.js",
     "redraw:test:local": "playwright test --config packages/storybook/test/redraw/playwright.config.ts",
     "redraw:typecheck": "tsc -p packages/storybook/test/redraw/tsconfig.json",
-    "mcp:check": "npm run mcp:build-index && nx lint @daisforge/ui-mcp && npm test --prefix packages/mcp-server && npm run mcp:validate-index && npm run mcp:search-eval"
+    "mcp:check": "node --test packages/mcp-server/scripts/committed-index.test.mjs && npm run mcp:build-index && nx lint @daisforge/ui-mcp && npm test --prefix packages/mcp-server && npm run mcp:validate-index && npm run mcp:search-eval"
   },
   "private": true,
   "devDependencies": {
     "@babel/core": "^7.14.5",
     "@babel/preset-react": "^7.14.5",
+    "@microsoft/api-extractor": "7.43.0",
     "@nx/eslint": "19.0.2",
     "@nx/eslint-plugin": "19.0.2",
     "@nx/js": "19.0.2",
@@ -101,6 +113,7 @@
     "@storybook/addon-links": "8.1.1",
     "@storybook/blocks": "8.1.1",
     "@storybook/core-server": "8.1.1",
+    "@storybook/csf": "0.1.13",
     "@storybook/react-vite": "8.1.1",
     "@storybook/test": "8.1.1",
     "@storybook/test-runner": "0.18.0",
@@ -140,10 +153,12 @@
     "husky": "^9.1.7",
     "jsdom": "~22.1.0",
     "lerna": "^8.1.2",
+    "lint-staged": "^15.5.2",
     "msw": "^2.10.2",
     "msw-storybook-addon": "^2.0.4",
     "nx": "19.0.2",
     "pixelmatch": "^5.3.0",
+    "playwright": "1.62.0",
     "pngjs": "^7.0.0",
     "prettier": "^2.6.2",
     "storybook": "8.1.1",
@@ -155,11 +170,10 @@
     "vite-plugin-dts": "~3.8.1",
     "vite-plugin-lib-inject-css": "^2.1.1",
     "vite-tsconfig-paths": "^4.3.2",
-    "vitest": "^1.3.1",
-    "playwright": "1.62.0"
+    "vitest": "^1.3.1"
   },
   "dependencies": {
-    "@daisforge/glide-data-grid": "^6.14.0",
+    "@daisforge/glide-data-grid": "^6.15.1",
     "@hookform/resolvers": "3.10.0",
     "@salutejs/plasma-icons": "^1.258.0",
     "@salutejs/plasma-typo": "^0.60.0",
@@ -177,6 +191,7 @@
     "react-is": "18.3.1",
     "react-markdown": "10.1.0",
     "react-syntax-highlighter": "16.1.1",
+    "recharts": "3.11.0",
     "rehype-sanitize": "6.0.0",
     "remark-gfm": "4.0.1",
     "styled-components": "5.3.11",
@@ -221,5 +236,11 @@
         "skipTypeImports": true
       }
     }
+  },
+  "lint-staged": {
+    "*.md": "prettier --write",
+    "packages/{ui-kit,storybook,mcp-server}/**/*.{ts,tsx}": "eslint --fix",
+    "scripts/**/*.mjs": "eslint --fix",
+    ".{agents,claude}/skills/**": "node scripts/agent-hooks/sync-skills.mjs --check"
   }
 }

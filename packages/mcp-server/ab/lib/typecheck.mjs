@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { OUT_ROOT, REPO_ROOT, TSC_BIN, TSCONFIG_BASE } from './paths.mjs';
+import { OUT_ROOT, REPO_ROOT, TSC_SCRIPT, TSCONFIG_BASE } from './paths.mjs';
 
 /**
  * Импорта нет вовсе или из модуля нет такого экспорта — выдуманный импорт.
@@ -89,8 +89,8 @@ export function typecheckFiles(files, label = 'run', opts = {}) {
   let output = '';
   try {
     output = execFileSync(
-      TSC_BIN,
-      ['-p', tsconfigPath, '--noEmit', '--pretty', 'false'],
+      process.execPath,
+      [TSC_SCRIPT, '-p', tsconfigPath, '--noEmit', '--pretty', 'false'],
       {
         cwd,
         encoding: 'utf8',
@@ -98,17 +98,25 @@ export function typecheckFiles(files, label = 'run', opts = {}) {
       },
     );
   } catch (e) {
-    output = (e.stdout || '') + (e.stderr || '');
+    if (e.status !== 1 && e.status !== 2) throw e;
+    output = e.stdout || '';
+    if (!/\berror TS\d+:/.test(output) || /^error TS\d+:/m.test(output))
+      throw e;
   }
 
   // tsc печатает суть перегрузочной ошибки (TS2769) не в первой строке, а в
   // отступных строках-продолжениях («Property 'X' does not exist on type…»).
   // Классифицировать по одной первой строке нельзя — она у всех одинаковая.
+  const configPaths = new Set([
+    path.resolve(tsconfigPath),
+    path.resolve(cwd, extendsConfig),
+  ]);
   let current;
   for (const raw of output.split(/\r?\n/)) {
     const m = DIAG_RE.exec(raw.trim());
     if (m) {
       const file = path.resolve(cwd, m[1]);
+      if (configPaths.has(file)) throw new Error(raw.trim());
       current = result.has(file)
         ? { line: Number(m[2]), code: m[4], message: m[5], detail: '' }
         : undefined; // ошибка вне разбираемых файлов

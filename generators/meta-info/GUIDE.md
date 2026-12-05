@@ -91,7 +91,11 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 ## MyComponentProps
 
-<TypeSourceViewer language="ts" filePath="packages/ui-kit/src/components/MyComponent/MyComponent.types.ts" typeName="MyComponentProps" />
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/MyComponent/MyComponent.types.ts"
+  typeName="MyComponentProps"
+/>
 ```
 
 ### Правила
@@ -105,6 +109,33 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 ---
 
 ## 3. Stories — примеры
+
+### Графики для агента
+
+Начни с вопроса к данным: форму данных и вопрос пользователя сопоставляет гайд «Как выбрать график», а место карточки на дашборде — гайд «Сетка дашборда». Агент читает их инструментом `get_chart_guide`. Затем проверь обязательные данные и доступные размеры в контракте карточки, возьми публичный импорт и пример для выбранного режима. [Подробный порядок вызовов](config/instructions.md#как-работать-с-графиками).
+
+Тексты гайдов подключаются верхнеуровневым разделом `charts` в `config/meta-config.json`:
+
+```json
+"charts": {
+  "selectionGuide": "ChartCards/selection.md",
+  "gridGuide": "ChartCards/grid.md",
+  "commonPropsGuide": "ChartCards/common-props.md",
+  "searchTerms": ["график", "диаграм", "дашборд", "chart"]
+}
+```
+
+- `selectionGuide`, `gridGuide`, `commonPropsGuide` — Markdown-файлы относительно `storiesBase`. Генератор кладёт их текст в поле `charts` выходного JSON и сообщает об ошибке, если файл отсутствует. Раздел `## Коротко` в `common-props.md` MCP отдаёт в каждом ответе по карточке, поэтому держи его коротким.
+- `textRules` — необязательные правила текста из редполитики. В `sources` укажи пути `file` к MDX от корня репозитория. `sections` выбирает разделы в заданном порядке, `exclude` убирает перечисленные разделы и заголовок первого уровня. Имена разделов должны точно совпадать с заголовками в источнике. Отсутствующий или повторяющийся заголовок останавливает генерацию. `variables` задаёт значения для подстановки в `{{Имя}}`. Генератор сохраняет результат как `charts.textRules` с полями `notice` и `text`.
+- `searchTerms` — основы слов, по которым поиск подсказывает `get_chart_guide`. Слово запроса подходит, если начинается с основы: `диаграм` находит «диаграмма» и «в диаграмме».
+
+Редактируй тексты выбора, компоновки и общих настроек в `selection.md`, `grid.md` и `common-props.md` соответственно. Storybook показывает их через `Markdown` из `@storybook/blocks`, а ссылки Storybook, иллюстрации и интерактивные примеры остаются в MDX. В `grid.md` четыре секции раскладок с заголовками третьего уровня идут в порядке иллюстраций в `focus-layout.mdx`.
+
+В обзоре `get_chart_guide()` оба документа, каталог карточек и подсказки умещаются в один ответ до 20 000 символов: это лимит теста `index-integrity.test.mjs`. Держи в обзоре критерии выбора, типичные ошибки, размеры и раскладки. Поля конкретных данных и рабочий пример агент получает отдельным вызовом для карточки или режима. Общие настройки и правила текста агент читает один раз через `get_chart_guide({ section: 'common' })`.
+
+Карточки без режимов начинай с примера «строки таблицы → `data`» первым в `examples`, у карточек с режимами такой пример идёт первым в `examples` фичи режима.
+
+Если примеры компонента из stories нужно сохранить и добавить к ним свои, используй `extraExamples` (`{ file, title }[]`, путь относительно папки stories компонента, как у `examples`). Эти примеры читаются так же, но добавляются перед примерами из stories, не заменяют их и не включают `consumerExamples`.
 
 ### Обязательные настройки meta
 
@@ -167,7 +198,10 @@ const complexCode = `
 import { MyComponent } from '@daisforge/ui';
 import { useState } from 'react';
 
-${getFuncAsString('packages/storybook/src/stories/MyComponent/MyComponent.stories.tsx', 'ComplexExample')}
+${getFuncAsString(
+  'packages/storybook/src/stories/MyComponent/MyComponent.stories.tsx',
+  'ComplexExample',
+)}
 `;
 
 export const Complex: Story = {

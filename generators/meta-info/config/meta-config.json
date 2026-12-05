@@ -5,6 +5,46 @@
   "storiesBase": "packages/storybook/src/stories",
   "instructionsFile": "config/instructions.md",
   "storybookBaseUrl": "http://df-storybook.sh5.dev-gen1-ds.dddddd.ru",
+  "charts": {
+    "selectionGuide": "ChartCards/selection.md",
+    "gridGuide": "ChartCards/grid.md",
+    "commonPropsGuide": "ChartCards/common-props.md",
+    "textRules": {
+      "notice": "По предварительной редполитике: она ещё не прошла ревью редактора.",
+      "variables": { "Название": "FinAI" },
+      "sources": [
+        {
+          "file": "packages/docs/editorial-policy/editorial-policy-widgets.mdx",
+          "exclude": ["Статусы"]
+        },
+        {
+          "file": "packages/docs/editorial-policy/editorial-policy-typography.mdx",
+          "sections": [
+            "Числа",
+            "Даты",
+            "Сокращения",
+            "Деньги и валюты",
+            "Знаки % и №",
+            "Короткое тире (–)",
+            "Минус (−)"
+          ]
+        }
+      ]
+    },
+    "searchTerms": [
+      "график",
+      "диаграм",
+      "гистограм",
+      "чарт",
+      "визуализ",
+      "visualiz",
+      "дашборд",
+      "chart",
+      "graph",
+      "plot",
+      "dashboard"
+    ]
+  },
   "pages": [
     {
       "title": "Установка и использование",
@@ -14,6 +54,340 @@
     }
   ],
   "components": [
+    {
+      "name": "AreaPlanCard",
+      "hint": "Отклонение от темпа годового плана или разница факта и отдельной цели за каждый месяц.",
+      "chooseWhen": "Нужна накопленная разница с равномерным темпом годового плана или разница факта и плана за отдельный календарный месяц.",
+      "gotchas": [
+        "Для pace нужны годовой план и факты за все месяцы с января. Пропуск делает накопленный итог неизвестным.",
+        "В gap план задаётся на календарный месяц. Разные цели по дням карточка не поддерживает: для одной цели на каждый день используйте PeriodPlanCard."
+      ],
+      "minimalUsage": "<AreaPlanCard size=\"m\" variant=\"pace\" data={{ title: 'Выручка', unit: 'млн ₽', year: 2026, currentMonth: 2, annualPlan: 120, periods: [{ month: 1, actual: 8 }, { month: 2, actual: 14 }] }} />",
+      "examples": [
+        {
+          "file": "examples/Finance.tsx.txt",
+          "title": "Расходы относительно годового плана"
+        },
+        {
+          "file": "examples/Support.tsx.txt",
+          "title": "Отклонение числа обращений от плана"
+        }
+      ],
+      "type": "composition",
+      "category": "Графики",
+      "description": "Сравнение накопленного факта с темпом годового плана или разрыва с планом по месяцам",
+      "keywords": [
+        "области",
+        "отклонение от темпа годового плана",
+        "разрыв с планом по месяцам",
+        "факт и план"
+      ],
+      "features": [
+        {
+          "dir": "AreaPlanCard.pace",
+          "examples": [
+            {
+              "file": "PaceFromRows.tsx",
+              "title": "Факт и темп годового плана из строк таблицы"
+            },
+            {
+              "file": "Pace.tsx",
+              "title": "Факт и темп годового плана"
+            }
+          ]
+        },
+        {
+          "dir": "AreaPlanCard.gap",
+          "examples": [
+            {
+              "file": "GapFromRows.tsx",
+              "title": "Факт и план по месяцам из строк таблицы"
+            },
+            {
+              "file": "Gap.tsx",
+              "title": "Факт и план по месяцам"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "TrendCard",
+      "hint": "Сравните два ряда во времени, выделите изменение к январю или покажите факт и продолжите линию прогнозом пунктиром.",
+      "chooseWhen": "Нужно увидеть изменение числовых рядов во времени, сопоставить кривые, показать прогноз либо сравнить с началом года.",
+      "gotchas": [
+        "pair принимает ровно два ряда. ends суммирует ряды для итога и доли, поэтому подходит для непересекающихся частей одного показателя, которые можно складывать.",
+        "Для ограниченного показателя используйте прогноз продукта: forecastMode: provided и forecast для будущих месяцев. Встроенный тренд может выйти за бизнес-границы."
+      ],
+      "examples": [
+        {
+          "file": "examples/finance.tsx.txt",
+          "title": "Динамика финансового показателя"
+        },
+        {
+          "file": "examples/support.tsx.txt",
+          "title": "Динамика обращений"
+        }
+      ],
+      "features": [
+        {
+          "dir": "TrendCard.pair",
+          "docsHeading": "Сравнение двух рядов во времени",
+          "examples": [
+            {
+              "file": "PairFromRows.tsx",
+              "title": "Два ряда из строк таблицы"
+            },
+            {
+              "file": "Pair.tsx.txt",
+              "title": "Сравнение двух рядов во времени"
+            }
+          ]
+        },
+        {
+          "dir": "TrendCard.ends",
+          "docsHeading": "Общий итог и вклад каждого ряда",
+          "examples": [
+            {
+              "file": "EndsFromRows.tsx",
+              "title": "Ряды-части из строк таблицы"
+            },
+            {
+              "file": "Ends.tsx.txt",
+              "title": "Общий итог и вклад каждого ряда"
+            }
+          ]
+        },
+        {
+          "dir": "TrendCard.forecast",
+          "docsHeading": "Факт и прогноз пунктиром",
+          "examples": [
+            {
+              "file": "ForecastFromRows.tsx",
+              "title": "Факт, план и прогноз из строк таблицы"
+            },
+            {
+              "file": "Forecast.tsx.txt",
+              "title": "Факт и прогноз пунктиром"
+            }
+          ]
+        },
+        {
+          "dir": "TrendCard.scale",
+          "docsHeading": "Минимум и максимум за отчётный период",
+          "examples": [
+            {
+              "file": "ScaleFromRows.tsx",
+              "title": "Минимум и максимум из строк таблицы"
+            },
+            {
+              "file": "Scale.tsx.txt",
+              "title": "Минимум и максимум за год"
+            }
+          ]
+        },
+        {
+          "dir": "TrendCard.change",
+          "docsHeading": "Изменение показателя к январю",
+          "examples": [
+            {
+              "file": "ChangeFromRows.tsx",
+              "title": "Изменение к январю из строк таблицы"
+            },
+            {
+              "file": "Change.tsx.txt",
+              "title": "Изменение показателя к январю"
+            }
+          ]
+        }
+      ],
+      "type": "composition",
+      "category": "Графики",
+      "description": "Динамика показателя, сопоставление рядов, прогноз и изменение от начала года",
+      "minimalUsage": "<TrendCard variant=\"pair\" data={{ title: 'Обращения', unit: 'шт.', series: [{ name: 'Чат' }, { name: 'Телефон' }], points: [{ id: 'mon', label: 'Пн', values: [12, 8] }, { id: 'tue', label: 'Вт', values: [16, 10] }] }} />",
+      "keywords": [
+        "динамика",
+        "изменение показателя во времени",
+        "сравнение рядов",
+        "сравнить два ряда во времени",
+        "обогнал",
+        "обгоняет",
+        "опередил",
+        "опережает",
+        "прогноз пунктиром",
+        "шкала по данным",
+        "time series comparison"
+      ]
+    },
+    {
+      "name": "DonutCard",
+      "hint": "Покажите общий итог кольцом и вклад каждой категории за один срез.",
+      "chooseWhen": "Нужно показать, из чего состоит итог. Кольцо подчёркивает целое, а доли рассчитаны от суммы категорий.",
+      "gotchas": [
+        "Передавайте положительные значения в одной единице за один срез. Значения с одинаковым id суммируются.",
+        "Все категории должны вместе составлять нужный знаменатель. Без части категорий изменятся итог и все доли."
+      ],
+      "minimalUsage": "<DonutCard size=\"m\" data={{ title: 'Расходы', unit: 'тыс. ₽', items: [{ id: 'rent', name: 'Аренда', value: 60 }, { id: 'other', name: 'Прочее', value: 40 }] }} />",
+      "examples": [
+        {
+          "file": "examples/FromRows.tsx",
+          "title": "Состав расходов из строк таблицы"
+        },
+        {
+          "file": "examples/Expenses.tsx.txt",
+          "title": "Структура расходов"
+        },
+        {
+          "file": "examples/Support.tsx.txt",
+          "title": "Структура обращений"
+        }
+      ],
+      "type": "composition",
+      "category": "Графики",
+      "description": "Распределение целого по категориям в виде кольца",
+      "keywords": [
+        "кольцо",
+        "доли категорий",
+        "из чего состоит итог",
+        "состав целого",
+        "part-to-whole"
+      ]
+    },
+    {
+      "name": "TreemapCard",
+      "hint": "Покажите доли категорий в общем итоге площадью прямоугольников.",
+      "chooseWhen": "Нужно увидеть крупные категории и распределение остальных по площади за один период.",
+      "gotchas": [
+        "Карточка доступна в размере M. Доли рассчитываются от суммы положительных значений за один срез.",
+        "При превышении maxParts мелкие категории объединяются в «Прочее»."
+      ],
+      "minimalUsage": "<TreemapCard data={{ title: 'Расходы', items: [{ id: 'rent', name: 'Аренда', value: 60 }, { id: 'other', name: 'Прочее', value: 40 }] }} />",
+      "examples": [
+        {
+          "file": "examples/FromRows.tsx",
+          "title": "Мозаика расходов из строк таблицы"
+        },
+        {
+          "file": "examples/Expenses.tsx.txt",
+          "title": "Структура расходов"
+        }
+      ],
+      "type": "composition",
+      "category": "Графики",
+      "description": "Распределение целого по категориям в виде мозаики",
+      "keywords": [
+        "мозаика",
+        "состав целого",
+        "доли категорий",
+        "площадь прямоугольника",
+        "treemap"
+      ]
+    },
+    {
+      "name": "ShareBarsCard",
+      "hint": "Общий итог и вклад каждой категории в виде горизонтальных полос с долями. На общей шкале полос удобно сравнить близкие доли категорий в общем итоге.",
+      "chooseWhen": "Нужно сравнить близкие доли по длине полос и видеть точные значения и подписи рядом с категориями в размере M.",
+      "gotchas": [
+        "Доли рассчитываются от суммы положительных значений за один срез.",
+        "При превышении maxParts мелкие категории объединяются в «Прочее». Показать больше шести категорий отдельно карточка не может: maxParts не больше 6."
+      ],
+      "minimalUsage": "<ShareBarsCard size=\"m\" data={{ title: 'Обращения', unit: 'шт.', items: [{ id: 'chat', name: 'Чат', value: 48 }, { id: 'phone', name: 'Телефон', value: 52 }] }} />",
+      "examples": [
+        {
+          "file": "examples/FromRows.tsx",
+          "title": "Доли каналов из строк таблицы"
+        },
+        {
+          "file": "examples/Expenses.tsx.txt",
+          "title": "Сравнение статей расходов"
+        },
+        {
+          "file": "examples/Support.tsx.txt",
+          "title": "Сравнение категорий обращений"
+        }
+      ],
+      "type": "composition",
+      "category": "Графики",
+      "description": "Сравнение долей категорий горизонтальными полосами",
+      "keywords": [
+        "полосы долей",
+        "сравнить доли категорий полосами",
+        "состав целого",
+        "разбивка общего итога",
+        "share of total"
+      ]
+    },
+    {
+      "name": "KpiCard",
+      "hint": "Текущее значение KPI, изменение к прошлому периоду или доля выполнения цели.",
+      "chooseWhen": "Главный ответ умещается в одно число. Дополните его базой для сравнения, планом для шкалы достижения цели или коротким рядом для мини-графика.",
+      "gotchas": [
+        "Для отсутствующего значения используйте null. Ноль означает измеренное значение.",
+        "layout задаёт компоновку размера S без мини-графика и шкалы плана. Для bars и delta передайте compare.",
+        "compare.base задаёт базу сравнения, plan задаёт цель. better задаёт благоприятное направление для сравнения и выполнения плана. Без better цветовой оценки нет."
+      ],
+      "minimalUsage": "<KpiCard title=\"Заявки\" value={80} unit=\"шт.\" plan={100} />",
+      "examples": [
+        {
+          "file": "examples/FromRows.tsx",
+          "title": "Показатель с историей из строк таблицы"
+        },
+        {
+          "file": "examples/finance.tsx.txt",
+          "title": "Финансовый показатель"
+        },
+        {
+          "file": "examples/support.tsx.txt",
+          "title": "Показатель поддержки"
+        }
+      ],
+      "type": "composition",
+      "category": "Графики",
+      "description": "Компактный числовой показатель, его изменение, мини-график и выполнение плана",
+      "keywords": [
+        "KPI",
+        "одно число",
+        "показатель",
+        "мини-график",
+        "sparkline",
+        "выполнение цели",
+        "изменение к прошлому периоду"
+      ]
+    },
+    {
+      "name": "PeriodPlanCard",
+      "hint": "Покажите, в какие дни достигли одной цели. Факт по дням с общей целью на каждый день. Поддерживаются и другие упорядоченные периоды.",
+      "chooseWhen": "Каждый столбец показывает факт за свой период, а одна горизонтальная линия задаёт одинаковую цель для всех периодов.",
+      "gotchas": [
+        "Каждому периоду нужен стабильный id. selectedPeriodId выбирает столбец внутри набора, headerSelect переключает набор данных.",
+        "Задайте better на карточке. Для верхнего лимита используйте down, для цели по росту используйте up.",
+        "Для разных целей по календарным месяцам используйте AreaPlanCard в режиме gap. Разные цели по дням карточка не поддерживает."
+      ],
+      "minimalUsage": "<PeriodPlanCard size=\"s\" data={{ title: 'Заявки', unit: 'шт.', targetPerPeriod: 50, currentPeriodId: 'tue', periods: [{ id: 'mon', label: 'Пн', actual: 46 }, { id: 'tue', label: 'Вт', actual: 58 }] }} />",
+      "examples": [
+        {
+          "file": "examples/FromRows.tsx",
+          "title": "Факт по дням из строк таблицы"
+        },
+        {
+          "file": "examples/Sales.tsx.txt",
+          "title": "Продажи по месяцам"
+        },
+        {
+          "file": "examples/Support.tsx.txt",
+          "title": "Обращения по дням"
+        }
+      ],
+      "type": "composition",
+      "category": "Графики",
+      "description": "Карточка показателя с диаграммой, сравнением факта и плана, выбором периода и действием",
+      "keywords": [
+        "факт по дням",
+        "постоянная цель на период",
+        "столбцы с общей целью по периодам",
+        "fixed target per period"
+      ]
+    },
     {
       "name": "DrawerDF",
       "type": "wrapper",
@@ -147,6 +521,18 @@
       ]
     },
     {
+      "name": "TypographyWithCollapse",
+      "type": "composition",
+      "category": "Локальные компоненты",
+      "description": "Сворачиваемый текст с многоточием, настраиваемым числом видимых строк и кнопкой раскрытия при переполнении.",
+      "keywords": [
+        "сворачиваемый текст",
+        "показать полностью",
+        "ограничение строк",
+        "line clamp"
+      ]
+    },
+    {
       "name": "PageTitle",
       "type": "composition",
       "category": "Композиции",
@@ -216,10 +602,17 @@
       "scope": "internal",
       "scopeNote": "Создан для конкретной команды. Специализированный grid с drag-and-drop.",
       "description": "Адаптивная сетка карточек-виджетов с drag-and-drop и изменением порядка/размера",
+      "hint": "Сетка дашборда из карточек, с перетаскиванием или без него. Готовый дашборд из карточек графиков — get_component_examples({ name: \"GridDND\", title: \"Дашборд карточек графиков в сетке\" }), правила слотов — get_chart_guide().",
       "keywords": [
         "drag and drop grid",
         "перетаскивание карточек",
         "dashboard widgets"
+      ],
+      "extraExamples": [
+        {
+          "file": "examples/ChartDashboard.tsx",
+          "title": "Дашборд карточек графиков в сетке"
+        }
       ]
     },
     {
