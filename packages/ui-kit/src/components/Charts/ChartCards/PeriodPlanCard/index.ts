@@ -6,6 +6,7 @@ export {
   type PeriodPlanCardProps,
   type PeriodPlanCardSize,
   periodPlanCardSizes,
+  type PeriodPlanCardTooltipOptions,
   type PeriodPlanData,
   type PeriodPlanPeriod,
 } from './types';

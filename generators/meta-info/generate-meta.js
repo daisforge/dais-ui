@@ -36,6 +36,7 @@ import { execSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { toId } from '@storybook/csf';
 
+import { getStrWithReplacedNewLineSymbols } from '../helpers.js';
 import { copyTypeAsStringSync } from '../storybook/copy-types-as-string.js';
 import { resolveComponent } from './parsers/resolveComponent.js';
 import {
@@ -46,6 +47,7 @@ import {
   extractTitleFromMdx,
 } from './parsers/parseMdx.js';
 import { parseStories } from './parsers/parseStories.js';
+import { readTextRules } from './parsers/readTextRules.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -158,11 +160,19 @@ for (let idx = 0; idx < total; idx++) {
         entry.examples
       );
     }
+    // Дополнительные примеры идут перед примерами из stories и не заменяют их.
+    if (entry.extraExamples?.length) {
+      components[name].stories = [
+        ...readConsumerExamples(resolved.dir, entry.extraExamples),
+        ...(components[name].stories ?? []),
+      ];
+    }
   } catch (err) {
     clearProgress();
     console.error(`[ERROR] Ошибка при обработке ${name}:`, err.message);
     if (
       entry.examples?.length ||
+      entry.extraExamples?.length ||
       entry.features?.some(
         (feature) => feature.examples?.length || feature.docsHeading,
       )
@@ -189,17 +199,7 @@ for (const page of pagesConfig) {
       continue;
     }
     const pageTitle = extractTitleFromMdx(mdxAbs) || page.title;
-    let pageDocs = parseMdx(mdxAbs, typesMap, null);
-    if (page.example) {
-      // Show code в Storybook и документация агента читают один исходник.
-      const source = readFileSync(join(dirname(mdxAbs), page.example), 'utf8')
-        .trim()
-        .replace(/from '@ui-kit\/components\/[^']+'/g, "from '@daisforge/ui'");
-      // Пример целиком доступен уже в первой порции get_documentation.
-      const [intro, ...sections] = pageDocs.split(/(?=^## )/m);
-      const example = ['```tsx', source, '```'].join('\n');
-      pageDocs = [intro.trimEnd(), example, sections.join('')].join('\n\n');
-    }
+    const pageDocs = parseMdx(mdxAbs, typesMap, null);
     pages[page.title || pageTitle] = {
       title: pageTitle,
       category: page.category || null,
@@ -208,13 +208,40 @@ for (const page of pagesConfig) {
       storybookUrl: buildStorybookUrl(pageTitle),
     };
   } catch (err) {
-    if (page.example) throw err;
     console.error(
       `[ERROR] Ошибка при обработке страницы ${page.mdx}:`,
       err.message
     );
   }
 }
+
+// --- Шаг 2.6: гайды по графикам ---
+// Индексатор MCP отдаёт эти тексты инструментом get_chart_guide.
+// Markdown читаем целиком, из MDX редполитики берём указанные разделы.
+
+function readChartsSection(chartsConfig) {
+  if (!chartsConfig) return undefined;
+  const readGuide = (key) => {
+    const relative = chartsConfig[key];
+    if (!relative) {
+      throw new Error(`charts.${key}: путь к гайду не задан`);
+    }
+    const absolute = join(storiesBase, relative);
+    if (!existsSync(absolute)) {
+      throw new Error(`charts.${key}: файл не найден: ${absolute}`);
+    }
+    return getStrWithReplacedNewLineSymbols(readFileSync(absolute, 'utf8')).trim();
+  };
+  return {
+    selectionGuide: readGuide('selectionGuide'),
+    gridGuide: readGuide('gridGuide'),
+    commonPropsGuide: readGuide('commonPropsGuide'),
+    textRules: readTextRules(chartsConfig.textRules, ROOT),
+    searchTerms: chartsConfig.searchTerms ?? [],
+  };
+}
+
+const charts = readChartsSection(config.charts);
 
 // --- Шаг 3: запись JSON ---
 
@@ -231,6 +258,7 @@ const output = {
   generatedAt: new Date().toISOString(),
   version: '1.0.0',
   instructions,
+  ...(charts ? { charts } : {}),
   pages,
   components,
 };
@@ -301,6 +329,7 @@ function writeSplitFiles(output, cfg) {
     generatedAt: output.generatedAt,
     version: output.version,
     instructions: output.instructions,
+    ...(output.charts ? { charts: output.charts } : {}),
     pages: output.pages,
     components: names,
   };
@@ -327,7 +356,13 @@ function readConsumerExamples(dir, examples) {
     exportName: file.split('/').pop().replace(/\.tsx(?:\.txt)?$/, ''),
     displayName: title,
     type: 'full-code',
-    code: readFileSync(join(dir, file), 'utf8').trim(),
+    // Storybook проверяет TSX по исходникам, потребитель импортирует тот же API из пакета.
+    code: readFileSync(join(dir, file), 'utf8')
+      .trim()
+      .replace(
+        /from '@ui-kit\/components\/(?:Charts\/ChartCards\/\w+|GridDND)'/g,
+        "from '@daisforge/ui'"
+      ),
   }));
 }
 

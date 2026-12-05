@@ -279,7 +279,7 @@ function FocusScreen() {
 }
 
 const meta = {
-  title: 'Графики/Аналитические шаблоны/Компоновка',
+  title: 'Графики/Сетка дашборда',
   tags: ['!autodocs'],
   parameters: { layout: 'fullscreen' },
 } satisfies Meta;

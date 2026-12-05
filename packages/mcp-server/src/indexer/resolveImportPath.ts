@@ -32,6 +32,11 @@ function getRootExportedDecls(): ReadonlyMap<string, ExportedDeclarations[]> {
   return cachedRootExportedDecls;
 }
 
+/** Экспортирует ли корневой баррель имя — без сверки файла декларации. */
+export function isRootExportName(name: string): boolean {
+  return getRootExportedDecls().has(name);
+}
+
 let cachedRootExportNames: Map<Node, string[]> | undefined;
 
 /** Публичные имена декларации, включая переименованные реэкспорты из SDDS. */

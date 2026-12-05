@@ -13,10 +13,14 @@ import { z } from 'zod';
 
 import { resolveIndex } from './resolveIndex.js';
 import { toToolResult } from './toolResponse.js';
+import {
+  chartModeSummary,
+  getChartGuide,
+  listChartCards,
+} from './tools/getChartGuide.js';
 import { getComponent } from './tools/getComponent.js';
 import { getComponentExamples } from './tools/getComponentExamples.js';
 import { getComponentProps } from './tools/getComponentProps.js';
-import { getDocumentation } from './tools/getDocumentation.js';
 import { getFeature } from './tools/getFeature.js';
 import { getFeatureExamples } from './tools/getFeatureExamples.js';
 import { getInstallationGuide } from './tools/getInstallationGuide.js';
@@ -78,13 +82,61 @@ function main(): void {
   const pkg = JSON.parse(
     fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
   ) as { name: string; version: string };
-  const server = new McpServer({ name: pkg.name, version: pkg.version });
+  const [firstChartCard, ...otherChartCards] = index.charts
+    ? listChartCards(index).map((card) => card.name)
+    : [];
+  // Клиент сам показывает instructions агенту при подключении (в Claude Code —
+  // в системном промпте), поэтому задача без слова «график» тоже ведёт к
+  // руководству: агенту не нужно заранее знать про get_chart_guide.
+  const instructions = [
+    '@daisforge/ui — React-компоненты дизайн-системы. С чего начать:',
+    ...(firstChartCard
+      ? [
+          '- Графики, диаграммы, дашборды и экраны с показателями — динамика, доли, выполнение плана, сравнение с прошлым периодом или базой, одно число (KPI) — get_chart_guide({}). Там выбор готовой карточки по данным, сетка дашборда и пример. Не рисуйте графики вручную и не подключайте сторонние библиотеки графиков.',
+        ]
+      : []),
+    '- Остальной интерфейс — search_components по задаче пользователя, затем get_component и get_component_props.',
+    '- Установка и подключение — get_installation_guide().',
+  ].join('\n');
+  const server = new McpServer(
+    { name: pkg.name, version: pkg.version },
+    { instructions },
+  );
+  const chartHint = firstChartCard
+    ? ' Для визуализации данных начните с get_chart_guide.'
+    : '';
+
+  if (firstChartCard) {
+    // Без перечня агент передавал mode карточкам без режимов («default»,
+    // «full», «s») в 8 из 15 прогонов A/B.
+    const modeCards = listChartCards(index).flatMap((card) => {
+      const values = chartModeSummary(card)?.values ?? [];
+      return values.length ? [`${card.name}: ${values.join(', ')}`] : [];
+    });
+    const modeDescription = modeCards.length
+      ? `Режим есть только у карточек: ${modeCards.join(
+          '; ',
+        )}. Остальным карточкам mode не передавайте.`
+      : 'У карточек нет режимов, mode не передавайте.';
+    registerJsonTool(
+      server,
+      index,
+      'get_chart_guide',
+      'Выбор готового аналитического шаблона по задаче и имеющимся данным, включая один показатель без временного ряда. Без аргументов возвращает руководство по выбору и сетке для нескольких показателей. С card, а для карточек с режимами ещё и mode, возвращает API и примеры выбранного варианта. С section: "common" — общие настройки и правила текста для всех карточек, один раз на задачу. Если ни один шаблон не подходит к данным и вопросу, не подгоняйте данные и не рисуйте график сами: скажите пользователю и предложите ближайший шаблон или таблицу.',
+      {
+        card: z.enum([firstChartCard, ...otherChartCards]).optional(),
+        mode: z.string().optional().describe(modeDescription),
+        section: z.enum(['common']).optional(),
+      },
+      getChartGuide,
+    );
+  }
 
   registerJsonTool(
     server,
     index,
     'list_components',
-    'Список компонентов @daisforge/ui с фильтрами по типу (wrapper/composition/standalone/form), категории ("Локальные компоненты" / "Композиции" / "Формы" — количество по типам отдаёт list_categories), scope. По умолчанию — только самостоятельные компоненты (role: "primary"): слоты вроде DrawerDFHeader и служебные примитивы вроде CanvasRect скрыты, они видны через relatedExports в карточке владельца (get_component) или напрямую по имени; role: "all" снимает фильтр. Без limit список бюджетируется автоматически (см. shown/total/truncationNotice в ответе); limit/offset — явная пагинация.',
+    `Список компонентов @daisforge/ui с фильтрами по типу (wrapper/composition/standalone/form), категории ("Локальные компоненты" / "Композиции" / "Формы" — количество по типам отдаёт list_categories), scope. По умолчанию — только самостоятельные компоненты (role: "primary"): слоты вроде DrawerDFHeader и служебные примитивы вроде CanvasRect скрыты, они видны через relatedExports в карточке владельца (get_component) или напрямую по имени; role: "all" снимает фильтр. Без limit список бюджетируется автоматически (см. shown/total/truncationNotice в ответе); limit/offset — явная пагинация.${chartHint}`,
     {
       type: z.string().optional(),
       category: z.string().optional(),
@@ -99,21 +151,12 @@ function main(): void {
   registerJsonTool(
     server,
     index,
-    'get_documentation',
-    'Документация Storybook. Без name возвращает список общих руководств. Передайте в name название руководства или компонента. Для API компонента укажите section: api. Чтобы прочитать продолжение, передайте nextOffset в offset.',
-    {
-      name: z.string().optional(),
-      section: z.enum(['docs', 'api']).optional(),
-      offset: z.number().int().nonnegative().optional(),
-    },
-    getDocumentation,
-  );
-
-  registerJsonTool(
-    server,
-    index,
     'search_components',
-    'Поиск по свободному запросу (рус/англ) сразу по трём сущностям: компоненты, их фичи и типы (в том числе по тексту определения типа — так находится нужное имя, когда оно заранее неизвестно: "отрисовать свою ячейку" → CellContent/ColumnConfig). Включает disambiguation-подсказки (например "таблица" → TableCanvas).',
+    `${
+      firstChartCard
+        ? 'Ищите по задаче пользователя. Для экрана с показателями, выполнением цели, сравнением с базой или долями сначала откройте get_chart_guide({}). Для нескольких показателей там же есть сетка и пример компоновки. '
+        : ''
+    }Поиск по свободному запросу (рус/англ) сразу по трём сущностям: компоненты, их фичи и типы (в том числе по тексту определения типа — так находится нужное имя, когда оно заранее неизвестно: "отрисовать свою ячейку" → CellContent/ColumnConfig). Включает disambiguation-подсказки (например "таблица" → TableCanvas).`,
     {
       query: z.string(),
       limit: z.number().int().positive().max(50).optional(),
@@ -134,7 +177,7 @@ function main(): void {
     server,
     index,
     'get_component_props',
-    'Пропсы компонента, включая унаследованные от атомарного компонента @salutejs/sdds-finai. Если в ответе есть propVariants, в нём перечислены различающиеся поля вариантов. Для части составного компонента укажите part (например "Header" у DrawerDF).',
+    'Полные пропсы компонента (собственные + унаследованные от атомарного @salutejs/sdds-finai компонента). part — для compound-частей (например "Header" у DrawerDF).',
     { name: z.string(), part: z.string().optional() },
     getComponentProps,
   );

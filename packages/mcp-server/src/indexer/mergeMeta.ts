@@ -88,11 +88,3 @@ export function getInstallationGuide(): InstallationGuide | undefined {
     docs: stripStyleBlocks(page.docs),
   };
 }
-
-/** Самостоятельные руководства Storybook, кроме уже включённой инструкции установки. */
-export function getGuidePages() {
-  const pages = Object.entries(loadMetaJson()?.pages ?? {}).filter(
-    ([name]) => name !== INSTALLATION_PAGE_TITLE,
-  );
-  return Object.fromEntries(pages);
-}

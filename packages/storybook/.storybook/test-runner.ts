@@ -30,7 +30,7 @@ const requiredResourceErrors = (page: Page, params: ScreenshotParameters) =>
   );
 const inspectedBrowsers = new WeakSet<Browser>();
 const reducedMotionPages = new WeakSet<Page>();
-const focusScreenStoryId = 'графики-аналитические-шаблоны-компоновка--focus';
+const focusScreenStoryId = 'графики-сетка-дашборда--focus';
 const record = (id: string, data: object) => {
   fs.mkdirSync(path.join(artifacts, 'stories'), { recursive: true });
   fs.writeFileSync(

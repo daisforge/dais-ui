@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import path from 'node:path';
 import { test } from 'node:test';
 
 import {
@@ -8,12 +7,14 @@ import {
   resolveTypeImport,
 } from '../dist/indexer/resolveImportPath.js';
 import { getProject, UI_KIT_SRC } from '../dist/indexer/tsProject.js';
+import { toToolResult } from '../dist/toolResponse.js';
+import { getChartGuide } from '../dist/tools/getChartGuide.js';
 import { getComponent } from '../dist/tools/getComponent.js';
 import { getComponentExamples } from '../dist/tools/getComponentExamples.js';
 import { getComponentProps } from '../dist/tools/getComponentProps.js';
-import { getDocumentation } from '../dist/tools/getDocumentation.js';
 import { getFeatureExamples } from '../dist/tools/getFeatureExamples.js';
 import { getType } from '../dist/tools/getType.js';
+import { RESPONSE_BUDGET_CHARS } from '../dist/tools/truncate.js';
 import { auditContracts } from '../dist/validate/auditContracts.js';
 import { checkIndexCompleteness } from '../dist/validate/checkCompleteness.js';
 import {
@@ -35,92 +36,267 @@ const props = (name, part) => {
   return [...result.props, ...(result.inheritedProps || [])];
 };
 
-test('MCP индексирует базовые графики и карточки из папки Charts', () => {
-  const { components } = JSON.parse(
-    fs.readFileSync(
-      new URL(
-        '../../../generators/meta-info/config/meta-config.json',
-        import.meta.url,
-      ),
-      'utf8',
-    ),
+const chartCardSizes = {
+  AreaPlanCard: ['l', 'm', 's'],
+  DonutCard: ['m', 's'],
+  KpiCard: ['s', 'xs'],
+  PeriodPlanCard: ['l', 'm', 's'],
+  ShareBarsCard: ['m', 's'],
+  TreemapCard: ['m'],
+  TrendCard: ['l', 'm', 's'],
+};
+
+test('MCP индексирует семь карточек с публичными импортами без базовых графиков', () => {
+  const overview = getChartGuide(index);
+  const names = Object.keys(chartCardSizes);
+  assert.deepEqual(overview.cards.map(({ name }) => name).sort(), names);
+  assert.deepEqual(
+    Object.values(index.components)
+      .filter(({ category }) => category === 'Графики')
+      .map(({ name }) => name)
+      .sort(),
+    names,
   );
-  const charts = components.filter(({ category }) =>
-    category?.startsWith('Графики/'),
-  );
-  assert.ok(charts.length);
-  for (const { name, category } of charts) {
+  for (const { name, sizes, chooseWhen } of overview.cards) {
     const component = index.components[name];
-    assert.equal(component?.group, 'components', name);
+    const sourceDir = `packages/ui-kit/src/components/Charts/ChartCards/${name}`;
+    assert.equal(component.group, 'components', name);
     assert.equal(component.folderName, name);
     assert.equal(component.importPath, '@daisforge/ui', name);
-    const sourceDir = path.posix.dirname(component.sourceFile);
-    assert.ok(
-      sourceDir.startsWith('packages/ui-kit/src/components/Charts/'),
-      name,
-    );
-    assert.equal(component.sourceFile, `${sourceDir}/${name}.tsx`);
+    assert.equal(component.sourceFile, `${sourceDir}/${name}.tsx`, name);
+    assert.deepEqual([...sizes].sort(), chartCardSizes[name], name);
+    assert.ok(chooseWhen?.trim(), name);
+    assert.equal(chooseWhen, component.chooseWhen, name);
 
-    if (category === 'Графики/Аналитические шаблоны') {
-      const { props, propsTypeName, propVariants } = getComponentProps(index, {
-        name,
-      });
-      for (const field of [
-        'className',
-        'size',
-        'action',
-        'headerSelect',
-        'periodLabel',
-        'accent',
-        'valueDigits',
-        'loadState',
-        'onRetry',
-      ]) {
-        assert.equal(
-          props.find((prop) => prop.name === field)?.required,
-          false,
-          `${name}.${field}`,
-        );
-      }
-      for (const field of ['cardGlow', 'cardRadius']) {
-        assert.ok(
-          !props.some((prop) => prop.name === field),
-          `${name}.${field}`,
-        );
-      }
-      assert.equal(propsTypeName, `${name}InputProps`);
-      const type = index.types[propsTypeName];
-      assert.equal(type?.importPath, '@daisforge/ui', name);
-      assert.equal(type.sourceFile, `${sourceDir}/types.ts`);
-      assert.ok(propVariants?.length, name);
-    } else {
-      const { titles } = getComponentExamples(index, { name });
-      assert.deepEqual(titles, getComponent(index, { name }).exampleTitles);
+    const { props, propsTypeName } = getComponentProps(index, { name });
+    for (const field of [
+      'className',
+      'size',
+      'action',
+      'headerSelect',
+      'periodLabel',
+      'accent',
+      'valueDigits',
+      'loadState',
+      'onRetry',
+    ]) {
       assert.equal(
-        new Set(titles.map((title) => title.toLowerCase())).size,
-        titles.length,
-      );
-      for (const [ordinal, title] of titles.entries()) {
-        const { example } = getComponentExamples(index, { name, title });
-        assert.deepEqual(example, component.examples[ordinal], title);
-        if (example.type === 'usage') {
-          assert.doesNotMatch(example.sourceFile, /\\/);
-          assert.ok(
-            fs.existsSync(
-              new URL(`../../../${example.sourceFile}`, import.meta.url),
-            ),
-          );
-        }
-      }
-      const examples = component.examples.map(({ code }) => code);
-      assert.ok(
-        [component.docs, ...examples]
-          .join('\n')
-          .includes(sourceDir.replace('packages/ui-kit/src', '@daisforge/ui')),
-        name,
+        props.find((prop) => prop.name === field)?.required,
+        false,
+        `${name}.${field}`,
       );
     }
+    for (const field of ['cardGlow', 'cardRadius']) {
+      assert.ok(!props.some((prop) => prop.name === field), `${name}.${field}`);
+    }
+    assert.equal(propsTypeName, `${name}InputProps`);
+    const type = index.types[propsTypeName];
+    assert.equal(type?.importPath, '@daisforge/ui', name);
+    assert.equal(type.sourceFile, `${sourceDir}/types.ts`, name);
+
+    const { titles } = getComponentExamples(index, { name });
+    assert.deepEqual(titles, getComponent(index, { name }).exampleTitles);
+    assert.equal(
+      new Set(titles.map((title) => title.toLowerCase())).size,
+      titles.length,
+      name,
+    );
   }
+  for (const name of [
+    'AreaChart',
+    'BarChart',
+    'ComposedChart',
+    'LineChart',
+    'PieChart',
+    'ScatterChart',
+  ]) {
+    assert.equal(index.components[name], undefined, name);
+  }
+});
+
+test('режимы карточек совпадают с фичами и отдают готовый JSX и типы', () => {
+  const { cards } = getChartGuide(index);
+  const expectedModes = {
+    AreaPlanCard: ['gap', 'pace'],
+    TrendCard: ['change', 'ends', 'forecast', 'pair', 'scale'],
+  };
+  for (const { name, modes } of cards) {
+    const chart = index.components[name];
+    const features = index.features.filter(
+      ({ component }) => component === name,
+    );
+    if (!modes) {
+      assert.equal(expectedModes[name], undefined, name);
+      assert.equal(chart.chartModes.prop, undefined, name);
+      assert.equal(chart.chartModes.modes.length, 1, name);
+      assert.equal(features.length, 0, name);
+      const response = getChartGuide(index, { card: name });
+      assert.match(response.example.code, new RegExp(`<${name}\\b`), name);
+      assert.equal(
+        chart.examples.find(({ type }) => type === 'full-code')?.code,
+        response.example.code,
+        name,
+      );
+      continue;
+    }
+    assert.deepEqual([...modes].sort(), expectedModes[name], name);
+    assert.equal(chart.chartModes.prop, 'variant', name);
+    assert.deepEqual(
+      features.map(({ feature }) => feature).sort(),
+      [...modes].sort(),
+      name,
+    );
+    for (const mode of modes) {
+      const label = `${name}/${mode}`;
+      const response = getChartGuide(index, { card: name, mode });
+      const { example, props, types } = response;
+      const variant = props.find((prop) => prop.name === 'variant');
+      const data = props.find((prop) => prop.name === 'data');
+      assert.equal(variant?.type, JSON.stringify(mode), label);
+      assert.equal(variant?.required, true, label);
+      assert.equal(data?.required, true, label);
+      assert.ok(types[data.type], label);
+      assert.ok(
+        Object.values(types).every((definition) => definition.trim()),
+        label,
+      );
+      const feature = getFeatureExamples(index, {
+        component: name,
+        feature: mode,
+        title: example.title,
+      });
+      assert.equal(feature.example.type, 'full-code', label);
+      assert.equal(example.code, feature.example.code, label);
+      assert.match(example.code, new RegExp(`<${name}\\b`), label);
+      assert.ok(example.code.includes(`variant="${mode}"`), label);
+      assert.match(example.code, /from ['"]@daisforge\/ui['"]/u, label);
+      assert.ok(response.notes.length > 0, label);
+    }
+  }
+
+  const pair = getChartGuide(index, { card: 'TrendCard', mode: 'pair' });
+  assert.match(pair.types.TrendPairData, /TrendPairPoint/u);
+  assert.ok(
+    pair.types.TrendPairPoint,
+    'В ответе нет типа точки, на который ссылается TrendPairData',
+  );
+  assert.equal(pair.types.ChartCardAccent, undefined);
+});
+
+test('руководства описывают только доступные карточки и режимы и помещаются в бюджет', () => {
+  const response = getChartGuide(index);
+  const { selection, grid, cards } = response;
+  const byName = new Map(cards.map((card) => [card.name, card]));
+  const sections = selection.split(/(?=^#{2,6} )/mu).flatMap((section) => {
+    const name = /^#{2,6} [^\n]*\b([A-Z]\w+Card)\b/u.exec(section)?.[1];
+    if (!name) return [];
+    const modes = [
+      ...section.matchAll(/^- \*\*[^*\r\n]+\*\* \(\x60(\w+)\x60\)/gmu),
+    ].map((match) => match[1]);
+    return [[name, modes.sort()]];
+  });
+  const expectedSections = cards.map(({ name, modes = [] }) => [
+    name,
+    [...modes].sort(),
+  ]);
+  assert.deepEqual(sections.sort(), expectedSections.sort());
+  const { commonProps } = getChartGuide(index, { section: 'common' });
+  for (const guide of [selection, grid, commonProps]) {
+    const references = [...guide.matchAll(/\b([A-Z]\w+Card)\b/gu)];
+    assert.ok(references.length > 0);
+    for (const [, name] of references) assert.ok(byName.has(name), name);
+  }
+
+  const json = JSON.stringify(response, null, 2);
+  assert.ok(
+    json.length <= 20_000,
+    `Обзор: ${json.length} символов, лимит 20 000`,
+  );
+  assert.ok(
+    json.length <= RESPONSE_BUDGET_CHARS * 0.9,
+    'Нужен запас в 10% бюджета для гайдов',
+  );
+  assert.deepEqual(
+    JSON.parse(toToolResult(response).content[0].text),
+    JSON.parse(json),
+  );
+});
+
+test('размеры в grid.md совпадают с типами карточек', () => {
+  const { grid, cards } = getChartGuide(index);
+  const section = grid
+    .split(/^## /mu)
+    .find((part) => part.split(/\r?\n/u, 1)[0] === 'Размеры карточек');
+  assert.ok(section, 'В grid.md отсутствует раздел «Размеры карточек»');
+  const rows = section
+    .split(/\r?\n/u)
+    .filter((line) => line.startsWith('|'))
+    .slice(2);
+  const sizesByCard = new Map();
+  for (const row of rows) {
+    const [, names, sizes] = row.split('|').map((cell) => cell.trim());
+    assert.ok(names && sizes, row);
+    for (const name of names.split(', ')) {
+      assert.ok(!sizesByCard.has(name), `${name} встречается в таблице дважды`);
+      sizesByCard.set(name, sizes.toLowerCase().split(', ').sort());
+    }
+  }
+  assert.deepEqual(
+    [...sizesByCard.keys()].sort(),
+    cards.map(({ name }) => name).sort(),
+  );
+  for (const { name, sizes } of cards) {
+    assert.deepEqual(sizesByCard.get(name), [...sizes].sort(), name);
+  }
+});
+
+test('grid.md режется на 6 частей для focus-layout.mdx', () => {
+  const { grid } = getChartGuide(index);
+  // focus-layout.mdx деструктурирует ровно шесть частей руководства.
+  assert.equal(
+    grid.split(/(?=^### |^## Если состав экрана отличается)/m).length,
+    6,
+  );
+});
+
+test('ответы руководства по карточкам и режимам помещаются в бюджет', () => {
+  const { cards } = getChartGuide(index);
+  const limit = RESPONSE_BUDGET_CHARS * 0.9;
+  for (const { name, modes } of cards) {
+    for (const mode of [undefined, ...(modes ?? [])]) {
+      const response = getChartGuide(index, { card: name, mode });
+      const size = JSON.stringify(response, null, 2).length;
+      const label = mode ? `${name}/${mode}` : name;
+      assert.ok(size <= limit, `${label}: ${size} символов, лимит ${limit}`);
+      // Карточка с режимами без mode отдаёт выбор режима, а не API.
+      if (response.props) assert.ok(response.commonBrief?.trim(), label);
+    }
+  }
+});
+
+test('настройки карточек и правила текста помещаются в бюджет ответа', () => {
+  const common = getChartGuide(index, { section: 'common' });
+  assert.equal(common.commonProps, index.charts.commonPropsGuide);
+  const size = JSON.stringify(common, null, 2).length;
+  const limit = RESPONSE_BUDGET_CHARS * 0.9;
+  assert.ok(size <= limit, `${size} символов, лимит ${limit}`);
+  if (common.textRules) {
+    assert.doesNotMatch(common.textRules.text, /\{\{|</u);
+  }
+});
+
+test('общий раздел поддерживает индекс без новых полей руководства', () => {
+  const dataVersionNotice = 'Используется прежний индекс';
+  const { selectionGuide, gridGuide, searchTerms } = index.charts;
+  const legacyIndex = {
+    ...index,
+    charts: { selectionGuide, gridGuide, searchTerms },
+    dataVersionNotice,
+  };
+  assert.deepEqual(getChartGuide(legacyIndex, { section: 'common' }), {
+    commonProps: '',
+    dataVersionNotice,
+  });
 });
 
 test('MCP сохраняет вложенную папку TrendCard и корневой импорт публичного типа', () => {
@@ -166,54 +342,8 @@ test('MCP указывает корневой импорт общих типов
   }
 });
 
-test('выбор аналитического шаблона доступен отдельной страницей MCP', () => {
-  const name = 'Графики/Аналитические шаблоны/Docs';
-  assert.ok(getDocumentation(index).pages.includes(name));
-  let page = getDocumentation(index, { name });
-  let content = page.text;
-  while (page.nextOffset !== undefined) {
-    page = getDocumentation(index, { name, offset: page.nextOffset });
-    content += page.text;
-  }
-  assert.match(content, /selectedPeriodId/);
-
-  const { storybookUrl } = index.guides.pages[name];
-  const paths = Array.from(content.matchAll(/\]\(([^)]+)\)/g), ([, href]) => {
-    const path = new URL(href, storybookUrl).searchParams.get('path') ?? '';
-    assert.match(
-      path,
-      /^\/(?:docs|story)\/графики-аналитические-шаблоны-/u,
-      href,
-    );
-    return path;
-  });
-  for (const component of [
-    'TrendCard',
-    'PeriodPlanCard',
-    'AreaPlanCard',
-    'DonutCard',
-    'ShareBarsCard',
-    'TreemapCard',
-    'KpiCard',
-  ]) {
-    const suffix = `-${component.toLowerCase()}--docs`;
-    assert.ok(
-      paths.some((path) => path.startsWith('/docs/') && path.endsWith(suffix)),
-      component,
-    );
-    assert.ok(getDocumentation(index, { name: component }).text, component);
-  }
-});
-
-test('варианты TrendCard возвращают автономные примеры, прогноз доступен по заголовку', () => {
+test('пример прогноза по заголовку использует переданные прогнозные значения', () => {
   const component = 'TrendCard';
-  for (const feature of ['pair', 'ends', 'forecast', 'scale', 'change']) {
-    const response = getFeatureExamples(index, { component, feature });
-    assert.equal(response.error, undefined);
-    assert.equal(response.titles.length, 1, feature);
-    assert.match(response.example.code, /from ['"]@daisforge\/ui['"]/, feature);
-    assert.ok(response.example.code.includes(`variant="${feature}"`), feature);
-  }
   const response = getFeatureExamples(index, {
     component,
     feature: 'forecast',
@@ -223,116 +353,14 @@ test('варианты TrendCard возвращают автономные пр�
   assert.match(response.example.code, /forecastMode:\s*['"]provided['"]/);
 });
 
-test('TrendCard и AreaPlanCard сохраняют связь варианта, данных и состояния загрузки', () => {
-  for (const [name, mappings] of [
-    [
-      'TrendCard',
-      [
-        ['"pair"', 'TrendPairData'],
-        ['"ends"', 'TrendEndLabelsData'],
-        ['"forecast"', 'TrendForecastData'],
-        ['"change"', 'TrendCalendarData'],
-        ['"scale"', 'TrendCalendarData'],
-      ],
-    ],
-    [
-      'AreaPlanCard',
-      [
-        ['"gap"', 'GapAreaData'],
-        ['"pace"', 'PaceAreaData'],
-      ],
-    ],
-  ]) {
-    const result = getComponentProps(index, { name });
-    const variants = result.propVariants;
-    assert.ok(variants, name);
-    assert.equal(variants.length, 2 * mappings.length + 1, name);
-    assert.ok(
-      result.props.some((prop) => prop.name === 'data' && !prop.required),
-    );
-    for (const [variant, data] of mappings) {
-      assert.ok(
-        variants.some(
-          (branch) =>
-            branch.includes(`data: ${data};`) &&
-            branch.includes(`variant: ${variant}`) &&
-            branch.includes('loadState?: ChartCardLoadState'),
-        ),
-        `${name} ${variant}: обязательные данные`,
-      );
-      assert.ok(
-        variants.some(
-          (branch) =>
-            branch.includes(`data?: ${data} | undefined;`) &&
-            branch.includes(`variant?: ${variant} | undefined`) &&
-            branch.includes('loadState: "error" | "loading"'),
-        ),
-        `${name} ${variant}: данные при загрузке или ошибке`,
-      );
-    }
-    assert.ok(
-      variants.some(
-        (branch) =>
-          branch.includes('data?: undefined;') &&
-          branch.includes('loadState: "error" | "loading"'),
-      ),
-      `${name}: загрузка или ошибка без данных`,
-    );
-    assert.ok(variants.every((branch) => !branch.includes('size')));
-    const exclusiveField =
-      name === 'TrendCard' ? 'currentMonth' : 'wholeDeviation';
-    const allowedVariants =
-      name === 'TrendCard' ? ['"change"', '"scale"'] : ['"pace"'];
-    const exclusiveBranches = variants.filter((branch) =>
-      branch.includes(exclusiveField),
-    );
-    assert.equal(exclusiveBranches.length, 2 * allowedVariants.length, name);
-    for (const variant of allowedVariants) {
-      assert.equal(
-        exclusiveBranches.filter((branch) => branch.includes(variant)).length,
-        2,
-        `${name} ${variant}: ${exclusiveField} есть в готовом состоянии и при загрузке`,
-      );
-    }
-    assert.deepEqual(result.documentation, {
-      tool: 'get_documentation',
-      arguments: { name, section: 'api' },
-    });
-
+test('InputProps карточек экспортируются из корня и не помечены внутренними', () => {
+  for (const name of ['TrendCard', 'AreaPlanCard']) {
     const inputType = getType(index, { name: `${name}InputProps` });
     assert.equal(inputType.error, undefined);
     assert.equal(inputType.importPath, '@daisforge/ui');
     assert.equal(inputType.internal, undefined);
     assert.match(inputType.definition, /ChartCardPropsWithLoadState/);
-    assert.deepEqual(inputType.documentation, result.documentation);
-    assert.ok(
-      getDocumentation(index, result.documentation.arguments).text.includes(
-        `### ${name}InputProps`,
-      ),
-    );
   }
-});
-
-test('MCP сохраняет обычный ответ для компонента без ветвления', () => {
-  const result = getComponentProps(index, { name: 'DrawerDF' });
-  assert.equal(result.propVariants, undefined);
-  assert.equal(result.documentation, undefined);
-  assert.ok(result.props.some((prop) => prop.name === 'opened'));
-});
-
-test('пропуск объёмных ветвей Select явно отмечен и сохраняет плоские пропсы', () => {
-  const result = getComponentProps(index, { name: 'Select' });
-  assert.equal(result.propVariantsOmitted, true);
-  assert.equal(result.propVariants, undefined);
-  assert.match(result.warning, /Сочетания полей не раскрыты/);
-  assert.match(result.warning, /JSX-сигнатурах Select из "@daisforge\/ui"/);
-  assert.ok(result.inheritedProps.some((prop) => prop.name === 'label'));
-});
-
-test('промах в индексе не выдаётся за непубличный тип', () => {
-  const result = getType(index, { name: 'TrendPairDataWithTypo' });
-  assert.match(result.error, /TrendPairData/);
-  assert.doesNotMatch(result.error, /тип внутренний/);
 });
 
 test('каталог не предлагает непубличный DataEditor и классы движка Canvas', () => {
@@ -359,36 +387,6 @@ test('Canvas сохраняет публичный импорт и типизи�
   assert.ok(props('Canvas', 'Text').some((prop) => prop.name === 'children'));
   assert.ok(props('Canvas', 'Button').some((prop) => prop.name === 'onClick'));
   assert.deepEqual(props('Canvas'), []);
-});
-
-test('MCP возвращает JSON-пример и схему ответа TableContract', () => {
-  const name = 'TableContract';
-  const storyDir = new URL(
-    '../../storybook/src/stories/TableContract/',
-    import.meta.url,
-  );
-  const readJson = (filename) =>
-    JSON.parse(fs.readFileSync(new URL(filename, storyDir), 'utf8'));
-
-  let page = getDocumentation(index, { name });
-  let content = page.text;
-  while (page.nextOffset !== undefined) {
-    page = getDocumentation(index, { name, offset: page.nextOffset });
-    content += page.text;
-  }
-  assert.doesNotMatch(content, /<Source[^>]*code=\{JSON\.stringify/);
-  const blocks = Array.from(
-    content.matchAll(/^```json\n([\s\S]*?)^```$/gm),
-    ([, json]) => JSON.parse(json),
-  );
-  assert.ok(
-    blocks.some(
-      (value) =>
-        JSON.stringify(value) ===
-        JSON.stringify(readJson('examples.json').simple),
-    ),
-  );
-  assert.deepEqual(blocks.at(-1), readJson('types.schema.json'));
 });
 
 test('TableContract получает собственный inline-контракт вместо пропсов кнопки', () => {
