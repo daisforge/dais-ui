@@ -17,6 +17,7 @@ import {
   scoreSearchHints,
   TYPE_SEARCH_HINTS,
 } from './searchVocabulary.js';
+import { stemRu } from './stem.js';
 
 export interface SearchComponentsArgs {
   query?: string;
@@ -77,6 +78,12 @@ function firstLine(definition: string): string {
  * фичи таблицы вытеснялись `Container`/`Layout`/`Col`, поймавшими основу
  * "колон" в общих доках. Русские словоформы стоит закрывать нормальным
  * стеммером, а не эвристикой на два символа.
+ *
+ * Исключение — карточки графиков (`stemRu`, `hasStemStart`). Их ищут
+ * разговорными фразами («продажи двух регионов по месяцам»), где словоформа
+ * почти никогда не совпадает с текстом карточки. Основа засчитывается только
+ * записям карточек и только с половиной веса поля, поэтому выдача остальных
+ * компонентов не меняется и шум вроде `Container` на «колон» не возвращается.
  */
 function tokenize(query: string | undefined): string[] {
   return (query || '')
@@ -99,10 +106,25 @@ function includesPositively(text: string, word: string): boolean {
   return !/не\s*$/.test(before);
 }
 
+/** Полный вес поля за начало слова, половина (вниз) — если совпала только основа. */
+function fieldScore(
+  text: string,
+  word: string,
+  weight: number,
+  hasWordStart: HasWordStart,
+  hasStemStart: HasWordStart,
+): number {
+  if (hasWordStart(text, word)) return weight;
+  return hasStemStart(text, word) ? Math.floor(weight / 2) : 0;
+}
+
+const noStemStart: HasWordStart = () => false;
+
 function scoreComponent(
   component: ComponentRecord,
   tokens: string[],
   hasWordStart: HasWordStart,
+  hasStemStart: HasWordStart,
 ): number {
   const name = component.name.toLowerCase();
   const hint = (component.hint || '').toLowerCase();
@@ -118,8 +140,8 @@ function scoreComponent(
     if (includesPositively(hint, w)) score += 20;
     if (includesPositively(keywords, w)) score += 20;
     if (includesPositively(description, w)) score += 10;
-    if (hasWordStart(docs, w)) score += 4;
-    if (hasWordStart(category, w)) score += 2;
+    score += fieldScore(docs, w, 4, hasWordStart, hasStemStart);
+    score += fieldScore(category, w, 2, hasWordStart, hasStemStart);
   });
 
   // Мультипликативный штраф, а не вычитание — иначе единственное совпадение
@@ -136,6 +158,7 @@ function scoreFeature(
   feature: FeatureRecord,
   tokens: string[],
   hasWordStart: HasWordStart,
+  hasStemStart: HasWordStart,
 ): number {
   const featureName = feature.feature.toLowerCase();
   const componentName = feature.component.toLowerCase();
@@ -148,9 +171,9 @@ function scoreFeature(
     if (featureName === w) score += 80;
     else if (featureName.includes(w)) score += 15;
     if (componentName.includes(w)) score += 10;
-    if (hasWordStart(summary, w)) score += 10;
-    if (hasWordStart(docs, w)) score += 4;
-    if (hasWordStart(apiDocs, w)) score += 3;
+    score += fieldScore(summary, w, 10, hasWordStart, hasStemStart);
+    score += fieldScore(docs, w, 4, hasWordStart, hasStemStart);
+    score += fieldScore(apiDocs, w, 3, hasWordStart, hasStemStart);
   });
 
   if (feature.legacy && score > 0) score *= LEGACY_PENALTY_FACTOR;
@@ -288,17 +311,21 @@ export function searchComponents(
     return { results: [], notice: EMPTY_RESULT_NOTICE };
   }
 
+  const wordStartRe = (word: string) =>
+    new RegExp(
+      `(?:^|[^\\p{L}\\p{N}])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
+      'u',
+    );
   const wordStarts = new Map(
-    [...new Set(tokens)].map((word) => [
-      word,
-      new RegExp(
-        `(?:^|[^\\p{L}\\p{N}])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
-        'u',
-      ),
-    ]),
+    [...new Set(tokens)].map((word) => [word, wordStartRe(word)]),
   );
   const hasWordStart: HasWordStart = (text, word) =>
     wordStarts.get(word)?.test(text) ?? false;
+  const stemStarts = new Map(
+    [...new Set(tokens)].map((word) => [word, wordStartRe(stemRu(word))]),
+  );
+  const hasStemStart: HasWordStart = (text, word) =>
+    stemStarts.get(word)?.test(text.replace(/ё/gu, 'е')) ?? false;
 
   const chartCards = new Map(
     (index.charts ? listChartCards(index) : []).map((card) => [
@@ -320,7 +347,12 @@ export function searchComponents(
     .map(
       (c): ComponentHit => ({
         kind: 'component',
-        score: scoreComponent(c, tokens, hasWordStart),
+        score: scoreComponent(
+          c,
+          tokens,
+          hasWordStart,
+          chartCards.has(c.name) ? hasStemStart : noStemStart,
+        ),
         record: c,
       }),
     )
@@ -330,7 +362,12 @@ export function searchComponents(
     .map(
       (f): FeatureHit => ({
         kind: 'feature',
-        score: scoreFeature(f, tokens, hasWordStart),
+        score: scoreFeature(
+          f,
+          tokens,
+          hasWordStart,
+          chartCards.has(f.component) ? hasStemStart : noStemStart,
+        ),
         record: f,
       }),
     )
