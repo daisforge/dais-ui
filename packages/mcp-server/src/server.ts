@@ -13,7 +13,11 @@ import { z } from 'zod';
 
 import { resolveIndex } from './resolveIndex.js';
 import { toToolResult } from './toolResponse.js';
-import { getChartGuide, listChartCards } from './tools/getChartGuide.js';
+import {
+  chartModeSummary,
+  getChartGuide,
+  listChartCards,
+} from './tools/getChartGuide.js';
 import { getComponent } from './tools/getComponent.js';
 import { getComponentExamples } from './tools/getComponentExamples.js';
 import { getComponentProps } from './tools/getComponentProps.js';
@@ -103,6 +107,17 @@ function main(): void {
     : '';
 
   if (firstChartCard) {
+    // Без перечня агент передавал mode карточкам без режимов («default»,
+    // «full», «s») в 8 из 15 прогонов A/B.
+    const modeCards = listChartCards(index).flatMap((card) => {
+      const values = chartModeSummary(card)?.values ?? [];
+      return values.length ? [`${card.name}: ${values.join(', ')}`] : [];
+    });
+    const modeDescription = modeCards.length
+      ? `Режим есть только у карточек: ${modeCards.join(
+          '; ',
+        )}. Остальным карточкам mode не передавайте.`
+      : 'У карточек нет режимов, mode не передавайте.';
     registerJsonTool(
       server,
       index,
@@ -110,7 +125,7 @@ function main(): void {
       'Выбор готового аналитического шаблона по задаче и имеющимся данным, включая один показатель без временного ряда. Без аргументов возвращает руководство по выбору и сетке для нескольких показателей. С card и mode возвращает API и примеры выбранного варианта. С section: "common" — общие настройки и правила текста для всех карточек, один раз на задачу. Если ни один шаблон не подходит к данным и вопросу, не подгоняйте данные и не рисуйте график сами: скажите пользователю и предложите ближайший шаблон или таблицу.',
       {
         card: z.enum([firstChartCard, ...otherChartCards]).optional(),
-        mode: z.string().optional(),
+        mode: z.string().optional().describe(modeDescription),
         section: z.enum(['common']).optional(),
       },
       getChartGuide,

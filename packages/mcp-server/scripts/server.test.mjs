@@ -108,6 +108,20 @@ test('сервер регистрирует руководство с переч
     cards.map(({ name }) => name).sort(),
   );
   assert.equal(schema.properties.mode.type, 'string');
+  const withModes = cards.filter(({ modes }) => modes?.length);
+  assert.ok(withModes.length > 0);
+  for (const { name, modes } of withModes) {
+    assert.ok(schema.properties.mode.description.includes(name), name);
+    for (const mode of modes) {
+      assert.ok(schema.properties.mode.description.includes(mode), mode);
+    }
+  }
+  for (const { name } of cards.filter(({ modes }) => !modes?.length)) {
+    assert.doesNotMatch(
+      schema.properties.mode.description,
+      new RegExp(`\\b${name}\\b`, 'u'),
+    );
+  }
   assert.deepEqual(schema.properties.section.enum, ['common']);
   assert.ok(!schema.required?.includes('section'));
   assert.ok(!schema.required?.includes('card'));
