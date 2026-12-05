@@ -405,7 +405,10 @@ export function searchComponents(
     };
   });
 
+  // Оценка ниже 10 значит, что слово нашлось только в документации карточки:
+  // «номер договора» поднимал TrendCard с оценкой 4 и тянул за собой ссылку.
   const hasTopChartCard = results.slice(0, 3).some((result) => {
+    if (result.score < 10) return false;
     if (result.kind === 'component') return chartCards.has(result.name);
     if (result.kind === 'feature') return chartCards.has(result.component);
     return false;
