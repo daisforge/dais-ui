@@ -136,6 +136,9 @@ export default [
       // Не видит default у CommonJS-пакетов (typescript и т. п.); старый
       // eslint-plugin-import такие модули пропускал
       'import-x/default': 'off',
+      // Срабатывает только в getMFReactDOMClient — там баг, а не стиль.
+      // Вернуть вместе с исправлением в #235
+      'import-x/no-named-as-default-member': 'off',
       'no-param-reassign': ['error', { props: false }],
       'no-console': 'error',
       'no-unused-vars': ['error', unusedVarsOptions],
