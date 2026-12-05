@@ -10,8 +10,9 @@
  * токены светлой темы). Когда дизайн-система добавит их в свою карту, этот
  * файл удаляется, а emit берёт значения из code/.
  *
- * Источники hex: CSS тем @salutejs/sdds-themes 0.83.0 (light, dark),
- * @salutejs-ds/sdds_finai_beta_core 0.1.0, @salutejs-ds/sdds_finai_high_contrast 0.1.0.
+ * Источники hex с палитры v1.7: темы @sddsjs/sdds_finai (значения из pull
+ * request plasma 3368), как и у исходных токенов дизайнера. Сверка с темами
+ * в node_modules: npm run table-colors:check-sdds.
  */
 import type {
   SourceToken,
@@ -19,14 +20,14 @@ import type {
   ThemeValues,
 } from './code/table-token-states';
 
-/** hex по темам: light, dark, betaCoreLight, betaCoreDark, highContrastLight, highContrastDark (= dark). */
+/** hex по темам: light, dark, betaCoreLight, betaCoreDark, highContrastLight, highContrastDark. */
 const v = (
   light: string,
   dark: string,
   betaCoreLight: string,
   betaCoreDark: string,
   highContrastLight: string,
-  highContrastDark: string = dark,
+  highContrastDark: string,
 ): ThemeValues => ({
   light,
   dark,
@@ -41,15 +42,43 @@ export const CLEAN_VIEW_SEMANTIC = {
   // текст шапки в чистом виде: серый, а не чёрный
   textSecondary: {
     name: 'text-secondary',
-    values: v('#485056B0', '#D5DFE69E', '#475158B0', '#CFDBE49E', '#03070CB0'),
-    hover: v('#485056FF', '#D5DFE6FF', '#475158FF', '#CFDBE4FF', '#03070CFF'),
-    active: v('#485056D3', '#D5DFE6D3', '#475158D3', '#CFDBE4D3', '#03070CD3'),
+    values: v(
+      '#485056B0',
+      '#D5DFE69E',
+      '#475158B0',
+      '#CFDBE49E',
+      '#475157',
+      '#D2DDE6AF',
+    ),
+    hover: v(
+      '#485056FF',
+      '#D6DFE6FF',
+      '#465058FF',
+      '#CEDAE3FF',
+      '#000000FF',
+      '#D1DCE6FF',
+    ),
+    active: v(
+      '#485056D3',
+      '#D6DFE6BE',
+      '#465058D3',
+      '#CEDAE3BE',
+      '#394146FF',
+      '#D1DCE6D3',
+    ),
   },
   // зебра: полупрозрачная серая заливка строк с чётным индексом, в палитру
   // попадает сплющенной на фон ячейки
   surfaceTransparentPrimary: {
     name: 'surface-transparent-primary',
-    values: v('#D5DFE642', '#FFFFFF0F', '#CFDBE442', '#FFFFFF0F', '#AFC0CB4D'),
+    values: v(
+      '#D5DFE642',
+      '#FFFFFF0F',
+      '#CFDBE442',
+      '#F9F9F90F',
+      '#D1DCE485',
+      '#ECF0F314',
+    ),
   },
 } satisfies Record<string, SourceToken>;
 
