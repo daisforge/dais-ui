@@ -182,6 +182,20 @@ function modeChoice(index: RuntimeIndex, card: ChartCard) {
   };
 }
 
+/**
+ * Раздел «Коротко» из общих настроек. Полный раздел common агент открывал
+ * в 5 из 15 прогонов A/B, поэтому главное приходит в каждом ответе по
+ * карточке, а полный раздел остаётся отдельным вызовом.
+ */
+function commonBrief(guide: string | undefined): string | undefined {
+  const heading = '\n## Коротко\n';
+  const start = guide?.indexOf(heading) ?? -1;
+  if (!guide || start === -1) return undefined;
+  const body = guide.slice(start + heading.length);
+  const end = body.indexOf('\n## ');
+  return (end === -1 ? body : body.slice(0, end)).trim() || undefined;
+}
+
 function modeDetails(
   index: RuntimeIndex,
   card: ChartCard,
@@ -197,6 +211,7 @@ function modeDetails(
         title: 'Минимальный пример',
         code: card.minimalUsage,
       };
+  const brief = commonBrief(index.charts?.commonPropsGuide);
   return {
     card: card.name,
     ...(mode.value ? { mode: mode.value } : {}),
@@ -216,6 +231,7 @@ function modeDetails(
       ...(card.gotchas ?? []),
     ],
     grid: gridNote(cardSizes(index, card, [mode])),
+    ...(brief ? { commonBrief: brief } : {}),
     dataVersionNotice: index.dataVersionNotice,
     nextSteps: NEXT_STEPS_CARD,
   };

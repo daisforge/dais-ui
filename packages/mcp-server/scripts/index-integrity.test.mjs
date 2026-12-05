@@ -268,6 +268,8 @@ test('ответы руководства по карточкам и режим�
       const size = JSON.stringify(response, null, 2).length;
       const label = mode ? `${name}/${mode}` : name;
       assert.ok(size <= limit, `${label}: ${size} символов, лимит ${limit}`);
+      // Карточка с режимами без mode отдаёт выбор режима, а не API.
+      if (response.props) assert.ok(response.commonBrief?.trim(), label);
     }
   }
 });

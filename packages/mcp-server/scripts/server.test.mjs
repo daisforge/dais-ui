@@ -257,6 +257,9 @@ test('руководство объясняет выбор режима и от�
   assert.equal(pair.mode, 'pair');
   assert.ok(!Object.hasOwn(pair, 'commonProps'));
   assert.ok(!Object.hasOwn(pair, 'textRules'));
+  assert.match(pair.commonBrief, /better=/u);
+  assert.match(pair.commonBrief, /loadState=/u);
+  assert.doesNotMatch(pair.commonBrief, /^#/mu);
   assert.match(pair.nextSteps, /^get_chart_guide\(\{ section: "common" \}\)/u);
   assert.match(pair.importStatement, /TrendCard.+@daisforge\/ui/u);
   assert.equal(pair.props[0]?.name, 'variant');
