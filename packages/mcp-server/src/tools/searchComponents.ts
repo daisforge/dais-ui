@@ -306,11 +306,14 @@ export function searchComponents(
       card,
     ]),
   );
+  // searchTerms — основы слов: «с графиками» и «в диаграмме» тоже ведут к
+  // руководству, без перечисления всех словоформ в метаконфиге.
+  const chartStems = (index.charts?.searchTerms ?? []).map((term) =>
+    term.toLowerCase(),
+  );
   const chartQuery =
     chartCards.size > 0 &&
-    index.charts?.searchTerms.some((term) =>
-      tokens.includes(term.toLowerCase()),
-    );
+    tokens.some((token) => chartStems.some((stem) => token.startsWith(stem)));
 
   const componentResults: ComponentHit[] = Object.values(index.components)
     .filter(isOkComponent)

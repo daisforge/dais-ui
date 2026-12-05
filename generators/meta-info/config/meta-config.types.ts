@@ -201,7 +201,7 @@ export interface ChartsConfig {
   commonPropsGuide: string;
   /** Разделы редполитики для правил оформления текста карточек */
   textRules?: ChartTextRulesConfig;
-  /** Слова запросов, по которым поиск подсказывает get_chart_guide (целыми токенами) */
+  /** Основы слов, по которым поиск подсказывает get_chart_guide: слово запроса подходит, если начинается с основы */
   searchTerms: string[];
 }
 
