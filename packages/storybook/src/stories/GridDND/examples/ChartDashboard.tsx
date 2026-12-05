@@ -13,6 +13,7 @@ const gap = 10;
 const widthFor = (columns: number) => columns * (cell + gap) - gap;
 const gridWidths = { lg: widthFor(4), md: widthFor(3), sm: widthFor(2) };
 const availableWidths = [gridWidths.lg, gridWidths.md, gridWidths.sm];
+const dashboardClass = 'chart-dashboard';
 
 // Порядок чтения слева направо и сверху вниз. type элемента равен size карточки.
 const items: GridDNDItems[] = [
@@ -106,10 +107,15 @@ export default function Example() {
   }, []);
 
   return (
-    <div ref={areaRef} style={{ maxWidth: '100%', overflowX: 'auto' }}>
-      {/* У карточки свой фон и скругление, поэтому ячейку делаем прозрачной. */}
+    <div
+      ref={areaRef}
+      className={dashboardClass}
+      style={{ maxWidth: '100%', overflowX: 'auto' }}
+    >
+      {/* У карточки свой фон и скругление, поэтому ячейку делаем прозрачной.
+          Селектор ограничен этим дашбордом, чтобы не задеть другие GridDND на странице. */}
       <style>
-        {`.${GridDNDClassNames.gridItem} { background: transparent; box-shadow: none; border-radius: 0; overflow: visible; }`}
+        {`.${dashboardClass} .${GridDNDClassNames.gridItem} { background: transparent; box-shadow: none; border-radius: 0; overflow: visible; }`}
       </style>
       <GridDND
         items={items}
