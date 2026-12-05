@@ -89,6 +89,32 @@ export default [
       '@eslint-react/exhaustive-deps': 'off',
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
+      // Стиль имён (пара [x, setX], суффикс Ref, суффикс Context, префикс use
+      // без хуков внутри) — вкусовые правила. Экспортируемые хуки и контексты
+      // под них не переименовать без @deprecated, а внутреннее — шум в diff
+      '@eslint-react/naming-convention-ref-name': 'off',
+      '@eslint-react/naming-convention-context-name': 'off',
+      '@eslint-react/no-unnecessary-use-prefix': 'off',
+      '@eslint-react/use-state': [
+        'error',
+        { enforceAssignment: false, enforceSetterName: false },
+      ],
+      // Утечки — настоящие ошибки: колбэк срабатывает после размонтирования
+      '@eslint-react/web-api-no-leaked-event-listener': 'error',
+      '@eslint-react/web-api-no-leaked-fetch': 'error',
+      '@eslint-react/web-api-no-leaked-intersection-observer': 'error',
+      '@eslint-react/web-api-no-leaked-interval': 'error',
+      '@eslint-react/web-api-no-leaked-resize-observer': 'error',
+      '@eslint-react/web-api-no-leaked-timeout': 'error',
+      // Устаревшие по документации React API: новое использование — только с
+      // eslint-disable и причиной
+      '@eslint-react/no-children-count': 'error',
+      '@eslint-react/no-children-for-each': 'error',
+      '@eslint-react/no-children-map': 'error',
+      '@eslint-react/no-children-only': 'error',
+      '@eslint-react/no-children-to-array': 'error',
+      '@eslint-react/no-clone-element': 'error',
+      '@eslint-react/dom-no-flush-sync': 'error',
     },
   },
   jsxA11y.configs.recommended,
@@ -110,6 +136,9 @@ export default [
       // Не видит default у CommonJS-пакетов (typescript и т. п.); старый
       // eslint-plugin-import такие модули пропускал
       'import-x/default': 'off',
+      // Срабатывает только в getMFReactDOMClient — там баг, а не стиль.
+      // Вернуть вместе с исправлением в #235
+      'import-x/no-named-as-default-member': 'off',
       'no-param-reassign': ['error', { props: false }],
       'no-console': 'error',
       'no-unused-vars': ['error', unusedVarsOptions],

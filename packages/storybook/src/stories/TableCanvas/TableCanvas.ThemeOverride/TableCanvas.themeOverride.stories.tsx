@@ -32,7 +32,7 @@ type Story = StoryObj<ComponentProps<typeof TableCanvas>>;
 export const ThemeOverrideBgCell: Story = {
   name: 'Переопределение фона ячейки (bgCell)',
   render: () => {
-    const [rows] = useState<Row[]>(createRows(0, 10));
+    const [rows] = useState<Row[]>(() => createRows(0, 10));
 
     const columnConfig = useMemo(
       (): ColumnConfig<Row>[] => [
@@ -70,7 +70,7 @@ export const ThemeOverrideBgCell: Story = {
 export const ThemeOverridePadding: Story = {
   name: 'Переопределение паддингов ячейки',
   render: () => {
-    const [rows] = useState<Row[]>(createRows(0, 10));
+    const [rows] = useState<Row[]>(() => createRows(0, 10));
 
     const columnConfig = useMemo(
       (): ColumnConfig<Row>[] => [
@@ -109,7 +109,7 @@ export const ThemeOverridePadding: Story = {
 export const ThemeOverrideCustomRenderNoPadding: Story = {
   name: 'Кастомный renderCell без лишних паддингов',
   render: () => {
-    const [rows] = useState<Row[]>(createRows(0, 10));
+    const [rows] = useState<Row[]>(() => createRows(0, 10));
 
     const render: ColumnConfig<Row>['renderCell'] = ({
       column,
@@ -236,7 +236,7 @@ export const ThemeOverrideSubRowsLvl: Story = {
 export const ThemeOverrideBgAndCustomRender: Story = {
   name: 'Фон + кастомный renderCell',
   render: () => {
-    const [rows] = useState<Row[]>(createRows(0, 10));
+    const [rows] = useState<Row[]>(() => createRows(0, 10));
 
     const columnConfig = useMemo(
       (): ColumnConfig<Row>[] => [

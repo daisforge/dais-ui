@@ -19,7 +19,7 @@ export const useFiltering = ({
   const isHaveFiltering = !!tableConfigBackendFiltering;
   const columns = columnsConfig ?? [];
 
-  const [filters, setFilters] = useState(getEmptyFilters(columns));
+  const [filters, setFilters] = useState(() => getEmptyFilters(columns));
   /* очистка filters при получении новых данных */
   useEffect(() => {
     setFilters(getEmptyFilters(columns));

@@ -54,6 +54,8 @@ const collectPreviews = (
   nodes: ReactNode,
 ): ReactElement<StoriesPreviewInternalProps>[] => {
   const previews: ReactElement<StoriesPreviewInternalProps>[] = [];
+  // Превью передаются детьми на любой глубине — это API Stories
+  // eslint-disable-next-line @eslint-react/no-children-for-each
   Children.forEach(nodes, (child) => {
     if (isPreviewElement(child)) {
       previews.push(child);
@@ -73,13 +75,17 @@ const injectPreviewIndices = (
   nodes: ReactNode,
   counter: { value: number },
 ): ReactNode =>
+  // Индексы проставляются превью из children без смены API Stories
+  // eslint-disable-next-line @eslint-react/no-children-map
   Children.map(nodes, (child) => {
     if (isPreviewElement(child)) {
       const index = counter.value;
       counter.value += 1;
+      // eslint-disable-next-line @eslint-react/no-clone-element
       return cloneElement(child, { __index: index });
     }
     if (isValidElement(child) && child.props?.children) {
+      // eslint-disable-next-line @eslint-react/no-clone-element
       return cloneElement(
         child,
         undefined,

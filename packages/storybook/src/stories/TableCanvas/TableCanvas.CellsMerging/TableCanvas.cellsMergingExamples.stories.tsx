@@ -447,7 +447,7 @@ const useShowcase = () => {
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(20);
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(
-    new Set(),
+    () => new Set(),
   );
   // Снимок для отмены редактирования.
   const savedRowsRef = useRef<readonly LeafRow[] | null>(null);
@@ -1101,7 +1101,7 @@ export const Showcase: Story = {
 // групп, так как фильтрация и сортировка идут раньше группировки в конвейере).
 const useBuiltinFeatures = () => {
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(
-    new Set(),
+    () => new Set(),
   );
 
   const commonConfig = {
