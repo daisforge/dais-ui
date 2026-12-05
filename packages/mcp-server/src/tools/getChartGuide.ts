@@ -146,10 +146,32 @@ const NEXT_STEPS_CARD =
   'get_type({ name }) — общие типы карточек (ChartCardAccent, ChartPeriodSelectProps и др.); ' +
   'get_component_examples({ name: "GridDND" }) — пример дашборда на сетке.';
 
+const TABLE_ROW_RE = /^\|.*\|$/;
+const TABLE_SEPARATOR_RE = /^\|[\s:|-]+\|$/;
+
+/**
+ * Убирает из таблиц Markdown выравнивающие пробелы и длинные разделители.
+ * Prettier выравнивает столбцы для Storybook, а агенту отступы не нужны:
+ * в обзоре они занимали около 900 символов из лимита 20 000. Текст ячеек
+ * не меняется.
+ */
+export function compactTables(markdown: string): string {
+  return markdown
+    .split('\n')
+    .map((line) => {
+      if (!TABLE_ROW_RE.test(line)) return line;
+      const compact = line.replace(/ {2,}\|/g, ' |');
+      return TABLE_SEPARATOR_RE.test(compact)
+        ? compact.replace(/-{3,}/g, '---')
+        : compact;
+    })
+    .join('\n');
+}
+
 function guideOverview(index: RuntimeIndex) {
   return {
-    selection: index.charts?.selectionGuide ?? '',
-    grid: index.charts?.gridGuide ?? '',
+    selection: compactTables(index.charts?.selectionGuide ?? ''),
+    grid: compactTables(index.charts?.gridGuide ?? ''),
     cards: listChartCards(index).map((card) => {
       const modes = modeValues(card);
       return {
@@ -252,7 +274,7 @@ export function getChartGuide(
       return new ToolError('section используется без card и mode.');
     }
     return {
-      commonProps: index.charts?.commonPropsGuide ?? '',
+      commonProps: compactTables(index.charts?.commonPropsGuide ?? ''),
       ...(index.charts?.textRules ? { textRules: index.charts.textRules } : {}),
       dataVersionNotice: index.dataVersionNotice,
     };
