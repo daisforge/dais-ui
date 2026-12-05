@@ -40,7 +40,8 @@
     "canvas-hypertxt": "1.0.3",
     "lodash.clonedeep": "4.5.0",
     "lodash.isequal": "4.5.0",
-    "react-data-grid": "7.0.0-beta.43"
+    "react-data-grid": "7.0.0-beta.43",
+    "recharts": "3.11.0"
   },
   "peerDependencies": {
     "react": ">=17.0.0",

@@ -8,8 +8,8 @@ export interface ListComponentsArgs {
   category?: string;
   scope?: string;
   /**
-   * По умолчанию — только 'primary' (самостоятельные компоненты, ~177 из
-   * 243): 'part' (слоты вроде DrawerDFHeader) и 'internal' (служебные
+   * По умолчанию — только 'primary' (самостоятельные компоненты).
+   * 'part' (слоты вроде DrawerDFHeader) и 'internal' (служебные
    * примитивы вроде CanvasRect) не показываются, чтобы не удваивать
    * список — части доступны через карточку родителя (relatedExports в
    * get_component) или напрямую по имени в get_component/get_component_props.
