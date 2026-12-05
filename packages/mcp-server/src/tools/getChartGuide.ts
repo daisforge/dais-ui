@@ -135,7 +135,7 @@ function gridNote(sizes: string[]): string {
   const xsPair = sizes.includes('xs')
     ? ' Две карточки size="xs" друг под другом занимают один слот type: "s".'
     : '';
-  return `Добавьте элемент { id, type } в items GridDND и верните карточку для этого id в функции-ребёнке.${sameSize}${xsPair} Куда ставить по роли карточки — get_chart_guide() → grid.`;
+  return `В дашборде на GridDND добавьте элемент { id, type } в items и верните карточку для этого id в функции-ребёнке.${sameSize}${xsPair} Куда ставить по роли карточки — get_chart_guide() → grid.`;
 }
 
 const NEXT_STEPS_COMMON =
