@@ -132,6 +132,41 @@ describe('renameArtifact', () => {
     expect(read(dir, 'index.html')).toContain('#dais--docs');
   });
 
+  it('страницу прототипирования и её скилл не меняет, бренд в соседнем скилле находит', () => {
+    const chunk =
+      'children:"Прототипирование на DAIS UI"; className:"dais-prototyping-guide"; href:"./skills/dais-prototypes/SKILL.md"; import "@daisforge/ui";';
+    const skill =
+      '---\nname: dais-prototypes\n---\n# Прототипирование DAIS UI\nИсточник — https://github.com/daisforge/prototype-template.git.\n';
+    const dir = makeTmp({
+      'assets/prototyping-BkDJvUnE.js': chunk,
+      'skills/dais-prototypes/SKILL.md': skill,
+      'skills/other/SKILL.md': '# DAIS',
+    });
+
+    const result = renameArtifact(dir, names);
+
+    expect(read(dir, 'assets/prototyping-BkDJvUnE.js')).toBe(chunk);
+    expect(read(dir, 'skills/dais-prototypes/SKILL.md')).toBe(skill);
+    // Исключение — только этот каталог, а не любой SKILL.md.
+    expect(result.leftovers).toEqual([
+      `${path.join('skills', 'other', 'SKILL.md')}:1: # DAIS`,
+    ]);
+  });
+
+  it('битую ссылку changelog на glide-data-grid не считает брендом', () => {
+    const dir = makeTmp({
+      'assets/Changelog-Bwx_uqm0.js':
+        'closes [/github.com/daisforge/glide-data-grid/pull/77#d](https://github.com//github.com/daisforge/glide-data-grid/pull/77/issues/d) @daisforge/ui',
+    });
+
+    const result = renameArtifact(dir, names);
+
+    expect(result.leftovers).toEqual([]);
+    expect(read(dir, 'assets/Changelog-Bwx_uqm0.js')).toContain(
+      'https://github.com//github.com/daisforge/glide-data-grid/pull/77/issues/d) @acme/ds',
+    );
+  });
+
   it('внешний glide-data-grid без зеркала оставляет как есть, бренд рядом — переименовывает', () => {
     const dir = makeTmp({
       'package.json': JSON.stringify({
