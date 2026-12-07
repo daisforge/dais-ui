@@ -60,3 +60,13 @@ jobs:
           source-dir: dist/storybook
           preview-branch: gh-pages
           umbrella-dir: pr-preview
+
+      # Статика уже собрана для превью — проверяем, что white-label-prepare
+      # переименует её без остатков бренда, без отдельной сборки. Шаг после
+      # деплоя, чтобы превью публиковалось и при найденном бренде. Базовый
+      # путь превью содержит имя репозитория; в пакете Storybook база './'.
+      - name: Check white-label of Storybook
+        if: github.event.action != 'closed'
+        run: npm run white-label:check -- --ignore "$STORYBOOK_BASE_PATH" dist/storybook
+        env:
+          STORYBOOK_BASE_PATH: '/${{ github.event.repository.name }}/pr-preview/pr-${{ github.event.pull_request.number }}/'

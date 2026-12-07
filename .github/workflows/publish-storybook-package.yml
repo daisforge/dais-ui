@@ -83,6 +83,13 @@ jobs:
           # Относительная база: статику можно выложить по любому пути.
           STORYBOOK_BASE_PATH: './'
 
+      # Последний рубеж: changelog релиза появляется только здесь, в PR его не
+      # видно. Пакет, на котором white-label-prepare у потребителя упадёт, не
+      # публикуется: после исправления перевыпуск — ручным запуском с ref.
+      - name: Check white-label of Storybook
+        if: steps.published.outputs.exists == 'false'
+        run: npm run white-label:check -- dist/storybook
+
       - name: Stage package
         if: steps.published.outputs.exists == 'false'
         run: node scripts/storybook-package/stage.mjs
