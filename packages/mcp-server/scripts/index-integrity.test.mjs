@@ -363,6 +363,33 @@ test('InputProps карточек экспортируются из корня �
   }
 });
 
+test('точный запрос находит историю за пределами короткой подборки', () => {
+  const button = index.components.Button;
+  const example = {
+    displayName: 'Дополнительная история',
+    exportName: 'ExtraStory',
+    type: 'full-code',
+    code: '<Button />',
+  };
+  const withAdditionalStory = {
+    ...index,
+    components: {
+      ...index.components,
+      Button: {
+        ...button,
+        curatedStories: [...(button.curatedStories ?? []), example],
+      },
+    },
+  };
+  const list = getComponentExamples(withAdditionalStory, { name: 'Button' });
+  assert.ok(!list.titles.includes(example.displayName));
+  const result = getComponentExamples(withAdditionalStory, {
+    name: 'Button',
+    title: 'extrastory',
+  });
+  assert.deepEqual(result, { name: 'Button', example });
+});
+
 test('каталог не предлагает непубличный DataEditor и классы движка Canvas', () => {
   [
     'DataEditor',

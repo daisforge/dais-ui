@@ -2,6 +2,7 @@ import { Box } from '@ui-kit/components/Box';
 import { IconButton } from '@ui-kit/components/IconButton';
 import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
 import { IconChevronLeft } from '@ui-kit/icons';
+import { UsefulKnowledgeButton } from '@ui-kit/internal/UsefulKnowledgeButton/UsefulKnowledgeButton';
 import { useBreakpoint } from '@ui-kit/utils';
 
 import { blockTitleClassNames as cls } from './BlockTitle.classname';
@@ -31,6 +32,7 @@ export const BlockTitle = ({
   description,
   topSlot,
   rightSlot,
+  usefulKnowledge,
   disableMediaAdaptive = false,
   containerProps,
   onBackButtonClick,
@@ -87,6 +89,7 @@ export const BlockTitle = ({
           </BlockTitleLeftBlock>
         </BlockTitleContentLeft>
         <BlockTitleRightBlock className={cls.rightBlock}>
+          {usefulKnowledge && <UsefulKnowledgeButton {...usefulKnowledge} />}
           {renderBlockTitleSlot(rightSlot, slotSizes)}
         </BlockTitleRightBlock>
       </BlockTitleContainer>

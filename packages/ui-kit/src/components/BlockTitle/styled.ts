@@ -1,4 +1,5 @@
 import { Typography } from '@ui-kit/components/Typography';
+import { headingKnowledgeSpacing } from '@ui-kit/internal/UsefulKnowledgeButton/styled';
 import {
   spacing2x,
   spacing8x,
@@ -44,6 +45,8 @@ export const BlockTitleRightBlock = styled.div`
   display: flex;
   min-height: 100%;
   align-items: end;
+
+  ${headingKnowledgeSpacing}
 `;
 
 export const BlockTitleContentLeft = styled.div`

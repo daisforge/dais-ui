@@ -5,6 +5,7 @@ import {
 import { IconButton } from '@ui-kit/components/IconButton';
 import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
 import { IconChevronLeft } from '@ui-kit/icons';
+import { UsefulKnowledgeButton } from '@ui-kit/internal/UsefulKnowledgeButton/UsefulKnowledgeButton';
 import { textSecondary } from '@ui-kit/tokens';
 import { mCls, useBreakpoint } from '@ui-kit/utils';
 import { ComponentProps, forwardRef } from 'react';
@@ -142,6 +143,7 @@ export const PageTitle = forwardRef<
       subtitleTypographyProps,
       titleSlot,
       rightSlot,
+      usefulKnowledge,
       disableMediaAdaptive = false,
       breadcrumbs,
       $css,
@@ -196,8 +198,13 @@ export const PageTitle = forwardRef<
             )}
           </StyledLeftBlock>
 
-          {renderedRightSlot && (
-            <StyledRightBlock>{renderedRightSlot}</StyledRightBlock>
+          {(usefulKnowledge || renderedRightSlot) && (
+            <StyledRightBlock $withUsefulKnowledge={!!usefulKnowledge}>
+              {usefulKnowledge && (
+                <UsefulKnowledgeButton {...usefulKnowledge} />
+              )}
+              {renderedRightSlot}
+            </StyledRightBlock>
           )}
         </StyledContent>
       </StyledRoot>

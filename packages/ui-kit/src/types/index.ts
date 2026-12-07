@@ -5,4 +5,5 @@ export type {
   TViewColor,
   TViewColors,
 } from './component';
+export type { UsefulKnowledgeOptions } from './usefulKnowledge';
 export type { Equals } from './utility';

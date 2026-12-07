@@ -1,7 +1,13 @@
 /* eslint-disable no-alert */
 /* eslint-disable react/jsx-boolean-value */
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
+import {
+  checkKnowledgeActionOrder,
+  demoKnowledgeContentId,
+  DemoKnowledgeProvider,
+} from '@df-storybook/utils/usefulKnowledgeStory';
 import type { Meta, StoryObj } from '@storybook/react';
+import { expect, within } from '@storybook/test';
 import { Badge } from '@ui-kit/components/Badge';
 import { Button } from '@ui-kit/components/Button';
 import { Flow } from '@ui-kit/components/Flow';
@@ -10,6 +16,7 @@ import type {
   PageTitleSlotSizesProps,
 } from '@ui-kit/components/PageTitle';
 import { PageTitle } from '@ui-kit/components/PageTitle';
+import { useBreakpoint } from '@ui-kit/utils';
 
 const meta: Meta<PageTitleProps> = {
   title: 'Композиции/PageTitle',
@@ -38,7 +45,7 @@ export const Default: Story = {
     previewSource: 'shown',
     preCode,
   }),
-  render: () => (
+  render: ({ usefulKnowledge }) => (
     <PageTitle
       breadcrumbs={{
         items: [
@@ -51,18 +58,84 @@ export const Default: Story = {
       onBackClick={() => alert('onBackClick')}
       title="Заголовок страницы"
       subtitle="Описание страницы или подзаголовок"
-      rightSlot={({ buttonSize }: PageTitleSlotSizesProps) => (
+      usefulKnowledge={usefulKnowledge}
+      rightSlot={
         <Flow mainAxisGap={8}>
-          <Button size={buttonSize} view="secondary">
+          <Button size="s" view="secondary">
             Действие 1
           </Button>
-          <Button size={buttonSize} view="accent">
+          <Button size="s" view="accent">
             Действие 2
           </Button>
         </Flow>
-      )}
+      }
     />
   ),
+};
+
+const usefulKnowledgeCode = `import { Button, EventBusProvider, Flow, PageTitle } from '@daisforge/ui';
+import type { EventBus } from '@daisforge/ui';
+
+export function Example({ busInstance, compact }: { busInstance: EventBus; compact?: boolean }) {
+  return (
+    <EventBusProvider busInstance={busInstance}>
+      <PageTitle
+        breadcrumbs={{
+          items: [
+            { title: 'Главная', href: '#' },
+            { title: 'Раздел', href: '#' },
+            { title: 'Страница' },
+          ],
+        }}
+        showBackButton
+        onBackClick={() => alert('onBackClick')}
+        title="Заголовок страницы"
+        subtitle="Описание страницы или подзаголовок"
+        usefulKnowledge={{ contentId: 'demo-app-page', compact }}
+        rightSlot={(
+          <Flow mainAxisGap={8}>
+            <Button size="s" view="secondary">Действие 1</Button>
+            <Button size="s" view="accent">Действие 2</Button>
+          </Flow>
+        )}
+      />
+    </EventBusProvider>
+  );
+}`;
+
+export const WithUsefulKnowledge: Story = {
+  name: 'PageTitle с кнопкой «Полезно знать»',
+  args: { usefulKnowledge: { contentId: demoKnowledgeContentId } },
+  decorators: [
+    function WithAdaptiveKnowledge(Story, { args }) {
+      const { down } = useBreakpoint();
+      const { usefulKnowledge } = args;
+
+      return (
+        <DemoKnowledgeProvider>
+          <Story
+            args={{
+              ...args,
+              usefulKnowledge: usefulKnowledge && {
+                ...usefulKnowledge,
+                compact: usefulKnowledge.compact ?? down('l'),
+              },
+            }}
+          />
+        </DemoKnowledgeProvider>
+      );
+    },
+  ],
+  ...storySourceDoc({ code: usefulKnowledgeCode, previewSource: 'shown' }),
+  render: Default.render,
+  play: async ({ canvasElement }) => {
+    await checkKnowledgeActionOrder({ canvasElement }, 'Действие 1');
+    const canvas = within(canvasElement);
+    const knowledge = canvas.getByRole('button', { name: 'Полезно знать' });
+    const action = canvas.getByRole('button', { name: 'Действие 1' });
+
+    await expect(knowledge.parentElement).toContainElement(action);
+  },
 };
 
 export const WithTitleSlot: Story = {

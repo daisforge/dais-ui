@@ -2,6 +2,8 @@
 import { IconButtonDots } from '@ui-kit/components/IconButton';
 import { TextFieldSearch } from '@ui-kit/components/TextField';
 import { TooltipList } from '@ui-kit/components/Tooltip';
+import { UsefulKnowledgeButton } from '@ui-kit/internal/UsefulKnowledgeButton/UsefulKnowledgeButton';
+import type { UsefulKnowledgeOptions } from '@ui-kit/types';
 import { createSafeResizeObserver, mergeRefs } from '@ui-kit/utils';
 import React, { useLayoutEffect, useRef } from 'react';
 
@@ -48,6 +50,13 @@ export type FiltersActionsProps = {
   activeButtonsBlock?: React.ReactNode;
 
   /**
+   * Настройки кнопки «Полезно знать». Кнопка появляется слева от действий
+   * после подтверждения наличия контента. Требуется EventBusProvider.
+   * Приложение управляет компактным видом через compact.
+   */
+  usefulKnowledge?: UsefulKnowledgeOptions;
+
+  /**
    * блок списка примененных фильтров
    * */
   listOfFilters?: React.ReactNode;
@@ -77,6 +86,7 @@ const FiltersActionsRoot = ({
   mainBlock,
   listOfFilters,
   activeButtonsBlock,
+  usefulKnowledge,
   mainBlockElementsWidth,
   containerProps,
   mainBlockProps: { $css, ref: externalRef, ...restMainBlockProps } = {},
@@ -85,6 +95,8 @@ const FiltersActionsRoot = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const mainBlockRef = useRef<HTMLDivElement>(null);
   const buttonsBlockRef = useRef<HTMLDivElement>(null);
+
+  const hasButtonsBlock = !!(activeButtonsBlock || usefulKnowledge);
 
   useLayoutEffect(() => {
     if (!onResize) return undefined;
@@ -138,7 +150,7 @@ const FiltersActionsRoot = ({
     return () => {
       resizeObserver.disconnect();
     };
-  }, [onResize]);
+  }, [hasButtonsBlock, onResize]);
 
   return (
     <StyledContainer ref={containerRef} {...containerProps}>
@@ -149,8 +161,14 @@ const FiltersActionsRoot = ({
           ref={mergeRefs(externalRef, mainBlockRef)}
         >
           {mainBlock}
-          {activeButtonsBlock && (
-            <StyledButtonsBlock ref={buttonsBlockRef}>
+          {(usefulKnowledge || activeButtonsBlock) && (
+            <StyledButtonsBlock
+              ref={buttonsBlockRef}
+              $withUsefulKnowledge={!!usefulKnowledge}
+            >
+              {usefulKnowledge && (
+                <UsefulKnowledgeButton {...usefulKnowledge} />
+              )}
               {activeButtonsBlock}
             </StyledButtonsBlock>
           )}

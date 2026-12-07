@@ -16,7 +16,12 @@ export const StyledCard = styled.div`
   border-radius: ${() => borderRadiusL};
 `;
 
-export const StyledButtonsBlock = styled(StyledCard)`
+export const StyledButtonsBlock = styled(StyledCard)<{
+  $withUsefulKnowledge?: boolean;
+}>`
+  &:empty {
+    display: ${({ $withUsefulKnowledge }) => $withUsefulKnowledge && 'none'};
+  }
   display: flex;
   column-gap: 8px;
   flex-shrink: 0;

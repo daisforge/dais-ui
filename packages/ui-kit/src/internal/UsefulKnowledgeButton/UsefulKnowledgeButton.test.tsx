@@ -1,0 +1,194 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import {
+  type EventBus,
+  type EventBusEventHandler,
+  type EventBusEventPayload,
+  EventBusProvider,
+} from '@ui-kit/utils/eventBus';
+import type { ComponentProps } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { UsefulKnowledgeButton } from './UsefulKnowledgeButton';
+
+const label = 'Полезно знать';
+const channel = 'USEFUL_KNOWLEDGE';
+const topic = 'USEFUL_KNOWLEDGE_SERVICE';
+const contentId = 'test-app-page';
+
+const createBus = (reply?: EventBusEventPayload) => {
+  const subscriptions = new Map<string, Set<EventBusEventHandler>>();
+  const unsubscribe = vi.fn();
+  const emit = vi.fn(
+    (
+      channelName: string,
+      eventTopic?: string,
+      payload?: EventBusEventPayload,
+    ) => {
+      const handlers = subscriptions.get(
+        JSON.stringify([channelName, eventTopic]),
+      );
+      handlers?.forEach((handler) => handler({ topic: eventTopic, payload }));
+      if (payload?.['action'] === 'CHECK_CONTENT' && reply) {
+        handlers?.forEach((handler) =>
+          handler({ topic: eventTopic, payload: reply }),
+        );
+      }
+    },
+  );
+
+  const bus: EventBus = {
+    emit,
+    subscribe(channelName, eventTopic, handler) {
+      const key = JSON.stringify([channelName, eventTopic]);
+      const handlers =
+        subscriptions.get(key) ?? new Set<EventBusEventHandler>();
+      subscriptions.set(key, handlers);
+      if (handler) handlers.add(handler);
+      return {
+        unsubscribe: () => {
+          if (handler) handlers.delete(handler);
+          unsubscribe(channelName, eventTopic);
+        },
+      };
+    },
+    removeChannel: vi.fn(),
+  };
+
+  return { bus, emit, unsubscribe };
+};
+
+const renderButton = (bus: EventBus) => {
+  const renderPage = (
+    props: Partial<ComponentProps<typeof UsefulKnowledgeButton>> = {},
+  ) => (
+    <EventBusProvider busInstance={bus}>
+      <UsefulKnowledgeButton contentId={contentId} {...props} />
+    </EventBusProvider>
+  );
+
+  return { ...render(renderPage()), renderPage };
+};
+
+describe('UsefulKnowledgeButton', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('показывает кнопку после синхронного ответа и отправляет запрос на открытие', () => {
+    const { bus, emit } = createBus({
+      action: 'CONTENT_EXISTS',
+      contentId,
+      exists: true,
+    });
+    renderButton(bus);
+
+    fireEvent.click(screen.getByRole('button', { name: label }));
+    expect(emit.mock.calls).toEqual([
+      [channel, topic, { action: 'CHECK_CONTENT', contentId }],
+      [channel, topic, { action: 'OPEN_MODAL', contentId }],
+    ]);
+  });
+
+  it.each([
+    {
+      scenario: 'контента нет',
+      reply: { action: 'CONTENT_EXISTS', contentId, exists: false },
+    },
+    {
+      scenario: 'ответ про другую страницу',
+      reply: {
+        action: 'CONTENT_EXISTS',
+        contentId: 'test-app-other-page',
+        exists: true,
+      },
+    },
+    { scenario: 'пришло только эхо запроса', reply: undefined },
+  ])('скрывает кнопку, когда $scenario', ({ reply }) => {
+    const { bus, emit } = createBus(reply);
+    renderButton(bus);
+
+    expect(screen.queryByRole('button', { name: label })).toBeNull();
+    expect(emit).toHaveBeenCalledTimes(1);
+  });
+
+  it('проверяет новый идентификатор и снимает подписку при размонтировании', () => {
+    const { bus, emit, unsubscribe } = createBus({
+      action: 'CONTENT_EXISTS',
+      contentId,
+      exists: true,
+    });
+    const { rerender, renderPage, unmount } = renderButton(bus);
+
+    rerender(renderPage({ contentId: 'test-app-other-page' }));
+    expect(screen.queryByRole('button', { name: label })).toBeNull();
+    expect(emit).toHaveBeenNthCalledWith(2, channel, topic, {
+      action: 'CHECK_CONTENT',
+      contentId: 'test-app-other-page',
+    });
+
+    unmount();
+    expect(unsubscribe.mock.calls).toEqual([
+      [channel, topic],
+      [channel, topic],
+    ]);
+  });
+
+  it('различает кнопки с разными идентификаторами на общем топике', () => {
+    const { bus, emit } = createBus({
+      action: 'CONTENT_EXISTS',
+      contentId,
+      exists: true,
+    });
+    render(
+      <EventBusProvider busInstance={bus}>
+        <UsefulKnowledgeButton contentId={contentId} />
+        <UsefulKnowledgeButton contentId="test-app-other-page" />
+      </EventBusProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: label }));
+    expect(emit).toHaveBeenLastCalledWith(channel, topic, {
+      action: 'OPEN_MODAL',
+      contentId,
+    });
+  });
+
+  it('открывает контент по Enter и пробелу без повторов при удержании клавиши', () => {
+    const { bus, emit } = createBus({
+      action: 'CONTENT_EXISTS',
+      contentId,
+      exists: true,
+    });
+    renderButton(bus);
+
+    const button = screen.getByRole('button', { name: label });
+    fireEvent.keyDown(button, { key: 'Enter' });
+    fireEvent.keyDown(button, { key: 'Enter', repeat: true });
+    fireEvent.keyDown(button, { key: ' ' });
+
+    const request = [channel, topic, { action: 'OPEN_MODAL', contentId }];
+    expect(emit.mock.calls.slice(1)).toEqual([request, request]);
+  });
+
+  it('переключает компактный вид без повторного запроса', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    const { bus, emit } = createBus({
+      action: 'CONTENT_EXISTS',
+      contentId,
+      exists: true,
+    });
+    const { rerender, renderPage } = renderButton(bus);
+    const normalButton = screen.getByRole('button', { name: label });
+    const testId = normalButton.getAttribute('data-test-id');
+
+    await act(async () => {
+      rerender(renderPage({ compact: true }));
+    });
+
+    const compactButton = screen.getByRole('button', { name: label });
+    expect(compactButton.getAttribute('aria-label')).toBe(label);
+    expect(testId).toBe('button-useful-knowledge');
+    expect(compactButton.getAttribute('data-test-id')).toBe(testId);
+    expect(emit).toHaveBeenCalledTimes(1);
+  });
+});

@@ -1,12 +1,20 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
+import {
+  demoKnowledgeContentId,
+  DemoKnowledgeProvider,
+} from '@df-storybook/utils/usefulKnowledgeStory';
 import type { Meta, StoryObj } from '@storybook/react';
+import { expect, within } from '@storybook/test';
 import { Badge } from '@ui-kit/components/Badge';
 import type {
   BlockTitleProps,
   BlockTitleSlotSizesProps,
 } from '@ui-kit/components/BlockTitle';
-import { BlockTitle } from '@ui-kit/components/BlockTitle';
+import {
+  BlockTitle,
+  blockTitleClassNames,
+} from '@ui-kit/components/BlockTitle';
 import { Box } from '@ui-kit/components/Box';
 import { Button } from '@ui-kit/components/Button';
 import { Chip } from '@ui-kit/components/Chip';
@@ -21,6 +29,7 @@ import {
   surfaceInfo,
   surfaceSolidCard,
 } from '@ui-kit/tokens';
+import { useBreakpoint } from '@ui-kit/utils';
 
 import { LeftPanelBlock } from './components';
 
@@ -43,7 +52,7 @@ type Story = StoryObj<BlockTitleProps>;
 const renderRightActionsSlot = ({
   buttonSize,
   actionIconSize,
-}: BlockTitleSlotSizesProps) => (
+}: Pick<BlockTitleSlotSizesProps, 'buttonSize' | 'actionIconSize'>) => (
   <div style={{ display: 'flex', gap: s.x4 }}>
     <IconButton size={buttonSize} view="secondary">
       <IconDotsVerticalCenteredOutline size={actionIconSize} color="inherit" />
@@ -338,7 +347,7 @@ export const BlockTitleWithTooltipProps: Story = {
   ...storySourceDoc({
     preCode: preCodeExample,
   }),
-  render: () => (
+  render: ({ usefulKnowledge, rightSlot = renderRightActionsSlot }) => (
     <div
       style={{
         height: '100vh',
@@ -362,9 +371,84 @@ export const BlockTitleWithTooltipProps: Story = {
           description="Наведите на заголовок — тултип ограничен по ширине и раскрывается вниз"
           /* Ограничиваем ширину тултипа и задаём его позицию */
           titleTooltipProps={{ maxWidth: '300px', placement: 'bottom-start' }}
-          rightSlot={renderRightActionsSlot}
+          usefulKnowledge={usefulKnowledge}
+          rightSlot={rightSlot}
         />
       </div>
     </div>
   ),
+};
+
+const usefulKnowledgeCode = `import { BlockTitle, Button, EventBusProvider, IconButton } from '@daisforge/ui';
+import { s } from '@daisforge/ui/constants';
+import { IconDotsVerticalCenteredOutline } from '@daisforge/ui/icons';
+import type { EventBus } from '@daisforge/ui';
+
+export function Example({ busInstance, compact }: { busInstance: EventBus; compact?: boolean }) {
+  return (
+    <EventBusProvider busInstance={busInstance}>
+      <BlockTitle
+        title="Отчёт по операционной эффективности подразделений за третий квартал 2025 года с разбивкой по регионам и продуктам"
+        description="Наведите на заголовок — тултип ограничен по ширине и раскрывается вниз"
+        titleTooltipProps={{ maxWidth: '300px', placement: 'bottom-start' }}
+        usefulKnowledge={{ contentId: 'demo-app-page', compact }}
+        rightSlot={(
+          <div style={{ display: 'flex', gap: s.x4 }}>
+            <IconButton size="s" view="secondary">
+              <IconDotsVerticalCenteredOutline size="s" color="inherit" />
+            </IconButton>
+            <Button size="s" view="secondary">Label</Button>
+            <Button size="s" view="accent">Label</Button>
+          </div>
+        )}
+      />
+    </EventBusProvider>
+  );
+}`;
+
+export const WithUsefulKnowledge: Story = {
+  name: 'BlockTitle с кнопкой «Полезно знать»',
+  args: {
+    usefulKnowledge: { contentId: demoKnowledgeContentId },
+    rightSlot: () =>
+      renderRightActionsSlot({ buttonSize: 's', actionIconSize: 's' }),
+  },
+  decorators: [
+    (Story, { args }) => {
+      const { down } = useBreakpoint();
+      const { usefulKnowledge } = args;
+
+      return (
+        <DemoKnowledgeProvider>
+          <Story
+            args={{
+              ...args,
+              usefulKnowledge: usefulKnowledge && {
+                ...usefulKnowledge,
+                compact: usefulKnowledge.compact ?? down('l'),
+              },
+            }}
+          />
+        </DemoKnowledgeProvider>
+      );
+    },
+  ],
+  ...storySourceDoc({ code: usefulKnowledgeCode, previewSource: 'shown' }),
+  render: BlockTitleWithTooltipProps.render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const knowledge = await canvas.findByRole('button', {
+      name: 'Полезно знать',
+    });
+    const [firstAction = null] = canvas.getAllByRole('button', {
+      name: 'Label',
+    });
+
+    const first = knowledge.closest(
+      `.${blockTitleClassNames.rightBlock}`,
+    )?.firstElementChild;
+
+    await expect(first).toContainElement(knowledge);
+    await expect(first?.nextElementSibling).toContainElement(firstAction);
+  },
 };

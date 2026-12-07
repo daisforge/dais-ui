@@ -45,11 +45,12 @@ export function getComponentExamples(
     };
   }
 
-  const found = examples.find(
-    (e) =>
-      (e.displayName || '').toLowerCase() === title.toLowerCase() ||
-      (e.exportName || '').toLowerCase() === title.toLowerCase(),
-  );
+  const titleLower = title.toLowerCase();
+  const matchesTitle = (example: ExampleRecord) =>
+    example.displayName?.toLowerCase() === titleLower ||
+    example.exportName?.toLowerCase() === titleLower;
+  const found =
+    examples.find(matchesTitle) || record.curatedStories?.find(matchesTitle);
   if (!found) {
     return new ToolError(
       `Пример "${title}" не найден у "${record.name}". Доступные: ${

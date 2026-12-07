@@ -1,4 +1,5 @@
 import { s } from '@ui-kit/constants';
+import { headingKnowledgeSpacing } from '@ui-kit/internal/UsefulKnowledgeButton/styled';
 import { media } from '@ui-kit/utils/breakpoint';
 import styled, {
   css,
@@ -106,9 +107,14 @@ export const StyledTitleSlot = styled.div.attrs({
 
 export const StyledRightBlock = styled.div.attrs({
   className: cls.rightBlock as string,
-})`
+})<{ $withUsefulKnowledge?: boolean }>`
   display: flex;
+  &:empty {
+    display: ${({ $withUsefulKnowledge }) => $withUsefulKnowledge && 'none'};
+  }
   align-items: flex-end;
   flex-shrink: 0;
   align-self: flex-end;
+
+  ${headingKnowledgeSpacing}
 `;
