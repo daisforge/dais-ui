@@ -510,6 +510,17 @@
       ]
     },
     {
+      "name": "PageAlert",
+      "type": "standalone",
+      "category": "Локальные компоненты",
+      "description": "Информационный баннер под хедером страницы: статус info, positive, negative, warning или custom с фоновым изображением",
+      "keywords": [
+        "баннер на странице",
+        "page alert",
+        "уведомление под хедером"
+      ]
+    },
+    {
       "name": "PageLoader",
       "type": "composition",
       "category": "Композиции",

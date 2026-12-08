@@ -1,0 +1,53 @@
+import { Meta, Stories } from '@storybook/blocks';
+import * as PageAlertStories from './PageAlert.stories';
+
+<Meta of={PageAlertStories} name="Docs" />
+
+# PageAlert
+
+Информационный баннер платформы. Размещается под хедером на всю ширину страницы и сообщает о статусе сервиса: сбое, плановых работах, успешном событии.
+
+## Ключевые особенности
+
+- Пять видов `view`: `info`, `positive`, `negative`, `warning` и `custom`. Вид задаёт фон и иконку, отдельно их не настроить
+- `title` и `description` — текст в одну строку; при обрезке показывается тултип. Нужен хотя бы один из них
+- Кнопка закрытия показывается, если передан `onClose`
+- `custom` — без иконки, фон — изображение из `backgroundImage`
+
+## Особенности
+
+- Алерт сам не скрывается и не хранит состояние: показом управляет приложение. По `onClose` уберите алерт из разметки
+- Позицию задаёт приложение: алерт ставится сразу под хедером, без отступа сверху, и игнорирует боковые отступы страницы 32px
+- Длина `title` и `description` вместе — до 190 символов. Длиннее текст обрезается многоточием
+- `negative` и `warning` получают `role="alert"` — скринридер зачитывает их сразу. Остальные виды — `role="status"`. Роль можно переопределить пропом `role`
+- `custom` используется только по согласованию с дизайн-системой и командой уведомлений. Изображение готовится по размеру алерта: 1920 × 48, в экспорте ×3. Фон масштабируется по `background-size: cover` с центрированием
+
+## Соответствие свойствам в Figma
+
+- View — `view`
+- Title и TitleText — `title`: передайте текст или не передавайте проп
+- Description и DescText — `description`: так же
+- hasClose — `onClose`: передан — кнопка показана
+- Image в виде Custom — `backgroundImage`
+
+## Базовый пример
+
+```tsx
+import { PageAlert } from '@daisforge/ui';
+import { useState } from 'react';
+
+const [opened, setOpened] = useState(true);
+
+return opened ? (
+  <PageAlert
+    view="warning"
+    title="Плановые работы"
+    description="Сервис будет недоступен 10 августа с 9:00 до 10:00 мск"
+    onClose={() => setOpened(false)}
+  />
+) : null;
+```
+
+> Подробнее о типах и пропсах — [PageAlert API](?path=/docs/локальные-компоненты-pagealert-api--docs)
+
+<Stories />

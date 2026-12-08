@@ -295,6 +295,10 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
     modulePaths: ['packages/ui-kit/src/components/IconButton/'],
   },
   {
+    chunkName: 'PageAlert',
+    modulePaths: ['packages/ui-kit/src/components/PageAlert/'],
+  },
+  {
     chunkName: 'PageLoader',
     modulePaths: ['packages/ui-kit/src/components/PageLoader/'],
   },
