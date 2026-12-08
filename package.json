@@ -102,7 +102,6 @@
     "@rolldown/plugin-babel": "^0.3.2",
     "@storybook/addon-docs": "10.6.10",
     "@storybook/addon-links": "10.6.10",
-    "@storybook/csf": "0.1.13",
     "@storybook/react-vite": "10.6.10",
     "@storybook/test-runner": "0.26.1",
     "@swc-node/register": "^1.12.1",
