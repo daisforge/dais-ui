@@ -132,6 +132,46 @@ describe('renameArtifact', () => {
     expect(read(dir, 'index.html')).toContain('#dais--docs');
   });
 
+  it('страницу прототипирования и её скилл не меняет, бренд в соседнем скилле находит', () => {
+    const chunk =
+      'children:"Прототипирование на DAIS UI"; className:"dais-prototyping-guide"; href:"./skills/dais-prototypes/SKILL.md"; import "@daisforge/ui";';
+    const skill =
+      '---\nname: dais-prototypes\n---\n# Прототипирование DAIS UI\nИсточник — https://github.com/daisforge/prototype-template.git.\n';
+    const dir = makeTmp({
+      'assets/prototyping-BkDJvUnE.js': chunk,
+      'skills/dais-prototypes/SKILL.md': skill,
+      'skills/other/SKILL.md': '# DAIS',
+    });
+
+    const result = renameArtifact(dir, names);
+
+    expect(read(dir, 'assets/prototyping-BkDJvUnE.js')).toBe(chunk);
+    expect(read(dir, 'skills/dais-prototypes/SKILL.md')).toBe(skill);
+    // Исключение — только этот каталог, а не любой SKILL.md.
+    expect(result.leftovers).toEqual([
+      `${path.join('skills', 'other', 'SKILL.md')}:1: # DAIS`,
+    ]);
+  });
+
+  it('чанк Changelog не меняет и не проверяет, похожие имена — обрабатывает', () => {
+    const chunk =
+      '* **TableCanvas:** скилл DAIS ([#219](https://github.com/daisforge/dais-ui/issues/219)), closes [/github.com/daisforge/glide-data-grid/pull/77](https://github.com//github.com/daisforge/glide-data-grid/pull/77) @daisforge/ui @dais-ui/source';
+    const dir = makeTmp({
+      'assets/Changelog-Bwx_uqm0.js': chunk,
+      'assets/ChangelogSearch-Ab3dEf9h.js': 'import "@daisforge/ui";',
+      'changelog.js': 'title:"DAIS"',
+    });
+
+    const result = renameArtifact(dir, names);
+
+    expect(read(dir, 'assets/Changelog-Bwx_uqm0.js')).toBe(chunk);
+    // Исключён только чанк страницы, а не любой файл с похожим именем.
+    expect(read(dir, 'assets/ChangelogSearch-Ab3dEf9h.js')).toBe(
+      'import "@acme/ds";',
+    );
+    expect(result.leftovers).toEqual(['changelog.js:1: title:"DAIS"']);
+  });
+
   it('внешний glide-data-grid без зеркала оставляет как есть, бренд рядом — переименовывает', () => {
     const dir = makeTmp({
       'package.json': JSON.stringify({
@@ -183,8 +223,6 @@ describe('renameArtifact', () => {
   it('пропускает разрешённые строки, но сообщает о настоящих остатках', () => {
     const dir = makeTmp({
       'vendor.js': '{module:"DAISY"}',
-      'changelog.js':
-        '[a1b2](https://github.com/daisforge/dais-ui/commit/a1b2) @dais-ui/source',
       'story.js': 'title:"DAIS"',
       'assets/dais-logo.svg': '<svg/>',
     });

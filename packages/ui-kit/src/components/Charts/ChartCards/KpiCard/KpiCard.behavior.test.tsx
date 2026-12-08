@@ -1,0 +1,176 @@
+import { render, screen } from '@testing-library/react';
+import { dataGreen, dataOrange, dataOrchid, dataRed } from '@ui-kit/tokens';
+import { expect, it } from 'vitest';
+
+import { KpiCard } from './KpiCard';
+
+const series = [
+  { label: 'Пн', value: 10 },
+  { label: 'Вт', value: 15 },
+  { label: 'Пн', value: 20 },
+];
+
+it.each(['xs', 's'] as const)(
+  'сохраняет заливку под линией в размере %s при передаче прежней настройки',
+  (size) => {
+    const props = { title: 'Продажи', value: 20, series, size };
+    const { container, rerender } = render(<KpiCard {...props} />);
+    const fillOpacity = () =>
+      container
+        .querySelector('linearGradient stop[offset="0"]')
+        ?.getAttribute('stop-opacity');
+    expect(Number(fillOpacity())).toBeCloseTo(0.21);
+
+    const legacyProps = { fill: 0.65 };
+    rerender(<KpiCard {...props} {...legacyProps} />);
+
+    expect(Number(fillOpacity())).toBeCloseTo(0.21);
+  },
+);
+
+it('рисует точку и пунктир на последней позиции при повторяющейся подписи', () => {
+  const { container } = render(
+    <KpiCard title="Продажи" value={20} series={series} />,
+  );
+  const line = container.querySelector('.recharts-reference-line line');
+  const dot = container.querySelector('circle[r="4.5"]');
+  expect(line).not.toBeNull();
+  expect(dot).not.toBeNull();
+  expect(Number(line?.getAttribute('x1'))).toBeCloseTo(
+    Number(dot?.getAttribute('cx')),
+  );
+  expect(Number(dot?.getAttribute('cx'))).toBeGreaterThan(100);
+});
+
+it('рисует точки отрицательных столбцов вниз от нуля пропорционально значению', () => {
+  const { container } = render(
+    <KpiCard
+      title="Продажи"
+      value={40}
+      size="xs"
+      sparkShape="columns"
+      series={[-80, -10, 40].map((value, i) => ({ label: String(i), value }))}
+    />,
+  );
+  const groups = Array.from(
+    container.querySelectorAll('.recharts-bar-rectangle'),
+    (bar) =>
+      Array.from(bar.querySelectorAll('circle'), (dot) =>
+        Number(dot.getAttribute('cy')),
+      ),
+  );
+  expect(groups).toHaveLength(3);
+  expect(groups[0]?.length).toBeGreaterThan(groups[1]?.length ?? 0);
+  expect(Math.max(...(groups[0] ?? []))).toBeGreaterThan(
+    Math.max(...(groups[1] ?? [])),
+  );
+  expect(Math.min(...(groups[1] ?? []))).toBeGreaterThan(
+    Math.max(...(groups[2] ?? [])),
+  );
+});
+
+it('сохраняет дробную разницу и округляет только по выбранной точности', () => {
+  const props = {
+    title: 'Продажи',
+    value: 10.4,
+    compare: { base: 10.1, label: 'к прошлому месяцу' },
+  };
+  const { rerender } = render(<KpiCard {...props} />);
+  expect(screen.getByText(/\+0,3 к прошлому месяцу/u)).toBeDefined();
+  rerender(<KpiCard {...props} valueDigits={0} />);
+  expect(screen.getByText('0 к прошлому месяцу')).toBeDefined();
+});
+
+it('красит шкалу плана по оценке и использует цвет семейства без направления', () => {
+  const props = {
+    title: 'Расходы',
+    value: 120,
+    plan: 100,
+    accent: 'orchid',
+  } as const;
+  const { container, rerender } = render(<KpiCard {...props} />);
+  const progressEnd = () =>
+    container
+      .querySelector('.recharts-bar-rectangle circle')
+      ?.getAttribute('fill');
+  expect(progressEnd()).toBe(dataOrchid);
+  rerender(<KpiCard {...props} better="down" />);
+  expect(screen.getByText('120% плана')).toBeDefined();
+  expect(progressEnd()).toBe(dataRed);
+  rerender(<KpiCard {...props} better="up" />);
+  expect(progressEnd()).toBe(dataGreen);
+  rerender(<KpiCard {...props} better="up" expected={0.75} value={70} />);
+  expect(progressEnd()).toBe(dataOrange);
+  rerender(<KpiCard {...props} better="up" value={80} />);
+  expect(progressEnd()).toBe(dataOrchid);
+});
+
+it.each([
+  { better: 'up', expected: 0.75 },
+  { better: 'down', expected: 0.75 },
+] as const)(
+  'при better=$better окрашивает шкалу в зелёный при точном выполнении плана или темпа',
+  ({ better, expected }) => {
+    const props = { title: 'Показатель', plan: 100, better };
+    const { container, rerender } = render(<KpiCard {...props} value={100} />);
+    const progressEnd = () =>
+      container
+        .querySelector('.recharts-bar-rectangle circle')
+        ?.getAttribute('fill');
+
+    expect(screen.getByText('100% плана')).toBeDefined();
+    expect(progressEnd()).toBe(dataGreen);
+
+    rerender(<KpiCard {...props} expected={expected} value={75} />);
+
+    expect(screen.getByText('75% плана')).toBeDefined();
+    expect(progressEnd()).toBe(dataGreen);
+  },
+);
+
+it.each([
+  { better: 'up', expected: 0.4, atThreshold: 30, beyondThreshold: 29 },
+  { better: 'down', expected: 0.3, atThreshold: 40, beyondThreshold: 41 },
+] as const)(
+  'при better=$better сохраняет оранжевый цвет на границе 10 п.п.',
+  ({ better, expected, atThreshold, beyondThreshold }) => {
+    const props = { title: 'Показатель', plan: 100, better, expected };
+    const { container, rerender } = render(
+      <KpiCard {...props} value={atThreshold} />,
+    );
+    const progressEnd = () =>
+      container
+        .querySelector('.recharts-bar-rectangle circle')
+        ?.getAttribute('fill');
+
+    expect(progressEnd()).toBe(dataOrange);
+    rerender(<KpiCard {...props} value={beyondThreshold} />);
+    expect(progressEnd()).toBe(dataRed);
+  },
+);
+
+it.each([
+  ['xs', 3.5],
+  ['s', 4.5],
+] as const)(
+  'рисует последнюю точку мини-графика со свечением в размере %s',
+  (size, radius) => {
+    const { container } = render(
+      <KpiCard title="Продажи" value={20} series={series} size={size} />,
+    );
+    const point = container.querySelector(`circle[r="${radius}"]`);
+    expect(point?.getAttribute('stroke')).toBe('var(--chart-card-point-ring)');
+    expect(point?.getAttribute('stroke-width')).toBe('2');
+    const halo = point?.previousElementSibling;
+    expect(Number(halo?.getAttribute('r'))).toBeCloseTo(radius * 2.7);
+    expect(halo?.getAttribute('opacity')).toBe('0.45');
+  },
+);
+
+it('сразу показывает новое значение показателя', () => {
+  const { rerender } = render(<KpiCard title="Продажи" value={20} />);
+  expect(screen.getByText('20')).toBeDefined();
+
+  rerender(<KpiCard title="Продажи" value={35} />);
+  expect(screen.getByText('35')).toBeDefined();
+});

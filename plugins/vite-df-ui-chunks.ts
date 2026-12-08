@@ -6,6 +6,33 @@ import {
   RestrictedImport,
 } from './vite-df-ui-chunks.checks';
 
+const chartGroups = {
+  BaseCharts: [
+    'AreaChart',
+    'BarChart',
+    'ComposedChart',
+    'LineChart',
+    'PieChart',
+    'ScatterChart',
+  ],
+  ChartCards: [
+    'AreaPlanCard',
+    'DonutCard',
+    'KpiCard',
+    'PeriodPlanCard',
+    'ShareBarsCard',
+    'TreemapCard',
+    'TrendCard',
+  ],
+} as const;
+
+const chartComponents = Object.entries(chartGroups).flatMap(([group, names]) =>
+  names.map((name) => ({
+    name,
+    sourceDir: `components/Charts/${group}/${name}/`,
+  })),
+);
+
 /**
  * modulePaths - должен заканчиваться на / чтобы исключить случайный перехват чужих чанков
  * @example modulePaths='packages/ui-kit/src/components/Table' во время
@@ -27,6 +54,10 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
   {
     chunkName: 'Combobox',
     modulePaths: ['packages/ui-kit/src/components/Combobox/'],
+  },
+  {
+    chunkName: 'Select',
+    modulePaths: ['packages/ui-kit/src/components/Select/'],
   },
   {
     chunkName: 'Switch',
@@ -92,6 +123,10 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
     modulePaths: ['packages/ui-kit/src/components/DatePicker/'],
   },
   {
+    chunkName: 'TimePicker',
+    modulePaths: ['packages/ui-kit/src/components/TimePicker/'],
+  },
+  {
     chunkName: 'ModalDF',
     modulePaths: ['packages/ui-kit/src/components/ModalDF/'],
   },
@@ -143,6 +178,61 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
     chunkName: 'AnalyticalWidget',
     modulePaths: ['packages/ui-kit/src/components/AnalyticalWidget/'],
   },
+  ...chartComponents.map(({ name, sourceDir }) => ({
+    chunkName: name,
+    modulePaths: [`packages/ui-kit/src/${sourceDir}`],
+  })),
+  {
+    chunkName: 'baseChart',
+    modulePaths: ['packages/ui-kit/src/components/Charts/shared/ChartFrame/'],
+  },
+  {
+    chunkName: 'cartesianChart',
+    modulePaths: [
+      'packages/ui-kit/src/components/Charts/model/cartesian/',
+      'packages/ui-kit/src/components/Charts/shared/CartesianPlot/',
+    ],
+  },
+  {
+    chunkName: 'chartColors',
+    modulePaths: ['packages/ui-kit/src/components/Charts/constants/'],
+  },
+  {
+    chunkName: 'chartCardState',
+    modulePaths: [
+      'packages/ui-kit/src/components/Charts/shared/ChartCardState/',
+      'packages/ui-kit/src/components/Charts/model/isChartCardPending.ts',
+    ],
+  },
+  {
+    chunkName: 'chartUtils',
+    modulePaths: [
+      'packages/ui-kit/src/components/Charts/utils/',
+      'packages/ui-kit/src/components/Charts/model/getPlanComparisonTone.ts',
+    ],
+  },
+  {
+    chunkName: 'chartPresentation',
+    modulePaths: [
+      'packages/ui-kit/src/components/Charts/shared/styles/',
+      'packages/ui-kit/src/components/Charts/shared/PointGlow/',
+      'packages/ui-kit/src/components/Charts/shared/useTemplateColors.ts',
+      'packages/ui-kit/src/components/Charts/shared/ChartCardArrow.tsx',
+    ],
+  },
+  {
+    chunkName: 'compositionChart',
+    modulePaths: [
+      'packages/ui-kit/src/components/Charts/model/composition/',
+      'packages/ui-kit/src/components/Charts/shared/CompositionCard/',
+    ],
+  },
+  {
+    chunkName: 'chartPeriodSelect',
+    modulePaths: [
+      'packages/ui-kit/src/components/Charts/shared/ChartPeriodSelect/',
+    ],
+  },
   {
     chunkName: 'Autocomplete',
     modulePaths: ['packages/ui-kit/src/components/Autocomplete/'],
@@ -158,6 +248,10 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
   {
     chunkName: 'TextField',
     modulePaths: ['packages/ui-kit/src/components/TextField/'],
+  },
+  {
+    chunkName: 'Mask',
+    modulePaths: ['packages/ui-kit/src/components/Mask/'],
   },
   {
     chunkName: 'NumberFormat',
@@ -387,6 +481,11 @@ const GRID_DND_ENTRIES = ['components/GridDND/'];
  * произошла. Корневая точка входа index разрешена всегда.
  */
 export const RESTRICTED_IMPORTS: readonly RestrictedImport[] = [
+  {
+    target: 'recharts',
+    allowedEntries: chartComponents.map(({ sourceDir }) => sourceDir),
+    reason: 'движок визуализации графиков и аналитических карточек',
+  },
   {
     target: 'Table',
     allowedEntries: LEGACY_TABLE_ENTRIES,

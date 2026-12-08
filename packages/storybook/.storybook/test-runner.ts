@@ -29,6 +29,8 @@ const requiredResourceErrors = (page: Page, params: ScreenshotParameters) =>
       !params.allowedResourceErrors?.some((allowed) => url.includes(allowed)),
   );
 const inspectedBrowsers = new WeakSet<Browser>();
+const reducedMotionPages = new WeakSet<Page>();
+const focusScreenStoryId = 'графики-сетка-дашборда--focus';
 const record = (id: string, data: object) => {
   fs.mkdirSync(path.join(artifacts, 'stories'), { recursive: true });
   fs.writeFileSync(
@@ -41,6 +43,14 @@ const config: TestRunnerConfig = {
   async preVisit(page, context) {
     process.env.SCREENSHOT_CURRENT_STORY = context.id;
     beginVisit(artifacts, context.id);
+    // У полного дашборда Recharts запускает несколько JS-анимаций одновременно.
+    // Снимаем его в режиме уменьшенного движения с первого кадра браузера.
+    if (context.id === focusScreenStoryId) {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      reducedMotionPages.add(page);
+    } else if (reducedMotionPages.delete(page)) {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+    }
     if (context.id === persistedOrderStoryId) {
       // Снимок показывает сохранённый порядок и доступный сброс.
       await page.evaluate(

@@ -1,5 +1,11 @@
 import type { PropRecord, RuntimeIndex } from '../types.js';
 import { isOkComponent, ToolError } from '../types.js';
+import type { ChartGuideLink } from './getChartGuide.js';
+import {
+  cardChartGuide,
+  chartModeSummary,
+  listChartCards,
+} from './getChartGuide.js';
 import {
   findComponent,
   listComponentFeatures,
@@ -51,11 +57,13 @@ interface GetComponentPayload {
   ownPropsCount?: number;
   inheritedPropsCount?: number;
   compoundParts: string[];
-  /** Синтетическая заглушка из обязательных пропсов — есть всегда, в отличие от exampleTitles (см. TASKS.md T3). */
+  /** Краткое JSX-выражение из метаконфига или заглушка из обязательных пропсов. */
   minimalUsage: string;
   /** Настоящие примеры (full-code/usage/args-only) — [] честно значит "нет", не тратьте вызов get_component_examples. */
   exampleTitles: string[];
   features: { feature: string; legacy?: true }[];
+  chartGuide?: ChartGuideLink;
+  modes?: ReturnType<typeof chartModeSummary>;
   dataVersionNotice?: string;
   nextSteps: string;
 }
@@ -75,12 +83,22 @@ const MAX_OPTIONAL_OWN_PROPS_SHOWN = 10;
  * deprecated (без описания в компактной карточке от пропса пользы ноль, а
  * deprecated не должны конкурировать за место с живыми пропсами).
  */
-function selectOwnProps(props: PropRecord[]): PropRecord[] {
-  const required = props.filter((p) => p.required);
-  const significantOptional = props.filter(
+function selectOwnProps(
+  props: PropRecord[],
+  priority: Set<string>,
+): PropRecord[] {
+  const byName = new Map(props.map((prop) => [prop.name, prop]));
+  const first = Array.from(priority).flatMap((name) => {
+    const prop = byName.get(name);
+    return prop ? [prop] : [];
+  });
+  const rest = props.filter((prop) => !priority.has(prop.name));
+  const required = rest.filter((p) => p.required);
+  const significantOptional = rest.filter(
     (p) => !p.required && p.description && !p.deprecated,
   );
   return [
+    ...first,
     ...required,
     ...significantOptional.slice(0, MAX_OPTIONAL_OWN_PROPS_SHOWN),
   ];
@@ -99,6 +117,16 @@ export function getComponent(
 ): GetComponentPayload | ToolError {
   const record = findComponent(index, name);
   if (!record) {
+    if (index.charts && name?.toLowerCase().endsWith('chart')) {
+      const cards = listChartCards(index);
+      if (cards.length) {
+        return new ToolError(
+          `Компонент "${name}" не найден. Карточки графиков: ${cards
+            .map((card) => card.name)
+            .join(', ')}. Начните выбор с get_chart_guide().`,
+        );
+      }
+    }
     return new ToolError(
       `Компонент "${name}" не найден. Используйте search_components или list_components.`,
     );
@@ -112,8 +140,19 @@ export function getComponent(
     (e) => e.displayName || e.exportName,
   );
 
+  const chartGuide = cardChartGuide(index, record);
+  const chartModes = chartGuide ? record.chartModes : undefined;
+  const priority = new Set(
+    chartModes?.modes.flatMap((mode) =>
+      mode.props.filter((prop) => prop.required).map((prop) => prop.name),
+    ),
+  );
+  const prop = chartModes?.prop;
   const allOwnProps = record.props || [];
-  const shownOwnProps = selectOwnProps(allOwnProps);
+  const shownOwnProps = selectOwnProps(
+    allOwnProps,
+    prop ? new Set([prop, ...priority]) : priority,
+  );
   const hiddenOwnPropsCount = allOwnProps.length - shownOwnProps.length;
   const { compoundPartOf } = record;
 
@@ -177,7 +216,12 @@ export function getComponent(
       feature: f.feature,
       legacy: f.legacy || undefined,
     })),
+    ...(chartGuide ? { chartGuide, modes: chartModeSummary(record) } : {}),
     dataVersionNotice: index.dataVersionNotice,
-    nextSteps,
+    nextSteps: chartGuide
+      ? `get_chart_guide({ card: ${JSON.stringify(
+          record.name,
+        )} }) — режимы, данные и размещение; ${nextSteps}`
+      : nextSteps,
   };
 }

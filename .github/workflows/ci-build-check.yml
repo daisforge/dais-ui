@@ -78,6 +78,12 @@ jobs:
       - name: Test Storybook package scripts
         run: npm run storybook-package:test
 
+      # Генератор meta-info (generators/) тоже вне nx-проектов. Он собирает
+      # примеры кода для индекса MCP; без теста нерезолвленный getFuncAsString
+      # тихо попадает в индекс сырым текстом.
+      - name: Test meta-info generator
+        run: npm run meta:test
+
       # Плагины сборки (plugins/) тоже вне nx-проектов. Проверки графа чанков
       # (vite-df-ui-chunks.checks.ts) сборка ui-kit ниже запускает на
       # настоящем бандле, а тесты проверяют граничные случаи на поддельном.
@@ -90,10 +96,20 @@ jobs:
       - name: Test build plugins
         run: npm run plugins:test
 
-      - name: Build ui-kit
-        run: npx nx build ui-kit
+      # Storybook собирается здесь же, параллельно с ui-kit, только для
+      # проверки white-label ниже. *.string.json для него уже сгенерированы
+      # шагом Generate Storybook docs utils.
+      - name: Build ui-kit and Storybook
+        run: npx nx run-many --targets=build,build-storybook --projects=ui-kit,storybook --parallel=2
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
+
+      # Библиотеку и статику Storybook у потребителя переименовывает
+      # white-label-prepare; новая форма бренда (страница, скилл, ссылка)
+      # иначе всплыла бы только у него после релиза. Каталоги не меняются —
+      # переименовываются их копии.
+      - name: Check white-label of ui-kit and Storybook
+        run: npm run white-label:check -- dist/packages/ui-kit dist/storybook
 
       # Отчёты о публичном API (packages/ui-kit/api/*.api.md — корень и
       # документированные подпути) должны совпадать с типами только что

@@ -329,7 +329,7 @@ import { datePickerClasses } from '@salutejs/sdds-finai';
 import { DatePickerPlacement } from '@salutejs/sdds-finai';
 import { DatePickerPlacementBasic } from '@salutejs/sdds-finai';
 import { DatePickerProps } from '@salutejs/sdds-finai';
-import { DatePickerRange } from '@salutejs/sdds-finai';
+import { DatePickerRange as DatePickerRange_2 } from '@salutejs/sdds-finai';
 import { DatePickerRangePlacement } from '@salutejs/sdds-finai';
 import { DatePickerRangeProps } from '@salutejs/sdds-finai';
 import { datePickerTokens } from '@salutejs/sdds-finai';
@@ -872,7 +872,7 @@ import { List } from '@salutejs/sdds-finai';
 import { ListItem } from '@salutejs/sdds-finai';
 import { ListProps } from '@salutejs/sdds-finai';
 import { MakePolymorphic } from '@salutejs/plasma-new-hope';
-import { Mask } from '@salutejs/sdds-finai';
+import { Mask as Mask_2 } from '@salutejs/sdds-finai';
 import { mediaQuery } from '@salutejs/sdds-finai';
 import { MediumProps } from '@salutejs/plasma-new-hope/types/components/Typography/Typography.types.js';
 import { MemoExoticComponent } from 'react';
@@ -882,6 +882,7 @@ import { ModalProps } from '@salutejs/sdds-finai';
 import { MouseEvent as MouseEvent_2 } from 'react';
 import { MouseEventHandler } from 'react';
 import { MutableRefObject } from 'react';
+import { NamedExoticComponent } from 'react';
 import { Note } from '@salutejs/sdds-finai';
 import { noteClasses } from '@salutejs/sdds-finai';
 import { noteTokens } from '@salutejs/sdds-finai';
@@ -1873,7 +1874,8 @@ import { SegmentIconItem } from '@salutejs/sdds-finai';
 import { SegmentItem } from '@salutejs/sdds-finai';
 import { SegmentItemProps } from '@salutejs/sdds-finai';
 import { SegmentProvider } from '@salutejs/sdds-finai';
-import { Select } from '@salutejs/sdds-finai';
+import { SelectItemOption } from '@salutejs/sdds-finai';
+import { SelectProps } from '@salutejs/sdds-finai';
 import { SetStateAction } from 'react';
 import { shadowDownHardL } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { shadowDownHardM } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -2109,7 +2111,7 @@ import { textXSBold } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textXSMedium } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { Theme as Theme_2 } from '@daisforge/glide-data-grid';
 import { ThemeProps } from 'styled-components';
-import { TimePicker } from '@salutejs/sdds-finai';
+import { TimePicker as TimePicker_2 } from '@salutejs/sdds-finai';
 import { timePickerClasses } from '@salutejs/sdds-finai';
 import { timePickerTokens } from '@salutejs/sdds-finai';
 import { Toast } from '@salutejs/sdds-finai';
@@ -2605,8 +2607,21 @@ type AppearanceConfig = {
 // @public
 type AppearanceVariant = 'default' | 'clean';
 
+// @public
+export const APPROVAL_CENTER_TAB: {
+    readonly LIFE_CYCLE: "LIFE_CYCLE";
+    readonly HISTORY: "HISTORY";
+};
+
 // @public (undocumented)
 export const ApprovalCenter: (props: ApprovalCenterProps) => JSX_2.Element;
+
+// @public (undocumented)
+export type ApprovalCenterCustomTab = {
+    key: string;
+    title: string;
+    content: ReactNode;
+};
 
 // @public (undocumented)
 type ApprovalCenterPreview = {
@@ -2620,6 +2635,7 @@ export type ApprovalCenterProps = {
     $css?: string | CSSObject | FlattenSimpleInterpolation;
     preview?: ApprovalCenterPreview;
     tabs: ApprovalCenterTabs;
+    customTabs?: ApprovalCenterCustomTab[];
     lifeCycle?: LifeCycleItem[];
     history?: HistoryItem[];
 };
@@ -2628,7 +2644,56 @@ export type ApprovalCenterProps = {
 type ApprovalCenterTabs = {
     active: 'LIFE_CYCLE';
     available: ['LIFE_CYCLE', 'HISTORY'] | ['HISTORY', 'LIFE_CYCLE'] | ['HISTORY'] | ['LIFE_CYCLE'];
+    titles?: Partial<Record<TabVariant, string>>;
 };
+
+// @public (undocumented)
+interface AreaData {
+    currentMonth: number;
+    // (undocumented)
+    title: string;
+    // (undocumented)
+    unit: string;
+    // (undocumented)
+    year: number;
+}
+
+// @public (undocumented)
+interface AreaPeriod {
+    // (undocumented)
+    actual: number | null;
+    // (undocumented)
+    month: number;
+}
+
+// @public (undocumented)
+export const AreaPlanCard: ForwardRefExoticComponent<AreaPlanCardInputProps & RefAttributes<HTMLElement>>;
+
+// @public
+export type AreaPlanCardInputProps = ChartCardPropsWithLoadState<AreaPlanCardProps, 'data' | 'variant'> | (AreaPlanCardOptions & ChartCardPendingState & {
+    variant?: AreaPlanCardProps['variant'];
+    data?: undefined;
+});
+
+// @public (undocumented)
+export interface AreaPlanCardOptions extends ChartCardBaseProps<AreaPlanCardSize> {
+    better?: 'up' | 'down';
+    periodLabel?: string;
+    size?: AreaPlanCardSize;
+}
+
+// @public
+export type AreaPlanCardProps = ({
+    variant: 'pace';
+} & PaceAreaCardProps) | ({
+    variant: 'gap';
+} & GapAreaCardProps);
+
+// @public (undocumented)
+export type AreaPlanCardSize = (typeof areaPlanCardSizes)[number];
+
+// @public (undocumented)
+export const areaPlanCardSizes: readonly ["s", "m", "l"];
 
 export { Attach }
 
@@ -2679,6 +2744,15 @@ type BaseAutocompliteSearchProps = {
     handlerClear?: () => void;
     onClear?: () => void;
 };
+
+// @public (undocumented)
+export interface BaseCompositionCardProps extends ChartCardBaseProps<'s' | 'm'> {
+    data: CompositionCardData;
+    maxParts?: number;
+    periodLabel?: string;
+    shareDigits?: 0 | 1;
+    size?: 's' | 'm';
+}
 
 // @public (undocumented)
 type BaseSwitchProps = ComponentProps<typeof Switch_2> & {
@@ -3536,6 +3610,55 @@ type CellTransferConfig = {
     onBeforeFill?: (data: string[][], meta: FillMeta) => string[][] | false;
 };
 
+// @public
+export type ChartCardAccent = 'blue' | 'electric-blue' | 'orchid' | 'fuchsia' | 'malachite' | 'arctic' | 'spring' | 'yellow';
+
+// @public (undocumented)
+export interface ChartCardAction {
+    label: string;
+    onClick: () => void;
+}
+
+// @public
+export interface ChartCardBaseProps<Size extends string = 'xs' | 's' | 'm' | 'l'> extends ChartCardLoadOptions {
+    accent?: ChartCardAccent;
+    action?: ChartCardAction;
+    className?: string;
+    headerSelect?: ChartPeriodSelectProps;
+    periodLabel?: string;
+    size?: Size;
+    valueDigits?: number;
+}
+
+// @public (undocumented)
+export interface ChartCardLoadOptions {
+    loadState?: ChartCardLoadState;
+    onRetry?: () => void;
+}
+
+// @public
+export type ChartCardLoadState = 'ready' | 'loading' | 'error';
+
+// @public (undocumented)
+export type ChartCardPendingState = {
+    loadState: Exclude<ChartCardLoadState, 'ready'>;
+};
+
+// @public
+export type ChartCardPropsWithLoadState<Props extends ChartCardLoadOptions, DataKeys extends keyof Props> = Props extends unknown ? Props | (Omit<Props, DataKeys | 'loadState'> & Partial<Pick<Props, DataKeys>> & ChartCardPendingState) : never;
+
+// @public (undocumented)
+export interface ChartPeriodSelectProps {
+    label: string;
+    onChange: (value: string) => void;
+    // (undocumented)
+    options: readonly {
+        value: string;
+        label: string;
+    }[];
+    value: string;
+}
+
 export { Checkbox }
 
 // @public
@@ -4086,6 +4209,24 @@ export type Comparator<Row extends ObjectForExtending> = (a: Row, b: Row) => num
 type Comparator_2<Row extends ObjectForExtending_2> = (a: Row, b: Row) => number;
 
 export { compatible_typo_theme }
+
+// @public
+export interface CompositionCardData {
+    comparisonLabel?: string;
+    items: readonly CompositionCardItem[];
+    period?: string;
+    previousTotal?: number;
+    shortTitle?: string;
+    title: string;
+    unit?: string;
+}
+
+// @public
+export interface CompositionCardItem {
+    id: string;
+    name: string;
+    value: number;
+}
 
 // @public
 export type CompPopoverProps = PopoverCompProps;
@@ -5046,10 +5187,11 @@ export { DatePickerPlacementBasic }
 
 export { DatePickerProps }
 
-export { DatePickerRange }
+// @public (undocumented)
+export const DatePickerRange: typeof DatePickerRange_2;
 
 // @public (undocumented)
-export type DatePickerRangeCompProps = ComponentProps<typeof DatePickerRange>;
+export type DatePickerRangeCompProps = ComponentProps<typeof DatePickerRange_2>;
 
 export { DatePickerRangePlacement }
 
@@ -5164,6 +5306,17 @@ type DomMetadata_2 = {
 
 // @public (undocumented)
 export type DomMetadataAction = (typeof DOM_METADATA_ACTIONS)[keyof typeof DOM_METADATA_ACTIONS];
+
+// @public (undocumented)
+export const DonutCard: NamedExoticComponent<DonutCardInputProps & RefAttributes<HTMLElement>>;
+
+// @public
+export type DonutCardInputProps = ChartCardPropsWithLoadState<DonutCardProps, 'data'>;
+
+// @public
+export interface DonutCardProps extends BaseCompositionCardProps {
+    layout?: 'caps' | 'list';
+}
 
 export { Drawer }
 
@@ -7102,6 +7255,20 @@ type FullScreenObj_2 = {
 // @public (undocumented)
 export const fullScreenStyles: FlattenInterpolation<ThemeProps<DefaultTheme>>;
 
+// @public (undocumented)
+interface GapAreaCardProps extends AreaPlanCardOptions {
+    // (undocumented)
+    data: GapAreaData;
+}
+
+// @public (undocumented)
+export interface GapAreaData extends AreaData {
+    // (undocumented)
+    periods: readonly (AreaPeriod & {
+        plan: number | null;
+    })[];
+}
+
 // @public
 export const generateB3Headers: () => {
     traceId: string;
@@ -7567,9 +7734,13 @@ type HighlightActiveType_2 = 'cell' | 'row' | 'range-cell' | 'disabled';
 
 // @public (undocumented)
 export type HistoryAction = {
+    id?: HistoryItem['id'];
     status: HistoryItem['status'];
     title: HistoryItem['actionTitle'];
     time: string;
+    actionDate?: HistoryItem['actionDate'];
+    content?: HistoryItem['content'];
+    open?: HistoryItem['open'];
 };
 
 // @public (undocumented)
@@ -7580,9 +7751,12 @@ export type HistoryDay = {
 
 // @public (undocumented)
 export type HistoryItem = {
+    id?: string;
     status: HistoryItemStatus;
     actionTitle: string;
     actionDate: string;
+    content?: ReactNode;
+    open?: boolean;
 };
 
 // @public
@@ -7745,6 +7919,9 @@ export { informationWrapperTokens }
 
 // @public
 export const INITIAL_POSITION_CALCULATION_DELAY = 100;
+
+// @public (undocumented)
+export const initialPeriodPlanCardAppearance: PeriodPlanCardAppearance;
 
 // @public (undocumented)
 export function injectDigitalTraceContextHeader(headers: Headers, context?: IDigitalTraceContext): Headers;
@@ -8709,6 +8886,51 @@ type KeyTextConfig_2 = {
 };
 
 // @public (undocumented)
+export const KpiCard: NamedExoticComponent<KpiCardInputProps & RefAttributes<HTMLElement>>;
+
+// @public
+export type KpiCardInputProps = ChartCardPropsWithLoadState<KpiCardProps, 'title' | 'value'>;
+
+// @public (undocumented)
+export type KpiCardLayout = 'plain' | 'big' | 'bars' | 'delta';
+
+// @public
+export interface KpiCardProps extends ChartCardBaseProps<KpiCardSize> {
+    accent?: ChartCardAccent;
+    better?: 'up' | 'down';
+    compare?: KpiCompare;
+    expected?: number;
+    layout?: KpiCardLayout;
+    note?: string;
+    plan?: number;
+    series?: readonly KpiPoint[];
+    size?: KpiCardSize;
+    sparkShape?: KpiCardSparkShape;
+    subtitle?: string;
+    title: string;
+    unit?: string;
+    value: number | null;
+}
+
+// @public (undocumented)
+export type KpiCardSize = 'xs' | 's';
+
+// @public (undocumented)
+export type KpiCardSparkShape = 'columns' | 'dots' | 'line';
+
+// @public (undocumented)
+export interface KpiCompare {
+    base: number;
+    label: string;
+}
+
+// @public (undocumented)
+export interface KpiPoint {
+    label: string;
+    value: number;
+}
+
+// @public (undocumented)
 export const Layout: default_2.FC<LayoutProps>;
 
 // @public (undocumented)
@@ -8988,7 +9210,8 @@ type LocalColumnInstance = Record<'key' | 'name' | 'width' | string, unknown>;
 // @public (undocumented)
 export const LVL_1_ROW_CLASS = "lvl-1-row";
 
-export { Mask }
+// @public (undocumented)
+export const Mask: typeof Mask_2;
 
 // @public (undocumented)
 type MassActionButtonProps = MassActionButtonPropsButton | MassActionButtonPropsLinkButton;
@@ -11258,6 +11481,21 @@ export { OverlayProps }
 export { overlaySoft }
 
 // @public (undocumented)
+interface PaceAreaCardProps extends AreaPlanCardOptions {
+    // (undocumented)
+    data: PaceAreaData;
+    wholeDeviation?: boolean;
+}
+
+// @public (undocumented)
+export interface PaceAreaData extends AreaData {
+    // (undocumented)
+    annualPlan: number;
+    // (undocumented)
+    periods: readonly AreaPeriod[];
+}
+
+// @public (undocumented)
 export const PageLayout: ({ paddingTop, paddingBottom, minHeight, children, className, }: PageLayoutProps) => JSX_2.Element;
 
 // @public (undocumented)
@@ -11404,6 +11642,58 @@ type PasteMeta = {
     targetCells: CellTransferCellInfo[][];
     selection: GridSelection;
 };
+
+// @public
+export const PeriodPlanCard: ForwardRefExoticComponent<(PeriodPlanCardProps | (Omit<PeriodPlanCardProps, "data" | "loadState"> & Partial<Pick<PeriodPlanCardProps, "data">> & ChartCardPendingState)) & RefAttributes<HTMLElement>>;
+
+// @public (undocumented)
+export interface PeriodPlanCardAppearance {
+    labels: boolean;
+}
+
+// @public
+export type PeriodPlanCardInputProps = ChartCardPropsWithLoadState<PeriodPlanCardProps, 'data'>;
+
+// @public (undocumented)
+export interface PeriodPlanCardProps extends ChartCardBaseProps<PeriodPlanCardSize> {
+    accent?: ChartCardBaseProps<PeriodPlanCardSize>['accent'];
+    appearance?: Partial<PeriodPlanCardAppearance>;
+    better?: 'up' | 'down';
+    data: PeriodPlanData;
+    onSelectedPeriodChange?: (id: string) => void;
+    selectedPeriodId?: string;
+    size?: PeriodPlanCardSize;
+    tooltip?: false | PeriodPlanCardTooltipOptions;
+}
+
+// @public (undocumented)
+export type PeriodPlanCardSize = (typeof periodPlanCardSizes)[number];
+
+// @public (undocumented)
+export const periodPlanCardSizes: readonly ["s", "m", "l"];
+
+// @public
+export interface PeriodPlanCardTooltipOptions {
+    animated?: boolean;
+    showDelay?: number;
+}
+
+// @public (undocumented)
+export interface PeriodPlanData {
+    currentPeriodId: string;
+    periods: readonly PeriodPlanPeriod[];
+    targetPerPeriod: number;
+    title: string;
+    unit: string;
+}
+
+// @public (undocumented)
+export interface PeriodPlanPeriod {
+    actual: number | null;
+    fullLabel?: string;
+    id: string;
+    label: string;
+}
 
 // @public
 type PinningMenuConfig = {
@@ -13135,7 +13425,8 @@ export { SegmentItemProps }
 
 export { SegmentProvider }
 
-export { Select }
+// @public (undocumented)
+export const Select: <K extends SelectItemOption>(props: SelectProps<K> & default_2.RefAttributes<HTMLButtonElement>) => default_2.ReactElement<any, string | default_2.JSXElementConstructor<any>> | null;
 
 // @public (undocumented)
 const SELECTING_KEYS: {
@@ -13289,6 +13580,8 @@ type SelectingRowConfig_2<RowType, RowIdType extends string | number> = {
     };
 };
 
+export { SelectItemOption }
+
 // @public (undocumented)
 export type SelectOptions = {
     value: string | number;
@@ -13300,6 +13593,8 @@ type SelectOptions_2 = {
     value: string | number;
     text: string | number;
 };
+
+export { SelectProps }
 
 export { shadowDownHardL }
 
@@ -13328,6 +13623,17 @@ export { shadowUpSoftL }
 export { shadowUpSoftM }
 
 export { shadowUpSoftS }
+
+// @public (undocumented)
+export const ShareBarsCard: NamedExoticComponent<ShareBarsCardInputProps & RefAttributes<HTMLElement>>;
+
+// @public
+export type ShareBarsCardInputProps = ChartCardPropsWithLoadState<ShareBarsCardProps, 'data'>;
+
+// @public
+export interface ShareBarsCardProps extends BaseCompositionCardProps {
+    initialSelection?: 'first';
+}
 
 // @public (undocumented)
 type SharedDivProps = Pick<React.HTMLAttributes<HTMLDivElement>, 'role' | 'aria-label' | 'aria-labelledby' | 'aria-describedby' | 'aria-rowcount' | 'className' | 'style'>;
@@ -15835,12 +16141,13 @@ export const throttleWithLastCall: <R, A extends unknown[]>(fn: (...args: A) => 
     cancel(): void;
 };
 
-export { TimePicker }
+// @public (undocumented)
+export const TimePicker: typeof TimePicker_2;
 
 export { timePickerClasses }
 
 // @public (undocumented)
-export type TimePickerProps = ComponentProps<typeof TimePicker>;
+export type TimePickerProps = ComponentProps<typeof TimePicker_2>;
 
 export { timePickerTokens }
 
@@ -16391,7 +16698,173 @@ export { Tree }
 
 export { TreeItem }
 
+// @public (undocumented)
+export const TreemapCard: NamedExoticComponent<TreemapCardInputProps & RefAttributes<HTMLElement>>;
+
+// @public
+export type TreemapCardInputProps = ChartCardPropsWithLoadState<TreemapCardProps, 'data'>;
+
+// @public
+export interface TreemapCardProps extends Omit<BaseCompositionCardProps, 'size'> {
+    initialSelection?: 'first';
+    size?: 'm';
+}
+
 export { TreeProps }
+
+// @public
+export interface TrendCalendarData {
+    // (undocumented)
+    label: string;
+    months: readonly TrendCalendarMonth[];
+    // (undocumented)
+    shortTitle?: string;
+    // (undocumented)
+    title: string;
+    // (undocumented)
+    unit: string;
+    // (undocumented)
+    year: number;
+}
+
+// @public
+export interface TrendCalendarMonth {
+    month: number;
+    // (undocumented)
+    value: number | null;
+}
+
+// @public (undocumented)
+export const TrendCard: NamedExoticComponent<TrendCardProps & RefAttributes<HTMLElement>> & NamedExoticComponent<TrendCardInputProps & RefAttributes<HTMLElement>>;
+
+// @public
+export type TrendCardInputProps = ChartCardPropsWithLoadState<TrendCardProps, 'data' | 'variant'> | (TrendCardOptions & ChartCardPendingState & {
+    variant?: TrendCardProps['variant'];
+    data?: undefined;
+});
+
+// @public
+export interface TrendCardOptions extends ChartCardBaseProps<TrendCardSize> {
+    accent?: ChartCardBaseProps<TrendCardSize>['accent'];
+    periodLabel?: string;
+    size?: TrendCardSize;
+}
+
+// @public
+export type TrendCardProps = TrendCardOptions & ({
+    variant: 'pair';
+    data: TrendPairData;
+    better?: 'up' | 'down';
+} | {
+    variant: 'ends';
+    data: TrendEndLabelsData;
+    better?: 'up' | 'down';
+} | {
+    variant: 'forecast';
+    data: TrendForecastData;
+    better?: 'up' | 'down';
+} | {
+    variant: 'change';
+    data: TrendCalendarData;
+    better?: 'up' | 'down';
+    currentMonth?: number;
+} | {
+    variant: 'scale';
+    data: TrendCalendarData;
+    better?: never;
+    currentMonth?: number;
+});
+
+// @public
+export type TrendCardSize = (typeof trendCardSizes)[number];
+
+// @public
+export const trendCardSizes: readonly ["s", "m", "l"];
+
+// @public
+export interface TrendEndLabelsData {
+    // (undocumented)
+    comparisonLabel?: string;
+    periods: readonly string[];
+    // (undocumented)
+    series: readonly TrendEndSeries[];
+    // (undocumented)
+    shareLabel?: string;
+    // (undocumented)
+    shortTitle?: string;
+    // (undocumented)
+    title: string;
+    // (undocumented)
+    totalLabel?: string;
+    // (undocumented)
+    unit: string;
+    // (undocumented)
+    year: number;
+}
+
+// @public
+export interface TrendEndSeries {
+    id: string;
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    values: readonly (number | null)[];
+}
+
+// @public
+export type TrendForecastData = {
+    title: string;
+    year: number;
+    unit: string;
+    currentMonth: number;
+    actualLabel?: string;
+} & ({
+    forecastMode?: 'trend';
+    periods: readonly (TrendForecastPeriod & {
+        forecast?: never;
+    })[];
+} | {
+    forecastMode: 'provided';
+    periods: readonly TrendForecastPeriod[];
+});
+
+// @public
+export interface TrendForecastPeriod {
+    // (undocumented)
+    actual?: number | null;
+    forecast?: number | null;
+    month: number;
+    // (undocumented)
+    plan?: number | null;
+}
+
+// @public
+export interface TrendPairData {
+    points: readonly TrendPairPoint[];
+    // (undocumented)
+    series: readonly [TrendPairSeries, TrendPairSeries];
+    // (undocumented)
+    shortTitle?: string;
+    // (undocumented)
+    title: string;
+    // (undocumented)
+    unit: string;
+}
+
+// @public
+export interface TrendPairPoint {
+    id: string;
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    values: readonly [number | null, number | null];
+}
+
+// @public
+export interface TrendPairSeries {
+    // (undocumented)
+    name: string;
+}
 
 // @public (undocumented)
 type TReturnUseChangedFormContext = UseFormReturn<FieldValues> & TRules & TOptions;

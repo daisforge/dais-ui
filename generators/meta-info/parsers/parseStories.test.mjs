@@ -1,0 +1,192 @@
+// Тест сборки примеров кода для MCP из .stories.tsx: подстановка
+// getFuncAsString, getTypeAsString и переменных в шаблонных строках.
+// Запуск: npm run meta:test
+//
+// Фикстуры — настоящие stories-файлы во временной папке: parseStories читает
+// файл с диска. В шаблонах фикстур \${...} — текст stories, а ${...} —
+// подстановка в самом тесте.
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, describe, it } from 'node:test';
+
+// Node ESM требует расширение в относительном импорте, а парсер — .js-модуль
+// eslint-disable-next-line import/extensions
+import { parseStories } from './parseStories.js';
+
+const STORIES = 'packages/storybook/src/stories/X/X.stories.tsx';
+const TYPES = 'packages/ui-kit/src/components/X/types.ts';
+
+const X_EXAMPLE = 'function XExample() {\n  return <X />;\n}';
+const USE_HELPER = 'function useHelper() {}';
+const X_PROPS = 'type XProps = { opened: boolean };';
+
+const funcsMap = {
+  [`${STORIES}$$$XExample`]: X_EXAMPLE,
+  [`${STORIES}$$$useHelper`]: USE_HELPER,
+  [`${STORIES}$$$TemplateExample`]: `const label = \`\${column}\`;`,
+};
+const typesMap = { [`${TYPES}$$$XProps`]: X_PROPS };
+
+const IMPORTS = "import { X } from '@daisforge/ui';";
+
+const dir = mkdtempSync(join(tmpdir(), 'meta-info-'));
+after(() => rmSync(dir, { recursive: true, force: true }));
+
+let fileIndex = 0;
+function parseCode(content) {
+  fileIndex += 1;
+  const file = join(dir, `${fileIndex}.stories.tsx`);
+  writeFileSync(file, content);
+  const { stories } = parseStories(file, typesMap, funcsMap);
+  assert.equal(stories.length, 1);
+  return stories[0].code;
+}
+
+const sourceDocStory = `
+export const Default: Story = {
+  ...storySourceDoc({ code: code }),
+};
+`;
+
+describe('parseStories: getFuncAsString в storySourceDoc', () => {
+  it('подставляет многострочный вызов с запятой в конце', () => {
+    const code = parseCode(`
+const code = \`
+${IMPORTS}
+
+\${getFuncAsString(
+  '${STORIES}',
+  'XExample',
+)}
+\`;
+${sourceDocStory}`);
+
+    assert.equal(code, `${IMPORTS}\n\n${X_EXAMPLE}`);
+  });
+
+  it('подставляет однострочный вызов без запятой', () => {
+    const code = parseCode(`
+const code = \`
+${IMPORTS}
+
+\${getFuncAsString('${STORIES}', 'XExample')}
+\`;
+${sourceDocStory}`);
+
+    assert.equal(code, `${IMPORTS}\n\n${X_EXAMPLE}`);
+  });
+
+  it('помечает ненайденную функцию, а не оставляет сырой вызов', () => {
+    const code = parseCode(`
+const code = \`\${getFuncAsString(
+  '${STORIES}',
+  'Missing',
+)}\`;
+${sourceDocStory}`);
+
+    assert.match(code, /\[meta-info\] Missing не найдена/);
+    assert.doesNotMatch(code, /getFuncAsString\(/);
+  });
+
+  it('не разбирает интерполяции внутри подставленного кода функции', () => {
+    const code = parseCode(`
+const column = \`не подставлять\`;
+
+const code = \`\${getFuncAsString('${STORIES}', 'TemplateExample')}\`;
+${sourceDocStory}`);
+
+    assert.equal(code, funcsMap[`${STORIES}$$$TemplateExample`]);
+  });
+});
+
+describe('parseStories: getTypeAsString', () => {
+  it('подставляет многострочный вызов с запятой в конце', () => {
+    const code = parseCode(`
+const code = \`\${getTypeAsString(
+  '${TYPES}',
+  'XProps',
+)}\`;
+${sourceDocStory}`);
+
+    assert.equal(code, X_PROPS);
+  });
+
+  it('с spaces = true оборачивает тип переносами строк', () => {
+    const code = parseCode(`
+const code = \`before\${getTypeAsString('${TYPES}', 'XProps', true)}after\`;
+${sourceDocStory}`);
+
+    assert.equal(code, `before\n${X_PROPS}\nafter`);
+  });
+});
+
+describe('parseStories: переменные в шаблоне', () => {
+  it('подставляет переменную, объявленную прямым вызовом getFuncAsString', () => {
+    const code = parseCode(`
+const helperSource = getFuncAsString(
+  '${STORIES}',
+  'useHelper',
+);
+
+const code = \`
+\${helperSource}
+
+\${getFuncAsString('${STORIES}', 'XExample')}
+\`;
+${sourceDocStory}`);
+
+    assert.equal(code, `${USE_HELPER}\n\n${X_EXAMPLE}`);
+  });
+
+  it('резолвит интерполяции внутри подставленной шаблонной переменной', () => {
+    const code = parseCode(`
+const preCode = \`${IMPORTS}
+
+\${getFuncAsString(
+  '${STORIES}',
+  'useHelper',
+)}\`;
+
+const code = \`
+\${preCode}
+
+\${getFuncAsString('${STORIES}', 'XExample')}
+\`;
+${sourceDocStory}`);
+
+    assert.equal(code, `${IMPORTS}\n\n${USE_HELPER}\n\n${X_EXAMPLE}`);
+  });
+
+  it('не зацикливается на переменных, ссылающихся друг на друга', () => {
+    const code = parseCode(`
+const first = \`\${second}\`;
+const second = \`\${first}\`;
+const code = \`\${first}\`;
+${sourceDocStory}`);
+
+    assert.match(code, /^\$\{(first|second)\}$/);
+  });
+});
+
+describe('parseStories: render: ИмяФункции', () => {
+  it('берёт код функции из шаблона с многострочным вызовом', () => {
+    const code = parseCode(`
+const exampleCode = \`
+${IMPORTS}
+
+\${getFuncAsString(
+  '${STORIES}',
+  'XExample',
+)}
+\`;
+
+export const Named: Story = {
+  render: XExample,
+};
+`);
+
+    assert.equal(code, `${IMPORTS}\n\n${X_EXAMPLE}`);
+  });
+});
