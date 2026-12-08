@@ -10,8 +10,8 @@
  *
  * Запуск: node scripts/white-label/check-artifact.mjs <каталог> [<каталог> …]
  *   например, dist/packages/ui-kit (сборка библиотеки) и dist/storybook
- *   (статика Storybook, собранная с базой './', как для npm-пакета: в базовом
- *   пути превью '/dais-ui/…' есть имя репозитория).
+ *   (статика Storybook). Базовый путь Storybook попадает в статику, поэтому
+ *   сборка превью ('/dais-ui/pr-preview/…') для проверки не годится.
  */
 import fs from 'node:fs';
 import os from 'node:os';
