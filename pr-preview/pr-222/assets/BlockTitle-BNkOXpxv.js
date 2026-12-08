@@ -1,0 +1,34 @@
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4p.js";import{a as n,o as r}from"./styled-components-C3wlQf7o.js";import{E as i,T as a,g as o,h as s}from"./@sddsjs/sdds_finai-C-suIYZJ.js";import{dn as c,un as l}from"./@salutejs/sdds-finai-BlpWBlIe.js";import{_V as u}from"./@salutejs/plasma-icons-D6nxApOR.js";import{n as d}from"./icons-gKnaiuke.js";import"./color-C4YDvKZV.js";import"./spacing-C4YDvKZV.js";import{Nt as f,c as p}from"./utils-BeqkfxQs.js";import{n as m,t as h}from"./Box-I9W48jZ0.js";import{i as g,n as _,r as v,t as y}from"./Typography-nQv8KWHr.js";var b;function x(){return(x=e((()=>{b={backButton:`block-title__back-button`,container:`block-title__container`,contentLeft:`block-title__content-left`,description:`block-title__description`,topBlock:`block-title__top-block`,rightBlock:`block-title__right-block`,title:`block-title__title`,titleBlock:`block-title__title-block`}})))()}var S,C,w,T,E,D,O,k;function A(){return(A=e((()=>{g(),i(),o(),n(),S=r.div`
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  gap: ${()=>s.spacing12x};
+`,C=r.div`
+  display: flex;
+  align-items: center;
+  gap: ${()=>s.spacing2x};
+  margin-bottom: ${()=>s.spacing2x};
+`,w=r.div`
+  width: 100%;
+  margin-bottom: ${()=>s.spacing2x};
+`,T=r(v)`
+  color: ${()=>a.textSecondary};
+  padding-left: ${({$hasLeftSlot:e})=>e?`28px`:`0`};
+`,E=r.div`
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  justify-content: end;
+`,D=r.div`
+  display: flex;
+  min-height: 100%;
+  align-items: end;
+`,O=r.div`
+  display: flex;
+  align-items: flex-start;
+  gap: ${()=>s.spacing8x};
+  flex: 1;
+  min-width: 0;
+`,k=r.div`
+  margin-top: 3px;
+`})))()}var j,M,N,P,F;function I(){return(I=e((()=>{j={titleBadgeSize:`m`,titleIconSize:`s`},M=e=>e===`H4`||e===`H5`?{titleBadgeSize:`s`,titleIconSize:`xs`}:j,N=(e,t)=>{let n=t?M(e):j,r=t?`xs`:`s`,i=t?`xs`:`s`;return{...n,buttonSize:r,actionIconSize:i}},P=e=>e?`xxs`:`xs`,F=(e,t)=>typeof e==`function`?e(t):e})))()}var L,R;function z(){return(z=e((()=>{m(),c(),_(),d(),p(),x(),A(),I(),L=t(),R=({title:e,titleSize:t=`H2`,titleTooltipProps:n,titleLeftSlot:r,titleRightSlot:i,description:a,topSlot:o,rightSlot:s,disableMediaAdaptive:c=!1,containerProps:d,onBackButtonClick:p})=>{let{down:m}=f(),g=!c&&m(`xl`),_=N(t,g);return(0,L.jsxs)(h,{...d,className:`${b.container} ${d?.className??``}`,children:[(0,L.jsx)(w,{className:b.topBlock,children:F(o,_)}),(0,L.jsxs)(S,{children:[(0,L.jsxs)(O,{className:b.contentLeft,children:[p&&(0,L.jsx)(k,{className:b.backButton,children:(0,L.jsx)(l,{size:P(g),view:`secondary`,pin:`circle-circle`,onClick:p,children:(0,L.jsx)(u,{size:`xs`,color:`inherit`})})}),(0,L.jsxs)(E,{children:[(0,L.jsxs)(C,{className:b.titleBlock,children:[F(r,_),(0,L.jsx)(y,{tooltipText:typeof e==`string`?e:void 0,variant:t,className:b.title,lines:2,tooltipProps:n,children:e}),F(i,_)]}),a&&(0,L.jsx)(T,{variant:`BodyS`,className:b.description,$hasLeftSlot:!!r,children:a})]})]}),(0,L.jsx)(D,{className:b.rightBlock,children:F(s,_)})]})]})}})))()}export{x as i,z as n,b as r,R as t};
