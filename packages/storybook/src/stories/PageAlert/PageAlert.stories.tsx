@@ -134,8 +134,7 @@ import newYearImage from './images/new-year.webp';
     <PageAlert
       view="custom"
       backgroundImage={newYearImage}
-      title="С Новым годом!"
-      description="Желаем успехов в новом году"
+      title="Команда FinAI поздравляет вас с Новым годом!"
       onClose={() => {}}
     />
   ),
