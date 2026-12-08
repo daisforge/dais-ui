@@ -87,15 +87,6 @@ export const PRESERVED_TOKENS = [
   'AiChatDAIS',
   'dais--docs',
   '"title":"DAIS"',
-  // Страница Changelog в Storybook оставлена как есть: ссылки на коммиты,
-  // issues и compare в репозитории и имя корневого пакета монорепо из
-  // сообщений lerna («Version bump only for package …»).
-  'https://github.com/daisforge/dais-ui',
-  '@dais-ui/source',
-  // conventional-changelog собирает из «closes <URL>» в коммите битую ссылку
-  // вида 'https://github.com//github.com/daisforge/glide-data-grid/pull/…':
-  // это репозиторий внешнего пакета без зеркала (см. PRESERVED_PACKAGE_NAMES).
-  'github.com/daisforge/glide-data-grid',
   // Сторонний код в vendor-чанках Storybook, к бренду отношения не имеет:
   //   - aria-query: relatedConcepts ссылаются на стандарт доступности DAISY;
   'DAISY',
@@ -109,6 +100,10 @@ export const PRESERVED_TOKENS = [
 /**
  * Файлы, которые не меняются и не проверяются целиком (по имени файла):
  *   - собственный чанк страницы AI-чата;
+ *   - чанк страницы Changelog (packages/storybook/src/stories/Changelog,
+ *     текст — корневой CHANGELOG.md): история релизов исходной библиотеки
+ *     не переименовывается. Её текст пишется из заголовков коммитов при
+ *     релизе, и любое слово бренда в них иначе ломало бы переименование;
  *   - чанк страницы «Skills/Прототипирование»
  *     (packages/storybook/src/storybook-intro/prototyping.mdx): страница
  *     описывает прототипирование DAIS и ведёт на его шаблон и скилл, поэтому
@@ -116,6 +111,7 @@ export const PRESERVED_TOKENS = [
  */
 export const PRESERVED_FILES = [
   /^AiChatDAIS-[\w-]+\.js$/,
+  /^Changelog-[\w-]+\.js$/,
   /^prototyping-[\w-]+\.js$/,
 ];
 

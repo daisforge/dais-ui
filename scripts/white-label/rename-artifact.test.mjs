@@ -153,18 +153,23 @@ describe('renameArtifact', () => {
     ]);
   });
 
-  it('битую ссылку changelog на glide-data-grid не считает брендом', () => {
+  it('чанк Changelog не меняет и не проверяет, похожие имена — обрабатывает', () => {
+    const chunk =
+      '* **TableCanvas:** скилл DAIS ([#219](https://github.com/daisforge/dais-ui/issues/219)), closes [/github.com/daisforge/glide-data-grid/pull/77](https://github.com//github.com/daisforge/glide-data-grid/pull/77) @daisforge/ui @dais-ui/source';
     const dir = makeTmp({
-      'assets/Changelog-Bwx_uqm0.js':
-        'closes [/github.com/daisforge/glide-data-grid/pull/77#d](https://github.com//github.com/daisforge/glide-data-grid/pull/77/issues/d) @daisforge/ui',
+      'assets/Changelog-Bwx_uqm0.js': chunk,
+      'assets/ChangelogSearch-Ab3dEf9h.js': 'import "@daisforge/ui";',
+      'changelog.js': 'title:"DAIS"',
     });
 
     const result = renameArtifact(dir, names);
 
-    expect(result.leftovers).toEqual([]);
-    expect(read(dir, 'assets/Changelog-Bwx_uqm0.js')).toContain(
-      'https://github.com//github.com/daisforge/glide-data-grid/pull/77/issues/d) @acme/ds',
+    expect(read(dir, 'assets/Changelog-Bwx_uqm0.js')).toBe(chunk);
+    // Исключён только чанк страницы, а не любой файл с похожим именем.
+    expect(read(dir, 'assets/ChangelogSearch-Ab3dEf9h.js')).toBe(
+      'import "@acme/ds";',
     );
+    expect(result.leftovers).toEqual(['changelog.js:1: title:"DAIS"']);
   });
 
   it('внешний glide-data-grid без зеркала оставляет как есть, бренд рядом — переименовывает', () => {
@@ -218,8 +223,6 @@ describe('renameArtifact', () => {
   it('пропускает разрешённые строки, но сообщает о настоящих остатках', () => {
     const dir = makeTmp({
       'vendor.js': '{module:"DAISY"}',
-      'changelog.js':
-        '[a1b2](https://github.com/daisforge/dais-ui/commit/a1b2) @dais-ui/source',
       'story.js': 'title:"DAIS"',
       'assets/dais-logo.svg': '<svg/>',
     });
