@@ -176,14 +176,9 @@ function cleanPackageJson(dir) {
 /**
  * @param {string} dir каталог с готовой сборкой (правится на месте)
  * @param {{ lib: string, mcp: string }} names
- * @param {{ ignore?: string[] }} [options]
- *   ignore — строки, которые проверка на остатки бренда не считает ошибкой
- *   (замена их не трогает). Для проверки в CI сборки, где бренд попадает из
- *   окружения, а не из кода: например, базовый путь превью
- *   '/dais-ui/pr-preview/pr-N/'.
  * @returns {{ changedFiles: number, renamedFiles: number, removedMaps: number, packageJson: boolean, leftovers: string[] }}
  */
-export function renameArtifact(dir, names, { ignore = [] } = {}) {
+export function renameArtifact(dir, names) {
   const root = path.resolve(dir);
   if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) {
     throw new BrandError(`Каталог не найден: ${root}`);
@@ -226,9 +221,8 @@ export function renameArtifact(dir, names, { ignore = [] } = {}) {
 
   const packageJson = cleanPackageJson(root);
 
-  const allowed = [...PRESERVED_TOKENS, ...ignore];
   const stripAllowed = (text) =>
-    allowed.reduce(
+    PRESERVED_TOKENS.reduce(
       (acc, token) => acc.split(token).join(''),
       text.replace(HASHED_ASSET_RE, ''),
     );
@@ -240,7 +234,7 @@ export function renameArtifact(dir, names, { ignore = [] } = {}) {
       .map((rel) => `${rel}: бренд в имени файла`),
     ...findBrandLeftovers(root, {
       filter: (file) => isTextFile(file) && !isPreservedFile(root, file),
-      ignore: allowed,
+      ignore: PRESERVED_TOKENS,
       ignorePatterns: [HASHED_ASSET_RE],
     }),
   ];

@@ -72,19 +72,6 @@ describe('CLI', () => {
     expect(run([dir])).toContain('бренд переименовывается полностью');
   });
 
-  it('--ignore пропускает базовый путь превью, но не бренд рядом с ним', () => {
-    const base = '/dais-ui/pr-preview/pr-1/';
-    const clean = makeTmp({ 'index.html': `<script src="${base}a.js">` });
-    expect(run(['--ignore', base, clean])).toContain(
-      'бренд переименовывается полностью',
-    );
-
-    const dirty = makeTmp({
-      'index.html': `<script src="${base}a.js">DAIS UI</script>`,
-    });
-    expect(() => run(['--ignore', base, dirty])).toThrowError(/DAIS UI/);
-  });
-
   it('падает с кодом 1 и списком строк, если бренд остался хотя бы в одном каталоге', () => {
     const clean = makeTmp({ 'a.js': "import '@daisforge/ui';" });
     const dirty = makeTmp({ 'b.js': 'title:"DAIS UI"' });

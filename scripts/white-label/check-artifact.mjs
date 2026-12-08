@@ -8,13 +8,10 @@
  * Каталог не меняется: переименовывается его копия во временной папке.
  * Имена — тестовые: правила замены от конкретного имени не зависят.
  *
- * Запуск: node scripts/white-label/check-artifact.mjs [--ignore <строка>] <каталог> [<каталог> …]
- *   каталог — например, dist/packages/ui-kit (сборка библиотеки) или
- *             dist/storybook (статика Storybook);
- *   --ignore — строка, которую не считать остатком бренда (можно несколько
- *              раз). Нужна для превью Storybook: его базовый путь
- *              '/dais-ui/pr-preview/pr-N/' содержит имя репозитория, а пакет
- *              Storybook собирается с базой './'.
+ * Запуск: node scripts/white-label/check-artifact.mjs <каталог> [<каталог> …]
+ *   например, dist/packages/ui-kit (сборка библиотеки) и dist/storybook
+ *   (статика Storybook, собранная с базой './', как для npm-пакета: в базовом
+ *   пути превью '/dais-ui/…' есть имя репозитория).
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -28,10 +25,9 @@ export const CHECK_NAMES = { lib: '@acme/ds', mcp: '@acme/ds-mcp' };
 
 /**
  * @param {string} dir
- * @param {{ ignore?: string[] }} [options]
  * @returns {string[]} остатки бренда после переименования копии
  */
-export function checkArtifact(dir, { ignore = [] } = {}) {
+export function checkArtifact(dir) {
   const root = path.resolve(dir);
   if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) {
     throw new BrandError(`Каталог не найден: ${root}`);
@@ -40,37 +36,21 @@ export function checkArtifact(dir, { ignore = [] } = {}) {
   try {
     const copy = path.join(tmp, path.basename(root));
     fs.cpSync(root, copy, { recursive: true });
-    return renameArtifact(copy, CHECK_NAMES, { ignore }).leftovers;
+    return renameArtifact(copy, CHECK_NAMES).leftovers;
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 }
 
-function parseArgs(argv) {
-  const dirs = [];
-  const ignore = [];
-  for (let i = 0; i < argv.length; i += 1) {
-    if (argv[i] !== '--ignore') {
-      dirs.push(argv[i]);
-      continue;
-    }
-    const value = argv[(i += 1)];
-    if (!value) throw new BrandError('--ignore: укажите строку');
-    ignore.push(value);
-  }
-  return { dirs, ignore };
-}
-
-function main(argv) {
-  const { dirs, ignore } = parseArgs(argv);
+function main(dirs) {
   if (dirs.length === 0) {
     throw new BrandError(
-      'Укажите каталог: node check-artifact.mjs [--ignore <строка>] <каталог> [<каталог> …]',
+      'Укажите каталог: node check-artifact.mjs <каталог> [<каталог> …]',
     );
   }
   let failed = false;
   for (const dir of dirs) {
-    const leftovers = checkArtifact(dir, { ignore });
+    const leftovers = checkArtifact(dir);
     if (leftovers.length === 0) {
       console.log(`✔ ${dir}: бренд переименовывается полностью`);
       continue;
