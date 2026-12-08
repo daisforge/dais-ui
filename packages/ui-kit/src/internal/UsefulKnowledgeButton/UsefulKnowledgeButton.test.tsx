@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { s } from '@ui-kit/constants';
 import {
   type EventBus,
   type EventBusEventHandler,
@@ -191,4 +192,36 @@ describe('UsefulKnowledgeButton', () => {
     expect(compactButton.getAttribute('data-test-id')).toBe(testId);
     expect(emit).toHaveBeenCalledTimes(1);
   });
+
+  it.each([
+    { label: 'по умолчанию', size: undefined, height: s.x20 },
+    { label: 'xs', size: 'xs', height: s.x16 },
+    { label: 'xxs', size: 'xxs', height: s.x12 },
+  ] as const)(
+    'задаёт высоту компактной кнопки для размера $label',
+    async ({ size, height }) => {
+      vi.stubGlobal('matchMedia', () => ({ matches: false }));
+      const { bus, emit } = createBus({
+        action: 'CONTENT_EXISTS',
+        contentId,
+        exists: true,
+      });
+      const { rerender, renderPage } = renderButton(bus);
+
+      await act(async () => {
+        rerender(renderPage({ compact: true, size }));
+      });
+
+      const button = screen.getByRole('button', { name: label });
+      const heights = Array.from(document.styleSheets).flatMap((sheet) =>
+        Array.from(sheet.cssRules).flatMap((rule) =>
+          rule instanceof CSSStyleRule && button.matches(rule.selectorText)
+            ? [rule.style.getPropertyValue('height').replace(/\s/gu, '')]
+            : [],
+        ),
+      );
+      expect(heights).toContain(height.replace(/\s/gu, ''));
+      expect(emit).toHaveBeenCalledTimes(1);
+    },
+  );
 });

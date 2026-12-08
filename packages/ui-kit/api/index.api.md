@@ -17622,6 +17622,7 @@ export const useFiltersList: <FilterKey extends string, OrderKey extends string 
 export interface UsefulKnowledgeOptions {
     compact?: boolean;
     contentId: string;
+    size?: 's' | 'xs' | 'xxs';
 }
 
 // @public (undocumented)

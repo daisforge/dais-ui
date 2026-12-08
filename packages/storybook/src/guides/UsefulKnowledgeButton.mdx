@@ -1,6 +1,15 @@
 import { Markdown, Meta } from '@storybook/blocks';
+import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 import guide from './UsefulKnowledgeButton.md?raw';
 
-<Meta title="Руководства/Подключение сервиса «Полезно знать»" />
+<Meta title="Руководства/Сервис «Полезно знать»" />
 
 <Markdown>{guide}</Markdown>
+
+## Параметры объекта `usefulKnowledge`
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/types/usefulKnowledge.ts"
+  typeName="UsefulKnowledgeOptions"
+/>

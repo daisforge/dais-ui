@@ -993,9 +993,13 @@ export const FilterActionsStory: Story = {
                 }
               />
               {/* Кнопка "Сбросить фильтры" за кнопкой фильтров */}
-              {!resetInPopoverFooter &&
-                filterList.length > 0 &&
-                resetButtonItem?.element}
+              {resetButtonItem &&
+                !resetInPopoverFooter &&
+                (showDemoExtras ? (
+                  <div>{resetButtonItem.element}</div>
+                ) : (
+                  filterList.length > 0 && resetButtonItem.element
+                ))}
             </>
           }
           listOfFilters={

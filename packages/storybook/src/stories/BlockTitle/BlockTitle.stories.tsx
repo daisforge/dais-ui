@@ -52,7 +52,9 @@ type Story = StoryObj<BlockTitleProps>;
 const renderRightActionsSlot = ({
   buttonSize,
   actionIconSize,
-}: Pick<BlockTitleSlotSizesProps, 'buttonSize' | 'actionIconSize'>) => (
+}: Pick<BlockTitleSlotSizesProps, 'actionIconSize'> & {
+  buttonSize: 's' | 'xs' | 'xxs';
+}) => (
   <div style={{ display: 'flex', gap: s.x4 }}>
     <IconButton size={buttonSize} view="secondary">
       <IconDotsVerticalCenteredOutline size={actionIconSize} color="inherit" />
@@ -379,26 +381,31 @@ export const BlockTitleWithTooltipProps: Story = {
   ),
 };
 
-const usefulKnowledgeCode = `import { BlockTitle, Button, EventBusProvider, IconButton } from '@daisforge/ui';
+const usefulKnowledgeCode = `import { BlockTitle, Button, EventBusProvider, IconButton, useBreakpoint } from '@daisforge/ui';
 import { s } from '@daisforge/ui/constants';
 import { IconDotsVerticalCenteredOutline } from '@daisforge/ui/icons';
 import type { EventBus } from '@daisforge/ui';
 
-export function Example({ busInstance, compact }: { busInstance: EventBus; compact?: boolean }) {
+export function Example({ busInstance }: { busInstance: EventBus }) {
+  const { down } = useBreakpoint();
+  const compact = down('l');
+  const compactSize = down('m') ? 'xxs' : 'xs';
+  const size = compact ? compactSize : 's';
+
   return (
     <EventBusProvider busInstance={busInstance}>
       <BlockTitle
         title="Отчёт по операционной эффективности подразделений за третий квартал 2025 года с разбивкой по регионам и продуктам"
         description="Наведите на заголовок — тултип ограничен по ширине и раскрывается вниз"
         titleTooltipProps={{ maxWidth: '300px', placement: 'bottom-start' }}
-        usefulKnowledge={{ contentId: 'demo-app-page', compact }}
+        usefulKnowledge={{ contentId: 'demo-app-page', size, compact }}
         rightSlot={(
           <div style={{ display: 'flex', gap: s.x4 }}>
-            <IconButton size="s" view="secondary">
-              <IconDotsVerticalCenteredOutline size="s" color="inherit" />
+            <IconButton size={size} view="secondary">
+              <IconDotsVerticalCenteredOutline size={compact ? 'xs' : 's'} color="inherit" />
             </IconButton>
-            <Button size="s" view="secondary">Label</Button>
-            <Button size="s" view="accent">Label</Button>
+            <Button size={size} view="secondary">Label</Button>
+            <Button size={size} view="accent">Label</Button>
           </div>
         )}
       />
@@ -408,24 +415,29 @@ export function Example({ busInstance, compact }: { busInstance: EventBus; compa
 
 export const WithUsefulKnowledge: Story = {
   name: 'BlockTitle с кнопкой «Полезно знать»',
-  args: {
-    usefulKnowledge: { contentId: demoKnowledgeContentId },
-    rightSlot: () =>
-      renderRightActionsSlot({ buttonSize: 's', actionIconSize: 's' }),
-  },
+  args: { usefulKnowledge: { contentId: demoKnowledgeContentId } },
   decorators: [
     (Story, { args }) => {
       const { down } = useBreakpoint();
       const { usefulKnowledge } = args;
+      const isNarrow = down('l');
+      const compactSize = down('m') ? 'xxs' : 'xs';
+      const size = usefulKnowledge?.size ?? (isNarrow ? compactSize : 's');
 
       return (
         <DemoKnowledgeProvider>
           <Story
             args={{
               ...args,
+              rightSlot: () =>
+                renderRightActionsSlot({
+                  buttonSize: size,
+                  actionIconSize: size === 's' ? 's' : 'xs',
+                }),
               usefulKnowledge: usefulKnowledge && {
                 ...usefulKnowledge,
-                compact: usefulKnowledge.compact ?? down('l'),
+                size,
+                compact: usefulKnowledge.compact ?? isNarrow,
               },
             }}
           />

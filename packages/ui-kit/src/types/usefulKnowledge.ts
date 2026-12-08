@@ -8,6 +8,11 @@ export interface UsefulKnowledgeOptions {
    */
   contentId: string;
   /**
+   * Размер кнопки. Высота компактного варианта — 40, 32 или 24 px для s, xs и xxs соответственно.
+   * @default 's'
+   */
+  size?: 's' | 'xs' | 'xxs';
+  /**
    * Показывает только иконку с подсказкой.
    * @default false
    */

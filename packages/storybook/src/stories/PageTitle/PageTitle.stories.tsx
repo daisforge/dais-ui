@@ -15,7 +15,7 @@ import type {
   PageTitleProps,
   PageTitleSlotSizesProps,
 } from '@ui-kit/components/PageTitle';
-import { PageTitle } from '@ui-kit/components/PageTitle';
+import { PageTitle, pageTitleClassNames } from '@ui-kit/components/PageTitle';
 import { useBreakpoint } from '@ui-kit/utils';
 
 const meta: Meta<PageTitleProps> = {
@@ -61,10 +61,10 @@ export const Default: Story = {
       usefulKnowledge={usefulKnowledge}
       rightSlot={
         <Flow mainAxisGap={8}>
-          <Button size="s" view="secondary">
+          <Button size={usefulKnowledge?.size ?? 's'} view="secondary">
             Действие 1
           </Button>
-          <Button size="s" view="accent">
+          <Button size={usefulKnowledge?.size ?? 's'} view="accent">
             Действие 2
           </Button>
         </Flow>
@@ -73,10 +73,15 @@ export const Default: Story = {
   ),
 };
 
-const usefulKnowledgeCode = `import { Button, EventBusProvider, Flow, PageTitle } from '@daisforge/ui';
+const usefulKnowledgeCode = `import { Button, EventBusProvider, Flow, PageTitle, useBreakpoint } from '@daisforge/ui';
 import type { EventBus } from '@daisforge/ui';
 
-export function Example({ busInstance, compact }: { busInstance: EventBus; compact?: boolean }) {
+export function Example({ busInstance }: { busInstance: EventBus }) {
+  const { down } = useBreakpoint();
+  const compact = down('l');
+  const compactSize = down('m') ? 'xxs' : 'xs';
+  const size = compact ? compactSize : 's';
+
   return (
     <EventBusProvider busInstance={busInstance}>
       <PageTitle
@@ -91,11 +96,11 @@ export function Example({ busInstance, compact }: { busInstance: EventBus; compa
         onBackClick={() => alert('onBackClick')}
         title="Заголовок страницы"
         subtitle="Описание страницы или подзаголовок"
-        usefulKnowledge={{ contentId: 'demo-app-page', compact }}
+        usefulKnowledge={{ contentId: 'demo-app-page', size, compact }}
         rightSlot={(
           <Flow mainAxisGap={8}>
-            <Button size="s" view="secondary">Действие 1</Button>
-            <Button size="s" view="accent">Действие 2</Button>
+            <Button size={size} view="secondary">Действие 1</Button>
+            <Button size={size} view="accent">Действие 2</Button>
           </Flow>
         )}
       />
@@ -110,6 +115,9 @@ export const WithUsefulKnowledge: Story = {
     function WithAdaptiveKnowledge(Story, { args }) {
       const { down } = useBreakpoint();
       const { usefulKnowledge } = args;
+      const isNarrow = down('l');
+      const compactSize = down('m') ? 'xxs' : 'xs';
+      const size = usefulKnowledge?.size ?? (isNarrow ? compactSize : 's');
 
       return (
         <DemoKnowledgeProvider>
@@ -118,7 +126,8 @@ export const WithUsefulKnowledge: Story = {
               ...args,
               usefulKnowledge: usefulKnowledge && {
                 ...usefulKnowledge,
-                compact: usefulKnowledge.compact ?? down('l'),
+                size,
+                compact: usefulKnowledge.compact ?? isNarrow,
               },
             }}
           />
@@ -134,7 +143,9 @@ export const WithUsefulKnowledge: Story = {
     const knowledge = canvas.getByRole('button', { name: 'Полезно знать' });
     const action = canvas.getByRole('button', { name: 'Действие 1' });
 
-    await expect(knowledge.parentElement).toContainElement(action);
+    await expect(
+      knowledge.closest(`.${pageTitleClassNames.rightBlock}`),
+    ).toContainElement(action);
   },
 };
 
