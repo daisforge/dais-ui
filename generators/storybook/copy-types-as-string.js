@@ -237,8 +237,8 @@ export function copyTypeAsStringSync(filePathExt, typeName) {
           foundBody = false;
           continue;
         }
-        // '?' — conditional type (T extends X ? Y : Z), продолжаем
-        if (nextCh === '?') {
+        // После каждой ветви условного типа продолжаем разбор до конца объявления.
+        if (nextCh === '?' || nextCh === ':') {
           endIndex = lookAhead + 1;
           foundBody = false;
           continue;

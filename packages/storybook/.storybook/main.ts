@@ -84,7 +84,12 @@ const config: StorybookConfig = {
       : head,
 
   framework: {
-    name: getAbsolutePath('@storybook/react-vite'),
+    // Имя, а не абсолютный путь: Storybook записывает его как есть в
+    // index.html (window['STORYBOOK_FRAMEWORK']), и путь сборочной машины с
+    // именем репозитория попадал в статику @daisforge/ui-storybook, где на нём
+    // падала проверка остатков бренда в white-label-prepare. Пакет резолвится
+    // из корневого node_modules и по имени.
+    name: '@storybook/react-vite',
     options: {},
   },
 

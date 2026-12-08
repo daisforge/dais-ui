@@ -5,17 +5,26 @@ import type {
   TypeRecord,
 } from '../types.js';
 import { isOkComponent } from '../types.js';
+import type { ChartGuideLink } from './getChartGuide.js';
+import {
+  chartGuideLink,
+  chartModeSummary,
+  listChartCards,
+} from './getChartGuide.js';
 import {
   COMPONENT_SEARCH_HINTS,
   FEATURE_SEARCH_HINTS,
   scoreSearchHints,
   TYPE_SEARCH_HINTS,
 } from './searchVocabulary.js';
+import { stemRu } from './stem.js';
 
 export interface SearchComponentsArgs {
   query?: string;
   limit?: number;
 }
+
+type HasWordStart = (text: string, word: string) => boolean;
 
 const LEGACY_PENALTY_FACTOR = 0.6;
 /**
@@ -69,6 +78,12 @@ function firstLine(definition: string): string {
  * фичи таблицы вытеснялись `Container`/`Layout`/`Col`, поймавшими основу
  * "колон" в общих доках. Русские словоформы стоит закрывать нормальным
  * стеммером, а не эвристикой на два символа.
+ *
+ * Исключение — карточки графиков (`stemRu`, `hasStemStart`). Их ищут
+ * разговорными фразами («продажи двух регионов по месяцам»), где словоформа
+ * почти никогда не совпадает с текстом карточки. Основа засчитывается только
+ * записям карточек и только с половиной веса поля, поэтому выдача остальных
+ * компонентов не меняется и шум вроде `Container` на «колон» не возвращается.
  */
 function tokenize(query: string | undefined): string[] {
   return (query || '')
@@ -91,7 +106,26 @@ function includesPositively(text: string, word: string): boolean {
   return !/не\s*$/.test(before);
 }
 
-function scoreComponent(component: ComponentRecord, tokens: string[]): number {
+/** Полный вес поля за начало слова, половина (вниз) — если совпала только основа. */
+function fieldScore(
+  text: string,
+  word: string,
+  weight: number,
+  hasWordStart: HasWordStart,
+  hasStemStart: HasWordStart,
+): number {
+  if (hasWordStart(text, word)) return weight;
+  return hasStemStart(text, word) ? Math.floor(weight / 2) : 0;
+}
+
+const noStemStart: HasWordStart = () => false;
+
+function scoreComponent(
+  component: ComponentRecord,
+  tokens: string[],
+  hasWordStart: HasWordStart,
+  hasStemStart: HasWordStart,
+): number {
   const name = component.name.toLowerCase();
   const hint = (component.hint || '').toLowerCase();
   const description = (component.description || '').toLowerCase();
@@ -106,8 +140,8 @@ function scoreComponent(component: ComponentRecord, tokens: string[]): number {
     if (includesPositively(hint, w)) score += 20;
     if (includesPositively(keywords, w)) score += 20;
     if (includesPositively(description, w)) score += 10;
-    if (docs.includes(w)) score += 4;
-    if (category.includes(w)) score += 2;
+    score += fieldScore(docs, w, 4, hasWordStart, hasStemStart);
+    score += fieldScore(category, w, 2, hasWordStart, hasStemStart);
   });
 
   // Мультипликативный штраф, а не вычитание — иначе единственное совпадение
@@ -120,7 +154,12 @@ function scoreComponent(component: ComponentRecord, tokens: string[]): number {
   return score;
 }
 
-function scoreFeature(feature: FeatureRecord, tokens: string[]): number {
+function scoreFeature(
+  feature: FeatureRecord,
+  tokens: string[],
+  hasWordStart: HasWordStart,
+  hasStemStart: HasWordStart,
+): number {
   const featureName = feature.feature.toLowerCase();
   const componentName = feature.component.toLowerCase();
   const summary = (feature.summary || '').toLowerCase();
@@ -132,9 +171,9 @@ function scoreFeature(feature: FeatureRecord, tokens: string[]): number {
     if (featureName === w) score += 80;
     else if (featureName.includes(w)) score += 15;
     if (componentName.includes(w)) score += 10;
-    if (summary.includes(w)) score += 10;
-    if (docs.includes(w)) score += 4;
-    if (apiDocs.includes(w)) score += 3;
+    score += fieldScore(summary, w, 10, hasWordStart, hasStemStart);
+    score += fieldScore(docs, w, 4, hasWordStart, hasStemStart);
+    score += fieldScore(apiDocs, w, 3, hasWordStart, hasStemStart);
   });
 
   if (feature.legacy && score > 0) score *= LEGACY_PENALTY_FACTOR;
@@ -153,7 +192,11 @@ function scoreFeature(feature: FeatureRecord, tokens: string[]): number {
  * legacy и internal-роль: они полезны для понимания структуры, но ответом на
  * "что импортировать" быть не могут.
  */
-function scoreType(record: TypeRecord, tokens: string[]): number {
+function scoreType(
+  record: TypeRecord,
+  tokens: string[],
+  hasWordStart: HasWordStart,
+): number {
   const name = record.name.toLowerCase();
   const definition = record.definition.toLowerCase();
 
@@ -161,7 +204,7 @@ function scoreType(record: TypeRecord, tokens: string[]): number {
   tokens.forEach((w) => {
     if (name === w) score += 90;
     else if (name.includes(w)) score += 15;
-    if (definition.includes(w)) score += 3;
+    if (hasWordStart(definition, w)) score += 3;
   });
 
   if (record.internal && score > 0) score *= INTERNAL_PENALTY_FACTOR;
@@ -216,6 +259,7 @@ interface FeatureResult {
   feature: string;
   summary: string;
   legacy?: true;
+  chartGuide?: ChartGuideLink;
 }
 
 interface TypeResult {
@@ -261,17 +305,53 @@ const EMPTY_RESULT_NOTICE =
 export function searchComponents(
   index: RuntimeIndex,
   { query, limit = 15 }: SearchComponentsArgs = {},
-): { results: SearchResult[]; notice?: string } {
+): { results: SearchResult[]; chartGuide?: ChartGuideLink; notice?: string } {
   const tokens = tokenize(query);
   if (tokens.length === 0) {
     return { results: [], notice: EMPTY_RESULT_NOTICE };
   }
 
+  const wordStartRe = (word: string) =>
+    new RegExp(
+      `(?:^|[^\\p{L}\\p{N}])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
+      'u',
+    );
+  const wordStarts = new Map(
+    [...new Set(tokens)].map((word) => [word, wordStartRe(word)]),
+  );
+  const hasWordStart: HasWordStart = (text, word) =>
+    wordStarts.get(word)?.test(text) ?? false;
+  const stemStarts = new Map(
+    [...new Set(tokens)].map((word) => [word, wordStartRe(stemRu(word))]),
+  );
+  const hasStemStart: HasWordStart = (text, word) =>
+    stemStarts.get(word)?.test(text.replace(/ё/gu, 'е')) ?? false;
+
+  const chartCards = new Map(
+    (index.charts ? listChartCards(index) : []).map((card) => [
+      card.name,
+      card,
+    ]),
+  );
+  // searchTerms — основы слов: «с графиками» и «в диаграмме» тоже ведут к
+  // руководству, без перечисления всех словоформ в метаконфиге.
+  const chartStems = (index.charts?.searchTerms ?? []).map((term) =>
+    term.toLowerCase(),
+  );
+  const chartQuery =
+    chartCards.size > 0 &&
+    tokens.some((token) => chartStems.some((stem) => token.startsWith(stem)));
+
   const componentResults: ComponentHit[] = Object.values(index.components)
     .filter(isOkComponent)
     .map((c): ComponentHit => ({
       kind: 'component',
-      score: scoreComponent(c, tokens),
+      score: scoreComponent(
+        c,
+        tokens,
+        hasWordStart,
+        chartCards.has(c.name) ? hasStemStart : noStemStart,
+      ),
       record: c,
     }))
     .filter((r) => r.score > 0);
@@ -279,7 +359,12 @@ export function searchComponents(
   const featureResults: FeatureHit[] = index.features
     .map((f): FeatureHit => ({
       kind: 'feature',
-      score: scoreFeature(f, tokens),
+      score: scoreFeature(
+        f,
+        tokens,
+        hasWordStart,
+        chartCards.has(f.component) ? hasStemStart : noStemStart,
+      ),
       record: f,
     }))
     .filter((r) => r.score > 0);
@@ -287,7 +372,7 @@ export function searchComponents(
   const typeResults: TypeHit[] = Object.entries(index.types)
     .map(([key, record]): TypeHit => ({
       kind: 'type',
-      score: scoreType(record, tokens),
+      score: scoreType(record, tokens, hasWordStart),
       key,
       record,
     }))
@@ -332,6 +417,12 @@ export function searchComponents(
         parentComponent: hit.record.parentComponent,
       };
     }
+    const card = chartCards.get(hit.record.component);
+    const mode = card
+      ? chartModeSummary(card)?.values.find(
+          (value) => value.toLowerCase() === hit.record.feature.toLowerCase(),
+        )
+      : undefined;
     return {
       kind: hit.kind,
       score: hit.score,
@@ -339,10 +430,29 @@ export function searchComponents(
       feature: hit.record.feature,
       summary: hit.record.summary,
       legacy: hit.record.legacy || undefined,
+      ...(mode
+        ? { chartGuide: chartGuideLink({ card: hit.record.component, mode }) }
+        : {}),
     };
   });
 
-  return results.length > 0
-    ? { results }
+  // Оценка ниже 10 значит, что слово нашлось только в документации карточки:
+  // «номер договора» поднимал TrendCard с оценкой 4 и тянул за собой ссылку.
+  const hasTopChartCard = results.slice(0, 3).some((result) => {
+    if (result.score < 10) return false;
+    if (result.kind === 'component') return chartCards.has(result.name);
+    if (result.kind === 'feature') return chartCards.has(result.component);
+    return false;
+  });
+  const chartGuide =
+    chartQuery || hasTopChartCard ? chartGuideLink() : undefined;
+  if (results.length) return chartGuide ? { results, chartGuide } : { results };
+  return chartGuide
+    ? {
+        results,
+        chartGuide,
+        notice:
+          'Ничего не найдено. Для визуализации данных начните с get_chart_guide().',
+      }
     : { results, notice: EMPTY_RESULT_NOTICE };
 }

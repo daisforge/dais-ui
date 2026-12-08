@@ -50,7 +50,7 @@ function readFields(
       const text = symbol.getTypeAtLocation(declaration).getText();
       const name = symbol.getName();
       const required = !symbol.isOptional();
-      if (documented.has(name) || !isNoiseProp(name, text, required))
+      if (documented.has(name) || !isNoiseProp(symbol, text, required))
         fields.set(name, {
           type: text,
           required,
