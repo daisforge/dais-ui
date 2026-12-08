@@ -1,0 +1,6 @@
+import{j as e}from"./react-UEdzNlUe.js";import{e2 as n}from"./vendor-CZrWEE8O.js";import{M as i}from"./WithTooltip-KJL26V4Q-CEwxIQ2c.js";import{T as o}from"./TypeSourceViewer-BFlCPNaZ.js";import"./_commonjsHelpers-BosuxZz1.js";import"./tslib-DoU9Jm1N.js";import"./_commonjs-dynamic-modules-TDtrdbi3.js";import"./react-is-CJ4CjPIR.js";import"./styled-components-BPgNlLKU.js";import"./@tanstack/react-virtual-DBefStrK.js";import"./preload-helper-B-g-VIbD.js";import"./index-Cu4lwwaE.js";import"./index-DPv5ZnCZ.js";import"./types.string-moD-hHpb.js";function a(t){const r={h1:"h1",h2:"h2",...n(),...t.components};return e.jsxs(e.Fragment,{children:[e.jsx(i,{title:"Локальные компоненты/PageAlert/API"}),`
+`,e.jsx(r.h1,{id:"pagealert-api",children:"PageAlert API"}),`
+`,e.jsx(r.h2,{id:"pagealertprops",children:"PageAlertProps"}),`
+`,e.jsx(o,{language:"ts",filePath:"packages/ui-kit/src/components/PageAlert/types.ts",typeName:"PageAlertProps"}),`
+`,e.jsx(r.h2,{id:"pagealertview",children:"PageAlertView"}),`
+`,e.jsx(o,{language:"ts",filePath:"packages/ui-kit/src/components/PageAlert/types.ts",typeName:"PageAlertView"})]})}function y(t={}){const{wrapper:r}={...n(),...t.components};return r?e.jsx(r,{...t,children:e.jsx(a,{...t})}):a(t)}export{y as default};
