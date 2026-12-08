@@ -142,7 +142,7 @@ export const useGetRowsGroupingBtnProps = <
     const customOptions = (defaultCustomItemsExternal ?? []).map((i) => {
       columns.visible.push(i.value.toString());
 
-      const indexInGrouped = selection.findIndex((k) => k === i.value) ?? -1;
+      const indexInGrouped = selection.indexOf(String(i.value));
       const checked = indexInGrouped > -1;
       return {
         contentLeft: <CheckBoxI checked={checked} size={checkboxSize} />,
@@ -201,28 +201,29 @@ export const useGetRowsGroupingBtnProps = <
           return;
         }
 
+        const columnKey = String(item.value);
         changeSelection((prev) => {
           const copy = [...prev];
-          const index = copy.findIndex((k) => k === item.value);
-          const willBeEnabled = index === -1;
+          const index = copy.indexOf(columnKey);
           if (index > -1) {
             copy.splice(index, 1);
           } else {
-            copy.push(`${item.value}`);
+            copy.push(columnKey);
           }
-          rowsGroupingDomMetadata?.onClick?.(undefined, {
-            action: DOM_METADATA_ACTIONS.TOGGLE_GROUP,
-            columnKey: item.value,
-            enabled: willBeEnabled,
-          });
           return copy;
+        });
+        rowsGroupingDomMetadata?.onClick?.(undefined, {
+          action: DOM_METADATA_ACTIONS.TOGGLE_GROUP,
+          columnKey: item.value,
+          enabled: !selection.includes(columnKey),
         });
       }
     };
 
     const rowsGroupingButtonProps: ControlBlockButtonProps = {
       text: 'Группировать',
-      'aria-label': 'Группировать',
+      'aria-label':
+        groupedCount > 0 ? `Группировать ${groupedCount}` : 'Группировать',
       contentLeft: <IconCubeOutline color="inherit" />,
       // В overflow дропдауне иконку берём на ступень меньше на маленьком
       // rowSize (как остальные пункты дропдауна)

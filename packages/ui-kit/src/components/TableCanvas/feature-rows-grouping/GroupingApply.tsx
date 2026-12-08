@@ -27,27 +27,52 @@ type GroupingApplyProps = {
   onDiscard: () => void;
 };
 
+function getMenu(trigger: HTMLElement) {
+  const id = trigger.getAttribute('aria-controls');
+  return id ? trigger.ownerDocument.getElementById(id)?.parentElement : null;
+}
+
 export function GroupingApply({ onApply, onDiscard }: GroupingApplyProps) {
   const cancelRef = useRef<HTMLButtonElement>(null);
+  // Подменю Plasma находится внутри портала корневого списка. Его aria-controls
+  // связывает один и тот же блок действий с кнопкой широкой или узкой панели.
+  const getTrigger = useCallback(() => {
+    const footer = cancelRef.current;
+    if (!footer) return undefined;
+    const doc = footer.ownerDocument;
+    return Array.from(
+      doc.querySelectorAll<HTMLElement>('[role="combobox"][aria-controls]'),
+    ).find((trigger) => getMenu(trigger)?.contains(footer));
+  }, []);
+  const close = useCallback(() => {
+    const trigger = getTrigger();
+    closeTableDropdown();
+    trigger?.focus();
+  }, [getTrigger]);
   // Plasma размонтирует содержимое при закрытии как списка, так и подменю.
   useEffect(() => {
     // После выбора мышью фокус может покинуть триггер с клавиатурным обработчиком Plasma.
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented) return;
-      if (event.key === 'Escape') closeTableDropdown();
+      if (event.defaultPrevented || !(event.target instanceof HTMLElement))
+        return;
+      if (event.key === 'Escape') {
+        const trigger = getTrigger();
+        if (
+          !trigger ||
+          (event.target !== document.body &&
+            !trigger.contains(event.target) &&
+            !getMenu(trigger)?.contains(event.target))
+        )
+          return;
+        event.preventDefault();
+        event.stopPropagation();
+        close();
+        return;
+      }
       // Plasma оставляет фокус на триггере при навигации стрелками и закрывает
       // меню по Tab. Даём перейти с этого триггера в собственный блок действий.
-      if (
-        event.key !== 'Tab' ||
-        event.shiftKey ||
-        !(event.target instanceof HTMLElement)
-      )
-        return;
-      const listId = event.target.getAttribute('aria-controls');
-      const menu =
-        listId &&
-        event.target.ownerDocument.getElementById(listId)?.parentElement;
-      if (menu && menu.contains(cancelRef.current)) {
+      if (event.key !== 'Tab' || event.shiftKey) return;
+      if (getMenu(event.target)?.contains(cancelRef.current)) {
         event.preventDefault();
         event.stopPropagation();
         cancelRef.current?.focus();
@@ -58,7 +83,7 @@ export function GroupingApply({ onApply, onDiscard }: GroupingApplyProps) {
       document.removeEventListener('keydown', handleKeyDown, true);
       onDiscard();
     };
-  }, [onDiscard]);
+  }, [close, getTrigger, onDiscard]);
   return (
     <Box $css={{ display: 'grid', gap: s.x4, paddingTop: s.x4 }}>
       <Divider />
@@ -75,7 +100,7 @@ export function GroupingApply({ onApply, onDiscard }: GroupingApplyProps) {
           size="xs"
           stretch
           view="secondary"
-          onClick={closeTableDropdown}
+          onClick={close}
         >
           Отменить
         </Button>
@@ -85,7 +110,7 @@ export function GroupingApply({ onApply, onDiscard }: GroupingApplyProps) {
           view="accent"
           onClick={() => {
             onApply();
-            closeTableDropdown();
+            close();
           }}
         >
           Применить

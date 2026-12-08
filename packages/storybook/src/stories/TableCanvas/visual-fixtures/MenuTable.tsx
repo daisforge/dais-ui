@@ -28,15 +28,6 @@ const filterColumn = (
   filtering: {
     component: 'select',
     keyInFilterState: key,
-    ...(multiple && {
-      listControls: 'slots',
-      beforeList: ({ search, selectAll }) => (
-        <>
-          {search}
-          {selectAll}
-        </>
-      ),
-    }),
     selectOptions: {
       type: 'constant',
       options: values.map((value) => ({ value, text: value })),

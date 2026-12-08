@@ -3449,7 +3449,7 @@ export const MIN_CONTENT_HEIGHT = 316;
 // @public (undocumented)
 type Multiple = {
     mode?: 'multiple';
-    value?: string[];
+    value: string[];
     onChange: (v: string[]) => void;
 };
 

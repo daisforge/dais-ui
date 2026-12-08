@@ -484,7 +484,6 @@ export const FilteringTable: StoryObj = {
   },
 };
 
-/** Верхний блок выбирается в Controls, нижнее действие подключается независимо. */
 export const FilterSlots: StoryObj<{
   before: 'Нет' | 'Поиск' | 'Выбрать всё' | 'Поиск и выбор';
   footer: boolean;
@@ -536,7 +535,7 @@ import { TableCanvas, Button } from '@daisforge/ui';`,
               filter: {
                 typeOfValue: 'multiple',
                 filteringType: (cities, city) =>
-                  !cities.length || cities.includes(city),
+                  !cities?.length || cities.includes(city),
               },
               selectOptions: {
                 type: 'constant',

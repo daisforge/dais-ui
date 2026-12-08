@@ -208,17 +208,15 @@ const FilterComponentInPopoverInner = <
     ObjectForExtending,
     ColumnConfig<R, SR>
   >;
-  const renderBeforeList =
-    BeforeList &&
-    ((controls: TableFilterListControls) => (
-      <BeforeList {...slotProps} {...controls} />
-    ));
+  // В заголовке штатный массовый выбор отделён от поиска и при пустом верхнем слоте.
+  const renderBeforeList = (controls: TableFilterListControls) =>
+    BeforeList ? <BeforeList {...slotProps} {...controls} /> : null;
   const selection =
     mode === 'single'
       ? { mode, value: value as string, onChange: handleSingleChange }
       : {
           mode,
-          value: value as string[] | undefined,
+          value: (value ?? []) as string[],
           onChange: handleMultiChange,
         };
 

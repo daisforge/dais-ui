@@ -366,17 +366,15 @@ function confirmGrouping(
     play: async ({ canvasElement }) => {
       onApply.mockClear();
       const page = within(canvasElement.ownerDocument.body);
+      const trigger = () =>
+        narrowPanel
+          ? page.getByLabelText('Дополнительные действия')
+          : page.getByRole('combobox', { name: /Группировать/ });
       const open = async () => {
+        await userEvent.click(trigger());
         if (narrowPanel) {
           await userEvent.click(
-            await page.findByLabelText('Дополнительные действия'),
-          );
-          await userEvent.click(
             await page.findByRole('option', { name: 'Группировать' }),
-          );
-        } else {
-          await userEvent.click(
-            await page.findByRole('combobox', { name: /Группировать/ }),
           );
         }
         await page.findByText('Сбросить все');
@@ -414,27 +412,40 @@ function confirmGrouping(
       await userEvent.click(option('Sport'));
       await userEvent.click(option('Country'));
       expect(onApply).not.toHaveBeenCalled();
-      await userEvent.click(page.getByRole('button', { name: 'Применить' }));
+      // Escape у соседнего элемента страницы остаётся доступен его обработчику.
+      expect(
+        canvasElement.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: 'Escape',
+            bubbles: true,
+            cancelable: true,
+          }),
+        ),
+      ).toBe(true);
+      apply.focus();
+      await userEvent.keyboard('{Enter}');
       expect(onApply).toHaveBeenCalledTimes(1);
       expect(onApply).toHaveBeenLastCalledWith(['sport', 'country']);
       await waitFor(() => expect(page.queryByText('Сбросить все')).toBeNull());
+      expect(trigger()).toHaveFocus();
+      if (!narrowPanel)
+        expect(trigger()).toHaveAccessibleName('Группировать 2');
       await open();
       await userEvent.click(option('Сбросить все'));
       expect(within(option('Country')).getByRole('checkbox')).not.toBeChecked();
-      if (narrowPanel) {
-        page.getByLabelText('Дополнительные действия').focus();
-        await userEvent.tab();
-        expect(page.getByRole('button', { name: 'Отменить' })).toHaveFocus();
-        await userEvent.keyboard('{Enter}');
-      } else {
-        await userEvent.click(page.getByRole('button', { name: 'Отменить' }));
-      }
+      trigger().focus();
+      await userEvent.tab();
+      expect(page.getByRole('button', { name: 'Отменить' })).toHaveFocus();
+      await userEvent.keyboard('{Enter}');
       await waitFor(() => expect(page.queryByText('Сбросить все')).toBeNull());
+      expect(trigger()).toHaveFocus();
       await open();
       expect(within(option('Country')).getByRole('checkbox')).toBeChecked();
       await userEvent.click(option('Sport'));
+      page.getByRole('button', { name: 'Отменить' }).focus();
       await userEvent.keyboard('{Escape}');
       await waitFor(() => expect(page.queryByText('Сбросить все')).toBeNull());
+      expect(trigger()).toHaveFocus();
       await open();
       expect(within(option('Sport')).getByRole('checkbox')).toBeChecked();
       expect(within(option('Country')).getByRole('checkbox')).toBeChecked();

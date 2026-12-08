@@ -372,9 +372,13 @@ export const OnlyAfterList = slotExample(
   },
 );
 
-function scrollableFilter(listMaxHeight?: string) {
+function scrollableFilter(
+  listMaxHeight?: string,
+  listControls: 'slots' | 'default' = 'slots',
+) {
   return slotExample(
     {
+      listControls,
       beforeList: ({ search, selectAll }) => (
         <>
           {search}
@@ -409,6 +413,8 @@ function scrollableFilter(listMaxHeight?: string) {
         toggle.getBoundingClientRect().top + 1,
       );
       const searchY = search.getBoundingClientRect().top;
+      const customY = custom.getBoundingClientRect().top;
+      const toggleY = toggle.getBoundingClientRect().top;
       const footerY = done.getBoundingClientRect().top;
       list.scrollTop = list.scrollHeight;
       expect(list.scrollTop).toBeGreaterThan(0);
@@ -416,6 +422,8 @@ function scrollableFilter(listMaxHeight?: string) {
         menu.getByText('Вариант 32').getBoundingClientRect().bottom,
       ).toBeLessThanOrEqual(list.getBoundingClientRect().bottom + 1);
       expect(search.getBoundingClientRect().top).toBe(searchY);
+      expect(custom.getBoundingClientRect().top).toBe(customY);
+      expect(toggle.getBoundingClientRect().top).toBe(toggleY);
       expect(done.getBoundingClientRect().top).toBe(footerY);
       await userEvent.click(menu.getByText('Вариант 32'));
       await userEvent.type(search, 'Вариант 3');
@@ -433,5 +441,6 @@ function scrollableFilter(listMaxHeight?: string) {
   );
 }
 
+export const ScrollWithDefaultControls = scrollableFilter(undefined, 'default');
 export const ScrollWithSlots = scrollableFilter();
 export const ScrollWithMaxHeight = scrollableFilter('128px');

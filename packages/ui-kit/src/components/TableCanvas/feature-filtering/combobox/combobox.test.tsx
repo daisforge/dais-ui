@@ -9,13 +9,13 @@ const options = [
 ];
 
 describe('Множественный фильтр заголовка', () => {
-  it('показывает первый пункт при отсутствующем значении и записывает выбор только по клику', () => {
+  it('показывает первый пункт при пустом выборе и записывает выбор только по клику', () => {
     const onChange = vi.fn();
     render(
       <ComboboxX
         mode="multiple"
+        value={[]}
         options={options}
-        value={undefined}
         onChange={onChange}
       />,
     );
@@ -31,6 +31,7 @@ describe('Множественный фильтр заголовка', () => {
     render(
       <ComboboxX
         mode="multiple"
+        value={[]}
         options={options}
         listControls="slots"
         onChange={onChange}
@@ -49,6 +50,7 @@ describe('Множественный фильтр заголовка', () => {
     render(
       <ComboboxX
         mode="multiple"
+        value={[]}
         options={options}
         beforeList={<span>Подсказка</span>}
         onChange={vi.fn()}
@@ -68,6 +70,7 @@ describe('Множественный фильтр заголовка', () => {
     render(
       <ComboboxX
         mode="multiple"
+        value={[]}
         options={options}
         beforeList={beforeList}
         onChange={vi.fn()}
@@ -81,7 +84,6 @@ describe('Множественный фильтр заголовка', () => {
   });
 
   it.each([
-    { value: undefined, checked: false, mixed: false },
     { value: [], checked: false, mixed: false },
     { value: ['a'], checked: false, mixed: true },
     { value: ['a', 'b'], checked: true, mixed: false },

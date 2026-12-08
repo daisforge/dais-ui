@@ -57,10 +57,11 @@ export const checkIsFilterActive = <
     if (!Array.isArray(selected) || !Array.isArray(cleared)) {
       return true;
     }
-    return !(
-      selected.length === cleared.length &&
-      [...selected].sort().join() === [...cleared].sort().join()
-    );
+    if (selected.length !== cleared.length) return true;
+    const sortedCleared = [...cleared].sort();
+    return [...selected]
+      .sort()
+      .some((key, index) => key !== sortedCleared[index]);
   }
 
   return currentV !== clearedV;

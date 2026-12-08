@@ -170,8 +170,8 @@ export const useFilteredRows = <
             );
           }
           return col.filtering.filter.filteringType(
-            // Пропущенный ключ multiple соответствует пустому выбору, как в меню колонки.
-            (filters[col.filtering.keyInFilterState] ?? []) as string[],
+            // Состояние задаёт приложение. Его предикат может различать отсутствующий ключ и пустой массив.
+            filters[col.filtering.keyInFilterState] as string[],
             rowValue.toString(),
           );
         }

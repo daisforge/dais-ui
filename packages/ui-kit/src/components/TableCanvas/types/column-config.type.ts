@@ -313,10 +313,10 @@ export type ColumnConfig<
          * черновик выбора и применять его по кнопке.
          *
          * @example
-         * afterList: ({ headerContextState, setPopoverIsOpen }) => (
-         *   <TableFilterSelectListItem $size={headerContextState.rowSize}>
-         *     Подсказка под списком
-         *   </TableFilterSelectListItem>
+         * afterList: ({ setPopoverIsOpen }) => (
+         *   <button type="button" onClick={() => setPopoverIsOpen(false)}>
+         *     Готово
+         *   </button>
          * )
          */
         afterList?: (

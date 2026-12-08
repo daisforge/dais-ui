@@ -26,8 +26,8 @@ type Single = {
 };
 type Multiple = {
   mode?: 'multiple';
-  /** Выбранные значения. При отсутствии значения выбор пуст до первого действия пользователя. */
-  value?: string[];
+  /** Выбранные значения. Пустому выбору соответствует массив []. */
+  value: string[];
   onChange: (v: string[]) => void;
 };
 
@@ -40,7 +40,7 @@ function isSingle(
 
 /** Список вариантов фильтра TableCanvas с одиночным или множественным выбором и слотами над и под вариантами. */
 export const ComboboxX = ({
-  value = [],
+  value,
   onChange,
   mode = 'single',
   options,
