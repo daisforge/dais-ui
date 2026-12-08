@@ -1,0 +1,100 @@
+import { Meta, Stories } from '@storybook/blocks';
+import * as ButtonStories from './UsefulKnowledgeButton.stories';
+
+<Meta of={ButtonStories} name="Docs" />
+
+# UsefulKnowledgeButton
+
+Кнопка «Полезно знать» открывает материалы сервиса для текущей страницы.
+
+## Ключевые особенности
+
+- Появляется после подтверждения, что у сервиса есть контент по указанному идентификатору.
+- Поддерживает обычный вид с подписью и компактный вид с лампочкой и подсказкой.
+- Принимает нативные атрибуты кнопки, в том числе `disabled`, `className`, `style`, `aria-label` и `data-test-id`.
+
+## Подключение
+
+Подключите шину приложения через `EventBusProvider` и передайте `contentId`, согласованный с сервисом. Если шина недоступна, кнопка скрыта.
+
+```tsx
+<EventBusProvider busInstance={busInstance}>
+  <UsefulKnowledgeButton contentId="my-tasks-list" />
+</EventBusProvider>
+```
+
+Проп `size` задаёт высоту кнопки.
+
+- `s` — 40 px, размер по умолчанию.
+- `xs` — 32 px.
+- `xxs` — 24 px.
+
+Проп `compact` оставляет лампочку с подсказкой.
+
+Пользовательский `onClick` выполняется перед отправкой запроса на открытие. Вызовите `event.preventDefault()`, чтобы отменить запрос.
+
+## Протокол шины
+
+Канал — `USEFUL_KNOWLEDGE`. Топик — `USEFUL_KNOWLEDGE_SERVICE`.
+
+1. Кнопка подписывается на ответ и отправляет запрос на проверку контента.
+   `{ action: 'CHECK_CONTENT', contentId }`
+2. Сервис сообщает, есть ли контент. Кнопка появляется при `exists: true` для того же `contentId`.
+   `{ action: 'CONTENT_EXISTS', contentId, exists }`
+3. При нажатии кнопка запрашивает открытие контента.
+   `{ action: 'OPEN_MODAL', contentId }`
+
+## Типичные композиции
+
+Размещайте кнопку вместе с соседними действиями в `Flow`. У правых блоков `PageTitle` и `BlockTitle` нет собственного межэлементного отступа. Для особого отступа используйте `className` или `style`.
+
+### PageTitle
+
+```tsx
+<PageTitle
+  title="Мои задачи"
+  rightSlot={({ buttonSize }) => (
+    <Flow mainAxisGap={8}>
+      <PageTitle.UsefulKnowledgeButton
+        contentId="my-tasks-list"
+        size={buttonSize}
+      />
+      <Button size={buttonSize}>Создать</Button>
+    </Flow>
+  )}
+/>
+```
+
+### BlockTitle
+
+```tsx
+<BlockTitle
+  title="Статистика"
+  rightSlot={({ buttonSize }) => (
+    <Flow mainAxisGap={8}>
+      <BlockTitle.UsefulKnowledgeButton
+        contentId="tasks-statistics"
+        size={buttonSize}
+      />
+      <Button size={buttonSize}>Обновить</Button>
+    </Flow>
+  )}
+/>
+```
+
+### FiltersActions
+
+```tsx
+<FiltersActions
+  activeButtonsBlock={
+    <Flow mainAxisGap={8}>
+      <FiltersActions.UsefulKnowledgeButton contentId="tasks-filters" compact />
+      <Button size="s">Применить</Button>
+    </Flow>
+  }
+/>
+```
+
+Описание пропсов — в разделе [API](?path=/docs/локальные-компоненты-usefulknowledgebutton-api--docs).
+
+<Stories />

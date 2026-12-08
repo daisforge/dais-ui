@@ -1,5 +1,6 @@
-import { type EventBus, useEventBus } from '@ui-kit/utils/eventBus';
-import { useCallback, useEffect, useState } from 'react';
+import type { EventBus } from '@ui-kit/utils/eventBus';
+import { EventBusContext } from '@ui-kit/utils/eventBus/context';
+import { useCallback, useContext, useEffect, useState } from 'react';
 
 import { actions, channel, serviceTopic } from './constants';
 
@@ -9,11 +10,19 @@ interface Confirmation {
 }
 
 export const useUsefulKnowledgeContent = (contentId: string) => {
-  const eventBus = useEventBus();
+  const eventBus = useContext(EventBusContext);
   const [confirmation, setConfirmation] = useState<Confirmation>();
 
   useEffect(() => {
     setConfirmation(undefined);
+
+    if (!eventBus) {
+      if (import.meta.env.DEV) {
+        // eslint-disable-next-line no-console -- Диагностика отсутствующего провайдера при разработке.
+        console.warn('UsefulKnowledgeButton: требуется EventBusProvider.');
+      }
+      return undefined;
+    }
 
     // Сервис может ответить синхронно, поэтому сначала подписываемся.
     const subscription = eventBus.subscribe(
@@ -42,7 +51,7 @@ export const useUsefulKnowledgeContent = (contentId: string) => {
   }, [eventBus, contentId]);
 
   const openModal = useCallback(() => {
-    eventBus.emit(channel, serviceTopic, {
+    eventBus?.emit(channel, serviceTopic, {
       action: actions.openModal,
       contentId,
     });

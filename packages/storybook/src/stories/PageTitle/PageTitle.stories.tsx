@@ -5,6 +5,7 @@ import {
   checkKnowledgeActionOrder,
   demoKnowledgeContentId,
   DemoKnowledgeProvider,
+  useKnowledgeStoryLayout,
 } from '@df-storybook/utils/usefulKnowledgeStory';
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, within } from '@storybook/test';
@@ -16,7 +17,6 @@ import type {
   PageTitleSlotSizesProps,
 } from '@ui-kit/components/PageTitle';
 import { PageTitle, pageTitleClassNames } from '@ui-kit/components/PageTitle';
-import { useBreakpoint } from '@ui-kit/utils';
 
 const meta: Meta<PageTitleProps> = {
   title: 'Композиции/PageTitle',
@@ -45,7 +45,7 @@ export const Default: Story = {
     previewSource: 'shown',
     preCode,
   }),
-  render: ({ usefulKnowledge }) => (
+  render: ({ rightSlot }) => (
     <PageTitle
       breadcrumbs={{
         items: [
@@ -58,16 +58,18 @@ export const Default: Story = {
       onBackClick={() => alert('onBackClick')}
       title="Заголовок страницы"
       subtitle="Описание страницы или подзаголовок"
-      usefulKnowledge={usefulKnowledge}
       rightSlot={
-        <Flow mainAxisGap={8}>
-          <Button size={usefulKnowledge?.size ?? 's'} view="secondary">
-            Действие 1
-          </Button>
-          <Button size={usefulKnowledge?.size ?? 's'} view="accent">
-            Действие 2
-          </Button>
-        </Flow>
+        rightSlot ??
+        (({ buttonSize }: PageTitleSlotSizesProps) => (
+          <Flow mainAxisGap={8}>
+            <Button size={buttonSize} view="secondary">
+              Действие 1
+            </Button>
+            <Button size={buttonSize} view="accent">
+              Действие 2
+            </Button>
+          </Flow>
+        ))
       }
     />
   ),
@@ -96,9 +98,11 @@ export function Example({ busInstance }: { busInstance: EventBus }) {
         onBackClick={() => alert('onBackClick')}
         title="Заголовок страницы"
         subtitle="Описание страницы или подзаголовок"
-        usefulKnowledge={{ contentId: 'demo-app-page', size, compact }}
         rightSlot={(
           <Flow mainAxisGap={8}>
+            <span style={{ display: 'inline-flex', marginRight: 8 }}>
+              <PageTitle.UsefulKnowledgeButton contentId="my-tasks-list" size={size} compact={compact} />
+            </span>
             <Button size={size} view="secondary">Действие 1</Button>
             <Button size={size} view="accent">Действие 2</Button>
           </Flow>
@@ -110,25 +114,32 @@ export function Example({ busInstance }: { busInstance: EventBus }) {
 
 export const WithUsefulKnowledge: Story = {
   name: 'PageTitle с кнопкой «Полезно знать»',
-  args: { usefulKnowledge: { contentId: demoKnowledgeContentId } },
   decorators: [
     function WithAdaptiveKnowledge(Story, { args }) {
-      const { down } = useBreakpoint();
-      const { usefulKnowledge } = args;
-      const isNarrow = down('l');
-      const compactSize = down('m') ? 'xxs' : 'xs';
-      const size = usefulKnowledge?.size ?? (isNarrow ? compactSize : 's');
+      const { compact, size } = useKnowledgeStoryLayout();
 
       return (
         <DemoKnowledgeProvider>
           <Story
             args={{
               ...args,
-              usefulKnowledge: usefulKnowledge && {
-                ...usefulKnowledge,
-                size,
-                compact: usefulKnowledge.compact ?? isNarrow,
-              },
+              rightSlot: (
+                <Flow mainAxisGap={8}>
+                  <span style={{ display: 'inline-flex', marginRight: 8 }}>
+                    <PageTitle.UsefulKnowledgeButton
+                      contentId={demoKnowledgeContentId}
+                      size={size}
+                      compact={compact}
+                    />
+                  </span>
+                  <Button size={size} view="secondary">
+                    Действие 1
+                  </Button>
+                  <Button size={size} view="accent">
+                    Действие 2
+                  </Button>
+                </Flow>
+              ),
             }}
           />
         </DemoKnowledgeProvider>

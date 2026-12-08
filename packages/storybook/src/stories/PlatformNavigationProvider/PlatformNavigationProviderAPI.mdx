@@ -1,0 +1,34 @@
+import { Meta } from '@storybook/blocks';
+import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
+
+<Meta title="Utils/Platform Navigation/API" />
+
+# PlatformNavigationProvider API
+
+## Пропсы провайдера
+
+`navigation` — объект, который оболочка передаёт микрофронту. `children` — ветка приложения, в которой доступны хуки навигации.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/utils/platformNavigation/PlatformNavigationProvider.tsx"
+  typeName="IPlatformNavigationProviderProps"
+/>
+
+## PlatformNavigation
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/utils/platformNavigation/types.ts"
+  typeName="PlatformNavigation"
+/>
+
+## usePlatformNavigation
+
+`usePlatformNavigation(): PlatformNavigation` возвращает объект `navigation` из провайдера.
+
+## usePlatformLink
+
+`usePlatformLink(path?: string | null)` возвращает `href` и обработчик `onClick` для ссылки на маршрут платформы. При пустом пути `href` равен `undefined`. Обычный клик передаётся платформе, а клики с модификаторами обрабатывает браузер.
+
+Оба хука должны вызываться внутри `PlatformNavigationProvider`.

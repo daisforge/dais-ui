@@ -1,7 +1,15 @@
 import { expect, within } from '@storybook/test';
+import { useBreakpoint } from '@ui-kit/utils';
 import type { EventBus } from '@ui-kit/utils/eventBus';
 import { EventBusProvider } from '@ui-kit/utils/eventBus';
 import { type PropsWithChildren, useState } from 'react';
+
+export const useKnowledgeStoryLayout = () => {
+  const { down } = useBreakpoint();
+  const compact = down('l');
+  const compactSize = down('m') ? 'xxs' : 'xs';
+  return { compact, size: compact ? compactSize : 's' } as const;
+};
 
 export const demoKnowledgeContentId = 'demo-app-page';
 

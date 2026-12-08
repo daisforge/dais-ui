@@ -9,9 +9,10 @@ import {
   checkKnowledgeActionOrder,
   demoKnowledgeContentId,
   DemoKnowledgeProvider,
+  useKnowledgeStoryLayout,
 } from '@df-storybook/utils/usefulKnowledgeStory';
 import type { Meta, StoryObj } from '@storybook/react';
-import { userEvent, waitFor, within } from '@storybook/test';
+import { expect, userEvent, waitFor, within } from '@storybook/test';
 import { Button } from '@ui-kit/components/Button';
 import { Combobox } from '@ui-kit/components/Combobox';
 import { IconButton } from '@ui-kit/components/IconButton';
@@ -33,7 +34,7 @@ import {
   useAdaptiveFilters,
 } from '@ui-kit/layouts/FiltersActions';
 import { borderRadiusS } from '@ui-kit/tokens';
-import { useBreakpoint, useDebouncedValue } from '@ui-kit/utils';
+import { useDebouncedValue } from '@ui-kit/utils';
 import React, {
   useCallback,
   useMemo,
@@ -337,7 +338,7 @@ export const FilterActionsStory: Story = {
 
         `,
   }),
-  render: ({ usefulKnowledge }, { parameters }) => {
+  render: ({ activeButtonsBlock }, { parameters }) => {
     const showDemoExtras = parameters.showAdaptiveDemoExtras !== false;
     const [filters, updateFilters] = useReducer(
       filtersReducer,
@@ -993,13 +994,9 @@ export const FilterActionsStory: Story = {
                 }
               />
               {/* Кнопка "Сбросить фильтры" за кнопкой фильтров */}
-              {resetButtonItem &&
-                !resetInPopoverFooter &&
-                (showDemoExtras ? (
-                  <div>{resetButtonItem.element}</div>
-                ) : (
-                  filterList.length > 0 && resetButtonItem.element
-                ))}
+              {resetButtonItem && !resetInPopoverFooter && (
+                <div>{resetButtonItem.element}</div>
+              )}
             </>
           }
           listOfFilters={
@@ -1010,8 +1007,12 @@ export const FilterActionsStory: Story = {
               showResetAllFiltersButton={false}
             />
           }
-          activeButtonsBlock={renderActiveButtonsBlock()}
-          usefulKnowledge={usefulKnowledge}
+          activeButtonsBlock={
+            <>
+              {activeButtonsBlock}
+              {renderActiveButtonsBlock()}
+            </>
+          }
         />
         <SegmentContentWrapper />
       </SegmentProvider>
@@ -1478,29 +1479,40 @@ export function Example({
     <EventBusProvider busInstance={busInstance}>
       <FiltersActions
         {...filtersActionsProps}
-        usefulKnowledge={{ contentId: 'demo-app-page', compact }}
+        activeButtonsBlock={
+          <FiltersActions.UsefulKnowledgeButton contentId="my-tasks-list" compact={compact} />
+        }
       />
     </EventBusProvider>
   );
 }`;
 
+const knowledgeSource = storySourceDoc(
+  {
+    code: usefulKnowledgeCode,
+    previewSource: 'shown',
+  },
+  'all',
+);
+
 export const WithUsefulKnowledge: Story = {
   name: 'FiltersActions с кнопкой «Полезно знать»',
-  args: { usefulKnowledge: { contentId: demoKnowledgeContentId } },
   decorators: [
     (Story, { args }) => {
-      const { down } = useBreakpoint();
-      const { usefulKnowledge } = args;
-
+      const { compact } = useKnowledgeStoryLayout();
       return (
         <DemoKnowledgeProvider>
           <Story
             args={{
               ...args,
-              usefulKnowledge: usefulKnowledge && {
-                ...usefulKnowledge,
-                compact: usefulKnowledge.compact ?? down('l'),
-              },
+              activeButtonsBlock: (
+                <span style={{ display: 'inline-flex', marginRight: 8 }}>
+                  <FiltersActions.UsefulKnowledgeButton
+                    contentId={demoKnowledgeContentId}
+                    compact={compact}
+                  />
+                </span>
+              ),
             }}
           />
         </DemoKnowledgeProvider>
@@ -1508,20 +1520,44 @@ export const WithUsefulKnowledge: Story = {
     },
   ],
   render: FilterActionsStory.render,
-  ...(() => {
-    const source = storySourceDoc({
-      code: usefulKnowledgeCode,
-      previewSource: 'shown',
-    });
-    return {
-      parameters: {
-        ...('parameters' in source ? source.parameters : undefined),
-        showAdaptiveDemoExtras: false,
-      },
-    };
-  })(),
+  parameters: {
+    ...('parameters' in knowledgeSource ? knowledgeSource.parameters : {}),
+    showAdaptiveDemoExtras: false,
+  },
   play: ({ canvasElement }) =>
     checkKnowledgeActionOrder({ canvasElement }, 'Создать'),
+};
+
+export const WithUnavailableKnowledge: Story = {
+  name: 'FiltersActions без доступного контента',
+  render: function WithUnavailableKnowledge() {
+    const [buttonsBlockWidth, setButtonsBlockWidth] = useState<number>();
+    return (
+      <DemoKnowledgeProvider>
+        <FiltersActions
+          mainBlock={<span>Панель фильтров</span>}
+          activeButtonsBlock={
+            <FiltersActions.UsefulKnowledgeButton contentId="unavailable-content" />
+          }
+          onResize={(dimensions) =>
+            setButtonsBlockWidth(dimensions.buttonsBlockWidth)
+          }
+        />
+        <output aria-label="Ширина блока действий">{buttonsBlockWidth}</output>
+      </DemoKnowledgeProvider>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(canvas.getByLabelText('Ширина блока действий')).toHaveTextContent(
+        /^0$/u,
+      ),
+    );
+    await expect(
+      canvas.queryByRole('button', { name: 'Полезно знать' }),
+    ).not.toBeInTheDocument();
+  },
 };
 
 /**

@@ -24,6 +24,7 @@ export interface ComponentEntry {
 }
 
 const GROUPS: ComponentGroup[] = ['components', 'formComponents', 'layouts'];
+const NAVIGATION_PROVIDER = 'PlatformNavigationProvider';
 
 // Папки, физически лежащие рядом с компонентами, но не являющиеся ими —
 // внутренние Storybook-хелперы и т.п. Небольшой явный список, а не эвристика,
@@ -162,6 +163,19 @@ export function discoverComponents(): ComponentEntry[] {
         entries.push({ name, dir: compDir, group, barrelPath, folderName });
       }
     }
+  }
+
+  // Провайдер находится рядом с хуками навигации в utils и экспортируется из корня.
+  const navigationDir = path.join(UI_KIT_SRC, 'utils', 'platformNavigation');
+  const navigationBarrel = findBarrelPath(navigationDir);
+  if (navigationBarrel && isRootExportName(NAVIGATION_PROVIDER)) {
+    entries.push({
+      name: NAVIGATION_PROVIDER,
+      dir: navigationDir,
+      group: 'components',
+      barrelPath: navigationBarrel,
+      folderName: 'platformNavigation',
+    });
   }
 
   return entries;

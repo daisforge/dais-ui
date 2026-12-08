@@ -2,7 +2,6 @@ import type { BreadcrumbsPropsComp } from '@ui-kit/components/Breadcrumbs';
 import type { IconButton } from '@ui-kit/components/IconButton';
 import { TypographyWithAutoTooltipProps } from '@ui-kit/components/Typography';
 import type { IconChevronLeft } from '@ui-kit/icons';
-import type { UsefulKnowledgeOptions } from '@ui-kit/types';
 import type { ComponentProps, ReactNode } from 'react';
 import { CSSObject, FlattenSimpleInterpolation } from 'styled-components';
 
@@ -55,12 +54,6 @@ export type PageTitleProps = {
    * Можно передать ReactNode или callback с размерами для адаптива.
    */
   rightSlot?: PageTitleAdaptiveSlot;
-  /**
-   * Настройки кнопки «Полезно знать». Кнопка появляется слева от действий
-   * после подтверждения наличия контента. Требуется EventBusProvider.
-   * Приложение управляет компактным видом через compact.
-   */
-  usefulKnowledge?: UsefulKnowledgeOptions;
   /**
    * Отключает принудительный адаптив компонента на viewport <= 1280px.
    *

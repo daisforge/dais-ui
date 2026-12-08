@@ -3,6 +3,7 @@ import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import {
   demoKnowledgeContentId,
   DemoKnowledgeProvider,
+  useKnowledgeStoryLayout,
 } from '@df-storybook/utils/usefulKnowledgeStory';
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, within } from '@storybook/test';
@@ -29,7 +30,6 @@ import {
   surfaceInfo,
   surfaceSolidCard,
 } from '@ui-kit/tokens';
-import { useBreakpoint } from '@ui-kit/utils';
 
 import { LeftPanelBlock } from './components';
 
@@ -349,7 +349,7 @@ export const BlockTitleWithTooltipProps: Story = {
   ...storySourceDoc({
     preCode: preCodeExample,
   }),
-  render: ({ usefulKnowledge, rightSlot = renderRightActionsSlot }) => (
+  render: ({ rightSlot = renderRightActionsSlot }) => (
     <div
       style={{
         height: '100vh',
@@ -373,7 +373,6 @@ export const BlockTitleWithTooltipProps: Story = {
           description="Наведите на заголовок — тултип ограничен по ширине и раскрывается вниз"
           /* Ограничиваем ширину тултипа и задаём его позицию */
           titleTooltipProps={{ maxWidth: '300px', placement: 'bottom-start' }}
-          usefulKnowledge={usefulKnowledge}
           rightSlot={rightSlot}
         />
       </div>
@@ -398,9 +397,11 @@ export function Example({ busInstance }: { busInstance: EventBus }) {
         title="Отчёт по операционной эффективности подразделений за третий квартал 2025 года с разбивкой по регионам и продуктам"
         description="Наведите на заголовок — тултип ограничен по ширине и раскрывается вниз"
         titleTooltipProps={{ maxWidth: '300px', placement: 'bottom-start' }}
-        usefulKnowledge={{ contentId: 'demo-app-page', size, compact }}
         rightSlot={(
           <div style={{ display: 'flex', gap: s.x4 }}>
+            <span style={{ display: 'inline-flex', marginRight: 8 }}>
+              <BlockTitle.UsefulKnowledgeButton contentId="my-tasks-list" size={size} compact={compact} />
+            </span>
             <IconButton size={size} view="secondary">
               <IconDotsVerticalCenteredOutline size={compact ? 'xs' : 's'} color="inherit" />
             </IconButton>
@@ -415,30 +416,41 @@ export function Example({ busInstance }: { busInstance: EventBus }) {
 
 export const WithUsefulKnowledge: Story = {
   name: 'BlockTitle с кнопкой «Полезно знать»',
-  args: { usefulKnowledge: { contentId: demoKnowledgeContentId } },
   decorators: [
     (Story, { args }) => {
-      const { down } = useBreakpoint();
-      const { usefulKnowledge } = args;
-      const isNarrow = down('l');
-      const compactSize = down('m') ? 'xxs' : 'xs';
-      const size = usefulKnowledge?.size ?? (isNarrow ? compactSize : 's');
-
+      const { compact, size } = useKnowledgeStoryLayout();
       return (
         <DemoKnowledgeProvider>
           <Story
             args={{
               ...args,
-              rightSlot: () =>
-                renderRightActionsSlot({
-                  buttonSize: size,
-                  actionIconSize: size === 's' ? 's' : 'xs',
-                }),
-              usefulKnowledge: usefulKnowledge && {
-                ...usefulKnowledge,
-                size,
-                compact: usefulKnowledge.compact ?? isNarrow,
-              },
+              rightSlot: (
+                <div style={{ display: 'flex', gap: s.x4 }}>
+                  <span style={{ display: 'inline-flex', marginRight: 8 }}>
+                    <BlockTitle.UsefulKnowledgeButton
+                      contentId={demoKnowledgeContentId}
+                      size={size}
+                      compact={compact}
+                    />
+                  </span>
+                  <IconButton size={size} view="secondary">
+                    <IconDotsVerticalCenteredOutline
+                      size={compact ? 'xs' : 's'}
+                      color="inherit"
+                    />
+                  </IconButton>
+                  <Button
+                    size={size}
+                    view="secondary"
+                    aria-label="Первое действие"
+                  >
+                    Label
+                  </Button>
+                  <Button size={size} view="accent">
+                    Label
+                  </Button>
+                </div>
+              ),
             }}
           />
         </DemoKnowledgeProvider>
@@ -452,15 +464,13 @@ export const WithUsefulKnowledge: Story = {
     const knowledge = await canvas.findByRole('button', {
       name: 'Полезно знать',
     });
-    const [firstAction = null] = canvas.getAllByRole('button', {
-      name: 'Label',
-    });
+    const firstAction = canvas.getByRole('button', { name: 'Первое действие' });
 
-    const first = knowledge.closest(
-      `.${blockTitleClassNames.rightBlock}`,
-    )?.firstElementChild;
+    const rightBlock = knowledge.closest(`.${blockTitleClassNames.rightBlock}`);
 
-    await expect(first).toContainElement(knowledge);
-    await expect(first?.nextElementSibling).toContainElement(firstAction);
+    await expect(rightBlock).toContainElement(firstAction);
+    await expect(knowledge.compareDocumentPosition(firstAction)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
   },
 };

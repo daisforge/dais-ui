@@ -3,7 +3,6 @@ import {
   Typography,
   TypographyWithAutoTooltipProps,
 } from '@ui-kit/components/Typography';
-import type { UsefulKnowledgeOptions } from '@ui-kit/types';
 import { ComponentProps, ReactNode } from 'react';
 
 export type BlockTitleSlotSizesProps = {
@@ -75,12 +74,6 @@ export type BlockTitleProps = {
    * Слот для правой части
    */
   rightSlot?: BlockTitleAdaptiveSlot;
-  /**
-   * Настройки кнопки «Полезно знать». Кнопка появляется слева от действий
-   * после подтверждения наличия контента. Требуется EventBusProvider.
-   * Приложение управляет компактным видом через compact.
-   */
-  usefulKnowledge?: UsefulKnowledgeOptions;
   /**
    * Отключает принудительный адаптив компонента на viewport <= 1280px.
    *

@@ -489,6 +489,16 @@
       ]
     },
     {
+      "name": "UsefulKnowledgeButton",
+      "type": "standalone",
+      "category": "Локальные компоненты",
+      "description": "Кнопка открытия материалов сервиса «Полезно знать» для текущей страницы.",
+      "keywords": [
+        "полезно знать",
+        "PoleznoZnat"
+      ]
+    },
+    {
       "name": "BlockGradientScroll",
       "type": "standalone",
       "category": "Локальные компоненты",
@@ -2007,6 +2017,20 @@
         "перенос текста",
         "обрезка текста",
         "многострочный текст"
+      ]
+    },
+    {
+      "name": "PlatformNavigationProvider",
+      "type": "standalone",
+      "category": "Utils",
+      "description": "Подключение навигации платформы в микрофронте",
+      "minimalUsage": "({ navigation, children }: Parameters<typeof PlatformNavigationProvider>[0]) => <PlatformNavigationProvider navigation={navigation}>{children}</PlatformNavigationProvider>",
+      "keywords": [
+        "навигация платформы",
+        "usePlatformNavigation",
+        "usePlatformLink",
+        "микрофронт",
+        "single-spa"
       ]
     },
     {

@@ -4,8 +4,8 @@ import {
 } from '@ui-kit/components/Breadcrumbs';
 import { IconButton } from '@ui-kit/components/IconButton';
 import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
+import { UsefulKnowledgeButton } from '@ui-kit/components/UsefulKnowledgeButton';
 import { IconChevronLeft } from '@ui-kit/icons';
-import { UsefulKnowledgeButton } from '@ui-kit/internal/UsefulKnowledgeButton/UsefulKnowledgeButton';
 import { textSecondary } from '@ui-kit/tokens';
 import { mCls, useBreakpoint } from '@ui-kit/utils';
 import { ComponentProps, forwardRef } from 'react';
@@ -120,18 +120,7 @@ const PageTitleSubtitle = ({
   );
 };
 
-/**
- * Компонент `PageTitle` предназначен для отображения заголовка страницы с опциональными breadcrumbs, кнопкой «назад», заголовком, подзаголовком и правым блоком действий.
- * Компонент автоматически обрабатывает длинные тексты через `TypographyWithAutoTooltip`, показывая тултип при обрезке.
- * - `title` — заголовок страницы (текст). Оборачивается в `TypographyWithAutoTooltip` с `variant="H2"` и `bold={true}`.
- * - `subtitle` — подзаголовок/описание страницы (текст). Оборачивается в `TypographyWithAutoTooltip` с `variant="BodyS"`.
- * - `titleTypographyProps` / `subtitleTypographyProps` — пропсы для настройки `TypographyWithAutoTooltip` (включая `tooltipText`, `tooltipProps`, `lines` и другие).
- * - `breadcrumbs` — пропсы для компонента `Breadcrumbs`. По умолчанию `size='m'`, но можно переопределить.
- * - `showBackButton` / `onBackClick` — управление отображением кнопки «назад» слева от заголовка.
- * - `titleSlot` — кастомный слот правее заголовка.
- * - `rightSlot` — контент справа, прижатый к правому краю и к нижней границе компонента.
- */
-export const PageTitle = forwardRef<
+const PageTitleRoot = forwardRef<
   HTMLDivElement,
   PageTitleProps & ComponentProps<'div'>
 >(
@@ -143,7 +132,6 @@ export const PageTitle = forwardRef<
       subtitleTypographyProps,
       titleSlot,
       rightSlot,
-      usefulKnowledge,
       disableMediaAdaptive = false,
       breadcrumbs,
       $css,
@@ -198,13 +186,8 @@ export const PageTitle = forwardRef<
             )}
           </StyledLeftBlock>
 
-          {(usefulKnowledge || renderedRightSlot) && (
-            <StyledRightBlock $withUsefulKnowledge={!!usefulKnowledge}>
-              {usefulKnowledge && (
-                <UsefulKnowledgeButton {...usefulKnowledge} />
-              )}
-              {renderedRightSlot}
-            </StyledRightBlock>
+          {renderedRightSlot && (
+            <StyledRightBlock>{renderedRightSlot}</StyledRightBlock>
           )}
         </StyledContent>
       </StyledRoot>
@@ -212,4 +195,19 @@ export const PageTitle = forwardRef<
   },
 );
 
-PageTitle.displayName = 'PageTitle';
+PageTitleRoot.displayName = 'PageTitle';
+
+/**
+ * Компонент `PageTitle` предназначен для отображения заголовка страницы с опциональными breadcrumbs, кнопкой «назад», заголовком, подзаголовком и правым блоком действий.
+ * Компонент автоматически обрабатывает длинные тексты через `TypographyWithAutoTooltip`, показывая тултип при обрезке.
+ * - `title` — заголовок страницы (текст). Оборачивается в `TypographyWithAutoTooltip` с `variant="H2"` и `bold={true}`.
+ * - `subtitle` — подзаголовок/описание страницы (текст). Оборачивается в `TypographyWithAutoTooltip` с `variant="BodyS"`.
+ * - `titleTypographyProps` / `subtitleTypographyProps` — пропсы для настройки `TypographyWithAutoTooltip` (включая `tooltipText`, `tooltipProps`, `lines` и другие).
+ * - `breadcrumbs` — пропсы для компонента `Breadcrumbs`. По умолчанию `size='m'`, но можно переопределить.
+ * - `showBackButton` / `onBackClick` — управление отображением кнопки «назад» слева от заголовка.
+ * - `titleSlot` — кастомный слот правее заголовка.
+ * - `rightSlot` — контент справа, прижатый к правому краю и к нижней границе компонента.
+ */
+export const PageTitle = Object.assign(PageTitleRoot, {
+  UsefulKnowledgeButton,
+});

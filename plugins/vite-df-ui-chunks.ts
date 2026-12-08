@@ -168,7 +168,7 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
   },
   {
     chunkName: 'UsefulKnowledgeButton',
-    modulePaths: ['packages/ui-kit/src/internal/UsefulKnowledgeButton/'],
+    modulePaths: ['packages/ui-kit/src/components/UsefulKnowledgeButton/'],
   },
   {
     chunkName: 'ApprovalCenter',

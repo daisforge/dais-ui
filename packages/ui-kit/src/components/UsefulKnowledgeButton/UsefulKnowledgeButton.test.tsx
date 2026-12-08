@@ -6,7 +6,7 @@ import {
   type EventBusEventPayload,
   EventBusProvider,
 } from '@ui-kit/utils/eventBus';
-import type { ComponentProps } from 'react';
+import { type ComponentProps, createRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { UsefulKnowledgeButton } from './UsefulKnowledgeButton';
@@ -154,21 +154,82 @@ describe('UsefulKnowledgeButton', () => {
     });
   });
 
-  it('открывает контент по Enter и пробелу без повторов при удержании клавиши', () => {
+  it('скрывает кнопку без провайдера шины', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      render(<UsefulKnowledgeButton contentId={contentId} />);
+
+      expect(screen.queryByRole('button')).toBeNull();
+      expect(warn).toHaveBeenCalledWith(
+        'UsefulKnowledgeButton: требуется EventBusProvider.',
+      );
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it.each([false, true])(
+    'пробрасывает атрибуты и ref на нативную кнопку (compact: %s)',
+    async (compact) => {
+      vi.stubGlobal('matchMedia', () => ({ matches: false }));
+      const { bus, emit } = createBus({
+        action: 'CONTENT_EXISTS',
+        contentId,
+        exists: true,
+      });
+      const ref = createRef<HTMLButtonElement>();
+      const onClick = vi.fn((event) => {
+        expect(emit).toHaveBeenCalledTimes(1);
+        event.preventDefault();
+      });
+      const onKeyDown = vi.fn();
+
+      await act(async () => {
+        render(
+          <EventBusProvider busInstance={bus}>
+            <UsefulKnowledgeButton
+              ref={ref}
+              contentId={contentId}
+              compact={compact}
+              aria-label="Памятка"
+              data-test-id="custom-tooltip-button"
+              className="custom-class"
+              style={{ opacity: 0.6 }}
+              onClick={onClick}
+              onKeyDown={onKeyDown}
+            />
+          </EventBusProvider>,
+        );
+      });
+
+      const button = screen.getByRole('button', { name: 'Памятка' });
+      expect(ref.current).toBe(button);
+      expect(button.tagName).toBe('BUTTON');
+      expect(button.getAttribute('type')).toBe('button');
+      expect(button.getAttribute('data-test-id')).toBe('custom-tooltip-button');
+      expect(button.classList.contains('custom-class')).toBe(true);
+      expect(button).toHaveProperty('style.opacity', '0.6');
+      fireEvent.keyDown(button, { key: 'Enter' });
+      expect(onKeyDown).toHaveBeenCalledTimes(1);
+      fireEvent.click(button);
+      expect(onClick).toHaveBeenCalledTimes(1);
+      expect(emit).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('отключает открытие и обработчик клика у disabled-кнопки', () => {
     const { bus, emit } = createBus({
       action: 'CONTENT_EXISTS',
       contentId,
       exists: true,
     });
-    renderButton(bus);
+    const onClick = vi.fn();
+    const { rerender, renderPage } = renderButton(bus);
+    rerender(renderPage({ disabled: true, onClick }));
 
-    const button = screen.getByRole('button', { name: label });
-    fireEvent.keyDown(button, { key: 'Enter' });
-    fireEvent.keyDown(button, { key: 'Enter', repeat: true });
-    fireEvent.keyDown(button, { key: ' ' });
-
-    const request = [channel, topic, { action: 'OPEN_MODAL', contentId }];
-    expect(emit.mock.calls.slice(1)).toEqual([request, request]);
+    fireEvent.click(screen.getByRole('button', { name: label }));
+    expect(onClick).not.toHaveBeenCalled();
+    expect(emit).toHaveBeenCalledTimes(1);
   });
 
   it('переключает компактный вид без повторного запроса', async () => {

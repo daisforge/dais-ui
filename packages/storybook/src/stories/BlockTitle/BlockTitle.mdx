@@ -16,6 +16,10 @@ import * as BlockTitleStories from './BlockTitle.stories';
 - Кнопка «назад» через `onBackButtonClick`
 - Кастомизация контейнера через `containerProps` (Box с `$css`)
 
+## Compound-компоненты
+
+- `BlockTitle.UsefulKnowledgeButton` — кнопка «Полезно знать» для `rightSlot`. [Документация компонента](?path=/docs/локальные-компоненты-usefulknowledgebutton--docs).
+
 ## Особенности
 
 - Компонент можно стилизовать: обернув в `styled`, используя `$css` в `containerProps`, или используя объект `blockTitleClassNames` для обращения к подэлементам
@@ -85,13 +89,5 @@ import * as BlockTitleStories from './BlockTitle.stories';
 ```
 
 > Подробнее о типах и пропсах — [BlockTitle API](?path=/docs/композиции-blocktitle-api--docs)
-
-## Кнопка «Полезно знать»
-
-Передайте `usefulKnowledge={{ contentId }}`, чтобы показать кнопку перед действиями из `rightSlot`. Она появится, когда сервис «Полезно знать» подтвердит наличие контента.
-
-В примере с кнопкой «Полезно знать» все действия справа уменьшаются при сужении области предпросмотра.
-
-Условия подключения и настройки размера и компактного вида описаны в <a href="./?path=/docs/руководства-сервис-«полезно-знать»--docs" target="_top">руководстве «Сервис „Полезно знать“»</a>.
 
 <Stories />

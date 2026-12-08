@@ -2810,7 +2810,14 @@ export type BlockGradientScrollProps = Omit<ComponentProps<'div'>, 'children' | 
 export type BlockGradientScrollVariant = 'white' | 'gray';
 
 // @public (undocumented)
-export const BlockTitle: ({ title, titleSize, titleTooltipProps, titleLeftSlot, titleRightSlot, description, topSlot, rightSlot, usefulKnowledge, disableMediaAdaptive, containerProps, onBackButtonClick, }: BlockTitleProps) => JSX_2.Element;
+export const BlockTitle: (({ title, titleSize, titleTooltipProps, titleLeftSlot, titleRightSlot, description, topSlot, rightSlot, disableMediaAdaptive, containerProps, onBackButtonClick, }: BlockTitleProps) => JSX_2.Element) & {
+    UsefulKnowledgeButton: ForwardRefExoticComponent<    {
+    contentId: string;
+    compact?: boolean | undefined;
+    size?: "s" | "xxs" | "xs" | undefined;
+    onClick?: MouseEventHandler<HTMLButtonElement> | undefined;
+    } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "onClick" | "type"> & RefAttributes<HTMLButtonElement>>;
+};
 
 // @public (undocumented)
 export type BlockTitleAdaptiveSlot = ReactNode | ((props: BlockTitleSlotSizesProps) => ReactNode);
@@ -2837,7 +2844,6 @@ export type BlockTitleProps = {
     description?: string;
     topSlot?: BlockTitleAdaptiveSlot;
     rightSlot?: BlockTitleAdaptiveSlot;
-    usefulKnowledge?: UsefulKnowledgeOptions;
     disableMediaAdaptive?: boolean;
     containerProps?: ComponentProps<typeof Box>;
     onBackButtonClick?: () => void;
@@ -6082,6 +6088,7 @@ type FiltersActionsComponent = typeof FiltersActionsRoot & {
     ResetAllFiltersButton: typeof ResetAllFiltersButton;
     SwitcherFilter: typeof SwitcherFilter;
     RedDot: typeof RedDot;
+    UsefulKnowledgeButton: typeof UsefulKnowledgeButton;
 };
 
 // @public (undocumented)
@@ -6370,7 +6377,6 @@ export const FiltersActionsListOfFilters: LazyExoticComponent<MemoExoticComponen
 export type FiltersActionsProps = {
     mainBlock?: default_2.ReactNode;
     activeButtonsBlock?: default_2.ReactNode;
-    usefulKnowledge?: UsefulKnowledgeOptions;
     listOfFilters?: default_2.ReactNode;
     mainBlockElementsWidth?: string;
     containerProps?: BoxProps;
@@ -6387,7 +6393,7 @@ export interface FiltersActionsResizeDimensions {
 }
 
 // @public (undocumented)
-const FiltersActionsRoot: ({ mainBlock, listOfFilters, activeButtonsBlock, usefulKnowledge, mainBlockElementsWidth, containerProps, mainBlockProps: { $css, ref: externalRef, ...restMainBlockProps }, onResize, }: FiltersActionsProps) => JSX_2.Element;
+const FiltersActionsRoot: ({ mainBlock, listOfFilters, activeButtonsBlock, mainBlockElementsWidth, containerProps, mainBlockProps: { $css, ref: externalRef, ...restMainBlockProps }, onResize, }: FiltersActionsProps) => JSX_2.Element;
 
 // @public (undocumented)
 const FiltersActionsSegmentItem: StyledComponent<FunctionComponent<PropsType<    {
@@ -11521,7 +11527,14 @@ export type PageLoaderProps = Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'ch
 };
 
 // @public
-export const PageTitle: ForwardRefExoticComponent<Omit<PageTitleProps & ClassAttributes<HTMLDivElement> & HTMLAttributes<HTMLDivElement>, "ref"> & RefAttributes<HTMLDivElement>>;
+export const PageTitle: ForwardRefExoticComponent<Omit<PageTitleProps & ClassAttributes<HTMLDivElement> & HTMLAttributes<HTMLDivElement>, "ref"> & RefAttributes<HTMLDivElement>> & {
+    UsefulKnowledgeButton: ForwardRefExoticComponent<    {
+    contentId: string;
+    compact?: boolean | undefined;
+    size?: "s" | "xxs" | "xs" | undefined;
+    onClick?: MouseEventHandler<HTMLButtonElement> | undefined;
+    } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "onClick" | "type"> & RefAttributes<HTMLButtonElement>>;
+};
 
 // @public (undocumented)
 export type PageTitleAdaptiveSlot = ReactNode | ((props: PageTitleSlotSizesProps) => ReactNode);
@@ -11549,7 +11562,6 @@ export type PageTitleProps = {
     subtitleTypographyProps?: Omit<TypographyWithAutoTooltipProps<'BodyS'>, 'children' | 'variant'>;
     titleSlot?: PageTitleAdaptiveSlot;
     rightSlot?: PageTitleAdaptiveSlot;
-    usefulKnowledge?: UsefulKnowledgeOptions;
     disableMediaAdaptive?: boolean;
     breadcrumbs?: BreadcrumbsPropsComp;
     showBackButton?: boolean;
@@ -17618,12 +17630,21 @@ export const useFiltersList: <FilterKey extends string, OrderKey extends string 
     filterList: ItemOrGroup[];
 };
 
+// @public (undocumented)
+export const UsefulKnowledgeButton: ForwardRefExoticComponent<    {
+contentId: string;
+compact?: boolean | undefined;
+size?: "s" | "xxs" | "xs" | undefined;
+onClick?: MouseEventHandler<HTMLButtonElement> | undefined;
+} & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "onClick" | "type"> & RefAttributes<HTMLButtonElement>>;
+
 // @public
-export interface UsefulKnowledgeOptions {
-    compact?: boolean;
+export type UsefulKnowledgeButtonProps = {
     contentId: string;
+    compact?: boolean;
     size?: 's' | 'xs' | 'xxs';
-}
+    onClick?: ButtonHTMLAttributes<HTMLButtonElement>['onClick'];
+} & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type' | 'onClick'>;
 
 // @public (undocumented)
 export const useHeaderContext: <CustomType extends void | ObjectForExtending = undefined>() => CustomType extends ObjectForExtending ? CustomType & HeaderContextValueTypeInstance_2<ObjectForExtending> : HeaderContextValueTypeInstance_2<ObjectForExtending>;
