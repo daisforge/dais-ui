@@ -7,4 +7,5 @@ export enum EClickStreamStatusProcess {
 
 export enum EClickStreamErrorType {
   BUISINESS = 'business',
+  TECHNICAL = 'TECHNICAL',
 }

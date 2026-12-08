@@ -5496,7 +5496,9 @@ export const DURATION = 0.5;
 // @public (undocumented)
 export enum EClickStreamErrorType {
     // (undocumented)
-    BUISINESS = "business"
+    BUISINESS = "business",
+    // (undocumented)
+    TECHNICAL = "TECHNICAL"
 }
 
 // @public (undocumented)
