@@ -2,6 +2,7 @@
 import DocStoryTemplate from '@df-storybook/templates/DocStoryTemplate.mdx';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react';
+import { expect, fn, userEvent, waitFor, within } from '@storybook/test';
 import {
   ColumnConfig,
   SortColumn,
@@ -10,6 +11,7 @@ import {
 import { IconRefresh } from '@ui-kit/icons';
 import React, { useMemo, useState } from 'react';
 
+import { settle } from '../visual-helpers';
 import { createRowsForGrouping, type RowForGrouping } from './dataRowGrouping';
 
 const meta: Meta = {
@@ -18,6 +20,8 @@ const meta: Meta = {
   parameters: {
     docs: {
       page: DocStoryTemplate,
+      // В примере 10 000 строк. Динамический исходник сериализует их заново после применения.
+      source: { type: 'code' },
     },
   },
 };
@@ -32,11 +36,16 @@ import { IconRefresh } from '@daisforge/ui/icons';
 export const SimpleTable: StoryObj<{
   manyColumns: boolean;
   narrowPanel: boolean;
+  menuWidth?: number;
+  confirm: boolean;
+  onApply?: (keys: string[]) => void;
 }> = {
   decorators: [(Story, { args }) => <Story key={String(args.manyColumns)} />],
-  args: { manyColumns: false, narrowPanel: false },
+  args: { manyColumns: false, narrowPanel: false, confirm: false },
   argTypes: {
     manyColumns: { name: '24 дополнительных столбца', control: 'boolean' },
+    confirm: { name: 'Применение по кнопке', control: 'boolean' },
+    menuWidth: { name: 'Ширина подменю, px', control: 'number' },
     narrowPanel: { name: 'Узкая панель', control: 'boolean' },
   },
   ...storySourceDoc({
@@ -44,7 +53,7 @@ export const SimpleTable: StoryObj<{
     previewSource: 'shown',
   }),
   name: 'Простая группировка',
-  render: ({ manyColumns, narrowPanel }) => {
+  render: ({ manyColumns, narrowPanel, menuWidth, confirm, onApply }) => {
     const [sourceRows] = useState(createRowsForGrouping);
     const years = useMemo(
       () => (manyColumns ? Array.from({ length: 24 }, (_, i) => 2000 + i) : []),
@@ -132,6 +141,7 @@ export const SimpleTable: StoryObj<{
           fullScreenEnabled: narrowPanel,
           controlBlock: narrowPanel
             ? {
+                rightSideDropdownProps: { listWidth: menuWidth },
                 rightSideInner: [
                   {
                     text: 'Сбросить группировку',
@@ -148,9 +158,18 @@ export const SimpleTable: StoryObj<{
           },
           rowsGrouping: {
             rowKeyGetter: (r) => r.id,
-            groupByState: [groupByArr, setGroupByArr],
+            groupByState: [
+              groupByArr,
+              (update) => {
+                const next =
+                  typeof update === 'function' ? update(groupByArr) : update;
+                onApply?.(next);
+                setGroupByArr(next);
+              },
+            ],
 
             groupButton: {
+              applyMode: confirm ? 'confirm' : 'instant',
               defaultCustomItems: [
                 { value: 'gold', label: 'Gold as custom option' },
               ],
@@ -326,3 +345,120 @@ export const MultipleFeaturesTable: StoryObj = {
     );
   },
 };
+
+function confirmGrouping(
+  name: string,
+  narrowPanel: boolean,
+  menuWidth?: number,
+): typeof SimpleTable {
+  const onApply = fn();
+  return {
+    ...SimpleTable,
+    name,
+    args: {
+      ...SimpleTable.args,
+      narrowPanel,
+      menuWidth,
+      confirm: true,
+      onApply,
+    },
+    parameters: { screenshot: { keepState: true, capture: 'page' } },
+    play: async ({ canvasElement }) => {
+      onApply.mockClear();
+      const page = within(canvasElement.ownerDocument.body);
+      const trigger = () =>
+        narrowPanel
+          ? page.getByLabelText('Дополнительные действия')
+          : page.getByRole('combobox', { name: /Группировать/ });
+      const open = async () => {
+        await userEvent.click(trigger());
+        if (narrowPanel) {
+          await userEvent.click(
+            await page.findByRole('option', { name: 'Группировать' }),
+          );
+        }
+        await page.findByText('Сбросить все');
+      };
+      const option = (name: string) =>
+        page.getByRole('option', { name: new RegExp(name) });
+      await settle();
+      await open();
+      const cancel = page.getByRole('button', { name: 'Отменить' });
+      const apply = page.getByRole('button', { name: 'Применить' });
+      const cancelBounds = cancel.getBoundingClientRect();
+      const applyBounds = apply.getBoundingClientRect();
+      expect(Math.abs(cancelBounds.width - applyBounds.width)).toBeLessThan(1);
+      const reset = option('Сбросить все');
+      reset.scrollIntoView({ block: 'nearest' });
+      await userEvent.hover(reset);
+      const divider = cancel.parentElement?.parentElement?.firstElementChild;
+      if (!divider)
+        throw new Error('В меню группировки отсутствует разделитель');
+      const line = divider.getBoundingClientRect();
+      expect(line.top - reset.getBoundingClientRect().bottom).toBeGreaterThan(
+        0,
+      );
+      expect(line.top - reset.getBoundingClientRect().bottom).toBeCloseTo(
+        cancel.getBoundingClientRect().top - line.bottom,
+        0,
+      );
+      await userEvent.unhover(reset);
+      if (menuWidth) {
+        expect(applyBounds.top).toBeGreaterThan(cancelBounds.bottom);
+        expect(applyBounds.left).toBeCloseTo(cancelBounds.left);
+      } else {
+        expect(applyBounds.top).toBeCloseTo(cancelBounds.top);
+      }
+      await userEvent.click(option('Sport'));
+      await userEvent.click(option('Country'));
+      expect(onApply).not.toHaveBeenCalled();
+      // Escape у соседнего элемента страницы остаётся доступен его обработчику.
+      expect(
+        canvasElement.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: 'Escape',
+            bubbles: true,
+            cancelable: true,
+          }),
+        ),
+      ).toBe(true);
+      apply.focus();
+      await userEvent.keyboard('{Enter}');
+      expect(onApply).toHaveBeenCalledTimes(1);
+      expect(onApply).toHaveBeenLastCalledWith(['sport', 'country']);
+      await waitFor(() => expect(page.queryByText('Сбросить все')).toBeNull());
+      expect(trigger()).toHaveFocus();
+      if (!narrowPanel)
+        expect(trigger()).toHaveAccessibleName('Группировать 2');
+      await open();
+      await userEvent.click(option('Сбросить все'));
+      expect(within(option('Country')).getByRole('checkbox')).not.toBeChecked();
+      trigger().focus();
+      await userEvent.tab();
+      expect(page.getByRole('button', { name: 'Отменить' })).toHaveFocus();
+      await userEvent.keyboard('{Enter}');
+      await waitFor(() => expect(page.queryByText('Сбросить все')).toBeNull());
+      expect(trigger()).toHaveFocus();
+      await open();
+      expect(within(option('Country')).getByRole('checkbox')).toBeChecked();
+      await userEvent.click(option('Sport'));
+      page.getByRole('button', { name: 'Отменить' }).focus();
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(page.queryByText('Сбросить все')).toBeNull());
+      expect(trigger()).toHaveFocus();
+      await open();
+      expect(within(option('Sport')).getByRole('checkbox')).toBeChecked();
+      expect(within(option('Country')).getByRole('checkbox')).toBeChecked();
+      expect(onApply).toHaveBeenCalledTimes(1);
+    },
+  };
+}
+
+export const ConfirmWide = confirmGrouping('Применение из списка', false);
+export const ConfirmNarrow = confirmGrouping('Применение из подменю', true);
+
+export const ConfirmNarrowStacked = confirmGrouping(
+  'Группировка в подменю 160 px',
+  true,
+  160,
+);

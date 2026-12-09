@@ -52,13 +52,23 @@ export const checkIsFilterActive = <
     typeof columnFilter === 'object' && columnFilter.typeOfValue === 'multiple';
 
   if (isMultipleFilter) {
-    if (!Array.isArray(clearedV)) {
+    // Пользовательский предикат получает исходное значение и может по-разному фильтровать undefined и [].
+    if (
+      typeof columnFilter.filteringType === 'function' &&
+      (currentV == null || clearedV == null)
+    ) {
+      return currentV !== clearedV;
+    }
+    const selected = currentV ?? [];
+    const cleared = clearedV ?? [];
+    if (!Array.isArray(selected) || !Array.isArray(cleared)) {
       return true;
     }
-    return !(
-      currentV.length === clearedV.length &&
-      currentV.sort().join() === clearedV.sort().join()
-    );
+    if (selected.length !== cleared.length) return true;
+    const sortedCleared = [...cleared].sort();
+    return [...selected]
+      .sort()
+      .some((key, index) => key !== sortedCleared[index]);
   }
 
   return currentV !== clearedV;

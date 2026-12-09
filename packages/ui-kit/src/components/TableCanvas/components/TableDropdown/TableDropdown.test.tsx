@@ -1,11 +1,26 @@
 import { render } from '@testing-library/react';
-import { Dropdown } from '@ui-kit/components/Dropdown';
+import type { DropdownProps } from '@ui-kit/components/Dropdown';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { TableDropdown } from './TableDropdown';
 
-vi.mock('@ui-kit/components/Dropdown', () => ({ Dropdown: vi.fn(() => null) }));
+const { renderDropdown } = vi.hoisted(() => ({
+  renderDropdown: vi.fn<[DropdownProps], void>(),
+}));
+vi.mock('@ui-kit/components/Dropdown', async () => {
+  const { forwardRef } = await import('react');
+  return {
+    Dropdown: forwardRef<HTMLButtonElement, DropdownProps>((props, ref) => {
+      renderDropdown(props);
+      return (
+        <button type="button" ref={ref}>
+          Список
+        </button>
+      );
+    }),
+  };
+});
 vi.mock('../../contexts', () => ({
   useHeaderContext: () => ({ rowSize: 'small' }),
   useRefTableGlobalContainerContext: () => undefined,
@@ -14,7 +29,7 @@ vi.mock('../../contexts', () => ({
 describe('TableDropdown', () => {
   it('применяет размер строки по умолчанию и отдаёт приоритет явным пропсам', () => {
     const { rerender } = render(<TableDropdown items={[]} />);
-    const props = () => vi.mocked(Dropdown).mock.lastCall?.[0];
+    const props = () => renderDropdown.mock.lastCall?.[0];
     expect(props()).toMatchObject({
       size: 'xs',
       variant: 'tight',
