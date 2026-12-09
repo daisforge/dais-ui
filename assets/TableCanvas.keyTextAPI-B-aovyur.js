@@ -1,6 +1,0 @@
-import{j as e}from"./react-DYHuXpTF.js";import{e2 as r}from"./vendor-8m66ESat.js";import{M as s}from"./WithTooltip-KJL26V4Q-5n83aOke.js";import{T as o}from"./TypeSourceViewer-gtldyNJc.js";import"./_commonjsHelpers-BosuxZz1.js";import"./tslib-DoU9Jm1N.js";import"./_commonjs-dynamic-modules-TDtrdbi3.js";import"./react-is-CT-rZfBU.js";import"./styled-components-ESRxc3qb.js";import"./@tanstack/react-virtual-BrWaSKwy.js";import"./preload-helper-DeA7wft2.js";import"./index-Cu4lwwaE.js";import"./index-fVGtGkAl.js";import"./types.string-DJYHzbGQ.js";function i(t){const n={h1:"h1",h2:"h2",...r(),...t.components};return e.jsxs(e.Fragment,{children:[e.jsx(s,{title:"Локальные компоненты/TableCanvas/KeyText/API"}),`
-`,e.jsx(n.h1,{id:"keytext-api",children:"KeyText API"}),`
-`,e.jsx(n.h2,{id:"keytext",children:"KeyText"}),`
-`,e.jsx(o,{language:"ts",filePath:"packages/ui-kit/src/components/TableCanvas/feature-key-text/types.ts",typeName:"KeyText"}),`
-`,e.jsx(n.h2,{id:"keytextconfig",children:"KeyTextConfig"}),`
-`,e.jsx(o,{language:"ts",filePath:"packages/ui-kit/src/components/TableCanvas/feature-key-text/types.ts",typeName:"KeyTextConfig"})]})}function k(t={}){const{wrapper:n}={...r(),...t.components};return n?e.jsx(n,{...t,children:e.jsx(i,{...t})}):i(t)}export{k as default};

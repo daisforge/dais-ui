@@ -1,0 +1,1 @@
+import{a,e as s,w as i}from"./index-Cg_e92qv.js";const w=t=>async({canvasElement:e})=>{await a(()=>s(i(e).getByText(t)).toBeVisible(),{timeout:1e4})},n=()=>new Promise(t=>setTimeout(t,200));export{n as s,w};

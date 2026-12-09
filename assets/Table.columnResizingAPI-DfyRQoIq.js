@@ -1,0 +1,6 @@
+import{j as t}from"./react-DYHuXpTF.js";import{e2 as a}from"./vendor-8m66ESat.js";import{M as r}from"./WithTooltip-KJL26V4Q-5n83aOke.js";import{T as o}from"./TypeSourceViewer-InKdYodo.js";import"./_commonjsHelpers-BosuxZz1.js";import"./tslib-DoU9Jm1N.js";import"./_commonjs-dynamic-modules-TDtrdbi3.js";import"./react-is-CT-rZfBU.js";import"./styled-components-ESRxc3qb.js";import"./@tanstack/react-virtual-BrWaSKwy.js";import"./preload-helper-DeA7wft2.js";import"./index-Cu4lwwaE.js";import"./index-fVGtGkAl.js";import"./types.string-Dti_JCY8.js";function i(e){const n={h1:"h1",h2:"h2",...a(),...e.components};return t.jsxs(t.Fragment,{children:[t.jsx(r,{title:"Локальные компоненты/Table/ColumnResizing/API"}),`
+`,t.jsx(n.h1,{id:"column-resizing-api",children:"Column Resizing API"}),`
+`,t.jsx(n.h2,{id:"tableconfig",children:"TableConfig"}),`
+`,t.jsx(o,{language:"ts",filePath:"packages/ui-kit/src/components/Table/types/table-config.type.ts",typeName:"TableConfig"}),`
+`,t.jsx(n.h2,{id:"columndefault",children:"ColumnDefault"}),`
+`,t.jsx(o,{language:"ts",filePath:"packages/ui-kit/src/components/Table/types/data-grid.type.ts",typeName:"ColumnDefault"})]})}function b(e={}){const{wrapper:n}={...a(),...e.components};return n?t.jsx(n,{...e,children:t.jsx(i,{...e})}):i(e)}export{b as default};
