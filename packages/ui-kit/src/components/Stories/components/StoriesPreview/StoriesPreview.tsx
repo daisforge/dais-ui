@@ -5,7 +5,7 @@ import {
 import type { TypographyVariant } from '@ui-kit/components/Typography/Typography';
 import { textPrimary } from '@ui-kit/tokens/color';
 import { preloadImage } from '@ui-kit/utils/hooks';
-import { ReactNode } from 'react';
+import { ReactElement, ReactNode } from 'react';
 
 import { useStoriesContext } from '../../store/StoriesContext';
 import { useStoriesSnapshot } from '../../store/useStoriesSnapshot';
@@ -25,7 +25,7 @@ import { StoriesPreviewInternalProps } from './StoriesPreview.types';
 
 export const StoriesPreview = (
   props: StoriesPreviewInternalProps,
-): JSX.Element => {
+): ReactElement => {
   const {
     slides,
     shape = 'circle',

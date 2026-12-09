@@ -94,7 +94,7 @@ const injectPreviewIndices = (
  * первого открытия и держит смонтированным дальше (ради анимации закрытия и
  * повторных открытий). До первого открытия в дереве только лёгкие триггеры.
  */
-const ViewerGate = (): JSX.Element | null => {
+const ViewerGate = (): ReactElement | null => {
   const { store } = useStoriesContext();
   const { isOpen } = useStoriesSnapshot(store);
   const [everOpened, setEverOpened] = useState(isOpen);
@@ -115,7 +115,7 @@ const ViewerGate = (): JSX.Element | null => {
 const StoriesRender = (
   props: StoriesProps,
   ref: Ref<StoriesRef>,
-): JSX.Element => {
+): ReactElement => {
   const {
     children,
     defaultDuration = STORIES_DEFAULTS.duration,
