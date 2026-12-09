@@ -11,7 +11,10 @@
             "!{projectRoot}/.storybook/**/*",
             "!{projectRoot}/tsconfig.storybook.json"
         ],
-        "sharedGlobals": []
+        "sharedGlobals": [
+            "{workspaceRoot}/plugins/**/*",
+            "{workspaceRoot}/tools/**/*"
+        ]
     },
     "workspaceLayout": {
         "libsDir": "packages"
@@ -44,7 +47,8 @@
         {
             "plugin": "@nx/vitest",
             "options": {
-                "testTargetName": "test"
+                "testTargetName": "test",
+                "testMode": "run"
             }
         }
     ],

@@ -38,7 +38,7 @@
     "clean-after-update": "npm run ui-kit:delete-after-update && node ./scripts/clean--root--package-lock.js",
     "prestorybook": "npm run generate-storybook-docs-utils",
     "storybook": "nx storybook storybook",
-    "storybook-docs": "nx storybook storybook dev --docs",
+    "storybook-docs": "nx storybook storybook --docs",
     "prestorybook:build": "npm run prestorybook",
     "storybook:build": "NODE_OPTIONS=\"--max_old_space_size=4096\" nx build-storybook storybook",
     "ui-kit:circular-check": "npx madge --circular --extensions ts,tsx --ts-config packages/ui-kit/tsconfig.json packages/ui-kit/src",
