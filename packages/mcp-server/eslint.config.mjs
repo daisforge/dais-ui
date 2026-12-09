@@ -27,7 +27,7 @@ export default [
   {
     // Фикстуры импортируют опубликованный @daisforge/ui: он разрешается в
     // собранном потребителе A/B-прогона, а не в репозитории
-    files: ['**/ab/fixtures/*.tsx'],
+    files: ['**/ab/fixtures/**/*.tsx'],
     rules: {
       'import-x/no-extraneous-dependencies': 'off',
       'import-x/no-unresolved': 'off',

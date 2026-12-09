@@ -18,6 +18,12 @@ export interface ScreenshotParameters {
    * начнёт с новой страницы. Причина — в комментарии рядом с параметром.
    */
   freshPage?: boolean;
+  /**
+   * Снимать с `prefers-reduced-motion: reduce`: story запускает JS-анимации,
+   * которые захват не завершает (Recharts). Причина — в комментарии рядом с
+   * параметром.
+   */
+  reducedMotion?: boolean;
 }
 
 // Повторное посещение story (дубль id или повтор после сбоя) завершаем ошибкой,

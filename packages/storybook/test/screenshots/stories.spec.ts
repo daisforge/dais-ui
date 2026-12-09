@@ -300,9 +300,19 @@ test.afterAll(async () => {
   current = undefined;
 });
 
-async function preVisit(browser: Browser, opened: StorybookPage, id: string) {
+async function preVisit(
+  browser: Browser,
+  opened: StorybookPage,
+  id: string,
+  params: ScreenshotParameters,
+) {
   const { page } = opened;
   beginVisit(artifacts, id);
+  // Задаём на каждой story: страница общая, режим предыдущей не должен остаться.
+  // До рендера, чтобы story с первого кадра видела prefers-reduced-motion.
+  await page.emulateMedia({
+    reducedMotion: params.reducedMotion ? 'reduce' : 'no-preference',
+  });
   // Страница общая для stories всего прогона: хранилища и прокрутку предыдущей
   // story сбрасываем, чтобы снимок не зависел от порядка stories.
   await page.evaluate(() => {
@@ -465,7 +475,7 @@ files.forEach((ids, file) => {
         if (params.freshPage) opened.retired = true;
         const started = Date.now();
         try {
-          await preVisit(browser, opened, id);
+          await preVisit(browser, opened, id, params);
           const visitStarted = Date.now();
           await opened.page.evaluate(visitInPage, id);
           const visitMs = Date.now() - visitStarted;

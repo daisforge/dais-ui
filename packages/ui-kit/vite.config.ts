@@ -14,6 +14,19 @@ import { viteDFUIExternalStarReexports } from '../../plugins/vite-df-ui-external
 import { vitePluginRollupOutputChunkFileNames } from '../../plugins/vitePluginRollupOutputChunkFileNames.ts';
 import path from 'path';
 
+/**
+ * Папки без собственных точек входа: их код попадает к потребителю только
+ * через компоненты, которые его используют. Базовые графики не входят в
+ * публичное API, а отдельный путь @daisforge/ui/components/Charts/BaseCharts/*
+ * после релиза стал бы контрактом, который нельзя убрать без major-версии.
+ */
+const INTERNAL_ENTRY_DIRS = ['components/Charts/BaseCharts'];
+
+const isInternalEntry = (filePath: string) =>
+  INTERNAL_ENTRY_DIRS.some((dir) =>
+    path.normalize(filePath).includes(path.normalize(`/${dir}/`)),
+  );
+
 export default defineConfig(() => {
   const NODE_ENV_LOCAL = process.env?.['NODE_ENV'] ?? 'development';
 
@@ -40,6 +53,10 @@ export default defineConfig(() => {
       dts({
         entryRoot: 'src',
         tsconfigPath: join(import.meta.dirname, 'tsconfig.lib.json'),
+        // Без своей точки входа типы базовых графиков позволили бы импорт,
+        // который упадёт в рантайме. См. INTERNAL_ENTRY_DIRS.
+        beforeWriteFile: (filePath) =>
+          isInternalEntry(filePath) ? false : undefined,
       }),
       libInjectCss(),
       viteDFUIChunks(),
@@ -82,6 +99,7 @@ export default defineConfig(() => {
           const files = glob.sync('src/**/index.ts', {
             cwd: import.meta.dirname,
             absolute: true,
+            ignore: INTERNAL_ENTRY_DIRS.map((dir) => `src/${dir}/**`),
           });
 
           if (files.length === 0) {
