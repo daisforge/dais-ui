@@ -1,0 +1,72 @@
+import { Canvas, Markdown, Meta } from '@storybook/addon-docs/blocks';
+import * as FocusScreenStories from './FocusScreen.stories';
+import gridPage from './assets/grid-page.svg';
+import gridLayoutNumbersTwoLarge from './assets/grid-layout-numbers-two-large.svg';
+import gridLayoutMainChart from './assets/grid-layout-main-chart.svg';
+import gridLayoutXsPairs from './assets/grid-layout-xs-pairs.svg';
+import gridLayoutNoMain from './assets/grid-layout-no-main.svg';
+
+import gridGuide from './grid.md?raw';
+
+export const [overview, numbers, mainChart, pairs, noMain, placement] =
+  gridGuide.split(/(?=^### |^## Если состав экрана отличается)/m);
+
+<Meta of={FocusScreenStories} name="Docs" />
+
+<Markdown>{overview}</Markdown>
+
+<Markdown>{numbers}</Markdown>
+
+<img
+  src={gridLayoutNumbersTwoLarge}
+  alt="Числа и два больших графика на четырёх, трёх и двух колонках"
+  style={{ maxWidth: '100%' }}
+/>
+
+<Markdown>{mainChart}</Markdown>
+
+<img
+  src={gridLayoutMainChart}
+  alt="Главный график на четырёх, трёх и двух колонках"
+  style={{ maxWidth: '100%' }}
+/>
+
+<Markdown>{pairs}</Markdown>
+
+<img
+  src={gridLayoutXsPairs}
+  alt="Пары чисел XS на четырёх, трёх и двух колонках"
+  style={{ maxWidth: '100%' }}
+/>
+
+<Markdown>{noMain}</Markdown>
+
+<img
+  src={gridLayoutNoMain}
+  alt="Графики без главного на четырёх, трёх и двух колонках"
+  style={{ maxWidth: '100%' }}
+/>
+
+<Markdown>{placement}</Markdown>
+
+<img
+  src={gridPage}
+  alt="Заголовок и общие фильтры расположены выше сетки виджетов"
+  style={{ maxWidth: '100%' }}
+/>
+
+Подберите [аналитический шаблон](?path=/docs/графики-как-выбрать-график--docs) для каждого показателя.
+
+## Живые примеры
+
+### Три колонки
+
+Две KPI-карточки XS делят один слот S. Рядом столбчатая карточка M занимает две колонки. Переключите неделю в селекте: изменятся значения на графике и в обеих KPI-карточках. В **Show code** видно, как приложение связывает выбор с данными трёх карточек.
+
+<Canvas of={FocusScreenStories.ThreeColumns} sourceState="hidden" />
+
+### Адаптивная раскладка
+
+В [истории «Главный график в сетке»](?path=/story/графики-сетка-дашборда--main-chart-layout) можно изменить ширину окна и увидеть, как переставляются те же семь виджетов. **Show code** открывает реализацию сетки. Функция `renderWidget` связывает идентификатор слота с карточкой приложения. Полный пример дашборда доступен в истории [«В фокусе»](?path=/story/графики-сетка-дашборда--focus).
+
+<Canvas of={FocusScreenStories.MainChartLayout} sourceState="hidden" />

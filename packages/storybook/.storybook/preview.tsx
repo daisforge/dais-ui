@@ -52,6 +52,7 @@ const preview: Preview = {
       storySort: {
         order: [
           'Images',
+          'Skills',
           'SDDS',
           'Локальные компоненты',
           'Композиции',
@@ -69,6 +70,18 @@ const preview: Preview = {
               'RowsGrouping',
               ['API и пример простой реализации'],
             ],
+          ],
+          'Графики',
+          [
+            'Как выбрать график',
+            'Сетка дашборда',
+            'TrendCard',
+            'PeriodPlanCard',
+            'AreaPlanCard',
+            'DonutCard',
+            'ShareBarsCard',
+            'TreemapCard',
+            'KpiCard',
           ],
         ],
       },

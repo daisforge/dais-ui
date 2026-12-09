@@ -10,7 +10,8 @@
  * тем же контекстом темы, что и весь Storybook, и весит несколько килобайт.
  * Остальные импорты (свои хелперы, сторонние пакеты) бандлятся как обычно.
  *
- * Список страниц — тот же pages.json, что читает add-pages.mjs.
+ * Список страниц — тот же pages.json, что читает add-pages.mjs. Пустой
+ * массив — страниц нет: скрипт ничего не собирает.
  *
  * Имя библиотеки, как его импортируют страницы, берётся по порядку из:
  *   --lib <имя>, ALT_LIB_PACKAGE_NAME, зависимости package.json текущего
@@ -151,8 +152,10 @@ function readPages(pagesDir) {
   }
   const config = JSON.parse(fs.readFileSync(file, 'utf8'));
   const pages = Array.isArray(config) ? config : config?.pages;
-  if (!Array.isArray(pages) || pages.length === 0) {
-    throw new BuildPagesError(`${file}: список страниц пуст`);
+  if (!Array.isArray(pages)) {
+    throw new BuildPagesError(
+      `${file}: ожидается массив страниц или { "pages": [...] }`,
+    );
   }
   return pages.map(({ file: name }) => {
     if (typeof name !== 'string' || !FILE_RE.test(name)) {
@@ -195,13 +198,16 @@ async function loadEsbuild() {
  * @returns {Promise<{ files: string[], stop?: () => Promise<void> }>}
  */
 export async function buildPages({ pagesDir, outDir, lib, watch = false }) {
+  const pages = readPages(pagesDir);
+  // Пустой список — страниц нет: собирать нечего, ни esbuild, ни имя
+  // библиотеки не нужны, а пустой internal/ в статике ни к чему.
+  if (pages.length === 0) return { files: [] };
   if (!lib) {
     throw new BuildPagesError(
       'Не удалось определить имя библиотеки: укажите --lib или ALT_LIB_PACKAGE_NAME ' +
         'либо установите библиотеку в проект (npm i -D <библиотека>)',
     );
   }
-  const pages = readPages(pagesDir);
   const esbuild = await loadEsbuild();
   fs.mkdirSync(outDir, { recursive: true });
 
@@ -273,6 +279,10 @@ async function main(argv) {
     lib,
     watch: args.watch,
   });
+  if (files.length === 0) {
+    console.log('✔ Список страниц пуст — собирать нечего');
+    return;
+  }
   console.log(`✔ Страницы собраны (библиотека ${lib}):`);
   for (const file of files) {
     const size = fs.existsSync(file) ? fs.statSync(file).size : 0;

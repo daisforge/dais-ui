@@ -8,10 +8,16 @@ import type {
   IndexedComponent,
   WorkingComponentRecord,
 } from '../types.js';
+import { CHART_CATEGORY } from '../types.js';
 import {
   checkIndexCompleteness,
   formatCompletenessReport,
 } from '../validate/checkCompleteness.js';
+import {
+  attachModeTypes,
+  buildChartModes,
+  sortModesByFeatures,
+} from './chartModes.js';
 import {
   classify,
   linkFormVariants,
@@ -24,7 +30,7 @@ import { discoverComponents } from './discoverComponents.js';
 import { getDenylistMap } from './htmlAttributeDenylist.js';
 import { buildFeatureIndex } from './indexFeatures.js';
 import { buildTypeIndex } from './indexTypes.js';
-import { assertMetaAvailable } from './loadMeta.js';
+import { assertMetaAvailable, loadMetaJson } from './loadMeta.js';
 import { mergeAtomicCuratedMeta } from './mergeAtomicCuratedMeta.js';
 import { mergeAtomicData } from './mergeAtomicData.js';
 import { getInstallationGuide, mergeMeta } from './mergeMeta.js';
@@ -121,6 +127,7 @@ function finalizeExamples(
   record: WorkingComponentRecord,
   usageExamples: ReadonlyMap<string, ExampleRecord[]>,
 ): ExampleRecord[] {
+  if (record.examples?.length) return mapCuratedStories(record.examples);
   const curated = mapCuratedStories(record.curatedStories);
   const usage = usageExamples.get(record.name) ?? [];
   const vendor = finalizeVendorExamples(
@@ -243,6 +250,7 @@ function buildComponentRecords(): WorkingComponentRecord[] {
         openProps: parsed.openProps,
         props: parsed.props,
         propsTypeName: parsed.propsTypeName,
+        unionBranches: parsed.unionBranches,
         rawType: parsed.rawType,
         isGeneric: parsed.isGeneric || undefined,
         compoundParts: parsed.compoundParts,
@@ -287,9 +295,11 @@ function buildComponentRecords(): WorkingComponentRecord[] {
       ...r,
       importPath,
       importStatement,
-      minimalUsage: synthesizeMinimalUsage(r, (names) =>
-        entry ? extractSelectedPublicProps(entry, names, false) : [],
-      ),
+      minimalUsage:
+        r.minimalUsage ??
+        synthesizeMinimalUsage(r, (names) =>
+          entry ? extractSelectedPublicProps(entry, names, false) : [],
+        ),
     };
   });
 
@@ -326,9 +336,16 @@ function buildComponentRecords(): WorkingComponentRecord[] {
     const examples = finalizeExamples(r, usageExamples);
     // vendorExampleSnippets — промежуточное поле (см. types.ts), уже
     // потрачено в finalizeExamples выше; сырой вендорный формат не должен
-    // уйти наружу в публикуемый индекс.
-    const { vendorExampleSnippets, ...rest } = r;
-    return { ...rest, examples };
+    // уйти наружу в публикуемый индекс. unionBranches остаются в индексе
+    // только режимами карточек графиков.
+    const { vendorExampleSnippets, unionBranches, ...rest } = r;
+    return {
+      ...rest,
+      examples,
+      ...(r.category === CHART_CATEGORY
+        ? { chartModes: buildChartModes(r.name, unionBranches, r.props ?? []) }
+        : {}),
+    };
   });
 
   return records;
@@ -346,20 +363,22 @@ function buildComponentRecords(): WorkingComponentRecord[] {
  * протащит абсолютный путь мимо нас.
  */
 function toPortablePath(value: string): string {
-  if (value.startsWith(`${REPO_ROOT}/`))
-    return value.slice(REPO_ROOT.length + 1);
+  const root = REPO_ROOT.replace(/\\/g, '/');
+  const normalized = value.replace(/\\/g, '/');
+  if (normalized.startsWith(`${root}/`))
+    return normalized.slice(root.length + 1);
   // Зависимости могут лежать и вне корня (симлинки, общий store) — тогда
   // устойчивая часть пути начинается с node_modules.
-  const nm = value.lastIndexOf('/node_modules/');
-  if (nm !== -1) return value.slice(nm + 1);
+  const nm = normalized.lastIndexOf('/node_modules/');
+  if (nm !== -1) return normalized.slice(nm + 1);
   return value;
 }
 
 function relativizePaths<T>(value: T): T {
   if (typeof value === 'string') {
-    return (value.startsWith('/')
+    return (/^(?:\/|[A-Za-z]:[\\/])/.test(value)
       ? toPortablePath(value)
-      : value) as unknown as T;
+      : value.replace(/\r\n/g, '\n')) as unknown as T;
   }
   if (Array.isArray(value)) return value.map(relativizePaths) as unknown as T;
   if (value && typeof value === 'object') {
@@ -405,6 +424,18 @@ function main(): void {
   // "не найден в индексе" на первом же переходе (см. expandCollectedTypeRefs).
   expandCollectedTypeRefs(TYPE_EXPANSION_DEPTH);
   const types = buildTypeIndex();
+  const chartCards = records.flatMap((r) =>
+    r.chartModes ? [{ name: r.name, chartModes: r.chartModes }] : [],
+  );
+  const chartModes = attachModeTypes(chartCards, types);
+  const charts = loadMetaJson()?.charts;
+  if (chartCards.length > 0 && !charts) {
+    throw new Error(
+      `Есть карточки графиков (${chartCards
+        .map((c) => c.name)
+        .join(', ')}), но в метаданных нет раздела charts с руководством.`,
+    );
+  }
 
   const index: ComponentIndex = {
     generatedAt: new Date().toISOString(),
@@ -415,11 +446,26 @@ function main(): void {
     // остаётся "частичным" по типу на всём протяжении сборки, поэтому это
     // единственная явная граница, где мы утверждаем итоговую форму.
     components: Object.fromEntries(
-      records.map((r) => [r.name, r]),
+      records.map((r) => {
+        const modes = chartModes.get(r.name);
+        return [
+          r.name,
+          modes
+            ? {
+                ...r,
+                chartModes: sortModesByFeatures(
+                  modes,
+                  features.filter((f) => f.component === r.name),
+                ),
+              }
+            : r,
+        ];
+      }),
     ) as unknown as Record<string, IndexedComponent>,
     features,
     types,
     guides: installationGuide ? { installation: installationGuide } : {},
+    ...(chartCards.length > 0 && charts ? { charts } : {}),
   };
 
   // Диагностика считает по сырому records (до схлопывания одноимённых записей

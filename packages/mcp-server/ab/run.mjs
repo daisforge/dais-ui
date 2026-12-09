@@ -23,6 +23,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import { copyChartFixtures } from './lib/chartFixtures.mjs';
 import {
   AB_DIR,
   GENERATED_DIR,
@@ -45,6 +46,11 @@ const MCP_TOOLS = [
   'get_type',
   'list_categories',
   'get_installation_guide',
+  // Есть не во всех версиях сервера: get_documentation — в PR 229,
+  // get_chart_guide — после него. Разрешение на отсутствующий тул ни на что
+  // не влияет, а один список позволяет гонять обе версии одной командой.
+  'get_documentation',
+  'get_chart_guide',
 ].map((t) => `mcp__daisforge-ui__${t}`);
 
 /**
@@ -137,6 +143,8 @@ function mcpConfig(arm, workDir, beforeServer) {
 
 function runOne({
   arm,
+  runId,
+  armDirName,
   task,
   slot,
   model,
@@ -160,14 +168,17 @@ function runOne({
     const pagesDir = path.join(workDir, 'src/pages');
     fs.rmSync(pagesDir, { recursive: true, force: true });
     fs.mkdirSync(pagesDir, { recursive: true });
+    // Инструмент Write может перезаписать и исходный дашборд или таблицу:
+    // кладём их заново, чтобы следующий прогон в этом клоне начинал с того же.
+    copyChartFixtures(workDir);
   } else {
     fs.mkdirSync(path.dirname(answerAbs), { recursive: true });
     fs.rmSync(answerAbs, { force: true });
   }
 
-  const runDir = path.join(RUNS_DIR, arm);
+  const runDir = path.join(RUNS_DIR, armDirName);
   fs.mkdirSync(runDir, { recursive: true });
-  const transcriptPath = path.join(runDir, `${task.id}.jsonl`);
+  const transcriptPath = path.join(runDir, `${runId}.jsonl`);
 
   const args = [
     '-p',
@@ -213,16 +224,15 @@ function runOne({
     child.on('close', (code) => {
       clearTimeout(timer);
       out.end();
-      const genDir = path.join(GENERATED_DIR, arm);
+      const genDir = path.join(GENERATED_DIR, armDirName);
       fs.mkdirSync(genDir, { recursive: true });
       const wrote = fs.existsSync(answerAbs);
-      if (wrote)
-        fs.copyFileSync(answerAbs, path.join(genDir, `${task.id}.tsx`));
+      if (wrote) fs.copyFileSync(answerAbs, path.join(genDir, `${runId}.tsx`));
       const failed = wrote ? null : failureReason(transcriptPath);
       if (failed) fs.rmSync(transcriptPath, { force: true });
       resolve({
-        arm,
-        taskId: task.id,
+        arm: armDirName,
+        taskId: runId,
         level: task.level,
         stand: spec.stand,
         workDir,
@@ -293,6 +303,13 @@ async function main() {
   const beforeServer = argv['before-server']
     ? path.resolve(argv['before-server'])
     : undefined;
+  // Один прогон на задачу даёт шум (ARCHITECTURE.md §9.4): --repeat N
+  // снимает задачу N раз, прогоны называются <задача>@<номер>.
+  const repeat = Math.max(1, Number(argv.repeat || 1));
+  // --tag отделяет прогоны одной руки с разными версиями пакета или сервера:
+  // результаты лягут в runs/<рука>.<метка>, а не поверх прошлых.
+  const tag = argv.tag ? String(argv.tag) : '';
+  const armDirOf = (arm) => (tag ? `${arm}.${tag}` : arm);
 
   const armNames = String(argv.arms || 'pkg,pkg-mcp,pkg-both')
     .split(',')
@@ -328,19 +345,23 @@ async function main() {
   const jobs = [];
   for (const arm of armNames) {
     for (const task of selected) {
-      if (
-        fs.existsSync(path.join(RUNS_DIR, arm, `${task.id}.jsonl`)) &&
-        !argv.force
-      )
-        continue;
-      jobs.push({ arm, task });
+      for (let i = 1; i <= repeat; i += 1) {
+        const runId = repeat > 1 ? `${task.id}@${i}` : task.id;
+        const armDirName = armDirOf(arm);
+        if (
+          fs.existsSync(path.join(RUNS_DIR, armDirName, `${runId}.jsonl`)) &&
+          !argv.force
+        )
+          continue;
+        jobs.push({ arm, armDirName, runId, task });
+      }
     }
   }
 
   console.log(
-    `Прогонов: ${jobs.length} (руки: ${armNames.join(', ')}; задач: ${
-      selected.length
-    }; ` +
+    `Прогонов: ${jobs.length} (руки: ${armNames
+      .map(armDirOf)
+      .join(', ')}; задач: ${selected.length}; повторов: ${repeat}; ` +
       `модель: ${model}; бюджет: $${budget}/прогон; параллельно: ${concurrency})`,
   );
   if (jobs.length === 0) {
@@ -352,7 +373,7 @@ async function main() {
   let finished = 0;
   let halted = null;
   const results = await pool(jobs, concurrency, async (job, slot) => {
-    if (halted) return { ...job, taskId: job.task.id, skipped: true };
+    if (halted) return { ...job, taskId: job.runId, skipped: true };
     const r = await runOne({
       ...job,
       slot,
