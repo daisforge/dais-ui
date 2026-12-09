@@ -1,0 +1,267 @@
+{
+  "version": "156.0.8078.80",
+  "gpu": "enabled",
+  "device": "NVIDIA GeForce RTX 3060",
+  "groups": [
+    {
+      "pressure": 0,
+      "data": {
+        "controls": [
+          {
+            "size": 24,
+            "ink": 24,
+            "equalsReported": false
+          },
+          {
+            "size": 14,
+            "ink": 99,
+            "equalsReported": false
+          }
+        ],
+        "rounds": [
+          {
+            "wave": 0,
+            "requests": 262,
+            "hits": 132,
+            "misses": 130,
+            "cacheSize": 130,
+            "inFlight": 0
+          },
+          {
+            "wave": 1,
+            "requests": 520,
+            "hits": 262,
+            "misses": 258,
+            "cacheSize": 258,
+            "inFlight": 0
+          },
+          {
+            "wave": 2,
+            "requests": 778,
+            "hits": 392,
+            "misses": 386,
+            "cacheSize": 386,
+            "inFlight": 0
+          },
+          {
+            "wave": 3,
+            "requests": 1036,
+            "hits": 522,
+            "misses": 514,
+            "cacheSize": 514,
+            "inFlight": 0
+          },
+          {
+            "wave": 4,
+            "requests": 1294,
+            "hits": 652,
+            "misses": 642,
+            "cacheSize": 642,
+            "inFlight": 0
+          },
+          {
+            "wave": 5,
+            "requests": 1552,
+            "hits": 782,
+            "misses": 770,
+            "cacheSize": 770,
+            "inFlight": 0
+          },
+          {
+            "wave": 6,
+            "requests": 1810,
+            "hits": 912,
+            "misses": 898,
+            "cacheSize": 898,
+            "inFlight": 0
+          },
+          {
+            "wave": 7,
+            "requests": 2068,
+            "hits": 1042,
+            "misses": 1026,
+            "cacheSize": 1026,
+            "inFlight": 0
+          }
+        ],
+        "retainedBeforeClear": 1024,
+        "afterAllocation": {
+          "decode": 1026,
+          "decodeRejected": 0,
+          "ctxNull": 0,
+          "lost": 0,
+          "restored": 0,
+          "ctxLostAtRead": 0
+        },
+        "mismatches": [],
+        "mapsBeforeClear": [
+          1026,
+          1026,
+          0,
+          0
+        ],
+        "mapsAfterClear": [
+          0,
+          1026,
+          0,
+          0
+        ],
+        "spritesLiveAfterClearAndGC": 0
+      },
+      "race": {
+        "beforeReset": {
+          "oldCompletionReplacedNew": true,
+          "identicalPixels": true,
+          "stats": {
+            "requests": 4,
+            "hits": 2,
+            "misses": 2,
+            "cacheSize": 1,
+            "inFlight": 0
+          }
+        },
+        "afterReset": {
+          "stats": {
+            "requests": 0,
+            "hits": 0,
+            "misses": 0,
+            "cacheSize": 1,
+            "inFlight": 0
+          },
+          "cached": 1,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "pressure": 96,
+      "data": {
+        "controls": [
+          {
+            "size": 24,
+            "ink": 24,
+            "equalsReported": false
+          },
+          {
+            "size": 14,
+            "ink": 99,
+            "equalsReported": false
+          }
+        ],
+        "rounds": [
+          {
+            "wave": 0,
+            "requests": 262,
+            "hits": 132,
+            "misses": 130,
+            "cacheSize": 130,
+            "inFlight": 0
+          },
+          {
+            "wave": 1,
+            "requests": 520,
+            "hits": 262,
+            "misses": 258,
+            "cacheSize": 258,
+            "inFlight": 0
+          },
+          {
+            "wave": 2,
+            "requests": 778,
+            "hits": 392,
+            "misses": 386,
+            "cacheSize": 386,
+            "inFlight": 0
+          },
+          {
+            "wave": 3,
+            "requests": 1036,
+            "hits": 522,
+            "misses": 514,
+            "cacheSize": 514,
+            "inFlight": 0
+          },
+          {
+            "wave": 4,
+            "requests": 1294,
+            "hits": 652,
+            "misses": 642,
+            "cacheSize": 642,
+            "inFlight": 0
+          },
+          {
+            "wave": 5,
+            "requests": 1552,
+            "hits": 782,
+            "misses": 770,
+            "cacheSize": 770,
+            "inFlight": 0
+          },
+          {
+            "wave": 6,
+            "requests": 1810,
+            "hits": 912,
+            "misses": 898,
+            "cacheSize": 898,
+            "inFlight": 0
+          },
+          {
+            "wave": 7,
+            "requests": 2068,
+            "hits": 1042,
+            "misses": 1026,
+            "cacheSize": 1026,
+            "inFlight": 0
+          }
+        ],
+        "retainedBeforeClear": 1024,
+        "afterAllocation": {
+          "decode": 1026,
+          "decodeRejected": 0,
+          "ctxNull": 0,
+          "lost": 0,
+          "restored": 0,
+          "ctxLostAtRead": 0
+        },
+        "mismatches": [],
+        "mapsBeforeClear": [
+          1026,
+          1026,
+          0,
+          0
+        ],
+        "mapsAfterClear": [
+          0,
+          1026,
+          0,
+          0
+        ],
+        "spritesLiveAfterClearAndGC": 0
+      },
+      "race": {
+        "beforeReset": {
+          "oldCompletionReplacedNew": true,
+          "identicalPixels": true,
+          "stats": {
+            "requests": 4,
+            "hits": 2,
+            "misses": 2,
+            "cacheSize": 1,
+            "inFlight": 0
+          }
+        },
+        "afterReset": {
+          "stats": {
+            "requests": 0,
+            "hits": 0,
+            "misses": 0,
+            "cacheSize": 1,
+            "inFlight": 0
+          },
+          "cached": 1,
+          "pending": 0
+        }
+      }
+    }
+  ]
+}
