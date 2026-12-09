@@ -186,7 +186,7 @@ export const useMassActionsCompression = ({
     // Accent кнопки всегда остаются видимыми
     const buttonsInDropdownTemp = allButtons.slice(visibleCount);
     const hasMoreButtons = buttonsInDropdownTemp.length > 0;
-    let finalPanelWidth =
+    const finalPanelWidth =
       fixedElementsWidth +
       totalButtonsWidth +
       (hasMoreButtons ? moreButtonWidth + gap : 0);
@@ -246,8 +246,6 @@ export const useMassActionsCompression = ({
 
         if (recalculatedPanelWidth <= maxPanelWidth) {
           visibleCount = accentButtonsCount + nonAccentAdded;
-          totalButtonsWidth = recalculatedWidth;
-          finalPanelWidth = recalculatedPanelWidth;
           break;
         }
 
@@ -258,11 +256,6 @@ export const useMassActionsCompression = ({
       // Если даже с одной не-accent кнопкой не помещается, оставляем только accent кнопки
       if (reducedNonAccentCount === 0) {
         visibleCount = accentButtonsCount;
-        totalButtonsWidth = accentButtonsWidth;
-        finalPanelWidth =
-          fixedElementsWidth +
-          accentButtonsWidth +
-          (accentButtonsCount < allButtons.length ? moreButtonWidth + gap : 0);
       }
     }
 

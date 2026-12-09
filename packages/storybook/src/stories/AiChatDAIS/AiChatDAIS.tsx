@@ -62,7 +62,7 @@ export const AiChatDAIS = () => {
 
   const setMessages: typeof _setMessages = (messagesArg) => {
     _setMessages((prev) => {
-      let newMessages = prev;
+      let newMessages: typeof prev;
       if (typeof messagesArg !== 'function') {
         newMessages = messagesArg;
       } else {
@@ -77,7 +77,7 @@ export const AiChatDAIS = () => {
   };
   const setChatHistory: typeof _setChatHistory = (chatHistoryArg) => {
     _setChatHistory((prev) => {
-      let newChatHistory = prev;
+      let newChatHistory: typeof prev;
       if (typeof chatHistoryArg !== 'function') {
         newChatHistory = chatHistoryArg;
       } else {
@@ -90,7 +90,7 @@ export const AiChatDAIS = () => {
   };
   const setInputValue: typeof _setInputValue = (inputValueArg) => {
     _setInputValue((prev) => {
-      let newInputValue = prev;
+      let newInputValue: typeof prev;
       if (typeof inputValueArg !== 'function') {
         newInputValue = inputValueArg;
       } else {
@@ -104,7 +104,7 @@ export const AiChatDAIS = () => {
 
   const setContentType: typeof _setContentType = (contentTypeArg) => {
     _setContentType((prev) => {
-      let newContentType = prev;
+      let newContentType: typeof prev;
       if (typeof contentTypeArg !== 'function') {
         newContentType = contentTypeArg;
       } else {

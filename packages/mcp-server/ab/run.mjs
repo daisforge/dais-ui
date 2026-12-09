@@ -254,7 +254,7 @@ function runOne({
  * причину или null.
  */
 function failureReason(transcriptPath) {
-  let txt = '';
+  let txt;
   try {
     txt = fs.readFileSync(transcriptPath, 'utf8').trim();
   } catch {

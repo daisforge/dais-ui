@@ -94,6 +94,7 @@ async function main() {
   } catch (error) {
     throw new Error(
       `Произошла ошибка при попытке установки зависимостей на локальном проекте ${PROJECT_NAME}. Информация об ошибке: ${error.message}`,
+      { cause: error },
     );
   }
 }
