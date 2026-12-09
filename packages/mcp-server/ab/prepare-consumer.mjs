@@ -54,6 +54,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import { copyChartFixtures } from './lib/chartFixtures.mjs';
 import { parseArgs, PKG_DIR, REPO_ROOT } from './lib/paths.mjs';
 
 const argv = parseArgs(process.argv.slice(2));
@@ -340,6 +341,9 @@ function main() {
     'utf8',
   );
   fs.writeFileSync(path.join(SANDBOX, 'README.md'), README, 'utf8');
+  // Для задач на графики: таблицы данных в data/ и готовый дашборд в
+  // src/dashboard — его страница-ответ берёт за основу.
+  copyChartFixtures(SANDBOX);
 
   console.log('▸ Зависимости (симлинки на корневые node_modules)…');
   linkDeps();
