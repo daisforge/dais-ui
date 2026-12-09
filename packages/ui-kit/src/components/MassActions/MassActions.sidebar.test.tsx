@@ -49,4 +49,32 @@ describe('useMassActionsSidebar', () => {
       expect(options.calculatePosition).not.toHaveBeenCalled();
     },
   );
+
+  it.each([
+    ['открытии', false, true],
+    ['закрытии', true, false],
+  ] as const)(
+    'уточняет позицию после анимации при %s сайдбара, даже если эффект перезапустился',
+    (_, isCollapsed, isOpen) => {
+      const options = makeOptions(isCollapsed);
+      // Новая функция на каждый рендер — как у потребителя с инлайн-колбэком:
+      // эффект перезапускается во время анимации
+      const { rerender } = renderHook(
+        ({ open }: { open: boolean }) =>
+          useMassActionsSidebar({
+            ...options,
+            getContainerWidth: () => 1000,
+            sidebarConfig: { isOpen: open, width: 300 },
+          }),
+        { initialProps: { open: !isOpen } },
+      );
+
+      rerender({ open: isOpen });
+      rerender({ open: isOpen });
+      options.calculatePosition.mockClear();
+      vi.advanceTimersByTime(ANIMATION_COMPLETE_DELAY);
+
+      expect(options.calculatePosition).toHaveBeenCalledTimes(1);
+    },
+  );
 });
