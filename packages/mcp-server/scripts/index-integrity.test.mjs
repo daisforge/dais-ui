@@ -378,6 +378,8 @@ test('каталог не предлагает непубличный DataEditor
 test('каталог содержит PlatformNavigationProvider из utils', () => {
   const provider = index.components.PlatformNavigationProvider;
   assert.ok(provider, 'проверьте путь провайдера в discoverComponents');
+  assert.equal(provider.group, 'utils');
+  assert.equal(provider.folderName, 'platformNavigation');
   assert.equal(provider.importPath, '@daisforge/ui');
   assert.equal(
     provider.sourceFile,

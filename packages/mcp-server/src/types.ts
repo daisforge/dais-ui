@@ -159,7 +159,15 @@ export interface ChartsGuide {
 /* ─────────────── Компонент ─────────────── */
 
 export type ComponentType = 'wrapper' | 'composition' | 'standalone' | 'form';
-export type ComponentGroup = 'components' | 'formComponents' | 'layouts';
+/**
+ * Папка `packages/ui-kit/src`, где лежит компонент. `utils` — отдельные
+ * компоненты-провайдеры из утилит, их список задан в discoverComponents.
+ */
+export type ComponentGroup =
+  | 'components'
+  | 'formComponents'
+  | 'layouts'
+  | 'utils';
 
 /** Роль экспорта относительно его папки — см. src/indexer/classifyRole.ts. */
 export type ComponentRole = 'primary' | 'part' | 'internal';

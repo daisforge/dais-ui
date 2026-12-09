@@ -116,7 +116,8 @@ function isComponentLikeSymbol(symbol: TsSymbol): boolean {
 
 /**
  * Обходит packages/ui-kit/src/{components,formComponents,layouts}, включая
- * вложенные группы графиков. Одна папка может
+ * вложенные группы графиков, и добавляет PlatformNavigationProvider из utils.
+ * Одна папка может
  * содержать НЕСКОЛЬКО компонентов (FormDatePickers → FormDatePicker +
  * FormDatePickerRange; Segment → SegmentGroup/SegmentItem/...; IconButton →
  * IconButton/IconButtonDots/IconButtonFilter) — поэтому не полагаемся на
@@ -165,14 +166,16 @@ export function discoverComponents(): ComponentEntry[] {
     }
   }
 
-  // Провайдер находится рядом с хуками навигации в utils и экспортируется из корня.
+  // Утилиты обходить целиком нельзя: там хелперы и хуки, а не компоненты.
+  // Провайдер навигации — исключение: он лежит рядом со своими хуками и
+  // экспортируется из корня.
   const navigationDir = path.join(UI_KIT_SRC, 'utils', 'platformNavigation');
   const navigationBarrel = findBarrelPath(navigationDir);
   if (navigationBarrel && isRootExportName(NAVIGATION_PROVIDER)) {
     entries.push({
       name: NAVIGATION_PROVIDER,
       dir: navigationDir,
-      group: 'components',
+      group: 'utils',
       barrelPath: navigationBarrel,
       folderName: 'platformNavigation',
     });
