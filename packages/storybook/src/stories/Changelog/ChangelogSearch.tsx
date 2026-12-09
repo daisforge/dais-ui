@@ -41,6 +41,29 @@ interface ChangelogSearchProps {
   changelog: string;
 }
 
+const BlocksMarkdown = memo(({ blocks }: { blocks: VersionBlock[] }) =>
+  blocks.map((block) => {
+    const md = <Markdown key={`${block.id}md`}>{block.content}</Markdown>;
+    if (block.id.startsWith(SERVICE_ID_START)) return md;
+
+    return (
+      <Box
+        key={block.id}
+        $css="position: relative; margin: 12px 0 !important; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; padding-bottom: 52px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);"
+      >
+        {/* <!-- Контент блока --> */}
+        {md}
+        {/* <!-- Кнопка копирования --> */}
+        <CopyButton
+          size="xxs"
+          copyText={block.content}
+          style={{ position: 'absolute', bottom: 12, right: 12 }}
+        />
+      </Box>
+    );
+  }),
+);
+
 export const ChangelogSearch: React.FC<ChangelogSearchProps> = ({
   changelog: changelogSource,
 }) => {
@@ -89,26 +112,3 @@ export const ChangelogSearch: React.FC<ChangelogSearchProps> = ({
     </div>
   );
 };
-
-const BlocksMarkdown = memo(({ blocks }: { blocks: VersionBlock[] }) =>
-  blocks.map((block) => {
-    const md = <Markdown key={`${block.id}md`}>{block.content}</Markdown>;
-    if (block.id.startsWith(SERVICE_ID_START)) return md;
-
-    return (
-      <Box
-        key={block.id}
-        $css="position: relative; margin: 12px 0 !important; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; padding-bottom: 52px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);"
-      >
-        {/* <!-- Контент блока --> */}
-        {md}
-        {/* <!-- Кнопка копирования --> */}
-        <CopyButton
-          size="xxs"
-          copyText={block.content}
-          style={{ position: 'absolute', bottom: 12, right: 12 }}
-        />
-      </Box>
-    );
-  }),
-);

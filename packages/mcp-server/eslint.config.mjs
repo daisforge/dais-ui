@@ -1,7 +1,13 @@
 import baseConfig from '../../eslint.config.mjs';
+import {
+  packageCoreRuleOptions,
+  packageTypescriptRuleOptions,
+} from '../../tools/eslint/airbnb-like.mjs';
 
 export default [
   ...baseConfig,
+  { rules: packageCoreRuleOptions },
+  { files: ['**/*.{ts,tsx,mts,cts}'], rules: packageTypescriptRuleOptions },
   { ignores: ['**/dist/**', '**/.probe/**'] },
   {
     rules: {

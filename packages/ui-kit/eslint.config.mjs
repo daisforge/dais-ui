@@ -1,16 +1,19 @@
 import baseConfig from '../../eslint.config.mjs';
+import {
+  packageCoreRuleOptions,
+  packageTypescriptRuleOptions,
+} from '../../tools/eslint/airbnb-like.mjs';
 
 const rootImportMessage =
   'Импорт из корня @ui-kit запрещён. Используйте импорт из конкретного модуля, например @ui-kit/components/Button';
 
 export default [
   ...baseConfig,
+  { rules: packageCoreRuleOptions },
+  { files: ['**/*.{ts,tsx,mts,cts}'], rules: packageTypescriptRuleOptions },
   { ignores: ['**/TableGlide/*'] },
   {
-    files: [
-      '**/src/components/**/*.{ts,tsx}',
-      '**/src/shared/**/*.{ts,tsx}',
-    ],
+    files: ['**/src/components/**/*.{ts,tsx}', '**/src/shared/**/*.{ts,tsx}'],
     ignores: [
       '**/index.{ts,tsx}',
       '**/DatePicker/*',

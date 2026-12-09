@@ -7,45 +7,45 @@
 
 /** Правила ядра ESLint: ошибки и подозрительные конструкции */
 export const coreRules = {
-    'array-callback-return': ["warn", {"allowImplicit": true, "checkForEach": false, "allowVoid": false}],
+    'array-callback-return': ["error", {"allowImplicit": true, "checkForEach": false, "allowVoid": false}],
     'arrow-body-style': ["error", "as-needed", {"requireReturnForObjectLiteral": false}],
     'consistent-return': ["error"],
     'default-case-last': ["error"],
-    'eqeqeq': ["warn", "smart"],
+    'eqeqeq': ["error", "always", {"null": "ignore"}],
     'guard-for-in': ["error"],
     'new-cap': ["error", {"newIsCap": true, "newIsCapExceptions": [], "capIsNew": false, "capIsNewExceptions": ["Immutable.Map", "Immutable.Set", "Immutable.List"], "properties": true}],
     'no-alert': ["warn"],
-    'no-caller': ["warn"],
+    'no-caller': ["error"],
     'no-constructor-return': ["error"],
     'no-else-return': ["error", {"allowElseIf": false}],
-    'no-eval': ["warn"],
-    'no-extend-native': ["warn"],
-    'no-extra-bind': ["warn"],
-    'no-iterator': ["warn"],
-    'no-labels': ["warn", {"allowLoop": true, "allowSwitch": false}],
-    'no-lone-blocks': ["warn"],
+    'no-eval': ["error"],
+    'no-extend-native': ["error"],
+    'no-extra-bind': ["error"],
+    'no-iterator': ["error"],
+    'no-labels': ["error", {"allowLoop": false, "allowSwitch": false}],
+    'no-lone-blocks': ["error"],
     'no-lonely-if': ["error"],
     'no-multi-assign': ["error"],
-    'no-multi-str': ["warn"],
+    'no-multi-str': ["error"],
     'no-nested-ternary': ["error"],
-    'no-new-func': ["warn"],
-    'no-new-wrappers': ["warn"],
+    'no-new-func': ["error"],
+    'no-new-wrappers': ["error"],
     'no-promise-executor-return': ["error"],
     'no-proto': ["error"],
     'no-restricted-exports': ["error", {"restrictedNamedExports": ["default", "then"]}],
     'no-restricted-globals': ["error", "addEventListener", "blur", "close", "closed", "confirm", "defaultStatus", "defaultstatus", "event", "external", "find", "focus", "frameElement", "frames", "history", "innerHeight", "innerWidth", "length", "location", "locationbar", "menubar", "moveBy", "moveTo", "name", "onblur", "onerror", "onfocus", "onload", "onresize", "onunload", "open", "opener", "opera", "outerHeight", "outerWidth", "pageXOffset", "pageYOffset", "parent", "print", "removeEventListener", "resizeBy", "resizeTo", "screen", "screenLeft", "screenTop", "screenX", "screenY", "scroll", "scrollbars", "scrollBy", "scrollTo", "scrollX", "scrollY", "self", "status", "statusbar", "stop", "toolbar", "top"],
     'no-restricted-properties': ["error", {"object": "require", "property": "ensure", "message": "Please use import() instead. More info: https://facebook.github.io/create-react-app/docs/code-splitting"}, {"object": "System", "property": "import", "message": "Please use import() instead. More info: https://facebook.github.io/create-react-app/docs/code-splitting"}],
     'no-return-assign': ["error", "always"],
-    'no-script-url': ["warn"],
-    'no-self-compare': ["warn"],
-    'no-sequences': ["warn"],
-    'no-template-curly-in-string': ["warn"],
+    'no-script-url': ["error"],
+    'no-self-compare': ["error"],
+    'no-sequences': ["error"],
+    'no-template-curly-in-string': ["error"],
     'no-undef-init': ["error"],
     'no-unneeded-ternary': ["error", {"defaultAssignment": false}],
     'no-unreachable-loop': ["error", {"ignore": []}],
-    'no-useless-computed-key': ["warn"],
-    'no-useless-concat': ["warn"],
-    'no-useless-rename': ["warn", {"ignoreDestructuring": false, "ignoreImport": false, "ignoreExport": false}],
+    'no-useless-computed-key': ["error"],
+    'no-useless-concat': ["error"],
+    'no-useless-rename': ["error", {"ignoreDestructuring": false, "ignoreImport": false, "ignoreExport": false}],
     'no-useless-return': ["error"],
     'no-void': ["error"],
     'object-shorthand': ["error", "always", {"ignoreConstructors": false, "avoidQuotes": true}],
@@ -63,6 +63,21 @@ export const coreRules = {
     'yoda': ["error"],
 };
 
+/**
+ * Опции, которые до ESLint 10 действовали в ui-kit и mcp-server: там эти
+ * правила были мягче, чем в общем конфиге airbnb. Уровень — ошибка, как и
+ * остальных правил выборки
+ */
+export const packageCoreRuleOptions = {
+    'eqeqeq': ["error", "smart"],
+    'no-labels': ["error", {"allowLoop": true, "allowSwitch": false}],
+};
+
+/** То же для правила с учётом типов: только для TS-файлов */
+export const packageTypescriptRuleOptions = {
+    '@typescript-eslint/no-use-before-define': ["error", {"functions": false, "classes": false, "variables": false, "typedefs": false}],
+};
+
 /** Аналоги правил ядра с учётом типов TypeScript */
 export const typescriptRules = {
   // Базовые версии выключены в пользу @typescript-eslint
@@ -74,8 +89,8 @@ export const typescriptRules = {
     '@typescript-eslint/default-param-last': ["error"],
     '@typescript-eslint/no-implied-eval': ["error"],
     '@typescript-eslint/no-loop-func': ["error"],
-    '@typescript-eslint/no-use-before-define': ["warn", {"functions": false, "classes": false, "variables": false, "typedefs": false}],
-    '@typescript-eslint/no-useless-constructor': ["warn"],
+    '@typescript-eslint/no-use-before-define': ["error", {"functions": true, "classes": true, "variables": true}],
+    '@typescript-eslint/no-useless-constructor': ["error"],
     '@typescript-eslint/return-await': ["error", "in-try-catch"],
   '@typescript-eslint/only-throw-error': 'error',
   '@typescript-eslint/no-empty-function': [
@@ -113,9 +128,9 @@ export const a11yRules = {
 export const reactRules = {
   '@eslint-react/dom-no-missing-button-type': 'error',
   '@eslint-react/dom-no-unknown-property': 'error',
-  '@eslint-react/dom-no-unsafe-target-blank': 'warn',
-  '@eslint-react/dom-no-string-style-prop': 'warn',
+  '@eslint-react/dom-no-unsafe-target-blank': 'error',
+  '@eslint-react/dom-no-string-style-prop': 'error',
   '@eslint-react/no-unstable-context-value': 'error',
-  '@eslint-react/jsx-no-useless-fragment': 'warn',
+  '@eslint-react/jsx-no-useless-fragment': 'error',
   '@eslint-react/no-array-index-key': 'error',
 };

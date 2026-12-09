@@ -1,3 +1,7 @@
+function escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 /**
  * Парсит CHANGELOG.md и возвращает только записи, относящиеся к указанному компоненту.
  * Поддерживает форматы:
@@ -67,8 +71,4 @@ export function filterChangelog(
   }
 
   return `# Changelog: ${componentName}\n\n${result.join('\n')}\n`;
-}
-
-function escapeRegex(str: string): string {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
