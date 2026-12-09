@@ -29,6 +29,7 @@ const MANUAL_CHUNKS = [
 
 const HELPER = `${SRC}components/Helper/helper.js`;
 const POPUP = `${SRC}components/Popup/index.js`;
+const POPUP_IMPL = `${SRC}components/Popup/Popup.js`;
 const BUTTON = `${SRC}components/Button/index.js`;
 
 const virtualFiles = (files: Record<string, string>): Plugin => ({
@@ -49,6 +50,7 @@ const virtualFiles = (files: Record<string, string>): Plugin => ({
 const build = async (files: Record<string, string>) => {
   let errors: string[] = [];
   const imports: Record<string, string[]> = {};
+  const exports: Record<string, string[]> = {};
   const bundle = await rolldown({
     preserveEntrySignatures: PRESERVE_ENTRY_SIGNATURES,
     input: {
@@ -66,7 +68,10 @@ const build = async (files: Record<string, string>) => {
             getModuleInfo: (id) => this.getModuleInfo(id),
           });
           Object.values(output).forEach((item) => {
-            if (item.type === 'chunk') imports[item.name] = item.imports;
+            if (item.type === 'chunk') {
+              imports[item.name] = item.imports;
+              exports[item.name] = item.exports;
+            }
           });
         },
       },
@@ -78,12 +83,14 @@ const build = async (files: Record<string, string>) => {
     codeSplitting: createCodeSplitting(MANUAL_CHUNKS),
   });
   await bundle.close();
-  return { errors, imports };
+  return { errors, imports, exports };
 };
 
-// Helper без своего чанка нужен только ручному чанку Popup, поэтому лежит в нём
+// Helper без своего чанка нужен только ручному чанку Popup, поэтому лежит в нём.
+// Как у компонентов ui-kit, index.js только реэкспортирует реализацию
 const POPUP_USES_HELPER = {
-  [POPUP]: `import { helper } from '../Helper/helper.js';
+  [POPUP]: `export { popup } from './Popup.js';`,
+  [POPUP_IMPL]: `import { helper } from '../Helper/helper.js';
 export const popup = () => helper('popup');`,
   [HELPER]: `export const helper = (name) => 'help ' + name;`,
 };
@@ -98,8 +105,7 @@ export const button = () => helper('button');`,
 
     expect(errors).toHaveLength(1);
     expect(errors[0]).toContain('components/Helper');
-    // Rolldown объединяет ручной чанк Popup с одноимённой точкой входа
-    expect(errors[0]).toContain('чужом чанке "components/Popup/index"');
+    expect(errors[0]).toContain('чужом чанке "Popup"');
     expect(errors[0]).toContain('components/Button/index');
   });
 
@@ -166,5 +172,21 @@ export const button = () => (false ? privateValue : run());`,
     });
 
     expect(errors).toEqual([]);
+  });
+
+  it('точка входа со своим ручным чанком экспортирует только свои имена', async () => {
+    // Button берёт из чанка Popup внутреннее имя, которого нет в index.js.
+    // Если бы index.js попал в группу Popup, Rolldown слил бы чанк с точкой
+    // входа и экспортировал бы из неё internal под коротким служебным именем
+    const { errors, exports } = await build({
+      ...POPUP_USES_HELPER,
+      [POPUP_IMPL]: `export const internal = 'internal';
+export const popup = () => internal;`,
+      [BUTTON]: `import { internal } from '../Popup/Popup.js';
+export const button = () => internal;`,
+    });
+
+    expect(errors).toEqual([]);
+    expect(exports['components/Popup/index']).toEqual(['popup']);
   });
 });

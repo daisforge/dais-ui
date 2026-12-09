@@ -574,10 +574,15 @@ export const createCodeSplitting = (
   ): string | typeof SHARED | typeof NO_OWNER => {
     const cached = memo.get(id);
     if (cached !== undefined) return cached;
+    const info = ctx.getModuleInfo(id);
+    // Точка входа не входит в ручной чанк, даже свой: Rolldown тогда сливает
+    // чанк с точкой входа, и соседние чанки импортируют внутренние модули из
+    // неё — точка входа экспортирует их под короткими именами (t, n, r).
+    // Без этого она остаётся фасадом, как при manualChunks в Rollup
+    if (info?.isEntry) return NO_OWNER;
     const explicit = explicitChunk(id);
     if (explicit) return explicit;
-    const info = ctx.getModuleInfo(id);
-    if (!info || info.isEntry || info.dynamicImporters.length) return NO_OWNER;
+    if (!info || info.dynamicImporters.length) return NO_OWNER;
     // Защита от циклов: импортёр, который ещё вычисляется, не учитывается
     memo.set(id, NO_OWNER);
     const found = new Set<string>();
