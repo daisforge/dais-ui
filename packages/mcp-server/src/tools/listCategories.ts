@@ -1,10 +1,13 @@
 import type { RuntimeIndex } from '../types.js';
 import { isOkComponent } from '../types.js';
+import type { ChartGuideLink } from './getChartGuide.js';
+import { chartGuideLink, isChartCard } from './getChartGuide.js';
 
 interface CategoryEntry {
   category: string;
   count: number;
   types: Record<string, number>;
+  chartGuide?: ChartGuideLink;
 }
 
 export function listCategories(index: RuntimeIndex): {
@@ -23,6 +26,7 @@ export function listCategories(index: RuntimeIndex): {
       };
       entry.count += 1;
       entry.types[c.type] = (entry.types[c.type] || 0) + 1;
+      if (index.charts && isChartCard(c)) entry.chartGuide = chartGuideLink();
       byCategory.set(key, entry);
     });
 

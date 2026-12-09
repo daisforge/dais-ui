@@ -107,6 +107,9 @@ export default [
       ...a11yRules,
       ...reactRules,
       'import-x/no-extraneous-dependencies': ['error', { packageDir: rootDir }],
+      // Без considerQueryString автоисправление склеивает `./Example.tsx?raw`
+      // с `./Example` в один импорт: исходник примера для Show code пропадает
+      'import-x/no-duplicates': ['warn', { considerQueryString: true }],
       // Не видит default у CommonJS-пакетов (typescript и т. п.); старый
       // eslint-plugin-import такие модули пропускал
       'import-x/default': 'off',
