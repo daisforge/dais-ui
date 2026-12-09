@@ -82,4 +82,11 @@ export default [
       ],
     },
   },
+  {
+    // Циклы в Table и TableCanvas были до включения правила (их же находит
+    // ui-kit:circular-check). Пока их не разобрали — предупреждение: линт
+    // не падает, а циклы видны в IDE
+    files: ['**/src/components/Table/**', '**/src/components/TableCanvas/**'],
+    rules: { 'import-x/no-cycle': 'warn' },
+  },
 ];

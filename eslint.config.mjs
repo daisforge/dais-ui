@@ -142,6 +142,9 @@ export default [
       // Срабатывает только в getMFReactDOMClient — там баг, а не стиль.
       // Вернуть вместе с исправлением в #235
       'import-x/no-named-as-default-member': 'off',
+      // Циклы видны в IDE и роняют линт. Без ignoreExternal правило обходит
+      // node_modules: `npm run lint` идёт 45 с вместо 26, находки те же
+      'import-x/no-cycle': ['error', { ignoreExternal: true }],
       'no-param-reassign': ['error', { props: false }],
       'no-console': 'error',
       'no-unused-vars': ['error', unusedVarsOptions],

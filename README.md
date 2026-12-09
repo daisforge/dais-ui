@@ -263,6 +263,9 @@ typescript-eslint (через `@nx/eslint-plugin`), `@eslint-react`,
 - `simple-import-sort/imports`, `simple-import-sort/exports` — порядок импортов
   и экспортов;
 - `unused-imports/no-unused-imports` — неиспользуемые импорты;
+- `import-x/no-cycle` — циклические импорты (с `ignoreExternal`, без обхода
+  `node_modules`); в Table и TableCanvas, где циклы уже есть, —
+  предупреждение;
 - неиспользуемые `eslint-disable` — ошибка.
 
 Правила пресетов, которые срабатывают на существующем коде, временно
