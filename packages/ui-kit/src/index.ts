@@ -155,6 +155,7 @@ export type {
   TableCanvasEditedCells,
   TableCanvasSidebarConfig,
   TableCanvasSidebarTab,
+  TableFilterListControls,
 } from './components/TableCanvas';
 export {
   TableCanvas,

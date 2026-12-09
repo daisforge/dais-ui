@@ -1708,7 +1708,8 @@ export type ColumnConfig<Row extends ObjectForExtending, SummRow = unknown, Cust
         filter: 'includes' | 'startWith' | 'equal' | FilterCb<'single'>;
     } | {
         component: 'select';
-        beforeList?: (props: FilterComponentInPopoverProps<ObjectForExtending, ColumnConfig<Row, SummRow>>) => ReactNode;
+        listControls?: 'default' | 'slots';
+        beforeList?: (props: FilterComponentInPopoverProps<ObjectForExtending, ColumnConfig<Row, SummRow>> & Partial<TableFilterListControls>) => ReactNode;
         afterList?: (props: FilterComponentInPopoverProps<ObjectForExtending, ColumnConfig<Row, SummRow>>) => ReactNode;
         filter: {
             typeOfValue: 'single';
@@ -3913,6 +3914,7 @@ type RowsGrouping<RowType extends ObjectForExtending, SummaryRowType = unknown, 
         }) => boolean;
     };
     groupButton?: {
+        applyMode?: 'instant' | 'confirm';
         getGroupedCount?: (props: {
             currCount: number;
             groupedCols: string[];
@@ -4890,15 +4892,22 @@ type TableDropdownProps = DropdownProps & {
     $css?: CSSObject;
 };
 
-// @public (undocumented)
-export const TableFilterSelect: ({ value, onChange, mode, options, tabIndex, beforeList, afterList, size, listMaxHeight, width, }: (Single | Multiple) & {
+// @public
+export type TableFilterListControls = {
+    search: ReactNode;
+    selectAll: ReactNode;
+};
+
+// @public
+export const TableFilterSelect: ({ value, onChange, mode, options, tabIndex, beforeList, listControls, afterList, size, listMaxHeight, width, }: (Single | Multiple) & {
     options: {
         text: string;
         value: string;
     }[];
     tabIndex?: number | undefined;
     size?: SIZE;
-    beforeList?: ReactNode;
+    beforeList?: ReactNode | ((controls: TableFilterListControls) => ReactNode);
+    listControls?: 'default' | 'slots';
     afterList?: ReactNode;
     listMaxHeight?: string;
     width?: string;

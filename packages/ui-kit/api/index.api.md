@@ -2815,8 +2815,9 @@ export const BlockTitle: (({ title, titleSize, titleTooltipProps, titleLeftSlot,
     contentId: string;
     compact?: boolean | undefined;
     size?: "s" | "xxs" | "xs" | undefined;
-    onClick?: MouseEventHandler<HTMLButtonElement> | undefined;
-    } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "onClick" | "type"> & RefAttributes<HTMLButtonElement>>;
+    onClick?: MouseEventHandler<HTMLElement> | undefined;
+    disabled?: boolean | undefined;
+    } & Omit<HTMLAttributes<HTMLElement>, "children" | "onClick"> & RefAttributes<HTMLElement>>;
 };
 
 // @public (undocumented)
@@ -3870,7 +3871,8 @@ type ColumnConfig_2<Row extends ObjectForExtending_2, SummRow = unknown, CustomC
         filter: 'includes' | 'startWith' | 'equal' | FilterCb<'single'>;
     } | {
         component: 'select';
-        beforeList?: (props: FilterComponentInPopoverProps<ObjectForExtending_2, ColumnConfig_2<Row, SummRow>>) => ReactNode;
+        listControls?: 'default' | 'slots';
+        beforeList?: (props: FilterComponentInPopoverProps<ObjectForExtending_2, ColumnConfig_2<Row, SummRow>> & Partial<TableFilterListControls>) => ReactNode;
         afterList?: (props: FilterComponentInPopoverProps<ObjectForExtending_2, ColumnConfig_2<Row, SummRow>>) => ReactNode;
         filter: {
             typeOfValue: 'single';
@@ -11532,8 +11534,9 @@ export const PageTitle: ForwardRefExoticComponent<Omit<PageTitleProps & ClassAtt
     contentId: string;
     compact?: boolean | undefined;
     size?: "s" | "xxs" | "xs" | undefined;
-    onClick?: MouseEventHandler<HTMLButtonElement> | undefined;
-    } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "onClick" | "type"> & RefAttributes<HTMLButtonElement>>;
+    onClick?: MouseEventHandler<HTMLElement> | undefined;
+    disabled?: boolean | undefined;
+    } & Omit<HTMLAttributes<HTMLElement>, "children" | "onClick"> & RefAttributes<HTMLElement>>;
 };
 
 // @public (undocumented)
@@ -13219,6 +13222,7 @@ type RowsGrouping<RowType extends ObjectForExtending_2, SummaryRowType = unknown
         }) => boolean;
     };
     groupButton?: {
+        applyMode?: 'instant' | 'confirm';
         getGroupedCount?: (props: {
             currCount: number;
             groupedCols: string[];
@@ -15306,6 +15310,12 @@ type TableDropdownProps = DropdownProps & {
 // @public (undocumented)
 type TableDropdownProps_2 = DropdownProps & {
     $css?: CSSObject;
+};
+
+// @public
+export type TableFilterListControls = {
+    search: ReactNode;
+    selectAll: ReactNode;
 };
 
 // @public (undocumented)
@@ -17635,16 +17645,18 @@ export const UsefulKnowledgeButton: ForwardRefExoticComponent<    {
 contentId: string;
 compact?: boolean | undefined;
 size?: "s" | "xxs" | "xs" | undefined;
-onClick?: MouseEventHandler<HTMLButtonElement> | undefined;
-} & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "onClick" | "type"> & RefAttributes<HTMLButtonElement>>;
+onClick?: MouseEventHandler<HTMLElement> | undefined;
+disabled?: boolean | undefined;
+} & Omit<HTMLAttributes<HTMLElement>, "children" | "onClick"> & RefAttributes<HTMLElement>>;
 
 // @public
 export type UsefulKnowledgeButtonProps = {
     contentId: string;
     compact?: boolean;
     size?: 's' | 'xs' | 'xxs';
-    onClick?: ButtonHTMLAttributes<HTMLButtonElement>['onClick'];
-} & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type' | 'onClick'>;
+    onClick?: MouseEventHandler<HTMLElement>;
+    disabled?: boolean;
+} & Omit<HTMLAttributes<HTMLElement>, 'children' | 'onClick'>;
 
 // @public (undocumented)
 export const useHeaderContext: <CustomType extends void | ObjectForExtending = undefined>() => CustomType extends ObjectForExtending ? CustomType & HeaderContextValueTypeInstance_2<ObjectForExtending> : HeaderContextValueTypeInstance_2<ObjectForExtending>;
