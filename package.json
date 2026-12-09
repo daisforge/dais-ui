@@ -43,6 +43,7 @@
     "ui-kit:circular-check": "npx madge --circular --extensions ts,tsx --ts-config packages/ui-kit/tsconfig.json packages/ui-kit/src",
     "ui-kit:generate-tokens": "node ./generators/generate-ui-kit-tokens-named-exports.js",
     "table-colors:test": "cd generators/table-token-states && vitest run code",
+    "white-label:check": "node scripts/white-label/check-artifact.mjs",
     "white-label:test": "cd scripts/white-label && vitest run",
     "storybook-package:test": "cd scripts/storybook-package && vitest run",
     "plugins:test": "cd plugins && vitest run",
@@ -63,6 +64,7 @@
     "meta": "node ./generators/meta-info/generate-meta.js",
     "meta:split": "node ./generators/meta-info/generate-meta.js --split",
     "meta:both": "node ./generators/meta-info/generate-meta.js --both",
+    "meta:test": "node --test \"generators/meta-info/**/*.test.mjs\"",
     "vite-project:install": "node scripts/test-project-install-deps.js",
     "vite-project:install-without-tgz": "npm i --prefix ./packages/vite-project --verbose",
     "vite-project:dev": "npm run dev --prefix ./packages/vite-project --verbose",
@@ -79,7 +81,7 @@
     "redraw:test": "node scripts/redraw/docker.js",
     "redraw:test:local": "playwright test --config packages/storybook/test/redraw/playwright.config.ts",
     "redraw:typecheck": "tsc -p packages/storybook/test/redraw/tsconfig.json",
-    "mcp:check": "npm run mcp:build-index && nx lint @daisforge/ui-mcp && npm test --prefix packages/mcp-server && npm run mcp:validate-index && npm run mcp:search-eval"
+    "mcp:check": "node --test packages/mcp-server/scripts/committed-index.test.mjs && npm run mcp:build-index && nx lint @daisforge/ui-mcp && npm test --prefix packages/mcp-server && npm run mcp:validate-index && npm run mcp:search-eval"
   },
   "private": true,
   "devDependencies": {
@@ -158,7 +160,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@daisforge/glide-data-grid": "^6.14.0",
+    "@daisforge/glide-data-grid": "^6.15.1",
     "@hookform/resolvers": "3.10.0",
     "@salutejs/plasma-icons": "^1.258.0",
     "@salutejs/plasma-typo": "^0.60.0",
@@ -176,6 +178,7 @@
     "react-is": "18.3.1",
     "react-markdown": "10.1.0",
     "react-syntax-highlighter": "16.1.1",
+    "recharts": "3.11.0",
     "rehype-sanitize": "6.0.0",
     "remark-gfm": "4.0.1",
     "styled-components": "5.3.11",
