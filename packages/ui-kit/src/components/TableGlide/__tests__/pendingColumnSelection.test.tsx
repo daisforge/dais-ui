@@ -85,33 +85,51 @@ describe('TableGlide: выделение колонок по ключам пос
     expect(applied).toHaveBeenCalledTimes(1);
   });
 
-  it('сбрасывает отложенный выбор колонок, когда одновременно меняется страница', () => {
-    const onSelectionEmit = vi.fn();
-    const onColumnSelectionApplied = vi.fn();
-    const history = {
-      current: undefined as SelectionSnapshot<Row> | undefined,
-    };
-    const columns = [MARKERS, col('a'), col('b')];
-    const criteria = {};
-    const show = (page: number, pending: string[] | null) => (
-      <TableGlide
-        rows={ROWS}
-        columns={columns}
-        onSelectionEmit={onSelectionEmit}
-        onColumnSelectionApplied={onColumnSelectionApplied}
-        selectionView={{ rows: ROWS, criteria, history, page, loading: false }}
-        pendingColumnSelectionKeys={pending}
-      />
-    );
+  it.each([true, false])(
+    'отложенный выбор колонок при смене страницы, resetOnViewChange=%s',
+    (resetOnViewChange) => {
+      const onSelectionEmit = vi.fn();
+      const onColumnSelectionApplied = vi.fn();
+      const history = {
+        current: undefined as SelectionSnapshot<Row> | undefined,
+      };
+      const columns = [MARKERS, col('a'), col('b')];
+      const criteria = {};
+      const show = (page: number, pending: string[] | null) => (
+        <TableGlide
+          rows={ROWS}
+          columns={columns}
+          onSelectionEmit={onSelectionEmit}
+          onColumnSelectionApplied={onColumnSelectionApplied}
+          selectionView={{
+            rows: ROWS,
+            criteria,
+            history,
+            page,
+            loading: false,
+            resetOnViewChange,
+          }}
+          pendingColumnSelectionKeys={pending}
+        />
+      );
 
-    const { rerender } = render(show(1, null));
-    rerender(show(1, ['b']));
-    rerender(show(2, ['b']));
-    act(() => vi.runAllTimers());
+      const { rerender } = render(show(1, null));
+      rerender(show(1, ['b']));
+      rerender(show(2, ['b']));
+      act(() => vi.runAllTimers());
 
-    expect(onSelectionEmit).not.toHaveBeenCalled();
-    expect(onColumnSelectionApplied).toHaveBeenCalledTimes(1);
-  });
+      expect(
+        onSelectionEmit.mock.calls.map(
+          ([selection]) => selection.current?.range,
+        ),
+      ).toEqual(
+        resetOnViewChange
+          ? []
+          : [{ x: 2, y: 0, width: 1, height: ROWS.length }],
+      );
+      expect(onColumnSelectionApplied).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('новый массив колонок с тем же порядком и новый колбэк не откладывают применение', () => {
     const onSelectionEmit = vi.fn();

@@ -741,6 +741,8 @@ export function TableCanvas<
   const page = pagination?.value;
   const perPage = pagination?.perPage;
   const selectionRevision = tableConfig.cellsSelection?.dataRevision;
+  const resetOnViewChange =
+    tableConfig.cellsSelection?.resetOnViewChange ?? false;
   const selectionQuery = useMemo(
     () => ({
       criteria: selectionCriteria,
@@ -786,7 +788,9 @@ export function TableCanvas<
       lastHidden ??
       (snapshot && { query: snapshot.view, controlled: snapshot.controlled });
     const changedQuery = !!(
-      previous && queryChanged(previous.query, selectionQuery)
+      resetOnViewChange &&
+      previous &&
+      queryChanged(previous.query, selectionQuery)
     );
     const explicit = !!(
       externalSelection &&
@@ -834,6 +838,7 @@ export function TableCanvas<
   }, [
     replacesGrid,
     selectionQuery,
+    resetOnViewChange,
     externalSelection,
     setExternalSelection,
     combinedOnGridSelectionChange,
@@ -1282,6 +1287,7 @@ export function TableCanvas<
                             selectionView: {
                               history: selectionHistory,
                               ...selectionQuery,
+                              resetOnViewChange,
                               expandedRows: expandedRowsIdsStateAndSetter[0],
                               summaryCount: summaryRowsIsActive
                                 ? bottomSummaryRows?.length ?? 0

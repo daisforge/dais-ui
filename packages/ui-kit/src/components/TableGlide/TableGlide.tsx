@@ -592,7 +592,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   const cancelPendingColumnSelection = Boolean(
     pendingColumnSelectionKeys &&
     snapshot &&
-    selectionView &&
+    selectionView?.resetOnViewChange &&
     queryChanged(snapshot.view, selectionView),
   );
   const loadingSelectionView = selectionView?.loading;
@@ -734,6 +734,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     controlled: gridSelectionExternal,
     hasAxes: hasAxisSelection,
     selectedRows: selectionSystem.headerSelectedRowIndexes,
+    selectedColumns: selectionSystem.selectedColumnIndexes,
     columnsSelected: isNativeColumnSelection,
     mode: cellsSelectionMode,
     activeRow,

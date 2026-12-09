@@ -102,6 +102,7 @@ function Table({
   pagination = true,
   overlay = false,
   controlled = true,
+  resetOnViewChange,
   onSet,
   onChange,
   highlightState,
@@ -113,6 +114,7 @@ function Table({
   pagination?: boolean;
   overlay?: boolean;
   controlled?: boolean;
+  resetOnViewChange?: boolean;
   onSet: (selection: SetStateAction<GridSelection>) => void;
   onChange: (selection: GridSelection) => void;
   highlightState?: HighlightState;
@@ -149,6 +151,7 @@ function Table({
             onChange: onHighlightChange,
           },
           cellsSelection: {
+            ...(resetOnViewChange !== undefined && { resetOnViewChange }),
             state: controlled ? [selection, setControlledSelection] : undefined,
             onChange,
           },
@@ -187,6 +190,7 @@ describe('Выделение TableCanvas с заменяющим оверлее�
       const onChange = vi.fn();
       const show = (overlay = false, page = 1) => (
         <Table
+          resetOnViewChange
           overlay={overlay}
           page={page}
           controlled={controlled}
@@ -223,7 +227,13 @@ describe('Выделение TableCanvas с заменяющим оверлее�
     const onSet = vi.fn();
     const onChange = vi.fn();
     const show = (overlay = false, page = 1) => (
-      <Table overlay={overlay} page={page} onSet={onSet} onChange={onChange} />
+      <Table
+        resetOnViewChange
+        overlay={overlay}
+        page={page}
+        onSet={onSet}
+        onChange={onChange}
+      />
     );
     const { rerender } = render(show());
     fireEvent.click(
@@ -250,7 +260,13 @@ describe('Выделение TableCanvas с заменяющим оверлее�
     const onSet = vi.fn();
     const onChange = vi.fn();
     const show = (overlay = false, page = 1) => (
-      <Table overlay={overlay} page={page} onSet={onSet} onChange={onChange} />
+      <Table
+        resetOnViewChange
+        overlay={overlay}
+        page={page}
+        onSet={onSet}
+        onChange={onChange}
+      />
     );
     const { rerender } = render(show());
     rerender(show(true));
@@ -275,6 +291,7 @@ describe('Выделение TableCanvas с заменяющим оверлее�
     const onChange = vi.fn();
     const show = (overlay = false, page = 1) => (
       <Table
+        resetOnViewChange
         controlled={false}
         overlay={overlay}
         page={page}
@@ -300,6 +317,51 @@ describe('Выделение TableCanvas с заменяющим оверлее�
     expect(onChange.mock.calls).toEqual([[EMPTY_SELECTION]]);
     expect(onSet).not.toHaveBeenCalled();
   });
+
+  it.each([false, true])(
+    'сохраняет внешний выбор и подсветку без сброса при смене страницы под оверлеем, задан под оверлеем=%s',
+    (setWhileHidden) => {
+      const onSet = vi.fn();
+      const onChange = vi.fn();
+      const onHighlightSet = vi.fn();
+      const onHighlightChange = vi.fn();
+      const show = (overlay = false, page = 1) => (
+        <Table
+          resetOnViewChange={false}
+          overlay={overlay}
+          page={page}
+          onSet={onSet}
+          onChange={onChange}
+          highlightState={[0, onHighlightSet]}
+          onHighlightChange={onHighlightChange}
+        />
+      );
+      const { rerender } = render(show());
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Выделить первую ячейку' }),
+      );
+      expect(screen.getByLabelText(label).textContent).toBe('[0,0]');
+      onSet.mockClear();
+      onChange.mockClear();
+
+      rerender(show(true, 2));
+      expect(screen.queryByLabelText(label)).toBeNull();
+      if (setWhileHidden) {
+        fireEvent.click(
+          screen.getByRole('button', { name: 'Выделить вторую ячейку извне' }),
+        );
+      }
+      rerender(show(false, 3));
+
+      expect(screen.getByLabelText(label).textContent).toBe(
+        setWhileHidden ? '[0,1]' : '[0,0]',
+      );
+      expect(onSet).not.toHaveBeenCalled();
+      expect(onChange).not.toHaveBeenCalled();
+      expect(onHighlightSet).not.toHaveBeenCalled();
+      expect(onHighlightChange).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe('Подсветка строки TableCanvas с заменяющим оверлеем', () => {
@@ -314,6 +376,7 @@ describe('Подсветка строки TableCanvas с заменяющим о
       const onChange = vi.fn();
       const show = (overlay = false, page = 1) => (
         <Table
+          resetOnViewChange
           controlled={false}
           overlay={overlay}
           page={page}
@@ -354,6 +417,7 @@ describe('Подсветка строки TableCanvas с заменяющим о
     const onChange = vi.fn();
     const show = (overlay = false, page = 1) => (
       <Table
+        resetOnViewChange
         overlay={overlay}
         page={page}
         onSet={onSet}
@@ -374,6 +438,7 @@ describe('Подсветка строки TableCanvas с заменяющим о
     const onChange = vi.fn();
     const show = (overlay = false, page = 1) => (
       <Table
+        resetOnViewChange
         overlay={overlay}
         page={page}
         onSet={onSet}
@@ -396,6 +461,41 @@ describe('Подсветка строки TableCanvas с заменяющим о
       [{ index: undefined, row: undefined }],
     ]);
   });
+
+  it('не сообщает о сбросе неконтролируемого выбора и подсветки при закрытии оверлея с отключённым сбросом', () => {
+    const onHighlightChange = vi.fn();
+    const onSet = vi.fn();
+    const onChange = vi.fn();
+    const show = (overlay = false, page = 1) => (
+      <Table
+        resetOnViewChange={false}
+        controlled={false}
+        overlay={overlay}
+        page={page}
+        onSet={onSet}
+        onChange={onChange}
+        onHighlightChange={onHighlightChange}
+      />
+    );
+    const { rerender } = render(show());
+    fireEvent(
+      screen.getByRole('button', { name: 'Подсветить первую строку' }),
+      new MouseEvent('pointerdown', { bubbles: true, button: 0 }),
+    );
+    expect(onHighlightChange.mock.calls).toEqual([
+      [{ index: 0, row: firstRow }],
+    ]);
+    expect(screen.getByLabelText(label).textContent).toBe('[0,0]');
+    onHighlightChange.mockClear();
+    onChange.mockClear();
+
+    rerender(show(true, 2));
+    rerender(show(false, 3));
+    expect(screen.getByLabelText(label).textContent).toBe('null');
+    expect(onHighlightChange).not.toHaveBeenCalled();
+    expect(onChange).not.toHaveBeenCalled();
+    expect(onSet).not.toHaveBeenCalled();
+  });
 });
 
 describe('Выделение TableCanvas без заменяющего оверлея', () => {
@@ -415,15 +515,24 @@ describe('Выделение TableCanvas без заменяющего овер�
     ['страницы', { page: 2 }],
   ];
 
-  it.each(criteriaChanges)(
-    'один раз сбрасывает выделение при смене %s',
-    (_criterion, criteria) => {
+  const cases = criteriaChanges.flatMap(([criterion, criteria]) =>
+    [
+      { resetOnViewChange: true, resets: true },
+      { resetOnViewChange: false, resets: false },
+      { resetOnViewChange: undefined, resets: false },
+    ].map((mode) => ({ criterion, criteria, ...mode })),
+  );
+
+  it.each(cases)(
+    'обрабатывает смену $criterion, resetOnViewChange=$resetOnViewChange',
+    ({ criteria, resetOnViewChange, resets }) => {
       const onSet = vi.fn();
       const onChange = vi.fn();
       const show = (props: typeof criteria = {}) => (
         <Table
           controlled={false}
           pagination={criteria.page !== undefined}
+          resetOnViewChange={resetOnViewChange}
           onSet={onSet}
           onChange={onChange}
           {...props}
@@ -437,10 +546,12 @@ describe('Выделение TableCanvas без заменяющего овер�
       onChange.mockClear();
 
       rerender(show(criteria));
-      expect(screen.getByLabelText(label).textContent).toBe('null');
-      expect(onChange.mock.calls).toEqual([[EMPTY_SELECTION]]);
+      expect(screen.getByLabelText(label).textContent).toBe(
+        resets ? 'null' : '[0,0]',
+      );
+      expect(onChange.mock.calls).toEqual(resets ? [[EMPTY_SELECTION]] : []);
       rerender(show(criteria));
-      expect(onChange.mock.calls).toEqual([[EMPTY_SELECTION]]);
+      expect(onChange.mock.calls).toEqual(resets ? [[EMPTY_SELECTION]] : []);
       expect(onSet).not.toHaveBeenCalled();
     },
   );

@@ -1571,6 +1571,7 @@ export type CellReadOnlyEditorProps<RowType extends ObjectForExtending, SummaryR
 
 // @public
 export type CellsSelectionConfig<RowType = ObjectForExtending> = {
+    resetOnViewChange?: boolean;
     rowKeyGetter?: (row: RowType) => string | number;
     dataRevision?: string | number;
     mode?: CellsSelectionMode;

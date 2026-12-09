@@ -11,6 +11,9 @@ import type { GlideProps } from '../types';
 const captured = vi.hoisted(() => ({
   editor: undefined as GlideProps | undefined,
   focus: vi.fn(),
+  renderSelection: vi.fn(
+    (selection?: GridSelection) => selection?.current?.cell,
+  ),
 }));
 
 vi.mock('../styled', async (original) => {
@@ -18,6 +21,7 @@ vi.mock('../styled', async (original) => {
   const Editor = forwardRef<{ focus: () => void }, GlideProps>((props, ref) => {
     useImperativeHandle(ref, () => ({ focus: captured.focus }), []);
     captured.editor = props;
+    captured.renderSelection(props.gridSelection);
     return (
       <div
         data-testid="editor"
@@ -55,6 +59,9 @@ const rowKey = (row: (typeof rows)[number]) => row.id;
 
 function Table({
   page = 1,
+  controlled = true,
+  resetOnViewChange = true,
+  revision,
   mounted = true,
   loading = false,
   sorted = false,
@@ -66,6 +73,9 @@ function Table({
   emit,
 }: {
   page?: number;
+  controlled?: boolean;
+  resetOnViewChange?: boolean;
+  revision?: number;
   external?: GridSelection;
   initialSelection?: GridSelection;
   focusOnStateChange?: boolean;
@@ -83,7 +93,7 @@ function Table({
     <TableGlide
       rows={records}
       columns={service ? withService : columns}
-      gridSelection={external ?? selection}
+      gridSelection={controlled ? external ?? selection : undefined}
       onGridSelectionChange={setSelection}
       onSelectionSync={sync}
       onSelectionEmit={emit}
@@ -94,6 +104,8 @@ function Table({
         history,
         criteria: {},
         page,
+        resetOnViewChange,
+        revision,
         loading,
         rows: loading ? [] : records,
         rowKey,
@@ -105,6 +117,7 @@ function Table({
 describe('TableGlide при смене представления', () => {
   beforeEach(() => {
     captured.focus.mockClear();
+    captured.renderSelection.mockClear();
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   });
   afterEach(() => {
@@ -112,11 +125,107 @@ describe('TableGlide при смене представления', () => {
     vi.restoreAllMocks();
   });
 
+  it.each([true, false])(
+    'при отключённом сбросе сохраняет диапазоны на другой странице, controlled=%s',
+    (controlled) => {
+      const sync = vi.fn();
+      const emit = vi.fn();
+      const show = (
+        props: Partial<React.ComponentProps<typeof Table>> = {},
+      ) => (
+        <Table
+          controlled={controlled}
+          resetOnViewChange={false}
+          sync={sync}
+          emit={emit}
+          {...props}
+        />
+      );
+      const { rerender } = render(show());
+      if (!controlled)
+        act(() => captured.editor?.onGridSelectionChange?.(initial));
+      expect(captured.editor?.gridSelection).toEqual(initial);
+      emit.mockClear();
+
+      rerender(show({ page: 2, revision: 1, loading: true }));
+      expect(captured.editor?.gridSelection).toEqual(EMPTY_SELECTION);
+      rerender(show({ page: 2, revision: 1, sorted: true }));
+      expect(captured.editor?.gridSelection).toEqual(initial);
+      expect(emit).not.toHaveBeenCalled();
+
+      rerender(
+        show({ page: 2, revision: 1, sorted: true, resetOnViewChange: true }),
+      );
+      expect(captured.editor?.gridSelection).toEqual(initial);
+      expect(emit).not.toHaveBeenCalled();
+    },
+  );
+
+  it('при отключённом сбросе проверяет границы после ухода служебной колонки', () => {
+    const sync = vi.fn();
+    const emit = vi.fn();
+    const edgeSelection: GridSelection = {
+      ...EMPTY_SELECTION,
+      current: {
+        cell: [2, 0],
+        range: { x: 2, y: 0, width: 1, height: 1 },
+        rangeStack: [],
+      },
+    };
+    const show = (service: boolean) => (
+      <Table
+        sync={sync}
+        emit={emit}
+        service={service}
+        initialSelection={edgeSelection}
+        resetOnViewChange={false}
+      />
+    );
+    const { rerender } = render(show(true));
+    expect(captured.editor?.gridSelection?.current?.cell).toEqual([2, 0]);
+    captured.renderSelection.mockClear();
+    rerender(show(false));
+    expect(
+      captured.renderSelection.mock.results.map(({ value }) => value),
+    ).not.toContainEqual([2, 0]);
+    expect(captured.editor?.gridSelection?.current?.cell).toEqual([1, 0]);
+    expect(emit).toHaveBeenCalledOnce();
+    expect(emit.mock.calls[0]?.[0].current?.cell).toEqual([1, 0]);
+  });
+
+  it('при отключённом сбросе принимает явный внешний выбор для нового запроса', () => {
+    const sync = vi.fn();
+    const emit = vi.fn();
+    const target: GridSelection = {
+      ...EMPTY_SELECTION,
+      current: {
+        cell: [1, 0],
+        range: { x: 1, y: 0, width: 1, height: 1 },
+        rangeStack: [],
+      },
+    };
+    const { rerender } = render(
+      <Table sync={sync} emit={emit} resetOnViewChange={false} />,
+    );
+    rerender(
+      <Table
+        sync={sync}
+        emit={emit}
+        resetOnViewChange={false}
+        page={2}
+        external={target}
+      />,
+    );
+    expect(captured.editor?.gridSelection).toEqual(target);
+    expect(emit).not.toHaveBeenCalled();
+  });
+
   it('возврат строк и новый объект с тем же внешним выбором не перехватывают фокус', () => {
     const sync = vi.fn();
     const table = render(<Table sync={sync} external={initial} />);
     expect(captured.focus).toHaveBeenCalledOnce();
     captured.focus.mockClear();
+    captured.renderSelection.mockClear();
     table.rerender(<Table sync={sync} external={initial} loading />);
     table.rerender(<Table sync={sync} external={initial} />);
     table.rerender(<Table sync={sync} external={{ ...initial }} />);
@@ -293,6 +402,7 @@ describe('TableGlide при смене представления', () => {
             history,
             rows: records,
             loading: false,
+            resetOnViewChange: true,
             criteria: {},
           }}
         />
@@ -310,7 +420,14 @@ describe('TableGlide при смене представления', () => {
         rows={rows}
         columns={columns}
         onColumnSelectionChange={notify}
-        selectionView={{ rows, loading, rowKey, criteria: {}, history }}
+        selectionView={{
+          rows,
+          loading,
+          resetOnViewChange: true,
+          rowKey,
+          criteria: {},
+          history,
+        }}
       />
     );
     const history = { current: undefined };
@@ -341,6 +458,7 @@ describe('TableGlide при смене представления', () => {
         selectionView={{
           rows: records,
           loading: false,
+          resetOnViewChange: true,
           rowKey,
           criteria: {},
           history,

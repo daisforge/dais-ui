@@ -26,6 +26,7 @@ export function useSelectionOnViewChange<R>({
   view,
   history,
   selectedRows,
+  selectedColumns,
   columnsSelected,
   mode,
   activeRow,
@@ -46,6 +47,7 @@ export function useSelectionOnViewChange<R>({
   activeRowControlled?: boolean;
   commitActiveRow?: (row: number | undefined) => void;
   selectedRows?: readonly number[];
+  selectedColumns?: readonly number[];
   columnsSelected?: boolean;
   columns: SelectionSnapshot<R>['view']['columns'];
   selection: GridSelection;
@@ -59,8 +61,9 @@ export function useSelectionOnViewChange<R>({
   const previous = history ?? localHistory;
   const last = previous.current;
   const prev = last?.view;
-  // При загрузке работаем с последними данными. Новый критерий уже снимает
-  // диапазон, даже если новые строки ещё не пришли.
+  const resetOnViewChange = view?.resetOnViewChange === true;
+  // При загрузке работаем с последними данными. Со включённым сбросом новый
+  // критерий снимает диапазон, даже если новые строки ещё не пришли.
   const data = view?.loading && prev ? prev : view;
   const visibleColumns = view?.loading && prev ? prev.columns : columns;
   const { rows, rowKey, expandedRows, placeholderCount, summaryCount } =
@@ -101,6 +104,7 @@ export function useSelectionOnViewChange<R>({
   // оверлея. Внешний выбор из последнего скрытого запроса тогда уже устарел.
   const hidden = view?.beforeOverlayClosed;
   const queryChangedAfterOverlay = !!(
+    resetOnViewChange &&
     view &&
     hidden &&
     queryChanged(hidden.query, view)
@@ -130,7 +134,7 @@ export function useSelectionOnViewChange<R>({
       (last?.controlledPending &&
         !queryChangedAfterOverlay &&
         !!prev &&
-        !queryChanged(prev, next)));
+        (!resetOnViewChange || !queryChanged(prev, next))));
   let projected: GridSelection | undefined;
   if (controlledPending) {
     if (!next.loading && !selectionFitsView(controlled, next)) {
@@ -139,11 +143,12 @@ export function useSelectionOnViewChange<R>({
   } else if (prev && next && prev !== next && !externalOverride) {
     projected = resolveSelectionForView(
       queryChangedAfterOverlay && hidden ? { ...prev, ...hidden.query } : prev,
-      next,
+      { ...next, resetOnViewChange },
       selectionToProject,
       hasAxes,
       selectedRows,
       columnsSelected,
+      selectedColumns,
     );
   }
   let normalized = projected;
@@ -206,6 +211,7 @@ export function useSelectionOnViewChange<R>({
     const activeRowToCheck =
       hidden && !activeRowControlled ? hidden.activeRow : activeRow;
     if (
+      resetOnViewChange &&
       old &&
       last?.view !== next &&
       activeRowToCheck !== undefined &&
@@ -236,6 +242,7 @@ export function useSelectionOnViewChange<R>({
     hidden,
     mode,
     controlledPending,
+    resetOnViewChange,
   ]);
 
   // Glide проверяет границы и растягивает рамку объединённой ячейки в эффектах.

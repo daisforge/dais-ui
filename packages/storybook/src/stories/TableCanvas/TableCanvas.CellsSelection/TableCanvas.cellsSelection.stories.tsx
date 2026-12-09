@@ -360,11 +360,13 @@ export const EnableToggles: Story = {
 
 export const ServerSort: StoryObj<{
   replaceOnLoad: boolean;
+  resetOnViewChange: boolean;
   extraRows: number;
 }> = {
-  args: { replaceOnLoad: false, extraRows: 0 },
+  args: { replaceOnLoad: false, resetOnViewChange: true, extraRows: 0 },
   argTypes: {
     replaceOnLoad: { name: 'Заменить таблицу оверлеем на время запроса' },
+    resetOnViewChange: { name: 'Сбрасывать выделение при смене выборки' },
     extraRows: {
       name: 'Дополнительные строки',
       control: { type: 'select' },
@@ -379,7 +381,7 @@ import { CompactSelection, type GridSelection, type SortColumn } from '@daisforg
     type: 'code',
     previewSource: 'shown',
   }),
-  render: ({ replaceOnLoad = false, extraRows = 0 }) => {
+  render: ({ replaceOnLoad = false, resetOnViewChange, extraRows = 0 }) => {
     const [reversed, setReversed] = useState(false);
     const rows = useMemo(() => {
       const records = [
@@ -487,7 +489,11 @@ import { CompactSelection, type GridSelection, type SortColumn } from '@daisforg
               manualSorting: true,
             },
             mergeCells: { mergeByCellValues: ['department'] },
-            cellsSelection: { rowKeyGetter: (row) => row.id, state: selection },
+            cellsSelection: {
+              resetOnViewChange,
+              rowKeyGetter: (row) => row.id,
+              state: selection,
+            },
           }}
         />
       </div>
@@ -606,6 +612,7 @@ ${taskTableDataCode}`,
             tableConfig={{
               sorting: { state: [sortColumns, setSortColumns] },
               cellsSelection: {
+                resetOnViewChange: true,
                 dataRevision: revision,
                 rowKeyGetter: (row) => row.id,
               },
@@ -670,7 +677,10 @@ ${taskTableDataCode}`,
             rows={rows}
             columnConfig={columns}
             tableConfig={{
-              cellsSelection: { rowKeyGetter: (row) => row.id },
+              cellsSelection: {
+                resetOnViewChange: true,
+                rowKeyGetter: (row) => row.id,
+              },
               rowMarkers: {},
             }}
           />

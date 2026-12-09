@@ -18,7 +18,7 @@ type GridHandlers = Pick<
 interface GridView<R> {
   rows: readonly R[];
   columns: readonly { id?: string }[];
-  data?: SelectionView<R>;
+  data?: Omit<SelectionView<R>, 'resetOnViewChange'>;
 }
 
 function sameRecord<R>(before: GridView<R>, after: GridView<R>, index: number) {

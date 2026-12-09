@@ -981,10 +981,18 @@ export type InfinityScrollConfig<RowType extends ObjectForExtending> = {
 export type { TableCanvasEmptyStateConfig, TableCanvasErrorStateConfig };
 
 /**
- * Настройка выделения ячеек/колонок/строк в TableCanvas — единый объект.
- * Это отдельная ось взаимодействия — не зависит от `highlightActiveType`.
+ * Настройки выделения ячеек, колонок и строк. Политика автоматического сброса
+ * также применяется к подсветке активной строки.
  */
 export type CellsSelectionConfig<RowType = ObjectForExtending> = {
+  /**
+   * При `true` таблица сбрасывает выделение при смене выборки, записи на
+   * выбранной позиции или состава и порядка колонок данных. При смене
+   * выборки или записи сбрасывается и подсветка активной строки.
+   * При `false` допустимое выделение сохраняет позицию в таблице.
+   * @default false
+   */
+  resetOnViewChange?: boolean;
   /**
    * Постоянный ID для проверки записей на выбранных позициях при обновлении rows.
    * По умолчанию берётся из editing, selecting, subRows, mergeCells или rowsGrouping
@@ -993,9 +1001,10 @@ export type CellsSelectionConfig<RowType = ObjectForExtending> = {
    */
   rowKeyGetter?: (row: RowType) => string | number;
   /**
-   * Изменение версии внешнего набора данных полностью снимает выделение.
-   * При неизменной версии таблица сверяет по ключу записи на всех позициях
-   * выделенных диапазонов ячеек. Сохраняйте версию при правке и дозагрузке в конец.
+   * Изменение версии внешнего набора данных полностью снимает выделение при
+   * `resetOnViewChange: true`.
+   * В этом режиме при неизменной версии таблица сверяет по ключу записи на всех
+   * позициях выделенных диапазонов ячеек. Сохраняйте версию при правке и дозагрузке в конец.
    */
   dataRevision?: string | number;
   /**
@@ -1047,7 +1056,8 @@ export type CellsSelectionConfig<RowType = ObjectForExtending> = {
    * несмежный Ctrl-выбор колонок (`columns`) и строк (`rows`), которого нет в
    * `state`. Срабатывает с `state` и без него.
    *
-   * Получает пустое выделение при автоматическом сбросе после смены представления.
+   * При `resetOnViewChange: true` получает пустое выделение при автоматическом
+   * сбросе после смены представления.
    * Также срабатывает, когда слева появляется или исчезает
    * служебная колонка (например, столбец ошибок): выделение остаётся на тех же
    * ячейках, а их индексы сдвигаются. Программная смена `state` снаружи
@@ -1168,18 +1178,18 @@ export type TableConfig<
   /**
    * Единый конфиг выделения ячеек: режим (`mode`), оси
    * (`enableColumnSelection`/`enableRowSelection`/`enableSelectAll`) и controlled
-   * (`state`). См. `CellsSelectionConfig`.
+   * (`state`), автоматический сброс (`resetOnViewChange`). См. `CellsSelectionConfig`.
    */
   cellsSelection?: CellsSelectionConfig<RowType>;
   /**
    * Подсвеченная строка (`highlightActiveType='row'`).
-   * `state` (опционально) — controlled-кортеж `[value, setter]`: задан — значением
-   * владеешь снаружи (сброс `setter(undefined)`); не задан — таблица крутит
-   * подсветку внутренним стейтом, а `onChange` всё равно срабатывает (подписка
-   * без владения значением).
+   * При наличии `state` приложение хранит значение в кортеже `[value, setter]`.
+   * При отсутствии `state` таблица хранит подсветку сама. `onChange` вызывается
+   * в обоих режимах.
    *
-   * Смена критериев выборки или записи на подсвеченной позиции снимает
-   * подсветку. При сбросе таблица вызывает `state[1](undefined)` и
+   * При `cellsSelection.resetOnViewChange: true` смена критериев выборки или
+   * записи на подсвеченной позиции снимает подсветку. При сбросе таблица вызывает
+   * `state[1](undefined)` и
    * `onChange({ index: undefined, row: undefined })`, если они заданы.
    */
   highlightActiveRow?: {

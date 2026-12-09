@@ -25,12 +25,13 @@ export interface SelectionView<R> extends SelectionQuery {
   summaryCount?: number;
   placeholderCount?: number;
   loading: boolean;
+  resetOnViewChange: boolean;
   beforeOverlayClosed?: OverlaySelectionSnapshot;
 }
 
 /** Последнее показанное представление. TableCanvas хранит его и при замене грида оверлеем. */
 export interface SelectionSnapshot<R> {
-  view: SelectionView<R> & {
+  view: Omit<SelectionView<R>, 'resetOnViewChange'> & {
     columns: readonly { id?: string; isServiceColumn?: boolean }[];
   };
   controlled?: GridSelection;

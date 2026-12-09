@@ -21,6 +21,7 @@ const view = {
   criteria: {},
   revision: 1,
   loading: false,
+  resetOnViewChange: true,
   page: 1,
   perPage: 10,
 };
@@ -291,6 +292,87 @@ describe('выделение после изменения таблицы', () =
       range: { x: 1, y: 0, width: 1, height: appended.rows.length },
       rangeStack: [],
     });
+  });
+
+  it('при отключённом сбросе сохраняет выделение при перестановке записей и колонок', () => {
+    const rowKey = vi.fn(view.rowKey);
+    const selected: GridSelection = {
+      ...initial,
+      current: { ...initial.current!, rangeStack: [singleCell(2, 0)] },
+    };
+    const before = { ...view, rowKey };
+    const next = {
+      ...before,
+      rows: [...rows].reverse(),
+      columns: [c, a, b],
+      resetOnViewChange: false,
+    };
+    expect(
+      resolveSelectionForView(before, next, selected, false),
+    ).toBeUndefined();
+    expect(rowKey).not.toHaveBeenCalled();
+  });
+
+  it('при отключённом сбросе сохраняет выбор осей при подходящих координатах', () => {
+    const next = {
+      ...view,
+      rows: [...rows].reverse(),
+      columns: [c, a, b],
+      resetOnViewChange: false,
+      page: 2,
+    };
+    expect(
+      resolveSelectionForView(view, next, EMPTY_SELECTION, true, [1, 3]),
+    ).toBeUndefined();
+  });
+
+  it('при отключённом сбросе расширяет выбранную колонку и проверяет её границы', () => {
+    const rowKey = vi.fn(view.rowKey);
+    const before = { ...view, rowKey };
+    const current = {
+      cell: [1, 0] as const,
+      range: { x: 1, y: 0, width: 1, height: rows.length },
+      rangeStack: [],
+    };
+    const selected = { ...initial, current };
+    const next = {
+      ...before,
+      resetOnViewChange: false,
+      page: 2,
+      placeholderCount: 2,
+    };
+    expect(
+      resolveSelectionForView(before, next, selected, false, [], true)?.current,
+    ).toEqual({
+      ...current,
+      range: { ...current.range, height: rows.length + 2 },
+    });
+    expect(
+      resolveSelectionForView(
+        before,
+        { ...next, columns: [a] },
+        selected,
+        false,
+        [],
+        true,
+      ),
+    ).toBe(EMPTY_SELECTION);
+    expect(rowKey).not.toHaveBeenCalled();
+  });
+
+  it('при отключённом сбросе отклоняет диапазон, вышедший за пределы данных', () => {
+    const selected: GridSelection = {
+      ...initial,
+      current: { ...initial.current!, rangeStack: [singleCell(2, 0)] },
+    };
+    expect(
+      resolveSelectionForView(
+        view,
+        { ...view, resetOnViewChange: false, columns: [a, b] },
+        selected,
+        false,
+      ),
+    ).toBe(EMPTY_SELECTION);
   });
 
   it('выделение всей колонки включает итоговые строки после обновления записей', () => {
@@ -684,6 +766,26 @@ describe('выделение после изменения таблицы', () =
     rerender({ records: reversed, activeRow: 3 });
     rerender({ records: reversed.slice(0, 3), activeRow: 3 });
     expect(commit).toHaveBeenLastCalledWith(undefined);
+  });
+
+  it('при отключённом сбросе не очищает подсветку на другой странице', () => {
+    const commit = vi.fn();
+    const { rerender } = renderHook(
+      (page: number) =>
+        useSelectionOnViewChange({
+          view: { ...view, page, resetOnViewChange: false },
+          columns,
+          selection: EMPTY_SELECTION,
+          activeRow: 0,
+          commitActiveRow: commit,
+          hasAxes: false,
+          getBlock: singleCell,
+          apply: vi.fn(),
+        }),
+      { initialProps: 1 },
+    );
+    rerender(2);
+    expect(commit).not.toHaveBeenCalled();
   });
 
   it('при ресайзе и пустом выделении обход строк не нужен', () => {
