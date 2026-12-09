@@ -50,7 +50,11 @@ import {
   CHECKBOX_ICONS,
   CHECKBOX_ICONS_ARR,
 } from '../primitives/CanvasCheckbox';
-import { CanvasEmbedIconButton } from '../primitives/CanvasEmbedIconButton';
+import {
+  CanvasEmbedIconButton,
+  disclosureButtons,
+} from '../primitives/CanvasEmbedIconButton';
+import { isInlineSvg } from '../cells/iconSprites/utils';
 import { CanvasIcon } from '../primitives/CanvasIcon';
 import { CanvasIconButton } from '../primitives/CanvasIconButton';
 import {
@@ -523,6 +527,9 @@ const IconButtonComponent =
   createCanvasComponent<IconButtonProps>('IconButton');
 const EmbedIconButtonComponent =
   createCanvasComponent<EmbedIconButtonProps>('EmbedIconButton');
+// Внутренний JSX-маркер. У кнопки дерева те же свойства, раскладка и hit-test.
+export const TreeDisclosureButton =
+  createCanvasComponent<EmbedIconButtonProps>('EmbedIconButton');
 const RectComponent = createCanvasComponent<RectProps>('Rect');
 const BadgeComponent = createCanvasComponent<BadgeProps>('Badge');
 const CheckboxComponent = createCanvasComponent<CheckboxProps>('Checkbox');
@@ -760,7 +767,11 @@ function buildNode(
       icon: normalizeIconForPreload(props['icon']),
       size: iconSize,
     });
-  } else if (canvasType === 'EmbedIconButton' && props['icon']) {
+  } else if (
+    canvasType === 'EmbedIconButton' &&
+    props['icon'] &&
+    elementType !== TreeDisclosureButton
+  ) {
     const buttonSize: ButtonSize = props['buttonSize'] ?? 's';
     const iconSizeFinal =
       props['overrideIconSize'] ?? SIZE_CONFIG[buttonSize].iconSize;
@@ -793,9 +804,10 @@ function buildNode(
   } else if (canvasType === 'Badge') {
     const badgeSize = resolveBadgeSize(props['size'], theme.rowSize);
     const iconSize = getBadgeIconSize(badgeSize);
-    if (props['leftIcon'])
+    const leftIcon = normalizeIconForPreload(props['leftIcon']);
+    if (leftIcon && !(props['view'] === 'warning' && isInlineSvg(leftIcon)))
       iconsToPreload.push({
-        icon: normalizeIconForPreload(props['leftIcon']),
+        icon: leftIcon,
         size: iconSize,
       });
     if (props['rightIcon'])
@@ -806,6 +818,12 @@ function buildNode(
   }
 
   const node = createNode(canvasType, nodeId, props, theme);
+  if (
+    elementType === TreeDisclosureButton &&
+    node instanceof CanvasEmbedIconButton
+  ) {
+    disclosureButtons.add(node);
+  }
 
   if (props['portalHoverEnabled']) {
     node.portalHoverEnabled = true;

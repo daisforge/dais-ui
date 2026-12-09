@@ -1,0 +1,132 @@
+[
+  {
+    "dpr": 1.1,
+    "css": 1,
+    "busy": false,
+    "frames": 232,
+    "tests": 2914,
+    "incomplete": 1,
+    "worst": 1,
+    "records": [
+      {
+        "phase": "hover",
+        "kind": "arrow",
+        "y": 546,
+        "ratio": 1
+      }
+    ],
+    "example": {
+      "kind": "arrow",
+      "phase": "hover",
+      "y": 546,
+      "core": 57,
+      "missing": 57,
+      "sprite": "frame-1.1-1-sprite.png",
+      "cell": "frame-1.1-1-cell.png"
+    }
+  },
+  {
+    "dpr": 1.25,
+    "css": 1,
+    "busy": false,
+    "frames": 236,
+    "tests": 2970,
+    "incomplete": 1,
+    "worst": 1,
+    "records": [
+      {
+        "phase": "hover",
+        "kind": "arrow",
+        "y": 546,
+        "ratio": 1
+      }
+    ],
+    "example": {
+      "kind": "arrow",
+      "phase": "hover",
+      "y": 546,
+      "core": 57,
+      "missing": 57,
+      "sprite": "frame-1.25-1-sprite.png",
+      "cell": "frame-1.25-1-cell.png"
+    }
+  },
+  {
+    "dpr": 1.1,
+    "css": 0.67,
+    "busy": false,
+    "frames": 233,
+    "tests": 3022,
+    "incomplete": 1,
+    "worst": 1,
+    "records": [
+      {
+        "phase": "hover",
+        "kind": "arrow",
+        "y": 546,
+        "ratio": 1
+      }
+    ],
+    "example": {
+      "kind": "arrow",
+      "phase": "hover",
+      "y": 546,
+      "core": 57,
+      "missing": 57,
+      "sprite": "frame-1.1-0.67-sprite.png",
+      "cell": "frame-1.1-0.67-cell.png"
+    }
+  },
+  {
+    "dpr": 1.25,
+    "css": 0.67,
+    "busy": true,
+    "frames": 124,
+    "tests": 1608,
+    "incomplete": 1,
+    "worst": 1,
+    "records": [
+      {
+        "phase": "hover",
+        "kind": "arrow",
+        "y": 546,
+        "ratio": 1
+      }
+    ],
+    "example": {
+      "kind": "arrow",
+      "phase": "hover",
+      "y": 546,
+      "core": 57,
+      "missing": 57,
+      "sprite": "frame-1.25-0.67-sprite.png",
+      "cell": "frame-1.25-0.67-cell.png"
+    }
+  },
+  {
+    "dpr": 1.5,
+    "css": 0.8,
+    "busy": true,
+    "frames": 131,
+    "tests": 1674,
+    "incomplete": 1,
+    "worst": 1,
+    "records": [
+      {
+        "phase": "hover",
+        "kind": "arrow",
+        "y": 546,
+        "ratio": 1
+      }
+    ],
+    "example": {
+      "kind": "arrow",
+      "phase": "hover",
+      "y": 546,
+      "core": 57,
+      "missing": 57,
+      "sprite": "frame-1.5-0.8-sprite.png",
+      "cell": "frame-1.5-0.8-cell.png"
+    }
+  }
+]

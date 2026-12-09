@@ -60,6 +60,9 @@ export interface CanvasEmbedIconButtonOptions {
   theme?: GlideThemeForRender;
 }
 
+// Внутренний маркер кнопок дерева. Узлы могут освобождаться вместе с деревом ячейки.
+export const disclosureButtons = new WeakSet<CanvasEmbedIconButton>();
+
 export class CanvasEmbedIconButton extends CanvasLeaf {
   icon: ButtonIcon;
 
@@ -214,7 +217,8 @@ export class CanvasEmbedIconButton extends CanvasLeaf {
         this.disabled,
         this.isHovered,
         overrides,
-        this.viewColors
+        this.viewColors,
+        disclosureButtons.has(this)
       );
       if (CanvasNode.DEBUG) {
         const sizeConfig = SIZE_CONFIG[this.buttonSize];

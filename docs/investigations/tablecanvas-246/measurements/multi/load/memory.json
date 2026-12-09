@@ -1,0 +1,542 @@
+{
+  "idle": {
+    "readings": [
+      {
+        "cycle": 0,
+        "heap": {
+          "usedSize": 15397868,
+          "totalSize": 16633856,
+          "embedderHeapUsedSize": 1804296,
+          "backingStorageSize": 6285911
+        },
+        "dom": {
+          "documents": 9,
+          "nodes": 253,
+          "jsEventListeners": 503
+        }
+      },
+      {
+        "cycle": 6,
+        "heap": {
+          "usedSize": 15595784,
+          "totalSize": 16371712,
+          "embedderHeapUsedSize": 1806776,
+          "backingStorageSize": 6291428
+        },
+        "dom": {
+          "documents": 9,
+          "nodes": 253,
+          "jsEventListeners": 503
+        }
+      },
+      {
+        "cycle": 12,
+        "heap": {
+          "usedSize": 15597356,
+          "totalSize": 16371712,
+          "embedderHeapUsedSize": 1806712,
+          "backingStorageSize": 6291428
+        },
+        "dom": {
+          "documents": 9,
+          "nodes": 253,
+          "jsEventListeners": 503
+        }
+      },
+      {
+        "cycle": 18,
+        "heap": {
+          "usedSize": 15597740,
+          "totalSize": 16371712,
+          "embedderHeapUsedSize": 1806712,
+          "backingStorageSize": 6291428
+        },
+        "dom": {
+          "documents": 9,
+          "nodes": 253,
+          "jsEventListeners": 503
+        }
+      },
+      {
+        "cycle": 24,
+        "heap": {
+          "usedSize": 15598124,
+          "totalSize": 16371712,
+          "embedderHeapUsedSize": 1801552,
+          "backingStorageSize": 6291428
+        },
+        "dom": {
+          "documents": 9,
+          "nodes": 253,
+          "jsEventListeners": 503
+        }
+      },
+      {
+        "cycle": 30,
+        "heap": {
+          "usedSize": 15598508,
+          "totalSize": 16371712,
+          "embedderHeapUsedSize": 1801552,
+          "backingStorageSize": 6291428
+        },
+        "dom": {
+          "documents": 9,
+          "nodes": 253,
+          "jsEventListeners": 503
+        }
+      },
+      {
+        "cycle": 36,
+        "heap": {
+          "usedSize": 15598892,
+          "totalSize": 16371712,
+          "embedderHeapUsedSize": 1801552,
+          "backingStorageSize": 6291428
+        },
+        "dom": {
+          "documents": 9,
+          "nodes": 253,
+          "jsEventListeners": 503
+        }
+      },
+      {
+        "cycle": "settled",
+        "heap": {
+          "usedSize": 15598892,
+          "totalSize": 16371712,
+          "embedderHeapUsedSize": 1801552,
+          "backingStorageSize": 6291428
+        },
+        "dom": {
+          "documents": 9,
+          "nodes": 253,
+          "jsEventListeners": 503
+        }
+      }
+    ],
+    "largest": [
+      {
+        "name": "array",
+        "bytes": 50984,
+        "count": 19
+      },
+      {
+        "name": "object shape",
+        "bytes": 50488,
+        "count": 744
+      },
+      {
+        "name": "closure",
+        "bytes": 27560,
+        "count": 970
+      },
+      {
+        "name": "native system / PropertyCell",
+        "bytes": 24880,
+        "count": 1244
+      },
+      {
+        "name": "code",
+        "bytes": 13488,
+        "count": 170
+      },
+      {
+        "name": "native system / ExternalStringData",
+        "bytes": 11063,
+        "count": 5
+      },
+      {
+        "name": "native system / AccessorPair",
+        "bytes": 7968,
+        "count": 664
+      },
+      {
+        "name": "native system / AccessorInfo",
+        "bytes": 7608,
+        "count": 317
+      },
+      {
+        "name": "native system / PropertyArray",
+        "bytes": 4216,
+        "count": 115
+      },
+      {
+        "name": "native system / FunctionTemplateInfo",
+        "bytes": 3776,
+        "count": 59
+      },
+      {
+        "name": "object Object",
+        "bytes": 3064,
+        "count": 101
+      },
+      {
+        "name": "native system / NativeContext / ",
+        "bytes": 1228,
+        "count": 1
+      }
+    ],
+    "canvases": [
+      {
+        "name": "native <canvas data-testid=\"data-grid-canvas\" tabindex=\"0\" width=\"1280\" height=\"500\" style=\"contain: strict; display: block; cursor: default; width: 1280px; height: 500px;\">",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "object HTMLCanvasElement (internal cache) / local-test-origin",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "object HTMLCanvasElement (prototype) / local-test-origin",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "object CanvasRenderingContext2D (internal cache) / local-test-origin",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "object CanvasRenderingContext2D (prototype) / local-test-origin",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "native <canvas>",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "native CanvasRenderingContext2D",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "object HTMLCanvasElement",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "object CanvasRenderingContext2D",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "native <canvas width=\"24\" height=\"24\">",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "native <canvas width=\"1280\" height=\"34\" style=\"position: absolute; top: 0px; left: 0px; width: 1280px; height: 34px;\">",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "native <canvas width=\"14\" height=\"14\">",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "native blink::CanvasResourceTracker",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "native blink::LayoutHTMLCanvas",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "native blink::HeapHashTableBacking<blink::HashTable<cppgc::internal::BasicMember<blink::CanvasRenderingContextHost, cppgc::internal::WeakMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>, blink::KeyValuePair<cppgc::internal::BasicMember<blink::CanvasRenderingContextHost, cppgc::internal::WeakMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>, cppgc::internal::BasicMember<blink::ExecutionContext, cppgc::internal::WeakMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<cppgc::internal::BasicMember<blink::CanvasRenderingContextHost, cppgc::internal::WeakMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>, blink::HashTraits<cppgc::internal::BasicMember<blink::ExecutionContext, cppgc::internal::WeakMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>>, blink::HashTraits<cppgc::internal::BasicMember<blink::CanvasRenderingContextHost, cppgc::internal::WeakMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>, blink::HeapAllocator>>",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "native blink::CanvasFontCache",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "native blink::HeapVectorBacking<cppgc::internal::BasicMember<blink::CanvasRenderingContext2DState, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "native blink::CanvasRenderingContext2DState",
+        "bytes": 0,
+        "count": 0
+      }
+    ]
+  },
+  "remount": {
+    "readings": [
+      {
+        "cycle": 0,
+        "heap": {
+          "usedSize": 15350988,
+          "totalSize": 16109568,
+          "embedderHeapUsedSize": 1822496,
+          "backingStorageSize": 6285915
+        },
+        "dom": {
+          "documents": 9,
+          "nodes": 253,
+          "jsEventListeners": 503
+        }
+      },
+      {
+        "cycle": 6,
+        "heap": {
+          "usedSize": 18683492,
+          "totalSize": 21090304,
+          "embedderHeapUsedSize": 2307000,
+          "backingStorageSize": 6291487
+        },
+        "dom": {
+          "documents": 9,
+          "nodes": 253,
+          "jsEventListeners": 503
+        }
+      },
+      {
+        "cycle": 12,
+        "heap": {
+          "usedSize": 20343300,
+          "totalSize": 22032384,
+          "embedderHeapUsedSize": 2263416,
+          "backingStorageSize": 6291487
+        },
+        "dom": {
+          "documents": 9,
+          "nodes": 253,
+          "jsEventListeners": 503
+        }
+      },
+      {
+        "cycle": 18,
+        "heap": {
+          "usedSize": 20514764,
+          "totalSize": 21770240,
+          "embedderHeapUsedSize": 2327928,
+          "backingStorageSize": 6291529
+        },
+        "dom": {
+          "documents": 9,
+          "nodes": 253,
+          "jsEventListeners": 503
+        }
+      },
+      {
+        "cycle": 24,
+        "heap": {
+          "usedSize": 20641800,
+          "totalSize": 22032384,
+          "embedderHeapUsedSize": 2363872,
+          "backingStorageSize": 6291529
+        },
+        "dom": {
+          "documents": 9,
+          "nodes": 253,
+          "jsEventListeners": 503
+        }
+      },
+      {
+        "cycle": 30,
+        "heap": {
+          "usedSize": 20731824,
+          "totalSize": 22556672,
+          "embedderHeapUsedSize": 2378696,
+          "backingStorageSize": 6291529
+        },
+        "dom": {
+          "documents": 9,
+          "nodes": 253,
+          "jsEventListeners": 503
+        }
+      },
+      {
+        "cycle": 36,
+        "heap": {
+          "usedSize": 20786600,
+          "totalSize": 22294528,
+          "embedderHeapUsedSize": 2426400,
+          "backingStorageSize": 6291529
+        },
+        "dom": {
+          "documents": 9,
+          "nodes": 253,
+          "jsEventListeners": 503
+        }
+      },
+      {
+        "cycle": "settled",
+        "heap": {
+          "usedSize": 20642736,
+          "totalSize": 21508096,
+          "embedderHeapUsedSize": 1957504,
+          "backingStorageSize": 6291487
+        },
+        "dom": {
+          "documents": 9,
+          "nodes": 253,
+          "jsEventListeners": 503
+        }
+      }
+    ],
+    "largest": [
+      {
+        "name": "code",
+        "bytes": 4740836,
+        "count": 13688
+      },
+      {
+        "name": "native system / WeakArrayList",
+        "bytes": 189048,
+        "count": 2964
+      },
+      {
+        "name": "object shape",
+        "bytes": 142336,
+        "count": 2587
+      },
+      {
+        "name": "array",
+        "bytes": 59728,
+        "count": 482
+      },
+      {
+        "name": "closure",
+        "bytes": 33528,
+        "count": 1183
+      },
+      {
+        "name": "native system / PropertyCell",
+        "bytes": 24880,
+        "count": 1244
+      },
+      {
+        "name": "object Object",
+        "bytes": 22052,
+        "count": 660
+      },
+      {
+        "name": "native system / ProtectedFixedArray",
+        "bytes": 11996,
+        "count": 728
+      },
+      {
+        "name": "native system / ExternalStringData",
+        "bytes": 11142,
+        "count": 7
+      },
+      {
+        "name": "native LayoutShift",
+        "bytes": 10944,
+        "count": 72
+      },
+      {
+        "name": "native PerformanceLongAnimationFrameTiming",
+        "bytes": 10736,
+        "count": 61
+      },
+      {
+        "name": "native blink::ScriptTimingInfo",
+        "bytes": 8432,
+        "count": 62
+      }
+    ],
+    "canvases": [
+      {
+        "name": "native <canvas data-testid=\"data-grid-canvas\" tabindex=\"0\" width=\"1280\" height=\"500\" style=\"contain: strict; display: block; cursor: default; width: 1280px; height: 500px;\">",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "native <canvas width=\"1280\" height=\"34\" style=\"position: absolute; top: 0px; left: 0px; width: 1280px; height: 34px;\">",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "object HTMLCanvasElement (internal cache) / local-test-origin",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "object HTMLCanvasElement (prototype) / local-test-origin",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "native CanvasRenderingContext2D",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "native <canvas width=\"24\" height=\"24\">",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "object CanvasRenderingContext2D (prototype) / local-test-origin",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "object CanvasRenderingContext2D (internal cache) / local-test-origin",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "native <canvas width=\"14\" height=\"14\">",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "native <canvas>",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "object HTMLCanvasElement",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "object CanvasRenderingContext2D",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "native blink::CanvasResourceTracker",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "native blink::LayoutHTMLCanvas",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "native blink::HeapHashTableBacking<blink::HashTable<cppgc::internal::BasicMember<blink::CanvasRenderingContextHost, cppgc::internal::WeakMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>, blink::KeyValuePair<cppgc::internal::BasicMember<blink::CanvasRenderingContextHost, cppgc::internal::WeakMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>, cppgc::internal::BasicMember<blink::ExecutionContext, cppgc::internal::WeakMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<cppgc::internal::BasicMember<blink::CanvasRenderingContextHost, cppgc::internal::WeakMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>, blink::HashTraits<cppgc::internal::BasicMember<blink::ExecutionContext, cppgc::internal::WeakMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>>, blink::HashTraits<cppgc::internal::BasicMember<blink::CanvasRenderingContextHost, cppgc::internal::WeakMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>, blink::HeapAllocator>>",
+        "bytes": 1792,
+        "count": 0
+      },
+      {
+        "name": "native blink::CanvasFontCache",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "native blink::HeapVectorBacking<cppgc::internal::BasicMember<blink::CanvasRenderingContext2DState, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>",
+        "bytes": 0,
+        "count": 0
+      },
+      {
+        "name": "native blink::CanvasRenderingContext2DState",
+        "bytes": 0,
+        "count": 0
+      }
+    ]
+  }
+}

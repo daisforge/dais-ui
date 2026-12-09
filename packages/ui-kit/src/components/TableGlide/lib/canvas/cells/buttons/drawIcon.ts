@@ -1,4 +1,6 @@
 import { DrawBatcher } from '../../core/DrawBatcher';
+import { getImage } from '../../primitives/image/image';
+import { createSvgDataUrl, isInlineSvg } from '../iconSprites/utils';
 import {
   type ButtonIcon,
   getIconImageDirect,
@@ -14,11 +16,22 @@ export function drawIcon(
   x: number,
   y: number,
   size: number,
-  color?: string
+  color?: string,
+  preferDecodedSvg = false
 ): void {
   if (!icon || size <= 0) return;
 
-  // Try cached ImageBitmap first (GPU-accelerated)
+  if (
+    preferDecodedSvg &&
+    batcher.imageResources &&
+    isInlineSvg(icon)
+  ) {
+    // Загрузчик связывает URL с ячейкой и запрашивает её перерисовку после decode.
+    const image = getImage(createSvgDataUrl(icon, color), batcher.imageResources);
+    if (image) batcher.drawImage(image, x, y, size, size);
+    return;
+  }
+
   const bitmap = getIconSprite(icon, size, color);
   if (bitmap) {
     batcher.drawImage(bitmap, x, y, size, size);

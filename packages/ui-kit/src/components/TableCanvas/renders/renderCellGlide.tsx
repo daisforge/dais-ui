@@ -1,4 +1,5 @@
 import { Canvas } from '../../TableGlide';
+import { TreeDisclosureButton } from '../../TableGlide/lib/canvas/components';
 import { resolveSubRowKey } from '../feature-cell-transfer/utils/resolveSubRowKey';
 import {
   SKELETON_CELLS_KEY,
@@ -49,7 +50,7 @@ const getTreeButton = (
   const Icon = expanded ? IconTreeExpanded : IconTreeCollapsed;
 
   return (
-    <Canvas.EmbedIconButton
+    <TreeDisclosureButton
       icon={<Icon size={rowSize} />}
       view="secondary"
       interaction={{

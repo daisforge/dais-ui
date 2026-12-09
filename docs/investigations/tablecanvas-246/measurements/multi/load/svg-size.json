@@ -1,0 +1,52 @@
+{
+  "original": [
+    "100%",
+    null,
+    "0 0 16 16"
+  ],
+  "paths": 1,
+  "results": [
+    {
+      "size": 14,
+      "originalNatural": [
+        150,
+        150
+      ],
+      "fixedNatural": [
+        16,
+        16
+      ],
+      "changedPixels": 0,
+      "maxAlphaDelta": 0,
+      "solidToTransparent": 0
+    },
+    {
+      "size": 28,
+      "originalNatural": [
+        150,
+        150
+      ],
+      "fixedNatural": [
+        16,
+        16
+      ],
+      "changedPixels": 0,
+      "maxAlphaDelta": 0,
+      "solidToTransparent": 0
+    },
+    {
+      "size": 42,
+      "originalNatural": [
+        150,
+        150
+      ],
+      "fixedNatural": [
+        16,
+        16
+      ],
+      "changedPixels": 0,
+      "maxAlphaDelta": 0,
+      "solidToTransparent": 0
+    }
+  ]
+}

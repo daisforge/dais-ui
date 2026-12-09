@@ -1,0 +1,308 @@
+[
+  {
+    "name": "chevron",
+    "fault": "none",
+    "method": "canvas",
+    "box": [
+      6,
+      165,
+      24,
+      24
+    ],
+    "first": "164920642732af61d385859e5ab9c18110583cc2a204a5cc8e9033af0df05d99",
+    "cached": "164920642732af61d385859e5ab9c18110583cc2a204a5cc8e9033af0df05d99",
+    "cell": "943fc75b00f250ad0f7e3eccc2783983fa02dfaca49786f70c5d59a4503c3431",
+    "firstOK": true,
+    "cachedOK": true,
+    "cellOK": true
+  },
+  {
+    "name": "triangle",
+    "fault": "none",
+    "method": "canvas",
+    "box": [
+      454,
+      42,
+      14,
+      14
+    ],
+    "first": "3d22523b04c44468cd30d039f76a1094839835887515a5ba14d2701ba2ba6ad4",
+    "cached": "3d22523b04c44468cd30d039f76a1094839835887515a5ba14d2701ba2ba6ad4",
+    "cell": "79f94277ab38fe61b040f616bb08f11331a37e76cb1a6b1b98b3a86310b3912e",
+    "firstOK": true,
+    "cachedOK": true,
+    "cellOK": true
+  },
+  {
+    "name": "chevron",
+    "fault": "none",
+    "method": "bitmap",
+    "box": [
+      6,
+      165,
+      24,
+      24
+    ],
+    "first": "164920642732af61d385859e5ab9c18110583cc2a204a5cc8e9033af0df05d99",
+    "cached": "164920642732af61d385859e5ab9c18110583cc2a204a5cc8e9033af0df05d99",
+    "cell": "943fc75b00f250ad0f7e3eccc2783983fa02dfaca49786f70c5d59a4503c3431",
+    "firstOK": true,
+    "cachedOK": true,
+    "cellOK": true
+  },
+  {
+    "name": "triangle",
+    "fault": "none",
+    "method": "bitmap",
+    "box": [
+      454,
+      42,
+      14,
+      14
+    ],
+    "first": "3d22523b04c44468cd30d039f76a1094839835887515a5ba14d2701ba2ba6ad4",
+    "cached": "3d22523b04c44468cd30d039f76a1094839835887515a5ba14d2701ba2ba6ad4",
+    "cell": "79f94277ab38fe61b040f616bb08f11331a37e76cb1a6b1b98b3a86310b3912e",
+    "firstOK": true,
+    "cachedOK": true,
+    "cellOK": true
+  },
+  {
+    "name": "chevron",
+    "fault": "none",
+    "method": "svg",
+    "box": [
+      6,
+      165,
+      24,
+      24
+    ],
+    "first": "164920642732af61d385859e5ab9c18110583cc2a204a5cc8e9033af0df05d99",
+    "cached": "164920642732af61d385859e5ab9c18110583cc2a204a5cc8e9033af0df05d99",
+    "cell": "943fc75b00f250ad0f7e3eccc2783983fa02dfaca49786f70c5d59a4503c3431",
+    "firstOK": true,
+    "cachedOK": true,
+    "cellOK": true
+  },
+  {
+    "name": "triangle",
+    "fault": "none",
+    "method": "svg",
+    "box": [
+      454,
+      42,
+      14,
+      14
+    ],
+    "first": "3d22523b04c44468cd30d039f76a1094839835887515a5ba14d2701ba2ba6ad4",
+    "cached": "3d22523b04c44468cd30d039f76a1094839835887515a5ba14d2701ba2ba6ad4",
+    "cell": "79f94277ab38fe61b040f616bb08f11331a37e76cb1a6b1b98b3a86310b3912e",
+    "firstOK": true,
+    "cachedOK": true,
+    "cellOK": true
+  },
+  {
+    "name": "chevron",
+    "fault": "early",
+    "method": "canvas",
+    "box": [
+      6,
+      165,
+      24,
+      24
+    ],
+    "first": "cfc335996cfae29fdf14fd2db7ea853366d350a5d387aa3c322616e81dacd56b",
+    "cached": "cfc335996cfae29fdf14fd2db7ea853366d350a5d387aa3c322616e81dacd56b",
+    "cell": "adea5e0a9361c2700525b2452f81230a0f5c1fb310669e1a5b1d779143b9e297",
+    "firstOK": false,
+    "cachedOK": false,
+    "cellOK": false
+  },
+  {
+    "name": "triangle",
+    "fault": "early",
+    "method": "canvas",
+    "box": [
+      454,
+      42,
+      14,
+      14
+    ],
+    "first": "2dd447fdeb29e9dd67651b4f0a09c2d57e8269a5bab8d43163e2498409b75543",
+    "cached": "2dd447fdeb29e9dd67651b4f0a09c2d57e8269a5bab8d43163e2498409b75543",
+    "cell": "0a60f9945b3fdd2b438d6aa178d4f73893befbaa68a527bef9df341d57bbf348",
+    "firstOK": false,
+    "cachedOK": false,
+    "cellOK": false
+  },
+  {
+    "name": "chevron",
+    "fault": "early",
+    "method": "bitmap",
+    "box": [
+      6,
+      165,
+      24,
+      24
+    ],
+    "first": "cfc335996cfae29fdf14fd2db7ea853366d350a5d387aa3c322616e81dacd56b",
+    "cached": "cfc335996cfae29fdf14fd2db7ea853366d350a5d387aa3c322616e81dacd56b",
+    "cell": "adea5e0a9361c2700525b2452f81230a0f5c1fb310669e1a5b1d779143b9e297",
+    "firstOK": false,
+    "cachedOK": false,
+    "cellOK": false
+  },
+  {
+    "name": "triangle",
+    "fault": "early",
+    "method": "bitmap",
+    "box": [
+      454,
+      42,
+      14,
+      14
+    ],
+    "first": "2dd447fdeb29e9dd67651b4f0a09c2d57e8269a5bab8d43163e2498409b75543",
+    "cached": "2dd447fdeb29e9dd67651b4f0a09c2d57e8269a5bab8d43163e2498409b75543",
+    "cell": "0a60f9945b3fdd2b438d6aa178d4f73893befbaa68a527bef9df341d57bbf348",
+    "firstOK": false,
+    "cachedOK": false,
+    "cellOK": false
+  },
+  {
+    "name": "chevron",
+    "fault": "early",
+    "method": "svg",
+    "box": [
+      6,
+      165,
+      24,
+      24
+    ],
+    "first": "cfc335996cfae29fdf14fd2db7ea853366d350a5d387aa3c322616e81dacd56b",
+    "cached": "cfc335996cfae29fdf14fd2db7ea853366d350a5d387aa3c322616e81dacd56b",
+    "cell": "943fc75b00f250ad0f7e3eccc2783983fa02dfaca49786f70c5d59a4503c3431",
+    "firstOK": false,
+    "cachedOK": false,
+    "cellOK": true
+  },
+  {
+    "name": "triangle",
+    "fault": "early",
+    "method": "svg",
+    "box": [
+      454,
+      42,
+      14,
+      14
+    ],
+    "first": "2dd447fdeb29e9dd67651b4f0a09c2d57e8269a5bab8d43163e2498409b75543",
+    "cached": "2dd447fdeb29e9dd67651b4f0a09c2d57e8269a5bab8d43163e2498409b75543",
+    "cell": "79f94277ab38fe61b040f616bb08f11331a37e76cb1a6b1b98b3a86310b3912e",
+    "firstOK": false,
+    "cachedOK": false,
+    "cellOK": true
+  },
+  {
+    "name": "chevron",
+    "fault": "late",
+    "method": "canvas",
+    "box": [
+      6,
+      165,
+      24,
+      24
+    ],
+    "first": "164920642732af61d385859e5ab9c18110583cc2a204a5cc8e9033af0df05d99",
+    "cached": "cfc335996cfae29fdf14fd2db7ea853366d350a5d387aa3c322616e81dacd56b",
+    "cell": "adea5e0a9361c2700525b2452f81230a0f5c1fb310669e1a5b1d779143b9e297",
+    "firstOK": true,
+    "cachedOK": false,
+    "cellOK": false
+  },
+  {
+    "name": "triangle",
+    "fault": "late",
+    "method": "canvas",
+    "box": [
+      454,
+      42,
+      14,
+      14
+    ],
+    "first": "3d22523b04c44468cd30d039f76a1094839835887515a5ba14d2701ba2ba6ad4",
+    "cached": "2dd447fdeb29e9dd67651b4f0a09c2d57e8269a5bab8d43163e2498409b75543",
+    "cell": "0a60f9945b3fdd2b438d6aa178d4f73893befbaa68a527bef9df341d57bbf348",
+    "firstOK": true,
+    "cachedOK": false,
+    "cellOK": false
+  },
+  {
+    "name": "chevron",
+    "fault": "late",
+    "method": "bitmap",
+    "box": [
+      6,
+      165,
+      24,
+      24
+    ],
+    "first": "164920642732af61d385859e5ab9c18110583cc2a204a5cc8e9033af0df05d99",
+    "cached": "cfc335996cfae29fdf14fd2db7ea853366d350a5d387aa3c322616e81dacd56b",
+    "cell": "943fc75b00f250ad0f7e3eccc2783983fa02dfaca49786f70c5d59a4503c3431",
+    "firstOK": true,
+    "cachedOK": false,
+    "cellOK": true
+  },
+  {
+    "name": "triangle",
+    "fault": "late",
+    "method": "bitmap",
+    "box": [
+      454,
+      42,
+      14,
+      14
+    ],
+    "first": "3d22523b04c44468cd30d039f76a1094839835887515a5ba14d2701ba2ba6ad4",
+    "cached": "2dd447fdeb29e9dd67651b4f0a09c2d57e8269a5bab8d43163e2498409b75543",
+    "cell": "79f94277ab38fe61b040f616bb08f11331a37e76cb1a6b1b98b3a86310b3912e",
+    "firstOK": true,
+    "cachedOK": false,
+    "cellOK": true
+  },
+  {
+    "name": "chevron",
+    "fault": "late",
+    "method": "svg",
+    "box": [
+      6,
+      165,
+      24,
+      24
+    ],
+    "first": "164920642732af61d385859e5ab9c18110583cc2a204a5cc8e9033af0df05d99",
+    "cached": "cfc335996cfae29fdf14fd2db7ea853366d350a5d387aa3c322616e81dacd56b",
+    "cell": "943fc75b00f250ad0f7e3eccc2783983fa02dfaca49786f70c5d59a4503c3431",
+    "firstOK": true,
+    "cachedOK": false,
+    "cellOK": true
+  },
+  {
+    "name": "triangle",
+    "fault": "late",
+    "method": "svg",
+    "box": [
+      454,
+      42,
+      14,
+      14
+    ],
+    "first": "3d22523b04c44468cd30d039f76a1094839835887515a5ba14d2701ba2ba6ad4",
+    "cached": "2dd447fdeb29e9dd67651b4f0a09c2d57e8269a5bab8d43163e2498409b75543",
+    "cell": "79f94277ab38fe61b040f616bb08f11331a37e76cb1a6b1b98b3a86310b3912e",
+    "firstOK": true,
+    "cachedOK": false,
+    "cellOK": true
+  }
+]

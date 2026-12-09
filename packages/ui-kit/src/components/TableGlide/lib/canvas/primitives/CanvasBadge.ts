@@ -252,7 +252,9 @@ export class CanvasBadge extends CanvasLeaf {
     // Draw left icon
     if (this.leftIcon) {
       const iconY = centerY - iconSize / 2;
-      drawIcon(batcher, this.leftIcon, currentX, iconY, iconSize, textColor);
+      drawIcon(
+        batcher, this.leftIcon, currentX, iconY, iconSize, textColor, this.view === 'warning'
+      );
       currentX += iconSize + iconSpacing;
     }
 
