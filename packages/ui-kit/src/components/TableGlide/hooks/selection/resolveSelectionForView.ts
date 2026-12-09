@@ -1,11 +1,18 @@
 import type { GridSelection, Rectangle } from '@daisforge/glide-data-grid';
 import isEqual from 'lodash.isequal';
+
 import type { SelectionSnapshot } from '../../types';
-import { EMPTY_SELECTION } from './gridSelection';
+import { EMPTY_SELECTION, shiftSelectionColumns } from './gridSelection';
+import { findFirstDataColumnIndex } from './rectGeometry';
 
 type View<R> = SelectionSnapshot<R>['view'];
 
-export function queryChanged<R>(prev: View<R>, next: View<R>) {
+type SelectionQuery = Pick<
+  View<unknown>,
+  'page' | 'perPage' | 'revision' | 'criteria'
+>;
+
+export function queryChanged(prev: SelectionQuery, next: SelectionQuery) {
   return (
     prev.page !== next.page ||
     prev.perPage !== next.perPage ||
@@ -69,7 +76,7 @@ function sameRowsInRange<R>(
   }
   if (prev.rows === next.rows || trustedOrder || (!prev.rowKey && !next.rowKey))
     return true;
-  for (let y = range.y; y < Math.min(end, prev.rows.length); y += 1) {
+  for (let { y } = range; y < Math.min(end, prev.rows.length); y += 1) {
     if (!sameRowAt(y, prev, next)) return false;
   }
   return true;
@@ -117,7 +124,7 @@ export function resolveSelectionForView<R>(
       ? undefined
       : EMPTY_SELECTION;
   }
-  const current = selection.current;
+  const { current } = selection;
   if (!current) return undefined;
   if (
     columnsSelected &&
@@ -126,12 +133,19 @@ export function resolveSelectionForView<R>(
   ) {
     const height = displayHeight(next);
     if (!height) return EMPTY_SELECTION;
-    return height === current.range.height
-      ? undefined
-      : {
-          ...selection,
-          current: { ...current, range: { ...current.range, height } },
-        };
+    if (height === current.range.height) return undefined;
+    // При изменении и высоты, и ведущих служебных колонок обновляем обе координаты
+    // сразу. applyViewSelection зафиксирует новое число служебных колонок.
+    const delta =
+      findFirstDataColumnIndex(next.columns) -
+      findFirstDataColumnIndex(prev.columns);
+    return shiftSelectionColumns(
+      {
+        ...selection,
+        current: { ...current, range: { ...current.range, height } },
+      },
+      delta,
+    );
   }
   const trustedOrder =
     next.revision !== undefined &&

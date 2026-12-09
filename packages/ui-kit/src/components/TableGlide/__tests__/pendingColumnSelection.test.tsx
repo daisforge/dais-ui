@@ -3,7 +3,7 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TableGlide } from '../TableGlide';
-import type { ColumnGlideLast } from '../types';
+import type { ColumnGlideLast, SelectionSnapshot } from '../types';
 
 vi.mock('../styled', async (importOriginal) => {
   const { forwardRef } = await import('react');
@@ -82,6 +82,34 @@ describe('TableGlide: выделение колонок по ключам пос
       { x: 1, y: 0, width: 1, height: 3 },
     ]);
     expect(applied).toHaveBeenCalledTimes(1);
+  });
+
+  it('сбрасывает отложенный выбор колонок, когда одновременно меняется страница', () => {
+    const onSelectionEmit = vi.fn();
+    const onColumnSelectionApplied = vi.fn();
+    const history = {
+      current: undefined as SelectionSnapshot<Row> | undefined,
+    };
+    const columns = [MARKERS, col('a'), col('b')];
+    const criteria = {};
+    const show = (page: number, pending: string[] | null) => (
+      <TableGlide
+        rows={ROWS}
+        columns={columns}
+        onSelectionEmit={onSelectionEmit}
+        onColumnSelectionApplied={onColumnSelectionApplied}
+        selectionView={{ rows: ROWS, criteria, history, page, loading: false }}
+        pendingColumnSelectionKeys={pending}
+      />
+    );
+
+    const { rerender } = render(show(1, null));
+    rerender(show(1, ['b']));
+    rerender(show(2, ['b']));
+    act(() => vi.runAllTimers());
+
+    expect(onSelectionEmit).not.toHaveBeenCalled();
+    expect(onColumnSelectionApplied).toHaveBeenCalledTimes(1);
   });
 
   it('новый массив колонок с тем же порядком и новый колбэк не откладывают применение', () => {

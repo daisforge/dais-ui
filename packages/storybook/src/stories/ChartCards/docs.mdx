@@ -1,0 +1,25 @@
+import { Markdown, Meta } from '@storybook/blocks';
+import selectionGuide from './selection.md?raw';
+import commonPropsGuide from './common-props.md?raw';
+
+<Meta title="Графики/Как выбрать график" />
+
+<Markdown>{selectionGuide}</Markdown>
+
+<Markdown>{commonPropsGuide}</Markdown>
+
+## Примеры в Storybook
+
+Откройте «Песочницу» выбранного шаблона и переключите набор данных. В «Размерах» проверьте числа и подписи, в «Вариантах» сравните способы представления, а в API найдите поля для подключения своих данных.
+
+- [TrendCard](?path=/docs/графики-trendcard--docs)
+- [PeriodPlanCard](?path=/docs/графики-periodplancard--docs)
+- [AreaPlanCard](?path=/docs/графики-areaplancard--docs)
+- [DonutCard](?path=/docs/графики-donutcard--docs)
+- [ShareBarsCard](?path=/docs/графики-sharebarscard--docs)
+- [TreemapCard](?path=/docs/графики-treemapcard--docs)
+- [KpiCard](?path=/docs/графики-kpicard--docs)
+
+В песочницах можно изменить настройку «Акцент», а кнопка со стрелкой показывает сообщение «Нажата стрелка шаблона». В истории «Загрузка и ошибка» можно сравнить состояния, повторить запрос и проверить доступные размеры.
+
+В [руководстве по компоновке](?path=/docs/графики-сетка-дашборда--docs) можно посмотреть схемы GridDND, переключить период в живом примере и раскрыть код через **Show code**.

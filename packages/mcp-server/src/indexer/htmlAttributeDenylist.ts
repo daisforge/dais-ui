@@ -1,6 +1,10 @@
 /* eslint-disable no-continue */
+import path from 'node:path';
+
+import type { Symbol as TsSymbol } from 'ts-morph';
 import { ts } from 'ts-morph';
 
+import { CHARTS_DIR } from './resolveImportPath.js';
 import { getProject } from './tsProject.js';
 import { canonicalTypeText } from './typeDisplay.js';
 
@@ -264,18 +268,36 @@ function normalizeElementGeneric(typeText: string): string {
   return dedupeTopLevel(dedupeTopLevel(t, '|'), '&');
 }
 
+const CHART_CARD_BASE_PROPS_FILE = path.join(
+  CHARTS_DIR,
+  'model/cardBaseProps.ts',
+);
+
 /** true — считаем пропс шумом (унаследованный DOM-атрибут без переопределения). */
 export function isNoiseProp(
-  name: string,
+  symbol: TsSymbol,
   typeText: string,
   required: boolean,
 ): boolean {
+  const name = symbol.getName();
   // Содержимое компонента — часть API, даже если его тип совпадает с DOM.
   // Иначе Canvas.Text/Container теряют основной способ передать содержимое.
   if (required || name === 'children') return false;
   if (REACT_STATIC_MEMBER_NAMES.has(name)) return true;
   if (UNCONDITIONAL_NOISE_NAMES.has(name)) return true;
   if (UNCONDITIONAL_NOISE_PATTERNS.some((re) => re.test(name))) return true;
+  // Общие пропсы карточек явно поддерживают className корневого article.
+  if (
+    name === 'className' &&
+    symbol
+      .getDeclarations()
+      .some(
+        (declaration) =>
+          path.normalize(declaration.getSourceFile().getFilePath()) ===
+          CHART_CARD_BASE_PROPS_FILE,
+      )
+  )
+    return false;
   const denyType = getDenylistMap().get(name);
   if (denyType === undefined) return false;
   return (

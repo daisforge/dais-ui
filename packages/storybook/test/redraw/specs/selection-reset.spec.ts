@@ -48,6 +48,7 @@ for (const replaceOnLoad of [false, true]) {
       'ID 20, колонка 2, диапазон 1 × 2',
     );
     await page.getByRole('button', { name: 'Запросить сортировку' }).click();
+    await expect(page.locator('output')).toHaveText('Выделение пусто');
     if (replaceOnLoad)
       await expect(page.getByTestId('data-grid-canvas')).toHaveCount(0);
     await page.getByRole('button', { name: 'Применить ответ' }).click();

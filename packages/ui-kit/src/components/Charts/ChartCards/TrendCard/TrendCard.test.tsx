@@ -1,0 +1,731 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import {
+  dataArctic,
+  dataBlue,
+  dataGreen,
+  dataOrchid,
+  dataRed,
+} from '@ui-kit/tokens';
+import { describe, expect, expectTypeOf, it, onTestFinished, vi } from 'vitest';
+
+import {
+  type ChartCardAccent,
+  type TrendCalendarData,
+  TrendCard,
+  type TrendCardProps,
+  type TrendForecastData,
+  type TrendPairData,
+} from './index';
+
+const pair: TrendPairData = {
+  title: 'Обращения',
+  unit: 'шт.',
+  series: [{ name: 'Входящие' }, { name: 'Обработанные' }],
+  points: [
+    { id: 'monday', label: 'пн', values: [27, 0] },
+    { id: 'tuesday', label: 'вт', values: [33, 6] },
+    { id: 'wednesday', label: 'ср', values: [38, null] },
+  ],
+};
+
+const forecast: TrendForecastData = {
+  title: 'Внешний прогноз',
+  year: 2027,
+  unit: 'шт.',
+  currentMonth: 8,
+  forecastMode: 'provided',
+  periods: [
+    { month: 8, actual: 92, plan: 90 },
+    { month: 9, forecast: 97, plan: 95 },
+    { month: 10, plan: 100 },
+    { month: 11, forecast: 108, plan: 0 },
+    { month: 12, forecast: 113, plan: 115 },
+  ],
+};
+
+const calendar: TrendCalendarData = {
+  title: 'Время ответа',
+  label: 'Время',
+  unit: 'мс',
+  year: 2026,
+  months: [],
+};
+
+const yearOptions = [
+  { value: '2026', label: '2026' },
+  { value: '2025', label: '2025' },
+];
+
+const getAccent = () =>
+  getComputedStyle(screen.getByRole('article'))
+    .getPropertyValue('--trend-accent')
+    .replace(/\s/g, '');
+
+function mockChartBounds() {
+  vi.stubGlobal('matchMedia', () => ({
+    matches: true,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe = vi.fn();
+
+      disconnect = vi.fn();
+    },
+  );
+  const bounds = vi
+    .spyOn(Element.prototype, 'getBoundingClientRect')
+    .mockReturnValue(new DOMRect(0, 0, 640, 240));
+  onTestFinished(() => {
+    bounds.mockRestore();
+    vi.unstubAllGlobals();
+  });
+}
+
+describe('TrendCard', () => {
+  it('оценивает рост расходов как неблагоприятный и озвучивает значение месяца', () => {
+    const data = {
+      ...calendar,
+      title: 'Расходы',
+      unit: 'млн ₽',
+      months: [
+        { month: 1, value: 100 },
+        { month: 2, value: 120 },
+      ],
+    };
+    const { rerender } = render(
+      <TrendCard variant="change" data={data} size="m" />,
+    );
+    const plot = screen.getByRole('slider', { name: 'Расходы' });
+    expect(getAccent()).toBe(dataBlue.replace(/\s/g, ''));
+    expect(
+      screen.getByText(/\+20 млн ₽ к январю/u).dataset['tone'],
+    ).toBeUndefined();
+    rerender(
+      <TrendCard
+        variant="change"
+        data={data}
+        size="m"
+        better="down"
+        accent="orchid"
+      />,
+    );
+    expect(getAccent()).toBe(dataRed.replace(/\s/g, ''));
+    fireEvent.keyDown(plot, { key: 'Home' });
+    expect(plot.getAttribute('aria-valuetext')).toMatch(/Январь, 100\sмлн ₽/u);
+    expect(getAccent()).toBe(dataRed.replace(/\s/g, ''));
+    fireEvent.keyDown(plot, { key: 'ArrowRight' });
+    expect(plot.getAttribute('aria-valuenow')).toBe('2');
+    expect(plot.getAttribute('aria-valuetext')).toMatch(
+      /Февраль, 120\sмлн ₽, \+20\sмлн ₽ к январю/u,
+    );
+  });
+
+  it('в прогнозе использует факт текущего месяца для акцента при выборе других месяцев', () => {
+    const { rerender } = render(
+      <TrendCard variant="forecast" size="m" data={forecast} accent="orchid" />,
+    );
+    expect(getAccent()).toBe(dataOrchid.replace(/\s/g, ''));
+    expect(screen.getByText('102% плана').dataset['tone']).toBeUndefined();
+
+    rerender(
+      <TrendCard
+        variant="forecast"
+        size="m"
+        data={forecast}
+        better="down"
+        accent="orchid"
+      />,
+    );
+    expect(getAccent()).toBe(dataRed.replace(/\s/g, ''));
+    expect(screen.getByText('102% плана').dataset['tone']).toBe('negative');
+    expect(screen.getByText('-2').dataset['tone']).toBe('positive');
+
+    fireEvent.keyDown(screen.getByRole('slider'), { key: 'End' });
+    expect(screen.getByText('98% плана').dataset['tone']).toBe('positive');
+    expect(getAccent()).toBe(dataRed.replace(/\s/g, ''));
+
+    for (const better of ['up', 'down'] as const) {
+      rerender(
+        <TrendCard
+          variant="forecast"
+          size="m"
+          data={{
+            ...forecast,
+            year: forecast.year + 1,
+            periods: [{ month: 8, actual: 90, plan: 90 }],
+          }}
+          better={better}
+        />,
+      );
+      expect(getAccent()).toBe(dataGreen.replace(/\s/g, ''));
+      expect(screen.getByText('100% плана').dataset['tone']).toBe('positive');
+    }
+  });
+
+  it('в прогнозе не оценивает цветом отклонение от плана, которое после округления равно нулю', () => {
+    const nearPlan: TrendForecastData = {
+      ...forecast,
+      periods: [{ month: 8, actual: 89.7, plan: 90 }],
+    };
+    const { rerender } = render(
+      <TrendCard
+        variant="forecast"
+        size="m"
+        data={nearPlan}
+        better="up"
+        valueDigits={0}
+        accent="orchid"
+      />,
+    );
+    expect(getAccent()).toBe(dataOrchid.replace(/\s/g, ''));
+    expect(screen.getByText('100% плана').dataset['tone']).toBeUndefined();
+
+    // С двумя знаками то же отклонение видно, и оно оценивается.
+    rerender(
+      <TrendCard
+        variant="forecast"
+        size="m"
+        data={nearPlan}
+        better="up"
+        valueDigits={2}
+        accent="orchid"
+      />,
+    );
+    expect(getAccent()).toBe(dataRed.replace(/\s/g, ''));
+    expect(screen.getByText('100% плана').dataset['tone']).toBe('negative');
+  });
+
+  it('в паре оценивает рост по better, сохраняя цвет семейства для кнопки', () => {
+    const { rerender } = render(
+      <TrendCard variant="pair" size="l" data={pair} accent="orchid" />,
+    );
+    expect(screen.getByText(/\+40,7%/u).dataset['tone']).toBeUndefined();
+    rerender(
+      <TrendCard
+        variant="pair"
+        size="l"
+        data={pair}
+        better="down"
+        accent="orchid"
+      />,
+    );
+    expect(screen.getByText(/\+40,7%/u).dataset['tone']).toBe('negative');
+    expect(getAccent()).toBe(dataOrchid.replace(/\s/g, ''));
+  });
+
+  const calendarWithValues = {
+    ...calendar,
+    months: [
+      { month: 1, value: 10 },
+      { month: 2, value: 12 },
+    ],
+  };
+
+  it.each<{ props: TrendCardProps; width: number; filled: boolean }>([
+    { props: { variant: 'pair', data: pair }, width: 2, filled: false },
+    {
+      props: {
+        variant: 'ends',
+        data: {
+          ...calendar,
+          periods: ['янв', 'фев'],
+          series: [{ id: 'report', label: 'Отчёт', values: [40, 50] }],
+        },
+      },
+      width: 2.125,
+      filled: false,
+    },
+    {
+      props: {
+        variant: 'forecast',
+        data: {
+          ...forecast,
+          periods: [{ month: 7, actual: 89 }, ...forecast.periods],
+        },
+      },
+      width: 2.5,
+      filled: true,
+    },
+    {
+      props: { variant: 'change', data: calendarWithValues },
+      width: 2.5,
+      filled: true,
+    },
+    {
+      props: { variant: 'scale', data: calendarWithValues },
+      width: 2.5,
+      filled: true,
+    },
+  ])(
+    'в $props.variant использует стандартное оформление даже при передаче удалённых пропсов',
+    ({ props, width, filled }) => {
+      mockChartBounds();
+      const { rerender } = render(<TrendCard {...props} />);
+      const card = screen.getByRole('article');
+      const radius = getComputedStyle(card).borderRadius;
+      const removedProps = {
+        cardRadius: 0,
+        cardGlow: 0,
+        appearance: { curve: 'straight', pointGlow: 0, stroke: 5, fill: 0 },
+        motion: false,
+      };
+
+      rerender(<TrendCard {...props} {...removedProps} />);
+
+      expect(getComputedStyle(card).borderRadius).toBe(radius);
+      expect(getComputedStyle(card).getPropertyValue('--chart-card-glow')).toBe(
+        '9%',
+      );
+      expect(
+        card.querySelector(`.recharts-line-curve[stroke-width="${width}"]`),
+      ).not.toBeNull();
+      expect(Boolean(card.querySelector('.recharts-area-area'))).toBe(filled);
+    },
+  );
+
+  it('требует режима provided для готового прогноза', () => {
+    type ForecastWithValue = {
+      title: string;
+      year: number;
+      unit: string;
+      currentMonth: number;
+      periods: readonly { month: number; forecast: number }[];
+    };
+    expectTypeOf<ForecastWithValue>().not.toMatchTypeOf<TrendForecastData>();
+    expectTypeOf<
+      ForecastWithValue & { forecastMode: 'trend' }
+    >().not.toMatchTypeOf<TrendForecastData>();
+    expectTypeOf<
+      ForecastWithValue & { forecastMode: 'provided' }
+    >().toMatchTypeOf<TrendForecastData>();
+  });
+
+  it.each<TrendCardProps>([
+    { variant: 'pair', data: { ...pair, points: [] }, size: 's' },
+    { variant: 'forecast', data: forecast, size: 'm' },
+    {
+      variant: 'ends',
+      data: { ...calendar, periods: [], series: [] },
+      size: 'l',
+    },
+    { variant: 'change', data: calendar, size: 's' },
+    { variant: 'scale', data: calendar, size: 'l' },
+  ])(
+    'подключает выбор периода и переход с заданным акцентом для $variant в размере $size',
+    (props) => {
+      const onClick = vi.fn();
+      const label = 'Открыть отчёт';
+      const accent: ChartCardAccent = 'orchid';
+      render(
+        <TrendCard
+          {...props}
+          action={{ label, onClick }}
+          accent={accent}
+          periodLabel="Отчётный год"
+          headerSelect={{
+            label: 'Год отчёта',
+            value: '2026',
+            options: yearOptions,
+            onChange: vi.fn(),
+          }}
+        />,
+      );
+
+      expect(screen.getByRole('combobox')).toBeDefined();
+      expect(screen.queryByTitle('Отчётный год')).toBeNull();
+      const button = screen.getByRole('button', { name: label });
+      expect(getAccent()).toBe(dataOrchid.replace(/\s/g, ''));
+      expect(getComputedStyle(button).boxShadow).toContain('--trend-accent');
+      expect(button.tagName).toBe('BUTTON');
+      expect(button.getAttribute('type')).toBe('button');
+      button.focus();
+      expect(document.activeElement).toBe(button);
+      fireEvent.click(button);
+      expect(onClick).toHaveBeenCalledTimes(1);
+      expect(onClick).toHaveBeenCalledWith();
+    },
+  );
+
+  it('сохраняет прежние акценты без пропа и применяет выбранный при загрузке и ошибке', () => {
+    const changeData = {
+      ...calendar,
+      months: [
+        { month: 1, value: 100 },
+        { month: 2, value: 50 },
+      ],
+    };
+    const { rerender } = render(
+      <TrendCard variant="change" data={changeData} />,
+    );
+    expect(getAccent()).toBe(dataBlue.replace(/\s/g, ''));
+
+    rerender(<TrendCard variant="pair" data={pair} />);
+    expect(getAccent()).toBe(dataBlue.replace(/\s/g, ''));
+
+    rerender(<TrendCard loadState="loading" accent="orchid" />);
+    expect(getAccent()).toBe(dataOrchid.replace(/\s/g, ''));
+    rerender(<TrendCard variant="change" loadState="error" accent="orchid" />);
+    expect(getAccent()).toBe(dataOrchid.replace(/\s/g, ''));
+  });
+
+  it('передаёт новый год из селекта в приложение', async () => {
+    const onChange = vi.fn();
+    render(
+      <TrendCard
+        variant="pair"
+        data={{ ...pair, points: [] }}
+        periodLabel="Старый период"
+        headerSelect={{
+          label: 'Год отчёта',
+          value: '2026',
+          options: yearOptions,
+          onChange,
+        }}
+      />,
+    );
+
+    expect(screen.queryByText('Старый период')).toBeNull();
+    fireEvent.click(screen.getByRole('combobox'));
+    fireEvent.click(await screen.findByText('2025'));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith('2025');
+  });
+
+  it('по умолчанию показывает год как статичную подпись', () => {
+    const { rerender } = render(<TrendCard variant="scale" data={calendar} />);
+
+    const period = screen.getByTitle('2026');
+    expect(period.textContent).toBe('2026');
+    expect(period.querySelector('svg')).toBeNull();
+    expect(screen.queryByRole('combobox')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+
+    rerender(<TrendCard variant="scale" data={calendar} periodLabel="" />);
+    expect(screen.queryByTitle('')).toBeNull();
+    expect(screen.queryByTitle('2026')).toBeNull();
+  });
+
+  it('показывает последнее значение и переключает сводку между периодами с клавиатуры', () => {
+    render(<TrendCard variant="pair" data={pair} size="l" />);
+
+    expect(screen.getByText('38')).toBeDefined();
+    expect(screen.getByText('Нет значения')).toBeDefined();
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'Обращения' }), {
+      key: 'ArrowLeft',
+    });
+
+    expect(screen.getByText('33')).toBeDefined();
+    expect(screen.getByText('6')).toBeDefined();
+    expect(screen.getByTitle(/Нулевая база/u)).toBeDefined();
+  });
+
+  it('различает пропуск внешнего прогноза и нулевой план', () => {
+    render(<TrendCard variant="forecast" data={forecast} size="m" />);
+    const plot = screen.getByRole('slider', { name: 'Внешний прогноз' });
+
+    expect(screen.getByText('92')).toBeDefined();
+    fireEvent.keyDown(plot, { key: 'ArrowRight' });
+    expect(screen.getByText('Сентябрь, прогноз')).toBeDefined();
+    expect(screen.getByText('≈ 97')).toBeDefined();
+    fireEvent.keyDown(plot, { key: 'ArrowRight' });
+    expect(screen.getByText('Нет прогноза')).toBeDefined();
+    fireEvent.keyDown(plot, { key: 'ArrowRight' });
+    expect(screen.getByText('Нулевой план')).toBeDefined();
+  });
+
+  it.each(['s', 'm', 'l'] as const)(
+    'в паре размера %s сравнивает с модулем отрицательной базы и показывает разницу с нулём в п.п.',
+    (size) => {
+      render(
+        <TrendCard
+          variant="pair"
+          size={size}
+          data={{
+            ...pair,
+            unit: '%',
+            points: [
+              { id: 'base', label: 'пн', values: [-100, 0] },
+              { id: 'current', label: 'вт', values: [-50, 10] },
+            ],
+          }}
+        />,
+      );
+
+      expect(screen.getByTitle(/\+50%/u)).toBeDefined();
+      expect(screen.getByTitle(/\+50 п\.п\./u).title).toContain(
+        '+50\u00a0п.п.',
+      );
+      expect(
+        screen.getByTitle(
+          size === 'l' ? /\+10 п\.п\. · Нулевая база/u : /\+10 п\.п\. с/u,
+        ),
+      ).toBeDefined();
+    },
+  );
+
+  it.each([40, 0])(
+    'в варианте ends показывает разницу процентных значений при базе %s',
+    (base) => {
+      render(
+        <TrendCard
+          variant="ends"
+          data={{
+            ...calendar,
+            unit: '%',
+            periods: ['янв', 'фев'],
+            series: [{ id: 'report', label: 'Отчёт', values: [base, 50] }],
+          }}
+        />,
+      );
+
+      const difference = screen.getByText(/п\.п\./u);
+      expect(difference.textContent).toContain(
+        base ? '+25% · +10\u00a0п.п.' : '+50\u00a0п.п.',
+      );
+      if (!base) expect(difference.textContent).not.toContain('%');
+    },
+  );
+
+  it.each(['s', 'm', 'l'] as const)(
+    'в change размера %s подписывает абсолютное изменение процентных значений',
+    (size) => {
+      render(
+        <TrendCard
+          variant="change"
+          size={size}
+          data={{
+            ...calendar,
+            unit: '%',
+            months: [
+              { month: 1, value: -100 },
+              { month: 2, value: -50 },
+            ],
+          }}
+        />,
+      );
+
+      expect(screen.getByText(/\+50 п\.п\. к январю/u)).toBeDefined();
+      if (size !== 's') expect(screen.getByText(/рост 50%/u)).toBeDefined();
+    },
+  );
+
+  it('в шкале подписывает отклонения за месяц и с начала года в п.п.', () => {
+    render(
+      <TrendCard
+        variant="scale"
+        size="m"
+        data={{
+          ...calendar,
+          unit: '%',
+          months: [
+            { month: 1, value: 30 },
+            { month: 2, value: 40 },
+            { month: 3, value: 50 },
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByText('+10 п.п. за месяц')).toBeDefined();
+    expect(screen.getByText('+20 п.п. с января')).toBeDefined();
+  });
+
+  it('различает исполнение плана и абсолютную дельту в текущем месяце и на конец года', () => {
+    render(
+      <TrendCard
+        variant="forecast"
+        size="m"
+        data={{
+          ...forecast,
+          unit: '%',
+          periods: [
+            { month: 8, actual: 50, plan: 40 },
+            { month: 12, forecast: 55, plan: 60 },
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByText('125% плана')).toBeDefined();
+    expect(screen.getByText('+10 п.п. к плану')).toBeDefined();
+    expect(screen.getByText('-5 п.п.')).toBeDefined();
+    expect(screen.getByText(/прогноз 55%, план 60%/u)).toBeDefined();
+  });
+
+  it('в паре использует заданную точность для значения и разницы', () => {
+    const props = {
+      variant: 'pair',
+      size: 'l',
+      data: {
+        ...pair,
+        points: [
+          { id: 'base', label: 'пн', values: [10, 4] },
+          { id: 'current', label: 'вт', values: [12.125, 6] },
+        ],
+      },
+    } satisfies TrendCardProps;
+    const { rerender } = render(<TrendCard {...props} />);
+    expect(screen.getByTitle(/\+21,3% · \+2,1 шт\./u)).toBeDefined();
+
+    rerender(<TrendCard {...props} valueDigits={3} />);
+    expect(screen.getByTitle('12,125 шт.')).toBeDefined();
+    expect(screen.getByTitle(/\+21,3% · \+2,125 шт\./u)).toBeDefined();
+  });
+
+  it('в ends задаёт точность суммы и разницы в процентных пунктах', () => {
+    render(
+      <TrendCard
+        variant="ends"
+        valueDigits={3}
+        data={{
+          ...calendar,
+          unit: '%',
+          periods: ['янв', 'фев'],
+          series: [{ id: 'report', label: 'Отчёт', values: [40, 50] }],
+        }}
+      />,
+    );
+
+    expect(screen.getByText('50,000')).toBeDefined();
+    expect(screen.getByText('+25% · +10,000 п.п.')).toBeDefined();
+  });
+
+  it('в ends закрепляет цвет за рядом при перестановке, добавляя пятый цвет палитры', () => {
+    mockChartBounds();
+    const series = Array.from({ length: 5 }, (_, i) => ({
+      id: String(i),
+      label: `Ряд ${i + 1}`,
+      values: [i * 10, i * 10 + 3],
+    }));
+    const data = { ...calendar, periods: ['янв', 'фев'], series };
+    const { rerender } = render(
+      <TrendCard variant="ends" size="l" data={data} />,
+    );
+    const colorOf = (name: string) =>
+      screen
+        .getByRole('button', { name: new RegExp(name, 'u') })
+        .querySelector('circle[r="3"], circle[r="3.5"]')
+        ?.getAttribute('fill');
+
+    expect(colorOf('Ряд 1')).toBe(dataBlue);
+    expect(colorOf('Ряд 5')).toBe(dataArctic);
+    const difference = screen.getByText('+15%');
+    expect(difference.dataset['tone']).toBeUndefined();
+
+    rerender(
+      <TrendCard
+        variant="ends"
+        size="l"
+        better="down"
+        data={{ ...data, series: [...series].reverse() }}
+      />,
+    );
+
+    expect(colorOf('Ряд 1')).toBe(dataBlue);
+    expect(colorOf('Ряд 5')).toBe(dataArctic);
+    expect(screen.getByText('+15%').dataset['tone']).toBe('negative');
+    expect(getAccent()).toBe(dataBlue.replace(/\s/g, ''));
+  });
+
+  it('в ends сохраняет заданную точность в подписи линии', () => {
+    mockChartBounds();
+
+    render(
+      <TrendCard
+        variant="ends"
+        size="m"
+        valueDigits={3}
+        data={{
+          ...calendar,
+          periods: ['янв', 'фев'],
+          series: [{ id: 'report', label: 'Отчёт', values: [40, 50] }],
+        }}
+      />,
+    );
+
+    const label = screen.getByRole('button', { name: 'Отчёт · 50,000 · фев' });
+    expect(label.textContent).toContain('50,000');
+  });
+
+  it('в прогнозе задаёт точность факта, плана и отклонений', () => {
+    render(
+      <TrendCard
+        variant="forecast"
+        size="m"
+        valueDigits={2}
+        data={{
+          ...forecast,
+          unit: '%',
+          periods: [
+            { month: 8, actual: 50, plan: 40 },
+            { month: 12, forecast: 55, plan: 60 },
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByText('50,00')).toBeDefined();
+    expect(screen.getByText('125% плана')).toBeDefined();
+    expect(screen.getByText('+10,00 п.п. к плану')).toBeDefined();
+    expect(screen.getByText('-5,00 п.п.')).toBeDefined();
+    expect(screen.getByText(/прогноз 55,00%, план 60,00%/u)).toBeDefined();
+  });
+
+  it.each([
+    { variant: 'change', comparison: '+3,125 п.п. к январю' },
+    { variant: 'scale', comparison: '+3,125 п.п. за месяц' },
+  ] as const)(
+    'в $variant задаёт точность значения и сравнения',
+    ({ variant, comparison }) => {
+      render(
+        <TrendCard
+          variant={variant}
+          size="m"
+          valueDigits={3}
+          data={{
+            ...calendar,
+            unit: '%',
+            months: [
+              { month: 1, value: 40 },
+              { month: 2, value: 43.125 },
+            ],
+          }}
+        />,
+      );
+
+      expect(screen.getByText('43,125')).toBeDefined();
+      expect(screen.getByText(comparison)).toBeDefined();
+    },
+  );
+
+  it('ограничивает выбор месяца отчётным окном шкалы', () => {
+    render(
+      <TrendCard
+        variant="scale"
+        size="m"
+        currentMonth={2}
+        data={{
+          title: 'Время ответа',
+          label: 'Время',
+          unit: 'мс',
+          year: 2026,
+          months: [
+            { month: 1, value: 10 },
+            { month: 2, value: 9 },
+            { month: 3, value: 33 },
+          ],
+        }}
+      />,
+    );
+
+    const plot = screen.getByRole('slider', { name: 'Время ответа' });
+    fireEvent.keyDown(plot, { key: 'End' });
+    expect(screen.getByText('Февраль 2026')).toBeDefined();
+    fireEvent.keyDown(plot, { key: 'Home' });
+    expect(screen.getByText('Январь 2026')).toBeDefined();
+    expect(screen.getByText('Нет данных за декабрь')).toBeDefined();
+  });
+});

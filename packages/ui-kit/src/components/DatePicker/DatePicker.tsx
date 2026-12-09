@@ -1,5 +1,11 @@
 import { IconCalendarOutline } from '@salutejs/plasma-icons';
 import { DatePicker as BaseDatePicker } from '@salutejs/sdds-finai';
+import { getContentRight } from '@ui-kit/shared/utils/inputs';
+import type {
+  ForwardRefExoticComponent,
+  PropsWithoutRef,
+  RefAttributes,
+} from 'react';
 import React, { forwardRef, useState } from 'react';
 
 import type { DatePickerCompProps } from './DatePicker.types';
@@ -15,12 +21,13 @@ const DefaultRightIcon = ({
   />
 );
 
-export const DatePicker = forwardRef<HTMLInputElement, DatePickerCompProps>(
+export const DatePicker: ForwardRefExoticComponent<
+  PropsWithoutRef<DatePickerCompProps> & RefAttributes<HTMLInputElement>
+> = forwardRef<HTMLInputElement, DatePickerCompProps>(
   (
     {
       opened: propOpened,
       onToggle: propOnToggle,
-      contentLeft,
       contentRight,
       size,
       ...props
@@ -40,9 +47,14 @@ export const DatePicker = forwardRef<HTMLInputElement, DatePickerCompProps>(
         ref={ref}
         opened={opened}
         onToggle={handleToggle}
-        contentRight={
-          contentRight ?? <DefaultRightIcon datePickerSize={size} />
-        }
+        contentRight={getContentRight({
+          disabled: props.disabled,
+          readOnly: props.readOnly,
+          size,
+          contentRight: contentRight ?? (
+            <DefaultRightIcon datePickerSize={size} />
+          ),
+        })}
         size={size}
         {...props}
       />

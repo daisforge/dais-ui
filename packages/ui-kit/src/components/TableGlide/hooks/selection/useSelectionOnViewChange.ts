@@ -6,13 +6,13 @@ import type {
   SelectionSnapshot,
   SelectionView,
 } from '../../types';
+import { EMPTY_SELECTION, sameSelection } from './gridSelection';
 import {
+  displayHeight,
+  queryChanged,
   resolveSelectionForView,
   sameRowAt,
-  queryChanged,
-  displayHeight,
 } from './resolveSelectionForView';
-import { EMPTY_SELECTION, sameSelection } from './gridSelection';
 
 /**
  * Возвращает рамку для новых данных в том же рендере, в котором они попадут в Glide.
@@ -89,15 +89,29 @@ export function useSelectionOnViewChange<R>({
       visibleColumns,
     ],
   );
-  const previousValue = previous.current?.controlled;
+  // При возврате грида могла смениться страница одновременно с закрытием
+  // оверлея. Внешний выбор из последнего скрытого запроса тогда уже устарел.
+  const hidden = view?.beforeOverlayClosed;
+  const queryChangedAfterOverlay = !!(
+    view &&
+    hidden &&
+    queryChanged(hidden.query, view)
+  );
+  const previousValue = hidden
+    ? hidden.controlled
+    : previous.current?.controlled;
   const externalOverride =
     controlled !== undefined &&
-    previousValue !== undefined &&
-    !sameSelection(controlled, previousValue);
+    ((hidden?.explicit && !queryChangedAfterOverlay) ||
+      (previousValue !== undefined
+        ? !sameSelection(controlled, previousValue)
+        : hidden !== undefined));
   const projected =
     prev && next && prev !== next && !externalOverride
       ? resolveSelectionForView(
-          prev,
+          queryChangedAfterOverlay && hidden
+            ? { ...prev, ...hidden.query }
+            : prev,
           next,
           selection,
           hasAxes,
@@ -107,7 +121,7 @@ export function useSelectionOnViewChange<R>({
       : undefined;
   let normalized = projected;
   if (prev && mode !== previous.current?.mode) {
-    const current = (projected ?? selection).current;
+    const { current } = projected ?? selection;
     if (mode === 'disabled' || (mode === 'cell' && hasAxes))
       normalized = EMPTY_SELECTION;
     else if (current && mode === 'cell') {

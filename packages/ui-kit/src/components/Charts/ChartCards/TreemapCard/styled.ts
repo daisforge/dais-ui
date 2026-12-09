@@ -1,0 +1,74 @@
+import { CardSkeletonBlock } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
+import {
+  chartBodyHeight,
+  ellipsis,
+  partButton,
+} from '@ui-kit/components/Charts/shared/CompositionCard/styled';
+import { wideCompositionPlotWidth } from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
+import { br, s } from '@ui-kit/constants';
+import { onLightTextPrimary, textPrimary } from '@ui-kit/tokens';
+import styled, { css } from 'styled-components';
+
+export const Plot = styled.div`
+  flex: 0 0 ${wideCompositionPlotWidth}px;
+  height: ${chartBodyHeight}px;
+`;
+
+export const TileButton = styled.button<{ $color: string; $muted: boolean }>`
+  ${partButton}
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  height: 100%;
+  padding: ${s.x3} ${s.x4};
+  overflow: hidden;
+  border-radius: ${br.xs};
+  font-size: 12px;
+  line-height: 18px;
+  --treemap-tile-color: ${({ $color }) => $color};
+  background-color: var(--treemap-tile-color);
+  color: ${textPrimary};
+  transition: background-color 160ms ease-out;
+
+  ${({ $muted }) =>
+    !$muted &&
+    css`
+      color: ${onLightTextPrimary};
+
+      @supports (color: color(from red xyz-d65 x y z)) {
+        background-color: color(from var(--treemap-tile-color) srgb r g b / 1);
+        /* Y в XYZ D65 — относительная яркость. Порог 0.179 даёт больший
+           контраст чёрного или белого текста с цветом категории. */
+        --treemap-ink: clamp(0, (0.17913 - y) * 10000, 1);
+        color: color(
+          from var(--treemap-tile-color) xyz-d65
+            calc(var(--treemap-ink) * 0.9505) var(--treemap-ink)
+            calc(var(--treemap-ink) * 1.089)
+        );
+      }
+    `}
+
+  span {
+    ${ellipsis}
+  }
+
+  b {
+    font-size: 14px;
+    font-weight: 600;
+  }
+`;
+
+export const SkeletonMosaic = styled(Plot)`
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  grid-template-rows: 1fr 1fr;
+  grid-template-areas: 'a b' 'a c';
+  gap: ${s.x2};
+`;
+
+export const SkeletonTile = styled(CardSkeletonBlock)<{ $area: string }>`
+  grid-area: ${({ $area }) => $area};
+  border-radius: ${br.xs};
+`;

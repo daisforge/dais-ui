@@ -1,6 +1,18 @@
 import { mergeRefs } from '@ui-kit/utils';
-import { Suspense, useCallback, useMemo, useRef, useState } from 'react';
+import {
+  Suspense,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
+import {
+  EMPTY_SELECTION,
+  sameSelection,
+} from '../TableGlide/hooks/selection/gridSelection';
+import { queryChanged } from '../TableGlide/hooks/selection/resolveSelectionForView';
 import type { SelectionSnapshot } from '../TableGlide/types';
 import {
   ColumnGroupContext,
@@ -297,6 +309,7 @@ export function TableCanvas<
     renderColKeys,
     columnsOrder,
     getDefaultColumnsOrder,
+    getResetColumnsOrder,
     setColumnsOrder,
     onColumnsReorder,
   } = useColumns({
@@ -592,11 +605,14 @@ export function TableCanvas<
     onNotification: tableConfig.notifications?.onNotification,
   });
 
+  const lastEmittedSelection = useRef(EMPTY_SELECTION);
+
   // Выделение сменили из кода (cellsSelection.state), а не мышью.
   // Копирование, вставка и протяжка заполнения узнают о нём, а onChange
   // потребителя не зовётся: это не действие пользователя.
   const syncInternalSelection = useCallback(
     (selection: Parameters<typeof cellTransferOnSelectionChange>[0]) => {
+      lastEmittedSelection.current = selection;
       cellTransferOnSelectionChange(selection);
       onSelectionChangeForFill(selection);
     },
@@ -607,15 +623,10 @@ export function TableCanvas<
   const onCellsSelectionChange = tableConfig.cellsSelection?.onChange;
   const combinedOnGridSelectionChange = useCallback(
     (selection: Parameters<typeof cellTransferOnSelectionChange>[0]) => {
-      cellTransferOnSelectionChange(selection);
-      onSelectionChangeForFill(selection);
+      syncInternalSelection(selection);
       onCellsSelectionChange?.(selection);
     },
-    [
-      cellTransferOnSelectionChange,
-      onSelectionChangeForFill,
-      onCellsSelectionChange,
-    ],
+    [syncInternalSelection, onCellsSelectionChange],
   );
 
   // ------------------------------------------------  data-grid props ------------------------------------------------
@@ -713,6 +724,76 @@ export function TableCanvas<
     null,
   );
 
+  const replacesGrid =
+    tableConfig.loadingOverlay?.active &&
+    tableConfig.loadingOverlay.mode !== 'cover';
+  const page = pagination?.value;
+  const perPage = pagination?.perPage;
+  const selectionRevision = tableConfig.cellsSelection?.dataRevision;
+  const [externalSelection, setExternalSelection] =
+    tableConfig.cellsSelection?.state ?? [];
+
+  const lastOverlaySelection = useRef<{
+    query: Parameters<typeof queryChanged>[0];
+    controlled: typeof externalSelection;
+    explicit: boolean;
+  }>();
+
+  // Заменяющий оверлей размонтирует грид. Пока он скрыт, сравниваем запросы
+  // отдельно от истории отрисованной таблицы и сообщаем о сбросе сами.
+  useLayoutEffect(() => {
+    if (!replacesGrid) {
+      lastOverlaySelection.current = undefined;
+      return;
+    }
+    const snapshot = selectionHistory.current;
+    const previous =
+      lastOverlaySelection.current ??
+      (snapshot && { query: snapshot.view, controlled: snapshot.controlled });
+    const query = {
+      criteria: selectionCriteria,
+      page,
+      perPage,
+      revision: selectionRevision,
+    };
+    const changedQuery = !!(previous && queryChanged(previous.query, query));
+    const explicit = !!(
+      externalSelection &&
+      (!previous?.controlled ||
+        !sameSelection(externalSelection, previous.controlled))
+    );
+    lastOverlaySelection.current = {
+      query,
+      controlled: externalSelection,
+      explicit: explicit || (!changedQuery && !!lastOverlaySelection.current?.explicit),
+    };
+    if (!changedQuery) return;
+
+    setPendingSelectKeys(null);
+    setSelectedColumnKeys((keys) => (keys.length ? [] : keys));
+    if (explicit) return;
+    if (
+      sameSelection(externalSelection ?? EMPTY_SELECTION, EMPTY_SELECTION) &&
+      sameSelection(lastEmittedSelection.current, EMPTY_SELECTION)
+    ) {
+      return;
+    }
+    if (externalSelection) {
+      lastOverlaySelection.current.controlled = EMPTY_SELECTION;
+    }
+    setExternalSelection?.(EMPTY_SELECTION);
+    combinedOnGridSelectionChange(EMPTY_SELECTION);
+  }, [
+    replacesGrid,
+    selectionCriteria,
+    page,
+    perPage,
+    selectionRevision,
+    externalSelection,
+    setExternalSelection,
+    combinedOnGridSelectionChange,
+  ]);
+
   // ------------------------------------------------ all activated features lists ------------------------------------------------
   const featuresObj = useFeatureArray({
     tableConfig,
@@ -752,7 +833,7 @@ export function TableCanvas<
     setPinnedCols,
     hiddenCols,
     setHiddenCols,
-    getDefaultColumnsOrder,
+    getResetColumnsOrder,
     columnsControlConfig,
     colsWithKeyTextMap,
     tableConfigKeyTextBoolean,
@@ -1157,15 +1238,15 @@ export function TableCanvas<
                               summaryCount: summaryRowsIsActive
                                 ? bottomSummaryRows?.length ?? 0
                                 : 0,
-                              page: pagination?.value,
-                              perPage: pagination?.perPage,
-                              revision:
-                                tableConfig.cellsSelection?.dataRevision,
+                              page,
+                              perPage,
+                              revision: selectionRevision,
                               rows: rowsWithExpDetails,
                               placeholderCount:
                                 rowsWithSkeletonsOrNot.length -
                                 rowsWithExpDetails.length,
                               loading: isLoadingTable,
+                              beforeOverlayClosed: lastOverlaySelection.current,
                               rowKey: selectionRowKey,
                             },
 
@@ -1289,7 +1370,7 @@ export function TableCanvas<
                                 true,
                               outlineEachRange:
                                 tableConfig.cellsSelection?.outlineEachRange ??
-                                false,
+                                true,
                               cellsSelectionMode:
                                 tableConfig.cellsSelection?.mode ??
                                 'range-cell',

@@ -5,10 +5,8 @@ import {
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-  shiftSelectionColumns,
-  useGridSelectionState,
-} from './useGridSelectionState';
+import { shiftSelectionColumns } from './gridSelection';
+import { useGridSelectionState } from './useGridSelectionState';
 
 const service = { isServiceColumn: true };
 const data = { isServiceColumn: false };

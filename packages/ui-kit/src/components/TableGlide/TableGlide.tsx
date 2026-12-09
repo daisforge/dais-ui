@@ -109,6 +109,7 @@ import { cellEdgeInset, gridLinesAroundCell } from './utils/cellEdgeInset';
 import { createBlockEditedLookup } from './utils/hasEditedCellInBlock';
 import { EMPTY_SELECTION } from './hooks/selection/gridSelection';
 import { findFirstDataColumnIndex } from './hooks/selection/rectGeometry';
+import { queryChanged } from './hooks/selection/resolveSelectionForView';
 import { findBlockOrigin } from './utils/findBlockOrigin';
 import { mergeThemeOverrides } from './utils/mergeThemeOverrides';
 import { queryGlideElements } from './utils/queryGlideElements';
@@ -221,7 +222,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   // Выделение всей таблицы кликом по шапке колонки нумерации. По умолчанию включено.
   enableSelectAll = true,
   // Рамка у каждого Ctrl-диапазона ячеек, а не только у активного.
-  outlineEachRange = false,
+  outlineEachRange = true,
   enableLowDprHairline,
   // Controlled нативное выделение (значение + сеттер).
   gridSelection: gridSelectionExternal,
@@ -585,14 +586,32 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   selectColumnsByKeysRef.current = selectColumnsByKeys;
   const onColumnSelectionAppliedRef = useRef(onColumnSelectionApplied);
   onColumnSelectionAppliedRef.current = onColumnSelectionApplied;
+  const cancelPendingColumnSelection = Boolean(
+    pendingColumnSelectionKeys &&
+    snapshot &&
+    selectionView &&
+    queryChanged(snapshot.view, selectionView),
+  );
+  const loadingSelectionView = selectionView?.loading;
   useEffect(() => {
     if (!pendingColumnSelectionKeys) return undefined;
+    // Пин восстанавливает колонки только в пределах того же запроса.
+    if (cancelPendingColumnSelection) {
+      onColumnSelectionAppliedRef.current?.();
+      return undefined;
+    }
+    if (loadingSelectionView) return undefined;
     const timer = setTimeout(() => {
       selectColumnsByKeysRef.current(pendingColumnSelectionKeys);
       onColumnSelectionAppliedRef.current?.();
     }, 0);
     return () => clearTimeout(timer);
-  }, [pendingColumnSelectionKeys, columnsOrderKey]);
+  }, [
+    pendingColumnSelectionKeys,
+    columnsOrderKey,
+    cancelPendingColumnSelection,
+    loadingSelectionView,
+  ]);
 
   const columnsForRender = useMemo(() => {
     return columnsLast.map((column, columnIndex) => {
@@ -855,7 +874,12 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   // рамку за блоком при прокрутке. Закрытие узнаём по оверлею в портале: Glide
   // об этом не сообщает.
   const editorCellRef = useRef<readonly [number, number]>();
-  const { beginGesture, setEditorCell, handlers: interactionHandlers } = useGridInteractionGuard(
+  const {
+    beginGesture,
+    isGestureCurrent,
+    setEditorCell,
+    handlers: interactionHandlers,
+  } = useGridInteractionGuard(
     { rows, columns: columnsLast, data: selectionView },
     editorCellRef,
     {
@@ -1822,7 +1846,9 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
 
       // 2) Выделение столбца (включается/сбрасывается внутри хука; работает при
       //    любом highlightActiveType — независимая ось).
-      selectColumnFromHeaderRef.current(columnIndex, event);
+      if (isGestureCurrent()) {
+        selectColumnFromHeaderRef.current(columnIndex, event);
+      }
     };
 
     return { drawHeader, onHeaderClicked };
@@ -1833,6 +1859,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     columnsHeaderCanvasRootInstanceMap,
     portalEventTargetRef,
     dataEditorRef,
+    isGestureCurrent,
   ]);
 
   const onGroupHeaderClicked = useCallback<
@@ -1844,12 +1871,13 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
         event,
         groupRoot: groupHeaderParts.rootAt(event.group, event.location[0]),
         columns: columnsForRender,
-        enableColumnSelection,
+        enableColumnSelection: enableColumnSelection && isGestureCurrent(),
         selectColumnsByKeys,
         onGroupHeaderClicked: onGroupHeaderClickedExternal,
       }),
     [
       enableColumnSelection,
+      isGestureCurrent,
       columnsForRender,
       selectColumnsByKeys,
       onGroupHeaderClickedExternal,

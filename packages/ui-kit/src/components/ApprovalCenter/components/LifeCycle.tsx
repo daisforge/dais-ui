@@ -142,6 +142,7 @@ const LifeCycle = (props: LifeCycleProps) => {
                 contentLeft={button.contentLeft}
                 view="secondary"
                 size="xs"
+                onClick={button.onClick}
               />
             ))}
           </LifeCycleButtonsWrapper>
@@ -161,6 +162,7 @@ const LifeCycle = (props: LifeCycleProps) => {
                 contentLeft={button.contentLeft}
                 view="secondary"
                 size="xs"
+                onClick={button.onClick}
               />
             ))}
           </LifeCycleButtonsWrapper>

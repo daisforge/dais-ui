@@ -36,3 +36,44 @@ export const sameSelection = (a: GridSelection, b: GridSelection): boolean => {
     })
   );
 };
+
+/**
+ * Сдвигает индексы колонок в выделении на `delta`. Возвращает исходный объект,
+ * если сдвигать нечего или после сдвига выделение ушло бы в отрицательные
+ * индексы.
+ */
+export const shiftSelectionColumns = (
+  selection: GridSelection,
+  delta: number,
+): GridSelection => {
+  const { current } = selection;
+  const hasColumns = selection.columns.length > 0;
+  if (delta === 0 || (current === undefined && !hasColumns)) {
+    return selection;
+  }
+  const minColumn = Math.min(
+    current?.cell[0] ?? Infinity,
+    current?.range.x ?? Infinity,
+    ...(current?.rangeStack.map((r) => r.x) ?? []),
+    ...(hasColumns ? [selection.columns.first() ?? Infinity] : []),
+  );
+  if (minColumn + delta < 0) {
+    return selection;
+  }
+  return {
+    ...selection,
+    columns: hasColumns ? selection.columns.offset(delta) : selection.columns,
+    current:
+      current === undefined
+        ? undefined
+        : {
+            ...current,
+            cell: [current.cell[0] + delta, current.cell[1]],
+            range: { ...current.range, x: current.range.x + delta },
+            rangeStack: current.rangeStack.map((r) => ({
+              ...r,
+              x: r.x + delta,
+            })),
+          },
+  };
+};

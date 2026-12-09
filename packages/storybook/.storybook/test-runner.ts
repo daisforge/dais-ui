@@ -8,6 +8,13 @@ import {
   captureStory,
   type ScreenshotParameters,
 } from '../test/screenshots/capture';
+import { checkFinishedAnimations } from '../test/screenshots/checkFinishedAnimations';
+import {
+  checkPersistedColumnOrder,
+  persistedOrderStorageKey,
+  persistedOrderStoryId,
+  restoredColumnOrder,
+} from '../test/screenshots/checkPersistedColumnOrder';
 import { checkSnapshot } from '../test/screenshots/compare';
 
 const mode = process.env.SCREENSHOT_MODE;
@@ -22,6 +29,8 @@ const requiredResourceErrors = (page: Page, params: ScreenshotParameters) =>
       !params.allowedResourceErrors?.some((allowed) => url.includes(allowed)),
   );
 const inspectedBrowsers = new WeakSet<Browser>();
+const reducedMotionPages = new WeakSet<Page>();
+const focusScreenStoryId = 'графики-сетка-дашборда--focus';
 const record = (id: string, data: object) => {
   fs.mkdirSync(path.join(artifacts, 'stories'), { recursive: true });
   fs.writeFileSync(
@@ -34,6 +43,21 @@ const config: TestRunnerConfig = {
   async preVisit(page, context) {
     process.env.SCREENSHOT_CURRENT_STORY = context.id;
     beginVisit(artifacts, context.id);
+    // У полного дашборда Recharts запускает несколько JS-анимаций одновременно.
+    // Снимаем его в режиме уменьшенного движения с первого кадра браузера.
+    if (context.id === focusScreenStoryId) {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      reducedMotionPages.add(page);
+    } else if (reducedMotionPages.delete(page)) {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+    }
+    if (context.id === persistedOrderStoryId) {
+      // Снимок показывает сохранённый порядок и доступный сброс.
+      await page.evaluate(
+        ({ key, order }) => localStorage.setItem(key, JSON.stringify(order)),
+        { key: persistedOrderStorageKey, order: restoredColumnOrder },
+      );
+    }
     // Сценарии copy/paste используют настоящий браузерный буфер обмена.
     await page
       .context()
@@ -55,6 +79,8 @@ const config: TestRunnerConfig = {
           path.join(artifacts, 'runtime-browser.json'),
           JSON.stringify({ version: browser.version(), ...info }, null, 2),
         );
+        // Один раз на браузер проверяем, что захват не теряет animationend.
+        await checkFinishedAnimations(browser);
         inspectedBrowsers.add(browser);
       } finally {
         await session.detach();
@@ -123,6 +149,24 @@ const config: TestRunnerConfig = {
     const dir = path.join(artifacts, context.id);
     const started = Date.now();
     try {
+      if (context.id === persistedOrderStoryId) {
+        const browser = page.context().browser();
+        if (!browser) throw new Error('Chromium недоступен');
+        // Новый контекст начинает сценарий с пустого localStorage и позволяет
+        // перезагружать страницу без потери состояния Storybook test-runner.
+        const scenario = await browser.newContext({
+          viewport: { width: 1280, height: 720 },
+        });
+        try {
+          await checkPersistedColumnOrder(await scenario.newPage(), page.url());
+        } finally {
+          await scenario.close();
+          await page.evaluate(
+            (key) => localStorage.removeItem(key),
+            persistedOrderStorageKey,
+          );
+        }
+      }
       const image = await captureStory(page, params, dir);
       const captureDurationMs = Date.now() - started;
       const failed = requiredResourceErrors(page, params);

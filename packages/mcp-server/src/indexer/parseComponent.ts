@@ -24,7 +24,7 @@ import {
   isNamespace,
   isOpenContract,
 } from './publicContract.js';
-import { getRootExportNames } from './resolveImportPath.js';
+import { getRootExportNames, resolveTypeImport } from './resolveImportPath.js';
 import { getProject, UI_KIT_SRC } from './tsProject.js';
 import { canonicalTypeText, formatPropType } from './typeDisplay.js';
 
@@ -85,6 +85,8 @@ export interface ParsedComponent {
   compoundParts?: CompoundPart[];
   openProps?: true;
   apiKind?: 'namespace';
+  /** Пропсы каждой ветви публичного объединения — сырьё для режимов карточек графиков. */
+  unionBranches?: PropRecord[][];
 }
 
 export interface ParseFailure {
@@ -213,6 +215,23 @@ const propsTypeDeclNodes: Node[] = [];
 function recordPropsDeclForExpansion(ref: PropsRef | undefined): void {
   const node = ref?.decl ?? ref?.inlineParamNode;
   if (node) propsTypeDeclNodes.push(node);
+}
+
+function recordPublicInputProps(
+  barrel: SourceFile,
+  componentName: string,
+): string | undefined {
+  const name = `${componentName}InputProps`;
+  const decl = resolveExportedDeclaration(barrel, name);
+  if (
+    !decl ||
+    !resolveTypeImport(name, decl.getSourceFile().getFilePath()).importPath
+  )
+    return undefined;
+  const symbol = decl.getSymbol();
+  if (!symbol) return undefined;
+  recordTypeSymbolIfNew(symbol);
+  return name;
 }
 
 export function expandCollectedTypeRefs(maxDepth: number): void {
@@ -429,7 +448,21 @@ function unwrapToRenderFunction(
     if (!init) return undefined;
     if (isInlineRenderFunction(init)) return init;
     if (Node.isCallExpression(init)) {
-      return init.getArguments().find(isInlineRenderFunction);
+      const inline = init.getArguments().find(isInlineRenderFunction);
+      if (inline) return inline;
+      // `Object.assign(ComponentRoot, { Sub })` — сам компонент лежит в первом
+      // аргументе отдельной переменной; дефолты читаются из её render-функции.
+      const [target] = init.getArguments();
+      if (
+        init.getExpression().getText() === 'Object.assign' &&
+        target &&
+        Node.isIdentifier(target)
+      ) {
+        const targetDecl = resolveIdentifierDeclaration(target);
+        if (targetDecl && targetDecl !== node) {
+          return unwrapToRenderFunction(targetDecl);
+        }
+      }
     }
   }
   return undefined;
@@ -543,9 +576,13 @@ function extractPropsFromType(
   {
     truncate = true,
     onlyNames,
+    onUnion,
+    requiredBranchDeclarations,
   }: {
     truncate?: boolean;
     onlyNames?: ReadonlySet<string>;
+    onUnion?: (variants: PropRecord[][]) => void;
+    requiredBranchDeclarations?: ReadonlySet<Node>;
   } = {},
 ): PropRecord[] {
   // Сначала объединяем полные типы ветвей; обрезаем только итог для ответа.
@@ -554,12 +591,28 @@ function extractPropsFromType(
   const entries: { record: PropRecord; ownFile: boolean }[] = [];
 
   if (type.isUnion()) {
-    const variants = type.getUnionTypes().map((variant) =>
+    const branches = type.getUnionTypes();
+    // Optional в соседней ветви может совпасть с DOM-атрибутом по имени
+    // и типу. Сохраняем поле, если то же объявление обязательно в другой ветви.
+    const requiredDeclarations = onUnion
+      ? new Set(
+          branches
+            .flatMap((branch) => branch.getProperties())
+            .filter((prop) => !(prop.getFlags() & SymbolFlags.Optional))
+            .flatMap((prop) => prop.getDeclarations())
+            .filter(
+              (declaration) => !declaration.getSourceFile().isInNodeModules(),
+            ),
+        )
+      : requiredBranchDeclarations;
+    const variants = branches.map((variant) =>
       extractPropsFromType(variant, atLocationNode, defaultsMap, {
         truncate: false,
         onlyNames,
+        requiredBranchDeclarations: requiredDeclarations,
       }),
     );
+    onUnion?.(variants);
     const names = [
       ...new Set(variants.flatMap((props) => props.map((prop) => prop.name))),
     ];
@@ -595,7 +648,15 @@ function extractPropsFromType(
     const optional = Boolean(symbol.getFlags() & SymbolFlags.Optional);
     // Для обычного каталога убираем общий DOM API. При выборке по именам
     // проверяем запрошенные поля напрямую по публичному контракту.
-    if (!onlyNames && isNoiseProp(name, fullTypeText, !optional)) continue;
+    if (
+      !onlyNames &&
+      isNoiseProp(symbol, fullTypeText, !optional) &&
+      !symbol
+        .getDeclarations()
+        .some((declaration) => requiredBranchDeclarations?.has(declaration))
+    ) {
+      continue;
+    }
 
     if (propType) collectNamedTypeRefs(propType, new Set());
 
@@ -882,13 +943,18 @@ function tryExtractViaComponentProps(
  * возвращает undefined, а часть остаётся без пропсов. Идём от самого
  * идентификатора: снимаем алиас импорта и берём его объявление.
  */
-function resolveIdentifierDeclaration(
-  identifier: Node,
+function resolveSymbolDeclaration(
+  symbol: TsSymbol | undefined,
 ): ExportedDeclarations | undefined {
-  const symbol = identifier.getSymbol();
   if (!symbol) return undefined;
   const target = symbol.getAliasedSymbol() ?? symbol;
   return target.getDeclarations()[0] as ExportedDeclarations | undefined;
+}
+
+function resolveIdentifierDeclaration(
+  identifier: Node,
+): ExportedDeclarations | undefined {
+  return resolveSymbolDeclaration(identifier.getSymbol());
 }
 
 /**
@@ -947,11 +1013,12 @@ function findCompoundAssignments(
     for (const prop of parts.getProperties()) {
       // `{ Header }` — сокращённая запись: имя части и локальное имя совпадают.
       if (Node.isShorthandPropertyAssignment(prop)) {
-        const nameNode = prop.getNameNode();
+        // Символ имени в `{ Header }` — это свойство объекта; объявление
+        // переменной `Header` даёт только символ значения.
         assignments.push({
           subName: prop.getName(),
           localName: prop.getName(),
-          localDecl: resolveIdentifierDeclaration(nameNode),
+          localDecl: resolveSymbolDeclaration(prop.getValueSymbol()),
         });
         continue;
       }
@@ -1114,6 +1181,7 @@ export function parseComponent({
   const propsRef =
     findPropsDeclaration(barrelSourceFile, name) ??
     findPropsDeclFromSignature(mainDecl, name);
+  const inputPropsName = recordPublicInputProps(barrelSourceFile, name);
   recordPropsDeclForExpansion(propsRef);
   let propsResolved: ResolvedPropsType = propsRef
     ? resolvePropsType(propsRef, defaultsMap)
@@ -1141,10 +1209,15 @@ export function parseComponent({
   const refine = (
     type: Type | undefined,
     original: PropRecord[],
-  ): PropRecord[] => {
-    if (!type) return original;
+  ): { props: PropRecord[]; unionBranches?: PropRecord[][] } => {
+    if (!type) return { props: original };
     if (type.isNever()) throw new Error(`Не удалось извлечь контракт ${name}`);
-    const actual = extractPropsFromType(type, mainDecl, defaultsMap);
+    let unionBranches: PropRecord[][] | undefined;
+    const actual = extractPropsFromType(type, mainDecl, defaultsMap, {
+      onUnion: (variants) => {
+        unionBranches = variants;
+      },
+    });
     const previous = new Map(original.map((prop) => [prop.name, prop]));
     const refined = actual.map((prop) => {
       const own = previous.get(prop.name);
@@ -1158,11 +1231,14 @@ export function parseComponent({
     // Открытая сигнатура не отменяет проверяемые явно объявленные поля.
     // Поля, стёртые публичным типом, сохраняются с предупреждением.
     const names = new Set(refined.map((prop) => prop.name));
-    return isOpenContract(type)
+    const props = isOpenContract(type)
       ? [...refined, ...original.filter((prop) => !names.has(prop.name))]
       : refined;
+    return { props, unionBranches };
   };
-  propsResolved.props = namespace ? [] : refine(contract, propsResolved.props);
+  const actual = namespace
+    ? { props: [] }
+    : refine(contract, propsResolved.props);
   const compoundParts = namespace
     ? mainDecl
         .getType()
@@ -1173,7 +1249,7 @@ export function parseComponent({
             ? [
                 {
                   name: symbol.getName(),
-                  props: refine(type, []),
+                  props: refine(type, []).props,
                   openProps: isOpenContract(type) ? (true as const) : undefined,
                 },
               ]
@@ -1193,7 +1269,7 @@ export function parseComponent({
             partContract && isOpenContract(partContract)
               ? (true as const)
               : undefined,
-          props: refine(partContract, part.props),
+          props: refine(partContract, part.props).props,
         };
       });
 
@@ -1210,8 +1286,8 @@ export function parseComponent({
     atomicSubpath,
     declaredInUiKit,
     declarationFile: mainSourceFile.getFilePath(),
-    props: propsResolved.props,
-    propsTypeName: propsResolved.typeName,
+    ...actual,
+    propsTypeName: inputPropsName ?? propsResolved.typeName,
     rawType: propsResolved.rawType,
     isGeneric: propsResolved.isGeneric,
     compoundParts: compoundParts.length > 0 ? compoundParts : undefined,

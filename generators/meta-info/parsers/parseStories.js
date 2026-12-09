@@ -15,7 +15,8 @@
  *   1. Ищет все export const ... : Story = { ... } в файле
  *   2. Для каждой стори определяет «паттерн» — как именно написан пример
  *   3. По паттерну извлекает код (render-функцию, args, preCode)
- *   4. Резолвит ссылки: getFuncAsString → реальный код из functions.string.json
+ *   4. Резолвит ссылки: getFuncAsString → реальный код из functions.string.json,
+ *      getTypeAsString → текст типа из types.string.json
  *
  * Приоритет извлечения кода:
  *   1. storySourceDoc({ code: varName }) — автор явно указал переменную с кодом
@@ -24,6 +25,7 @@
  * Зависимости:
  *   - extractRender.js — низкоуровневые функции для парсинга текста
  *   - functions.string.json — тексты функций (генерируется generate-storybook-func-as-string-json.js)
+ *   - types.string.json — тексты типов (генерируется generate-storybook-types-as-string-json.js)
  */
 
 import { readFileSync } from 'fs';
@@ -67,7 +69,12 @@ export function parseStories(filePath, typesMap, funcsMap) {
 
   for (const { exportName, displayName, objectText } of storyExports) {
     // --- Приоритет 1: явно указанный код через storySourceDoc({ code: varName }) ---
-    let code = extractCodeFromStorySourceDoc(content, objectText, funcsMap);
+    let code = extractCodeFromStorySourceDoc(
+      content,
+      objectText,
+      funcsMap,
+      typesMap,
+    );
 
     // --- Определяем паттерн стори ---
     const pattern = detectStoryPattern(objectText);
@@ -80,7 +87,12 @@ export function parseStories(filePath, typesMap, funcsMap) {
           break;
 
         case 'inline-render':
-          code = extractInlineRenderCode(content, objectText, funcsMap);
+          code = extractInlineRenderCode(
+            content,
+            objectText,
+            funcsMap,
+            typesMap,
+          );
           break;
 
         case 'named-function':
@@ -88,7 +100,12 @@ export function parseStories(filePath, typesMap, funcsMap) {
           break;
 
         case 'render-method':
-          code = extractRenderMethodCode(content, objectText, funcsMap);
+          code = extractRenderMethodCode(
+            content,
+            objectText,
+            funcsMap,
+            typesMap,
+          );
           break;
 
         default:
@@ -154,7 +171,7 @@ function extractArgsCode(objectText) {
 //      → показываем render как есть
 //
 // Во всех случаях если есть preCode (импорты, хелперы) — добавляем перед render.
-function extractInlineRenderCode(fileContent, objectText, funcsMap) {
+function extractInlineRenderCode(fileContent, objectText, funcsMap, typesMap) {
   const renderBody = extractRenderBody(objectText);
   let preCode = extractPreCode(fileContent, objectText);
 
@@ -162,13 +179,13 @@ function extractInlineRenderCode(fileContent, objectText, funcsMap) {
 
   // Резолвим интерполяции в preCode (например ${getFuncAsString(...)})
   if (preCode) {
-    preCode = resolveInterpolations(preCode, fileContent, funcsMap);
+    preCode = resolveInterpolations(preCode, fileContent, funcsMap, typesMap);
   }
 
   // Подслучай 1: render просто вызывает локальную функцию
   // (args) => <StoryRender {...args} /> → ищем function StoryRender или const StoryRender
   const localFuncMatch = renderBody.match(
-    /^\(args\)\s*=>\s*<(\w+)\s+\{\.\.\.args\}\s*\/>/
+    /^\(args\)\s*=>\s*<(\w+)\s+\{\.\.\.args\}\s*\/>/,
   );
   if (localFuncMatch) {
     const funcName = localFuncMatch[1];
@@ -208,17 +225,22 @@ function extractInlineRenderCode(fileContent, objectText, funcsMap) {
 // --- storySourceDoc({ code: varName }) ---
 // Автор явно указал переменную с готовым кодом примера.
 // Находим переменную в файле и резолвим её содержимое.
-function extractCodeFromStorySourceDoc(fileContent, objectText, funcsMap) {
+function extractCodeFromStorySourceDoc(
+  fileContent,
+  objectText,
+  funcsMap,
+  typesMap,
+) {
   const codeVarName = extractStorySourceDocCodeVar(objectText);
   if (!codeVarName) return null;
 
-  return resolveCodeVariable(fileContent, codeVarName, funcsMap);
+  return resolveCodeVariable(fileContent, codeVarName, funcsMap, typesMap);
 }
 
 // --- render-method ---
 // render() { ... } — метод объекта (без двоеточия после render)
 // Извлекаем тело метода + preCode если есть
-function extractRenderMethodCode(fileContent, objectText, funcsMap) {
+function extractRenderMethodCode(fileContent, objectText, funcsMap, typesMap) {
   const body = extractRenderMethodBody(objectText);
   const preCode = extractPreCode(fileContent, objectText);
 
@@ -226,7 +248,7 @@ function extractRenderMethodCode(fileContent, objectText, funcsMap) {
 
   const parts = [];
   if (preCode) {
-    parts.push(resolveInterpolations(preCode, fileContent, funcsMap));
+    parts.push(resolveInterpolations(preCode, fileContent, funcsMap, typesMap));
   }
   parts.push(`render() ${body}`);
   return parts.join('\n\n');
@@ -245,7 +267,7 @@ function extractNamedFunctionCode(fileContent, objectText, funcsMap) {
   // 1. Ищем шаблонную строку с getFuncAsString для этой функции
   const codeVarPattern = new RegExp(
     `(?:const|let|var)\\s+(\\w+)\\s*=\\s*\`([\\s\\S]*?getFuncAsString\\([\\s\\S]*?['"]${funcName}['"][\\s\\S]*?\\))[\\s\\S]*?\``,
-    'm'
+    'm',
   );
   const codeVarMatch = fileContent.match(codeVarPattern);
 
@@ -254,7 +276,7 @@ function extractNamedFunctionCode(fileContent, objectText, funcsMap) {
     return resolveTemplateWithGetFuncAsString(
       templateContent,
       fileContent,
-      funcsMap
+      funcsMap,
     );
   }
 
@@ -285,35 +307,71 @@ function extractNamedFunctionCode(fileContent, objectText, funcsMap) {
 //  РЕЗОЛВИНГ ПЕРЕМЕННЫХ И ИНТЕРПОЛЯЦИЙ
 // =====================================================================
 
+// Аргументы getFuncAsString/getTypeAsString: два строковых литерала и у
+// getTypeAsString — необязательный spaces. Prettier переносит длинный вызов
+// на несколько строк и ставит запятую после последнего аргумента.
+const AS_STRING_ARGS = String.raw`\(\s*['"]([^'"]+)['"]\s*,\s*['"]([^'"]+)['"]\s*(?:,\s*(true|false)\s*)?,?\s*\)`;
+const AS_STRING_CALL = String.raw`(getFuncAsString|getTypeAsString)${AS_STRING_ARGS}`;
+const INTERPOLATION_REGEX = new RegExp(
+  String.raw`\$\{\s*(?:${AS_STRING_CALL}|(\w+))\s*\}`,
+  'g',
+);
+
+// Защита от циклов вида const a = `${b}`; const b = `${a}`
+const MAX_VARIABLE_DEPTH = 5;
+
+// Повторяет getFuncAsString/getTypeAsString из packages/storybook/src/utils,
+// но вместо пустой строки возвращает пометку [meta-info].
+function resolveAsStringCall(helper, fp, name, spaces, funcsMap, typesMap) {
+  const key = `${fp}$$$${name}`;
+  if (helper === 'getTypeAsString') {
+    const type = typesMap[key];
+    if (!type) return `// [meta-info] Тип ${name} не найден (ключ: ${key})`;
+    return spaces === 'true' ? `\n${type}\n` : type;
+  }
+  return funcsMap[key] || `// [meta-info] ${name} не найдена (ключ: ${key})`;
+}
+
 // Резолвит переменную, указанную в storySourceDoc({ code: varName }).
 // Ищет определение переменной в файле и подставляет реальный код.
 //
 // Два варианта определения:
 //   const varName = `import...\n${getFuncAsString(...)}` — шаблонная строка
 //   const varName = getFuncAsString('path', 'name')     — прямой вызов
-function resolveCodeVariable(fileContent, varName, funcsMap) {
+//                                                         (или getTypeAsString)
+function resolveCodeVariable(
+  fileContent,
+  varName,
+  funcsMap,
+  typesMap,
+  depth = 0,
+) {
   // Вариант 1: шаблонная строка с интерполяциями
   const varDefRegex = new RegExp(
     `(?:const|let|var)\\s+${varName}\\s*=\\s*\`([\\s\\S]*?)\``,
-    'm'
+    'm',
   );
   const varDef = fileContent.match(varDefRegex);
 
   if (varDef) {
     const templateContent = varDef[1];
-    return resolveInterpolations(templateContent, fileContent, funcsMap);
+    return resolveInterpolations(
+      templateContent,
+      fileContent,
+      funcsMap,
+      typesMap,
+      depth,
+    );
   }
 
-  // Вариант 2: прямой вызов getFuncAsString('filePath', 'funcName')
-  const gfsRegex = new RegExp(
-    `(?:const|let|var)\\s+${varName}\\s*=\\s*getFuncAsString\\(\\s*['"]([^'"]+)['"]\\s*,\\s*['"]([^'"]+)['"]\\s*\\)`
+  // Вариант 2: прямой вызов getFuncAsString/getTypeAsString('filePath', 'name')
+  const callRegex = new RegExp(
+    `(?:const|let|var)\\s+${varName}\\s*=\\s*${AS_STRING_CALL}`,
   );
-  const gfsMatch = fileContent.match(gfsRegex);
-  if (gfsMatch) {
-    const key = `${gfsMatch[1]}$$$${gfsMatch[2]}`;
-    return (
-      funcsMap[key] || `// [meta-info] ${gfsMatch[2]} не найдена (ключ: ${key})`
-    );
+  const callMatch = fileContent.match(callRegex);
+  if (callMatch) {
+    const [, helper, fp, name, spaces] = callMatch;
+    return resolveAsStringCall(helper, fp, name, spaces, funcsMap, typesMap);
   }
 
   return null;
@@ -326,7 +384,7 @@ function resolveCodeVariable(fileContent, varName, funcsMap) {
 function resolveTemplateWithGetFuncAsString(
   templateContent,
   fileContent,
-  funcsMap
+  funcsMap,
 ) {
   // Всё до ${getFuncAsString(...)} — обычно импорты
   const parts = templateContent.split(/\$\{getFuncAsString\(/);
@@ -334,7 +392,7 @@ function resolveTemplateWithGetFuncAsString(
 
   // Достаём аргументы getFuncAsString('filePath', 'funcName')
   const getFuncMatch = templateContent.match(
-    /getFuncAsString\(\s*['"]([^'"]+)['"]\s*,\s*['"]([^'"]+)['"]\s*\)/
+    new RegExp(`getFuncAsString${AS_STRING_ARGS}`),
   );
 
   if (!getFuncMatch) return imports || null;
@@ -359,39 +417,49 @@ function findFuncKey(funcsMap, funcName) {
 /**
  * Подставляет реальные значения вместо интерполяций в шаблонных строках.
  *
- * Обрабатывает два типа:
+ * Обрабатывает:
  *   ${getFuncAsString('path', 'name')} → код функции из funcsMap
- *   ${varName}                         → содержимое const varName = `...` из файла
+ *   ${getTypeAsString('path', 'name')} → текст типа из typesMap
+ *   ${varName} → значение const varName = `...` или
+ *                const varName = getFuncAsString(...) из файла
  *
- * Второй тип нужен для случаев вроде PageLayout, где preCode-переменная
- * используется в нескольких стори: const preCode = `import...`
- * а потом const code = `${preCode}\n${getFuncAsString(...)}`
+ * Переменные резолвятся рекурсивно: в PageLayout const preCode = `import...`
+ * используется в нескольких стори, а потом
+ * const code = `${preCode}\n${getFuncAsString(...)}`. Подставленный код
+ * функций и типов повторно не разбирается: его ${...} — часть примера.
  */
-function resolveInterpolations(template, fileContent, funcsMap) {
+function resolveInterpolations(
+  template,
+  fileContent,
+  funcsMap,
+  typesMap,
+  depth = 0,
+) {
   return template
     .replace(
-      // Сначала резолвим getFuncAsString — это самый конкретный паттерн
-      /\$\{getFuncAsString\(\s*['"]([^'"]+)['"]\s*,\s*['"]([^'"]+)['"]\s*\)\}/g,
-      (match, fp, fn) => {
-        const key = `${fp}$$$${fn}`;
-        return (
-          funcsMap[key] || `// [meta-info] ${fn} не найдена (ключ: ${key})`
+      INTERPOLATION_REGEX,
+      (match, helper, fp, name, spaces, varName) => {
+        if (helper) {
+          return resolveAsStringCall(
+            helper,
+            fp,
+            name,
+            spaces,
+            funcsMap,
+            typesMap,
+          );
+        }
+        if (depth >= MAX_VARIABLE_DEPTH) return match;
+        const resolved = resolveCodeVariable(
+          fileContent,
+          varName,
+          funcsMap,
+          typesMap,
+          depth + 1,
         );
-      }
-    )
-    .replace(
-      // Потом резолвим простые переменные ${varName}
-      /\$\{(\w+)\}/g,
-      (match, varName) => {
-        const varRegex = new RegExp(
-          `(?:const|let|var)\\s+${varName}\\s*=\\s*\`([\\s\\S]*?)\``,
-          'm'
-        );
-        const varDef = fileContent.match(varRegex);
-        if (varDef) return varDef[1].trim();
-        // Если не нашли — оставляем как есть (может быть код типа `${i + 1}`)
-        return match;
-      }
+        // Не нашли — оставляем как есть (может быть код вроде `${i + 1}`)
+        return resolved ?? match;
+      },
     )
     .trim();
 }

@@ -1,11 +1,15 @@
-import { resolveSelectionForView } from './resolveSelectionForView';
+import type { GridSelection } from '@daisforge/glide-data-grid';
 import { act, renderHook } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import type { GridSelection } from '@daisforge/glide-data-grid';
 
-import type { CellsSelectionMode } from '../../types';
+import type {
+  CellsSelectionMode,
+  SelectionSnapshot,
+  SelectionView,
+} from '../../types';
 import { EMPTY_SELECTION } from './gridSelection';
+import { resolveSelectionForView } from './resolveSelectionForView';
 import { useGridSelectionState } from './useGridSelectionState';
 import { useSelectionOnViewChange } from './useSelectionOnViewChange';
 
@@ -75,6 +79,49 @@ describe('выделение после изменения таблицы', () =
       expect(sync).not.toHaveBeenCalledWith(EMPTY_SELECTION, false);
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit).toHaveBeenLastCalledWith(EMPTY_SELECTION);
+    },
+  );
+
+  it.each([2, 3])(
+    'после оверлея учитывает, для какой страницы задан внешний выбор, страница %s',
+    (page) => {
+      const apply = vi.fn();
+      const history = {
+        current: {
+          view,
+          controlled: initial,
+        } as SelectionSnapshot<(typeof rows)[number]>,
+      };
+      const next: SelectionView<(typeof rows)[number]> = {
+        ...view,
+        page,
+        beforeOverlayClosed: {
+          query: { ...view, page: 2 },
+          controlled: initial,
+          explicit: true,
+        },
+      };
+      const { result } = renderHook(() =>
+        useSelectionOnViewChange({
+          view: next,
+          history,
+          columns,
+          selection: initial,
+          controlled: initial,
+          hasAxes: false,
+          getBlock: singleCell,
+          apply,
+        }),
+      );
+
+      if (page === 2) {
+        expect(result.current).toBeUndefined();
+        expect(apply).not.toHaveBeenCalled();
+      } else {
+        expect(result.current).toBe(EMPTY_SELECTION);
+        expect(apply).toHaveBeenCalledTimes(1);
+        expect(apply.mock.calls[0]?.[0]).toBe(EMPTY_SELECTION);
+      }
     },
   );
 
@@ -157,6 +204,29 @@ describe('выделение после изменения таблицы', () =
         false,
       ),
     ).toBeUndefined();
+  });
+
+  it('сохраняет колонку данных при дозагрузке и появлении колонки нумерации', () => {
+    const full = {
+      ...initial,
+      current: {
+        cell: [0, 0] as const,
+        range: { x: 0, y: 0, width: 1, height: view.rows.length },
+        rangeStack: [],
+      },
+    };
+    const appended = {
+      ...view,
+      rows: [...view.rows, { id: 50, value: 'новая строка' }],
+      columns: [{ id: 'marker', isServiceColumn: true }, ...view.columns],
+    };
+    expect(
+      resolveSelectionForView(view, appended, full, false, [], true)?.current,
+    ).toEqual({
+      cell: [1, 0],
+      range: { x: 1, y: 0, width: 1, height: appended.rows.length },
+      rangeStack: [],
+    });
   });
 
   it('выделение всей колонки включает итоговые строки после обновления записей', () => {

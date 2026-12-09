@@ -24,6 +24,13 @@ function sameRecord<R>(before: GridView<R>, after: GridView<R>, index: number) {
   const row = after.rows[index];
   if (old === undefined || row === undefined) return false;
   if (old === row) return true;
+  // Индексы после строк данных могут принадлежать заглушкам дозагрузки.
+  if (
+    (before.data && index >= before.data.rows.length) ||
+    (after.data && index >= after.data.rows.length)
+  ) {
+    return false;
+  }
   const key = before.data?.rowKey?.(old);
   return key != null && key === after.data?.rowKey?.(row);
 }
@@ -95,11 +102,14 @@ export function useGridInteractionGuard<R>(
       before.data?.loading !== view.data?.loading ||
       !isEqual(before.data?.criteria, view.data?.criteria);
     const cell = editor.current;
-    const editorMoved =
+    if (
       cell &&
-      (before.columns[cell[0]]?.id !== view.columns[cell[0]]?.id ||
-        !sameRecord(before, view, cell[1]));
-    if (cell && (changedData || editorMoved)) staleEditor.current = true;
+      (changedData ||
+        before.columns[cell[0]]?.id !== view.columns[cell[0]]?.id ||
+        !sameRecord(before, view, cell[1]))
+    ) {
+      staleEditor.current = true;
+    }
     if (!gesture.current) return;
     const changedGeometry =
       changedData ||
@@ -125,6 +135,8 @@ export function useGridInteractionGuard<R>(
     },
     [editor],
   );
+
+  const isGestureCurrent = useCallback(() => !staleGesture.current, []);
 
   const changeSelection = useCallback<
     NonNullable<GridHandlers['onGridSelectionChange']>
@@ -168,6 +180,7 @@ export function useGridInteractionGuard<R>(
 
   return {
     beginGesture,
+    isGestureCurrent,
     setEditorCell,
     handlers: {
       onGridSelectionChange: changeSelection,
