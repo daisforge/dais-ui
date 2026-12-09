@@ -109,7 +109,6 @@ export const Custom: Story = {
           type: 'code',
           code: newYearCode
             .replace('@ui-kit/components/PageAlert', '@daisforge/ui')
-            .replace('@ui-kit/constants', '@daisforge/ui/constants')
             .replace('@ui-kit/utils', '@daisforge/ui/utils'),
         },
         'lastLevel',
