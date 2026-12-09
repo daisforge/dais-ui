@@ -33,6 +33,7 @@
  *            верхнего уровня (без '/') сайдбар показывает в начале дерева.
  *
  * Повторный запуск заменяет ранее добавленные страницы, а не дублирует их.
+ * Пустой список — страниц нет: ранее добавленные убираются.
  *
  * Запуск: node add-pages.mjs <static> <pages.json>
  *
@@ -55,7 +56,7 @@ export class AddPagesError extends Error {
   }
 }
 
-/** Как sanitize из @storybook/csf: кириллица сохраняется. */
+/** Как sanitize из storybook/internal/csf: кириллица сохраняется. */
 const sanitize = (value) =>
   value
     .toLowerCase()
@@ -64,7 +65,7 @@ const sanitize = (value) =>
     .replace(/^-+/, '')
     .replace(/-+$/, '');
 
-/** Как toId из @storybook/csf: 'Changelog', 'Docs' → 'changelog--docs'. */
+/** Как toId из storybook/internal/csf: 'Changelog', 'Docs' → 'changelog--docs'. */
 export const entryId = (title, name) => {
   const kind = sanitize(title);
   const story = sanitize(name);
@@ -78,10 +79,8 @@ export const entryId = (title, name) => {
 
 function normalizePages(config) {
   const pages = Array.isArray(config) ? config : config?.pages;
-  if (!Array.isArray(pages) || pages.length === 0) {
-    throw new AddPagesError(
-      'Список страниц пуст: ожидается массив или { "pages": [...] }',
-    );
+  if (!Array.isArray(pages)) {
+    throw new AddPagesError('Ожидается массив страниц или { "pages": [...] }');
   }
   const seen = new Set();
   return pages.map((page, i) => {
@@ -204,6 +203,14 @@ function main([staticDir, pagesFile]) {
   }
   const config = JSON.parse(fs.readFileSync(pagesFile, 'utf8'));
   const ids = addPages(path.resolve(staticDir), config);
+  if (ids.length === 0) {
+    console.log(
+      `✔ Список страниц пуст — в ${path.resolve(
+        staticDir,
+      )}/index.json внутренних страниц нет`,
+    );
+    return;
+  }
   console.log(`✔ Добавлены страницы в ${path.resolve(staticDir)}/index.json:`);
   for (const id of ids) console.log(`   ${id}`);
 }
