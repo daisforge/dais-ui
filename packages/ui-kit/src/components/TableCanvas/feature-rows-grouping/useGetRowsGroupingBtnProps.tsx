@@ -5,7 +5,7 @@ import type {
 } from '@ui-kit/components/Dropdown';
 import { IconClose, IconCubeOutline } from '@ui-kit/icons';
 import { textSecondary } from '@ui-kit/tokens';
-import React, { useCallback, useId, useMemo, useState } from 'react';
+import React, { useCallback, useId, useMemo, useRef, useState } from 'react';
 import styled from 'styled-components';
 
 import { AnimatedCounter } from '../components/AnimatedCounter';
@@ -95,19 +95,17 @@ export const useGetRowsGroupingBtnProps = <
   const rowsGroupingDomMetadata = tableConfig?.rowsGrouping?.domMetadata;
   const resetId = useId();
   const [draft, setDraft] = useState<string[]>();
-  const discard = useCallback(() => setDraft(undefined), []);
+  const session = useRef(0);
+  const discard = useCallback(() => {
+    session.current += 1;
+    setDraft(undefined);
+  }, []);
   return useMemo(() => {
     if (!isActivatedRowsGrouping || !groupedCols) {
       return { rowsGroupingButtonProps: {} };
     }
     const confirm = applyMode === 'confirm';
     const selection = confirm ? draft ?? groupedCols : groupedCols;
-    const changeSelection = confirm
-      ? (update: React.SetStateAction<string[]>) =>
-          setDraft((prev) =>
-            typeof update === 'function' ? update(prev ?? groupedCols) : update,
-          )
-      : setGroupedCols;
     const { checkboxSize, iconSize } = getTableDropdownConfig(rowSize);
     const columns = {
       visible: [] as string[],
@@ -176,6 +174,18 @@ export const useGetRowsGroupingBtnProps = <
 
     const onItemSelect = (selectedItem: DropdownItemOption) => {
       const item = selectedItem.value === resetId ? resetItem : selectedItem;
+      // Setter может остаться у приложения после асинхронного onItemSelect.
+      const currentSession = session.current;
+      const changeSelection = confirm
+        ? (update: React.SetStateAction<string[]>) => {
+            if (session.current !== currentSession) return;
+            setDraft((prev) =>
+              typeof update === 'function'
+                ? update(prev ?? groupedCols)
+                : update,
+            );
+          }
+        : setGroupedCols;
       if (changeSelection) {
         if (onItemSelectExternal) {
           onItemSelectExternal({

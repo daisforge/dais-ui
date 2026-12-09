@@ -494,7 +494,7 @@ import { TableCanvas, Button } from '@daisforge/ui';`,
     previewSource: 'shown',
   }),
   name: 'Слоты фильтра',
-  args: { before: 'Нет', footer: false },
+  args: { before: 'Поиск и выбор', footer: true },
   argTypes: {
     before: {
       name: 'Верхний блок',
@@ -504,7 +504,7 @@ import { TableCanvas, Button } from '@daisforge/ui';`,
     footer: { name: 'Кнопка снизу', control: 'boolean' },
   },
   render: ({ before, footer }) => {
-    const state = useState<{ city?: string[] }>({});
+    const state = useState<{ city: string[] }>({ city: [] });
     const rows = [
       'Москва',
       'Самара',
@@ -542,6 +542,7 @@ import { TableCanvas, Button } from '@daisforge/ui';`,
                 options: rows.map(({ city }) => ({ text: city, value: city })),
               },
               listControls: 'slots',
+              listMaxHeight: '240px',
               beforeList:
                 before === 'Нет'
                   ? undefined

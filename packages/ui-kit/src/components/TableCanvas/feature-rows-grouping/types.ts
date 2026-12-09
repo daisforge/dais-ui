@@ -101,7 +101,7 @@ export type RowsGrouping<
     /**
      * 'instant' передаёт выбор сразу. В режиме 'confirm' выбор и сброс меняют черновик.
      * «Применить» передаёт все выбранные ключи за один вызов, «Отменить» и Escape отбрасывают правки.
-     * Переданный в onItemSelect setter в этом режиме также меняет черновик.
+     * Переданный в onItemSelect setter действует до закрытия текущего меню.
      * @default 'instant'
      */
     applyMode?: 'instant' | 'confirm';

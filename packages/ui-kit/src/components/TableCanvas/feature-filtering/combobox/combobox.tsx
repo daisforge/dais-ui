@@ -62,11 +62,12 @@ export const ComboboxX = ({
    */
   beforeList?: ReactNode | ((controls: TableFilterListControls) => ReactNode);
   /**
-   * 'default' добавляет встроенные элементы автоматически. 'slots' передаёт их в beforeList.
+   * 'default' закрепляет поиск над общим списком. В 'slots' переданные блоки закреплены,
+   * готовые поиск и массовый выбор доступны в beforeList.
    * @default 'default'
    */
   listControls?: 'default' | 'slots';
-  /** Нижний блок под прокручиваемыми вариантами, например кнопки действий. */
+  /** Нижний блок после вариантов. В режиме slots остаётся на месте при прокрутке. */
   afterList?: ReactNode;
   /** Высота вариантов вместе со слотами. Автоматический поиск располагается над этой областью. @default '360px' */
   listMaxHeight?: string;
@@ -120,7 +121,7 @@ export const ComboboxX = ({
   useLayoutEffect(() => {
     const before = beforeRef.current;
     const after = afterRef.current;
-    if (!before || !after) return undefined;
+    if (automatic || !before || !after) return undefined;
     // Размер произвольного JSX меняется при переносе текста, поиске и загрузке содержимого.
     const measure = () =>
       setSlotsHeight(before.offsetHeight + after.offsetHeight);
@@ -130,13 +131,14 @@ export const ComboboxX = ({
     observer.observe(before);
     observer.observe(after);
     return () => observer.disconnect();
-  }, []);
+  }, [automatic]);
 
   return (
     <Box $css={{ width: width ?? 'unset' }}>
       {automatic && search}
       <ListWithSlots
         $maxHeight={listMaxHeight}
+        $pinned={!automatic}
         $slotsHeight={slotsHeight}
         $size={size}
       >

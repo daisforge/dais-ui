@@ -52,6 +52,13 @@ export const checkIsFilterActive = <
     typeof columnFilter === 'object' && columnFilter.typeOfValue === 'multiple';
 
   if (isMultipleFilter) {
+    // Пользовательский предикат получает исходное значение и может по-разному фильтровать undefined и [].
+    if (
+      typeof columnFilter.filteringType === 'function' &&
+      (currentV == null || clearedV == null)
+    ) {
+      return currentV !== clearedV;
+    }
     const selected = currentV ?? [];
     const cleared = clearedV ?? [];
     if (!Array.isArray(selected) || !Array.isArray(cleared)) {

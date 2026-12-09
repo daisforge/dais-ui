@@ -20,6 +20,25 @@ it('показывает индикатор только при отличии �
   expect(checkIsFilterActive(column, { city: ['Москва'] }, {})).toBe(true);
 });
 
+it('различает пустой массив и отсутствие значения для пользовательского предиката', () => {
+  const custom: ColumnConfig<{ city: string }> = {
+    ...column,
+    filtering: {
+      component: 'select',
+      keyInFilterState: 'city',
+      filter: {
+        typeOfValue: 'multiple',
+        filteringType: (cities, city) => !cities || cities.includes(city),
+      },
+      selectOptions: { type: 'constant', options: [] },
+    },
+  };
+  expect(checkIsFilterActive(custom, {}, {})).toBe(false);
+  expect(checkIsFilterActive(custom, { city: [] }, {})).toBe(true);
+  expect(checkIsFilterActive(custom, {}, { city: [] })).toBe(true);
+  expect(checkIsFilterActive(custom, { city: [] }, { city: [] })).toBe(false);
+});
+
 it('сравнивает значения независимо от порядка и сохраняет массивы приложения', () => {
   const selected = ['Самара', 'Москва', 'Казань'];
   const cleared = ['Москва', 'Казань', 'Самара'];

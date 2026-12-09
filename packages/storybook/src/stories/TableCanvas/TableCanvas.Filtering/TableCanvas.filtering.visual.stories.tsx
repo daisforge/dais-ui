@@ -394,12 +394,12 @@ function scrollableFilter(
       const list = menu.getByRole('listbox');
       const panel = list.parentElement;
       if (!panel) throw new Error('Список должен находиться в панели фильтра');
-      const { height } = panel.getBoundingClientRect();
-      const slotsHeight =
-        panel.getBoundingClientRect().height - list.clientHeight;
-      // При маленьком лимите оставляем хотя бы одну строку размера big.
-      expect(height).toBeLessThanOrEqual(
-        Math.max(parseFloat(listMaxHeight ?? '360'), slotsHeight + 48) + 1,
+      const pinned = listControls === 'slots';
+      const scroller = pinned ? list : panel;
+      const limit = parseFloat(listMaxHeight ?? '360');
+      const slotsHeight = panel.offsetHeight - list.clientHeight;
+      expect(panel.offsetHeight).toBeLessThanOrEqual(
+        pinned ? Math.max(limit, slotsHeight + 48) + 1 : limit + 1,
       );
       expect(list.clientHeight).toBeGreaterThanOrEqual(48);
       const search = menu.getByRole('textbox');
@@ -416,15 +416,19 @@ function scrollableFilter(
       const customY = custom.getBoundingClientRect().top;
       const toggleY = toggle.getBoundingClientRect().top;
       const footerY = done.getBoundingClientRect().top;
-      list.scrollTop = list.scrollHeight;
-      expect(list.scrollTop).toBeGreaterThan(0);
+      scroller.scrollTop = scroller.scrollHeight;
+      expect(scroller.scrollTop).toBeGreaterThan(0);
       expect(
         menu.getByText('Вариант 32').getBoundingClientRect().bottom,
-      ).toBeLessThanOrEqual(list.getBoundingClientRect().bottom + 1);
+      ).toBeLessThanOrEqual(scroller.getBoundingClientRect().bottom + 1);
       expect(search.getBoundingClientRect().top).toBe(searchY);
-      expect(custom.getBoundingClientRect().top).toBe(customY);
-      expect(toggle.getBoundingClientRect().top).toBe(toggleY);
-      expect(done.getBoundingClientRect().top).toBe(footerY);
+      const offset = pinned ? 0 : scroller.scrollTop;
+      expect(custom.getBoundingClientRect().top).toBeCloseTo(customY - offset);
+      expect(toggle.getBoundingClientRect().top).toBeCloseTo(toggleY - offset);
+      expect(done.getBoundingClientRect().top).toBeCloseTo(footerY - offset);
+      expect(done.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        panel.getBoundingClientRect().bottom + 1,
+      );
       await userEvent.click(menu.getByText('Вариант 32'));
       await userEvent.type(search, 'Вариант 3');
       expect(menu.getAllByRole('option')).toHaveLength(4);
@@ -442,5 +446,33 @@ function scrollableFilter(
 }
 
 export const ScrollWithDefaultControls = scrollableFilter(undefined, 'default');
+export const ScrollWithSmallDefaultPanel = slotExample(
+  {
+    listControls: 'default',
+    listMaxHeight: '96px',
+    beforeList: () => (
+      <div style={{ minHeight: 128 }}>Подсказка выше лимита списка</div>
+    ),
+    afterList: footer,
+  },
+  async (dialog) => {
+    const menu = within(dialog);
+    const panel = menu.getByRole('listbox').parentElement;
+    if (!panel) throw new Error('Варианты должны находиться в панели фильтра');
+    const search = menu.getByRole('textbox');
+    const searchY = search.getBoundingClientRect().top;
+    const done = menu.getByRole('button', { name: 'Готово' });
+    expect(panel.clientHeight).toBe(96);
+    expect(done.getBoundingClientRect().top).toBeGreaterThan(
+      panel.getBoundingClientRect().bottom,
+    );
+    panel.scrollTop = panel.scrollHeight;
+    expect(search.getBoundingClientRect().top).toBe(searchY);
+    expect(done.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      panel.getBoundingClientRect().bottom + 1,
+    );
+  },
+);
+
 export const ScrollWithSlots = scrollableFilter();
 export const ScrollWithMaxHeight = scrollableFilter('128px');

@@ -93,16 +93,28 @@ export const EmptyListItem = styled.li<{ $size: SIZE }>`
 // При высоких пользовательских слотах оставляем место хотя бы для одной строки.
 export const ListWithSlots = styled.div<{
   $maxHeight: string;
+  $pinned: boolean;
   $slotsHeight: number;
   $size: SIZE;
 }>`
-  display: flex;
-  flex-direction: column;
   max-height: ${({ $maxHeight }) => $maxHeight};
-  min-height: ${({ $slotsHeight, $size }) =>
-    $slotsHeight
-      ? `${$slotsHeight + listStylesMapper[$size]().minHeight}px`
-      : 0};
+  ${({ $pinned, $slotsHeight, $size }) =>
+    $pinned
+      ? css`
+          display: flex;
+          flex-direction: column;
+          min-height: ${$slotsHeight
+            ? `${$slotsHeight + listStylesMapper[$size]().minHeight}px`
+            : 0};
+        `
+      : css`
+          overflow-y: auto;
+          overflow-x: hidden;
+          > ul {
+            max-height: none;
+            overflow: visible;
+          }
+        `}
 `;
 
 export const SlotBlock = styled.div`

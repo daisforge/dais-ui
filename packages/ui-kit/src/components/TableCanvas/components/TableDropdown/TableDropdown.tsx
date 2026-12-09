@@ -1,6 +1,6 @@
 import { DropdownItemOption } from '@ui-kit/components/Dropdown';
 import { tableClassNames } from '@ui-kit/components/TableCanvas/styles';
-import React, { useEffect, useRef } from 'react';
+import React, { createContext, useCallback, useEffect, useRef } from 'react';
 
 import { useRefTableGlobalContainerContext } from '../../contexts';
 import { SizedTableDropdown } from './SizedTableDropdown';
@@ -13,6 +13,11 @@ import { TableDropdownProps } from './types';
 export const closeTableDropdown = () => {
   document.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
 };
+
+// Порталы Plasma сохраняют контекст, в том числе у подменю узкой панели.
+export const TableDropdownTriggerContext = createContext<
+  () => HTMLElement | null
+>(() => null);
 
 export const TableDropdown = (
   props: TableDropdownProps & {
@@ -46,6 +51,14 @@ export const TableDropdown = (
   // шеврона на живом элементе, без ремаунта. target=document вне меню, поэтому
   // Plasma считает клик снаружи.
   const isOpenRef = useRef(false);
+  const menuRef = useRef<HTMLButtonElement>(null);
+  const getTrigger = useCallback(() => {
+    const tree = menuRef.current?.querySelector('[role="tree"]');
+    if (!tree?.id) return null;
+    return tree.ownerDocument.querySelector<HTMLElement>(
+      `[role="combobox"][aria-controls="${tree.id}"]`,
+    );
+  }, []);
 
   useEffect(() => {
     const handlePointerDownCapture = (event: PointerEvent) => {
@@ -84,16 +97,19 @@ export const TableDropdown = (
     : onItemSelectProp;
 
   return (
-    <SizedTableDropdown
-      portal={refTableGlobalContainer}
-      {...restProps}
-      closeOnSelect={manualCloseOnSelect ? false : closeOnSelectProp}
-      onItemSelect={handleItemSelect}
-      onToggle={(opened, event) => {
-        isOpenRef.current = opened;
-        onToggleProp?.(opened, event);
-      }}
-    />
+    <TableDropdownTriggerContext.Provider value={getTrigger}>
+      <SizedTableDropdown
+        portal={refTableGlobalContainer}
+        {...restProps}
+        ref={menuRef}
+        closeOnSelect={manualCloseOnSelect ? false : closeOnSelectProp}
+        onItemSelect={handleItemSelect}
+        onToggle={(opened, event) => {
+          isOpenRef.current = opened;
+          onToggleProp?.(opened, event);
+        }}
+      />
+    </TableDropdownTriggerContext.Provider>
   );
 };
 
