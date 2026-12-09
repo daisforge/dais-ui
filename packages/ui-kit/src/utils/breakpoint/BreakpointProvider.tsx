@@ -20,10 +20,18 @@ export const BreakpointProvider: React.FC<BreakpointProviderProps> = ({
       }),
     );
 
+    // Шире самой крупной границы не совпадает ни один max-width: экран относится
+    // к самому крупному брейкпоинту, как и в media.up/only из utils.ts
+    const largestBreakpoint = mediaQueryLists.reduce<Breakpoint>(
+      (largest, { key }) =>
+        breakpointConfig[key] > breakpointConfig[largest] ? key : largest,
+      DEFAULT_BREAKPOINT,
+    );
+
     const handleBreakpointChange = () => {
       const newBreakpoint =
-        mediaQueryLists.find(({ mql }) => mql.matches)?.key ||
-        DEFAULT_BREAKPOINT;
+        mediaQueryLists.find(({ mql }) => mql.matches)?.key ??
+        largestBreakpoint;
       setBreakpoint(newBreakpoint);
     };
 
