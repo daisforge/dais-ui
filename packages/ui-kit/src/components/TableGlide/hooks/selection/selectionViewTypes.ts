@@ -1,0 +1,45 @@
+import type { GridSelection } from '@daisforge/glide-data-grid';
+import type { MutableRefObject } from 'react';
+
+import type { CellsSelectionMode } from '../../types';
+
+export interface SelectionQuery {
+  criteria: object;
+  revision?: string | number;
+  page?: number;
+  perPage?: number;
+}
+
+export interface OverlaySelectionSnapshot {
+  query: SelectionQuery;
+  controlled?: GridSelection;
+  uncontrolledSelection?: GridSelection;
+  explicit: boolean;
+}
+
+export interface SelectionView<R> extends SelectionQuery {
+  rows: readonly R[];
+  rowKey?: (row: R) => string | number;
+  expandedRows?: ReadonlySet<string | number>;
+  summaryCount?: number;
+  placeholderCount?: number;
+  loading: boolean;
+  beforeOverlayClosed?: OverlaySelectionSnapshot;
+}
+
+/** Последнее показанное представление. TableCanvas хранит его и при замене грида оверлеем. */
+export interface SelectionSnapshot<R> {
+  view: SelectionView<R> & {
+    columns: readonly { id?: string; isServiceColumn?: boolean }[];
+  };
+  controlled?: GridSelection;
+  mode?: CellsSelectionMode;
+  activeRow?: number;
+}
+
+export type InternalSelectionViewProps<R> = {
+  /** Данные и критерии TableCanvas, которым соответствуют координаты выделения. */
+  selectionView?: SelectionView<R> & {
+    history: MutableRefObject<SelectionSnapshot<R> | undefined>;
+  };
+};

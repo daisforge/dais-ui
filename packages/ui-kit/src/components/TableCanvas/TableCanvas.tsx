@@ -13,7 +13,10 @@ import {
   sameSelection,
 } from '../TableGlide/hooks/selection/gridSelection';
 import { queryChanged } from '../TableGlide/hooks/selection/resolveSelectionForView';
-import type { SelectionSnapshot } from '../TableGlide/types';
+import type {
+  OverlaySelectionSnapshot,
+  SelectionSnapshot,
+} from '../TableGlide/hooks/selection/selectionViewTypes';
 import {
   ColumnGroupContext,
   ContextProviders,
@@ -95,6 +98,8 @@ import { ControlBlockLazy, TableOrCardsUI } from './widgets';
 import { ControlBlockWithoutResize } from './widgets/control-block';
 import { ControlBlockStyled } from './widgets/control-block/styled';
 import { useFeatureArray } from './widgets/control-block/use-feature-array';
+
+const DISABLED_CELL_TRANSFER_CONFIG = { enabled: false };
 
 export interface Props {
   direction: 'ltr' | 'rtl';
@@ -569,7 +574,7 @@ export function TableCanvas<
   // ------------------------------------------------ cell transfer (copy/paste/fill) ------------------------------------------------
   // Скелетоны скрывают выделение. До ответа сервера перенос данных недоступен.
   const cellTransferConfig = isLoadingTable
-    ? { enabled: false }
+    ? DISABLED_CELL_TRANSFER_CONFIG
     : tableConfig.cellTransfer;
   const { onGridSelectionChange: cellTransferOnSelectionChange } = useClipboard(
     {
@@ -730,14 +735,32 @@ export function TableCanvas<
   const page = pagination?.value;
   const perPage = pagination?.perPage;
   const selectionRevision = tableConfig.cellsSelection?.dataRevision;
+  const selectionQuery = useMemo(
+    () => ({
+      criteria: selectionCriteria,
+      page,
+      perPage,
+      revision: selectionRevision,
+    }),
+    [selectionCriteria, page, perPage, selectionRevision],
+  );
   const [externalSelection, setExternalSelection] =
     tableConfig.cellsSelection?.state ?? [];
 
-  const lastOverlaySelection = useRef<{
-    query: Parameters<typeof queryChanged>[0];
-    controlled: typeof externalSelection;
-    explicit: boolean;
-  }>();
+  const lastOverlaySelection = useRef<OverlaySelectionSnapshot>();
+  // При возврате грида снимок попадает в его пропсы во время рендера,
+  // до очистки родительского ref в layout-эффекте.
+  const lastHiddenSelection = lastOverlaySelection.current;
+  const beforeOverlayClosed =
+    !replacesGrid && lastHiddenSelection
+      ? {
+          ...lastHiddenSelection,
+          uncontrolledSelection:
+            externalSelection === undefined
+              ? lastEmittedSelection.current
+              : undefined,
+        }
+      : undefined;
 
   // Заменяющий оверлей размонтирует грид. Пока он скрыт, сравниваем запросы
   // отдельно от истории отрисованной таблицы и сообщаем о сбросе сами.
@@ -746,27 +769,23 @@ export function TableCanvas<
       lastOverlaySelection.current = undefined;
       return;
     }
+    const lastHidden = lastOverlaySelection.current;
     const snapshot = selectionHistory.current;
     const previous =
-      lastOverlaySelection.current ??
+      lastHidden ??
       (snapshot && { query: snapshot.view, controlled: snapshot.controlled });
-    const query = {
-      criteria: selectionCriteria,
-      page,
-      perPage,
-      revision: selectionRevision,
-    };
-    const changedQuery = !!(previous && queryChanged(previous.query, query));
+    const changedQuery = !!(
+      previous && queryChanged(previous.query, selectionQuery)
+    );
     const explicit = !!(
       externalSelection &&
       (!previous?.controlled ||
         !sameSelection(externalSelection, previous.controlled))
     );
     lastOverlaySelection.current = {
-      query,
+      query: selectionQuery,
       controlled: externalSelection,
-      explicit:
-        explicit || (!changedQuery && !!lastOverlaySelection.current?.explicit),
+      explicit: explicit || (!changedQuery && !!lastHidden?.explicit),
     };
     if (!changedQuery) return;
 
@@ -786,10 +805,7 @@ export function TableCanvas<
     combinedOnGridSelectionChange(EMPTY_SELECTION);
   }, [
     replacesGrid,
-    selectionCriteria,
-    page,
-    perPage,
-    selectionRevision,
+    selectionQuery,
     externalSelection,
     setExternalSelection,
     combinedOnGridSelectionChange,
@@ -1234,20 +1250,17 @@ export function TableCanvas<
                             onSelectionSync: syncInternalSelection,
                             selectionView: {
                               history: selectionHistory,
-                              criteria: selectionCriteria,
+                              ...selectionQuery,
                               expandedRows: expandedRowsIdsStateAndSetter[0],
                               summaryCount: summaryRowsIsActive
                                 ? bottomSummaryRows?.length ?? 0
                                 : 0,
-                              page,
-                              perPage,
-                              revision: selectionRevision,
                               rows: rowsWithExpDetails,
                               placeholderCount:
                                 rowsWithSkeletonsOrNot.length -
                                 rowsWithExpDetails.length,
                               loading: isLoadingTable,
-                              beforeOverlayClosed: lastOverlaySelection.current,
+                              beforeOverlayClosed,
                               rowKey: selectionRowKey,
                             },
 

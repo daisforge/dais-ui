@@ -2,7 +2,8 @@ import isEqual from 'lodash.isequal';
 import type { MutableRefObject, PointerEvent } from 'react';
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 
-import type { GlideProps, SelectionView } from '../../types';
+import type { GlideProps } from '../../types';
+import type { SelectionView } from './selectionViewTypes';
 
 type GridHandlers = Pick<
   GlideProps,

@@ -3,11 +3,8 @@ import { act, renderHook } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import type {
-  CellsSelectionMode,
-  SelectionSnapshot,
-  SelectionView,
-} from '../../types';
+import type { CellsSelectionMode } from '../../types';
+import type { SelectionSnapshot, SelectionView } from './selectionViewTypes';
 import { EMPTY_SELECTION } from './gridSelection';
 import { resolveSelectionForView } from './resolveSelectionForView';
 import { useGridSelectionState } from './useGridSelectionState';
@@ -138,6 +135,30 @@ describe('выделение после изменения таблицы', () =
       project({ rows: [...rows, { id: 50, value: 'новая строка' }] }),
     ).toBeUndefined();
     expect(project({ revision: 2 })).toBe(EMPTY_SELECTION);
+  });
+
+  it('при раскрытии дерева сверяет весь диапазон даже с той же версией данных', () => {
+    const collapsed = { ...view, expandedRows: new Set<number>() };
+    const expanded = {
+      ...view,
+      expandedRows: new Set([20]),
+      rows: [
+        ...rows.slice(0, 2),
+        { id: 21, value: 'подстрока' },
+        ...rows.slice(2),
+      ],
+    };
+    const aboveGroup: GridSelection = {
+      ...EMPTY_SELECTION,
+      current: { cell: [1, 0], range: singleCell(1, 0), rangeStack: [] },
+    };
+
+    expect(resolveSelectionForView(collapsed, expanded, initial, false)).toBe(
+      EMPTY_SELECTION,
+    );
+    expect(
+      resolveSelectionForView(collapsed, expanded, aboveGroup, false),
+    ).toBeUndefined();
   });
 
   it('удерживает выделение при повторном получении данных с ключом и без ключа', () => {

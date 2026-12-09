@@ -1,11 +1,8 @@
 import type { GridSelection, Rectangle } from '@daisforge/glide-data-grid';
 import { type MutableRefObject, useLayoutEffect, useMemo, useRef } from 'react';
 
-import type {
-  CellsSelectionMode,
-  SelectionSnapshot,
-  SelectionView,
-} from '../../types';
+import type { CellsSelectionMode } from '../../types';
+import type { SelectionSnapshot, SelectionView } from './selectionViewTypes';
 import { EMPTY_SELECTION, sameSelection } from './gridSelection';
 import {
   displayHeight,
@@ -97,6 +94,12 @@ export function useSelectionOnViewChange<R>({
     hidden &&
     queryChanged(hidden.query, view)
   );
+  // В новом неконтролируемом гриде прежнего выделения уже нет. Учитываем
+  // его только для сброса, если запрос изменился на рендере закрытия оверлея.
+  const selectionToProject =
+    queryChangedAfterOverlay && controlled === undefined
+      ? hidden?.uncontrolledSelection ?? selection
+      : selection;
   const previousValue = hidden
     ? hidden.controlled
     : previous.current?.controlled;
@@ -113,7 +116,7 @@ export function useSelectionOnViewChange<R>({
             ? { ...prev, ...hidden.query }
             : prev,
           next,
-          selection,
+          selectionToProject,
           hasAxes,
           selectedRows,
           columnsSelected,
@@ -138,7 +141,7 @@ export function useSelectionOnViewChange<R>({
     }
   }
   const changed =
-    normalized && (hasAxes || !sameSelection(selection, normalized))
+    normalized && (hasAxes || !sameSelection(selectionToProject, normalized))
       ? normalized
       : undefined;
 

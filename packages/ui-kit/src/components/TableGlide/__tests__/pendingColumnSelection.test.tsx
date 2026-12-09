@@ -3,7 +3,8 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TableGlide } from '../TableGlide';
-import type { ColumnGlideLast, SelectionSnapshot } from '../types';
+import type { SelectionSnapshot } from '../hooks/selection/selectionViewTypes';
+import type { ColumnGlideLast } from '../types';
 
 vi.mock('../styled', async (importOriginal) => {
   const { forwardRef } = await import('react');

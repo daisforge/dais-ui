@@ -21,6 +21,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import type { JSX } from 'react/jsx-runtime';
 import { createPortal } from 'react-dom';
 
 import { glideCellRenderer } from './cellRenderer';
@@ -110,6 +111,7 @@ import { createBlockEditedLookup } from './utils/hasEditedCellInBlock';
 import { EMPTY_SELECTION } from './hooks/selection/gridSelection';
 import { findFirstDataColumnIndex } from './hooks/selection/rectGeometry';
 import { queryChanged } from './hooks/selection/resolveSelectionForView';
+import type { InternalSelectionViewProps } from './hooks/selection/selectionViewTypes';
 import { findBlockOrigin } from './utils/findBlockOrigin';
 import { mergeThemeOverrides } from './utils/mergeThemeOverrides';
 import { queryGlideElements } from './utils/queryGlideElements';
@@ -262,7 +264,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   onVisibleRegionChanged: onVisibleRegionChangedExternal,
   portalElementRef: _portalElementRef, // на всякий вытащили, чтобы в составе resProps не перезаписал внутреннюю логику.
   ...restProps
-}: TableGlideProps<R, SR>) => {
+}: TableGlideProps<R, SR> & InternalSelectionViewProps<R>) => {
   const activeTheme = useActiveTheme();
   const appearanceVariant = appearance?.variant ?? 'default';
   // Подмена палитры есть только у стенда подбора цветов в Storybook.
@@ -2561,3 +2563,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     </div>
   );
 };
+
+export const TableGlidePublic: <R extends ObjectForExtending, SR = unknown>(
+  props: TableGlideProps<R, SR>,
+) => JSX.Element = TableGlide;

@@ -8,7 +8,7 @@ export {
 } from './constants';
 export { fontStyles } from './fonts';
 export * from './lib/canvas';
-export { TableGlide } from './TableGlide';
+export { TableGlidePublic as TableGlide } from './TableGlide';
 export { getTheme, THEME } from './theming';
 
 export type {

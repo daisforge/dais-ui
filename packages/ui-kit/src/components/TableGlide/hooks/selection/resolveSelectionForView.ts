@@ -1,16 +1,11 @@
 import type { GridSelection, Rectangle } from '@daisforge/glide-data-grid';
 import isEqual from 'lodash.isequal';
 
-import type { SelectionSnapshot } from '../../types';
+import type { SelectionQuery, SelectionSnapshot } from './selectionViewTypes';
 import { EMPTY_SELECTION, shiftSelectionColumns } from './gridSelection';
 import { findFirstDataColumnIndex } from './rectGeometry';
 
 type View<R> = SelectionSnapshot<R>['view'];
-
-type SelectionQuery = Pick<
-  View<unknown>,
-  'page' | 'perPage' | 'revision' | 'criteria'
->;
 
 export function queryChanged(prev: SelectionQuery, next: SelectionQuery) {
   return (

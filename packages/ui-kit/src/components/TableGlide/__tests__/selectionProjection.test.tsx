@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { EMPTY_SELECTION } from '../hooks/selection/gridSelection';
 import { TableGlide } from '../TableGlide';
-import type { GlideProps, SelectionSnapshot } from '../types';
+import type { SelectionSnapshot } from '../hooks/selection/selectionViewTypes';
+import type { GlideProps } from '../types';
 
 const captured = vi.hoisted(() => ({
   editor: undefined as GlideProps | undefined,
@@ -111,7 +112,9 @@ describe('TableGlide при смене представления', () => {
     table.rerender(<Table sync={sync} emit={emit} mounted={false} page={2} />);
     table.rerender(<Table sync={sync} emit={emit} page={2} />);
     expect(screen.getByTestId('editor').textContent).toBe('null');
-    expect(emit).toHaveBeenLastCalledWith(EMPTY_SELECTION);
+    expect(emit.mock.calls).toEqual([[EMPTY_SELECTION]]);
+    table.rerender(<Table sync={sync} emit={emit} page={2} />);
+    expect(emit.mock.calls).toEqual([[EMPTY_SELECTION]]);
   });
 
   it('при возврате грида принимает внешний выбор в новых координатах со служебной колонкой', () => {

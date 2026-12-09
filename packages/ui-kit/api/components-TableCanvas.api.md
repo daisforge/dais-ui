@@ -4082,53 +4082,6 @@ type SelectingRowConfig<RowType, RowIdType extends string | number> = {
     };
 };
 
-// @public
-interface SelectionSnapshot<R> {
-    // (undocumented)
-    activeRow?: number;
-    // (undocumented)
-    controlled?: GridSelection;
-    // (undocumented)
-    mode?: CellsSelectionMode;
-    // (undocumented)
-    view: SelectionView<R> & {
-        columns: readonly {
-            id?: string;
-            isServiceColumn?: boolean;
-        }[];
-    };
-}
-
-// @public (undocumented)
-interface SelectionView<R> {
-    // (undocumented)
-    beforeOverlayClosed?: {
-        query: Pick<SelectionView<R>, 'page' | 'perPage' | 'revision' | 'criteria'>;
-        controlled?: GridSelection;
-        explicit: boolean;
-    };
-    // (undocumented)
-    criteria: object;
-    // (undocumented)
-    expandedRows?: ReadonlySet<string | number>;
-    // (undocumented)
-    loading: boolean;
-    // (undocumented)
-    page?: number;
-    // (undocumented)
-    perPage?: number;
-    // (undocumented)
-    placeholderCount?: number;
-    // (undocumented)
-    revision?: string | number;
-    // (undocumented)
-    rowKey?: (row: R) => string | number;
-    // (undocumented)
-    rows: readonly R[];
-    // (undocumented)
-    summaryCount?: number;
-}
-
 // @public (undocumented)
 export type SelectOptions = {
     value: string | number;
@@ -5280,9 +5233,6 @@ export type TableGlideCustomProps<R extends ObjectForExtending_2, SR = unknown> 
     groupHeaderHeight?: number[];
     highlightActiveType?: HighlightActiveType;
     cellsSelectionMode?: CellsSelectionMode;
-    selectionView?: SelectionView<R> & {
-        history: React.MutableRefObject<SelectionSnapshot<R> | undefined>;
-    };
     focusOnStateChange?: boolean;
     onSelectionEmit?: (selection: GridSelection) => void;
     onSelectionSync?: (selection: GridSelection) => void;
@@ -5307,7 +5257,7 @@ export type TableGlideCustomProps<R extends ObjectForExtending_2, SR = unknown> 
 };
 
 // @public (undocumented)
-export const TableGlideInstance: <R extends ObjectForExtending, SR = unknown>({ columns, className, headerHeight, groupHeaderRowHeight, onColumnResize, onColumnProposeMove, onVisibleRegionChanged, refTable, onCellContextMenu, onHeaderContextMenu, rows, portalEventTargetRef, containerProps, contentStateOverlay, renderOverlayFeatures, fullScreened, onRowsChange, CellReadOnlyEditor, onCellClicked: onCellClickedExternal, stickyColumnsConfig, stickyRowsConfig, ...rest }: TableGlideInstanceProps<R, SR>) => JSX_2.Element;
+export const TableGlideInstance: <R extends ObjectForExtending, SR = unknown>(props: TableGlideInstanceProps<R, SR>) => JSX_2.Element;
 
 // @public (undocumented)
 export type TableGlideInstanceContextMenu<R extends ObjectForExtending, SR = unknown, CustomCtxs extends ObjectForExtending = {}> = {
