@@ -1,0 +1,10 @@
+import{j as e}from"./react-UEdzNlUe.js";import{e2 as r}from"./vendor-CZrWEE8O.js";import{M as s}from"./WithTooltip-KJL26V4Q-CClw2CYl.js";import{T as i}from"./TypeSourceViewer-sboyE1tk.js";import"./_commonjsHelpers-BosuxZz1.js";import"./tslib-DoU9Jm1N.js";import"./_commonjs-dynamic-modules-TDtrdbi3.js";import"./react-is-CJ4CjPIR.js";import"./styled-components-BPgNlLKU.js";import"./@tanstack/react-virtual-DBefStrK.js";import"./preload-helper-ByAByWgw.js";import"./index-Cu4lwwaE.js";import"./index-DPv5ZnCZ.js";import"./types.string--jjAVoDu.js";function o(n){const t={code:"code",h1:"h1",h2:"h2",p:"p",...r(),...n.components};return e.jsxs(e.Fragment,{children:[e.jsx(s,{title:"Локальные компоненты/TableCanvas/Filtering/API"}),`
+`,e.jsx(t.h1,{id:"filtering-api",children:"Filtering API"}),`
+`,e.jsx(t.h2,{id:"filteringconfig",children:"FilteringConfig"}),`
+`,e.jsx(i,{language:"ts",filePath:"packages/ui-kit/src/components/TableCanvas/types/table-config.type.ts",typeName:"FilteringConfig"}),`
+`,e.jsx(t.h2,{id:"filtercomponentinpopoverprops",children:"FilterComponentInPopoverProps"}),`
+`,e.jsxs(t.p,{children:["Пропсы, доступные в кастомном компоненте фильтра (",e.jsx(t.code,{children:"component: 'custom'"}),")."]}),`
+`,e.jsx(i,{language:"ts",filePath:"packages/ui-kit/src/components/TableCanvas/feature-filtering/header-filter-button/types.ts",typeName:"FilterComponentInPopoverProps"}),`
+`,e.jsx(t.h2,{id:"аргумент-beforelist",children:"Аргумент beforeList"}),`
+`,e.jsxs(t.p,{children:["У select-фильтра колонки ",e.jsx(t.code,{children:"beforeList"})," получает эти элементы вместе с ",e.jsx(t.code,{children:"FilterComponentInPopoverProps"}),". При прямом использовании ",e.jsx(t.code,{children:"TableFilterSelect"})," коллбэк получает только элементы списка. Прежняя форма с готовым JSX также поддерживается."]}),`
+`,e.jsx(i,{language:"ts",filePath:"packages/ui-kit/src/components/TableCanvas/feature-filtering/filtering.type.ts",typeName:"TableFilterListControls"})]})}function P(n={}){const{wrapper:t}={...r(),...n.components};return t?e.jsx(t,{...n,children:e.jsx(o,{...n})}):o(n)}export{P as default};
