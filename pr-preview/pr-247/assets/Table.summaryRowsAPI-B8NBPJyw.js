@@ -1,0 +1,6 @@
+import{j as t}from"./react-UEdzNlUe.js";import{e2 as n}from"./vendor-CZrWEE8O.js";import{M as m}from"./WithTooltip-KJL26V4Q-B0hPesEI.js";import{T as r}from"./TypeSourceViewer-g1NqFe1m.js";import"./_commonjsHelpers-BosuxZz1.js";import"./tslib-DoU9Jm1N.js";import"./_commonjs-dynamic-modules-TDtrdbi3.js";import"./react-is-CJ4CjPIR.js";import"./styled-components-BPgNlLKU.js";import"./@tanstack/react-virtual-DBefStrK.js";import"./preload-helper-BkoJL8Sz.js";import"./index-Cu4lwwaE.js";import"./index-DPv5ZnCZ.js";import"./types.string-DJYHzbGQ.js";function s(e){const o={h1:"h1",h2:"h2",...n(),...e.components};return t.jsxs(t.Fragment,{children:[t.jsx(m,{title:"Локальные компоненты/Table/SummaryRows/API"}),`
+`,t.jsx(o.h1,{id:"summary-rows-api",children:"Summary Rows API"}),`
+`,t.jsx(o.h2,{id:"summaryrowsconfig",children:"SummaryRowsConfig"}),`
+`,t.jsx(r,{language:"ts",filePath:"packages/ui-kit/src/components/Table/types/table-config.type.ts",typeName:"SummaryRowsConfig"}),`
+`,t.jsx(o.h2,{id:"tableprops",children:"TableProps"}),`
+`,t.jsx(r,{language:"ts",filePath:"packages/ui-kit/src/components/Table/types/table.type.ts",typeName:"TableProps"})]})}function w(e={}){const{wrapper:o}={...n(),...e.components};return o?t.jsx(o,{...e,children:t.jsx(s,{...e})}):s(e)}export{w as default};
