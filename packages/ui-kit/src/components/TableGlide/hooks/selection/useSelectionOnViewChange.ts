@@ -2,14 +2,20 @@ import type { GridSelection, Rectangle } from '@daisforge/glide-data-grid';
 import { type MutableRefObject, useLayoutEffect, useMemo, useRef } from 'react';
 
 import type { CellsSelectionMode } from '../../types';
-import type { SelectionSnapshot, SelectionView } from './selectionViewTypes';
-import { EMPTY_SELECTION, sameSelection } from './gridSelection';
+import {
+  EMPTY_SELECTION,
+  sameSelection,
+  shiftSelectionColumns,
+} from './gridSelection';
+import { findFirstDataColumnIndex } from './rectGeometry';
 import {
   displayHeight,
   queryChanged,
   resolveSelectionForView,
   sameRowAt,
+  selectionFitsView,
 } from './resolveSelectionForView';
+import type { SelectionSnapshot, SelectionView } from './selectionViewTypes';
 
 /**
  * Возвращает рамку для новых данных в том же рендере, в котором они попадут в Glide.
@@ -23,6 +29,7 @@ export function useSelectionOnViewChange<R>({
   columnsSelected,
   mode,
   activeRow,
+  activeRowControlled,
   commitActiveRow,
   columns,
   selection,
@@ -30,11 +37,13 @@ export function useSelectionOnViewChange<R>({
   hasAxes,
   getBlock,
   apply,
+  acceptExternalCoordinates,
 }: {
   view?: SelectionView<R>;
   history?: MutableRefObject<SelectionSnapshot<R> | undefined>;
   mode?: CellsSelectionMode;
   activeRow?: number;
+  activeRowControlled?: boolean;
   commitActiveRow?: (row: number | undefined) => void;
   selectedRows?: readonly number[];
   columnsSelected?: boolean;
@@ -44,10 +53,12 @@ export function useSelectionOnViewChange<R>({
   hasAxes: boolean;
   getBlock: (x: number, y: number) => Rectangle;
   apply: (next: GridSelection, preserveColumnSelection?: boolean) => void;
+  acceptExternalCoordinates?: () => void;
 }) {
   const localHistory = useRef<SelectionSnapshot<R>>();
   const previous = history ?? localHistory;
-  const prev = previous.current?.view;
+  const last = previous.current;
+  const prev = last?.view;
   // При загрузке работаем с последними данными. Новый критерий уже снимает
   // диапазон, даже если новые строки ещё не пришли.
   const data = view?.loading && prev ? prev : view;
@@ -102,29 +113,54 @@ export function useSelectionOnViewChange<R>({
       : selection;
   const previousValue = hidden
     ? hidden.controlled
-    : previous.current?.controlled;
+    : last?.controlled;
   const externalOverride =
     controlled !== undefined &&
     ((hidden?.explicit && !queryChangedAfterOverlay) ||
       (previousValue !== undefined
         ? !sameSelection(controlled, previousValue)
-        : hidden !== undefined));
-  const projected =
-    prev && next && prev !== next && !externalOverride
-      ? resolveSelectionForView(
-          queryChangedAfterOverlay && hidden
-            ? { ...prev, ...hidden.query }
-            : prev,
-          next,
-          selectionToProject,
-          hasAxes,
-          selectedRows,
-          columnsSelected,
-        )
-      : undefined;
+        : last !== undefined || hidden !== undefined));
+  // Выбор, который приложение задало, пока нужных строк ещё не было,
+  // проверяем по ответу этого запроса, а не по предыдущим записям.
+  const controlledPending =
+    controlled !== undefined &&
+    !!next &&
+    ((!prev && next.loading) ||
+      ((next.loading || prev?.loading) && externalOverride) ||
+      (last?.controlledPending &&
+        !queryChangedAfterOverlay &&
+        !!prev &&
+        !queryChanged(prev, next)));
+  let projected: GridSelection | undefined;
+  if (controlledPending) {
+    if (!next.loading && !selectionFitsView(controlled, next)) {
+      projected = EMPTY_SELECTION;
+    }
+  } else if (prev && next && prev !== next && !externalOverride) {
+    projected = resolveSelectionForView(
+      queryChangedAfterOverlay && hidden ? { ...prev, ...hidden.query } : prev,
+      next,
+      selectionToProject,
+      hasAxes,
+      selectedRows,
+      columnsSelected,
+    );
+  }
   let normalized = projected;
-  if (prev && mode !== previous.current?.mode) {
-    const { current } = projected ?? selection;
+  if (
+    prev &&
+    next &&
+    mode !== last?.mode &&
+    !(controlledPending && next.loading)
+  ) {
+    const delta =
+      externalOverride || controlledPending
+        ? 0
+        : findFirstDataColumnIndex(next.columns) -
+          findFirstDataColumnIndex(prev.columns);
+    const remapped = projected ?? shiftSelectionColumns(selection, delta);
+    if (remapped !== selection) normalized = remapped;
+    const { current } = remapped;
     if (mode === 'disabled' || (mode === 'cell' && hasAxes))
       normalized = EMPTY_SELECTION;
     else if (current && mode === 'cell') {
@@ -135,7 +171,7 @@ export function useSelectionOnViewChange<R>({
       };
     } else if (current?.rangeStack.length && mode === 'range-cell') {
       normalized = {
-        ...(projected ?? selection),
+        ...remapped,
         current: { ...current, rangeStack: [] },
       };
     }
@@ -157,21 +193,27 @@ export function useSelectionOnViewChange<R>({
     )
       return;
     const last = previous.current;
-    previous.current = { view: next, controlled, mode, activeRow };
+    previous.current = {
+      view: next,
+      controlled,
+      mode: controlledPending && next.loading ? last?.mode ?? mode : mode,
+      activeRow,
+      controlledPending: next.loading && controlledPending,
+    };
+    if (controlledPending && !next.loading) acceptExternalCoordinates?.();
+    const old = last && (hidden ? { ...last.view, ...hidden.query } : last.view);
+    const previousActiveRow = hidden ? hidden.activeRow : last?.activeRow;
+    const activeRowToCheck =
+      hidden && !activeRowControlled ? hidden.activeRow : activeRow;
     if (
-      activeRow !== undefined &&
-      last &&
-      last.view !== next &&
-      last.activeRow === activeRow &&
-      commitActiveRow
+      old &&
+      last?.view !== next &&
+      activeRowToCheck !== undefined &&
+      previousActiveRow === activeRowToCheck &&
+      (queryChanged(old, next) ||
+        (old.rows !== next.rows && !sameRowAt(activeRowToCheck, old, next)))
     ) {
-      const old = last.view;
-      if (
-        queryChanged(old, next) ||
-        (old.rows !== next.rows && !sameRowAt(activeRow, old, next))
-      ) {
-        commitActiveRow(undefined);
-      }
+      commitActiveRow?.(undefined);
     }
     if (changed)
       apply(
@@ -187,9 +229,13 @@ export function useSelectionOnViewChange<R>({
     columnsSelected,
     changed,
     apply,
+    acceptExternalCoordinates,
     activeRow,
+    activeRowControlled,
     commitActiveRow,
+    hidden,
     mode,
+    controlledPending,
   ]);
 
   // Glide проверяет границы и растягивает рамку объединённой ячейки в эффектах.

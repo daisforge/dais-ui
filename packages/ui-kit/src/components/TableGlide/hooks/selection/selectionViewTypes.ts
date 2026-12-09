@@ -14,12 +14,13 @@ export interface OverlaySelectionSnapshot {
   query: SelectionQuery;
   controlled?: GridSelection;
   uncontrolledSelection?: GridSelection;
+  activeRow?: number;
   explicit: boolean;
 }
 
 export interface SelectionView<R> extends SelectionQuery {
   rows: readonly R[];
-  rowKey?: (row: R) => string | number;
+  rowKey?: (row: R) => string | number | null | undefined;
   expandedRows?: ReadonlySet<string | number>;
   summaryCount?: number;
   placeholderCount?: number;
@@ -35,6 +36,7 @@ export interface SelectionSnapshot<R> {
   controlled?: GridSelection;
   mode?: CellsSelectionMode;
   activeRow?: number;
+  controlledPending?: boolean;
 }
 
 export type InternalSelectionViewProps<R> = {

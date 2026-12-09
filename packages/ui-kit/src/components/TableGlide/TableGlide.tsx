@@ -108,7 +108,7 @@ import {
 } from './utils/editorFrame';
 import { cellEdgeInset, gridLinesAroundCell } from './utils/cellEdgeInset';
 import { createBlockEditedLookup } from './utils/hasEditedCellInBlock';
-import { EMPTY_SELECTION } from './hooks/selection/gridSelection';
+import { EMPTY_SELECTION, sameSelection } from './hooks/selection/gridSelection';
 import { findFirstDataColumnIndex } from './hooks/selection/rectGeometry';
 import { queryChanged } from './hooks/selection/resolveSelectionForView';
 import type { InternalSelectionViewProps } from './hooks/selection/selectionViewTypes';
@@ -484,6 +484,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   const {
     selection: nativeSelection,
     applyViewSelection,
+    acceptExternalCoordinates,
     isViewSelection,
     handleGridSelectionChange,
     handleSelectionCleared,
@@ -736,6 +737,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     columnsSelected: isNativeColumnSelection,
     mode: cellsSelectionMode,
     activeRow,
+    activeRowControlled: highlightActiveRowControlled,
     commitActiveRow,
     getBlock(col, row) {
       const [x, y] = findCellBlockOrigin(col, row);
@@ -746,23 +748,49 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
       return { x, y, width: right - x + 1, height: bottom - y + 1 };
     },
     apply: applyViewSelection,
+    acceptExternalCoordinates,
   });
 
   // Хук возвращает undefined, когда текущее выделение подходит для этих данных.
   const selection = selectionForView ?? nativeSelection;
 
-  // Возвращаем фокус гриду, когда продукт выбрал ячейку извне. При автоматическом
-  // сбросе фокус остаётся у элемента, из которого пользователь запустил действие.
+  // Пока строк нет, ждём появления ячейки из нового внешнего выбора. Само
+  // возвращение строк или эквивалентная копия state фокус не перехватывают.
+  const lastFocusSelection = useRef<GridSelection>();
+  const pendingSelectionFocus = useRef(false);
   useEffect(() => {
+    const last = lastFocusSelection.current;
+    lastFocusSelection.current = gridSelectionExternal;
     if (
-      focusOnStateChange &&
-      gridSelectionExternal?.current !== undefined &&
-      !selectionForView &&
-      !isViewSelection
+      !focusOnStateChange ||
+      !gridSelectionExternal?.current ||
+      isViewSelection
     ) {
+      pendingSelectionFocus.current = false;
+      return;
+    }
+    if (!last || !sameSelection(last, gridSelectionExternal)) {
+      pendingSelectionFocus.current = true;
+    }
+    if (loadingSelectionView) return;
+    if (
+      selectionForView &&
+      !sameSelection(selectionForView, gridSelectionExternal)
+    ) {
+      pendingSelectionFocus.current = false;
+      return;
+    }
+    if (pendingSelectionFocus.current) {
+      pendingSelectionFocus.current = false;
       dataEditorRef.current?.focus();
     }
-  }, [gridSelectionExternal, focusOnStateChange, selectionForView, isViewSelection]);
+  }, [
+    gridSelectionExternal,
+    focusOnStateChange,
+    loadingSelectionView,
+    selectionForView,
+    isViewSelection,
+  ]);
 
   // Геометрия задаёт границы подсветки ячеек, шапки и нумерации строк.
   const selectionVisualState = useSelectionGeometry({

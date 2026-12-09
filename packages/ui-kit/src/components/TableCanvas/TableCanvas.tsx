@@ -540,18 +540,24 @@ export function TableCanvas<
   allRowsMapRef.current = allRowsMap;
 
   const selectionHistory = useRef<SelectionSnapshot<RowType>>();
-  const recordKey =
-    tableConfig.cellsSelection?.rowKeyGetter ??
+  const overlayRecordKey =
     tableConfig.editing?.rowKeyGetter ??
     tableConfig.selecting?.rowKeyGetter ??
     tableConfig.subRows?.rowKeyGetter ??
-    tableConfig.mergeCells?.rowKeyGetter ??
+    tableConfig.mergeCells?.rowKeyGetter;
+  const selectionRecordKey =
+    tableConfig.cellsSelection?.rowKeyGetter ??
+    overlayRecordKey ??
     tableConfig.rowsGrouping?.rowKeyGetter;
   const treeGrouping =
     !!tableConfig.rowsGrouping && tableConfig.rowsGrouping.view !== 'merged';
   const selectionRowKey = useMemo(
-    () => getSelectionRowKey(recordKey, treeGrouping),
-    [recordKey, treeGrouping],
+    () => getSelectionRowKey(selectionRecordKey, treeGrouping),
+    [selectionRecordKey, treeGrouping],
+  );
+  const overlayRowKey = useMemo(
+    () => getSelectionRowKey(overlayRecordKey, treeGrouping),
+    [overlayRecordKey, treeGrouping],
   );
   const selectionCriteria = useMemo(
     () => ({ sortColumns, filters, searchQuery, groupedCols }),
@@ -747,7 +753,12 @@ export function TableCanvas<
   const [externalSelection, setExternalSelection] =
     tableConfig.cellsSelection?.state ?? [];
 
-  const lastOverlaySelection = useRef<OverlaySelectionSnapshot>();
+  const highlightState = tableConfig.highlightActiveRow?.state;
+  const externalActiveRow = highlightState?.[0];
+  const highlightControlled = highlightState !== undefined;
+  const lastOverlaySelection = useRef<
+    OverlaySelectionSnapshot & { controlledActiveRow?: number }
+  >();
   // При возврате грида снимок попадает в его пропсы во время рендера,
   // до очистки родительского ref в layout-эффекте.
   const lastHiddenSelection = lastOverlaySelection.current;
@@ -782,12 +793,29 @@ export function TableCanvas<
       (!previous?.controlled ||
         !sameSelection(externalSelection, previous.controlled))
     );
+    const previousActiveRow = lastHidden
+      ? lastHidden.activeRow
+      : snapshot?.activeRow;
+    const activeRowChangedExternally =
+      highlightControlled &&
+      externalActiveRow !==
+        (lastHidden ? lastHidden.controlledActiveRow : snapshot?.activeRow);
+    const activeRow = activeRowChangedExternally
+      ? externalActiveRow
+      : previousActiveRow;
+    const clearActiveRow =
+      changedQuery && !activeRowChangedExternally && activeRow !== undefined;
     lastOverlaySelection.current = {
       query: selectionQuery,
       controlled: externalSelection,
       explicit: explicit || (!changedQuery && !!lastHidden?.explicit),
+      activeRow: clearActiveRow ? undefined : activeRow,
+      // Если владелец стейта удерживает прежнее значение, повторно не очищаем.
+      controlledActiveRow: externalActiveRow,
     };
     if (!changedQuery) return;
+
+    if (clearActiveRow) handleHighlightActiveRowChange?.(undefined);
 
     setPendingSelectKeys(null);
     setSelectedColumnKeys((keys) => (keys.length ? [] : keys));
@@ -809,6 +837,9 @@ export function TableCanvas<
     externalSelection,
     setExternalSelection,
     combinedOnGridSelectionChange,
+    externalActiveRow,
+    highlightControlled,
+    handleHighlightActiveRowChange,
   ]);
 
   // ------------------------------------------------ all activated features lists ------------------------------------------------
@@ -1278,11 +1309,8 @@ export function TableCanvas<
                               tableConfig.cellsSelection?.state?.[0],
                             onGridSelectionChange:
                               tableConfig.cellsSelection?.state?.[1],
-                            highlightActiveRow:
-                              tableConfig.highlightActiveRow?.state?.[0],
-                            // controlled только если задан state-кортеж.
-                            highlightActiveRowControlled:
-                              !!tableConfig.highlightActiveRow?.state,
+                            highlightActiveRow: externalActiveRow,
+                            highlightActiveRowControlled: highlightControlled,
                             onHighlightActiveRowChange:
                               handleHighlightActiveRowChange,
 
@@ -1404,7 +1432,7 @@ export function TableCanvas<
                           tooltip={tableConfig.tooltip}
                           popover={tableConfig.popover}
                           dropdown={tableConfig.dropdown}
-                          rowKeyGetter={selectionRowKey}
+                          rowKeyGetter={overlayRowKey}
                           massActionPanel={
                             tableConfig?.controlBlock?.massActionPanel
                           }

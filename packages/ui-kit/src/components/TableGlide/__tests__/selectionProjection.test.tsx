@@ -10,11 +10,13 @@ import type { GlideProps } from '../types';
 
 const captured = vi.hoisted(() => ({
   editor: undefined as GlideProps | undefined,
+  focus: vi.fn(),
 }));
 
 vi.mock('../styled', async (original) => {
-  const { forwardRef } = await import('react');
-  const Editor = forwardRef<HTMLDivElement, GlideProps>((props, _ref) => {
+  const { forwardRef, useImperativeHandle } = await import('react');
+  const Editor = forwardRef<{ focus: () => void }, GlideProps>((props, ref) => {
+    useImperativeHandle(ref, () => ({ focus: captured.focus }), []);
     captured.editor = props;
     return (
       <div
@@ -59,10 +61,14 @@ function Table({
   service = false,
   sync,
   external,
+  initialSelection = initial,
+  focusOnStateChange,
   emit,
 }: {
   page?: number;
   external?: GridSelection;
+  initialSelection?: GridSelection;
+  focusOnStateChange?: boolean;
   emit?: (selection: GridSelection) => void;
   mounted?: boolean;
   loading?: boolean;
@@ -71,7 +77,7 @@ function Table({
   sync: (value: GridSelection) => void;
 }) {
   const history = useRef<SelectionSnapshot<(typeof rows)[number]>>();
-  const [selection, setSelection] = useState(initial);
+  const [selection, setSelection] = useState(initialSelection);
   const records = sorted ? [...rows].reverse() : rows;
   return mounted ? (
     <TableGlide
@@ -81,6 +87,7 @@ function Table({
       onGridSelectionChange={setSelection}
       onSelectionSync={sync}
       onSelectionEmit={emit}
+      focusOnStateChange={focusOnStateChange}
       cellsSelectionMode="multi-range-cell"
       outlineEachRange
       selectionView={{
@@ -88,7 +95,7 @@ function Table({
         criteria: {},
         page,
         loading,
-        rows: records,
+        rows: loading ? [] : records,
         rowKey,
       }}
     />
@@ -97,11 +104,146 @@ function Table({
 
 describe('TableGlide при смене представления', () => {
   beforeEach(() => {
+    captured.focus.mockClear();
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   });
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
+  });
+
+  it('возврат строк и новый объект с тем же внешним выбором не перехватывают фокус', () => {
+    const sync = vi.fn();
+    const table = render(<Table sync={sync} external={initial} />);
+    expect(captured.focus).toHaveBeenCalledOnce();
+    captured.focus.mockClear();
+    table.rerender(<Table sync={sync} external={initial} loading />);
+    table.rerender(<Table sync={sync} external={initial} />);
+    table.rerender(<Table sync={sync} external={{ ...initial }} />);
+    expect(captured.focus).not.toHaveBeenCalled();
+    expect(screen.getByTestId('editor').textContent).toBe('[0,1]');
+  });
+
+  it.each([
+    { row: 1, focusOnStateChange: true },
+    { row: 1, focusOnStateChange: false },
+    { row: 10, focusOnStateChange: true },
+  ])(
+    'проверяет внешний выбор после первой загрузки, строка $row, фокус $focusOnStateChange',
+    ({ row, focusOnStateChange }) => {
+      const sync = vi.fn();
+      const emit = vi.fn();
+      const external: GridSelection = {
+        ...EMPTY_SELECTION,
+        current: {
+          cell: [0, row],
+          range: { x: 0, y: row, width: 1, height: 1 },
+          rangeStack: [],
+        },
+      };
+      const table = render(
+        <Table
+          sync={sync}
+          emit={emit}
+          initialSelection={external}
+          loading
+          focusOnStateChange={focusOnStateChange}
+        />,
+      );
+      expect(screen.getByTestId('editor').textContent).toBe('null');
+      expect(captured.focus).not.toHaveBeenCalled();
+      table.rerender(
+        <Table
+          sync={sync}
+          emit={emit}
+          initialSelection={external}
+          focusOnStateChange={focusOnStateChange}
+        />,
+      );
+      const valid = row < rows.length;
+      expect(screen.getByTestId('editor').textContent).toBe(
+        valid ? '[0,1]' : 'null',
+      );
+      expect(emit.mock.calls).toEqual(valid ? [] : [[EMPTY_SELECTION]]);
+      expect(captured.focus).toHaveBeenCalledTimes(
+        valid && focusOnStateChange ? 1 : 0,
+      );
+    },
+  );
+
+  it.each([true, false])(
+    'относит выбор до первой загрузки к своему запросу, приложение выбрало для новой страницы: %s',
+    (externalChange) => {
+      const sync = vi.fn();
+      const emit = vi.fn();
+      const external: GridSelection | undefined = externalChange
+        ? {
+            ...EMPTY_SELECTION,
+            current: {
+              cell: [1, 0],
+              range: { x: 1, y: 0, width: 1, height: 1 },
+              rangeStack: [],
+            },
+          }
+        : undefined;
+      const table = render(<Table sync={sync} emit={emit} loading />);
+      table.rerender(
+        <Table sync={sync} emit={emit} page={2} loading external={external} />,
+      );
+      table.rerender(
+        <Table sync={sync} emit={emit} page={2} external={external} />,
+      );
+      expect(screen.getByTestId('editor').textContent).toBe(
+        externalChange ? '[1,0]' : 'null',
+      );
+      expect(emit.mock.calls).toEqual(
+        externalChange ? [] : [[EMPTY_SELECTION]],
+      );
+    },
+  );
+
+  it('принимает выбор для нового запроса до прихода повторной загрузки', () => {
+    const sync = vi.fn();
+    const emit = vi.fn();
+    const external: GridSelection = {
+      ...EMPTY_SELECTION,
+      current: {
+        cell: [1, 0],
+        range: { x: 1, y: 0, width: 1, height: 1 },
+        rangeStack: [],
+      },
+    };
+    const table = render(<Table sync={sync} emit={emit} />);
+    table.rerender(<Table sync={sync} emit={emit} page={2} loading />);
+    expect(emit.mock.calls).toEqual([[EMPTY_SELECTION]]);
+    expect(screen.getByTestId('editor').textContent).toBe('null');
+
+    emit.mockClear();
+    table.rerender(
+      <Table sync={sync} emit={emit} page={2} loading external={external} />,
+    );
+    table.rerender(
+      <Table sync={sync} emit={emit} page={2} sorted external={external} />,
+    );
+    expect(screen.getByTestId('editor').textContent).toBe('[1,0]');
+    expect(emit).not.toHaveBeenCalled();
+  });
+
+  it('клик по скелетону не меняет выбор, заданный из приложения', () => {
+    const sync = vi.fn();
+    const emit = vi.fn();
+    const table = render(
+      <Table sync={sync} emit={emit} loading external={EMPTY_SELECTION} />,
+    );
+    act(() => captured.editor!.onGridSelectionChange!(initial));
+    expect(emit).not.toHaveBeenCalled();
+    table.rerender(
+      <Table sync={sync} emit={emit} loading external={initial} />,
+    );
+    expect(screen.getByTestId('editor').textContent).toBe('null');
+    table.rerender(<Table sync={sync} emit={emit} external={initial} />);
+    expect(screen.getByTestId('editor').textContent).toBe('[0,1]');
+    expect(emit).not.toHaveBeenCalled();
   });
 
   it('после замены грида оверлеем очищает выделение и адрес вставки на другой странице', () => {

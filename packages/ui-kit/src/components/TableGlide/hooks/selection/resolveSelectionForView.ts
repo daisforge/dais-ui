@@ -1,9 +1,9 @@
 import type { GridSelection, Rectangle } from '@daisforge/glide-data-grid';
 import isEqual from 'lodash.isequal';
 
-import type { SelectionQuery, SelectionSnapshot } from './selectionViewTypes';
 import { EMPTY_SELECTION, shiftSelectionColumns } from './gridSelection';
 import { findFirstDataColumnIndex } from './rectGeometry';
+import type { SelectionQuery, SelectionSnapshot } from './selectionViewTypes';
 
 type View<R> = SelectionSnapshot<R>['view'];
 
@@ -31,6 +31,14 @@ function summaryStart<R>(view: View<R>) {
   return view.rows.length + (view.placeholderCount ?? 0);
 }
 
+/** Черновики без ключа распознаются по позиции, пока там остаётся черновик. */
+export function sameRowKey(
+  before: string | number | null | undefined,
+  after: string | number | null | undefined,
+) {
+  return before === after || (before == null && after == null);
+}
+
 export function sameRowAt<R>(y: number, prev: View<R>, next: View<R>) {
   const before = prev.rows[y];
   const after = next.rows[y];
@@ -45,17 +53,11 @@ export function sameRowAt<R>(y: number, prev: View<R>, next: View<R>) {
   }
   if (before === after) return true;
   if (!prev.rowKey || !next.rowKey) return true;
-  const key = prev.rowKey(before);
-  return key != null && key === next.rowKey(after);
+  return sameRowKey(prev.rowKey(before), next.rowKey(after));
 }
 
 /** Итоговые строки имеют постоянный номер внутри блока итогов. */
-function sameRowsInRange<R>(
-  range: Rectangle,
-  prev: View<R>,
-  next: View<R>,
-  trustedOrder: boolean,
-) {
+function sameRowsInRange<R>(range: Rectangle, prev: View<R>, next: View<R>) {
   const end = range.y + range.height;
   if (range.y < 0 || end > displayHeight(prev) || end > displayHeight(next))
     return false;
@@ -69,8 +71,7 @@ function sameRowsInRange<R>(
     )
       return false;
   }
-  if (prev.rows === next.rows || trustedOrder || (!prev.rowKey && !next.rowKey))
-    return true;
+  if (prev.rows === next.rows || !prev.rowKey || !next.rowKey) return true;
   for (let { y } = range; y < Math.min(end, prev.rows.length); y += 1) {
     if (!sameRowAt(y, prev, next)) return false;
   }
@@ -80,6 +81,43 @@ function sameRowsInRange<R>(
 export function displayHeight<R>(view: View<R>) {
   return (
     view.rows.length + (view.placeholderCount ?? 0) + (view.summaryCount ?? 0)
+  );
+}
+
+/** Внешний выбор, заданный до получения строк, сверяем с полученной таблицей. */
+export function selectionFitsView<R>(selection: GridSelection, view: View<R>) {
+  const width = view.columns.length;
+  const height = displayHeight(view);
+  const placeholderEnd = summaryStart(view);
+  const rowsFit = (start: number, end: number) =>
+    start >= 0 &&
+    start < end &&
+    end <= height &&
+    (placeholderEnd === view.rows.length ||
+      end <= view.rows.length ||
+      start >= placeholderEnd);
+  if (
+    !selection.rows.items.every(([start, end]) => rowsFit(start, end)) ||
+    (selection.columns.first() ?? 0) < 0 ||
+    (selection.columns.last() ?? -1) >= width
+  ) {
+    return false;
+  }
+  const { current } = selection;
+  if (!current) return true;
+  const [col, row] = current.cell;
+  // Выбор строк допускает схлопнутую по ширине рамку с якорем в нумерации.
+  return (
+    col >= 0 &&
+    col < width &&
+    rowsFit(row, row + 1) &&
+    [current.range, ...current.rangeStack].every(
+      (r) =>
+        r.x >= 0 &&
+        r.width >= 0 &&
+        r.x + r.width <= width &&
+        rowsFit(r.y, r.y + r.height),
+    )
   );
 }
 
@@ -142,13 +180,9 @@ export function resolveSelectionForView<R>(
       delta,
     );
   }
-  const trustedOrder =
-    next.revision !== undefined &&
-    prev.revision === next.revision &&
-    prev.expandedRows === next.expandedRows;
   if (!sameRowAt(current.cell[1], prev, next)) return EMPTY_SELECTION;
   return [current.range, ...current.rangeStack].every((r) =>
-    sameRowsInRange(r, prev, next, trustedOrder),
+    sameRowsInRange(r, prev, next),
   )
     ? undefined
     : EMPTY_SELECTION;

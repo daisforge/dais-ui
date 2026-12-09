@@ -3,6 +3,7 @@ import type { MutableRefObject, PointerEvent } from 'react';
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 
 import type { GlideProps } from '../../types';
+import { sameRowKey } from './resolveSelectionForView';
 import type { SelectionView } from './selectionViewTypes';
 
 type GridHandlers = Pick<
@@ -24,7 +25,6 @@ function sameRecord<R>(before: GridView<R>, after: GridView<R>, index: number) {
   const old = before.rows[index];
   const row = after.rows[index];
   if (old === undefined || row === undefined) return false;
-  if (old === row) return true;
   // Индексы после строк данных могут принадлежать заглушкам дозагрузки.
   if (
     (before.data && index >= before.data.rows.length) ||
@@ -32,8 +32,10 @@ function sameRecord<R>(before: GridView<R>, after: GridView<R>, index: number) {
   ) {
     return false;
   }
-  const key = before.data?.rowKey?.(old);
-  return key != null && key === after.data?.rowKey?.(row);
+  if (old === row) return true;
+  const beforeKey = before.data?.rowKey;
+  const afterKey = after.data?.rowKey;
+  return !beforeKey || !afterKey || sameRowKey(beforeKey(old), afterKey(row));
 }
 
 /**
@@ -54,14 +56,12 @@ export function useGridInteractionGuard<R>(
 ) {
   const staleEditor = useRef(false);
   const staleGesture = useRef(false);
-  const staleFill = useRef(false);
   const committed = useRef(view);
   const gesture = useRef<AbortController>();
   const endGesture = useCallback(() => {
     gesture.current?.abort();
     gesture.current = undefined;
     staleGesture.current = false;
-    staleFill.current = false;
   }, []);
 
   useEffect(() => endGesture, [endGesture]);
@@ -112,21 +112,23 @@ export function useGridInteractionGuard<R>(
       staleEditor.current = true;
     }
     if (!gesture.current) return;
+    const oldRowCount = before.data?.rows.length ?? before.rows.length;
+    const rowCount = view.data?.rows.length ?? view.rows.length;
     const changedGeometry =
       changedData ||
-      before.rows.length !== view.rows.length ||
+      oldRowCount > rowCount ||
       (before.columns !== view.columns &&
         (before.columns.length !== view.columns.length ||
           before.columns.some((col, i) => col.id !== view.columns[i]?.id)));
+    // Настоящая дозагрузка оставляет прежние записи в начале. Хвост скелетонов
+    // может исчезнуть или стать данными, поэтому сравниваем только записи.
     const replacedRows =
       !changedGeometry &&
       before.rows !== view.rows &&
-      before.rows.some((_, i) => !sameRecord(before, view, i));
-    // Без ключа выбор мышью позиционный. Запись через протяжку требует
-    // уверенности, что под её координатами остались прежние записи.
-    if (changedGeometry || replacedRows) staleFill.current = true;
-    if (changedGeometry || (replacedRows && view.data?.rowKey))
-      staleGesture.current = true;
+      before.data?.rowKey &&
+      view.data?.rowKey &&
+      before.rows.some((_, i) => i < oldRowCount && !sameRecord(before, view, i));
+    if (changedGeometry || replacedRows) staleGesture.current = true;
   });
 
   const setEditorCell = useCallback(
@@ -137,35 +139,38 @@ export function useGridInteractionGuard<R>(
     [editor],
   );
 
-  const isGestureCurrent = useCallback(() => !staleGesture.current, []);
+  const isGestureCurrent = useCallback(
+    () => !staleGesture.current && !committed.current.data?.loading,
+    [],
+  );
 
   const changeSelection = useCallback<
     NonNullable<GridHandlers['onGridSelectionChange']>
   >(
     (next) => {
-      if (!staleGesture.current) onGridSelectionChange?.(next);
+      if (isGestureCurrent()) onGridSelectionChange?.(next);
     },
-    [onGridSelectionChange],
+    [isGestureCurrent, onGridSelectionChange],
   );
 
   const clearSelection = useCallback(() => {
-    if (!staleGesture.current) onSelectionCleared?.();
-  }, [onSelectionCleared]);
+    if (isGestureCurrent()) onSelectionCleared?.();
+  }, [isGestureCurrent, onSelectionCleared]);
 
   const editCells = useCallback<NonNullable<GridHandlers['onCellsEdited']>>(
     (edits) => {
-      if (staleEditor.current || staleFill.current) return true;
+      if (staleEditor.current || !isGestureCurrent()) return true;
       return onCellsEdited?.(edits);
     },
-    [onCellsEdited],
+    [isGestureCurrent, onCellsEdited],
   );
 
   const fill = useCallback<NonNullable<GridHandlers['onFillPattern']>>(
     (event) => {
-      if (staleFill.current) event.preventDefault();
+      if (!isGestureCurrent()) event.preventDefault();
       else onFillPattern?.(event);
     },
-    [onFillPattern],
+    [isGestureCurrent, onFillPattern],
   );
 
   const finishEditing = useCallback<

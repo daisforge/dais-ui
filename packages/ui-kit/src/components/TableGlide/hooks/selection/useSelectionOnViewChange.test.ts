@@ -122,6 +122,49 @@ describe('выделение после изменения таблицы', () =
     },
   );
 
+  it.each([true, false])(
+    'относит выбор при закрытии оверлея к последнему запросу, приложение задало новый выбор: %s',
+    (externalChange) => {
+      const apply = vi.fn();
+      const history: {
+        current: SelectionSnapshot<(typeof rows)[number]> | undefined;
+      } = {
+        current: {
+          view: { ...view, rows: [], loading: true },
+          controlled: initial,
+          controlledPending: true,
+        },
+      };
+      const selection: GridSelection = externalChange
+        ? {
+            ...EMPTY_SELECTION,
+            current: { cell: [0, 0], range: singleCell(0, 0), rangeStack: [] },
+          }
+        : initial;
+      const { result } = renderHook(() =>
+        useSelectionOnViewChange({
+          view: {
+            ...view,
+            beforeOverlayClosed: {
+              query: { ...view, page: 2 },
+              controlled: initial,
+              explicit: true,
+            },
+          },
+          history,
+          columns,
+          selection,
+          controlled: selection,
+          hasAxes: false,
+          getBlock: singleCell,
+          apply,
+        }),
+      );
+      expect(result.current).toBe(externalChange ? selection : EMPTY_SELECTION);
+      expect(apply).toHaveBeenCalledTimes(externalChange ? 0 : 1);
+    },
+  );
+
   it('снимает и активную ячейку при смене страницы, размера или потере строки', () => {
     expect(project({ page: 2 })).toBe(EMPTY_SELECTION);
     expect(project({ perPage: 20 })).toBe(EMPTY_SELECTION);
@@ -308,27 +351,139 @@ describe('выделение после изменения таблицы', () =
     ).toBe(EMPTY_SELECTION);
   });
 
-  it('при стабильной версии проверяет якорь без обхода 100 000 строк', () => {
+  it('при стабильной версии проверяет только выбранные позиции из 100 000 строк', () => {
     const many = Array.from({ length: 100000 }, (_, id) => ({ id, value: '' }));
     const rowKey = vi.fn(view.rowKey);
     const before = { ...view, rows: many, rowKey };
-    const full = {
+    const selected = {
       ...initial,
       current: {
-        cell: [1, 0] as const,
-        range: { x: 1, y: 0, width: 1, height: many.length },
-        rangeStack: [],
+        cell: [1, 50] as const,
+        range: { x: 1, y: 50, width: 1, height: 2 },
+        rangeStack: [singleCell(1, 90000)],
       },
     };
     expect(
       resolveSelectionForView(
         before,
         { ...before, rows: many.map((row) => ({ ...row })) },
-        full,
+        selected,
         false,
       ),
     ).toBeUndefined();
-    expect(rowKey).toHaveBeenCalledTimes(2);
+    expect(new Set(rowKey.mock.calls.map(([row]) => row.id))).toEqual(
+      new Set([50, 51, 90000]),
+    );
+  });
+
+  it.each([2, 3])(
+    'при прежней версии замечает замену в выделенной строке %s',
+    (index) => {
+      const selected: GridSelection = {
+        ...initial,
+        current: { ...initial.current!, rangeStack: [singleCell(1, 3)] },
+      };
+      expect(
+        project(
+          {
+            rows: rows.map((row, i) =>
+              i === index ? { ...row, id: 100 } : row,
+            ),
+          },
+          selected,
+        ),
+      ).toBe(EMPTY_SELECTION);
+    },
+  );
+
+  it('при обновлении черновиков без ключей сохраняет их позиции в выделении', () => {
+    const drafts = rows.map((row) => ({ ...row, key: undefined }));
+    const before = {
+      ...view,
+      rows: drafts,
+      rowKey: (row: (typeof drafts)[number]) => row.key,
+    };
+    expect(
+      resolveSelectionForView(
+        before,
+        {
+          ...before,
+          rows: drafts.map((draft) => ({ ...draft, value: 'изменён' })),
+        },
+        initial,
+        false,
+      ),
+    ).toBeUndefined();
+  });
+
+  it.each([
+    { target: 'заглушка', targetRow: rows.length, accepted: false },
+    {
+      target: 'итог после заглушек',
+      targetRow: rows.length + 2,
+      accepted: true,
+    },
+  ])(
+    'после загрузки проверяет дополнительный диапазон: $target',
+    ({ targetRow, accepted }) => {
+      const apply = vi.fn();
+      const external: GridSelection = {
+        ...initial,
+        current: {
+          ...initial.current!,
+          rangeStack: [singleCell(0, targetRow)],
+        },
+      };
+      const { result, rerender } = renderHook(
+        (v: SelectionView<(typeof rows)[number]>) =>
+          useSelectionOnViewChange({
+            view: v,
+            columns,
+            selection: external,
+            controlled: external,
+            hasAxes: false,
+            getBlock: singleCell,
+            apply,
+          }),
+        {
+          initialProps: { ...view, rows: [], loading: true } as SelectionView<
+            (typeof rows)[number]
+          >,
+        },
+      );
+      rerender({ ...view, placeholderCount: 2, summaryCount: 1 });
+      expect(result.current).toBe(accepted ? external : EMPTY_SELECTION);
+      expect(apply).toHaveBeenCalledTimes(accepted ? 0 : 1);
+    },
+  );
+
+  it('сдвигает координаты перед нормализацией в режим одной ячейки', () => {
+    const apply = vi.fn();
+    const getBlock = vi.fn(singleCell);
+    const { result, rerender } = renderHook(
+      (props: { mode: CellsSelectionMode; columns: typeof columns }) =>
+        useSelectionOnViewChange({
+          view,
+          columns: props.columns,
+          selection: initial,
+          hasAxes: false,
+          getBlock,
+          mode: props.mode,
+          apply,
+        }),
+      { initialProps: { mode: 'range-cell', columns } },
+    );
+    rerender({
+      mode: 'cell',
+      columns: [{ ...col('service'), isServiceColumn: true }, ...columns],
+    });
+    expect(result.current?.current).toEqual({
+      cell: [2, 1],
+      range: singleCell(2, 1),
+      rangeStack: [],
+    });
+    expect(getBlock).toHaveBeenCalledWith(2, 1);
+    expect(apply).toHaveBeenCalledOnce();
   });
 
   it('снимает все диапазоны при скрытии колонки', () => {
@@ -484,6 +639,26 @@ describe('выделение после изменения таблицы', () =
     expect(result.current.current?.range).toEqual(singleCell(1, 1));
     rerender({ mode: 'disabled' });
     expect(result.current).toBe(EMPTY_SELECTION);
+  });
+
+  it('сохраняет выбор нескольких строк при переходе в режим одного диапазона', () => {
+    const apply = vi.fn();
+    const { rerender } = renderHook(
+      (mode: CellsSelectionMode) =>
+        useSelectionOnViewChange({
+          view,
+          columns,
+          selection: EMPTY_SELECTION,
+          selectedRows: [1, 3],
+          hasAxes: true,
+          getBlock: singleCell,
+          apply,
+          mode,
+        }),
+      { initialProps: 'multi-range-cell' as CellsSelectionMode },
+    );
+    rerender('range-cell');
+    expect(apply).not.toHaveBeenCalled();
   });
 
   it('подсветка строки сбрасывается при замене записи', () => {

@@ -130,10 +130,14 @@ export function useGridSelectionState({
     [isControlled, onGridSelectionChangeExternal, onSelectionEmit],
   );
 
+  const acceptExternalCoordinates = useCallback(() => {
+    prevLeadingCountRef.current = leadingServiceColumnsCount;
+  }, [leadingServiceColumnsCount]);
+
   // Координаты уже приведены к отображаемым колонкам, включая служебные.
   const applyViewSelection = useCallback(
     (next: GridSelection, preserveColumnSelection = false) => {
-      prevLeadingCountRef.current = leadingServiceColumnsCount;
+      acceptExternalCoordinates();
       lastViewSelectionRef.current = next;
       if (isControlled) {
         lastSentRef.current = next;
@@ -150,7 +154,7 @@ export function useGridSelectionState({
       isControlled,
       onGridSelectionChangeExternal,
       resetSelectionAxes,
-      leadingServiceColumnsCount,
+      acceptExternalCoordinates,
       onSelectionEmit,
     ],
   );
@@ -214,6 +218,7 @@ export function useGridSelectionState({
     handleGridSelectionChange,
     handleSelectionCleared,
     applyViewSelection,
+    acceptExternalCoordinates,
     isViewSelection:
       lastViewSelectionRef.current !== undefined &&
       sameSelection(selection, lastViewSelectionRef.current),
