@@ -141,6 +141,10 @@ export default defineConfig(() => {
         output: {
           /** chunkFileNames: настроен в плагине --> {@link vitePluginRollupOutputChunkFileNames } */
           assetFileNames: 'assets/[name]-[hash][extname]',
+          // Rolldown по умолчанию ('auto') берёт "use strict" только из
+          // исходников, а в них его нет. Rollup ставил директиву в каждый
+          // CJS-файл: без неё CJS работает в нестрогом режиме и расходится с ESM
+          strict: true,
         },
         // External packages that should not be bundled into library.
         external: (() => {
