@@ -1,46 +1,15 @@
-import { br, s } from '@ui-kit/constants';
-import { surfaceAccent, textAccent } from '@ui-kit/tokens';
-import styled, { css } from 'styled-components';
+import { EmbedIconButton } from '@ui-kit/components/EmbedIconButton';
+import { s } from '@ui-kit/constants';
+import styled from 'styled-components';
 
 import type { UsefulKnowledgeButtonProps } from './types';
 
-const sizes = {
-  s: { height: s.x20, icon: s.x12, gap: s.x4 },
-  xs: { height: s.x16, icon: s.x8, gap: s.x3 },
-  xxs: { height: s.x12, icon: s.x8, gap: s.x2 },
-};
+// Высота как у LinkButton того же размера: при переключении compact строка
+// заголовка не меняет высоту.
+const compactHeights = { s: s.x20, xs: s.x16, xxs: s.x12 };
 
-export const StyledButton = styled.button<{
+export const CompactButton = styled(EmbedIconButton)<{
   $size: NonNullable<UsefulKnowledgeButtonProps['size']>;
-  $compact?: boolean;
 }>`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  flex-shrink: 0;
-  height: ${({ $size }) => sizes[$size].height};
-  column-gap: ${({ $size }) => sizes[$size].gap};
-  padding: 0;
-  border: 0;
-  border-radius: ${br.s};
-  background: transparent;
-  color: ${textAccent};
-  cursor: pointer;
-  white-space: nowrap;
-
-  &:focus-visible {
-    outline: ${s.x1} solid ${surfaceAccent};
-  }
-
-  &:disabled {
-    cursor: default;
-    opacity: 0.4;
-  }
-
-  ${({ $compact, $size }) =>
-    $compact &&
-    css`
-      width: ${sizes[$size].icon};
-    `}
+  height: ${({ $size }) => compactHeights[$size]};
 `;

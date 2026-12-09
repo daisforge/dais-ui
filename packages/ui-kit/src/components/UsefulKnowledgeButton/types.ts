@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from 'react';
+import type { HTMLAttributes, MouseEventHandler } from 'react';
 
 /**
  * Кнопка для открытия контента сервиса «Полезно знать».
@@ -21,8 +21,10 @@ export type UsefulKnowledgeButtonProps = {
    * Вызывается перед запросом на открытие контента.
    * Для отмены открытия вызовите event.preventDefault().
    */
-  onClick?: ButtonHTMLAttributes<HTMLButtonElement>['onClick'];
-} & Omit<
-  ButtonHTMLAttributes<HTMLButtonElement>,
-  'children' | 'type' | 'onClick'
->;
+  onClick?: MouseEventHandler<HTMLElement>;
+  /**
+   * Блокирует кнопку.
+   * @default false
+   */
+  disabled?: boolean;
+} & Omit<HTMLAttributes<HTMLElement>, 'children' | 'onClick'>;

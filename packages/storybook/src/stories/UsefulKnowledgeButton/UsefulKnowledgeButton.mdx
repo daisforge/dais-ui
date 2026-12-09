@@ -11,7 +11,8 @@ import * as ButtonStories from './UsefulKnowledgeButton.stories';
 
 - Появляется после подтверждения, что у сервиса есть контент по указанному идентификатору.
 - Поддерживает обычный вид с подписью и компактный вид с лампочкой и подсказкой.
-- Принимает нативные атрибуты кнопки, в том числе `disabled`, `className`, `style`, `aria-label` и `data-test-id`.
+- Построена на атомах sdds-finai: обычный вид — `LinkButton` (`<a role="button">`, открывается и по Enter или пробелу), компактный — `EmbedIconButton` (`<button>`). Поэтому `ref` имеет тип `HTMLElement`.
+- Принимает HTML-атрибуты, в том числе `disabled`, `className`, `style`, `aria-label` и `data-test-id`.
 
 ## Подключение
 
