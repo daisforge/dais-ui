@@ -161,18 +161,6 @@ export default [
       ],
     },
   },
-  // Правила пресетов, которые срабатывают на существующем коде. Пока
-  // предупреждения: исправления — отдельными PR, после них вернуть error
-  {
-    rules: {
-      '@eslint-react/static-components': 'warn',
-      '@eslint-react/no-nested-component-definitions': 'warn',
-      '@eslint-react/no-array-index-key': 'warn',
-      '@eslint-react/no-missing-key': 'warn',
-      '@eslint-react/jsx-no-key-after-spread': 'warn',
-      '@eslint-react/dom-no-flush-sync': 'warn',
-    },
-  },
   // CLI-скрипты для Node: вывод в консоль — результат их работы
   {
     files: ['**/scripts/**/*.mjs'],

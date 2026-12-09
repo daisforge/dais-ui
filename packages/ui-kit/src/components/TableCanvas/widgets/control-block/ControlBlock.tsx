@@ -387,6 +387,8 @@ export const ControlBlock = ({
       />
     ) : (
       filteredLeftSideInner.map((props, i) => (
+        // Индекс различает кнопки без key с одинаковым text
+        // eslint-disable-next-line @eslint-react/no-array-index-key
         <React.Fragment key={props['key'] ?? `${props['text']}${i}`}>
           <CenteredItem
             ref={(el) => registerFeaturesRef(el, i, 'leftSideInner')}
@@ -467,6 +469,8 @@ export const ControlBlock = ({
                 <div ref={editModeLeftSlotRef}>{editModeLeftSlot}</div>
               )}
               {featureLeftButtons.map((props, i, arr) => (
+                // Индекс различает кнопки без key с одинаковым text
+                // eslint-disable-next-line @eslint-react/no-array-index-key
                 <React.Fragment key={props['key'] ?? `${props['text']}${i}`}>
                   <CenteredItem
                     ref={(el) =>

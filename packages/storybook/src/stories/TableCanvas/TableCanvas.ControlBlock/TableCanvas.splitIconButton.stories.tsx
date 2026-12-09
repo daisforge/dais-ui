@@ -27,6 +27,16 @@ const preCode = `import {
   TableCanvas,
 } from '@daisforge/ui/components/TableCanvas';`;
 
+const CopySplitButton = () => (
+  <SplitIconButton
+    icon={<IconSb size="s" />}
+    chevronSize="xs"
+    size="m"
+    onIconClick={() => alert('Скопировать')}
+    onChevronClick={() => alert('Дополнительно')}
+  />
+);
+
 /**
  * Несколько SplitIconButton как кастомные фичи ControlBlock. Включены поиск,
  * rowSize и полноэкранный режим — сузьте окно, чтобы сработала компрессия:
@@ -97,6 +107,9 @@ export const AsCustomFeatures: Story = {
               {
                 value: 'label',
                 // Панель: SplitIconButton с выбором метки и галочкой.
+                // CustomIconRender получает только контекст таблицы, а кнопке нужен
+                // setLabel из render: наверх модуля её не вынести
+                // eslint-disable-next-line @eslint-react/no-nested-component-definitions
                 CustomIconRender: () => (
                   <SplitIconButton
                     icon={<IconStar size="s" />}
@@ -120,6 +133,7 @@ export const AsCustomFeatures: Story = {
               },
               {
                 value: 'export',
+                // eslint-disable-next-line @eslint-react/no-nested-component-definitions -- нужен setFmt из render
                 CustomIconRender: () => (
                   <SplitIconButton
                     icon={<IconSb size="s" />}
@@ -143,15 +157,7 @@ export const AsCustomFeatures: Story = {
               {
                 value: 'copy',
                 // Без items: шеврон становится обычной кнопкой (onChevronClick).
-                CustomIconRender: () => (
-                  <SplitIconButton
-                    icon={<IconSb size="s" />}
-                    chevronSize="xs"
-                    size="m"
-                    onIconClick={() => alert('Скопировать')}
-                    onChevronClick={() => alert('Дополнительно')}
-                  />
-                ),
+                CustomIconRender: CopySplitButton,
               },
             ],
           },

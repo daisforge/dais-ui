@@ -126,6 +126,8 @@ export const ControlBlockWithoutResize = ({
             {/* <SummaryCheckbox isHaveRightDivider={!!leftSideInner?.length} /> */}
 
             {resultLeftSightInner?.map((props, i, arr) => (
+              // Индекс различает кнопки без key с одинаковым text
+              // eslint-disable-next-line @eslint-react/no-array-index-key
               <React.Fragment key={props['key'] ?? `${props['text']}${i}`}>
                 <ControlBlockButton
                   {...props}
@@ -164,6 +166,8 @@ export const ControlBlockWithoutResize = ({
             >
               {resultRightSightInner.map((props, i) => (
                 <ControlBlockButton
+                  // Индекс различает кнопки без key с одинаковым text
+                  // eslint-disable-next-line @eslint-react/no-array-index-key
                   key={props['key'] ?? `${props?.['text']} ${i}`}
                   {...props}
                   index={i}

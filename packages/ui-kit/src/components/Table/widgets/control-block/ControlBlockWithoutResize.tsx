@@ -99,6 +99,8 @@ export const ControlBlockWithoutResize = ({
 
             {resultLeftSightInner?.map((props, i, arr) => (
               <ControlBlockButton
+                // Индекс различает кнопки без key с одинаковым text
+                // eslint-disable-next-line @eslint-react/no-array-index-key
                 key={props['key'] ?? `${props['text']}${i}`}
                 {...props}
                 index={i}
@@ -121,6 +123,8 @@ export const ControlBlockWithoutResize = ({
             <>
               {resultRightSightInner.map((props, i, arr) => (
                 <ControlBlockButton
+                  // Индекс различает кнопки без key с одинаковым text
+                  // eslint-disable-next-line @eslint-react/no-array-index-key
                   key={props['key'] ?? `${props?.['text']} ${i}`}
                   {...props}
                   index={i}
