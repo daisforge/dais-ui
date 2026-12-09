@@ -765,7 +765,8 @@ export function TableCanvas<
     lastOverlaySelection.current = {
       query,
       controlled: externalSelection,
-      explicit: explicit || (!changedQuery && !!lastOverlaySelection.current?.explicit),
+      explicit:
+        explicit || (!changedQuery && !!lastOverlaySelection.current?.explicit),
     };
     if (!changedQuery) return;
 
