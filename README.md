@@ -268,9 +268,10 @@ typescript-eslint (через `@nx/eslint-plugin`), `@eslint-react`,
   предупреждение;
 - неиспользуемые `eslint-disable` — ошибка.
 
-Правила пресетов, которые срабатывают на существующем коде, временно
-переведены в предупреждения (блок в конце `eslint.config.mjs`); после
-исправлений их возвращают в ошибки.
+Правила выборки airbnb — ошибки. В ui-kit и mcp-server у `eqeqeq`,
+`no-labels` и `@typescript-eslint/no-use-before-define` мягче опции (как до
+перехода на ESLint 10): `packageCoreRuleOptions` в
+`tools/eslint/airbnb-like.mjs`.
 
 **Именование**:
 
