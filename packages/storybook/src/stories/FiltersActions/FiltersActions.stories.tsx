@@ -1467,20 +1467,38 @@ export const SimpleFiltersActionsStory: Story = {
   },
 };
 
-const usefulKnowledgeCode = `import { EventBusProvider, FiltersActions } from '@daisforge/ui';
-import type { EventBus, FiltersActionsProps } from '@daisforge/ui';
+const usefulKnowledgeCode = `import { Button, EventBusProvider, FiltersActions } from '@daisforge/ui';
+import type { DropdownItemOption, EventBus, FiltersActionsProps } from '@daisforge/ui';
 
 export function Example({
   busInstance,
   compact,
+  dropdownItems,
   ...filtersActionsProps
-}: FiltersActionsProps & { busInstance: EventBus; compact?: boolean }) {
+}: FiltersActionsProps & {
+  busInstance: EventBus;
+  compact?: boolean;
+  dropdownItems: DropdownItemOption[];
+}) {
   return (
     <EventBusProvider busInstance={busInstance}>
       <FiltersActions
         {...filtersActionsProps}
         activeButtonsBlock={
-          <FiltersActions.UsefulKnowledgeButton contentId="my-tasks-list" compact={compact} />
+          <>
+            <FiltersActions.UsefulKnowledgeButton
+              contentId="my-tasks-list"
+              compact={compact}
+              style={{ marginRight: 8 }}
+            />
+            <FiltersActions.DotsIconButton
+              dropdownProps={{ items: dropdownItems }}
+              iconOrientation="vertical"
+            />
+            <Button size="s" view="accent">
+              Создать
+            </Button>
+          </>
         }
       />
     </EventBusProvider>
@@ -1506,12 +1524,11 @@ export const WithUsefulKnowledge: Story = {
             args={{
               ...args,
               activeButtonsBlock: (
-                <span style={{ display: 'inline-flex', marginRight: 8 }}>
-                  <FiltersActions.UsefulKnowledgeButton
-                    contentId={demoKnowledgeContentId}
-                    compact={compact}
-                  />
-                </span>
+                <FiltersActions.UsefulKnowledgeButton
+                  contentId={demoKnowledgeContentId}
+                  compact={compact}
+                  style={{ marginRight: 8 }}
+                />
               ),
             }}
           />

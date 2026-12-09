@@ -100,9 +100,7 @@ export function Example({ busInstance }: { busInstance: EventBus }) {
         subtitle="Описание страницы или подзаголовок"
         rightSlot={(
           <Flow mainAxisGap={8}>
-            <span style={{ display: 'inline-flex', marginRight: 8 }}>
-              <PageTitle.UsefulKnowledgeButton contentId="my-tasks-list" size={size} compact={compact} />
-            </span>
+            <PageTitle.UsefulKnowledgeButton contentId="my-tasks-list" size={size} compact={compact} style={{ marginRight: 8 }} />
             <Button size={size} view="secondary">Действие 1</Button>
             <Button size={size} view="accent">Действие 2</Button>
           </Flow>
@@ -125,13 +123,12 @@ export const WithUsefulKnowledge: Story = {
               ...args,
               rightSlot: (
                 <Flow mainAxisGap={8}>
-                  <span style={{ display: 'inline-flex', marginRight: 8 }}>
-                    <PageTitle.UsefulKnowledgeButton
-                      contentId={demoKnowledgeContentId}
-                      size={size}
-                      compact={compact}
-                    />
-                  </span>
+                  <PageTitle.UsefulKnowledgeButton
+                    contentId={demoKnowledgeContentId}
+                    size={size}
+                    compact={compact}
+                    style={{ marginRight: 8 }}
+                  />
                   <Button size={size} view="secondary">
                     Действие 1
                   </Button>

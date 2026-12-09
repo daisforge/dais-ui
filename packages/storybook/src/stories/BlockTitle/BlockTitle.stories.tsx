@@ -399,9 +399,7 @@ export function Example({ busInstance }: { busInstance: EventBus }) {
         titleTooltipProps={{ maxWidth: '300px', placement: 'bottom-start' }}
         rightSlot={(
           <div style={{ display: 'flex', gap: s.x4 }}>
-            <span style={{ display: 'inline-flex', marginRight: 8 }}>
-              <BlockTitle.UsefulKnowledgeButton contentId="my-tasks-list" size={size} compact={compact} />
-            </span>
+            <BlockTitle.UsefulKnowledgeButton contentId="my-tasks-list" size={size} compact={compact} style={{ marginRight: 8 }} />
             <IconButton size={size} view="secondary">
               <IconDotsVerticalCenteredOutline size={compact ? 'xs' : 's'} color="inherit" />
             </IconButton>
@@ -426,13 +424,12 @@ export const WithUsefulKnowledge: Story = {
               ...args,
               rightSlot: (
                 <div style={{ display: 'flex', gap: s.x4 }}>
-                  <span style={{ display: 'inline-flex', marginRight: 8 }}>
-                    <BlockTitle.UsefulKnowledgeButton
-                      contentId={demoKnowledgeContentId}
-                      size={size}
-                      compact={compact}
-                    />
-                  </span>
+                  <BlockTitle.UsefulKnowledgeButton
+                    contentId={demoKnowledgeContentId}
+                    size={size}
+                    compact={compact}
+                    style={{ marginRight: 8 }}
+                  />
                   <IconButton size={size} view="secondary">
                     <IconDotsVerticalCenteredOutline
                       size={compact ? 'xs' : 's'}
