@@ -1,7 +1,0 @@
-import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4p.js";import{f as n,v as r}from"./blocks-BbZoaVv8.js";import{Tn as i,wn as a}from"./vendor-DmuD6Mrv.js";import{n as o,t as s}from"./TypeSourceViewer-CSTCfJFC.js";function c(e){let t={code:`code`,h1:`h1`,h2:`h2`,p:`p`,...i(),...e.components};return(0,u.jsxs)(u.Fragment,{children:[(0,u.jsx)(n,{title:`Локальные компоненты/TableCanvas/CanvasElements/CanvasContainer/API`}),`
-`,(0,u.jsx)(t.h1,{id:`canvascontainer-api`,children:`Canvas.Container API`}),`
-`,(0,u.jsx)(t.h2,{id:`containerprops`,children:`ContainerProps`}),`
-`,(0,u.jsx)(s,{language:`ts`,filePath:`packages/ui-kit/src/components/TableGlide/lib/canvas/components/index.tsx`,typeName:`ContainerProps`}),`
-`,(0,u.jsx)(t.h2,{id:`canvasoverlayprops`,children:`CanvasOverlayProps`}),`
-`,(0,u.jsxs)(t.p,{children:[`Общие свойства окон, которые наследует `,(0,u.jsx)(t.code,{children:`ContainerProps`}),`: подсказка, Popover и Dropdown. Popover и Dropdown на одном элементе не задают: откроется Popover, а в консоли один раз появится предупреждение.`]}),`
-`,(0,u.jsx)(s,{language:`ts`,filePath:`packages/ui-kit/src/components/TableGlide/lib/canvas/utils/canvasOverlayProps.ts`,typeName:`CanvasOverlayProps`})]})}function l(e={}){let{wrapper:t}={...i(),...e.components};return t?(0,u.jsx)(t,{...e,children:(0,u.jsx)(c,{...e})}):c(e)}var u;function d(){return(d=e((()=>{u=t(),a(),r(),o()})))()}d();export{l as default};

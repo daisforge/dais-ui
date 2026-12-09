@@ -1,8 +1,0 @@
-import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4p.js";import{f as n,v as r}from"./blocks-BbZoaVv8.js";import{Tn as i,wn as a}from"./vendor-DmuD6Mrv.js";import{n as o,t as s}from"./TypeSourceViewer-CSTCfJFC.js";function c(e){let t={h1:`h1`,h2:`h2`,...i(),...e.components};return(0,u.jsxs)(u.Fragment,{children:[(0,u.jsx)(n,{title:`Локальные компоненты/BlockGradientScroll/API`}),`
-`,(0,u.jsx)(t.h1,{id:`blockgradientscroll-api`,children:`BlockGradientScroll API`}),`
-`,(0,u.jsx)(t.h2,{id:`blockgradientscrollprops-компонент`,children:`BlockGradientScrollProps (компонент)`}),`
-`,(0,u.jsx)(s,{language:`ts`,filePath:`packages/ui-kit/src/components/BlockGradientScroll/BlockGradientScroll.tsx`,typeName:`BlockGradientScrollProps`}),`
-`,(0,u.jsx)(t.h2,{id:`blockgradientscrollpadding-миксин`,children:`BlockGradientScrollPadding (миксин)`}),`
-`,(0,u.jsx)(s,{language:`ts`,filePath:`packages/ui-kit/src/mixins/blockGradientScroll/types.ts`,typeName:`BlockGradientScrollPadding`}),`
-`,(0,u.jsx)(t.h2,{id:`blockgradientscrollvariant`,children:`BlockGradientScrollVariant`}),`
-`,(0,u.jsx)(s,{language:`ts`,filePath:`packages/ui-kit/src/mixins/blockGradientScroll/types.ts`,typeName:`BlockGradientScrollVariant`})]})}function l(e={}){let{wrapper:t}={...i(),...e.components};return t?(0,u.jsx)(t,{...e,children:(0,u.jsx)(c,{...e})}):c(e)}var u;function d(){return(d=e((()=>{u=t(),a(),r(),o()})))()}d();export{l as default};
