@@ -67,7 +67,7 @@ if (
 const port = 4400;
 const { server } = await serveStatic({ root: 'dist/storybook', port });
 // Playwright Test с конфигом скриншотов: stories берутся из index.json собранного стенда,
-// фильтр (SCREENSHOT_FILTER) — регулярное выражение пути story-файла.
+// фильтр (SCREENSHOT_FILTER) — регулярное выражение пути story-файла без учёта регистра.
 // playwright.json нужен для сверки количества тестов, junit.xml — для просмотра в CI.
 const cli = path.join(
   path.dirname(require.resolve('playwright/package.json')),

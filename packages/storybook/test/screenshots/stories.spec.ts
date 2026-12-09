@@ -36,8 +36,10 @@ const staging = process.env.SCREENSHOT_STAGING_DIR ?? '/staging';
 // Для разбора утечек состояния между stories: file — новая страница на каждый
 // story-файл. Передаётся из окружения: SCREENSHOT_PAGE_PER=file npm run screenshot:test.
 const pagePer = process.env.SCREENSHOT_PAGE_PER === 'file' ? 'file' : 'worker';
+// Без учёта регистра, как --testPathPattern у прежнего раннера на Jest:
+// `screenshot:test -- tablecanvas` находит TableCanvas
 const filter = process.env.SCREENSHOT_FILTER
-  ? new RegExp(process.env.SCREENSHOT_FILTER)
+  ? new RegExp(process.env.SCREENSHOT_FILTER, 'i')
   : undefined;
 
 interface IndexEntry {
