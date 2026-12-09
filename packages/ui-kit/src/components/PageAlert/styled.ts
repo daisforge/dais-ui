@@ -40,6 +40,7 @@ export const StyledImageLayer = styled.div.attrs({
   position: absolute;
   inset: 0;
   z-index: -1;
+  pointer-events: none;
 `;
 
 export const StyledContent = styled.div.attrs({

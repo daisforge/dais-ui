@@ -11513,7 +11513,8 @@ export const pageAlertClassNames: {
 export type PageAlertProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
     view?: PageAlertView;
     onClose?: (event: MouseEvent_2<HTMLButtonElement>) => void;
-    backgroundImage?: string;
+    image?: string | ReactElement;
+    imageClassName?: string;
 } & ({
     title: ReactNode;
     description?: ReactNode;

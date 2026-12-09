@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { Image } from '@ui-kit/components/Image';
 import {
   IconAttentionTriangleFill,
   IconCloseCircleFill,
@@ -52,12 +53,13 @@ describe('PageAlert', () => {
     expect(container.querySelector(`.${cls.icon}`)?.innerHTML).toBe(expected);
   });
 
-  it('view="custom" не показывает иконку и рисует фон из backgroundImage', () => {
+  it('view="custom" не показывает иконку и рисует фон из URL в image', () => {
     const { container } = render(
       <PageAlert
         view="custom"
         title="Заголовок"
-        backgroundImage="/new-year.webp"
+        image="/new-year.webp"
+        imageClassName="winter-layer"
       />,
     );
 
@@ -65,12 +67,62 @@ describe('PageAlert', () => {
     const image = container.querySelector<HTMLElement>(
       `.${cls.image} [role="img"]`,
     );
+    expect(container.querySelector(`.${cls.image}.winter-layer`)).toBeTruthy();
     expect(image?.style.backgroundImage).toBe('url(/new-year.webp)');
   });
 
-  it('игнорирует backgroundImage у статусных view', () => {
+  it('сохраняет пропсы Image и классы корня, слоя и переданного элемента', () => {
     const { container } = render(
-      <PageAlert view="info" title="Заголовок" backgroundImage="/bg.webp" />,
+      <PageAlert
+        view="custom"
+        title="Баннер"
+        className="winter-alert"
+        imageClassName="winter-layer"
+        image={
+          <Image
+            base="img"
+            src="/new-year.webp"
+            srcSet="/retina.webp 2x"
+            height="100%"
+            className="winter-art"
+            alt=""
+          />
+        }
+      />,
+    );
+
+    const root = screen.getByRole('status');
+    expect(root.classList.contains(cls.root)).toBe(true);
+    expect(root.classList.contains('winter-alert')).toBe(true);
+    const layer = container.querySelector(`.${cls.image}.winter-layer`);
+    expect(layer?.getAttribute('aria-hidden')).toBe('true');
+    expect(
+      layer?.querySelector('.winter-art img')?.getAttribute('srcset'),
+    ).toBe('/retina.webp 2x');
+  });
+
+  it('принимает свой элемент и убирает слой при очистке image', () => {
+    const { container, rerender } = render(
+      <PageAlert
+        view="custom"
+        title="Баннер"
+        image={
+          <picture>
+            <img src="/bg.webp" alt="" />
+          </picture>
+        }
+      />,
+    );
+    expect(
+      container.querySelector(`.${cls.image} picture img`)?.getAttribute('src'),
+    ).toBe('/bg.webp');
+    rerender(<PageAlert view="custom" title="Баннер" />);
+    expect(container.querySelector(`.${cls.image}`)).toBeNull();
+  });
+
+  it('игнорирует image у статусных view', () => {
+    const { container } = render(
+      <PageAlert view="info" title="Заголовок" image="/bg.webp" />,
     );
 
     expect(container.querySelector(`.${cls.image}`)).toBeNull();

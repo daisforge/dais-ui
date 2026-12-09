@@ -12,7 +12,7 @@ import * as PageAlertStories from './PageAlert.stories';
 - Пять видов `view`: `info`, `positive`, `negative`, `warning` и `custom`. Вид задаёт фон и иконку, отдельно их не настроить
 - `title` и `description` — текст в одну строку; при обрезке показывается тултип. Нужен хотя бы один из них
 - Кнопка закрытия показывается, если передан `onClose`
-- `custom` — без иконки, фон — изображение из `backgroundImage`
+- `custom` — без иконки, фон — изображение из `image`
 
 ## Особенности
 
@@ -21,11 +21,28 @@ import * as PageAlertStories from './PageAlert.stories';
 - Длина `title` и `description` вместе — до 190 символов. Длиннее текст обрезается многоточием
 - `negative` и `warning` получают `role="alert"` — скринридер зачитывает их сразу. Остальные виды — `role="status"`. Роль можно переопределить пропом `role`
 - `custom` используется только по согласованию с дизайн-системой и командой уведомлений. Изображения экспортируются в ×2: на ретина-экранах ×1 выглядит размыто. Для веба экспорт лучше сконвертировать в WebP
-- Фон масштабируется по `background-size: cover` с центрированием, поэтому на экранах уже картинки её края обрезаются, а декор может уйти под кнопку закрытия. Готовьте картинку на каждый диапазон ширины и выбирайте её через `useBreakpoint` из `@daisforge/ui/utils`, как в примере Custom ниже:
-  - 1921–2560px (`xxl`) — 2560 × 48
-  - 1281–1920px (`xl`) — 1920 × 48
-  - до 1280px (`l` и меньше) — 1280 × 48
-- `useBreakpoint` работает внутри `BreakpointProvider`
+
+## Фон в Custom
+
+Передайте URL в `image`, чтобы заполнить баннер библиотечным `Image` с сохранением пропорций и центрированной обрезкой.
+
+Для настройки пропсов SDDS передайте сам элемент. Например, браузер выберет источник нужной плотности по `srcSet`:
+
+```tsx
+import { Image, PageAlert } from '@daisforge/ui';
+
+<PageAlert
+  view="custom"
+  title="Плановые работы"
+  className="service-banner"
+  imageClassName="service-banner-background"
+  image={<Image src={banner} srcSet={banner2x + ' 2x'} height="100%" alt="" />}
+/>;
+```
+
+`className` добавляется на корень рядом с `pageAlertClassNames.root`, а `imageClassName` — на слой фона рядом с `pageAlertClassNames.image`. Слой занимает всю площадь баннера под текстом и кнопкой. Он скрыт от скринридеров и предназначен для декора. Переданный элемент сохраняет собственные классы и пропсы. Чтобы растянуть картинку по обеим осям, можно передать обычный `<img>` с шириной и высотой 100% и `object-fit: fill`.
+
+В примере Custom компонент приложения выбирает WebP через `useBreakpoint`: до 1280 px, 1281–1920 px и от 1921 px. Картинка подгоняется по высоте. На узком экране обрезается левый край, на широком весь рисунок центрируется на голубом фоне. Код примера включает стили и настройку `BreakpointProvider` для сверхшироких экранов.
 
 ## Соответствие свойствам в Figma
 
@@ -33,7 +50,7 @@ import * as PageAlertStories from './PageAlert.stories';
 - Title и TitleText — `title`: передайте текст или не передавайте проп
 - Description и DescText — `description`: так же
 - hasClose — `onClose`: передан — кнопка показана. В playground это контрол hasClose
-- Image в виде Custom — `backgroundImage`
+- Image в виде Custom — `image`
 
 ## Базовый пример
 

@@ -26,7 +26,7 @@ import type { PageAlertProps } from './types';
  * Информационный баннер страницы. Размещается под хедером на всю ширину.
  *
  * - `view` задаёт фон и иконку: `info`, `positive`, `negative`, `warning`.
- *   У `custom` иконки нет, фон — изображение из `backgroundImage`.
+ *   У `custom` иконки нет, фон — изображение из `image`.
  * - `title` и `description` — текст в одну строку; при обрезке показывается
  *   тултип. Нужен хотя бы один из них.
  * - Кнопка закрытия показывается, если передан `onClose`. Алерт сам не
@@ -39,7 +39,8 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
       title,
       description,
       onClose,
-      backgroundImage,
+      image,
+      imageClassName,
       ...rest
     },
     ref,
@@ -54,9 +55,13 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
         $hasClose={hasClose}
         {...rest}
       >
-        {view === 'custom' && backgroundImage && (
-          <StyledImageLayer aria-hidden>
-            <Image base="div" src={backgroundImage} height="100%" />
+        {view === 'custom' && image && (
+          <StyledImageLayer aria-hidden className={imageClassName}>
+            {typeof image === 'string' ? (
+              <Image base="div" src={image} height="100%" />
+            ) : (
+              image
+            )}
           </StyledImageLayer>
         )}
 

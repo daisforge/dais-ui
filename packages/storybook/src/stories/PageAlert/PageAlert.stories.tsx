@@ -3,11 +3,11 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { fn } from '@storybook/test';
 import { Flow } from '@ui-kit/components/Flow';
 import { PageAlert, type PageAlertProps } from '@ui-kit/components/PageAlert';
-import { type Breakpoint, useBreakpoint } from '@ui-kit/utils';
 
-import newYearImage1280 from './images/new-year-1280.webp';
 import newYearImage1920 from './images/new-year-1920.webp';
-import newYearImage2560 from './images/new-year-2560.webp';
+import { NewYearAlert } from './NewYearAlert';
+// eslint-disable-next-line import/extensions -- Vite читает исходный TSX через ?raw.
+import newYearCode from './NewYearAlert.tsx?raw';
 
 /* hasClose — свойство из Figma: в коде кнопку показывает переданный onClose. */
 type PageAlertStoryArgs = PageAlertProps & { hasClose: boolean };
@@ -42,7 +42,7 @@ export const Default: Story = {
       description: 'Показать кнопку закрытия — в коде передайте `onClose`',
       control: 'boolean',
     },
-    backgroundImage: {
+    image: {
       description: 'Фон для `view="custom"`',
       options: ['none', 'newYear'],
       mapping: { none: undefined, newYear: newYearImage1920 },
@@ -58,7 +58,7 @@ export const Default: Story = {
     title: 'Alert Title',
     description: 'Alert Description',
     hasClose: true,
-    backgroundImage: 'none',
+    image: 'none',
     onClose: fn(),
   },
   render: ({ hasClose, onClose, ...args }: PageAlertStoryArgs) => (
@@ -99,63 +99,23 @@ export const Views: Story = {
   ),
 };
 
-/*
- * Своя картинка на каждый диапазон ширины: при одной картинке на узких экранах
- * правый декор обрезается не там и уходит под кнопку закрытия.
- */
-const getNewYearImage = (breakpoint: Breakpoint) => {
-  if (breakpoint === 'xxl') return newYearImage2560; // 1921–2560px
-  if (breakpoint === 'xl') return newYearImage1920; // 1281–1920px
-  return newYearImage1280; // до 1280px
-};
-
-function CustomExample() {
-  const { breakpoint } = useBreakpoint();
-
-  return (
-    <PageAlert
-      view="custom"
-      backgroundImage={getNewYearImage(breakpoint)}
-      title="Команда FinAI поздравляет вас с Новым годом!"
-      onClose={() => {}}
-    />
-  );
-}
-
 export const Custom: Story = {
   name: 'Custom с фоновым изображением',
-  ...storySourceDoc({
-    previewSource: 'shown',
-    type: 'code',
-    code: `
-import { PageAlert } from '@daisforge/ui';
-import { type Breakpoint, useBreakpoint } from '@daisforge/ui/utils';
-
-import newYearImage1280 from './images/new-year-1280.webp';
-import newYearImage1920 from './images/new-year-1920.webp';
-import newYearImage2560 from './images/new-year-2560.webp';
-
-// Своя картинка на каждый диапазон ширины, чтобы декор не уходил под кнопку закрытия
-const getNewYearImage = (breakpoint: Breakpoint) => {
-  if (breakpoint === 'xxl') return newYearImage2560; // 1921–2560px
-  if (breakpoint === 'xl') return newYearImage1920; // 1281–1920px
-  return newYearImage1280; // до 1280px
-};
-
-// useBreakpoint работает внутри BreakpointProvider — оберните им приложение
-function NewYearAlert({ onClose }: { onClose: () => void }) {
-  const { breakpoint } = useBreakpoint();
-
-  return (
-    <PageAlert
-      view="custom"
-      backgroundImage={getNewYearImage(breakpoint)}
-      title="Команда FinAI поздравляет вас с Новым годом!"
-      onClose={onClose}
-    />
-  );
-}
-`,
-  }),
-  render: () => <CustomExample />,
+  parameters: {
+    layout: 'fullscreen',
+    docs: {
+      source: storySourceDoc(
+        {
+          type: 'code',
+          code: newYearCode
+            .replace('@ui-kit/components/PageAlert', '@daisforge/ui')
+            .replace('@ui-kit/constants', '@daisforge/ui/constants')
+            .replace('@ui-kit/utils', '@daisforge/ui/utils'),
+        },
+        'lastLevel',
+      ),
+      canvas: { sourceState: 'shown' },
+    },
+  },
+  render: () => <NewYearAlert onClose={() => {}} />,
 };

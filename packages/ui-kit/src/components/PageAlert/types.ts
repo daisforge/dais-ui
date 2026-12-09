@@ -1,8 +1,13 @@
-import type { HTMLAttributes, MouseEvent, ReactNode } from 'react';
+import type {
+  HTMLAttributes,
+  MouseEvent,
+  ReactElement,
+  ReactNode,
+} from 'react';
 
 /**
  * Вид алерта. Задаёт фон и иконку: у статусных видов они фиксированы,
- * у `custom` иконки нет, а фон — изображение из `backgroundImage`.
+ * у `custom` иконки нет, а фон — изображение из `image`.
  */
 export type PageAlertView =
   | 'info'
@@ -27,9 +32,12 @@ export type PageAlertProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
    */
   onClose?: (event: MouseEvent<HTMLButtonElement>) => void;
   /**
-   * URL фонового изображения. Используется только при `view="custom"`.
+   * Декоративный фон для `view="custom"`. URL заполняет баннер через Image
+   * с центрированной обрезкой. React-элемент отображается со своими пропсами.
    */
-  backgroundImage?: string;
+  image?: string | ReactElement;
+  /** Дополнительный CSS-класс слоя фона рядом с `pageAlertClassNames.image`. */
+  imageClassName?: string;
 } & (
     | {
         /** Заголовок. Нужен заголовок, описание или оба. */
