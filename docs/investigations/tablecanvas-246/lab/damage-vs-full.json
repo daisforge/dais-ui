@@ -1,0 +1,380 @@
+[
+  {
+    "version": "156.0.8078.80",
+    "dpr": 1,
+    "zoom": 1,
+    "hairline": 0,
+    "passes": 100,
+    "tested": 100,
+    "captures": {
+      "arrow": "compare-1-1-0-arrow",
+      "badge": "compare-1-1-0-badge"
+    },
+    "secondFullDiff": 0,
+    "maxChannelDelta": 10,
+    "pixelsOver16": 0,
+    "samples": {
+      "badge": 89,
+      "arrow": 115
+    },
+    "sourceChanges": 0,
+    "changedPixels": 4431,
+    "examples": [
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 37
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 37
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 37
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 37
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 29
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 29
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 29
+      },
+      {
+        "kind": "badge",
+        "key": "badge-170",
+        "diff": 120
+      }
+    ]
+  },
+  {
+    "version": "156.0.8078.80",
+    "dpr": 1,
+    "zoom": 1,
+    "hairline": 1,
+    "passes": 93,
+    "tested": 93,
+    "captures": {
+      "arrow": "compare-1-1-1-arrow",
+      "badge": "compare-1-1-1-badge"
+    },
+    "secondFullDiff": 5,
+    "maxChannelDelta": 10,
+    "pixelsOver16": 0,
+    "samples": {
+      "arrow": 199,
+      "badge": 299
+    },
+    "sourceChanges": 0,
+    "changedPixels": 4311,
+    "examples": [
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 37
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 37
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 37
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 37
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 29
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 29
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 29
+      },
+      {
+        "kind": "badge",
+        "key": "badge-170",
+        "diff": 120
+      }
+    ]
+  },
+  {
+    "version": "156.0.8078.80",
+    "dpr": 1,
+    "zoom": 0.67,
+    "hairline": 0,
+    "passes": 97,
+    "tested": 97,
+    "captures": {
+      "arrow": "compare-1-0.67-0-arrow",
+      "badge": "compare-1-0.67-0-badge"
+    },
+    "secondFullDiff": 0,
+    "maxChannelDelta": 10,
+    "pixelsOver16": 0,
+    "samples": {
+      "badge": 86,
+      "arrow": 112
+    },
+    "sourceChanges": 0,
+    "changedPixels": 4431,
+    "examples": [
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 37
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 37
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 37
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 37
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 29
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 29
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 29
+      },
+      {
+        "kind": "badge",
+        "key": "badge-170",
+        "diff": 120
+      }
+    ]
+  },
+  {
+    "version": "156.0.8078.80",
+    "dpr": 1,
+    "zoom": 0.67,
+    "hairline": 1,
+    "passes": 90,
+    "tested": 90,
+    "captures": {
+      "arrow": "compare-1-0.67-1-arrow",
+      "badge": "compare-1-0.67-1-badge"
+    },
+    "secondFullDiff": 5,
+    "maxChannelDelta": 10,
+    "pixelsOver16": 0,
+    "samples": {
+      "arrow": 193,
+      "badge": 290
+    },
+    "sourceChanges": 0,
+    "changedPixels": 4439,
+    "examples": [
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 37
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 37
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 37
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 29
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 29
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 29
+      },
+      {
+        "kind": "badge",
+        "key": "badge-170",
+        "diff": 120
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-165",
+        "diff": 29
+      }
+    ]
+  },
+  {
+    "version": "156.0.8078.80",
+    "dpr": 1.25,
+    "zoom": 0.8,
+    "hairline": 0,
+    "passes": 81,
+    "tested": 81,
+    "captures": {
+      "arrow": "compare-1.25-0.8-0-arrow",
+      "badge": "compare-1.25-0.8-0-badge"
+    },
+    "secondFullDiff": 0,
+    "maxChannelDelta": 11,
+    "pixelsOver16": 0,
+    "samples": {
+      "badge": 72,
+      "arrow": 96
+    },
+    "sourceChanges": 0,
+    "changedPixels": 17218,
+    "examples": [
+      {
+        "kind": "arrow",
+        "key": "arrow-330",
+        "diff": 156
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-330",
+        "diff": 156
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-330",
+        "diff": 118
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-330",
+        "diff": 118
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-330",
+        "diff": 118
+      },
+      {
+        "kind": "badge",
+        "key": "badge-340",
+        "diff": 490
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-330",
+        "diff": 118
+      },
+      {
+        "kind": "badge",
+        "key": "badge-340",
+        "diff": 490
+      }
+    ]
+  },
+  {
+    "version": "156.0.8078.80",
+    "dpr": 1.25,
+    "zoom": 0.8,
+    "hairline": 1,
+    "passes": 80,
+    "tested": 80,
+    "captures": {
+      "arrow": "compare-1.25-0.8-1-arrow",
+      "badge": "compare-1.25-0.8-1-badge"
+    },
+    "secondFullDiff": 5,
+    "maxChannelDelta": 11,
+    "pixelsOver16": 0,
+    "samples": {
+      "arrow": 173,
+      "badge": 260
+    },
+    "sourceChanges": 0,
+    "changedPixels": 17218,
+    "examples": [
+      {
+        "kind": "arrow",
+        "key": "arrow-330",
+        "diff": 156
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-330",
+        "diff": 156
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-330",
+        "diff": 118
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-330",
+        "diff": 118
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-330",
+        "diff": 118
+      },
+      {
+        "kind": "badge",
+        "key": "badge-340",
+        "diff": 490
+      },
+      {
+        "kind": "arrow",
+        "key": "arrow-330",
+        "diff": 118
+      },
+      {
+        "kind": "badge",
+        "key": "badge-340",
+        "diff": 490
+      }
+    ]
+  }
+]

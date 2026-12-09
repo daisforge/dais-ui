@@ -1,0 +1,214 @@
+[
+  {
+    "mode": "software",
+    "version": "156.0.8078.80",
+    "canvas2d": "disabled_software",
+    "svgSha256": "2d41bc55832b02569986d212c7806a6a304af234b6dc61ecc75a992ffd1000fe",
+    "file": "2d41bc55832b-24.svg",
+    "pathLength": 316,
+    "cases": [
+      {
+        "kind": "inline",
+        "urlLength": 676,
+        "diffFromFull": 0,
+        "diffFromReported": 36
+      },
+      {
+        "kind": "large-inline",
+        "urlLength": 1049275,
+        "diffFromFull": 0,
+        "diffFromReported": 36
+      },
+      {
+        "kind": "cut-inline",
+        "urlLength": 457,
+        "error": "EncodingError"
+      },
+      {
+        "kind": "http-complete",
+        "urlLength": 25,
+        "diffFromFull": 0,
+        "diffFromReported": 36
+      },
+      {
+        "kind": "http-truncated-xml",
+        "urlLength": 24,
+        "error": "EncodingError"
+      },
+      {
+        "kind": "http-short-path-valid-xml",
+        "urlLength": 26,
+        "diffFromFull": 51,
+        "diffFromReported": 52
+      }
+    ],
+    "prefixes": {
+      "decoded": 315,
+      "changed": 311,
+      "exact": 0,
+      "best": {
+        "n": 1,
+        "diff": 30
+      }
+    }
+  },
+  {
+    "mode": "software",
+    "version": "156.0.8078.80",
+    "canvas2d": "disabled_software",
+    "svgSha256": "51060c462757329bc4824c28c82ae88e2d9014c23136f16df8e1d465004c5c86",
+    "file": "51060c462757-14.svg",
+    "pathLength": 626,
+    "cases": [
+      {
+        "kind": "inline",
+        "urlLength": 1130,
+        "diffFromFull": 0,
+        "diffFromReported": 39
+      },
+      {
+        "kind": "large-inline",
+        "urlLength": 1049729,
+        "diffFromFull": 0,
+        "diffFromReported": 39
+      },
+      {
+        "kind": "cut-inline",
+        "urlLength": 699,
+        "error": "EncodingError"
+      },
+      {
+        "kind": "http-complete",
+        "urlLength": 25,
+        "diffFromFull": 0,
+        "diffFromReported": 39
+      },
+      {
+        "kind": "http-truncated-xml",
+        "urlLength": 24,
+        "error": "EncodingError"
+      },
+      {
+        "kind": "http-short-path-valid-xml",
+        "urlLength": 26,
+        "diffFromFull": 12,
+        "diffFromReported": 42
+      }
+    ],
+    "prefixes": {
+      "decoded": 625,
+      "changed": 622,
+      "exact": 0,
+      "best": {
+        "n": 623,
+        "diff": 39
+      }
+    }
+  },
+  {
+    "mode": "hardware",
+    "version": "156.0.8078.80",
+    "canvas2d": "enabled",
+    "svgSha256": "2d41bc55832b02569986d212c7806a6a304af234b6dc61ecc75a992ffd1000fe",
+    "file": "2d41bc55832b-24.svg",
+    "pathLength": 316,
+    "cases": [
+      {
+        "kind": "inline",
+        "urlLength": 676,
+        "diffFromFull": 0,
+        "diffFromReported": 39
+      },
+      {
+        "kind": "large-inline",
+        "urlLength": 1049275,
+        "diffFromFull": 0,
+        "diffFromReported": 39
+      },
+      {
+        "kind": "cut-inline",
+        "urlLength": 457,
+        "error": "EncodingError"
+      },
+      {
+        "kind": "http-complete",
+        "urlLength": 25,
+        "diffFromFull": 0,
+        "diffFromReported": 39
+      },
+      {
+        "kind": "http-truncated-xml",
+        "urlLength": 24,
+        "error": "EncodingError"
+      },
+      {
+        "kind": "http-short-path-valid-xml",
+        "urlLength": 26,
+        "diffFromFull": 44,
+        "diffFromReported": 52
+      }
+    ],
+    "prefixes": {
+      "decoded": 315,
+      "changed": 265,
+      "exact": 0,
+      "best": {
+        "n": 1,
+        "diff": 30
+      }
+    }
+  },
+  {
+    "mode": "hardware",
+    "version": "156.0.8078.80",
+    "canvas2d": "enabled",
+    "svgSha256": "51060c462757329bc4824c28c82ae88e2d9014c23136f16df8e1d465004c5c86",
+    "file": "51060c462757-14.svg",
+    "pathLength": 626,
+    "cases": [
+      {
+        "kind": "inline",
+        "urlLength": 1130,
+        "diffFromFull": 0,
+        "diffFromReported": 72
+      },
+      {
+        "kind": "large-inline",
+        "urlLength": 1049729,
+        "diffFromFull": 0,
+        "diffFromReported": 72
+      },
+      {
+        "kind": "cut-inline",
+        "urlLength": 699,
+        "error": "EncodingError"
+      },
+      {
+        "kind": "http-complete",
+        "urlLength": 25,
+        "diffFromFull": 0,
+        "diffFromReported": 72
+      },
+      {
+        "kind": "http-truncated-xml",
+        "urlLength": 24,
+        "error": "EncodingError"
+      },
+      {
+        "kind": "http-short-path-valid-xml",
+        "urlLength": 26,
+        "diffFromFull": 7,
+        "diffFromReported": 72
+      }
+    ],
+    "prefixes": {
+      "decoded": 625,
+      "changed": 576,
+      "exact": 0,
+      "best": {
+        "n": 1,
+        "diff": 63
+      }
+    }
+  }
+]
