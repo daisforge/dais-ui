@@ -1,9 +1,18 @@
-import type { ActiveTheme } from './activeTheme.type';
 import type { GlideSizeConfig, SIZE } from '../constants';
-
 import { fontMetrics, fontStyles } from '../fonts';
 import { getTokens } from '../tokens';
-import { TABLE_STATE_COLORS } from './table-colors.generated';
+import type { ActiveTheme } from './activeTheme.type';
+import {
+  TABLE_STATE_COLORS as GENERATED_STATE_COLORS,
+  type TableStateColorKey,
+} from './table-colors.generated';
+
+// Конкретные оттенки меняются между версиями палитры. В теме потребителя
+// фиксируем имена цветов, а их значения оставляем строками.
+const TABLE_STATE_COLORS: Record<
+  TableStateColorKey,
+  Record<ActiveTheme, string>
+> = GENERATED_STATE_COLORS;
 
 export type ThemeCustoms = ReturnType<typeof getCustomColors> & {
   rowSize: SIZE;
