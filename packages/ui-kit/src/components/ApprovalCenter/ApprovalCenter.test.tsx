@@ -385,6 +385,36 @@ describe('ApprovalCenter', () => {
       expect(missingKeyWarnings).toHaveLength(0);
     });
 
+    it('кнопки шага с одинаковым или пустым text рендерятся без дублей ключей', () => {
+      const consoleError = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
+
+      renderApprovalCenter({
+        tabs: { active: 'LIFE_CYCLE', available: ['LIFE_CYCLE'] },
+        lifeCycle: [
+          {
+            ...draftStep,
+            buttons: [
+              { text: 'Скачать', contentLeft: null, onClick: vi.fn() },
+              { text: 'Скачать', contentLeft: null, onClick: vi.fn() },
+              { text: '', contentLeft: null, onClick: vi.fn() },
+              { text: '', contentLeft: null, onClick: vi.fn() },
+            ],
+          },
+        ],
+      });
+
+      const duplicateKeyWarnings = consoleError.mock.calls.filter(([message]) =>
+        String(message).includes('same key'),
+      );
+
+      expect(screen.getAllByRole('button', { name: 'Скачать' })).toHaveLength(
+        2,
+      );
+      expect(duplicateKeyWarnings).toHaveLength(0);
+    });
+
     it('вызывает onClick кнопки шага', () => {
       const onClick = vi.fn();
 
