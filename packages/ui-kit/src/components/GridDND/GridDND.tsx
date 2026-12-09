@@ -229,6 +229,9 @@ const GridDNDWithRef = forwardRef<GridDNDRef, GridDNDProps>(
             stopMoveTracking();
           }
         };
+        // Снимается в moveCleanup: stopMoveTracking зовут таймер, pointerup и
+        // cleanup эффекта. Правило не видит снятие через вспомогательную функцию
+        // eslint-disable-next-line @eslint-react/web-api-no-leaked-event-listener
         document.addEventListener('pointermove', onPointerMove);
         moveCleanup = () => {
           document.removeEventListener('pointermove', onPointerMove);
@@ -284,6 +287,8 @@ const GridDNDWithRef = forwardRef<GridDNDRef, GridDNDProps>(
         // для отмены при скролле/выделении текста
         startMoveTracking(e.clientX, e.clientY);
 
+        // Таймер снимает clearDragDelayTimer, в том числе в cleanup эффекта
+        // eslint-disable-next-line @eslint-react/web-api-no-leaked-timeout
         dragDelayTimerRef.current = setTimeout(() => {
           // Таймер сработал — движения не было, активируем D&D
           stopMoveTracking();

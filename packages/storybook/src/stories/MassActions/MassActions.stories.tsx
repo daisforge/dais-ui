@@ -87,7 +87,9 @@ const Item = styled.div<{ $selected?: boolean }>`
 // Базовый пример standalone использования
 function StandaloneExample() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [selectedItems, setSelectedItems] = useState<Set<number>>(new Set());
+  const [selectedItems, setSelectedItems] = useState<Set<number>>(
+    () => new Set(),
+  );
 
   const items = [
     { id: 1, name: 'Документ 1' },
@@ -201,7 +203,9 @@ function StandaloneExample() {
 function ShowPropExample() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [show, setShow] = useState(false);
-  const [selectedItems, setSelectedItems] = useState<Set<number>>(new Set());
+  const [selectedItems, setSelectedItems] = useState<Set<number>>(
+    () => new Set(),
+  );
 
   const items = [
     { id: 1, name: 'Документ 1' },
@@ -305,7 +309,9 @@ function ShowPropExample() {
 // Пример с узким контейнером (компрессия)
 function NarrowContainerExample() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [selectedItems, setSelectedItems] = useState<Set<number>>(new Set());
+  const [selectedItems, setSelectedItems] = useState<Set<number>>(
+    () => new Set(),
+  );
 
   const items = [
     { id: 1, name: 'Документ 1' },
@@ -435,7 +441,9 @@ function WithLeftPanelExample() {
   const mainContainerRef = useRef<HTMLDivElement>(null);
   const [isLeftPanelOpen, setIsLeftPanelOpen] = useState(false);
   const [isShowMassActionsStatic, setIsShowMassActionsStatic] = useState(false);
-  const [selectedItems, setSelectedItems] = useState<Set<number>>(new Set());
+  const [selectedItems, setSelectedItems] = useState<Set<number>>(
+    () => new Set(),
+  );
 
   const items = [
     { id: 1, name: 'Документ 1' },

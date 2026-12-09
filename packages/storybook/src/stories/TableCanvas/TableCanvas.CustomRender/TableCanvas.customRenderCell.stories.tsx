@@ -51,7 +51,7 @@ export const CustomRenderCell: Story = {
     previewSource: 'shown',
   }),
   render: () => {
-    const [rows] = useState<Row[]>(createRows(0, 20));
+    const [rows] = useState<Row[]>(() => createRows(0, 20));
     const columnConfig = useMemo(
       (): ColumnConfig<Row>[] => [
         {
@@ -234,7 +234,7 @@ function renderCellWithHoverIcon(
 }
 
 function HoveredCellIconExample() {
-  const [rows] = useState<Row[]>(createRows(0, 20));
+  const [rows] = useState<Row[]>(() => createRows(0, 20));
   const columnConfig = useMemo(
     (): ColumnConfig<Row>[] => [
       {
@@ -344,7 +344,7 @@ function renderCellWithActiveIcon(
 }
 
 function ActiveCellIconExample() {
-  const [rows] = useState<Row[]>(createRows(0, 20));
+  const [rows] = useState<Row[]>(() => createRows(0, 20));
   const columnConfig = useMemo(
     (): ColumnConfig<Row>[] => [
       {

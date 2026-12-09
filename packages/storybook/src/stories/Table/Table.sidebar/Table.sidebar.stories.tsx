@@ -48,7 +48,7 @@ export const WithCustomTab: StoryObj = {
   render: () => {
     const [rows] = useState(createRows);
     const [selectedRows, setSelectedRows] = useState<ReadonlySet<string>>(
-      new Set(),
+      () => new Set(),
     );
     const [filters, setFilters] = useState({});
 

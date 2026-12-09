@@ -1,4 +1,3 @@
-import { SIZE } from '@ui-kit/components/TableCanvas/styles/styles.constants';
 import {
   bodyXS,
   inverseSurfaceSolidCard,
@@ -57,6 +56,7 @@ import {
   LVL_1_ROW_CLASS,
   OUTER_BORDER_COLOR_VAR,
   outerBorderColor,
+  SIZE,
   SIZES,
   TABLE_BORDER_RADIUS,
 } from './styles.constants';
