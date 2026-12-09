@@ -48,8 +48,8 @@ jobs:
           NODE_OPTIONS: '--max_old_space_size=4096'
 
       # Остальное в test/ уже проверяет storybook:typecheck. Этот шаг нужен
-      # для файлов, которые он не видит: redraw/specs/*.spec.ts (исключены
-      # как *.spec.ts) и .storybook/test-runner.ts (скрытая папка)
+      # для файлов, которые он не видит: redraw/specs/*.spec.ts и
+      # screenshots/stories.spec.ts (исключены как *.spec.ts)
       - name: Typecheck screenshot and redraw tests
         run: npm run screenshot:typecheck && npm run redraw:typecheck
         env:

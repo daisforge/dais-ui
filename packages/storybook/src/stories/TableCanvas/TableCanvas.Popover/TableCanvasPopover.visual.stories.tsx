@@ -3,7 +3,7 @@
  * одному состоянию (Popover открыт) и делает один снимок. `play` кликает или
  * наводит курсор по координатам canvas, поэтому ширины колонок заданы явно.
  * `screenshot.keepState` не сбрасывает мышь перед снимком. Эталонные PNG
- * создаёт test-runner (`-u`).
+ * создаёт `npm run screenshot:update`.
  */
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
@@ -80,6 +80,13 @@ const hoverAt = async (canvasElement: HTMLElement, x: number, y: number) => {
   const point = pointIn(target, x, y);
   fireEvent.pointerMove(target, { ...point, pointerType: 'mouse' });
   fireEvent.mouseMove(target, point);
+  // Слежение за курсором включается обработкой первого наведения и записывает
+  // позицию со следующего движения, как у мыши, которая ещё движется над
+  // иконкой. Без него Popover сверял бы позицию, оставшуюся в модуле от прошлых
+  // stories на той же странице (pointerPosition.ts). Повтор — до срабатывания
+  // mouseEnterDelay (300 мс по умолчанию).
+  await wait(100);
+  fireEvent.pointerMove(target, { ...point, pointerType: 'mouse' });
 };
 
 const waitForText = (canvasElement: HTMLElement, text: string) =>

@@ -103,7 +103,6 @@
     "@storybook/addon-docs": "10.6.10",
     "@storybook/addon-links": "10.6.10",
     "@storybook/react-vite": "10.6.10",
-    "@storybook/test-runner": "0.26.1",
     "@swc-node/register": "^1.12.1",
     "@swc/core": "^1.16.22",
     "@swc/helpers": "^0.5.24",

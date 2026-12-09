@@ -287,6 +287,11 @@ export default meta;
 export const Focus: StoryObj<typeof meta> = {
   name: 'В фокусе',
   render: () => <FocusScreen />,
+  parameters: {
+    // У полного дашборда Recharts запускает несколько JS-анимаций одновременно,
+    // захват их не завершает: снимаем в режиме уменьшенного движения.
+    screenshot: { reducedMotion: true },
+  },
 };
 
 const mainChartWidgets: Record<string, FocusWidgetId> = {

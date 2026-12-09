@@ -3,7 +3,7 @@
  * одному состоянию (список открыт) и делает один снимок. `play` кликает или
  * наводит курсор по координатам canvas, поэтому ширины колонок заданы явно.
  * `screenshot.keepState` не сбрасывает мышь перед снимком. Эталонные PNG
- * создаёт test-runner (`-u`).
+ * создаёт `npm run screenshot:update`.
  */
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
