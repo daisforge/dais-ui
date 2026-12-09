@@ -1,8 +1,11 @@
 import { Checkbox } from '@ui-kit/components/Checkbox';
-import { DropdownProps } from '@ui-kit/components/Dropdown';
+import type {
+  DropdownItemOption,
+  DropdownProps,
+} from '@ui-kit/components/Dropdown';
 import { IconClose, IconCubeOutline } from '@ui-kit/icons';
 import { textSecondary } from '@ui-kit/tokens';
-import React, { useMemo } from 'react';
+import React, { useCallback, useId, useMemo, useRef, useState } from 'react';
 import styled from 'styled-components';
 
 import { AnimatedCounter } from '../components/AnimatedCounter';
@@ -19,6 +22,7 @@ import {
   ITEM_ID_GROUPED_ROWS,
   NAME_TRIGGER_DROPDOWN_GROUPED_ROWS,
 } from './constants';
+import { GroupingApply } from './GroupingApply';
 
 const resetOptionStyle = () => ({
   '& .reset-groups-btn > div > div': {
@@ -83,15 +87,25 @@ export const useGetRowsGroupingBtnProps = <
   setGroupedCols: React.Dispatch<React.SetStateAction<string[]>> | undefined;
 }) => {
   const {
+    applyMode,
     getGroupedCount: getGroupedCountExternal,
     onItemSelect: onItemSelectExternal,
     defaultCustomItems: defaultCustomItemsExternal,
   } = tableConfig?.rowsGrouping?.groupButton ?? {};
   const rowsGroupingDomMetadata = tableConfig?.rowsGrouping?.domMetadata;
+  const resetId = useId();
+  const [draft, setDraft] = useState<string[]>();
+  const session = useRef(0);
+  const discard = useCallback(() => {
+    session.current += 1;
+    setDraft(undefined);
+  }, []);
   return useMemo(() => {
     if (!isActivatedRowsGrouping || !groupedCols) {
       return { rowsGroupingButtonProps: {} };
     }
+    const confirm = applyMode === 'confirm';
+    const selection = confirm ? (draft ?? groupedCols) : groupedCols;
     const { checkboxSize, iconSize } = getTableDropdownConfig(rowSize);
     const columns = {
       visible: [] as string[],
@@ -108,8 +122,7 @@ export const useGetRowsGroupingBtnProps = <
         return enabled;
       })
       .map((col) => {
-        const indexInGrouped =
-          groupedCols?.findIndex((k) => k === col.key) ?? -1;
+        const indexInGrouped = selection.findIndex((k) => k === col.key) ?? -1;
         const checked = indexInGrouped > -1;
 
         const label = col.rowsGrouping?.columnGroupLabel ?? col.key;
@@ -127,7 +140,7 @@ export const useGetRowsGroupingBtnProps = <
     const customOptions = (defaultCustomItemsExternal ?? []).map((i) => {
       columns.visible.push(i.value.toString());
 
-      const indexInGrouped = groupedCols?.findIndex((k) => k === i.value) ?? -1;
+      const indexInGrouped = selection.indexOf(String(i.value));
       const checked = indexInGrouped > -1;
       return {
         contentLeft: <CheckBoxI checked={checked} size={checkboxSize} />,
@@ -140,13 +153,16 @@ export const useGetRowsGroupingBtnProps = <
 
     dropdownOptions.push(...customOptions);
 
-    // 'reset' - обязательно в самом конце списка
-    dropdownOptions.push({
+    const resetItem = {
       label: 'Сбросить все',
       value: 'reset',
       className: 'reset-groups-btn',
       contentLeft: <IconClose color="inherit" size={iconSize} />,
-    });
+    };
+    // В общем меню «…» продуктовые действия также могут иметь value «reset».
+    dropdownOptions.push(
+      confirm ? { ...resetItem, value: resetId } : resetItem,
+    );
 
     const groupedCount = getGroupedCountExternal
       ? getGroupedCountExternal({
@@ -156,8 +172,68 @@ export const useGetRowsGroupingBtnProps = <
         })
       : groupedCols.length;
 
+    const onItemSelect = (selectedItem: DropdownItemOption) => {
+      const item = selectedItem.value === resetId ? resetItem : selectedItem;
+      // Setter может остаться у приложения после асинхронного onItemSelect.
+      const currentSession = session.current;
+      const changeSelection = confirm
+        ? (update: React.SetStateAction<string[]>) => {
+            if (session.current !== currentSession) return;
+            setDraft((prev) =>
+              typeof update === 'function'
+                ? update(prev ?? groupedCols)
+                : update,
+            );
+          }
+        : setGroupedCols;
+      if (changeSelection) {
+        if (onItemSelectExternal) {
+          onItemSelectExternal({
+            item,
+            setGroupedCols: changeSelection,
+            columns,
+          });
+          rowsGroupingDomMetadata?.onClick?.(undefined, {
+            action: DOM_METADATA_ACTIONS.CUSTOM_ITEM_SELECT,
+            columnKey: item.value,
+          });
+          return;
+        }
+        if (item.value === 'reset') {
+          changeSelection([]);
+          rowsGroupingDomMetadata?.onClick?.(undefined, {
+            action: DOM_METADATA_ACTIONS.RESET_GROUPS,
+          });
+          return;
+        }
+        // Не обрабатываем если клик был по тригеру дропдауна, в котором уже есть items группировки
+        if (item.value === NAME_TRIGGER_DROPDOWN_GROUPED_ROWS) {
+          return;
+        }
+
+        const columnKey = String(item.value);
+        changeSelection((prev) => {
+          const copy = [...prev];
+          const index = copy.indexOf(columnKey);
+          if (index > -1) {
+            copy.splice(index, 1);
+          } else {
+            copy.push(columnKey);
+          }
+          return copy;
+        });
+        rowsGroupingDomMetadata?.onClick?.(undefined, {
+          action: DOM_METADATA_ACTIONS.TOGGLE_GROUP,
+          columnKey: item.value,
+          enabled: !selection.includes(columnKey),
+        });
+      }
+    };
+
     const rowsGroupingButtonProps: ControlBlockButtonProps = {
       text: 'Группировать',
+      'aria-label':
+        groupedCount > 0 ? `Группировать ${groupedCount}` : 'Группировать',
       contentLeft: <IconCubeOutline color="inherit" />,
       // В overflow дропдауне иконку берём на ступень меньше на маленьком
       // rowSize (как остальные пункты дропдауна)
@@ -174,46 +250,13 @@ export const useGetRowsGroupingBtnProps = <
       // Справа счётчик, а не шеврон — не зеркалить его при открытии дропдауна
       disableContentRightFlip: true,
       dropdown: {
-        onItemSelect(item) {
-          if (setGroupedCols) {
-            if (onItemSelectExternal) {
-              onItemSelectExternal({ item, setGroupedCols, columns });
-              rowsGroupingDomMetadata?.onClick?.(undefined, {
-                action: DOM_METADATA_ACTIONS.CUSTOM_ITEM_SELECT,
-                columnKey: item.value,
-              });
-              return;
-            }
-            if (item.value === 'reset') {
-              setGroupedCols([]);
-              rowsGroupingDomMetadata?.onClick?.(undefined, {
-                action: DOM_METADATA_ACTIONS.RESET_GROUPS,
-              });
-              return;
-            }
-            // Не обрабатываем если клик был по тригеру дропдауна, в котором уже есть items группировки
-            if (item.value === NAME_TRIGGER_DROPDOWN_GROUPED_ROWS) {
-              return;
-            }
-
-            setGroupedCols((prev) => {
-              const copy = [...prev];
-              const index = copy.findIndex((k) => k === item.value);
-              const willBeEnabled = index === -1;
-              if (index > -1) {
-                copy.splice(index, 1);
-              } else {
-                copy.push(`${item.value}`);
-              }
-              rowsGroupingDomMetadata?.onClick?.(undefined, {
-                action: DOM_METADATA_ACTIONS.TOGGLE_GROUP,
-                columnKey: item.value,
-                enabled: willBeEnabled,
-              });
-              return copy;
-            });
-          }
-        },
+        onItemSelect,
+        afterList: confirm && (
+          <GroupingApply
+            onApply={() => setGroupedCols?.(selection)}
+            onDiscard={discard}
+          />
+        ),
         items: dropdownOptions,
         listMaxHeight: TABLE_SETTINGS_LIST_MAX_HEIGHT,
         closeOnSelect: false,
@@ -224,9 +267,15 @@ export const useGetRowsGroupingBtnProps = <
       ...rowsGroupingDomMetadata?.dataAttributes,
     };
     return { rowsGroupingButtonProps };
-    // не включены getGroupedCountExternal, onItemSelectExternal, defaultCustomItemsExternal - достаточно проверить isActivatedRowsGrouping
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
+    applyMode,
+    resetId,
+    defaultCustomItemsExternal,
+    discard,
+    draft,
+    getGroupedCountExternal,
+    onItemSelectExternal,
+    rowsGroupingDomMetadata,
     columnConfig,
     groupedCols,
     isActivatedRowsGrouping,

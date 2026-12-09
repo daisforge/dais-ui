@@ -15,6 +15,7 @@ import {
   ITEM_ID_GROUPED_ROWS,
   NAME_TRIGGER_DROPDOWN_GROUPED_ROWS,
 } from '../../feature-rows-grouping/constants';
+import { GroupingSubmenuFooter } from '../../feature-rows-grouping/GroupingApply';
 import { getTableDropdownConfig } from '../../styles/dropdown-sizes';
 import { ControlBlockButtonProps } from './control-block-button.types';
 import { isFeatureItem } from './typeGuards';
@@ -372,9 +373,8 @@ export const useButtonsToDropdownItems = (
 
         // Листы группировки помечаем keep-open: выбор колонки не закрывает
         // дропдаун, можно отметить несколько подряд.
-        if (button['itemID'] === ITEM_ID_GROUPED_ROWS) {
-          collectItemValues(processedItems, keepOpenItemValues);
-        }
+        const isGrouping = button.itemID === ITEM_ID_GROUPED_ROWS;
+        if (isGrouping) collectItemValues(processedItems, keepOpenItemValues);
 
         if (button.dropdown?.$css) {
           Object.assign($summaryCSS, button.dropdown?.$css);
@@ -389,6 +389,11 @@ export const useButtonsToDropdownItems = (
             ? button.dropdownIconRender(ctx)
             : button['contentLeft'],
           items: processedItems,
+          beforeList: isGrouping && button.dropdown.afterList && (
+            <GroupingSubmenuFooter>
+              {button.dropdown.afterList}
+            </GroupingSubmenuFooter>
+          ),
           listMaxHeight: button.dropdown.listMaxHeight,
           className: button['className'],
         });

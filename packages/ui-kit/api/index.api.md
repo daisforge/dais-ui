@@ -3711,7 +3711,8 @@ type ColumnConfig_2<Row extends ObjectForExtending_2, SummRow = unknown, CustomC
         filter: 'includes' | 'startWith' | 'equal' | FilterCb<'single'>;
     } | {
         component: 'select';
-        beforeList?: (props: FilterComponentInPopoverProps<ObjectForExtending_2, ColumnConfig_2<Row, SummRow>>) => ReactNode;
+        listControls?: 'default' | 'slots';
+        beforeList?: (props: FilterComponentInPopoverProps<ObjectForExtending_2, ColumnConfig_2<Row, SummRow>> & Partial<TableFilterListControls>) => ReactNode;
         afterList?: (props: FilterComponentInPopoverProps<ObjectForExtending_2, ColumnConfig_2<Row, SummRow>>) => ReactNode;
         filter: {
             typeOfValue: 'single';
@@ -13008,6 +13009,7 @@ type RowsGrouping<RowType extends ObjectForExtending_2, SummaryRowType = unknown
         }) => boolean;
     };
     groupButton?: {
+        applyMode?: 'instant' | 'confirm';
         getGroupedCount?: (props: {
             currCount: number;
             groupedCols: string[];
@@ -15095,6 +15097,12 @@ type TableDropdownProps = DropdownProps & {
 // @public (undocumented)
 type TableDropdownProps_2 = DropdownProps & {
     $css?: CSSObject;
+};
+
+// @public
+export type TableFilterListControls = {
+    search: ReactNode;
+    selectAll: ReactNode;
 };
 
 // @public (undocumented)

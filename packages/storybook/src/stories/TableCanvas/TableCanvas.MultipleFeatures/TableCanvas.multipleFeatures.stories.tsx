@@ -191,6 +191,7 @@ export const MultipleFeatures: Story = {
             beforeList(props) {
               return (
                 <TableFilterSelectListItem
+                  as="div"
                   $size={props.headerContextState.rowSize}
                 >
                   custom beforeList

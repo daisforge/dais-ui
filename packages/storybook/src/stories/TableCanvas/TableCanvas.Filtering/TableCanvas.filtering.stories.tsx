@@ -174,19 +174,25 @@ export const FilteringTable: StoryObj = {
           key: 'issueType',
           name: 'Issue Type',
           filtering: {
-            beforeList(props) {
+            listControls: 'slots',
+            beforeList({ headerContextState, search, selectAll }) {
               return (
-                <TableFilterSelectListItem
-                  $size={props.headerContextState.rowSize}
-                >
-                  Произвольный вспомогательный элемент заголовка списка с
-                  подсказкой сверху списка
-                </TableFilterSelectListItem>
+                <>
+                  {search}
+                  <TableFilterSelectListItem
+                    as="div"
+                    $size={headerContextState.rowSize}
+                  >
+                    Произвольный вспомогательный элемент заголовка списка с
+                    подсказкой сверху списка
+                  </TableFilterSelectListItem>
+                  {selectAll}
+                </>
               );
             },
             afterList({ headerContextState, setPopoverIsOpen }) {
               return (
-                <li
+                <div
                   style={{
                     display: 'flex',
                     flexWrap: 'wrap',
@@ -213,7 +219,7 @@ export const FilteringTable: StoryObj = {
                   >
                     Закрыть
                   </Button>
-                </li>
+                </div>
               );
             },
             component: 'select',
@@ -275,27 +281,29 @@ export const FilteringTable: StoryObj = {
                   options={issueTypeOptions}
                   size={rowSize}
                   width="232px"
-                  beforeList={
-                    <TableFilterSelectListItem $size={rowSize}>
-                      Произвольный вспомогательный элемент заголовка списка с
-                      подсказкой
-                    </TableFilterSelectListItem>
-                  }
+                  listControls="slots"
+                  beforeList={({ search, selectAll }) => (
+                    <>
+                      {search}
+                      {selectAll}
+                    </>
+                  )}
                   afterList={
-                    <Box
-                      $css={`position: sticky; bottom: 0; background-color: white; display: grid; gap: ${
-                        rowSize === 'big' ? '4px' : '4px'
-                      }; margin-top: 4px;`}
-                    >
+                    <Box $css="display: grid; gap: 4px; margin-top: 4px;">
                       <Divider />
-                      <Button
-                        size={rowSize === 'small' ? 'xxs' : 's'}
-                        style={{ marginLeft: 'auto ' }}
-                        view="accent"
-                        onClick={apply}
-                      >
-                        Применить
-                      </Button>
+                      <Box $css="display: flex; gap: 4px;">
+                        <Button
+                          size="xs"
+                          stretch
+                          view="secondary"
+                          onClick={() => setPopoverIsOpen(false)}
+                        >
+                          Отменить
+                        </Button>
+                        <Button size="xs" stretch view="accent" onClick={apply}>
+                          Применить
+                        </Button>
+                      </Box>
                     </Box>
                   }
                 />
@@ -470,6 +478,98 @@ export const FilteringTable: StoryObj = {
         columnConfig={columnConfig}
         rows={rows}
         headerContextValue={headerContextValue}
+      />
+    );
+  },
+};
+
+export const FilterSlots: StoryObj<{
+  before: 'Нет' | 'Поиск' | 'Выбрать всё' | 'Поиск и выбор';
+  footer: boolean;
+}> = {
+  ...storySourceDoc({
+    preCode: `import { useState } from 'react';
+import { TableCanvas, Button } from '@daisforge/ui';`,
+    previewSource: 'shown',
+  }),
+  name: 'Слоты фильтра',
+  args: { before: 'Поиск и выбор', footer: true },
+  argTypes: {
+    before: {
+      name: 'Верхний блок',
+      control: 'select',
+      options: ['Нет', 'Поиск', 'Выбрать всё', 'Поиск и выбор'],
+    },
+    footer: { name: 'Кнопка снизу', control: 'boolean' },
+  },
+  render: ({ before, footer }) => {
+    const state = useState<{ city: string[] }>({ city: [] });
+    const rows = [
+      'Москва',
+      'Самара',
+      'Волгоград',
+      'Челябинск',
+      'Екатеринбург',
+      'Казань',
+    ].map((city) => ({ city }));
+    return (
+      <TableCanvas
+        rows={rows}
+        tableConfig={{
+          containerStyle: { height: 430, maxWidth: 560 },
+          filtering: {
+            state,
+            filtersInfo: { city: { label: 'Город', clearedValue: [] } },
+          },
+        }}
+        columnConfig={[
+          {
+            key: 'city',
+            name: 'Город',
+            width: 260,
+            filtering: {
+              component: 'select',
+              keyInFilterState: 'city',
+              valueInRow: (row) => row.city,
+              filter: {
+                typeOfValue: 'multiple',
+                filteringType: (cities, city) =>
+                  !cities?.length || cities.includes(city),
+              },
+              selectOptions: {
+                type: 'constant',
+                options: rows.map(({ city }) => ({ text: city, value: city })),
+              },
+              listControls: 'slots',
+              listMaxHeight: '240px',
+              beforeList:
+                before === 'Нет'
+                  ? undefined
+                  : ({ search, selectAll }) => {
+                      if (before === 'Поиск') return search;
+                      if (before === 'Выбрать всё') return selectAll;
+                      return (
+                        <>
+                          {search}
+                          {selectAll}
+                        </>
+                      );
+                    },
+              afterList: footer
+                ? ({ setPopoverIsOpen }) => (
+                    <Button
+                      size="xs"
+                      view="accent"
+                      stretch
+                      onClick={() => setPopoverIsOpen(false)}
+                    >
+                      Закрыть
+                    </Button>
+                  )
+                : undefined,
+            },
+          },
+        ]}
       />
     );
   },

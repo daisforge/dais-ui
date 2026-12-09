@@ -8,6 +8,7 @@ import type {
   CellEditorTextAreaProps,
   ComboboxItemOption,
 } from '../feature-edit/types';
+import type { TableFilterListControls } from '../feature-filtering/filtering.type';
 import { FilterComponentInPopoverProps } from '../feature-filtering/header-filter-button/types';
 import { KeyText } from '../feature-key-text/types';
 import { ColumnRowsGrouping } from '../feature-rows-grouping/types';
@@ -272,24 +273,37 @@ export type ColumnConfig<
     | {
         component: 'select';
         /**
-         * Произвольное содержимое над списком опций фильтра.
+         * Состав списка в заголовке. В режиме slots поиск и массовый выбор
+         * передаются в beforeList, оба слота закреплены. В режиме 'default' поиск закреплён,
+         * остальные элементы прокручиваются вместе.
+         * @default 'default'
+         */
+        listControls?: 'default' | 'slots';
+        /**
+         * Содержимое перед вариантами. В режиме 'slots' аргумент содержит
+         * готовые элементы search и selectAll. Каждый можно пропустить или совместить со своим JSX.
+         * При самостоятельном вызове слота оба поля можно опустить.
+         * В сайдбаре и режиме 'default' оба элемента равны null: там используются встроенные элементы.
          *
          * Рендерится и в поповере фильтра в шапке колонки, и в сайдбаре
          * фильтров. Рендерится как компонент, поэтому внутри можно
          * использовать хуки и локальное состояние.
          *
          * @example
-         * beforeList: ({ headerContextState }) => (
-         *   <TableFilterSelectListItem $size={headerContextState.rowSize}>
-         *     Подсказка над списком
-         *   </TableFilterSelectListItem>
+         * beforeList: ({ search, selectAll }) => (
+         *   <>
+         *     {search}
+         *     <span>Выберите города доставки</span>
+         *     {selectAll}
+         *   </>
          * )
          */
         beforeList?: (
           props: FilterComponentInPopoverProps<
             ObjectForExtending,
             ColumnConfig<Row, SummRow>
-          >,
+          > &
+            Partial<TableFilterListControls>,
         ) => ReactNode;
         /**
          * Произвольное содержимое под списком опций фильтра.
@@ -300,10 +314,10 @@ export type ColumnConfig<
          * черновик выбора и применять его по кнопке.
          *
          * @example
-         * afterList: ({ headerContextState, setPopoverIsOpen }) => (
-         *   <TableFilterSelectListItem $size={headerContextState.rowSize}>
-         *     Подсказка под списком
-         *   </TableFilterSelectListItem>
+         * afterList: ({ setPopoverIsOpen }) => (
+         *   <button type="button" onClick={() => setPopoverIsOpen(false)}>
+         *     Готово
+         *   </button>
          * )
          */
         afterList?: (
@@ -324,6 +338,7 @@ export type ColumnConfig<
               typeOfValue: 'multiple';
               /**
                * Обязательно передать в случае НЕ ручной фильтрации. Если на уровне tableConfig.manualFiltering = false или не задан. Иначе фильтрация не отработает.
+               * Предикат получает исходное значение: при отсутствующем ключе — undefined, при явно пустом выборе — [].
                */
               filteringType?: FilterCb<'multiple'>;
             };
@@ -346,7 +361,9 @@ export type ColumnConfig<
               optionsKeyInHeaderContext: string;
             };
         /**
-         * Максимальна высота выпадающего списка в фильтрах колонок / правом сайдбаре.
+         * Максимальная высота списка в фильтре колонки и сайдбаре. В заголовке таблицы
+         * в режиме default поиск расположен над общей прокручиваемой областью. В slots закреплённые
+         * блоки делят высоту с вариантами, для которых остаётся минимум одна строка.
          * @default "360px"
          */
         listMaxHeight?: string;
