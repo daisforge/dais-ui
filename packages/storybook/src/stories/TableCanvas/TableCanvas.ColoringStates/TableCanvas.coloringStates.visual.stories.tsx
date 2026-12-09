@@ -11,8 +11,7 @@
  *   hover выделенной шапки / рамка ошибки поверх выделения.
  *
  * Ключевые сценарии продублированы по темам через parameters.forcedTheme
- * (dark, beta core, high contrast light; тёмной контрастной темы нет в
- * переключателе тем Storybook, а её палитра — копия dark).
+ * (dark, beta core и обе контрастные темы).
  *
  * `screenshot.keepState` — только у hover-сценариев: обычным раннер сбрасывает
  * мышь в (0,0), и ховер-подсветка (включена по умолчанию) не попадает в кадр.
@@ -412,4 +411,10 @@ export const ActiveRowHcLight: Story = {
     click(el, p.cell(3, 2));
     await settle();
   },
+};
+
+export const RestHcDark: Story = {
+  name: 'HC dark — покой',
+  ...inTheme('FinAI HC:dark'),
+  render: renderGrid(),
 };

@@ -9,10 +9,11 @@ import {
 
 // Конкретные оттенки меняются между версиями палитры. В теме потребителя
 // фиксируем имена цветов, а их значения оставляем строками.
-const TABLE_STATE_COLORS: Record<
-  TableStateColorKey,
-  Record<ActiveTheme, string>
-> = GENERATED_STATE_COLORS;
+const TABLE_STATE_COLORS: {
+  readonly [Key in TableStateColorKey]: {
+    readonly [Theme in ActiveTheme]: string;
+  };
+} = GENERATED_STATE_COLORS;
 
 export type ThemeCustoms = ReturnType<typeof getCustomColors> & {
   rowSize: SIZE;
