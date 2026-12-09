@@ -481,6 +481,9 @@
       "type": "composition",
       "category": "Композиции",
       "description": "Заголовок раздела страницы с подзаголовком, кнопкой назад и слотами для действий",
+      "gotchas": [
+        "BlockTitle.UsefulKnowledgeButton работает только внутри EventBusProvider, без него кнопка не рендерится. Подробности — get_component(\"UsefulKnowledgeButton\")."
+      ],
       "keywords": [
         "заголовок раздела",
         "page heading",
@@ -554,6 +557,9 @@
       "type": "composition",
       "category": "Композиции",
       "description": "Заголовок страницы с хлебными крошками, кнопкой назад и блоком действий справа",
+      "gotchas": [
+        "PageTitle.UsefulKnowledgeButton работает только внутри EventBusProvider, без него кнопка не рендерится. Подробности — get_component(\"UsefulKnowledgeButton\")."
+      ],
       "keywords": [
         "заголовок страницы",
         "breadcrumbs",
@@ -601,6 +607,9 @@
       "type": "composition",
       "category": "Композиции",
       "description": "Панель фильтров и действий над списком: табы, кнопки, поиск, применённые фильтры",
+      "gotchas": [
+        "FiltersActions.UsefulKnowledgeButton работает только внутри EventBusProvider, без него кнопка не рендерится. Подробности — get_component(\"UsefulKnowledgeButton\")."
+      ],
       "keywords": [
         "панель фильтров",
         "toolbar",
