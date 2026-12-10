@@ -1,6 +1,6 @@
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
-import { fn } from '@storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { fn } from 'storybook/test';
 import { Flow } from '@ui-kit/components/Flow';
 import { PageAlert, type PageAlertProps } from '@ui-kit/components/PageAlert';
 import newYearImage1920 from '@ui-kit/images/page-alert/new-year-1920.webp';
