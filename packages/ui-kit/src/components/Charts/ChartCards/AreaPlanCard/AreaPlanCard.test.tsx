@@ -321,7 +321,11 @@ it('у темпа не красит начало линии цветом дру�
   }));
   vi.stubGlobal(
     'ResizeObserver',
-    vi.fn(() => ({ observe: vi.fn(), disconnect: vi.fn() })),
+    class {
+      observe = vi.fn();
+
+      disconnect = vi.fn();
+    },
   );
   const bounds = vi
     .spyOn(Element.prototype, 'getBoundingClientRect')
@@ -467,7 +471,11 @@ describe('график', () => {
     }));
     vi.stubGlobal(
       'ResizeObserver',
-      vi.fn(() => ({ observe: vi.fn(), disconnect: vi.fn() })),
+      class {
+        observe = vi.fn();
+
+        disconnect = vi.fn();
+      },
     );
     const bounds = vi
       .spyOn(Element.prototype, 'getBoundingClientRect')
