@@ -499,7 +499,7 @@
       "hint": "Ставится среди действий в правом блоке PageTitle и BlockTitle или в activeButtonsBlock у FiltersActions. Та же кнопка доступна как PageTitle.UsefulKnowledgeButton, BlockTitle.UsefulKnowledgeButton и FiltersActions.UsefulKnowledgeButton.",
       "gotchas": [
         "Кнопка работает только внутри EventBusProvider, который микрофронт подключает один раз в корне приложения, а не вокруг кнопки: <EventBusProvider busInstance={eventBusInstance}>, где eventBusInstance оболочка передаёт в customProps Single-SPA. Без провайдера, а также пока сервис не ответил exists: true для того же contentId, она возвращает null без ошибки.",
-        "Отступ задавайте на самой кнопке через style или className. Обёртка вокруг кнопки остаётся в разметке, когда кнопка скрыта, и даёт пустое место.",
+        "Дополнительный отступ задавайте на отдельной обёртке кнопки. Скройте обёртку через :empty, чтобы она не занимала место, пока кнопка скрыта.",
         "onClick вызывается до запроса на открытие, event.preventDefault() отменяет запрос. disabled блокирует кнопку."
       ],
       "keywords": [

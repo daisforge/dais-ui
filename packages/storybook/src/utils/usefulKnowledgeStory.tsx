@@ -3,6 +3,13 @@ import { useBreakpoint } from '@ui-kit/utils';
 import type { EventBus } from '@ui-kit/utils/eventBus';
 import { EventBusProvider } from '@ui-kit/utils/eventBus';
 import { type PropsWithChildren, useState } from 'react';
+import styled from 'styled-components';
+
+export const KnowledgeButtonWrapper = styled.div({
+  display: 'flex',
+  marginRight: 8,
+  '&:empty': { display: 'none' },
+});
 
 export const useKnowledgeStoryLayout = () => {
   const { down } = useBreakpoint();

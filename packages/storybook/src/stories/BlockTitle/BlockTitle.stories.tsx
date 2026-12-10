@@ -3,6 +3,7 @@ import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import {
   demoKnowledgeContentId,
   DemoKnowledgeProvider,
+  KnowledgeButtonWrapper,
   useKnowledgeStoryLayout,
 } from '@df-storybook/utils/usefulKnowledgeStory';
 import type { Meta, StoryObj } from '@storybook/react';
@@ -383,6 +384,13 @@ export const BlockTitleWithTooltipProps: Story = {
 const usefulKnowledgeCode = `import { BlockTitle, Button, IconButton, useBreakpoint } from '@daisforge/ui';
 import { s } from '@daisforge/ui/constants';
 import { IconDotsVerticalCenteredOutline } from '@daisforge/ui/icons';
+import styled from 'styled-components';
+
+const KnowledgeButtonWrapper = styled.div({
+  display: 'flex',
+  marginRight: 8,
+  '&:empty': { display: 'none' },
+});
 
 export function Example() {
   const { down } = useBreakpoint();
@@ -397,7 +405,9 @@ export function Example() {
       titleTooltipProps={{ maxWidth: '300px', placement: 'bottom-start' }}
       rightSlot={(
         <div style={{ display: 'flex', gap: s.x4 }}>
-          <BlockTitle.UsefulKnowledgeButton contentId="my-tasks-list" size={size} compact={compact} style={{ marginRight: 8 }} />
+          <KnowledgeButtonWrapper>
+            <BlockTitle.UsefulKnowledgeButton contentId="my-tasks-list" size={size} compact={compact} />
+          </KnowledgeButtonWrapper>
           <IconButton size={size} view="secondary">
             <IconDotsVerticalCenteredOutline size={compact ? 'xs' : 's'} color="inherit" />
           </IconButton>
@@ -421,12 +431,13 @@ export const WithUsefulKnowledge: Story = {
               ...args,
               rightSlot: (
                 <div style={{ display: 'flex', gap: s.x4 }}>
-                  <BlockTitle.UsefulKnowledgeButton
-                    contentId={demoKnowledgeContentId}
-                    size={size}
-                    compact={compact}
-                    style={{ marginRight: 8 }}
-                  />
+                  <KnowledgeButtonWrapper>
+                    <BlockTitle.UsefulKnowledgeButton
+                      contentId={demoKnowledgeContentId}
+                      size={size}
+                      compact={compact}
+                    />
+                  </KnowledgeButtonWrapper>
                   <IconButton size={size} view="secondary">
                     <IconDotsVerticalCenteredOutline
                       size={compact ? 'xs' : 's'}
