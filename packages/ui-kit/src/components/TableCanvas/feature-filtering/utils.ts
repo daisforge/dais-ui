@@ -1,6 +1,13 @@
 import type { ColumnConfig, ObjectForExtending } from '../types';
 import type { FilteringConfig, TableConfig } from '../types/table-config.type';
 
+export function getFilterColumnKey(column: {
+  key: string;
+  filtering?: { keyInFilterState?: string };
+}) {
+  return column.filtering?.keyInFilterState || column.key;
+}
+
 export function inputStopPropagation(
   event: React.KeyboardEvent<HTMLInputElement>,
 ) {

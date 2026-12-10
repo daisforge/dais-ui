@@ -109,7 +109,9 @@ export const ComboboxX = ({
         dividerBefore={listControls === 'default' && !!beforeList}
         onChange={() => {
           setInputValue('');
-          onChange(checked ? [] : options.map((o) => o.value));
+          const available = new Set(options.map((option) => option.value));
+          const outsideList = [...selected].filter((id) => !available.has(id));
+          onChange(checked ? outsideList : [...outsideList, ...available]);
         }}
       />
     ) : null;

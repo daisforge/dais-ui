@@ -43,3 +43,46 @@ it.each([
     expect(setFilters).not.toHaveBeenCalled();
   },
 );
+
+it('использует правило очистки колонки для отображения чипа кастомного фильтра', () => {
+  const cleared = { from: null, to: null };
+  const initialProps: { from: string | null; to: string | null } = {
+    from: '2026-12-01',
+    to: null,
+  };
+  const setFilters = vi.fn();
+  const { result, rerender } = renderHook(
+    (range: { from: string | null; to: string | null }) =>
+      useFilteredRows({
+        rows: [{ range: 'Период' }],
+        columnConfig: [
+          {
+            key: 'range',
+            name: 'Период',
+            filtering: {
+              component: 'custom',
+              keyInFilterState: 'range',
+              customRender: () => null,
+              compareWithClearedValue: (empty, current) =>
+                JSON.stringify(empty) === JSON.stringify(current),
+            },
+          },
+        ],
+        tableConfig: {
+          filtering: {
+            state: [{ range }, setFilters],
+            filtersInfo: { range: { label: 'Период', clearedValue: cleared } },
+          },
+        },
+        infinityScrollActiveInConfig: false,
+        paginationActiveInConfig: false,
+        searchingActiveInConfig: false,
+        isManualSearching: false,
+      }),
+    { initialProps },
+  );
+  expect(result.current.filtersAreVisible).toBe(true);
+  rerender({ from: null, to: null });
+  expect(result.current.filtersAreVisible).toBe(false);
+  expect(setFilters).not.toHaveBeenCalled();
+});

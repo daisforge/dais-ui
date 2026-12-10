@@ -77,12 +77,50 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 ### FiltersActions.ListOfFilters
 
-Список применённых фильтров (чипы).
+Список применённых фильтров. В режиме `chipPresentation="compact"` (по умолчанию) чип с метаданными `chip` показывает применённое значение или группу значений и позволяет сбросить всё поле. `chipPresentation="legacy"` оставляет отдельные чипы значений и действия элементов группы.
+
+Передавайте `chipOptions` в `useFiltersList` по ключу фильтра. В `compact` функция `editor` имеет приоритет над меню из `options`, а `editor: false` отключает открытие и оставляет сброс. `renderLabel` задаёт подпись всего значения с приоритетом над форматтерами списка. В `legacy` применяются `renderGroupLabel` и `renderChipLabel`.
+
+Для подписи `useFiltersList` сперва ищет опцию с тем же значением и типом. Если её нет, берёт подпись опции с таким же строковым представлением. В стандартном меню отметка учитывает тип значения. Например, строка `"42"` может получить подпись опции с числом `42`, а отметка появится после выбора этой опции.
+
+Практические примеры и правила настройки собраны в разделе [Редактирование применённых фильтров](?path=/docs/композиции-filtersactions--docs#редактирование-применённых-фильтров).
 
 <TypeSourceViewer
   language="ts"
   filePath="packages/ui-kit/src/components/ListOfFilters/ListOfFilters.tsx"
   typeName="ListOfFiltersProps"
+/>
+
+#### FilterChipOptions
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/ListOfFilters/types.ts"
+  typeName="FilterChipOptions"
+/>
+
+#### FilterChipEditorProps
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/ListOfFilters/types.ts"
+  typeName="FilterChipEditorProps"
+/>
+
+#### FilterChip
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/ListOfFilters/types.ts"
+  typeName="FilterChip"
+/>
+
+#### FilterChipSelectOptions
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/ListOfFilters/types.ts"
+  typeName="FilterChipSelectOptions"
 />
 
 ### FiltersActions.TextFieldSearch

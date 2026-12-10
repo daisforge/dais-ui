@@ -83,6 +83,34 @@ describe('Множественный фильтр заголовка', () => {
     ).toHaveLength(1);
   });
 
+  it('при массовом выборе добавляет загруженные варианты к ранее выбранным значениям', () => {
+    const onChange = vi.fn();
+    render(
+      <ComboboxX
+        mode="multiple"
+        options={options}
+        value={['remote']}
+        onChange={onChange}
+      />,
+    );
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Выбрать всё' }));
+    expect(onChange.mock.calls).toEqual([[['remote', 'a', 'b']]]);
+  });
+
+  it('при снятии массового выбора сохраняет значения за пределами текущих вариантов', () => {
+    const onChange = vi.fn();
+    render(
+      <ComboboxX
+        mode="multiple"
+        options={options}
+        value={['a', 'b', 'remote']}
+        onChange={onChange}
+      />,
+    );
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Выбрать всё' }));
+    expect(onChange.mock.calls).toEqual([[['remote']]]);
+  });
+
   it.each([
     { value: [], checked: false, mixed: false },
     { value: ['a'], checked: false, mixed: true },

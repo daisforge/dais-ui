@@ -1,0 +1,1 @@
+export const FILTER_CHIP_MENU_OFFSET = 10;

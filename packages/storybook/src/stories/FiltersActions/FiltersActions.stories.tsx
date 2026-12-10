@@ -69,10 +69,10 @@ const filtersReducer = (
 
 const DEFAULT_FILTERS: Filters = {
   searchedV: '',
-  switcher: false,
-  blocks: [],
+  switcher: true,
+  blocks: ['0', '1'],
   tribes: [],
-  allocation: '',
+  allocation: '0',
   brics: [],
 };
 
@@ -280,10 +280,10 @@ export const FilterActionsStory: Story = {
 
     const DEFAULT_FILTERS: Filters = {
       searchedV: '',
-      switcher: false,
-      blocks: [],
+      switcher: true,
+      blocks: ['0', '1'],
       tribes: [],
-      allocation: '',
+      allocation: '0',
       brics: [],
     };
 
@@ -1021,6 +1021,7 @@ export const SimpleFiltersActionsStory: Story = {
       SplitView,
       backgroundPrimary,
       Badge,
+      BodyS,
       Button,
       ColumnConfig,
       Flow,
@@ -1030,7 +1031,7 @@ export const SimpleFiltersActionsStory: Story = {
       Table,
       Widget,
     } from '@daisforge/ui';
-    import React, { useMemo, useState } from 'react';
+    import React, { useCallback, useMemo, useReducer, useRef, useState } from 'react';
 
     type Filters = {
       searchedV: string;
@@ -1051,10 +1052,10 @@ export const SimpleFiltersActionsStory: Story = {
 
     const DEFAULT_FILTERS: Filters = {
       searchedV: '',
-      switcher: false,
-      blocks: [],
+      switcher: true,
+      blocks: ['0', '1'],
       tribes: [],
-      allocation: '',
+      allocation: '0',
       brics: [],
     };
 
@@ -1093,6 +1094,9 @@ export const SimpleFiltersActionsStory: Story = {
       filtersReducer,
       DEFAULT_FILTERS,
     );
+    const [chipPresentation, setChipPresentation] = useState<
+      'legacy' | 'compact'
+    >('compact');
     const [popupFilterOpened, setPopupFilterOpened] = useState(false);
 
     /**
@@ -1391,6 +1395,28 @@ export const SimpleFiltersActionsStory: Story = {
 
     return (
       <SegmentProvider defaultSelected={['item_0']}>
+        <div
+          role="group"
+          aria-label="Режим чипов"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            marginBottom: 12,
+          }}
+        >
+          <BodyS>Режим чипов</BodyS>
+          {(['legacy', 'compact'] as const).map((mode) => (
+            <Button
+              key={mode}
+              size="xs"
+              view={chipPresentation === mode ? 'accent' : 'secondary'}
+              aria-pressed={chipPresentation === mode}
+              onClick={() => setChipPresentation(mode)}
+              text={mode}
+            />
+          ))}
+        </div>
         <FiltersActions
           mainBlock={
             <>
@@ -1436,6 +1462,7 @@ export const SimpleFiltersActionsStory: Story = {
           }
           listOfFilters={
             <FiltersActions.ListOfFilters
+              chipPresentation={chipPresentation}
               clearAll={clearAll}
               opened={filterListOpened}
               items={filterList}

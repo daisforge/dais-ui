@@ -7,8 +7,7 @@ import {
   StyledSearchBlock,
 } from '@ui-kit/shared/ui/Search';
 import { textPrimary } from '@ui-kit/tokens';
-import isEqual from 'lodash.isequal';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 
 import {
   HeaderContextValueTypeInstance,
@@ -22,8 +21,7 @@ import { RenderSlot } from '../render-slot';
 import { tableSidebarFilterBlockClassNames as cls } from './SideBarFilter.classnames';
 import { ConfirmOrReset } from './SidebarFilterReset';
 import { SidebarFilterContainerStyled, SidebarFiltersStyled } from './styled';
-
-const EMPTY_OBJ = {};
+import { useFilterDraft } from './useFilterDraft';
 
 type SidebarFiltersProps<
   FilterStateType extends ObjectForExtending,
@@ -52,42 +50,23 @@ export const SidebarFilters = <
   const headerContextState = useHeaderContext<
     HeaderContextValueTypeInstance<FilterStateType> & FiltersVariables
   >();
-  const [localFilters, setLocalFilters] = useState<FilterStateType>(
-    headerContextState.filters || (EMPTY_OBJ as FilterStateType),
+  const {
+    localFilters,
+    setLocalFilters,
+    apply: handleApply,
+    reset: handleReset,
+    isDirty,
+  } = useFilterDraft<FilterStateType>(
+    headerContextState.filters,
+    headerContextState.setFilters,
   );
-
   const wrappedSetFilters = useCallback(
-    (
-      value:
-        | FilterStateType
-        | ObjectForExtending
-        | ((prev: FilterStateType) => FilterStateType),
-    ) => {
-      setLocalFilters((prev) => {
-        // Если value - функция, вызываем её с предыдущим состоянием
-        if (typeof value === 'function') {
-          const result = (value as (prev: FilterStateType) => FilterStateType)(
-            prev,
-          );
-          return result;
-        }
-
-        // Если value - объект, просто возвращаем его
-        return value as FilterStateType;
-      });
+    (next: React.SetStateAction<FilterStateType> | ObjectForExtending) => {
+      // Слоты колонки получают обобщённый тип состояния, но используют схему этой таблицы.
+      setLocalFilters(next as React.SetStateAction<FilterStateType>);
     },
-    [],
+    [setLocalFilters],
   );
-
-  useEffect(() => {
-    setLocalFilters(
-      headerContextState.filters || (EMPTY_OBJ as FilterStateType),
-    );
-  }, [headerContextState.filters]);
-
-  const handleApply = useCallback(() => {
-    headerContextState.setFilters?.(localFilters);
-  }, [localFilters, headerContextState]);
 
   const { renderFilter } = useFilterRenderer<
     FilterStateType,
@@ -185,6 +164,7 @@ export const SidebarFilters = <
     renderFilter,
     headerContextState,
     localFilters,
+    setLocalFilters,
     wrappedSetFilters,
   ]);
 
@@ -223,31 +203,13 @@ export const SidebarFilters = <
 
   // Получаем функцию для очистки фильтров
   const { clearAll } = useFiltersList({
-    filters: localFilters ?? EMPTY_OBJ, // empty object if filters is undefined
+    filters: localFilters,
     options,
     updateFilters: (key, newValue) => {
-      if (setLocalFilters) {
-        setLocalFilters((prev) => ({
-          ...(prev ?? EMPTY_OBJ),
-          [key]: newValue,
-        }));
-      }
+      setLocalFilters((prev) => ({ ...prev, [key]: newValue }));
     },
     filtersInfo,
   });
-
-  // Функция для сброса к глобальному состоянию
-  const handleReset = useCallback(() => {
-    setLocalFilters(
-      headerContextState.filters || (EMPTY_OBJ as FilterStateType),
-    );
-  }, [headerContextState.filters]);
-
-  // Проверяем, есть ли различия между локальным и глобальным состоянием
-  const isDirty = useMemo(
-    () => !isEqual(localFilters, headerContextState.filters || EMPTY_OBJ),
-    [localFilters, headerContextState.filters],
-  );
 
   const isEmptySearch = !!(orderedFilters.length === 0 && searchQuery);
 

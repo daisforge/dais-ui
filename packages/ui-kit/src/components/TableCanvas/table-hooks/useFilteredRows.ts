@@ -1,6 +1,9 @@
+import { isFilterValueActive } from '@ui-kit/utils/filterValue';
 import { useMemo } from 'react';
 
 import { getClearedFilters } from '../feature-filtering';
+import { useFiltersInfo } from '../feature-filtering/hooks/use-filter-info';
+import { getFilterColumnKey } from '../feature-filtering/utils';
 import { ColumnConfig, ObjectForExtending, TableConfig } from '../types';
 
 export const useFilteredRows = <
@@ -36,8 +39,7 @@ export const useFilteredRows = <
   const [filters, setFilters] = tableConfig.filtering?.state ?? [];
   const tableConfigFilteringBoolean = !!tableConfig.filtering;
   const manualFiltering = !!tableConfig?.filtering?.manualFiltering;
-  const filtersInfo = tableConfig.filtering?.filtersInfo;
-  const clearedValues = tableConfig.filtering?.clearedValue;
+  const { filtersInfo } = useFiltersInfo(columnConfig, filters, tableConfig);
 
   const filtersAreVisible = useMemo(
     () =>
@@ -47,30 +49,14 @@ export const useFilteredRows = <
         const currKey = curr[0];
         const currV = curr[1];
 
-        const currVIsArray = Array.isArray(currV);
-        const currIsEmpty = !(
-          (currVIsArray && currV.length) ||
-          (!currVIsArray && currV)
+        const info = filtersInfo[currKey];
+        return isFilterValueActive(
+          currV,
+          info?.clearedValue,
+          info?.compareWithClearedValue,
         );
-
-        if (currIsEmpty) {
-          return false;
-        }
-
-        const clearedValue =
-          filtersInfo && currKey in filtersInfo
-            ? filtersInfo[currKey]?.clearedValue
-            : clearedValues?.[currKey];
-
-        const isCurrVEqualCleared = currV === clearedValue;
-
-        if (isCurrVEqualCleared) {
-          return false;
-        }
-
-        return true;
       }),
-    [clearedValues, filters, filtersInfo, tableConfigFilteringBoolean],
+    [filters, filtersInfo, tableConfigFilteringBoolean],
   );
 
   const filteredRows = useMemo(() => {
@@ -124,7 +110,8 @@ export const useFilteredRows = <
           return true;
         }
         const rowValue = col.filtering.valueInRow(row);
-        const filterValue = filters[col.filtering.keyInFilterState] as string;
+        const key = getFilterColumnKey(col);
+        const filterValue = filters[key] as string;
 
         // input type filter
         if (col.filtering.component === 'input') {
@@ -171,7 +158,7 @@ export const useFilteredRows = <
           }
           return col.filtering.filter.filteringType(
             // Состояние задаёт приложение. Его предикат может различать отсутствующий ключ и пустой массив.
-            filters[col.filtering.keyInFilterState] as string[],
+            filters[key] as string[],
             rowValue.toString(),
           );
         }
