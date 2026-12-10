@@ -1,4 +1,4 @@
-import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4p.js";import{a as n,f as r,m as i,r as a,v as o}from"./blocks-CgaTPoQX.js";import{Tn as s,wn as c}from"./vendor-f5WEo9L4.js";import{n as l,r as u,t as d}from"./AreaPlanCard.stories-C8BoliZI.js";function f(e){let t={a:`a`,code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,ul:`ul`,...s(),...e.components};return(0,m.jsxs)(m.Fragment,{children:[(0,m.jsx)(r,{of:d,name:`Docs`}),`
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4p.js";import{a as n,f as r,m as i,r as a,v as o}from"./blocks-CgaTPoQX.js";import{Tn as s,wn as c}from"./vendor-f5WEo9L4.js";import{n as l,r as u,t as d}from"./AreaPlanCard.stories-B8Bs8r2T.js";function f(e){let t={a:`a`,code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,ul:`ul`,...s(),...e.components};return(0,m.jsxs)(m.Fragment,{children:[(0,m.jsx)(r,{of:d,name:`Docs`}),`
 `,(0,m.jsx)(t.h1,{id:`areaplancard`,children:`AreaPlanCard`}),`
 `,(0,m.jsx)(t.p,{children:`Карточка с графиком области показывает, в какие месяцы показатель опережал план или отставал от него.`}),`
 `,(0,m.jsx)(t.h2,{id:`когда-использовать`,children:`Когда использовать`}),`
