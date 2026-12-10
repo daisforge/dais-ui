@@ -1708,7 +1708,8 @@ export type ColumnConfig<Row extends ObjectForExtending, SummRow = unknown, Cust
         filter: 'includes' | 'startWith' | 'equal' | FilterCb<'single'>;
     } | {
         component: 'select';
-        beforeList?: (props: FilterComponentInPopoverProps<ObjectForExtending, ColumnConfig<Row, SummRow>>) => ReactNode;
+        listControls?: 'default' | 'slots';
+        beforeList?: (props: FilterComponentInPopoverProps<ObjectForExtending, ColumnConfig<Row, SummRow>> & Partial<TableFilterListControls>) => ReactNode;
         afterList?: (props: FilterComponentInPopoverProps<ObjectForExtending, ColumnConfig<Row, SummRow>>) => ReactNode;
         filter: {
             typeOfValue: 'single';
@@ -2088,21 +2089,21 @@ type CtxsType<Customs extends ObjectForExtending | void = {}> = {
 // @public (undocumented)
 export const CUSTOM_TOKENS: {
     readonly zIndexCell: "var(--zIndexCell)";
-    readonly editedSuccessfullyCellColor: "var(--editedSuccessfullyCellColor)";
-    readonly editedSuccessfullyCellHoverColor: "var(--editedSuccessfullyCellHoverColor)";
     readonly headerColor: "var(--headerColor)";
     readonly editableCellColor: "var(--editableCellColor)";
     readonly editableCellHoverColor: "var(--editableCellHoverColor)";
+    readonly editedSuccessfullyCellColor: "var(--editedSuccessfullyCellColor)";
+    readonly editedSuccessfullyCellHoverColor: "var(--editedSuccessfullyCellHoverColor)";
 };
 
 // @public (undocumented)
 export const CUSTOM_TOKENS_KEYS: {
     readonly zIndexCell: "--zIndexCell";
-    readonly editedSuccessfullyCellColor: "--editedSuccessfullyCellColor";
-    readonly editedSuccessfullyCellHoverColor: "--editedSuccessfullyCellHoverColor";
     readonly headerColor: "--headerColor";
     readonly editableCellColor: "--editableCellColor";
     readonly editableCellHoverColor: "--editableCellHoverColor";
+    readonly editedSuccessfullyCellColor: "--editedSuccessfullyCellColor";
+    readonly editedSuccessfullyCellHoverColor: "--editedSuccessfullyCellHoverColor";
 };
 
 // @public (undocumented)
@@ -2125,20 +2126,20 @@ export const customColorGlobalVars: (theme: "light" | "dark" | "highContrastLigh
 
 // @public (undocumented)
 export const customColorTokens: {
-    editedSuccessfullyCellColor: "var(--editedSuccessfullyCellColor)";
-    editedSuccessfullyCellHoverColor: "var(--editedSuccessfullyCellHoverColor)";
     headerColor: "var(--headerColor)";
     editableCellColor: "var(--editableCellColor)";
     editableCellHoverColor: "var(--editableCellHoverColor)";
+    editedSuccessfullyCellColor: "var(--editedSuccessfullyCellColor)";
+    editedSuccessfullyCellHoverColor: "var(--editedSuccessfullyCellHoverColor)";
 };
 
 // @public (undocumented)
 export const customColorTokensKeys: {
-    editedSuccessfullyCellColor: "--editedSuccessfullyCellColor";
-    editedSuccessfullyCellHoverColor: "--editedSuccessfullyCellHoverColor";
     headerColor: "--headerColor";
     editableCellColor: "--editableCellColor";
     editableCellHoverColor: "--editableCellHoverColor";
+    editedSuccessfullyCellColor: "--editedSuccessfullyCellColor";
+    editedSuccessfullyCellHoverColor: "--editedSuccessfullyCellHoverColor";
 };
 
 // @public
@@ -3913,6 +3914,7 @@ type RowsGrouping<RowType extends ObjectForExtending, SummaryRowType = unknown, 
         }) => boolean;
     };
     groupButton?: {
+        applyMode?: 'instant' | 'confirm';
         getGroupedCount?: (props: {
             currCount: number;
             groupedCols: string[];
@@ -4890,15 +4892,22 @@ type TableDropdownProps = DropdownProps & {
     $css?: CSSObject;
 };
 
-// @public (undocumented)
-export const TableFilterSelect: ({ value, onChange, mode, options, tabIndex, beforeList, afterList, size, listMaxHeight, width, }: (Single | Multiple) & {
+// @public
+export type TableFilterListControls = {
+    search: ReactNode;
+    selectAll: ReactNode;
+};
+
+// @public
+export const TableFilterSelect: ({ value, onChange, mode, options, tabIndex, beforeList, listControls, afterList, size, listMaxHeight, width, }: (Single | Multiple) & {
     options: {
         text: string;
         value: string;
     }[];
     tabIndex?: number | undefined;
     size?: SIZE;
-    beforeList?: ReactNode;
+    beforeList?: ReactNode | ((controls: TableFilterListControls) => ReactNode);
+    listControls?: 'default' | 'slots';
     afterList?: ReactNode;
     listMaxHeight?: string;
     width?: string;

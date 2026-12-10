@@ -87,11 +87,6 @@ export const PRESERVED_TOKENS = [
   'AiChatDAIS',
   'dais--docs',
   '"title":"DAIS"',
-  // Страница Changelog в Storybook оставлена как есть: ссылки на коммиты,
-  // issues и compare в репозитории и имя корневого пакета монорепо из
-  // сообщений lerna («Version bump only for package …»).
-  'https://github.com/daisforge/dais-ui',
-  '@dais-ui/source',
   // Сторонний код в vendor-чанках Storybook, к бренду отношения не имеет:
   //   - aria-query: relatedConcepts ссылаются на стандарт доступности DAISY;
   'DAISY',
@@ -104,9 +99,29 @@ export const PRESERVED_TOKENS = [
 
 /**
  * Файлы, которые не меняются и не проверяются целиком (по имени файла):
- * собственный чанк страницы AI-чата.
+ *   - собственный чанк страницы AI-чата;
+ *   - чанк страницы Changelog (packages/storybook/src/stories/Changelog,
+ *     текст — корневой CHANGELOG.md): история релизов исходной библиотеки
+ *     не переименовывается. Её текст пишется из заголовков коммитов при
+ *     релизе, и любое слово бренда в них иначе ломало бы переименование;
+ *   - чанк страницы «Skills/Прототипирование»
+ *     (packages/storybook/src/storybook-intro/prototyping.mdx): страница
+ *     описывает прототипирование DAIS и ведёт на его шаблон и скилл, поэтому
+ *     остаётся как есть.
  */
-export const PRESERVED_FILES = [/^AiChatDAIS-[\w-]+\.js$/];
+export const PRESERVED_FILES = [
+  /^AiChatDAIS-[\w-]+\.js$/,
+  /^Changelog-[\w-]+\.js$/,
+  /^prototyping-[\w-]+\.js$/,
+];
+
+/**
+ * Каталоги, файлы в которых не меняются и не проверяются (путь от корня
+ * артефакта, через '/'): скилл прототипирования, который скачивают со
+ * страницы «Skills/Прототипирование»
+ * (packages/storybook/static/skills/dais-prototypes).
+ */
+export const PRESERVED_DIRS = ['skills/dais-prototypes'];
 
 /**
  * Хеш Vite в имени чанка ('…stories-DaiSi7z1.js') случаен и может совпасть с
@@ -115,8 +130,13 @@ export const PRESERVED_FILES = [/^AiChatDAIS-[\w-]+\.js$/];
  */
 const HASHED_ASSET_RE = /-[\w-]{8}\.(?:m?js|css)\b/g;
 
-const isPreservedFile = (file) =>
-  PRESERVED_FILES.some((re) => re.test(path.basename(file)));
+const isPreservedFile = (root, file) => {
+  const rel = path.relative(root, file).split(path.sep).join('/');
+  return (
+    PRESERVED_FILES.some((re) => re.test(path.basename(file))) ||
+    PRESERVED_DIRS.some((dir) => rel.startsWith(`${dir}/`))
+  );
+};
 
 /**
  * Применяет замены, не трогая PRESERVED_TOKENS: они на время замены
@@ -170,7 +190,7 @@ export function renameArtifact(dir, names) {
       removedMaps += 1;
       continue;
     }
-    if (!isTextFile(file) || isPreservedFile(file)) continue;
+    if (!isTextFile(file) || isPreservedFile(root, file)) continue;
 
     const source = fs.readFileSync(file, 'utf8');
     const result = applyPreserving(
@@ -204,12 +224,12 @@ export function renameArtifact(dir, names) {
     );
   const leftovers = [
     ...walkFiles(root)
-      .filter((file) => !isPreservedFile(file))
+      .filter((file) => !isPreservedFile(root, file))
       .map((file) => path.relative(root, file))
       .filter((rel) => BRAND_RE.test(stripAllowed(rel)))
       .map((rel) => `${rel}: бренд в имени файла`),
     ...findBrandLeftovers(root, {
-      filter: (file) => isTextFile(file) && !isPreservedFile(file),
+      filter: (file) => isTextFile(file) && !isPreservedFile(root, file),
       ignore: PRESERVED_TOKENS,
       ignorePatterns: [HASHED_ASSET_RE],
     }),

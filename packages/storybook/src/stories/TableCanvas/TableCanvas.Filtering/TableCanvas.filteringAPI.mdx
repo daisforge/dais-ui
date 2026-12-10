@@ -22,3 +22,13 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   filePath="packages/ui-kit/src/components/TableCanvas/feature-filtering/header-filter-button/types.ts"
   typeName="FilterComponentInPopoverProps"
 />
+
+## Аргумент beforeList
+
+У select-фильтра колонки `beforeList` получает эти элементы вместе с `FilterComponentInPopoverProps`. При прямом использовании `TableFilterSelect` коллбэк получает только элементы списка. Прежняя форма с готовым JSX также поддерживается.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-filtering/filtering.type.ts"
+  typeName="TableFilterListControls"
+/>
