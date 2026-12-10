@@ -11,11 +11,15 @@
  * Состояния временных цветов считаются той же формулой (fillStates),
  * а не подбираются руками — модель «токен × состояние» сохраняется.
  *
+ * Также обновляет подсказки для публичных цветов темы в custom-colors.ts.
+ *
  * Запуск из корня: npm run table-colors:palette
  */
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import ts from 'typescript';
 
 import { CLEAN_VIEW_COLORS, CLEAN_VIEW_SEMANTIC } from './clean-view-colors';
 import {
@@ -125,6 +129,87 @@ if (missing.length > 0) {
   throw new Error(`Не закрыты значения: ${missing.join(', ')}`);
 }
 
+const THEME_LABELS = {
+  light: 'Light',
+  dark: 'Dark',
+  betaCoreLight: 'Beta Light',
+  betaCoreDark: 'Beta Dark',
+  highContrastLight: 'HC Light',
+  highContrastDark: 'HC Dark',
+} satisfies Record<ThemeName, string>;
+
+// JSDoc нужен на полях результата getCustomColors, чтобы попасть в .d.ts
+// и отображаться в подсказках к theme в renderCell.
+const updateCustomColorDocs = () => {
+  const path = resolve(dirname(OUT_PATH), 'custom-colors.ts');
+  const original = readFileSync(path, 'utf8');
+  const eol = original.includes('\r\n') ? '\r\n' : '\n';
+  const source = ts.createSourceFile(path, original, ts.ScriptTarget.Latest);
+  const getter = source.statements
+    .filter(ts.isVariableStatement)
+    .flatMap(({ declarationList }) => [...declarationList.declarations])
+    .find(({ name }) => name.getText(source) === 'getCustomColors');
+  const initializer = getter?.initializer;
+  if (
+    !initializer ||
+    !ts.isArrowFunction(initializer) ||
+    !ts.isParenthesizedExpression(initializer.body) ||
+    !ts.isObjectLiteralExpression(initializer.body.expression)
+  ) {
+    throw new Error('В getCustomColors ожидается объект с цветами темы');
+  }
+
+  let result = original;
+  [...initializer.body.expression.properties].reverse().forEach((property) => {
+    if (!ts.isPropertyAssignment(property)) return;
+    const match = /^TABLE_STATE_COLORS\.(\w+)\[activeTheme\]$/.exec(
+      property.initializer.getText(source),
+    );
+    if (!match) return;
+
+    const [, paletteKey] = match;
+    const name = property.name.getText(source);
+    const record = byTableKey[paletteKey];
+    const paints =
+      name === 'bgSummaryRow'
+        ? 'фон итоговой строки'
+        : TABLE_COLORS[paletteKey]?.paints;
+    if (!record || !paints) {
+      throw new Error(
+        `У цвета «${name}» нет значений или описания «${paletteKey}»`,
+      );
+    }
+
+    const purpose =
+      paints[0].toUpperCase() + paints.slice(1).replace(/\.$/, '');
+    const docs = [
+      '/**',
+      `   * ${purpose}.`,
+      '   *',
+      '   * HEX в базовой палитре',
+      '   *',
+      ...THEMES.map(
+        (theme) => `   * - ${THEME_LABELS[theme]} \`${record[theme]}\``,
+      ),
+      '   */',
+      '  ',
+    ].join(eol);
+    const existing = ts
+      .getLeadingCommentRanges(original, property.getFullStart())
+      ?.find(({ pos, end }) => {
+        const comment = original.slice(pos, end);
+        return (
+          comment.startsWith('/**') &&
+          comment.includes(' * HEX в базовой палитре')
+        );
+      });
+    const end = property.getStart(source);
+    const start = existing?.pos ?? end;
+    result = result.slice(0, start) + docs + result.slice(end);
+  });
+  if (result !== original) writeFileSync(path, result);
+};
+
 // ─── Выпуск TS-файла ───
 
 // Настройки формулы состояний по темам — нужны, чтобы в браузере посчитать
@@ -227,6 +312,7 @@ lines.push(...fillParams);
 lines.push('} as const;');
 lines.push('');
 
+updateCustomColorDocs();
 writeFileSync(OUT_PATH, lines.join('\n'));
 
 const tempCount = [...notes.values()].reduce((sum, m) => sum + m.size, 0);
