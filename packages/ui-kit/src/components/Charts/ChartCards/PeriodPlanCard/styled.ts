@@ -147,12 +147,16 @@ export const SummaryRail = styled.div`
   padding-top: ${s.x2};
 `;
 
+// Под числом всегда место под две строки подписи: у выбранного не текущего
+// периода «к текущему» переносит подпись на вторую строку, а число и график
+// стоят на месте. Строки считаются по токенам: кегль числа зависит от ширины
+// экрана. Одна строка подписи стоит посередине своего места, вровень с кнопкой.
 export const CompactSummary = styled.div`
   display: grid;
   flex: none;
   grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(calc(2 * ${textXS.lineHeight}), auto);
   align-items: center;
-  min-height: calc(4 * var(--plasma-typo-text-xs-line-height) + 2px);
   margin-top: ${s.x3};
 
   > ${OpenButton} {

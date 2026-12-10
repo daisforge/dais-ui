@@ -6,7 +6,7 @@ import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 // eslint-disable-next-line import/no-extraneous-dependencies -- API превью входит в Storybook 8.
 import { useArgs } from '@storybook/preview-api';
 import type { Meta, StoryObj } from '@storybook/react';
-import { expect, waitFor, within } from '@storybook/test';
+import { expect, fireEvent, waitFor, within } from '@storybook/test';
 import {
   initialPeriodPlanCardAppearance,
   PeriodPlanCard,
@@ -164,6 +164,33 @@ async function checkSizeLayouts(canvasElement: HTMLElement, title: string) {
       cards.map(() => ({ plot: true, bars: true, action: true, header: true })),
     );
   });
+}
+
+// В S под числом всегда место под две строки подписи: когда выбран
+// не текущий месяц и появляется «к текущему», число и график стоят на месте.
+async function checkCompactSummary(canvasElement: HTMLElement, title: string) {
+  // Карточки идут в порядке размеров, S первая.
+  const card = (
+    await within(canvasElement).findAllByRole('article', { name: title })
+  )[periodPlanCardSizes.indexOf('s')];
+  await expect(card).toBeDefined();
+  if (!card) return;
+  const view = within(card);
+  const layout = () => ({
+    chart: card.querySelector('.recharts-surface')?.getBoundingClientRect()
+      .height,
+    value: view.getByText(/^млн/).getBoundingClientRect().top,
+  });
+  const current = layout();
+
+  fireEvent.click(view.getByRole('button', { name: /^Октябрь 2026/ }));
+  const back = await view.findByRole('button', { name: /к.текущему/ });
+  await expect(layout()).toEqual(current);
+
+  fireEvent.click(back);
+  await expect(
+    await view.findByRole('button', { name: /^Ноябрь 2026/, pressed: true }),
+  ).toBeVisible();
 }
 
 type PeriodArg = `period-${string}`;
@@ -468,7 +495,10 @@ export const Sizes: Story = {
       ))}
     </SizeExamples>
   ),
-  play: ({ canvasElement }) => checkSizeLayouts(canvasElement, 'Продажи'),
+  play: async ({ canvasElement }) => {
+    await checkSizeLayouts(canvasElement, 'Продажи');
+    await checkCompactSummary(canvasElement, 'Продажи');
+  },
 };
 
 export const Variants: Story = {
