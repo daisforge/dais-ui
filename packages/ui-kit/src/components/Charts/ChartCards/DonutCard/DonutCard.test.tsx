@@ -143,7 +143,9 @@ describe('DonutCard', () => {
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
     }));
-    onTestFinished(() => vi.unstubAllGlobals());
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
 
     render(
       <>
