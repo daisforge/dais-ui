@@ -8,6 +8,7 @@ import {
   dataMalachiteMinor,
   dataOrchid,
   dataSpring,
+  textPrimary,
 } from '@ui-kit/tokens';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
@@ -182,6 +183,36 @@ describe('TreemapCard', () => {
     expect(nameIn('Данные и аналитика')).toBe('Данные и аналитика');
     // Слово шире плитки остаётся одной строкой с многоточием.
     expect(nameIn('Платформа')).toBe('Платформа');
+  });
+
+  it('пишет текст всех плиток цветом темы, а не по яркости плитки', () => {
+    render(<TreemapCard data={data} />);
+    // jsdom не вычисляет цвет из CSS-переменных, поэтому сверяем правила
+    // стилей плитки: цвет текста только из темы, без подбора по яркости.
+    const rulesOf = (name: RegExp) => {
+      const css = Array.from(
+        document.querySelectorAll('style'),
+        (style) => style.textContent ?? '',
+      )
+        .join('')
+        .replace(/\s/gu, '');
+      return screen
+        .getByRole('button', { name })
+        .className.split(/\s+/u)
+        .flatMap(
+          (cls) => css.match(new RegExp(`\\.${cls}\\{[^}]*\\}`, 'gu')) ?? [],
+        )
+        .join('');
+    };
+    const themeInk = `color:${textPrimary.replace(/\s/gu, '')}`;
+
+    fireEvent.click(screen.getByRole('button', { name: /^Аренда,/u }));
+    [/^Аренда,/u, /^Обучение,/u].forEach((name) => {
+      const rules = rulesOf(name);
+      expect(rules).toContain(themeInk);
+      expect(rules).not.toMatch(/color:var\(--on-(light|dark)-text/u);
+      expect(rules).not.toContain('--treemap-ink');
+    });
   });
 
   it('не повторяет период из шапки в подписи итога', () => {

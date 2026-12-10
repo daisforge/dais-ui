@@ -6,7 +6,7 @@ import {
 } from '@ui-kit/components/Charts/shared/CompositionCard/styled';
 import { wideCompositionPlotWidth } from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
 import { br, s } from '@ui-kit/constants';
-import { onLightTextPrimary, textPrimary } from '@ui-kit/tokens';
+import { overlaySoft, textPrimary } from '@ui-kit/tokens';
 import styled, { css } from 'styled-components';
 
 export const Plot = styled.div<{ $width?: number; $height?: number }>`
@@ -29,24 +29,29 @@ export const TileButton = styled.button<{ $color: string; $muted: boolean }>`
   line-height: 18px;
   --treemap-tile-color: ${({ $color }) => $color};
   background-color: var(--treemap-tile-color);
+  /* Текст один на все плитки и берётся из темы: тёмный в светлой, светлый
+     в тёмной. Раньше цвет текста выбирала яркость плитки, и в тёмной теме на
+     части плиток он был чёрным, на остальных белым. */
   color: ${textPrimary};
   transition: background-color 160ms ease-out;
+
+  @supports (color: color(from red xyz-d65 x y z)) {
+    /* Светлая дымка overlaySoft поверх цвета категории держит контраст
+       тёмного текста. В тёмной теме overlaySoft тёмный, а плитке дымка не
+       нужна: прозрачность обнуляется по яркости самого токена (Y в XYZ D65),
+       так что тему узнавать не нужно. */
+    --treemap-veil: color(
+      from ${overlaySoft} xyz-d65 x y z /
+        calc(alpha * clamp(0, (y - 0.5) * 1000, 1))
+    );
+    background-image: linear-gradient(var(--treemap-veil), var(--treemap-veil));
+  }
 
   ${({ $muted }) =>
     !$muted &&
     css`
-      color: ${onLightTextPrimary};
-
       @supports (color: color(from red xyz-d65 x y z)) {
         background-color: color(from var(--treemap-tile-color) srgb r g b / 1);
-        /* Y в XYZ D65 — относительная яркость. Порог 0.179 даёт больший
-           контраст чёрного или белого текста с цветом категории. */
-        --treemap-ink: clamp(0, (0.17913 - y) * 10000, 1);
-        color: color(
-          from var(--treemap-tile-color) xyz-d65
-            calc(var(--treemap-ink) * 0.9505) var(--treemap-ink)
-            calc(var(--treemap-ink) * 1.089)
-        );
       }
     `}
 
