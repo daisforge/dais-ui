@@ -111,9 +111,9 @@ export const StyledTableCanvasLoggerList = styled.div<{
   ${({ $maxHeight }) =>
     $maxHeight !== undefined &&
     css`
-      max-height: ${typeof $maxHeight === 'number'
-        ? `${$maxHeight}px`
-        : $maxHeight};
+      max-height: ${
+        typeof $maxHeight === 'number' ? `${$maxHeight}px` : $maxHeight
+      };
     `}
   ${({ $css }) => $css}
 `;

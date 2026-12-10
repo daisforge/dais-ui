@@ -4,15 +4,17 @@
         "default": ["{projectRoot}/**/*", "sharedGlobals"],
         "production": [
             "default",
-            "!{projectRoot}/.eslintrc.json",
-            "!{projectRoot}/eslint.config.js",
+            "!{projectRoot}/eslint.config.mjs",
             "!{projectRoot}/**/?(*.)+(spec|test).[jt]s?(x)?(.snap)",
             "!{projectRoot}/tsconfig.spec.json",
             "!{projectRoot}/**/*.stories.@(js|jsx|ts|tsx|mdx)",
             "!{projectRoot}/.storybook/**/*",
             "!{projectRoot}/tsconfig.storybook.json"
         ],
-        "sharedGlobals": []
+        "sharedGlobals": [
+            "{workspaceRoot}/plugins/**/*",
+            "{workspaceRoot}/tools/**/*"
+        ]
     },
     "workspaceLayout": {
         "libsDir": "packages"
@@ -28,7 +30,6 @@
             "plugin": "@nx/vite/plugin",
             "options": {
                 "buildTargetName": "build",
-                "testTargetName": "test",
                 "serveTargetName": "serve",
                 "previewTargetName": "preview",
                 "serveStaticTargetName": "serve-static"
@@ -42,6 +43,13 @@
                 "testStorybookTargetName": "test-storybook",
                 "staticStorybookTargetName": "static-storybook"
             }
+        },
+        {
+            "plugin": "@nx/vitest",
+            "options": {
+                "testTargetName": "test",
+                "testMode": "run"
+            }
         }
     ],
     "generators": {
@@ -50,5 +58,9 @@
                 "unitTestRunner": "vitest"
             }
         }
-    }
+    },
+    "affected": {
+        "legacy": true
+    },
+    "analytics": false
 }

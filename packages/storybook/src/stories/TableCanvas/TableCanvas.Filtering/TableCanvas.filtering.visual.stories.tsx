@@ -1,4 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Button } from '@ui-kit/components/Button';
+import { ColumnConfig, TableCanvas } from '@ui-kit/components/TableCanvas';
+import type { SIZE } from '@ui-kit/components/TableCanvas/styles';
+import type { DataEditorRef } from '@ui-kit/components/TableCanvas/TableGlideInstance/type';
+import { BodyXS } from '@ui-kit/components/Typography';
+import React, { createRef } from 'react';
 import {
   expect,
   fireEvent,
@@ -6,13 +12,7 @@ import {
   userEvent,
   waitFor,
   within,
-} from '@storybook/test';
-import { Button } from '@ui-kit/components/Button';
-import { ColumnConfig, TableCanvas } from '@ui-kit/components/TableCanvas';
-import type { SIZE } from '@ui-kit/components/TableCanvas/styles';
-import type { DataEditorRef } from '@ui-kit/components/TableCanvas/TableGlideInstance/type';
-import { BodyXS } from '@ui-kit/components/Typography';
-import React, { createRef } from 'react';
+} from 'storybook/test';
 
 import { MenuTable } from '../visual-fixtures/MenuTable';
 import {

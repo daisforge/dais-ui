@@ -44,6 +44,8 @@ export const Container: FC<ContainerProps> = (props) => {
   // Приводим тип для split режима
   const splitProps = rest as ISplitContainerProps;
   const { view = '30/70', fixedWidth, minColWidth } = splitProps;
+  // Колонки split-режима — дети Container по порядку, это его API
+  // eslint-disable-next-line @eslint-react/no-children-to-array
   const childrenArray = React.Children.toArray(children);
   const hasMiddleColumn = view === '1/1/1' || view === '1/3/1';
   const requiredChildrenCount = hasMiddleColumn ? 3 : 2;

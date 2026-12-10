@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-/* eslint-disable no-console */
 /**
  * Расхождение «индекс ↔ установленный пакет» (T10).
  *
@@ -93,7 +92,7 @@ function main() {
       `(индекс ${index.libVersion} против установленного ${installedPkg.version}).`,
   );
 
-  let output = '';
+  let output;
   try {
     output = execFileSync(TSC, ['-p', 'tsconfig.json', '--pretty', 'false'], {
       cwd: SANDBOX,

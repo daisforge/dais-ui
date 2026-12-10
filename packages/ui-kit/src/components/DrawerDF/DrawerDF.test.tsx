@@ -50,7 +50,7 @@ vi.mock('./components/DotsIconButton', () => ({
 }));
 
 // Импорт после моков
-// eslint-disable-next-line import/first
+// eslint-disable-next-line import-x/first
 import { DrawerDF } from './DrawerDF';
 
 describe('DrawerDF', () => {

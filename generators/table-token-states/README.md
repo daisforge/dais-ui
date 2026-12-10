@@ -161,7 +161,8 @@ rest/hover-hex, а в per-cell тему кладётся `accentLight` = active/
 - `tsconfig.json` — локальный, со смягчёнными флагами: строгие флаги
   репозитория (`noUncheckedIndexedAccess` и др.) ломают код дизайнера, а
   подгонять его нельзя — файлы заменяются 1-в-1 при обновлениях. По той же
-  причине `code/` и `demo/` исключены из eslint (корневой `.eslintignore`).
+  причине `code/` и `demo/` исключены из eslint (`ignores` в корневом
+  `eslint.config.mjs`).
 
 Своей инфраструктуры зависимостей у папки нет: tsx/vitest/typescript/prettier
 живут в devDependencies корня, скрипты — в корневом package.json.

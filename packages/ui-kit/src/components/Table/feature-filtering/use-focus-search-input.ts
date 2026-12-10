@@ -94,6 +94,8 @@ export const useFocusSearchInput = () => {
     // Диагностический таймлайн: подтверждает, что фокус встал в инпут и не был
     // уведён обратно. Вывод молчит, пока не включён флаг (см. JSDoc).
     const timeline = [50, 150, 300].map((ms) =>
+      // Таймеры собраны в timeline и снимаются в cleanup
+      // eslint-disable-next-line @eslint-react/web-api-no-leaked-timeout
       setTimeout(() => {
         focusDebug(PFX, `t+${ms}`, {
           active: describe(document.activeElement),

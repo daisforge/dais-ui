@@ -109,6 +109,9 @@ export function useHoverOverlayOpen({
 
     const schedule = (next: HoverCandidate) => {
       cancelPending();
+      // Таймер хранится в pending и снимается cancelPending, в том числе в
+      // cleanup эффекта
+      // eslint-disable-next-line @eslint-react/web-api-no-leaked-timeout
       const timer = window.setTimeout(() => {
         pending = null;
         if (!isPointerOver(next.rect) || !canOpen(next)) return;

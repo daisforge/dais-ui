@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-/* eslint-disable no-plusplus */
 
 import { getValue } from '@ui-kit/utils';
 
@@ -45,8 +44,8 @@ export const setValueInObj = (
         isObject(objValue) || Array.isArray(objValue)
           ? objValue
           : !Number.isNaN?.(+tempPath[index + 1]!)
-          ? []
-          : {};
+            ? []
+            : {};
     }
 
     if (key === '__proto__') {
