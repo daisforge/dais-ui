@@ -271,6 +271,6 @@ Codex — `.codex/hooks.json`, работает после доверия про
 - Процесс контрибьюта и ревью — [Contributing.md](Contributing.md).
 - CI — `.github/workflows/`: обязательный `ci-build-check.yml` (lint,
   typecheck, Markdown, тесты скриптов и плагинов, сборка с проверкой чанков,
-  отчёт о публичном API, `.d.ts` у потребителя); необязательные
-  `screenshots.yml`, `mcp-check.yml`.
+  отчёт о публичном API, `.d.ts` у потребителя, проверка в браузере);
+  необязательные `screenshots.yml`, `mcp-check.yml`.
 - Storybook: https://daisforge.github.io/dais-ui/

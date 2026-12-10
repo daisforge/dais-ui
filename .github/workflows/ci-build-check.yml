@@ -128,3 +128,50 @@ jobs:
       # Ошибки в .d.ts зависимостей печатаются сводкой и проверку не роняют.
       - name: Check d.ts in consumer projects
         run: npm run api:dts-check
+
+  # Собранный ui-kit в приложении-потребителе: vite-project ставит пакет из
+  # .tgz, Playwright открывает все страницы и загружает каждую точку входа,
+  # рендерит компоненты из индекса MCP по их minimalUsage. Ловит то, чего не
+  # видят Storybook и юнит-тесты (они работают с исходниками): порядок
+  # выполнения чанков, экспорт undefined. Идёт параллельно с build, поэтому
+  # собирает ui-kit сам. Регрессия — то, что в снимке
+  # packages/vite-project/browser-check.snapshot.json работало, а теперь
+  # падает. Описание — packages/vite-project/README.md.
+  browser-check:
+    name: Browser check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      # Версия браузера — из playwright в корневом package.json. Проверка
+      # запускает его без окна, поэтому хватает headless shell.
+      - name: Install Chromium
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Build ui-kit and install it into vite-project
+        run: npm run vite-project:install
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
+
+      - name: Check ui-kit in browser
+        run: npm run vite-project:browser-check
+
+      - name: Upload browser check report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-check-report
+          path: packages/vite-project/browser-check-report.json
+          if-no-files-found: ignore
+          retention-days: 7
