@@ -142,7 +142,7 @@ export function TrendPairCard({
             <TruncatedText
               as="div"
               className="trend-pair-period"
-              text={periodHeading(selected.dateLabel)}
+              text={periodHeading(selected.dateLabel, data.year)}
             />
           </div>
         )}

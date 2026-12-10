@@ -88,13 +88,18 @@ export function capitalized(text: string) {
 }
 
 /**
- * Подпись периода над главным числом. Значение за месяц: «Май 2027», без года
- * просто «Май». Другой период из данных («Нед. 6», «31 окт») как есть, с большой буквы.
+ * Подпись периода над главным числом. Месяц: «Май 2027», без года «Май».
+ * Дата «31 окт» получает год: «31 окт 2026». Другой период из данных
+ * («Нед. 6») как есть, с большой буквы.
  */
 export function periodHeading(label: string, year?: number) {
-  const month = monthFull[monthShort.indexOf(label)];
-  if (month === undefined) return capitalized(label);
-  return year === undefined ? month : `${month} ${year}`;
+  const month = monthFull[monthShort.indexOf(label.trim().toLowerCase())];
+  if (month !== undefined)
+    return year === undefined ? month : `${month} ${year}`;
+  const dayMonth = /^\d{1,2}\s+(\S+)$/u.exec(label.trim())?.[1]?.toLowerCase();
+  if (year !== undefined && dayMonth && monthShort.includes(dayMonth))
+    return `${label} ${year}`;
+  return capitalized(label);
 }
 
 /** Разворачивает только отдельное сокращение месяца, сохраняя пользовательский текст. */

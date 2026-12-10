@@ -852,6 +852,39 @@ describe('TrendCard', () => {
     expect(screen.getByText('Май')).toBeDefined();
   });
 
+  it('в паре с годом в данных подписывает месяц и дату с годом, как остальные варианты', () => {
+    const months = [
+      { id: 'april', label: 'апр', values: [1, 2] },
+      { id: 'may', label: 'май', values: [2, 3] },
+    ] as const;
+    const { rerender } = render(
+      <TrendCard
+        variant="pair"
+        data={{ ...pair, year: 2027, points: months }}
+      />,
+    );
+    expect(screen.getByText('Май 2027')).toBeDefined();
+
+    rerender(
+      <TrendCard
+        variant="pair"
+        data={{
+          ...pair,
+          year: 2026,
+          points: [
+            { id: 'a', label: '30\u00a0окт', values: [1, 2] },
+            { id: 'b', label: '31\u00a0окт', values: [2, 3] },
+          ],
+        }}
+      />,
+    );
+    expect(screen.getByText(/^31\sокт 2026$/u)).toBeDefined();
+
+    // Период не из месяцев остаётся как в данных
+    rerender(<TrendCard variant="pair" data={{ ...pair, year: 2026 }} />);
+    expect(screen.getByText('Ср')).toBeDefined();
+  });
+
   it('в change размера s подписывает изменение к январю с единицей, как в M и L', () => {
     render(
       <TrendCard

@@ -16852,6 +16852,7 @@ export interface TrendPairData {
     title: string;
     // (undocumented)
     unit: string;
+    year?: number;
 }
 
 // @public

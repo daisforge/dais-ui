@@ -27,6 +27,7 @@ export const trendSamples = {
   balances: {
     title: 'Остатки на счетах',
     shortTitle: 'Остатки',
+    year: 2026,
     unit: 'млн ₽',
     series: [{ name: 'Розница' }, { name: 'Бизнес' }],
     points: retail.map<TrendPairPoint>((value, index) => ({
@@ -38,6 +39,7 @@ export const trendSamples = {
   support: {
     title: 'Входящие и обработанные обращения',
     shortTitle: 'Обращения поддержки',
+    year: 2026,
     unit: 'шт.',
     series: [{ name: 'Входящие' }, { name: 'Обработанные' }],
     points: [

@@ -51,6 +51,7 @@ function Card({ id }: { id: string }) {
           size="m"
           data={{
             title: 'Обращения по каналам',
+            year: 2026,
             unit: 'шт.',
             series: [{ name: 'Чат' }, { name: 'Телефон' }],
             points: [
