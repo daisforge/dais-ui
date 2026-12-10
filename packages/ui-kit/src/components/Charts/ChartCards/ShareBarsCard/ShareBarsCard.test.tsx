@@ -138,7 +138,10 @@ describe('ShareBarsCard', () => {
     // Высота 170 px остаётся под двухстрочным заголовком.
     expect(legendColumns(5, 170)).toBe(1);
     expect(legendColumns(6, 170)).toBe(2);
-    expect(legendColumns(6, 186)).toBe(1);
+    // Шесть строк в одну колонку помещаются в растянутой карточке, а в 186 px
+    // их не пускает отступ легенды от полосы.
+    expect(legendColumns(6, 186)).toBe(2);
+    expect(legendColumns(6, 188)).toBe(1);
   });
 
   it('в M начинает итог вровень с первой строкой полос', () => {

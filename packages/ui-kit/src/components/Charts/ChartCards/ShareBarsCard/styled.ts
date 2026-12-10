@@ -44,10 +44,10 @@ const legendRow = 16;
 const legendGap = 2;
 /**
  * Высота над легендой S, px: число 38, строка пояснения 16, полоса 22
- * с отступом 2 и отступ легенды 2. Строка пояснения считается всегда, чтобы
+ * с отступом 2 и отступ легенды 4. Строка пояснения считается всегда, чтобы
  * выбор части не перестраивал легенду.
  */
-const aboveLegendHeight = 38 + 16 + 24 + 2;
+const aboveLegendHeight = 38 + 16 + 24 + 4;
 
 /** Одна колонка легенды S, если все части помещаются по высоте, иначе две. */
 export const legendColumns = (count: number, bodyHeight: number) =>
@@ -88,7 +88,8 @@ export const Dots = styled.div<{
   align-content: start;
   min-height: 0;
   gap: ${({ $rowGap = legendGap }) => $rowGap}px ${s.x6};
-  margin-top: ${s.x1};
+  /* Легенда чуть дальше от полосы, чем полоса от числа: это подписи, а не график. */
+  margin-top: ${s.x2};
   margin-right: ${({ $arrow = true, $columns = 2 }) =>
     $arrow && $columns === 1 ? s.x20 : 0};
   margin-bottom: ${({ $arrow = true, $columns = 2 }) =>
