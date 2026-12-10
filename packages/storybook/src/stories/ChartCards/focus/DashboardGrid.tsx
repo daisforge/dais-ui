@@ -4,30 +4,46 @@ import {
   type GridDNDItems,
   type GridDNDRef,
 } from '@ui-kit/components/GridDND';
-import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useRef } from 'react';
 import styled from 'styled-components';
 
-const cellSize = 250;
+const minColumn = 250;
 const gap = 10;
-const gridColumns = { lg: 4, md: 3, sm: 2 } as const;
-const gridWidthFor = (columns: number) => columns * (cellSize + gap) - gap;
-const gridWidths = {
-  2: gridWidthFor(2),
-  3: gridWidthFor(3),
-  4: gridWidthFor(4),
-}; // 510, 770, 1030
+const rowHeight = 280;
+type Columns = 2 | 3 | 4 | 5 | 6;
+// Ширина, с которой помещается столько колонок по 250 px: 510, 770, 1030, 1290, 1550
+const minWidthFor = (columns: Columns) => columns * (minColumn + gap) - gap;
+// Шесть колонок по 300 px: на экране 1920 сетка 1850 px и поля по 35 px. Шире сетка стоит по центру
+const maxGridWidth = 6 * 300 + 5 * gap;
 // Сетка включает брейкпоинт, когда её ширина строго больше порога
-const breakpoints = { lg: gridWidths[4] - 1, md: gridWidths[3] - 1, sm: 0 };
-const rowHeights = { lg: cellSize, md: cellSize, sm: cellSize };
+const breakpoints = {
+  lg: minWidthFor(6) - 1,
+  md: minWidthFor(5) - 1,
+  sm: minWidthFor(4) - 1,
+  xs: minWidthFor(3) - 1,
+  xxs: 0,
+};
+const cols = { lg: 6, md: 5, sm: 4, xs: 3, xxs: 2 };
+const rowHeights = {
+  lg: rowHeight,
+  md: rowHeight,
+  sm: rowHeight,
+  xs: rowHeight,
+  xxs: rowHeight,
+};
 
-function getColumnCount(width: number): 2 | 3 | 4 {
-  if (width >= gridWidths[4]) return 4;
-  if (width >= gridWidths[3]) return 3;
+function getColumnCount(width: number): Columns {
+  if (width >= minWidthFor(6)) return 6;
+  if (width >= minWidthFor(5)) return 5;
+  if (width >= minWidthFor(4)) return 4;
+  if (width >= minWidthFor(3)) return 3;
   return 2;
 }
 
 // Порядки раскладки «Главный график». id виджетов задаёт экран
-const orders: Record<2 | 3 | 4, string[]> = {
+const orders: Record<Columns, string[]> = {
+  6: ['l1', 's1', 's2', 's3', 's4', 'm1', 'm2'],
+  5: ['l1', 's1', 's2', 's3', 's4', 'm1', 'm2'],
   4: ['l1', 's1', 's2', 's3', 's4', 'm1', 'm2'],
   3: ['l1', 's1', 's2', 's3', 'm1', 's4', 'm2'],
   2: ['l1', 's1', 's2', 's3', 's4', 'm1', 'm2'],
@@ -37,16 +53,11 @@ const sizes: Partial<Record<string, GridDNDItems['type']>> = {
   m1: 'm',
   m2: 'm',
 }; // остальные s
-// Начальный порядок для 4 колонок
-const items: GridDNDItems[] = orders[4].map((id) => ({
+// Начальный порядок для 6 колонок
+const items: GridDNDItems[] = orders[6].map((id) => ({
   id,
   type: sizes[id] ?? 's',
 }));
-
-const Frame = styled.div`
-  max-width: 100%;
-  margin-inline: auto;
-`;
 
 // Прокрутка вбок, когда места меньше 510 px. Стили ячейки сброшены: фон и скругление у карточки
 const GridScroll = styled.div`
@@ -61,26 +72,17 @@ const GridScroll = styled.div`
   }
 `;
 
+/**
+ * Сетка тянется по ширине области: колонки шире 250 px, ряд 280 px.
+ * Карточки в renderWidget передают stretch, чтобы они заполняли ячейку.
+ */
 export function DashboardGrid({
   renderWidget,
 }: {
   renderWidget: (id: string) => React.ReactNode;
 }) {
-  const contentRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<GridDNDRef>(null);
-  const activeColumns = useRef<2 | 3 | 4>(4);
-  const [columns, setColumns] = useState<2 | 3 | 4>(4);
-
-  // Колонки считаются по ширине внешнего контейнера, а не самой сетки
-  useLayoutEffect(() => {
-    const content = contentRef.current;
-    if (!content) return undefined;
-    const measure = () => setColumns(getColumnCount(content.clientWidth));
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(content);
-    return () => observer.disconnect();
-  }, []);
+  const activeColumns = useRef<Columns>(6);
 
   // Сетка сообщает новую ширину, экран передаёт порядок для нового числа колонок
   const updateOrder = useCallback((width: number) => {
@@ -90,33 +92,29 @@ export function DashboardGrid({
     gridRef.current.api.setOrder(orders[next]);
   }, []);
 
-  const gridWidth = gridWidths[columns];
-
   return (
-    <div ref={contentRef}>
-      <Frame style={{ width: gridWidth }}>
-        <GridScroll>
-          <GridDND
-            ref={gridRef}
-            items={items}
-            containerStyle={{ width: gridWidth }}
-            containerPadding={[0, 0]}
-            breakpoints={breakpoints}
-            cols={gridColumns}
-            rowHeights={rowHeights}
-            margin={[gap, gap]}
-            compactType={null}
-            smartCompact={false}
-            isDraggable={false}
-            isResizable={false}
-            onWidthChange={updateOrder}
-          >
-            {({ id }) => (
-              <div style={{ height: '100%' }}>{renderWidget(id)}</div>
-            )}
-          </GridDND>
-        </GridScroll>
-      </Frame>
-    </div>
+    <GridScroll>
+      <GridDND
+        ref={gridRef}
+        items={items}
+        containerStyle={{
+          minWidth: minWidthFor(2),
+          maxWidth: maxGridWidth,
+          marginInline: 'auto',
+        }}
+        containerPadding={[0, 0]}
+        breakpoints={breakpoints}
+        cols={cols}
+        rowHeights={rowHeights}
+        margin={[gap, gap]}
+        compactType={null}
+        smartCompact={false}
+        isDraggable={false}
+        isResizable={false}
+        onWidthChange={updateOrder}
+      >
+        {({ id }) => <div style={{ height: '100%' }}>{renderWidget(id)}</div>}
+      </GridDND>
+    </GridScroll>
   );
 }
