@@ -5,6 +5,7 @@ import {
 import { chartTitleCss } from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
 import { ChartCardFrame } from '@ui-kit/components/Charts/shared/styles/ChartCardFrame';
 import { chartPointerFocus } from '@ui-kit/components/Charts/shared/styles/chartPointerFocus';
+import { s } from '@ui-kit/constants';
 import {
   bodyMBold,
   bodyS,
@@ -128,6 +129,14 @@ export const Card = styled(ChartCardFrame).attrs({
     line-height: 16px;
   }
 
+  /* Статус целиком, до двух строк: «выше планового темпа» шире колонки M */
+  & .av-card-status:not(.av-card-compact-status) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
+
   & :is(.av-card-status[data-tone], .av-card-status [data-tone]) {
     font-weight: 600;
   }
@@ -152,10 +161,6 @@ export const Card = styled(ChartCardFrame).attrs({
       .av-card-status [data-tone='accent']
     ) {
     color: ${textAccent};
-  }
-
-  & .av-card-compact-status {
-    display: none;
   }
 
   & .av-card-value {
@@ -196,6 +201,8 @@ export const Card = styled(ChartCardFrame).attrs({
   &[data-slot='s'] .av-card-body {
     grid-template-rows: minmax(0, 1fr) auto;
     grid-template-areas: 'chart chart' 'readout open';
+    /* Подписи оси дальше от крупного числа, чем от графика: это подписи графика */
+    row-gap: ${s.x4};
   }
 
   &[data-slot='s'] .av-card-plot > * {
@@ -204,15 +211,6 @@ export const Card = styled(ChartCardFrame).attrs({
 
   &[data-slot='s'] .av-card-readout {
     gap: 0;
-  }
-
-  &[data-slot='s']
-    :is(
-      .av-card-period,
-      .av-card-detail,
-      .av-card-status:not(.av-card-compact-status)
-    ) {
-    display: none;
   }
 
   &[data-slot='s'] .av-card-value {

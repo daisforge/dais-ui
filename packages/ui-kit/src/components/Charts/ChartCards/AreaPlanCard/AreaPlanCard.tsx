@@ -18,7 +18,15 @@ import {
 } from '@ui-kit/components/Charts/utils/numberFormat';
 import { s } from '@ui-kit/constants';
 import { IconArrowRight } from '@ui-kit/icons';
-import { dataBlue, dataGreen, dataRed, textPrimary } from '@ui-kit/tokens';
+import {
+  dataBlue,
+  dataBlueTransparentHover,
+  dataGreen,
+  dataGreenTransparentHover,
+  dataRed,
+  dataRedTransparentHover,
+  textPrimary,
+} from '@ui-kit/tokens';
 import { forwardRef, useMemo, useState } from 'react';
 
 import {
@@ -60,6 +68,27 @@ function deviationColors(better: AreaPlanCardOptions['better']) {
   return better === 'down' ? downColors : upColors;
 }
 
+// Узкие заливки между планом и фактом. Прозрачные токены данных в тёмных темах
+// ярче и плотнее, чем основной цвет с прозрачностью, и заливку видно на тёмном
+// фоне. В светлых темах вид почти прежний.
+const upFills = {
+  positive: dataGreenTransparentHover,
+  negative: dataRedTransparentHover,
+};
+const downFills = {
+  positive: dataRedTransparentHover,
+  negative: dataGreenTransparentHover,
+};
+const neutralFills = {
+  positive: dataBlueTransparentHover,
+  negative: dataBlueTransparentHover,
+};
+
+function deviationFills(better: AreaPlanCardOptions['better']) {
+  if (!better) return neutralFills;
+  return better === 'down' ? downFills : upFills;
+}
+
 function AreaCard<Period extends AreaPeriod>({
   size = 's',
   action,
@@ -99,6 +128,7 @@ function AreaCard<Period extends AreaPeriod>({
   const selectedIndex = rows.findIndex((row) => row.month === activeMonth);
   const selected = rows[selectedIndex];
   if (!selected) return null;
+  const compact = size === 's';
   const {
     value,
     status,
@@ -146,6 +176,7 @@ function AreaCard<Period extends AreaPeriod>({
             categoryKey="label"
             height={chartHeight[size]}
             grid={size === 'l'}
+            compact={compact}
             currentIndex={currentIndex}
             selectedIndex={selectedIndex}
             selectMissingPeriods
@@ -160,11 +191,15 @@ function AreaCard<Period extends AreaPeriod>({
       ) : (
         <div className="av-card-plot av-card-empty">{empty}</div>
       )}
+      {/* В разметке только сводка своего размера: скрытая стилями вторая
+          попадала в текст карточки, и статус читался дважды подряд */}
       <div className="av-card-readout">
-        <TruncatedText
-          className="av-card-period"
-          text={`${selected.fullLabel} ${year}`}
-        />
+        {!compact && (
+          <TruncatedText
+            className="av-card-period"
+            text={`${selected.fullLabel} ${year}`}
+          />
+        )}
         <div className="av-card-value">
           <TruncatedText
             text={value ?? '—'}
@@ -174,16 +209,22 @@ function AreaCard<Period extends AreaPeriod>({
             <TruncatedText as="small" text={withUnitText('', unit)} />
           )}
         </div>
-        <TruncatedText
-          className="av-card-status"
-          data-tone={tone}
-          text={status}
-        />
-        <span className="av-card-status av-card-compact-status">
-          <span>{selected.fullLabel}</span>{' '}
-          <span data-tone={tone}>{compactStatus}</span>
-        </span>
-        {detail && <TruncatedText className="av-card-detail" text={detail} />}
+        {compact ? (
+          <span className="av-card-status av-card-compact-status">
+            <span>{selected.fullLabel}</span>{' '}
+            <span data-tone={tone}>{compactStatus}</span>
+          </span>
+        ) : (
+          <TruncatedText
+            className="av-card-status"
+            data-tone={tone}
+            text={status}
+            lines={2}
+          />
+        )}
+        {!compact && detail && (
+          <TruncatedText className="av-card-detail" text={detail} />
+        )}
       </div>
       {action && (
         <Button
@@ -267,6 +308,7 @@ function GapAreaCard({
           plan: 'plan',
           ...deviationColors(better),
           ...(better && { matched: dataGreen }),
+          fills: deviationFills(better),
         },
       }
     : null;

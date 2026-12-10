@@ -1,6 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { dataBlue, dataGreen, dataOrchid, dataRed } from '@ui-kit/tokens';
-import { expect, it, onTestFinished, vi } from 'vitest';
+import {
+  dataBlue,
+  dataBlueTransparentHover,
+  dataGreen,
+  dataGreenTransparentHover,
+  dataOrchid,
+  dataRed,
+  dataRedTransparentHover,
+} from '@ui-kit/tokens';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { AreaPlanCard } from './AreaPlanCard';
 
@@ -112,9 +120,44 @@ it.each(['s', 'm', 'l'] as const)(
     );
 
     expect(valueText()).toBe('+10\u00a0п.п.');
-    expect(screen.getByText('накоплено 50% из 80%').textContent).toBe(
-      'накоплено 50%\u00a0из\u00a080%',
+    // В S накопленного итога в сводке нет, он остаётся в описании графика
+    if (size === 's')
+      expect(screen.queryByText('накоплено 50% из 80%')).toBeNull();
+    else
+      expect(screen.getByText('накоплено 50% из 80%').textContent).toBe(
+        'накоплено 50%\u00a0из\u00a080%',
+      );
+    expect(screen.getByRole('slider').getAttribute('aria-valuetext')).toMatch(
+      /накоплено 50%\sиз\s80%$/u,
     );
+  },
+);
+
+it.each(['s', 'm'] as const)(
+  'в размере %s показывает статус один раз и не держит в разметке скрытую сводку',
+  (size) => {
+    render(
+      <AreaPlanCard
+        variant="pace"
+        size={size}
+        better="up"
+        data={{
+          title: 'Темп годового плана',
+          unit: 'шт.',
+          year: 2027,
+          currentMonth: 2,
+          annualPlan: 312,
+          periods: [20, 24].map((actual, index) => ({
+            month: index + 1,
+            actual,
+          })),
+        }}
+      />,
+    );
+
+    const text = screen.getByRole('article').textContent ?? '';
+    expect(text.match(/отстаём от\sплана/gu)).toHaveLength(1);
+    expect(/Февраль\s2027/u.test(text)).toBe(size === 'm');
   },
 );
 
@@ -255,12 +298,12 @@ it.each(['pace', 'gap'] as const)(
       ).not.toBeNull();
     } else {
       expect(Array.from(areas, (area) => area.getAttribute('fill'))).toEqual([
-        dataBlue,
-        dataBlue,
+        dataBlueTransparentHover,
+        dataBlueTransparentHover,
       ]);
       expect(
         Array.from(areas, (area) => area.getAttribute('fill-opacity')),
-      ).toEqual(['0.3', '0.26']);
+      ).toEqual(['1', '1']);
     }
   },
 );
@@ -407,4 +450,80 @@ it('при смене набора данных сохраняет селект 
   );
   expect(screen.getByRole('combobox')).toBe(select);
   expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('2');
+});
+
+describe('график', () => {
+  const months = [20, 24, 23, 26, 28];
+  const mockChart = () => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    vi.stubGlobal(
+      'ResizeObserver',
+      vi.fn(() => ({ observe: vi.fn(), disconnect: vi.fn() })),
+    );
+    const bounds = vi
+      .spyOn(Element.prototype, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(0, 0, 640, 240));
+    onTestFinished(() => {
+      bounds.mockRestore();
+      vi.unstubAllGlobals();
+    });
+  };
+  const pace = {
+    title: 'Темп годового плана',
+    unit: 'шт.',
+    year: 2027,
+    currentMonth: 5,
+    annualPlan: 312,
+    periods: months.map((actual, index) => ({ month: index + 1, actual })),
+  };
+
+  it('у темпа ставит текущую точку над подписью месяца и подписывает линию «План»', () => {
+    mockChart();
+    const { container } = render(
+      <AreaPlanCard variant="pace" size="l" better="up" data={pace} />,
+    );
+
+    const point = container.querySelector('circle[r="4.5"]');
+    const may = screen.getByText('май', { selector: 'text' });
+    expect(Number(point?.getAttribute('cx'))).toBeCloseTo(
+      Number(may.getAttribute('x')),
+    );
+    expect(screen.getByText('План', { selector: 'text' })).toBeDefined();
+    expect(screen.queryByText('По плану')).toBeNull();
+  });
+
+  it('у плана месяца показывает точкой одиночный факт между пропусками и красит заливки прозрачными токенами', () => {
+    mockChart();
+    const { container } = render(
+      <AreaPlanCard
+        variant="gap"
+        size="m"
+        better="up"
+        data={{
+          title: 'Обращения',
+          unit: 'шт.',
+          year: 2027,
+          currentMonth: 4,
+          periods: [
+            { month: 1, actual: 20, plan: 22 },
+            { month: 2, actual: 24, plan: 22 },
+            { month: 3, actual: null, plan: 22 },
+            { month: 4, actual: 23, plan: 22 },
+          ],
+        }}
+      />,
+    );
+
+    fireEvent.keyDown(screen.getByRole('slider'), { key: 'Home' });
+    expect(container.querySelectorAll('circle[r="3"]')).toHaveLength(1);
+    expect(
+      Array.from(container.querySelectorAll('.recharts-area-area'), (area) =>
+        area.getAttribute('fill'),
+      ),
+    ).toEqual([dataGreenTransparentHover, dataRedTransparentHover]);
+  });
 });
