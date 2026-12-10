@@ -1,5 +1,9 @@
 import { type RefObject, useEffect, useState } from 'react';
 
+/**
+ * Ширина текста шрифтом карточки по замеру на canvas. Нужна, чтобы заранее
+ * решить, как разместить подписи: в SVG и плитках их нельзя переложить по месту.
+ */
 export function useTextWidth(root: RefObject<HTMLElement>) {
   const [measurement, setMeasurement] = useState<{
     context: CanvasRenderingContext2D;

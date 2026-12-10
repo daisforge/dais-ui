@@ -11,7 +11,7 @@ import {
   CardSkeletonBlock,
   ChartCardState,
 } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
-import { TruncatedText } from '@ui-kit/components/Charts/shared/ChartText/TruncatedText';
+import { useChartTextTooltip } from '@ui-kit/components/Charts/shared/ChartText/useChartTextTooltip';
 import {
   CompositionCardFrame,
   partInteractions,
@@ -32,6 +32,7 @@ import {
 } from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
 import { useCompositionParts } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionParts';
 import { useCompositionSelection } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionSelection';
+import { useTextWidth } from '@ui-kit/components/Charts/shared/CompositionCard/useTextWidth';
 import {
   differenceUnit,
   formatNumber,
@@ -43,16 +44,76 @@ import { s } from '@ui-kit/constants';
 import {
   forwardRef,
   type NamedExoticComponent,
+  type ReactNode,
   type RefAttributes,
   useMemo,
+  useRef,
 } from 'react';
 import { Treemap, type TreemapNode } from 'recharts';
 
 import { cls } from './classNames';
-import { Plot, SkeletonMosaic, SkeletonTile, TileButton } from './styled';
+import {
+  Plot,
+  SkeletonMosaic,
+  SkeletonTile,
+  TileButton,
+  TileName,
+  TileRow,
+} from './styled';
 import type { TreemapCardInputProps, TreemapCardProps } from './types';
 
 const tileGap = 3;
+
+/**
+ * Название для переноса по словам. Короткий предлог или союз держится
+ * за следующее слово, пока пара помещается в ширину плитки, иначе пара
+ * разрывается. Если и отдельное слово не помещается, возвращает undefined.
+ */
+function tileWords(
+  name: string,
+  fit: (word: string) => boolean,
+): string | undefined {
+  const words = withNonBreakingSpaces(name)
+    .split(' ')
+    .flatMap((token) => (fit(token) ? [token] : token.split('\u00a0')));
+  return words.every(fit) ? words.join(' ') : undefined;
+}
+
+function TileLabel({
+  text,
+  lines,
+  tooltip,
+  always,
+}: {
+  text: string;
+  lines: number;
+  tooltip: ReactNode;
+  always: boolean;
+}) {
+  const popup = useChartTextTooltip<HTMLSpanElement>(tooltip, {
+    lines,
+    always,
+  });
+  return (
+    <TileName
+      ref={popup.ref}
+      $lines={lines}
+      onMouseEnter={popup.onMouseEnter}
+      onMouseLeave={popup.onMouseLeave}
+    >
+      {text}
+      {popup.tooltip}
+    </TileName>
+  );
+}
+/** Строка текста плитки, отступы плитки по вертикали и горизонтали, px. */
+const tileLine = 18;
+const tilePaddingY = 6;
+const tilePaddingX = 8;
+/** Уже этой ширины название не помещается даже коротким началом с многоточием. */
+const minNameTileWidth = 48;
+/** Ширина плитки, при которой название и доля встают в одну строку. */
+const minRowTileWidth = 88;
 
 export const TreemapCard: NamedExoticComponent<
   TreemapCardInputProps & RefAttributes<HTMLElement>
@@ -121,6 +182,8 @@ function ReadyTreemapCard({
   const selection = useCompositionSelection(parts, initialSelection);
   const plotWidth = widePlotWidth(useCompositionBodyWidth());
   const plotHeight = useCompositionBodyHeight();
+  const plot = useRef<HTMLDivElement>(null);
+  const textWidth = useTextWidth(plot);
   const { active, pinnedKey } = selection;
   const total = parts.reduce((sum, part) => sum + part.value, 0);
   const { unit, previousTotal, comparisonLabel } = data;
@@ -143,6 +206,44 @@ function ReadyTreemapCard({
     const tileWidth = Math.max(1, width - tileGap);
     const tileHeight = Math.max(1, height - tileGap);
     const dimmed = active !== undefined && active.key !== part.key;
+    const share = tileWidth >= 38 && tileHeight >= 22 && (
+      <b>{formatShare(part.share, digits)}</b>
+    );
+    const textHeight = tileHeight - tilePaddingY * 2;
+    const nameLines = Math.floor(
+      (textHeight - (share ? tileLine : 0)) / tileLine,
+    );
+    const words = tileWords(
+      part.name,
+      (word) => textWidth(word) <= tileWidth - tilePaddingX * 2,
+    );
+    const name = (lines: number) => (
+      <TileLabel
+        // Название переносится только по словам: если слово не помещается
+        // в ширину, название остаётся одной строкой с многоточием.
+        text={words && lines > 1 ? words : withNonBreakingSpaces(part.name)}
+        lines={lines}
+        tooltip={partTooltip(part)}
+        always={Boolean(part.members)}
+      />
+    );
+    let content: ReactNode = share;
+    if (tileWidth >= minNameTileWidth && nameLines >= 1) {
+      content = (
+        <>
+          {name(words ? nameLines : 1)}
+          {share}
+        </>
+      );
+    } else if (tileWidth >= minRowTileWidth && textHeight >= tileLine) {
+      // Невысокой плитке хватает места на одну строку: название рядом с долей.
+      content = (
+        <TileRow>
+          {name(1)}
+          {share}
+        </TileRow>
+      );
+    }
     return (
       <foreignObject
         x={x + (width - tileWidth) / 2}
@@ -158,16 +259,7 @@ function ReadyTreemapCard({
           $muted={dimmed || part.members !== undefined}
           {...partInteractions(selection, part.key, { hover: true })}
         >
-          {tileWidth >= 48 && tileHeight >= 42 && (
-            <TruncatedText
-              text={part.name}
-              tooltip={partTooltip(part)}
-              alwaysTooltip={Boolean(part.members)}
-            />
-          )}
-          {tileWidth >= 38 && tileHeight >= 22 && (
-            <b>{formatShare(part.share, digits)}</b>
-          )}
+          {content}
         </TileButton>
       </foreignObject>
     );
@@ -185,7 +277,7 @@ function ReadyTreemapCard({
   return (
     <>
       <Columns>
-        <Plot $width={plotWidth} $height={plotHeight}>
+        <Plot ref={plot} $width={plotWidth} $height={plotHeight}>
           <Treemap
             width={plotWidth}
             height={plotHeight}

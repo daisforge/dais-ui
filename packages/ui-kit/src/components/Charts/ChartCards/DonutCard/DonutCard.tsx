@@ -21,6 +21,7 @@ import {
 } from '@ui-kit/components/Charts/shared/CompositionCard/styled';
 import { useCompositionParts } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionParts';
 import { useCompositionSelection } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionSelection';
+import { useTextWidth } from '@ui-kit/components/Charts/shared/CompositionCard/useTextWidth';
 import { formatNumber } from '@ui-kit/components/Charts/utils/numberFormat';
 import {
   forwardRef,
@@ -57,7 +58,6 @@ import type { DonutCardInputProps, DonutCardProps } from './types';
 import { DonutCardSkeleton } from './ui/DonutCardSkeleton';
 import { Ring } from './ui/Ring';
 import { RingReadout } from './ui/RingReadout';
-import { useTextWidth } from './utils/textWidth';
 
 const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(max, value));

@@ -9,7 +9,7 @@ import {
   dataOrchid,
   dataSpring,
 } from '@ui-kit/tokens';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { TreemapCard } from './TreemapCard';
 
@@ -138,6 +138,50 @@ describe('TreemapCard', () => {
     fireEvent.click(rent);
     expect(rent.getAttribute('aria-pressed')).toBe('false');
     expect(screen.getByText('Всего')).toBeDefined();
+  });
+
+  it('подписывает плитку, если помещается хоть одна строка, и переносит название по словам', () => {
+    // Ширина символа близка к шрифту карточки в 12 px.
+    const measureText = vi.fn((text: string) => ({
+      width: text.length * 6.5,
+    }));
+    vi.stubGlobal('CanvasRenderingContext2D', class {});
+    const context = {
+      font: '',
+      measureText,
+    } as unknown as CanvasRenderingContext2D;
+    const getContext = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue(context);
+    onTestFinished(() => {
+      getContext.mockRestore();
+      vi.unstubAllGlobals();
+    });
+    const items = [
+      { id: 'a', name: 'Поддержка', value: 32 },
+      { id: 'b', name: 'Платёжные сервисы', value: 30 },
+      { id: 'c', name: 'Данные и аналитика', value: 27 },
+      { id: 'd', name: 'Платформа', value: 24 },
+      { id: 'e', name: 'Внутренние сервисы', value: 15 },
+    ];
+    render(<TreemapCard data={{ ...data, items }} />);
+    const nameIn = (name: string) => {
+      const tile = screen.getByRole('button', {
+        name: new RegExp(`^${name},`),
+      });
+      // Название: строка без доли, у плитки в одну строку она внутри ряда.
+      return Array.from(tile.querySelectorAll('span')).find(
+        (span) => !span.querySelector('b'),
+      )?.textContent;
+    };
+
+    // Низкая широкая плитка: название в одну строку рядом с долей.
+    expect(nameIn('Внутренние сервисы')).toBe('Внутренние сервисы');
+    // Узкая высокая плитка: союз отрывается от слова, чтобы название
+    // поместилось в две строки, а не обрезалось.
+    expect(nameIn('Данные и аналитика')).toBe('Данные и аналитика');
+    // Слово шире плитки остаётся одной строкой с многоточием.
+    expect(nameIn('Платформа')).toBe('Платформа');
   });
 
   it('не повторяет период из шапки в подписи итога', () => {

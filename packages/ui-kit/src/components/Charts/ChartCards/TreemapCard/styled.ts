@@ -50,14 +50,35 @@ export const TileButton = styled.button<{ $color: string; $muted: boolean }>`
       }
     `}
 
-  span {
-    ${ellipsis}
-  }
-
   b {
+    flex: none;
     font-size: 14px;
     font-weight: 600;
   }
+`;
+
+/** Название плитки: по словам в несколько строк, если высота позволяет. */
+export const TileName = styled.span<{ $lines: number }>`
+  /* Подсказка ДС кладёт в название слой на всю его площадь. */
+  position: relative;
+  ${({ $lines }) =>
+    $lines > 1
+      ? css`
+          display: -webkit-box;
+          min-width: 0;
+          overflow: hidden;
+          -webkit-box-orient: vertical;
+          -webkit-line-clamp: ${$lines};
+        `
+      : ellipsis}
+`;
+
+/** Название и доля в одну строку в невысокой плитке. */
+export const TileRow = styled.span`
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  gap: ${s.x3};
 `;
 
 export const SkeletonMosaic = styled(Plot)`
