@@ -1,0 +1,10 @@
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4p.js";import{f as n,m as r,v as i}from"./blocks-CuDsc-c9.js";import{Tn as a,wn as o}from"./vendor-ByV3uNCx.js";import{n as s,t as c}from"./TypographyWithCollapse.stories-Cn1e8lFT.js";function l(e){let t={code:`code`,h1:`h1`,p:`p`,pre:`pre`,...a(),...e.components};return(0,d.jsxs)(d.Fragment,{children:[(0,d.jsx)(n,{of:c,name:`Docs`}),`
+`,(0,d.jsx)(t.h1,{id:`typographywithcollapse`,children:`TypographyWithCollapse`}),`
+`,(0,d.jsxs)(t.p,{children:[`Показывает начало длинного текста с многоточием. Продукт задаёт число видимых строк через `,(0,d.jsx)(t.code,{children:`lines`}),` (по умолчанию 4). Кнопка появляется, когда текст превышает лимит. При изменении ширины блока компонент пересчитывает, помещается ли текст.`]}),`
+`,(0,d.jsx)(t.pre,{children:(0,d.jsx)(t.code,{className:`language-tsx`,children:`import { TypographyWithCollapse } from '@daisforge/ui';
+
+<TypographyWithCollapse lines={2}>{description}</TypographyWithCollapse>;
+`})}),`
+`,(0,d.jsxs)(t.p,{children:[`Выберите стиль текста через `,(0,d.jsx)(t.code,{children:`variant`}),`, а подписи кнопки — через `,(0,d.jsx)(t.code,{children:`expandLabel`}),` и `,(0,d.jsx)(t.code,{children:`collapseLabel`}),`. Пропсы типографики, `,(0,d.jsx)(t.code,{children:`as`}),` и обработчики событий относятся к тексту. `,(0,d.jsx)(t.code,{children:`className`}),`, `,(0,d.jsx)(t.code,{children:`style`}),`, `,(0,d.jsx)(t.code,{children:`ref`}),` и атрибуты `,(0,d.jsx)(t.code,{children:`data-*`}),` передаются внешней обёртке. Если задаёте семантический тег через `,(0,d.jsx)(t.code,{children:`as`}),`, используйте допустимую для него вложенность. Ссылки в скрытых строках становятся доступны с клавиатуры после раскрытия.`]}),`
+`,(0,d.jsx)(t.p,{children:`При включённой системной настройке уменьшения движения текст раскрывается и сворачивается сразу.`}),`
+`,(0,d.jsx)(r,{})]})}function u(e={}){let{wrapper:t}={...a(),...e.components};return t?(0,d.jsx)(t,{...e,children:(0,d.jsx)(l,{...e})}):l(e)}var d;function f(){return(f=e((()=>{d=t(),o(),i(),s()})))()}f();export{u as default};
