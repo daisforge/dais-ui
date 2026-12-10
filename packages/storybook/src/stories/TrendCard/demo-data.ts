@@ -316,7 +316,7 @@ export const rangeScaleDatasets = {
   original: {
     title: 'Численность',
     year: 2026,
-    unit: 'чел',
+    unit: 'ПШЕ',
     label: 'Численность',
     months: toMonths([
       11980, 11995, 12010, 12002, 12030, 12045, 12060, 12041, 12070, 12095,

@@ -28,7 +28,7 @@ const people = {
   title: 'Численность',
   subtitle: 'Ноябрь 2026',
   value: 12115,
-  unit: 'чел.',
+  unit: 'ПШЕ',
   compare: { base: 12430, label: 'к плану' },
   better: 'up',
   series: points([
