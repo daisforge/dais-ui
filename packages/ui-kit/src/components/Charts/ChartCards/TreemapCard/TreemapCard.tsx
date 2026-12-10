@@ -13,6 +13,7 @@ import {
 import {
   CompositionCardFrame,
   partInteractions,
+  useCompositionBodyWidth,
 } from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardFrame';
 import {
   chartBodyHeight,
@@ -25,7 +26,7 @@ import {
   Note,
   Totals,
   Value,
-  wideCompositionPlotWidth,
+  widePlotWidth,
 } from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
 import { useCompositionParts } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionParts';
 import { useCompositionSelection } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionSelection';
@@ -53,7 +54,7 @@ const tileGap = 3;
 export const TreemapCard: NamedExoticComponent<
   TreemapCardInputProps & RefAttributes<HTMLElement>
 > = forwardRef<HTMLElement, TreemapCardInputProps>((props, ref) => {
-  const { className, data, headerSelect, periodLabel, accent } = props;
+  const { className, data, headerSelect, periodLabel, accent, stretch } = props;
   const pending = isChartCardPending(props);
   const parts = useCompositionParts(
     pending ? undefined : props.data.items,
@@ -70,15 +71,12 @@ export const TreemapCard: NamedExoticComponent<
       headerSelect={headerSelect}
       accent={accent}
       loadState={props.loadState}
+      stretch={stretch}
     >
       {pending ? (
         <ChartCardState loadState={props.loadState} onRetry={props.onRetry}>
           <Columns>
-            <SkeletonMosaic data-chart-placeholder="treemap">
-              <SkeletonTile width="100%" height="100%" $area="a" />
-              <SkeletonTile width="100%" height="100%" $area="b" />
-              <SkeletonTile width="100%" height="100%" $area="c" />
-            </SkeletonMosaic>
+            <TreemapSkeletonMosaic />
             <Totals data-chart-placeholder="total">
               <CardSkeletonBlock width="72%" height={s.x20} />
             </Totals>
@@ -92,6 +90,17 @@ export const TreemapCard: NamedExoticComponent<
 });
 
 TreemapCard.displayName = 'TreemapCard';
+
+function TreemapSkeletonMosaic() {
+  const plotWidth = widePlotWidth(useCompositionBodyWidth());
+  return (
+    <SkeletonMosaic data-chart-placeholder="treemap" $width={plotWidth}>
+      <SkeletonTile width="100%" height="100%" $area="a" />
+      <SkeletonTile width="100%" height="100%" $area="b" />
+      <SkeletonTile width="100%" height="100%" $area="c" />
+    </SkeletonMosaic>
+  );
+}
 
 function ReadyTreemapCard({
   data,
@@ -109,6 +118,7 @@ function ReadyTreemapCard({
     [parts],
   );
   const selection = useCompositionSelection(parts, initialSelection);
+  const plotWidth = widePlotWidth(useCompositionBodyWidth());
   const { active, pinnedKey } = selection;
   const total = parts.reduce((sum, part) => sum + part.value, 0);
   const { unit, previousTotal, comparisonLabel } = data;
@@ -161,10 +171,10 @@ function ReadyTreemapCard({
   return (
     <>
       <Columns>
-        <Plot>
+        <Plot $width={plotWidth}>
           {parts.length > 0 ? (
             <Treemap
-              width={wideCompositionPlotWidth}
+              width={plotWidth}
               height={chartBodyHeight}
               data={tree}
               dataKey="fraction"

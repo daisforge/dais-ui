@@ -3627,6 +3627,7 @@ export interface ChartCardBaseProps<Size extends string = 'xs' | 's' | 'm' | 'l'
     headerSelect?: ChartPeriodSelectProps;
     periodLabel?: string;
     size?: Size;
+    stretch?: boolean;
     valueDigits?: number;
 }
 

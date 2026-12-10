@@ -6,6 +6,7 @@ import {
   ChartCardState,
 } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
 import { ChartPeriodSelect } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/ChartPeriodSelect';
+import { useStretchWidth } from '@ui-kit/components/Charts/shared/useStretchWidth';
 import {
   differenceUnit,
   formatNumber as format,
@@ -151,7 +152,9 @@ export const KpiCard: NamedExoticComponent<
     headerSelect,
     layout = 'plain',
     action,
+    stretch = false,
   } = props;
+  const [rootRef, cardWidth] = useStretchWidth(kpiCardWidth, stretch, ref);
   const pending = isChartCardPending(props);
   const { compact, actual, compare, plan, spark, bare } = resolveKpiLayout({
     size,
@@ -195,7 +198,7 @@ export const KpiCard: NamedExoticComponent<
     plan == null ? '' : withUnit(format(plan, valueDigits), unit);
   const unitText = plan != null && compact ? `из ${planText}` : unit;
   const largeValueSize = numberText.replace(/\D/g, '').length <= 4 ? 56 : 44;
-  const innerWidth = kpiCardWidth - 32;
+  const innerWidth = cardWidth - 32;
 
   const numberAt = (fontSize: number, lineHeight: number, large?: boolean) => (
     <Value $size={fontSize} $lineHeight={lineHeight}>
@@ -245,7 +248,8 @@ export const KpiCard: NamedExoticComponent<
     $hasPeriodSelect: Boolean(headerSelect),
     $color: pending ? dataGray : color,
     $glow: pending || actual == null ? 0 : undefined,
-    ref,
+    $stretch: stretch,
+    ref: rootRef,
   };
   const progressProps = {
     share,

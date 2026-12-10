@@ -298,6 +298,7 @@ export const AreaPlanCard = forwardRef<HTMLElement, AreaPlanCardInputProps>(
       headerSelect,
       periodLabel,
       data,
+      stretch,
     } = props;
     const pace = props.variant === 'pace' ? props.data : undefined;
     const gap = props.variant === 'gap' ? props.data : undefined;
@@ -353,6 +354,7 @@ export const AreaPlanCard = forwardRef<HTMLElement, AreaPlanCardInputProps>(
         $accent={accent}
         $comparisonColor={comparisonColor}
         $hasPeriodSelect={headerSelect !== undefined}
+        $stretch={stretch}
       >
         <header className="av-card-head">
           {title !== undefined && (

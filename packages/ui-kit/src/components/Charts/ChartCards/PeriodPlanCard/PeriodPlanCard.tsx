@@ -154,6 +154,7 @@ export const PeriodPlanCard = forwardRef<HTMLElement, PeriodPlanCardInputProps>(
       headerSelect,
       periodLabel,
       valueDigits,
+      stretch,
     } = props;
     const pending = isChartCardPending(props);
     const title = data?.title;
@@ -178,6 +179,7 @@ export const PeriodPlanCard = forwardRef<HTMLElement, PeriodPlanCardInputProps>(
         $size={size}
         $color={color}
         $hasAction={Boolean(action)}
+        $stretch={stretch}
         aria-label={title}
       >
         <Styled.Header>

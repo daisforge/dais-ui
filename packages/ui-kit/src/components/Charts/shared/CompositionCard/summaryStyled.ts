@@ -2,9 +2,16 @@ import { s } from '@ui-kit/constants';
 import { textSecondary, textXS } from '@ui-kit/tokens';
 import styled from 'styled-components';
 
-import { ellipsis } from './styled';
+import { compositionWidths, ellipsis } from './styled';
 
 export const wideCompositionPlotWidth = 298;
+
+// Колонка итога в M всегда одной ширины, растянутая карточка расширяет только график.
+const wideTotalsWidth = compositionWidths.m - 32 - wideCompositionPlotWidth;
+
+/** Ширина графика в карточке M по ширине области под шапкой. */
+export const widePlotWidth = (bodyWidth: number) =>
+  Math.max(wideCompositionPlotWidth, bodyWidth - wideTotalsWidth);
 
 export const Columns = styled.div`
   display: flex;

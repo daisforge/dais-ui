@@ -4,8 +4,11 @@ import {
   mutedPartColor,
   partLabel,
 } from '@ui-kit/components/Charts/model/composition/parts';
-import { partInteractions } from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardFrame';
-import { wideCompositionPlotWidth } from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
+import {
+  partInteractions,
+  useCompositionBodyWidth,
+} from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardFrame';
+import { widePlotWidth } from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
 import type { CompositionSelection } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionSelection';
 import { formatNumber } from '@ui-kit/components/Charts/utils/numberFormat';
 import { useMemo } from 'react';
@@ -26,7 +29,6 @@ import {
 const zeroMargin = { top: 0, right: 0, bottom: 0, left: 0 };
 const barHeight = 10;
 const stripHeight = 22;
-const stripWidth = 218;
 const gap = 3;
 const minPartWidth = 4;
 
@@ -37,7 +39,7 @@ function colorOf(part: CompositionPart, active?: CompositionPart) {
 }
 
 // Делаем очень малые доли видимыми, сохраняя общую ширину полосы и зазоры.
-function segmentWidths(parts: CompositionPart[]) {
+function segmentWidths(parts: CompositionPart[], stripWidth: number) {
   let free = stripWidth - gap * (parts.length - 1);
   let value = parts.reduce((sum, part) => sum + part.fraction, 0);
   const widths = Array<number>(parts.length).fill(0);
@@ -96,14 +98,15 @@ function StripPartShape({
 }
 
 export function ShareStrip({ parts, selection }: ShareBarsPlotProps) {
+  const stripWidth = useCompositionBodyWidth();
   const rows = useMemo(() => {
     const row: Record<string, number | string> = { row: 'share' };
-    segmentWidths(parts).forEach((width, index) => {
+    segmentWidths(parts, stripWidth).forEach((width, index) => {
       row[partKey(index)] = width;
       if (index < parts.length - 1) row[gapKey(index)] = gap;
     });
     return [row];
-  }, [parts]);
+  }, [parts, stripWidth]);
   return (
     <Strip onMouseLeave={selection.leave} aria-hidden="true">
       <BarChart
@@ -156,6 +159,7 @@ export function ShareList({
   digits: 0 | 1;
   valueDigits?: number;
 }) {
+  const plotWidth = widePlotWidth(useCompositionBodyWidth());
   const percentageWidth = digits ? 44 : 36;
   const percentUnit = unit?.trim() === '%' ? '%' : '';
   const maximum = Math.max(1, ...parts.map(({ share }) => share));
@@ -176,7 +180,7 @@ export function ShareList({
   return (
     <ListPlot>
       <BarChart
-        width={wideCompositionPlotWidth}
+        width={plotWidth}
         height={rowHeight * parts.length}
         data={parts}
         layout="vertical"

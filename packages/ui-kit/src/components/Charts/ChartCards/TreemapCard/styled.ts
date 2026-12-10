@@ -9,8 +9,8 @@ import { br, s } from '@ui-kit/constants';
 import { onLightTextPrimary, textPrimary } from '@ui-kit/tokens';
 import styled, { css } from 'styled-components';
 
-export const Plot = styled.div`
-  flex: 0 0 ${wideCompositionPlotWidth}px;
+export const Plot = styled.div<{ $width?: number }>`
+  flex: 0 0 ${({ $width = wideCompositionPlotWidth }) => $width}px;
   height: ${chartBodyHeight}px;
 `;
 

@@ -3,9 +3,11 @@ import {
   visibleParts,
 } from '@ui-kit/components/Charts/model/composition/parts';
 import { CardSkeletonBlock } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
+import { useCompositionBodyWidth } from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardFrame';
 import {
   Columns,
   Totals,
+  widePlotWidth,
 } from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
 import { s } from '@ui-kit/constants';
 import styled from 'styled-components';
@@ -33,11 +35,12 @@ export function ShareBarsCardSkeleton({
   const max = visibleParts(maxParts);
   const availableParts = data ? visiblePartCount(data.items, max) : max;
   const count = availableParts || max;
+  const plotWidth = widePlotWidth(useCompositionBodyWidth());
 
   if (size === 'm') {
     return (
       <Columns>
-        <ChartColumn data-chart-placeholder="share-bars">
+        <ChartColumn data-chart-placeholder="share-bars" $width={plotWidth}>
           {Array.from({ length: count }, (_, index) => (
             <Row key={index}>
               <CardSkeletonBlock

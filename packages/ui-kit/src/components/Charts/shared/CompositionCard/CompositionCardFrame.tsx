@@ -3,7 +3,14 @@ import type { ChartCardLoadState } from '@ui-kit/components/Charts/model/cardLoa
 import { CardSkeletonHeading } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
 import { ChartPeriodSelect } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/ChartPeriodSelect';
 import type { ChartPeriodSelectProps } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/types';
-import { forwardRef, type ReactNode, useId } from 'react';
+import { useStretchWidth } from '@ui-kit/components/Charts/shared/useStretchWidth';
+import {
+  createContext,
+  forwardRef,
+  type ReactNode,
+  useContext,
+  useId,
+} from 'react';
 
 import {
   Body,
@@ -24,7 +31,14 @@ interface CompositionCardFrameProps {
   headerSelect?: ChartPeriodSelectProps;
   accent?: ChartCardAccent;
   ring?: boolean;
+  stretch?: boolean;
 }
+
+const cardPadding = 32;
+const BodyWidthContext = createContext(compositionWidths.s - cardPadding);
+
+/** Ширина области под шапкой: у растянутой карточки по замеру, иначе по размеру. */
+export const useCompositionBodyWidth = () => useContext(BodyWidthContext);
 
 export const CompositionCardFrame = forwardRef<
   HTMLElement,
@@ -41,16 +55,23 @@ export const CompositionCardFrame = forwardRef<
       headerSelect,
       accent,
       ring = false,
+      stretch = false,
     },
     ref,
   ) => {
     const titleId = useId();
+    const [rootRef, width] = useStretchWidth<HTMLElement>(
+      compositionWidths[size],
+      stretch,
+      ref,
+    );
     return (
       <Card
-        ref={ref}
+        ref={rootRef}
         aria-labelledby={title ? titleId : undefined}
         className={className}
         $width={compositionWidths[size]}
+        $stretch={stretch}
         $accent={accent}
         $ring={ring}
         $hasPeriodSelect={headerSelect !== undefined}
@@ -73,7 +94,9 @@ export const CompositionCardFrame = forwardRef<
           )}
         </Header>
         <Body $pending={loadState === 'loading' || loadState === 'error'}>
-          {children}
+          <BodyWidthContext.Provider value={width - cardPadding}>
+            {children}
+          </BodyWidthContext.Provider>
         </Body>
       </Card>
     );

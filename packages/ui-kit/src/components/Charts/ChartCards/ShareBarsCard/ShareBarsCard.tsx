@@ -10,6 +10,7 @@ import { ChartCardState } from '@ui-kit/components/Charts/shared/ChartCardState/
 import {
   CompositionCardFrame,
   partInteractions,
+  useCompositionBodyWidth,
 } from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardFrame';
 import {
   CompositionArrow,
@@ -21,6 +22,7 @@ import {
   Note,
   Totals,
   Value,
+  widePlotWidth,
 } from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
 import { useCompositionParts } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionParts';
 import { useCompositionSelection } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionSelection';
@@ -52,6 +54,7 @@ export const ShareBarsCard: NamedExoticComponent<
     periodLabel,
     accent,
     size = 's',
+    stretch,
   } = props;
   const pending = isChartCardPending(props);
   const parts = useCompositionParts(
@@ -69,6 +72,7 @@ export const ShareBarsCard: NamedExoticComponent<
       headerSelect={headerSelect}
       accent={accent}
       loadState={props.loadState}
+      stretch={stretch}
     >
       {pending ? (
         <ChartCardState loadState={props.loadState} onRetry={props.onRetry}>
@@ -100,6 +104,7 @@ function ReadyShareBarsCard({
   const { active, pinnedKey } = selection;
   const total = parts.reduce((sum, part) => sum + part.value, 0);
   const wide = size === 'm';
+  const plotWidth = widePlotWidth(useCompositionBodyWidth());
   const { unit, previousTotal, comparisonLabel } = data;
   const diff = previousTotal === undefined ? NaN : total - previousTotal;
   const comparison =
@@ -121,7 +126,7 @@ function ReadyShareBarsCard({
     <>
       {wide ? (
         <Columns>
-          <ChartColumn>
+          <ChartColumn $width={plotWidth}>
             {parts.length > 0 ? (
               <ShareList
                 parts={parts}

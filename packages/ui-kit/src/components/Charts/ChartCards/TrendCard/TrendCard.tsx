@@ -38,6 +38,7 @@ export const TrendCard: NamedExoticComponent<
       headerSelect,
       periodLabel,
       data,
+      stretch,
     } = props;
     const changeData = props.variant === 'change' ? props.data : undefined;
     const forecastData = props.variant === 'forecast' ? props.data : undefined;
@@ -127,6 +128,7 @@ export const TrendCard: NamedExoticComponent<
         $comparisonColor={comparisonColor}
         $solid={variant !== 'pair'}
         $hasPeriodSelect={headerSelect !== undefined}
+        $stretch={stretch}
         data-slot={size}
         data-variant={variant}
       >

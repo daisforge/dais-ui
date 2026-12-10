@@ -9,10 +9,10 @@ import { ChartCardState } from '@ui-kit/components/Charts/shared/ChartCardState/
 import {
   CompositionCardFrame,
   partInteractions,
+  useCompositionBodyWidth,
 } from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardFrame';
 import {
   CompositionArrow,
-  compositionWidths,
   Empty,
   PartDot,
 } from '@ui-kit/components/Charts/shared/CompositionCard/styled';
@@ -73,6 +73,7 @@ export const DonutCard: NamedExoticComponent<
     periodLabel,
     accent,
     size = 's',
+    stretch,
   } = props;
   const pending = isChartCardPending(props);
   const chartLayout = resolveDonutLayout(props);
@@ -92,6 +93,7 @@ export const DonutCard: NamedExoticComponent<
       accent={accent}
       loadState={props.loadState}
       ring
+      stretch={stretch}
     >
       {pending ? (
         <ChartCardState loadState={props.loadState} onRetry={props.onRetry}>
@@ -114,7 +116,6 @@ DonutCard.displayName = 'DonutCard';
 function ReadyDonutCard({
   data,
   action,
-  size = 's',
   shareDigits: digits = 0,
   valueDigits,
   parts,
@@ -130,6 +131,7 @@ function ReadyDonutCard({
   const total = parts.reduce((sum, part) => sum + part.value, 0);
   const body = useRef<HTMLDivElement>(null);
   const textWidth = useTextWidth(body);
+  const bodyWidth = useCompositionBodyWidth();
 
   const drawLabel = ({ payload, midAngle, cx, cy }: PieLabelRenderProps) => {
     const part = parts.find(({ key }) => key === payload?.key);
@@ -145,7 +147,6 @@ function ReadyDonutCard({
     const share = formatShare(part.share, digits);
     const shareWidth = textWidth(share);
     const left = shareWidth * anchorOffsets[anchor];
-    const bodyWidth = compositionWidths[size] - 32;
     const labelEdge = compact ? bodyWidth : chartSize + 12;
     const interaction = {
       onMouseEnter: () => selection.hover(part.key),

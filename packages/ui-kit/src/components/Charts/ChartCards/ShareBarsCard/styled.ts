@@ -74,9 +74,9 @@ export const columnNameWidth = 104;
 export const amountWidth = 34;
 export const rowHeight = 28;
 
-export const ChartColumn = styled.div`
+export const ChartColumn = styled.div<{ $width?: number }>`
   display: flex;
-  flex: 0 0 ${wideCompositionPlotWidth}px;
+  flex: 0 0 ${({ $width = wideCompositionPlotWidth }) => $width}px;
   flex-direction: column;
   justify-content: center;
 `;
