@@ -26,16 +26,16 @@ export const TABLE_STATE_COLORS = {
     betaCoreLight: '#FFFFFF',
     betaCoreDark: '#060A0D',
     highContrastLight: '#FFFFFF',
-    highContrastDark: '#060A0C',
+    highContrastDark: '#060A0D',
   },
   /** surface-solid-card · hover — строка под курсором */
   bgRowHovered: {
     light: '#F5F7F9',
     dark: '#0C1013',
-    betaCoreLight: '#F4F8FA',
+    betaCoreLight: '#F4F7F9',
     betaCoreDark: '#0C1013',
     highContrastLight: '#F5F7F9',
-    highContrastDark: '#0C1013',
+    highContrastDark: '#0C1014',
   },
   /** surface-accent-minor · rest — шапка, итоговая строка */
   bgHeader: {
@@ -43,8 +43,8 @@ export const TABLE_STATE_COLORS = {
     dark: '#071A26',
     betaCoreLight: '#EFF8FF',
     betaCoreDark: '#0C1A24',
-    highContrastLight: '#CFE5F2',
-    highContrastDark: '#071A26',
+    highContrastLight: '#E0F1FE',
+    highContrastDark: '#0D1E2B',
   },
   /** surface-accent-minor · rest — шапка в фокусе */
   bgHeaderHasFocus: {
@@ -52,8 +52,8 @@ export const TABLE_STATE_COLORS = {
     dark: '#071A26',
     betaCoreLight: '#EFF8FF',
     betaCoreDark: '#0C1A24',
-    highContrastLight: '#CFE5F2',
-    highContrastDark: '#071A26',
+    highContrastLight: '#E0F1FE',
+    highContrastDark: '#0D1E2B',
   },
   /** surface-accent-minor · rest — групповая шапка */
   bgGroupHeader: {
@@ -61,26 +61,26 @@ export const TABLE_STATE_COLORS = {
     dark: '#071A26',
     betaCoreLight: '#EFF8FF',
     betaCoreDark: '#0C1A24',
-    highContrastLight: '#CFE5F2',
-    highContrastDark: '#071A26',
+    highContrastLight: '#E0F1FE',
+    highContrastDark: '#0D1E2B',
   },
   /** surface-accent-minor · hover — шапка под курсором */
   bgHeaderHovered: {
-    light: '#DEF0FA',
-    dark: '#0A212F',
-    betaCoreLight: '#E1F2FF',
+    light: '#E0EFF8',
+    dark: '#0B212F',
+    betaCoreLight: '#E2F1FD',
     betaCoreDark: '#11212D',
-    highContrastLight: '#C2DEEE',
-    highContrastDark: '#0A212F',
+    highContrastLight: '#D3EAFC',
+    highContrastDark: '#122534',
   },
   /** surface-accent-minor · hover — групповая шапка под курсором */
   bgGroupHeaderHovered: {
-    light: '#DEF0FA',
-    dark: '#0A212F',
-    betaCoreLight: '#E1F2FF',
+    light: '#E0EFF8',
+    dark: '#0B212F',
+    betaCoreLight: '#E2F1FD',
     betaCoreDark: '#11212D',
-    highContrastLight: '#C2DEEE',
-    highContrastDark: '#0A212F',
+    highContrastLight: '#D3EAFC',
+    highContrastDark: '#122534',
   },
   /** surface-accent-minor · active — шапка и служебная зона при выделении */
   selectionServiceActiveBg: {
@@ -88,17 +88,17 @@ export const TABLE_STATE_COLORS = {
     dark: '#09314B',
     betaCoreLight: '#D2EBFB',
     betaCoreDark: '#0A3248',
-    highContrastLight: '#9BC9EA',
-    highContrastDark: '#09314B',
+    highContrastLight: '#ABD9F4',
+    highContrastDark: '#073751',
   },
   /** surface-accent-minor · hoverActive — выделенная шапка под курсором */
   bgHeaderSelectedHovered: {
-    light: '#C3E3F6',
-    dark: '#0C3956',
-    betaCoreLight: '#C4E5FA',
-    betaCoreDark: '#0D3A53',
-    highContrastLight: '#8EC2E7',
-    highContrastDark: '#0C3956',
+    light: '#C5E2F4',
+    dark: '#0E3955',
+    betaCoreLight: '#C5E4F8',
+    betaCoreDark: '#0F3A52',
+    highContrastLight: '#9ED2F0',
+    highContrastDark: '#0C3F5B',
   },
   /** surface-accent-minor · rest — отмеченная строка; выбранная строка (highlightActiveType = row) */
   selectionCheckboxBg: {
@@ -106,8 +106,8 @@ export const TABLE_STATE_COLORS = {
     dark: '#071A26',
     betaCoreLight: '#EFF8FF',
     betaCoreDark: '#0C1A24',
-    highContrastLight: '#CFE5F2',
-    highContrastDark: '#071A26',
+    highContrastLight: '#E0F1FE',
+    highContrastDark: '#0D1E2B',
   },
   /** surface-accent-minor · rest — служебные колонки в покое */
   selectionServiceBg: {
@@ -115,44 +115,44 @@ export const TABLE_STATE_COLORS = {
     dark: '#071A26',
     betaCoreLight: '#EFF8FF',
     betaCoreDark: '#0C1A24',
-    highContrastLight: '#CFE5F2',
-    highContrastDark: '#071A26',
+    highContrastLight: '#E0F1FE',
+    highContrastDark: '#0D1E2B',
   },
   /** surface-accent-minor · hover — отмеченная строка под курсором; выбранная строка под курсором; выбранная строка с нажатым чекбоксом */
   bgSelectedRowHovered: {
-    light: '#DEF0FA',
-    dark: '#0A212F',
-    betaCoreLight: '#E1F2FF',
+    light: '#E0EFF8',
+    dark: '#0B212F',
+    betaCoreLight: '#E2F1FD',
     betaCoreDark: '#11212D',
-    highContrastLight: '#C2DEEE',
-    highContrastDark: '#0A212F',
+    highContrastLight: '#D3EAFC',
+    highContrastDark: '#122534',
   },
   /** surface-accent-minor · hover2 — выбранная строка с нажатым чекбоксом под курсором */
   bgSelectedRowActiveHovered: {
-    light: '#D0EAF8',
-    dark: '#0E2839',
-    betaCoreLight: '#D3ECFF',
+    light: '#D4E8F4',
+    dark: '#102838',
+    betaCoreLight: '#D6EAFA',
     betaCoreDark: '#162836',
-    highContrastLight: '#B5D7EA',
-    highContrastDark: '#0E2839',
+    highContrastLight: '#C7E3F9',
+    highContrastDark: '#172C3D',
   },
   /** surface-accent-minor · hover — служебные колонки строки под курсором */
   bgServiceRowHovered: {
-    light: '#DEF0FA',
-    dark: '#0A212F',
-    betaCoreLight: '#E1F2FF',
+    light: '#E0EFF8',
+    dark: '#0B212F',
+    betaCoreLight: '#E2F1FD',
     betaCoreDark: '#11212D',
-    highContrastLight: '#C2DEEE',
-    highContrastDark: '#0A212F',
+    highContrastLight: '#D3EAFC',
+    highContrastDark: '#122534',
   },
   /** surface-accent-minor · hoverActive — выделенная служебная зона под курсором */
   selectionServiceActiveHoveredBg: {
-    light: '#C3E3F6',
-    dark: '#0C3956',
-    betaCoreLight: '#C4E5FA',
-    betaCoreDark: '#0D3A53',
-    highContrastLight: '#8EC2E7',
-    highContrastDark: '#0C3956',
+    light: '#C5E2F4',
+    dark: '#0E3955',
+    betaCoreLight: '#C5E4F8',
+    betaCoreDark: '#0F3A52',
+    highContrastLight: '#9ED2F0',
+    highContrastDark: '#0C3F5B',
   },
   /** surface-solid-card · active — активная ячейка, выделенные колонка/строка на белом */
   selectionActiveBg: {
@@ -160,8 +160,8 @@ export const TABLE_STATE_COLORS = {
     dark: '#082436',
     betaCoreLight: '#E0F2FB',
     betaCoreDark: '#052536',
-    highContrastLight: '#BFDDF4',
-    highContrastDark: '#082436',
+    highContrastLight: '#C3E4F5',
+    highContrastDark: '#032C41',
   },
   /** surface-solid-card · active — заливка диапазона Glide на белом */
   accentLight: {
@@ -169,8 +169,8 @@ export const TABLE_STATE_COLORS = {
     dark: '#082436',
     betaCoreLight: '#E0F2FB',
     betaCoreDark: '#052536',
-    highContrastLight: '#BFDDF4',
-    highContrastDark: '#082436',
+    highContrastLight: '#C3E4F5',
+    highContrastDark: '#032C41',
   },
   /** surface-accent-minor · active — активная ячейка в отмеченной строке */
   selectionActiveCheckboxBg: {
@@ -178,71 +178,71 @@ export const TABLE_STATE_COLORS = {
     dark: '#09314B',
     betaCoreLight: '#D2EBFB',
     betaCoreDark: '#0A3248',
-    highContrastLight: '#9BC9EA',
-    highContrastDark: '#09314B',
+    highContrastLight: '#ABD9F4',
+    highContrastDark: '#073751',
   },
   /** surface-solid-card · hoverActive — выделение в строке под курсором (= выделение) */
   selectionActiveHoveredBg: {
-    light: '#D5EBF9',
-    dark: '#0B2B40',
-    betaCoreLight: '#D2ECF9',
-    betaCoreDark: '#072D40',
-    highContrastLight: '#B2D6F2',
-    highContrastDark: '#0B2B40',
+    light: '#D6EAF7',
+    dark: '#0C2C40',
+    betaCoreLight: '#D3EBF8',
+    betaCoreDark: '#092D40',
+    highContrastLight: '#B6DDF1',
+    highContrastDark: '#06344B',
   },
   /** surface-accent-minor · hoverActive — выделение в отмеченной строке под курсором */
   selectionActiveCheckboxHoveredBg: {
-    light: '#C3E3F6',
-    dark: '#0C3956',
-    betaCoreLight: '#C4E5FA',
-    betaCoreDark: '#0D3A53',
-    highContrastLight: '#8EC2E7',
-    highContrastDark: '#0C3956',
+    light: '#C5E2F4',
+    dark: '#0E3955',
+    betaCoreLight: '#C5E4F8',
+    betaCoreDark: '#0F3A52',
+    highContrastLight: '#9ED2F0',
+    highContrastDark: '#0C3F5B',
   },
   /** data-yellow-light · rest — редактируемая ячейка */
   bgEditableCell: {
-    light: '#FFF6E5', // временно: в теме data-yellow-light стоит amber-150, нужен amber-100; ждём исправления в SDDS
+    light: '#FFF6E5',
     dark: '#211807',
-    betaCoreLight: '#FFF5E7', // временно: в теме data-yellow-light стоит amber-150, нужен amber-100; ждём исправления в SDDS
+    betaCoreLight: '#FFF5E7',
     betaCoreDark: '#211607',
-    highContrastLight: '#F1DDB8',
-    highContrastDark: '#211807',
+    highContrastLight: '#FEEBD1',
+    highContrastDark: '#271906',
   },
   /** data-yellow-light · hover — редактируемая ячейка под курсором */
   bgEditableCellHovered: {
-    light: '#FFEFD2', // временно: в теме data-yellow-light стоит amber-150, нужен amber-100; ждём исправления в SDDS
-    dark: '#291F0A',
-    betaCoreLight: '#FFEDD5', // временно: в теме data-yellow-light стоит amber-150, нужен amber-100; ждём исправления в SDDS
-    betaCoreDark: '#291C0A',
-    highContrastLight: '#EED5A8',
-    highContrastDark: '#291F0A',
+    light: '#FDEFD3',
+    dark: '#291F0B',
+    betaCoreLight: '#FDEDD6',
+    betaCoreDark: '#291D0B',
+    highContrastLight: '#FCE3C1',
+    highContrastDark: '#2F200A',
   },
   /** data-yellow-light · active — редактируемая ячейка в диапазоне выделения */
   bgEditableCellActive: {
-    light: '#E2E9E4', // временно: в теме data-yellow-light стоит amber-150, нужен amber-100; ждём исправления в SDDS
+    light: '#E2E9E4',
     dark: '#1E2F32',
-    betaCoreLight: '#E0E9E5', // временно: в теме data-yellow-light стоит amber-150, нужен amber-100; ждём исправления в SDDS
+    betaCoreLight: '#E0E9E5',
     betaCoreDark: '#1A2E31',
-    highContrastLight: '#B5C3BF',
-    highContrastDark: '#1E2F32',
+    highContrastLight: '#C2D5D2',
+    highContrastDark: '#15343D',
   },
   /** data-yellow-light · hoverActive — редактируемая ячейка в выделении под курсором */
   bgEditableCellActiveHovered: {
-    light: '#D8E2DB', // временно: в теме data-yellow-light стоит amber-150, нужен amber-100; ждём исправления в SDDS
+    light: '#D9E1DB',
     dark: '#24373A',
-    betaCoreLight: '#D6E2DC', // временно: в теме data-yellow-light стоит amber-150, нужен amber-100; ждём исправления в SDDS
-    betaCoreDark: '#1F3639',
-    highContrastLight: '#ACBCB7',
-    highContrastDark: '#24373A',
+    betaCoreLight: '#D6E1DC',
+    betaCoreDark: '#203639',
+    highContrastLight: '#B8CECA',
+    highContrastDark: '#1A3C46',
   },
   /** data-yellow-light · hover2 — редактируемая ячейка выбранной строки под курсором */
   bgEditableCellRowActiveHovered: {
-    light: '#FFE8BF', // временно: в теме data-yellow-light стоит amber-150, нужен amber-100; ждём исправления в SDDS
-    dark: '#31260E',
-    betaCoreLight: '#FFE5C3', // временно: в теме data-yellow-light стоит amber-150, нужен amber-100; ждём исправления в SDDS
-    betaCoreDark: '#32230E',
-    highContrastLight: '#EBCD97',
-    highContrastDark: '#31260E',
+    light: '#FAE8C2',
+    dark: '#312610',
+    betaCoreLight: '#FAE5C6',
+    betaCoreDark: '#312410',
+    highContrastLight: '#F9DBB1',
+    highContrastDark: '#38270F',
   },
   /** data-blue-light · rest — успешно сохранённая ячейка */
   editedSuccessfullyCellColor: {
@@ -250,17 +250,17 @@ export const TABLE_STATE_COLORS = {
     dark: '#0A1924',
     betaCoreLight: '#EFF8FF',
     betaCoreDark: '#0C1A24',
-    highContrastLight: '#DAE8F1',
-    highContrastDark: '#0A1924',
+    highContrastLight: '#E0F1FE',
+    highContrastDark: '#0D1E2B',
   },
   /** data-blue-light · hover — сохранённая ячейка под курсором */
   editedSuccessfullyCellHoverColor: {
-    light: '#DEF2FF',
-    dark: '#0E202D',
-    betaCoreLight: '#E1F2FF',
+    light: '#E0F2FD',
+    dark: '#0F202D',
+    betaCoreLight: '#E2F1FD',
     betaCoreDark: '#11212D',
-    highContrastLight: '#CEE1ED',
-    highContrastDark: '#0E202D',
+    highContrastLight: '#D3EAFC',
+    highContrastDark: '#122534',
   },
   /** data-blue-light · active — сохранённая ячейка в диапазоне выделения */
   editedSuccessfullyCellActiveColor: {
@@ -268,26 +268,26 @@ export const TABLE_STATE_COLORS = {
     dark: '#0B3049',
     betaCoreLight: '#D2EBFB',
     betaCoreDark: '#0A3248',
-    highContrastLight: '#A3CBE9',
-    highContrastDark: '#0B3049',
+    highContrastLight: '#ABD9F4',
+    highContrastDark: '#073751',
   },
   /** data-blue-light · hoverActive — сохранённая ячейка в выделении под курсором */
   editedSuccessfullyCellActiveHoverColor: {
-    light: '#C4E5FA',
-    dark: '#0E3854',
-    betaCoreLight: '#C4E5FA',
-    betaCoreDark: '#0D3A53',
-    highContrastLight: '#97C4E6',
-    highContrastDark: '#0E3854',
+    light: '#C5E4F8',
+    dark: '#103853',
+    betaCoreLight: '#C5E4F8',
+    betaCoreDark: '#0F3A52',
+    highContrastLight: '#9ED2F0',
+    highContrastDark: '#0C3F5B',
   },
   /** data-blue-light · hover2 — сохранённая ячейка выбранной строки под курсором */
   editedSuccessfullyCellRowActiveHoverColor: {
-    light: '#CFECFF',
-    dark: '#122736',
-    betaCoreLight: '#D3ECFF',
+    light: '#D3EBFA',
+    dark: '#142736',
+    betaCoreLight: '#D6EAFA',
     betaCoreDark: '#162836',
-    highContrastLight: '#C2DAE9',
-    highContrastDark: '#122736',
+    highContrastLight: '#C7E3F9',
+    highContrastDark: '#172C3D',
   },
   /** surface-transparent-positive · rest — ячейка со статусом positive */
   bgCellPositive: {
@@ -295,17 +295,17 @@ export const TABLE_STATE_COLORS = {
     dark: '#0A2814',
     betaCoreLight: '#E4F3E7',
     betaCoreDark: '#0B2816',
-    highContrastLight: '#BADCB2',
-    highContrastDark: '#0A2814',
+    highContrastLight: '#CBE6D0',
+    highContrastDark: '#0A301A',
   },
   /** surface-transparent-positive · hover — positive под курсором */
   bgCellPositiveHovered: {
-    light: '#D7EEDB',
-    dark: '#0E3019',
-    betaCoreLight: '#D8EEDC',
-    betaCoreDark: '#0F301B',
-    highContrastLight: '#AFD6A6',
-    highContrastDark: '#0E3019',
+    light: '#D7EDDC',
+    dark: '#0F301A',
+    betaCoreLight: '#D9EDDD',
+    betaCoreDark: '#10301C',
+    highContrastLight: '#C0E0C6',
+    highContrastDark: '#0F3820',
   },
   /** surface-transparent-positive · active — positive в выделении */
   bgCellPositiveActive: {
@@ -313,26 +313,26 @@ export const TABLE_STATE_COLORS = {
     dark: '#0B3C3D',
     betaCoreLight: '#C8E7E5',
     betaCoreDark: '#093D3D',
-    highContrastLight: '#8BC2BA',
-    highContrastDark: '#0B3C3D',
+    highContrastLight: '#9CD1D1',
+    highContrastDark: '#054048',
   },
   /** surface-transparent-positive · hoverActive — positive в выделении под курсором */
   bgCellPositiveActiveHovered: {
-    light: '#BBE0DF',
-    dark: '#0E4546',
-    betaCoreLight: '#BAE1DF',
-    betaCoreDark: '#0C4646',
-    highContrastLight: '#7EBCB3',
-    highContrastDark: '#0E4546',
+    light: '#BDDFDE',
+    dark: '#104445',
+    betaCoreLight: '#BBE0DE',
+    betaCoreDark: '#0E4545',
+    highContrastLight: '#8FCACA',
+    highContrastDark: '#094851',
   },
   /** surface-transparent-positive · hover2 — positive в выбранной строке под курсором */
   bgCellPositiveRowActiveHovered: {
-    light: '#CBE9D0',
-    dark: '#12381E',
-    betaCoreLight: '#CCE9D1',
-    betaCoreDark: '#133821',
-    highContrastLight: '#A4D09A',
-    highContrastDark: '#12381E',
+    light: '#CCE7D2',
+    dark: '#143820',
+    betaCoreLight: '#CEE7D3',
+    betaCoreDark: '#153822',
+    highContrastLight: '#B5DABC',
+    highContrastDark: '#144026',
   },
   /** surface-negative-minor · rest — ячейка со статусом negative */
   bgCellNegative: {
@@ -340,17 +340,17 @@ export const TABLE_STATE_COLORS = {
     dark: '#4A0D13',
     betaCoreLight: '#FEDFDE',
     betaCoreDark: '#480B11',
-    highContrastLight: '#F8BDC4',
-    highContrastDark: '#4A0D13',
+    highContrastLight: '#F8C0BF',
+    highContrastDark: '#560C14',
   },
   /** surface-negative-minor · hover — negative под курсором */
   bgCellNegativeHovered: {
-    light: '#FED6DA',
-    dark: '#561117',
-    betaCoreLight: '#FDD5D4',
-    betaCoreDark: '#540E15',
-    highContrastLight: '#F6B3BB',
-    highContrastDark: '#561117',
+    light: '#FDD6DA',
+    dark: '#551218',
+    betaCoreLight: '#FBD5D4',
+    betaCoreDark: '#531016',
+    highContrastLight: '#F5B6B5',
+    highContrastDark: '#621119',
   },
   /** surface-negative-minor · active — negative в выделении */
   bgCellNegativeActive: {
@@ -358,26 +358,26 @@ export const TABLE_STATE_COLORS = {
     dark: '#3F263C',
     betaCoreLight: '#DFD5DE',
     betaCoreDark: '#3A2639',
-    highContrastLight: '#BAABC8',
-    highContrastDark: '#3F263C',
+    highContrastLight: '#BEB4C5',
+    highContrastDark: '#2E2D45',
   },
   /** surface-negative-minor · hoverActive — negative в выделении под курсором */
   bgCellNegativeActiveHovered: {
-    light: '#DCCDDD',
-    dark: '#482C45',
+    light: '#DBCDDC',
+    dark: '#482D45',
     betaCoreLight: '#D8CCD7',
-    betaCoreDark: '#432C42',
-    highContrastLight: '#B3A3C2',
-    highContrastDark: '#482C45',
+    betaCoreDark: '#432D42',
+    highContrastLight: '#B7ACBE',
+    highContrastDark: '#35344F',
   },
   /** surface-negative-minor · hover2 — negative в выбранной строке под курсором */
   bgCellNegativeRowActiveHovered: {
-    light: '#FDCCD1',
-    dark: '#62151B',
-    betaCoreLight: '#FCCBCA',
-    betaCoreDark: '#601119',
-    highContrastLight: '#F4A9B2',
-    highContrastDark: '#62151B',
+    light: '#FACCD1',
+    dark: '#60171D',
+    betaCoreLight: '#F8CBCA',
+    betaCoreDark: '#5E151B',
+    highContrastLight: '#F1ACAB',
+    highContrastDark: '#6E161E',
   },
   /** surface-transparent-warning · rest — ячейка со статусом warning */
   bgCellWarning: {
@@ -385,17 +385,17 @@ export const TABLE_STATE_COLORS = {
     dark: '#371B0B',
     betaCoreLight: '#FBEAE0',
     betaCoreDark: '#32190A',
-    highContrastLight: '#F4CDB2',
-    highContrastDark: '#371B0B',
+    highContrastLight: '#F4D6C3',
+    highContrastDark: '#3C1D0A',
   },
   /** surface-transparent-warning · hover — warning под курсором */
   bgCellWarningHovered: {
-    light: '#FDE3D3',
-    dark: '#41210F',
-    betaCoreLight: '#F9E1D2',
-    betaCoreDark: '#3C1F0E',
-    highContrastLight: '#F2C4A4',
-    highContrastDark: '#41210F',
+    light: '#FBE3D4',
+    dark: '#412110',
+    betaCoreLight: '#F7E1D4',
+    betaCoreDark: '#3B1F0F',
+    highContrastLight: '#F0CDB7',
+    highContrastDark: '#46230E',
   },
   /** surface-transparent-warning · active — warning в выделении */
   bgCellWarningActive: {
@@ -403,26 +403,26 @@ export const TABLE_STATE_COLORS = {
     dark: '#2F3235',
     betaCoreLight: '#DCDFDF',
     betaCoreDark: '#283134',
-    highContrastLight: '#B7B7BA',
-    highContrastDark: '#2F3235',
+    highContrastLight: '#BBC5C8',
+    highContrastDark: '#20363F',
   },
   /** surface-transparent-warning · hoverActive — warning в выделении под курсором */
   bgCellWarningActiveHovered: {
-    light: '#CFDAE5',
+    light: '#D1DAE2',
     dark: '#363A3D',
-    betaCoreLight: '#C7D9E7',
+    betaCoreLight: '#CAD9E3',
     betaCoreDark: '#2F393C',
-    highContrastLight: '#AFAFB2',
-    highContrastDark: '#363A3D',
+    highContrastLight: '#B2BDC1',
+    highContrastDark: '#263E48',
   },
   /** surface-transparent-warning · hover2 — warning в выбранной строке под курсором */
   bgCellWarningRowActiveHovered: {
-    light: '#FCDAC5',
-    dark: '#4B2713',
-    betaCoreLight: '#F7D8C4',
-    betaCoreDark: '#462512',
-    highContrastLight: '#EFBB96',
-    highContrastDark: '#4B2713',
+    light: '#F8DAC7',
+    dark: '#4B2715',
+    betaCoreLight: '#F3D8C8',
+    betaCoreDark: '#452514',
+    highContrastLight: '#ECC4AB',
+    highContrastDark: '#502A13',
   },
   /** surface-info-minor · rest — ячейка со статусом info */
   bgCellInfo: {
@@ -430,17 +430,17 @@ export const TABLE_STATE_COLORS = {
     dark: '#0C283B',
     betaCoreLight: '#D3EBFF',
     betaCoreDark: '#09283D',
-    highContrastLight: '#9CD5FF',
-    highContrastDark: '#0C283B',
+    highContrastLight: '#AAD6FA',
+    highContrastDark: '#07304A',
   },
   /** surface-info-minor · hover — info под курсором */
   bgCellInfoHovered: {
-    light: '#C0E6FF',
-    dark: '#103045',
-    betaCoreLight: '#C5E5FF',
-    betaCoreDark: '#0C3048',
-    highContrastLight: '#8DCFFF',
-    highContrastDark: '#103045',
+    light: '#C1E5FD',
+    dark: '#113045',
+    betaCoreLight: '#C6E4FD',
+    betaCoreDark: '#0E3047',
+    highContrastLight: '#9DCFF7',
+    highContrastDark: '#0B3854',
   },
   /** surface-info-minor · active — info в выделении */
   bgCellInfoActive: {
@@ -448,26 +448,26 @@ export const TABLE_STATE_COLORS = {
     dark: '#0D3C5C',
     betaCoreLight: '#B9E0FB',
     betaCoreDark: '#073D5C',
-    highContrastLight: '#75BDF4',
-    highContrastDark: '#0D3C5C',
+    highContrastLight: '#83C5F1',
+    highContrastDark: '#044062',
   },
   /** surface-info-minor · hoverActive — info в выделении под курсором */
   bgCellInfoActiveHovered: {
-    light: '#AADAFA',
-    dark: '#104467',
-    betaCoreLight: '#ABDAFA',
-    betaCoreDark: '#094567',
-    highContrastLight: '#66B6F2',
-    highContrastDark: '#104467',
+    light: '#ABD9F8',
+    dark: '#124467',
+    betaCoreLight: '#ACD9F8',
+    betaCoreDark: '#0C4567',
+    highContrastLight: '#75BEED',
+    highContrastDark: '#08486D',
   },
   /** surface-info-minor · hover2 — info в выбранной строке под курсором */
   bgCellInfoRowActiveHovered: {
-    light: '#B1E0FF',
-    dark: '#14384F',
-    betaCoreLight: '#B7DFFF',
-    betaCoreDark: '#0F3853',
-    highContrastLight: '#7DC9FE',
-    highContrastDark: '#14384F',
+    light: '#B4DEFA',
+    dark: '#16384F',
+    betaCoreLight: '#B9DDFA',
+    betaCoreDark: '#133851',
+    highContrastLight: '#90C8F4',
+    highContrastDark: '#10405F',
   },
   /** text-primary · rest — текст ячеек */
   textDark: {
@@ -475,8 +475,8 @@ export const TABLE_STATE_COLORS = {
     dark: '#F2F5F8F5',
     betaCoreLight: '#14191DF5',
     betaCoreDark: '#F3F7FAF5',
-    highContrastLight: '#13181BF5',
-    highContrastDark: '#F2F5F8F5',
+    highContrastLight: '#14191DF5',
+    highContrastDark: '#F3F7FAF5',
   },
   /** text-primary · rest — текст шапки */
   textHeader: {
@@ -484,8 +484,8 @@ export const TABLE_STATE_COLORS = {
     dark: '#F2F5F8F5',
     betaCoreLight: '#14191DF5',
     betaCoreDark: '#F3F7FAF5',
-    highContrastLight: '#13181BF5',
-    highContrastDark: '#F2F5F8F5',
+    highContrastLight: '#14191DF5',
+    highContrastDark: '#F3F7FAF5',
   },
   /** text-primary · rest — текст выделенной шапки */
   textHeaderSelected: {
@@ -493,8 +493,8 @@ export const TABLE_STATE_COLORS = {
     dark: '#F2F5F8F5',
     betaCoreLight: '#14191DF5',
     betaCoreDark: '#F3F7FAF5',
-    highContrastLight: '#13181BF5',
-    highContrastDark: '#F2F5F8F5',
+    highContrastLight: '#14191DF5',
+    highContrastDark: '#F3F7FAF5',
   },
   /** text-primary · rest — текст групповой шапки */
   textGroupHeader: {
@@ -502,17 +502,17 @@ export const TABLE_STATE_COLORS = {
     dark: '#F2F5F8F5',
     betaCoreLight: '#14191DF5',
     betaCoreDark: '#F3F7FAF5',
-    highContrastLight: '#13181BF5',
-    highContrastDark: '#F2F5F8F5',
+    highContrastLight: '#14191DF5',
+    highContrastDark: '#F3F7FAF5',
   },
   /** outline-solid-primary · rest — сетка */
   borderColor: {
     light: '#D5DFE6',
     dark: '#23292D',
     betaCoreLight: '#CFDBE4',
-    betaCoreDark: '#262626',
-    highContrastLight: '#A3ACB4',
-    highContrastDark: '#25262D',
+    betaCoreDark: '#20272C',
+    highContrastLight: '#8997A0',
+    highContrastDark: '#535F67',
   },
   /** outline-accent · rest — рамка выделения и редактора */
   accentColor: {
@@ -520,8 +520,8 @@ export const TABLE_STATE_COLORS = {
     dark: '#199AF0',
     betaCoreLight: '#0087CD',
     betaCoreDark: '#1F9EEB',
-    highContrastLight: '#0058A2',
-    highContrastDark: '#199AF0',
+    highContrastLight: '#005481',
+    highContrastDark: '#23A1EE',
   },
   /** outline-accent · rest — индикатор скрытых столбцов */
   hiddenColumnsIndicatorColor: {
@@ -529,8 +529,8 @@ export const TABLE_STATE_COLORS = {
     dark: '#199AF0',
     betaCoreLight: '#0087CD',
     betaCoreDark: '#1F9EEB',
-    highContrastLight: '#0058A2',
-    highContrastDark: '#199AF0',
+    highContrastLight: '#005481',
+    highContrastDark: '#23A1EE',
   },
   /** surface-negative · rest — рамка ячейки с ошибкой */
   errorOutlineColor: {
@@ -538,8 +538,8 @@ export const TABLE_STATE_COLORS = {
     dark: '#FF293E',
     betaCoreLight: '#F81C42',
     betaCoreDark: '#F81C42',
-    highContrastLight: '#E7002F',
-    highContrastDark: '#FF293E',
+    highContrastLight: '#DA0035',
+    highContrastDark: '#DA0035',
   },
   /** surface-solid-card · rest — затухание на белом блоке */
   fadeWhite: {
@@ -548,7 +548,7 @@ export const TABLE_STATE_COLORS = {
     betaCoreLight: '#FFFFFF',
     betaCoreDark: '#060A0D',
     highContrastLight: '#FFFFFF',
-    highContrastDark: '#060A0C',
+    highContrastDark: '#060A0D',
   },
   /** background-primary · rest — затухание на сером блоке */
   fadeGray: {
@@ -556,8 +556,8 @@ export const TABLE_STATE_COLORS = {
     dark: '#060A0C',
     betaCoreLight: '#F3F7FA',
     betaCoreDark: '#060A0D',
-    highContrastLight: '#E5EBF1',
-    highContrastDark: '#060A0C',
+    highContrastLight: '#E9EFF3',
+    highContrastDark: '#060A0D',
   },
   /** text-secondary · rest — чистый вид: текст шапки, групповой и выделенной шапки */
   textHeaderClean: {
@@ -565,44 +565,44 @@ export const TABLE_STATE_COLORS = {
     dark: '#D5DFE69E',
     betaCoreLight: '#475158B0',
     betaCoreDark: '#CFDBE49E',
-    highContrastLight: '#03070CB0',
-    highContrastDark: '#D5DFE69E',
+    highContrastLight: '#475157',
+    highContrastDark: '#D2DDE6AF',
   },
   /** surface-transparent-primary · rest — зебра: строка с чётным индексом */
   bgZebraRow: {
     light: '#F4F7F9',
     dark: '#15181A',
     betaCoreLight: '#F3F6F8',
-    betaCoreDark: '#15181B',
-    highContrastLight: '#E7ECEF',
-    highContrastDark: '#15181A',
+    betaCoreDark: '#14181B',
+    highContrastLight: '#E7EDF1',
+    highContrastDark: '#181C1F',
   },
   /** surface-transparent-primary · hover — зебра: строка с чётным индексом под курсором */
   bgZebraRowHovered: {
-    light: '#E9EFF3',
-    dark: '#1B1F21',
-    betaCoreLight: '#E9EEF2',
-    betaCoreDark: '#1B1F23',
-    highContrastLight: '#DDE4E8',
-    highContrastDark: '#1B1F21',
+    light: '#EAEFF3',
+    dark: '#1C1F21',
+    betaCoreLight: '#E9EEF1',
+    betaCoreDark: '#1A1F22',
+    highContrastLight: '#DDE5EA',
+    highContrastDark: '#1F2327',
   },
   /** surface-transparent-primary · active — зебра: выделенные ячейки строки с чётным индексом */
   bgZebraRowActive: {
     light: '#D8EAF6',
     dark: '#142F41',
     betaCoreLight: '#D5EAF4',
-    betaCoreDark: '#113041',
-    highContrastLight: '#ADCEE8',
-    highContrastDark: '#142F41',
+    betaCoreDark: '#103041',
+    highContrastLight: '#B1D6EA',
+    highContrastDark: '#0D354A',
   },
   /** surface-transparent-primary · hoverActive — зебра: выделенные ячейки строки с чётным индексом под курсором */
   bgZebraRowActiveHovered: {
-    light: '#CBE3F3',
-    dark: '#18374B',
-    betaCoreLight: '#C8E3F0',
+    light: '#CCE3F2',
+    dark: '#19374B',
+    betaCoreLight: '#C9E3EF',
     betaCoreDark: '#15384B',
-    highContrastLight: '#A1C7E4',
-    highContrastDark: '#18374B',
+    highContrastLight: '#A5CFE5',
+    highContrastDark: '#123D54',
   },
 } as const;
 
@@ -630,6 +630,6 @@ export const TABLE_FILL_PARAMS = {
   dark: { mode: 'dark', stepFactor: 1.2, cardHex: '#060A0C', primaryHex: '#13181B', selectionHex: '#118CDF33' },
   betaCoreLight: { mode: 'light', stepFactor: 1, cardHex: '#FFFFFF', primaryHex: '#F3F7FA', selectionHex: '#0090DA1F' },
   betaCoreDark: { mode: 'dark', stepFactor: 1.2, cardHex: '#060A0D', primaryHex: '#14191D', selectionHex: '#0090DA33' },
-  highContrastLight: { mode: 'light', stepFactor: 1, cardHex: '#FFFFFF', primaryHex: '#D6DFE7', selectionHex: '#0076D240' },
-  highContrastDark: { mode: 'dark', stepFactor: 1.2, cardHex: '#060A0C', primaryHex: '#13181B', selectionHex: '#118CDF33' },
+  highContrastLight: { mode: 'light', stepFactor: 1, cardHex: '#FFFFFF', primaryHex: '#E9EFF3', selectionHex: '#0890D63E' },
+  highContrastDark: { mode: 'dark', stepFactor: 1.2, cardHex: '#060A0D', primaryHex: '#171D22', selectionHex: '#00537D76' },
 } as const;
