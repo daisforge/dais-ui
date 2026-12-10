@@ -31,7 +31,12 @@ import {
 import type { PieLabelRenderProps } from 'recharts';
 
 import { cls } from './classNames';
-import { fitDonutLayout, resolveDonutLayout } from './layout';
+import {
+  fitDonutLayout,
+  layoutRingLabels,
+  resolveDonutLayout,
+  ringGapAngle,
+} from './layout';
 import {
   Bubble,
   Caption,
@@ -57,7 +62,7 @@ import { useTextWidth } from './utils/textWidth';
 const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(max, value));
 
-function labelAnchor(horizontal: number) {
+function labelAnchor(horizontal: number): 'start' | 'middle' | 'end' {
   if (horizontal > 0.3) return 'start';
   if (horizontal < -0.3) return 'end';
   return 'middle';
@@ -65,6 +70,12 @@ function labelAnchor(horizontal: number) {
 
 const anchorOffsets = { start: 0, middle: 0.5, end: 1 };
 const bubbleOffsets = { start: -4, middle: 0, end: 4 };
+/** Кегль подписи доли у дуги. */
+const labelSize = 12;
+/** Половина высоты цифр подписи: по ней считается зазор сверху и снизу от дуги. */
+const labelHalfHeight = labelSize * 0.36;
+/** Место под круглую стрелку в правом нижнем углу графика. */
+const arrowRoom = 40;
 
 export const DonutCard: NamedExoticComponent<
   DonutCardInputProps & RefAttributes<HTMLElement>
@@ -136,43 +147,67 @@ function ReadyDonutCard({
   const body = useRef<HTMLDivElement>(null);
   const textWidth = useTextWidth(body);
   const bodyWidth = useCompositionBodyWidth();
+  const ringSpacing = smallList ? 3 : 4;
+  // Проценты у дуг рисуются только в S: в M те же доли уже есть в легенде.
+  const labelled = caps && compact;
+  const ringLabels = labelled
+    ? layoutRingLabels({
+        labels: parts.map((part) => ({
+          key: part.key,
+          fraction: part.fraction,
+          width:
+            part.share >= 4
+              ? textWidth(formatShare(part.share, digits), labelSize)
+              : 0,
+        })),
+        size: chartSize,
+        radius,
+        gap: ringGapAngle(parts.length, radius, thickness, ringSpacing),
+        bodyWidth,
+        textHalfHeight: labelHalfHeight,
+      })
+    : undefined;
+  const ringOffset = ringLabels?.offset ?? 0;
+  // Границы области графика в координатах кольца, которое сдвинуто на ringOffset.
+  const minX = -ringOffset;
+  const maxX = bodyWidth - ringOffset;
+  const rightEdge = (bottom: number) =>
+    action && bottom > chartSize - arrowRoom ? maxX - arrowRoom : maxX;
 
-  const drawLabel = ({ payload, midAngle, cx, cy }: PieLabelRenderProps) => {
-    const part = parts.find(({ key }) => key === payload?.key);
-    if (!part) return <g />;
-    const angle = ((90 - Number(midAngle)) * Math.PI) / 180;
-    const horizontal = Math.sin(angle);
-    const vertical = Math.cos(angle);
-    const anchor = labelAnchor(horizontal);
-    const centerX = Number(cx);
-    const centerY = Number(cy);
-    const labelX = centerX + (radius + 7) * horizontal;
-    const labelY = centerY - (radius + 10) * vertical;
-    const share = formatShare(part.share, digits);
-    const shareWidth = textWidth(share);
-    const left = shareWidth * anchorOffsets[anchor];
-    const labelEdge = compact ? bodyWidth : chartSize + 12;
-    const interaction = {
-      onMouseEnter: () => selection.hover(part.key),
-      onMouseLeave: selection.leave,
-      onClick: () => selection.toggle(part.key),
+  const placeLabel = (part: CompositionPart) => {
+    const placed = ringLabels?.labels.get(part.key);
+    if (!placed) return undefined;
+    const half = placed.width / 2;
+    return {
+      anchor: labelAnchor(placed.dirX),
+      half,
+      share: formatShare(part.share, digits),
+      x: clamp(
+        placed.x,
+        minX + half,
+        rightEdge(placed.y + labelHalfHeight) - half,
+      ),
+      y: placed.y,
+      interaction: {
+        onMouseEnter: () => selection.hover(part.key),
+        onMouseLeave: selection.leave,
+        onClick: () => selection.toggle(part.key),
+      },
     };
-    const chosen = active?.key === part.key;
-    const percent = part.share >= (compact ? 4 : 3) && (
-      <Percentage
-        x={clamp(labelX, left - 8, labelEdge - (shareWidth - left))}
-        y={labelY}
-        textAnchor={anchor}
-        dominantBaseline="central"
-        $hidden={chosen}
-        {...interaction}
-      >
-        {share}
-      </Percentage>
-    );
-    if (!chosen) return <g>{percent}</g>;
+  };
+
+  // Пузырёк выбранной доли считается заранее: подписи под ним прячутся целиком,
+  // чтобы из-под пузырька не торчали обрезки соседних процентов.
+  const bubbleFor = (part: CompositionPart) => {
+    const label = placeLabel(part);
+    if (!label) return undefined;
+    const centerX = chartSize / 2;
+    const centerY = chartSize / 2;
+    const { anchor, half, share } = label;
+    // Пузырёк с названием начинается от края подписи со стороны дуги.
+    const edgeX = label.x + half * (anchorOffsets[anchor] * 2 - 1);
     const boldShareWidth = textWidth(share, 12, 600);
-    const maxNameWidth = labelEdge - (compact ? 40 : 0) - boldShareWidth - 22;
+    const maxNameWidth = bodyWidth - arrowRoom - boldShareWidth - 22;
     let { name } = part;
     if (textWidth(name) > maxNameWidth) {
       while (name && textWidth(`${name}…`) > maxNameWidth)
@@ -181,12 +216,9 @@ function ReadyDonutCard({
     }
     const width = textWidth(name) + boldShareWidth + 22;
     const height = 24;
-    const start =
-      labelX - width * anchorOffsets[anchor] + bubbleOffsets[anchor];
-    const rightEdge = (y: number) =>
-      compact && y + height > chartSize - 40 ? labelEdge - 40 : labelEdge;
-    let y = clamp(labelY - height / 2, 0, chartSize - height);
-    let x = clamp(start, 0, rightEdge(y) - width);
+    const start = edgeX - width * anchorOffsets[anchor] + bubbleOffsets[anchor];
+    let y = clamp(label.y - height / 2, 0, chartSize - height);
+    let x = clamp(start, minX, rightEdge(y + height) - width);
     if (
       Math.hypot(
         clamp(centerX, x, x + width) - centerX,
@@ -194,26 +226,63 @@ function ReadyDonutCard({
       ) <
       radius - thickness + 2
     ) {
-      y = labelY < centerY ? 0 : chartSize - height;
-      x = clamp(start, 0, rightEdge(y) - width);
+      y = label.y < centerY ? 0 : chartSize - height;
+      x = clamp(start, minX, rightEdge(y + height) - width);
     }
+    return { x, y, width, height, name, share, label };
+  };
+  const bubble = labelled && active ? bubbleFor(active) : undefined;
+  const underBubble = (label: NonNullable<ReturnType<typeof placeLabel>>) =>
+    bubble !== undefined &&
+    label.x + label.half > bubble.x &&
+    label.x - label.half < bubble.x + bubble.width &&
+    label.y + labelHalfHeight > bubble.y &&
+    label.y - labelHalfHeight < bubble.y + bubble.height;
+
+  const drawBubble = () => {
+    if (!bubble) return null;
+    const { x, y, width, height, name, share, label } = bubble;
+    return (
+      <Bubble {...label.interaction}>
+        <rect x={x} y={y} width={width} height={height} rx={8} />
+        <text x={x + 8} y={y + 16}>
+          {name}
+          <tspan dx={6} fontWeight={600}>
+            {share}
+          </tspan>
+        </text>
+      </Bubble>
+    );
+  };
+
+  const drawLabel = ({ payload }: PieLabelRenderProps) => {
+    const part = parts.find(({ key }) => key === payload?.key);
+    const label = part && placeLabel(part);
+    if (!part || !label) return <g />;
+    const percent = label.half > 0 && (
+      <Percentage
+        x={label.x}
+        y={label.y}
+        textAnchor="middle"
+        dominantBaseline="central"
+        $hidden={active?.key === part.key || underBubble(label)}
+        {...label.interaction}
+      >
+        {label.share}
+      </Percentage>
+    );
+    // Пузырёк выбранной доли рисуется с подписью последней дуги, поверх всех подписей.
+    const last = part.key === parts[parts.length - 1]?.key;
     return (
       <g>
         {percent}
-        <Bubble {...interaction}>
-          <rect x={x} y={y} width={width} height={height} rx={8} />
-          <text x={x + 8} y={y + 16}>
-            {name}
-            <tspan dx={6} fontWeight={600}>
-              {share}
-            </tspan>
-          </text>
-        </Bubble>
+        {last && drawBubble()}
       </g>
     );
   };
 
-  const centerPart = !caps && !compact ? active : undefined;
+  // В M выбранная доля видна в центре кольца, подписей у дуг там нет.
+  const centerPart = !compact ? active : undefined;
   const center = !smallList && (
     <RingReadout
       size={chartSize}
@@ -232,10 +301,11 @@ function ReadyDonutCard({
       size={chartSize}
       radius={radius}
       thickness={thickness}
-      spacing={smallList ? 3 : 4}
+      spacing={ringSpacing}
       selection={selection}
       center={center}
-      label={caps ? drawLabel : undefined}
+      label={labelled ? drawLabel : undefined}
+      offset={ringOffset}
     />
   );
   const compactShareWidth = smallList
@@ -279,17 +349,8 @@ function ReadyDonutCard({
           <PartDot
             $color={active && !chosen ? mutedPartColor(part.color) : part.color}
           />
-          {compact ? (
-            <>
-              {share}
-              {name}
-            </>
-          ) : (
-            <>
-              {name}
-              {share}
-            </>
-          )}
+          {name}
+          {share}
           {!compact && !caps && (
             <Sum>
               {formatNumber(part.value, valueDigits)}

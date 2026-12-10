@@ -157,6 +157,23 @@ describe('DonutCard', () => {
     expect(screen.getAllByText('80%')).toHaveLength(2);
   });
 
+  it('в списке S ставит название слева, а долю справа', () => {
+    render(<DonutCard data={data} layout="list" />);
+
+    const rent = screen.getByRole('button', { name: /Аренда, 80%/ });
+    expect(rent.textContent).toBe('Аренда80%');
+  });
+
+  it.each(['caps', 'list'] as const)(
+    'в размере M с компоновкой %s показывает в кольце выбранное значение',
+    (layout) => {
+      render(<DonutCard data={data} layout={layout} size="m" />);
+
+      fireEvent.click(screen.getByRole('button', { name: /Аренда, 80%/ }));
+      expect(screen.queryByText('100')).toBeNull();
+    },
+  );
+
   it('показывает в кольце выбранное значение в списке размера M', () => {
     render(<DonutCard data={data} layout="list" size="m" />);
 
