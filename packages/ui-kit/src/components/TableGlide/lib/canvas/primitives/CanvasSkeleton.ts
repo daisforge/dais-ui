@@ -138,6 +138,8 @@ export class CanvasSkeleton extends CanvasLeaf {
   }
 
   onPaint(batcher: DrawBatcher, _ctx: CanvasRenderingContext2D): void {
+    const resources = batcher.imageResources;
+    resources?.trace?.skeleton(resources.colIndex, resources.rowIndex);
     const { x, y, width, height } = this.rect;
 
     if (width <= 0 || height <= 0) {

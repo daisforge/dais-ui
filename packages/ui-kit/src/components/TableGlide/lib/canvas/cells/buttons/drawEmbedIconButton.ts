@@ -41,8 +41,7 @@ export function drawEmbedIconButtonWithView(
     /** Переопределяет цвет иконки при hover (иначе — iconColor override или view). */
     iconColorHovered?: string;
   },
-  viewColorsMap?: Record<ButtonView, EmbedViewColors>,
-  preferDecodedSvg = false
+  viewColorsMap?: Record<ButtonView, EmbedViewColors>
 ): ButtonBounds {
   const sizeConfig = SIZE_CONFIG[size];
   const viewColors = (
@@ -68,9 +67,7 @@ export function drawEmbedIconButtonWithView(
   const iconX = centerX - iconSizeFinal * 0.5;
   const iconY = centerY - iconSizeFinal * 0.5;
 
-  drawIcon(
-    batcher, icon, iconX, iconY, iconSizeFinal, colors.iconColor, preferDecodedSvg
-  );
+  drawIcon(batcher, icon, iconX, iconY, iconSizeFinal, colors.iconColor);
 
   return { x, y, width: buttonSize, height: buttonSize };
 }

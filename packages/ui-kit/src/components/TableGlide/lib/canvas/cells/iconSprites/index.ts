@@ -1,8 +1,10 @@
+import type { CanvasImageResources } from '../../core/CanvasImageResources';
 // Re-export types
 // ============================================================================
 // Default Instance & Backward-Compatible API
 // ============================================================================
 
+import type { IconTrace } from './IconTrace';
 import { IconSpriteManager } from './IconSpriteManager';
 import type {
   ButtonIcon,
@@ -48,17 +50,19 @@ export function registerIconDefinitions(
 export function getIconSprite(
   icon: ButtonIcon,
   size: number,
-  color?: string
+  color?: string,
+  trace?: IconTrace
 ): HTMLCanvasElement | null {
-  return defaultIconManager.getSprite(icon, size, color);
+  return defaultIconManager.getSprite(icon, size, color, trace);
 }
 
 /** Preload icons into cache */
 export function preloadIconSprites(
   icons: ButtonIcon | ButtonIcon[],
-  options: IconSpriteOptions
+  options: IconSpriteOptions,
+  diagnostics?: Pick<CanvasImageResources,'trace' | 'iconRendering'>
 ): void {
-  defaultIconManager.preload(icons, options);
+  defaultIconManager.preload(icons, options, diagnostics);
 }
 
 /** Draw icon directly to context */

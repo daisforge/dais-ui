@@ -15,6 +15,7 @@ import type {
 import { CSSProperties, ReactNode } from 'react';
 import { CSSObject } from 'styled-components';
 
+import type { TableIconDebugConfig } from '../../TableGlide/lib/canvas/cells/iconSprites/IconTrace';
 import { TableDropdownConfigProps } from '../components/TableDropdown/types';
 import type {
   CellTransferConfig,
@@ -1195,6 +1196,11 @@ export type TableConfig<
    * @default false
    */
   enableLowDprHairline?: boolean;
+  /** Диагностика SVG-иконок ячеек через window.tableCanvasDebug. По умолчанию выключена. */
+  debug?: TableIconDebugConfig;
+  /** Способ рисования встроенных SVG. По умолчанию используется кэш спрайтов. */
+  iconRendering?: 'sprite' | 'decoded-svg';
+
   /**
    * Управление рамками (линиями) таблицы: включение и выключение.
    *

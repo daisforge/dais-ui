@@ -48,6 +48,7 @@ import { useErrorCellRanges } from './hooks/useErrorCellRanges';
 import { useCanvasContextMenuInteraction } from './hooks/useCanvasContextMenuInteraction';
 import { useCanvasEditorActivation } from './hooks/useCanvasEditorActivation';
 import { useCanvasInteractionSession } from './hooks/useCanvasInteractionSession';
+import { IconTrace, attachIconTrace } from './lib/canvas/cells/iconSprites/IconTrace';
 import { useCustomRenderers } from './hooks/useCustomRenderers';
 import { useGlideElements } from './hooks/useGlideElements';
 import { useHoverState } from './hooks/useHoverState';
@@ -219,6 +220,8 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   enableSelectAll = true,
   // Рамка у каждого Ctrl-диапазона ячеек, а не только у активного.
   outlineEachRange = true,
+  debug,
+  iconRendering,
   enableLowDprHairline,
   // Controlled нативное выделение (значение + сеттер).
   gridSelection: gridSelectionExternal,
@@ -1603,7 +1606,14 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     [interactionSessionStore, onCellContextMenuExternal],
   );
 
+  const trace = useMemo(
+    () => (debug?.icons ? new IconTrace(debug.label) : undefined),
+    [debug?.icons, debug?.label],
+  );
+  useLayoutEffect(() => trace && attachIconTrace(trace), [trace]);
   const customRenderers = useCustomRenderers({
+    trace,
+    iconRendering,
     beginOrGetInteractionSession,
     consumeCanvasClickResult,
   });
@@ -1706,6 +1716,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
       const node = buildCanvasTree({
         element: jsxElement,
         idPrefix: nodeId,
+        imageResources: trace ? { trace } : undefined,
         theme: theme as GlideThemeForRender,
       });
 
@@ -1763,7 +1774,17 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
         height: rect.height,
       };
 
-      return canvasRootInstance?.render(ctx, rect, hoverPos, absoluteBounds);
+      return canvasRootInstance?.render(
+        ctx,
+        rect,
+        hoverPos,
+        absoluteBounds,
+        undefined,
+        undefined,
+        trace
+          ? { trace, colIndex: columnIndex, rowIndex: -1, hover: !!hoverPos }
+          : undefined,
+      );
     };
 
     const onHeaderClicked: NonNullable<GlideProps['onHeaderClicked']> = (
@@ -1806,6 +1827,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     ctxs,
     theme,
     columnsHeaderCanvasRootInstanceMap,
+    trace,
     portalEventTargetRef,
     dataEditorRef,
   ]);
@@ -2049,6 +2071,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
       const node = buildCanvasTree({
         element: jsxElement,
         idPrefix: nodeId,
+        imageResources: trace ? { trace } : undefined,
         theme: theme as GlideThemeForRender,
       });
 
@@ -2077,10 +2100,21 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
         height: rect.height,
       };
 
-      return canvasRootInstance.render(ctx, rect, hoverPos, absoluteBounds);
+      return canvasRootInstance.render(
+        ctx,
+        rect,
+        hoverPos,
+        absoluteBounds,
+        undefined,
+        undefined,
+        trace
+          ? { trace, colIndex: span[0], rowIndex: -2, hover: !!hoverPos }
+          : undefined,
+      );
     };
   }, [
     groupHeaderParts,
+    trace,
     renderGroupHeader,
     theme,
     portalEventTargetRef,

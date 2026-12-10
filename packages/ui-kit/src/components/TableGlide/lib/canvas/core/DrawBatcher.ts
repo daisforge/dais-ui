@@ -141,6 +141,9 @@ const hasNativeRoundRect =
 export class DrawBatcher {
   imageResources?: CanvasImageResources;
 
+  /** Для пользовательских заголовков Glide не передаёт загрузчик изображений ячеек. */
+  headerIcons?: Pick<CanvasImageResources,'trace'|'colIndex'|'rowIndex'|'hover'>;
+
   readonly imageTransitions = new CanvasImageTransitions();
 
   private commands: DrawCommand[] = [];
@@ -457,9 +460,22 @@ export class DrawBatcher {
             this.executeFillTextClipped(ctx, cmd);
             break;
 
-          case 'drawImage':
+          case 'drawImage': {
             ctx.drawImage(cmd.image, cmd.x, cmd.y, cmd.width, cmd.height);
+            const resources = this.headerIcons ?? this.imageResources;
+            if (resources?.trace) {
+              const { trace, colIndex, rowIndex, hover } = resources;
+              trace.painted(
+                ctx,
+                cmd.image,
+                [cmd.x, cmd.y, cmd.width, cmd.height],
+                [colIndex, rowIndex],
+                this.animationContext?.frameTime,
+                hover,
+              );
+            }
             break;
+          }
 
           case 'roundedRect':
             this.executeRoundedRect(ctx, cmd);

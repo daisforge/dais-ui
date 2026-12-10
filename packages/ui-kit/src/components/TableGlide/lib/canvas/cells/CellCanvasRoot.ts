@@ -95,6 +95,7 @@ export class CellCanvasRoot {
     absoluteBounds?: Rect,
     animationCtx?: { frameTime?: number; requestAnimationFrame?: () => void },
     imageResources?: CanvasImageResources,
+    headerIcons?: DrawBatcher['headerIcons'],
   ): void {
     this.bounds = { ...(absoluteBounds ?? rect) };
     this.hoverController.setAbsoluteBounds(this.bounds);
@@ -113,12 +114,14 @@ export class CellCanvasRoot {
     this.batcher.clear();
     this.batcher.setAnimationContext(animationCtx);
     this.batcher.imageResources = imageResources;
+    this.batcher.headerIcons = headerIcons;
     this.batcher.imageTransitions.beginFrame(imageResources);
     try {
       this.rootNode.paint(this.batcher, ctx);
       this.batcher.flush(ctx);
     } finally {
       this.batcher.imageTransitions.endFrame();
+      this.batcher.headerIcons = undefined;
     }
 
     ctx.restore();

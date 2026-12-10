@@ -2,11 +2,7 @@ import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { getTheme } from '../../../../theming';
-import {
-  buildCanvasTree,
-  Canvas,
-  TreeDisclosureButton,
-} from '../../components';
+import { buildCanvasTree, Canvas } from '../../components';
 import { DrawBatcher } from '../../core/DrawBatcher';
 
 const theme = { ...getTheme('medium'), baseFontFull: '14px sans-serif' };
@@ -24,8 +20,13 @@ describe('SVG предупреждения и кнопки дерева', () => 
       14,
     ],
     [
+      'правая иконка обычного бейджа',
+      <Canvas.Badge view="default" size="m" text="A" rightIcon={svg} />,
+      14,
+    ],
+    [
       'дерево',
-      <TreeDisclosureButton
+      <Canvas.EmbedIconButton
         view="secondary"
         overrideIconSize={24}
         icon={svg}
@@ -44,6 +45,7 @@ describe('SVG предупреждения и кнопки дерева', () => 
         .mockReturnValue(image);
       batcher.imageResources = {
         loader: { loadOrGetImage },
+        iconRendering: 'decoded-svg',
         colIndex: 2,
         rowIndex: 3,
       };
@@ -67,7 +69,7 @@ describe('SVG предупреждения и кнопки дерева', () => 
   );
 
   it.each([
-    <Canvas.Badge view="default" text="A" leftIcon={svg} />,
+    <Canvas.Badge view="warning" text="A" leftIcon={svg} />,
     <Canvas.Badge view="warning" text="A" rightIcon={svg} />,
     <Canvas.EmbedIconButton view="secondary" icon={svg} />,
   ])('сохраняет прежний источник у остальных иконок', (element) => {

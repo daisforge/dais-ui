@@ -1,3 +1,4 @@
+import type { CanvasImageResources } from '../core/CanvasImageResources';
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 import React, {
@@ -50,11 +51,7 @@ import {
   CHECKBOX_ICONS,
   CHECKBOX_ICONS_ARR,
 } from '../primitives/CanvasCheckbox';
-import {
-  CanvasEmbedIconButton,
-  disclosureButtons,
-} from '../primitives/CanvasEmbedIconButton';
-import { isInlineSvg } from '../cells/iconSprites/utils';
+import { CanvasEmbedIconButton } from '../primitives/CanvasEmbedIconButton';
 import { CanvasIcon } from '../primitives/CanvasIcon';
 import { CanvasIconButton } from '../primitives/CanvasIconButton';
 import {
@@ -527,9 +524,6 @@ const IconButtonComponent =
   createCanvasComponent<IconButtonProps>('IconButton');
 const EmbedIconButtonComponent =
   createCanvasComponent<EmbedIconButtonProps>('EmbedIconButton');
-// Внутренний JSX-маркер. У кнопки дерева те же свойства, раскладка и hit-test.
-export const TreeDisclosureButton =
-  createCanvasComponent<EmbedIconButtonProps>('EmbedIconButton');
 const RectComponent = createCanvasComponent<RectProps>('Rect');
 const BadgeComponent = createCanvasComponent<BadgeProps>('Badge');
 const CheckboxComponent = createCanvasComponent<CheckboxProps>('Checkbox');
@@ -610,10 +604,12 @@ type IconToPreload = { icon: ButtonIcon; size: number };
  */
 
 export function buildCanvasTree({
+  imageResources,
   element,
   idPrefix = 'root',
   theme,
 }: {
+  imageResources?: Pick<CanvasImageResources, 'trace' | 'iconRendering'>;
   element: ReactElement;
   idPrefix?: string;
   theme: GlideThemeForRender;
@@ -633,7 +629,11 @@ export function buildCanvasTree({
     }
 
     bySize.forEach((icons, size) => {
-      preloadIconSprites(icons, { size });
+      if (imageResources?.trace || imageResources?.iconRendering === 'decoded-svg') {
+        preloadIconSprites(icons, { size }, imageResources);
+      } else {
+        preloadIconSprites(icons, { size });
+      }
     });
   }
 
@@ -767,11 +767,7 @@ function buildNode(
       icon: normalizeIconForPreload(props['icon']),
       size: iconSize,
     });
-  } else if (
-    canvasType === 'EmbedIconButton' &&
-    props['icon'] &&
-    elementType !== TreeDisclosureButton
-  ) {
+  } else if (canvasType === 'EmbedIconButton' && props['icon']) {
     const buttonSize: ButtonSize = props['buttonSize'] ?? 's';
     const iconSizeFinal =
       props['overrideIconSize'] ?? SIZE_CONFIG[buttonSize].iconSize;
@@ -804,10 +800,9 @@ function buildNode(
   } else if (canvasType === 'Badge') {
     const badgeSize = resolveBadgeSize(props['size'], theme.rowSize);
     const iconSize = getBadgeIconSize(badgeSize);
-    const leftIcon = normalizeIconForPreload(props['leftIcon']);
-    if (leftIcon && !(props['view'] === 'warning' && isInlineSvg(leftIcon)))
+    if (props['leftIcon'])
       iconsToPreload.push({
-        icon: leftIcon,
+        icon: normalizeIconForPreload(props['leftIcon']),
         size: iconSize,
       });
     if (props['rightIcon'])
@@ -818,12 +813,6 @@ function buildNode(
   }
 
   const node = createNode(canvasType, nodeId, props, theme);
-  if (
-    elementType === TreeDisclosureButton &&
-    node instanceof CanvasEmbedIconButton
-  ) {
-    disclosureButtons.add(node);
-  }
 
   if (props['portalHoverEnabled']) {
     node.portalHoverEnabled = true;

@@ -1,3 +1,10 @@
+import type { CanvasImageResources } from '../../core/CanvasImageResources';
+import {
+  type IconTrace,
+  iconObjectId,
+  identifyIcon,
+  nextResourceId,
+} from './IconTrace';
 import type {
   ButtonIcon,
   IconDefinition,
@@ -40,6 +47,8 @@ import { createSvgDataUrl, getDpr, hashString } from './utils';
  * ```
  */
 export class IconSpriteManager {
+  private generation = 0;
+
   private iconRegistry = new Map<string, string>();
 
   private svgDataUrlCache = new Map<string, string>();
@@ -79,7 +88,7 @@ export class IconSpriteManager {
    */
   register(
     definitions: IconDefinition[] | Record<string, string>,
-    options: RegisterOptions = {}
+    options: RegisterOptions = {},
   ): this {
     const entries = Array.isArray(definitions)
       ? definitions
@@ -106,7 +115,8 @@ export class IconSpriteManager {
   getSprite(
     icon: ButtonIcon,
     size: number,
-    color?: string
+    color?: string,
+    trace?: IconTrace,
   ): HTMLCanvasElement | null {
     const resolved = this.resolveKey(icon, size, color);
     if (!resolved) return null;
@@ -118,12 +128,30 @@ export class IconSpriteManager {
     if (cached) {
       // eslint-disable-next-line no-plusplus
       this.stats.hits++;
+      if (trace) {
+        const id = iconObjectId(cached);
+        trace.resource(
+          id,
+          resolved.key,
+          this.generation,
+          typeof icon === 'string' ? this.iconRegistry.get(icon) ?? icon : '',
+          resolved.url,
+        );
+        trace.raster('cache-hit', id, cached);
+      }
       return cached;
     }
 
     // eslint-disable-next-line no-plusplus
     this.stats.misses++;
-    this.loadSprite(resolved.key, resolved.url, size, true);
+    this.loadSprite(
+      resolved.key,
+      resolved.url,
+      size,
+      true,
+      trace,
+      typeof icon === 'string' ? icon : undefined,
+    );
     return null;
   }
 
@@ -131,13 +159,32 @@ export class IconSpriteManager {
    * Preload icons into cache without returning them.
    * Useful for warming the cache before rendering.
    */
-  preload(icons: ButtonIcon | ButtonIcon[], options: IconSpriteOptions): this {
+  preload(
+    icons: ButtonIcon | ButtonIcon[],
+    options: IconSpriteOptions,
+    diagnostics?: Pick<CanvasImageResources, 'trace' | 'iconRendering'>,
+  ): this {
     const list = Array.isArray(icons) ? icons : [icons];
     // eslint-disable-next-line no-restricted-syntax
     for (const icon of list) {
+      // В режиме сравнения inline SVG загружает Glide при рисовании ячейки.
+      if (
+        diagnostics?.iconRendering === 'decoded-svg' &&
+        this.decodedSvgUrl(icon, options.color)
+      ) {
+        // eslint-disable-next-line no-continue
+        continue;
+      }
       const resolved = this.resolveKey(icon, options.size, options.color);
       if (resolved) {
-        this.loadSprite(resolved.key, resolved.url, options.size, false);
+        this.loadSprite(
+          resolved.key,
+          resolved.url,
+          options.size,
+          false,
+          diagnostics?.trace,
+          typeof icon === 'string' ? icon : undefined,
+        );
       }
     }
     return this;
@@ -152,7 +199,7 @@ export class IconSpriteManager {
     x: number,
     y: number,
     size: number,
-    color?: string
+    color?: string,
   ): void {
     const sprite = this.getSprite(icon, size, color);
     if (sprite) {
@@ -184,6 +231,7 @@ export class IconSpriteManager {
    * Clear all caches and reset statistics.
    */
   reset(): this {
+    this.generation += 1;
     this.spriteCache.clear();
     this.svgDataUrlCache.clear();
     this.pendingLoads.clear();
@@ -201,6 +249,7 @@ export class IconSpriteManager {
    * Clear sprite cache only (keeps registry and data URLs).
    */
   clearSpriteCache(): this {
+    this.generation += 1;
     this.spriteCache.clear();
     this.pendingLoads.clear();
     this.stats.cacheSize = 0;
@@ -228,7 +277,7 @@ export class IconSpriteManager {
   private resolveKey(
     icon: ButtonIcon,
     size: number,
-    color?: string
+    color?: string,
   ): ResolvedIcon | null {
     if (!icon || size <= 0) return null;
 
@@ -244,6 +293,16 @@ export class IconSpriteManager {
     }
 
     return null;
+  }
+
+  /** Для контрольного режима сохраняем тот же подготовленный SVG, что и у спрайта. */
+  decodedSvgUrl(icon: ButtonIcon, color?: string): string | undefined {
+    if (
+      typeof icon !== 'string' ||
+      (!this.iconRegistry.has(icon) && !icon.trimStart().startsWith('<svg'))
+    )
+      return undefined;
+    return this.resolveIconUrl(icon, color).url;
   }
 
   private resolveIconUrl(icon: string, color?: string): ResolvedIcon {
@@ -279,7 +338,9 @@ export class IconSpriteManager {
     key: string,
     url: string,
     size: number,
-    notify: boolean
+    notify: boolean,
+    trace?: IconTrace,
+    input?: string,
   ): void {
     if (this.spriteCache.has(key) || this.pendingLoads.has(key)) return;
 
@@ -288,6 +349,22 @@ export class IconSpriteManager {
     this.inFlightCount++;
     this.stats.inFlight = this.inFlightCount;
 
+    const id = trace ? nextResourceId() : undefined;
+    if (trace && id !== undefined) {
+      trace.resource(
+        id,
+        key,
+        this.generation,
+        this.iconRegistry.get(input ?? '') ?? input ?? '',
+        url,
+      );
+      trace.event('decode-start', id, {
+        preload: !notify,
+        size,
+        dpr: window.devicePixelRatio,
+        rasterDpr: getDpr(),
+      });
+    }
     const img = new Image();
     img.src = url;
 
@@ -296,20 +373,36 @@ export class IconSpriteManager {
     img
       .decode?.()
       .then(() => {
+        if (trace && id !== undefined)
+          trace.event('decoded', id, {
+            naturalSize: [img.naturalWidth, img.naturalHeight],
+          });
         const canvas = document.createElement('canvas');
         canvas.width = rSize;
         canvas.height = rSize;
         const ctx = canvas.getContext('2d');
         if (ctx) {
           ctx.drawImage(img, 0, 0, rSize, rSize);
+          if (trace && id !== undefined) {
+            identifyIcon(canvas, id);
+            trace.raster('first', id, canvas);
+          }
           this.spriteCache.set(key, canvas);
+          if (trace && id !== undefined) trace.event('cache-write', id, { generation: this.generation });
           this.stats.cacheSize = this.spriteCache.size;
+        } else if (trace && id !== undefined) {
+          trace.event('no-2d-context', id);
         }
         if (notify) {
           this.notifyListeners();
         }
       })
-      .catch(() => {})
+      .catch((error: unknown) => {
+        if (trace && id !== undefined)
+          trace.event('load-error', id, {
+            name: error instanceof Error ? error.name : 'unknown',
+          });
+      })
       .finally(() => {
         this.pendingLoads.delete(key);
         // eslint-disable-next-line no-plusplus

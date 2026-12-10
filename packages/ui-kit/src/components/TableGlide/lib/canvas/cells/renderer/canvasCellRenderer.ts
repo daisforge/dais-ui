@@ -1,3 +1,4 @@
+import type { IconTrace } from '../iconSprites/IconTrace';
 import { GridCellKind } from '@daisforge/glide-data-grid';
 
 import type {
@@ -33,6 +34,8 @@ import type {
 } from './types';
 
 interface CanvasCellRendererOptions {
+  trace?: IconTrace;
+  iconRendering?: 'sprite' | 'decoded-svg';
   /**
    * Создает или возвращает session для текущего gesture.
    * Renderer не принимает policy-решения сам: он получает уже рассчитанный
@@ -191,6 +194,9 @@ export function createCanvasCellRenderer(
           typeof args.col === 'number' &&
           typeof args.row === 'number'
             ? {
+                trace: options.trace,
+                iconRendering: options.iconRendering,
+                hover: args.hoverX !== undefined && args.hoverY !== undefined,
                 loader: args.imageLoader,
                 colIndex: args.col,
                 rowIndex: args.row,

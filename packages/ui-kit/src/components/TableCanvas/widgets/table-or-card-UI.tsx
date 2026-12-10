@@ -294,6 +294,8 @@ export const TableOrCardsUI = <
                     restDataGridProps.onVisibleRegionChanged
                   }
                   highlightActiveType={$highlightActiveType}
+                  debug={restDataGridProps.debug}
+                  iconRendering={restDataGridProps.iconRendering}
                   enableLowDprHairline={restDataGridProps.enableLowDprHairline}
                   headerHeight={restDataGridProps.headerHeight}
                   groupHeaderRowHeight={restDataGridProps.groupHeaderRowHeight}

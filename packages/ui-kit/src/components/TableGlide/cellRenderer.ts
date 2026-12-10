@@ -77,9 +77,10 @@ interface CanvasCellCacheEntry {
 const buildCellNode = (
   element: Parameters<typeof buildCanvasTree>[0]['element'],
   idPrefix: string,
-  theme: GlideThemeForRender
+  theme: GlideThemeForRender,
+  imageResources?: Parameters<typeof buildCanvasTree>[0]['imageResources']
 ) => {
-  const node = buildCanvasTree({ element, idPrefix, theme });
+  const node = buildCanvasTree({ element, idPrefix, theme, imageResources });
   if (
     node instanceof CanvasImage ||
     node instanceof CanvasAvatar ||
@@ -235,7 +236,7 @@ export const glideCellRenderer = <R extends ObjectForExtending, SR>({
         return {};
       }
 
-      const cellNode = buildCellNode(jsxElement, nodeIdPrefix, theme);
+      const cellNode = buildCellNode(jsxElement, nodeIdPrefix, theme, renderArgs?.imageResources);
       if (
         stickyContent?.isCut(rect.height) &&
         stickyContent.report(measureNodeHeight(ctx, cellNode, rect.width))
