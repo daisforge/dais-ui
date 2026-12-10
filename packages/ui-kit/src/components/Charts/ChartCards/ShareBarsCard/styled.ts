@@ -32,7 +32,7 @@ export const ActiveNote = styled.span`
 
 export const Strip = styled.div`
   flex-shrink: 0;
-  margin-top: ${s.x1};
+  margin-top: ${s.x0};
 `;
 
 export const Shape = styled(Rectangle)`
@@ -44,10 +44,11 @@ const legendRow = 16;
 const legendGap = 2;
 /**
  * Высота над легендой S, px: число 38, строка пояснения 16, полоса 22
- * с отступом 2 и отступ легенды 4. Строка пояснения считается всегда, чтобы
- * выбор части не перестраивал легенду.
+ * вплотную к строке пояснения и отступ легенды 4. Строка пояснения считается
+ * всегда, чтобы выбор части не перестраивал легенду, а полоса стояла на одной
+ * высоте во всех карточках при любом числе частей.
  */
-const aboveLegendHeight = 38 + 16 + 24 + 4;
+const aboveLegendHeight = 38 + 16 + 22 + 4;
 
 /** Одна колонка легенды S, если все части помещаются по высоте, иначе две. */
 export const legendColumns = (count: number, bodyHeight: number) =>
