@@ -34,6 +34,7 @@ import {
   differenceUnit,
   formatNumber,
   formatSigned,
+  withNonBreakingSpaces,
   withUnit,
 } from '@ui-kit/components/Charts/utils/numberFormat';
 import { s } from '@ui-kit/constants';
@@ -104,8 +105,6 @@ function TreemapSkeletonMosaic() {
 
 function ReadyTreemapCard({
   data,
-  periodLabel,
-  headerSelect,
   action,
   shareDigits: digits = 0,
   valueDigits,
@@ -122,19 +121,17 @@ function ReadyTreemapCard({
   const { active, pinnedKey } = selection;
   const total = parts.reduce((sum, part) => sum + part.value, 0);
   const { unit, previousTotal, comparisonLabel } = data;
-  const selectedPeriod = headerSelect?.options.find(
-    ({ value }) => value === headerSelect.value,
-  )?.label;
-  const period = periodLabel ?? selectedPeriod ?? data.period;
   const diff = previousTotal === undefined ? NaN : total - previousTotal;
   const comparison =
     Number.isFinite(diff) && parts.length > 0
-      ? [
-          withUnit(formatSigned(diff, valueDigits), differenceUnit(unit)),
-          comparisonLabel,
-        ]
-          .filter(Boolean)
-          .join(' ')
+      ? withNonBreakingSpaces(
+          [
+            withUnit(formatSigned(diff, valueDigits), differenceUnit(unit)),
+            comparisonLabel,
+          ]
+            .filter(Boolean)
+            .join(' '),
+        )
       : null;
 
   const tile = ({ depth, index, x, y, width, height }: TreemapNode) => {
@@ -168,28 +165,32 @@ function ReadyTreemapCard({
     );
   };
 
+  if (parts.length === 0) {
+    // Без категорий нулевой итог ничего не сообщает: только текст, как у остальных карточек.
+    return (
+      <>
+        <Empty role="status">Нет данных</Empty>
+        <CompositionArrow action={action} />
+      </>
+    );
+  }
   return (
     <>
       <Columns>
         <Plot $width={plotWidth}>
-          {parts.length > 0 ? (
-            <Treemap
-              width={plotWidth}
-              height={chartBodyHeight}
-              data={tree}
-              dataKey="fraction"
-              aspectRatio={1.2}
-              content={tile}
-              isAnimationActive={false}
-            />
-          ) : (
-            <Empty role="status">Нет данных</Empty>
-          )}
+          <Treemap
+            width={plotWidth}
+            height={chartBodyHeight}
+            data={tree}
+            dataKey="fraction"
+            aspectRatio={1.2}
+            content={tile}
+            isAnimationActive={false}
+          />
         </Plot>
         <Totals>
-          <Caption>
-            {active?.name ?? (period ? `Всего ${period}` : 'Всего')}
-          </Caption>
+          {/* Период уже в бейдже шапки, в итоге его не повторяем. */}
+          <Caption>{active?.name ?? 'Всего'}</Caption>
           <Value $wide $percent={Boolean(unit?.startsWith('%'))}>
             {formatNumber(active?.value ?? total, valueDigits)}
             {unit && <small>{unit}</small>}
@@ -197,10 +198,11 @@ function ReadyTreemapCard({
           {active ? (
             <>
               <Caption>
-                <b>{formatShare(active.share, digits)}</b> от итога
+                <b>{formatShare(active.share, digits)}</b> от{'\u00a0'}итога
               </Caption>
               <Note>
-                из {withUnit(formatNumber(total, valueDigits), unit ?? '')}
+                из{'\u00a0'}
+                {withUnit(formatNumber(total, valueDigits), unit ?? '')}
               </Note>
             </>
           ) : (

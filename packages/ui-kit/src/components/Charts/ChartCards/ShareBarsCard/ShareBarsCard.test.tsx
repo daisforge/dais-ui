@@ -22,7 +22,7 @@ describe('ShareBarsCard', () => {
     );
 
     const category = screen.getByRole('button', {
-      name: /Аренда, 30,0%, 30,000\sмлн ₽/u,
+      name: /Аренда, 30,0%, 30,000\sмлн\s₽/u,
     });
     expect(within(category).getByText('30,000')).toBeDefined();
     expect(screen.getByText('100,000')).toBeDefined();
@@ -68,6 +68,8 @@ describe('ShareBarsCard', () => {
 
       const period = screen.getByTitle('Декабрь 2026');
       expect(period.textContent).toBe('Декабрь 2026');
+      expect(screen.getByRole('status').textContent).toBe('Нет данных');
+      expect(screen.queryByText('0')).toBeNull();
       expect(period.querySelector('svg')).toBeNull();
       expect(screen.queryByRole('combobox')).toBeNull();
       expect(screen.queryByRole('button')).toBeNull();
@@ -110,7 +112,7 @@ describe('ShareBarsCard', () => {
     expect(screen.getByText('100')).toBeDefined();
   });
 
-  it('заменяет подпись в шапке и сохраняет период данных рядом с итогом', () => {
+  it('заменяет подпись в шапке и не повторяет период в подписи итога', () => {
     const props = { data: { ...data, period: '2026' }, size: 'm' } as const;
     const { rerender } = render(
       <ShareBarsCard {...props} periodLabel="За декабрь" />,
@@ -118,10 +120,10 @@ describe('ShareBarsCard', () => {
 
     expect(screen.getByTitle('За декабрь').textContent).toBe('За декабрь');
     expect(screen.queryByTitle('2026')).toBeNull();
-    expect(screen.getByText('Всего 2026')).toBeDefined();
+    expect(screen.getByText('Всего')).toBeDefined();
 
     rerender(<ShareBarsCard {...props} periodLabel="" />);
     expect(screen.queryByTitle('2026')).toBeNull();
-    expect(screen.getByText('Всего 2026')).toBeDefined();
+    expect(screen.getByText('Всего')).toBeDefined();
   });
 });

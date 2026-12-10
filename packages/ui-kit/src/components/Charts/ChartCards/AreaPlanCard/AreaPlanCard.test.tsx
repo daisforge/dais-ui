@@ -42,7 +42,7 @@ it('в pace оценивает траты ниже темпа как благо�
       .getByTitle('ниже планового темпа')
       .firstElementChild?.getAttribute('data-tone'),
   ).toBe('positive');
-  expect(screen.getByTitle('-0,125 млн ₽')).toBeDefined();
+  expect(screen.getByTitle('\u22120,125 млн ₽')).toBeDefined();
   expect(screen.getByTitle('накоплено 19,875 из 120,000')).toBeDefined();
 
   fireEvent.keyDown(screen.getByRole('slider'), { key: 'Home' });
@@ -87,7 +87,7 @@ it('в gap меняет цвет отклонения для лимита и о�
     screen.getByTitle('99% плана').firstElementChild?.getAttribute('data-tone'),
   ).toBe('positive');
   expect(screen.getByTitle('39,50%')).toBeDefined();
-  expect(screen.getByTitle('-0,50 п.п. к плану')).toBeDefined();
+  expect(screen.getByTitle('\u22120,50 п.п. к плану')).toBeDefined();
 
   for (const better of ['up', 'down'] as const) {
     rerender(

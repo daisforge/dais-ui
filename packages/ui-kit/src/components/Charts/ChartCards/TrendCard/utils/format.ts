@@ -1,5 +1,6 @@
 import {
   formatNumber,
+  withMinusSign,
   withUnit,
 } from '@ui-kit/components/Charts/utils/numberFormat';
 
@@ -23,7 +24,7 @@ export function formatAxisTick(value: unknown): string {
     return value == null ? '' : String(value);
   }
   return Math.abs(value) >= 1_000_000
-    ? compact.format(value)
+    ? withMinusSign(compact.format(value))
     : formatNumber(value);
 }
 

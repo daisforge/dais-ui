@@ -185,9 +185,7 @@ const sizesCode = compositionShowcaseSource('ShareBarsCard', sizes);
 export const Sizes: Story = {
   name: 'Размеры',
   ...storySourceDoc({ code: sizesCode }),
-  render: () => (
-    <CompositionShowcase card={ShareBarsCard} examples={sizes} totalPeriod />
-  ),
+  render: () => <CompositionShowcase card={ShareBarsCard} examples={sizes} />,
 };
 
 const variantsCode = compositionShowcaseSource('ShareBarsCard', variants);
@@ -196,7 +194,7 @@ export const Variants: Story = {
   name: 'Варианты',
   ...storySourceDoc({ code: variantsCode }),
   render: () => (
-    <CompositionShowcase card={ShareBarsCard} examples={variants} totalPeriod />
+    <CompositionShowcase card={ShareBarsCard} examples={variants} />
   ),
 };
 

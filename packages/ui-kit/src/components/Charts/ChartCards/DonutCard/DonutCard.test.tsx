@@ -54,7 +54,7 @@ describe('DonutCard', () => {
     expect(screen.getByText('100,000')).toBeDefined();
     expect(screen.getByText('80,000')).toBeDefined();
     expect(
-      screen.getByRole('button', { name: /Аренда, 80,0%, 80,000\sмлн ₽/u }),
+      screen.getByRole('button', { name: /Аренда, 80,0%, 80,000\sмлн\s₽/u }),
     ).toBeDefined();
   });
 
@@ -91,9 +91,7 @@ describe('DonutCard', () => {
     expect(period.querySelector('svg')).toBeNull();
     expect(screen.queryByRole('combobox')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
-    expect(screen.getByRole('status').textContent).toBe(
-      'Нет данных для отображения',
-    );
+    expect(screen.getByRole('status').textContent).toBe('Нет данных');
   });
 
   it('принимает periodLabel без периода в данных и заменяет подпись селектом', () => {

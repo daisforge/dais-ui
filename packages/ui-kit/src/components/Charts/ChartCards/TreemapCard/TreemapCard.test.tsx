@@ -116,7 +116,7 @@ describe('TreemapCard', () => {
   it('показывает итог, складывает одинаковые категории и группирует малые доли', () => {
     render(<TreemapCard data={data} maxParts={2} shareDigits={1} />);
 
-    expect(screen.getByText('Всего за январь')).toBeDefined();
+    expect(screen.getByText('Всего')).toBeDefined();
     expect(screen.getByText(/\+20.*к декабрю/)).toBeDefined();
     expect(screen.getByRole('button', { name: /Аренда, 60,0%/ })).toBeDefined();
     expect(screen.getByRole('button', { name: /Прочее, 40,0%/ })).toBeDefined();
@@ -137,10 +137,10 @@ describe('TreemapCard', () => {
 
     fireEvent.click(rent);
     expect(rent.getAttribute('aria-pressed')).toBe('false');
-    expect(screen.getByText('Всего за январь')).toBeDefined();
+    expect(screen.getByText('Всего')).toBeDefined();
   });
 
-  it('учитывает выбранный период и позволяет явно скрыть его в итоге', () => {
+  it('не повторяет период из шапки в подписи итога', () => {
     const headerSelect = {
       label: 'Период данных',
       value: 'feb',
@@ -156,7 +156,8 @@ describe('TreemapCard', () => {
       />,
     );
 
-    expect(screen.getByText('Всего за февраль')).toBeDefined();
+    expect(screen.getByText('Всего')).toBeDefined();
+    expect(screen.queryByText(/Всего за/u)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Подробнее' }));
     expect(onClick).toHaveBeenCalledOnce();
 
@@ -167,11 +168,14 @@ describe('TreemapCard', () => {
         periodLabel="за I квартал"
       />,
     );
-    expect(screen.getByText('Всего за I квартал')).toBeDefined();
+    expect(screen.getByText('Всего')).toBeDefined();
+    expect(screen.queryByText(/Всего за/u)).toBeNull();
 
     rerender(<TreemapCard data={{ ...data, items: [] }} periodLabel="" />);
     expect(screen.getByRole('status').textContent).toBe('Нет данных');
-    expect(screen.getByText('Всего')).toBeDefined();
+    // Пустое состояние без нулевого итога.
+    expect(screen.queryByText('Всего')).toBeNull();
+    expect(screen.queryByText('0')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
   });
 });

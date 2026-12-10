@@ -18,7 +18,7 @@ export const ActiveNote = styled.span`
   display: flex;
   flex-wrap: wrap;
   column-gap: ${s.x6};
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 
   b {
     color: ${textAccent};

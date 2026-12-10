@@ -235,7 +235,7 @@ export const Card = styled(ChartCardFrame).attrs({
     flex-wrap: wrap;
     column-gap: 12px;
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     font-size: 12px;
     line-height: 16px;
   }

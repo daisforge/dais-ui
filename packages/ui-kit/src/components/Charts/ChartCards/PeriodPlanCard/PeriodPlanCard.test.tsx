@@ -211,7 +211,7 @@ describe('PeriodPlanCard', () => {
       screen.getByRole('cell', { name: /100,000\sмлн\s₽/u }),
     ).toBeDefined();
     expect(
-      screen.getByRole('cell', { name: /-12,500\sмлн\s₽/u }),
+      screen.getByRole('cell', { name: /\u221212,500\sмлн\s₽/u }),
     ).toBeDefined();
     expect(screen.getByRole('cell', { name: '88%' })).toBeDefined();
     const january = periodButton(/^Январь · Факт 87,500\sмлн\s₽$/u);

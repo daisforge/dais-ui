@@ -114,12 +114,12 @@ describe('TrendCard', () => {
     );
     expect(getAccent()).toBe(dataRed.replace(/\s/g, ''));
     fireEvent.keyDown(plot, { key: 'Home' });
-    expect(plot.getAttribute('aria-valuetext')).toMatch(/Январь, 100\sмлн ₽/u);
+    expect(plot.getAttribute('aria-valuetext')).toMatch(/Январь, 100\sмлн\s₽/u);
     expect(getAccent()).toBe(dataRed.replace(/\s/g, ''));
     fireEvent.keyDown(plot, { key: 'ArrowRight' });
     expect(plot.getAttribute('aria-valuenow')).toBe('2');
     expect(plot.getAttribute('aria-valuetext')).toMatch(
-      /Февраль, 120\sмлн ₽, \+20\sмлн ₽ к январю/u,
+      /Февраль, 120\sмлн\s₽, \+20\sмлн\s₽ к январю/u,
     );
   });
 
@@ -141,7 +141,7 @@ describe('TrendCard', () => {
     );
     expect(getAccent()).toBe(dataRed.replace(/\s/g, ''));
     expect(screen.getByText('102% плана').dataset['tone']).toBe('negative');
-    expect(screen.getByText('-2').dataset['tone']).toBe('positive');
+    expect(screen.getByText('\u22122').dataset['tone']).toBe('positive');
 
     fireEvent.keyDown(screen.getByRole('slider'), { key: 'End' });
     expect(screen.getByText('98% плана').dataset['tone']).toBe('positive');
@@ -551,7 +551,7 @@ describe('TrendCard', () => {
 
     expect(screen.getByText('125% плана')).toBeDefined();
     expect(screen.getByText('+10 п.п. к плану')).toBeDefined();
-    expect(screen.getByText('-5 п.п.')).toBeDefined();
+    expect(screen.getByText('\u22125 п.п.')).toBeDefined();
     expect(screen.getByText(/прогноз 55%, план 60%/u)).toBeDefined();
   });
 
@@ -670,7 +670,7 @@ describe('TrendCard', () => {
     expect(screen.getByText('50,00')).toBeDefined();
     expect(screen.getByText('125% плана')).toBeDefined();
     expect(screen.getByText('+10,00 п.п. к плану')).toBeDefined();
-    expect(screen.getByText('-5,00 п.п.')).toBeDefined();
+    expect(screen.getByText('\u22125,00 п.п.')).toBeDefined();
     expect(screen.getByText(/прогноз 55,00%, план 60,00%/u)).toBeDefined();
   });
 

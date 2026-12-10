@@ -237,7 +237,7 @@ function PaceAreaCard({
       currentMonth={data.currentMonth}
       rows={rows}
       plot={plot}
-      empty="Нет данных для расчёта темпа"
+      empty="Нет данных"
       readout={(row) =>
         getPaceReadout(row, data, wholeDeviation, valueDigits, better)
       }
@@ -283,7 +283,7 @@ function GapAreaCard({
       currentMonth={data.currentMonth}
       rows={rows}
       plot={plot}
-      empty={'Нет факта и\u00a0плана'}
+      empty="Нет данных"
       readout={(row) => getGapReadout(row, data.unit, valueDigits, better)}
     />
   );

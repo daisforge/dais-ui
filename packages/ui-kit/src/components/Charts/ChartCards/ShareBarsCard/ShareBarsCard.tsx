@@ -14,6 +14,7 @@ import {
 } from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardFrame';
 import {
   CompositionArrow,
+  Empty,
   PartDot,
 } from '@ui-kit/components/Charts/shared/CompositionCard/styled';
 import {
@@ -30,6 +31,7 @@ import {
   differenceUnit,
   formatNumber,
   formatSigned,
+  withNonBreakingSpaces,
   withUnit,
 } from '@ui-kit/components/Charts/utils/numberFormat';
 import {
@@ -109,12 +111,14 @@ function ReadyShareBarsCard({
   const diff = previousTotal === undefined ? NaN : total - previousTotal;
   const comparison =
     Number.isFinite(diff) && parts.length > 0
-      ? [
-          withUnit(formatSigned(diff, valueDigits), differenceUnit(unit)),
-          comparisonLabel,
-        ]
-          .filter(Boolean)
-          .join(' ')
+      ? withNonBreakingSpaces(
+          [
+            withUnit(formatSigned(diff, valueDigits), differenceUnit(unit)),
+            comparisonLabel,
+          ]
+            .filter(Boolean)
+            .join(' '),
+        )
       : null;
   const value = (
     <Value $wide={wide} $percent={Boolean(unit?.startsWith('%'))}>
@@ -122,25 +126,30 @@ function ReadyShareBarsCard({
       {unit && <small>{unit}</small>}
     </Value>
   );
+  if (parts.length === 0) {
+    // Без категорий нулевой итог ничего не сообщает: только текст, как у остальных карточек.
+    return (
+      <>
+        <Empty role="status">Нет данных</Empty>
+        <CompositionArrow action={action} />
+      </>
+    );
+  }
   return (
     <>
       {wide ? (
         <Columns>
           <ChartColumn $width={plotWidth}>
-            {parts.length > 0 ? (
-              <ShareList
-                parts={parts}
-                selection={selection}
-                digits={digits}
-                valueDigits={valueDigits}
-                unit={unit}
-              />
-            ) : (
-              <Caption role="status">Нет данных</Caption>
-            )}
+            <ShareList
+              parts={parts}
+              selection={selection}
+              digits={digits}
+              valueDigits={valueDigits}
+              unit={unit}
+            />
           </ChartColumn>
           <Totals>
-            <Caption>Всего{data.period && ` ${data.period}`}</Caption>
+            <Caption>Всего</Caption>
             {value}
             {comparison && <Caption>{comparison}</Caption>}
           </Totals>
@@ -157,38 +166,33 @@ function ReadyShareBarsCard({
             </Note>
           )}
           {!active && comparison && <Note>{comparison}</Note>}
-          {parts.length === 0 && <Note role="status">Нет данных</Note>}
-          {parts.length > 0 && (
-            <>
-              <ShareStrip parts={parts} selection={selection} />
-              <Dots>
-                {parts.map((part) => {
-                  const chosen = active?.key === part.key;
-                  return (
-                    <Dot
-                      key={part.key}
-                      type="button"
-                      title={part.members?.join(', ') ?? part.name}
-                      aria-label={partLabel(part, digits, unit, valueDigits)}
-                      aria-pressed={pinnedKey === part.key}
-                      $active={chosen}
-                      {...partInteractions(selection, part.key)}
-                    >
-                      <PartDot
-                        $color={
-                          active && !chosen
-                            ? mutedPartColor(part.color)
-                            : part.color
-                        }
-                      />
-                      <Name>{part.name}</Name>
-                      <b>{formatShare(part.share, digits)}</b>
-                    </Dot>
-                  );
-                })}
-              </Dots>
-            </>
-          )}
+          <ShareStrip parts={parts} selection={selection} />
+          <Dots>
+            {parts.map((part) => {
+              const chosen = active?.key === part.key;
+              return (
+                <Dot
+                  key={part.key}
+                  type="button"
+                  title={part.members?.join(', ') ?? part.name}
+                  aria-label={partLabel(part, digits, unit, valueDigits)}
+                  aria-pressed={pinnedKey === part.key}
+                  $active={chosen}
+                  {...partInteractions(selection, part.key)}
+                >
+                  <PartDot
+                    $color={
+                      active && !chosen
+                        ? mutedPartColor(part.color)
+                        : part.color
+                    }
+                  />
+                  <Name>{part.name}</Name>
+                  <b>{formatShare(part.share, digits)}</b>
+                </Dot>
+              );
+            })}
+          </Dots>
         </Body>
       )}
       <CompositionArrow action={action} />

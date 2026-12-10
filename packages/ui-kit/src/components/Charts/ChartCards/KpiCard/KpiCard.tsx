@@ -12,6 +12,7 @@ import {
   formatNumber as format,
   formatSigned as signed,
   relativeChange,
+  withNonBreakingSpaces as nbsp,
   withUnit,
 } from '@ui-kit/components/Charts/utils/numberFormat';
 import {
@@ -191,7 +192,11 @@ export const KpiCard: NamedExoticComponent<
   const isPercent = unit.trim() === '%';
   const deltaUnit = differenceUnit(unit);
   const differenceLabel = compare
-    ? `${withUnit(signed(difference, valueDigits), deltaUnit)} ${compare.label}`
+    ? nbsp(
+        `${withUnit(signed(difference, valueDigits), deltaUnit)} ${
+          compare.label
+        }`,
+      )
     : '';
   const numberText = format(actual ?? 0, valueDigits);
   const planText =
@@ -296,7 +301,7 @@ export const KpiCard: NamedExoticComponent<
   }
 
   if (compact) {
-    let caption: ReactNode = subtitle ?? note;
+    let caption: ReactNode = nbsp(subtitle ?? note ?? '');
     if (compare) {
       caption =
         spark && relative ? (
@@ -305,7 +310,7 @@ export const KpiCard: NamedExoticComponent<
               <Arrow up={difference >= 0} size={13} />
               {relative}
             </Percent>{' '}
-            {compare.label}
+            {nbsp(compare.label)}
           </>
         ) : (
           differenceLabel
@@ -357,7 +362,7 @@ export const KpiCard: NamedExoticComponent<
       </DifferenceArrow>
     );
 
-  let foot: ReactNode = note;
+  let foot: ReactNode = note && nbsp(note);
   if (compare && bare !== 'delta') {
     foot = (
       <>
@@ -373,10 +378,12 @@ export const KpiCard: NamedExoticComponent<
   if (plan != null) {
     foot = (
       <>
-        <Emphasis $color={planColor}>{format(share * 100, 0)}% плана</Emphasis>
-        {' из '}
+        <Emphasis $color={planColor}>
+          {format(share * 100, 0)}%{'\u00a0'}плана
+        </Emphasis>
+        {' из\u00a0'}
         {planText}
-        {pace != null && <>, по темпу {format(pace * 100, 0)}%</>}
+        {pace != null && `, по\u00a0темпу\u00a0${format(pace * 100, 0)}%`}
       </>
     );
   }
@@ -385,7 +392,7 @@ export const KpiCard: NamedExoticComponent<
   return (
     <Card {...cardProps}>
       {header}
-      {subtitle && <Subtitle>{subtitle}</Subtitle>}
+      {subtitle && <Subtitle>{nbsp(subtitle)}</Subtitle>}
       {actual != null && bare !== 'big' && (
         <ValueRow>
           {number}
@@ -434,7 +441,7 @@ export const KpiCard: NamedExoticComponent<
                   <Emphasis $color={differenceColor}>{relative}</Emphasis>{' '}
                 </>
               )}
-              {compare.label}
+              {nbsp(compare.label)}
             </DifferenceCaption>
           </div>
         )}

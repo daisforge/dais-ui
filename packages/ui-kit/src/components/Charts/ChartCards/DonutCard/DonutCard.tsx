@@ -295,7 +295,7 @@ function ReadyDonutCard({
   const hasParts = parts.length > 0;
   return (
     <ChartBody ref={body}>
-      {!hasParts && <Empty role="status">Нет данных для отображения</Empty>}
+      {!hasParts && <Empty role="status">Нет данных</Empty>}
       {hasParts && !compact && (
         <RowLayout $gap={caps ? 16 : 20}>
           {ring}

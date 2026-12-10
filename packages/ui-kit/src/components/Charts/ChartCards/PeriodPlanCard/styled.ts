@@ -68,7 +68,7 @@ export const Header = styled.header`
 export const HeaderTitle = styled.div`
   flex: 1 1 0;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 
   [role='heading'] {
     width: 100%;
@@ -188,7 +188,7 @@ export const PeriodLine = styled.div`
   align-items: center;
   gap: ${s.x1} ${s.x4};
   color: ${textSecondary};
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 `;
 
 export const ReturnButton = styled.button`
