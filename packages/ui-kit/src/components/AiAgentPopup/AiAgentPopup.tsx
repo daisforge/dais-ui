@@ -79,10 +79,10 @@ export const AiAgentPopup = forwardRef<HTMLDivElement, AiAgentPopupProps>(
       : internalSectionKey;
     const isSectionOpen = Boolean(
       leftPanel &&
-        sectionKey != null &&
-        leftPanel.items.some(
-          (item) => isLeftPanelSection(item) && item.key === sectionKey,
-        ),
+      sectionKey != null &&
+      leftPanel.items.some(
+        (item) => isLeftPanelSection(item) && item.key === sectionKey,
+      ),
     );
 
     const handleSectionChange = useCallback(

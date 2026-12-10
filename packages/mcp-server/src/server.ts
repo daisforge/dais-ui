@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-/* eslint-disable import/extensions -- @modelcontextprotocol/sdk requires explicit .js subpaths under NodeNext resolution */
 import fs from 'node:fs';
 
 import type { ToolCallback } from '@modelcontextprotocol/sdk/server/mcp.js';

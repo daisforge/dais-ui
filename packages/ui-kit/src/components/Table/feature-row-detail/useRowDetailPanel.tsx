@@ -12,7 +12,7 @@ export const useRowDetailPanel = <RowType extends ObjectForExtending>({
   tableConfigRowDetail: RowDetailConfig<RowType> | undefined;
 }) => {
   const [rowIdsWithExpDetails, setRowIdsWithExpDetails] = useState(
-    new Set<string | number>(),
+    () => new Set<string | number>(),
   );
 
   const rowDetailIsActiveInConfig = !!tableConfigRowDetail;

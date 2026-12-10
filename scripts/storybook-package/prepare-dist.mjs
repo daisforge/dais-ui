@@ -24,7 +24,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { addPages } from './add-pages.mjs';
 import { buildPages } from './build-pages.mjs';
@@ -36,7 +36,13 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
  * переименования — в scripts/white-label/.
  */
 const whiteLabel = (file) =>
-  fs.existsSync(path.join(HERE, file)) ? `./${file}` : `../white-label/${file}`;
+  // Абсолютный URL: относительный путь в import() из переменной Vitest 5
+  // разрешает от корня проекта, а не от этого файла
+  pathToFileURL(
+    fs.existsSync(path.join(HERE, file))
+      ? path.join(HERE, file)
+      : path.join(HERE, '..', 'white-label', file),
+  ).href;
 const { BrandError, formatHits, readEnvName } = await import(
   whiteLabel('brand.mjs')
 );

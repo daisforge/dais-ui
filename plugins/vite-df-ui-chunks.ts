@@ -2,9 +2,10 @@ import { Plugin } from 'vite';
 
 import {
   checkChunkPurity,
+  checkEntryCycles,
   checkRestrictedImports,
   RestrictedImport,
-} from './vite-df-ui-chunks.checks';
+} from './vite-df-ui-chunks.checks.ts';
 
 const chartGroups = {
   BaseCharts: [
@@ -454,7 +455,7 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
 
 /** Нежелательный чанк.
  * Что подпадает под этот чанк - мы устраняем с помощью "отметить пакет как external deps"
- * это делается в {@link  [ui-kit/vite.config.ts](../packages/ui-kit/vite.config.ts)} в config.rollupOptions.external
+ * это делается в {@link  [ui-kit/vite.config.ts](../packages/ui-kit/vite.config.ts)} в config.rolldownOptions.external
  */
 export const VENDOR_CHUNK = [
   {
@@ -519,44 +520,111 @@ export const RESTRICTED_IMPORTS: readonly RestrictedImport[] = [
   },
 ];
 
-const calledChunks = new Set();
-// const notCalledChunks = () =>
-//   ALL_MANUAL_UIKIT_CHUNKS.filter(
-//     (m) => !new Set(calledChunks).has(m.chunkName)
-//   ).map((m) => m.chunkName);
-
-const manualChunks = (id: string) => {
-  const notCalledChunks = () =>
-    ALL_MANUAL_UIKIT_CHUNKS.filter(
-      (m) => !new Set(calledChunks).has(m.chunkName),
-    ).map((m) => m.chunkName);
-
-  let currentManualChunkName;
-  // eslint-disable-next-line no-restricted-syntax
-  for (const el of ALL_MANUAL_UIKIT_CHUNKS) {
-    if (el.modulePaths.some((path) => id.includes(path))) {
-      currentManualChunkName = el.chunkName;
-      calledChunks.add(currentManualChunkName);
-      // // раскомментировать для выявления вендорных чанков во время сборки
-      if (currentManualChunkName === 'vendor') {
-        // eslint-disable-next-line no-console
-        console.log(':::---------id: ', id);
-      }
-
-      // // раскомментировать для выявления чанков. которые перехвачены другими чанками во время сборки (должен оставаться только vendor)
-      // eslint-disable-next-line no-console
-      console.log('========notCalledChunks():', notCalledChunks());
-
-      return currentManualChunkName;
-    }
-  }
-
-  // // раскомментировать для выявления чанков. которые перехвачены другими чанками во время сборки (должен оставаться только vendor)
-  // eslint-disable-next-line no-console
-  console.log('========notCalledChunks():', notCalledChunks());
-
-  return undefined;
+type ChunkingContext = {
+  getModuleInfo: (id: string) => {
+    readonly isEntry: boolean;
+    readonly importers: readonly string[];
+    readonly dynamicImporters: readonly string[];
+  } | null;
 };
+
+/** Модуль не нужен ни одному ручному чанку: его место выбирает Rolldown */
+const NO_OWNER = null;
+/** Модуль нужен нескольким ручным чанкам: ему нужен свой ручной чанк */
+const SHARED = Symbol('shared');
+
+/**
+ * Ручные чанки как output.codeSplitting (manualChunks в Rolldown устарел).
+ *
+ * Модуль из modulePaths чанка попадает в этот чанк. Модуль без своего чанка
+ * попадает в ручной чанк, только если он нужен ровно одному ручному чанку, —
+ * как приватный хелпер у Rollup. Нужен нескольким — остаётся в автоматическом
+ * чанке, а проверка в generateBundle потребует завести для него свой чанк.
+ * Импортёры без ручного чанка (точки входа) не учитываются, как и у Rollup.
+ * Точки входа и модули, загружаемые через import(), в чужие чанки не попадают.
+ *
+ * Почему не includeDependenciesRecursively (значение по умолчанию): Rolldown
+ * затягивает зависимости в первую же группу, которая до них дошла, даже если у
+ * зависимости есть своя группа. Тогда utils, constants и обёртки вроде
+ * components/Image попадают в чанки Table или AiAgentPopover, и импорт любого
+ * компонента грузит чужой чанк. Rollup сначала раздавал явные назначения,
+ * поэтому с manualChunks такого не было.
+ *
+ * При совпадении нескольких чанков по modulePaths модуль забирает чанк с
+ * меньшим индексом — тот же порядок, что был у manualChunks.
+ */
+export const createCodeSplitting = (
+  chunks: readonly {
+    readonly chunkName: string;
+    readonly modulePaths: readonly string[];
+  }[],
+) => {
+  const explicitChunk = (id: string) =>
+    chunks.find(({ modulePaths }) => modulePaths.some((p) => id.includes(p)))
+      ?.chunkName;
+  // Граф одинаков для всех вызовов name в одном проходе нарезки
+  const owners = new WeakMap<
+    ChunkingContext,
+    Map<string, string | typeof SHARED | typeof NO_OWNER>
+  >();
+
+  const ownerOf = (
+    id: string,
+    ctx: ChunkingContext,
+    memo: Map<string, string | typeof SHARED | typeof NO_OWNER>,
+  ): string | typeof SHARED | typeof NO_OWNER => {
+    const cached = memo.get(id);
+    if (cached !== undefined) return cached;
+    const info = ctx.getModuleInfo(id);
+    // Точка входа не входит в ручной чанк, даже свой: Rolldown тогда сливает
+    // чанк с точкой входа, и соседние чанки импортируют внутренние модули из
+    // неё — точка входа экспортирует их под короткими именами (t, n, r).
+    // Без этого она остаётся фасадом, как при manualChunks в Rollup
+    if (info?.isEntry) return NO_OWNER;
+    const explicit = explicitChunk(id);
+    if (explicit) return explicit;
+    if (!info || info.dynamicImporters.length) return NO_OWNER;
+    // Защита от циклов: импортёр, который ещё вычисляется, не учитывается
+    memo.set(id, NO_OWNER);
+    const found = new Set<string>();
+    let shared = false;
+    info.importers.forEach((importer) => {
+      const owner = ownerOf(importer, ctx, memo);
+      if (owner === SHARED) shared = true;
+      else if (owner !== NO_OWNER) found.add(owner);
+    });
+    let result: string | typeof SHARED | typeof NO_OWNER = NO_OWNER;
+    if (shared || found.size > 1) result = SHARED;
+    else if (found.size === 1) result = [...found][0] ?? NO_OWNER;
+    memo.set(id, result);
+    return result;
+  };
+
+  return {
+    includeDependenciesRecursively: false,
+    groups: [
+      {
+        name: (id: string, ctx: ChunkingContext) => {
+          let memo = owners.get(ctx);
+          if (!memo) {
+            memo = new Map();
+            owners.set(ctx, memo);
+          }
+          const owner = ownerOf(id, ctx, memo);
+          return typeof owner === 'string' ? owner : null;
+        },
+      },
+    ],
+  };
+};
+
+/**
+ * Rolldown не разрешает includeDependenciesRecursively: false при 'strict',
+ * который lib-режим Vite задаёт по умолчанию. С 'allow-extension' точка входа
+ * может дополнительно экспортировать внутренние привязки под короткими именами
+ * для соседних чанков. Публичные экспорты и .d.ts не меняются
+ */
+export const PRESERVE_ENTRY_SIGNATURES = 'allow-extension';
 
 export function viteDFUIChunks(): Plugin {
   return {
@@ -572,6 +640,7 @@ export function viteDFUIChunks(): Plugin {
           { bundle, manualChunks: MANUAL_UIKIT_COMP_CHUNKS },
           RESTRICTED_IMPORTS,
         ),
+        ...checkEntryCycles({ bundle }),
       ];
       if (errors.length) {
         this.error(
@@ -584,9 +653,10 @@ export function viteDFUIChunks(): Plugin {
     config(_config) {
       return {
         build: {
-          rollupOptions: {
+          rolldownOptions: {
+            preserveEntrySignatures: PRESERVE_ENTRY_SIGNATURES,
             output: {
-              manualChunks,
+              codeSplitting: createCodeSplitting(ALL_MANUAL_UIKIT_CHUNKS),
             },
           },
         },

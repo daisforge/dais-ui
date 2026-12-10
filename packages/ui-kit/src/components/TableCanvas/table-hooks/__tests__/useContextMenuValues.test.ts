@@ -19,7 +19,7 @@ const createEvent = (
     bounds: { x: 12, y: 40, width: 160, height },
     localEventX: 10,
     localEventY,
-  } as never);
+  }) as never;
 
 const setup = (tableConfig: object) =>
   renderHook(

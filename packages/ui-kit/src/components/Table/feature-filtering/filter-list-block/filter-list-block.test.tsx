@@ -82,7 +82,7 @@ describe.each([
   ['TableCanvas', CanvasFilterListBlock],
 ] as const)('%s: reset filters', (_name, FilterList) => {
   const mount = (legacy = false) => {
-    const setFilters = vi.fn<[React.SetStateAction<Filters>], void>();
+    const setFilters = vi.fn<(action: React.SetStateAction<Filters>) => void>();
 
     render(
       <FilterList

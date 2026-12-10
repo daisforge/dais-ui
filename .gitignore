@@ -15,14 +15,12 @@ packages/mcp-server/.probe/
 # storybook
 packages/storybook/src/*.string.json
 
-# Изолированные тестовые проекты.
-# package.json у них теперь в git: изоляция обеспечивается тем, что они не входят
+# Изолированный тестовый проект.
+# package.json у него теперь в git: изоляция обеспечивается тем, что он не входит
 # в workspaces корневого package.json, а не отсутствием файла в репозитории.
 # package-lock.json остаётся вне git — он пересоздаётся при каждой установке и
 # завязан на integrity собранного на лету ui-kit-tgz.tgz.
-packages/webpack-project-finalheader/package-lock.json
 packages/vite-project/package-lock.json
-packages/webpack-finportal-platform/package-lock.json
 
 # IDEs and editors
 /.idea
@@ -81,3 +79,5 @@ packages/storybook/.snapshots-candidate-*/
 
 # Личные настройки Claude Code
 .claude/settings.local.json
+
+.claude/worktrees

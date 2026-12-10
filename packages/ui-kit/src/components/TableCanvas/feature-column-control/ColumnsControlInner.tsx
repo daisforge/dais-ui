@@ -99,9 +99,9 @@ export const ColumnsControlInner = <
 
   const markChangedFromPanel = useCallback(
     (
-        part: keyof ColumnsState,
-        setter: React.Dispatch<React.SetStateAction<string[]>>,
-      ) =>
+      part: keyof ColumnsState,
+      setter: React.Dispatch<React.SetStateAction<string[]>>,
+    ) =>
       (value: React.SetStateAction<string[]>) => {
         setter((prev) => {
           const next = typeof value === 'function' ? value(prev) : value;

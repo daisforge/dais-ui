@@ -33,8 +33,8 @@ type Multiple = {
 
 function isSingle(
   m: 'single' | 'multiple',
-  onChange: ((v: string[]) => void) | ((v: string) => void),
-): onChange is (v: string) => void {
+  _onChange: ((v: string[]) => void) | ((v: string) => void),
+): _onChange is (v: string) => void {
   return m === 'single';
 }
 

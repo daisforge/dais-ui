@@ -40,8 +40,7 @@ export interface CartesianCurveOptions {
 
 /** Настройки ряда с линией. Переопределяют общие настройки графика. */
 export interface CartesianCurveSeries
-  extends CartesianChartSeries,
-    CartesianCurveOptions {
+  extends CartesianChartSeries, CartesianCurveOptions {
   /** Шаблон пунктира SVG, например "4 3". По умолчанию линия сплошная. */
   dash?: string;
 }

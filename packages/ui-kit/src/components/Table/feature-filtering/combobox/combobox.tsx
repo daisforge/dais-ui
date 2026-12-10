@@ -1,4 +1,3 @@
-/* eslint-disable no-redeclare */
 import { Box } from '@ui-kit/components/Box';
 import { Checkbox } from '@ui-kit/components/Checkbox';
 import { EmptyState } from '@ui-kit/components/EmptyState';

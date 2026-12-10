@@ -229,10 +229,10 @@ function modeDetails(
     : undefined;
   const example = mode.value
     ? firstExample(feature?.stories)
-    : firstExample(card.examples) ?? {
+    : (firstExample(card.examples) ?? {
         title: 'Минимальный пример',
         code: card.minimalUsage,
-      };
+      });
   const brief = commonBrief(index.charts?.commonPropsGuide);
   return {
     card: card.name,
