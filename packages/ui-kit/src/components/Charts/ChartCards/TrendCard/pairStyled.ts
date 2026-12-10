@@ -1,6 +1,5 @@
 import { s } from '@ui-kit/constants';
 import {
-  surfaceTransparentSecondary,
   textNegative,
   textPositive,
   textPrimary,
@@ -149,12 +148,12 @@ export const PairCard = styled(Card)`
   }
 
   /* График занимает всё место над сводкой, как у остальных вариантов L.
-     Текст сводки на том же расстоянии от оси, разделитель между ними. */
+     Текст сводки на том же расстоянии от оси, без линий-разделителей. */
   &[data-slot='l'] .trend-pair-body {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto;
     grid-template-areas: 'chart' 'readout';
-    row-gap: ${s.x2};
+    row-gap: ${s.x8};
     margin-top: 12px;
   }
 
@@ -164,8 +163,6 @@ export const PairCard = styled(Card)`
   }
 
   &[data-slot='l'] .trend-pair-readout {
-    padding-top: 12px;
-    border-top: 1px solid ${surfaceTransparentSecondary};
     font-size: 13px;
     line-height: 18px;
   }
@@ -181,11 +178,6 @@ export const PairCard = styled(Card)`
   &[data-slot='l'] .trend-pair-series-list {
     gap: 16px;
     padding-right: 44px;
-  }
-
-  &[data-slot='l'] .trend-pair-series + .trend-pair-series {
-    padding-left: 16px;
-    border-left: 1px solid ${surfaceTransparentSecondary};
   }
 
   &[data-slot='l'] .trend-pair-value {
