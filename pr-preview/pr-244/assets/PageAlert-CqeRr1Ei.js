@@ -1,0 +1,88 @@
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4p.js";import{f as n,m as r,v as i}from"./blocks-DOizNLf3.js";import{Tn as a,wn as o}from"./vendor-B45Q1Yhn.js";import{n as s,t as c}from"./PageAlert.stories-BCQfvo_U.js";function l(e){let t={a:`a`,blockquote:`blockquote`,code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...a(),...e.components};return(0,d.jsxs)(d.Fragment,{children:[(0,d.jsx)(n,{of:c,name:`Docs`}),`
+`,(0,d.jsx)(t.h1,{id:`pagealert`,children:`PageAlert`}),`
+`,(0,d.jsx)(t.p,{children:`Информационный баннер платформы. Размещается под хедером на всю ширину страницы и сообщает о статусе сервиса: сбое, плановых работах, успешном событии.`}),`
+`,(0,d.jsx)(t.h2,{id:`ключевые-особенности`,children:`Ключевые особенности`}),`
+`,(0,d.jsxs)(t.ul,{children:[`
+`,(0,d.jsxs)(t.li,{children:[`Шесть видов `,(0,d.jsx)(t.code,{children:`view`}),`: `,(0,d.jsx)(t.code,{children:`info`}),`, `,(0,d.jsx)(t.code,{children:`positive`}),`, `,(0,d.jsx)(t.code,{children:`negative`}),`, `,(0,d.jsx)(t.code,{children:`warning`}),`, `,(0,d.jsx)(t.code,{children:`custom`}),` и `,(0,d.jsx)(t.code,{children:`newYear`}),`. Вид задаёт фон и иконку, отдельно их не настроить`]}),`
+`,(0,d.jsxs)(t.li,{children:[(0,d.jsx)(t.code,{children:`title`}),` и `,(0,d.jsx)(t.code,{children:`description`}),` — текст в одну строку; при обрезке показывается тултип. Нужен хотя бы один из них`]}),`
+`,(0,d.jsxs)(t.li,{children:[`Кнопка закрытия показывается, если передан `,(0,d.jsx)(t.code,{children:`onClose`})]}),`
+`,(0,d.jsxs)(t.li,{children:[(0,d.jsx)(t.code,{children:`custom`}),` — без иконки, фон — изображение из `,(0,d.jsx)(t.code,{children:`image`}),`: URL, массив картинок по медиа-запросам или свой элемент`]}),`
+`,(0,d.jsxs)(t.li,{children:[(0,d.jsx)(t.code,{children:`newYear`}),` — готовый новогодний баннер: иллюстрация встроена, ничего настраивать не нужно`]}),`
+`]}),`
+`,(0,d.jsx)(t.h2,{id:`особенности`,children:`Особенности`}),`
+`,(0,d.jsxs)(t.ul,{children:[`
+`,(0,d.jsxs)(t.li,{children:[`Алерт сам не скрывается и не хранит состояние: показом управляет приложение. По `,(0,d.jsx)(t.code,{children:`onClose`}),` уберите алерт из разметки`]}),`
+`,(0,d.jsx)(t.li,{children:`Позицию задаёт приложение: алерт ставится сразу под хедером, без отступа сверху, и игнорирует боковые отступы страницы 32px`}),`
+`,(0,d.jsxs)(t.li,{children:[`Длина `,(0,d.jsx)(t.code,{children:`title`}),` и `,(0,d.jsx)(t.code,{children:`description`}),` вместе — до 190 символов. Длиннее текст обрезается многоточием`]}),`
+`,(0,d.jsxs)(t.li,{children:[(0,d.jsx)(t.code,{children:`negative`}),` и `,(0,d.jsx)(t.code,{children:`warning`}),` получают `,(0,d.jsx)(t.code,{children:`role="alert"`}),` — скринридер зачитывает их сразу. Остальные виды — `,(0,d.jsx)(t.code,{children:`role="status"`}),`. Роль можно переопределить пропом `,(0,d.jsx)(t.code,{children:`role`})]}),`
+`,(0,d.jsxs)(t.li,{children:[(0,d.jsx)(t.code,{children:`custom`}),` используется только по согласованию с дизайн-системой и командой уведомлений. Изображения экспортируются в ×2: на ретина-экранах ×1 выглядит размыто. Для веба экспорт лучше сконвертировать в WebP`]}),`
+`]}),`
+`,(0,d.jsx)(t.h2,{id:`newyear`,children:`NewYear`}),`
+`,(0,d.jsxs)(t.p,{children:[(0,d.jsx)(t.code,{children:`view="newYear"`}),` — новогодний баннер из коробки.`]}),`
+`,(0,d.jsxs)(t.ul,{children:[`
+`,(0,d.jsxs)(t.li,{children:[`Иллюстрация нарисована под ширину 1280 и 1920 px. Картинку выбирает браузер через `,(0,d.jsx)(t.code,{children:`<picture>`}),` и медиа-запрос, без JS: до 1599 px — картинка 1280, с 1600 px — 1920. Загружается только одна`]}),`
+`,(0,d.jsx)(t.li,{children:`Высота всегда 48 px, как в макете. Иллюстрация показана в своём размере в сетке PageLayout, не шире 1920 px. Всё, что за её пределами, — заливка цветом неба`}),`
+`,(0,d.jsxs)(t.li,{children:[`Между размерами картинок края иллюстрации обрезаются или открывают заливку — не больше 160 px с каждой стороны. Края растворяются в заливке через `,(0,d.jsx)(t.code,{children:`mask-image`}),`: обрезанный декор не обрывается и не ложится под крестик`]}),`
+`]}),`
+`,(0,d.jsxs)(t.p,{children:[`Три варианта переключения картинок показаны в stories «Вариант 1–3». Вариант выбирается с дизайном; `,(0,d.jsx)(t.code,{children:`newYear`}),` сейчас работает как вариант 3.`]}),`
+`,(0,d.jsx)(t.h2,{id:`фон-в-custom`,children:`Фон в Custom`}),`
+`,(0,d.jsxs)(t.p,{children:[(0,d.jsx)(t.code,{children:`image`}),` принимает строку, массив источников или React-элемент.`]}),`
+`,(0,d.jsxs)(t.ul,{children:[`
+`,(0,d.jsxs)(t.li,{children:[(0,d.jsx)(t.strong,{children:`Строка`}),` — URL картинки. Баннер заполняется библиотечным `,(0,d.jsx)(t.code,{children:`Image`}),`: картинка сохраняет пропорции, обрезается по краям и центрируется`]}),`
+`,(0,d.jsxs)(t.li,{children:[(0,d.jsx)(t.strong,{children:`Массив`}),` `,(0,d.jsx)(t.code,{children:`PageAlertImageSource[]`}),` — картинки под разные ширины экрана. Рисуется как `,(0,d.jsx)(t.code,{children:`<picture>`}),`: браузер берёт первый источник, чей `,(0,d.jsx)(t.code,{children:`media`}),` совпал. Источник без `,(0,d.jsx)(t.code,{children:`media`}),` — запасной, ставьте его последним. В `,(0,d.jsx)(t.code,{children:`srcSet`}),` можно указать дескриптор: для экспорта ×2 — `,(0,d.jsx)(t.code,{children:`banner.webp 2x`})]}),`
+`,(0,d.jsxs)(t.li,{children:[(0,d.jsx)(t.strong,{children:`Элемент`}),` — отрисовывается в слое фона как есть, со своими пропсами и стилями`]}),`
+`]}),`
+`,(0,d.jsx)(t.pre,{children:(0,d.jsx)(t.code,{className:`language-tsx`,children:`import { PageAlert } from '@daisforge/ui';
+
+<PageAlert
+  view="custom"
+  title="Плановые работы"
+  image={[
+    { media: '(min-width: 1600px)', srcSet: \`\${banner1920} 2x\` },
+    { srcSet: \`\${banner1280} 2x\` },
+  ]}
+/>;
+`})}),`
+`,(0,d.jsxs)(t.p,{children:[`Отдельных пропов для подгонки и позиции картинки нет. Стили задаются через `,(0,d.jsx)(t.code,{children:`imageClassName`}),` или `,(0,d.jsx)(t.code,{children:`className`}),`: класс слоя фона — `,(0,d.jsx)(t.code,{children:`pageAlertClassNames.image`}),`, картинка внутри — `,(0,d.jsx)(t.code,{children:`img`}),`. Так настраивают заливку, `,(0,d.jsx)(t.code,{children:`object-fit`}),`, `,(0,d.jsx)(t.code,{children:`object-position`}),`, `,(0,d.jsx)(t.code,{children:`mask-image`}),`. Готовый пример — в коде stories «Вариант 1–3»: они повторяют `,(0,d.jsx)(t.code,{children:`newYear`}),` через `,(0,d.jsx)(t.code,{children:`custom`}),`.`]}),`
+`,(0,d.jsx)(t.pre,{children:(0,d.jsx)(t.code,{className:`language-tsx`,children:`import { PageAlert, pageAlertClassNames } from '@daisforge/ui';
+import styled from 'styled-components';
+
+const Banner = styled(PageAlert)\`
+  background-color: #d2edff; /* заливка по бокам */
+
+  .\${pageAlertClassNames.image} img {
+    max-width: 1920px;
+    margin-inline: auto;
+    object-fit: none; /* картинка в своём размере */
+  }
+\`;
+`})}),`
+`,(0,d.jsxs)(t.p,{children:[`Слой занимает всю площадь баннера под текстом и кнопкой. Он скрыт от скринридеров (`,(0,d.jsx)(t.code,{children:`aria-hidden`}),`) и предназначен только для декора, поэтому `,(0,d.jsx)(t.code,{children:`alt`}),` картинке не нужен: для своего `,(0,d.jsx)(t.code,{children:`<img>`}),` оставьте `,(0,d.jsx)(t.code,{children:`alt=""`}),`. Если в картинке есть смысл, передайте его текстом в `,(0,d.jsx)(t.code,{children:`title`}),` или `,(0,d.jsx)(t.code,{children:`description`}),`.`]}),`
+`,(0,d.jsx)(t.h2,{id:`соответствие-свойствам-в-figma`,children:`Соответствие свойствам в Figma`}),`
+`,(0,d.jsxs)(t.ul,{children:[`
+`,(0,d.jsxs)(t.li,{children:[`View — `,(0,d.jsx)(t.code,{children:`view`})]}),`
+`,(0,d.jsxs)(t.li,{children:[`Title и TitleText — `,(0,d.jsx)(t.code,{children:`title`}),`: передайте текст или не передавайте проп`]}),`
+`,(0,d.jsxs)(t.li,{children:[`Description и DescText — `,(0,d.jsx)(t.code,{children:`description`}),`: так же`]}),`
+`,(0,d.jsxs)(t.li,{children:[`hasClose — `,(0,d.jsx)(t.code,{children:`onClose`}),`: передан — кнопка показана. В playground это контрол hasClose`]}),`
+`,(0,d.jsxs)(t.li,{children:[`Image в виде Custom — `,(0,d.jsx)(t.code,{children:`image`})]}),`
+`,(0,d.jsxs)(t.li,{children:[`Новогодний баннер — `,(0,d.jsx)(t.code,{children:`view="newYear"`})]}),`
+`]}),`
+`,(0,d.jsx)(t.h2,{id:`базовый-пример`,children:`Базовый пример`}),`
+`,(0,d.jsx)(t.pre,{children:(0,d.jsx)(t.code,{className:`language-tsx`,children:`import { PageAlert } from '@daisforge/ui';
+import { useState } from 'react';
+
+const [opened, setOpened] = useState(true);
+
+return opened ? (
+  <PageAlert
+    view="warning"
+    title="Плановые работы"
+    description="Сервис будет недоступен 10 августа с 9:00 до 10:00 мск"
+    onClose={() => setOpened(false)}
+  />
+) : null;
+`})}),`
+`,(0,d.jsxs)(t.blockquote,{children:[`
+`,(0,d.jsxs)(t.p,{children:[`Подробнее о типах и пропсах — `,(0,d.jsx)(t.a,{href:`?path=/docs/%D0%BB%D0%BE%D0%BA%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5-%D0%BA%D0%BE%D0%BC%D0%BF%D0%BE%D0%BD%D0%B5%D0%BD%D1%82%D1%8B-pagealert-api--docs`,children:`PageAlert API`})]}),`
+`]}),`
+`,(0,d.jsx)(r,{})]})}function u(e={}){let{wrapper:t}={...a(),...e.components};return t?(0,d.jsx)(t,{...e,children:(0,d.jsx)(l,{...e})}):l(e)}var d;function f(){return(f=e((()=>{d=t(),o(),i(),s()})))()}f();export{u as default};

@@ -1,50 +1,22 @@
 <!doctype html>
 <!--suppress HtmlUnknownTarget -->
 <html lang="en">
-  <head>
+  <head><script type="module" src="./vite-inject-mocker-entry.js"></script>
     <meta charset="utf-8" />
     <title>Storybook</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <link
-      rel="prefetch"
-      href="./sb-common-assets/nunito-sans-regular.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="prefetch"
-      href="./sb-common-assets/nunito-sans-italic.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="prefetch"
-      href="./sb-common-assets/nunito-sans-bold.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="prefetch"
-      href="./sb-common-assets/nunito-sans-bold-italic.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link rel="stylesheet" href="./sb-common-assets/fonts.css" />
+    <style>@font-face{font-family:Nunito Sans;font-style:normal;font-weight:400;font-display:swap;src:url(./sb-common-assets/nunito-sans-regular.woff2) format("woff2")}@font-face{font-family:Nunito Sans;font-style:italic;font-weight:400;font-display:swap;src:url(./sb-common-assets/nunito-sans-italic.woff2) format("woff2")}@font-face{font-family:Nunito Sans;font-style:normal;font-weight:700;font-display:swap;src:url(./sb-common-assets/nunito-sans-bold.woff2) format("woff2")}@font-face{font-family:Nunito Sans;font-style:italic;font-weight:700;font-display:swap;src:url(./sb-common-assets/nunito-sans-bold-italic.woff2) format("woff2")}</style>
 
     <script>
       window.CONFIG_TYPE = 'PRODUCTION';
       window.LOGLEVEL = 'info';
       window.FRAMEWORK_OPTIONS = {};
       window.CHANNEL_OPTIONS = {};
-      window.FEATURES = {"argTypeTargetsV7":true,"legacyDecoratorFileOrder":false,"disallowImplicitActionsInRenderV8":true};
-      window.STORIES = [{"titlePrefix":"","directory":"./packages/storybook/src","files":"**/*.mdx","importPathMatcher":"^\\.[\\\\/](?:packages\\/storybook\\/src(?:\\/(?!\\.)(?:(?:(?!(?:^|\\/)\\.).)*?)\\/|\\/|$)(?!\\.)(?=.)[^/]*?\\.mdx)$"},{"titlePrefix":"","directory":"./packages/storybook/src","files":"**/*.stories.@(js|jsx|mjs|ts|tsx)","importPathMatcher":"^\\.[\\\\/](?:packages\\/storybook\\/src(?:\\/(?!\\.)(?:(?:(?!(?:^|\\/)\\.).)*?)\\/|\\/|$)(?!\\.)(?=.)[^/]*?\\.stories\\.(js|jsx|mjs|ts|tsx))$"}];
-      window.DOCS_OPTIONS = {"defaultName":"Docs","autodocs":"tag"};
-      window.TAGS_OPTIONS = {"dev-only":{"excludeFromDocsStories":true},"docs-only":{"excludeFromSidebar":true},"test-only":{"excludeFromSidebar":true,"excludeFromDocsStories":true}};
+      window.FEATURES = {"actions":true,"argTypeTargetsV7":true,"babelRemoveBugfixes":false,"backgrounds":true,"changeDetection":true,"componentsManifest":false,"controls":true,"disallowImplicitActionsInRenderV8":true,"highlight":true,"interactions":true,"legacyDecoratorFileOrder":false,"measure":true,"outline":true,"menuOnboardingChecklist":true,"sidebarOnboardingChecklist":true,"viewport":true};
+      window.STORIES = [{"titlePrefix":"","directory":"./src","files":"**/*.mdx","importPathMatcher":"^\\.[\\\\/](?:src(?:\\/(?!\\.)(?:(?:(?!(?:^|\\/)\\.).)*?)\\/|\\/|$)(?!\\.)(?=.)[^/]*?\\.mdx)$"},{"titlePrefix":"","directory":"./src","files":"**/!(*.visual).stories.@(js|jsx|mjs|ts|tsx)","importPathMatcher":"^\\.[\\\\/](?:src(?:\\/(?!\\.)(?:(?:(?!(?:^|\\/)\\.).)*?)\\/|\\/|$)(?:(?!(?:[^/]*?\\.visual))[^/]*?)\\.stories\\.(js|jsx|mjs|ts|tsx))$"}];
+      window.DOCS_OPTIONS = {"defaultName":"Docs"};
+      window.TAGS_OPTIONS = {};
 
       
 
@@ -56,8 +28,7 @@
     <base target="_parent" />
 
 <style>
-  /* While we aren't showing the main block yet, but still preparing, we want everything the user
-     has rendered, which may or may not be in #storybook-root, to be display none */
+  /* While we aren't showing the main block yet, but still preparing, we want everything the user has rendered, which may or may not be in #storybook-root, to be display none */
   .sb-show-preparing-story:not(.sb-show-main) > :not(.sb-preparing-story) {
     display: none;
   }
@@ -166,7 +137,13 @@
     margin: auto;
     padding: 30px;
     border-radius: 10px;
-    background: rgba(0, 0, 0, 0.03);
+    background: rgb(247, 247, 247);
+    color: rgb(46, 52, 56);
+  }
+
+  .sb-nopreview_main * {
+    background: rgb(247, 247, 247);
+    color: rgb(46, 52, 56);
   }
 
   .sb-nopreview_heading {
@@ -180,49 +157,6 @@
     width: 100vw;
     min-height: 100vh;
     box-sizing: border-box;
-
-    & ol {
-      padding-left: 18px;
-      margin: 0;
-    }
-
-    & h1 {
-      font-family: Nunito Sans;
-      font-size: 22px;
-      font-weight: 400;
-      line-height: 30px;
-      font-weight: normal;
-      margin: 0;
-
-      &::before {
-        content: '';
-        display: inline-block;
-        width: 12px;
-        height: 12px;
-        background: #ff4400;
-        border-radius: 50%;
-        margin-right: 8px;
-      }
-    }
-
-    & p,
-    & ol {
-      font-family: Nunito Sans;
-      font-size: 14px;
-      font-weight: 400;
-      line-height: 19px;
-      margin: 0;
-    }
-
-    & li + li {
-      margin: 0;
-      padding: 0;
-      padding-top: 12px;
-    }
-
-    & a {
-      color: currentColor;
-    }
   }
 
   .sb-errordisplay_main {
@@ -236,12 +170,68 @@
     width: 100%;
     border-radius: 6px;
     background: white;
+    color: black;
     border: 1px solid #ff0000;
     box-shadow: 0 0 64px rgba(0, 0, 0, 0.1);
     gap: 24px;
   }
 
-  .sb-errordisplay_code {
+  .sb-errordisplay_main ol {
+    padding-left: 18px;
+    margin: 0;
+  }
+
+  /* Redefine colors to ensure readability regardless of user-provided * selectors. */
+  .sb-errordisplay_main * {
+    background: white;
+    color: black;
+  }
+
+  /* Exclude error code block from the universal reset to preserve ANSI colors and dark theme */
+  .sb-errordisplay_main .sb-errordisplay_code,
+  .sb-errordisplay_main .sb-errordisplay_code * {
+    background: #242424;
+    color: #c6c6c6;
+  }
+
+  .sb-errordisplay_main h1 {
+    font-family: inherit;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 30px;
+    margin: 0;
+  }
+
+  .sb-errordisplay_main h1::before {
+    content: '';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    background: #ff4400;
+    border-radius: 50%;
+    margin-right: 8px;
+  }
+
+  .sb-errordisplay_main p,
+  .sb-errordisplay_main ol {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 19px;
+    margin: 0;
+  }
+
+  .sb-errordisplay_main li + li {
+    margin: 0;
+    padding: 0;
+    padding-top: 12px;
+  }
+
+  .sb-errordisplay_main a {
+    color: currentColor;
+  }
+
+  .sb-errordisplay_main .sb-errordisplay_code {
     padding: 10px;
     flex: 1;
     background: #242424;
@@ -253,15 +243,20 @@
     line-height: 19px;
     border-radius: 4px;
 
-    font-family: 'Operator Mono', 'Fira Code Retina', 'Fira Code', 'FiraCode-Retina', 'Andale Mono',
+    font-family:
+      'Operator Mono', 'Fira Code Retina', 'Fira Code', 'FiraCode-Retina', 'Andale Mono',
       'Lucida Console', Consolas, Monaco, monospace;
     margin: 0;
     overflow: auto;
   }
 
-  .sb-errordisplay pre {
+  .sb-errordisplay_main .sb-errordisplay_code code {
+    background-color: inherit;
+    color: inherit;
+  }
+
+  .sb-errordisplay_main .sb-errordisplay_code {
     white-space: pre-wrap;
-    white-space: revert;
   }
 
   @-webkit-keyframes sb-rotate360 {
@@ -488,11 +483,31 @@
     margin-bottom: 4px;
     padding: 2px 5px;
   }
+
+  .sb-sr-only,
+  .sb-hidden-until-focus:not(:focus) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: none;
+  }
+
+  .sb-hidden-until-focus {
+    opacity: 0;
+    transition: opacity 150ms ease-out;
+  }
+
+  .sb-hidden-until-focus:focus {
+    opacity: 1;
+  }
 </style>
 
 <script>
   /* globals window */
-  /* eslint-disable no-underscore-dangle */
   try {
     if (window.top !== window) {
       window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = window.top.__REACT_DEVTOOLS_GLOBAL_HOOK__;
@@ -513,8 +528,76 @@
   href="https://cdn-app.sberdevices.ru/shared-static/0.0.0/styles/SBSansDisplay.0.2.0.css"
 />
 
-    <script type="module" crossorigin src="/dais-ui/pr-preview/pr-244/assets/iframe-2pqvrEDw.js"></script>
-    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/preload-helper-B-g-VIbD.js">
+    <script type="module" crossorigin src="/dais-ui/pr-preview/pr-244/assets/iframe-DgSek56g.js"></script>
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/rolldown-runtime-DUjHZjTj.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/preload-helper-DUa2B2Hc.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/react-Gwvb4P4p.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/chunk-DRQKCCAG-B_m6IKL-.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/theming-zzvTqaUV.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/react-is-D4qLQ1E3.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/styled-components-CKLGds2-.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/@tanstack/react-virtual-B2Prw85c.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/vendor-B45Q1Yhn.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/chunk-W22LQPXL-DUAoVd7E.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/chunk-242VQQM5-B56XIhvi.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/components-DwQ6pR7a.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/chunk-QQBDHPVZ-C5emYvn9.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/blocks-DOizNLf3.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/chunk-UAWMPV5J-Cm1_ciWO.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/tableData-DMob1pHF.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/@sddsjs/sdds_finai-C-suIYZJ.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/@salutejs/sdds-finai-PdMQDohg.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/@salutejs/plasma-icons-BMyQK8AE.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/icons-kGvE2K6A.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/border-C4YDvKZV.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/color-C4YDvKZV.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/spacing-C4YDvKZV.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/constants-CxkdQyal.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/sharedUtilsDebug-3zcnAZOg.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/utils-DiUdOuA2.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/shadow-C4YDvKZV.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/typography-C4YDvKZV.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/Box-D8FgFlAa.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/Container-10WVHxwA.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/ModalDF-DTXOtlGJ.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/gradient-C4YDvKZV.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/ModalDFConfirmation-TScvY_oR.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/Typography-7tXoEddh.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/Collapse-BGeW9AxQ.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/sharedUiAnimatedCounter-Dx-YM-qA.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/MassActions-C3UU1nOe.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/sharedUtilsInputs-D31Fqm2h.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/Combobox-C7a-Yvsq.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/TableCanvasSharedConstants-BRv4RxNE.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/TableTabs-D_ibdJ4I.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/TableStateColors-oECybMir.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/TextField-mwebWjeL.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/NumberFormat-26qn9CJA.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/unidentified@3x-CW5Ty--T.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/EmptyState-EBV0HkwH.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/IconButton-DvXmVvVt.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/Tooltip-oNZ5r0XI.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/Switch-Duv7l84q.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/FiltersActions-B5VPVRt8.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/ListOfFilters-DDJntaWd.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/react-data-grid-Da5Zub5B.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/sharedUiSearch-B1QA8o-1.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/Autocomplete-Y_C93QMO.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/lodash.isequal-D84wxlL-.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/Table-Do8aBnW8.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/swr-DW5YhSV8.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/Select-CMiRSkCP.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/ErrorPage-B-osZ0wG.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/TableContract-D7UlIr8g.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/@salutejs/plasma-typo-DVn7ixkZ.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/mixins-D-QVSNaN.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/themes-C4YDvKZV.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/styles-B6VufGsN.js">
+    <link rel="modulepreload" crossorigin href="/dais-ui/pr-preview/pr-244/assets/iframe-WPawshwI.js">
+    <link rel="stylesheet" crossorigin href="/dais-ui/pr-preview/pr-244/assets/vendor-pvb8t6Sa.css">
+    <link rel="stylesheet" crossorigin href="/dais-ui/pr-preview/pr-244/assets/@sddsjs/sdds_finai-B3FXSbkX.css">
+    <link rel="stylesheet" crossorigin href="/dais-ui/pr-preview/pr-244/assets/@salutejs/sdds-finai-B-8T_pDT.css">
+    <link rel="stylesheet" crossorigin href="/dais-ui/pr-preview/pr-244/assets/react-data-grid-BwCxz_YQ.css">
   </head>
 
   <body>
@@ -613,7 +696,7 @@
         <strong>Missing Context/Providers</strong>: You can use decorators to supply specific
         contexts or providers, which are sometimes necessary for components to render correctly. For
         detailed instructions on using decorators, please visit the
-        <a href="https://storybook.js.org/docs/react/writing-stories/decorators"
+        <a href="https://storybook.js.org/docs/writing-stories/decorators"
           >Decorators documentation</a
         >.
       </li>
@@ -640,5 +723,31 @@
 
     <div id="storybook-root"></div>
     <div id="storybook-docs"></div>
+    <script>
+      function __onViteAppLoadingError(event) {
+        const hostname = globalThis.location.hostname;
+        if (hostname !== 'localhost' && globalThis.CONFIG_TYPE === 'DEVELOPMENT') {
+          const message = `Failed to load the Storybook preview file 'vite-app.js':
+
+      It looks like you're visiting the Storybook development server on another hostname than localhost: '${hostname}', but you haven't configured the necessary security features to support this.
+      Please re-run your Storybook development server with the '--host ${hostname}' flag, or manually configure your Vite allowedHosts configuration with viteFinal.
+
+      See:`;
+          const docs = [
+            'https://storybook.js.org/docs/api/cli-options#dev',
+            'https://storybook.js.org/docs/api/main-config/main-config-vite-final',
+            'https://vite.dev/config/server-options.html#server-allowedhosts',
+          ];
+          console.error(`${message}\n${docs.map((doc) => `- ${doc}`).join('\n')}`);
+
+          document.getElementById('storybook-root').innerHTML =
+            `<p style="color: red; max-width: 70ch">${message.replaceAll(
+              '\n',
+              '<br/>'
+            )}<ul>${docs.map((doc) => `<li><a href='${doc}' target='_blank'>${doc}</a></li>`).join('')}</ul></p>`;
+          return;
+        }
+      }
+    </script>
   </body>
 </html>
