@@ -1,0 +1,31 @@
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4p.js";import{a as n,f as r,m as i,r as a,v as o}from"./blocks-BPoAYc0w.js";import{Tn as s,wn as c}from"./vendor-DQwuOUa2.js";import{n as l,r as u,t as d}from"./PeriodPlanCard.stories-TxbK3YFp.js";function f(e){let t={a:`a`,code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,ul:`ul`,...s(),...e.components};return(0,m.jsxs)(m.Fragment,{children:[(0,m.jsx)(r,{of:d,name:`Docs`}),`
+`,(0,m.jsx)(t.h1,{id:`periodplancard`,children:`PeriodPlanCard`}),`
+`,(0,m.jsx)(t.p,{children:`Карточка сравнивает фактические значения с одинаковым планом на каждый период. Столбчатый график показывает динамику, сводка показывает факт, отклонение и исполнение плана за выбранный период.`}),`
+`,(0,m.jsx)(t.h2,{id:`когда-использовать`,children:`Когда использовать`}),`
+`,(0,m.jsxs)(t.p,{children:[`Сравнивайте продажи по месяцам, число обращений по дням или другие показатели с единым планом на период. Для индивидуального плана на каждый месяц или сравнения с темпом годового плана используйте `,(0,m.jsx)(t.a,{href:`?path=/docs/%D0%B3%D1%80%D0%B0%D1%84%D0%B8%D0%BA%D0%B8-areaplancard--docs`,children:`AreaPlanCard`}),`.`]}),`
+`,(0,m.jsx)(t.h2,{id:`ключевые-особенности`,children:`Ключевые особенности`}),`
+`,(0,m.jsxs)(t.ul,{children:[`
+`,(0,m.jsxs)(t.li,{children:[(0,m.jsx)(t.code,{children:`s`}),` показывает до шести последовательных периодов. Выбор периода сдвигает видимый диапазон, если нужно.`]}),`
+`,(0,m.jsxs)(t.li,{children:[(0,m.jsx)(t.code,{children:`m`}),` располагает график и сводку рядом, `,(0,m.jsx)(t.code,{children:`l`}),` добавляет таблицу за выбранный период. Оба размера показывают все переданные периоды.`]}),`
+`,(0,m.jsxs)(t.li,{children:[`Если выбрать другой период, кнопка «к текущему периоду» возвращает сводку к `,(0,m.jsx)(t.code,{children:`data.currentPeriodId`}),`.`]}),`
+`]}),`
+`,(0,m.jsx)(t.h2,{id:`данные`,children:`Данные`}),`
+`,(0,m.jsxs)(t.p,{children:[`В `,(0,m.jsx)(t.code,{children:`data`}),` передайте `,(0,m.jsx)(t.code,{children:`title`}),`, `,(0,m.jsx)(t.code,{children:`unit`}),`, общий `,(0,m.jsx)(t.code,{children:`targetPerPeriod`}),` и `,(0,m.jsx)(t.code,{children:`periods`}),` в порядке отображения. Задайте каждому периоду уникальный `,(0,m.jsx)(t.code,{children:`id`}),`, короткий `,(0,m.jsx)(t.code,{children:`label`}),` для оси и при необходимости `,(0,m.jsx)(t.code,{children:`fullLabel`}),` для сводки и подсказки. Укажите `,(0,m.jsx)(t.code,{children:`currentPeriodId`}),` из того же набора.`]}),`
+`,(0,m.jsxs)(t.p,{children:[(0,m.jsx)(t.code,{children:`actual: null`}),` означает отсутствие факта. В сводке за такой период отображается план. За будущие периоды без факта на графике отображаются плановые столбцы. Фактический ноль отображается как значение. При нулевом плане карточка показывает абсолютное отклонение без процента исполнения.`]}),`
+`,(0,m.jsxs)(t.p,{children:[`Для `,(0,m.jsx)(t.code,{children:`unit="%"`}),` абсолютное отклонение отображается в процентных пунктах. Факт 50% при плане 40% даёт отклонение +10 п.п. и исполнение 125%.`]}),`
+`,(0,m.jsx)(t.h2,{id:`настройка-и-взаимодействие`,children:`Настройка и взаимодействие`}),`
+`,(0,m.jsxs)(t.ul,{children:[`
+`,(0,m.jsxs)(t.li,{children:[`Карточка запоминает выбор сама. Для синхронизации с другими виджетами передайте `,(0,m.jsx)(t.code,{children:`selectedPeriodId`}),` и обновляйте его в `,(0,m.jsx)(t.code,{children:`onSelectedPeriodChange`}),`.`]}),`
+`,(0,m.jsxs)(t.li,{children:[`При наведении или переходе к периоду с клавиатуры по умолчанию подсказка плавно появляется через 300 мс. Проп `,(0,m.jsx)(t.code,{children:`tooltip`}),` позволяет изменить задержку (`,(0,m.jsx)(t.code,{children:`showDelay`}),`) и анимацию (`,(0,m.jsx)(t.code,{children:`animated`}),`). Передайте `,(0,m.jsx)(t.code,{children:`tooltip={false}`}),`, чтобы отключить подсказку. Период можно выбрать и щелчком или стрелками.`]}),`
+`,(0,m.jsxs)(t.li,{children:[`Если выбранный столбец управляется через `,(0,m.jsx)(t.code,{children:`selectedPeriodId`}),`, при смене диапазона обновите его вместе с данными.`]}),`
+`,(0,m.jsxs)(t.li,{children:[`Укажите `,(0,m.jsx)(t.code,{children:`better="up"`}),` для показателей, где рост считается улучшением, или `,(0,m.jsx)(t.code,{children:`better="down"`}),`, если улучшение означает снижение. Если `,(0,m.jsx)(t.code,{children:`better`}),` пропущен, оценка отклонения остаётся нейтральной.`]}),`
+`,(0,m.jsxs)(t.li,{children:[`Точность `,(0,m.jsx)(t.code,{children:`valueDigits`}),` применяется также в таблице и подсказках. Процент исполнения округляется до целого.`]}),`
+`,(0,m.jsxs)(t.li,{children:[(0,m.jsx)(t.code,{children:`appearance.labels`}),` выводит значения над столбцами. Ширину столбцов задаёт дизайн-система: 64% места периода, но не шире 32 px.`]}),`
+`,(0,m.jsxs)(t.li,{children:[`Кнопка действия и свечение фона показывают оценку текущего периода, если задан `,(0,m.jsx)(t.code,{children:`better`}),`: зелёные, когда цель достигнута, красные, когда хуже. Без оценки карточка берёт цвет семейства показателя из `,(0,m.jsx)(t.code,{children:`accent`}),`, по умолчанию `,(0,m.jsx)(t.code,{children:`blue`}),`. Свечение появляется, если передано `,(0,m.jsx)(t.code,{children:`action`}),`.`]}),`
+`]}),`
+`,(0,m.jsxs)(t.p,{children:[`Типы компонента собраны в разделе `,(0,m.jsx)(t.a,{href:`?path=/docs/%D0%B3%D1%80%D0%B0%D1%84%D0%B8%D0%BA%D0%B8-periodplancard-api--docs`,children:`API`}),`.`]}),`
+`,(0,m.jsxs)(t.p,{children:[`Общие настройки описаны в разделе `,(0,m.jsx)(t.a,{href:`?path=/docs/%D0%B3%D1%80%D0%B0%D1%84%D0%B8%D0%BA%D0%B8-%D0%BA%D0%B0%D0%BA-%D0%B2%D1%8B%D0%B1%D1%80%D0%B0%D1%82%D1%8C-%D0%B3%D1%80%D0%B0%D1%84%D0%B8%D0%BA--docs`,children:`«Как выбрать график»`}),`.`]}),`
+`,(0,m.jsx)(t.h2,{id:`песочница`,children:`Песочница`}),`
+`,(0,m.jsx)(a,{of:l}),`
+`,(0,m.jsx)(n,{of:l}),`
+`,(0,m.jsx)(i,{includePrimary:!1})]})}function p(e={}){let{wrapper:t}={...s(),...e.components};return t?(0,m.jsx)(t,{...e,children:(0,m.jsx)(f,{...e})}):f(e)}var m;function h(){return(h=e((()=>{m=t(),c(),o(),u()})))()}h();export{p as default};
