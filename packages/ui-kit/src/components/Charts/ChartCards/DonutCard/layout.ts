@@ -28,3 +28,20 @@ export function resolveDonutLayout({
     ...(caps ? geometry.caps : listGeometry),
   };
 }
+
+/**
+ * Кольцо во всю высоту графика. Когда заголовок занимает две строки, кольцо
+ * уменьшается вместе с областью графика, толщина дуг остаётся прежней.
+ */
+export function fitDonutLayout(
+  layout: ReturnType<typeof resolveDonutLayout>,
+  bodyHeight: number,
+) {
+  if (layout.smallList || bodyHeight >= layout.chartSize) return layout;
+  const scale = bodyHeight / layout.chartSize;
+  return {
+    ...layout,
+    chartSize: Math.floor(bodyHeight),
+    radius: Math.floor(layout.radius * scale),
+  };
+}

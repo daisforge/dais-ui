@@ -9,6 +9,14 @@ function expectAccent(token: string) {
   const accent = style().getPropertyValue('--area-accent');
   expect(accent.replace(/\s/g, '')).toBe(token.replace(/\s/g, ''));
 }
+/** Оценка статуса в M и L, атрибут data-tone у строки статуса. */
+const statusTone = (text: string) =>
+  screen
+    .getByText(text, { selector: '.av-card-status' })
+    .getAttribute('data-tone');
+/** Крупное число вместе с единицей. */
+const valueText = () =>
+  screen.getByRole('article').querySelector('.av-card-value')?.textContent;
 
 it('в pace оценивает траты ниже темпа как благоприятные и сохраняет знак отклонения', () => {
   const props = {
@@ -30,38 +38,22 @@ it('в pace оценивает траты ниже темпа как благо�
   const { rerender } = render(<AreaPlanCard {...props} accent="orchid" />);
 
   expectAccent(dataOrchid);
-  expect(
-    screen
-      .getByTitle('ниже планового темпа')
-      .firstElementChild?.getAttribute('data-tone'),
-  ).toBeNull();
+  expect(statusTone('ниже планового темпа')).toBeNull();
   rerender(<AreaPlanCard {...props} better="down" accent="orchid" />);
   expectAccent(dataGreen);
-  expect(
-    screen
-      .getByTitle('ниже планового темпа')
-      .firstElementChild?.getAttribute('data-tone'),
-  ).toBe('positive');
-  expect(screen.getByTitle('\u22120,125 млн ₽')).toBeDefined();
-  expect(screen.getByTitle('накоплено 19,875 из 120,000')).toBeDefined();
+  expect(statusTone('ниже планового темпа')).toBe('positive');
+  expect(valueText()).toBe('\u22120,125\u00a0млн\u00a0₽');
+  expect(screen.getByText('накоплено 19,875 из 120,000')).toBeDefined();
 
   fireEvent.keyDown(screen.getByRole('slider'), { key: 'Home' });
   expectAccent(dataGreen);
-  expect(
-    screen
-      .getByTitle('выше планового темпа')
-      .firstElementChild?.getAttribute('data-tone'),
-  ).toBe('negative');
-  expect(screen.getByTitle('+0,250 млн ₽')).toBeDefined();
+  expect(statusTone('выше планового темпа')).toBe('negative');
+  expect(valueText()).toBe('+0,250\u00a0млн\u00a0₽');
 
   rerender(<AreaPlanCard {...props} better="down" wholeDeviation />);
-  expect(screen.getByTitle('0 млн ₽')).toBeDefined();
-  expect(
-    screen
-      .getByTitle('идём по плану')
-      .firstElementChild?.getAttribute('data-tone'),
-  ).toBe('accent');
-  expect(screen.getByTitle('накоплено 10,250 из 120,000')).toBeDefined();
+  expect(valueText()).toBe('0\u00a0млн\u00a0₽');
+  expect(statusTone('идём по плану')).toBe('accent');
+  expect(screen.getByText('накоплено 10,250 из 120,000')).toBeDefined();
 });
 
 it('в gap меняет цвет отклонения для лимита и оставляет процент исполнения целым', () => {
@@ -79,15 +71,11 @@ it('в gap меняет цвет отклонения для лимита и о�
   } as const;
   const { rerender } = render(<AreaPlanCard {...props} />);
 
-  expect(
-    screen.getByTitle('99% плана').firstElementChild?.getAttribute('data-tone'),
-  ).toBeNull();
+  expect(statusTone('99% плана')).toBeNull();
   rerender(<AreaPlanCard {...props} better="down" />);
-  expect(
-    screen.getByTitle('99% плана').firstElementChild?.getAttribute('data-tone'),
-  ).toBe('positive');
-  expect(screen.getByTitle('39,50%')).toBeDefined();
-  expect(screen.getByTitle('\u22120,50 п.п. к плану')).toBeDefined();
+  expect(statusTone('99% плана')).toBe('positive');
+  expect(valueText()).toBe('39,50%');
+  expect(screen.getByText('\u22120,50 п.п. к плану')).toBeDefined();
 
   for (const better of ['up', 'down'] as const) {
     rerender(
@@ -97,11 +85,7 @@ it('в gap меняет цвет отклонения для лимита и о�
         data={{ ...props.data, periods: [{ month: 1, actual: 40, plan: 40 }] }}
       />,
     );
-    expect(
-      screen
-        .getByTitle('100% плана')
-        .firstElementChild?.getAttribute('data-tone'),
-    ).toBe('positive');
+    expect(statusTone('100% плана')).toBe('positive');
     expectAccent(dataGreen);
   }
 });
@@ -127,9 +111,9 @@ it.each(['s', 'm', 'l'] as const)(
       />,
     );
 
-    expect(screen.getByTitle('+10 п.п.').title).toBe('+10\u00a0п.п.');
-    expect(screen.getByTitle('накоплено 50% из 80%').title).toBe(
-      'накоплено 50% из\u00a080%',
+    expect(valueText()).toBe('+10\u00a0п.п.');
+    expect(screen.getByText('накоплено 50% из 80%').textContent).toBe(
+      'накоплено 50%\u00a0из\u00a080%',
     );
   },
 );
@@ -151,12 +135,14 @@ it.each([40, 0])(
       />,
     );
 
-    expect(screen.getByTitle('50%')).toBeDefined();
-    expect(screen.getByTitle(`+${50 - plan} п.п. к плану`).title).toBe(
-      `+${50 - plan}\u00a0п.п. к\u00a0плану`,
-    );
-    if (plan) expect(screen.getByTitle('125% плана')).toBeDefined();
-    else expect(screen.queryByTitle(/% плана/u)).toBeNull();
+    expect(valueText()).toBe('50%');
+    for (const difference of screen.getAllByText(`+${50 - plan} п.п. к плану`))
+      expect(difference.textContent).toBe(
+        `+${50 - plan}\u00a0п.п. к\u00a0плану`,
+      );
+    if (plan)
+      expect(screen.getAllByText('125% плана').length).toBeGreaterThan(0);
+    else expect(screen.queryAllByText(/% плана/u)).toHaveLength(0);
   },
 );
 
@@ -278,6 +264,30 @@ it.each(['pace', 'gap'] as const)(
     }
   },
 );
+
+it('в размере S показывает shortTitle, а полный заголовок остаётся в подписи карточки', () => {
+  const data = {
+    title: 'Расходы на обучение',
+    shortTitle: 'Расходы',
+    unit: 'шт.',
+    year: 2026,
+    currentMonth: 1,
+    periods: [{ month: 1, actual: 10, plan: 12 }],
+  };
+  const { rerender } = render(
+    <AreaPlanCard variant="gap" size="s" data={data} />,
+  );
+
+  expect(screen.getByRole('heading', { level: 4 }).textContent).toBe('Расходы');
+  expect(
+    screen.getByRole('article', { name: 'Расходы на обучение' }),
+  ).toBeDefined();
+
+  rerender(<AreaPlanCard variant="gap" size="m" data={data} />);
+  expect(screen.getByRole('heading', { level: 4 }).textContent).toBe(
+    'Расходы на\u00a0обучение',
+  );
+});
 
 it('при смене набора данных сохраняет селект и сбрасывает выбранный месяц', () => {
   const data = {

@@ -3,6 +3,7 @@ import {
   formatShare,
   mutedPartColor,
   partLabel,
+  partTooltip,
   visibleParts,
 } from '@ui-kit/components/Charts/model/composition/parts';
 import { isChartCardPending } from '@ui-kit/components/Charts/model/isChartCardPending';
@@ -10,13 +11,14 @@ import {
   CardSkeletonBlock,
   ChartCardState,
 } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
+import { TruncatedText } from '@ui-kit/components/Charts/shared/ChartText/TruncatedText';
 import {
   CompositionCardFrame,
   partInteractions,
+  useCompositionBodyHeight,
   useCompositionBodyWidth,
 } from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardFrame';
 import {
-  chartBodyHeight,
   CompositionArrow,
   Empty,
 } from '@ui-kit/components/Charts/shared/CompositionCard/styled';
@@ -118,6 +120,7 @@ function ReadyTreemapCard({
   );
   const selection = useCompositionSelection(parts, initialSelection);
   const plotWidth = widePlotWidth(useCompositionBodyWidth());
+  const plotHeight = useCompositionBodyHeight();
   const { active, pinnedKey } = selection;
   const total = parts.reduce((sum, part) => sum + part.value, 0);
   const { unit, previousTotal, comparisonLabel } = data;
@@ -149,14 +152,19 @@ function ReadyTreemapCard({
       >
         <TileButton
           type="button"
-          title={part.members?.join(', ') ?? part.name}
           aria-label={partLabel(part, digits, unit, valueDigits)}
           aria-pressed={pinnedKey === part.key}
           $color={dimmed ? mutedPartColor(part.color) : part.color}
           $muted={dimmed || part.members !== undefined}
-          {...partInteractions(selection, part.key)}
+          {...partInteractions(selection, part.key, { hover: true })}
         >
-          {tileWidth >= 48 && tileHeight >= 42 && <span>{part.name}</span>}
+          {tileWidth >= 48 && tileHeight >= 42 && (
+            <TruncatedText
+              text={part.name}
+              tooltip={partTooltip(part)}
+              alwaysTooltip={Boolean(part.members)}
+            />
+          )}
           {tileWidth >= 38 && tileHeight >= 22 && (
             <b>{formatShare(part.share, digits)}</b>
           )}
@@ -177,10 +185,10 @@ function ReadyTreemapCard({
   return (
     <>
       <Columns>
-        <Plot $width={plotWidth}>
+        <Plot $width={plotWidth} $height={plotHeight}>
           <Treemap
             width={plotWidth}
-            height={chartBodyHeight}
+            height={plotHeight}
             data={tree}
             dataKey="fraction"
             aspectRatio={1.2}

@@ -66,8 +66,8 @@ describe('ShareBarsCard', () => {
       const empty = { ...data, period: 'Декабрь 2026', items: [] };
       const { rerender } = render(<ShareBarsCard size={size} data={empty} />);
 
-      const period = screen.getByTitle('Декабрь 2026');
-      expect(period.textContent).toBe('Декабрь 2026');
+      const period = screen.getByText('Декабрь 2026');
+      expect(period.closest('[title]')).toBeNull();
       expect(screen.getByRole('status').textContent).toBe('Нет данных');
       expect(screen.queryByText('0')).toBeNull();
       expect(period.querySelector('svg')).toBeNull();
@@ -86,7 +86,7 @@ describe('ShareBarsCard', () => {
     },
   );
 
-  it('после наведения возвращает закреплённую категорию, повторный клик восстанавливает итог', () => {
+  it('не меняет выбор при наведении на пункт легенды, повторный клик восстанавливает итог', () => {
     render(<ShareBarsCard data={data} initialSelection="first" />);
 
     const payroll = screen.getByRole('button', { name: /Оплата труда, 60%/ });
@@ -94,7 +94,8 @@ describe('ShareBarsCard', () => {
     expect(payroll.getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByText('60')).toBeDefined();
     fireEvent.mouseEnter(rent);
-    expect(screen.getByText('30')).toBeDefined();
+    expect(screen.getByText('60')).toBeDefined();
+    expect(screen.queryByText('30')).toBeNull();
     fireEvent.mouseLeave(rent);
     expect(screen.getByText('60')).toBeDefined();
     fireEvent.click(payroll);
@@ -107,6 +108,9 @@ describe('ShareBarsCard', () => {
     render(<ShareBarsCard data={data} size="m" shareDigits={1} />);
 
     const rent = screen.getByRole('button', { name: /Аренда, 30,0%/ });
+    fireEvent.mouseEnter(rent);
+    expect(rent.getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByText('100')).toBeDefined();
     fireEvent.click(rent);
     expect(rent.getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByText('100')).toBeDefined();
@@ -118,12 +122,12 @@ describe('ShareBarsCard', () => {
       <ShareBarsCard {...props} periodLabel="За декабрь" />,
     );
 
-    expect(screen.getByTitle('За декабрь').textContent).toBe('За декабрь');
-    expect(screen.queryByTitle('2026')).toBeNull();
+    expect(screen.getByText('За декабрь')).toBeDefined();
+    expect(screen.queryByText('2026')).toBeNull();
     expect(screen.getByText('Всего')).toBeDefined();
 
     rerender(<ShareBarsCard {...props} periodLabel="" />);
-    expect(screen.queryByTitle('2026')).toBeNull();
+    expect(screen.queryByText('2026')).toBeNull();
     expect(screen.getByText('Всего')).toBeDefined();
   });
 });

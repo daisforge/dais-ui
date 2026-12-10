@@ -1,8 +1,11 @@
 import { Button } from '@ui-kit/components/Button';
+import { chartTitleCss } from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
 import { ChartCardFrame } from '@ui-kit/components/Charts/shared/styles/ChartCardFrame';
 import { BodyS, TextXS } from '@ui-kit/components/Typography';
 import { s } from '@ui-kit/constants';
 import {
+  bodyM,
+  bodyMBold,
   dataBlue,
   surfaceTransparentSecondary,
   textNegative,
@@ -65,14 +68,10 @@ export const Header = styled.header`
   gap: ${s.x4};
 `;
 
-export const HeaderTitle = styled.div`
-  flex: 1 1 0;
-  min-width: 0;
-  overflow-wrap: break-word;
-
-  [role='heading'] {
-    width: 100%;
-  }
+export const Title = styled.h4`
+  ${css(bodyMBold)}
+  ${chartTitleCss}
+  letter-spacing: normal;
 `;
 
 export const HeaderControl = styled.div`
@@ -80,18 +79,6 @@ export const HeaderControl = styled.div`
   min-width: 0;
   max-width: min(160px, 100%);
   margin-left: auto;
-`;
-
-export const PeriodBadge = styled(TextXS)`
-  display: inline-block;
-  box-sizing: border-box;
-  max-width: 100%;
-  padding: ${s.x2} calc(${s.x4} + ${s.x1});
-  border-radius: 999px;
-  background-color: ${surfaceTransparentSecondary};
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 `;
 
 export const PlanLegend = styled.div`
@@ -215,6 +202,16 @@ export const Unit = styled(BodyS)`
 
 export const Caption = styled(TextXS)<{ $tone?: Tone }>`
   color: ${({ $tone = 'neutral' }) => toneColor[$tone]};
+`;
+
+// Пустой набор периодов: одна подпись вместо планового числа и пустого графика.
+export const Empty = styled.div`
+  ${css(bodyM)}
+  display: grid;
+  flex: 1 1 auto;
+  place-items: center;
+  color: ${textSecondary};
+  letter-spacing: normal;
 `;
 
 export const CardFooter = styled.footer`

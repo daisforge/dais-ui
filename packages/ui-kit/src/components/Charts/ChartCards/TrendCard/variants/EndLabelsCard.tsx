@@ -1,3 +1,4 @@
+import { TruncatedText } from '@ui-kit/components/Charts/shared/ChartText/TruncatedText';
 import { finite } from '@ui-kit/components/Charts/utils/finiteValue';
 import {
   differenceUnit,
@@ -195,7 +196,7 @@ export function EndLabelsCard({
       side={
         <>
           {hasReadings && (
-            <SummaryLabel title={readoutLabel}>{readoutLabel}</SummaryLabel>
+            <TruncatedText as={SummaryLabel} text={readoutLabel} />
           )}
           <Big value={num} unit={unit} size={40} />
           {status && <Caption>{status}</Caption>}

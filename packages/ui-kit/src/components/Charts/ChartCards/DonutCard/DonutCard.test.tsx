@@ -86,8 +86,8 @@ describe('DonutCard', () => {
       />,
     );
 
-    const period = screen.getByTitle('Декабрь 2026');
-    expect(period.textContent).toBe('Декабрь 2026');
+    const period = screen.getByText('Декабрь 2026');
+    expect(period.closest('[title]')).toBeNull();
     expect(period.querySelector('svg')).toBeNull();
     expect(screen.queryByRole('combobox')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
@@ -99,7 +99,7 @@ describe('DonutCard', () => {
       <DonutCard data={data} periodLabel="За декабрь" />,
     );
 
-    expect(screen.getByTitle('За декабрь').textContent).toBe('За декабрь');
+    expect(screen.getByText('За декабрь')).toBeDefined();
 
     rerender(
       <DonutCard
@@ -115,8 +115,8 @@ describe('DonutCard', () => {
     );
 
     expect(screen.getByRole('combobox')).toBeDefined();
-    expect(screen.queryByTitle('За декабрь')).toBeNull();
-    expect(screen.queryByTitle('2026')).toBeNull();
+    expect(screen.queryByText('За декабрь')).toBeNull();
+    expect(screen.queryByText('2026')).toBeNull();
   });
 
   it('подписывает категории для клавиатуры и объединяет малые доли', () => {
@@ -164,5 +164,16 @@ describe('DonutCard', () => {
     fireEvent.click(screen.getByRole('button', { name: /Аренда, 80%/ }));
     expect(screen.queryByText('100')).toBeNull();
     expect(screen.getAllByText('80')).toHaveLength(2);
+  });
+
+  it('не меняет итог в кольце при наведении на пункт легенды', () => {
+    render(<DonutCard data={data} layout="list" size="m" />);
+
+    const rent = screen.getByRole('button', { name: /Аренда, 80%/ });
+    fireEvent.mouseEnter(rent);
+    expect(screen.getByText('100')).toBeDefined();
+    expect(rent.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.mouseLeave(rent);
+    expect(screen.getByText('100')).toBeDefined();
   });
 });

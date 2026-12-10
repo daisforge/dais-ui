@@ -1,3 +1,4 @@
+import { chartTitleCss } from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
 import { ChartCardFrame } from '@ui-kit/components/Charts/shared/styles/ChartCardFrame';
 import { chartPointerFocus } from '@ui-kit/components/Charts/shared/styles/chartPointerFocus';
 import { s } from '@ui-kit/constants';
@@ -8,7 +9,6 @@ import {
   bodyS,
   bodySBold,
   onDarkTextPrimary,
-  surfaceTransparentSecondary,
   textPrimary,
   textSecondary,
   textXS,
@@ -57,16 +57,12 @@ export const Header = styled.header<{ $compact?: boolean }>`
 
 export const Title = styled.h4<{ $compact?: boolean }>`
   ${({ $compact }) => css($compact ? bodySBold : bodyMBold)}
-  display: -webkit-box;
-  min-width: 0;
-  margin: 0;
+  ${chartTitleCss}
   margin-inline-end: auto;
   letter-spacing: normal;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 `;
+
+export const CompactTitle = styled(Title).attrs({ $compact: true })``;
 
 export const Caption = styled.p`
   ${css(textXS)}
@@ -172,32 +168,6 @@ export const Open = styled.button<{
     !$compact && $glow > 0
       ? `0 ${4 * $glow}px ${20 * $glow}px ${colorMix($color, 75 * $glow)}`
       : 'none'};
-`;
-
-export const Period = styled.span`
-  ${button}
-  ${css(textXS)}
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  gap: ${s.x2};
-  max-width: 45%;
-  padding: ${s.x2} calc(${s.x4} + ${s.x1});
-  border-radius: 999px;
-  color: ${textPrimary};
-  background: ${surfaceTransparentSecondary};
-  letter-spacing: normal;
-
-  span {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  svg {
-    flex: none;
-  }
 `;
 
 export const ArrowIcon = styled.svg<{ $up: boolean }>`

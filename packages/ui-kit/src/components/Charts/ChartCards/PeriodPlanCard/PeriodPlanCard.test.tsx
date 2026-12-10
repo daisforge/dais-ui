@@ -361,6 +361,49 @@ describe('PeriodPlanCard', () => {
     expect(screen.getByRole('columnheader', { name: 'Февраль' })).toBeDefined();
   });
 
+  it('в размере S показывает shortTitle, а полный заголовок остаётся в подписи карточки', () => {
+    const titled = {
+      ...data,
+      title: 'Выручка по направлениям',
+      shortTitle: 'Выручка',
+    };
+    const { rerender } = render(<PeriodPlanCard data={titled} size="s" />);
+
+    expect(screen.getByRole('heading', { level: 4 }).textContent).toBe(
+      'Выручка',
+    );
+    expect(
+      screen.getByRole('article', { name: 'Выручка по направлениям' }),
+    ).toBeDefined();
+    expect(
+      screen.getByRole('heading', { level: 4 }).closest('[title]'),
+    ).toBeNull();
+
+    rerender(<PeriodPlanCard data={titled} size="m" />);
+    expect(screen.getByRole('heading', { level: 4 }).textContent).toBe(
+      'Выручка по\u00a0направлениям',
+    );
+  });
+
+  it.each(['s', 'm', 'l'] as const)(
+    'без периодов в размере %s показывает «Нет данных» вместо планового числа',
+    (size) => {
+      const onClick = vi.fn();
+      render(
+        <PeriodPlanCard
+          data={{ ...data, periods: [] }}
+          size={size}
+          action={{ label: 'Открыть отчёт', onClick }}
+        />,
+      );
+
+      expect(screen.getByRole('status').textContent).toBe('Нет данных');
+      expect(screen.queryByText('100')).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Открыть отчёт' }));
+      expect(onClick).toHaveBeenCalledOnce();
+    },
+  );
+
   it('показывает periodLabel вместо подписи из данных', () => {
     const { rerender } = render(
       <PeriodPlanCard data={data} size="s" periodLabel="Отчётный год" />,

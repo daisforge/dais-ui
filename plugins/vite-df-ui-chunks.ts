@@ -222,6 +222,11 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
     ],
   },
   {
+    // Заголовок, бейдж периода и подсказка ДС у обрезанного текста всех карточек.
+    chunkName: 'chartCardText',
+    modulePaths: ['packages/ui-kit/src/components/Charts/shared/ChartText/'],
+  },
+  {
     chunkName: 'compositionChart',
     modulePaths: [
       'packages/ui-kit/src/components/Charts/model/composition/',

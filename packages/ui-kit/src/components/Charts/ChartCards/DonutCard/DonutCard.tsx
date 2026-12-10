@@ -3,12 +3,15 @@ import {
   formatShare,
   mutedPartColor,
   partLabel,
+  partTooltip,
 } from '@ui-kit/components/Charts/model/composition/parts';
 import { isChartCardPending } from '@ui-kit/components/Charts/model/isChartCardPending';
 import { ChartCardState } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
+import { TruncatedText } from '@ui-kit/components/Charts/shared/ChartText/TruncatedText';
 import {
   CompositionCardFrame,
   partInteractions,
+  useCompositionBodyHeight,
   useCompositionBodyWidth,
 } from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardFrame';
 import {
@@ -28,7 +31,7 @@ import {
 import type { PieLabelRenderProps } from 'recharts';
 
 import { cls } from './classNames';
-import { resolveDonutLayout } from './layout';
+import { fitDonutLayout, resolveDonutLayout } from './layout';
 import {
   Bubble,
   Caption,
@@ -88,6 +91,7 @@ export const DonutCard: NamedExoticComponent<
       className={[cls.root, className].filter(Boolean).join(' ')}
       size={size}
       title={size === 's' ? data?.shortTitle ?? data?.title : data?.title}
+      fullTitle={data?.title}
       period={periodLabel ?? data?.period}
       headerSelect={headerSelect}
       accent={accent}
@@ -125,7 +129,7 @@ function ReadyDonutCard({
   chartLayout: ReturnType<typeof resolveDonutLayout>;
 }) {
   const { compact, caps, smallList, chartSize, radius, thickness } =
-    chartLayout;
+    fitDonutLayout(chartLayout, useCompositionBodyHeight());
   const selection = useCompositionSelection(parts, undefined, 90);
   const { active, pinnedKey } = selection;
   const total = parts.reduce((sum, part) => sum + part.value, 0);
@@ -247,9 +251,14 @@ function ReadyDonutCard({
     parts.map((part) => {
       const chosen = active?.key === part.key;
       const name = (
-        <Name $active={chosen} $compact={compact}>
-          {part.name}
-        </Name>
+        <TruncatedText
+          as={Name}
+          $active={chosen}
+          $compact={compact}
+          text={part.name}
+          tooltip={partTooltip(part)}
+          alwaysTooltip={Boolean(part.members)}
+        />
       );
       const share = (
         <Share $width={compactShareWidth}>
@@ -260,7 +269,6 @@ function ReadyDonutCard({
         <LegendItem
           key={part.key}
           type="button"
-          title={part.members?.join(', ') ?? part.name}
           aria-label={partLabel(part, digits, data.unit, valueDigits)}
           aria-pressed={pinnedKey === part.key}
           $active={chosen}

@@ -2650,6 +2650,7 @@ type ApprovalCenterTabs = {
 // @public (undocumented)
 interface AreaData {
     currentMonth: number;
+    shortTitle?: string;
     // (undocumented)
     title: string;
     // (undocumented)
@@ -11683,6 +11684,7 @@ export interface PeriodPlanCardTooltipOptions {
 export interface PeriodPlanData {
     currentPeriodId: string;
     periods: readonly PeriodPlanPeriod[];
+    shortTitle?: string;
     targetPerPeriod: number;
     title: string;
     unit: string;

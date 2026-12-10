@@ -8,10 +8,14 @@ import {
 } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
 import { ChartPeriodSelect } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/ChartPeriodSelect';
 import {
+  ChartCardTitle,
+  ChartPeriodBadge,
+} from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
+import { TruncatedText } from '@ui-kit/components/Charts/shared/ChartText/TruncatedText';
+import {
   differenceUnit,
   withUnit as withUnitText,
 } from '@ui-kit/components/Charts/utils/numberFormat';
-import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
 import { s } from '@ui-kit/constants';
 import { IconArrowRight } from '@ui-kit/icons';
 import { dataBlue, dataGreen, dataRed, textPrimary } from '@ui-kit/tokens';
@@ -28,7 +32,7 @@ import {
   getGapReadout,
   getPaceReadout,
 } from './model/readout';
-import { Card } from './styled';
+import { Card, Title } from './styled';
 import {
   type AreaPlanCardInputProps,
   type AreaPlanCardOptions,
@@ -157,36 +161,29 @@ function AreaCard<Period extends AreaPeriod>({
         <div className="av-card-plot av-card-empty">{empty}</div>
       )}
       <div className="av-card-readout">
-        <span
+        <TruncatedText
           className="av-card-period"
-          title={`${selected.fullLabel} ${year}`}
-        >
-          {selected.fullLabel} {year}
-        </span>
-        <div
-          className="av-card-value"
-          title={value === null ? undefined : withUnitText(value, unit)}
-        >
-          <span>{value ?? '—'}</span>
-          {value !== null && unit && <small>{withUnitText('', unit)}</small>}
+          text={`${selected.fullLabel} ${year}`}
+        />
+        <div className="av-card-value">
+          <TruncatedText
+            text={value ?? '—'}
+            tooltip={value === null ? '—' : withUnitText(value, unit)}
+          />
+          {value !== null && unit && (
+            <TruncatedText as="small" text={withUnitText('', unit)} />
+          )}
         </div>
-        <span className="av-card-status" title={status}>
-          <span data-tone={tone}>{status}</span>
-        </span>
-        <span
-          className="av-card-status av-card-compact-status"
-          title={[selected.fullLabel, status, detail]
-            .filter(Boolean)
-            .join(', ')}
-        >
+        <TruncatedText
+          className="av-card-status"
+          data-tone={tone}
+          text={status}
+        />
+        <span className="av-card-status av-card-compact-status">
           <span>{selected.fullLabel}</span>{' '}
           <span data-tone={tone}>{compactStatus}</span>
         </span>
-        {detail && (
-          <span className="av-card-detail" title={detail}>
-            {detail}
-          </span>
-        )}
+        {detail && <TruncatedText className="av-card-detail" text={detail} />}
       </div>
       {action && (
         <Button
@@ -358,18 +355,11 @@ export const AreaPlanCard = forwardRef<HTMLElement, AreaPlanCardInputProps>(
       >
         <header className="av-card-head">
           {title !== undefined && (
-            <div className="av-title">
-              <TypographyWithAutoTooltip
-                variant="BodyM"
-                bold
-                lines={1}
-                role="heading"
-                aria-level={4}
-                tooltipText={title}
-              >
-                {title}
-              </TypographyWithAutoTooltip>
-            </div>
+            <ChartCardTitle
+              as={Title}
+              text={size === 's' ? data?.shortTitle ?? title : title}
+              fullText={title}
+            />
           )}
           {title === undefined && props.loadState === 'loading' && (
             <CardSkeletonBlock
@@ -382,11 +372,7 @@ export const AreaPlanCard = forwardRef<HTMLElement, AreaPlanCardInputProps>(
           {headerSelect ? (
             <ChartPeriodSelect {...headerSelect} />
           ) : (
-            period && (
-              <span className="av-card-year" title={period}>
-                {period}
-              </span>
-            )
+            period && <ChartPeriodBadge period={period} />
           )}
         </header>
         {body}

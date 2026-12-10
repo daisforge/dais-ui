@@ -9,9 +9,9 @@ import { br, s } from '@ui-kit/constants';
 import { onLightTextPrimary, textPrimary } from '@ui-kit/tokens';
 import styled, { css } from 'styled-components';
 
-export const Plot = styled.div<{ $width?: number }>`
+export const Plot = styled.div<{ $width?: number; $height?: number }>`
   flex: 0 0 ${({ $width = wideCompositionPlotWidth }) => $width}px;
-  height: ${chartBodyHeight}px;
+  height: ${({ $height = chartBodyHeight }) => $height}px;
 `;
 
 export const TileButton = styled.button<{ $color: string; $muted: boolean }>`

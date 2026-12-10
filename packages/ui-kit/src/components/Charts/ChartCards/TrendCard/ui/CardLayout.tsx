@@ -2,6 +2,10 @@ import type { ChartCardAction } from '@ui-kit/components/Charts/shared/ChartCard
 import { CardSkeletonBlock } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
 import { ChartPeriodSelect } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/ChartPeriodSelect';
 import type { ChartPeriodSelectProps } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/types';
+import {
+  ChartCardTitle,
+  ChartPeriodBadge,
+} from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
 import { s } from '@ui-kit/constants';
 import { type ReactNode, useState } from 'react';
 
@@ -16,7 +20,6 @@ import {
   Header,
   LargeFooter,
   LargePlot,
-  PeriodBadge,
   SideArea,
   SideBySide,
   SidePlot,
@@ -100,7 +103,9 @@ export function CardHeading({
 
   return (
     <Header>
-      {title !== undefined && <Title title={fullTitle}>{title}</Title>}
+      {title !== undefined && (
+        <ChartCardTitle as={Title} text={title} fullText={fullTitle} />
+      )}
       {title === undefined && loading && (
         <CardSkeletonBlock
           data-chart-placeholder="header-title"
@@ -113,11 +118,7 @@ export function CardHeading({
         <ChartPeriodSelect {...headerSelect} />
       ) : (
         period !== undefined &&
-        period !== '' && (
-          <PeriodBadge title={String(period)}>
-            <span>{period}</span>
-          </PeriodBadge>
-        )
+        period !== '' && <ChartPeriodBadge period={String(period)} />
       )}
     </Header>
   );

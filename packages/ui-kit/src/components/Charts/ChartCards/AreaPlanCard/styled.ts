@@ -2,18 +2,25 @@ import {
   type ChartCardAccent,
   chartCardAccents,
 } from '@ui-kit/components/Charts/constants/chartCardAccents';
+import { chartTitleCss } from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
 import { ChartCardFrame } from '@ui-kit/components/Charts/shared/styles/ChartCardFrame';
 import { chartPointerFocus } from '@ui-kit/components/Charts/shared/styles/chartPointerFocus';
 import {
+  bodyMBold,
   bodyS,
-  surfaceTransparentSecondary,
   textAccent,
   textNegative,
   textPositive,
   textPrimary,
   textSecondary,
 } from '@ui-kit/tokens';
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
+
+export const Title = styled.h4`
+  ${css(bodyMBold)}
+  ${chartTitleCss}
+  letter-spacing: normal;
+`;
 
 export const Card = styled(ChartCardFrame).attrs({
   $cardAccent: 'var(--area-accent)',
@@ -55,35 +62,6 @@ export const Card = styled(ChartCardFrame).attrs({
     align-items: flex-start;
     justify-content: space-between;
     gap: 8px;
-  }
-
-  & .av-title {
-    margin: 0;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 16px;
-    line-height: 20px;
-    font-weight: 600;
-  }
-
-  & .av-title [role='heading'] {
-    letter-spacing: normal;
-  }
-
-  & .av-card-year {
-    box-sizing: border-box;
-    flex: none;
-    max-width: 46%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: ${surfaceTransparentSecondary};
-    white-space: nowrap;
-    font-size: 12px;
-    line-height: 16px;
   }
 
   & .av-card-body {
@@ -150,17 +128,29 @@ export const Card = styled(ChartCardFrame).attrs({
     line-height: 16px;
   }
 
-  & .av-card-status [data-tone] {
+  & :is(.av-card-status[data-tone], .av-card-status [data-tone]) {
     font-weight: 600;
   }
 
-  & .av-card-status [data-tone='positive'] {
+  &
+    :is(
+      .av-card-status[data-tone='positive'],
+      .av-card-status [data-tone='positive']
+    ) {
     color: ${textPositive};
   }
-  & .av-card-status [data-tone='negative'] {
+  &
+    :is(
+      .av-card-status[data-tone='negative'],
+      .av-card-status [data-tone='negative']
+    ) {
     color: ${textNegative};
   }
-  & .av-card-status [data-tone='accent'] {
+  &
+    :is(
+      .av-card-status[data-tone='accent'],
+      .av-card-status [data-tone='accent']
+    ) {
     color: ${textAccent};
   }
 

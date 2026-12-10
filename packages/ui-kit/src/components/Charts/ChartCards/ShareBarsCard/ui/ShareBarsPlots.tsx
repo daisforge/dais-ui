@@ -3,14 +3,20 @@ import {
   formatShare,
   mutedPartColor,
   partLabel,
+  partTooltip,
 } from '@ui-kit/components/Charts/model/composition/parts';
+import { useChartTextTooltip } from '@ui-kit/components/Charts/shared/ChartText/useChartTextTooltip';
 import {
   partInteractions,
   useCompositionBodyWidth,
 } from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardFrame';
 import { widePlotWidth } from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
 import type { CompositionSelection } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionSelection';
-import { formatNumber } from '@ui-kit/components/Charts/utils/numberFormat';
+import {
+  formatNumber,
+  withNonBreakingSpaces,
+  withUnit,
+} from '@ui-kit/components/Charts/utils/numberFormat';
 import { useMemo } from 'react';
 import { Bar, BarChart, type BarShapeProps, XAxis, YAxis } from 'recharts';
 
@@ -161,7 +167,6 @@ export function ShareList({
 }) {
   const plotWidth = widePlotWidth(useCompositionBodyWidth());
   const percentageWidth = digits ? 44 : 36;
-  const percentUnit = unit?.trim() === '%' ? '%' : '';
   const maximum = Math.max(1, ...parts.map(({ share }) => share));
   const shape = ({ x, y, width, height, index }: BarShapeProps) => {
     const part = parts[index];
@@ -205,25 +210,70 @@ export function ShareList({
       </BarChart>
       <RowButtons>
         {parts.map((part) => (
-          <RowButton
+          <ShareRow
             key={part.key}
-            type="button"
-            title={part.members?.join(', ') ?? part.name}
-            $active={selection.active?.key === part.key}
-            $shareWidth={percentageWidth}
-            aria-label={partLabel(part, digits, unit, valueDigits)}
-            aria-pressed={selection.pinnedKey === part.key}
-            {...partInteractions(selection, part.key)}
-          >
-            <Name>{part.name}</Name>
-            <b>{formatShare(part.share, digits)}</b>
-            <span>
-              {formatNumber(part.value, valueDigits)}
-              {percentUnit}
-            </span>
-          </RowButton>
+            part={part}
+            selection={selection}
+            shareWidth={percentageWidth}
+            unit={unit}
+            digits={digits}
+            valueDigits={valueDigits}
+          />
         ))}
       </RowButtons>
     </ListPlot>
+  );
+}
+
+/**
+ * Строка полос M. Наведение только показывает подсказку со значением и ничего
+ * не подсвечивает: название, число и полоса уже видны в строке. Щелчок
+ * и выбор с клавиатуры закрепляют часть, как в легенде.
+ */
+function ShareRow({
+  part,
+  selection,
+  shareWidth,
+  unit,
+  digits,
+  valueDigits,
+}: {
+  part: CompositionPart;
+  selection: CompositionSelection;
+  shareWidth: number;
+  unit?: string;
+  digits: 0 | 1;
+  valueDigits?: number;
+}) {
+  const percentUnit = unit?.trim() === '%' ? '%' : '';
+  const share = formatShare(part.share, digits);
+  const popup = useChartTextTooltip<HTMLButtonElement>(
+    [
+      partTooltip(part),
+      share,
+      withUnit(formatNumber(part.value, valueDigits), unit ?? ''),
+    ].join(' · '),
+    { always: true },
+  );
+  return (
+    <RowButton
+      ref={popup.ref}
+      type="button"
+      $active={selection.active?.key === part.key}
+      $shareWidth={shareWidth}
+      aria-label={partLabel(part, digits, unit, valueDigits)}
+      aria-pressed={selection.pinnedKey === part.key}
+      onMouseEnter={popup.onMouseEnter}
+      onMouseLeave={popup.onMouseLeave}
+      {...partInteractions(selection, part.key)}
+    >
+      <Name>{withNonBreakingSpaces(part.name)}</Name>
+      <b>{share}</b>
+      <span>
+        {formatNumber(part.value, valueDigits)}
+        {percentUnit}
+      </span>
+      {popup.tooltip}
+    </RowButton>
   );
 }

@@ -29,7 +29,7 @@ export const PairCard = styled(Card)`
     flex: 1;
     min-height: 0;
     grid-template-columns: minmax(0, 1fr) 32px;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, auto) minmax(0, 1fr) auto;
     grid-template-areas: 'chart chart' '. .' 'readout open';
     column-gap: 8px;
     margin-top: 8px;
@@ -38,6 +38,7 @@ export const PairCard = styled(Card)`
   .trend-pair-plot {
     grid-area: chart;
     min-width: 0;
+    min-height: 0;
   }
 
   .trend-pair-readout {
@@ -54,6 +55,12 @@ export const PairCard = styled(Card)`
     gap: 14px;
   }
 
+  /* В S колонки по содержимому: значение с десятыми помещается целиком,
+     второй ряд начинается после первого, а не с середины. */
+  &[data-slot='s'] .trend-pair-series-list {
+    grid-template-columns: repeat(2, minmax(0, max-content));
+  }
+
   .trend-pair-series-name {
     display: flex;
     gap: 6px;
@@ -66,6 +73,7 @@ export const PairCard = styled(Card)`
   .trend-pair-value > span,
   .trend-pair-value > small,
   .trend-pair-detail {
+    position: relative;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -145,7 +153,7 @@ export const PairCard = styled(Card)`
 
   &[data-slot='l'] .trend-pair-body {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto;
+    grid-template-rows: minmax(0, auto) auto;
     grid-template-areas: 'chart' 'readout';
     align-content: space-between;
     row-gap: 12px;

@@ -15,10 +15,10 @@ describe('KpiCard', () => {
       };
       const { rerender } = render(<KpiCard {...props} />);
       expect(screen.queryByRole('combobox')).toBeNull();
-      expect(screen.getByTitle('За месяц').tagName).toBe('SPAN');
+      expect(screen.getByText('За месяц').tagName).toBe('SPAN');
 
       rerender(<KpiCard {...props} periodLabel="За квартал" />);
-      expect(screen.getByTitle('За квартал').tagName).toBe('SPAN');
+      expect(screen.getByText('За квартал').tagName).toBe('SPAN');
       expect(screen.queryByText('За месяц')).toBeNull();
 
       rerender(<KpiCard {...props} periodLabel="" />);
@@ -59,7 +59,7 @@ describe('KpiCard', () => {
     );
 
     expect(screen.getByRole('heading', { name: 'Показатель' })).toBeDefined();
-    expect(screen.getByTitle(periodLabel).textContent).toBe(periodLabel);
+    expect(screen.getByText(periodLabel).closest('[title]')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Открыть показатель' }));
     expect(onClick).toHaveBeenCalledOnce();
   });

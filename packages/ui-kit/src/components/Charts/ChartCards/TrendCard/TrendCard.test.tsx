@@ -335,7 +335,7 @@ describe('TrendCard', () => {
       );
 
       expect(screen.getByRole('combobox')).toBeDefined();
-      expect(screen.queryByTitle('Отчётный год')).toBeNull();
+      expect(screen.queryByText('Отчётный год')).toBeNull();
       const button = screen.getByRole('button', { name: label });
       expect(getAccent()).toBe(dataOrchid.replace(/\s/g, ''));
       expect(getComputedStyle(button).boxShadow).toContain('--trend-accent');
@@ -397,15 +397,14 @@ describe('TrendCard', () => {
   it('по умолчанию показывает год как статичную подпись', () => {
     const { rerender } = render(<TrendCard variant="scale" data={calendar} />);
 
-    const period = screen.getByTitle('2026');
-    expect(period.textContent).toBe('2026');
+    const period = screen.getByText('2026');
+    expect(period.closest('[title]')).toBeNull();
     expect(period.querySelector('svg')).toBeNull();
     expect(screen.queryByRole('combobox')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
 
     rerender(<TrendCard variant="scale" data={calendar} periodLabel="" />);
-    expect(screen.queryByTitle('')).toBeNull();
-    expect(screen.queryByTitle('2026')).toBeNull();
+    expect(screen.queryByText('2026')).toBeNull();
   });
 
   it('показывает последнее значение и переключает сводку между периодами с клавиатуры', () => {
@@ -419,7 +418,7 @@ describe('TrendCard', () => {
 
     expect(screen.getByText('33')).toBeDefined();
     expect(screen.getByText('6')).toBeDefined();
-    expect(screen.getByTitle(/Нулевая база/u)).toBeDefined();
+    expect(screen.getByText(/Нулевая база/u)).toBeDefined();
   });
 
   it('различает пропуск внешнего прогноза и нулевой план', () => {
@@ -454,15 +453,17 @@ describe('TrendCard', () => {
         />,
       );
 
-      expect(screen.getByTitle(/\+50%/u)).toBeDefined();
-      expect(screen.getByTitle(/\+50 п\.п\./u).title).toContain(
-        '+50\u00a0п.п.',
+      const [first, second] = Array.from(
+        document.querySelectorAll('.trend-pair-series'),
+        (item) => item.textContent,
       );
-      expect(
-        screen.getByTitle(
-          size === 'l' ? /\+10 п\.п\. · Нулевая база/u : /\+10 п\.п\. с/u,
-        ),
-      ).toBeDefined();
+      expect(first).toMatch(/\+50%/u);
+      expect(first).toContain('+50\u00a0п.п.');
+      expect(second).toMatch(
+        size === 'l'
+          ? /\+10\sп\.п\. · Нулевая база/u
+          : /\+10\sп\.п\.Нулевая база/u,
+      );
     },
   );
 
@@ -568,11 +569,11 @@ describe('TrendCard', () => {
       },
     } satisfies TrendCardProps;
     const { rerender } = render(<TrendCard {...props} />);
-    expect(screen.getByTitle(/\+21,3% · \+2,1 шт\./u)).toBeDefined();
+    expect(screen.getByText(/\+21,3% · \+2,1\sшт\./u)).toBeDefined();
 
     rerender(<TrendCard {...props} valueDigits={3} />);
-    expect(screen.getByTitle('12,125 шт.')).toBeDefined();
-    expect(screen.getByTitle(/\+21,3% · \+2,125 шт\./u)).toBeDefined();
+    expect(screen.getByText('12,125')).toBeDefined();
+    expect(screen.getByText(/\+21,3% · \+2,125\sшт\./u)).toBeDefined();
   });
 
   it('в ends задаёт точность суммы и разницы в процентных пунктах', () => {

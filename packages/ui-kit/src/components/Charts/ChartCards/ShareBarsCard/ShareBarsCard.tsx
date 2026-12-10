@@ -3,10 +3,12 @@ import {
   formatShare,
   mutedPartColor,
   partLabel,
+  partTooltip,
   visibleParts,
 } from '@ui-kit/components/Charts/model/composition/parts';
 import { isChartCardPending } from '@ui-kit/components/Charts/model/isChartCardPending';
 import { ChartCardState } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
+import { TruncatedText } from '@ui-kit/components/Charts/shared/ChartText/TruncatedText';
 import {
   CompositionCardFrame,
   partInteractions,
@@ -70,6 +72,7 @@ export const ShareBarsCard: NamedExoticComponent<
       className={[cls.root, className].filter(Boolean).join(' ')}
       size={size}
       title={size === 's' ? data?.shortTitle ?? data?.title : data?.title}
+      fullTitle={data?.title}
       period={periodLabel ?? data?.period}
       headerSelect={headerSelect}
       accent={accent}
@@ -160,7 +163,7 @@ function ReadyShareBarsCard({
           {active && (
             <Note>
               <ActiveNote>
-                <span>{active.name}</span>
+                <span>{withNonBreakingSpaces(active.name)}</span>
                 <b>{formatShare(active.share, digits)}</b>
               </ActiveNote>
             </Note>
@@ -174,7 +177,6 @@ function ReadyShareBarsCard({
                 <Dot
                   key={part.key}
                   type="button"
-                  title={part.members?.join(', ') ?? part.name}
                   aria-label={partLabel(part, digits, unit, valueDigits)}
                   aria-pressed={pinnedKey === part.key}
                   $active={chosen}
@@ -187,7 +189,12 @@ function ReadyShareBarsCard({
                         : part.color
                     }
                   />
-                  <Name>{part.name}</Name>
+                  <TruncatedText
+                    as={Name}
+                    text={part.name}
+                    tooltip={partTooltip(part)}
+                    alwaysTooltip={Boolean(part.members)}
+                  />
                   <b>{formatShare(part.share, digits)}</b>
                 </Dot>
               );

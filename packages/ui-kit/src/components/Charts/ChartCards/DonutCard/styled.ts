@@ -18,7 +18,7 @@ import styled, { css } from 'styled-components';
 
 export const ChartBody = styled.div`
   position: relative;
-  height: 186px;
+  height: 100%;
   font-variant-numeric: tabular-nums;
 `;
 

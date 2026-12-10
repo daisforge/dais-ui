@@ -1,8 +1,10 @@
+import { useChartTextTooltip } from '@ui-kit/components/Charts/shared/ChartText/useChartTextTooltip';
+import { withNonBreakingSpaces } from '@ui-kit/components/Charts/utils/numberFormat';
 import {
   textAccent as accentText,
   textTertiary as tertiaryText,
 } from '@ui-kit/tokens';
-import type { KeyboardEvent, ReactNode } from 'react';
+import type { ComponentProps, KeyboardEvent, ReactNode } from 'react';
 import { useChartWidth, usePlotArea, useYAxisScale } from 'recharts';
 
 import { LabelName, LabelText, LabelValue, SeriesHit } from '../styled';
@@ -137,11 +139,13 @@ export function EndLabelsLayer({
   const labelKeys = new Set(placed.map((point) => point.key));
   const colorOf = (point: SeriesEnd) =>
     highlight == null || highlight === point.key ? point.color : tertiaryText;
-  const hit = (point: SeriesEnd, title: string) => ({
+  // Наведение подсвечивает ряд только на самой линии и её точке. Подпись у
+  // конца линии работает как пункт легенды: щелчок и клавиатура, без подсветки.
+  const hit = (point: SeriesEnd, title: string, hover: boolean) => ({
     role: 'button',
     'aria-label': title,
-    onMouseEnter: onEnter && (() => onEnter(point.key)),
-    onMouseLeave: onLeave,
+    onMouseEnter: hover && onEnter ? () => onEnter(point.key) : undefined,
+    onMouseLeave: hover ? onLeave : undefined,
     onFocus: onEnter && (() => onEnter(point.key)),
     onBlur: onLeave,
     onClick: onClick && (() => onClick(point.key)),
@@ -159,7 +163,7 @@ export function EndLabelsLayer({
         <SeriesHit
           key={point.key}
           className="series-end-point"
-          {...hit(point, point.title)}
+          {...hit(point, point.title, true)}
           aria-hidden={labelKeys.has(point.key) || undefined}
           tabIndex={onClick && !labelKeys.has(point.key) ? 0 : undefined}
         >
@@ -178,43 +182,87 @@ export function EndLabelsLayer({
             ? formatAxisTick(point.value)
             : point.formattedValue;
         return (
-          <SeriesHit
+          <EndLabel
             key={point.key}
-            className="series-end-label"
-            {...hit(point, point.title)}
+            hit={hit(point, point.title, false)}
             tabIndex={onClick ? 0 : undefined}
-          >
-            <title>{point.title}</title>
-            <rect
-              x={right + 6}
-              y={point.labelY - halfRow}
-              width={chartWidth - right - 6}
-              height={endLabelRowHeight}
-              fill="transparent"
-            />
-            <circle
-              cx={right + 13}
-              cy={point.labelY}
-              r={3}
-              fill={colorOf(point)}
-            />
-            <foreignObject
-              x={right + endLabelGutterStart}
-              y={point.labelY - halfRow}
-              width={textWidthAvailable}
-              height={endLabelRowHeight}
-              color={tertiaryText}
-              pointerEvents="none"
-            >
-              <LabelText>
-                <LabelValue $dim={dim}>{displayValue}</LabelValue>
-                <LabelName $dim={dim}>{point.name}</LabelName>
-              </LabelText>
-            </foreignObject>
-          </SeriesHit>
+            tooltip={point.title}
+            x={right}
+            y={point.labelY}
+            width={chartWidth - right}
+            textWidth={textWidthAvailable}
+            color={colorOf(point)}
+            dim={dim}
+            value={displayValue}
+            name={point.name}
+          />
         );
       })}
     </g>
+  );
+}
+
+/** Подпись у конца линии. Обрезанное название раскрывает подсказка ДС, а не системная. */
+function EndLabel({
+  hit,
+  tabIndex,
+  tooltip,
+  x,
+  y,
+  width,
+  textWidth: available,
+  color,
+  dim,
+  value,
+  name,
+}: {
+  hit: ComponentProps<typeof SeriesHit>;
+  tabIndex?: number;
+  tooltip: string;
+  x: number;
+  y: number;
+  width: number;
+  textWidth: number;
+  color: string;
+  dim: boolean;
+  value: string;
+  name: string;
+}) {
+  const popup = useChartTextTooltip<HTMLSpanElement>(tooltip);
+  const halfRow = endLabelRowHeight / 2;
+  return (
+    <SeriesHit
+      className="series-end-label"
+      {...hit}
+      tabIndex={tabIndex}
+      onMouseEnter={popup.onMouseEnter}
+      onMouseLeave={popup.onMouseLeave}
+    >
+      <rect
+        x={x + 6}
+        y={y - halfRow}
+        width={width - 6}
+        height={endLabelRowHeight}
+        fill="transparent"
+      />
+      <circle cx={x + 13} cy={y} r={3} fill={color} />
+      <foreignObject
+        x={x + endLabelGutterStart}
+        y={y - halfRow}
+        width={available}
+        height={endLabelRowHeight}
+        color={tertiaryText}
+        pointerEvents="none"
+      >
+        <LabelText>
+          <LabelValue $dim={dim}>{value}</LabelValue>
+          <LabelName ref={popup.ref} $dim={dim}>
+            {withNonBreakingSpaces(name)}
+          </LabelName>
+        </LabelText>
+      </foreignObject>
+      {popup.tooltip}
+    </SeriesHit>
   );
 }
 

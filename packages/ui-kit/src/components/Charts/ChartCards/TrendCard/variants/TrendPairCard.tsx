@@ -1,4 +1,6 @@
 import { templatePalette } from '@ui-kit/components/Charts/constants/templatePalette';
+import { TruncatedText } from '@ui-kit/components/Charts/shared/ChartText/TruncatedText';
+import { useChartTextTooltip } from '@ui-kit/components/Charts/shared/ChartText/useChartTextTooltip';
 import { finite } from '@ui-kit/components/Charts/utils/finiteValue';
 import { dataBlue } from '@ui-kit/tokens';
 import { useEffect, useMemo, useState } from 'react';
@@ -12,6 +14,31 @@ import { TrendLineChart } from '../ui/TrendLineChart';
 import { formatNumber, withUnitText } from '../utils/format';
 
 type TrendPairCardProps = Extract<TrendCardProps, { variant: 'pair' }>;
+
+/** Строка изменения под значением: цветная разница и контекст, обрезка с подсказкой ДС. */
+function PairDetail({
+  status,
+  context,
+  tone,
+}: {
+  status: string;
+  context: string;
+  tone?: string;
+}) {
+  const popup = useChartTextTooltip<HTMLDivElement>(status + context);
+  return (
+    <div
+      className="trend-pair-detail"
+      ref={popup.ref}
+      onMouseEnter={popup.onMouseEnter}
+      onMouseLeave={popup.onMouseLeave}
+    >
+      <span data-tone={tone}>{status}</span>
+      {context}
+      {popup.tooltip}
+    </div>
+  );
+}
 
 const seriesKeys = [
   { key: 'first', at: 0 },
@@ -106,16 +133,17 @@ export function TrendPairCard({
       <div className="trend-pair-readout">
         {selected && (
           <div className="trend-pair-readout-head">
-            <div className="trend-pair-period" title={selected.dateLabel}>
-              {selected.dateLabel}
-            </div>
+            <TruncatedText
+              as="div"
+              className="trend-pair-period"
+              text={selected.dateLabel}
+            />
             {size === 'l' && baseline?.dateLabel && (
-              <div
+              <TruncatedText
+                as="div"
                 className="trend-pair-baseline"
-                title={`Изменение с ${baseline.dateLabel}`}
-              >
-                Изменение с&nbsp;{baseline.dateLabel}
-              </div>
+                text={`Изменение с ${baseline.dateLabel}`}
+              />
             )}
           </div>
         )}
@@ -140,24 +168,27 @@ export function TrendPairCard({
             );
             return (
               <div className="trend-pair-series" key={key}>
-                <div className="trend-pair-series-name" title={label}>
+                <div className="trend-pair-series-name">
                   <SeriesDot aria-hidden="true" $color={color} />
-                  <span>{label}</span>
+                  <TruncatedText text={label} />
                 </div>
-                <div
-                  className="trend-pair-value"
-                  data-tone={primaryTone}
-                  title={title ?? withUnitText(primary, primaryUnit)}
-                >
-                  <span>{primary}</span>
+                <div className="trend-pair-value" data-tone={primaryTone}>
+                  <TruncatedText
+                    text={primary}
+                    tooltip={title ?? withUnitText(primary, primaryUnit)}
+                  />
                   {primaryUnit && (
-                    <small>{withUnitText('', primaryUnit)}</small>
+                    <TruncatedText
+                      as="small"
+                      text={withUnitText('', primaryUnit)}
+                    />
                   )}
                 </div>
-                <div className="trend-pair-detail" title={status + context}>
-                  <span data-tone={detailTone}>{status}</span>
-                  {size !== 's' && context}
-                </div>
+                <PairDetail
+                  status={status}
+                  context={size !== 's' ? context : ''}
+                  tone={detailTone}
+                />
               </div>
             );
           })}

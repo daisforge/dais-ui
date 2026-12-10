@@ -145,3 +145,8 @@ export function partLabel(
     unit ?? '',
   )}`;
 }
+
+/** Подсказка у названия части: у «Прочего» его состав, у остальных название целиком. */
+export function partTooltip(part: CompositionPart) {
+  return part.members ? `${part.name}: ${part.members.join(', ')}` : part.name;
+}

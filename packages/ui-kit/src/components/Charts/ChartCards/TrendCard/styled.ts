@@ -3,13 +3,13 @@ import {
   chartCardAccents,
 } from '@ui-kit/components/Charts/constants/chartCardAccents';
 import { ChartCardArrow } from '@ui-kit/components/Charts/shared/ChartCardArrow';
+import { chartTitleCss } from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
 import { ChartCardFrame } from '@ui-kit/components/Charts/shared/styles/ChartCardFrame';
 import { chartPointerFocus } from '@ui-kit/components/Charts/shared/styles/chartPointerFocus';
 import { s } from '@ui-kit/constants';
 import {
   dataBlue,
   onDarkTextPrimary,
-  surfaceTransparentSecondary,
   textNegative,
   textPositive,
   textPrimary,
@@ -74,28 +74,10 @@ export const Header = styled.header`
 `;
 
 export const Title = styled.h4`
-  ${ellipsis}
-  margin: 0;
+  ${chartTitleCss}
   font-size: 16px;
   line-height: 20px;
   font-weight: 600;
-`;
-
-export const PeriodBadge = styled.span`
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  max-width: 46%;
-  padding: ${s.x2} calc(${s.x4} + ${s.x1});
-  border-radius: 999px;
-  background: ${surfaceTransparentSecondary};
-  font-size: 12px;
-  line-height: 16px;
-  white-space: nowrap;
-
-  > span {
-    ${ellipsis}
-  }
 `;
 
 export const Corner = styled(ChartCardArrow)`
@@ -111,7 +93,10 @@ export const Corner = styled(ChartCardArrow)`
     color-mix(in oklab, var(--trend-accent) 45%, transparent);
 `;
 
+// Двухстрочный заголовок отнимает высоту у графика, а не выталкивает подвал.
 export const CompactPlot = styled.div`
+  flex: 0 1 auto;
+  min-height: 0;
   margin-top: ${s.x4};
 `;
 
@@ -132,7 +117,8 @@ export const CompactSummary = styled.div`
 `;
 
 export const LargePlot = styled.div`
-  flex: none;
+  flex: 0 1 auto;
+  min-height: 0;
   margin-top: ${s.x4};
 `;
 
@@ -231,6 +217,7 @@ export const PlotFrame = styled.div<{ $height: number; $clipId?: string }>`
   width: 100%;
   min-width: 0;
   height: ${({ $height }) => $height}px;
+  max-height: 100%;
 
   .trend-series-hit {
     cursor: pointer;
@@ -275,6 +262,7 @@ export const LabelValue = styled.span<{ $dim: boolean }>`
 
 export const LabelName = styled.span<{ $dim: boolean }>`
   ${ellipsis}
+  position: relative;
   flex: 1 1 0;
   color: ${({ $dim }) => ($dim ? 'inherit' : textSecondary)};
 `;

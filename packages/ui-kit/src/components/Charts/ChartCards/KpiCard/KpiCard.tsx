@@ -6,6 +6,10 @@ import {
   ChartCardState,
 } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
 import { ChartPeriodSelect } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/ChartPeriodSelect';
+import {
+  ChartCardTitle,
+  ChartPeriodBadge,
+} from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
 import { useStretchWidth } from '@ui-kit/components/Charts/shared/useStretchWidth';
 import {
   differenceUnit,
@@ -42,6 +46,7 @@ import {
   Caption,
   Card,
   CompactSummary,
+  CompactTitle,
   DifferenceArrow,
   DifferenceCaption,
   DifferenceRow,
@@ -53,7 +58,6 @@ import {
   NoData,
   Open,
   Percent,
-  Period,
   PlanPercent,
   Subtitle,
   SummaryText,
@@ -268,7 +272,9 @@ export const KpiCard: NamedExoticComponent<
 
   const header = (
     <Header $compact={compact}>
-      {title && <Title $compact={compact}>{title}</Title>}
+      {title && (
+        <ChartCardTitle as={compact ? CompactTitle : Title} text={title} />
+      )}
       {!title && props.loadState === 'loading' && (
         <CardSkeletonHeading compact={compact} />
       )}
@@ -276,11 +282,7 @@ export const KpiCard: NamedExoticComponent<
       {headerSelect ? (
         <ChartPeriodSelect {...headerSelect} />
       ) : (
-        headerPeriod && (
-          <Period title={headerPeriod}>
-            <span>{headerPeriod}</span>
-          </Period>
-        )
+        headerPeriod && <ChartPeriodBadge period={headerPeriod} />
       )}
     </Header>
   );

@@ -98,6 +98,7 @@ export const RowButton = styled.button<{
   ${textXS}
   letter-spacing: normal;
   line-height: 1.3;
+  position: relative;
   display: grid;
   width: 100%;
   height: ${rowHeight}px;
@@ -120,7 +121,8 @@ export const RowButton = styled.button<{
     text-align: right;
   }
 
-  > span:last-child {
+  /* last-of-type: подсказка ДС кладёт в строку свой слой последним потомком. */
+  > span:last-of-type {
     grid-column: 4;
     color: ${textSecondary};
     text-align: right;
