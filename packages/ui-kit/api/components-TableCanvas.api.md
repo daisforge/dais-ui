@@ -2064,6 +2064,13 @@ const controlButtonDefaultProps: {
     readonly view: "linkDefault";
 };
 
+// @public (undocumented)
+type ControlSample = {
+    pixels: PixelRef;
+    ms: number;
+    differenceFromFirst?: ReturnType<typeof pixelDifference>;
+};
+
 // @public
 type CopyMeta = {
     range: Rectangle;
@@ -3221,7 +3228,7 @@ class IconTrace {
     // (undocumented)
     close(): void;
     // (undocumented)
-    event(stage: string, id: number, fields?: Fields): void;
+    event(stage: string, id: number, fields?: Fields): number | undefined;
     // (undocumented)
     freeze(): void;
     // (undocumented)
@@ -3231,9 +3238,11 @@ class IconTrace {
     // (undocumented)
     open(): void;
     // (undocumented)
-    painted(ctx: CanvasRenderingContext2D, image: CanvasImageSource, dest: Box_2, cell: readonly number[], frame?: number, hover?: boolean): void;
+    painted(ctx: CanvasRenderingContext2D, image: CanvasImageSource, dest: Box_2, cell: readonly number[], frame?: number, hover?: boolean, command?: Fields): ((stage: 'after-command' | 'batch-end', details: Fields) => void) | undefined;
     // (undocumented)
-    raster(stage: 'first' | 'cache-hit', id: number, canvas: HTMLCanvasElement): void;
+    raster(stage: 'first' | 'cache-hit', id: number, canvas: HTMLCanvasElement, original?: HTMLImageElement, drawSize?: number): void;
+    // (undocumented)
+    readyReport(): Promise<Fields>;
     // (undocumented)
     report(): Fields;
     // (undocumented)
@@ -3593,6 +3602,14 @@ type PinningMenuItem = {
 };
 
 // @public (undocumented)
+function pixelDifference(first: string, reference: string, width: number): {
+    changed: number;
+    missingAlpha: number;
+    addedAlpha: number;
+    bounds: number[] | null;
+};
+
+// @public (undocumented)
 type PixelRef = number | string;
 
 // @public (undocumented)
@@ -3718,6 +3735,10 @@ type ResolvedCanvasInteractionConfig = Required<CanvasInteractionOptions>;
 
 // @public (undocumented)
 type Resource = {
+    controls?: {
+        sameImage: ControlSample;
+        freshDecode: ControlSample;
+    };
     id: number;
     key: string;
     generation: number;

@@ -1,3 +1,5 @@
+import { decodeControlSvg, pixelDifference } from './rasterControls';
+
 /** Опциональная запись диагностики иконок ячеек в память страницы. */
 export interface TableIconDebugConfig {
   /** Начать наблюдение с первого draw этой таблицы. */
@@ -9,7 +11,13 @@ export interface TableIconDebugConfig {
 type Fields = Record<string, unknown>;
 type PixelRef = number | string;
 type Box = readonly [number, number, number, number];
+type ControlSample = {
+  pixels: PixelRef;
+  ms: number;
+  differenceFromFirst?: ReturnType<typeof pixelDifference>;
+};
 type Resource = {
+  controls?: { sameImage: ControlSample; freshDecode: ControlSample };
   id: number;
   key: string;
   generation: number;
@@ -99,6 +107,7 @@ export class IconTrace {
       height: number;
     }
   >();
+  private pendingControls = new Map<number, Promise<void>>();
   private frozen = false;
   private sawSkeleton = false;
   id = '';
@@ -127,6 +136,7 @@ export class IconTrace {
       if (!this.milestones.has(key) && stage !== 'at-freeze')
         this.milestones.set(key, event);
     }
+    return seq;
   }
 
   resource(
@@ -185,6 +195,24 @@ export class IconTrace {
       if (blob) {
         resource.first = this.intern(blob.width, blob.height, blob.rgba);
         resource.creator = owner?.id;
+        if (owner && original.controls) {
+          const copy = (sample: ControlSample): ControlSample => {
+            const blob =
+              typeof sample.pixels === 'number' && owner.blobs[sample.pixels];
+            return blob
+              ? {
+                  ...sample,
+                  pixels: this.intern(blob.width, blob.height, blob.rgba),
+                }
+              : { ...sample };
+          };
+          resource.controls = {
+            sameImage: copy(original.controls.sameImage),
+            freshDecode: copy(original.controls.freshDecode),
+          };
+          const job = owner.pendingControls.get(id);
+          if (job) this.pendingControls.set(id, job);
+        }
       }
     }
   }
@@ -209,7 +237,11 @@ export class IconTrace {
     if (!ctx || w < 1 || h < 1 || w > MAX_SIDE || h > MAX_SIDE)
       return 'unavailable-size-or-context';
     try {
-      if ('isContextLost' in ctx && typeof ctx.isContextLost === 'function' && ctx.isContextLost()) {
+      if (
+        'isContextLost' in ctx &&
+        typeof ctx.isContextLost === 'function' &&
+        ctx.isContextLost()
+      ) {
         return 'context-lost';
       }
       const pixels = ctx.getImageData(x, y, w, h).data;
@@ -225,7 +257,120 @@ export class IconTrace {
     }
   }
 
-  raster(stage: 'first' | 'cache-hit', id: number, canvas: HTMLCanvasElement) {
+  private controlSample(
+    image: HTMLImageElement,
+    width: number,
+    height: number,
+    drawSize: number,
+    first: PixelRef,
+  ): ControlSample {
+    const ms = performance.now();
+    try {
+      const tile = document.createElement('canvas');
+      tile.width = width;
+      tile.height = height;
+      const ctx = tile.getContext('2d');
+      if (!ctx) return { pixels: 'no-2d-context', ms };
+      ctx.drawImage(image, 0, 0, drawSize, drawSize);
+      const pixels = this.pixels(ctx, [0, 0, width, height]);
+      const reference = typeof pixels === 'number' && this.blobs[pixels];
+      const initial = typeof first === 'number' && this.blobs[first];
+      const differenceFromFirst =
+        initial && reference
+          ? pixelDifference(initial.rgba, reference.rgba, width)
+          : undefined;
+      return { pixels, ms, differenceFromFirst };
+    } catch (error) {
+      return {
+        pixels: error instanceof Error ? error.name : 'control-draw-error',
+        ms,
+      };
+    }
+  }
+
+  private startControls(
+    resource: Resource,
+    original: HTMLImageElement,
+    width: number,
+    height: number,
+    drawSize: number,
+  ) {
+    const status = (pixels: string): ControlSample => ({
+      pixels,
+      ms: performance.now(),
+    });
+    if (
+      typeof resource.first !== 'number' ||
+      !resource.source.trimStart().startsWith('<svg')
+    ) {
+      resource.controls = {
+        sameImage: status('first-or-svg-unavailable'),
+        freshDecode: status('first-or-svg-unavailable'),
+      };
+      return;
+    }
+    const { id } = resource;
+    const url = original.src;
+    const sameImage = this.controlSample(
+      original,
+      width,
+      height,
+      drawSize,
+      resource.first,
+    );
+    resource.controls = { sameImage, freshDecode: status('pending') };
+    this.event('control-same-image', id, sameImage);
+    this.event('control-decode-start', id);
+    const complete = (image: HTMLImageElement | string) => {
+      // Копии вкладки могут делить объект спрайта. Индекс пикселей локален каждой таблице.
+      const observers = Array.from(new Set([this, ...active])).filter(
+        (t) => t.resources.get(id)?.controls,
+      );
+      const owner = observers[0];
+      if (!owner) return;
+      const first = owner.resources.get(id)!.first;
+      const sample =
+        typeof image === 'string'
+          ? status(image)
+          : owner.controlSample(image, width, height, drawSize, first);
+      const blob =
+        typeof sample.pixels === 'number' && owner.blobs[sample.pixels];
+      for (const table of observers) {
+        const pixels =
+          blob && table !== owner
+            ? table.intern(blob.width, blob.height, blob.rgba)
+            : sample.pixels;
+        const result = { ...sample, pixels };
+        table.resources.get(id)!.controls!.freshDecode = result;
+        table.pendingControls.delete(id);
+        table.event('control-fresh-decode', id, result);
+      }
+    };
+    const task = decodeControlSvg(url, id).then(complete, (error) =>
+      complete(
+        error instanceof Error
+          ? error.message === 'decode-timeout'
+            ? error.message
+            : error.name
+          : 'control-decode-error',
+      ),
+    );
+    this.pendingControls.set(id, task);
+  }
+
+  async readyReport() {
+    this.freeze();
+    await Promise.all(this.pendingControls.values());
+    return this.report();
+  }
+
+  raster(
+    stage: 'first' | 'cache-hit',
+    id: number,
+    canvas: HTMLCanvasElement,
+    original?: HTMLImageElement,
+    drawSize = canvas.width,
+  ) {
     if (this.frozen) return;
     const r = this.resources.get(id);
     if (!r) return;
@@ -250,6 +395,8 @@ export class IconTrace {
       }
     }
     this.event(stage, id, { pixels, dpr: window.devicePixelRatio });
+    if (stage === 'first' && original && !r.controls)
+      this.startControls(r, original, canvas.width, canvas.height, drawSize);
   }
 
   painted(
@@ -259,6 +406,7 @@ export class IconTrace {
     cell: readonly number[],
     frame?: number,
     hover?: boolean,
+    command?: Fields,
   ) {
     if (this.frozen) return;
     const id = objectIds.get(image);
@@ -291,7 +439,12 @@ export class IconTrace {
       height: ctx.canvas.height,
     });
     const rect = ctx.canvas.getBoundingClientRect();
+    let previous = this.pixels(ctx, box);
     this.event('cell-draw', id, {
+      ...command,
+      alpha: ctx.globalAlpha,
+      composite: ctx.globalCompositeOperation,
+      smoothing: ctx.imageSmoothingEnabled,
       canvasRect: [rect.x, rect.y, rect.width, rect.height],
       client: [ctx.canvas.clientWidth, ctx.canvas.clientHeight],
       cell,
@@ -299,11 +452,26 @@ export class IconTrace {
       hover,
       dest,
       box,
-      pixels: this.pixels(ctx, box),
+      pixels: previous,
       transform: [m.a, m.b, m.c, m.d, m.e, m.f],
       backing: [ctx.canvas.width, ctx.canvas.height],
       ...environment(),
     });
+    return (stage: 'after-command' | 'batch-end', details: Fields) => {
+      if (this.frozen) return;
+      const pixels = this.pixels(ctx, box);
+      if (stage === 'batch-end' || previous !== pixels) {
+        this.event(stage, id, {
+          cell,
+          frame,
+          box,
+          previous,
+          pixels,
+          ...details,
+        });
+      }
+      previous = pixels;
+    };
   }
 
   freeze() {
@@ -341,6 +509,7 @@ export class IconTrace {
     queueMicrotask(() => {
       if (active.has(this)) return;
       this.resources.clear();
+      this.pendingControls.clear();
       this.blobs = [];
       this.strings.clear();
       this.events = [];
@@ -355,7 +524,7 @@ export class IconTrace {
   report(): Fields {
     const start = this.count > MAX_EVENTS ? this.count % MAX_EVENTS : 0;
     return {
-      schemaVersion: 1,
+      schemaVersion: 2,
       table: this.id,
       label: this.label,
       frozen: this.frozen,
@@ -394,7 +563,8 @@ type DebugWindow = Window & {
     list(): { id: string; label: string }[];
     freeze(id: string): void;
     export(id: string): string;
-    download(id: string): void;
+    exportReady(id: string): Promise<string>;
+    download(id: string): Promise<void>;
   };
 };
 
@@ -405,11 +575,18 @@ export function attachIconTrace(trace: IconTrace) {
     tables: new Map<string, IconTrace>(),
   };
   host[registryKey] = registry;
-  if (!host.tableCanvasDebug) {
+  if (!host.tableCanvasDebug?.exportReady) {
     const get = (id: string) => {
       const table = registry.tables.get(id);
       if (!table) throw new Error('Unknown TableCanvas debug id: ' + id);
       return table;
+    };
+    const ready = async (id: string) => {
+      const table = get(id);
+      if (typeof table.readyReport === 'function') return table.readyReport();
+      // На странице может быть другая версия библиотеки с прежней схемой отчёта.
+      table.freeze();
+      return table.report();
     };
     host.tableCanvasDebug = {
       list: () =>
@@ -420,11 +597,11 @@ export function attachIconTrace(trace: IconTrace) {
         t.freeze();
         return JSON.stringify(t.report());
       },
-      download: (id) => {
-        const t = get(id);
-        t.freeze();
+      exportReady: async (id) => JSON.stringify(await ready(id)),
+      download: async (id) => {
+        const report = await ready(id);
         const url = URL.createObjectURL(
-          new Blob([JSON.stringify(t.report())], { type: 'application/json' }),
+          new Blob([JSON.stringify(report)], { type: 'application/json' }),
         );
         const link = document.createElement('a');
         link.href = url;

@@ -370,6 +370,7 @@ export class IconSpriteManager {
 
     const rSize = size * getDpr();
 
+    let phase = 'decode';
     img
       .decode?.()
       .then(() => {
@@ -377,6 +378,7 @@ export class IconSpriteManager {
           trace.event('decoded', id, {
             naturalSize: [img.naturalWidth, img.naturalHeight],
           });
+        phase = 'first-draw';
         const canvas = document.createElement('canvas');
         canvas.width = rSize;
         canvas.height = rSize;
@@ -385,14 +387,16 @@ export class IconSpriteManager {
           ctx.drawImage(img, 0, 0, rSize, rSize);
           if (trace && id !== undefined) {
             identifyIcon(canvas, id);
-            trace.raster('first', id, canvas);
+            trace.raster('first', id, canvas, img, rSize);
           }
           this.spriteCache.set(key, canvas);
-          if (trace && id !== undefined) trace.event('cache-write', id, { generation: this.generation });
+          if (trace && id !== undefined)
+            trace.event('cache-write', id, { generation: this.generation });
           this.stats.cacheSize = this.spriteCache.size;
         } else if (trace && id !== undefined) {
           trace.event('no-2d-context', id);
         }
+        phase = 'notify';
         if (notify) {
           this.notifyListeners();
         }
@@ -400,6 +404,7 @@ export class IconSpriteManager {
       .catch((error: unknown) => {
         if (trace && id !== undefined)
           trace.event('load-error', id, {
+            phase,
             name: error instanceof Error ? error.name : 'unknown',
           });
       })

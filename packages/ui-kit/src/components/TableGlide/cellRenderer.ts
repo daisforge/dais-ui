@@ -314,13 +314,18 @@ export const glideCellRenderer = <R extends ObjectForExtending, SR>({
     const inset = options.edgeInset ?? DEFAULT_EDGE_INSET;
     ctx.save();
     ctx.beginPath();
-    ctx.rect(
-      rect.x + inset.left,
-      rect.y + inset.top,
-      rect.width - inset.left - inset.right,
-      rect.height - inset.top - inset.bottom,
-    );
+    const x = rect.x + inset.left;
+    const y = rect.y + inset.top;
+    const width = rect.width - inset.left - inset.right;
+    const height = rect.height - inset.top - inset.bottom;
+    ctx.rect(x, y, width, height);
     ctx.clip();
+    renderArgs?.imageResources?.trace?.event('cell-clip', 0, {
+      cell: [cellInfo.colInd, cellInfo.rowInd],
+      frame: renderArgs.frameTime,
+      clip: [x, y, width, height],
+      rebuilt,
+    });
 
     try {
       canvasRootInstance.render(

@@ -44,19 +44,58 @@ async function main() {
       viewport: { width: 1160, height: 1200 },
     });
     await page.addInitScript(() => {
-      if (!location.search.includes('lateLoss=1')) return;
-      const draw = CanvasRenderingContext2D.prototype.drawImage;
-      const sources = new WeakSet();
-      CanvasRenderingContext2D.prototype.drawImage = function (src, ...args) {
+      const options = new URLSearchParams(location.search);
+      const proto = CanvasRenderingContext2D.prototype;
+      const draw = proto.drawImage;
+      const text = proto.fillText;
+      const tiles = new WeakSet();
+      const drawn = new WeakSet();
+      const lastIcon = new WeakMap();
+      proto.drawImage = function (src, ...args) {
+        if (tiles.has(src) && options.has('lateLoss'))
+          src.getContext('2d').clearRect(0, 0, 7, 11);
+        const result = draw.call(this, src, ...args);
         if (
           src instanceof HTMLImageElement &&
           src.src.includes('M9.36813') &&
           !this.canvas.isConnected
-        )
-          sources.add(this.canvas);
-        if (sources.has(src)) src.getContext('2d').clearRect(0, 0, 7, 11);
-        return draw.call(this, src, ...args);
+        ) {
+          tiles.add(this.canvas);
+          if (
+            !src.src.includes('dais-control=') &&
+            (options.has('sameObject') ||
+              (options.has('firstOnly') && !drawn.has(src)))
+          ) {
+            this.clearRect(0, 0, 7, 11);
+          }
+          drawn.add(src);
+        }
+        if (options.has('overpaint') && tiles.has(src))
+          lastIcon.set(this, new DOMPoint(args[0], args[1]).matrixTransform(this.getTransform()));
+        return result;
       };
+      proto.fillText = function (...args) {
+        const result = text.apply(this, args);
+        const dest = lastIcon.get(this);
+        if (dest) {
+          // putImageData writes in backing pixels, including outside a text-only clip.
+          this.putImageData(new ImageData(7, 11), Math.floor(dest.x), Math.floor(dest.y));
+          lastIcon.delete(this);
+        }
+        return result;
+      };
+      if (options.has('decodeError') || options.has('holdControl')) {
+        const decode = HTMLImageElement.prototype.decode;
+        window.heldControls = [];
+        HTMLImageElement.prototype.decode = async function () {
+          if (this.src.includes('dais-control=')) {
+            if (options.has('decodeError'))
+              throw new DOMException('synthetic', 'EncodingError');
+            await new Promise((resolve) => window.heldControls.push(resolve));
+          }
+          return decode.call(this);
+        };
+      }
     });
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -94,7 +133,7 @@ async function main() {
       const table = tables.find((t) => t.label === 'fixture-0');
       assert.ok(table);
       const result = await page.evaluate(
-        (id) => JSON.parse(window.tableCanvasDebug.export(id)),
+        async (id) => JSON.parse(await window.tableCanvasDebug.exportReady(id)),
         table.id,
       );
       assert.ok(result.events.some((e) => e.stage === 'cell-draw'));
@@ -125,6 +164,74 @@ async function main() {
     assert.ok(
       broken.events.some((e) => e.stage === 'cell-draw' && e.id === bad.id),
     );
+    const equalControls = (s) => {
+      for (const sample of Object.values(s.controls)) {
+        assert.equal(sample.pixels, s.first);
+        assert.equal(sample.differenceFromFirst.changed, 0);
+      }
+    };
+    equalControls(good);
+    equalControls(bad);
+    for (const variant of ['firstOnly', 'sameObject']) {
+      const report = await run(variant + '=1');
+      const s = badge(report);
+      assert.equal(report.pixels[s.first].rgba, broken.pixels[bad.first].rgba);
+      assert.equal(
+        report.pixels[s.controls.freshDecode.pixels].rgba,
+        control.pixels[good.first].rgba,
+      );
+      assert.ok(s.controls.freshDecode.differenceFromFirst.missingAlpha > 0);
+      assert.equal(
+        s.controls.sameImage.pixels === s.first,
+        variant === 'sameObject',
+      );
+    }
+    const overpaint = await run('overpaint=1');
+    const over = badge(overpaint);
+    equalControls(over);
+    const overwrite = overpaint.events.find(
+      (e) =>
+        e.id === over.id &&
+        e.stage === 'after-command' &&
+        e.type.startsWith('fillText'),
+    );
+    assert.ok(overwrite && overwrite.previous !== overwrite.pixels, JSON.stringify(overpaint.events.filter(e => (e.id === over.id || e.stage === 'batch-start')).slice(-12)));
+    assert.ok(
+      overpaint.events.some(
+        (e) =>
+          e.id === over.id &&
+          e.stage === 'batch-end' &&
+          e.batch === overwrite.batch,
+      ),
+    );
+    const failed = badge(await run('decodeError=1'));
+    assert.equal(failed.controls.freshDecode.pixels, 'EncodingError');
+    await page.goto('http://table.test/skeleton/?debug=1&holdControl=1');
+    await page.waitForFunction(
+      () =>
+        window.heldControls?.length &&
+        document.querySelector('[data-loading="false"]'),
+    );
+    const delayed = await page.evaluate(async () => {
+      const dbg = window.tableCanvasDebug;
+      const id = dbg.list()[0].id;
+      const initial = JSON.parse(dbg.export(id));
+      const waiting = dbg.exportReady(id);
+      window.heldControls.forEach((resolve) => resolve());
+      return [initial, JSON.parse(await waiting)];
+    });
+    const waiting = delayed[0].resources.filter(
+      (r) => r.controls?.freshDecode.pixels === 'pending',
+    );
+    assert.ok(waiting.length);
+    for (const s of waiting)
+      assert.equal(
+        typeof delayed[1].resources.find((r) => r.id === s.id).controls
+          .freshDecode.pixels,
+        'number',
+      );
+    const timedOut = badge(await run('holdControl=1'));
+    assert.equal(timedOut.controls.freshDecode.pixels, 'decode-timeout');
     const late = await run('lateLoss=1');
     const changed = badge(late);
     assert.equal(
@@ -153,6 +260,11 @@ async function main() {
         .map(({ id }) => JSON.parse(window.tableCanvasDebug.export(id))),
     );
     assert.notEqual(copies[0].table, copies[1].table);
+    for (const copy of copies) {
+      const shared = badge(copy);
+      equalControls(shared);
+      assert.equal(copy.pixels[shared.controls.freshDecode.pixels].rgba, control.pixels[good.first].rgba);
+    }
     assert.ok(
       copies.every((c) => c.events.some((e) => e.stage === 'cell-draw')),
     );
@@ -171,7 +283,7 @@ async function main() {
     );
     assert.deepEqual(errors, []);
     console.log(
-      'Verified normal and deliberately damaged first raster, cache read, cell, direct SVG, two tables, download and default off.',
+      'Verified same-image and fresh-decode controls, isolated first draw, image-object defect, persistent damage, overwritten cell, failed and delayed decode, changed cache, direct SVG, two tables, download and default off.',
     );
   } finally {
     await browser.close();
