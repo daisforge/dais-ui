@@ -3,10 +3,10 @@
 import { createRows, type Row } from '@df-storybook/data/tableData';
 import DocStoryTemplate from '@df-storybook/templates/DocStoryTemplate.mdx';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
-import { expect, userEvent, within } from '@storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ColumnConfig, Table } from '@ui-kit/components/Table';
 import React, { useMemo, useState } from 'react';
+import { expect, userEvent, within } from 'storybook/test';
 
 const meta: Meta = {
   title: 'Локальные компоненты/Table/ControlBlock/MassPanelAction',

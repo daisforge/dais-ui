@@ -38,7 +38,7 @@ export const getSeparatedColWithAllParents = <
     const colForPushing = (
       isNotGroupColumn(column)
         ? // чтобы на последнем уровне вложенности была колонка со всеми фичами (в просто column потеряны все фичевые ключи)
-          lastLvlColsMap.get(column.key) ?? column
+          (lastLvlColsMap.get(column.key) ?? column)
         : column
     ) as typeof column;
 
@@ -81,19 +81,16 @@ export const mergeSameCloselyLocatedCols = <
       return;
     }
 
-    let nextIsSame = true;
     const nextColInd = ind + 1;
-    while (nextIsSame) {
+    while (true) {
       const col = arr[ind] as typeof _;
       const nextCol = arr[nextColInd];
       const isSame = col.key === nextCol?.key;
 
       if (nextColInd > arr.length - 1) {
-        nextIsSame = false;
         return;
       }
       if (!isSame) {
-        nextIsSame = false;
         return;
       }
 

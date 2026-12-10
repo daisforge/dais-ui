@@ -8,7 +8,7 @@ import { useReorderDragable } from '../useReorderDragable';
 
 type Col = ColumnConfigInternal<{ id: number }, unknown>;
 
-const col = (key: string) => ({ key, name: key } as unknown as Col);
+const col = (key: string) => ({ key, name: key }) as unknown as Col;
 
 const a = col('a');
 const b = col('b');

@@ -8,8 +8,7 @@
  * Перенос в canvas не прочитать из DOM, поэтому таблица с `rowHeight: 'auto'`:
  * перенесённый текст растит строку, а без переноса она остаётся высотой контрольной.
  */
-import type { Meta, StoryObj } from '@storybook/react';
-import { expect, waitFor } from '@storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   Canvas,
   type ColumnConfig,
@@ -17,6 +16,7 @@ import {
 } from '@ui-kit/components/TableCanvas';
 import type { DataEditorRef } from '@ui-kit/components/TableCanvas/TableGlideInstance/type';
 import { createRef } from 'react';
+import { expect, waitFor } from 'storybook/test';
 
 import { gridReady } from '../visual-helpers';
 

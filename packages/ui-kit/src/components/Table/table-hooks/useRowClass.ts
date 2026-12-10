@@ -42,7 +42,6 @@ export const useRowClass = <RowType extends ObjectForExtending>({
 
       return `${custom} ${rowIdxClass} ${resultClass}`;
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [rowClassExternal, tableConfigRowDetailBoolean, tableConfigSubRowsBoolean],
   );
   return { rowClass };

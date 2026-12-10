@@ -1,4 +1,3 @@
-/* eslint-disable react/no-unstable-nested-components -- Recharts вызывает shape и dot как функции отрисовки, без монтирования компонента. */
 import { PointGlow } from '@ui-kit/components/Charts/shared/PointGlow/PointGlow';
 import { type SVGProps, useId } from 'react';
 import {
@@ -30,10 +29,13 @@ export function DotColumns({
   series,
   color,
   glow,
+  extraHeight = 0,
 }: {
   series: readonly KpiPoint[];
   color: string;
   glow: number;
+  /** Добавка высоты растянутой карточки, px. */
+  extraHeight?: number;
 }) {
   const id = useId().replace(/:/g, '');
   const last = series.length - 1;
@@ -42,7 +44,7 @@ export function DotColumns({
       <BarChart
         accessibilityLayer={false}
         width={66}
-        height={44}
+        height={44 + extraHeight}
         data={series}
         margin={{ top: 2, right: 2, bottom: 0, left: 2 }}
         barCategoryGap="12%"
@@ -70,11 +72,12 @@ export function DotColumns({
           dataKey="value"
           isAnimationActive={false}
           shape={({ x, y, width: w, height: h, index }: BarShapeProps) => {
-            const cell = Math.min(w / 2, 3);
-            const r = cell - 0.4;
-            const step = cell * 2 + 0.6;
+            // Между точками столбика заметный зазор 2 px, иначе столбик читается сплошным.
+            // Точек столько, сколько целиком помещается в высоту: шаг не сжимается.
+            const r = Math.min(w / 2, 3) - 0.5;
+            const step = r * 2 + 2;
             const magnitude = Math.abs(h);
-            const count = Math.max(1, Math.round(magnitude / step));
+            const count = Math.max(1, Math.floor(magnitude / step + 1e-6));
             const spacing = Math.min(step, magnitude / count);
             const zero = y + h;
             const direction = h < 0 ? 1 : -1;
@@ -109,11 +112,14 @@ export function MiniSpark({
   color,
   ring,
   shape,
+  extraHeight = 0,
 }: {
   series: readonly KpiPoint[];
   color: string;
   ring: string;
   shape: 'dots' | 'line';
+  /** Добавка высоты растянутой карточки, px. */
+  extraHeight?: number;
 }) {
   const id = useId().replace(/:/g, '');
   const last = series.length - 1;
@@ -123,7 +129,7 @@ export function MiniSpark({
       <AreaChart
         accessibilityLayer={false}
         width={72 + pad * 2}
-        height={44 + pad * 2}
+        height={44 + extraHeight + pad * 2}
         data={series}
         margin={{ top: 4 + pad, right: 4 + pad, bottom: 4 + pad, left: pad }}
       >
@@ -279,12 +285,15 @@ export function TrendArea({
   ring,
   glow,
   width,
+  extraHeight = 0,
 }: {
   series: readonly KpiPoint[];
   color: string;
   ring: string;
   glow: number;
   width: number;
+  /** Добавка высоты растянутой карточки, px. */
+  extraHeight?: number;
 }) {
   const id = useId().replace(/:/g, '');
   const last = series.length - 1;
@@ -296,7 +305,7 @@ export function TrendArea({
       <AreaChart
         accessibilityLayer={false}
         width={width + pad * 2}
-        height={64 + pad * 2}
+        height={64 + extraHeight + pad * 2}
         data={series.map((point, index) => ({ ...point, index }))}
         margin={{ top: 12 + pad, right: 10 + pad, bottom: 2 + pad, left: pad }}
       >
@@ -317,11 +326,12 @@ export function TrendArea({
         </defs>
         <XAxis dataKey="index" hide />
         <YAxis hide domain={trendAreaDomain} />
+        {/* Пунктир цветом линии без прозрачности: полупрозрачный терялся на фоне, особенно в тёмной теме */}
         <ReferenceLine
           x={last}
           stroke={color}
+          strokeWidth={1.5}
           strokeDasharray="2 3"
-          strokeOpacity={0.6}
         />
         {glow > 0 && (
           <Area

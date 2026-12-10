@@ -437,6 +437,7 @@
       "type": "standalone",
       "category": "Локальные компоненты",
       "description": "Панель согласования с превью, историей действий и жизненным циклом стадий по вкладкам",
+      "minimalUsage": "<ApprovalCenter tabs={{ active: 'LIFE_CYCLE', available: ['LIFE_CYCLE', 'HISTORY'] }} lifeCycle={[]} history={[]} />",
       "keywords": [
         "согласование заявки",
         "workflow approval",
@@ -481,10 +482,30 @@
       "type": "composition",
       "category": "Композиции",
       "description": "Заголовок раздела страницы с подзаголовком, кнопкой назад и слотами для действий",
+      "gotchas": [
+        "BlockTitle.UsefulKnowledgeButton работает только внутри EventBusProvider в корне микрофронта, без него кнопка не рендерится. Подробности — get_component(\"UsefulKnowledgeButton\")."
+      ],
       "keywords": [
         "заголовок раздела",
         "page heading",
-        "шапка блока"
+        "шапка блока",
+        "полезно знать"
+      ]
+    },
+    {
+      "name": "UsefulKnowledgeButton",
+      "type": "standalone",
+      "category": "Локальные компоненты",
+      "description": "Кнопка открытия материалов сервиса «Полезно знать» для текущей страницы.",
+      "hint": "Ставится среди действий в правом блоке PageTitle и BlockTitle или в activeButtonsBlock у FiltersActions. Та же кнопка доступна как PageTitle.UsefulKnowledgeButton, BlockTitle.UsefulKnowledgeButton и FiltersActions.UsefulKnowledgeButton.",
+      "gotchas": [
+        "Кнопка работает только внутри EventBusProvider, который микрофронт подключает один раз в корне приложения, а не вокруг кнопки: <EventBusProvider busInstance={eventBusInstance}>, где eventBusInstance оболочка передаёт в customProps Single-SPA. Без провайдера, а также пока сервис не ответил exists: true для того же contentId, она возвращает null без ошибки.",
+        "Дополнительные внешние отступы задавайте пропсами marginRight и marginLeft. Число означает пиксели, строка принимает CSS-значение. В обычном виде отступ получает LinkButton, в компактном — внутренняя обёртка Tooltip. В FiltersActions эти отступы складываются со штатным отступом 8 px между действиями.",
+        "onClick вызывается до запроса на открытие, event.preventDefault() отменяет запрос. disabled блокирует кнопку."
+      ],
+      "keywords": [
+        "полезно знать",
+        "PoleznoZnat"
       ]
     },
     {
@@ -537,10 +558,14 @@
       "type": "composition",
       "category": "Композиции",
       "description": "Заголовок страницы с хлебными крошками, кнопкой назад и блоком действий справа",
+      "gotchas": [
+        "PageTitle.UsefulKnowledgeButton работает только внутри EventBusProvider в корне микрофронта, без него кнопка не рендерится. Подробности — get_component(\"UsefulKnowledgeButton\")."
+      ],
       "keywords": [
         "заголовок страницы",
         "breadcrumbs",
-        "page header"
+        "page header",
+        "полезно знать"
       ]
     },
     {
@@ -583,10 +608,14 @@
       "type": "composition",
       "category": "Композиции",
       "description": "Панель фильтров и действий над списком: табы, кнопки, поиск, применённые фильтры",
+      "gotchas": [
+        "FiltersActions.UsefulKnowledgeButton работает только внутри EventBusProvider в корне микрофронта, без него кнопка не рендерится. Подробности — get_component(\"UsefulKnowledgeButton\")."
+      ],
       "keywords": [
         "панель фильтров",
         "toolbar",
-        "filter bar"
+        "filter bar",
+        "полезно знать"
       ]
     },
     {
@@ -876,6 +905,7 @@
       "scopeNote": "Создан для команды рабочих столов.",
       "category": "Композиции",
       "description": "Карточка-виджет фиксированного размера со слотами шапки, фильтров, табов и контента",
+      "minimalUsage": "<AnalyticalWidget size=\"m\" headerSlot={<AnalyticalWidget.Header title=\"Продажи\" />} contentSlot=\"Контент\" />",
       "hint": "Это layout, не фильтрация. Compound-компоненты (Header, Chips, FilterIconButton) — это примеры наполнения, а не обязательная часть. Widget — универсальный аналог.",
       "keywords": [
         "дашборд-виджет",
@@ -1637,6 +1667,7 @@
       "type": "composition",
       "category": "Локальные компоненты",
       "description": "Превью-аватар одной истории с кольцом непрочитанного и подписью, открывает просмотр",
+      "minimalUsage": "<Stories>\n  <StoriesPreview title=\"Новости\" slides={[{ src: '/stories/news.png' }]} />\n</Stories>",
       "keywords": [
         "аватар истории",
         "preview триггер",
@@ -2004,6 +2035,20 @@
         "перенос текста",
         "обрезка текста",
         "многострочный текст"
+      ]
+    },
+    {
+      "name": "PlatformNavigationProvider",
+      "type": "standalone",
+      "category": "Utils",
+      "description": "Подключение навигации платформы в микрофронте",
+      "minimalUsage": "({ navigation, children }: Parameters<typeof PlatformNavigationProvider>[0]) => <PlatformNavigationProvider navigation={navigation}>{children}</PlatformNavigationProvider>",
+      "keywords": [
+        "навигация платформы",
+        "usePlatformNavigation",
+        "usePlatformLink",
+        "микрофронт",
+        "single-spa"
       ]
     },
     {

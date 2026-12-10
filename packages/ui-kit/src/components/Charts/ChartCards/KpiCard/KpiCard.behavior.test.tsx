@@ -42,6 +42,47 @@ it('рисует точку и пунктир на последней позиц
   expect(Number(dot?.getAttribute('cx'))).toBeGreaterThan(100);
 });
 
+it('оставляет между точками столбика зазор не меньше 2 px', () => {
+  const { container } = render(
+    <KpiCard
+      title="Численность"
+      value={128}
+      size="xs"
+      sparkShape="columns"
+      series={[114, 116, 119, 123, 128].map((value, i) => ({
+        label: String(i),
+        value,
+      }))}
+    />,
+  );
+  const columns = Array.from(
+    container.querySelectorAll('.recharts-bar-rectangle'),
+    (bar) =>
+      Array.from(bar.querySelectorAll('circle'), (dot) => ({
+        cy: Number(dot.getAttribute('cy')),
+        r: Number(dot.getAttribute('r')),
+      })),
+  );
+  expect(columns).toHaveLength(5);
+  const gaps = columns.flatMap((dots) =>
+    dots
+      .slice(1)
+      .map((dot, i) => Math.abs((dots[i]?.cy ?? 0) - dot.cy) - dot.r * 2),
+  );
+  expect(gaps.length).toBeGreaterThan(0);
+  expect(Math.min(...gaps)).toBeGreaterThanOrEqual(2 - 1e-6);
+  // Рост на 12% виден: в последнем столбике точек больше, чем в первом
+  expect(columns[4]?.length).toBeGreaterThan(columns[0]?.length ?? 0);
+});
+
+it('рисует пунктир над последней точкой мини-графика без прозрачности', () => {
+  const { container } = render(
+    <KpiCard title="Продажи" value={20} series={series} />,
+  );
+  const line = container.querySelector('.recharts-reference-line line');
+  expect(line?.getAttribute('stroke-opacity')).toBeNull();
+});
+
 it('рисует точки отрицательных столбцов вниз от нуля пропорционально значению', () => {
   const { container } = render(
     <KpiCard

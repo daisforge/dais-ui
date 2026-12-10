@@ -182,7 +182,7 @@ export const useFlattenedRows = <
   groupedCols: string[] | undefined;
 }) => {
   const localExpandedRowsIdsStateAndSetter = useState(
-    new Set<string | number>(),
+    () => new Set<string | number>(),
   );
   const expandedRowsIdsStateAndSetter =
     tableConfig.subRows?.expandedIdsState ?? localExpandedRowsIdsStateAndSetter;
@@ -253,8 +253,8 @@ export const useFlattenedRows = <
         // getRecursivelyRowAndOpenedSubRows. Работает для любой глубины вложенности.
         const parentKey: string | number | null = isRoot
           ? null
-          : (r as { [PARENT_ROW_KEY]?: string | number })?.[PARENT_ROW_KEY] ??
-            null;
+          : ((r as { [PARENT_ROW_KEY]?: string | number })?.[PARENT_ROW_KEY] ??
+            null);
 
         // siblingIndex: порядковый номер среди siblings одного родителя
         const siblingKey = parentKey;

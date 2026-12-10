@@ -18,21 +18,16 @@ import styled, { css } from 'styled-components';
 
 export const ChartBody = styled.div`
   position: relative;
-  height: 186px;
-  max-height: 100%;
+  height: 100%;
   font-variant-numeric: tabular-nums;
 `;
 
-export const RingBox = styled.div<{ $size: number }>`
+export const RingBox = styled.div<{ $size: number; $offset?: number }>`
   position: relative;
   flex: none;
   width: ${({ $size }) => $size}px;
   height: ${({ $size }) => $size}px;
-  max-height: 100%;
-
-  .recharts-wrapper {
-    max-height: 100%;
-  }
+  margin-left: ${({ $offset = 0 }) => $offset}px;
 
   .recharts-surface {
     overflow: visible;
@@ -96,11 +91,14 @@ export const RowLayout = styled.div<{ $gap: 16 | 20 }>`
   gap: ${({ $gap }) => ($gap === 16 ? s.x8 : s.x10)};
 `;
 
+// Подложка выбранного пункта выходит в поле карточки, а числа встают
+// по правому краю шапки, вровень с бейджем периода.
 export const Legend = styled.div<{ $top?: number; $bottom?: number }>`
   display: flex;
   flex-direction: column;
   flex: 1;
   min-width: 0;
+  margin-right: calc(-1 * ${s.x3});
   justify-content: ${({ $top }) => ($top === undefined ? 'center' : 'start')};
   padding-top: ${({ $top = 0 }) => $top}px;
   padding-bottom: ${({ $bottom = 0 }) => $bottom}px;
@@ -133,8 +131,7 @@ export const LegendItem = styled.button<{
   gap: ${({ $compact }) => ($compact ? s.x3 : s.x4)};
   align-items: center;
   height: ${({ $sums }) => ($sums ? '22px' : '20px')};
-  width: ${({ $compact }) => ($compact ? 'max-content' : '100%')};
-  max-width: 100%;
+  width: 100%;
   padding: 0 ${s.x3};
   border-radius: ${br.xs};
   background: ${({ $active }) =>

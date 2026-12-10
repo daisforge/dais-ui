@@ -3,21 +3,21 @@ import {
   chartCardAccents,
 } from '@ui-kit/components/Charts/constants/chartCardAccents';
 import { ChartCardArrow } from '@ui-kit/components/Charts/shared/ChartCardArrow';
+import { chartTitleCss } from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
 import { ChartCardFrame } from '@ui-kit/components/Charts/shared/styles/ChartCardFrame';
 import { chartPointerFocus } from '@ui-kit/components/Charts/shared/styles/chartPointerFocus';
 import { s } from '@ui-kit/constants';
 import {
   onDarkTextPrimary,
   outlineAccent,
-  surfaceTransparentSecondary,
   textPrimary,
   textS,
   textSecondary,
-  textXS,
 } from '@ui-kit/tokens';
 import styled, { css } from 'styled-components';
 
 export const compositionWidths = { s: 250, m: 510 };
+export const compositionHeight = 250;
 export const chartBodyHeight = 186;
 
 export const Card = styled(ChartCardFrame).attrs<{ $ring: boolean }>(
@@ -35,7 +35,8 @@ export const Card = styled(ChartCardFrame).attrs<{ $ring: boolean }>(
   --composition-accent: ${({ $accent = 'blue' }) => chartCardAccents[$accent]};
   position: relative;
   width: ${({ $width }) => $width}px;
-  height: 250px;
+  --chart-card-height: ${compositionHeight}px;
+  height: ${compositionHeight}px;
   padding: ${s.x8};
   color: ${textPrimary};
   ${textS}
@@ -64,20 +65,11 @@ export const ellipsis = css`
   white-space: nowrap;
 `;
 
-export const Period = styled.span<{ $ring: boolean }>`
-  ${textXS}
-  letter-spacing: normal;
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  max-width: 45%;
-  padding: ${({ $ring }) => ($ring ? s.x2 : s.x1)} calc(${s.x4} + ${s.x1});
-  border-radius: 999px;
-  background: ${surfaceTransparentSecondary};
-
-  span {
-    ${ellipsis}
-  }
+export const CardTitle = styled.h3`
+  ${chartTitleCss}
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
 `;
 
 export const Body = styled.div<{ $pending?: boolean }>`

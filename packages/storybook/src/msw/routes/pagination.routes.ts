@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/naming-convention */
 import { getPaginationData } from '@df-storybook/data/tableData';
 import {
   type ContractQueryParams,

@@ -36,6 +36,8 @@ export interface PeriodPlanPeriod {
 export interface PeriodPlanData {
   /** Заголовок карточки. */
   title: string;
+  /** Заголовок для размера S. По умолчанию используется title. */
+  shortTitle?: string;
   /** Единица измерения. */
   unit: string;
   /** Плановое значение на один период. */
@@ -58,8 +60,7 @@ export const initialPeriodPlanCardAppearance: PeriodPlanCardAppearance = {
   labels: false,
 };
 
-export interface PeriodPlanCardProps
-  extends ChartCardBaseProps<PeriodPlanCardSize> {
+export interface PeriodPlanCardProps extends ChartCardBaseProps<PeriodPlanCardSize> {
   /** Данные показателя. */
   data: PeriodPlanData;
   /** Благоприятное направление отклонения от плана. Без него оценка нейтральная. */

@@ -1,6 +1,10 @@
 import { PointGlow } from '@ui-kit/components/Charts/shared/PointGlow/PointGlow';
 import { getAxisLabels } from '@ui-kit/components/Charts/utils/axisLabels';
 import {
+  type LinePoint,
+  lineStartLabelBaseline,
+} from '@ui-kit/components/Charts/utils/lineStartLabel';
+import {
   dataBlue,
   outlineSolidPrimary,
   textAccent,
@@ -54,8 +58,12 @@ export interface AreaPlotProps {
     fact: string;
     plan: string;
     planLabel?: string;
+    /** Заливки разрыва без дополнительной прозрачности. По умолчанию positive и negative с прозрачностью. */
+    fills?: { positive: string; negative: string };
   };
   grid?: boolean;
+  /** График карточки S: под линиями меньше пустого места, подписи оси ближе к графику. */
+  compact?: boolean;
   currentIndex: number;
   selectedIndex: number;
   selectMissingPeriods: boolean;
@@ -66,6 +74,9 @@ const X = '__x';
 const curve = 'monotone';
 const ring = 'var(--chart-card-point-ring)';
 const factLineWidth = 2;
+// Насколько пунктир выбранного месяца без сетки уходит ниже графика: до подписей оси остаётся 5 px
+const pointerReach = 5;
+const labelFontSize = 12;
 const num = (v: unknown) =>
   typeof v === 'number' && Number.isFinite(v) ? v : undefined;
 
@@ -112,7 +123,8 @@ function FocusTick({ payload, x: tickX, y: tickY }: TickProps) {
     fillOpacity: strong ? 1 : ordinaryOpacity,
   };
   return (
-    <text x={x} y={y + 13} textAnchor="middle" fontSize={12} {...look}>
+    // Подпись целиком, с хвостами «р» и «ф», помещается в высоту оси 24 px
+    <text x={x} y={y + 11} textAnchor="middle" fontSize={12} {...look}>
       {label.text}
     </text>
   );
@@ -136,24 +148,33 @@ interface LayerProps extends DeviationColors {
   interactive: boolean;
   selectMissingPeriods: boolean;
 }
-// Где по ширине стоит значение месяца, в долях полосы от левого края графика
-const at = (mode: LayerProps['mode'], i: number) =>
-  mode === 'deviation' ? i + 1 : i + 0.5;
+// Где по ширине стоит значение месяца, в долях полосы от левого края графика:
+// в середине месяца, над его подписью на оси. У отклонения есть ещё точка нуля
+// в начале года на левом краю.
+const at = (i: number) => i + 0.5;
 
 // У отклонения граница цветов проходит через ноль.
 function DeviationPaint({
   positive,
   negative,
   uid,
-}: Pick<LayerProps, 'positive' | 'negative' | 'uid'>) {
+  values,
+}: Pick<LayerProps, 'positive' | 'negative' | 'uid' | 'values'>) {
   const plot = usePlotArea();
   const yScale = useYAxisScale();
   if (!plot || !yScale) return null;
-  const zero = Math.min(
-    1,
-    Math.max(0, (Number(yScale(0)) - plot.y) / plot.height),
+  const offset = (shift: number) =>
+    Math.min(
+      1,
+      Math.max(0, (Number(yScale(0)) + shift - plot.y) / plot.height),
+    );
+  // Линия начинается в нуле, и круглый конец с половиной обводки у старта
+  // окрашивался цветом другой стороны. У обводки граница уходит на полтолщины
+  // туда, куда идёт отклонение.
+  const lean = Math.sign(
+    values.find((value) => value != null && value !== 0) ?? 0,
   );
-  const vertical = (id: string, a: number, b: number) => (
+  const vertical = (id: string, a: number, b: number, zero = offset(0)) => (
     <linearGradient
       id={id}
       gradientUnits="userSpaceOnUse"
@@ -171,7 +192,7 @@ function DeviationPaint({
   return (
     <defs>
       {vertical(`${uid}-fill`, 0.24, 0.2)}
-      {vertical(`${uid}-stroke`, 1, 1)}
+      {vertical(`${uid}-stroke`, 1, 1, offset((lean * factLineWidth) / 2))}
     </defs>
   );
 }
@@ -192,8 +213,8 @@ function GapClips({
       type={curve}
       layout="horizontal"
       points={points.map((value, index) => ({
-        x: xScale(at('gap', index)) ?? null,
-        y: value == null ? null : yScale(value) ?? null,
+        x: xScale(at(index)) ?? null,
+        y: value == null ? null : (yScale(value) ?? null),
       }))}
       baseLine={plot.y}
     />
@@ -206,7 +227,7 @@ function GapClips({
   );
 }
 
-// Нулевая линия «По плану» или подпись плана у начала его линии
+// Нулевая линия плана у отклонения и подпись «План» у начала линии плана
 function Back({
   ink,
   mode,
@@ -215,15 +236,39 @@ function Back({
   plans,
 }: Pick<LayerProps, 'ink' | 'mode' | 'values' | 'label' | 'plans'>) {
   const plot = usePlotArea();
+  const xScale = useXAxisScale();
   const yScale = useYAxisScale();
-  if (!plot || !yScale) return null;
-  const text = { fontSize: 12, fill: ink, fillOpacity: 0.62 };
-  if (mode === 'deviation') {
-    const y0 = Number(yScale(0));
-    // Подпись под линией, если год начался выше плана, иначе над ней
-    const early = values.slice(0, 3).reduce<number>((s, v) => s + (v ?? 0), 0);
-    return (
-      <g pointerEvents="none">
+  // Без плана января подпись у левого края не к чему привязать
+  if (!plot || !xScale || !yScale || (mode === 'gap' && plans[0] == null))
+    return null;
+  const text = { fontSize: labelFontSize, fill: ink, fillOpacity: 0.62 };
+  const line = (row: (number | undefined)[]): LinePoint[] =>
+    row.map((value, index) => ({
+      x: Number(xScale(at(index))),
+      y: value == null ? null : Number(yScale(value)),
+    }));
+  const y0 = Number(yScale(0));
+  const lines =
+    mode === 'deviation'
+      ? [
+          [
+            { x: plot.x, y: y0 },
+            { x: plot.x + plot.width, y: y0 },
+          ],
+          [{ x: Number(xScale(0)), y: y0 }, ...line(values)],
+        ]
+      : [line(plans), line(values)];
+  const baseline = lineStartLabelBaseline({
+    lines,
+    anchor: 0,
+    left: plot.x,
+    width: label.length * labelFontSize * 0.62 + 2,
+    top: 1,
+    bottom: plot.y + plot.height,
+  });
+  return (
+    <g pointerEvents="none">
+      {mode === 'deviation' && (
         <line
           x1={plot.x}
           x2={plot.x + plot.width}
@@ -233,23 +278,11 @@ function Back({
           strokeWidth={1.4}
           strokeDasharray="3 4"
         />
-        <text x={plot.x} y={early >= 0 ? y0 + 15 : y0 - 6} {...text}>
-          {label}
-        </text>
-      </g>
-    );
-  }
-  const plan0 = plans[0];
-  if (plan0 == null) return null;
-  return (
-    <text
-      x={plot.x}
-      y={Number(yScale(plan0)) - 10}
-      pointerEvents="none"
-      {...text}
-    >
-      {label}
-    </text>
+      )}
+      <text x={plot.x} y={baseline} {...text}>
+        {label}
+      </text>
+    </g>
   );
 }
 
@@ -270,6 +303,7 @@ function Front({
   hover,
   selectMissingPeriods,
   select,
+  grid,
 }: Pick<
   LayerProps,
   | 'labels'
@@ -285,7 +319,7 @@ function Front({
   | 'hover'
   | 'selectMissingPeriods'
   | 'select'
->) {
+> & { grid: boolean }) {
   const plot = usePlotArea();
   const yScale = useYAxisScale();
   if (!plot || !yScale) return null;
@@ -294,7 +328,7 @@ function Front({
   const v = selected != null ? values[selected] : undefined;
   let mark = null;
   if (v != null && selected != null) {
-    const x = plot.x + at(mode, selected) * band;
+    const x = plot.x + at(selected) * band;
     const y = Number(yScale(v));
     const plan = plans[selected];
     let delta: number | null = v;
@@ -321,7 +355,9 @@ function Front({
             x1={x}
             x2={x}
             y1={y}
-            y2={plot.y + plot.height}
+            // С сеткой пунктир кончается на её нижней линии. Без сетки доходит
+            // до подписей оси, иначе обрывается в воздухе
+            y2={plot.y + plot.height + (grid ? 0 : pointerReach)}
             stroke={color}
             strokeDasharray="2 3"
           />
@@ -358,6 +394,23 @@ function Front({
 }
 
 const focusMargin = { top: 16, right: 6, bottom: 0, left: 6 };
+const gridRows = 4;
+
+// Одиночное значение между пропусками не соединяется линией и без точки не видно
+function isolatedDot(values: (number | undefined)[], color: string) {
+  return ({ index, cx, cy }: { index?: number; cx?: number; cy?: number }) => {
+    const isolated =
+      index !== undefined &&
+      values[index] != null &&
+      values[index - 1] == null &&
+      values[index + 1] == null;
+    return isolated && cx != null && cy != null ? (
+      <circle key={index} cx={cx} cy={cy} r={3} fill={color} />
+    ) : (
+      <g key={index} />
+    );
+  };
+}
 
 export function AreaPlot({
   data,
@@ -369,6 +422,7 @@ export function AreaPlot({
 
   // В «Фокусе» сетки по умолчанию нет. В большой карточке её включают свойством grid
   grid = false,
+  compact = false,
 
   deviation,
   gap,
@@ -395,9 +449,9 @@ export function AreaPlot({
     if (mode === 'deviation')
       return [
         { [X]: 0, [valueKey]: 0 } as Row,
-        ...data.map((r, i) => ({ ...r, [X]: i + 1 })),
+        ...data.map((r, i) => ({ ...r, [X]: at(i) })),
       ];
-    return data.map((r, i) => ({ ...r, [X]: at('gap', i) }));
+    return data.map((r, i) => ({ ...r, [X]: at(i) }));
   }, [data, mode, valueKey]);
   const values = useMemo(
     () => data.map((r) => num(r[valueKey])),
@@ -422,7 +476,8 @@ export function AreaPlot({
     [n],
   );
 
-  // Шкала по данным с запасом: у отклонения ноль всегда внутри
+  // Шкала по данным с запасом: у отклонения ноль всегда внутри. В S запас
+  // снизу меньше: иначе подписи оси далеко от линий и кажутся подписями числа
   const domain = useMemo<[number, number]>(() => {
     const vals = (mode === 'deviation' ? values : [...values, ...plans]).filter(
       (v): v is number => v != null,
@@ -432,13 +487,22 @@ export function AreaPlot({
       const lo = Math.min(0, ...vals);
       const hi = Math.max(0, ...vals);
       const pad = (hi - lo) * 0.18 || 1;
-      return [lo - pad, hi + pad];
+      return [lo - pad * (compact ? 0.35 : 1), hi + pad];
     }
     const lo = Math.min(...vals);
     const hi = Math.max(...vals);
     const pad = (hi - lo) * 0.2 || Math.abs(lo) * 0.2 || 1;
-    return [lo - pad * 1.6, hi + pad];
-  }, [mode, values, plans]);
+    return [lo - pad * (compact ? 0.3 : 1.6), hi + pad];
+  }, [compact, mode, values, plans]);
+
+  const horizontalValues = useMemo(
+    () =>
+      Array.from(
+        { length: gridRows + 1 },
+        (_, row) => domain[0] + ((domain[1] - domain[0]) * row) / gridRows,
+      ),
+    [domain],
+  );
 
   const selected =
     selectedIndex != null &&
@@ -482,9 +546,7 @@ export function AreaPlot({
     accent,
     ink,
     uid,
-    label: deviation
-      ? deviation.zeroLabel ?? 'По плану'
-      : gap?.planLabel ?? 'План',
+    label: (deviation ? deviation.zeroLabel : gap?.planLabel) ?? 'План',
     hover,
     select,
     interactive: !!(onSelect || onHover),
@@ -518,12 +580,15 @@ export function AreaPlot({
               tick={renderFocusTick}
             />
             <YAxis hide domain={domain} />
-            {/* Сетка только по свойству grid: бледная, по кварталам, в графике шире 360 px */}
+            {/* Сетка только по свойству grid: бледная, по кварталам, в графике шире 360 px.
+                Горизонтали делят высоту поровну, а не идут по делениям шкалы:
+                у шкалы с запасом по краям крайний ряд короче остальных */}
             {grid && (
               <CartesianGrid
                 stroke={outlineSolidPrimary}
                 strokeOpacity={0.3}
                 verticalValues={[3, 6, 9]}
+                horizontalValues={horizontalValues}
               />
             )}
             {mode === 'deviation' ? (
@@ -556,8 +621,8 @@ export function AreaPlot({
                   type={curve}
                   baseValue={domain[0]}
                   clipPath={`url(#${uid}-above-plan)`}
-                  fill={positive}
-                  fillOpacity={0.3}
+                  fill={gap?.fills?.positive ?? positive}
+                  fillOpacity={gap?.fills ? 1 : 0.3}
                   stroke="none"
                   dot={false}
                   activeDot={false}
@@ -570,8 +635,8 @@ export function AreaPlot({
                   type={curve}
                   baseValue={domain[0]}
                   clipPath={`url(#${uid}-above-fact)`}
-                  fill={negative}
-                  fillOpacity={0.26}
+                  fill={gap?.fills?.negative ?? negative}
+                  fillOpacity={gap?.fills ? 1 : 0.26}
                   stroke="none"
                   dot={false}
                   activeDot={false}
@@ -586,7 +651,7 @@ export function AreaPlot({
                   stroke={ink}
                   strokeWidth={1.4}
                   strokeDasharray="3 4"
-                  dot={false}
+                  dot={isolatedDot(plans, ink)}
                   activeDot={false}
                   legendType="none"
                   {...motionProps}
@@ -599,7 +664,7 @@ export function AreaPlot({
                   strokeWidth={factLineWidth}
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  dot={false}
+                  dot={isolatedDot(values, accent)}
                   activeDot={false}
                   legendType="none"
                   {...motionProps}
@@ -607,7 +672,7 @@ export function AreaPlot({
               </>
             )}
             <ZIndexLayer zIndex={DefaultZIndexes.label + 1}>
-              <Front {...layer} />
+              <Front {...layer} grid={grid} />
             </ZIndexLayer>
           </ComposedChart>
         </ResponsiveContainer>

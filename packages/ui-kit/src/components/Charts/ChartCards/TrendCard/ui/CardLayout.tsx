@@ -1,9 +1,13 @@
 import type { ChartCardBaseProps } from '@ui-kit/components/Charts/model/cardBaseProps';
 import type { ChartCardAction } from '@ui-kit/components/Charts/shared/ChartCardArrow';
 import { CardSkeletonBlock } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
-import { ChartCardTitle } from '@ui-kit/components/Charts/shared/ChartCardTitle';
 import { ChartPeriodSelect } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/ChartPeriodSelect';
 import type { ChartPeriodSelectProps } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/types';
+import {
+  ChartCardTitle,
+  ChartPeriodBadge,
+} from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
+import { useChartTextTooltip } from '@ui-kit/components/Charts/shared/ChartText/useChartTextTooltip';
 import { s } from '@ui-kit/constants';
 import { type ReactNode, useState } from 'react';
 
@@ -18,7 +22,6 @@ import {
   Header,
   LargeFooter,
   LargePlot,
-  PeriodBadge,
   SideArea,
   SideBySide,
   SidePlot,
@@ -75,10 +78,13 @@ export function Big({
   unit?: string;
   size: number;
 }) {
+  // Процент слитно и тем же кеглем, как в остальных карточках: «96,2%», а не «96,2 %»
+  const percent = unit?.trim() === '%';
   return (
     <Value $size={size}>
       {value}
-      {unit && <span>{unit}</span>}
+      {percent && '%'}
+      {unit && !percent && <span>{unit}</span>}
     </Value>
   );
 }
@@ -105,8 +111,9 @@ export function CardHeading({
     <Header>
       {title !== undefined && (
         <ChartCardTitle
-          title={title}
-          fullTitle={fullTitle}
+          as={Title}
+          text={title}
+          fullText={fullTitle}
           titleLines={titleLines}
           titleTooltipProps={titleTooltipProps}
         />
@@ -123,11 +130,7 @@ export function CardHeading({
         <ChartPeriodSelect {...headerSelect} />
       ) : (
         period !== undefined &&
-        period !== '' && (
-          <PeriodBadge title={String(period)}>
-            <span>{period}</span>
-          </PeriodBadge>
-        )
+        period !== '' && <ChartPeriodBadge period={String(period)} />
       )}
     </Header>
   );
@@ -159,12 +162,27 @@ export function Layout({
       compactSummary={
         <>
           <Big value={num} unit={unit} size={32} />
-          <CompactDetail>{cap}</CompactDetail>
+          <CompactCaption cap={cap} />
         </>
       }
       side={side}
       corner={<Corner action={action} />}
     />
+  );
+}
+
+/** Строка под числом в S. Если не поместилась и в две строки, раскрывается подсказкой ДС. */
+function CompactCaption({ cap }: { cap: ReactNode }) {
+  const popup = useChartTextTooltip<HTMLDivElement>(cap, { lines: 2 });
+  return (
+    <CompactDetail
+      ref={popup.ref}
+      onMouseEnter={popup.onMouseEnter}
+      onMouseLeave={popup.onMouseLeave}
+    >
+      {cap}
+      {popup.tooltip}
+    </CompactDetail>
   );
 }
 

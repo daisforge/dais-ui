@@ -10,6 +10,7 @@ import {
   type PieSectorShapeProps,
 } from 'recharts';
 
+import { ringGapAngle } from '../layout';
 import { Arc, RingBox } from '../styled';
 
 const margin = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -23,6 +24,8 @@ interface RingProps {
   selection: CompositionSelection;
   center?: ReactNode;
   label?: (props: PieLabelRenderProps) => React.ReactElement<SVGElement>;
+  /** Сдвиг кольца вправо от левого края графика, px. */
+  offset?: number;
 }
 
 export function Ring({
@@ -34,13 +37,11 @@ export function Ring({
   selection,
   center,
   label,
+  offset = 0,
 }: RingProps) {
   const [entered, setEntered] = useState(false);
   const hole = radius - thickness;
-  const gap =
-    parts.length > 1
-      ? (spacing * 180) / ((radius - thickness / 2) * Math.PI)
-      : 0;
+  const gap = ringGapAngle(parts.length, radius, thickness, spacing);
   const hits = useMemo(() => {
     const availableAngle = 360 - parts.length * gap;
     return parts.map(({ key, fraction }) => ({
@@ -75,7 +76,7 @@ export function Ring({
   };
 
   return (
-    <RingBox $size={size}>
+    <RingBox $size={size} $offset={offset}>
       <PieChart
         width={size}
         height={size}

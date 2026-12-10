@@ -8,8 +8,9 @@ import {
   dataMalachiteMinor,
   dataOrchid,
   dataSpring,
+  textPrimary,
 } from '@ui-kit/tokens';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { TreemapCard } from './TreemapCard';
 
@@ -116,7 +117,7 @@ describe('TreemapCard', () => {
   it('показывает итог, складывает одинаковые категории и группирует малые доли', () => {
     render(<TreemapCard data={data} maxParts={2} shareDigits={1} />);
 
-    expect(screen.getByText('Всего за январь')).toBeDefined();
+    expect(screen.getByText('Всего')).toBeDefined();
     expect(screen.getByText(/\+20.*к декабрю/)).toBeDefined();
     expect(screen.getByRole('button', { name: /Аренда, 60,0%/ })).toBeDefined();
     expect(screen.getByRole('button', { name: /Прочее, 40,0%/ })).toBeDefined();
@@ -137,10 +138,84 @@ describe('TreemapCard', () => {
 
     fireEvent.click(rent);
     expect(rent.getAttribute('aria-pressed')).toBe('false');
-    expect(screen.getByText('Всего за январь')).toBeDefined();
+    expect(screen.getByText('Всего')).toBeDefined();
   });
 
-  it('учитывает выбранный период и позволяет явно скрыть его в итоге', () => {
+  it('подписывает плитку, если помещается хоть одна строка, и переносит название по словам', () => {
+    // Ширина символа близка к шрифту карточки в 12 px.
+    const measureText = vi.fn((text: string) => ({
+      width: text.length * 6.5,
+    }));
+    vi.stubGlobal('CanvasRenderingContext2D', class {});
+    const context = {
+      font: '',
+      measureText,
+    } as unknown as CanvasRenderingContext2D;
+    const getContext = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue(context);
+    onTestFinished(() => {
+      getContext.mockRestore();
+      vi.unstubAllGlobals();
+    });
+    const items = [
+      { id: 'a', name: 'Поддержка', value: 32 },
+      { id: 'b', name: 'Платёжные сервисы', value: 30 },
+      { id: 'c', name: 'Данные и аналитика', value: 27 },
+      { id: 'd', name: 'Платформа', value: 24 },
+      { id: 'e', name: 'Внутренние сервисы', value: 15 },
+    ];
+    render(<TreemapCard data={{ ...data, items }} />);
+    const nameIn = (name: string) => {
+      const tile = screen.getByRole('button', {
+        name: new RegExp(`^${name},`),
+      });
+      // Название: строка без доли, у плитки в одну строку она внутри ряда.
+      return Array.from(tile.querySelectorAll('span')).find(
+        (span) => !span.querySelector('b'),
+      )?.textContent;
+    };
+
+    // Низкая широкая плитка: название в одну строку рядом с долей.
+    expect(nameIn('Внутренние сервисы')).toBe('Внутренние сервисы');
+    // Узкая высокая плитка: союз отрывается от слова, чтобы название
+    // поместилось в две строки, а не обрезалось.
+    expect(nameIn('Данные и аналитика')).toBe('Данные и аналитика');
+    // Слово шире плитки остаётся одной строкой с многоточием.
+    expect(nameIn('Платформа')).toBe('Платформа');
+  });
+
+  it('пишет текст всех плиток цветом темы, а не по яркости плитки', () => {
+    render(<TreemapCard data={data} />);
+    // jsdom не вычисляет цвет из CSS-переменных, поэтому сверяем правила
+    // стилей плитки: цвет текста только из темы, без подбора по яркости.
+    const rulesOf = (name: RegExp) => {
+      const css = Array.from(
+        document.querySelectorAll('style'),
+        (style) => style.textContent ?? '',
+      )
+        .join('')
+        .replace(/\s/gu, '');
+      return screen
+        .getByRole('button', { name })
+        .className.split(/\s+/u)
+        .flatMap(
+          (cls) => css.match(new RegExp(`\\.${cls}\\{[^}]*\\}`, 'gu')) ?? [],
+        )
+        .join('');
+    };
+    const themeInk = `color:${textPrimary.replace(/\s/gu, '')}`;
+
+    fireEvent.click(screen.getByRole('button', { name: /^Аренда,/u }));
+    [/^Аренда,/u, /^Обучение,/u].forEach((name) => {
+      const rules = rulesOf(name);
+      expect(rules).toContain(themeInk);
+      expect(rules).not.toMatch(/color:var\(--on-(light|dark)-text/u);
+      expect(rules).not.toContain('--treemap-ink');
+    });
+  });
+
+  it('не повторяет период из шапки в подписи итога', () => {
     const headerSelect = {
       label: 'Период данных',
       value: 'feb',
@@ -156,7 +231,8 @@ describe('TreemapCard', () => {
       />,
     );
 
-    expect(screen.getByText('Всего за февраль')).toBeDefined();
+    expect(screen.getByText('Всего')).toBeDefined();
+    expect(screen.queryByText(/Всего за/u)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Подробнее' }));
     expect(onClick).toHaveBeenCalledOnce();
 
@@ -167,11 +243,14 @@ describe('TreemapCard', () => {
         periodLabel="за I квартал"
       />,
     );
-    expect(screen.getByText('Всего за I квартал')).toBeDefined();
+    expect(screen.getByText('Всего')).toBeDefined();
+    expect(screen.queryByText(/Всего за/u)).toBeNull();
 
     rerender(<TreemapCard data={{ ...data, items: [] }} periodLabel="" />);
     expect(screen.getByRole('status').textContent).toBe('Нет данных');
-    expect(screen.getByText('Всего')).toBeDefined();
+    // Пустое состояние без нулевого итога.
+    expect(screen.queryByText('Всего')).toBeNull();
+    expect(screen.queryByText('0')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
   });
 });

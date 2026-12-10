@@ -1,5 +1,5 @@
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import {
   GridDND,
@@ -22,10 +22,8 @@ import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 
 import { AnalyticsGrid } from './focus/AnalyticsGrid';
-// eslint-disable-next-line import/extensions -- Исходник того же примера для Show code.
 import analyticsGridCode from './focus/AnalyticsGrid.tsx?raw';
 import { DashboardGrid } from './focus/DashboardGrid';
-// eslint-disable-next-line import/extensions -- Vite читает исходник примера для Show code.
 import dashboardGridSource from './focus/DashboardGrid.tsx?raw';
 import { FocusWidget, type FocusWidgetId } from './focus/FocusWidget';
 import { showTemplateAction } from './showTemplateAction';
@@ -289,6 +287,11 @@ export default meta;
 export const Focus: StoryObj<typeof meta> = {
   name: 'В фокусе',
   render: () => <FocusScreen />,
+  parameters: {
+    // У полного дашборда Recharts запускает несколько JS-анимаций одновременно,
+    // захват их не завершает: снимаем в режиме уменьшенного движения.
+    screenshot: { reducedMotion: true },
+  },
 };
 
 const mainChartWidgets: Record<string, FocusWidgetId> = {

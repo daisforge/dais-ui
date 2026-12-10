@@ -421,6 +421,7 @@
     },
     "SegmentGroup": {
       "description": "Контейнер сегментированного переключателя (segmented control) из кнопок-вкладок",
+      "minimalUsage": "<SegmentProvider defaultSelected={['day']}>\n  <SegmentGroup>\n    <SegmentItem value=\"day\" label=\"День\" />\n    <SegmentItem value=\"week\" label=\"Неделя\" />\n  </SegmentGroup>\n</SegmentProvider>",
       "category": "Локальные компоненты",
       "chooseWhen": "Вне react-hook-form — сегментированный переключатель с value/onChange напрямую.",
       "keywords": [
@@ -431,11 +432,13 @@
     },
     "SegmentIconItem": {
       "description": "Элемент сегментированного контрола SegmentGroup с иконкой без текста",
+      "minimalUsage": "<SegmentProvider defaultSelected={['day']}>\n  <SegmentGroup>\n    <SegmentIconItem value=\"day\" icon={<IconDone />} />\n    <SegmentIconItem value=\"week\" icon={<IconDone />} />\n  </SegmentGroup>\n</SegmentProvider>",
       "category": "Локальные компоненты",
       "keywords": ["сегмент с иконкой", "icon segment", "кнопка переключателя"]
     },
     "SegmentItem": {
       "description": "Элемент сегментированного контрола SegmentGroup с текстовой меткой",
+      "minimalUsage": "<SegmentProvider defaultSelected={['day']}>\n  <SegmentGroup>\n    <SegmentItem value=\"day\" label=\"День\" />\n    <SegmentItem value=\"week\" label=\"Неделя\" />\n  </SegmentGroup>\n</SegmentProvider>",
       "category": "Локальные компоненты",
       "keywords": ["сегмент с текстом", "segment tab", "вкладка-кнопка"]
     },

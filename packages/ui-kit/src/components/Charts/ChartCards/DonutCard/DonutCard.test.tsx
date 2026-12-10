@@ -54,7 +54,7 @@ describe('DonutCard', () => {
     expect(screen.getByText('100,000')).toBeDefined();
     expect(screen.getByText('80,000')).toBeDefined();
     expect(
-      screen.getByRole('button', { name: /Аренда, 80,0%, 80,000\sмлн ₽/u }),
+      screen.getByRole('button', { name: /Аренда, 80,0%, 80,000\sмлн\s₽/u }),
     ).toBeDefined();
   });
 
@@ -86,14 +86,12 @@ describe('DonutCard', () => {
       />,
     );
 
-    const period = screen.getByTitle('Декабрь 2026');
-    expect(period.textContent).toBe('Декабрь 2026');
+    const period = screen.getByText('Декабрь 2026');
+    expect(period.closest('[title]')).toBeNull();
     expect(period.querySelector('svg')).toBeNull();
     expect(screen.queryByRole('combobox')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
-    expect(screen.getByRole('status').textContent).toBe(
-      'Нет данных для отображения',
-    );
+    expect(screen.getByRole('status').textContent).toBe('Нет данных');
   });
 
   it('принимает periodLabel без периода в данных и заменяет подпись селектом', () => {
@@ -101,7 +99,7 @@ describe('DonutCard', () => {
       <DonutCard data={data} periodLabel="За декабрь" />,
     );
 
-    expect(screen.getByTitle('За декабрь').textContent).toBe('За декабрь');
+    expect(screen.getByText('За декабрь')).toBeDefined();
 
     rerender(
       <DonutCard
@@ -117,8 +115,8 @@ describe('DonutCard', () => {
     );
 
     expect(screen.getByRole('combobox')).toBeDefined();
-    expect(screen.queryByTitle('За декабрь')).toBeNull();
-    expect(screen.queryByTitle('2026')).toBeNull();
+    expect(screen.queryByText('За декабрь')).toBeNull();
+    expect(screen.queryByText('2026')).toBeNull();
   });
 
   it('подписывает категории для клавиатуры и объединяет малые доли', () => {
@@ -219,6 +217,23 @@ describe('DonutCard', () => {
     expect(screen.getAllByText('80%')).toHaveLength(2);
   });
 
+  it('в списке S ставит название слева, а долю справа', () => {
+    render(<DonutCard data={data} layout="list" />);
+
+    const rent = screen.getByRole('button', { name: /Аренда, 80%/ });
+    expect(rent.textContent).toBe('Аренда80%');
+  });
+
+  it.each(['caps', 'list'] as const)(
+    'в размере M с компоновкой %s показывает в кольце выбранное значение',
+    (layout) => {
+      render(<DonutCard data={data} layout={layout} size="m" />);
+
+      fireEvent.click(screen.getByRole('button', { name: /Аренда, 80%/ }));
+      expect(screen.queryByText('100')).toBeNull();
+    },
+  );
+
   it('показывает в кольце выбранное значение в списке размера M', () => {
     render(<DonutCard data={data} layout="list" size="m" />);
 
@@ -226,5 +241,16 @@ describe('DonutCard', () => {
     fireEvent.click(screen.getByRole('button', { name: /Аренда, 80%/ }));
     expect(screen.queryByText('100')).toBeNull();
     expect(screen.getAllByText('80')).toHaveLength(2);
+  });
+
+  it('не меняет итог в кольце при наведении на пункт легенды', () => {
+    render(<DonutCard data={data} layout="list" size="m" />);
+
+    const rent = screen.getByRole('button', { name: /Аренда, 80%/ });
+    fireEvent.mouseEnter(rent);
+    expect(screen.getByText('100')).toBeDefined();
+    expect(rent.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.mouseLeave(rent);
+    expect(screen.getByText('100')).toBeDefined();
   });
 });

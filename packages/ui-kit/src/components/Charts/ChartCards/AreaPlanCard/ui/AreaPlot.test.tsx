@@ -101,3 +101,31 @@ it('сохраняет форму графика отклонений при п�
   rerender(<AreaPlot {...plot} deviation={deviation} data={makeData(1000)} />);
   expect(line()).toBe(before);
 });
+
+it('помещает хвосты букв подписей оси в высоту графика и делит высоту сетки поровну', () => {
+  const { container } = render(
+    <AreaPlot
+      {...plot}
+      grid
+      deviation={{ positive: dataGreen, negative: dataRed }}
+      data={['янв', 'фев', 'мар', 'апр'].map((month, index) => ({
+        month,
+        fact: [4, -6, -12, -9][index] ?? null,
+      }))}
+    />,
+  );
+
+  // Хвост «р» и «ф» уходит примерно на 3 px ниже опорной линии, высота графика 180 px
+  const march = Array.from(container.querySelectorAll('text')).find(
+    (text) => text.textContent === 'мар',
+  );
+  expect(Number(march?.getAttribute('y')) + 3).toBeLessThanOrEqual(180);
+
+  const rows = Array.from(
+    container.querySelectorAll('.recharts-cartesian-grid-horizontal line'),
+    (line) => Number(line.getAttribute('y1')),
+  ).sort((a, b) => a - b);
+  expect(rows).toHaveLength(5);
+  const steps = rows.slice(1).map((y, index) => y - (rows[index] ?? y));
+  steps.forEach((step) => expect(step).toBeCloseTo(steps[0] ?? 0));
+});

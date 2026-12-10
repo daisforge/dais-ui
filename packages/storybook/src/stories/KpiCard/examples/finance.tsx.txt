@@ -28,7 +28,6 @@ export function FinanceIndicators() {
         unit="млн ₽"
         periodLabel="Год"
         plan={700}
-        expected={0.9}
         accent="electric-blue"
         action={{ label: 'Подробнее', onClick: () => window.alert('Нажата стрелка шаблона') }}
       />

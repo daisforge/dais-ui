@@ -27,3 +27,12 @@ export function getSelectedIndex(
   const requestedIndex = periods.findIndex(({ id }) => id === requestedId);
   return requestedIndex < 0 ? Math.max(0, currentIndex) : requestedIndex;
 }
+
+/**
+ * Подпись периода в сводке, таблице и подсказке начинает фразу, поэтому месяц
+ * в ней с заглавной, как в AreaPlanCard. На оси подписи остаются как в данных.
+ */
+export function getPeriodTitle(period?: PeriodPlanPeriod) {
+  const text = period?.fullLabel ?? period?.label ?? '';
+  return text.charAt(0).toLocaleUpperCase('ru-RU') + text.slice(1);
+}
