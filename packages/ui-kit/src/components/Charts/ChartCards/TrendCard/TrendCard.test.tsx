@@ -1058,14 +1058,17 @@ describe('TrendCard', () => {
     expect(Math.max(...ys)).toBeCloseTo(Math.max(...lines), 1);
   });
 
-  it('в L шкалы главное число того же кегля, что у остальных вариантов, процент слитно', () => {
-    const data = { ...calendarWithValues, unit: '%' };
-    const { rerender } = render(
-      <TrendCard variant="scale" size="l" data={data} />,
-    );
-    const scale = getComputedStyle(screen.getByText('12%')).fontSize;
+  it.each(['m', 'l'] as const)(
+    'в %s шкалы главное число того же кегля, что у остальных вариантов, процент слитно',
+    (size) => {
+      const data = { ...calendarWithValues, unit: '%' };
+      const { rerender } = render(
+        <TrendCard variant="scale" size={size} data={data} />,
+      );
+      const scale = getComputedStyle(screen.getByText('12%')).fontSize;
 
-    rerender(<TrendCard variant="change" size="l" data={data} />);
-    expect(getComputedStyle(screen.getByText('12%')).fontSize).toBe(scale);
-  });
+      rerender(<TrendCard variant="change" size={size} data={data} />);
+      expect(getComputedStyle(screen.getByText('12%')).fontSize).toBe(scale);
+    },
+  );
 });

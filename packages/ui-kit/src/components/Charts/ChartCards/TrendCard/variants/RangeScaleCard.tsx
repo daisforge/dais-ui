@@ -129,8 +129,7 @@ export function RangeScaleCard({
       side={
         <>
           {heading && <Caption>{heading}</Caption>}
-          {/* В L число того же кегля, что у остальных вариантов L */}
-          <Big value={num} unit={numUnit} size={size === 'l' ? 40 : 32} />
+          <Big value={num} unit={numUnit} size={40} />
           <Caption>{monthlyChange}</Caption>
           {januaryChange && <Detail>{januaryChange}</Detail>}
         </>
