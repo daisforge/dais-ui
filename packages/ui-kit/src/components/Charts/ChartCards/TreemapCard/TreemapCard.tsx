@@ -32,7 +32,7 @@ import {
 } from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
 import { useCompositionParts } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionParts';
 import { useCompositionSelection } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionSelection';
-import { useTextWidth } from '@ui-kit/components/Charts/shared/CompositionCard/useTextWidth';
+import { useTextWidth } from '@ui-kit/components/Charts/shared/useTextWidth';
 import {
   differenceUnit,
   formatNumber,

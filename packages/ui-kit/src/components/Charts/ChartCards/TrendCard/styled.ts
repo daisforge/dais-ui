@@ -242,16 +242,34 @@ export const SelectableTick = styled.text<{ $selectable: boolean }>`
   cursor: ${({ $selectable }) => ($selectable ? 'pointer' : 'inherit')};
 `;
 
+/** Подпись оси длиннее графика: многоточие и подсказка ДС, см. PeriodTicks. */
+export const TickText = styled.span<{ $color: string; $bold: boolean }>`
+  ${ellipsis}
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: ${({ $bold }) => ($bold ? 600 : 400)};
+  text-align: center;
+  color: ${({ $color }) => $color};
+`;
+
 export const SeriesHit = styled.g`
   cursor: pointer;
 `;
 
 export const LabelText = styled.div`
   display: flex;
+  align-items: flex-start;
   gap: ${s.x2};
   font-size: 12px;
   line-height: 16px;
   white-space: nowrap;
+
+  /* Точка ряда по центру первой строки, и у названия в две строки тоже */
+  > svg {
+    flex: none;
+    margin-top: 5px;
+  }
 `;
 
 export const LabelValue = styled.span<{ $dim: boolean }>`
@@ -260,9 +278,18 @@ export const LabelValue = styled.span<{ $dim: boolean }>`
   font-weight: 600;
 `;
 
-export const LabelName = styled.span<{ $dim: boolean }>`
+export const LabelName = styled.span<{ $dim: boolean; $lines?: number }>`
   ${ellipsis}
   position: relative;
   flex: 1 1 0;
   color: ${({ $dim }) => ($dim ? 'inherit' : textSecondary)};
+
+  ${({ $lines = 1 }) =>
+    $lines > 1 &&
+    css`
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: ${$lines};
+      white-space: normal;
+    `}
 `;

@@ -1,5 +1,10 @@
-import { PointGlow } from '@ui-kit/components/Charts/shared/PointGlow/PointGlow';
+import { PointHalo } from '@ui-kit/components/Charts/shared/PointGlow/PointGlow';
+import { useTextWidth } from '@ui-kit/components/Charts/shared/useTextWidth';
 import { finite } from '@ui-kit/components/Charts/utils/finiteValue';
+import {
+  type LinePoint,
+  lineStartLabelBaseline,
+} from '@ui-kit/components/Charts/utils/lineStartLabel';
 import {
   dataBlue,
   surfaceTransparentSecondary,
@@ -7,7 +12,7 @@ import {
   textSecondary,
   textTertiary,
 } from '@ui-kit/tokens';
-import { type KeyboardEvent, useId, useMemo } from 'react';
+import { type KeyboardEvent, useId, useMemo, useRef } from 'react';
 import {
   Area,
   ComposedChart,
@@ -26,12 +31,12 @@ import {
 import { EmptyPlot, PlotFrame, PointerLine } from '../styled';
 import { formatNumber, shortMonthLabel } from '../utils/format';
 import {
+  endLabelBottomReach,
   endLabelFontSize,
   endLabelGutterEnd,
   endLabelGutterStart,
   EndLabelsLayer,
   type SeriesEnd,
-  textWidth,
   TopLayer,
 } from './ChartLabels';
 import { renderFocusTick, TickContext } from './PeriodTicks';
@@ -136,6 +141,9 @@ function PeriodHits({
 // даже если нижняя точка лежит у края графика. До подписей остаётся 5 px.
 const pointerReach = 16;
 
+const planLabel = 'План';
+const planLabelFontSize = 12;
+
 function LineAnnotations({
   count,
   selected,
@@ -153,7 +161,8 @@ function LineAnnotations({
   uid: string;
   value: number | null;
   color: string;
-  planStart: number | null;
+  /** Линии графика для подписи «План» у начала линии плана, anchor — линия плана. */
+  planStart?: { lines: (number | null)[][]; anchor: number };
   baseline?: Baseline;
   /** Сдвиг границы цветов от базовой линии в px, см. getBaselineShift. */
   baselineShift?: number;
@@ -169,6 +178,22 @@ function LineAnnotations({
   const valueY = value === null ? plot.y : Number(yScale(value)) + 6;
   const baselineY = baseline ? Number(yScale(baseline.value)) : 0;
   const firstPoint = plot.x + band / 2;
+  const toPoints = (values: (number | null)[]): LinePoint[] =>
+    values.map((point, index) => ({
+      x: plot.x + (index + 0.5) * band,
+      y: point === null ? null : Number(yScale(point)),
+    }));
+  // Подпись с зазором от всех линий, с той стороны линии плана, где нет соседей
+  const planY =
+    planStart &&
+    lineStartLabelBaseline({
+      lines: planStart.lines.map(toPoints),
+      anchor: planStart.anchor,
+      left: plot.x,
+      width: planLabel.length * planLabelFontSize * 0.62 + 2,
+      top: 1,
+      bottom: plot.y + plot.height,
+    });
   return (
     <g pointerEvents="none">
       {tail && (
@@ -192,14 +217,14 @@ function LineAnnotations({
           strokeOpacity={tail ? 0.4 : 0.6}
         />
       )}
-      {planStart !== null && (
+      {planY !== undefined && (
         <text
           x={plot.x}
-          y={Number(yScale(planStart)) - 9}
-          fontSize={12}
+          y={planY}
+          fontSize={planLabelFontSize}
           fill={textSecondary}
         >
-          План
+          {planLabel}
         </text>
       )}
       {baseline && (
@@ -295,6 +320,37 @@ export function getTrendPlotHeight(height: number) {
   return height - plotTop - plotBottom - periodAxisHeight;
 }
 
+/** Высота, в которой стоят подписи у концов линий, см. EndLabelsLayer. */
+export function getEndLabelAreaHeight(height: number) {
+  return plotTop + getTrendPlotHeight(height) + endLabelBottomReach;
+}
+
+/**
+ * Свечения выбранных точек отдельным слоем под точками: иначе свечение второго
+ * ряда ложится на точку первого и окрашивает её кольцо.
+ */
+function SelectedHalos({
+  count,
+  selected,
+  points,
+}: {
+  count: number;
+  selected?: number;
+  points: { key: string; value: number; color: string }[];
+}) {
+  const plot = usePlotArea();
+  const yScale = useYAxisScale();
+  if (!plot || !yScale || !count || selected === undefined) return null;
+  const cx = plot.x + ((selected + 0.5) * plot.width) / count;
+  return (
+    <g>
+      {points.map(({ key, value, color }) => (
+        <PointHalo key={key} cx={cx} cy={Number(yScale(value))} color={color} />
+      ))}
+    </g>
+  );
+}
+
 function collectEnds(
   data: Row[],
   series: LineSeries[],
@@ -339,6 +395,8 @@ export function TrendLineChart({
   onSelect,
 }: TrendLineChartProps) {
   const uid = useId().replace(/:/g, '');
+  const frame = useRef<HTMLDivElement>(null);
+  const measure = useTextWidth(frame);
   const chartRows = useMemo(
     () => data.map((row, index) => ({ ...row, [bandIndex]: index })),
     [data],
@@ -361,8 +419,10 @@ export function TrendLineChart({
   const selectable = onSelect
     ? Math.min(lastSelectable ?? data.length - 1, data.length - 1)
     : -1;
+  // До шести месяцев на оси месяцы, кварталы только у длинного ряда
   const quarterTicks =
     !tail &&
+    data.length > 6 &&
     (!seriesLabels ||
       (labels.length <= 12 &&
         labels.every((label, index) => label === shortMonthLabel(index + 1))));
@@ -400,10 +460,9 @@ export function TrendLineChart({
     (width, item) =>
       Math.max(
         width,
-        textWidth(
-          `${formatNumber(item.value, valueDigits)} ${item.name}`,
-          endLabelFontSize,
-        ),
+        measure(formatNumber(item.value, valueDigits), endLabelFontSize, 600) +
+          4 +
+          measure(item.name, endLabelFontSize),
       ),
     0,
   );
@@ -447,7 +506,13 @@ export function TrendLineChart({
     baseline && selectedValue !== null
       ? colorAroundBaseline(baseline, selectedValue, accent)
       : selectedColor ?? accent;
-  const planStart = planStartLabel ? read(0, planLine?.key) : null;
+  const planStart =
+    planStartLabel && planLine && read(0, planLine.key) !== null
+      ? {
+          lines: series.map((line) => data.map((row) => finite(row[line.key]))),
+          anchor: series.indexOf(planLine),
+        }
+      : undefined;
   const lastPlan = read(data.length - 1, planLine?.key);
   const lastForecast = read(data.length - 1, forecastLine?.key);
   const compare =
@@ -491,6 +556,22 @@ export function TrendLineChart({
     onHover?.();
   }
 
+  function glowColor(line: LineSeries) {
+    return line === fact || line.forecast ? color : line.color;
+  }
+
+  // Те же условия, что у выбранной точки в renderDot
+  const halos =
+    selected === undefined
+      ? []
+      : series.flatMap((line) => {
+          const value = read(selected, line.key);
+          if (value === null) return [];
+          if (line.forecast && factAtSelected !== null) return [];
+          if (line.dash && !line.forecast) return [];
+          return [{ key: line.key, value, color: glowColor(line) }];
+        });
+
   function lineColor(line: LineSeries) {
     return highlight !== undefined && highlight !== line.key
       ? textTertiary
@@ -518,9 +599,17 @@ export function TrendLineChart({
           />
         );
       }
-      const pointColor = line === fact || line.forecast ? color : line.color;
       return (
-        <PointGlow key={index} cx={cx} cy={cy} color={pointColor} ring={ring} />
+        <circle
+          key={index}
+          cx={cx}
+          cy={cy}
+          r={4.5}
+          fill={glowColor(line)}
+          stroke={ring}
+          strokeWidth={2}
+          pointerEvents="none"
+        />
       );
     }
 
@@ -562,6 +651,7 @@ export function TrendLineChart({
 
   return (
     <PlotFrame
+      ref={frame}
       $height={height}
       $clipId={clipId}
       role={selectable >= 0 ? 'slider' : 'group'}
@@ -642,7 +732,8 @@ export function TrendLineChart({
                 dataKey={fact.key}
                 type={shape}
                 stroke="none"
-                baseValue={baseline?.value}
+                // Шкала по данным: заливка до нижней линии сетки, а не до края графика
+                baseValue={rangeLines && bounds ? low : baseline?.value}
                 fill={`url(#${fillId})`}
                 fillOpacity={baseline ? fill : 1}
                 activeDot={false}
@@ -710,6 +801,15 @@ export function TrendLineChart({
                   onClick={() => onHighlight(line.key, true)}
                 />
               ))}
+            {!!halos.length && (
+              <ZIndexLayer zIndex={DefaultZIndexes.scatter - 1}>
+                <SelectedHalos
+                  count={data.length}
+                  selected={selected}
+                  points={halos}
+                />
+              </ZIndexLayer>
+            )}
             {(compare || baseline) && (
               <ZIndexLayer zIndex={1300}>
                 <TopLayer
@@ -734,6 +834,7 @@ export function TrendLineChart({
                   count={data.length}
                   valueDigits={valueDigits}
                   highlight={highlight}
+                  measure={measure}
                   onEnter={onHighlight && ((key) => onHighlight(key))}
                   onClick={onHighlight && ((key) => onHighlight(key, true))}
                   onLeave={onHighlight && (() => onHighlight())}

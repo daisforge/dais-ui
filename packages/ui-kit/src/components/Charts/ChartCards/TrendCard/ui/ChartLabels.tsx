@@ -13,35 +13,92 @@ import { formatAxisTick, formatNumber } from '../utils/format';
 export const textWidth = (text: string, size = 12) => text.length * size * 0.58;
 export const endLabelFontSize = 12;
 const endLabelRowHeight = 16;
-export const endLabelGutterStart = 21;
+/**
+ * От конца линии до центра точки подписи. Одно расстояние во всех размерах:
+ * раньше подпись стояла от края графика, и в L уходила от линий на 43 px.
+ */
+const endLabelDotGap = 16;
+const endLabelDotRadius = 3;
+/** От центра точки подписи до текста: радиус точки и зазор s.x2. */
+const endLabelTextGap = endLabelDotRadius + 4;
+export const endLabelGutterStart = endLabelDotGap + endLabelTextGap;
 export const endLabelGutterEnd = 4;
+/**
+ * Подписи у концов линий могут опускаться ниже графика: справа под ними пусто,
+ * до подписей оси остаётся 5 px, как у пунктира от выбранной точки.
+ */
+export const endLabelBottomReach = 16;
+const endLabelMaxLines = 2;
 
-export function getEndLabelCapacity(plotHeight: number) {
-  return Math.max(0, Math.floor(plotHeight / endLabelRowHeight));
+/** Ширина текста шрифтом карточки, см. useTextWidth. */
+export type MeasureText = (
+  text: string,
+  size?: number,
+  weight?: number,
+) => number;
+
+const estimateText: MeasureText = (text, size = endLabelFontSize) =>
+  textWidth(text, size);
+
+/** Сколько однострочных подписей помещается в область высотой areaHeight. */
+export function getEndLabelCapacity(areaHeight: number) {
+  return Math.max(0, Math.floor(areaHeight / endLabelRowHeight));
 }
 
-/** Раздвижка подписей по высоте: не ближе gap, в пределах lo-hi, порядок как у концов линий */
-function spread<T extends { y: number }>(
+interface Stacked {
+  /** Желаемая высота первой строки подписи: конец своей линии. */
+  y: number;
+  lines: number;
+  top: number;
+}
+
+const heightOf = ({ lines }: Pick<Stacked, 'lines'>) =>
+  lines * endLabelRowHeight;
+
+/** Раздвижка подписей по высоте без наложений, в пределах lo-hi, порядок как у концов линий */
+function spread<T extends Stacked>(items: T[], lo: number, hi: number) {
+  const half = endLabelRowHeight / 2;
+  items.forEach((item) => {
+    item.top = Math.min(hi - heightOf(item), Math.max(lo, item.y - half));
+  });
+  let bottom = lo;
+  for (const item of items) {
+    item.top = Math.max(item.top, bottom);
+    bottom = item.top + heightOf(item);
+  }
+  let top = hi;
+  for (const item of [...items].reverse()) {
+    item.top = Math.min(item.top, top - heightOf(item));
+    top = item.top;
+  }
+}
+
+/** Ровный шаг по высоте графика. Если подписям тесно, область растёт поровну вверх и вниз. */
+function distribute<T extends Stacked>(
   items: T[],
-  lo: number,
-  hi: number,
-  gap: number,
+  plotTop: number,
+  plotBottom: number,
+  areaTop: number,
+  areaBottom: number,
 ) {
-  const placed = items.map((item) => ({
-    ...item,
-    labelY: Math.min(hi, Math.max(lo, item.y)),
-  }));
-  let bottom = lo - gap;
-  for (const point of placed) {
-    point.labelY = Math.max(point.labelY, bottom + gap);
-    bottom = point.labelY;
+  const total = items.reduce((sum, item) => sum + heightOf(item), 0);
+  const extra = Math.max(0, total - (plotBottom - plotTop));
+  let lo = plotTop - extra / 2;
+  let hi = plotBottom + extra / 2;
+  if (hi > areaBottom) {
+    lo -= hi - areaBottom;
+    hi = areaBottom;
   }
-  let top = hi + gap;
-  for (const point of [...placed].reverse()) {
-    point.labelY = Math.min(point.labelY, top - gap);
-    top = point.labelY;
+  if (lo < areaTop) {
+    hi = Math.min(areaBottom, hi + areaTop - lo);
+    lo = areaTop;
   }
-  return placed;
+  const gap = items.length > 1 ? (hi - lo - total) / (items.length - 1) : 0;
+  let top = lo;
+  for (const item of items) {
+    item.top = top;
+    top += heightOf(item) + Math.max(0, gap);
+  }
 }
 
 export interface SeriesEnd {
@@ -59,6 +116,7 @@ interface EndLabelsLayerProps {
   count: number;
   valueDigits?: number;
   highlight?: string;
+  measure?: MeasureText;
   onEnter?: (key: string) => void;
   onClick?: (key: string) => void;
   onLeave?: () => void;
@@ -70,6 +128,7 @@ export function EndLabelsLayer({
   count,
   valueDigits,
   highlight,
+  measure = estimateText,
   onEnter,
   onClick,
   onLeave,
@@ -80,22 +139,42 @@ export function EndLabelsLayer({
   if (!plot || !yScale || !chartWidth || count === 0 || !items.length)
     return null;
 
-  const halfRow = endLabelRowHeight / 2;
-  const top = plot.y + halfRow;
-  const bottom = plot.y + plot.height - halfRow;
-  const right = plot.x + plot.width;
+  const areaTop = 0;
+  const areaBottom = plot.y + plot.height + endLabelBottomReach;
+  const lineEnd = (at: number) => plot.x + ((at + 0.5) * plot.width) / count;
+  // Подписи стоят столбцом от самого правого конца линии
+  const labelX =
+    Math.max(...items.map(({ at }) => lineEnd(at))) +
+    endLabelDotGap -
+    endLabelDotRadius;
   const textWidthAvailable = Math.max(
     0,
-    chartWidth - right - endLabelGutterStart - endLabelGutterEnd,
+    chartWidth - labelX - 2 * endLabelDotRadius - 4 - endLabelGutterEnd,
   );
   const points = items
     .map((item) => {
       const formattedValue = formatNumber(item.value, valueDigits);
+      const displayValue =
+        valueDigits === undefined &&
+        measure(formattedValue, endLabelFontSize, 600) > textWidthAvailable - 12
+          ? formatAxisTick(item.value)
+          : formattedValue;
+      const width =
+        measure(displayValue, endLabelFontSize, 600) +
+        4 +
+        measure(withNonBreakingSpaces(item.name), endLabelFontSize);
+      // Название целиком, при нехватке ширины в две строки, но не больше.
+      // В S колонка подписей узкая, и вторая строка всё равно не спасает название.
+      const lines =
+        width <= textWidthAvailable || mode === 'even' ? 1 : endLabelMaxLines;
       return {
         ...item,
-        x: plot.x + ((item.at + 0.5) * plot.width) / count,
+        x: lineEnd(item.at),
         y: Number(yScale(item.value)),
-        formattedValue,
+        top: 0,
+        lines,
+        overflow: width - textWidthAvailable,
+        displayValue,
         title: [item.name, formattedValue, item.period]
           .filter(Boolean)
           .join(' · '),
@@ -103,10 +182,19 @@ export function EndLabelsLayer({
     })
     .sort((a, b) => a.y - b.y);
 
-  // Пока места хватает, подписываем каждый ряд. При нехватке места оставляем
-  // точки всех рядов и отдаём одну из видимых строк выделенному ряду.
-  const capacity =
-    textWidthAvailable > 0 ? getEndLabelCapacity(plot.height) : 0;
+  // Пока места хватает, подписываем каждый ряд. Если по высоте тесно, сначала
+  // в одну строку уходят названия, которым не хватило меньше всего ширины.
+  // Если и так не помещаются все, отдаём одну из видимых строк выделенному ряду.
+  const areaHeight = areaBottom - areaTop;
+  let rows = points.reduce((sum, point) => sum + point.lines, 0);
+  for (const point of [...points]
+    .filter(({ lines }) => lines > 1)
+    .sort((a, b) => a.overflow - b.overflow)) {
+    if (rows * endLabelRowHeight <= areaHeight) break;
+    rows -= point.lines - 1;
+    point.lines = 1;
+  }
+  const capacity = textWidthAvailable > 0 ? getEndLabelCapacity(areaHeight) : 0;
   let visible = points;
   if (capacity === 0) {
     visible = [];
@@ -129,18 +217,15 @@ export function EndLabelsLayer({
     }
     visible = indices.flatMap((index) => points.slice(index, index + 1));
   }
-  const placed = spread(visible, top, bottom, endLabelRowHeight);
-  if (mode === 'even' && placed.length > 1) {
-    placed.forEach((point, index) => {
-      point.labelY = top + (index * (bottom - top)) / (placed.length - 1);
-    });
-  }
+  if (mode === 'even' && visible.length > 1)
+    distribute(visible, plot.y, plot.y + plot.height, areaTop, areaBottom);
+  else spread(visible, areaTop, areaBottom);
 
-  const labelKeys = new Set(placed.map((point) => point.key));
+  const labelKeys = new Set(visible.map((point) => point.key));
   const colorOf = (point: SeriesEnd) =>
     highlight == null || highlight === point.key ? point.color : tertiaryText;
-  // Наведение подсвечивает ряд только на самой линии и её точке. Подпись у
-  // конца линии работает как пункт легенды: щелчок и клавиатура, без подсветки.
+  // Наведение подсвечивает ряд только на самой линии. Подпись у конца линии
+  // работает как пункт легенды: щелчок и клавиатура, без подсветки.
   const hit = (point: SeriesEnd, title: string, hover: boolean) => ({
     role: 'button',
     'aria-label': title,
@@ -159,45 +244,37 @@ export function EndLabelsLayer({
   });
   return (
     <g>
-      {points.map((point) => (
-        <SeriesHit
+      {/* Точек на концах линий нет: направление видно по самой линии. Ряд без
+          подписи выбирается щелчком и с клавиатуры по невидимой цели у конца. */}
+      {onClick &&
+        points
+          .filter((point) => !labelKeys.has(point.key))
+          .map((point) => (
+            <SeriesHit
+              key={point.key}
+              className="series-end-point"
+              {...hit(point, point.title, true)}
+              tabIndex={0}
+            >
+              <circle cx={point.x} cy={point.y} r={6} fill="transparent" />
+            </SeriesHit>
+          ))}
+      {visible.map((point) => (
+        <EndLabel
           key={point.key}
-          className="series-end-point"
-          {...hit(point, point.title, true)}
-          aria-hidden={labelKeys.has(point.key) || undefined}
-          tabIndex={onClick && !labelKeys.has(point.key) ? 0 : undefined}
-        >
-          <title>{point.title}</title>
-          {onClick && (
-            <circle cx={point.x} cy={point.y} r={6} fill="transparent" />
-          )}
-          <circle cx={point.x} cy={point.y} r={3.5} fill={colorOf(point)} />
-        </SeriesHit>
+          hit={hit(point, point.title, false)}
+          tabIndex={onClick ? 0 : undefined}
+          tooltip={point.title}
+          x={labelX}
+          top={point.top}
+          width={chartWidth - labelX}
+          lines={point.lines}
+          color={colorOf(point)}
+          dim={highlight != null && highlight !== point.key}
+          value={point.displayValue}
+          name={point.name}
+        />
       ))}
-      {placed.map((point) => {
-        const dim = highlight != null && highlight !== point.key;
-        const displayValue =
-          valueDigits === undefined &&
-          textWidth(point.formattedValue) > textWidthAvailable - 12
-            ? formatAxisTick(point.value)
-            : point.formattedValue;
-        return (
-          <EndLabel
-            key={point.key}
-            hit={hit(point, point.title, false)}
-            tabIndex={onClick ? 0 : undefined}
-            tooltip={point.title}
-            x={right}
-            y={point.labelY}
-            width={chartWidth - right}
-            textWidth={textWidthAvailable}
-            color={colorOf(point)}
-            dim={dim}
-            value={displayValue}
-            name={point.name}
-          />
-        );
-      })}
     </g>
   );
 }
@@ -208,9 +285,9 @@ function EndLabel({
   tabIndex,
   tooltip,
   x,
-  y,
+  top,
   width,
-  textWidth: available,
+  lines,
   color,
   dim,
   value,
@@ -220,16 +297,16 @@ function EndLabel({
   tabIndex?: number;
   tooltip: string;
   x: number;
-  y: number;
+  top: number;
   width: number;
-  textWidth: number;
+  lines: number;
   color: string;
   dim: boolean;
   value: string;
   name: string;
 }) {
-  const popup = useChartTextTooltip<HTMLSpanElement>(tooltip);
-  const halfRow = endLabelRowHeight / 2;
+  const popup = useChartTextTooltip<HTMLSpanElement>(tooltip, { lines });
+  const height = lines * endLabelRowHeight;
   return (
     <SeriesHit
       className="series-end-label"
@@ -239,24 +316,35 @@ function EndLabel({
       onMouseLeave={popup.onMouseLeave}
     >
       <rect
-        x={x + 6}
-        y={y - halfRow}
-        width={width - 6}
-        height={endLabelRowHeight}
+        x={x - endLabelDotRadius}
+        y={top}
+        width={width + endLabelDotRadius}
+        height={height}
         fill="transparent"
       />
-      <circle cx={x + 13} cy={y} r={3} fill={color} />
       <foreignObject
-        x={x + endLabelGutterStart}
-        y={y - halfRow}
-        width={available}
-        height={endLabelRowHeight}
+        x={x}
+        y={top}
+        width={width}
+        height={height}
         color={tertiaryText}
         pointerEvents="none"
       >
         <LabelText>
+          <svg
+            width={2 * endLabelDotRadius}
+            height={2 * endLabelDotRadius}
+            aria-hidden="true"
+          >
+            <circle
+              cx={endLabelDotRadius}
+              cy={endLabelDotRadius}
+              r={endLabelDotRadius}
+              fill={color}
+            />
+          </svg>
           <LabelValue $dim={dim}>{value}</LabelValue>
-          <LabelName ref={popup.ref} $dim={dim}>
+          <LabelName ref={popup.ref} $dim={dim} $lines={lines}>
             {withNonBreakingSpaces(name)}
           </LabelName>
         </LabelText>

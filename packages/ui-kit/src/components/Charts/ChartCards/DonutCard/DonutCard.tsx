@@ -21,7 +21,7 @@ import {
 } from '@ui-kit/components/Charts/shared/CompositionCard/styled';
 import { useCompositionParts } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionParts';
 import { useCompositionSelection } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionSelection';
-import { useTextWidth } from '@ui-kit/components/Charts/shared/CompositionCard/useTextWidth';
+import { useTextWidth } from '@ui-kit/components/Charts/shared/useTextWidth';
 import { formatNumber } from '@ui-kit/components/Charts/utils/numberFormat';
 import {
   forwardRef,

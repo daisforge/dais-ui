@@ -5,6 +5,7 @@ import {
   dataGreen,
   dataOrchid,
   dataRed,
+  textTertiaryActive,
 } from '@ui-kit/tokens';
 import { describe, expect, expectTypeOf, it, onTestFinished, vi } from 'vitest';
 
@@ -61,7 +62,7 @@ const getAccent = () =>
     .getPropertyValue('--trend-accent')
     .replace(/\s/g, '');
 
-function mockChartBounds() {
+function mockChartBounds(width = 640, height = 240) {
   vi.stubGlobal('matchMedia', () => ({
     matches: true,
     addEventListener: vi.fn(),
@@ -77,7 +78,7 @@ function mockChartBounds() {
   );
   const bounds = vi
     .spyOn(Element.prototype, 'getBoundingClientRect')
-    .mockReturnValue(new DOMRect(0, 0, 640, 240));
+    .mockReturnValue(new DOMRect(0, 0, width, height));
   onTestFinished(() => {
     bounds.mockRestore();
     vi.unstubAllGlobals();
@@ -768,4 +769,161 @@ describe('TrendCard', () => {
     expect(screen.getByText('Январь 2026')).toBeDefined();
     expect(screen.getByText('Нет данных за декабрь')).toBeDefined();
   });
+
+  it('в ends размера s подписывает каждую линию и не рисует точек на концах линий', () => {
+    // Высота графика S в карточке с заголовком в две строки
+    mockChartBounds(250, 112);
+    const series = [32, 30, 27, 24, 15].map((value, i) => ({
+      id: String(i),
+      label: `Ряд ${i + 1}`,
+      values: [value - 4, value],
+    }));
+    const { container } = render(
+      <TrendCard
+        variant="ends"
+        size="s"
+        data={{ ...calendar, periods: ['янв', 'фев'], series }}
+      />,
+    );
+
+    expect(container.querySelectorAll('.series-end-label')).toHaveLength(5);
+    expect(container.querySelector('.series-end-point')).toBeNull();
+    expect(container.querySelector('circle[r="3.5"]')).toBeNull();
+  });
+
+  it('в ends размера m переносит длинное название на вторую строку, а не обрезает', () => {
+    mockChartBounds(320, 190);
+    const { container } = render(
+      <TrendCard
+        variant="ends"
+        size="m"
+        data={{
+          ...calendar,
+          periods: ['янв', 'фев'],
+          series: [
+            { id: 'a', label: 'Поддержка', values: [28, 32] },
+            {
+              id: 'b',
+              label: 'Мобильный кабинет для бизнеса и частных клиентов',
+              values: [14, 15],
+            },
+          ],
+        }}
+      />,
+    );
+
+    const labels = Array.from(
+      container.querySelectorAll('.series-end-label foreignObject'),
+      (label) => Number(label.getAttribute('height')),
+    );
+    expect(labels).toEqual([16, 32]);
+  });
+
+  it('до шести месяцев подписывает на оси месяцы, а не кварталы', () => {
+    mockChartBounds(200, 112);
+    const { container } = render(
+      <TrendCard
+        variant="ends"
+        size="s"
+        data={{
+          ...calendar,
+          periods: ['янв', 'фев', 'мар', 'апр', 'май'],
+          series: [{ id: 'a', label: 'Ряд', values: [1, 2, 3, 4, 5] }],
+        }}
+      />,
+    );
+
+    const axis = Array.from(
+      container.querySelectorAll('text'),
+      (text) => text.textContent,
+    ).join(' ');
+    expect(axis).toContain('янв');
+    expect(axis).not.toContain('кв.');
+  });
+
+  it('подписи будущих месяцев на оси бледнее прошлых, но темнее textTertiary', () => {
+    mockChartBounds();
+    render(<TrendCard variant="forecast" size="l" data={forecast} />);
+
+    expect(screen.getByText('дек').getAttribute('fill')).toBe(
+      textTertiaryActive,
+    );
+  });
+
+  it('у подписи оси длиннее графика подсказка ДС, а не системная', () => {
+    mockChartBounds();
+    const long = 'Очень длинная подпись периода '.repeat(4).trim();
+    const { container } = render(
+      <TrendCard
+        variant="ends"
+        size="m"
+        data={{
+          ...calendar,
+          periods: [long],
+          series: [{ id: 'a', label: 'Ряд', values: [1] }],
+        }}
+      />,
+    );
+
+    // Пустой title у самого svg ставит Recharts, подсказки в нём нет
+    const titles = Array.from(
+      container.querySelectorAll('title'),
+      (title) => title.textContent,
+    );
+    expect(titles.filter(Boolean)).toEqual([]);
+    expect(
+      Array.from(
+        container.querySelectorAll('foreignObject'),
+        (node) => node.textContent,
+      ),
+    ).toContain(long);
+  });
+
+  it('в паре свечения выбранных точек лежат под самими точками', () => {
+    mockChartBounds();
+    const { container } = render(
+      <TrendCard
+        variant="pair"
+        data={{
+          ...pair,
+          points: [
+            { id: 'a', label: 'пн', values: [10, 9] },
+            { id: 'b', label: 'вт', values: [12, 11.8] },
+          ],
+        }}
+      />,
+    );
+
+    const halos = container.querySelectorAll('circle[filter]');
+    const dots = container.querySelectorAll('circle[r="4.5"]');
+    expect(halos).toHaveLength(2);
+    expect(dots).toHaveLength(2);
+    halos.forEach((halo) =>
+      dots.forEach((dot) =>
+        expect(
+          halo.compareDocumentPosition(dot) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy(),
+      ),
+    );
+  });
+
+  it('в шкале заливка доходит до нижней линии сетки, а не до края графика', () => {
+    mockChartBounds();
+    const { container } = render(
+      <TrendCard variant="scale" size="l" data={calendarWithValues} />,
+    );
+
+    const lines = Array.from(
+      container.querySelectorAll('.recharts-reference-line line'),
+      (line) => Number(line.getAttribute('y1')),
+    );
+    const area = container
+      .querySelector('.recharts-area-area')
+      ?.getAttribute('d')
+      ?.match(/-?\d+(\.\d+)?/gu)
+      ?.map(Number);
+    const ys = area?.filter((_, index) => index % 2 === 1) ?? [];
+    expect(Math.max(...ys)).toBeCloseTo(Math.max(...lines), 1);
+  });
+
 });
