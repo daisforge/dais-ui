@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react';
-import { expect, fireEvent, userEvent, waitFor, within } from '@storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { DataEditorRef } from '@ui-kit/components/TableCanvas/TableGlideInstance/type';
 import React from 'react';
+import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 
 import { AutoHeightExample } from './TableCanvas.bottomSheet.auto';
 import { AllFeaturesExample } from './TableCanvas.bottomSheet.example';

@@ -1,0 +1,22 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Utils/EventBus/Docs" />
+
+# Подключение EventBus в микрофронте
+
+EventBus — общая шина событий для обмена сообщениями между микрофронтами платформы.
+
+Оболочка `root` передаёт экземпляр шины как `eventBusInstance` в `customProps` при регистрации микрофронта в Single-SPA. Возьмите `eventBusInstance` из входных пропсов и один раз передайте его в `EventBusProvider` в корне React-приложения. Компоненты внутри провайдера получат доступ к общей шине.
+
+```tsx
+export function MicrofrontendRoot({
+  eventBusInstance,
+  children,
+}: PropsWithChildren<{ eventBusInstance: EventBus }>) {
+  return (
+    <EventBusProvider busInstance={eventBusInstance}>
+      {children}
+    </EventBusProvider>
+  );
+}
+```

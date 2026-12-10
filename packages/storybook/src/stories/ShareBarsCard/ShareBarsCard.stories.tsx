@@ -1,5 +1,10 @@
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { ArgTypes, Meta, StoryContext, StoryObj } from '@storybook/react';
+import type {
+  ArgTypes,
+  Meta,
+  StoryContext,
+  StoryObj,
+} from '@storybook/react-vite';
 import {
   ShareBarsCard,
   type ShareBarsCardProps,
@@ -30,7 +35,6 @@ import {
   LoadStatesExample,
   type LoadStatesExampleOptions,
 } from './examples/LoadStates';
-// eslint-disable-next-line import/extensions -- Vite читает исходный TSX из файла через ?raw.
 import loadStatesCode from './examples/LoadStates.tsx?raw';
 
 type StoryArgs = ShareBarsCardProps & {

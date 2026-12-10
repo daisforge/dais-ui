@@ -30,14 +30,11 @@ export interface ComposedChartLineSeries extends CartesianCurveSeries {
 
 /** Вид ряда определяется полем kind. */
 export type ComposedChartSeries =
-  | ComposedChartBarSeries
-  | ComposedChartAreaSeries
-  | ComposedChartLineSeries;
+  ComposedChartBarSeries | ComposedChartAreaSeries | ComposedChartLineSeries;
 
 /** График со столбцами, областями и линиями на общей шкале. */
 export interface ComposedChartProps
-  extends CartesianChartOptions,
-    CartesianCurveOptions {
+  extends CartesianChartOptions, CartesianCurveOptions {
   /** Ряды в порядке отображения в легенде и подсказке. */
   series: readonly ComposedChartSeries[];
   /** Радиус скругления столбцов по умолчанию в пикселях. @default 4 */

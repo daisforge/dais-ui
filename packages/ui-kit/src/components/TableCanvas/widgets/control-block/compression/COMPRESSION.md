@@ -3,7 +3,7 @@
 Как контрл-блок таблицы умещает своё содержимое в доступную ширину. Документ
 описывает раскладку, модель ширины, порядок сжатия, замеры, кэш и краевые
 сценарии. Это «карта» к коду в этой папке; точные детали — в комментариях
-файлов (`steps.ts`, `width-model.ts`, `measure.ts`, `index.ts`).
+файлов (`steps.ts`, `width-model.ts`, `measure.ts`, `useCompressionFeatures.ts`).
 
 ---
 
@@ -85,7 +85,7 @@
 
 ---
 
-## 4. Алгоритм компрессии (`index.ts` → `compress`, `steps.ts`)
+## 4. Алгоритм компрессии (`useCompressionFeatures.ts` → `compress`, `steps.ts`)
 
 ```
 compress(availableWidth):

@@ -54,6 +54,8 @@ export const useSelectListPlacement = ({
       }
       observer.disconnect();
       if (fitsAbove(listHeight)) {
+        // Синхронно, до отрисовки кадра: иначе список на кадр покажется снизу
+        // eslint-disable-next-line @eslint-react/dom-no-flush-sync
         flushSync(() => setPlacement('top'));
       }
     });

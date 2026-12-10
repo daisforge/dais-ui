@@ -155,6 +155,7 @@ export type {
   TableCanvasEditedCells,
   TableCanvasSidebarConfig,
   TableCanvasSidebarTab,
+  TableFilterListControls,
 } from './components/TableCanvas';
 export {
   TableCanvas,
@@ -178,6 +179,7 @@ export * from './components/TourWidget';
 export * from './components/Tree';
 export * from './components/Typography';
 export * from './components/TypographyWithCollapse';
+export * from './components/UsefulKnowledgeButton';
 export * from './components/ViewContainer';
 export * from './components/Widget';
 

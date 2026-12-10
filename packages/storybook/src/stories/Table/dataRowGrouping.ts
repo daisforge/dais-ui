@@ -1,12 +1,5 @@
 import { createSeededRandom } from '@df-storybook/data/tableData';
 
-const seededRandom = createSeededRandom(42);
-
-function randomNum(props?: { min?: number; max?: number }) {
-  const { min = 0, max = 100 } = props ?? {};
-
-  return Math.floor(seededRandom() * (max - min + 1)) + min;
-}
 const sports = [
   'Swimming',
   'Gymnastics',
@@ -49,10 +42,6 @@ const countries = [
   'Korean',
 ];
 
-const athletes = sports.map(
-  (str) => ['Mr. ', 'Ms. '][randomNum({ max: 1 })] + str,
-);
-
 export interface RowForGrouping {
   id: number;
   country: string;
@@ -65,8 +54,19 @@ export interface RowForGrouping {
 }
 
 export function createRowsForGrouping(): RowForGrouping[] {
+  // Генератор создаётся на каждый вызов: Storybook 10 повторно вызывает render
+  // story (jsxDecorator для «Show code»), и с общим генератором модуля данные
+  // зависели бы от числа вызовов и порядка stories.
+  const seededRandom = createSeededRandom(42);
+  const randomNum = (props?: { min?: number; max?: number }) => {
+    const { min = 0, max = 100 } = props ?? {};
+
+    return Math.floor(seededRandom() * (max - min + 1)) + min;
+  };
+  const athletes = sports.map(
+    (str) => ['Mr. ', 'Ms. '][randomNum({ max: 1 })] + str,
+  );
   const rows: RowForGrouping[] = [];
-  // eslint-disable-next-line no-plusplus
   for (let i = 1; i < 10001; i++) {
     rows.push({
       id: i,

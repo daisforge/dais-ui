@@ -71,7 +71,10 @@ async function main() {
           drawn.add(src);
         }
         if (options.has('overpaint') && tiles.has(src))
-          lastIcon.set(this, new DOMPoint(args[0], args[1]).matrixTransform(this.getTransform()));
+          lastIcon.set(
+            this,
+            new DOMPoint(args[0], args[1]).matrixTransform(this.getTransform()),
+          );
         return result;
       };
       proto.fillText = function (...args) {
@@ -79,7 +82,11 @@ async function main() {
         const dest = lastIcon.get(this);
         if (dest) {
           // putImageData writes in backing pixels, including outside a text-only clip.
-          this.putImageData(new ImageData(7, 11), Math.floor(dest.x), Math.floor(dest.y));
+          this.putImageData(
+            new ImageData(7, 11),
+            Math.floor(dest.x),
+            Math.floor(dest.y),
+          );
           lastIcon.delete(this);
         }
         return result;
@@ -146,6 +153,16 @@ async function main() {
           r.events.some((e) => e.id === s.id && e.stage === 'cell-draw'),
       );
     const control = await run('');
+    const skeleton = control.milestones.find(
+      (event) => event.stage === 'first-skeleton',
+    );
+    const badgeDraw = control.events.find(
+      (event) => event.stage === 'cell-draw' && event.id === badge(control)?.id,
+    );
+    assert.ok(
+      skeleton && badgeDraw && skeleton.seq < badgeDraw.seq,
+      'Отрисовка скелетона должна предшествовать появлению бейджа с данными',
+    );
     const broken = await run('simulateBadgeLoss=1');
     const good = badge(control),
       bad = badge(broken);
@@ -195,7 +212,14 @@ async function main() {
         e.stage === 'after-command' &&
         e.type.startsWith('fillText'),
     );
-    assert.ok(overwrite && overwrite.previous !== overwrite.pixels, JSON.stringify(overpaint.events.filter(e => (e.id === over.id || e.stage === 'batch-start')).slice(-12)));
+    assert.ok(
+      overwrite && overwrite.previous !== overwrite.pixels,
+      JSON.stringify(
+        overpaint.events
+          .filter((e) => e.id === over.id || e.stage === 'batch-start')
+          .slice(-12),
+      ),
+    );
     assert.ok(
       overpaint.events.some(
         (e) =>
@@ -260,10 +284,27 @@ async function main() {
         .map(({ id }) => JSON.parse(window.tableCanvasDebug.export(id))),
     );
     assert.notEqual(copies[0].table, copies[1].table);
+    assert.deepEqual(copies.map((copy) => copy.label).sort(), [
+      'fixture-0',
+      'fixture-1',
+    ]);
+    const sharedBadges = copies.map(badge);
+    assert.ok(
+      sharedBadges.every(Boolean),
+      'Обе таблицы должны отрисовать бейдж',
+    );
+    assert.equal(
+      sharedBadges[0].id,
+      sharedBadges[1].id,
+      'Обе таблицы используют один спрайт',
+    );
     for (const copy of copies) {
       const shared = badge(copy);
       equalControls(shared);
-      assert.equal(copy.pixels[shared.controls.freshDecode.pixels].rgba, control.pixels[good.first].rgba);
+      assert.equal(
+        copy.pixels[shared.controls.freshDecode.pixels].rgba,
+        control.pixels[good.first].rgba,
+      );
     }
     assert.ok(
       copies.every((c) => c.events.some((e) => e.stage === 'cell-draw')),
@@ -283,7 +324,7 @@ async function main() {
     );
     assert.deepEqual(errors, []);
     console.log(
-      'Verified same-image and fresh-decode controls, isolated first draw, image-object defect, persistent damage, overwritten cell, failed and delayed decode, changed cache, direct SVG, two tables, download and default off.',
+      'Verified skeleton before data, shared sprite in two tables, same-image and fresh-decode controls, isolated first draw, image-object defect, persistent damage, overwritten cell, failed and delayed decode, changed cache, direct SVG, download and default off.',
     );
   } finally {
     await browser.close();

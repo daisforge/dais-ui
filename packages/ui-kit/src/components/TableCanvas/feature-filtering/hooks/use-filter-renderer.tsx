@@ -153,7 +153,9 @@ export const useFilterRenderer = <
           }}
           beforeList={
             <>
-              {BeforeList && <BeforeList {...props} />}
+              {BeforeList && (
+                <BeforeList {...props} search={null} selectAll={null} />
+              )}
               {renderSelectAll()}
             </>
           }
@@ -178,7 +180,9 @@ export const useFilterRenderer = <
           }}
           beforeList={
             <>
-              {BeforeList && <BeforeList {...props} />}
+              {BeforeList && (
+                <BeforeList {...props} search={null} selectAll={null} />
+              )}
               {renderSelectAll()}
             </>
           }

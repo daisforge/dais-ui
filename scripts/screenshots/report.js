@@ -6,9 +6,9 @@ const escaped = (value) =>
   String(value).replace(
     /[&<>"']/g,
     (c) =>
-      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[
         c
-      ]),
+      ],
   );
 export function writeHtmlReport(artifacts, summary) {
   // Автономный HTML-отчёт можно скачать из CI и открыть вместе с PNG без сервера.

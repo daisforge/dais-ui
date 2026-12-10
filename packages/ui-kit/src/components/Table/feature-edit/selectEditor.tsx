@@ -50,9 +50,10 @@ export function SelectEditor<TRow extends ObjectForExtending, TSummaryRow>({
   const refTableGlobalContainer = useRefTableGlobalContainerContext();
 
   useEffect(() => {
-    setTimeout(() => {
+    const timer = setTimeout(() => {
       ref.current?.click?.();
     }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const items = [

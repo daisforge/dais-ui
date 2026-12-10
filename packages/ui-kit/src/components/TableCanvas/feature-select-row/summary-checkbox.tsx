@@ -17,7 +17,6 @@ import { getCheckboxMetricsByTheme } from './checkbox-metrics';
 import { useSelectingRowContext } from './selecting-contexts';
 import { ChildrenInfo } from './types';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const renderSummaryCheckbox = ({
   ctxs,
   theme,
@@ -163,7 +162,7 @@ HeaderCellInfoGlideInstance<any, unknown>): CanvasEl => {
 
   const checkedAll = (() => {
     if (typeof summaryChecked !== 'undefined') {
-      let checkedAll = false;
+      let checkedAll: boolean;
       if (typeof summaryChecked.checked === 'boolean') {
         checkedAll = summaryChecked.checked;
       } else {
@@ -419,7 +418,7 @@ export const SummaryCheckbox = ({
 
   const checkedAll = (() => {
     if (typeof summaryChecked !== 'undefined') {
-      let checkedAll = false;
+      let checkedAll: boolean;
       if (typeof summaryChecked.checked === 'boolean') {
         checkedAll = summaryChecked.checked;
       } else {

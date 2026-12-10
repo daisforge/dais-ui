@@ -1,5 +1,3 @@
-/* eslint-disable no-continue */
-/* eslint-disable no-lonely-if */
 import { IconButton } from '@ui-kit/components/IconButton';
 import type { MassActionsSize } from '@ui-kit/components/MassActions';
 import { Tooltip } from '@ui-kit/components/Tooltip';

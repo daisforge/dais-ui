@@ -64,7 +64,7 @@ export const ShareBarsCard: NamedExoticComponent<
       ref={ref}
       className={[cls.root, className].filter(Boolean).join(' ')}
       size={size}
-      title={size === 's' ? data?.shortTitle ?? data?.title : data?.title}
+      title={size === 's' ? (data?.shortTitle ?? data?.title) : data?.title}
       period={periodLabel ?? data?.period}
       headerSelect={headerSelect}
       accent={accent}
@@ -113,7 +113,7 @@ function ReadyShareBarsCard({
       : null;
   const value = (
     <Value $wide={wide} $percent={Boolean(unit?.startsWith('%'))}>
-      {formatNumber(wide ? total : active?.value ?? total, valueDigits)}
+      {formatNumber(wide ? total : (active?.value ?? total), valueDigits)}
       {unit && <small>{unit}</small>}
     </Value>
   );

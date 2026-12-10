@@ -113,8 +113,6 @@ export const columnsConfigMapper = (
       const key = el[0] as keyof ContractColumnConfig;
       switch (key) {
         case 'subRow': {
-          let newValue: InstanceColumnConfig['subRow'] | null = null;
-
           const backValue = el[1] as ContractColumnConfig['subRow'];
           if (!backValue) {
             return [key, backValue];
@@ -133,7 +131,7 @@ export const columnsConfigMapper = (
             ? getEditingCellFront(editingCellBack, columnType)
             : undefined;
 
-          newValue = {
+          const newValue: NonNullable<InstanceColumnConfig['subRow']> = {
             ...restValue,
             ...(contentFormat && {
               contentFormat: contentFormat as ContentFormat,

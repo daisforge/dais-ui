@@ -28,9 +28,11 @@ const SidebarContainerRadius = (
     : 0;
 
   return css`
-    border-radius: ${side === 'left'
-      ? `${topRightRadius}px 0px 0px ${bottomRightRadius}px`
-      : `0px ${topRightRadius}px ${bottomRightRadius}px 0px`};
+    border-radius: ${
+      side === 'left'
+        ? `${topRightRadius}px 0px 0px ${bottomRightRadius}px`
+        : `0px ${topRightRadius}px ${bottomRightRadius}px 0px`
+    };
   `;
 };
 
@@ -85,11 +87,13 @@ export const SidebarContainer = styled(Box)<{
               var(--table-sidebar-toggle-panel-width)
           );
           /* Одну правую панель не сжимаем: сохраняем прежнюю геометрию. */
-          min-width: ${$preserveMinimumWidth
-            ? `calc(${toCssSize(
-                $contentWidth,
-              )} + var(--table-sidebar-toggle-panel-width))`
-            : 'var(--table-sidebar-toggle-panel-width)'};
+          min-width: ${
+            $preserveMinimumWidth
+              ? `calc(${toCssSize(
+                  $contentWidth,
+                )} + var(--table-sidebar-toggle-panel-width))`
+              : 'var(--table-sidebar-toggle-panel-width)'
+          };
         `
       : css`
           width: var(--table-sidebar-toggle-panel-width);
@@ -220,8 +224,9 @@ export const SidebarLayoutHeader = styled.div`
 
 export const SidebarLayoutContent = styled.div`
   height: calc(
-    100% - var(--table-sidebar-layout-header) -
-      var(--table-sidebar-layout-header-margin-bottom)
+    100% - var(--table-sidebar-layout-header) - var(
+        --table-sidebar-layout-header-margin-bottom
+      )
   );
   display: flex;
   flex-direction: column;

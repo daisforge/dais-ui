@@ -18,7 +18,7 @@ vi.mock('@ui-kit/utils', () => ({
   },
 }));
 
-// eslint-disable-next-line import/first
+// eslint-disable-next-line import-x/first
 import { useSyncTabsScrollArrows } from './useSyncTabsScrollArrows';
 
 const buildContainer = () => {

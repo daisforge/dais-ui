@@ -160,7 +160,7 @@ Squash-merge через GitHub заменяет тело коммита опис
   на тексте ([разбор](packages/storybook/test/screenshot-tests.md#ограничения-и-разбор-нестабильности)).
   Если без `forwards` нельзя, объясни причину в комментарии.
 - **Импорты:** алиасы `@ui-kit/...`, без циклических зависимостей (проверка —
-  `npm run ui-kit:circular-check`).
+  правило ESLint `import-x/no-cycle` и `npm run ui-kit:circular-check`).
 - **Чанки:** импорт из другого компонента загружает потребителю весь чанк этого
   компонента, включая его CSS. Общие константы и хелперы выноси в отдельный
   модуль (как `src/constants/tableVisuals.ts`), а не бери из `Table` или
@@ -199,7 +199,9 @@ Codex — `.codex/hooks.json`, работает после доверия про
 | вид компонента        | `npm run screenshot:test -- <Name>` (Docker)        |
 | экспорты, зависимости | `npm run build`, `npm run ui-kit:circular-check`    |
 | публичное API ui-kit  | `npm run api:update`, diff `packages/ui-kit/api`    |
+| типы в `.d.ts`        | `npm run api:dts-check` (после сборки ui-kit)       |
 | импорт из компонента  | `npx nx build ui-kit` (проверка чанков)             |
+| сборка ui-kit, чанки  | `npm run vite-project:browser-check`                |
 | meta-config, MDX, MCP | `npm run mcp:check`                                 |
 | Markdown              | `npm run format:md`                                 |
 
@@ -269,5 +271,6 @@ Codex — `.codex/hooks.json`, работает после доверия про
 - Процесс контрибьюта и ревью — [Contributing.md](Contributing.md).
 - CI — `.github/workflows/`: обязательный `ci-build-check.yml` (lint,
   typecheck, Markdown, тесты скриптов и плагинов, сборка с проверкой чанков,
-  отчёт о публичном API); необязательные `screenshots.yml`, `mcp-check.yml`.
+  отчёт о публичном API, `.d.ts` у потребителя, проверка в браузере);
+  необязательные `screenshots.yml`, `mcp-check.yml`.
 - Storybook: https://daisforge.github.io/dais-ui/
