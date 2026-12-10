@@ -31,7 +31,7 @@ stories/TableCanvas/
 ## 1. Docs MDX — документация компонента
 
 ```mdx
-import { Meta, Stories } from '@storybook/blocks';
+import { Meta, Stories } from '@storybook/addon-docs/blocks';
 import * as MyStories from './MyComponent.stories';
 
 <Meta of={MyStories} name="Docs" />
@@ -82,7 +82,7 @@ _(детали реализации, важные нюансы, ограниче
 ## 2. API MDX — описание типов
 
 ```mdx
-import { Meta } from '@storybook/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
 import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 <Meta title="Категория/MyComponent/API" />
@@ -129,7 +129,7 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 - `textRules` — необязательные правила текста из редполитики. В `sources` укажи пути `file` к MDX от корня репозитория. `sections` выбирает разделы в заданном порядке, `exclude` убирает перечисленные разделы и заголовок первого уровня. Имена разделов должны точно совпадать с заголовками в источнике. Отсутствующий или повторяющийся заголовок останавливает генерацию. `variables` задаёт значения для подстановки в `{{Имя}}`. Генератор сохраняет результат как `charts.textRules` с полями `notice` и `text`.
 - `searchTerms` — основы слов, по которым поиск подсказывает `get_chart_guide`. Слово запроса подходит, если начинается с основы: `диаграм` находит «диаграмма» и «в диаграмме».
 
-Редактируй тексты выбора, компоновки и общих настроек в `selection.md`, `grid.md` и `common-props.md` соответственно. Storybook показывает их через `Markdown` из `@storybook/blocks`, а ссылки Storybook, иллюстрации и интерактивные примеры остаются в MDX. В `grid.md` четыре секции раскладок с заголовками третьего уровня идут в порядке иллюстраций в `focus-layout.mdx`.
+Редактируй тексты выбора, компоновки и общих настроек в `selection.md`, `grid.md` и `common-props.md` соответственно. Storybook показывает их через `Markdown` из `@storybook/addon-docs/blocks`, а ссылки Storybook, иллюстрации и интерактивные примеры остаются в MDX. В `grid.md` четыре секции раскладок с заголовками третьего уровня идут в порядке иллюстраций в `focus-layout.mdx`.
 
 В обзоре `get_chart_guide()` оба документа, каталог карточек и подсказки умещаются в один ответ до 20 000 символов: это лимит теста `index-integrity.test.mjs`. Держи в обзоре критерии выбора, типичные ошибки, размеры и раскладки. Поля конкретных данных и рабочий пример агент получает отдельным вызовом для карточки или режима. Общие настройки и правила текста агент читает один раз через `get_chart_guide({ section: 'common' })`.
 

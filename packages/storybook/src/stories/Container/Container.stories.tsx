@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Box } from '@ui-kit/components/Box';
 import { BodyL } from '@ui-kit/components/Typography';
 import { Container, ContainerProps } from '@ui-kit/layouts/Container';
@@ -154,8 +154,8 @@ export const Stretch: Story = {
 export const Split: Story = {
   args: {
     children: [
-      <Box height="100%" background="#ffdfdf" />,
-      <Box height="100%" background="#dfffdf" />,
+      <Box key="left" height="100%" background="#ffdfdf" />,
+      <Box key="right" height="100%" background="#dfffdf" />,
     ],
     stretch: true,
     split: true,

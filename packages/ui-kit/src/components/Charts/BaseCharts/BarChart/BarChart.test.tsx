@@ -336,6 +336,10 @@ describe('BarChart', () => {
     await act(() => vi.advanceTimersByTimeAsync(1));
     const hoverTip = screen.getByText(currentText);
     expect(hoverTip.closest('[hidden]')).toBeNull();
+    // Как браузер, jsdom 29 решает, виден ли фокус (:focus-visible), по
+    // последнему событию ввода, в том числе из предыдущих тестов файла: после
+    // событий мыши focus() считается фокусом мышью. Tab — переход с клавиатуры
+    fireEvent.keyDown(document.body, { key: 'Tab' });
     act(() => current.focus());
     expect(hoverTip.closest('[hidden]')).not.toBeNull();
     act(() => vi.advanceTimersByTime(299));
@@ -536,6 +540,10 @@ describe('BarChart', () => {
     expect(screen.getByText('19.11')).toBeDefined();
     expect(screen.queryByText(/кв\./)).toBeNull();
     expect(screen.queryByText('18.11')).toBeNull();
+    // Как браузер, jsdom 29 решает, виден ли фокус (:focus-visible), по
+    // последнему событию ввода, в том числе из предыдущих тестов файла: после
+    // событий мыши focus() считается фокусом мышью. Tab — переход с клавиатуры
+    fireEvent.keyDown(document.body, { key: 'Tab' });
     act(() => current.focus());
     expect(await screen.findByText('19.11 · Факт 19')).toBeDefined();
     fireEvent.keyDown(current, { key: 'ArrowRight' });

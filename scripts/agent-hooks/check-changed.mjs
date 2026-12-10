@@ -41,7 +41,7 @@ import { createWorktree } from './worktree.mjs';
 
 const PACKAGES = ['ui-kit', 'storybook', 'mcp-server'];
 const LINT_RE =
-  /^(packages\/(ui-kit|storybook|mcp-server)\/.+\.(ts|tsx)|scripts\/.+\.mjs)$/;
+  /^(packages\/(ui-kit|storybook|mcp-server)\/.+\.(ts|tsx)|scripts\/.+\.m?js)$/;
 const TS_RELEVANT_RE = /\.(ts|tsx)$|(^|\/)tsconfig[^/]*\.json$/;
 // Изменение этих файлов влияет на типы во всех пакетах.
 const ROOT_TS_INPUTS = [
@@ -74,13 +74,13 @@ const DEPS_INPUT_RE = /(^|\/)package(-lock)?\.json$/;
 const CONFIG_FILES = [
   ...ROOT_TS_INPUTS,
   ...INSTALLED_DEPS,
-  '.eslintrc.json',
-  '.eslintignore',
+  'eslint.config.mjs',
+  'tools/eslint/airbnb-like.mjs',
   // Есть ли они, решает, запускается ли typecheck Storybook.
   'packages/storybook/src/types.string.json',
   'packages/storybook/src/functions.string.json',
   ...PACKAGES.flatMap((pkg) => [
-    `packages/${pkg}/.eslintrc.json`,
+    `packages/${pkg}/eslint.config.mjs`,
     `packages/${pkg}/tsconfig.json`,
     `packages/${pkg}/tsconfig.lib.json`,
     `packages/${pkg}/tsconfig.spec.json`,
@@ -103,7 +103,6 @@ const pass = () => finish({ json: {} });
 const readStdin = async () => {
   if (process.stdin.isTTY) return {};
   let raw = '';
-  // eslint-disable-next-line no-restricted-syntax
   for await (const chunk of process.stdin) raw += chunk;
   try {
     return JSON.parse(raw);

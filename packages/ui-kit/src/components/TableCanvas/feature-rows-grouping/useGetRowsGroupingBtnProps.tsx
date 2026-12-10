@@ -105,7 +105,7 @@ export const useGetRowsGroupingBtnProps = <
       return { rowsGroupingButtonProps: {} };
     }
     const confirm = applyMode === 'confirm';
-    const selection = confirm ? draft ?? groupedCols : groupedCols;
+    const selection = confirm ? (draft ?? groupedCols) : groupedCols;
     const { checkboxSize, iconSize } = getTableDropdownConfig(rowSize);
     const columns = {
       visible: [] as string[],
@@ -114,7 +114,7 @@ export const useGetRowsGroupingBtnProps = <
     const dropdownOptions: DropdownProps['items'] = columnConfig
       .filter((col) => {
         const enabled = col.rowsGrouping
-          ? col.rowsGrouping.groupByColumn ?? true // @default true -   при наличии пропса col.rowsGrouping
+          ? (col.rowsGrouping.groupByColumn ?? true) // @default true -   при наличии пропса col.rowsGrouping
           : false;
 
         columns[enabled ? 'visible' : 'hidden'].push(col.key);

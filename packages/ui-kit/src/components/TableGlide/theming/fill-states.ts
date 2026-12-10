@@ -47,6 +47,13 @@ const STEP = 0.025;
  * берётся у серого цвета темы (surface-solid-primary).
  */
 const ACHROMATIC_CHROMA = 0.004;
+/**
+ * Доля луча: какую часть прироста насыщенности по лучу получает ступень
+ * (генератор с версии 1.6). Светлота шагает как раньше, длина шага та же.
+ * Светлые цвета палитры и так на пределе насыщенности экрана, при доле 1
+ * hover шёл по этому пределу и выглядел кислотным.
+ */
+const RAY_SHARE = 0.75;
 
 // ─── Служебная математика цвета ───
 // Перевод цвета между привычным #RRGGBB и пространством OKLCH. OKLCH
@@ -150,25 +157,27 @@ const oklchToHex = (color: Oklch): string => {
  * Делает цвет на ступень темнее (в светлой теме) или светлее (в тёмной).
  *
  * Подробнее. Цвет сдвигается на d «прочь от фона темы»: от белого в светлой
- * теме, от чёрного в тёмной. Оттенок не меняется, насыщенность растёт вместе
- * с удалением от фона — поэтому шаг одинаково заметен на любом цвете.
- * slopeHex — цвет, у которого брать направление вместо самого цвета (нужен
- * для серых цветов, у которых своего оттенка нет).
+ * теме, от чёрного в тёмной. Оттенок не меняется, насыщенность проходит долю
+ * RAY_SHARE пути к насыщенности луча — поэтому шаг одинаково заметен на любом
+ * цвете. slopeHex — цвет, у которого брать направление вместо самого цвета
+ * (нужен для серых цветов, у которых своего оттенка нет).
  */
 const stepHex = (
   baseHex: string,
   d: number,
   mode: ColorMode,
   slopeHex?: string,
+  share = RAY_SHARE,
 ): string => {
   const base = hexToOklch(baseHex);
   const anchor = mode === 'light' ? 1 : 0;
   const slope = slopeHex ? hexToOklch(slopeHex) : base;
   const span = Math.abs(slope.l - anchor);
   const sigma = span > 1e-6 ? slope.c / span : 0;
-  const dl = d / Math.sqrt(1 + sigma * sigma);
+  const dl = d / Math.sqrt(1 + (share * sigma) ** 2);
   const l = mode === 'light' ? base.l - dl : base.l + dl;
-  return oklchToHex({ l, c: sigma * Math.abs(l - anchor), h: slope.h });
+  const c = base.c + share * (sigma * Math.abs(l - anchor) - base.c);
+  return oklchToHex({ l, c: Math.max(0, c), h: slope.h });
 };
 
 /** Цвет выделенной ячейки под курсором: цвет выделения, сдвинутый на одну ступень. */

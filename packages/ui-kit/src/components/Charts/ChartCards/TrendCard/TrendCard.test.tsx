@@ -62,6 +62,23 @@ const getAccent = () =>
     .getPropertyValue('--trend-accent')
     .replace(/\s/g, '');
 
+// jsdom 29 отбрасывает box-shadow с color-mix(in oklab,var(…) 45%,transparent)
+// в сжатом виде styled-components, хотя браузеры его применяют. Поэтому тень
+// проверяется по тексту CSS-правил элемента, а не по getComputedStyle
+const getCssRules = (element: Element) => {
+  // Класс целиком: `.abc` не должен совпасть с `.abcd`
+  const patterns = Array.from(
+    element.classList,
+    (name) =>
+      new RegExp(`\\.${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`),
+  );
+  return Array.from(document.querySelectorAll('style'), (s) => s.textContent)
+    .join('')
+    .split('}')
+    .filter((rule) => patterns.some((pattern) => pattern.test(rule)))
+    .join('}');
+};
+
 function mockChartBounds(width = 640, height = 240) {
   vi.stubGlobal('matchMedia', () => ({
     matches: true,
@@ -378,7 +395,7 @@ describe('TrendCard', () => {
       expect(screen.queryByText('Отчётный год')).toBeNull();
       const button = screen.getByRole('button', { name: label });
       expect(getAccent()).toBe(dataOrchid.replace(/\s/g, ''));
-      expect(getComputedStyle(button).boxShadow).toContain('--trend-accent');
+      expect(getCssRules(button)).toMatch(/box-shadow:[^;}]*--trend-accent/);
       expect(button.tagName).toBe('BUTTON');
       expect(button.getAttribute('type')).toBe('button');
       button.focus();

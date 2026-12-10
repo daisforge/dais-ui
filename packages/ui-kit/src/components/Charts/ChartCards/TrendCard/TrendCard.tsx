@@ -133,7 +133,7 @@ export const TrendCard: NamedExoticComponent<
         data-variant={variant}
       >
         <CardHeading
-          title={size === 's' ? shortTitle ?? data?.title : data?.title}
+          title={size === 's' ? (shortTitle ?? data?.title) : data?.title}
           fullTitle={data?.title}
           period={period}
           headerSelect={headerSelect}

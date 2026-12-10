@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { TableDropdown } from './TableDropdown';
 
 const { renderDropdown } = vi.hoisted(() => ({
-  renderDropdown: vi.fn<[DropdownProps], void>(),
+  renderDropdown: vi.fn<(props: DropdownProps) => void>(),
 }));
 vi.mock('@ui-kit/components/Dropdown', async () => {
   const { forwardRef } = await import('react');

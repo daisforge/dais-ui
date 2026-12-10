@@ -101,7 +101,7 @@ export const DonutCard: NamedExoticComponent<
       ref={ref}
       className={[cls.root, className].filter(Boolean).join(' ')}
       size={size}
-      title={size === 's' ? data?.shortTitle ?? data?.title : data?.title}
+      title={size === 's' ? (data?.shortTitle ?? data?.title) : data?.title}
       fullTitle={data?.title}
       period={periodLabel ?? data?.period}
       headerSelect={headerSelect}

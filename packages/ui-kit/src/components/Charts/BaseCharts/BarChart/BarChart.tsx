@@ -93,7 +93,7 @@ function describeValue(
   item: BarChartSeries,
   value: string,
 ) {
-  const label = datum.isFuture ? item.futureLabel ?? item.label : item.label;
+  const label = datum.isFuture ? (item.futureLabel ?? item.label) : item.label;
   return `${label} ${value}`;
 }
 
@@ -263,12 +263,12 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
     const currentOrFirstId =
       data.find((datum) => datum.id === currentId)?.id ?? data[0]?.id;
     const tabId = selectable
-      ? selected?.id ?? currentOrFirstId
-      : data.find((datum) => datum.id === readId)?.id ?? currentOrFirstId;
+      ? (selected?.id ?? currentOrFirstId)
+      : (data.find((datum) => datum.id === readId)?.id ?? currentOrFirstId);
     const keyboardReadId = keyboardFocus?.id;
     const keyboardDatum = data.find((datum) => datum.id === keyboardReadId);
     const tooltipEnabled = showTooltip && tooltip !== false;
-    const requestedDelay = tooltip === false ? 0 : tooltip?.showDelay ?? 300;
+    const requestedDelay = tooltip === false ? 0 : (tooltip?.showDelay ?? 300);
     const tooltipAnimated = tooltip !== false && (tooltip?.animated ?? true);
     const tooltipDelay =
       Number.isFinite(requestedDelay) && requestedDelay > 0
@@ -515,7 +515,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
                   if (!datum || typeof value !== 'number' || width <= 0)
                     return null;
                   const isMuted = !!selected && datum.id !== selected.id;
-                  const barColor = isMuted ? mutedColor ?? color : color;
+                  const barColor = isMuted ? (mutedColor ?? color) : color;
                   const fill = datum.isFuture
                     ? { color: barColor, definition: FutureHatch }
                     : barColor;

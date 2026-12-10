@@ -89,10 +89,12 @@ export const cellFieldStyles = (geometry: CellFieldGeometry) => {
         box-shadow: none;
         background-color: transparent;
         align-items: center;
-        ${disableLeftOffset &&
-        css`
-          padding-left: 0;
-        `}
+        ${
+          disableLeftOffset &&
+          css`
+            padding-left: 0;
+          `
+        }
       }
 
       /* Canvas рисует буквы без сжатия из токена шрифта. */

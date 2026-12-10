@@ -74,7 +74,7 @@ function KpiStack({ cards }: { cards: [KpiCardProps, KpiCardProps] }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       {cards.map((card) => (
-        <KpiCard {...card} key={card.title} size="xs" action={action} />
+        <KpiCard key={card.title} {...card} size="xs" action={action} />
       ))}
     </div>
   );

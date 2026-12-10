@@ -1,4 +1,3 @@
-/* eslint-disable react/no-unstable-nested-components -- Recharts вызывает shape и dot как функции отрисовки, без монтирования компонента. */
 import { PointGlow } from '@ui-kit/components/Charts/shared/PointGlow/PointGlow';
 import { type SVGProps, useId } from 'react';
 import {

@@ -214,7 +214,7 @@ function GapClips({
       layout="horizontal"
       points={points.map((value, index) => ({
         x: xScale(at(index)) ?? null,
-        y: value == null ? null : yScale(value) ?? null,
+        y: value == null ? null : (yScale(value) ?? null),
       }))}
       baseLine={plot.y}
     />

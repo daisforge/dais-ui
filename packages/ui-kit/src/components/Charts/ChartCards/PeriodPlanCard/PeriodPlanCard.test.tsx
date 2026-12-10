@@ -36,6 +36,23 @@ const getAccent = () =>
     .getPropertyValue('--period-plan-accent')
     .replace(/\s/g, '');
 
+// jsdom 29 отбрасывает box-shadow с color-mix(in oklab,var(…) 45%,transparent)
+// в сжатом виде styled-components, хотя браузеры его применяют. Поэтому тень
+// проверяется по тексту CSS-правил элемента, а не по getComputedStyle
+const getCssRules = (element: Element) => {
+  // Класс целиком: `.abc` не должен совпасть с `.abcd`
+  const patterns = Array.from(
+    element.classList,
+    (name) =>
+      new RegExp(`\\.${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`),
+  );
+  return Array.from(document.querySelectorAll('style'), (s) => s.textContent)
+    .join('')
+    .split('}')
+    .filter((rule) => patterns.some((pattern) => pattern.test(rule)))
+    .join('}');
+};
+
 const getTextColors = (element: Element) =>
   Array.from(document.styleSheets).flatMap((sheet) =>
     Array.from(sheet.cssRules).flatMap((rule) =>
@@ -216,6 +233,10 @@ describe('PeriodPlanCard', () => {
     ).toBeDefined();
     expect(screen.getByRole('cell', { name: '88%' })).toBeDefined();
     const january = periodButton(/^Январь · Факт 87,500\sмлн\s₽$/u);
+    // Как браузер, jsdom 29 решает, виден ли фокус (:focus-visible), по
+    // последнему событию ввода, в том числе из предыдущих тестов файла: после
+    // событий мыши focus() считается фокусом мышью. Tab — переход с клавиатуры
+    fireEvent.keyDown(document.body, { key: 'Tab' });
     act(() => january.focus());
     expect(screen.getByText('Январь · Факт 87,500 млн ₽')).toBeDefined();
   });
@@ -231,8 +252,8 @@ describe('PeriodPlanCard', () => {
       );
       const button = () => screen.getByRole('button', { name: action.label });
       expect(getAccent()).toBe(dataGreen.replace(/\s/g, ''));
-      expect(getComputedStyle(button()).boxShadow).toContain(
-        '--period-plan-accent',
+      expect(getCssRules(button())).toMatch(
+        /box-shadow:[^;}]*--period-plan-accent/,
       );
 
       fireEvent.click(periodButton(/Январь/u));

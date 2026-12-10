@@ -28,8 +28,9 @@ export interface CompositionCardData {
   comparisonLabel?: string;
 }
 
-export interface BaseCompositionCardProps
-  extends ChartCardBaseProps<'s' | 'm'> {
+export interface BaseCompositionCardProps extends ChartCardBaseProps<
+  's' | 'm'
+> {
   /** Заголовок, период и категории карточки. */
   data: CompositionCardData;
   /** Подпись периода в шапке. По умолчанию используется data.period. */
