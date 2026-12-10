@@ -80,7 +80,7 @@ it('учитывает однострочный заголовок и обе з�
     />,
   );
   const heading = screen.getByRole('heading', {
-    name: 'Расходы по направлениям',
+    name: /^Расходы\s+по\s+направлениям$/,
   });
   const advance = (ms: number) =>
     act(() => {

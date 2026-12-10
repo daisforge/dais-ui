@@ -185,6 +185,17 @@ describe('DonutCard', () => {
     const pinned = category.getByRole('button', { name: /Поездки, 10%/ });
     fireEvent.click(pinned);
     const focused = category.getByRole('button', { name: /Связь, 10%/ });
+    // jsdom не переключает :focus-visible при программной фокусировке кнопки.
+    const keyboardFocus = vi
+      .spyOn(focused, 'matches')
+      .mockImplementation(
+        (selector) =>
+          selector === ':focus-visible' ||
+          Element.prototype.matches.call(focused, selector),
+      );
+    onTestFinished(() => {
+      keyboardFocus.mockRestore();
+    });
     act(() => focused.focus());
     expect(bubble('Связь')).not.toBeNull();
 

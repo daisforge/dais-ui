@@ -25,8 +25,10 @@ export const chartTitleCss = css`
   white-space: normal;
 `;
 
-interface ChartCardTitleProps
-  extends Pick<ChartCardBaseProps, 'titleLines' | 'titleTooltipProps'> {
+interface ChartCardTitleProps extends Pick<
+  ChartCardBaseProps,
+  'titleLines' | 'titleTooltipProps'
+> {
   /** Элемент заголовка со шрифтом карточки и стилями chartTitleCss. */
   as: ElementType;
   /** Показанный заголовок, в S это shortTitle, если он задан. */

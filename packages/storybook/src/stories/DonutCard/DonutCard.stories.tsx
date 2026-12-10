@@ -252,7 +252,7 @@ export function Example() {
     const page = within(ownerDocument.body);
     const getHeadings = (): [HTMLElement, HTMLElement] => {
       const [first, second] = canvas.getAllByRole('heading', {
-        name: titleData.shortTitle,
+        name: (name) => name.replace(/\u00a0/g, ' ') === titleData.shortTitle,
         level: 3,
       });
       if (!first || !second) {
