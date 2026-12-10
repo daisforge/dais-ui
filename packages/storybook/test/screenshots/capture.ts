@@ -188,7 +188,7 @@ export async function captureStory(
   params: ScreenshotParameters,
   artifactDir: string,
 ) {
-  // Перед захватом ждём сеть, декодирование изображений и готовность шрифтов.
+  // Перед захватом ждём сеть, загрузку изображений и готовность шрифтов.
   // Только явно разрешённые ошибки ресурсов исключаются из этих проверок.
   await page.waitForLoadState('networkidle', { timeout: 10000 });
   const allowed = params.allowedResourceErrors ?? [];
@@ -207,8 +207,12 @@ export async function captureStory(
       Array.from(document.images)
         .filter((image) => !ignored.some((url) => image.src.includes(url)))
         .map(async (image) => {
-          if (image.complete && image.naturalWidth > 0) await image.decode();
-          else if (!image.complete)
+          // Загруженное изображение браузер отрисует сам. decode() здесь не
+          // вызываем: при GPU-растеризации он запускает повторную растеризацию
+          // уменьшенной картинки примерно через 100 мс, и снимок попадает то
+          // до неё, то после.
+          if (image.complete && image.naturalWidth > 0) return;
+          if (!image.complete)
             await new Promise<void>((resolve, reject) => {
               image.addEventListener('load', () => resolve(), { once: true });
               image.addEventListener(

@@ -1,20 +1,22 @@
-/* eslint-disable no-redeclare */
 import { Box } from '@ui-kit/components/Box';
 import { Checkbox } from '@ui-kit/components/Checkbox';
 import { EmptyState } from '@ui-kit/components/EmptyState';
 import { IconDone } from '@ui-kit/icons';
 import { textAccent } from '@ui-kit/tokens';
-import { ReactNode, useMemo, useState } from 'react';
+import { createSafeResizeObserver } from '@ui-kit/utils/createSafeResizeObserver';
+import { ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { SIZE } from '../../styles';
 import { getTableDropdownConfig } from '../../styles/dropdown-sizes';
-import { useFocusSearchInput } from '../use-focus-search-input';
-import { inputStopPropagation } from '../utils';
+import type { TableFilterListControls } from '../filtering.type';
+import { RenderSlot } from '../render-slot';
+import { SearchInput, SelectAll } from './filter-controls';
 import {
+  EmptyListItem,
+  ListWithSlots,
+  SlotBlock,
   StyledList,
   StyledListItem,
-  StyledSearchBlockFilter,
-  StyledTotalListItemContainer,
 } from './styled';
 
 type Single = {
@@ -24,6 +26,7 @@ type Single = {
 };
 type Multiple = {
   mode?: 'multiple';
+  /** Выбранные значения. Пустому выбору соответствует массив []. */
   value: string[];
   onChange: (v: string[]) => void;
 };
@@ -31,27 +34,11 @@ type Multiple = {
 function isSingle(
   m: 'single' | 'multiple',
   onChange: ((v: string[]) => void) | ((v: string) => void),
-): onChange is (v: string) => void;
-
-function isSingle(
-  m: 'single' | 'multiple',
-  value: string | string[],
-): value is string;
-function isSingle(m: 'single' | 'multiple', _valueOrOnChange: unknown) {
+): onChange is (v: string) => void {
   return m === 'single';
 }
 
-const getItemIsSelected = (
-  o: { text: string; value: string },
-  mode: 'multiple' | 'single',
-  value: string | string[],
-) => {
-  if (isSingle(mode, value)) {
-    return o.value === value;
-  }
-  return value.some((selectedV) => selectedV === o.value);
-};
-
+/** Список вариантов фильтра TableCanvas с одиночным или множественным выбором и слотами над и под вариантами. */
 export const ComboboxX = ({
   value,
   onChange,
@@ -59,6 +46,7 @@ export const ComboboxX = ({
   options,
   tabIndex,
   beforeList,
+  listControls = 'default',
   afterList,
   size = 'medium',
   listMaxHeight = '360px',
@@ -67,158 +55,196 @@ export const ComboboxX = ({
   options: { text: string; value: string }[];
   tabIndex?: number | undefined;
   size?: SIZE;
-  beforeList?: ReactNode;
+  /**
+   * Верхний блок списка. Принимает JSX или функцию с готовыми search и selectAll.
+   * В режиме 'slots' функция сама задаёт их порядок. Без слота видны только варианты.
+   * @example beforeList={({ search, selectAll }) => <>{search}{selectAll}</>}
+   */
+  beforeList?: ReactNode | ((controls: TableFilterListControls) => ReactNode);
+  /**
+   * 'default' закрепляет поиск над общим списком. В 'slots' переданные блоки закреплены,
+   * готовые поиск и массовый выбор доступны в beforeList.
+   * @default 'default'
+   */
+  listControls?: 'default' | 'slots';
+  /** Нижний блок после вариантов. В режиме slots остаётся на месте при прокрутке. */
   afterList?: ReactNode;
+  /** Высота вариантов вместе со слотами. Автоматический поиск располагается над этой областью. @default '360px' */
   listMaxHeight?: string;
   width?: string;
 }) => {
-  const [inputValue, setInputValue] = useState(
-    options.find((o) => o.value === value)?.text ?? '',
+  const selectedLabel = useMemo(
+    () => String(options.find((o) => o.value === value)?.text ?? ''),
+    [options, value],
   );
-
-  // Детерминированный фокус в инпут поиска при открытии поповера (см. хук).
-  const searchInputRef = useFocusSearchInput();
-
-  const optionsLabelMap = useMemo(
-    () => new Map(options.map((el) => [el.value, el.text])),
-    [options],
-  );
-
+  const [inputValue, setInputValue] = useState(selectedLabel);
   const filteredOptions = useMemo(() => {
-    if (isSingle(mode, value)) {
-      if (inputValue === '' || optionsLabelMap.get(value) === inputValue) {
-        return options;
-      }
-      return options.filter((o) =>
-        o.text.toLowerCase().includes(inputValue.toLowerCase()),
-      );
-    }
-
-    if (inputValue === '') {
+    if (!inputValue || (mode === 'single' && inputValue === selectedLabel))
       return options;
-    }
-    return options.filter((o) =>
-      o.text.toLowerCase().includes(inputValue.toLowerCase()),
-    );
-  }, [inputValue, mode, options, optionsLabelMap, value]);
+    const query = inputValue.toLowerCase();
+    return options.filter((o) => String(o.text).toLowerCase().includes(query));
+  }, [inputValue, mode, options, selectedLabel]);
 
-  const checkAllStates = {
-    indeterminate: value?.length !== 0 && value?.length !== options.length,
-    checked: value?.length !== 0 && value?.length === options.length,
-    onChange: () => {},
-  };
-  const { checkboxSize, iconSize, iconWidth, searchSize } =
-    getTableDropdownConfig(size);
+  const selected = useMemo(
+    () => new Set(Array.isArray(value) ? value : []),
+    [value],
+  );
+  const { checkboxSize, iconSize, iconWidth } = getTableDropdownConfig(size);
+  const checked =
+    options.length > 0 && options.every((o) => selected.has(o.value));
+  const search = (
+    <SearchInput
+      size={getTableDropdownConfig(size).searchSize}
+      tabIndex={tabIndex}
+      value={inputValue}
+      onChange={setInputValue}
+    />
+  );
+  const selectAll =
+    !isSingle(mode, onChange) && filteredOptions.length > 1 ? (
+      <SelectAll
+        size={size}
+        checked={checked}
+        indeterminate={!checked && options.some((o) => selected.has(o.value))}
+        dividerBefore={listControls === 'default' && !!beforeList}
+        onChange={() => {
+          setInputValue('');
+          onChange(checked ? [] : options.map((o) => o.value));
+        }}
+      />
+    ) : null;
+  const automatic = listControls === 'default';
+  const beforeRef = useRef<HTMLDivElement>(null);
+  const afterRef = useRef<HTMLDivElement>(null);
+  const [slotsHeight, setSlotsHeight] = useState(0);
+
+  useLayoutEffect(() => {
+    const before = beforeRef.current;
+    const after = afterRef.current;
+    if (automatic || !before || !after) return undefined;
+    // Размер произвольного JSX меняется при переносе текста, поиске и загрузке содержимого.
+    const measure = () =>
+      setSlotsHeight(before.offsetHeight + after.offsetHeight);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = createSafeResizeObserver(measure);
+    observer.observe(before);
+    observer.observe(after);
+    return () => observer.disconnect();
+  }, [automatic]);
 
   return (
-    <Box
-      $css={{
-        width: width ?? 'unset',
-      }}
-    >
-      <StyledSearchBlockFilter
-        data-table-filter-search
-        ref={searchInputRef}
-        size={searchSize}
-        autoComplete="off"
-        tabIndex={tabIndex}
-        value={inputValue}
-        onChange={(e) => {
-          setInputValue(e.target.value);
-        }}
-        onClick={(e) => {
-          e.stopPropagation();
-        }}
-        onKeyDown={inputStopPropagation}
-      />
-      <StyledList $maxHeight={listMaxHeight}>
-        {beforeList}
-        {!isSingle(mode, onChange) && filteredOptions.length > 1 && (
-          <StyledTotalListItemContainer
-            $listIsNonEmpty={!!filteredOptions.length}
-            $beforeList={!!beforeList}
-          >
-            <StyledListItem
-              $size={size}
-              $selected={checkAllStates.checked}
-              onClick={() => {
-                setInputValue('');
+    <Box $css={{ width: width ?? 'unset' }}>
+      {automatic && search}
+      <ListWithSlots
+        $maxHeight={listMaxHeight}
+        $pinned={!automatic}
+        $slotsHeight={slotsHeight}
+        $size={size}
+      >
+        <SlotBlock ref={beforeRef}>
+          {typeof beforeList === 'function' ? (
+            <RenderSlot
+              render={() =>
+                beforeList(
+                  automatic
+                    ? { search: null, selectAll: null }
+                    : { search, selectAll },
+                )
+              }
+            />
+          ) : (
+            beforeList
+          )}
+          {automatic && selectAll}
+        </SlotBlock>
+        <StyledList
+          $maxHeight={listMaxHeight}
+          role="listbox"
+          aria-label="Варианты фильтра"
+          aria-multiselectable={mode === 'multiple'}
+        >
+          {filteredOptions.length === 0 ? (
+            <EmptyListItem role="presentation" $size={size}>
+              <EmptyState
+                size="s"
+                variant="not-result"
+                title="Ничего не найдено"
+              />
+            </EmptyListItem>
+          ) : (
+            filteredOptions.map((o, index) => {
+              const itemIsSelected =
+                mode === 'single' ? o.value === value : selected.has(o.value);
 
-                if (checkAllStates.checked) {
-                  onChange([]);
+              const itemOnClick = () => {
+                if (isSingle(mode, onChange)) {
+                  onChange(o.value);
+                  setInputValue(String(o.text));
                   return;
                 }
-                onChange(options.map((el) => el.value));
-              }}
-            >
-              <Checkbox
-                {...checkAllStates}
-                size={checkboxSize}
-                style={{
-                  pointerEvents: 'none',
-                }}
-              />
-              Выбрать всё
-            </StyledListItem>
-          </StyledTotalListItemContainer>
-        )}
-        {filteredOptions.length === 0 ? (
-          <EmptyState size="s" variant="not-result" title="Ничего не найдено" />
-        ) : (
-          filteredOptions.map((o) => {
-            const itemIsSelected = getItemIsSelected(o, mode, value);
+                const next = new Set(selected);
+                if (itemIsSelected) next.delete(o.value);
+                else next.add(o.value);
+                onChange([...next]);
+              };
 
-            const itemOnClick = () => {
-              if (isSingle(mode, onChange)) {
-                onChange(o.value);
-                setInputValue(o.text);
-                return;
-              }
-              if (!isSingle(mode, value)) {
-                const selecteds = new Set(value);
-                selecteds[selecteds.has(o.value) ? 'delete' : 'add'](o.value);
-                onChange([...selecteds]);
-              }
-            };
-
-            return (
-              <StyledListItem
-                $size={size}
-                $selected={itemIsSelected}
-                key={o.value}
-                onClick={itemOnClick}
-              >
-                {mode === 'single' && (
-                  <span
-                    style={{
-                      width: iconWidth,
-                      minWidth: iconWidth,
-                      display: 'inline-flex',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      visibility: itemIsSelected ? 'visible' : 'hidden',
-                    }}
-                  >
-                    <IconDone size={iconSize} color={textAccent} />
-                  </span>
-                )}
-                {mode === 'multiple' && (
-                  <Checkbox
-                    checked={itemIsSelected}
-                    onChange={() => {}}
-                    size={checkboxSize}
-                    style={{
-                      pointerEvents: 'none',
-                    }}
-                  />
-                )}
-                {o.text}
-              </StyledListItem>
-            );
-          })
-        )}
-        {afterList}
-      </StyledList>
+              return (
+                <StyledListItem
+                  $size={size}
+                  $selected={itemIsSelected}
+                  key={o.value}
+                  role="option"
+                  aria-selected={itemIsSelected}
+                  tabIndex={index === 0 ? 0 : -1}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      itemOnClick();
+                    }
+                    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                      event.preventDefault();
+                      const adjacent =
+                        event.key === 'ArrowDown'
+                          ? event.currentTarget.nextElementSibling
+                          : event.currentTarget.previousElementSibling;
+                      if (adjacent instanceof HTMLElement) adjacent.focus();
+                    }
+                  }}
+                  onClick={itemOnClick}
+                >
+                  {mode === 'single' && (
+                    <span
+                      style={{
+                        width: iconWidth,
+                        minWidth: iconWidth,
+                        display: 'inline-flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        visibility: itemIsSelected ? 'visible' : 'hidden',
+                      }}
+                    >
+                      <IconDone size={iconSize} color={textAccent} />
+                    </span>
+                  )}
+                  {mode === 'multiple' && (
+                    <Checkbox
+                      checked={itemIsSelected}
+                      onChange={() => {}}
+                      size={checkboxSize}
+                      style={{
+                        pointerEvents: 'none',
+                      }}
+                    />
+                  )}
+                  {o.text}
+                </StyledListItem>
+              );
+            })
+          )}
+        </StyledList>
+        <SlotBlock ref={afterRef}>{afterList}</SlotBlock>
+      </ListWithSlots>
     </Box>
   );
 };
