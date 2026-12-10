@@ -1,8 +1,7 @@
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { getTypeAsString } from '@df-storybook/utils/getTypeAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
-import { expect, userEvent, within } from '@storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ApprovalCenter } from '@ui-kit/components/ApprovalCenter';
 import type {
   ApprovalCenterProps,
@@ -21,6 +20,7 @@ import {
 } from '@ui-kit/icons';
 import { textAccent, textPrimary, textSecondary } from '@ui-kit/tokens';
 import type { ReactElement } from 'react';
+import { expect, userEvent, within } from 'storybook/test';
 
 const meta: Meta<ApprovalCenterProps> = {
   title: 'Локальные компоненты/ApprovalCenter',

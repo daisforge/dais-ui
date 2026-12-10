@@ -1,4 +1,4 @@
-/* eslint-disable no-restricted-syntax, no-console -- Скрипт Node.js запускает процесс и сообщает итог в терминал. */
+/* eslint-disable no-console -- Скрипт Node.js запускает процесс и сообщает итог в терминал. */
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import path from 'node:path';

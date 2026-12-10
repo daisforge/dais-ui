@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-use-before-define */
 import { IconButtonDots } from '@ui-kit/components/IconButton';
 import { TextFieldSearch } from '@ui-kit/components/TextField';
 import { TooltipList } from '@ui-kit/components/Tooltip';

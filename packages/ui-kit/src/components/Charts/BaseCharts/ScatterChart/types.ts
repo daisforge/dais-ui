@@ -30,12 +30,7 @@ export interface ScatterChartAxis {
 
 /** Форма маркеров точек. */
 export type ScatterChartShape =
-  | 'circle'
-  | 'cross'
-  | 'diamond'
-  | 'square'
-  | 'star'
-  | 'triangle';
+  'circle' | 'cross' | 'diamond' | 'square' | 'star' | 'triangle';
 
 /** Настройки точечной или пузырьковой диаграммы. */
 export interface ScatterChartProps {

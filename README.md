@@ -45,17 +45,17 @@
 
 ### Инструменты и технологии
 
-| Категория        | Технология                                         |
-| ---------------- | -------------------------------------------------- |
-| **Моно-репо**    | Lerna + Nx (v19.0.2)                               |
-| **Сборка**       | Vite (v5.0.0) с плагинами                          |
-| **Язык**         | TypeScript 5.4.2                                   |
-| **React**        | 18.3.1                                             |
-| **Стили**        | styled-components 5.3.11                           |
-| **UI-фреймворк** | @salutejs/sdds-finai (Plasma Design System)        |
-| **Тестирование** | Vitest + @storybook/test-runner (screenshot tests) |
-| **Линтинг**      | ESLint + Prettier + Husky                          |
-| **State 管理**   | SWR, react-hook-form, Zod                          |
+| Категория        | Технология                                  |
+| ---------------- | ------------------------------------------- |
+| **Моно-репо**    | Lerna + Nx (v24)                            |
+| **Сборка**       | Vite (v8, Rolldown) с плагинами             |
+| **Язык**         | TypeScript 5.9                              |
+| **React**        | 18.3.1                                      |
+| **Стили**        | styled-components 5.3.11                    |
+| **UI-фреймворк** | @salutejs/sdds-finai (Plasma Design System) |
+| **Тестирование** | Vitest + Playwright Test (screenshot tests) |
+| **Линтинг**      | ESLint 10 + Prettier 3 + Husky              |
+| **State 管理**   | SWR, react-hook-form, Zod                   |
 
 ---
 
@@ -208,11 +208,11 @@ export const getTokenValue = (token: string, fallback?: string) => {
 
 ### Виды тестов
 
-| Тип         | Движок                              | Покрытие                               |
-| ----------- | ----------------------------------- | -------------------------------------- |
-| Юнит-тесты  | Vitest                              | Небольшое (5 файлов на момент анализа) |
-| Скриншотные | @storybook/test-runner + pixelmatch | Storybook stories                      |
-| Type-check  | TypeScript                          | Всё при сборке                         |
+| Тип         | Движок                       | Покрытие                               |
+| ----------- | ---------------------------- | -------------------------------------- |
+| Юнит-тесты  | Vitest                       | Небольшое (5 файлов на момент анализа) |
+| Скриншотные | Playwright Test + pixelmatch | Storybook stories                      |
+| Type-check  | TypeScript                   | Всё при сборке                         |
 
 ### Конфигурация Vitest
 
@@ -244,22 +244,34 @@ npm run screenshot:update    # Обновление скриншотов
 
 ## 🎯 Линтинг и код-стиль
 
-### ESLint (airbnb + airbnb-typescript)
+### ESLint 10 (flat config)
 
-**Правила**:
+Конфиг — `eslint.config.mjs` в корне, пакеты расширяют его своими
+`packages/*/eslint.config.mjs`. Основа — recommended-пресеты: `@eslint/js`,
+typescript-eslint (через `@nx/eslint-plugin`), `@eslint-react`,
+`eslint-plugin-jsx-a11y-x`, `eslint-plugin-import-x`, правила хуков из
+`eslint-plugin-react-hooks`. Поверх — выборка правил в духе airbnb, которые
+ловят ошибки: `tools/eslint/airbnb-like.mjs` (сам `eslint-config-airbnb` не
+поддерживает ESLint 9+). Вкусовые правила airbnb (`no-plusplus`,
+`no-continue`, запрет `for…of` и т. п.) не используются, форматирование
+отдано Prettier.
 
-```json
-{
-  "react/react-in-jsx-scope": "off", // React 18+
-  "react/jsx-props-no-spreading": "off", // Разрешить spread
-  "react/require-default-props": "off", // Авто-дефолт-пропсы
-  "no-console": "error", // Запрет console.*
-  "import/prefer-default-export": "off", // Named exports
-  "@typescript-eslint/no-explicit-any": "warn",
-  "simple-import-sort/imports": "error", // Импорты по алфавиту
-  "simple-import-sort/exports": "error" // Экспорты по алфавиту
-}
-```
+Кроме пресетов действуют:
+
+- `no-console` — ошибка, кроме скриптов в `scripts/`;
+- `@typescript-eslint/no-explicit-any` — предупреждение;
+- `simple-import-sort/imports`, `simple-import-sort/exports` — порядок импортов
+  и экспортов;
+- `unused-imports/no-unused-imports` — неиспользуемые импорты;
+- `import-x/no-cycle` — циклические импорты (с `ignoreExternal`, без обхода
+  `node_modules`); в Table и TableCanvas, где циклы уже есть, —
+  предупреждение;
+- неиспользуемые `eslint-disable` — ошибка.
+
+Правила выборки airbnb — ошибки. В ui-kit и mcp-server у `eqeqeq`,
+`no-labels` и `@typescript-eslint/no-use-before-define` мягче опции (как до
+перехода на ESLint 10): `packageCoreRuleOptions` в
+`tools/eslint/airbnb-like.mjs`.
 
 **Именование**:
 
@@ -402,9 +414,13 @@ CSS (так было с `TableCanvas` и CSS старой `Table`, #199).
 `npx nx build ui-kit` падает, а с ним и обязательный CI.
 
 **Чистота чанков.** Код из чужой папки может лежать в чанке, только если его
-импортируют лишь изнутри этого чанка. Модули без своего ручного чанка Rollup
-кладёт в чанк первого импортёра: так `Typography` оказался в `AiAgentPopup`, и
-любой импорт `Typography` загружал `AiAgentPopup`.
+импортируют лишь изнутри этого чанка. Нарезку задаёт `createCodeSplitting` в
+`plugins/vite-df-ui-chunks.ts` (`output.codeSplitting` Rolldown): модуль без
+своего ручного чанка попадает в ручной чанк, только если он нужен ровно
+одному ручному чанку. Нужный нескольким остаётся в автоматическом чанке, и
+проверка требует завести ему свой. Раньше, с Rollup, такой модуль попадал в
+чанк первого импортёра: так `Typography` оказался в `AiAgentPopup`, и любой
+импорт `Typography` загружал `AiAgentPopup`.
 
 ```text
 Код components/Typography (…) лежит в чужом чанке "AiAgentPopup"
@@ -415,7 +431,7 @@ components/Typography/ свой чанк в MANUAL_UIKIT_COMP_CHUNKS.
 Исправление — добавить папке свой чанк в `MANUAL_UIKIT_COMP_CHUNKS`. Порядок
 важен: чанк выбирается по первому совпадению пути.
 
-Проверка намеренно строгая. Rollup не сообщает, ради какого модуля один чанк
+Проверка намеренно строгая. Бандлер не сообщает, ради какого модуля один чанк
 загружает другой, поэтому импорт чужого модуля, используемый только в мёртвом
 коде, тоже считается связью, если чанк загружается по другой, живой причине.
 Ошибка и тогда ведёт к правильному действию:
@@ -443,11 +459,30 @@ react-data-grid/lib/styles.css.
 точку входа добавляют в `allowedEntries`, и это обсуждается на ревью. Новый CSS
 из `node_modules` нужно добавить в `RESTRICTED_IMPORTS` вручную.
 
+**Код в `index.ts` точки входа.** Точка входа не входит в ручной чанк, даже
+свой: иначе Rolldown сливает чанк с ней, и она экспортирует служебные имена
+(`t`, `n`) для соседних чанков. Поэтому код из `index.ts` остаётся в файле
+самой точки входа. Если модули чанка импортируют этот `index.ts`, а он берёт
+что-то из чанка, файлы импортируют друг друга, и в приложении код точки входа
+может выполниться раньше, чем то, что он использует. Так падал
+`TableGlide/lib/canvas/cells/iconSprites` с «is not a constructor»: его
+`index.ts` при загрузке создавал экземпляр класса из чанка `TableGlide`.
+
+```text
+Точка входа components/TableGlide/theming/index содержит код
+(components/TableGlide/theming/index.ts) и импортирует по кругу чанки
+TableGlide: …
+```
+
+Исправление — вынести код в отдельный модуль рядом и оставить в `index.ts`
+только реэкспорт (как `iconSprites/defaultIconManager.ts`).
+
 **Что ещё страхует:**
 
-- ESLint в `packages/ui-kit/.eslintrc.json` подсвечивает импорт из
+- ESLint в `packages/ui-kit/eslint.config.mjs` подсвечивает импорт из
   `components/Table` в IDE. Это ранний сигнал, он ловит не все пути;
-- тесты на поддельном бандле: `npm run plugins:test`;
+- тесты на поддельном бандле и на настоящей сборке Rolldown:
+  `npm run plugins:test`;
 - проверка типов плагинов: `npm run plugins:typecheck`.
 
 ---
@@ -652,10 +687,6 @@ npm run ui-kit:updateX
 ```bash
 npm run vite-project:build # Сборка тестового Vite-приложения
 ```
-
-Webpack-каталогов `packages/webpack-project-finalheader` и
-`packages/webpack-finportal-platform` в этой ветке нет. Сохранённые команды
-`webpack-project:*` / `finportal:*` требуют отдельных копий этих проектов.
 
 ### Generates
 

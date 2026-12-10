@@ -4,14 +4,14 @@ import {
   chartCardValueDigitsControl,
 } from '@df-storybook/utils/chartCardControls';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
-import { expect, within } from '@storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   KpiCard,
   type KpiCardProps,
   type KpiCardSize,
 } from '@ui-kit/components/Charts/ChartCards/KpiCard';
 import { useState } from 'react';
+import { expect, within } from 'storybook/test';
 
 import {
   LoadStatePreviews,
@@ -29,7 +29,6 @@ import {
   LoadStatesExample,
   type LoadStatesExampleOptions,
 } from './examples/LoadStates';
-// eslint-disable-next-line import/extensions -- Vite читает исходный TSX из файла через ?raw.
 import loadStatesCode from './examples/LoadStates.tsx?raw';
 
 const variants: KpiKind[] = ['number', 'delta', 'spark', 'progress'];
@@ -179,7 +178,7 @@ function getCardProps(
   const props: KpiCardProps = {
     ...demo,
     size,
-    value: args.showValue ? args.valueOverride ?? demo.value : null,
+    value: args.showValue ? (args.valueOverride ?? demo.value) : null,
     valueDigits: args.valueDigits ?? demo.valueDigits,
     accent: accent ?? demo.accent,
   };
@@ -202,7 +201,7 @@ function getCardProps(
         better: args.better ?? demo.better,
         plan: args.plan ?? demo.plan,
         expected: args.showExpected
-          ? args.expected ?? demo.expected
+          ? (args.expected ?? demo.expected)
           : undefined,
       };
     default:
@@ -308,10 +307,10 @@ function KpiExample({ periods }: { periods: typeof cards[number]['periods'] }) {
       }}`
           : ''
       }${
-    openDetails
-      ? "\n      action={{ label: 'Подробнее', onClick: () => window.alert('Нажата стрелка шаблона') }}"
-      : ''
-  }
+        openDetails
+          ? "\n      action={{ label: 'Подробнее', onClick: () => window.alert('Нажата стрелка шаблона') }}"
+          : ''
+      }
     />
   );
 }

@@ -1,8 +1,7 @@
 /* eslint-disable no-alert */
-/* eslint-disable react-hooks/rules-of-hooks */
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import { IconButton } from '@ui-kit/components/IconButton';
 import { LeftPanel } from '@ui-kit/components/LeftPanel';
@@ -88,7 +87,9 @@ const Item = styled.div<{ $selected?: boolean }>`
 // Базовый пример standalone использования
 function StandaloneExample() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [selectedItems, setSelectedItems] = useState<Set<number>>(new Set());
+  const [selectedItems, setSelectedItems] = useState<Set<number>>(
+    () => new Set(),
+  );
 
   const items = [
     { id: 1, name: 'Документ 1' },
@@ -202,7 +203,9 @@ function StandaloneExample() {
 function ShowPropExample() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [show, setShow] = useState(false);
-  const [selectedItems, setSelectedItems] = useState<Set<number>>(new Set());
+  const [selectedItems, setSelectedItems] = useState<Set<number>>(
+    () => new Set(),
+  );
 
   const items = [
     { id: 1, name: 'Документ 1' },
@@ -306,7 +309,9 @@ function ShowPropExample() {
 // Пример с узким контейнером (компрессия)
 function NarrowContainerExample() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [selectedItems, setSelectedItems] = useState<Set<number>>(new Set());
+  const [selectedItems, setSelectedItems] = useState<Set<number>>(
+    () => new Set(),
+  );
 
   const items = [
     { id: 1, name: 'Документ 1' },
@@ -436,7 +441,9 @@ function WithLeftPanelExample() {
   const mainContainerRef = useRef<HTMLDivElement>(null);
   const [isLeftPanelOpen, setIsLeftPanelOpen] = useState(false);
   const [isShowMassActionsStatic, setIsShowMassActionsStatic] = useState(false);
-  const [selectedItems, setSelectedItems] = useState<Set<number>>(new Set());
+  const [selectedItems, setSelectedItems] = useState<Set<number>>(
+    () => new Set(),
+  );
 
   const items = [
     { id: 1, name: 'Документ 1' },
@@ -770,9 +777,9 @@ export const Adaptive1280: Story = {
   name: '1280 Адаптив',
   parameters: {
     layout: 'fullscreen',
-    viewport: {
-      defaultViewport: 'mobile',
-    },
+  },
+  globals: {
+    viewport: { value: 'mobile', isRotated: false },
   },
   ...storySourceDoc({
     previewSource: 'shown',

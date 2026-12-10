@@ -1,12 +1,10 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import {
   demoKnowledgeContentId,
   DemoKnowledgeProvider,
   useKnowledgeStoryLayout,
 } from '@df-storybook/utils/usefulKnowledgeStory';
-import type { Meta, StoryObj } from '@storybook/react';
-import { expect, within } from '@storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge } from '@ui-kit/components/Badge';
 import type {
   BlockTitleProps,
@@ -30,6 +28,7 @@ import {
   surfaceInfo,
   surfaceSolidCard,
 } from '@ui-kit/tokens';
+import { expect, within } from 'storybook/test';
 
 import { LeftPanelBlock } from './components';
 

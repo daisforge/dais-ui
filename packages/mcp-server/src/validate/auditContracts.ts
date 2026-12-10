@@ -69,7 +69,7 @@ function readFields(
       name,
       type: formatPropType(
         types.length === 1
-          ? types[0] ?? 'never'
+          ? (types[0] ?? 'never')
           : types.map((text) => `(${text})`).join(' | '),
       ),
       required: values.every((value) => value?.required),

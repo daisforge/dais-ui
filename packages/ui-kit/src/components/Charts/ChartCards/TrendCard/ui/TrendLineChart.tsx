@@ -420,7 +420,7 @@ export function TrendLineChart({
   const color =
     baseline && selectedValue !== null
       ? colorAroundBaseline(baseline, selectedValue, accent)
-      : selectedColor ?? accent;
+      : (selectedColor ?? accent);
   const planStart = planStartLabel ? read(0, planLine?.key) : null;
   const lastPlan = read(data.length - 1, planLine?.key);
   const lastForecast = read(data.length - 1, forecastLine?.key);
@@ -543,7 +543,7 @@ export function TrendLineChart({
       aria-valuemax={selectable >= 0 ? selectable + 1 : undefined}
       aria-valuenow={selectable >= 0 ? active + 1 : undefined}
       aria-valuetext={
-        selectable >= 0 ? selectionText ?? labels[active] : undefined
+        selectable >= 0 ? (selectionText ?? labels[active]) : undefined
       }
       aria-label={title}
       tabIndex={selectable >= 0 ? 0 : undefined}

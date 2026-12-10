@@ -1,8 +1,7 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import DocStoryTemplate from '@df-storybook/templates/DocStoryTemplate.mdx';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
-import { expect, fn, userEvent, waitFor, within } from '@storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   ColumnConfig,
   SortColumn,
@@ -10,6 +9,7 @@ import {
 } from '@ui-kit/components/TableCanvas';
 import { IconRefresh } from '@ui-kit/icons';
 import React, { useMemo, useState } from 'react';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { settle } from '../visual-helpers';
 import { createRowsForGrouping, type RowForGrouping } from './dataRowGrouping';

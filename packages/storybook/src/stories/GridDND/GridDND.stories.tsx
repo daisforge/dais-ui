@@ -3,7 +3,7 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import { gridDndRoutes } from '@df-storybook/msw/routes';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { AnalyticalWidget } from '@ui-kit/components/AnalyticalWidget';
 import { Button } from '@ui-kit/components/Button';
 import {
@@ -86,7 +86,7 @@ export const DragDelay: Story = {
             isDraggable
             dragActivationDelay={500}
             compactType="horizontal"
-            // eslint-disable-next-line react/no-children-prop
+            // eslint-disable-next-line @eslint-react/jsx-no-children-prop
             children={renderItem}
             onLayoutChange={(layout, _allAreas, meta) => {
               console.debug('Layout changed:', layout, meta);
@@ -301,7 +301,7 @@ export const GridDNDClassic: Story = {
             items={items}
             compactType="horizontal"
             smartCompact={smartCompact}
-            // eslint-disable-next-line react/no-children-prop
+            // eslint-disable-next-line @eslint-react/jsx-no-children-prop
             children={renderItem}
             onItemsChange={(items) =>
               console.debug('📦 Template Items changed:', items)
@@ -458,7 +458,7 @@ export const SelfResize: Story = {
             isDraggable
             dragActivationDelay={500}
             compactType="horizontal"
-            // eslint-disable-next-line react/no-children-prop
+            // eslint-disable-next-line @eslint-react/jsx-no-children-prop
             children={renderItem}
             onItemsChange={(next) => console.debug('📦 items', next)}
             onLayoutChange={(layout, _all, meta) =>

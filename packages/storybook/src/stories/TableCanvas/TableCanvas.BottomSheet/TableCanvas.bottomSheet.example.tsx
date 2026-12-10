@@ -64,11 +64,7 @@ export type AllFeaturesExampleProps = {
 
 export type AllFeaturesSettings = {
   structure:
-    | 'flat'
-    | 'group-tree'
-    | 'group-merged'
-    | 'subrows-tree'
-    | 'subrows-merged';
+    'flat' | 'group-tree' | 'group-merged' | 'subrows-tree' | 'subrows-merged';
   dataMode: 'all' | 'pagination' | 'infinity';
   selectionMode: CellsSelectionMode;
   axisSelection: boolean;
@@ -659,11 +655,11 @@ export function AllFeaturesExample(options: AllFeaturesExampleProps = {}) {
   const loadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [groupBy, setGroupBy] = useState<string[]>(['priority', 'issueType']);
   const [expandedIds, setExpandedIds] = useState<Set<string | number>>(
-    new Set(),
+    () => new Set(),
   );
   const [selectedRows, setSelectedRows] = useState<
     ReadonlySet<string | number>
-  >(new Set([1, 2]));
+  >(() => new Set([1, 2]));
   const [cellsSelection, setCellsSelection] = useState(
     createAllFeaturesSelection,
   );
@@ -743,7 +739,7 @@ export function AllFeaturesExample(options: AllFeaturesExampleProps = {}) {
   );
   const rowsForTable = status === 'empty' ? [] : visibleRows;
   const selectedDetails = selectedRow
-    ? findBottomSheetRow(masterRows, selectedRow.id) ?? selectedRow
+    ? (findBottomSheetRow(masterRows, selectedRow.id) ?? selectedRow)
     : null;
   const loadMore = useCallback(() => {
     if (

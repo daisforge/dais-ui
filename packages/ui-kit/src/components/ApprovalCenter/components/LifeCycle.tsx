@@ -136,8 +136,12 @@ const LifeCycle = (props: LifeCycleProps) => {
 
         {isNonEmptyArray(item.buttons) && (
           <LifeCycleButtonsWrapper>
-            {item.buttons.map((button) => (
+            {item.buttons.map((button, index) => (
               <LifeCycleStyledButton
+                // Список задаёт приложение и не переставляет, а text может
+                // повторяться или быть пустым у кнопки-иконки
+                // eslint-disable-next-line @eslint-react/no-array-index-key
+                key={`${button.text}-${index}`}
                 text={button.text}
                 contentLeft={button.contentLeft}
                 view="secondary"
@@ -156,8 +160,12 @@ const LifeCycle = (props: LifeCycleProps) => {
 
         {isNonEmptyArray(item.buttons) && (
           <LifeCycleButtonsWrapper>
-            {item.buttons.map((button) => (
+            {item.buttons.map((button, index) => (
               <LifeCycleStyledButton
+                // Список задаёт приложение и не переставляет, а text может
+                // повторяться или быть пустым у кнопки-иконки
+                // eslint-disable-next-line @eslint-react/no-array-index-key
+                key={`${button.text}-${index}`}
                 text={button.text}
                 contentLeft={button.contentLeft}
                 view="secondary"

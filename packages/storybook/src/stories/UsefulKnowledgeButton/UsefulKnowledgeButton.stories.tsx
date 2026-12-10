@@ -3,7 +3,7 @@ import {
   demoKnowledgeContentId,
   DemoKnowledgeProvider,
 } from '@df-storybook/utils/usefulKnowledgeStory';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Divider } from '@ui-kit/components/Divider';
 import { Flow } from '@ui-kit/components/Flow';
 import { BodyXS } from '@ui-kit/components/Typography';

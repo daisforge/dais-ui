@@ -1,8 +1,8 @@
-import { expect, within } from '@storybook/test';
 import { useBreakpoint } from '@ui-kit/utils';
 import type { EventBus } from '@ui-kit/utils/eventBus';
 import { EventBusProvider } from '@ui-kit/utils/eventBus';
 import { type PropsWithChildren, useState } from 'react';
+import { expect, within } from 'storybook/test';
 
 export const useKnowledgeStoryLayout = () => {
   const { down } = useBreakpoint();

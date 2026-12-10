@@ -23,7 +23,7 @@ export function useCompositionParts(
       parts.map((part) => ({
         ...part,
         color:
-          part.key === 'other' ? dataGray : colors.get(part.key) ?? dataBlue,
+          part.key === 'other' ? dataGray : (colors.get(part.key) ?? dataBlue),
       })),
     [colors, parts],
   );

@@ -1,5 +1,4 @@
 /* eslint-disable no-alert */
-/* eslint-disable react/jsx-boolean-value */
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import {
   checkKnowledgeActionOrder,
@@ -7,8 +6,7 @@ import {
   DemoKnowledgeProvider,
   useKnowledgeStoryLayout,
 } from '@df-storybook/utils/usefulKnowledgeStory';
-import type { Meta, StoryObj } from '@storybook/react';
-import { expect, within } from '@storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge } from '@ui-kit/components/Badge';
 import { Button } from '@ui-kit/components/Button';
 import { Flow } from '@ui-kit/components/Flow';
@@ -17,6 +15,7 @@ import type {
   PageTitleSlotSizesProps,
 } from '@ui-kit/components/PageTitle';
 import { PageTitle, pageTitleClassNames } from '@ui-kit/components/PageTitle';
+import { expect, within } from 'storybook/test';
 
 const meta: Meta<PageTitleProps> = {
   title: 'Композиции/PageTitle',

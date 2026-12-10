@@ -1,4 +1,3 @@
-/* eslint-disable no-continue */
 import { getTreeIdAndLvlOfRow } from '../../feature-tree/handlers';
 import type { ObjectForExtending } from '../../types';
 import type { CellTransferCellInfo, TransferColumnConfig } from '../types';

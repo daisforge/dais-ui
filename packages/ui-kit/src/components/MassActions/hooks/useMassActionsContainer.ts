@@ -47,7 +47,6 @@ export const useMassActionsContainer = (
     setContainerWidth(container.getBoundingClientRect().width);
 
     const resizeObserver = createSafeResizeObserver((entries) => {
-      // eslint-disable-next-line no-restricted-syntax
       for (const entry of entries) {
         const { width } = entry.contentRect;
         setContainerWidth(width);
