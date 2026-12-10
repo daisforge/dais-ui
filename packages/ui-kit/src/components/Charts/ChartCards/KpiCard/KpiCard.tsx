@@ -19,6 +19,7 @@ import {
   withNonBreakingSpaces as nbsp,
   withUnit,
 } from '@ui-kit/components/Charts/utils/numberFormat';
+import { s } from '@ui-kit/constants';
 import {
   dataGray,
   dataGreen,
@@ -45,6 +46,8 @@ import {
   Body,
   Caption,
   Card,
+  CompactHeaderSlot,
+  CompactPeriodBadge,
   CompactSummary,
   CompactTitle,
   DifferenceArrow,
@@ -203,17 +206,37 @@ export const KpiCard: NamedExoticComponent<
       )
     : '';
   const numberText = format(actual ?? 0, valueDigits);
+  // Целый план без нулей после запятой: «94,8 из 100%», а не «из 100,0%».
   const planText =
-    plan == null ? '' : withUnit(format(plan, valueDigits), unit);
+    plan == null
+      ? ''
+      : withUnit(format(plan, Number.isInteger(plan) ? 0 : valueDigits), unit);
   const unitText = plan != null && compact ? `из ${planText}` : unit;
   const largeValueSize = numberText.replace(/\D/g, '').length <= 4 ? 56 : 44;
   const innerWidth = cardWidth - 32;
 
-  const numberAt = (fontSize: number, lineHeight: number, large?: boolean) => (
+  // Стрелка сравнения в S стоит над единицей, у верхнего края цифр.
+  const compareArrow = (large: boolean) =>
+    compare && (
+      <DifferenceArrow
+        $color={differenceColor}
+        $top={large && largeValueSize < 56 ? s.x2 : s.x3}
+      >
+        <Arrow up={difference >= 0} diagonal size={large ? 18 : 14} />
+      </DifferenceArrow>
+    );
+
+  const numberAt = (
+    fontSize: number,
+    lineHeight: number,
+    large?: boolean,
+    arrow?: ReactNode,
+  ) => (
     <Value $size={fontSize} $lineHeight={lineHeight}>
       {numberText}
-      {unitText && (
+      {(unitText || arrow) && (
         <Unit $large={large} $percent={isPercent && !(plan != null && compact)}>
+          {arrow}
           {unitText}
         </Unit>
       )}
@@ -270,20 +293,29 @@ export const KpiCard: NamedExoticComponent<
     tick: textSecondary,
   };
 
-  const header = (
-    <Header $compact={compact}>
-      {title && (
-        <ChartCardTitle as={compact ? CompactTitle : Title} text={title} />
+  const skeletonHeading = !title && props.loadState === 'loading' && (
+    <CardSkeletonHeading compact={compact} />
+  );
+  const periodSelect = headerSelect && <ChartPeriodSelect {...headerSelect} />;
+  const header = compact ? (
+    <Header $compact>
+      {title && <ChartCardTitle as={CompactTitle} text={title} />}
+      {skeletonHeading && (
+        <CompactHeaderSlot $grow>{skeletonHeading}</CompactHeaderSlot>
       )}
-      {!title && props.loadState === 'loading' && (
-        <CardSkeletonHeading compact={compact} />
-      )}
-      {compact && !pending && openButton}
-      {headerSelect ? (
-        <ChartPeriodSelect {...headerSelect} />
+      {!pending && openButton}
+      {periodSelect ? (
+        <CompactHeaderSlot>{periodSelect}</CompactHeaderSlot>
       ) : (
-        headerPeriod && <ChartPeriodBadge period={headerPeriod} />
+        headerPeriod && <CompactPeriodBadge period={headerPeriod} />
       )}
+    </Header>
+  ) : (
+    <Header>
+      {title && <ChartCardTitle as={Title} text={title} />}
+      {skeletonHeading}
+      {periodSelect ||
+        (headerPeriod && <ChartPeriodBadge period={headerPeriod} />)}
     </Header>
   );
 
@@ -319,6 +351,11 @@ export const KpiCard: NamedExoticComponent<
         );
     }
 
+    // При единице «%» и плане 100 доля плана равна самому числу, второй раз её не пишем.
+    const planShare = plan != null && !(isPercent && plan === 100) && (
+      <PlanPercent $color={planColor}>{format(share * 100, 0)}%</PlanPercent>
+    );
+
     return (
       <Card {...cardProps}>
         {header}
@@ -332,6 +369,7 @@ export const KpiCard: NamedExoticComponent<
                   {relative}
                 </Percent>
               )}
+              {planShare}
             </ValueRow>
             {plan == null && <Caption>{caption}</Caption>}
           </SummaryText>
@@ -346,23 +384,11 @@ export const KpiCard: NamedExoticComponent<
                 shape={sparkShape}
               />
             ))}
-          {plan != null && (
-            <PlanPercent $color={planColor}>
-              {format(share * 100, 0)}%
-            </PlanPercent>
-          )}
         </CompactSummary>
         {plan != null && <DotProgress {...progressProps} />}
       </Card>
     );
   }
-
-  const compareArrow = (large: boolean) =>
-    compare && (
-      <DifferenceArrow $color={differenceColor} $large={large}>
-        <Arrow up={difference >= 0} diagonal size={large ? 18 : 14} />
-      </DifferenceArrow>
-    );
 
   let foot: ReactNode = note && nbsp(note);
   if (compare && bare !== 'delta') {
@@ -394,19 +420,22 @@ export const KpiCard: NamedExoticComponent<
   return (
     <Card {...cardProps}>
       {header}
-      {subtitle && <Subtitle>{nbsp(subtitle)}</Subtitle>}
+      <Subtitle>{subtitle && nbsp(subtitle)}</Subtitle>
       {actual != null && bare !== 'big' && (
         <ValueRow>
-          {number}
-          {bare !== 'delta' && compareArrow(false)}
+          {numberAt(40, 46, false, bare !== 'delta' && compareArrow(false))}
         </ValueRow>
       )}
       <Body>
         {actual == null && number}
         {bare === 'big' && (
           <ValueRow>
-            {numberAt(largeValueSize, largeValueSize + 4, true)}
-            {compareArrow(true)}
+            {numberAt(
+              largeValueSize,
+              largeValueSize + 4,
+              true,
+              compareArrow(true),
+            )}
           </ValueRow>
         )}
         {bare === 'bars' && compare && actual != null && (

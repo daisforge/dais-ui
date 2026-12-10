@@ -155,14 +155,50 @@ describe('KpiCard', () => {
     expect(screen.queryByText(/по темпу/u)).toBeNull();
   });
 
-  it('показывает до двух знаков и применяет valueDigits к значению и плану', () => {
+  it('показывает до двух знаков, применяет valueDigits к значению и дробному плану', () => {
     const props = { title: 'План', value: 80.125, plan: 100, expected: 0.75 };
     const { rerender } = render(<KpiCard {...props} />);
     expect(screen.getByText('80,13')).toBeDefined();
     rerender(<KpiCard {...props} valueDigits={3} />);
     expect(screen.getByText('80,125')).toBeDefined();
-    expect(screen.getByText(/из 100,000, по темпу 75%/u)).toBeDefined();
+    // Целый план без нулей после запятой
+    expect(screen.getByText(/из 100, по темпу 75%/u)).toBeDefined();
     expect(screen.getByText('80% плана')).toBeDefined();
+    rerender(<KpiCard {...props} plan={100.5} valueDigits={2} />);
+    expect(screen.getByText(/из 100,50, по темпу 75%/u)).toBeDefined();
+  });
+
+  it('в XS не повторяет долю плана, когда она совпадает с процентом', () => {
+    const props = {
+      size: 'xs' as const,
+      title: 'Укомплектованность',
+      unit: '%',
+      value: 94.8,
+      plan: 100,
+      valueDigits: 1,
+    };
+    const { rerender } = render(<KpiCard {...props} />);
+    expect(screen.getByText('из 100%')).toBeDefined();
+    expect(screen.queryByText('95%')).toBeNull();
+
+    rerender(<KpiCard {...props} unit="ПШЕ" value={128} plan={135} />);
+    expect(screen.getByText('из 135 ПШЕ')).toBeDefined();
+    expect(screen.getByText('95%')).toBeDefined();
+  });
+
+  it('в S ставит стрелку сравнения в единицу измерения', () => {
+    render(
+      <KpiCard
+        title="Эффект"
+        value={740}
+        unit="млн ₽"
+        compare={{ base: 650, label: 'к бюджету' }}
+        better="up"
+      />,
+    );
+
+    const unit = screen.getByText('млн ₽');
+    expect(unit.querySelector('svg')).not.toBeNull();
   });
 
   it('форматирует базу и абсолютную разницу отдельно от относительной', () => {

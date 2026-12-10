@@ -70,11 +70,12 @@ export function DotColumns({
           dataKey="value"
           isAnimationActive={false}
           shape={({ x, y, width: w, height: h, index }: BarShapeProps) => {
-            const cell = Math.min(w / 2, 3);
-            const r = cell - 0.4;
-            const step = cell * 2 + 0.6;
+            // Между точками столбика заметный зазор 2 px, иначе столбик читается сплошным.
+            // Точек столько, сколько целиком помещается в высоту: шаг не сжимается.
+            const r = Math.min(w / 2, 3) - 0.5;
+            const step = r * 2 + 2;
             const magnitude = Math.abs(h);
-            const count = Math.max(1, Math.round(magnitude / step));
+            const count = Math.max(1, Math.floor(magnitude / step + 1e-6));
             const spacing = Math.min(step, magnitude / count);
             const zero = y + h;
             const direction = h < 0 ? 1 : -1;
@@ -317,11 +318,12 @@ export function TrendArea({
         </defs>
         <XAxis dataKey="index" hide />
         <YAxis hide domain={trendAreaDomain} />
+        {/* Пунктир цветом линии без прозрачности: полупрозрачный терялся на фоне, особенно в тёмной теме */}
         <ReferenceLine
           x={last}
           stroke={color}
+          strokeWidth={1.5}
           strokeDasharray="2 3"
-          strokeOpacity={0.6}
         />
         {glow > 0 && (
           <Area

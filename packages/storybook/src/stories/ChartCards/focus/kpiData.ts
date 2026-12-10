@@ -55,7 +55,6 @@ const budget = {
   value: 675,
   unit: rubles,
   plan: 744,
-  expected: progress.expected,
   accent: 'blue',
 } satisfies KpiCardProps;
 
@@ -87,7 +86,6 @@ export const kpiReports = {
       subtitle: 'Ноябрь 2026',
       value: novemberExpenses,
       plan: budget.plan / 12,
-      expected: 25 / 30,
     },
   },
 } satisfies Record<string, { current: KpiCardProps; alternate: KpiCardProps }>;
@@ -117,7 +115,6 @@ export const kpiProgressPair = [
     subtitle: 'Январь–ноябрь 2026',
     value: 452,
     plan: 520,
-    expected: progress.expected,
     accent: 'electric-blue',
   },
 ] satisfies [KpiCardProps, KpiCardProps];

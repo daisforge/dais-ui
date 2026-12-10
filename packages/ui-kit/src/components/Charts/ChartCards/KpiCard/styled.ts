@@ -1,4 +1,7 @@
-import { chartTitleCss } from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
+import {
+  ChartPeriodBadge,
+  chartTitleCss,
+} from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
 import { ChartCardFrame } from '@ui-kit/components/Charts/shared/styles/ChartCardFrame';
 import { chartPointerFocus } from '@ui-kit/components/Charts/shared/styles/chartPointerFocus';
 import { s } from '@ui-kit/constants';
@@ -19,6 +22,13 @@ export const colorMix = (color: string, percent: number) =>
   `color-mix(in oklch, ${color} ${Math.round(percent)}%, transparent)`;
 
 export const kpiCardWidth = 250;
+
+/** Круглая кнопка в шапке XS. Её высота задаёт первую строку шапки. */
+const compactOpenSize = 28;
+/** Межстрочный интервал заголовка XS, токен bodySBold. */
+const compactTitleLine = 18;
+/** Высота бейджа периода из ChartCardHeading, s.x12. */
+const periodBadgeHeight = 24;
 
 export const Card = styled(ChartCardFrame).attrs<{ $color: string }>(
   ({ $color }) => ({ $cardAccent: $color, $glowSpace: 'oklch' }),
@@ -48,11 +58,29 @@ export const Card = styled(ChartCardFrame).attrs<{ $color: string }>(
     `}
 `;
 
+// Место под заголовок в две строки заложено всегда: число в S стоит на одной
+// высоте, сколько бы строк ни занял заголовок. В XS кнопка, бейдж и первая
+// строка заголовка стоят по центру первой строки шапки высотой с кнопку, поэтому
+// кнопка не выступает над полем карточки, а бейдж не съезжает ко второй строке.
 export const Header = styled.header<{ $compact?: boolean }>`
   display: flex;
-  align-items: ${({ $compact }) => ($compact ? 'center' : 'flex-start')};
+  align-items: flex-start;
   justify-content: space-between;
   gap: ${s.x4};
+  min-height: ${({ $compact }) => ($compact ? `${compactOpenSize}px` : s.x20)};
+`;
+
+export const CompactPeriodBadge = styled(ChartPeriodBadge)`
+  margin-top: ${(compactOpenSize - periodBadgeHeight) / 2}px;
+`;
+
+/** Селект периода и заполнитель заголовка по центру первой строки шапки XS. */
+export const CompactHeaderSlot = styled.div<{ $grow?: boolean }>`
+  display: flex;
+  flex: ${({ $grow }) => ($grow ? '1 1 0' : 'none')};
+  align-items: center;
+  min-width: 0;
+  height: ${compactOpenSize}px;
 `;
 
 export const Title = styled.h4<{ $compact?: boolean }>`
@@ -62,7 +90,9 @@ export const Title = styled.h4<{ $compact?: boolean }>`
   letter-spacing: normal;
 `;
 
-export const CompactTitle = styled(Title).attrs({ $compact: true })``;
+export const CompactTitle = styled(Title).attrs({ $compact: true })`
+  margin-top: ${(compactOpenSize - compactTitleLine) / 2}px;
+`;
 
 export const Caption = styled.p`
   ${css(textXS)}
@@ -71,8 +101,13 @@ export const Caption = styled.p`
   letter-spacing: normal;
 `;
 
+// Пустая подпись держит свою строку, чтобы число в S не поднималось без неё.
 export const Subtitle = styled(Caption)`
   margin-top: calc(${s.x4} + ${s.x1});
+
+  &:empty::before {
+    content: '\\00a0';
+  }
 `;
 
 export const CompactSummary = styled.div`
@@ -83,6 +118,7 @@ export const CompactSummary = styled.div`
 `;
 
 export const SummaryText = styled.div`
+  flex: 1 1 auto;
   min-width: 0;
 
   ${Caption} {
@@ -98,15 +134,17 @@ export const ValueRow = styled.div`
   gap: ${s.x4};
 `;
 
+// У единицы свой межстрочный: с межстрочным числа мелкий шрифт выступает
+// под базовую линию и раздувает строку числа на несколько пикселей.
 export const Unit = styled.span<{ $large?: boolean; $percent: boolean }>`
   ${({ $large }) => css($large ? bodyM : bodyS)}
   margin-left: ${({ $percent }) => ($percent ? '1px' : '5px')};
   color: ${textSecondary};
   letter-spacing: normal;
-  line-height: inherit;
 `;
 
 export const Value = styled.div<{ $size: number; $lineHeight: number }>`
+  position: relative;
   white-space: nowrap;
   letter-spacing: -0.02em;
   font-size: ${({ $size }) => $size}px;
@@ -158,8 +196,8 @@ export const Open = styled.button<{
   ${button}
   display: grid;
   place-items: center;
-  width: ${({ $compact }) => ($compact ? 28 : 32)}px;
-  height: ${({ $compact }) => ($compact ? 28 : 32)}px;
+  width: ${({ $compact }) => ($compact ? compactOpenSize : 32)}px;
+  height: ${({ $compact }) => ($compact ? compactOpenSize : 32)}px;
   border-radius: 50%;
   color: ${({ $compact, $color }) => ($compact ? $color : onDarkTextPrimary)};
   background: ${({ $compact, $color }) =>
@@ -172,28 +210,34 @@ export const Open = styled.button<{
 
 export const ArrowIcon = styled.svg<{ $up: boolean }>`
   flex: none;
+  align-self: center;
   transform: ${({ $up }) => ($up ? 'none' : 'scaleY(-1)')};
 `;
 
+// Базовую линию задаёт текст, а не стрелка: так процент стоит на одной линии
+// с подписью сравнения и с числом.
 export const Percent = styled.span<{ $color: string; $large?: boolean }>`
   ${({ $large }) => $large && css(bodyS)}
   color: ${({ $color }) => $color};
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: ${s.x1};
   letter-spacing: normal;
 `;
 
 export const PlanPercent = styled.span<{ $color: string }>`
   ${css(bodyMMedium)}
+  margin-left: auto;
   color: ${({ $color }) => $color};
-  line-height: 34px;
   letter-spacing: normal;
 `;
 
-export const DifferenceArrow = styled.span<{ $color: string; $large: boolean }>`
-  align-self: flex-start;
-  margin-top: ${({ $large }) => ($large ? '10px' : s.x3)};
+// Стрелка над единицей: по горизонтали остаётся там, где начинается единица,
+// по вертикали встаёт к верхнему краю цифр, а единица стоит на базовой линии числа.
+export const DifferenceArrow = styled.span<{ $color: string; $top: string }>`
+  position: absolute;
+  top: ${({ $top }) => $top};
+  line-height: 0;
   color: ${({ $color }) => $color};
 `;
 
