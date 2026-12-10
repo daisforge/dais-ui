@@ -2658,7 +2658,17 @@ export type BlockGradientScrollProps = Omit<ComponentProps<'div'>, 'children' | 
 export type BlockGradientScrollVariant = 'white' | 'gray';
 
 // @public (undocumented)
-export const BlockTitle: (input: BlockTitleProps) => JSX_2.Element;
+export const BlockTitle: ((input: BlockTitleProps) => JSX_2.Element) & {
+    UsefulKnowledgeButton: ForwardRefExoticComponent<    {
+    contentId: string;
+    compact?: boolean;
+    size?: "s" | "xs" | "xxs";
+    marginRight?: CSSProperties["marginRight"];
+    marginLeft?: CSSProperties["marginLeft"];
+    onClick?: MouseEventHandler<HTMLElement>;
+    disabled?: boolean;
+    } & Omit<HTMLAttributes<HTMLElement>, "children" | "onClick"> & RefAttributes<HTMLElement>>;
+};
 
 // @public (undocumented)
 export type BlockTitleAdaptiveSlot = ReactNode | ((props: BlockTitleSlotSizesProps) => ReactNode);
@@ -5930,6 +5940,7 @@ type FiltersActionsComponent = typeof FiltersActionsRoot & {
     ResetAllFiltersButton: typeof ResetAllFiltersButton;
     SwitcherFilter: typeof SwitcherFilter;
     RedDot: typeof RedDot;
+    UsefulKnowledgeButton: typeof UsefulKnowledgeButton;
 };
 
 // @public (undocumented)
@@ -11327,7 +11338,17 @@ export type PageLoaderProps = Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'ch
 };
 
 // @public
-export const PageTitle: ForwardRefExoticComponent<Omit<PageTitleProps & ClassAttributes<HTMLDivElement> & HTMLAttributes<HTMLDivElement>, "ref"> & RefAttributes<HTMLDivElement>>;
+export const PageTitle: ForwardRefExoticComponent<Omit<PageTitleProps & ClassAttributes<HTMLDivElement> & HTMLAttributes<HTMLDivElement>, "ref"> & RefAttributes<HTMLDivElement>> & {
+    UsefulKnowledgeButton: ForwardRefExoticComponent<    {
+    contentId: string;
+    compact?: boolean;
+    size?: "s" | "xs" | "xxs";
+    marginRight?: CSSProperties["marginRight"];
+    marginLeft?: CSSProperties["marginLeft"];
+    onClick?: MouseEventHandler<HTMLElement>;
+    disabled?: boolean;
+    } & Omit<HTMLAttributes<HTMLElement>, "children" | "onClick"> & RefAttributes<HTMLElement>>;
+};
 
 // @public (undocumented)
 export type PageTitleAdaptiveSlot = ReactNode | ((props: PageTitleSlotSizesProps) => ReactNode);
@@ -16555,6 +16576,28 @@ export const useFiltersList: <FilterKey extends string, OrderKey extends string 
     filterListOpened: boolean;
     filterList: ItemOrGroup[];
 };
+
+// @public (undocumented)
+export const UsefulKnowledgeButton: ForwardRefExoticComponent<    {
+contentId: string;
+compact?: boolean;
+size?: "s" | "xs" | "xxs";
+marginRight?: CSSProperties["marginRight"];
+marginLeft?: CSSProperties["marginLeft"];
+onClick?: MouseEventHandler<HTMLElement>;
+disabled?: boolean;
+} & Omit<HTMLAttributes<HTMLElement>, "children" | "onClick"> & RefAttributes<HTMLElement>>;
+
+// @public
+export type UsefulKnowledgeButtonProps = {
+    contentId: string;
+    compact?: boolean;
+    size?: 's' | 'xs' | 'xxs';
+    marginRight?: CSSProperties['marginRight'];
+    marginLeft?: CSSProperties['marginLeft'];
+    onClick?: MouseEventHandler<HTMLElement>;
+    disabled?: boolean;
+} & Omit<HTMLAttributes<HTMLElement>, 'children' | 'onClick'>;
 
 // @public (undocumented)
 export const useHeaderContext: <CustomType extends ObjectForExtending | void = undefined>() => CustomType extends ObjectForExtending ? CustomType & HeaderContextValueTypeInstance_2<ObjectForExtending> : HeaderContextValueTypeInstance_2<ObjectForExtending>;
