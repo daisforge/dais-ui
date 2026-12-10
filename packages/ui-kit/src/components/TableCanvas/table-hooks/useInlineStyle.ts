@@ -100,8 +100,7 @@ export const useInlineStyle = <
         paginationActiveInConfig,
         paginationHeight,
         paginationCustomSize: paginationCustomSize as
-          | PaginationSize
-          | undefined,
+          PaginationSize | undefined,
       });
       // Сохраняем естественную высоту auto-контейнера. Она должна быть
       // определённой, чтобы вложенный процентный max-height разрешался от неё.

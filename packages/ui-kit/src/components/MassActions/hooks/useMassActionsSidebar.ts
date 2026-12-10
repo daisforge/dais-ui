@@ -33,6 +33,22 @@ export const useMassActionsSidebar = ({
   const wasAutoCollapsedRef = useRef(false);
   // Отслеживаем предыдущее состояние сайдбара для определения изменения
   const prevSidebarOpenRef = useRef(isSidebarOpen);
+  // Уточнение позиции после анимации. Таймер живёт дольше одного запуска
+  // эффекта: тот перезапускается и во время анимации (новая getContainerWidth,
+  // смена ширины сайдбара), а уточнение всё равно нужно. Снимается только
+  // при размонтировании
+  const refineTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+
+  useEffect(() => () => clearTimeout(refineTimerRef.current), []);
+
+  const refineAfterAnimation = () => {
+    clearTimeout(refineTimerRef.current);
+    refineTimerRef.current = setTimeout(() => {
+      calculatePosition();
+    }, ANIMATION_COMPLETE_DELAY);
+  };
 
   // Логика взаимодействия с сайдбаром
   useEffect(() => {
@@ -72,9 +88,7 @@ export const useMassActionsSidebar = ({
         setIsCollapsed(true);
 
         // После завершения анимации уточняем позицию (на случай погрешностей)
-        setTimeout(() => {
-          calculatePosition();
-        }, ANIMATION_COMPLETE_DELAY);
+        refineAfterAnimation();
       } else {
         // Панель уже свернута - применяем смещение с учетом сайдбара
         calculatePosition();
@@ -97,9 +111,7 @@ export const useMassActionsSidebar = ({
         setIsCollapsed(false);
 
         // После завершения анимации уточняем позицию
-        setTimeout(() => {
-          calculatePosition();
-        }, ANIMATION_COMPLETE_DELAY);
+        refineAfterAnimation();
       } else {
         // Панель уже была развернута - просто убираем смещение и пересчитываем позицию
         shouldApplySidebarOffsetRef.current = false;

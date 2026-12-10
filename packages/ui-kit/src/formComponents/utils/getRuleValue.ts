@@ -7,7 +7,6 @@ export const getRuleValue = <T extends ValidationValue>({
   typeValue,
 }: TGetRuleValueProps<T>): T | undefined => {
   if (rule) {
-    // eslint-disable-next-line valid-typeof
     if (typeof rule === typeValue) {
       return rule as T;
     }

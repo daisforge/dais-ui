@@ -259,10 +259,15 @@ it.each(['pace', 'gap'] as const)(
     const areas = card.querySelectorAll('.recharts-area-area');
     if (variant === 'pace') {
       expect(areas).toHaveLength(1);
+      // querySelectorAll в jsdom 29 не находит элементы, если SVG-тег в camelCase
+      // стоит слева от комбинатора ('linearGradient stop'); querySelector ниже
+      // с таким селектором работает
       expect(
-        Array.from(card.querySelectorAll('linearGradient stop'), (stop) =>
-          stop.getAttribute('stop-color'),
-        ),
+        Array.from(card.querySelectorAll('linearGradient'), (gradient) =>
+          Array.from(gradient.querySelectorAll('stop'), (stop) =>
+            stop.getAttribute('stop-color'),
+          ),
+        ).flat(),
       ).toEqual(Array(8).fill(dataBlue));
       expect(
         card.querySelector('linearGradient stop[stop-opacity="0.24"]'),

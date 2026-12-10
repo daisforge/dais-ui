@@ -71,10 +71,7 @@ export type AiAgentPopupFrameMetrics = {
 };
 
 export type AiAgentPopupResizeCorner =
-  | 'top-left'
-  | 'top-right'
-  | 'bottom-left'
-  | 'bottom-right';
+  'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 
 /**
  * Группа кнопок в полосе левой панели: сверху или прижатые к нижнему краю.
@@ -148,8 +145,7 @@ export type AiAgentLeftPanelActionItem = AiAgentLeftPanelItemBase & {
  * Пункт левой панели: раздел (есть content) или действие (только onClick).
  */
 export type AiAgentLeftPanelItem =
-  | AiAgentLeftPanelSectionItem
-  | AiAgentLeftPanelActionItem;
+  AiAgentLeftPanelSectionItem | AiAgentLeftPanelActionItem;
 
 /**
  * Левая панель окна: узкая полоса иконок, при клике по иконке раскрывается

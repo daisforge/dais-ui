@@ -652,3 +652,23 @@ test('Canvas.icon не выдаётся за JSX-компонент', () => {
     !index.components.Canvas.compoundParts.some((part) => part.name === 'icon'),
   );
 });
+
+test('minimalUsage рендерится без родителя: даты, кортежи и обёртки', () => {
+  const usage = (name) => index.components[name].minimalUsage;
+  // `{}` вместо даты роняет календарь на value.getTime().
+  assert.match(usage('CalendarBase'), /value=\{new Date\(\)\}/);
+  assert.match(
+    usage('CalendarBaseRange'),
+    /value=\{\[new Date\(\), new Date\(\)\]\}/,
+  );
+  // Элемент сегмента без SegmentProvider бросает ошибку контекста.
+  assert.match(usage('SegmentItem'), /^<SegmentProvider[\s\S]*<SegmentItem /);
+  assert.match(usage('StoriesPreview'), /^<Stories>/);
+});
+
+test('индекс не принимает реэкспорт типа за компонент', () => {
+  // export type { TextCellEntry as TextCellEntryType }
+  assert.equal(index.components.TextCellEntryType, undefined);
+  assert.ok(index.components.TextCellEntry);
+  assert.equal(index.components.TableGlideInstance.role, 'internal');
+});

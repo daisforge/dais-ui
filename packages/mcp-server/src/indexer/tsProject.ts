@@ -1,4 +1,3 @@
-/* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/naming-convention */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

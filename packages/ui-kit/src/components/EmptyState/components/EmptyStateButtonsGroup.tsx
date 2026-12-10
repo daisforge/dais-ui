@@ -20,6 +20,8 @@ export const EmptyStateButtonsGroup: FC<{
     <EmptyStateButtons className={className}>
       {buttonsToRender.map((variant, index) => (
         <EmptyStateButtonVariant
+          // Индекс различает кнопки без key с одинаковым text
+          // eslint-disable-next-line @eslint-react/no-array-index-key
           key={variant.props?.key || `${index}-${variant.props?.text ?? ''}`}
           variant={variant}
           componentSize={size}

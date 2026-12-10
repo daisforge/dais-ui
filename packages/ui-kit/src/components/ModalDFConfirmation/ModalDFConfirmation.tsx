@@ -83,8 +83,11 @@ const ModalDFConfirmationWithRef = forwardRef<
     const bodyMbl =
       bodyMarginBlock ?? (typeof body === 'string' ? s.x4 : undefined);
 
+    // Проп icon принимает ReactNode: размер и цвет иконке задаём клонированием
+    // eslint-disable-next-line @eslint-react/no-children-map
     const iconWidthDefults = Children.map(icon, (child) => {
       if (React.isValidElement<IconProps>(child)) {
+        // eslint-disable-next-line @eslint-react/no-clone-element
         return cloneElement<IconProps>(child, {
           size: 'm',
           color: view ? iconColors[view] : '',

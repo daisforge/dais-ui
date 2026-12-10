@@ -7,4 +7,4 @@ import type { FieldError } from 'react-hook-form';
 export const getErrorView = <TView extends string>(
   error: FieldError | undefined,
   view: TView | undefined,
-): TView | 'negative' | 'default' => (error ? 'negative' : view ?? 'default');
+): TView | 'negative' | 'default' => (error ? 'negative' : (view ?? 'default'));

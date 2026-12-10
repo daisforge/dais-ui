@@ -3,10 +3,7 @@ import {
   chartCardValueDigitsControl,
 } from '@df-storybook/utils/chartCardControls';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-// eslint-disable-next-line import/no-extraneous-dependencies -- API превью входит в Storybook 8.
-import { useArgs } from '@storybook/preview-api';
-import type { Meta, StoryObj } from '@storybook/react';
-import { expect, waitFor, within } from '@storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   initialPeriodPlanCardAppearance,
   PeriodPlanCard,
@@ -15,6 +12,8 @@ import {
   periodPlanCardSizes,
 } from '@ui-kit/components/Charts/ChartCards/PeriodPlanCard';
 import { type ReactNode, useState } from 'react';
+import { useArgs } from 'storybook/preview-api';
+import { expect, waitFor, within } from 'storybook/test';
 
 import {
   LoadStatePreviews,
@@ -27,7 +26,6 @@ import {
   LoadStatesExample,
   type LoadStatesExampleOptions,
 } from './examples/LoadStates';
-// eslint-disable-next-line import/extensions -- Vite читает исходный TSX из файла через ?raw.
 import loadStatesCode from './examples/LoadStates.tsx?raw';
 
 const meta: Meta<typeof PeriodPlanCard> = {
@@ -277,11 +275,11 @@ function exampleSource(
       accent=${JSON.stringify(accent)}`
           : ''
       }${
-    valueDigits === undefined
-      ? ''
-      : `
+        valueDigits === undefined
+          ? ''
+          : `
       valueDigits={${valueDigits}}`
-  }
+      }
       appearance={${JSON.stringify(getAppearance(args))}}
       tooltip={${JSON.stringify(getTooltip(args))}}
       selectedPeriodId={selectedPeriodId}
@@ -296,14 +294,14 @@ function exampleSource(
       }}`
           : ''
       }${
-    showAction
-      ? `
+        showAction
+          ? `
       action={{
         label: 'Действие шаблона «' + data.title + '»',
         onClick: () => window.alert('Нажата стрелка шаблона'),
       }}`
-      : ''
-  }`;
+          : ''
+      }`;
   const preamble = `import { PeriodPlanCard, type PeriodPlanData${
     isGallery ? ', type PeriodPlanCardSize' : ''
   } } from '@daisforge/ui';

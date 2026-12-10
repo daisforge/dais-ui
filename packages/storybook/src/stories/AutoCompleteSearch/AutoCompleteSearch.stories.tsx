@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { AutocompleteSearch } from '@ui-kit/components/AutocompleteSearch';
 import { IconSb } from '@ui-kit/icons';
 import type { ComponentProps } from 'react';
@@ -120,8 +120,8 @@ export const Sizes: Story = {
       >
         {sizes.map((size) => (
           <AutocompleteSearch
-            {...args}
             key={size}
+            {...args}
             size={size}
             placeholder={`Size: ${size}`}
             value={values[size]}
