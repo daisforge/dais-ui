@@ -65,6 +65,9 @@ export const ShareBarsCard: NamedExoticComponent<
       className={[cls.root, className].filter(Boolean).join(' ')}
       size={size}
       title={size === 's' ? data?.shortTitle ?? data?.title : data?.title}
+      fullTitle={data?.title}
+      titleLines={props.titleLines}
+      titleTooltipProps={props.titleTooltipProps}
       period={periodLabel ?? data?.period}
       headerSelect={headerSelect}
       accent={accent}

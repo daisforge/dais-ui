@@ -121,7 +121,7 @@ export function RingReadout({
   let y =
     (size - fitted.reduce((sum, line) => sum + line.size * lineHeight, 0)) / 2;
   return (
-    <ChartCenter width={size} height={size}>
+    <ChartCenter width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
       <text textAnchor="middle">
         {fitted.map((line) => {
           y += line.size * lineHeight;

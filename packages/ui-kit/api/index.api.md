@@ -3627,6 +3627,8 @@ export interface ChartCardBaseProps<Size extends string = 'xs' | 's' | 'm' | 'l'
     headerSelect?: ChartPeriodSelectProps;
     periodLabel?: string;
     size?: Size;
+    titleLines?: number;
+    titleTooltipProps?: ChartCardTitleTooltipProps;
     valueDigits?: number;
 }
 
@@ -3646,6 +3648,13 @@ export type ChartCardPendingState = {
 
 // @public
 export type ChartCardPropsWithLoadState<Props extends ChartCardLoadOptions, DataKeys extends keyof Props> = Props extends unknown ? Props | (Omit<Props, DataKeys | 'loadState'> & Partial<Pick<Props, DataKeys>> & ChartCardPendingState) : never;
+
+// @public
+export interface ChartCardTitleTooltipProps {
+    mouseEnterDelay?: number;
+    mouseLeaveDelay?: number;
+    text?: string;
+}
 
 // @public (undocumented)
 export interface ChartPeriodSelectProps {

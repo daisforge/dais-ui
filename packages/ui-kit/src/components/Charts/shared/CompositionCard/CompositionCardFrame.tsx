@@ -1,24 +1,21 @@
 import type { ChartCardAccent } from '@ui-kit/components/Charts/constants/chartCardAccents';
+import type { ChartCardBaseProps } from '@ui-kit/components/Charts/model/cardBaseProps';
 import type { ChartCardLoadState } from '@ui-kit/components/Charts/model/cardLoadState';
 import { CardSkeletonHeading } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
+import { ChartCardTitle } from '@ui-kit/components/Charts/shared/ChartCardTitle';
 import { ChartPeriodSelect } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/ChartPeriodSelect';
 import type { ChartPeriodSelectProps } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/types';
 import { forwardRef, type ReactNode, useId } from 'react';
 
-import {
-  Body,
-  Card,
-  CardTitle,
-  compositionWidths,
-  Header,
-  Period,
-} from './styled';
+import { Body, Card, compositionWidths, Header, Period } from './styled';
 
-interface CompositionCardFrameProps {
+interface CompositionCardFrameProps
+  extends Pick<ChartCardBaseProps, 'titleLines' | 'titleTooltipProps'> {
   children: ReactNode;
   className: string;
   size: keyof typeof compositionWidths;
   title?: string;
+  fullTitle?: string;
   loadState?: ChartCardLoadState;
   period?: string;
   headerSelect?: ChartPeriodSelectProps;
@@ -36,6 +33,9 @@ export const CompositionCardFrame = forwardRef<
       className,
       size,
       title,
+      fullTitle,
+      titleLines,
+      titleTooltipProps,
       loadState,
       period,
       headerSelect,
@@ -57,9 +57,14 @@ export const CompositionCardFrame = forwardRef<
       >
         <Header $ring={ring}>
           {title && (
-            <CardTitle id={titleId} title={title}>
-              {title}
-            </CardTitle>
+            <ChartCardTitle
+              id={titleId}
+              title={title}
+              fullTitle={fullTitle}
+              level={3}
+              titleLines={titleLines}
+              titleTooltipProps={titleTooltipProps}
+            />
           )}
           {!title && loadState === 'loading' && <CardSkeletonHeading />}
           {headerSelect ? (

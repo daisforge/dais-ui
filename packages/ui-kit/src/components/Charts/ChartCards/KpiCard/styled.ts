@@ -3,10 +3,8 @@ import { chartPointerFocus } from '@ui-kit/components/Charts/shared/styles/chart
 import { s } from '@ui-kit/constants';
 import {
   bodyM,
-  bodyMBold,
   bodyMMedium,
   bodyS,
-  bodySBold,
   onDarkTextPrimary,
   surfaceTransparentSecondary,
   textPrimary,
@@ -53,19 +51,6 @@ export const Header = styled.header<{ $compact?: boolean }>`
   align-items: ${({ $compact }) => ($compact ? 'center' : 'flex-start')};
   justify-content: space-between;
   gap: ${s.x4};
-`;
-
-export const Title = styled.h4<{ $compact?: boolean }>`
-  ${({ $compact }) => css($compact ? bodySBold : bodyMBold)}
-  display: -webkit-box;
-  min-width: 0;
-  margin: 0;
-  margin-inline-end: auto;
-  letter-spacing: normal;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 `;
 
 export const Caption = styled.p`

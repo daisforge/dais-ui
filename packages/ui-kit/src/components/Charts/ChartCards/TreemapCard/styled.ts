@@ -12,6 +12,12 @@ import styled, { css } from 'styled-components';
 export const Plot = styled.div`
   flex: 0 0 ${wideCompositionPlotWidth}px;
   height: ${chartBodyHeight}px;
+  max-height: 100%;
+
+  .recharts-wrapper,
+  .recharts-surface {
+    max-height: 100%;
+  }
 `;
 
 export const TileButton = styled.button<{ $color: string; $muted: boolean }>`

@@ -66,6 +66,8 @@ export const TreemapCard: NamedExoticComponent<
       className={[cls.root, className].filter(Boolean).join(' ')}
       size="m"
       title={data?.title}
+      titleLines={props.titleLines}
+      titleTooltipProps={props.titleTooltipProps}
       period={periodLabel ?? data?.period}
       headerSelect={headerSelect}
       accent={accent}

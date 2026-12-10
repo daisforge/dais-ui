@@ -6,12 +6,12 @@ import {
   CardSkeletonPlot,
   ChartCardState,
 } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
+import { ChartCardTitle } from '@ui-kit/components/Charts/shared/ChartCardTitle';
 import { ChartPeriodSelect } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/ChartPeriodSelect';
 import {
   differenceUnit,
   withUnit as withUnitText,
 } from '@ui-kit/components/Charts/utils/numberFormat';
-import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
 import { s } from '@ui-kit/constants';
 import { IconArrowRight } from '@ui-kit/icons';
 import { dataBlue, dataGreen, dataRed, textPrimary } from '@ui-kit/tokens';
@@ -356,18 +356,11 @@ export const AreaPlanCard = forwardRef<HTMLElement, AreaPlanCardInputProps>(
       >
         <header className="av-card-head">
           {title !== undefined && (
-            <div className="av-title">
-              <TypographyWithAutoTooltip
-                variant="BodyM"
-                bold
-                lines={1}
-                role="heading"
-                aria-level={4}
-                tooltipText={title}
-              >
-                {title}
-              </TypographyWithAutoTooltip>
-            </div>
+            <ChartCardTitle
+              title={title}
+              titleLines={props.titleLines}
+              titleTooltipProps={props.titleTooltipProps}
+            />
           )}
           {title === undefined && props.loadState === 'loading' && (
             <CardSkeletonBlock

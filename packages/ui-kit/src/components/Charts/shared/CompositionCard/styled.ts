@@ -54,7 +54,7 @@ export const Header = styled.header<{ $ring: boolean }>`
   justify-content: space-between;
   align-items: flex-start;
   gap: ${s.x4};
-  height: ${({ $ring }) => ($ring ? s.x12 : s.x10)};
+  min-height: ${({ $ring }) => ($ring ? s.x12 : s.x10)};
 `;
 
 export const ellipsis = css`
@@ -62,14 +62,6 @@ export const ellipsis = css`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-`;
-
-export const CardTitle = styled.h3`
-  ${ellipsis}
-  margin: 0;
-  font-size: 16px;
-  line-height: 20px;
-  font-weight: 600;
 `;
 
 export const Period = styled.span<{ $ring: boolean }>`

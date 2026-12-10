@@ -1,5 +1,7 @@
+import type { ChartCardBaseProps } from '@ui-kit/components/Charts/model/cardBaseProps';
 import type { ChartCardAction } from '@ui-kit/components/Charts/shared/ChartCardArrow';
 import { CardSkeletonBlock } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
+import { ChartCardTitle } from '@ui-kit/components/Charts/shared/ChartCardTitle';
 import { ChartPeriodSelect } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/ChartPeriodSelect';
 import type { ChartPeriodSelectProps } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/types';
 import { s } from '@ui-kit/constants';
@@ -21,7 +23,6 @@ import {
   SideBySide,
   SidePlot,
   Summary,
-  Title,
   ToneText,
   Value,
 } from '../styled';
@@ -84,7 +85,9 @@ export function Big({
 
 export function CardHeading({
   title,
-  fullTitle = title,
+  fullTitle,
+  titleLines,
+  titleTooltipProps,
   period,
   headerSelect,
   loading,
@@ -94,13 +97,20 @@ export function CardHeading({
   period?: string | number;
   headerSelect?: ChartPeriodSelectProps;
   loading?: boolean;
-}) {
+} & Pick<ChartCardBaseProps, 'titleLines' | 'titleTooltipProps'>) {
   if (title === undefined && !headerSelect && period === undefined && !loading)
     return null;
 
   return (
     <Header>
-      {title !== undefined && <Title title={fullTitle}>{title}</Title>}
+      {title !== undefined && (
+        <ChartCardTitle
+          title={title}
+          fullTitle={fullTitle}
+          titleLines={titleLines}
+          titleTooltipProps={titleTooltipProps}
+        />
+      )}
       {title === undefined && loading && (
         <CardSkeletonBlock
           data-chart-placeholder="header-title"

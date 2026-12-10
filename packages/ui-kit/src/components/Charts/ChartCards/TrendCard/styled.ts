@@ -73,17 +73,10 @@ export const Header = styled.header`
   gap: ${s.x4};
 `;
 
-export const Title = styled.h4`
-  ${ellipsis}
-  margin: 0;
-  font-size: 16px;
-  line-height: 20px;
-  font-weight: 600;
-`;
-
 export const PeriodBadge = styled.span`
   box-sizing: border-box;
   display: inline-flex;
+  flex: none;
   align-items: center;
   max-width: 46%;
   padding: ${s.x2} calc(${s.x4} + ${s.x1});

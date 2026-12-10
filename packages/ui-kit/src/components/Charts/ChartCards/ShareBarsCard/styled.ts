@@ -83,6 +83,7 @@ export const ChartColumn = styled.div`
 
 export const ListPlot = styled.div`
   position: relative;
+  overflow: auto;
 `;
 
 export const RowButtons = styled.div`

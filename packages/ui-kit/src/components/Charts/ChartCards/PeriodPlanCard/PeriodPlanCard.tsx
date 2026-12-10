@@ -9,6 +9,7 @@ import {
   CardSkeletonBlock,
   ChartCardState,
 } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
+import { ChartCardTitle } from '@ui-kit/components/Charts/shared/ChartCardTitle';
 import { ChartPeriodSelect } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/ChartPeriodSelect';
 import {
   differenceUnit,
@@ -17,14 +18,7 @@ import {
   withNonBreakingSpaces,
   withUnit,
 } from '@ui-kit/components/Charts/utils/numberFormat';
-import {
-  BodyS,
-  BodyXS,
-  H1,
-  H2,
-  TextXS,
-  TypographyWithAutoTooltip,
-} from '@ui-kit/components/Typography';
+import { BodyS, BodyXS, H1, H2, TextXS } from '@ui-kit/components/Typography';
 import { s } from '@ui-kit/constants';
 import { IconArrowRight } from '@ui-kit/icons';
 import { dataBlue, dataGray, dataGreen, dataRed } from '@ui-kit/tokens';
@@ -182,18 +176,12 @@ export const PeriodPlanCard = forwardRef<HTMLElement, PeriodPlanCardInputProps>(
       >
         <Styled.Header>
           {title !== undefined && (
-            <Styled.HeaderTitle>
-              <TypographyWithAutoTooltip
-                variant="BodyM"
-                bold
-                lines={2}
-                role="heading"
-                aria-level={4}
-                tooltipText={title}
-              >
-                {withNonBreakingSpaces(title)}
-              </TypographyWithAutoTooltip>
-            </Styled.HeaderTitle>
+            <ChartCardTitle
+              title={withNonBreakingSpaces(title)}
+              fullTitle={title}
+              titleLines={props.titleLines}
+              titleTooltipProps={props.titleTooltipProps}
+            />
           )}
           {title === undefined && props.loadState === 'loading' && (
             <CardSkeletonBlock

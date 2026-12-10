@@ -19,6 +19,7 @@ import styled, { css } from 'styled-components';
 export const ChartBody = styled.div`
   position: relative;
   height: 186px;
+  max-height: 100%;
   font-variant-numeric: tabular-nums;
 `;
 
@@ -27,6 +28,11 @@ export const RingBox = styled.div<{ $size: number }>`
   flex: none;
   width: ${({ $size }) => $size}px;
   height: ${({ $size }) => $size}px;
+  max-height: 100%;
+
+  .recharts-wrapper {
+    max-height: 100%;
+  }
 
   .recharts-surface {
     overflow: visible;
@@ -59,6 +65,7 @@ export const Bubble = styled.g`
 
 export const ChartCenter = styled.svg`
   position: absolute;
+  max-height: 100%;
   inset: 0;
   pointer-events: none;
 `;
@@ -112,7 +119,7 @@ export const CompactHeader = styled.div`
 export const CompactLegend = styled.div`
   margin-top: ${s.x3};
   width: calc(100% - ${s.x20});
-  max-height: 100px;
+  max-height: min(100px, calc(100% - 80px - ${s.x3}));
   overflow: auto;
 `;
 

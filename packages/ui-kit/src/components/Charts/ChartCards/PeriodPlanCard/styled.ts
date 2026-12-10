@@ -65,16 +65,6 @@ export const Header = styled.header`
   gap: ${s.x4};
 `;
 
-export const HeaderTitle = styled.div`
-  flex: 1 1 0;
-  min-width: 0;
-  overflow-wrap: anywhere;
-
-  [role='heading'] {
-    width: 100%;
-  }
-`;
-
 export const HeaderControl = styled.div`
   flex: none;
   min-width: 0;

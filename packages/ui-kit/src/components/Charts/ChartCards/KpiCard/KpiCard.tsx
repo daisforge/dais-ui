@@ -5,6 +5,7 @@ import {
   CardSkeletonHeading,
   ChartCardState,
 } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
+import { ChartCardTitle } from '@ui-kit/components/Charts/shared/ChartCardTitle';
 import { ChartPeriodSelect } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/ChartPeriodSelect';
 import {
   differenceUnit,
@@ -55,7 +56,6 @@ import {
   PlanPercent,
   Subtitle,
   SummaryText,
-  Title,
   Unit,
   Value,
   ValueRow,
@@ -259,7 +259,14 @@ export const KpiCard: NamedExoticComponent<
 
   const header = (
     <Header $compact={compact}>
-      {title && <Title $compact={compact}>{title}</Title>}
+      {title && (
+        <ChartCardTitle
+          title={title}
+          compact={compact}
+          titleLines={props.titleLines}
+          titleTooltipProps={props.titleTooltipProps}
+        />
+      )}
       {!title && props.loadState === 'loading' && (
         <CardSkeletonHeading compact={compact} />
       )}

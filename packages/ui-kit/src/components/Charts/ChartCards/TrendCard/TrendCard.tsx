@@ -133,6 +133,8 @@ export const TrendCard: NamedExoticComponent<
         <CardHeading
           title={size === 's' ? shortTitle ?? data?.title : data?.title}
           fullTitle={data?.title}
+          titleLines={props.titleLines}
+          titleTooltipProps={props.titleTooltipProps}
           period={period}
           headerSelect={headerSelect}
           loading={props.loadState === 'loading'}

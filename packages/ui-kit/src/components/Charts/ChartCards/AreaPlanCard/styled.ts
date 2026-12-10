@@ -57,21 +57,6 @@ export const Card = styled(ChartCardFrame).attrs({
     gap: 8px;
   }
 
-  & .av-title {
-    margin: 0;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 16px;
-    line-height: 20px;
-    font-weight: 600;
-  }
-
-  & .av-title [role='heading'] {
-    letter-spacing: normal;
-  }
-
   & .av-card-year {
     box-sizing: border-box;
     flex: none;
