@@ -23,6 +23,9 @@ import {
   forwardRef,
   type NamedExoticComponent,
   type RefAttributes,
+  type MouseEvent as ReactMouseEvent,
+  useCallback,
+  useEffect,
   useRef,
 } from 'react';
 import type { PieLabelRenderProps } from 'recharts';
@@ -129,10 +132,38 @@ function ReadyDonutCard({
   const { compact, caps, smallList, chartSize, radius, thickness } =
     chartLayout;
   const selection = useCompositionSelection(parts, undefined, 90);
-  const { active, pinnedKey } = selection;
+  const { active, clearHover, pinnedKey } = selection;
   const total = parts.reduce((sum, part) => sum + part.value, 0);
   const body = useRef<HTMLDivElement>(null);
   const textWidth = useTextWidth(body);
+
+  const stopTrackingRef = useRef<() => void>();
+  const stopTracking = useCallback(() => {
+    stopTrackingRef.current?.();
+    stopTrackingRef.current = undefined;
+  }, []);
+  useEffect(() => (caps ? stopTracking : undefined), [caps, stopTracking]);
+
+  const clearBodyHover = () => {
+    stopTracking();
+    clearHover();
+  };
+
+  const trackMouse = ({ currentTarget }: ReactMouseEvent<HTMLDivElement>) => {
+    if (stopTrackingRef.current) return;
+    const { ownerDocument } = currentTarget;
+
+    // Подписываемся до того, как Recharts заменит дугу и потеряет mouseout.
+    const clearIfOutside = (event: MouseEvent) => {
+      if (!event.composedPath().includes(currentTarget)) clearBodyHover();
+    };
+    ownerDocument.addEventListener('mouseover', clearIfOutside, true);
+    ownerDocument.addEventListener('mousemove', clearIfOutside, true);
+    stopTrackingRef.current = () => {
+      ownerDocument.removeEventListener('mouseover', clearIfOutside, true);
+      ownerDocument.removeEventListener('mousemove', clearIfOutside, true);
+    };
+  };
 
   const drawLabel = ({ payload, midAngle, cx, cy }: PieLabelRenderProps) => {
     const part = parts.find(({ key }) => key === payload?.key);
@@ -296,7 +327,11 @@ function ReadyDonutCard({
 
   const hasParts = parts.length > 0;
   return (
-    <ChartBody ref={body}>
+    <ChartBody
+      ref={body}
+      onMouseOverCapture={caps ? trackMouse : undefined}
+      onMouseLeave={caps ? clearBodyHover : undefined}
+    >
       {!hasParts && <Empty role="status">Нет данных для отображения</Empty>}
       {hasParts && !compact && (
         <RowLayout $gap={caps ? 16 : 20}>

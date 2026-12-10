@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { DonutCard } from './DonutCard';
@@ -135,6 +135,64 @@ describe('DonutCard', () => {
     expect(category.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(category);
     expect(category.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('убирает плашку наведения при уходе на соседнюю карточку и восстанавливает выбранную категорию', () => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    onTestFinished(() => vi.unstubAllGlobals());
+
+    render(
+      <>
+        <DonutCard data={data} />
+        <DonutCard data={{ ...data, shortTitle: 'Соседняя карточка' }} />
+      </>,
+    );
+
+    const card = screen.getByRole('article', { name: 'Расходы' });
+    const outside = screen.getByRole('article', { name: 'Соседняя карточка' });
+    const category = within(card);
+    const bubble = (name: string) =>
+      category.queryByText(name, { selector: 'text' });
+
+    const findArc = () => {
+      const arc = card.querySelector('path[fill="transparent"]');
+      if (!arc) throw new Error('В кольце нет интерактивной дуги');
+      return arc;
+    };
+    const hoverAndLeave = () => {
+      const arc = findArc();
+      fireEvent.mouseEnter(arc);
+      expect(bubble('Аренда')).not.toBeNull();
+
+      // Recharts заменяет дугу, и при быстром переходе mouseover приходит
+      // только на соседний элемент со ссылкой на прежнюю SVG-дугу.
+      fireEvent.mouseOver(outside, { relatedTarget: arc });
+      expect(bubble('Аренда')).toBeNull();
+    };
+
+    act(() => {
+      fireEvent.mouseEnter(findArc());
+      fireEvent.mouseMove(outside);
+    });
+    expect(bubble('Аренда')).toBeNull();
+
+    hoverAndLeave();
+
+    const pinned = category.getByRole('button', { name: /Поездки, 10%/ });
+    fireEvent.click(pinned);
+    const focused = category.getByRole('button', { name: /Связь, 10%/ });
+    act(() => focused.focus());
+    expect(bubble('Связь')).not.toBeNull();
+
+    hoverAndLeave();
+    expect(bubble('Связь')).not.toBeNull();
+    act(() => focused.blur());
+    expect(pinned.getAttribute('aria-pressed')).toBe('true');
+    expect(bubble('Поездки')).not.toBeNull();
   });
 
   it('подписывает процентные значения отдельно от долей состава', () => {
