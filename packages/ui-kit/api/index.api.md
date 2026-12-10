@@ -11510,10 +11510,16 @@ export const pageAlertClassNames: {
 };
 
 // @public
+export type PageAlertImageSource = {
+    media?: string;
+    srcSet: string;
+};
+
+// @public
 export type PageAlertProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
     view?: PageAlertView;
     onClose?: (event: MouseEvent_2<HTMLButtonElement>) => void;
-    image?: string | ReactElement;
+    image?: string | PageAlertImageSource[] | ReactElement;
     imageClassName?: string;
 } & ({
     title: ReactNode;
@@ -11524,7 +11530,7 @@ export type PageAlertProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
 });
 
 // @public
-export type PageAlertView = 'info' | 'positive' | 'negative' | 'warning' | 'custom';
+export type PageAlertView = 'info' | 'positive' | 'negative' | 'warning' | 'custom' | 'newYear';
 
 // @public (undocumented)
 export const PageLayout: ({ paddingTop, paddingBottom, minHeight, children, className, }: PageLayoutProps) => JSX_2.Element;

@@ -8,6 +8,7 @@ import { forwardRef } from 'react';
 import {
   PAGE_ALERT_DEFAULT_VIEW,
   PAGE_ALERT_ICONS,
+  PAGE_ALERT_NEW_YEAR_SOURCES,
   PAGE_ALERT_ROLES,
 } from './constants';
 import {
@@ -16,17 +17,59 @@ import {
   StyledDescription,
   StyledIcon,
   StyledImageLayer,
+  StyledPicture,
   StyledRoot,
   StyledTexts,
   StyledTitle,
 } from './styled';
-import type { PageAlertProps } from './types';
+import type {
+  PageAlertImageSource,
+  PageAlertProps,
+  PageAlertView,
+} from './types';
+
+const renderPicture = (
+  sources: PageAlertImageSource[],
+  view: PageAlertView,
+) => {
+  const fallback =
+    sources.find(({ media }) => !media) ?? sources[sources.length - 1];
+
+  return (
+    <StyledPicture $view={view}>
+      {sources
+        .filter((source) => source !== fallback)
+        .map(({ media, srcSet }) => (
+          <source key={`${media}|${srcSet}`} media={media} srcSet={srcSet} />
+        ))}
+      <img srcSet={fallback?.srcSet} alt="" />
+    </StyledPicture>
+  );
+};
+
+const getBackground = (view: PageAlertView, image: PageAlertProps['image']) => {
+  if (view === 'newYear') return PAGE_ALERT_NEW_YEAR_SOURCES;
+  if (view === 'custom') return image;
+  return undefined;
+};
+
+const renderImage = (
+  image: NonNullable<PageAlertProps['image']>,
+  view: PageAlertView,
+) => {
+  if (typeof image === 'string') {
+    return <Image base="div" src={image} height="100%" />;
+  }
+  if (Array.isArray(image)) return renderPicture(image, view);
+  return image;
+};
 
 /**
  * Информационный баннер страницы. Размещается под хедером на всю ширину.
  *
  * - `view` задаёт фон и иконку: `info`, `positive`, `negative`, `warning`.
- *   У `custom` иконки нет, фон — изображение из `image`.
+ *   У `custom` иконки нет, фон — изображение из `image`. `newYear` — готовый
+ *   новогодний баннер со встроенной иллюстрацией.
  * - `title` и `description` — текст в одну строку; при обрезке показывается
  *   тултип. Нужен хотя бы один из них.
  * - Кнопка закрытия показывается, если передан `onClose`. Алерт сам не
@@ -46,6 +89,11 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
     ref,
   ) => {
     const hasClose = Boolean(onClose);
+    const background = getBackground(view, image);
+    const icon = PAGE_ALERT_ICONS[view];
+    const hasBackground = Array.isArray(background)
+      ? background.length > 0
+      : Boolean(background);
 
     return (
       <StyledRoot
@@ -55,20 +103,14 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
         $hasClose={hasClose}
         {...rest}
       >
-        {view === 'custom' && image && (
+        {background && hasBackground && (
           <StyledImageLayer aria-hidden className={imageClassName}>
-            {typeof image === 'string' ? (
-              <Image base="div" src={image} height="100%" />
-            ) : (
-              image
-            )}
+            {renderImage(background, view)}
           </StyledImageLayer>
         )}
 
         <StyledContent $hasClose={hasClose}>
-          {view !== 'custom' && (
-            <StyledIcon>{PAGE_ALERT_ICONS[view]}</StyledIcon>
-          )}
+          {icon && <StyledIcon>{icon}</StyledIcon>}
           <StyledTexts>
             {title && (
               <StyledTitle>

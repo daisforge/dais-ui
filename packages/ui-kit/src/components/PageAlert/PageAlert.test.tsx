@@ -29,7 +29,7 @@ const renderMarkup = (element: ReactElement) => {
 };
 
 describe('PageAlert', () => {
-  it.each<[Exclude<PageAlertView, 'custom'>, ReactElement]>([
+  it.each<[Exclude<PageAlertView, 'custom' | 'newYear'>, ReactElement]>([
     ['info', <IconInfoCircleFill size="s" color={textAccent} />],
     ['positive', <IconDoneCircleFill size="s" color={textPositive} />],
     ['negative', <IconCloseCircleFill size="s" color={textNegative} />],
@@ -120,6 +120,77 @@ describe('PageAlert', () => {
     expect(container.querySelector(`.${cls.image}`)).toBeNull();
   });
 
+  it('массив в image рисует picture: source по media и запасной img', () => {
+    const { container } = render(
+      <PageAlert
+        view="custom"
+        title="Баннер"
+        image={[
+          { media: '(min-width: 1600px)', srcSet: '/wide.webp 2x' },
+          { srcSet: '/narrow.webp 2x' },
+        ]}
+      />,
+    );
+
+    const picture = container.querySelector(`.${cls.image} picture`);
+    const sources = picture?.querySelectorAll('source');
+    expect(sources).toHaveLength(1);
+    expect(sources?.[0]?.getAttribute('media')).toBe('(min-width: 1600px)');
+    expect(sources?.[0]?.getAttribute('srcset')).toBe('/wide.webp 2x');
+    const img = picture?.querySelector('img');
+    expect(img?.getAttribute('srcset')).toBe('/narrow.webp 2x');
+    expect(img?.getAttribute('alt')).toBe('');
+  });
+
+  it('без источника без media запасным берёт последний источник', () => {
+    const { container } = render(
+      <PageAlert
+        view="custom"
+        title="Баннер"
+        image={[
+          { media: '(min-width: 1600px)', srcSet: '/wide.webp' },
+          { media: '(min-width: 960px)', srcSet: '/narrow.webp' },
+        ]}
+      />,
+    );
+
+    const picture = container.querySelector(`.${cls.image} picture`);
+    expect(picture?.querySelectorAll('source')).toHaveLength(1);
+    expect(picture?.querySelector('img')?.getAttribute('srcset')).toBe(
+      '/narrow.webp',
+    );
+  });
+
+  it('пустой массив в image не рисует слой фона', () => {
+    const { container } = render(
+      <PageAlert view="custom" title="Баннер" image={[]} />,
+    );
+
+    expect(container.querySelector(`.${cls.image}`)).toBeNull();
+  });
+
+  it('view="newYear" без иконки рисует встроенную иллюстрацию и игнорирует image', () => {
+    const { container } = render(
+      <PageAlert
+        view="newYear"
+        title="С Новым годом!"
+        image="/custom.webp"
+        imageClassName="winter-layer"
+      />,
+    );
+
+    expect(container.querySelector(`.${cls.icon}`)).toBeNull();
+    const layer = container.querySelector(`.${cls.image}.winter-layer`);
+    expect(layer?.getAttribute('aria-hidden')).toBe('true');
+    const source = layer?.querySelector('picture source');
+    expect(source?.getAttribute('media')).toBe('(min-width: 1600px)');
+    expect(source?.getAttribute('srcset')).toMatch(/new-year-1920.*\s2x$/);
+    expect(layer?.querySelector('picture img')?.getAttribute('srcset')).toMatch(
+      /new-year-1280.*\s2x$/,
+    );
+    expect(layer?.querySelector('[role="img"]')).toBeNull();
+  });
+
   it('игнорирует image у статусных view', () => {
     const { container } = render(
       <PageAlert view="info" title="Заголовок" image="/bg.webp" />,
@@ -157,6 +228,7 @@ describe('PageAlert', () => {
     ['info', 'status'],
     ['positive', 'status'],
     ['custom', 'status'],
+    ['newYear', 'status'],
     ['negative', 'alert'],
     ['warning', 'alert'],
   ])('view="%s" получает role="%s"', (view, role) => {

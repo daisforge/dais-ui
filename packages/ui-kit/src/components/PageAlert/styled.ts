@@ -2,11 +2,23 @@ import { s } from '@ui-kit/constants';
 import styled, { css } from 'styled-components';
 
 import { cls } from './classNames';
-import { PAGE_ALERT_BACKGROUNDS } from './constants';
+import {
+  PAGE_ALERT_BACKGROUNDS,
+  PAGE_ALERT_NEW_YEAR_MAX_WIDTH,
+  PAGE_ALERT_NEW_YEAR_SKY,
+} from './constants';
 import type { PageAlertView } from './types';
 
 /** Ширина кнопки закрытия (EmbedIconButton size="m") и колонки под неё. */
 const CLOSE_SIZE = '1.5rem';
+
+/**
+ * Края новогодней иллюстрации растворяются в заливке: обрезанный декор не
+ * обрывается и не ложится под кнопку закрытия. В маске важна только
+ * прозрачность, цвет не виден.
+ */
+const NEW_YEAR_MASK =
+  'linear-gradient(to right, transparent 3.5rem, #000 8rem, #000 calc(100% - 8rem), transparent calc(100% - 3.5rem))';
 
 export const StyledRoot = styled.div.attrs({
   className: cls.root as string,
@@ -27,11 +39,17 @@ export const StyledRoot = styled.div.attrs({
   min-height: 3rem;
   padding: ${() => `${s.x6} ${s.x16}`};
 
-  ${({ $view }) =>
-    $view !== 'custom' &&
-    css`
+  ${({ $view }) => {
+    if ($view === 'custom') return '';
+    if ($view === 'newYear') {
+      return css`
+        background: ${PAGE_ALERT_NEW_YEAR_SKY};
+      `;
+    }
+    return css`
       background: ${PAGE_ALERT_BACKGROUNDS[$view]};
-    `}
+    `;
+  }}
 `;
 
 export const StyledImageLayer = styled.div.attrs({
@@ -41,6 +59,30 @@ export const StyledImageLayer = styled.div.attrs({
   inset: 0;
   z-index: -1;
   pointer-events: none;
+`;
+
+export const StyledPicture = styled.picture<{ $view: PageAlertView }>`
+  display: block;
+  height: 100%;
+
+  & > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Иллюстрация в своём размере в сетке PageLayout: дальше — заливка. */
+  ${({ $view }) =>
+    $view === 'newYear' &&
+    css`
+      & > img {
+        max-width: ${PAGE_ALERT_NEW_YEAR_MAX_WIDTH};
+        margin-inline: auto;
+        object-fit: none;
+        mask-image: ${NEW_YEAR_MASK};
+      }
+    `}
 `;
 
 export const StyledContent = styled.div.attrs({
