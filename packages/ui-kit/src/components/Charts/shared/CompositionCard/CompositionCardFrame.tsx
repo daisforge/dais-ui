@@ -34,8 +34,10 @@ import {
 const useIsomorphicLayoutEffect =
   typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-interface CompositionCardFrameProps
-  extends Pick<ChartCardBaseProps, 'titleLines' | 'titleTooltipProps'> {
+interface CompositionCardFrameProps extends Pick<
+  ChartCardBaseProps,
+  'titleLines' | 'titleTooltipProps'
+> {
   children: ReactNode;
   className: string;
   size: keyof typeof compositionWidths;
