@@ -14,6 +14,7 @@ import {
 // eslint-disable-next-line import/extensions -- Vite читает исходный TSX через ?raw.
 import variantsCode from './NewYearVariants.tsx?raw';
 import { PageFrame } from './PageFrame';
+import { VariantsComparison as Comparison } from './VariantsComparison';
 
 /* hasClose — свойство из Figma: в коде кнопку показывает переданный onClose. */
 type PageAlertStoryArgs = PageAlertProps & { hasClose: boolean };
@@ -198,4 +199,23 @@ export const VariantNearest: Story = {
     },
   },
   render: () => <PageFrame alert={<NewYearBanner image={nearestArt} />} />,
+};
+
+export const VariantsComparison: Story = {
+  name: 'Сравнение вариантов на 1300, 1600 и 1900 px',
+  parameters: {
+    ...fullscreen,
+    screenshot: {
+      skip: true,
+      skipReason:
+        'Сравнение собрано из iframe других stories: их PNG уже снимаются отдельно',
+    },
+    docs: {
+      description: {
+        story:
+          'Каждый вариант открыт в iframe фиксированной ширины, поэтому разницу видно на любом мониторе. Кадр уменьшается под ширину страницы.',
+      },
+    },
+  },
+  render: () => <Comparison widths={[1300, 1600, 1900]} />,
 };
