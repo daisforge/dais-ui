@@ -11,12 +11,7 @@ import type {
  * у `newYear` — встроенная новогодняя иллюстрация.
  */
 export type PageAlertView =
-  | 'info'
-  | 'positive'
-  | 'negative'
-  | 'warning'
-  | 'custom'
-  | 'newYear';
+  'info' | 'positive' | 'negative' | 'warning' | 'custom' | 'newYear';
 
 /**
  * Источник картинки фона. Массив источников рисуется как `<picture>`:

@@ -55,7 +55,7 @@ export const PAGE_ALERT_ROLES: Record<PageAlertView, 'alert' | 'status'> = {
  * совпадать с её краем пиксель в пиксель. Это цвет рисунка, а не темы, —
  * подходящего токена нет.
  */
-export const PAGE_ALERT_NEW_YEAR_SKY = '#d2edff';
+export const PAGE_ALERT_NEW_YEAR_SKY = '#D2EDFF';
 
 /** Ширина иллюстрации совпадает с максимальной шириной PageLayout. */
 export const PAGE_ALERT_NEW_YEAR_MAX_WIDTH = `${breakPoints.xl}px`;

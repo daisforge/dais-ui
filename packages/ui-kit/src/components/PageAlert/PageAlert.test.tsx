@@ -30,10 +30,19 @@ const renderMarkup = (element: ReactElement) => {
 
 describe('PageAlert', () => {
   it.each<[Exclude<PageAlertView, 'custom' | 'newYear'>, ReactElement]>([
-    ['info', <IconInfoCircleFill size="s" color={textAccent} />],
-    ['positive', <IconDoneCircleFill size="s" color={textPositive} />],
-    ['negative', <IconCloseCircleFill size="s" color={textNegative} />],
-    ['warning', <IconAttentionTriangleFill size="s" color={textWarning} />],
+    ['info', <IconInfoCircleFill key="info" size="s" color={textAccent} />],
+    [
+      'positive',
+      <IconDoneCircleFill key="positive" size="s" color={textPositive} />,
+    ],
+    [
+      'negative',
+      <IconCloseCircleFill key="negative" size="s" color={textNegative} />,
+    ],
+    [
+      'warning',
+      <IconAttentionTriangleFill key="warning" size="s" color={textWarning} />,
+    ],
   ])('view="%s" показывает свою иконку', (view, expectedIcon) => {
     const expected = renderMarkup(expectedIcon);
     expect(expected).toContain('<svg');
@@ -68,7 +77,10 @@ describe('PageAlert', () => {
       `.${cls.image} [role="img"]`,
     );
     expect(container.querySelector(`.${cls.image}.winter-layer`)).toBeTruthy();
-    expect(image?.style.backgroundImage).toBe('url(/new-year.webp)');
+    // jsdom в разных версиях пишет url() с кавычками и без.
+    expect(image?.style.backgroundImage).toMatch(
+      /^url\("?\/new-year\.webp"?\)$/,
+    );
   });
 
   it('сохраняет пропсы Image и классы корня, слоя и переданного элемента', () => {

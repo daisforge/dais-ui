@@ -10,15 +10,15 @@ import {
 import type { PageAlertView } from './types';
 
 /** Ширина кнопки закрытия (EmbedIconButton size="m") и колонки под неё. */
-const CLOSE_SIZE = '1.5rem';
+const getCloseSize = () => s.x12;
 
 /**
  * Края новогодней иллюстрации растворяются в заливке: обрезанный декор не
  * обрывается и не ложится под кнопку закрытия. В маске важна только
  * прозрачность, цвет не виден.
  */
-const NEW_YEAR_MASK =
-  'linear-gradient(to right, transparent 3.5rem, #000 8rem, #000 calc(100% - 8rem), transparent calc(100% - 3.5rem))';
+const getNewYearMask = () =>
+  `linear-gradient(to right, transparent ${s.x32}, #000 ${s.x60}, #000 calc(100% - ${s.x60}), transparent calc(100% - ${s.x32}))`;
 
 export const StyledRoot = styled.div.attrs({
   className: cls.root as string,
@@ -31,7 +31,7 @@ export const StyledRoot = styled.div.attrs({
      ширине алерта одинаково — с кнопкой и без неё. */
   grid-template-columns: ${({ $hasClose }) =>
     $hasClose
-      ? `${CLOSE_SIZE} minmax(0, 1fr) ${CLOSE_SIZE}`
+      ? `${getCloseSize()} minmax(0, 1fr) ${getCloseSize()}`
       : 'minmax(0, 1fr)'};
   column-gap: ${() => s.x6};
   align-items: center;
@@ -80,7 +80,7 @@ export const StyledPicture = styled.picture<{ $view: PageAlertView }>`
         max-width: ${PAGE_ALERT_NEW_YEAR_MAX_WIDTH};
         margin-inline: auto;
         object-fit: none;
-        mask-image: ${NEW_YEAR_MASK};
+        mask-image: ${getNewYearMask()};
       }
     `}
 `;
