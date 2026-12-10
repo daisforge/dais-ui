@@ -28,22 +28,36 @@ import dashboardGridSource from './focus/DashboardGrid.tsx?raw';
 import { FocusWidget, type FocusWidgetId } from './focus/FocusWidget';
 import { showTemplateAction } from './showTemplateAction';
 
-const cellSize = 250;
+const minColumn = 250;
 const gap = 10;
-const gridColumns = { lg: 4, md: 3, sm: 2 } as const;
-const gridWidthFor = (columns: number) => columns * (cellSize + gap) - gap;
-const gridWidths = {
-  2: gridWidthFor(2),
-  3: gridWidthFor(3),
-  4: gridWidthFor(4),
-};
+const rowHeight = 280;
+type Columns = 2 | 3 | 4 | 5 | 6;
+// Колонок по 250 px и шире столько, сколько помещается, от двух до шести.
+const minWidthFor = (columns: Columns) => columns * (minColumn + gap) - gap;
+// На экране 1920 шесть колонок по 300 px. Шире сетка не тянется и стоит по центру.
+const maxGridWidth = 6 * 300 + 5 * gap;
 // react-grid-layout включает брейкпоинт при ширине строго больше порога.
-const breakpoints = { lg: gridWidths[4] - 1, md: gridWidths[3] - 1, sm: 0 };
-const rowHeights = { lg: cellSize, md: cellSize, sm: cellSize };
+const breakpoints = {
+  lg: minWidthFor(6) - 1,
+  md: minWidthFor(5) - 1,
+  sm: minWidthFor(4) - 1,
+  xs: minWidthFor(3) - 1,
+  xxs: 0,
+};
+const gridColumns = { lg: 6, md: 5, sm: 4, xs: 3, xxs: 2 };
+const rowHeights = {
+  lg: rowHeight,
+  md: rowHeight,
+  sm: rowHeight,
+  xs: rowHeight,
+  xxs: rowHeight,
+};
 
-function getColumnCount(width: number) {
-  if (width >= gridWidths[4]) return 4;
-  if (width >= gridWidths[3]) return 3;
+function getColumnCount(width: number): Columns {
+  if (width >= minWidthFor(6)) return 6;
+  if (width >= minWidthFor(5)) return 5;
+  if (width >= minWidthFor(4)) return 4;
+  if (width >= minWidthFor(3)) return 3;
   return 2;
 }
 
@@ -88,7 +102,22 @@ const widgetRows = {
     ['ring-m2'],
     ['line-s2'],
   ],
-} satisfies Record<2 | 3 | 4, FocusWidgetId[][]>;
+  5: [
+    ['kpi-pair', 'kpi-people', 'kpi-it', 'kpi-budget', 'kpi-dots'],
+    ['focus-m', 'focus-s', 'line-m'],
+    ['area-m', 'line-s', 'ring-m'],
+    ['shares-m', 'area-s', 'ring-s', 'shares-s'],
+    ['area-l', 'shares-m2', 'line-s2'],
+    ['ring-m2'],
+  ],
+  6: [
+    ['kpi-pair', 'kpi-people', 'kpi-it', 'kpi-budget', 'kpi-dots', 'focus-s'],
+    ['focus-m', 'line-m', 'area-m'],
+    ['ring-m', 'shares-m', 'line-s', 'area-s'],
+    ['area-l', 'ring-s', 'shares-s', 'shares-m2'],
+    ['ring-m2', 'line-s2'],
+  ],
+} satisfies Record<Columns, FocusWidgetId[][]>;
 
 const widgetSizes: Partial<Record<FocusWidgetId, GridDNDItems['type']>> = {
   'focus-m': 'm',
@@ -101,7 +130,7 @@ const widgetSizes: Partial<Record<FocusWidgetId, GridDNDItems['type']>> = {
   'ring-m2': 'm',
 };
 
-const items: GridDNDItems[] = widgetRows[4].flat().map((id) => ({
+const items: GridDNDItems[] = widgetRows[6].flat().map((id) => ({
   id,
   type: widgetSizes[id] ?? 's',
 }));
@@ -109,13 +138,14 @@ const items: GridDNDItems[] = widgetRows[4].flat().map((id) => ({
 const Screen = styled.section`
   min-width: 0;
   min-height: 100vh;
-  padding: 24px clamp(12px, 3vw, 40px);
+  padding: 24px 35px;
   color: ${textPrimary};
   background: color-mix(in srgb, ${backgroundPrimary} 76%, ${surfaceSolidCard});
 `;
 
+// Шапка и сетка одной ширины: тянутся до 1850 px, шире стоят по центру.
 const Frame = styled.div`
-  max-width: 100%;
+  max-width: ${maxGridWidth}px;
   margin-inline: auto;
 `;
 
@@ -185,8 +215,7 @@ const GridScroll = styled.div`
 function FocusScreen() {
   const contentRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<GridDNDRef>(null);
-  const activeColumns = useRef<2 | 3 | 4>(4);
-  const [columns, setColumns] = useState<2 | 3 | 4>(4);
+  const activeColumns = useRef<Columns>(6);
   const [isNarrow, setIsNarrow] = useState(false);
 
   useLayoutEffect(() => {
@@ -194,9 +223,7 @@ function FocusScreen() {
     if (!content) return undefined;
 
     const measure = () => {
-      const { clientWidth } = content;
-      setColumns(getColumnCount(clientWidth));
-      setIsNarrow(clientWidth < gridWidths[2]);
+      setIsNarrow(content.clientWidth < minWidthFor(2));
     };
     measure();
     const observer = createSafeResizeObserver(measure);
@@ -212,12 +239,10 @@ function FocusScreen() {
     gridRef.current.api.setOrder(widgetRows[nextColumns].flat());
   }, []);
 
-  const gridWidth = gridWidths[columns];
-
   return (
     <Screen aria-label="В фокусе">
       <div ref={contentRef}>
-        <Frame style={{ width: gridWidth }}>
+        <Frame>
           <Header>
             <BodyL as="h2" bold>
               В фокусе
@@ -250,7 +275,7 @@ function FocusScreen() {
           >
             <GridDND
               ref={gridRef}
-              containerStyle={{ width: gridWidth }}
+              containerStyle={{ minWidth: minWidthFor(2) }}
               containerPadding={[0, 0]}
               items={items}
               breakpoints={breakpoints}

@@ -20,6 +20,8 @@ const ScrollableGrid = styled.div`
   }
 `;
 
+const gap = 10;
+const rowHeight = 280;
 const items: GridDNDItems[] = [
   { id: 'summary', type: 's' },
   { id: 'periods', type: 'm' },
@@ -51,8 +53,8 @@ export function AnalyticsGrid({ onDetails }: { onDetails: () => void }) {
         containerStyle={{ width: 770 }}
         breakpoints={{ lg: 0 }}
         cols={{ lg: 3 }}
-        rowHeights={{ lg: 250 }}
-        margin={[10, 10]}
+        rowHeights={{ lg: rowHeight }}
+        margin={[gap, gap]}
         containerPadding={[0, 0]}
         compactType={null}
         smartCompact={false}
@@ -61,15 +63,24 @@ export function AnalyticsGrid({ onDetails }: { onDetails: () => void }) {
       >
         {({ id }) =>
           id === 'summary' ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateRows: 'repeat(2, minmax(0, 1fr))',
+                gap,
+                height: '100%',
+              }}
+            >
               <KpiCard
                 size="xs"
+                stretch
                 title="Итого за период"
                 value={total}
                 unit="шт."
               />
               <KpiCard
                 size="xs"
+                stretch
                 title="Среднее за день"
                 value={total / periods.length}
                 unit="шт."
@@ -78,6 +89,7 @@ export function AnalyticsGrid({ onDetails }: { onDetails: () => void }) {
           ) : (
             <PeriodPlanCard
               size="m"
+              stretch
               data={{
                 title: 'Показатель по дням',
                 unit: 'шт.',

@@ -51,7 +51,7 @@ const novemberExpenses = 57;
 const progress = getKpiDemos('progress').original;
 const budget = {
   title: 'Исполнение бюджета',
-  subtitle: 'Январь–ноябрь 2026',
+  subtitle: 'Январь – ноябрь 2026',
   value: 675,
   unit: rubles,
   plan: 744,
@@ -112,7 +112,7 @@ export const kpiProgressPair = [
   { ...progress, subtitle: 'Заявка, план 2026', periodLabel: undefined },
   {
     title: 'Закрыто вакансий',
-    subtitle: 'Январь–ноябрь 2026',
+    subtitle: 'Январь – ноябрь 2026',
     value: 452,
     plan: 520,
     accent: 'electric-blue',

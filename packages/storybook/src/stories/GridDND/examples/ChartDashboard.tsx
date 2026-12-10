@@ -6,13 +6,27 @@ import {
   GridDNDClassNames,
   type GridDNDItems,
 } from '@ui-kit/components/GridDND';
-import { useLayoutEffect, useRef, useState } from 'react';
 
-const cell = 250;
+const minColumn = 250;
 const gap = 10;
-const widthFor = (columns: number) => columns * (cell + gap) - gap;
-const gridWidths = { lg: widthFor(4), md: widthFor(3), sm: widthFor(2) };
-const availableWidths = [gridWidths.lg, gridWidths.md, gridWidths.sm];
+const rowHeight = 280;
+const minWidthFor = (columns: number) => columns * (minColumn + gap) - gap;
+const maxGridWidth = 6 * 300 + 5 * gap;
+const cols = { lg: 6, md: 5, sm: 4, xs: 3, xxs: 2 };
+const breakpoints = {
+  lg: minWidthFor(6) - 1,
+  md: minWidthFor(5) - 1,
+  sm: minWidthFor(4) - 1,
+  xs: minWidthFor(3) - 1,
+  xxs: 0,
+};
+const rowHeights = {
+  lg: rowHeight,
+  md: rowHeight,
+  sm: rowHeight,
+  xs: rowHeight,
+  xxs: rowHeight,
+};
 const dashboardClass = 'chart-dashboard';
 
 // Порядок чтения слева направо и сверху вниз. type элемента равен size карточки.
@@ -27,9 +41,17 @@ function Card({ id }: { id: string }) {
     case 'kpi-pair':
       // Две KpiCard размера xs занимают один слот s.
       return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap }}>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateRows: 'repeat(2, minmax(0, 1fr))',
+            gap,
+            height: '100%',
+          }}
+        >
           <KpiCard
             size="xs"
+            stretch
             title="Обращения"
             value={1215}
             unit="шт."
@@ -37,6 +59,7 @@ function Card({ id }: { id: string }) {
           />
           <KpiCard
             size="xs"
+            stretch
             title="Решено в срок"
             value={91}
             unit="%"
@@ -49,6 +72,7 @@ function Card({ id }: { id: string }) {
         <TrendCard
           variant="pair"
           size="m"
+          stretch
           data={{
             title: 'Обращения по каналам',
             year: 2026,
@@ -67,6 +91,7 @@ function Card({ id }: { id: string }) {
       return (
         <DonutCard
           size="s"
+          stretch
           periodLabel="Ноябрь 2026"
           data={{
             title: 'Обращения по темам',
@@ -86,30 +111,8 @@ function Card({ id }: { id: string }) {
 }
 
 export default function Example() {
-  const areaRef = useRef<HTMLDivElement>(null);
-  const [gridWidth, setGridWidth] = useState(gridWidths.lg);
-
-  useLayoutEffect(() => {
-    const area = areaRef.current;
-    if (!area) return undefined;
-
-    // Выбираем число колонок по внешней области и сохраняем ширину ячейки.
-    const updateWidth = () => {
-      const { clientWidth } = area;
-      const fittingWidth = availableWidths.find(
-        (width) => width <= clientWidth,
-      );
-      setGridWidth(fittingWidth ?? gridWidths.sm);
-    };
-    updateWidth();
-    const observer = new ResizeObserver(updateWidth);
-    observer.observe(area);
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <div
-      ref={areaRef}
       className={dashboardClass}
       style={{ maxWidth: '100%', overflowX: 'auto' }}
     >
@@ -120,18 +123,26 @@ export default function Example() {
       </style>
       <GridDND
         items={items}
-        containerStyle={{ width: gridWidth, marginInline: 'auto' }}
+        containerStyle={{
+          minWidth: minWidthFor(2),
+          maxWidth: maxGridWidth,
+          marginInline: 'auto',
+        }}
         containerPadding={[0, 0]}
         margin={[gap, gap]}
-        cols={{ lg: 4, md: 3, sm: 2 }}
-        rowHeights={{ lg: cell, md: cell, sm: cell }}
-        breakpoints={{ lg: gridWidths.lg - 1, md: gridWidths.md - 1, sm: 0 }}
+        cols={cols}
+        rowHeights={rowHeights}
+        breakpoints={breakpoints}
         compactType={null}
         smartCompact={false}
         isDraggable={false}
         isResizable={false}
       >
-        {({ id }) => <Card id={id} />}
+        {({ id }) => (
+          <div style={{ height: '100%' }}>
+            <Card id={id} />
+          </div>
+        )}
       </GridDND>
     </div>
   );
