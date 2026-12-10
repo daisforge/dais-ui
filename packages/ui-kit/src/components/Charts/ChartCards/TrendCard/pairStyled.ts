@@ -50,6 +50,12 @@ export const PairCard = styled(Card)`
     gap: 14px;
   }
 
+  /* В S строка периода и базы идёт и над колонкой кнопки: кнопка внизу,
+     а «Май 2027, изменение с января» шире колонки сводки */
+  &[data-slot='s'] .trend-pair-readout-head {
+    margin-right: calc(-32px - ${s.x4});
+  }
+
   /* В S колонки по содержимому: значение с десятыми помещается целиком,
      второй ряд начинается после первого, а не с середины. */
   &[data-slot='s'] .trend-pair-series-list {
@@ -118,6 +124,19 @@ export const PairCard = styled(Card)`
 
   &[data-slot='m'] .trend-pair-readout {
     align-self: center;
+  }
+
+  /* Строка периода и базы общая для обоих рядов: в узкой колонке M в две
+     строки и с отступом больше, чем от названия ряда до числа */
+  &[data-slot='m'] .trend-pair-readout-head {
+    margin-bottom: ${s.x4};
+  }
+
+  &[data-slot='m'] .trend-pair-period {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
   }
 
   &[data-slot='m'] .trend-pair-series-list {

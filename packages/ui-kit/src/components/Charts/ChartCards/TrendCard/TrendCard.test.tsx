@@ -835,7 +835,7 @@ describe('TrendCard', () => {
 
   it('в паре подписывает период над числом с большой буквы', () => {
     const { rerender } = render(<TrendCard variant="pair" data={pair} />);
-    expect(screen.getByText('Ср')).toBeDefined();
+    expect(screen.getByText(/^Ср, изменение с\sпн$/u)).toBeDefined();
 
     rerender(
       <TrendCard
@@ -849,12 +849,12 @@ describe('TrendCard', () => {
         }}
       />,
     );
-    expect(screen.getByText('Май')).toBeDefined();
+    expect(screen.getByText(/^Май, изменение с\sапреля$/u)).toBeDefined();
   });
 
   it('в паре с годом в данных подписывает месяц и дату с годом, как остальные варианты', () => {
     const months = [
-      { id: 'april', label: 'апр', values: [1, 2] },
+      { id: 'january', label: 'янв', values: [1, 2] },
       { id: 'may', label: 'май', values: [2, 3] },
     ] as const;
     const { rerender } = render(
@@ -863,7 +863,7 @@ describe('TrendCard', () => {
         data={{ ...pair, year: 2027, points: months }}
       />,
     );
-    expect(screen.getByText('Май 2027')).toBeDefined();
+    expect(screen.getByText(/^Май 2027, изменение с\sянваря$/u)).toBeDefined();
 
     rerender(
       <TrendCard
@@ -872,17 +872,70 @@ describe('TrendCard', () => {
           ...pair,
           year: 2026,
           points: [
-            { id: 'a', label: '30\u00a0окт', values: [1, 2] },
+            { id: 'a', label: '1\u00a0окт', values: [1, 2] },
             { id: 'b', label: '31\u00a0окт', values: [2, 3] },
           ],
         }}
       />,
     );
-    expect(screen.getByText(/^31\sокт 2026$/u)).toBeDefined();
+    expect(
+      screen.getByText(/^31\sокт 2026, изменение с\s1\sокт 2026$/u),
+    ).toBeDefined();
 
     // Период не из месяцев остаётся как в данных
     rerender(<TrendCard variant="pair" data={{ ...pair, year: 2026 }} />);
-    expect(screen.getByText('Ср')).toBeDefined();
+    expect(screen.getByText(/^Ср, изменение с\sпн$/u)).toBeDefined();
+  });
+
+  it.each(['s', 'm', 'l'] as const)(
+    'в паре %s период и база одной строкой над обоими рядами, под числами только разница',
+    (size) => {
+      const { container } = render(
+        <TrendCard
+          variant="pair"
+          size={size}
+          data={{
+            ...pair,
+            year: 2027,
+            points: [
+              { id: 'january', label: 'янв', values: [10, 20] },
+              { id: 'may', label: 'май', values: [12, 21] },
+            ],
+          }}
+        />,
+      );
+      const heads = container.querySelectorAll('.trend-pair-readout-head');
+      expect(heads).toHaveLength(1);
+      expect(heads[0]?.textContent).toMatch(
+        /^Май\s2027,\sизменение\sс\sянваря$/u,
+      );
+      expect(
+        Array.from(
+          container.querySelectorAll('.trend-pair-detail'),
+          (item) => item.textContent,
+        ),
+      ).toEqual([
+        expect.stringMatching(/^\+2\sшт\.$/u),
+        expect.stringMatching(/^\+1\sшт\.$/u),
+      ]);
+    },
+  );
+
+  it('в паре на первой точке над числом только период: база совпадает с ним', () => {
+    const { container } = render(
+      <TrendCard
+        variant="pair"
+        size="m"
+        data={{
+          ...pair,
+          year: 2027,
+          points: [{ id: 'january', label: 'янв', values: [10, 20] }],
+        }}
+      />,
+    );
+    expect(
+      container.querySelector('.trend-pair-readout-head')?.textContent,
+    ).toMatch(/^Январь\s2027$/u);
   });
 
   it('в change размера s подписывает изменение к январю с единицей, как в M и L', () => {

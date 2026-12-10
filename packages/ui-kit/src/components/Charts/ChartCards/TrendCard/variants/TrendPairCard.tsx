@@ -11,21 +11,18 @@ import { Corner, EmptyPlot } from '../styled';
 import type { TrendCardProps } from '../types';
 import { pairCardChartHeight } from '../ui/CardLayout';
 import { TrendLineChart } from '../ui/TrendLineChart';
-import { formatNumber, periodHeading, withUnitText } from '../utils/format';
+import {
+  formatNumber,
+  periodHeading,
+  sinceLabel,
+  withUnitText,
+} from '../utils/format';
 
 type TrendPairCardProps = Extract<TrendCardProps, { variant: 'pair' }>;
 
-/** Строка изменения под значением: цветная разница и контекст, обрезка с подсказкой ДС. */
-function PairDetail({
-  status,
-  context,
-  tone,
-}: {
-  status: string;
-  context: string;
-  tone?: string;
-}) {
-  const popup = useChartTextTooltip<HTMLDivElement>(status + context);
+/** Строка изменения под значением: цветная разница, обрезка с подсказкой ДС. */
+function PairDetail({ status, tone }: { status: string; tone?: string }) {
+  const popup = useChartTextTooltip<HTMLDivElement>(status);
   return (
     <div
       className="trend-pair-detail"
@@ -34,7 +31,6 @@ function PairDetail({
       onMouseLeave={popup.onMouseLeave}
     >
       <span data-tone={tone}>{status}</span>
-      {context}
       {popup.tooltip}
     </div>
   );
@@ -92,6 +88,17 @@ export function TrendPairCard({
   const selectedIndex = hoverIndex ?? pinIndex ?? rows.length - 1;
   const selected = rows[selectedIndex];
   const baseline = rows[0];
+  // Период и база одной строкой над обоими рядами: подпись общая, а не к левому ряду
+  const heading =
+    selected &&
+    [
+      periodHeading(selected.dateLabel, data.year),
+      baseline && baseline !== selected
+        ? `изменение с\u00a0${sinceLabel(baseline.dateLabel, data.year)}`
+        : '',
+    ]
+      .filter(Boolean)
+      .join(', ');
   const digits = getPairDigits(
     seriesKeys.map(({ key }) => [
       selected?.[key] ?? null,
@@ -137,12 +144,13 @@ export function TrendPairCard({
         )}
       </div>
       <div className="trend-pair-readout">
-        {selected && (
+        {heading && (
           <div className="trend-pair-readout-head">
             <TruncatedText
               as="div"
               className="trend-pair-period"
-              text={periodHeading(selected.dateLabel, data.year)}
+              text={heading}
+              lines={size === 'm' ? 2 : 1}
             />
           </div>
         )}
@@ -154,7 +162,6 @@ export function TrendPairCard({
               primaryTone,
               status,
               title,
-              context = '',
               detailTone,
             } = getPairReadout(
               selected?.[key] ?? null,
@@ -183,11 +190,7 @@ export function TrendPairCard({
                     />
                   )}
                 </div>
-                <PairDetail
-                  status={status}
-                  context={size !== 's' ? context : ''}
-                  tone={detailTone}
-                />
+                <PairDetail status={status} tone={detailTone} />
               </div>
             );
           })}
