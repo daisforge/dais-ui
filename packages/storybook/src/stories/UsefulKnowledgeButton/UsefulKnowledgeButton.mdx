@@ -16,12 +16,12 @@ import * as ButtonStories from './UsefulKnowledgeButton.stories';
 
 ## Подключение
 
-Подключите шину приложения через `EventBusProvider` и передайте `contentId`, согласованный с сервисом. Если шина недоступна, кнопка скрыта.
+Кнопка использует шину из `EventBusProvider`, который микрофронт подключает в корне приложения. Отдельно оборачивать кнопку не нужно. Если провайдера нет, кнопка не показывается.
+
+Передайте `contentId`, согласованный с сервисом.
 
 ```tsx
-<EventBusProvider busInstance={busInstance}>
-  <UsefulKnowledgeButton contentId="my-tasks-list" />
-</EventBusProvider>
+<UsefulKnowledgeButton contentId="my-tasks-list" />
 ```
 
 Проп `size` задаёт высоту кнопки.

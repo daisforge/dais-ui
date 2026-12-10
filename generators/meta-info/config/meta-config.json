@@ -482,7 +482,7 @@
       "category": "Композиции",
       "description": "Заголовок раздела страницы с подзаголовком, кнопкой назад и слотами для действий",
       "gotchas": [
-        "BlockTitle.UsefulKnowledgeButton работает только внутри EventBusProvider, без него кнопка не рендерится. Подробности — get_component(\"UsefulKnowledgeButton\")."
+        "BlockTitle.UsefulKnowledgeButton работает только внутри EventBusProvider в корне микрофронта, без него кнопка не рендерится. Подробности — get_component(\"UsefulKnowledgeButton\")."
       ],
       "keywords": [
         "заголовок раздела",
@@ -498,7 +498,7 @@
       "description": "Кнопка открытия материалов сервиса «Полезно знать» для текущей страницы.",
       "hint": "Ставится среди действий в правом блоке PageTitle и BlockTitle или в activeButtonsBlock у FiltersActions. Та же кнопка доступна как PageTitle.UsefulKnowledgeButton, BlockTitle.UsefulKnowledgeButton и FiltersActions.UsefulKnowledgeButton.",
       "gotchas": [
-        "Кнопка работает только внутри EventBusProvider с шиной оболочки платформы. Без провайдера, а также пока сервис не ответил exists: true для того же contentId, она возвращает null без ошибки.",
+        "Кнопка работает только внутри EventBusProvider, который микрофронт подключает один раз в корне приложения, а не вокруг кнопки. Без провайдера, а также пока сервис не ответил exists: true для того же contentId, она возвращает null без ошибки.",
         "Отступ задавайте на самой кнопке через style или className. Обёртка вокруг кнопки остаётся в разметке, когда кнопка скрыта, и даёт пустое место.",
         "onClick вызывается до запроса на открытие, event.preventDefault() отменяет запрос. disabled блокирует кнопку."
       ],
@@ -558,7 +558,7 @@
       "category": "Композиции",
       "description": "Заголовок страницы с хлебными крошками, кнопкой назад и блоком действий справа",
       "gotchas": [
-        "PageTitle.UsefulKnowledgeButton работает только внутри EventBusProvider, без него кнопка не рендерится. Подробности — get_component(\"UsefulKnowledgeButton\")."
+        "PageTitle.UsefulKnowledgeButton работает только внутри EventBusProvider в корне микрофронта, без него кнопка не рендерится. Подробности — get_component(\"UsefulKnowledgeButton\")."
       ],
       "keywords": [
         "заголовок страницы",
@@ -608,7 +608,7 @@
       "category": "Композиции",
       "description": "Панель фильтров и действий над списком: табы, кнопки, поиск, применённые фильтры",
       "gotchas": [
-        "FiltersActions.UsefulKnowledgeButton работает только внутри EventBusProvider, без него кнопка не рендерится. Подробности — get_component(\"UsefulKnowledgeButton\")."
+        "FiltersActions.UsefulKnowledgeButton работает только внутри EventBusProvider в корне микрофронта, без него кнопка не рендерится. Подробности — get_component(\"UsefulKnowledgeButton\")."
       ],
       "keywords": [
         "панель фильтров",

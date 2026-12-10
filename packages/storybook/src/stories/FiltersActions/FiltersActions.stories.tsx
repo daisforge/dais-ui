@@ -1467,41 +1467,37 @@ export const SimpleFiltersActionsStory: Story = {
   },
 };
 
-const usefulKnowledgeCode = `import { Button, EventBusProvider, FiltersActions } from '@daisforge/ui';
-import type { DropdownItemOption, EventBus, FiltersActionsProps } from '@daisforge/ui';
+const usefulKnowledgeCode = `import { Button, FiltersActions } from '@daisforge/ui';
+import type { DropdownItemOption, FiltersActionsProps } from '@daisforge/ui';
 
 export function Example({
-  busInstance,
   compact,
   dropdownItems,
   ...filtersActionsProps
 }: FiltersActionsProps & {
-  busInstance: EventBus;
   compact?: boolean;
   dropdownItems: DropdownItemOption[];
 }) {
   return (
-    <EventBusProvider busInstance={busInstance}>
-      <FiltersActions
-        {...filtersActionsProps}
-        activeButtonsBlock={
-          <>
-            <FiltersActions.UsefulKnowledgeButton
-              contentId="my-tasks-list"
-              compact={compact}
-              style={{ marginRight: 8 }}
-            />
-            <FiltersActions.DotsIconButton
-              dropdownProps={{ items: dropdownItems }}
-              iconOrientation="vertical"
-            />
-            <Button size="s" view="accent">
-              Создать
-            </Button>
-          </>
-        }
-      />
-    </EventBusProvider>
+    <FiltersActions
+      {...filtersActionsProps}
+      activeButtonsBlock={
+        <>
+          <FiltersActions.UsefulKnowledgeButton
+            contentId="my-tasks-list"
+            compact={compact}
+            style={{ marginRight: 8 }}
+          />
+          <FiltersActions.DotsIconButton
+            dropdownProps={{ items: dropdownItems }}
+            iconOrientation="vertical"
+          />
+          <Button size="s" view="accent">
+            Создать
+          </Button>
+        </>
+      }
+    />
   );
 }`;
 

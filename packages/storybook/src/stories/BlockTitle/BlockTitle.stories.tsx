@@ -380,35 +380,32 @@ export const BlockTitleWithTooltipProps: Story = {
   ),
 };
 
-const usefulKnowledgeCode = `import { BlockTitle, Button, EventBusProvider, IconButton, useBreakpoint } from '@daisforge/ui';
+const usefulKnowledgeCode = `import { BlockTitle, Button, IconButton, useBreakpoint } from '@daisforge/ui';
 import { s } from '@daisforge/ui/constants';
 import { IconDotsVerticalCenteredOutline } from '@daisforge/ui/icons';
-import type { EventBus } from '@daisforge/ui';
 
-export function Example({ busInstance }: { busInstance: EventBus }) {
+export function Example() {
   const { down } = useBreakpoint();
   const compact = down('l');
   const compactSize = down('m') ? 'xxs' : 'xs';
   const size = compact ? compactSize : 's';
 
   return (
-    <EventBusProvider busInstance={busInstance}>
-      <BlockTitle
-        title="Отчёт по операционной эффективности подразделений за третий квартал 2025 года с разбивкой по регионам и продуктам"
-        description="Наведите на заголовок — тултип ограничен по ширине и раскрывается вниз"
-        titleTooltipProps={{ maxWidth: '300px', placement: 'bottom-start' }}
-        rightSlot={(
-          <div style={{ display: 'flex', gap: s.x4 }}>
-            <BlockTitle.UsefulKnowledgeButton contentId="my-tasks-list" size={size} compact={compact} style={{ marginRight: 8 }} />
-            <IconButton size={size} view="secondary">
-              <IconDotsVerticalCenteredOutline size={compact ? 'xs' : 's'} color="inherit" />
-            </IconButton>
-            <Button size={size} view="secondary">Label</Button>
-            <Button size={size} view="accent">Label</Button>
-          </div>
-        )}
-      />
-    </EventBusProvider>
+    <BlockTitle
+      title="Отчёт по операционной эффективности подразделений за третий квартал 2025 года с разбивкой по регионам и продуктам"
+      description="Наведите на заголовок — тултип ограничен по ширине и раскрывается вниз"
+      titleTooltipProps={{ maxWidth: '300px', placement: 'bottom-start' }}
+      rightSlot={(
+        <div style={{ display: 'flex', gap: s.x4 }}>
+          <BlockTitle.UsefulKnowledgeButton contentId="my-tasks-list" size={size} compact={compact} style={{ marginRight: 8 }} />
+          <IconButton size={size} view="secondary">
+            <IconDotsVerticalCenteredOutline size={compact ? 'xs' : 's'} color="inherit" />
+          </IconButton>
+          <Button size={size} view="secondary">Label</Button>
+          <Button size={size} view="accent">Label</Button>
+        </div>
+      )}
+    />
   );
 }`;
 

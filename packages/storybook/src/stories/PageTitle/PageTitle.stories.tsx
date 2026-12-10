@@ -75,38 +75,35 @@ export const Default: Story = {
   ),
 };
 
-const usefulKnowledgeCode = `import { Button, EventBusProvider, Flow, PageTitle, useBreakpoint } from '@daisforge/ui';
-import type { EventBus } from '@daisforge/ui';
+const usefulKnowledgeCode = `import { Button, Flow, PageTitle, useBreakpoint } from '@daisforge/ui';
 
-export function Example({ busInstance }: { busInstance: EventBus }) {
+export function Example() {
   const { down } = useBreakpoint();
   const compact = down('l');
   const compactSize = down('m') ? 'xxs' : 'xs';
   const size = compact ? compactSize : 's';
 
   return (
-    <EventBusProvider busInstance={busInstance}>
-      <PageTitle
-        breadcrumbs={{
-          items: [
-            { title: 'Главная', href: '#' },
-            { title: 'Раздел', href: '#' },
-            { title: 'Страница' },
-          ],
-        }}
-        showBackButton
-        onBackClick={() => alert('onBackClick')}
-        title="Заголовок страницы"
-        subtitle="Описание страницы или подзаголовок"
-        rightSlot={(
-          <Flow mainAxisGap={8}>
-            <PageTitle.UsefulKnowledgeButton contentId="my-tasks-list" size={size} compact={compact} style={{ marginRight: 8 }} />
-            <Button size={size} view="secondary">Действие 1</Button>
-            <Button size={size} view="accent">Действие 2</Button>
-          </Flow>
-        )}
-      />
-    </EventBusProvider>
+    <PageTitle
+      breadcrumbs={{
+        items: [
+          { title: 'Главная', href: '#' },
+          { title: 'Раздел', href: '#' },
+          { title: 'Страница' },
+        ],
+      }}
+      showBackButton
+      onBackClick={() => alert('onBackClick')}
+      title="Заголовок страницы"
+      subtitle="Описание страницы или подзаголовок"
+      rightSlot={(
+        <Flow mainAxisGap={8}>
+          <PageTitle.UsefulKnowledgeButton contentId="my-tasks-list" size={size} compact={compact} style={{ marginRight: 8 }} />
+          <Button size={size} view="secondary">Действие 1</Button>
+          <Button size={size} view="accent">Действие 2</Button>
+        </Flow>
+      )}
+    />
   );
 }`;
 
