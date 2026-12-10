@@ -137,8 +137,8 @@ jobs:
   # собирает ui-kit сам. Регрессия — то, что в снимке
   # packages/vite-project/browser-check.snapshot.json работало, а теперь
   # падает. Описание — packages/vite-project/README.md.
-  browser-check:
-    name: Browser check
+  consumer-app-check:
+    name: Consumer app check (browser)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

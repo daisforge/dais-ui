@@ -66,9 +66,9 @@ npm run vite-project:browser-check -- --update # обновить снимок
 constructor»), экспорт стал `undefined`. Storybook и юнит-тесты работают с
 исходниками и такие ошибки не видят.
 
-В CI проверку запускает job `Browser check` в `ci-build-check.yml`, параллельно
-со сборкой. Если он упал, `browser-check-report.json` лежит в артефактах
-запуска.
+В CI проверку запускает job `Consumer app check (browser)` в
+`ci-build-check.yml`, параллельно со сборкой. Если он упал,
+`browser-check-report.json` лежит в артефактах запуска.
 
 Для сравнения с опубликованной версией поставьте её в копию проекта
 (`npm install @daisforge/ui@<версия>`) и запустите
