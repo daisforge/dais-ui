@@ -556,7 +556,7 @@ type Registry = {
   next: number;
   tables: Map<string, IconTrace>;
 };
-const registryKey = Symbol.for('dais.tableCanvas.iconDebug.v1');
+const registryKey = Symbol.for('tableCanvas.iconDebug.v1');
 type DebugWindow = Window & {
   [registryKey]?: Registry;
   tableCanvasDebug?: {

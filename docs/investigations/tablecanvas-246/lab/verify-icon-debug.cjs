@@ -62,7 +62,7 @@ async function main() {
         ) {
           tiles.add(this.canvas);
           if (
-            !src.src.includes('dais-control=') &&
+            !src.src.includes('tablecanvas-control=') &&
             (options.has('sameObject') ||
               (options.has('firstOnly') && !drawn.has(src)))
           ) {
@@ -95,7 +95,7 @@ async function main() {
         const decode = HTMLImageElement.prototype.decode;
         window.heldControls = [];
         HTMLImageElement.prototype.decode = async function () {
-          if (this.src.includes('dais-control=')) {
+          if (this.src.includes('tablecanvas-control=')) {
             if (options.has('decodeError'))
               throw new DOMException('synthetic', 'EncodingError');
             await new Promise((resolve) => window.heldControls.push(resolve));

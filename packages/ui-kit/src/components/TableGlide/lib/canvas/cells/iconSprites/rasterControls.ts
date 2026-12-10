@@ -6,7 +6,7 @@ export async function decodeControlSvg(
   const image = new Image();
   image.src = url.replace(
     /^data:image\/svg\+xml/i,
-    'data:image/svg+xml;dais-control=' + id,
+    'data:image/svg+xml;tablecanvas-control=' + id,
   );
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
