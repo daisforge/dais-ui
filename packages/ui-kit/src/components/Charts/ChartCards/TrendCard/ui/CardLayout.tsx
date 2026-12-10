@@ -26,6 +26,7 @@ import {
   SideBySide,
   SidePlot,
   Summary,
+  Title,
   ToneText,
   Value,
 } from '../styled';

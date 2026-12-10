@@ -7,8 +7,10 @@ import { chartPointerFocus } from '@ui-kit/components/Charts/shared/styles/chart
 import { s } from '@ui-kit/constants';
 import {
   bodyM,
+  bodyMBold,
   bodyMMedium,
   bodyS,
+  bodySBold,
   onDarkTextPrimary,
   textPrimary,
   textSecondary,

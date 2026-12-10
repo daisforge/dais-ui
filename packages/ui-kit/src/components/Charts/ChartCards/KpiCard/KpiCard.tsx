@@ -65,6 +65,7 @@ import {
   PlanPercent,
   Subtitle,
   SummaryText,
+  Title,
   Unit,
   Value,
   ValueRow,
