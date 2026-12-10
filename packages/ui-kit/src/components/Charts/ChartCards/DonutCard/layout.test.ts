@@ -43,25 +43,44 @@ describe('раскладка кольца', () => {
     }
   });
 
-  it('ставит кольцо с подписями посередине ширины графика', () => {
-    const { offset, labels } = layoutRingLabels({
-      labels: [
-        { key: 'a', fraction: 0.5, width: 40 },
-        { key: 'b', fraction: 0.5, width: 20 },
-      ],
-      size: 186,
-      radius: 69,
-      gap: 0,
-      bodyWidth: 260,
-      textHalfHeight: 4,
-    });
-    const boxes = [...labels.values()].map(({ x, width }) => [
-      x + offset - width / 2,
-      x + offset + width / 2,
-    ]);
-    const left = Math.min(...boxes.map(([start = 0]) => start));
-    const right = Math.max(...boxes.map(([, end = 0]) => end));
-    expect(left).toBeCloseTo(260 - right, 0);
+  it('ставит центр кольца посередине графика, даже когда подписи разной ширины', () => {
+    const place = (bodyWidth: number) =>
+      layoutRingLabels({
+        labels: [
+          { key: 'a', fraction: 0.25, width: 20 },
+          { key: 'b', fraction: 0.25, width: 20 },
+          { key: 'c', fraction: 0.25, width: 20 },
+          { key: 'd', fraction: 0.25, width: 60 },
+        ],
+        size: 186,
+        radius: 69,
+        gap: 0,
+        bodyWidth,
+        textHalfHeight: 4,
+      });
+    const edges = (bodyWidth: number) => {
+      const { offset, labels } = place(bodyWidth);
+      const boxes = [...labels.values()].map(({ x, width }) => [
+        x + offset - width / 2,
+        x + offset + width / 2,
+      ]);
+      return {
+        centre: 93 + offset,
+        left: Math.min(...boxes.map(([start = 0]) => start)),
+        right: Math.max(...boxes.map(([, end = 0]) => end)),
+      };
+    };
+
+    const wide = edges(320);
+    expect(wide.centre).toBeCloseTo(160, 0);
+    expect(wide.left).toBeGreaterThan(0);
+    expect(wide.right).toBeLessThan(320);
+
+    // В узком графике широкая подпись слева упирается в край, и кольцо
+    // сдвигается ровно настолько, чтобы она осталась внутри.
+    const narrow = edges(190);
+    expect(narrow.left).toBeCloseTo(0, 0);
+    expect(narrow.right).toBeLessThanOrEqual(190);
   });
 
   it('в M рисует кольцо во всю высоту графика без подписей у дуг', () => {

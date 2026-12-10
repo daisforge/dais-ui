@@ -89,8 +89,10 @@ interface RingLabelInput {
 /**
  * Подписи долей у кольца S. Центр подписи отодвинут от кольца на зазор плюс
  * проекцию половины её размеров на направление к дуге, поэтому от дуги до
- * ближайшего края любой подписи одно и то же расстояние. Кольцо с подписями
- * стоит посередине ширины графика, а не прижато к левому краю.
+ * ближайшего края любой подписи одно и то же расстояние. Центр кольца стоит
+ * посередине ширины графика, а не середина кольца вместе с подписями: подписи
+ * разной ширины иначе уводят кольцо вбок. Кольцо сдвигается от середины, только
+ * если иначе подпись выйдет за край графика.
  */
 export function layoutRingLabels({
   labels,
@@ -138,8 +140,15 @@ export function layoutRingLabels({
     center + radius,
     ...shown.map(({ x, width }) => x + width / 2),
   );
+  const centred = bodyWidth / 2 - center;
+  const minOffset = -left;
+  const maxOffset = bodyWidth - right;
+  const offset =
+    minOffset > maxOffset
+      ? (bodyWidth - (right - left)) / 2 - left
+      : Math.min(Math.max(centred, minOffset), maxOffset);
   return {
-    offset: Math.round((bodyWidth - (right - left)) / 2 - left),
+    offset: Math.round(offset),
     labels: new Map(placed.map((label) => [label.key, label])),
   };
 }
