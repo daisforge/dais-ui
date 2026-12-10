@@ -1,6 +1,0 @@
-import{j as t}from"./react-DYHuXpTF.js";import{e2 as r}from"./vendor-8m66ESat.js";import{M as a}from"./WithTooltip-KJL26V4Q-5n83aOke.js";import{T as o}from"./TypeSourceViewer-InKdYodo.js";import"./_commonjsHelpers-BosuxZz1.js";import"./tslib-DoU9Jm1N.js";import"./_commonjs-dynamic-modules-TDtrdbi3.js";import"./react-is-CT-rZfBU.js";import"./styled-components-ESRxc3qb.js";import"./@tanstack/react-virtual-BrWaSKwy.js";import"./preload-helper-DeA7wft2.js";import"./index-Cu4lwwaE.js";import"./index-fVGtGkAl.js";import"./types.string-Dti_JCY8.js";function i(n){const e={h1:"h1",h2:"h2",...r(),...n.components};return t.jsxs(t.Fragment,{children:[t.jsx(a,{title:"Композиции/Container/API"}),`
-`,t.jsx(e.h1,{id:"container-api",children:"Container API"}),`
-`,t.jsx(e.h2,{id:"containerprops",children:"ContainerProps"}),`
-`,t.jsx(o,{language:"ts",filePath:"packages/ui-kit/src/layouts/Container/Container.types.ts",typeName:"ContainerProps"}),`
-`,t.jsx(e.h2,{id:"tcontainerview",children:"TContainerView"}),`
-`,t.jsx(o,{language:"ts",filePath:"packages/ui-kit/src/layouts/Container/Container.types.ts",typeName:"TContainerView"})]})}function M(n={}){const{wrapper:e}={...r(),...n.components};return e?t.jsx(e,{...n,children:t.jsx(i,{...n})}):i(n)}export{M as default};
