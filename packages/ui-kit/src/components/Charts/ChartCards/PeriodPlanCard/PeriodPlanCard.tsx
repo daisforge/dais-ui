@@ -239,6 +239,7 @@ function ReadyPeriodPlanCard({
   tooltip,
   selectedPeriodId,
   onSelectedPeriodChange,
+  stretch,
 }: PeriodPlanCardProps & { currentIndex: number }) {
   const { title, targetPerPeriod, periods } = data;
   const scope = headerSelect?.value;
@@ -367,7 +368,7 @@ function ReadyPeriodPlanCard({
     );
 
   const chart = (
-    <Styled.ChartSlot $size={size}>
+    <Styled.ChartSlot $size={size} $stretch={stretch}>
       <BarChart
         ariaLabel={title}
         data={chartData}

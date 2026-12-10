@@ -7,7 +7,7 @@ import {
   ChartCardTitle,
   ChartPeriodBadge,
 } from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
-import { useStretchWidth } from '@ui-kit/components/Charts/shared/useStretchWidth';
+import { useStretchSize } from '@ui-kit/components/Charts/shared/useStretchSize';
 import {
   createContext,
   forwardRef,
@@ -24,6 +24,7 @@ import {
   Card,
   CardTitle,
   chartBodyHeight,
+  compositionHeight,
   compositionWidths,
   Header,
 } from './styled';
@@ -56,11 +57,12 @@ export const useCompositionBodyWidth = () => useContext(BodyWidthContext);
 
 /**
  * Высота графика под шапкой. Двухстрочный заголовок отнимает место у графика,
- * поэтому высота берётся по замеру, но не больше обычной.
+ * поэтому высота берётся по замеру, но не больше обычной. Растянутая по высоте
+ * карточка отдаёт графику всю добавку высоты, текст и отступы не растут.
  */
 export const useCompositionBodyHeight = () => useContext(BodyHeightContext);
 
-function useBodyHeight() {
+function useBodyHeight(maxHeight: number) {
   const [node, setNode] = useState<HTMLDivElement | null>(null);
   const [measured, setMeasured] = useState<number>();
   useIsomorphicLayoutEffect(() => {
@@ -71,10 +73,7 @@ function useBodyHeight() {
     observer.observe(node);
     return () => observer.disconnect();
   }, [node]);
-  return [
-    setNode,
-    Math.min(chartBodyHeight, measured ?? chartBodyHeight),
-  ] as const;
+  return [setNode, Math.min(maxHeight, measured ?? maxHeight)] as const;
 }
 
 export const CompositionCardFrame = forwardRef<
@@ -98,12 +97,14 @@ export const CompositionCardFrame = forwardRef<
     ref,
   ) => {
     const titleId = useId();
-    const [rootRef, width] = useStretchWidth<HTMLElement>(
-      compositionWidths[size],
+    const [rootRef, width, height] = useStretchSize<HTMLElement>(
+      { width: compositionWidths[size], height: compositionHeight },
       stretch,
       ref,
     );
-    const [bodyRef, bodyHeight] = useBodyHeight();
+    const [bodyRef, bodyHeight] = useBodyHeight(
+      chartBodyHeight + Math.max(0, height - compositionHeight),
+    );
     return (
       <Card
         ref={rootRef}

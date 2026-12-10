@@ -10,7 +10,7 @@ import {
   ChartCardTitle,
   ChartPeriodBadge,
 } from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
-import { useStretchWidth } from '@ui-kit/components/Charts/shared/useStretchWidth';
+import { useStretchSize } from '@ui-kit/components/Charts/shared/useStretchSize';
 import {
   differenceUnit,
   formatNumber as format,
@@ -57,6 +57,7 @@ import {
   Emphasis,
   Footer,
   Header,
+  kpiCardHeight,
   kpiCardWidth,
   NoData,
   Open,
@@ -162,7 +163,6 @@ export const KpiCard: NamedExoticComponent<
     action,
     stretch = false,
   } = props;
-  const [rootRef, cardWidth] = useStretchWidth(kpiCardWidth, stretch, ref);
   const pending = isChartCardPending(props);
   const { compact, actual, compare, plan, spark, bare } = resolveKpiLayout({
     size,
@@ -172,6 +172,13 @@ export const KpiCard: NamedExoticComponent<
     series,
     layout,
   });
+  const [rootRef, cardWidth, cardHeight] = useStretchSize(
+    { width: kpiCardWidth, height: kpiCardHeight(compact) },
+    stretch,
+    ref,
+  );
+  // Добавку высоты растянутой карточки забирает мини-график, текст не растёт.
+  const extraHeight = Math.max(0, cardHeight - kpiCardHeight(compact));
   const headerPeriod = periodLabel;
   const share = plan == null ? 0 : (actual ?? 0) / plan;
   const pace =
@@ -375,13 +382,19 @@ export const KpiCard: NamedExoticComponent<
           </SummaryText>
           {spark &&
             (sparkShape === 'columns' ? (
-              <DotColumns series={spark} color={color} glow={chartGlow} />
+              <DotColumns
+                series={spark}
+                color={color}
+                glow={chartGlow}
+                extraHeight={extraHeight}
+              />
             ) : (
               <MiniSpark
                 series={spark}
                 color={color}
                 ring={pointRing}
                 shape={sparkShape}
+                extraHeight={extraHeight}
               />
             ))}
         </CompactSummary>
@@ -483,6 +496,7 @@ export const KpiCard: NamedExoticComponent<
             ring={pointRing}
             glow={chartGlow}
             width={innerWidth}
+            extraHeight={extraHeight}
           />
         )}
         {plan != null && <TrendBar {...progressProps} ring={pointRing} />}

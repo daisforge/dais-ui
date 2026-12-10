@@ -50,6 +50,7 @@ export const Card = styled(ChartCardFrame).attrs<PeriodPlanFrameProps>(
   --period-plan-accent: ${({ $color }) => $color};
   width: ${({ $size }) => ($size === 's' ? 250 : 510)}px;
   max-width: 100%;
+  --chart-card-height: ${({ $size }) => ($size === 'l' ? 510 : 250)}px;
   height: ${({ $size }) => ($size === 'l' ? 510 : 250)}px;
   padding: ${s.x8};
   color: ${textPrimary};
@@ -107,15 +108,19 @@ export const PlanLegendValue = styled(TextXS)`
   color: ${textPrimary};
 `;
 
-export const ChartSlot = styled.div<{ $size: PeriodPlanCardSize }>`
+export const ChartSlot = styled.div<{
+  $size: PeriodPlanCardSize;
+  $stretch?: boolean;
+}>`
   width: 100%;
   min-width: 0;
   min-height: 0;
-  ${({ $size }) =>
+  ${({ $size, $stretch }) =>
     $size === 'l'
       ? css`
-          /* При двух строках заголовка график уступает место подвалу. */
-          flex: 0 1 auto;
+          /* При двух строках заголовка график уступает место подвалу,
+             а в растянутой карточке забирает добавку высоты. */
+          flex: ${$stretch ? 1 : 0} 1 auto;
           height: 172px;
           margin-top: ${s.x2};
         `

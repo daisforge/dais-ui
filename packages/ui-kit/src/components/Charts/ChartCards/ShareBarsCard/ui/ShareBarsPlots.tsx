@@ -27,7 +27,6 @@ import {
   Name,
   RowButton,
   RowButtons,
-  rowHeight,
   Shape,
   Strip,
 } from '../styled';
@@ -160,10 +159,13 @@ export function ShareList({
   unit,
   digits,
   valueDigits,
+  pitch,
 }: ShareBarsPlotProps & {
   unit?: string;
   digits: 0 | 1;
   valueDigits?: number;
+  /** Шаг строк, px. */
+  pitch: number;
 }) {
   const plotWidth = widePlotWidth(useCompositionBodyWidth());
   const percentageWidth = digits ? 44 : 36;
@@ -186,7 +188,7 @@ export function ShareList({
     <ListPlot>
       <BarChart
         width={plotWidth}
-        height={rowHeight * parts.length}
+        height={pitch * parts.length}
         data={parts}
         layout="vertical"
         margin={{
@@ -215,6 +217,7 @@ export function ShareList({
             part={part}
             selection={selection}
             shareWidth={percentageWidth}
+            height={pitch}
             unit={unit}
             digits={digits}
             valueDigits={valueDigits}
@@ -234,6 +237,7 @@ function ShareRow({
   part,
   selection,
   shareWidth,
+  height,
   unit,
   digits,
   valueDigits,
@@ -241,6 +245,7 @@ function ShareRow({
   part: CompositionPart;
   selection: CompositionSelection;
   shareWidth: number;
+  height: number;
   unit?: string;
   digits: 0 | 1;
   valueDigits?: number;
@@ -261,6 +266,7 @@ function ShareRow({
       type="button"
       $active={selection.active?.key === part.key}
       $shareWidth={shareWidth}
+      $height={height}
       aria-label={partLabel(part, digits, unit, valueDigits)}
       aria-pressed={selection.pinnedKey === part.key}
       onMouseEnter={popup.onMouseEnter}

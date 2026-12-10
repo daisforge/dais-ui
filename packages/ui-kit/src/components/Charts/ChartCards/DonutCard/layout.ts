@@ -1,5 +1,8 @@
 import { visibleParts } from '@ui-kit/components/Charts/model/composition/parts';
-import { chartBodyHeight } from '@ui-kit/components/Charts/shared/CompositionCard/styled';
+import {
+  chartBodyHeight,
+  compositionWidths,
+} from '@ui-kit/components/Charts/shared/CompositionCard/styled';
 
 import type { DonutCardProps } from './types';
 
@@ -30,20 +33,52 @@ export function resolveDonutLayout({
   };
 }
 
+/** Ширина графика S без растягивания: карточка 250 без полей. */
+const compactBodyWidth = compositionWidths.s - 32;
+
 /**
  * Кольцо во всю высоту графика. Когда заголовок занимает две строки, кольцо
  * уменьшается вместе с областью графика, толщина дуг остаётся прежней.
+ *
+ * В растянутой карточке кольцо растёт по меньшей стороне добавки: по высоте
+ * графика и, в S, по ширине. Поля под подписи долей в S и под итог рядом
+ * с кольцом остаются прежними, толщина дуг тоже.
  */
 export function fitDonutLayout(
   layout: ReturnType<typeof resolveDonutLayout>,
   bodyHeight: number,
+  bodyWidth = compactBodyWidth,
 ) {
-  if (layout.smallList || bodyHeight >= layout.chartSize) return layout;
-  const scale = bodyHeight / layout.chartSize;
+  const extraWidth = layout.compact
+    ? bodyWidth - compactBodyWidth
+    : Number.POSITIVE_INFINITY;
+  if (layout.smallList) {
+    const grow = Math.floor(
+      Math.max(0, Math.min(bodyHeight - chartBodyHeight, extraWidth)),
+    );
+    if (grow < 2) return layout;
+    return {
+      ...layout,
+      chartSize: layout.chartSize + grow,
+      radius: layout.radius + Math.floor(grow / 2),
+    };
+  }
+  if (bodyHeight < layout.chartSize) {
+    const scale = bodyHeight / layout.chartSize;
+    return {
+      ...layout,
+      chartSize: Math.floor(bodyHeight),
+      radius: Math.floor(layout.radius * scale),
+    };
+  }
+  if (bodyHeight < layout.chartSize + 1) return layout;
+  // Область кольца во всю высоту графика: центр кольца посередине по высоте,
+  // даже если по ширине кольцу расти некуда.
+  const grow = Math.max(0, Math.min(bodyHeight - layout.chartSize, extraWidth));
   return {
     ...layout,
     chartSize: Math.floor(bodyHeight),
-    radius: Math.floor(layout.radius * scale),
+    radius: layout.radius + Math.floor(grow / 2),
   };
 }
 

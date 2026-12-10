@@ -30,10 +30,13 @@ export function DotColumns({
   series,
   color,
   glow,
+  extraHeight = 0,
 }: {
   series: readonly KpiPoint[];
   color: string;
   glow: number;
+  /** Добавка высоты растянутой карточки, px. */
+  extraHeight?: number;
 }) {
   const id = useId().replace(/:/g, '');
   const last = series.length - 1;
@@ -42,7 +45,7 @@ export function DotColumns({
       <BarChart
         accessibilityLayer={false}
         width={66}
-        height={44}
+        height={44 + extraHeight}
         data={series}
         margin={{ top: 2, right: 2, bottom: 0, left: 2 }}
         barCategoryGap="12%"
@@ -110,11 +113,14 @@ export function MiniSpark({
   color,
   ring,
   shape,
+  extraHeight = 0,
 }: {
   series: readonly KpiPoint[];
   color: string;
   ring: string;
   shape: 'dots' | 'line';
+  /** Добавка высоты растянутой карточки, px. */
+  extraHeight?: number;
 }) {
   const id = useId().replace(/:/g, '');
   const last = series.length - 1;
@@ -124,7 +130,7 @@ export function MiniSpark({
       <AreaChart
         accessibilityLayer={false}
         width={72 + pad * 2}
-        height={44 + pad * 2}
+        height={44 + extraHeight + pad * 2}
         data={series}
         margin={{ top: 4 + pad, right: 4 + pad, bottom: 4 + pad, left: pad }}
       >
@@ -280,12 +286,15 @@ export function TrendArea({
   ring,
   glow,
   width,
+  extraHeight = 0,
 }: {
   series: readonly KpiPoint[];
   color: string;
   ring: string;
   glow: number;
   width: number;
+  /** Добавка высоты растянутой карточки, px. */
+  extraHeight?: number;
 }) {
   const id = useId().replace(/:/g, '');
   const last = series.length - 1;
@@ -297,7 +306,7 @@ export function TrendArea({
       <AreaChart
         accessibilityLayer={false}
         width={width + pad * 2}
-        height={64 + pad * 2}
+        height={64 + extraHeight + pad * 2}
         data={series.map((point, index) => ({ ...point, index }))}
         margin={{ top: 12 + pad, right: 10 + pad, bottom: 2 + pad, left: pad }}
       >

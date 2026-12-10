@@ -22,6 +22,7 @@ export const colorMix = (color: string, percent: number) =>
   `color-mix(in oklch, ${color} ${Math.round(percent)}%, transparent)`;
 
 export const kpiCardWidth = 250;
+export const kpiCardHeight = (compact: boolean) => (compact ? 120 : 250);
 
 /** Круглая кнопка в шапке XS. Её высота задаёт первую строку шапки. */
 const compactOpenSize = 28;
@@ -42,7 +43,8 @@ export const Card = styled(ChartCardFrame).attrs<{ $color: string }>(
   display: flex;
   flex-direction: column;
   width: ${kpiCardWidth}px;
-  height: ${({ $compact }) => ($compact ? 120 : 250)}px;
+  --chart-card-height: ${({ $compact }) => kpiCardHeight($compact)}px;
+  height: ${({ $compact }) => kpiCardHeight($compact)}px;
   padding: ${({ $compact }) => ($compact ? s.x6 : s.x8)} ${s.x8};
   color: ${textPrimary};
   font-variant-numeric: tabular-nums;

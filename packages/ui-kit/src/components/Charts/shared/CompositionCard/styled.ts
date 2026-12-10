@@ -17,6 +17,7 @@ import {
 import styled, { css } from 'styled-components';
 
 export const compositionWidths = { s: 250, m: 510 };
+export const compositionHeight = 250;
 export const chartBodyHeight = 186;
 
 export const Card = styled(ChartCardFrame).attrs<{ $ring: boolean }>(
@@ -34,7 +35,8 @@ export const Card = styled(ChartCardFrame).attrs<{ $ring: boolean }>(
   --composition-accent: ${({ $accent = 'blue' }) => chartCardAccents[$accent]};
   position: relative;
   width: ${({ $width }) => $width}px;
-  height: 250px;
+  --chart-card-height: ${compositionHeight}px;
+  height: ${compositionHeight}px;
   padding: ${s.x8};
   color: ${textPrimary};
   ${textS}

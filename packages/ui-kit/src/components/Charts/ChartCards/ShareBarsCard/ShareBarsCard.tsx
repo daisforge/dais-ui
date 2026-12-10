@@ -50,8 +50,9 @@ import {
   Dot,
   Dots,
   legendColumns,
+  legendRowGap,
   Name,
-  rowHeight,
+  rowPitch,
   WideTotals,
 } from './styled';
 import type { ShareBarsCardInputProps, ShareBarsCardProps } from './types';
@@ -121,11 +122,12 @@ function ReadyShareBarsCard({
   const wide = size === 'm';
   const plotWidth = widePlotWidth(useCompositionBodyWidth());
   const bodyHeight = useCompositionBodyHeight();
+  const pitch = rowPitch(parts.length, bodyHeight);
   // Строки полос стоят по центру по высоте. Подпись «Всего» (строка 18 px)
   // встаёт на одну линию с первой строкой: итог начинается вровень с графиком.
   const totalsOffset = Math.max(
     0,
-    (bodyHeight - parts.length * rowHeight) / 2 + (rowHeight - 18) / 2,
+    (bodyHeight - parts.length * pitch) / 2 + (pitch - 18) / 2,
   );
   const { unit, previousTotal, comparisonLabel } = data;
   const diff = previousTotal === undefined ? NaN : total - previousTotal;
@@ -166,6 +168,7 @@ function ReadyShareBarsCard({
               digits={digits}
               valueDigits={valueDigits}
               unit={unit}
+              pitch={pitch}
             />
           </ChartColumn>
           <WideTotals $offset={totalsOffset}>
@@ -190,6 +193,7 @@ function ReadyShareBarsCard({
           <Dots
             $arrow={Boolean(action)}
             $columns={legendColumns(parts.length, bodyHeight)}
+            $rowGap={legendRowGap(parts.length, bodyHeight)}
           >
             {parts.map((part) => {
               const chosen = active?.key === part.key;

@@ -1,4 +1,5 @@
 import {
+  chartBodyHeight,
   ellipsis,
   partButton,
 } from '@ui-kit/components/Charts/shared/CompositionCard/styled';
@@ -54,10 +55,31 @@ export const legendColumns = (count: number, bodyHeight: number) =>
     ? 1
     : 2;
 
+/**
+ * Зазор между строками легенды S, px. Добавку высоты растянутой карточки
+ * получают зазоры, строки и полоса остаются прежними. Зазор растёт, только
+ * пока легенда помещается по высоте.
+ */
+export function legendRowGap(count: number, bodyHeight: number) {
+  const columns = legendColumns(count, bodyHeight);
+  const rows = Math.ceil(count / columns);
+  if (rows < 2) return legendGap;
+  const height = rows * (legendRow + legendGap) - legendGap;
+  // Под легендой в две колонки оставлено поле под стрелку, s.x16.
+  const arrowRoom = columns === 2 ? 32 : 0;
+  const spare = bodyHeight - aboveLegendHeight - arrowRoom - height;
+  const extra = Math.min(bodyHeight - chartBodyHeight, spare);
+  return legendGap + Math.max(0, Math.floor(extra / rows));
+}
+
 // Легенда S по сетке: название слева, доля справа столбцом. Одна колонка,
 // если все части помещаются по высоте, иначе две. Место под стрелку
 // оставлено, только когда стрелка есть: справа у одной колонки, снизу у двух.
-export const Dots = styled.div<{ $arrow?: boolean; $columns?: 1 | 2 }>`
+export const Dots = styled.div<{
+  $arrow?: boolean;
+  $columns?: 1 | 2;
+  $rowGap?: number;
+}>`
   display: grid;
   grid-template-columns: repeat(
     ${({ $columns = 2 }) => $columns},
@@ -65,7 +87,7 @@ export const Dots = styled.div<{ $arrow?: boolean; $columns?: 1 | 2 }>`
   );
   align-content: start;
   min-height: 0;
-  gap: ${legendGap}px ${s.x6};
+  gap: ${({ $rowGap = legendGap }) => $rowGap}px ${s.x6};
   margin-top: ${s.x1};
   margin-right: ${({ $arrow = true, $columns = 2 }) =>
     $arrow && $columns === 1 ? s.x20 : 0};
@@ -102,6 +124,14 @@ export const columnNameWidth = 104;
 export const amountWidth = 34;
 export const rowHeight = 28;
 
+/**
+ * Шаг строк полос M, px. Добавку высоты растянутой карточки делят между
+ * строками поровну: полосы и текст прежние, растут промежутки.
+ */
+export const rowPitch = (count: number, bodyHeight: number) =>
+  rowHeight +
+  Math.floor(Math.max(0, bodyHeight - chartBodyHeight) / Math.max(1, count));
+
 /** Блок итога M начинается вровень с первой строкой полос. */
 export const WideTotals = styled(Totals)<{ $offset: number }>`
   padding-top: ${({ $offset }) => $offset}px;
@@ -126,6 +156,7 @@ export const RowButtons = styled.div`
 export const RowButton = styled.button<{
   $active: boolean;
   $shareWidth: number;
+  $height: number;
 }>`
   ${partButton}
   ${textXS}
@@ -134,7 +165,7 @@ export const RowButton = styled.button<{
   position: relative;
   display: grid;
   width: 100%;
-  height: ${rowHeight}px;
+  height: ${({ $height }) => $height}px;
   grid-template-columns:
     ${columnNameWidth}px minmax(0, 1fr)
     ${({ $shareWidth }) => $shareWidth + 8}px ${amountWidth}px;

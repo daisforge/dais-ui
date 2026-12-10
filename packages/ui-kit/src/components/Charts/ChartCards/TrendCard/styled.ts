@@ -33,6 +33,7 @@ export const Card = styled(ChartCardFrame).attrs({
   flex: none;
   width: ${({ $size }) => ($size === 's' ? 250 : 510)}px;
   max-width: 100%;
+  --chart-card-height: ${({ $size }) => ($size === 'l' ? 510 : 250)}px;
   height: ${({ $size }) => ($size === 'l' ? 510 : 250)}px;
   padding: ${s.x8};
   color: ${textPrimary};

@@ -112,3 +112,103 @@ describe('растягивание карточек', () => {
     expect(svgWidths(container)[0]).toBe(fixed + cellWidth - 250);
   });
 });
+
+describe('растягивание по высоте ячейки', () => {
+  // Ячейка сетки дашборда: ряд 280 px, у пары XS по 135 px.
+  let cellHeight = 280;
+  let offsetHeight: PropertyDescriptor | undefined;
+  beforeEach(() => {
+    cellHeight = 280;
+    offsetHeight = Object.getOwnPropertyDescriptor(
+      HTMLElement.prototype,
+      'offsetHeight',
+    );
+    Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+      configurable: true,
+      get: () => cellHeight,
+    });
+  });
+  afterEach(() => {
+    if (offsetHeight)
+      Object.defineProperty(
+        HTMLElement.prototype,
+        'offsetHeight',
+        offsetHeight,
+      );
+  });
+
+  const svgHeights = (container: HTMLElement) =>
+    Array.from(container.querySelectorAll('svg.recharts-surface'), (svg) =>
+      Number(svg.getAttribute('height')),
+    );
+  const five = {
+    title: 'Доли',
+    items: ['a', 'b', 'c', 'd', 'e'].map((id, index) => ({
+      id,
+      name: `Часть ${id}`,
+      value: 10 + index,
+    })),
+  };
+
+  it('TreemapCard отдаёт мозаике всю добавку высоты', () => {
+    const { container, rerender } = render(<TreemapCard data={composition} />);
+    expect(svgHeights(container)).toEqual([186]);
+
+    rerender(<TreemapCard data={composition} stretch />);
+    expect(svgHeights(container)).toEqual([186 + 30]);
+  });
+
+  it('DonutCard M отдаёт кольцу добавку высоты', () => {
+    const { container, rerender } = render(
+      <DonutCard data={composition} size="m" />,
+    );
+    expect(svgHeights(container)).toEqual([186]);
+
+    rerender(<DonutCard data={composition} size="m" stretch />);
+    expect(svgHeights(container)).toEqual([186 + 30]);
+  });
+
+  it('ShareBarsCard M раздвигает строки полос, полосы прежней толщины', () => {
+    const { container, rerender } = render(
+      <ShareBarsCard data={five} size="m" />,
+    );
+    expect(svgHeights(container)).toEqual([5 * 28]);
+
+    rerender(<ShareBarsCard data={five} size="m" stretch />);
+    expect(svgHeights(container)).toEqual([5 * (28 + 6)]);
+  });
+
+  it('KpiCard S отдаёт добавку высоты мини-графику', () => {
+    const series = [1, 2, 3].map((value) => ({ label: `${value}`, value }));
+    const props = { title: 'Выручка', value: 3, series };
+    const { container, rerender } = render(<KpiCard {...props} />);
+    const [fixed = 0] = svgHeights(container);
+
+    rerender(<KpiCard {...props} stretch />);
+    expect(svgHeights(container)).toEqual([fixed + 30]);
+  });
+
+  it('KpiCard XS отдаёт добавку высоты мини-графику', () => {
+    cellHeight = 135;
+    const series = [1, 2, 3].map((value) => ({ label: `${value}`, value }));
+    const props = { title: 'Выручка', value: 3, series, size: 'xs' as const };
+    const { container, rerender } = render(<KpiCard {...props} />);
+    const [fixed = 0] = svgHeights(container);
+
+    rerender(<KpiCard {...props} stretch />);
+    expect(svgHeights(container)).toEqual([fixed + 15]);
+  });
+
+  it.each<[string, ComponentType<{ stretch?: boolean }>]>([
+    ['KpiCard', (p) => <KpiCard title="Выручка" value={10} {...p} />],
+    ['DonutCard', (p) => <DonutCard data={composition} size="m" {...p} />],
+    ['ShareBarsCard', (p) => <ShareBarsCard data={composition} {...p} />],
+    ['TreemapCard', (p) => <TreemapCard data={composition} {...p} />],
+  ])('%s без stretch не замеряет высоту и сохраняет график', (_, Card) => {
+    const { container } = render(<Card />);
+    const fixed = svgHeights(container);
+    cellHeight = 400;
+    const { container: other } = render(<Card />);
+    expect(svgHeights(other)).toEqual(fixed);
+  });
+});

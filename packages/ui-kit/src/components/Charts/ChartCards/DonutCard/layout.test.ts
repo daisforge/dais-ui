@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  fitDonutLayout,
   layoutRingLabels,
   resolveDonutLayout,
   ringLabelGap,
@@ -88,5 +89,54 @@ describe('раскладка кольца', () => {
     const list = resolveDonutLayout({ size: 'm', layout: 'list' });
     expect(caps.radius).toBe(list.radius);
     expect(caps.thickness).toBe(list.thickness);
+  });
+
+  describe('кольцо растянутой карточки', () => {
+    const caps = resolveDonutLayout({ size: 's' });
+    const wide = resolveDonutLayout({ size: 'm' });
+    const list = resolveDonutLayout({ size: 's', layout: 'list' });
+
+    it('без добавки высоты оставляет кольцо прежним', () => {
+      expect(fitDonutLayout(caps, 186, 218)).toEqual(caps);
+      expect(fitDonutLayout(wide, 186, 478)).toEqual(wide);
+      expect(fitDonutLayout(list, 186, 218)).toEqual(list);
+    });
+
+    it('в S растёт по меньшей стороне добавки, поля под подписи прежние', () => {
+      // Ряд 280: график выше на 30, ячейка шире на 50
+      expect(fitDonutLayout(caps, 216, 268)).toEqual({
+        ...caps,
+        chartSize: 216,
+        radius: 69 + 15,
+      });
+      // Ячейка 250: по ширине расти некуда, кольцо прежнее, но центр
+      // посередине новой высоты
+      expect(fitDonutLayout(caps, 216, 219)).toEqual({
+        ...caps,
+        chartSize: 216,
+        radius: 69,
+      });
+    });
+
+    it('в M растёт по высоте, толщина дуг прежняя', () => {
+      expect(fitDonutLayout(wide, 216, 578)).toEqual({
+        ...wide,
+        chartSize: 216,
+        radius: 89 + 15,
+      });
+    });
+
+    it('в S со списком кольцо рядом с итогом растёт, пока итогу хватает ширины', () => {
+      expect(fitDonutLayout(list, 216, 268)).toEqual({
+        ...list,
+        chartSize: 80 + 30,
+        radius: 36 + 15,
+      });
+      expect(fitDonutLayout(list, 216, 228)).toEqual({
+        ...list,
+        chartSize: 80 + 10,
+        radius: 36 + 5,
+      });
+    });
   });
 });

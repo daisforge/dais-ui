@@ -36,6 +36,7 @@ export const Card = styled(ChartCardFrame).attrs({
     flex: none;
     width: 250px;
     max-width: 100%;
+    --chart-card-height: 250px;
     height: 250px;
     padding: 16px;
     color: ${textPrimary};
@@ -54,6 +55,7 @@ export const Card = styled(ChartCardFrame).attrs({
   }
 
   &[data-slot='l'] {
+    --chart-card-height: 510px;
     height: 510px;
   }
 
