@@ -27,7 +27,12 @@ import { IconArrowRight } from '@ui-kit/icons';
 import { dataBlue, dataGray, dataGreen, dataRed } from '@ui-kit/tokens';
 import { forwardRef, useEffect, useMemo, useState } from 'react';
 
-import { getActual, getCurrentIndex, getSelectedIndex } from './model';
+import {
+  getActual,
+  getCurrentIndex,
+  getPeriodTitle,
+  getSelectedIndex,
+} from './model';
 import * as Styled from './styled';
 import {
   initialPeriodPlanCardAppearance,
@@ -101,8 +106,9 @@ function Details({
       tone,
     });
   }
+  // Исполнение окрашено, как «108% плана» в S и M.
   if (completion != null)
-    rows.push({ name: 'Исполнение', value: `${completion}%` });
+    rows.push({ name: 'Исполнение', value: `${completion}%`, tone });
 
   return (
     <Styled.DetailTable aria-label="Исполнение плана">
@@ -270,7 +276,7 @@ function ReadyPeriodPlanCard({
       return {
         id: period.id,
         label: period.label,
-        fullLabel: period.fullLabel ?? period.label,
+        fullLabel: getPeriodTitle(period),
         isFuture,
         values: { actual: isFuture ? targetPerPeriod : actual },
       };
@@ -283,9 +289,7 @@ function ReadyPeriodPlanCard({
     onSelectedPeriodChange?.(id);
   };
 
-  const label = withNonBreakingSpaces(
-    selected?.fullLabel ?? selected?.label ?? '',
-  );
+  const label = withNonBreakingSpaces(getPeriodTitle(selected));
   const unit = withNonBreakingSpaces(data.unit);
   const formatValue = (point: number) => formatNumber(point, valueDigits);
   const actual = getActual(selected);

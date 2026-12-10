@@ -191,8 +191,9 @@ describe('BarChart', () => {
     );
     const line = container.querySelector('g.recharts-reference-line line');
     expect(line).not.toBeNull();
+    // Без подписи плана сверху поле 6 px, снизу 10 px под свечение и 20 px под подписи.
     expect(Number(line?.getAttribute('y1'))).toBeCloseTo(
-      18 + (240 - 18 - 40) * 0.11,
+      6 + (240 - 6 - 30) * 0.11,
     );
     const ends = [
       Number(line?.getAttribute('x1')),
@@ -200,6 +201,51 @@ describe('BarChart', () => {
     ];
     expect(Math.min(...ends)).toBe(4);
     expect(Math.max(...ends)).toBe(622);
+  });
+
+  it('ставит подписи периодов в 12 px от низа столбцов и не срезает свечение', () => {
+    const { container, rerender } = render(
+      <BarChart
+        data={[{ id: 'value', label: 'ноя', values: { 'values.actual': 97 } }]}
+        series={series}
+        reference={{ value: 89, label: 'План' }}
+        selectedId="value"
+        selectedGlow={0.35}
+        showYAxis={false}
+        showTooltip={false}
+      />,
+    );
+    const plotBottom = 240 - 10 - 20;
+    // Опорная линия на 14 px ниже столбцов, верх текста с dy="0.71em" — на 12 px.
+    expect(Number(screen.getByText('ноя').getAttribute('y'))).toBe(
+      plotBottom + 14,
+    );
+    // Recharts обрезает ряд по области графика только при allowDataOverflow,
+    // а обрезка срезала свечение выбранного столбца по низу.
+    expect(
+      container
+        .querySelector('.recharts-bar-rectangles')
+        ?.getAttribute('clip-path'),
+    ).toBeNull();
+    expect(
+      Number(
+        container
+          .querySelector('g.recharts-reference-line line')
+          ?.getAttribute('y1'),
+      ),
+    ).toBeCloseTo(18 + (plotBottom - 18) * 0.11);
+
+    rerender(
+      <BarChart
+        data={[{ id: 'value', label: 'ноя', values: { 'values.actual': 97 } }]}
+        series={series}
+        showYAxis={false}
+        showTooltip={false}
+      />,
+    );
+    expect(Number(screen.getByText('ноя').getAttribute('y'))).toBe(
+      240 - 38 + 15,
+    );
   });
 
   it.each([

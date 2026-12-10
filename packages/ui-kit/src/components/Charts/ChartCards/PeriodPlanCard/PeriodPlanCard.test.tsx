@@ -36,16 +36,17 @@ const getAccent = () =>
     .getPropertyValue('--period-plan-accent')
     .replace(/\s/g, '');
 
-const getCompletionColors = () => {
-  const completion = screen.getByText(/^100%\sплана$/u);
-  return Array.from(document.styleSheets).flatMap((sheet) =>
+const getTextColors = (element: Element) =>
+  Array.from(document.styleSheets).flatMap((sheet) =>
     Array.from(sheet.cssRules).flatMap((rule) =>
-      rule instanceof CSSStyleRule && completion.matches(rule.selectorText)
+      rule instanceof CSSStyleRule && element.matches(rule.selectorText)
         ? [rule.style.getPropertyValue('color').replace(/\s/gu, '')]
         : [],
     ),
   );
-};
+
+const getCompletionColors = () =>
+  getTextColors(screen.getByText(/^100%\sплана$/u));
 
 class ResizeObserverMock {
   observe = vi.fn();
@@ -318,6 +319,48 @@ describe('PeriodPlanCard', () => {
     ).toBeDefined();
     expect(table.getByRole('cell', { name: '120%' })).toBeDefined();
   });
+
+  it('в таблице L красит исполнение так же, как долю плана в S и M', () => {
+    const { rerender } = render(
+      <PeriodPlanCard data={data} size="l" better="up" />,
+    );
+    const completion = () =>
+      within(screen.getByRole('cell', { name: '120%' })).getByText('120%');
+    expect(getTextColors(completion())).toContain(
+      textPositive.replace(/\s/gu, ''),
+    );
+
+    rerender(<PeriodPlanCard data={data} size="l" better="down" />);
+    expect(getTextColors(completion())).toContain(
+      textNegative.replace(/\s/gu, ''),
+    );
+  });
+
+  it.each(['s', 'm', 'l'] as const)(
+    'в размере %s начинает подпись периода с заглавной',
+    (size) => {
+      render(
+        <PeriodPlanCard
+          size={size}
+          data={{
+            ...data,
+            periods: data.periods.map((period) => ({
+              ...period,
+              fullLabel: `${period.fullLabel?.toLowerCase()} 2026`,
+            })),
+          }}
+        />,
+      );
+
+      expect(screen.getAllByText(/^Февраль\s2026$/u).length).toBeGreaterThan(0);
+      expect(screen.queryByText(/^февраль/u)).toBeNull();
+      expect(periodButton(/^Январь 2026 · Факт/u)).toBeDefined();
+      if (size === 'l')
+        expect(
+          screen.getByRole('columnheader', { name: /^Февраль\s2026$/u }),
+        ).toBeDefined();
+    },
+  );
 
   it('в компактной карточке при нулевом плане показывает абсолютное отклонение вместо доли', () => {
     render(

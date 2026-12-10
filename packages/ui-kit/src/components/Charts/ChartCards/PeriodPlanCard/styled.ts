@@ -7,6 +7,7 @@ import {
   bodyM,
   bodyMBold,
   dataBlue,
+  surfaceTransparentPrimary,
   surfaceTransparentSecondary,
   textNegative,
   textPositive,
@@ -224,9 +225,11 @@ export const CardFooter = styled.footer`
 
 export const DetailTable = styled.table`
   flex: none;
-  width: 100%;
+  /* Текст ячеек стоит по полям карточки, вровень с заголовком и бейджем,
+     а фон строк заходит в поле карточки на отступ ячейки. */
+  width: calc(100% + 2 * ${s.x3});
   border-collapse: collapse;
-  margin-top: ${s.x2};
+  margin: ${s.x2} calc(-1 * ${s.x3}) 0;
 
   th,
   td {
@@ -242,6 +245,12 @@ export const DetailTable = styled.table`
   tbody th,
   tbody td {
     height: 32px;
+  }
+
+  /* Зебра как у таблиц ДС: строки через одну с фоном, чтобы название
+     и значение на разных краях читались одной строкой. */
+  tbody tr:nth-child(odd) {
+    background-color: ${surfaceTransparentPrimary};
   }
 
   tbody tr:hover {

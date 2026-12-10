@@ -99,13 +99,14 @@ function describeValue(
 
 function CategoryAxisLabels({
   data,
-  bottomInset,
+  offset,
   currentId,
   selectedId,
   hoveredId,
 }: {
   data: readonly BarChartDatum[];
-  bottomInset: number;
+  /** Расстояние от низа столбцов до опорной линии подписи. */
+  offset: number;
   currentId?: string;
   selectedId?: string;
   hoveredId?: string;
@@ -130,7 +131,7 @@ function CategoryAxisLabels({
           <text
             key={data[at]?.id}
             x={x}
-            y={plot.y + plot.height + bottomInset + 15}
+            y={plot.y + plot.height + offset}
             dy="0.71em"
             textAnchor="middle"
             fontSize={axisFontSize}
@@ -312,13 +313,21 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
       );
     const labelInset = hasLabelsBelowBars ? 14 : 0;
     const defaultTop = showValueLabels ? 22 : 6;
+    // Поле сверху нужно только под подпись плана. Без подписи эту высоту
+    // получают столбцы: в низкой карточке на счету каждый пиксель.
     const margin = {
-      top: hasReference ? 18 : defaultTop,
+      top: planLabel ? 18 : defaultTop,
       bottom: labelInset + (hasReference ? 10 : 0),
       left: 4,
       right: hasReference ? 18 : 6,
     };
-    const xAxisHeight = hasReference ? 30 : defaultXAxisHeight;
+    // С планом под столбцами 10 px на свечение выбранного столбца и область
+    // щелчка. Подписи начинаются в 12 px от низа столбцов: дальше они
+    // отрываются от графика. Кнопки периодов выше подписей на 4 px, чтобы
+    // рамка фокуса не касалась текста.
+    const xAxisHeight = hasReference ? 20 : defaultXAxisHeight;
+    const axisLabelOffset = labelInset + (hasReference ? 14 : 15);
+    const categoryHeight = xAxisHeight + (hasReference ? 4 : 0);
     const groupWidth =
       typeof barWidth === 'string'
         ? Math.min(100, Math.max(0, Number.parseFloat(barWidth)))
@@ -469,6 +478,9 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
                 axisLine={false}
                 tickLine={false}
               />
+              {/* Без allowDataOverflow Recharts не обрезает столбцы по области
+                  графика, и свечение выбранного столбца не срезается по низу.
+                  Шкала с планом и так включает все значения. */}
               <YAxis
                 width={yAxisWidth}
                 hide={!showYAxis}
@@ -478,7 +490,6 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
                 tickFormatter={formatValue}
                 domain={scale?.domain}
                 ticks={scale?.ticks}
-                allowDataOverflow={!!scale}
               />
               {selectable && (
                 <CategoryHitAreas
@@ -489,7 +500,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
               )}
               <CategoryAxisLabels
                 data={data}
-                bottomInset={labelInset + (hasReference ? 7 : 0)}
+                offset={axisLabelOffset}
                 currentId={currentId}
                 selectedId={selected?.id ?? keyboardReadId}
                 hoveredId={showTooltip ? hoveredBar?.id : undefined}
@@ -632,7 +643,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
         <StyledCategories
           $left={margin.left + (showYAxis ? yAxisWidth : 0)}
           $right={margin.right}
-          $height={xAxisHeight}
+          $height={categoryHeight}
         >
           {data.map((datum, index) => {
             const isSelected = selected?.id === datum.id;
