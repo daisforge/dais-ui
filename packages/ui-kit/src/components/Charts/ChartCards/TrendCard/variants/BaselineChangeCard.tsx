@@ -119,7 +119,9 @@ export function BaselineChangeCard({
             onHover={onHover}
             onSelect={onSelect}
             isolatedDots
-            valuePad={[0.35, 0.08]}
+            // Под январём место только для подписи «Уровень января»: в L доля
+            // от высокого графика опускала ось месяцев на 90 px ниже линии
+            valuePad={[size === 'l' ? 0.1 : 0.35, 0.08]}
             baseline={
               january === null
                 ? undefined

@@ -19,10 +19,6 @@ export const SeriesDot = styled.span<{ $color: string }>`
 `;
 
 export const PairCard = styled(Card)`
-  &[data-variant='pair'][data-slot='l'] {
-    padding: ${s.x10};
-  }
-
   .trend-pair-body {
     position: relative;
     display: grid;
@@ -68,7 +64,6 @@ export const PairCard = styled(Card)`
   }
 
   .trend-pair-period,
-  .trend-pair-baseline,
   .trend-pair-series-name > span:last-child,
   .trend-pair-value > span,
   .trend-pair-value > small,
@@ -114,8 +109,9 @@ export const PairCard = styled(Card)`
     align-self: end;
   }
 
+  /* Колонка шире на 6 px: строка изменения у кнопки помещается вместе с зазором */
   &[data-slot='m'] .trend-pair-body {
-    grid-template-columns: minmax(0, 1fr) 150px;
+    grid-template-columns: minmax(0, 1fr) 156px;
     grid-template-rows: minmax(0, 1fr);
     grid-template-areas: 'chart readout';
     column-gap: 16px;
@@ -130,8 +126,9 @@ export const PairCard = styled(Card)`
     gap: 10px;
   }
 
+  /* Зазор до круглой кнопки как в остальных карточках */
   &[data-slot='m'] .trend-pair-series:last-child .trend-pair-detail {
-    padding-right: 36px;
+    padding-right: calc(32px + ${s.x4});
   }
 
   &[data-slot='m'] .trend-pair-value {
@@ -151,13 +148,19 @@ export const PairCard = styled(Card)`
     line-height: 24px;
   }
 
+  /* График занимает всё место над сводкой, как у остальных вариантов L.
+     Текст сводки на том же расстоянии от оси, разделитель между ними. */
   &[data-slot='l'] .trend-pair-body {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, auto) auto;
+    grid-template-rows: minmax(0, 1fr) auto;
     grid-template-areas: 'chart' 'readout';
-    align-content: space-between;
-    row-gap: 12px;
+    row-gap: ${s.x2};
     margin-top: 12px;
+  }
+
+  &[data-slot='l'] .trend-pair-plot > * {
+    height: 100%;
+    max-height: none;
   }
 
   &[data-slot='l'] .trend-pair-readout {
@@ -173,13 +176,6 @@ export const PairCard = styled(Card)`
     justify-content: space-between;
     gap: 12px;
     margin-bottom: 8px;
-  }
-
-  &[data-slot='l'] .trend-pair-period {
-    color: ${textPrimary};
-    font-size: 14px;
-    line-height: 20px;
-    font-weight: 600;
   }
 
   &[data-slot='l'] .trend-pair-series-list {

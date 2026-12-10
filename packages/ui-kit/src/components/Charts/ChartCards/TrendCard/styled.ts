@@ -116,18 +116,29 @@ export const CompactSummary = styled.div`
   min-width: 0;
 `;
 
+// В L график занимает всё место над сводкой: сводка стоит на одном расстоянии
+// от оси во всех вариантах, сколько бы строк в ней ни было.
 export const LargePlot = styled.div`
-  flex: 0 1 auto;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
   min-height: 0;
   margin-top: ${s.x4};
+
+  && > * {
+    flex: 1 1 0;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+  }
 `;
 
 export const LargeFooter = styled.div`
   display: flex;
+  flex: none;
   justify-content: space-between;
   align-items: flex-end;
   gap: ${s.x8};
-  margin-top: auto;
   padding-top: ${s.x8};
 `;
 

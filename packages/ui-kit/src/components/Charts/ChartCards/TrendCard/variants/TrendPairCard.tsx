@@ -5,7 +5,7 @@ import { finite } from '@ui-kit/components/Charts/utils/finiteValue';
 import { dataBlue } from '@ui-kit/tokens';
 import { useEffect, useMemo, useState } from 'react';
 
-import { getPairReadout } from '../model/pairReadout';
+import { getPairDigits, getPairReadout } from '../model/pairReadout';
 import { SeriesDot } from '../pairStyled';
 import { Corner, EmptyPlot } from '../styled';
 import type { TrendCardProps } from '../types';
@@ -92,6 +92,12 @@ export function TrendPairCard({
   const selectedIndex = hoverIndex ?? pinIndex ?? rows.length - 1;
   const selected = rows[selectedIndex];
   const baseline = rows[0];
+  const digits = getPairDigits(
+    seriesKeys.map(({ key }) => [
+      selected?.[key] ?? null,
+      baseline?.[key] ?? null,
+    ]),
+  );
 
   return (
     <div className="trend-pair-body">
@@ -138,13 +144,6 @@ export function TrendPairCard({
               className="trend-pair-period"
               text={periodHeading(selected.dateLabel)}
             />
-            {size === 'l' && baseline?.dateLabel && (
-              <TruncatedText
-                as="div"
-                className="trend-pair-baseline"
-                text={`Изменение с ${baseline.dateLabel}`}
-              />
-            )}
           </div>
         )}
         <div className="trend-pair-series-list">
@@ -162,9 +161,9 @@ export function TrendPairCard({
               baseline?.[key] ?? null,
               baseline?.dateLabel ?? '',
               data.unit,
-              size,
               valueDigits,
               better,
+              digits,
             );
             return (
               <div className="trend-pair-series" key={key}>
