@@ -367,7 +367,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     const canvas = within(canvasElement);
     const month = canvas.getByRole('slider', { name: 'Месяц графика' });
     await expect(month.getAttribute('aria-valuetext')).toMatch(
-      /^Ноябрь, \+10\sмлн ₽, выше планового темпа, накоплено 652 из\s700$/u,
+      /^Ноябрь, \+10\sмлн\s₽, выше планового темпа, накоплено 652 из\s700$/u,
     );
     if (args.showPeriodSelect) {
       await expect(
