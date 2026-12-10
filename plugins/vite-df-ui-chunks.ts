@@ -168,6 +168,10 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
     modulePaths: ['packages/ui-kit/src/components/TourWidget/'],
   },
   {
+    chunkName: 'UsefulKnowledgeButton',
+    modulePaths: ['packages/ui-kit/src/components/UsefulKnowledgeButton/'],
+  },
+  {
     chunkName: 'ApprovalCenter',
     modulePaths: ['packages/ui-kit/src/components/ApprovalCenter/'],
   },
