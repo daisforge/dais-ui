@@ -19,6 +19,7 @@ import { TrendLineChart } from '../ui/TrendLineChart';
 import {
   formatNumber,
   formatSigned,
+  periodHeading,
   periodTitle,
   shortMonthLabel,
   withUnitText,
@@ -64,6 +65,8 @@ export function BaselineChangeCard({
   const value = selected?.value ?? null;
   const hasValues = rows.some((row) => row.value !== null);
   const month = hasValues && selected ? periodTitle(selected.month) : undefined;
+  const heading =
+    hasValues && selected ? periodHeading(selected.month, year) : undefined;
   const num = value === null ? '—' : formatNumber(value, valueDigits);
   const numUnit = value === null ? undefined : unit;
   const { delta, percent } = compareToJanuary(value, january);
@@ -139,22 +142,18 @@ export function BaselineChangeCard({
       unit={numUnit}
       cap={
         <>
-          {month && `${month} · `}
-          {delta === null ? status : comparison(delta, false)}
+          {heading && `${heading} · `}
+          {delta === null ? status : comparison(delta, true)}
         </>
       }
       side={
         <>
-          {month && (
-            <Caption>
-              {month} {year}
-            </Caption>
-          )}
+          {heading && <Caption>{heading}</Caption>}
           <Big value={num} unit={numUnit} size={40} />
           <Caption>{delta === null ? status : comparison(delta, true)}</Caption>
           {delta !== null && january !== null && (
             <Detail>
-              в{NB}январе{' '}
+              В{NB}январе{' '}
               {withUnitText(
                 formatNumber(january, valueDigits),
                 isPercent ? unit : '',

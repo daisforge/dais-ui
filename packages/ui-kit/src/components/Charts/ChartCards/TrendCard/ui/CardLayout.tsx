@@ -6,6 +6,7 @@ import {
   ChartCardTitle,
   ChartPeriodBadge,
 } from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
+import { useChartTextTooltip } from '@ui-kit/components/Charts/shared/ChartText/useChartTextTooltip';
 import { s } from '@ui-kit/constants';
 import { type ReactNode, useState } from 'react';
 
@@ -77,10 +78,13 @@ export function Big({
   unit?: string;
   size: number;
 }) {
+  // Процент слитно и тем же кеглем, как в остальных карточках: «96,2%», а не «96,2 %»
+  const percent = unit?.trim() === '%';
   return (
     <Value $size={size}>
       {value}
-      {unit && <span>{unit}</span>}
+      {percent && '%'}
+      {unit && !percent && <span>{unit}</span>}
     </Value>
   );
 }
@@ -150,12 +154,27 @@ export function Layout({
       compactSummary={
         <>
           <Big value={num} unit={unit} size={32} />
-          <CompactDetail>{cap}</CompactDetail>
+          <CompactCaption cap={cap} />
         </>
       }
       side={side}
       corner={<Corner action={action} />}
     />
+  );
+}
+
+/** Строка под числом в S. Если не поместилась и в две строки, раскрывается подсказкой ДС. */
+function CompactCaption({ cap }: { cap: ReactNode }) {
+  const popup = useChartTextTooltip<HTMLDivElement>(cap, { lines: 2 });
+  return (
+    <CompactDetail
+      ref={popup.ref}
+      onMouseEnter={popup.onMouseEnter}
+      onMouseLeave={popup.onMouseLeave}
+    >
+      {cap}
+      {popup.tooltip}
+    </CompactDetail>
   );
 }
 

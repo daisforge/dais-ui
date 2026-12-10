@@ -467,7 +467,7 @@ describe('TrendCard', () => {
 
     expect(screen.getByText('92')).toBeDefined();
     fireEvent.keyDown(plot, { key: 'ArrowRight' });
-    expect(screen.getByText('Сентябрь, прогноз')).toBeDefined();
+    expect(screen.getByText('Сентябрь 2027, прогноз')).toBeDefined();
     expect(screen.getByText('≈ 97')).toBeDefined();
     fireEvent.keyDown(plot, { key: 'ArrowRight' });
     expect(screen.getByText('Нет прогноза')).toBeDefined();
@@ -630,7 +630,7 @@ describe('TrendCard', () => {
       />,
     );
 
-    expect(screen.getByText('50,000')).toBeDefined();
+    expect(screen.getByText('50,000%')).toBeDefined();
     expect(screen.getByText('+25% · +10,000 п.п.')).toBeDefined();
   });
 
@@ -708,7 +708,7 @@ describe('TrendCard', () => {
       />,
     );
 
-    expect(screen.getByText('50,00')).toBeDefined();
+    expect(screen.getByText('50,00%')).toBeDefined();
     expect(screen.getByText('125% плана')).toBeDefined();
     expect(screen.getByText('+10,00 п.п. к плану')).toBeDefined();
     expect(screen.getByText('\u22125,00 п.п.')).toBeDefined();
@@ -737,7 +737,7 @@ describe('TrendCard', () => {
         />,
       );
 
-      expect(screen.getByText('43,125')).toBeDefined();
+      expect(screen.getByText('43,125%')).toBeDefined();
       expect(screen.getByText(comparison)).toBeDefined();
     },
   );
@@ -924,6 +924,107 @@ describe('TrendCard', () => {
       ?.map(Number);
     const ys = area?.filter((_, index) => index % 2 === 1) ?? [];
     expect(Math.max(...ys)).toBeCloseTo(Math.max(...lines), 1);
+  });
+
+
+  it.each([
+    {
+      variant: 'ends',
+      data: {
+        ...calendar,
+        periods: ['янв', 'фев'],
+        series: [{ id: 'report', label: 'Отчёт', values: [40, 50] }],
+      },
+    },
+    { variant: 'change', data: calendarWithValues },
+    { variant: 'scale', data: calendarWithValues },
+    {
+      variant: 'forecast',
+      data: {
+        ...forecast,
+        year: 2026,
+        currentMonth: 2,
+        periods: [
+          { month: 1, actual: 10, plan: 10 },
+          { month: 2, actual: 12, plan: 11 },
+        ],
+      },
+    },
+  ] as TrendCardProps[])(
+    'в $variant подписывает над числом месяц с годом',
+    (props) => {
+      const { rerender } = render(<TrendCard {...props} size="m" />);
+      expect(screen.getByText('Февраль 2026')).toBeDefined();
+
+      rerender(<TrendCard {...props} size="s" />);
+      // В S месяц открывает строку под числом
+      if (props.variant !== 'ends')
+        expect(screen.getByText(/^Февраль 2026 ·/u)).toBeDefined();
+    },
+  );
+
+  it('в ends не выдаёт сумму рядов за месяц за итог с начала года', () => {
+    render(
+      <TrendCard
+        variant="ends"
+        size="m"
+        data={{
+          ...calendar,
+          periods: ['янв', 'фев'],
+          series: [
+            { id: 'a', label: 'Первый', values: [40, 50] },
+            { id: 'b', label: 'Второй', values: [10, 20] },
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByText('Февраль 2026')).toBeDefined();
+    expect(screen.queryByText(/Январь – февраль/u)).toBeNull();
+    expect(screen.queryByText(/Февраль, /u)).toBeNull();
+    expect(screen.getByText('70')).toBeDefined();
+    // Чья это сумма, говорит строка под числом
+    expect(screen.getByRole('article').textContent).toContain(
+      '70мсИтого · +40%',
+    );
+  });
+
+  it('в паре подписывает период над числом с большой буквы', () => {
+    const { rerender } = render(<TrendCard variant="pair" data={pair} />);
+    expect(screen.getByText('Ср')).toBeDefined();
+
+    rerender(
+      <TrendCard
+        variant="pair"
+        data={{
+          ...pair,
+          points: [
+            { id: 'april', label: 'апр', values: [1, 2] },
+            { id: 'may', label: 'май', values: [2, 3] },
+          ],
+        }}
+      />,
+    );
+    expect(screen.getByText('Май')).toBeDefined();
+  });
+
+  it('в change размера s подписывает изменение к январю с единицей, как в M и L', () => {
+    render(
+      <TrendCard
+        variant="change"
+        size="s"
+        data={{
+          ...calendar,
+          unit: 'ПШЕ',
+          months: [
+            { month: 1, value: 114 },
+            { month: 5, value: 128 },
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByText(/^\+14\sПШЕ к\sянварю$/u)).toBeDefined();
   });
 
 });

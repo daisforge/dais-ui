@@ -82,6 +82,21 @@ export function periodTitle(label: unknown) {
   return month >= 0 ? monthFull[month] : String(label ?? '');
 }
 
+/** Текст из данных в начале фразы: с большой буквы, остальное как есть. */
+export function capitalized(text: string) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/**
+ * Подпись периода над главным числом. Значение за месяц: «Май 2027», без года
+ * просто «Май». Другой период из данных («Нед. 6», «31 окт») как есть, с большой буквы.
+ */
+export function periodHeading(label: string, year?: number) {
+  const month = monthFull[monthShort.indexOf(label)];
+  if (month === undefined) return capitalized(label);
+  return year === undefined ? month : `${month} ${year}`;
+}
+
 /** Разворачивает только отдельное сокращение месяца, сохраняя пользовательский текст. */
 export function exactPeriodTitle(label: string) {
   const month = monthShort.indexOf(label);

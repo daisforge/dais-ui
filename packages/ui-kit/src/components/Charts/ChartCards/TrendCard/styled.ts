@@ -185,8 +185,14 @@ export const FinalDetail = styled(Detail)`
   margin-top: ${s.x3};
 `;
 
+// Строка под числом в S до двух строк: месяц с годом и сравнение с единицей
+// не всегда помещаются в одну. График уступает место второй строке.
 export const CompactDetail = styled(Detail)`
-  ${ellipsis}
+  position: relative;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 `;
 
 export const Value = styled.div<{ $size: number }>`

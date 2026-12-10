@@ -11,7 +11,7 @@ import { Corner, EmptyPlot } from '../styled';
 import type { TrendCardProps } from '../types';
 import { pairCardChartHeight } from '../ui/CardLayout';
 import { TrendLineChart } from '../ui/TrendLineChart';
-import { formatNumber, withUnitText } from '../utils/format';
+import { formatNumber, periodHeading, withUnitText } from '../utils/format';
 
 type TrendPairCardProps = Extract<TrendCardProps, { variant: 'pair' }>;
 
@@ -136,7 +136,7 @@ export function TrendPairCard({
             <TruncatedText
               as="div"
               className="trend-pair-period"
-              text={selected.dateLabel}
+              text={periodHeading(selected.dateLabel)}
             />
             {size === 'l' && baseline?.dateLabel && (
               <TruncatedText
