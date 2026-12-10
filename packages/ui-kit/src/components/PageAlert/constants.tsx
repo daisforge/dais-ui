@@ -57,6 +57,10 @@ export const PAGE_ALERT_ROLES: Record<PageAlertView, 'alert' | 'status'> = {
  */
 export const PAGE_ALERT_NEW_YEAR_SKY = '#D2EDFF';
 
+/** Заголовок `newYear` по умолчанию: переданный `title` его заменяет. */
+export const PAGE_ALERT_NEW_YEAR_TITLE =
+  'Команда FinAI поздравляет вас с Новым годом!';
+
 /** Ширина иллюстрации совпадает с максимальной шириной PageLayout. */
 export const PAGE_ALERT_NEW_YEAR_MAX_WIDTH = `${breakPoints.xl}px`;
 

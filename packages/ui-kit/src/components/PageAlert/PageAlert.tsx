@@ -9,6 +9,7 @@ import {
   PAGE_ALERT_DEFAULT_VIEW,
   PAGE_ALERT_ICONS,
   PAGE_ALERT_NEW_YEAR_SOURCES,
+  PAGE_ALERT_NEW_YEAR_TITLE,
   PAGE_ALERT_ROLES,
 } from './constants';
 import {
@@ -69,7 +70,7 @@ const renderImage = (
  *
  * - `view` задаёт фон и иконку: `info`, `positive`, `negative`, `warning`.
  *   У `custom` иконки нет, фон — изображение из `image`. `newYear` — готовый
- *   новогодний баннер со встроенной иллюстрацией.
+ *   новогодний баннер со встроенной иллюстрацией и заголовком по умолчанию.
  * - `title` и `description` — текст в одну строку; при обрезке показывается
  *   тултип. Нужен хотя бы один из них.
  * - Кнопка закрытия показывается, если передан `onClose`. Алерт сам не
@@ -79,7 +80,7 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
   (
     {
       view = PAGE_ALERT_DEFAULT_VIEW,
-      title,
+      title: titleProp,
       description,
       onClose,
       image,
@@ -89,6 +90,8 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
     ref,
   ) => {
     const hasClose = Boolean(onClose);
+    const title =
+      titleProp ?? (view === 'newYear' ? PAGE_ALERT_NEW_YEAR_TITLE : undefined);
     const background = getBackground(view, image);
     const icon = PAGE_ALERT_ICONS[view];
     const hasBackground = Array.isArray(background)

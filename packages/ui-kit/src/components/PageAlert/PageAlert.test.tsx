@@ -203,6 +203,19 @@ describe('PageAlert', () => {
     expect(layer?.querySelector('[role="img"]')).toBeNull();
   });
 
+  it('view="newYear" по умолчанию показывает поздравление, title его заменяет', () => {
+    const { rerender } = render(<PageAlert view="newYear" />);
+    expect(
+      screen.getByText('Команда FinAI поздравляет вас с Новым годом!'),
+    ).toBeTruthy();
+
+    rerender(<PageAlert view="newYear" title="С праздником!" />);
+    expect(screen.getByText('С праздником!')).toBeTruthy();
+    expect(
+      screen.queryByText('Команда FinAI поздравляет вас с Новым годом!'),
+    ).toBeNull();
+  });
+
   it('игнорирует image у статусных view', () => {
     const { container } = render(
       <PageAlert view="info" title="Заголовок" image="/bg.webp" />,

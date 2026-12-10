@@ -127,14 +127,6 @@ export const NewYear: Story = {
     },
   },
   render: () => (
-    <PageFrame
-      alert={
-        <PageAlert
-          view="newYear"
-          title="Команда FinAI поздравляет вас с Новым годом!"
-          onClose={() => {}}
-        />
-      }
-    />
+    <PageFrame alert={<PageAlert view="newYear" onClose={() => {}} />} />
   ),
 };

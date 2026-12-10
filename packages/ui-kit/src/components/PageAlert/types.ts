@@ -62,4 +62,14 @@ export type PageAlertProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
         /** Описание. Нужен заголовок, описание или оба. */
         description: ReactNode;
       }
+    | {
+        view: 'newYear';
+        /**
+         * Заголовок. У `newYear` по умолчанию — поздравление команды FinAI,
+         * переданный заголовок его заменяет.
+         */
+        title?: ReactNode;
+        /** Описание. */
+        description?: ReactNode;
+      }
   );

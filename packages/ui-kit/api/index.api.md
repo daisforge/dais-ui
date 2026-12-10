@@ -11335,6 +11335,10 @@ export type PageAlertProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
 } | {
     title?: ReactNode;
     description: ReactNode;
+} | {
+    view: 'newYear';
+    title?: ReactNode;
+    description?: ReactNode;
 });
 
 // @public
