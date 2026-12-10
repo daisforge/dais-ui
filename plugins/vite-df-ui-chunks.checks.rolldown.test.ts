@@ -10,7 +10,7 @@ import {
   createCodeSplitting,
   PRESERVE_ENTRY_SIGNATURES,
 } from './vite-df-ui-chunks';
-import { checkChunkPurity } from './vite-df-ui-chunks.checks';
+import { checkChunkPurity, checkEntryCycles } from './vite-df-ui-chunks.checks';
 
 /**
  * Проверка чистоты на настоящей сборке Rolldown с той же нарезкой, что у
@@ -49,6 +49,7 @@ const virtualFiles = (files: Record<string, string>): Plugin => ({
 /** Собирает модули в памяти и возвращает ошибки чистоты и сами чанки */
 const build = async (files: Record<string, string>) => {
   let errors: string[] = [];
+  let entryCycleErrors: string[] = [];
   const imports: Record<string, string[]> = {};
   const exports: Record<string, string[]> = {};
   const bundle = await rolldown({
@@ -67,6 +68,7 @@ const build = async (files: Record<string, string>) => {
             manualChunks: MANUAL_CHUNKS,
             getModuleInfo: (id) => this.getModuleInfo(id),
           });
+          entryCycleErrors = checkEntryCycles({ bundle: output });
           Object.values(output).forEach((item) => {
             if (item.type === 'chunk') {
               imports[item.name] = item.imports;
@@ -83,7 +85,7 @@ const build = async (files: Record<string, string>) => {
     codeSplitting: createCodeSplitting(MANUAL_CHUNKS),
   });
   await bundle.close();
-  return { errors, imports, exports };
+  return { errors, entryCycleErrors, imports, exports };
 };
 
 // Helper без своего чанка нужен только ручному чанку Popup, поэтому лежит в нём.
@@ -188,5 +190,43 @@ export const button = () => internal;`,
 
     expect(errors).toEqual([]);
     expect(exports['components/Popup/index']).toEqual(['popup']);
+  });
+
+  // Как TableGlide/lib/canvas/cells/iconSprites: модуль чанка берёт из index.js
+  // экземпляр класса, который index.js создаёт при загрузке. Точка входа не
+  // входит в ручной чанк, поэтому её код остаётся в её файле, и файлы
+  // импортируют друг друга. В приложении index.js выполнялся раньше, чем
+  // объявлен класс: «is not a constructor»
+  const MANAGER = `${SRC}components/Popup/Manager.js`;
+  const POPUP_USES_ENTRY = {
+    [MANAGER]: `export class Manager {}`,
+    [POPUP_IMPL]: `import { manager } from './index.js';
+export const popup = () => manager;`,
+    [BUTTON]: `import { popup } from '../Popup/Popup.js';
+export const button = () => popup();`,
+  };
+
+  it('находит точку входа со своим кодом в цикле импортов с чанком', async () => {
+    const { entryCycleErrors } = await build({
+      ...POPUP_USES_ENTRY,
+      [POPUP]: `import { Manager } from './Manager.js';
+export const manager = new Manager();`,
+    });
+
+    expect(entryCycleErrors).toHaveLength(1);
+    expect(entryCycleErrors[0]).toContain('components/Popup/index');
+    expect(entryCycleErrors[0]).toContain('оставьте в index.ts');
+  });
+
+  it('пропускает точку входа, которая только реэкспортирует', async () => {
+    const DEFAULT_MANAGER = `${SRC}components/Popup/defaultManager.js`;
+    const { entryCycleErrors } = await build({
+      ...POPUP_USES_ENTRY,
+      [POPUP]: `export { manager } from './defaultManager.js';`,
+      [DEFAULT_MANAGER]: `import { Manager } from './Manager.js';
+export const manager = new Manager();`,
+    });
+
+    expect(entryCycleErrors).toEqual([]);
   });
 });

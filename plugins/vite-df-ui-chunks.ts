@@ -2,6 +2,7 @@ import { Plugin } from 'vite';
 
 import {
   checkChunkPurity,
+  checkEntryCycles,
   checkRestrictedImports,
   RestrictedImport,
 } from './vite-df-ui-chunks.checks.ts';
@@ -639,6 +640,7 @@ export function viteDFUIChunks(): Plugin {
           { bundle, manualChunks: MANUAL_UIKIT_COMP_CHUNKS },
           RESTRICTED_IMPORTS,
         ),
+        ...checkEntryCycles({ bundle }),
       ];
       if (errors.length) {
         this.error(

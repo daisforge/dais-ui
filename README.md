@@ -459,6 +459,24 @@ react-data-grid/lib/styles.css.
 точку входа добавляют в `allowedEntries`, и это обсуждается на ревью. Новый CSS
 из `node_modules` нужно добавить в `RESTRICTED_IMPORTS` вручную.
 
+**Код в `index.ts` точки входа.** Точка входа не входит в ручной чанк, даже
+свой: иначе Rolldown сливает чанк с ней, и она экспортирует служебные имена
+(`t`, `n`) для соседних чанков. Поэтому код из `index.ts` остаётся в файле
+самой точки входа. Если модули чанка импортируют этот `index.ts`, а он берёт
+что-то из чанка, файлы импортируют друг друга, и в приложении код точки входа
+может выполниться раньше, чем то, что он использует. Так падал
+`TableGlide/lib/canvas/cells/iconSprites` с «is not a constructor»: его
+`index.ts` при загрузке создавал экземпляр класса из чанка `TableGlide`.
+
+```text
+Точка входа components/TableGlide/theming/index содержит код
+(components/TableGlide/theming/index.ts) и импортирует по кругу чанки
+TableGlide: …
+```
+
+Исправление — вынести код в отдельный модуль рядом и оставить в `index.ts`
+только реэкспорт (как `iconSprites/defaultIconManager.ts`).
+
 **Что ещё страхует:**
 
 - ESLint в `packages/ui-kit/eslint.config.mjs` подсвечивает импорт из
