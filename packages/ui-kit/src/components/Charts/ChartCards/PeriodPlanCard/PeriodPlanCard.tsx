@@ -189,7 +189,7 @@ export const PeriodPlanCard = forwardRef<HTMLElement, PeriodPlanCardInputProps>(
           {title !== undefined && (
             <ChartCardTitle
               as={Styled.Title}
-              text={size === 's' ? data?.shortTitle ?? title : title}
+              text={size === 's' ? (data?.shortTitle ?? title) : title}
               fullText={title}
             />
           )}

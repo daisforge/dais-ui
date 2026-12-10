@@ -399,7 +399,7 @@ export const AreaPlanCard = forwardRef<HTMLElement, AreaPlanCardInputProps>(
           {title !== undefined && (
             <ChartCardTitle
               as={Title}
-              text={size === 's' ? data?.shortTitle ?? title : title}
+              text={size === 's' ? (data?.shortTitle ?? title) : title}
               fullText={title}
             />
           )}

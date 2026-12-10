@@ -13,8 +13,7 @@ const Text = styled.span`
 type StyledProps = Record<`$${string}`, unknown>;
 
 export interface TruncatedTextProps
-  extends HTMLAttributes<HTMLElement>,
-    StyledProps {
+  extends HTMLAttributes<HTMLElement>, StyledProps {
   /** Текст из данных или собранный карточкой. Короткие слова держатся за соседние. */
   text: string;
   /** Содержимое подсказки. По умолчанию тот же текст целиком. */
