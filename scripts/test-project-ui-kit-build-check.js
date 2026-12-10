@@ -30,7 +30,7 @@ async function main() {
   try {
     // 1. Установка зависимостей
     console.log('Установка зависимостей...');
-    await execWithLog('node scripts/vite-project-install-deps.js', {
+    await execWithLog('node scripts/test-project-install-deps.js', {
       maxBuffer: 10 * 1024 * 1024,
       shell: true,
     });

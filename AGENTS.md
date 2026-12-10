@@ -201,6 +201,7 @@ Codex — `.codex/hooks.json`, работает после доверия про
 | публичное API ui-kit  | `npm run api:update`, diff `packages/ui-kit/api`    |
 | типы в `.d.ts`        | `npm run api:dts-check` (после сборки ui-kit)       |
 | импорт из компонента  | `npx nx build ui-kit` (проверка чанков)             |
+| сборка ui-kit, чанки  | `npm run vite-project:browser-check`                |
 | meta-config, MDX, MCP | `npm run mcp:check`                                 |
 | Markdown              | `npm run format:md`                                 |
 

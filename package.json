@@ -72,6 +72,8 @@
     "vite-project:build": "npm run build --prefix ./packages/vite-project --verbose",
     "vite-project:preview": "npm run preview --prefix ./packages/vite-project --verbose",
     "vite-project:ui-kit-build-check": "node scripts/test-project-ui-kit-build-check.js",
+    "vite-project:generate-usages": "node scripts/test-project-generate-usages.js",
+    "vite-project:browser-check": "node scripts/test-project-browser-check.js",
     "vite-project:clear-after": "node scripts/test-project-clear-after.js --verbose",
     "prepare": "husky",
     "screenshot:test": "node scripts/screenshots/docker.js compare",
