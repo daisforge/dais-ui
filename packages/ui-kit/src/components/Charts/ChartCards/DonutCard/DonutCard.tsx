@@ -21,9 +21,9 @@ import { useCompositionSelection } from '@ui-kit/components/Charts/shared/Compos
 import { formatNumber } from '@ui-kit/components/Charts/utils/numberFormat';
 import {
   forwardRef,
+  type MouseEvent as ReactMouseEvent,
   type NamedExoticComponent,
   type RefAttributes,
-  type MouseEvent as ReactMouseEvent,
   useCallback,
   useEffect,
   useRef,
