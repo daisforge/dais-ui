@@ -437,6 +437,7 @@
       "type": "standalone",
       "category": "Локальные компоненты",
       "description": "Панель согласования с превью, историей действий и жизненным циклом стадий по вкладкам",
+      "minimalUsage": "<ApprovalCenter tabs={{ active: 'LIFE_CYCLE', available: ['LIFE_CYCLE', 'HISTORY'] }} lifeCycle={[]} history={[]} />",
       "keywords": [
         "согласование заявки",
         "workflow approval",
@@ -876,6 +877,7 @@
       "scopeNote": "Создан для команды рабочих столов.",
       "category": "Композиции",
       "description": "Карточка-виджет фиксированного размера со слотами шапки, фильтров, табов и контента",
+      "minimalUsage": "<AnalyticalWidget size=\"m\" headerSlot={<AnalyticalWidget.Header title=\"Продажи\" />} contentSlot=\"Контент\" />",
       "hint": "Это layout, не фильтрация. Compound-компоненты (Header, Chips, FilterIconButton) — это примеры наполнения, а не обязательная часть. Widget — универсальный аналог.",
       "keywords": [
         "дашборд-виджет",
@@ -1637,6 +1639,7 @@
       "type": "composition",
       "category": "Локальные компоненты",
       "description": "Превью-аватар одной истории с кольцом непрочитанного и подписью, открывает просмотр",
+      "minimalUsage": "<Stories>\n  <StoriesPreview title=\"Новости\" slides={[{ src: '/stories/news.png' }]} />\n</Stories>",
       "keywords": [
         "аватар истории",
         "preview триггер",

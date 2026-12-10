@@ -87,10 +87,31 @@ function findChartFolders(dir: string): string[] {
   return childDirs(dir).flatMap(findChartFolders);
 }
 
+/**
+ * `export type { TextCellEntry as TextCellEntryType }` переименовывает
+ * компонент, но экспортирует только тип: значения под этим именем нет.
+ */
+function isTypeOnlyReexport(symbol: TsSymbol): boolean {
+  let current: TsSymbol | undefined = symbol;
+  while (current?.isAlias()) {
+    const typeOnly = current
+      .getDeclarations()
+      .some(
+        (decl) =>
+          Node.isExportSpecifier(decl) &&
+          (decl.isTypeOnly() || decl.getExportDeclaration().isTypeOnly()),
+      );
+    if (typeOnly) return true;
+    current = current.getImmediatelyAliasedSymbol();
+  }
+  return false;
+}
+
 /** PascalCase-значение (не тип, не хук, не ALL_CAPS-константа, не enum). */
 function isComponentLikeSymbol(symbol: TsSymbol): boolean {
   const name = symbol.getName();
   if (!/^[A-Z]/.test(name) || isAllCaps(name)) return false;
+  if (isTypeOnlyReexport(symbol)) return false;
 
   const real = symbol.isAlias()
     ? (symbol.getAliasedSymbol() ?? symbol)

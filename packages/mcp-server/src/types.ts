@@ -382,6 +382,8 @@ export interface AtomicCuratedMetaEntry {
   supersededBy?: string;
   chooseWhen?: string;
   gotchas?: string[];
+  /** Ручной пример вместо синтезированного — для частей, которым нужен родитель или провайдер. */
+  minimalUsage?: string;
 }
 
 export interface AtomicCuratedMeta {

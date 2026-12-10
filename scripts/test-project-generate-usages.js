@@ -14,20 +14,27 @@ import { defaultColor, greenColor } from './utils.js';
  *
  * Компоненты берутся из импорта пространства имён, а не именованным импортом:
  * если в проверяемой версии пакета компонента нет, сборка не падает, а
- * рендер записывает ошибку.
+ * рендер записывает ошибку. Другие теги примера (`SegmentProvider` вокруг
+ * `SegmentItem`, иконки) ищутся в той же точке входа, затем в корне пакета и
+ * в `@daisforge/ui/icons`.
+ *
+ * Внутренние компоненты (role: internal) пропускаются: MCP не предлагает их
+ * для прямого использования, и вне родителя они не рендерятся.
  *
  * Флаг: --project <dir> — каталог проекта (по умолчанию packages/vite-project).
  */
 
 const INDEX = 'packages/mcp-server/data/component-index.json';
+const ROOT_IMPORT = '@daisforge/ui';
+const ICONS_IMPORT = '@daisforge/ui/icons';
 const projectArg = process.argv.indexOf('--project');
 const PROJECT = projectArg === -1 ? VITE_PROJECT : process.argv[projectArg + 1];
 const OUT = path.join(PROJECT, 'src/generated/mcpUsages.tsx');
 
 const index = JSON.parse(fs.readFileSync(INDEX, 'utf8'));
-const components = Object.values(index.components).sort((a, b) =>
-  a.name.localeCompare(b.name),
-);
+const components = Object.values(index.components)
+  .filter(({ role }) => role !== 'internal')
+  .sort((a, b) => a.name.localeCompare(b.name));
 
 const namespaces = new Map();
 const namespaceOf = (importPath) => {
@@ -43,14 +50,27 @@ const indent = (text, spaces) =>
     .map((line) => `${' '.repeat(spaces)}${line}`)
     .join('\n');
 
+const rootNs = namespaceOf(ROOT_IMPORT);
+const iconsNs = namespaceOf(ICONS_IMPORT);
+
 const usages = components.map(({ name, importPath, minimalUsage }) => {
   const ns = namespaceOf(importPath);
+  const otherTags = new Set(
+    [...minimalUsage.matchAll(/<([A-Z][A-Za-z0-9]*)/g)].map(([, tag]) => tag),
+  );
+  otherTags.delete(name);
+  const sources = [...new Set([ns, rootNs, iconsNs])];
+  const lookups = [...otherTags].map(
+    (tag) =>
+      `      const ${tag} = ${sources.map((source) => `${source}.${tag}`).join(' ?? ')};`,
+  );
   return [
     '  {',
     `    name: ${JSON.stringify(name)},`,
     `    importPath: ${JSON.stringify(importPath)},`,
     '    render: () => {',
     `      const { ${name} } = ${ns};`,
+    ...lookups,
     '      return (',
     indent(minimalUsage, 8),
     '      );',
