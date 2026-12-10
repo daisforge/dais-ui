@@ -66,6 +66,8 @@ const X = '__x';
 const curve = 'monotone';
 const ring = 'var(--chart-card-point-ring)';
 const factLineWidth = 2;
+// Насколько пунктир выбранного месяца без сетки уходит ниже графика: до подписей оси остаётся 5 px
+const pointerReach = 7;
 const num = (v: unknown) =>
   typeof v === 'number' && Number.isFinite(v) ? v : undefined;
 
@@ -145,15 +147,23 @@ function DeviationPaint({
   positive,
   negative,
   uid,
-}: Pick<LayerProps, 'positive' | 'negative' | 'uid'>) {
+  values,
+}: Pick<LayerProps, 'positive' | 'negative' | 'uid' | 'values'>) {
   const plot = usePlotArea();
   const yScale = useYAxisScale();
   if (!plot || !yScale) return null;
-  const zero = Math.min(
-    1,
-    Math.max(0, (Number(yScale(0)) - plot.y) / plot.height),
+  const offset = (shift: number) =>
+    Math.min(
+      1,
+      Math.max(0, (Number(yScale(0)) + shift - plot.y) / plot.height),
+    );
+  // Линия начинается в нуле, и круглый конец с половиной обводки у старта
+  // окрашивался цветом другой стороны. У обводки граница уходит на полтолщины
+  // туда, куда идёт отклонение.
+  const lean = Math.sign(
+    values.find((value) => value != null && value !== 0) ?? 0,
   );
-  const vertical = (id: string, a: number, b: number) => (
+  const vertical = (id: string, a: number, b: number, zero = offset(0)) => (
     <linearGradient
       id={id}
       gradientUnits="userSpaceOnUse"
@@ -171,7 +181,7 @@ function DeviationPaint({
   return (
     <defs>
       {vertical(`${uid}-fill`, 0.24, 0.2)}
-      {vertical(`${uid}-stroke`, 1, 1)}
+      {vertical(`${uid}-stroke`, 1, 1, offset((lean * factLineWidth) / 2))}
     </defs>
   );
 }
@@ -270,6 +280,7 @@ function Front({
   hover,
   selectMissingPeriods,
   select,
+  grid,
 }: Pick<
   LayerProps,
   | 'labels'
@@ -285,7 +296,7 @@ function Front({
   | 'hover'
   | 'selectMissingPeriods'
   | 'select'
->) {
+> & { grid: boolean }) {
   const plot = usePlotArea();
   const yScale = useYAxisScale();
   if (!plot || !yScale) return null;
@@ -321,7 +332,9 @@ function Front({
             x1={x}
             x2={x}
             y1={y}
-            y2={plot.y + plot.height}
+            // С сеткой пунктир кончается на её нижней линии. Без сетки доходит
+            // до подписей оси, иначе обрывается в воздухе
+            y2={plot.y + plot.height + (grid ? 0 : pointerReach)}
             stroke={color}
             strokeDasharray="2 3"
           />
@@ -607,7 +620,7 @@ export function AreaPlot({
               </>
             )}
             <ZIndexLayer zIndex={DefaultZIndexes.label + 1}>
-              <Front {...layer} />
+              <Front {...layer} grid={grid} />
             </ZIndexLayer>
           </ComposedChart>
         </ResponsiveContainer>

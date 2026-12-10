@@ -286,6 +286,45 @@ describe('TrendCard', () => {
     },
   );
 
+  it.each(['s', 'm', 'l'] as const)(
+    'в change размера %s не красит начало растущей линии цветом спада и доводит пунктир до подписей оси',
+    (size) => {
+      mockChartBounds();
+      const { container } = render(
+        <TrendCard
+          variant="change"
+          size={size}
+          data={{
+            ...calendar,
+            months: [
+              { month: 1, value: 10 },
+              { month: 2, value: 12 },
+            ],
+          }}
+        />,
+      );
+      const baseline = Array.from(container.querySelectorAll('line')).find(
+        (line) =>
+          !line.getAttribute('stroke-dasharray') &&
+          line.getAttribute('y1') === line.getAttribute('y2'),
+      );
+      const split = container.querySelector(
+        'linearGradient[id$="-baseline-line"]',
+      );
+      const baselineY = Number(baseline?.getAttribute('y1'));
+      // Граница цветов ниже базовой линии: нижняя половина обводки у первой точки тоже цвета роста
+      expect(Number(split?.getAttribute('y1')) + 0.5).toBeGreaterThan(
+        baselineY,
+      );
+
+      const plot = container.querySelector('clipPath rect');
+      const pointer = container.querySelector('line[stroke-dasharray="2 3"]');
+      expect(Number(pointer?.getAttribute('y2'))).toBeGreaterThan(
+        Number(plot?.getAttribute('y')) + Number(plot?.getAttribute('height')),
+      );
+    },
+  );
+
   it('требует режима provided для готового прогноза', () => {
     type ForecastWithValue = {
       title: string;

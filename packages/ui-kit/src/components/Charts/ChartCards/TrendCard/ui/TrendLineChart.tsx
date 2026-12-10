@@ -132,6 +132,10 @@ function PeriodHits({
   );
 }
 
+// Пунктир от выбранной точки доходит до подписей оси и не обрывается в воздухе,
+// даже если нижняя точка лежит у края графика. До подписей остаётся 5 px.
+const pointerReach = 16;
+
 function LineAnnotations({
   count,
   selected,
@@ -141,6 +145,7 @@ function LineAnnotations({
   color,
   planStart,
   baseline,
+  baselineShift = 0,
 }: {
   count: number;
   selected?: number;
@@ -150,6 +155,8 @@ function LineAnnotations({
   color: string;
   planStart: number | null;
   baseline?: Baseline;
+  /** Сдвиг границы цветов от базовой линии в px, см. getBaselineShift. */
+  baselineShift?: number;
 }) {
   const plot = usePlotArea();
   const yScale = useYAxisScale();
@@ -179,7 +186,7 @@ function LineAnnotations({
           x1={cut}
           x2={cut}
           y1={tail ? plot.y : valueY}
-          y2={plot.y + plot.height}
+          y2={plot.y + plot.height + pointerReach}
           stroke={tail ? textPrimary : color}
           strokeDasharray="2 3"
           strokeOpacity={tail ? 0.4 : 0.6}
@@ -203,8 +210,8 @@ function LineAnnotations({
               gradientUnits="userSpaceOnUse"
               x1={0}
               x2={0}
-              y1={baselineY - 0.5}
-              y2={baselineY + 0.5}
+              y1={baselineY + baselineShift - 0.5}
+              y2={baselineY + baselineShift + 0.5}
             >
               <stop offset={0} stopColor={baseline.up} />
               <stop offset={0.5} stopColor={baseline.up} />
@@ -235,6 +242,25 @@ function LineAnnotations({
       )}
     </g>
   );
+}
+
+/**
+ * Первая точка факта лежит на базовой линии, и без сдвига часть обводки у её
+ * начала окрашивалась цветом другой стороны. Граница цветов уходит на полтолщины
+ * линии (с запасом на утолщение при подсветке) туда, куда ряд идёт от базы.
+ */
+function getBaselineShift(
+  data: Row[],
+  key: string | undefined,
+  baseline: Baseline | undefined,
+  lineWidth: number,
+) {
+  if (!baseline || key === undefined) return 0;
+  const first = data
+    .map((row) => finite(row[key]))
+    .find((value) => value !== null && value !== baseline.value);
+  if (first == null) return 0;
+  return (Math.sign(first - baseline.value) * lineWidth * 1.3) / 2;
 }
 
 function colorAroundBaseline(
@@ -586,6 +612,12 @@ export function TrendLineChart({
               color={color}
               planStart={planStart}
               baseline={baseline}
+              baselineShift={getBaselineShift(
+                data,
+                fact?.key,
+                baseline,
+                lineWidth,
+              )}
             />
             {rangeLines && bounds && (
               <>

@@ -265,6 +265,55 @@ it.each(['pace', 'gap'] as const)(
   },
 );
 
+it('у темпа не красит начало линии цветом другой стороны, у разрыва без сетки доводит пунктир до подписей оси', () => {
+  vi.stubGlobal('matchMedia', () => ({
+    matches: true,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+  vi.stubGlobal(
+    'ResizeObserver',
+    vi.fn(() => ({ observe: vi.fn(), disconnect: vi.fn() })),
+  );
+  const bounds = vi
+    .spyOn(Element.prototype, 'getBoundingClientRect')
+    .mockReturnValue(new DOMRect(0, 0, 640, 240));
+  onTestFinished(() => {
+    bounds.mockRestore();
+    vi.unstubAllGlobals();
+  });
+  const data = {
+    title: 'Выпуск продукции',
+    unit: 'шт.',
+    year: 2026,
+    currentMonth: 3,
+    annualPlan: 120,
+    periods: [
+      { month: 1, actual: 5, plan: 12 },
+      { month: 2, actual: 15, plan: 12 },
+      { month: 3, actual: 13, plan: 12 },
+    ],
+  };
+  const { container, rerender } = render(
+    <AreaPlanCard variant="pace" size="s" data={data} />,
+  );
+  const split = (id: string) =>
+    Number(
+      container
+        .querySelector(`linearGradient[id$="-${id}"] stop:nth-child(2)`)
+        ?.getAttribute('offset'),
+    );
+  // Отклонение сразу уходит вниз: у обводки граница цветов выше нуля
+  expect(split('stroke')).toBeLessThan(split('fill'));
+
+  rerender(<AreaPlanCard variant="gap" size="s" data={data} />);
+  const plot = container.querySelector('clipPath[id^="recharts"] rect');
+  const pointer = container.querySelector('line[stroke-dasharray="2 3"]');
+  expect(Number(pointer?.getAttribute('y2'))).toBeGreaterThan(
+    Number(plot?.getAttribute('y')) + Number(plot?.getAttribute('height')),
+  );
+});
+
 it('в размере S показывает shortTitle, а полный заголовок остаётся в подписи карточки', () => {
   const data = {
     title: 'Расходы на обучение',
