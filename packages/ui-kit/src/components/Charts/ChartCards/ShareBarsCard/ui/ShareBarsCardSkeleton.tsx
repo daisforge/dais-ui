@@ -3,7 +3,10 @@ import {
   visibleParts,
 } from '@ui-kit/components/Charts/model/composition/parts';
 import { CardSkeletonBlock } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
-import { useCompositionBodyWidth } from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardFrame';
+import {
+  useCompositionBodyHeight,
+  useCompositionBodyWidth,
+} from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardFrame';
 import {
   Columns,
   Totals,
@@ -12,7 +15,14 @@ import {
 import { s } from '@ui-kit/constants';
 import styled from 'styled-components';
 
-import { Body, ChartColumn, Dots, rowHeight, Strip } from '../styled';
+import {
+  Body,
+  ChartColumn,
+  Dots,
+  legendColumns,
+  rowHeight,
+  Strip,
+} from '../styled';
 import type { ShareBarsCardProps } from '../types';
 
 const Row = styled.div`
@@ -36,6 +46,7 @@ export function ShareBarsCardSkeleton({
   const availableParts = data ? visiblePartCount(data.items, max) : max;
   const count = availableParts || max;
   const plotWidth = widePlotWidth(useCompositionBodyWidth());
+  const bodyHeight = useCompositionBodyHeight();
 
   if (size === 'm') {
     return (
@@ -71,7 +82,10 @@ export function ShareBarsCardSkeleton({
           height={s.x6}
         />
       </Strip>
-      <Dots data-chart-placeholder="legend">
+      <Dots
+        data-chart-placeholder="legend"
+        $columns={legendColumns(count, bodyHeight)}
+      >
         {Array.from({ length: count }, (_, index) => (
           <Category key={index}>
             <CardSkeletonBlock

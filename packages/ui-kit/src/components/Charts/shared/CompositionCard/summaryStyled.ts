@@ -42,9 +42,11 @@ export const Value = styled.div<{ $wide: boolean; $percent: boolean }>`
   line-height: ${({ $wide }) => ($wide ? 46 : 38)}px;
   letter-spacing: -0.02em;
 
+  /* Своя строка у единицы: с межстрочным числа она раздувает строку числа. */
   small {
     margin-left: ${({ $percent }) => ($percent ? 0 : '5px')};
     font-size: 14px;
+    line-height: normal;
     letter-spacing: normal;
     color: ${textSecondary};
   }

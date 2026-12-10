@@ -2,7 +2,10 @@ import {
   ellipsis,
   partButton,
 } from '@ui-kit/components/Charts/shared/CompositionCard/styled';
-import { wideCompositionPlotWidth } from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
+import {
+  Totals,
+  wideCompositionPlotWidth,
+} from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
 import { br, s } from '@ui-kit/constants';
 import { textAccent, textPrimary, textSecondary, textXS } from '@ui-kit/tokens';
 import { Rectangle } from 'recharts';
@@ -35,32 +38,57 @@ export const Shape = styled(Rectangle)`
   transition: fill 160ms ease-out;
 `;
 
-export const Dots = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
+/** Строка легенды S и зазор между строками, px. */
+const legendRow = 16;
+const legendGap = 2;
+/**
+ * Высота над легендой S, px: число 38, строка пояснения 16, полоса 22
+ * с отступом 2 и отступ легенды 2. Строка пояснения считается всегда, чтобы
+ * выбор части не перестраивал легенду.
+ */
+const aboveLegendHeight = 38 + 16 + 24 + 2;
+
+/** Одна колонка легенды S, если все части помещаются по высоте, иначе две. */
+export const legendColumns = (count: number, bodyHeight: number) =>
+  count * (legendRow + legendGap) - legendGap <= bodyHeight - aboveLegendHeight
+    ? 1
+    : 2;
+
+// Легенда S по сетке: название слева, доля справа столбцом. Одна колонка,
+// если все части помещаются по высоте, иначе две. Место под стрелку
+// оставлено, только когда стрелка есть: справа у одной колонки, снизу у двух.
+export const Dots = styled.div<{ $arrow?: boolean; $columns?: 1 | 2 }>`
+  display: grid;
+  grid-template-columns: repeat(
+    ${({ $columns = 2 }) => $columns},
+    minmax(0, 1fr)
+  );
+  align-content: start;
   min-height: 0;
-  gap: ${s.x2} 14px;
-  margin-top: ${s.x2};
-  margin-bottom: ${s.x16};
+  gap: ${legendGap}px ${s.x6};
+  margin-top: ${s.x1};
+  margin-right: ${({ $arrow = true, $columns = 2 }) =>
+    $arrow && $columns === 1 ? s.x20 : 0};
+  margin-bottom: ${({ $arrow = true, $columns = 2 }) =>
+    $arrow && $columns === 2 ? s.x16 : 0};
   overflow: auto;
 `;
 
 export const Dot = styled.button<{ $active: boolean }>`
   ${partButton}
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: ${s.x3};
   min-width: 0;
-  max-width: 100%;
   border-radius: ${br.xxs};
   font-size: 12px;
-  line-height: 18px;
+  line-height: ${legendRow}px;
   color: ${({ $active }) => ($active ? textPrimary : textSecondary)};
   font-weight: ${({ $active }) => ($active ? 600 : 400)};
 
   b {
     flex: none;
+    margin-left: auto;
     color: ${({ $active }) => ($active ? textAccent : textPrimary)};
     font-weight: 600;
   }
@@ -73,6 +101,11 @@ export const Name = styled.span`
 export const columnNameWidth = 104;
 export const amountWidth = 34;
 export const rowHeight = 28;
+
+/** Блок итога M начинается вровень с первой строкой полос. */
+export const WideTotals = styled(Totals)<{ $offset: number }>`
+  padding-top: ${({ $offset }) => $offset}px;
+`;
 
 export const ChartColumn = styled.div<{ $width?: number }>`
   display: flex;

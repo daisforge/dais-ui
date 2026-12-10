@@ -12,6 +12,7 @@ import { TruncatedText } from '@ui-kit/components/Charts/shared/ChartText/Trunca
 import {
   CompositionCardFrame,
   partInteractions,
+  useCompositionBodyHeight,
   useCompositionBodyWidth,
 } from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardFrame';
 import {
@@ -23,7 +24,6 @@ import {
   Caption,
   Columns,
   Note,
-  Totals,
   Value,
   widePlotWidth,
 } from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
@@ -43,7 +43,17 @@ import {
 } from 'react';
 
 import { cls } from './classNames';
-import { ActiveNote, Body, ChartColumn, Dot, Dots, Name } from './styled';
+import {
+  ActiveNote,
+  Body,
+  ChartColumn,
+  Dot,
+  Dots,
+  legendColumns,
+  Name,
+  rowHeight,
+  WideTotals,
+} from './styled';
 import type { ShareBarsCardInputProps, ShareBarsCardProps } from './types';
 import { ShareBarsCardSkeleton } from './ui/ShareBarsCardSkeleton';
 import { ShareList, ShareStrip } from './ui/ShareBarsPlots';
@@ -110,6 +120,13 @@ function ReadyShareBarsCard({
   const total = parts.reduce((sum, part) => sum + part.value, 0);
   const wide = size === 'm';
   const plotWidth = widePlotWidth(useCompositionBodyWidth());
+  const bodyHeight = useCompositionBodyHeight();
+  // Строки полос стоят по центру по высоте. Подпись «Всего» (строка 18 px)
+  // встаёт на одну линию с первой строкой: итог начинается вровень с графиком.
+  const totalsOffset = Math.max(
+    0,
+    (bodyHeight - parts.length * rowHeight) / 2 + (rowHeight - 18) / 2,
+  );
   const { unit, previousTotal, comparisonLabel } = data;
   const diff = previousTotal === undefined ? NaN : total - previousTotal;
   const comparison =
@@ -151,11 +168,11 @@ function ReadyShareBarsCard({
               unit={unit}
             />
           </ChartColumn>
-          <Totals>
+          <WideTotals $offset={totalsOffset}>
             <Caption>Всего</Caption>
             {value}
             {comparison && <Caption>{comparison}</Caption>}
-          </Totals>
+          </WideTotals>
         </Columns>
       ) : (
         <Body>
@@ -170,7 +187,10 @@ function ReadyShareBarsCard({
           )}
           {!active && comparison && <Note>{comparison}</Note>}
           <ShareStrip parts={parts} selection={selection} />
-          <Dots>
+          <Dots
+            $arrow={Boolean(action)}
+            $columns={legendColumns(parts.length, bodyHeight)}
+          >
             {parts.map((part) => {
               const chosen = active?.key === part.key;
               return (

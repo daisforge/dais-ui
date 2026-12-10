@@ -1,7 +1,9 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import { mutedPartColor } from '@ui-kit/components/Charts/model/composition/parts';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ShareBarsCard } from './ShareBarsCard';
+import { legendColumns } from './styled';
 
 const data = {
   title: 'Расходы по статьям',
@@ -114,6 +116,44 @@ describe('ShareBarsCard', () => {
     fireEvent.click(rent);
     expect(rent.getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByText('100')).toBeDefined();
+  });
+
+  it('в S показывает все части в легенде: название слева, доля справа столбцом', () => {
+    const { container } = render(<ShareBarsCard data={data} size="s" />);
+    const legend = screen.getByRole('button', {
+      name: /^Оплата труда,/,
+    }).parentElement;
+    if (!legend) throw new Error('нет легенды');
+
+    expect(within(legend).getAllByRole('button')).toHaveLength(3);
+    expect(
+      getComputedStyle(legend).gridTemplateColumns.replace(/\s/gu, ''),
+    ).toBe('repeat(1,minmax(0,1fr))');
+    const share = within(legend).getByText('60%');
+    expect(getComputedStyle(share).marginLeft).toBe('auto');
+    expect(container.textContent).toContain('Оплата труда60%');
+  });
+
+  it('в S переходит на две колонки, когда все части не помещаются в одну', () => {
+    // Высота 170 px остаётся под двухстрочным заголовком.
+    expect(legendColumns(5, 170)).toBe(1);
+    expect(legendColumns(6, 170)).toBe(2);
+    expect(legendColumns(6, 186)).toBe(1);
+  });
+
+  it('в M начинает итог вровень с первой строкой полос', () => {
+    render(<ShareBarsCard data={data} size="m" />);
+    const totals = screen.getByText('Всего').parentElement;
+    if (!totals) throw new Error('нет итога');
+
+    // Три строки по 28 px по центру графика высотой 186 px и подпись 18 px
+    // по центру первой строки.
+    expect(getComputedStyle(totals).paddingTop).toBe('56px');
+  });
+
+  it('приглушает невыбранные части так, что они остаются различимы', () => {
+    const share = /(\d+)%/u.exec(mutedPartColor('red'));
+    expect(Number(share?.[1])).toBeGreaterThanOrEqual(50);
   });
 
   it('заменяет подпись в шапке и не повторяет период в подписи итога', () => {

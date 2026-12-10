@@ -28,8 +28,9 @@ export function formatShare(share: number, digits: 0 | 1) {
   return `${shareFormats[digits].format(share)}%`;
 }
 
+/** Цвет невыбранной части: приглушён, но читается рядом с выбранной. */
 export function mutedPartColor(color: string) {
-  return `color-mix(in oklch, ${color} 34%, transparent)`;
+  return `color-mix(in oklch, ${color} 55%, transparent)`;
 }
 
 export function visibleParts(maxParts = 5) {
