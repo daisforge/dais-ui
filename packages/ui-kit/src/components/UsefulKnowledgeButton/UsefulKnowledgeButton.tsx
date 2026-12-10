@@ -1,4 +1,3 @@
-import { LinkButton } from '@ui-kit/components/LinkButton';
 import { Tooltip } from '@ui-kit/components/Tooltip';
 import { IconLightbulbOutline } from '@ui-kit/icons';
 import {
@@ -9,7 +8,7 @@ import {
 } from 'react';
 
 import { label, testId } from './constants';
-import { CompactButton } from './styled';
+import { CompactButton, CompactTooltipWrapper, TextButton } from './styled';
 import type { UsefulKnowledgeButtonProps } from './types';
 import { useUsefulKnowledgeContent } from './useUsefulKnowledgeContent';
 
@@ -18,7 +17,17 @@ export const UsefulKnowledgeButton = forwardRef<
   UsefulKnowledgeButtonProps
 >(
   (
-    { contentId, compact, size = 's', onClick, onKeyDown, disabled, ...rest },
+    {
+      contentId,
+      compact,
+      size = 's',
+      onClick,
+      onKeyDown,
+      disabled,
+      marginRight,
+      marginLeft,
+      ...rest
+    },
     ref,
   ) => {
     const { visible, openModal } = useUsefulKnowledgeContent(contentId);
@@ -43,9 +52,10 @@ export const UsefulKnowledgeButton = forwardRef<
     const icon = (
       <IconLightbulbOutline size={size === 's' ? 's' : 'xs'} color="inherit" />
     );
+    const margins = { $marginRight: marginRight, $marginLeft: marginLeft };
 
     if (compact) {
-      return (
+      const tooltip = (
         <Tooltip
           text={label}
           trigger="hover"
@@ -68,6 +78,12 @@ export const UsefulKnowledgeButton = forwardRef<
           }
         />
       );
+
+      if (marginRight === undefined && marginLeft === undefined) return tooltip;
+
+      return (
+        <CompactTooltipWrapper {...margins}>{tooltip}</CompactTooltipWrapper>
+      );
     }
 
     // LinkButton всегда рендерит <a> без href: Enter и пробел браузер не
@@ -82,13 +98,14 @@ export const UsefulKnowledgeButton = forwardRef<
     };
 
     return (
-      <LinkButton
+      <TextButton
         view="accent"
         size={size}
         role="button"
         aria-disabled={disabled || undefined}
         data-test-id={testId}
         {...rest}
+        {...margins}
         ref={setRef}
         text={label}
         contentLeft={icon}

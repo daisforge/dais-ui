@@ -5,7 +5,6 @@ import {
   checkKnowledgeActionOrder,
   demoKnowledgeContentId,
   DemoKnowledgeProvider,
-  KnowledgeButtonWrapper,
   useKnowledgeStoryLayout,
 } from '@df-storybook/utils/usefulKnowledgeStory';
 import type { Meta, StoryObj } from '@storybook/react';
@@ -77,13 +76,6 @@ export const Default: Story = {
 };
 
 const usefulKnowledgeCode = `import { Button, Flow, PageTitle, useBreakpoint } from '@daisforge/ui';
-import styled from 'styled-components';
-
-const KnowledgeButtonWrapper = styled.div({
-  display: 'flex',
-  marginRight: 8,
-  '&:empty': { display: 'none' },
-});
 
 export function Example() {
   const { down } = useBreakpoint();
@@ -106,9 +98,12 @@ export function Example() {
       subtitle="Описание страницы или подзаголовок"
       rightSlot={(
         <Flow mainAxisGap={8}>
-          <KnowledgeButtonWrapper>
-            <PageTitle.UsefulKnowledgeButton contentId="my-tasks-list" size={size} compact={compact} />
-          </KnowledgeButtonWrapper>
+          <PageTitle.UsefulKnowledgeButton
+            contentId="my-tasks-list"
+            size={size}
+            compact={compact}
+            marginRight={8}
+          />
           <Button size={size} view="secondary">Действие 1</Button>
           <Button size={size} view="accent">Действие 2</Button>
         </Flow>
@@ -130,13 +125,12 @@ export const WithUsefulKnowledge: Story = {
               ...args,
               rightSlot: (
                 <Flow mainAxisGap={8}>
-                  <KnowledgeButtonWrapper>
-                    <PageTitle.UsefulKnowledgeButton
-                      contentId={demoKnowledgeContentId}
-                      size={size}
-                      compact={compact}
-                    />
-                  </KnowledgeButtonWrapper>
+                  <PageTitle.UsefulKnowledgeButton
+                    contentId={demoKnowledgeContentId}
+                    size={size}
+                    compact={compact}
+                    marginRight={8}
+                  />
                   <Button size={size} view="secondary">
                     Действие 1
                   </Button>
@@ -162,7 +156,10 @@ export const WithUsefulKnowledge: Story = {
     await expect(
       knowledge.closest(`.${pageTitleClassNames.rightBlock}`),
     ).toContainElement(action);
-    await expect(knowledge).toHaveStyle({ marginRight: '0px' });
+    await expect(
+      action.getBoundingClientRect().left -
+        knowledge.getBoundingClientRect().right,
+    ).toBeCloseTo(16);
   },
 };
 

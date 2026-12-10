@@ -1,4 +1,4 @@
-import type { HTMLAttributes, MouseEventHandler } from 'react';
+import type { CSSProperties, HTMLAttributes, MouseEventHandler } from 'react';
 
 /**
  * Кнопка для открытия контента сервиса «Полезно знать».
@@ -17,6 +17,10 @@ export type UsefulKnowledgeButtonProps = {
    * @default 's'
    */
   size?: 's' | 'xs' | 'xxs';
+  /** Дополнительный отступ справа. Число задаёт отступ в пикселях. */
+  marginRight?: CSSProperties['marginRight'];
+  /** Дополнительный отступ слева. Число задаёт отступ в пикселях. */
+  marginLeft?: CSSProperties['marginLeft'];
   /**
    * Вызывается перед запросом на открытие контента.
    * Для отмены открытия вызовите event.preventDefault().

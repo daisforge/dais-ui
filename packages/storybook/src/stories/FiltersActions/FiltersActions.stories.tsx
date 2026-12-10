@@ -9,7 +9,6 @@ import {
   checkKnowledgeActionOrder,
   demoKnowledgeContentId,
   DemoKnowledgeProvider,
-  KnowledgeButtonWrapper,
   useKnowledgeStoryLayout,
 } from '@df-storybook/utils/usefulKnowledgeStory';
 import type { Meta, StoryObj } from '@storybook/react';
@@ -1470,13 +1469,6 @@ export const SimpleFiltersActionsStory: Story = {
 
 const usefulKnowledgeCode = `import { Button, FiltersActions } from '@daisforge/ui';
 import type { DropdownItemOption, FiltersActionsProps } from '@daisforge/ui';
-import styled from 'styled-components';
-
-const KnowledgeButtonWrapper = styled.div({
-  display: 'flex',
-  marginRight: 8,
-  '&:empty': { display: 'none' },
-});
 
 export function Example({
   compact,
@@ -1491,9 +1483,11 @@ export function Example({
       {...filtersActionsProps}
       activeButtonsBlock={
         <>
-          <KnowledgeButtonWrapper>
-            <FiltersActions.UsefulKnowledgeButton contentId="my-tasks-list" compact={compact} />
-          </KnowledgeButtonWrapper>
+          <FiltersActions.UsefulKnowledgeButton
+            contentId="my-tasks-list"
+            compact={compact}
+            marginRight={8}
+          />
           <FiltersActions.DotsIconButton
             dropdownProps={{ items: dropdownItems }}
             iconOrientation="vertical"
@@ -1526,12 +1520,11 @@ export const WithUsefulKnowledge: Story = {
             args={{
               ...args,
               activeButtonsBlock: (
-                <KnowledgeButtonWrapper>
-                  <FiltersActions.UsefulKnowledgeButton
-                    contentId={demoKnowledgeContentId}
-                    compact={compact}
-                  />
-                </KnowledgeButtonWrapper>
+                <FiltersActions.UsefulKnowledgeButton
+                  contentId={demoKnowledgeContentId}
+                  compact={compact}
+                  marginRight={8}
+                />
               ),
             }}
           />
@@ -1557,7 +1550,11 @@ export const WithUnavailableKnowledge: Story = {
         <FiltersActions
           mainBlock={<span>Панель фильтров</span>}
           activeButtonsBlock={
-            <FiltersActions.UsefulKnowledgeButton contentId="unavailable-content" />
+            <FiltersActions.UsefulKnowledgeButton
+              contentId="unavailable-content"
+              compact
+              marginRight={8}
+            />
           }
           onResize={(dimensions) =>
             setButtonsBlockWidth(dimensions.buttonsBlockWidth)

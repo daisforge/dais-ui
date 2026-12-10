@@ -34,6 +34,8 @@ import * as ButtonStories from './UsefulKnowledgeButton.stories';
 
 Проп `compact` оставляет лампочку с подсказкой.
 
+Опциональные `marginRight` и `marginLeft` задают внешние боковые отступы. Числа задают отступ в пикселях, строки принимают CSS-значения. В обычном виде отступ получает `LinkButton`, в компактном — внутренняя обёртка `Tooltip`.
+
 Пользовательский `onClick` выполняется перед отправкой запроса на открытие. Вызовите `event.preventDefault()`, чтобы отменить запрос.
 
 ## Протокол шины
@@ -49,7 +51,7 @@ import * as ButtonStories from './UsefulKnowledgeButton.stories';
 
 ## Типичные композиции
 
-Размещайте кнопку вместе с соседними действиями в `Flow`. У правых блоков `PageTitle` и `BlockTitle` нет собственного межэлементного отступа. Если кнопке нужен дополнительный отступ, задайте его на отдельной обёртке и скройте её через `:empty`, чтобы она не занимала место без кнопки.
+Для `PageTitle` и `BlockTitle` общий отступ между действиями задаёт `Flow`. Передайте `marginRight={8}`, чтобы добавить ещё 8 px справа от кнопки. Отступ исчезает вместе с кнопкой, если сервис не подтвердил наличие контента.
 
 ### PageTitle
 
@@ -61,6 +63,7 @@ import * as ButtonStories from './UsefulKnowledgeButton.stories';
       <PageTitle.UsefulKnowledgeButton
         contentId="my-tasks-list"
         size={buttonSize}
+        marginRight={8}
       />
       <Button size={buttonSize}>Создать</Button>
     </Flow>
@@ -78,6 +81,7 @@ import * as ButtonStories from './UsefulKnowledgeButton.stories';
       <BlockTitle.UsefulKnowledgeButton
         contentId="tasks-statistics"
         size={buttonSize}
+        marginRight={8}
       />
       <Button size={buttonSize}>Обновить</Button>
     </Flow>
@@ -87,13 +91,19 @@ import * as ButtonStories from './UsefulKnowledgeButton.stories';
 
 ### FiltersActions
 
+В `FiltersActions` дополнительный отступ кнопки складывается со штатным отступом 8 px между действиями.
+
 ```tsx
 <FiltersActions
   activeButtonsBlock={
-    <Flow mainAxisGap={8}>
-      <FiltersActions.UsefulKnowledgeButton contentId="tasks-filters" compact />
+    <>
+      <FiltersActions.UsefulKnowledgeButton
+        contentId="tasks-filters"
+        compact
+        marginRight={8}
+      />
       <Button size="s">Применить</Button>
-    </Flow>
+    </>
   }
 />
 ```

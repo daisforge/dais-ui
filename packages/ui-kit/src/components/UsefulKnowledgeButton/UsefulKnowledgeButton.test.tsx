@@ -241,6 +241,40 @@ describe('UsefulKnowledgeButton', () => {
   );
 
   it.each([false, true])(
+    'задаёт боковые отступы без изменения атрибутов кнопки (compact: %s)',
+    async (compact) => {
+      vi.stubGlobal('matchMedia', () => ({ matches: false }));
+      const { bus } = createBus({
+        action: 'CONTENT_EXISTS',
+        contentId,
+        exists: true,
+      });
+      const { container, rerender, renderPage } = renderButton(bus);
+
+      await act(async () => {
+        rerender(renderPage({ compact, marginRight: 8, marginLeft: '12px' }));
+      });
+
+      const button = screen.getByRole('button', { name: label });
+      const root = container.firstElementChild;
+      if (!root) throw new Error('Кнопка должна отрисовать корневой элемент');
+
+      expect(root === button).toBe(!compact);
+      const { marginRight, marginLeft } = getComputedStyle(root);
+      expect({ marginRight, marginLeft }).toEqual({
+        marginRight: '8px',
+        marginLeft: '12px',
+      });
+      expect(button.hasAttribute('marginRight')).toBe(false);
+      expect(button.hasAttribute('marginLeft')).toBe(false);
+      if (compact) {
+        expect(getComputedStyle(button).marginRight).not.toBe('8px');
+        expect(getComputedStyle(button).marginLeft).not.toBe('12px');
+      }
+    },
+  );
+
+  it.each([false, true])(
     'не открывает контент у disabled-кнопки (compact: %s)',
     async (compact) => {
       vi.stubGlobal('matchMedia', () => ({ matches: false }));

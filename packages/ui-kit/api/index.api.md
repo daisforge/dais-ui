@@ -2815,6 +2815,8 @@ export const BlockTitle: (({ title, titleSize, titleTooltipProps, titleLeftSlot,
     contentId: string;
     compact?: boolean | undefined;
     size?: "s" | "xxs" | "xs" | undefined;
+    marginRight?: Property.MarginRight<string | number> | undefined;
+    marginLeft?: Property.MarginLeft<string | number> | undefined;
     onClick?: MouseEventHandler<HTMLElement> | undefined;
     disabled?: boolean | undefined;
     } & Omit<HTMLAttributes<HTMLElement>, "children" | "onClick"> & RefAttributes<HTMLElement>>;
@@ -11534,6 +11536,8 @@ export const PageTitle: ForwardRefExoticComponent<Omit<PageTitleProps & ClassAtt
     contentId: string;
     compact?: boolean | undefined;
     size?: "s" | "xxs" | "xs" | undefined;
+    marginRight?: Property.MarginRight<string | number> | undefined;
+    marginLeft?: Property.MarginLeft<string | number> | undefined;
     onClick?: MouseEventHandler<HTMLElement> | undefined;
     disabled?: boolean | undefined;
     } & Omit<HTMLAttributes<HTMLElement>, "children" | "onClick"> & RefAttributes<HTMLElement>>;
@@ -17645,6 +17649,8 @@ export const UsefulKnowledgeButton: ForwardRefExoticComponent<    {
 contentId: string;
 compact?: boolean | undefined;
 size?: "s" | "xxs" | "xs" | undefined;
+marginRight?: Property.MarginRight<string | number> | undefined;
+marginLeft?: Property.MarginLeft<string | number> | undefined;
 onClick?: MouseEventHandler<HTMLElement> | undefined;
 disabled?: boolean | undefined;
 } & Omit<HTMLAttributes<HTMLElement>, "children" | "onClick"> & RefAttributes<HTMLElement>>;
@@ -17654,6 +17660,8 @@ export type UsefulKnowledgeButtonProps = {
     contentId: string;
     compact?: boolean;
     size?: 's' | 'xs' | 'xxs';
+    marginRight?: CSSProperties['marginRight'];
+    marginLeft?: CSSProperties['marginLeft'];
     onClick?: MouseEventHandler<HTMLElement>;
     disabled?: boolean;
 } & Omit<HTMLAttributes<HTMLElement>, 'children' | 'onClick'>;
