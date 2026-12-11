@@ -38,6 +38,8 @@ import {
   type NamedExoticComponent,
   type ReactNode,
   type RefAttributes,
+  useEffect,
+  useState,
 } from 'react';
 
 import { resolveKpiLayout } from './layout';
@@ -179,6 +181,24 @@ export const KpiCard: NamedExoticComponent<
   );
   // Добавку высоты растянутой карточки забирает мини-график, текст не растёт.
   const extraHeight = Math.max(0, cardHeight - kpiCardHeight(compact));
+  const [sparkBody, setSparkBody] = useState<HTMLDivElement | null>(null);
+  const [sparkBodyHeight, setSparkBodyHeight] = useState<number>();
+  const maxSparkHeight = 64 + extraHeight;
+  const sparkHeight = Math.min(
+    maxSparkHeight,
+    sparkBodyHeight ?? maxSparkHeight,
+  );
+
+  useEffect(() => {
+    if (!sparkBody || typeof ResizeObserver === 'undefined') return undefined;
+    // Подпись и нижняя строка могут занимать больше одной строки.
+    const update = () => setSparkBodyHeight(sparkBody.clientHeight);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(sparkBody);
+    return () => observer.disconnect();
+  }, [sparkBody]);
+
   const headerPeriod = periodLabel;
   const share = plan == null ? 0 : (actual ?? 0) / plan;
   const pace =
@@ -444,7 +464,7 @@ export const KpiCard: NamedExoticComponent<
           {numberAt(40, 46, false, bare !== 'delta' && compareArrow(false))}
         </ValueRow>
       )}
-      <Body>
+      <Body ref={spark ? setSparkBody : undefined}>
         {actual == null && number}
         {bare === 'big' && (
           <ValueRow>
@@ -501,7 +521,7 @@ export const KpiCard: NamedExoticComponent<
             ring={pointRing}
             glow={chartGlow}
             width={innerWidth}
-            extraHeight={extraHeight}
+            height={sparkHeight}
           />
         )}
         {plan != null && <TrendBar {...progressProps} ring={pointRing} />}

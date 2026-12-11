@@ -273,6 +273,11 @@ export const Plot = styled.div<{ $padding?: number; $height?: number }>`
   height: ${({ $height }) => ($height == null ? 'auto' : `${$height}px`)};
 `;
 
+// Прозрачный запас под свечение может доходить до нижней строки.
+export const TrendPlot = styled(Plot)`
+  pointer-events: none;
+`;
+
 export const ChartStop = styled.stop<{ $color: string }>`
   stop-color: ${({ $color }) => $color};
 `;

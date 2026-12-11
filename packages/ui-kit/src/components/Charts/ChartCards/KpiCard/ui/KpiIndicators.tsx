@@ -22,6 +22,7 @@ import {
   ComparePlot,
   CompareRows,
   Plot,
+  TrendPlot,
 } from '../styled';
 import type { KpiPoint } from '../types';
 
@@ -285,29 +286,36 @@ export function TrendArea({
   ring,
   glow,
   width,
-  extraHeight = 0,
+  height,
 }: {
   series: readonly KpiPoint[];
   color: string;
   ring: string;
   glow: number;
   width: number;
-  /** Добавка высоты растянутой карточки, px. */
-  extraHeight?: number;
+  height: number;
 }) {
   const id = useId().replace(/:/g, '');
   const last = series.length - 1;
   // Recharts не даёт svg выходить за край, поэтому вокруг графика прозрачный запас
   // под свечение, а сам блок сдвинут назад: линия стоит там же, где без запаса
   const pad = 16;
+  const top = 12;
+  const bottom = 2;
+  if (height <= top + bottom) return null;
   return (
-    <Plot aria-hidden="true" $padding={pad}>
+    <TrendPlot aria-hidden="true" $padding={pad}>
       <AreaChart
         accessibilityLayer={false}
         width={width + pad * 2}
-        height={64 + extraHeight + pad * 2}
+        height={height + pad * 2}
         data={series.map((point, index) => ({ ...point, index }))}
-        margin={{ top: 12 + pad, right: 10 + pad, bottom: 2 + pad, left: pad }}
+        margin={{
+          top: top + pad,
+          right: 10 + pad,
+          bottom: bottom + pad,
+          left: pad,
+        }}
       >
         <defs>
           <linearGradient id={`f${id}`} x1="0" y1="0" x2="0" y2="1">
@@ -366,7 +374,7 @@ export function TrendArea({
           )}
         />
       </AreaChart>
-    </Plot>
+    </TrendPlot>
   );
 }
 

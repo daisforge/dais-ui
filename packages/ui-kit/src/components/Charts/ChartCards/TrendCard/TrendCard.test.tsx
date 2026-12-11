@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import {
   dataArctic,
   dataBlue,
@@ -994,6 +994,54 @@ describe('TrendCard', () => {
     expect(container.querySelectorAll('.series-end-label')).toHaveLength(5);
     expect(container.querySelector('.series-end-point')).toBeNull();
     expect(container.querySelector('circle[r="3.5"]')).toBeNull();
+  });
+
+  it('в ends снимает выделение вторым кликом по подписи с фокусом', () => {
+    mockChartBounds(250, 112);
+    render(
+      <TrendCard
+        variant="ends"
+        data={{
+          ...calendar,
+          periods: ['янв', 'фев'],
+          series: [
+            { id: 'a', label: 'Чат', values: [28, 32] },
+            { id: 'b', label: 'Телефон', values: [14, 15] },
+          ],
+        }}
+      />,
+    );
+
+    const label = screen.getByRole('button', { name: /^Чат · /u });
+    const labels = [
+      label,
+      screen.getByRole('button', { name: /^Телефон · /u }),
+    ];
+    const dotColors = () =>
+      labels.map((item) =>
+        item.querySelector('circle[r="3"]')?.getAttribute('fill'),
+      );
+    const initial = dotColors();
+    expect(initial).toEqual([expect.any(String), expect.any(String)]);
+    fireEvent.mouseEnter(label);
+    expect(dotColors()).toEqual(initial);
+
+    // У настоящего клика фокус устанавливается между mousedown и click.
+    fireEvent.mouseDown(label);
+    act(() => label.focus());
+    fireEvent.mouseUp(label);
+    fireEvent.click(label);
+    expect(dotColors()).not.toEqual(initial);
+    expect(document.activeElement).toBe(label);
+
+    fireEvent.click(label);
+    expect(dotColors()).toEqual(initial);
+    expect(screen.getByText(/^Итого · /u)).toBeDefined();
+
+    fireEvent.keyDown(label, { key: 'Enter' });
+    expect(dotColors()).not.toEqual(initial);
+    fireEvent.keyDown(label, { key: ' ' });
+    expect(dotColors()).toEqual(initial);
   });
 
   it('в ends размера m переносит длинное название на вторую строку, а не обрезает', () => {

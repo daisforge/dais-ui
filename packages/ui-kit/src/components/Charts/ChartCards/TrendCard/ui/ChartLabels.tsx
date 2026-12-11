@@ -4,7 +4,12 @@ import {
   textAccent as accentText,
   textTertiary as tertiaryText,
 } from '@ui-kit/tokens';
-import type { ComponentProps, KeyboardEvent, ReactNode } from 'react';
+import type {
+  ComponentProps,
+  FocusEvent,
+  KeyboardEvent,
+  ReactNode,
+} from 'react';
 import { useChartWidth, usePlotArea, useYAxisScale } from 'recharts';
 
 import { LabelName, LabelText, LabelValue, SeriesHit } from '../styled';
@@ -226,20 +231,29 @@ export function EndLabelsLayer({
     highlight == null || highlight === point.key ? point.color : tertiaryText;
   // Наведение подсвечивает ряд только на самой линии. Подпись у конца линии
   // работает как пункт легенды: щелчок и клавиатура, без подсветки.
+  const activate = (key: string) => {
+    // Фокус остаётся на подписи и после нажатия. Снимаем предварительный выбор.
+    onLeave?.();
+    onClick?.(key);
+  };
   const hit = (point: SeriesEnd, title: string, hover: boolean) => ({
     role: 'button',
     'aria-label': title,
     onMouseEnter: hover && onEnter ? () => onEnter(point.key) : undefined,
     onMouseLeave: hover ? onLeave : undefined,
-    onFocus: onEnter && (() => onEnter(point.key)),
+    onFocus:
+      onEnter &&
+      ((event: FocusEvent<SVGGElement>) => {
+        if (event.currentTarget.matches(':focus-visible')) onEnter(point.key);
+      }),
     onBlur: onLeave,
-    onClick: onClick && (() => onClick(point.key)),
+    onClick: onClick && (() => activate(point.key)),
     onKeyDown:
       onClick &&
       ((event: KeyboardEvent) => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
         event.preventDefault();
-        onClick(point.key);
+        activate(point.key);
       }),
   });
   return (

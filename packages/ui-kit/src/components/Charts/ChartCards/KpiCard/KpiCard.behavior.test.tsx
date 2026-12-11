@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { dataGreen, dataOrange, dataOrchid, dataRed } from '@ui-kit/tokens';
-import { expect, it } from 'vitest';
+import { expect, it, onTestFinished, vi } from 'vitest';
 
 import { KpiCard } from './KpiCard';
 
@@ -40,6 +40,71 @@ it('рисует точку и пунктир на последней позиц
     Number(dot?.getAttribute('cx')),
   );
   expect(Number(dot?.getAttribute('cx'))).toBeGreaterThan(100);
+});
+
+it('уменьшает мини-график в S, когда длинная подпись оставляет меньше места', () => {
+  let availableHeight = 88;
+  let resize: (() => void) | undefined;
+  const height = vi
+    .spyOn(Element.prototype, 'clientHeight', 'get')
+    .mockImplementation(() => availableHeight);
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(callback: ResizeObserverCallback) {
+        resize = () => callback([], this);
+      }
+
+      observe = vi.fn();
+      unobserve = vi.fn();
+      disconnect = vi.fn();
+    },
+  );
+  onTestFinished(() => {
+    height.mockRestore();
+    vi.unstubAllGlobals();
+  });
+
+  const props = { title: 'Заявки', value: 20, series };
+  const { container, rerender } = render(<KpiCard {...props} />);
+  const line = () => container.querySelector('.recharts-reference-line line');
+  const plotBottom = () => {
+    const reference = line();
+    return Math.max(
+      Number(reference?.getAttribute('y1')),
+      Number(reference?.getAttribute('y2')),
+    );
+  };
+  const regular = plotBottom();
+
+  rerender(
+    <KpiCard
+      {...props}
+      subtitle="Среднее значение показателя по всем рабочим направлениям"
+    />,
+  );
+  availableHeight = 48;
+  act(() => resize?.());
+  expect(line()).not.toBeNull();
+  // Координаты SVG включают 16px сверху под свечение.
+  expect(plotBottom()).toBeLessThanOrEqual(availableHeight + 16);
+  expect(plotBottom()).toBeLessThan(regular);
+
+  availableHeight = 0;
+  act(() => resize?.());
+  expect(line()).toBeNull();
+
+  rerender(<KpiCard {...props} />);
+  availableHeight = 88;
+  act(() => resize?.());
+  expect(plotBottom()).toBe(regular);
+
+  rerender(<KpiCard {...props} loadState="loading" />);
+  expect(line()).toBeNull();
+  availableHeight = 48;
+  rerender(<KpiCard {...props} />);
+  expect(line()).not.toBeNull();
+  expect(plotBottom()).toBeLessThan(regular);
 });
 
 it('оставляет между точками столбика зазор не меньше 2 px', () => {
