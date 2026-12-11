@@ -32,9 +32,9 @@
   },
   "dependencies": {
     "@daisforge/glide-data-grid": "6.15.1",
-    "@salutejs/plasma-icons": "^1.258.0",
-    "@salutejs/plasma-typo": "^0.60.0",
-    "@salutejs/sdds-finai": "0.369.0",
+    "@salutejs/plasma-icons": "^1.262.0",
+    "@salutejs/plasma-typo": "^0.61.0",
+    "@salutejs/sdds-finai": "0.371.1",
     "@sddsjs/sdds_finai": "0.2.3",
     "@tanstack/react-virtual": "^3.7.0",
     "canvas-hypertxt": "1.0.3",

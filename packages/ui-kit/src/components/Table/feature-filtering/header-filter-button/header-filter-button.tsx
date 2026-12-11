@@ -1,5 +1,6 @@
 import { shadowDownSoftS } from '@ui-kit/tokens';
 import React, { useState } from 'react';
+import styled from 'styled-components';
 
 import { TableTooltip } from '../../components/TableTooltip';
 import {
@@ -12,6 +13,19 @@ import { FiltersVariables } from '../filtering.type';
 import { PopoverX } from '../popover';
 import { FilterComponentInPopover } from './filter-component-in-popover';
 import { FilterIcon } from './filter-icon';
+
+/**
+ * Тень, скругление и фон задаются на обёртке Popover, а не на контенте:
+ * с plasma-new-hope 0.392 контент лежит в блоке с overflow: auto, и тень
+ * вложенного элемента обрезается.
+ */
+const FilterPopover = styled(PopoverX)`
+  && {
+    border-radius: 8px;
+    background: ${COLORS.white};
+    box-shadow: ${() => shadowDownSoftS};
+  }
+`;
 
 export const HeaderFilterButton = <
   FilterStateType extends ObjectForExtending,
@@ -88,18 +102,13 @@ export const HeaderFilterButton = <
         placement="top"
         animated
         target={
-          <PopoverX
+          <FilterPopover
             placement="bottom-start"
             hasTail={false}
             opened={isOpen}
             setIsOpen={setIsOpen}
             target={<FilterIcon redSquare={!filtersIsEqualClearedFilters} />}
-            popoverInnerCss={`
-            padding: 4px;
-            background-color: ${COLORS.white};
-            border-radius: 8px;
-            box-shadow: ${shadowDownSoftS};
-            `}
+            popoverInnerCss="padding: 4px;"
             zIndex="9001"
           >
             <FilterComponentInPopover
@@ -110,7 +119,7 @@ export const HeaderFilterButton = <
               headerContextState={headerContextState}
               filterSource="header"
             />
-          </PopoverX>
+          </FilterPopover>
         }
       />
     </div>
