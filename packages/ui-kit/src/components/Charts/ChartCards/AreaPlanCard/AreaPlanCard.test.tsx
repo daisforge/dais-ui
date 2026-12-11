@@ -1,6 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { dataBlue, dataGreen, dataOrchid, dataRed } from '@ui-kit/tokens';
-import { expect, it, onTestFinished, vi } from 'vitest';
+import {
+  dataBlue,
+  dataBlueTransparentHover,
+  dataGreen,
+  dataGreenTransparentHover,
+  dataOrchid,
+  dataRed,
+  dataRedTransparentHover,
+} from '@ui-kit/tokens';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { AreaPlanCard } from './AreaPlanCard';
 
@@ -9,6 +17,14 @@ function expectAccent(token: string) {
   const accent = style().getPropertyValue('--area-accent');
   expect(accent.replace(/\s/g, '')).toBe(token.replace(/\s/g, ''));
 }
+/** Оценка статуса в M и L, атрибут data-tone у строки статуса. */
+const statusTone = (text: string) =>
+  screen
+    .getByText(text, { selector: '.av-card-status' })
+    .getAttribute('data-tone');
+/** Крупное число вместе с единицей. */
+const valueText = () =>
+  screen.getByRole('article').querySelector('.av-card-value')?.textContent;
 
 it('в pace оценивает траты ниже темпа как благоприятные и сохраняет знак отклонения', () => {
   const props = {
@@ -30,38 +46,22 @@ it('в pace оценивает траты ниже темпа как благо�
   const { rerender } = render(<AreaPlanCard {...props} accent="orchid" />);
 
   expectAccent(dataOrchid);
-  expect(
-    screen
-      .getByTitle('ниже планового темпа')
-      .firstElementChild?.getAttribute('data-tone'),
-  ).toBeNull();
+  expect(statusTone('ниже планового темпа')).toBeNull();
   rerender(<AreaPlanCard {...props} better="down" accent="orchid" />);
   expectAccent(dataGreen);
-  expect(
-    screen
-      .getByTitle('ниже планового темпа')
-      .firstElementChild?.getAttribute('data-tone'),
-  ).toBe('positive');
-  expect(screen.getByTitle('-0,125 млн ₽')).toBeDefined();
-  expect(screen.getByTitle('накоплено 19,875 из 120,000')).toBeDefined();
+  expect(statusTone('ниже планового темпа')).toBe('positive');
+  expect(valueText()).toBe('\u22120,125\u00a0млн\u00a0₽');
+  expect(screen.getByText('накоплено 19,875 из 120,000')).toBeDefined();
 
   fireEvent.keyDown(screen.getByRole('slider'), { key: 'Home' });
   expectAccent(dataGreen);
-  expect(
-    screen
-      .getByTitle('выше планового темпа')
-      .firstElementChild?.getAttribute('data-tone'),
-  ).toBe('negative');
-  expect(screen.getByTitle('+0,250 млн ₽')).toBeDefined();
+  expect(statusTone('выше планового темпа')).toBe('negative');
+  expect(valueText()).toBe('+0,250\u00a0млн\u00a0₽');
 
   rerender(<AreaPlanCard {...props} better="down" wholeDeviation />);
-  expect(screen.getByTitle('0 млн ₽')).toBeDefined();
-  expect(
-    screen
-      .getByTitle('идём по плану')
-      .firstElementChild?.getAttribute('data-tone'),
-  ).toBe('accent');
-  expect(screen.getByTitle('накоплено 10,250 из 120,000')).toBeDefined();
+  expect(valueText()).toBe('0\u00a0млн\u00a0₽');
+  expect(statusTone('идём по плану')).toBe('accent');
+  expect(screen.getByText('накоплено 10,250 из 120,000')).toBeDefined();
 });
 
 it('в gap меняет цвет отклонения для лимита и оставляет процент исполнения целым', () => {
@@ -79,15 +79,11 @@ it('в gap меняет цвет отклонения для лимита и о�
   } as const;
   const { rerender } = render(<AreaPlanCard {...props} />);
 
-  expect(
-    screen.getByTitle('99% плана').firstElementChild?.getAttribute('data-tone'),
-  ).toBeNull();
+  expect(statusTone('99% плана')).toBeNull();
   rerender(<AreaPlanCard {...props} better="down" />);
-  expect(
-    screen.getByTitle('99% плана').firstElementChild?.getAttribute('data-tone'),
-  ).toBe('positive');
-  expect(screen.getByTitle('39,50%')).toBeDefined();
-  expect(screen.getByTitle('-0,50 п.п. к плану')).toBeDefined();
+  expect(statusTone('99% плана')).toBe('positive');
+  expect(valueText()).toBe('39,50%');
+  expect(screen.getByText('\u22120,50 п.п. к плану')).toBeDefined();
 
   for (const better of ['up', 'down'] as const) {
     rerender(
@@ -97,11 +93,7 @@ it('в gap меняет цвет отклонения для лимита и о�
         data={{ ...props.data, periods: [{ month: 1, actual: 40, plan: 40 }] }}
       />,
     );
-    expect(
-      screen
-        .getByTitle('100% плана')
-        .firstElementChild?.getAttribute('data-tone'),
-    ).toBe('positive');
+    expect(statusTone('100% плана')).toBe('positive');
     expectAccent(dataGreen);
   }
 });
@@ -127,10 +119,45 @@ it.each(['s', 'm', 'l'] as const)(
       />,
     );
 
-    expect(screen.getByTitle('+10 п.п.').title).toBe('+10\u00a0п.п.');
-    expect(screen.getByTitle('накоплено 50% из 80%').title).toBe(
-      'накоплено 50% из\u00a080%',
+    expect(valueText()).toBe('+10\u00a0п.п.');
+    // В S накопленного итога в сводке нет, он остаётся в описании графика
+    if (size === 's')
+      expect(screen.queryByText('накоплено 50% из 80%')).toBeNull();
+    else
+      expect(screen.getByText('накоплено 50% из 80%').textContent).toBe(
+        'накоплено 50%\u00a0из\u00a080%',
+      );
+    expect(screen.getByRole('slider').getAttribute('aria-valuetext')).toMatch(
+      /накоплено 50%\sиз\s80%$/u,
     );
+  },
+);
+
+it.each(['s', 'm'] as const)(
+  'в размере %s показывает статус один раз и не держит в разметке скрытую сводку',
+  (size) => {
+    render(
+      <AreaPlanCard
+        variant="pace"
+        size={size}
+        better="up"
+        data={{
+          title: 'Темп годового плана',
+          unit: 'шт.',
+          year: 2027,
+          currentMonth: 2,
+          annualPlan: 312,
+          periods: [20, 24].map((actual, index) => ({
+            month: index + 1,
+            actual,
+          })),
+        }}
+      />,
+    );
+
+    const text = screen.getByRole('article').textContent ?? '';
+    expect(text.match(/отстаём от\sплана/gu)).toHaveLength(1);
+    expect(/Февраль\s2027/u.test(text)).toBe(size === 'm');
   },
 );
 
@@ -151,12 +178,14 @@ it.each([40, 0])(
       />,
     );
 
-    expect(screen.getByTitle('50%')).toBeDefined();
-    expect(screen.getByTitle(`+${50 - plan} п.п. к плану`).title).toBe(
-      `+${50 - plan}\u00a0п.п. к\u00a0плану`,
-    );
-    if (plan) expect(screen.getByTitle('125% плана')).toBeDefined();
-    else expect(screen.queryByTitle(/% плана/u)).toBeNull();
+    expect(valueText()).toBe('50%');
+    for (const difference of screen.getAllByText(`+${50 - plan} п.п. к плану`))
+      expect(difference.textContent).toBe(
+        `+${50 - plan}\u00a0п.п. к\u00a0плану`,
+      );
+    if (plan)
+      expect(screen.getAllByText('125% плана').length).toBeGreaterThan(0);
+    else expect(screen.queryAllByText(/% плана/u)).toHaveLength(0);
   },
 );
 
@@ -274,15 +303,92 @@ it.each(['pace', 'gap'] as const)(
       ).not.toBeNull();
     } else {
       expect(Array.from(areas, (area) => area.getAttribute('fill'))).toEqual([
-        dataBlue,
-        dataBlue,
+        dataBlueTransparentHover,
+        dataBlueTransparentHover,
       ]);
       expect(
         Array.from(areas, (area) => area.getAttribute('fill-opacity')),
-      ).toEqual(['0.3', '0.26']);
+      ).toEqual(['1', '1']);
     }
   },
 );
+
+it('у темпа не красит начало линии цветом другой стороны, у разрыва без сетки доводит пунктир до подписей оси', () => {
+  vi.stubGlobal('matchMedia', () => ({
+    matches: true,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe = vi.fn();
+
+      disconnect = vi.fn();
+    },
+  );
+  const bounds = vi
+    .spyOn(Element.prototype, 'getBoundingClientRect')
+    .mockReturnValue(new DOMRect(0, 0, 640, 240));
+  onTestFinished(() => {
+    bounds.mockRestore();
+    vi.unstubAllGlobals();
+  });
+  const data = {
+    title: 'Выпуск продукции',
+    unit: 'шт.',
+    year: 2026,
+    currentMonth: 3,
+    annualPlan: 120,
+    periods: [
+      { month: 1, actual: 5, plan: 12 },
+      { month: 2, actual: 15, plan: 12 },
+      { month: 3, actual: 13, plan: 12 },
+    ],
+  };
+  const { container, rerender } = render(
+    <AreaPlanCard variant="pace" size="s" data={data} />,
+  );
+  const split = (id: string) =>
+    Number(
+      container
+        .querySelector(`linearGradient[id$="-${id}"] stop:nth-child(2)`)
+        ?.getAttribute('offset'),
+    );
+  // Отклонение сразу уходит вниз: у обводки граница цветов выше нуля
+  expect(split('stroke')).toBeLessThan(split('fill'));
+
+  rerender(<AreaPlanCard variant="gap" size="s" data={data} />);
+  const plot = container.querySelector('clipPath[id^="recharts"] rect');
+  const pointer = container.querySelector('line[stroke-dasharray="2 3"]');
+  expect(Number(pointer?.getAttribute('y2'))).toBeGreaterThan(
+    Number(plot?.getAttribute('y')) + Number(plot?.getAttribute('height')),
+  );
+});
+
+it('в размере S показывает shortTitle, а полный заголовок остаётся в подписи карточки', () => {
+  const data = {
+    title: 'Расходы на обучение',
+    shortTitle: 'Расходы',
+    unit: 'шт.',
+    year: 2026,
+    currentMonth: 1,
+    periods: [{ month: 1, actual: 10, plan: 12 }],
+  };
+  const { rerender } = render(
+    <AreaPlanCard variant="gap" size="s" data={data} />,
+  );
+
+  expect(screen.getByRole('heading', { level: 4 }).textContent).toBe('Расходы');
+  expect(
+    screen.getByRole('article', { name: 'Расходы на обучение' }),
+  ).toBeDefined();
+
+  rerender(<AreaPlanCard variant="gap" size="m" data={data} />);
+  expect(screen.getByRole('heading', { level: 4 }).textContent).toBe(
+    'Расходы на\u00a0обучение',
+  );
+});
 
 it('при смене набора данных сохраняет селект и сбрасывает выбранный месяц', () => {
   const data = {
@@ -353,4 +459,84 @@ it('при смене набора данных сохраняет селект 
   );
   expect(screen.getByRole('combobox')).toBe(select);
   expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('2');
+});
+
+describe('график', () => {
+  const months = [20, 24, 23, 26, 28];
+  const mockChart = () => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn();
+
+        disconnect = vi.fn();
+      },
+    );
+    const bounds = vi
+      .spyOn(Element.prototype, 'getBoundingClientRect')
+      .mockReturnValue(new DOMRect(0, 0, 640, 240));
+    onTestFinished(() => {
+      bounds.mockRestore();
+      vi.unstubAllGlobals();
+    });
+  };
+  const pace = {
+    title: 'Темп годового плана',
+    unit: 'шт.',
+    year: 2027,
+    currentMonth: 5,
+    annualPlan: 312,
+    periods: months.map((actual, index) => ({ month: index + 1, actual })),
+  };
+
+  it('у темпа ставит текущую точку над подписью месяца и подписывает линию «План»', () => {
+    mockChart();
+    const { container } = render(
+      <AreaPlanCard variant="pace" size="l" better="up" data={pace} />,
+    );
+
+    const point = container.querySelector('circle[r="4.5"]');
+    const may = screen.getByText('май', { selector: 'text' });
+    expect(Number(point?.getAttribute('cx'))).toBeCloseTo(
+      Number(may.getAttribute('x')),
+    );
+    expect(screen.getByText('План', { selector: 'text' })).toBeDefined();
+    expect(screen.queryByText('По плану')).toBeNull();
+  });
+
+  it('у плана месяца показывает точкой одиночный факт между пропусками и красит заливки прозрачными токенами', () => {
+    mockChart();
+    const { container } = render(
+      <AreaPlanCard
+        variant="gap"
+        size="m"
+        better="up"
+        data={{
+          title: 'Обращения',
+          unit: 'шт.',
+          year: 2027,
+          currentMonth: 4,
+          periods: [
+            { month: 1, actual: 20, plan: 22 },
+            { month: 2, actual: 24, plan: 22 },
+            { month: 3, actual: null, plan: 22 },
+            { month: 4, actual: 23, plan: 22 },
+          ],
+        }}
+      />,
+    );
+
+    fireEvent.keyDown(screen.getByRole('slider'), { key: 'Home' });
+    expect(container.querySelectorAll('circle[r="3"]')).toHaveLength(1);
+    expect(
+      Array.from(container.querySelectorAll('.recharts-area-area'), (area) =>
+        area.getAttribute('fill'),
+      ),
+    ).toEqual([dataGreenTransparentHover, dataRedTransparentHover]);
+  });
 });

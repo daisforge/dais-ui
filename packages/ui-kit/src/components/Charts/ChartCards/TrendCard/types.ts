@@ -31,6 +31,11 @@ export interface TrendPairData {
   series: readonly [TrendPairSeries, TrendPairSeries];
   /** Первый период задаёт базу сравнения. Последний выбран по умолчанию. */
   points: readonly TrendPairPoint[];
+  /**
+   * Год периодов. Дополняет подпись над числом (например, «Май 2027») и
+   * отображается в бейдже заголовка, если не заданы `periodLabel` и `headerSelect`.
+   */
+  year?: number;
 }
 
 /** Ряд с подписью у последней точки. */

@@ -36,6 +36,8 @@ export interface PeriodPlanPeriod {
 export interface PeriodPlanData {
   /** Заголовок карточки. */
   title: string;
+  /** Заголовок для размера S. По умолчанию используется title. */
+  shortTitle?: string;
   /** Единица измерения. */
   unit: string;
   /** Плановое значение на один период. */
