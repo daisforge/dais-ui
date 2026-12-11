@@ -13,6 +13,7 @@ const rows = [
 
 const data: TrendPairData = {
   title: 'Заявки по каналам',
+  year: 2026,
   unit: 'шт.',
   series: [{ name: 'Онлайн' }, { name: 'Офис' }],
   points: rows.map((row) => ({

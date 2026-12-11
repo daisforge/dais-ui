@@ -8,13 +8,25 @@ import {
 } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
 import { ChartPeriodSelect } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/ChartPeriodSelect';
 import {
+  ChartCardTitle,
+  ChartPeriodBadge,
+} from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
+import { TruncatedText } from '@ui-kit/components/Charts/shared/ChartText/TruncatedText';
+import {
   differenceUnit,
   withUnit as withUnitText,
 } from '@ui-kit/components/Charts/utils/numberFormat';
-import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
 import { s } from '@ui-kit/constants';
 import { IconArrowRight } from '@ui-kit/icons';
-import { dataBlue, dataGreen, dataRed, textPrimary } from '@ui-kit/tokens';
+import {
+  dataBlue,
+  dataBlueTransparentHover,
+  dataGreen,
+  dataGreenTransparentHover,
+  dataRed,
+  dataRedTransparentHover,
+  textPrimary,
+} from '@ui-kit/tokens';
 import { forwardRef, useMemo, useState } from 'react';
 
 import {
@@ -28,7 +40,7 @@ import {
   getGapReadout,
   getPaceReadout,
 } from './model/readout';
-import { Card } from './styled';
+import { Card, Title } from './styled';
 import {
   type AreaPlanCardInputProps,
   type AreaPlanCardOptions,
@@ -54,6 +66,27 @@ const neutralColors = { positive: dataBlue, negative: dataBlue };
 function deviationColors(better: AreaPlanCardOptions['better']) {
   if (!better) return neutralColors;
   return better === 'down' ? downColors : upColors;
+}
+
+// Узкие заливки между планом и фактом. Прозрачные токены данных в тёмных темах
+// ярче и плотнее, чем основной цвет с прозрачностью, и заливку видно на тёмном
+// фоне. В светлых темах вид почти прежний.
+const upFills = {
+  positive: dataGreenTransparentHover,
+  negative: dataRedTransparentHover,
+};
+const downFills = {
+  positive: dataRedTransparentHover,
+  negative: dataGreenTransparentHover,
+};
+const neutralFills = {
+  positive: dataBlueTransparentHover,
+  negative: dataBlueTransparentHover,
+};
+
+function deviationFills(better: AreaPlanCardOptions['better']) {
+  if (!better) return neutralFills;
+  return better === 'down' ? downFills : upFills;
 }
 
 function AreaCard<Period extends AreaPeriod>({
@@ -95,6 +128,7 @@ function AreaCard<Period extends AreaPeriod>({
   const selectedIndex = rows.findIndex((row) => row.month === activeMonth);
   const selected = rows[selectedIndex];
   if (!selected) return null;
+  const compact = size === 's';
   const {
     value,
     status,
@@ -142,6 +176,7 @@ function AreaCard<Period extends AreaPeriod>({
             categoryKey="label"
             height={chartHeight[size]}
             grid={size === 'l'}
+            compact={compact}
             currentIndex={currentIndex}
             selectedIndex={selectedIndex}
             selectMissingPeriods
@@ -156,36 +191,39 @@ function AreaCard<Period extends AreaPeriod>({
       ) : (
         <div className="av-card-plot av-card-empty">{empty}</div>
       )}
+      {/* В разметке только сводка своего размера: скрытая стилями вторая
+          попадала в текст карточки, и статус читался дважды подряд */}
       <div className="av-card-readout">
-        <span
-          className="av-card-period"
-          title={`${selected.fullLabel} ${year}`}
-        >
-          {selected.fullLabel} {year}
-        </span>
-        <div
-          className="av-card-value"
-          title={value === null ? undefined : withUnitText(value, unit)}
-        >
-          <span>{value ?? '—'}</span>
-          {value !== null && unit && <small>{withUnitText('', unit)}</small>}
+        {!compact && (
+          <TruncatedText
+            className="av-card-period"
+            text={`${selected.fullLabel} ${year}`}
+          />
+        )}
+        <div className="av-card-value">
+          <TruncatedText
+            text={value ?? '—'}
+            tooltip={value === null ? '—' : withUnitText(value, unit)}
+          />
+          {value !== null && unit && (
+            <TruncatedText as="small" text={withUnitText('', unit)} />
+          )}
         </div>
-        <span className="av-card-status" title={status}>
-          <span data-tone={tone}>{status}</span>
-        </span>
-        <span
-          className="av-card-status av-card-compact-status"
-          title={[selected.fullLabel, status, detail]
-            .filter(Boolean)
-            .join(', ')}
-        >
-          <span>{selected.fullLabel}</span>{' '}
-          <span data-tone={tone}>{compactStatus}</span>
-        </span>
-        {detail && (
-          <span className="av-card-detail" title={detail}>
-            {detail}
+        {compact ? (
+          <span className="av-card-status av-card-compact-status">
+            <span>{selected.fullLabel}</span>{' '}
+            <span data-tone={tone}>{compactStatus}</span>
           </span>
+        ) : (
+          <TruncatedText
+            className="av-card-status"
+            data-tone={tone}
+            text={status}
+            lines={2}
+          />
+        )}
+        {!compact && detail && (
+          <TruncatedText className="av-card-detail" text={detail} />
         )}
       </div>
       {action && (
@@ -237,7 +275,7 @@ function PaceAreaCard({
       currentMonth={data.currentMonth}
       rows={rows}
       plot={plot}
-      empty="Нет данных для расчёта темпа"
+      empty="Нет данных"
       readout={(row) =>
         getPaceReadout(row, data, wholeDeviation, valueDigits, better)
       }
@@ -270,6 +308,7 @@ function GapAreaCard({
           plan: 'plan',
           ...deviationColors(better),
           ...(better && { matched: dataGreen }),
+          fills: deviationFills(better),
         },
       }
     : null;
@@ -283,7 +322,7 @@ function GapAreaCard({
       currentMonth={data.currentMonth}
       rows={rows}
       plot={plot}
-      empty={'Нет факта и\u00a0плана'}
+      empty="Нет данных"
       readout={(row) => getGapReadout(row, data.unit, valueDigits, better)}
     />
   );
@@ -298,6 +337,7 @@ export const AreaPlanCard = forwardRef<HTMLElement, AreaPlanCardInputProps>(
       headerSelect,
       periodLabel,
       data,
+      stretch,
     } = props;
     const pace = props.variant === 'pace' ? props.data : undefined;
     const gap = props.variant === 'gap' ? props.data : undefined;
@@ -353,21 +393,17 @@ export const AreaPlanCard = forwardRef<HTMLElement, AreaPlanCardInputProps>(
         $accent={accent}
         $comparisonColor={comparisonColor}
         $hasPeriodSelect={headerSelect !== undefined}
+        $stretch={stretch}
       >
         <header className="av-card-head">
           {title !== undefined && (
-            <div className="av-title">
-              <TypographyWithAutoTooltip
-                variant="BodyM"
-                bold
-                lines={1}
-                role="heading"
-                aria-level={4}
-                tooltipText={title}
-              >
-                {title}
-              </TypographyWithAutoTooltip>
-            </div>
+            <ChartCardTitle
+              as={Title}
+              text={size === 's' ? (data?.shortTitle ?? title) : title}
+              fullText={title}
+              titleLines={props.titleLines}
+              titleTooltipProps={props.titleTooltipProps}
+            />
           )}
           {title === undefined && props.loadState === 'loading' && (
             <CardSkeletonBlock
@@ -380,11 +416,7 @@ export const AreaPlanCard = forwardRef<HTMLElement, AreaPlanCardInputProps>(
           {headerSelect ? (
             <ChartPeriodSelect {...headerSelect} />
           ) : (
-            period && (
-              <span className="av-card-year" title={period}>
-                {period}
-              </span>
-            )
+            period && <ChartPeriodBadge period={period} />
           )}
         </header>
         {body}

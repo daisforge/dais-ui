@@ -1,12 +1,14 @@
+import { useChartTextTooltip } from '@ui-kit/components/Charts/shared/ChartText/useChartTextTooltip';
+import { withNonBreakingSpaces } from '@ui-kit/components/Charts/utils/numberFormat';
 import {
   textAccent as accentText,
   textSecondary as secondaryText,
-  textTertiary as tertiaryText,
+  textTertiaryActive as futureText,
 } from '@ui-kit/tokens';
 import { createContext, useContext } from 'react';
 import { useChartWidth, usePlotArea } from 'recharts';
 
-import { SelectableTick } from '../styled';
+import { SelectableTick, TickText } from '../styled';
 import { textWidth } from './ChartLabels';
 
 export interface TickInfo {
@@ -32,9 +34,34 @@ type TickProps = {
   payload?: { value?: unknown; offset?: number };
 };
 // Если месяцы не помещаются, показываем кварталы. Выбранный месяц занимает место своего квартала.
+// Будущие периоды бледнее прошлых, но читаются: textTertiary давал контраст 1,8:1.
 function labelColor(future: boolean, current: boolean) {
-  if (future) return tertiaryText;
+  if (future) return futureText;
   return current ? accentText : secondaryText;
+}
+
+function TruncatedTick({
+  text,
+  color,
+  bold,
+}: {
+  text: string;
+  color: string;
+  bold: boolean;
+}) {
+  const popup = useChartTextTooltip<HTMLSpanElement>(text);
+  return (
+    <TickText
+      ref={popup.ref}
+      $color={color}
+      $bold={bold}
+      onMouseEnter={popup.onMouseEnter}
+      onMouseLeave={popup.onMouseLeave}
+    >
+      {withNonBreakingSpaces(text)}
+      {popup.tooltip}
+    </TickText>
+  );
 }
 
 function FocusTick({ x: sourceX, y: sourceY, payload }: TickProps) {
@@ -89,35 +116,47 @@ function FocusTick({ x: sourceX, y: sourceY, payload }: TickProps) {
     color: string,
     bold: boolean,
     full?: string,
-  ) => (
-    <SelectableTick
-      $selectable={selectable && !!onTickSelect}
-      x={x}
-      y={y}
-      dy="0.35em"
-      textAnchor={anchor}
-      fontSize={fs}
-      fill={color}
-      fontWeight={bold ? 600 : undefined}
-      pointerEvents={
-        selectable && (onTickHover || onTickSelect) ? 'bounding-box' : undefined
-      }
-      onMouseEnter={
-        selectable && onTickHover ? () => onTickHover?.(index) : undefined
-      }
-      onMouseLeave={
-        selectable && lastSelectable != null && onTickHover
-          ? () => onTickHover?.(undefined)
-          : undefined
-      }
-      onClick={
-        selectable && onTickSelect ? () => onTickSelect?.(index) : undefined
-      }
-    >
-      {full && <title>{full}</title>}
-      {text}
-    </SelectableTick>
-  );
+  ) =>
+    full ? (
+      // Подпись длиннее графика: HTML-текст с многоточием и подсказкой ДС вместо системной
+      <foreignObject
+        x={left}
+        y={y - fs * 0.7}
+        width={Math.max(0, right - left)}
+        height={fs * 1.4}
+      >
+        <TruncatedTick text={full} color={color} bold={bold} />
+      </foreignObject>
+    ) : (
+      <SelectableTick
+        $selectable={selectable && !!onTickSelect}
+        x={x}
+        y={y}
+        dy="0.35em"
+        textAnchor={anchor}
+        fontSize={fs}
+        fill={color}
+        fontWeight={bold ? 600 : undefined}
+        pointerEvents={
+          selectable && (onTickHover || onTickSelect)
+            ? 'bounding-box'
+            : undefined
+        }
+        onMouseEnter={
+          selectable && onTickHover ? () => onTickHover?.(index) : undefined
+        }
+        onMouseLeave={
+          selectable && lastSelectable != null && onTickHover
+            ? () => onTickHover?.(undefined)
+            : undefined
+        }
+        onClick={
+          selectable && onTickSelect ? () => onTickSelect?.(index) : undefined
+        }
+      >
+        {text}
+      </SelectableTick>
+    );
   const displayText = labels[index] ?? '';
   const maxLength = endSeries
     ? Math.max(1, Math.floor((right - left) / (fs * 0.67)))

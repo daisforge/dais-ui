@@ -222,8 +222,15 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
       'packages/ui-kit/src/components/Charts/shared/styles/',
       'packages/ui-kit/src/components/Charts/shared/PointGlow/',
       'packages/ui-kit/src/components/Charts/shared/useTemplateColors.ts',
+      'packages/ui-kit/src/components/Charts/shared/useStretchSize.ts',
+      'packages/ui-kit/src/components/Charts/shared/useTextWidth.ts',
       'packages/ui-kit/src/components/Charts/shared/ChartCardArrow.tsx',
     ],
+  },
+  {
+    // Заголовок, бейдж периода и подсказка ДС у обрезанного текста всех карточек.
+    chunkName: 'chartCardText',
+    modulePaths: ['packages/ui-kit/src/components/Charts/shared/ChartText/'],
   },
   {
     chunkName: 'compositionChart',
