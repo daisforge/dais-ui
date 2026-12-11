@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-DUjHZjTj.js";var t,n,r,i,a;function o(){return(o=e((()=>{t=.5,n=t,r=.15,i=`header-tooltip-hidden-cols`,a=`portal2`})))()}export{a,i,r as n,o,t as r,n as t};
