@@ -79,8 +79,8 @@ jobs:
       - name: Test Storybook package scripts
         run: npm run storybook-package:test
 
-      # Скрипт версии и проверки тестовых выпусков (publish-npm.yml, режим
-      # dev): его ошибка всплыла бы только при ручном выпуске.
+      # Скрипт версии и проверки тестовых выпусков (publish-dev.yml): его
+      # ошибка всплыла бы только при ручном выпуске.
       - name: Test release scripts
         run: npm run release:test
 

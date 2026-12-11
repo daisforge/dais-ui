@@ -517,7 +517,7 @@ TableGlide: …
 
 - **Lerna** с `conventionalCommits: true`
 - Релиз — автоматически при пуше в `main` (`.github/workflows/publish-npm.yml`)
-- Тестовая версия из любой ветки — вручную, тем же workflow (см. ниже)
+- Тестовая версия из любой ветки — вручную, `publish-dev.yml` (см. ниже)
 
 ### Публикация в npm
 
@@ -528,19 +528,17 @@ TableGlide: …
 ### Тестовая версия
 
 Чтобы проверить ветку в приложении до релиза, можно выпустить пре-релизную
-версию `@daisforge/ui` под отдельной меткой npm. Тот же workflow
-`publish-npm.yml` запускается вручную в режиме `dev`:
+версию `@daisforge/ui` под отдельной меткой npm. Для этого есть отдельный
+workflow `.github/workflows/publish-dev.yml`, он запускается только вручную:
 
 ```bash
-gh workflow run publish-npm.yml --ref develop \
-  -f mode=dev -f ref=bugfix/my-branch -f tag=dev -f dry_run=false
+gh workflow run publish-dev.yml -f ref=bugfix/my-branch -f tag=dev
 ```
 
-То же самое — кнопкой Run workflow на странице Actions → Publish npm package.
+То же самое — кнопкой Run workflow на странице Actions → Publish dev version.
 
 | Параметр  | Значение                                                              |
 | --------- | --------------------------------------------------------------------- |
-| `mode`    | `dev` — тестовая версия (по умолчанию), `release` — релиз             |
 | `ref`     | что собрать: ветка, тег или SHA; пусто — ветка запуска                |
 | `tag`     | метка npm, кроме `latest`; по умолчанию `dev`                         |
 | `dry_run` | `true` — собрать и проверить без публикации (`npm publish --dry-run`) |
@@ -554,13 +552,20 @@ gh workflow run publish-npm.yml --ref develop \
   CHANGELOG. `@daisforge/ui-storybook` и `@daisforge/ui-mcp` не выпускаются.
 - Один коммит публикуется один раз. Сменить метку у готовой версии:
   `npm dist-tag add @daisforge/ui@<версия> <метка>`.
-- Workflow запускается с ветки, разрешённой в настройках environment `release`
-  (`--ref`), а собираемая ветка передаётся параметром `ref`. Код собираемой
-  ветки выполняется в job без секретов и без доступа к npm; публикует отдельный
-  job, который получает готовый архив и проверяет в нём имя пакета, версию и
-  метку (`scripts/release/dev-version.mjs`).
 - Опубликованную версию из npm убрать нельзя (только в первые 72 часа), лишние
   можно пометить устаревшими: `npm deprecate`.
+
+Как это защищено:
+
+- Код собираемой ветки выполняется в job без секретов и без доступа к npm.
+  Публикует отдельный job: он получает готовый архив и проверяет в нём имя
+  пакета, версию и метку (`scripts/release/dev-version.mjs`).
+- У тестового выпуска свой environment `dev-release` и своя запись trusted
+  publisher, только у `@daisforge/ui`. Environment `release` с deploy key для
+  `main` ему недоступен, остальные пакеты через него не публикуются.
+- Запускать workflow можно только с веток, разрешённых в настройках
+  `dev-release`. По умолчанию запуск идёт с `main`; другую ветку запуска задаёт
+  `--ref`, она определяет версию самого workflow, а не собираемый код.
 
 ### Storybook
 

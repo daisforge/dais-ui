@@ -1,41 +1,10 @@
 name: Publish npm package
 
-# Два режима:
-#   release — настоящий релиз: lerna поднимает версию, пакет выходит под меткой
-#             latest, релизный коммит и тег уходят в main. Идёт при пуше в main.
-#   dev     — тестовая версия из любой ветки: пре-релиз вида 1.31.1-dev-a0a92ef
-#             под отдельной меткой npm. В репозиторий ничего не пушится, latest
-#             не меняется, Storybook-пакет и ui-mcp не выпускаются.
-# Ручной запуск по умолчанию — dev: настоящий релиз кнопкой нужно выбрать явно.
 on:
   push:
     branches:
       - main
-  workflow_dispatch:
-    inputs:
-      mode:
-        description: 'dev — тестовая версия из ref; release — настоящий релиз (только с main)'
-        required: true
-        type: choice
-        options:
-          - dev
-          - release
-        default: dev
-      ref:
-        description: 'dev: что собрать — ветка, тег или SHA. Пусто — ветка запуска'
-        required: false
-        type: string
-        default: ''
-      tag:
-        description: 'dev: метка npm (dist-tag), кроме latest. Например dev или pr-259'
-        required: false
-        type: string
-        default: dev
-      dry_run:
-        description: 'dev: npm publish --dry-run, без реальной публикации'
-        required: true
-        type: boolean
-        default: false
+  workflow_dispatch: {}
 
 # GITHUB_TOKEN ничего не пушит: релизные коммиты и теги уходят в main по
 # deploy key (секрет RELEASE_DEPLOY_KEY), он стоит в bypass ruleset'а main.
@@ -49,11 +18,8 @@ permissions:
 # коммита первого. Запуски от самих релизных коммитов (их job пропускается,
 # см. гард ниже) получают уникальную группу — иначе они вставали бы в очередь
 # за текущим релизом и вытесняли друг друга, засоряя историю отменёнными.
-#
-# Тестовые версии в общую очередь не встают: они ничего не пушат и релизу не
-# мешают, а в общей группе ждущий запуск вытеснил бы ждущий настоящий релиз.
 concurrency:
-  group: ${{ (github.event_name == 'workflow_dispatch' && inputs.mode == 'dev') && format('dev-release-{0}', github.run_id) || (contains(github.event.head_commit.message, 'chore(release') && format('release-skip-{0}', github.run_id) || 'release') }}
+  group: ${{ contains(github.event.head_commit.message, 'chore(release') && format('release-skip-{0}', github.run_id) || 'release' }}
   cancel-in-progress: false
 
 jobs:
@@ -65,10 +31,7 @@ jobs:
     # true — то есть каждый релиз ui-mcp порождал бы следующий. Гард рабочий:
     # пуш по deploy key, в отличие от GITHUB_TOKEN, запускает workflow, и оба
     # релизных пуша приходят сюда новым событием.
-    #
-    # Первая половина условия отсекает ручной запуск в режиме dev: его
-    # выполняют job'ы dev-build и dev-publish в конце файла.
-    if: "(github.event_name == 'push' || inputs.mode == 'release') && !contains(github.event.head_commit.message, 'chore(release')"
+    if: "!contains(github.event.head_commit.message, 'chore(release')"
     runs-on: ubuntu-latest
     # Секрет RELEASE_DEPLOY_KEY лежит в environment `release`, который пускает
     # только ветку main: workflow из PR или с другой ветки ключ не получит.
@@ -240,195 +203,3 @@ jobs:
       refresh_vendor: true
       ref: main
     secrets: inherit
-
-  # ---------------------------------------------------------------------------
-  # Тестовая версия (ручной запуск, mode: dev)
-  #
-  # Сборка и публикация разделены. dev-build выполняет код произвольной ветки,
-  # поэтому у него нет ни секретов, ни права на OIDC-токен. dev-publish код
-  # ветки не выполняет: он получает готовый архив, проверяет его скриптом из
-  # ветки запуска и публикует.
-  # ---------------------------------------------------------------------------
-  dev-build:
-    name: Build dev version
-    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'dev'
-    runs-on: ubuntu-latest
-    # Сужает права workflow: без id-token этот job не может получить токен npm.
-    permissions:
-      contents: read
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-      sha: ${{ steps.version.outputs.sha }}
-    steps:
-      # Скрипт версии берётся из ветки запуска, а не из собираемой: в старой
-      # ветке его может не быть, а в чужой он мог быть изменён. Каталог лежит
-      # вне рабочей копии, чтобы его не стёр следующий checkout и не увидел nx.
-      - name: Checkout release scripts
-        uses: actions/checkout@v4
-        with:
-          path: release-tools-src
-          sparse-checkout: scripts/release
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
-
-      - name: Keep release scripts outside the workspace
-        run: |
-          cp -R release-tools-src/scripts/release "$RUNNER_TEMP/release-tools"
-          rm -rf release-tools-src
-
-      - name: Checkout ref to build
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.ref || github.ref }}
-          persist-credentials: false
-
-      # Без `cache: npm`: job выполняет код произвольной ветки, а сохранённый
-      # им кэш попал бы в область ветки запуска, откуда его берут другие job'ы.
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: '.nvmrc'
-
-      - name: Install dependencies
-        run: npm ci --ignore-scripts
-
-      # Версия ставится до сборки, как это делает lerna в настоящем релизе:
-      # сборка копирует package.json библиотеки в dist. Одна и та же версия
-      # дважды в npm не публикуется, поэтому повтор для того же коммита
-      # останавливается здесь, а не после десяти минут сборки.
-      - name: Set dev version
-        id: version
-        run: |
-          SHA=$(git rev-parse HEAD)
-          VERSION=$(node "$RUNNER_TEMP/release-tools/dev-version.mjs" set --package packages/ui-kit/package.json --sha "$SHA")
-          if [ -z "$VERSION" ]; then
-            echo "::error::Скрипт не вернул версию."
-            exit 1
-          fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
-          if npm view "@daisforge/ui@$VERSION" version >/dev/null 2>&1; then
-            echo "::error::@daisforge/ui@$VERSION уже опубликован. Сменить метку у готовой версии: npm dist-tag add @daisforge/ui@$VERSION <метка>."
-            exit 1
-          fi
-
-      - name: Build ui-kit
-        run: npx nx build ui-kit
-        env:
-          NODE_OPTIONS: '--max_old_space_size=4096'
-          NODE_ENV: production
-
-      # Те же шаги, что в настоящем релизе: без индекса MCP тестовый пакет
-      # отличался бы от релизного по составу.
-      - name: Embed MCP component index into ui-kit dist
-        run: |
-          npm run meta
-          npm run mcp:ci
-          npm run build --prefix packages/mcp-server
-          node ./packages/mcp-server/dist/indexer/buildIndex.js
-
-      - name: Pack
-        working-directory: dist/packages/ui-kit
-        run: npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
-
-      - name: Upload package
-        uses: actions/upload-artifact@v4
-        with:
-          name: dev-package
-          path: ${{ runner.temp }}/daisforge-ui-*.tgz
-          if-no-files-found: error
-          retention-days: 7
-
-  dev-publish:
-    name: Publish dev version
-    needs: dev-build
-    runs-on: ubuntu-latest
-    # Trusted publisher пакета на npmjs.com привязан к этому файлу и к
-    # environment `release`. Environment пускает только разрешённые в его
-    # настройках ветки, поэтому запускать нужно с одной из них, а собираемую
-    # ветку передавать параметром ref. RELEASE_DEPLOY_KEY здесь не используется.
-    environment: release
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      # Только скрипт проверки и версия Node — из ветки запуска. Код собранной
-      # ветки в этот job не попадает.
-      - name: Checkout release scripts
-        uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            scripts/release
-            .nvmrc
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: '.nvmrc'
-          registry-url: 'https://registry.npmjs.org'
-
-      # Trusted Publishing требует npm >= 11.5.1.
-      - name: Upgrade npm for trusted publishing
-        run: npm install -g npm@11
-
-      - name: Download package
-        uses: actions/download-artifact@v4
-        with:
-          name: dev-package
-          path: dev-package
-
-      # Значения параметров передаются через env, а не подставляются в текст
-      # команды: так строка из формы запуска не может стать частью скрипта.
-      - name: Check package before publishing
-        id: package
-        env:
-          VERSION: ${{ needs.dev-build.outputs.version }}
-          TAG: ${{ inputs.tag }}
-        run: |
-          TARBALL=$(find dev-package -name '*.tgz')
-          if [ "$(printf '%s\n' "$TARBALL" | grep -c .)" != "1" ]; then
-            echo "::error::Ожидался один архив пакета, найдено: $TARBALL"
-            exit 1
-          fi
-          node scripts/release/dev-version.mjs check --tarball "$TARBALL" --version "$VERSION" --tag "$TAG"
-          echo "tarball=$TARBALL" >> "$GITHUB_OUTPUT"
-
-      # Без NODE_AUTH_TOKEN: npm обменивает OIDC-токен job'а на разовый токен
-      # публикации. --ignore-scripts — на случай lifecycle-скриптов в архиве.
-      - name: Publish to npm
-        env:
-          TARBALL: ${{ steps.package.outputs.tarball }}
-          TAG: ${{ inputs.tag }}
-          DRY_RUN: ${{ inputs.dry_run }}
-        run: |
-          if [ "$DRY_RUN" = "true" ]; then
-            npm publish "./$TARBALL" --tag "$TAG" --access public --ignore-scripts --dry-run
-          else
-            npm publish "./$TARBALL" --tag "$TAG" --access public --ignore-scripts
-          fi
-
-      - name: Summary
-        env:
-          VERSION: ${{ needs.dev-build.outputs.version }}
-          SHA: ${{ needs.dev-build.outputs.sha }}
-          REF: ${{ inputs.ref || github.ref_name }}
-          TAG: ${{ inputs.tag }}
-          DRY_RUN: ${{ inputs.dry_run }}
-        run: |
-          {
-            if [ "$DRY_RUN" = "true" ]; then
-              echo "### Тестовый прогон: версия не опубликована"
-            else
-              echo "### Опубликована тестовая версия"
-            fi
-            echo
-            echo "- Версия: \`@daisforge/ui@$VERSION\`"
-            echo "- Метка npm: \`$TAG\`"
-            echo "- Собрано из: \`$REF\` (\`$SHA\`)"
-            echo
-            echo '```bash'
-            echo "npm i @daisforge/ui@$VERSION"
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"

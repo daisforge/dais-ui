@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 /**
  * Тестовая версия @daisforge/ui: пре-релиз под отдельной меткой npm, который
- * не затрагивает `latest` (см. job'ы dev-build и dev-publish в
- * .github/workflows/publish-npm.yml).
+ * не затрагивает `latest` (см. .github/workflows/publish-dev.yml).
  *
  *   set   — считает версию по текущей и по SHA коммита и записывает её в
  *           package.json библиотеки до сборки (как lerna в настоящем релизе);
