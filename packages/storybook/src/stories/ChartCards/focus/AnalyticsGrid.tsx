@@ -20,7 +20,12 @@ const ScrollableGrid = styled.div`
   }
 `;
 
-const gap = 10;
+const slotGap = 10;
+const pairGap = 10;
+const minColumnWidth = 250;
+const minGridWidth = 2 * minColumnWidth + slotGap;
+const threeColumnWidth = 3 * minColumnWidth + 2 * slotGap;
+const maxGridWidth = 3 * 300 + 2 * slotGap;
 const rowHeight = 280;
 const items: GridDNDItems[] = [
   { id: 'summary', type: 's' },
@@ -50,11 +55,15 @@ export function AnalyticsGrid({ onDetails }: { onDetails: () => void }) {
     <ScrollableGrid>
       <GridDND
         items={items}
-        containerStyle={{ width: 770 }}
-        breakpoints={{ lg: 0 }}
-        cols={{ lg: 3 }}
-        rowHeights={{ lg: rowHeight }}
-        margin={[gap, gap]}
+        containerStyle={{
+          minWidth: minGridWidth,
+          maxWidth: maxGridWidth,
+          marginInline: 'auto',
+        }}
+        breakpoints={{ lg: threeColumnWidth - 1, xxs: 0 }}
+        cols={{ lg: 3, xxs: 2 }}
+        rowHeights={{ lg: rowHeight, xxs: rowHeight }}
+        margin={[slotGap, slotGap]}
         containerPadding={[0, 0]}
         compactType={null}
         smartCompact={false}
@@ -67,7 +76,7 @@ export function AnalyticsGrid({ onDetails }: { onDetails: () => void }) {
               style={{
                 display: 'grid',
                 gridTemplateRows: 'repeat(2, minmax(0, 1fr))',
-                gap,
+                gap: pairGap,
                 height: '100%',
               }}
             >

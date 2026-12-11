@@ -328,7 +328,7 @@ export const MainChartLayout: StoryObj<typeof meta> = {
 };
 
 export const ThreeColumns: StoryObj<typeof meta> = {
-  name: 'Три колонки',
+  name: 'Общий фильтр',
   ...storySourceDoc({
     code: analyticsGridCode.replace(
       /from '@ui-kit\/components\/[^']+'/g,
