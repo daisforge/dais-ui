@@ -1,0 +1,9 @@
+import{n as e,o as t}from"./rolldown-runtime-DUjHZjTj.js";import{n,t as r}from"./react-Gwvb4P4p.js";import{a as i,o as a}from"./styled-components-BcKN8iPj.js";import{C as o,w as s}from"./@sddsjs/sdds_finai-C-suIYZJ.js";import{dn as c,un as l}from"./@salutejs/sdds-finai-CNQtZtgO.js";import{YB as u}from"./@salutejs/plasma-icons-BrcGOupI.js";import{n as d}from"./icons-sKgehcBg.js";import"./color-C4YDvKZV.js";import{i as f,r as p}from"./TextField-Dlx2g_lZ.js";import{a as m,t as h}from"./react-hook-form-DiANGBbi.js";import{c as g,d as _,f as v,m as y,n as b,p as x,s as S,t as C}from"./FormUtils-DKnuf1Zq.js";var w;function T(){return(T=e((()=>{c(),s(),i(),w=a(l)`
+  background-color: transparent !important;
+  width: fit-content !important;
+  visibility: ${({$visibility:e})=>e};
+
+  &:hover {
+    color: ${()=>o.textAccentHover} !important;
+  }
+`})))()}var E,D,O;function k(){return(k=e((()=>{f(),d(),E=t(n(),1),m(),y(),v(),g(),C(),T(),D=r(),O=({name:e,options:t,onChange:n,leftHelper:r=``,label:i,onFocus:a,onBlur:o,view:s,required:c,...l})=>{let d={...t,required:S({options:t,ruleName:`required`})?t?.required:c},[f,m]=(0,E.useState)(!1),g=b(d),{control:v,rules:y,remOptions:C}=g;return(0,D.jsx)(h,{control:v,name:e,...C,rules:y,render:({field:{name:t,value:c,onBlur:h,onChange:v,...y},fieldState:{error:b}})=>(0,D.jsx)(p,{...y,contentRight:(0,D.jsx)(w,{$visibility:!l.readOnly&&f&&c.length>0?`visible`:`hidden`,view:`clear`,onClick:e=>{v(``),n?.(``,g),e.stopPropagation()},onMouseDown:e=>{e.preventDefault()},children:(0,D.jsx)(u,{color:`inherit`,size:`xs`})}),label:i,leftHelper:x(b,r),name:e,required:!!d.required||void 0,requiredPlacement:`right`,hasRequiredIndicator:!!d.required||void 0,size:`s`,value:c,view:_(b,s),onBlur:async e=>{m(!1),await h(),o?.(e)},onChange:e=>{v(e),n?.(e.target.value,g)},onFocus:e=>{m(!0),a?.(e)},...l})})}})))()}export{k as n,O as t};
