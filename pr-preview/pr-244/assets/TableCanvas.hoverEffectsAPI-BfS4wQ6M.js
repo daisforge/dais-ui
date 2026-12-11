@@ -1,0 +1,6 @@
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4p.js";import{f as n,v as r}from"./blocks-DOizNLf3.js";import{Tn as i,wn as a}from"./vendor-B45Q1Yhn.js";import{n as o,t as s}from"./TypeSourceViewer-CkNSfkKg.js";function c(e){let t={code:`code`,h1:`h1`,h2:`h2`,p:`p`,...i(),...e.components};return(0,u.jsxs)(u.Fragment,{children:[(0,u.jsx)(n,{title:`Локальные компоненты/TableCanvas/HoverEffects/API`}),`
+`,(0,u.jsx)(t.h1,{id:`hovereffects-api`,children:`HoverEffects API`}),`
+`,(0,u.jsx)(t.h2,{id:`hovereffectsconfig`,children:`HoverEffectsConfig`}),`
+`,(0,u.jsxs)(t.p,{children:[(0,u.jsx)(t.code,{children:`tableConfig.hoverEffects`}),` — единый конфиг эффектов при наведении. Значения,
+цвета по зонам строки и приоритет слоёв описаны в комментариях к типу.`]}),`
+`,(0,u.jsx)(s,{language:`ts`,filePath:`packages/ui-kit/src/components/TableGlide/types.ts`,typeName:`HoverEffectsConfig`})]})}function l(e={}){let{wrapper:t}={...i(),...e.components};return t?(0,u.jsx)(t,{...e,children:(0,u.jsx)(c,{...e})}):c(e)}var u;function d(){return(d=e((()=>{u=t(),a(),r(),o()})))()}d();export{l as default};
