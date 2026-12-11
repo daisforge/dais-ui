@@ -11,8 +11,8 @@ import styled, { css } from 'styled-components';
 import { TruncatedText } from './TruncatedText';
 
 /**
- * Заголовок с многоточием на последней видимой строке. Длинное слово
- * переносится, если иначе шапка не вместит подпись или селект периода.
+ * Заголовок переносится по словам. Многоточие появляется при
+ * переполнении строки или превышении лимита строк.
  */
 export const chartTitleCss = css`
   display: -webkit-box;
@@ -21,7 +21,7 @@ export const chartTitleCss = css`
   min-width: 0;
   margin: 0;
   overflow: hidden;
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
   white-space: normal;
 `;
 

@@ -21,6 +21,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   vi.mocked(isTextOverflowed).mockReturnValue(false);
 });
 
@@ -100,4 +101,34 @@ it('учитывает однострочный заголовок и обе з�
   expect(screen.queryByRole('tooltip')).not.toBeNull();
   advance(1);
   expect(screen.queryByRole('tooltip')).toBeNull();
+});
+
+it('показывает полный заголовок, если обрезалось слово и поместились обе строки', () => {
+  vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(130);
+  vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockImplementation(
+    function (this: Element) {
+      const text = this.textContent;
+      const unwrapped = this.tagName === 'H3' && this.childElementCount === 0;
+      return text === 'Подтверждённый' ||
+        (unwrapped && text === 'Подтверждённый эффект')
+        ? 150
+        : 130;
+    },
+  );
+  render(
+    <ChartCardTitle
+      as="h3"
+      text="Подтверждённый эффект"
+      fullText="Подтверждённый эффект инициативы"
+    />,
+  );
+  const heading = screen.getByRole('heading', {
+    name: 'Подтверждённый эффект',
+  });
+
+  hover(heading);
+  expect(screen.getByRole('tooltip').textContent).toBe(
+    'Подтверждённый эффект инициативы',
+  );
+  fireEvent.mouseLeave(heading);
 });

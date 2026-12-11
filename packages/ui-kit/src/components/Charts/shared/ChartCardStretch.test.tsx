@@ -86,12 +86,12 @@ describe('растягивание карточек', () => {
     expect(svgWidths(container)).toEqual([cellWidth - 32]);
   });
 
-  it('TreemapCard расширяет мозаику, а колонку итога оставляет прежней', () => {
+  it('TreemapCard меняет ширину мозаики и сохраняет ширину колонки итога', () => {
     const { container, rerender } = render(<TreemapCard data={composition} />);
     expect(svgWidths(container)).toEqual([298]);
 
     rerender(<TreemapCard data={composition} stretch />);
-    expect(svgWidths(container)).toEqual([298]);
+    expect(svgWidths(container)).toEqual([cellWidth - 32 - 180]);
 
     Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
       configurable: true,
