@@ -234,6 +234,19 @@ describe('PageAlert', () => {
     expect(container.querySelector(`.${cls.title}`)).toBeNull();
   });
 
+  it('выводит 0 в обёртке заголовка и описания, пустые узлы пропускает', () => {
+    const { container, rerender } = render(
+      <PageAlert title={0} description={0} />,
+    );
+    expect(container.querySelector(`.${cls.title}`)?.textContent).toBe('0');
+    expect(container.querySelector(`.${cls.description}`)?.textContent).toBe(
+      '0',
+    );
+
+    rerender(<PageAlert title="Заголовок" description="" />);
+    expect(container.querySelector(`.${cls.description}`)).toBeNull();
+  });
+
   it('без onClose не показывает кнопку закрытия', () => {
     render(<PageAlert title="Заголовок" />);
 

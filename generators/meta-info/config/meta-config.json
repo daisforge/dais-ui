@@ -520,7 +520,8 @@
         "page alert",
         "уведомление под хедером",
         "новогодний баннер"
-      ]
+      ],
+      "minimalUsage": "<PageAlert title=\"Плановые работы\" />"
     },
     {
       "name": "PageLoader",

@@ -3,7 +3,7 @@ import { Image } from '@ui-kit/components/Image';
 import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
 import { IconClose } from '@ui-kit/icons';
 import { textPrimary } from '@ui-kit/tokens';
-import { forwardRef } from 'react';
+import { forwardRef, type ReactNode } from 'react';
 
 import {
   PAGE_ALERT_DEFAULT_VIEW,
@@ -28,6 +28,10 @@ import type {
   PageAlertProps,
   PageAlertView,
 } from './types';
+
+// Пропускает пустые узлы, но не 0: `title && …` вывел бы 0 мимо обёртки текста.
+const hasContent = (node: ReactNode) =>
+  node !== undefined && node !== null && node !== false && node !== '';
 
 const renderPicture = (
   sources: PageAlertImageSource[],
@@ -115,7 +119,7 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
         <StyledContent $hasClose={hasClose}>
           {icon && <StyledIcon>{icon}</StyledIcon>}
           <StyledTexts>
-            {title && (
+            {hasContent(title) && (
               <StyledTitle>
                 <TypographyWithAutoTooltip
                   variant="BodyS"
@@ -127,7 +131,7 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
                 </TypographyWithAutoTooltip>
               </StyledTitle>
             )}
-            {description && (
+            {hasContent(description) && (
               <StyledDescription>
                 <TypographyWithAutoTooltip
                   variant="BodyS"

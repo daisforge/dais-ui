@@ -36,7 +36,7 @@ export const StyledRoot = styled.div.attrs({
   column-gap: ${() => s.x6};
   align-items: center;
   width: 100%;
-  min-height: 3rem;
+  min-height: ${() => s.x24};
   padding: ${() => `${s.x6} ${s.x16}`};
 
   ${({ $view }) => {
