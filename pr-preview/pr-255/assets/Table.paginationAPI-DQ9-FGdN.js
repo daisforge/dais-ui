@@ -1,4 +1,0 @@
-import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4p.js";import{f as n,v as r}from"./blocks-CgaTPoQX.js";import{Tn as i,wn as a}from"./vendor-f5WEo9L4.js";import{n as o,t as s}from"./TypeSourceViewer-IY7AV6_l.js";function c(e){let t={h1:`h1`,h2:`h2`,...i(),...e.components};return(0,u.jsxs)(u.Fragment,{children:[(0,u.jsx)(n,{title:`Локальные компоненты/TableCanvas/Pagination/API`}),`
-`,(0,u.jsx)(t.h1,{id:`pagination-api`,children:`Pagination API`}),`
-`,(0,u.jsx)(t.h2,{id:`paginationprops`,children:`PaginationProps`}),`
-`,(0,u.jsx)(s,{filePath:`packages/ui-kit/src/components/TableCanvas/feature-pagination/types.ts`,typeName:`PaginationProps`,language:`ts`})]})}function l(e={}){let{wrapper:t}={...i(),...e.components};return t?(0,u.jsx)(t,{...e,children:(0,u.jsx)(c,{...e})}):c(e)}var u;function d(){return(d=e((()=>{u=t(),a(),r(),o()})))()}d();export{l as default};
