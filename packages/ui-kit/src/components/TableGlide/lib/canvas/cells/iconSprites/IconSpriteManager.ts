@@ -10,6 +10,23 @@ import type {
 import { createSvgDataUrl, getDpr, hashString } from './utils';
 
 /**
+ * Служебный переключатель для расследования #246, не публичное API.
+ * Значение 'sprite-cpu' включает отрисовку спрайтов на процессоре:
+ * localStorage.setItem('tableCanvas.iconRendering', 'sprite-cpu') и
+ * перезагрузка страницы.
+ */
+const ICON_RENDERING_STORAGE_KEY = 'tableCanvas.iconRendering';
+
+function isCpuSpriteRequested(): boolean {
+  try {
+    return localStorage.getItem(ICON_RENDERING_STORAGE_KEY) === 'sprite-cpu';
+  } catch {
+    // Хранилище бывает недоступно: изолированный iframe, запрет в браузере.
+    return false;
+  }
+}
+
+/**
  * Manages icon sprite caching and rendering for canvas-based grids.
  *
  * Features:
@@ -51,6 +68,9 @@ export class IconSpriteManager {
   private loadListeners = new Set<IconLoadCallback>();
 
   private inFlightCount = 0;
+
+  /** Флаг читается один раз на менеджер: режим спрайтов не меняется до перезагрузки. */
+  private cpuSprites: boolean | undefined;
 
   private stats: IconSpriteStats = {
     requests: 0,
@@ -301,9 +321,15 @@ export class IconSpriteManager {
         canvas.height = rSize;
         // Спрайт рисуется один раз и живёт в кэше до перезагрузки страницы,
         // поэтому разовый сбой отрисовки SVG на видеокарте остался бы во всех
-        // ячейках (#246). С willReadFrequently браузер держит canvas в памяти
-        // и рисует его на процессоре: результат не зависит от видеокарты.
-        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        // ячейках (#246). Для проверки этой гипотезы флаг включает
+        // willReadFrequently: браузер держит canvas в памяти и рисует его на
+        // процессоре. Без флага контекст создаётся как раньше.
+        if (this.cpuSprites === undefined) {
+          this.cpuSprites = isCpuSpriteRequested();
+        }
+        const ctx = this.cpuSprites
+          ? canvas.getContext('2d', { willReadFrequently: true })
+          : canvas.getContext('2d');
         if (ctx) {
           ctx.drawImage(img, 0, 0, rSize, rSize);
           this.spriteCache.set(key, canvas);

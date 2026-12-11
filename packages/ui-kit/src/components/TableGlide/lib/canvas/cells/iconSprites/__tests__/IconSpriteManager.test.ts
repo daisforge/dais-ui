@@ -5,6 +5,8 @@ import { IconSpriteManager } from '../IconSpriteManager';
 const svg =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M1 1L15 15Z"/></svg>';
 
+const FLAG = 'tableCanvas.iconRendering';
+
 /** Спрайт создаётся после decode, уведомление слушателю приходит следом */
 const loaded = (manager: IconSpriteManager) =>
   new Promise<void>((resolve) => {
@@ -35,7 +37,8 @@ describe('IconSpriteManager', () => {
   });
 
   afterEach(() => {
-    getContext.mockRestore();
+    vi.restoreAllMocks();
+    localStorage.clear();
     if (originalDecode) {
       Object.defineProperty(
         HTMLImageElement.prototype,
@@ -47,7 +50,8 @@ describe('IconSpriteManager', () => {
     }
   });
 
-  it('рисует спрайт на canvas с программной отрисовкой', async () => {
+  /** Создаёт спрайт и возвращает аргументы, с которыми запрошен его контекст */
+  const contextArgs = async () => {
     const manager = new IconSpriteManager();
     const ready = loaded(manager);
 
@@ -55,9 +59,51 @@ describe('IconSpriteManager', () => {
     await ready;
 
     expect(getContext).toHaveBeenCalledTimes(1);
-    expect(getContext).toHaveBeenCalledWith('2d', {
-      willReadFrequently: true,
+    return getContext.mock.calls[0];
+  };
+
+  it('по умолчанию создаёт контекст спрайта без дополнительных настроек', async () => {
+    expect(await contextArgs()).toStrictEqual(['2d']);
+  });
+
+  it('с флагом sprite-cpu рисует спрайт на процессоре', async () => {
+    localStorage.setItem(FLAG, 'sprite-cpu');
+
+    expect(await contextArgs()).toStrictEqual([
+      '2d',
+      { willReadFrequently: true },
+    ]);
+  });
+
+  it('другое значение флага не меняет способ отрисовки', async () => {
+    localStorage.setItem(FLAG, 'decoded-svg');
+
+    expect(await contextArgs()).toStrictEqual(['2d']);
+  });
+
+  it('создаёт спрайт как обычно, если хранилище недоступно', async () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('denied', 'SecurityError');
     });
+
+    expect(await contextArgs()).toStrictEqual(['2d']);
+    expect(drawImage).toHaveBeenCalledTimes(1);
+  });
+
+  it('читает флаг один раз на все спрайты', async () => {
+    const getItem = vi.spyOn(Storage.prototype, 'getItem');
+    const manager = new IconSpriteManager();
+
+    let ready = loaded(manager);
+    manager.getSprite(svg, 14);
+    await ready;
+    ready = loaded(manager);
+    manager.getSprite(svg, 20);
+    await ready;
+
+    expect(getContext).toHaveBeenCalledTimes(2);
+    expect(getItem).toHaveBeenCalledTimes(1);
+    expect(getItem).toHaveBeenCalledWith(FLAG);
   });
 
   it('отдаёт из кэша спрайт нужного размера с нарисованной иконкой', async () => {
