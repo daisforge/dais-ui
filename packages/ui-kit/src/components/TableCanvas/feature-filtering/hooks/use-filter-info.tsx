@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
 import type { ColumnConfig, TableConfig } from '../../types';
-import { getFilterColumnKey } from '../utils';
+import { getCompactFilterClearedValue, getFilterColumnKey } from '../utils';
 
 export const useFiltersInfo = <
   FilterStateType extends Record<string, unknown>,
@@ -37,14 +37,11 @@ export const useFiltersInfo = <
           typeof column?.name === 'string' ? column.name : column?.nameAsString;
         const deprecatedClearedValue =
           tableConfig.filtering?.clearedValue?.[key];
-        const compactClearedValue = info
-          ? info.clearedValue
-          : deprecatedClearedValue;
-        const usesMultiSelect =
-          column?.filtering?.component === 'select' &&
-          column.filtering.filter.typeOfValue === 'multiple';
         const clearedValue = compact
-          ? compactClearedValue
+          ? getCompactFilterClearedValue(key, column, {
+              filtersInfo: tableConfig.filtering?.filtersInfo,
+              clearedValue: tableConfig.filtering?.clearedValue,
+            })
           : (info?.clearedValue ?? deprecatedClearedValue ?? undefined);
         const compareWithClearedValue =
           compact && column?.filtering?.component === 'custom'
@@ -54,10 +51,7 @@ export const useFiltersInfo = <
           key,
           {
             label: info?.label ?? (compact ? columnLabel : undefined) ?? key,
-            clearedValue:
-              compact && usesMultiSelect && clearedValue === undefined
-                ? []
-                : clearedValue,
+            clearedValue,
             compareWithClearedValue,
           },
         ];

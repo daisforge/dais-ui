@@ -41,7 +41,7 @@ it('сохраняет прежнюю видимость значений, ес�
         sameArray: cleared,
       },
       filtersInfo: {
-        zero: { label: 'Ноль', clearedValue: undefined },
+        zero: { label: 'Ноль', clearedValue: 0 },
         invalid: { label: 'NaN', clearedValue: undefined },
         equalValues: { label: 'Отдельный массив', clearedValue: cleared },
         sameArray: { label: 'Та же ссылка', clearedValue: cleared },

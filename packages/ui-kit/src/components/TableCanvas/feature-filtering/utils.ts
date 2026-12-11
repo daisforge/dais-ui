@@ -8,6 +8,35 @@ export function getFilterColumnKey(column: {
   return column.filtering?.keyInFilterState || column.key;
 }
 
+export function getCompactFilterClearedValue<
+  RowType extends ObjectForExtending,
+  SummaryRowType,
+  FilterStateType extends ObjectForExtending,
+>(
+  key: string,
+  column: ColumnConfig<RowType, SummaryRowType> | undefined,
+  filtering?: Pick<
+    FilteringConfig<FilterStateType>,
+    'filtersInfo' | 'clearedValue'
+  >,
+): unknown {
+  const info = filtering?.filtersInfo?.[key];
+  if (info) return info.clearedValue;
+
+  const deprecated = filtering?.clearedValue;
+  if (deprecated && Object.prototype.hasOwnProperty.call(deprecated, key)) {
+    return deprecated[key];
+  }
+
+  if (
+    column?.filtering?.component === 'select' &&
+    column.filtering.filter.typeOfValue === 'multiple'
+  ) {
+    return [];
+  }
+  return undefined;
+}
+
 export function inputStopPropagation(
   event: React.KeyboardEvent<HTMLInputElement>,
 ) {

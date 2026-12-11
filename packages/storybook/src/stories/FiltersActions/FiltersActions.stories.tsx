@@ -12,7 +12,11 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import { Combobox } from '@ui-kit/components/Combobox';
 import { IconButton } from '@ui-kit/components/IconButton';
-import { type Item, useFiltersList } from '@ui-kit/components/ListOfFilters';
+import {
+  type Item,
+  listOfFiltersClassNames,
+  useFiltersList,
+} from '@ui-kit/components/ListOfFilters';
 import {
   SegmentGroup,
   SegmentProvider,
@@ -1693,45 +1697,36 @@ export const ScrollArrowsAppearWithoutManualScrollStory: Story = {
       { timeout: 3000 },
     );
 
-    const next = canvas.getByRole('button', { name: 'Следующий таб' });
-    const previous = () =>
-      canvas.queryByRole('button', { name: 'Предыдущий таб' });
-    const lastChip = canvas.getByRole('button', {
+    const lastChipClear = canvas.getByRole('button', {
       name: 'Сбросить фильтр «Активный фильтр номер шесть»',
     });
-
-    await userEvent.click(next);
-    await waitFor(() => expect(previous()).toBeInTheDocument());
+    const lastChip = lastChipClear.closest(`.${listOfFiltersClassNames.chip}`);
+    const viewport = lastChipClear.closest<HTMLElement>('.tabs-clip-scroll');
+    if (!lastChip || !viewport) {
+      throw new Error('Не найдена прокручиваемая область компактных чипов');
+    }
 
     // Дойдём до последнего чипа штатными стрелками.
-    for (let index = 1; index < ARROWS_TEST_FILTER_LABELS.length; index += 1) {
+    for (let index = 0; index < ARROWS_TEST_FILTER_LABELS.length; index += 1) {
       const arrow = getNextArrow();
       if (!arrow) break;
-      const left = lastChip.getBoundingClientRect().left;
+      const left = viewport.scrollLeft;
       await userEvent.click(arrow);
-      await waitFor(() =>
-        expect(lastChip.getBoundingClientRect().left).toBeLessThan(left),
-      );
+      await waitFor(() => expect(viewport.scrollLeft).toBeGreaterThan(left));
     }
     await waitFor(() => {
       expect(getNextArrow()).not.toBeInTheDocument();
-      const bounds = canvas
-        .getByRole('group', { name: 'Применённые фильтры' })
-        .getBoundingClientRect();
-      expect(lastChip.getBoundingClientRect().right).toBeLessThanOrEqual(
-        bounds.right + 1,
-      );
+      const bounds = viewport.getBoundingClientRect();
+      const chipBounds = lastChip.getBoundingClientRect();
+      expect(chipBounds.left).toBeGreaterThanOrEqual(bounds.left - 1);
+      expect(chipBounds.right).toBeLessThanOrEqual(bounds.right + 1);
     });
 
-    const lastChipLeft = lastChip.getBoundingClientRect().left;
+    const end = viewport.scrollLeft;
     await userEvent.click(
       canvas.getByRole('button', { name: 'Предыдущий таб' }),
     );
-    await waitFor(() => {
-      expect(lastChip.getBoundingClientRect().left).toBeGreaterThan(
-        lastChipLeft,
-      );
-    });
+    await waitFor(() => expect(viewport.scrollLeft).toBeLessThan(end));
 
     // 3. Выключаем часть фильтров обратно - чипов снова мало, переполнения нет.
     // Стрелка должна пропасть САМА, без имитации скролла

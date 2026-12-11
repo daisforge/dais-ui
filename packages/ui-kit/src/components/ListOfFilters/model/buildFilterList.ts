@@ -61,9 +61,8 @@ export function buildFilterList<FilterKey extends string>({
     const info = filtersInfo[key];
     if (!info) return;
     const findOption = findOptionByFilter.get(key);
-    const isZeroOption = value === 0 && findOption?.(value) !== undefined;
     const isActive =
-      compactGroups || info.compareWithClearedValue || isZeroOption
+      compactGroups || info.compareWithClearedValue || value === 0
         ? isFilterValueActive(
             value,
             info.clearedValue,

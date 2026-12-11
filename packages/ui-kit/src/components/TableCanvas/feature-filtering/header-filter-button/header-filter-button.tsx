@@ -23,6 +23,7 @@ export const checkIsFilterActive = <
   columnConfig: ColumnConfig<R, SR>,
   filters: HeaderContextValueTypeInstance<FilterStateType>['filters'],
   clearedFiltersValue: HeaderContextValueTypeInstance<FilterStateType>['clearedFiltersValue'],
+  compactReset?: { clearedValue: unknown },
 ): boolean => {
   const keyInFiltersState = columnConfig.filtering?.keyInFilterState;
 
@@ -31,7 +32,9 @@ export const checkIsFilterActive = <
   }
 
   const currentV = filters?.[keyInFiltersState];
-  const clearedV = clearedFiltersValue?.[keyInFiltersState];
+  const clearedV = compactReset
+    ? compactReset.clearedValue
+    : clearedFiltersValue?.[keyInFiltersState];
 
   if (columnConfig.filtering?.component === 'custom') {
     const customFiltering = columnConfig.filtering;

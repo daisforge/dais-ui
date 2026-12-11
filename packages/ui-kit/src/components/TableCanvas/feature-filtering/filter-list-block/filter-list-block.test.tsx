@@ -12,6 +12,8 @@ import {
 import { useTablePopoverState } from '../../feature-overlays/hooks/useTablePopoverState';
 import { useFilteredRows } from '../../table-hooks/useFilteredRows';
 import type { ColumnConfig, TableConfig } from '../../types';
+import { checkIsFilterActive } from '../header-filter-button';
+import { getCompactFilterClearedValue } from '../utils';
 import { FilterListBlock } from './filter-list-block';
 
 // Для интеграционного сценария рендерим настоящий список без ожидания lazy-чанка.
@@ -160,31 +162,43 @@ function TableExample({
 }
 
 type CityRow = { city: string };
-type CityFilters = { city: string[] };
+type CityFilters = { city: string[] | undefined };
 
 const cityRows: CityRow[] = [{ city: 'Москва' }, { city: 'Казань' }];
-const citySelectionColumns: ColumnConfig<CityRow>[] = [
-  {
-    key: 'city',
-    name: 'Город',
-    filtering: {
-      component: 'select',
-      keyInFilterState: 'city',
-      valueInRow: (row) => row.city,
-      filter: {
-        typeOfValue: 'multiple',
-        filteringType: (cities, city) =>
-          !cities.length || cities.includes(city),
-      },
-      selectOptions: {
-        type: 'constant',
-        options: cityRows.map(({ city }) => ({ text: city, value: city })),
-      },
+const getCitySelectionColumn = (
+  clearToUndefined: boolean,
+): ColumnConfig<CityRow> => ({
+  key: 'city',
+  name: 'Город',
+  filtering: {
+    component: 'select',
+    keyInFilterState: 'city',
+    valueInRow: (row) => row.city,
+    filter: {
+      typeOfValue: 'multiple',
+      filteringType: clearToUndefined
+        ? (cities, city) => !cities || cities.includes(city)
+        : (cities, city) => !cities.length || cities.includes(city),
+    },
+    selectOptions: {
+      type: 'constant',
+      options: cityRows.map(({ city }) => ({ text: city, value: city })),
     },
   },
-];
+});
 
-function TableWithCitySelection({ clearedValue }: { clearedValue?: string[] }) {
+const citySelectionColumns = [getCitySelectionColumn(false)] as const;
+const citySelectionColumnsWithExplicitReset = [
+  getCitySelectionColumn(true),
+] as const;
+
+function TableWithCitySelection({
+  clearedValue,
+  clearToUndefined = false,
+}: {
+  clearedValue?: string[];
+  clearToUndefined?: boolean;
+}) {
   const state = useState<CityFilters>({ city: ['Москва'] });
   const [filters] = state;
   const popover = useTablePopoverState();
@@ -196,14 +210,19 @@ function TableWithCitySelection({ clearedValue }: { clearedValue?: string[] }) {
   const tableConfig: TableConfig<CityRow, unknown, string, CityFilters> = {
     filtering: {
       state,
-      filtersInfo: clearedValue
-        ? { city: { label: 'Город', clearedValue } }
-        : undefined,
+      filtersInfo:
+        clearedValue || clearToUndefined
+          ? { city: { label: 'Город', clearedValue } }
+          : undefined,
     },
   };
+  const columnConfig = clearToUndefined
+    ? citySelectionColumnsWithExplicitReset
+    : citySelectionColumns;
+  const [cityColumn] = columnConfig;
   const { filteredRows, filtersAreVisible } = useFilteredRows({
     rows: cityRows,
-    columnConfig: citySelectionColumns,
+    columnConfig,
     tableConfig,
     infinityScrollActiveInConfig: false,
     paginationActiveInConfig: false,
@@ -218,12 +237,23 @@ function TableWithCitySelection({ clearedValue }: { clearedValue?: string[] }) {
           <FilterListBlock
             isOpened={filtersAreVisible}
             activeView="rows"
-            columnConfig={citySelectionColumns}
+            columnConfig={columnConfig}
             tableConfig={tableConfig}
             headerContextValue={undefined}
             $borderLeftTopRadiusRounded={false}
             $borderRightTopRadiusRounded={false}
           />
+          <output aria-label="Индикатор фильтра">
+            {String(
+              checkIsFilterActive(cityColumn, filters, undefined, {
+                clearedValue: getCompactFilterClearedValue(
+                  'city',
+                  cityColumn,
+                  tableConfig.filtering,
+                ),
+              }),
+            )}
+          </output>
           <output aria-label="Строки таблицы">
             {filteredRows.map(({ city }) => city).join(', ')}
           </output>
@@ -268,6 +298,36 @@ describe('Редакторы фильтров TableCanvas', () => {
       );
 
       expect(rows.textContent).toBe(rowsAfterClear);
+      expect(screen.getByLabelText('Индикатор фильтра').textContent).toBe(
+        'false',
+      );
+      expect(screen.queryByRole('button', { name: 'Москва' })).toBeNull();
+    },
+  );
+
+  it.each(['крестиком', 'снятием последней галочки'])(
+    'сохраняет явно заданный undefined при сбросе %s',
+    async (action) => {
+      render(<TableWithCitySelection clearToUndefined />);
+      expect(screen.getByLabelText('Индикатор фильтра').textContent).toBe(
+        'true',
+      );
+
+      if (action === 'крестиком') {
+        fireEvent.click(
+          screen.getByRole('button', { name: 'Сбросить фильтр «Москва»' }),
+        );
+      } else {
+        fireEvent.click(screen.getByRole('button', { name: 'Москва' }));
+        fireEvent.click(await screen.findByRole('option', { name: 'Москва' }));
+      }
+
+      expect(screen.getByLabelText('Строки таблицы').textContent).toBe(
+        'Москва, Казань',
+      );
+      expect(screen.getByLabelText('Индикатор фильтра').textContent).toBe(
+        'false',
+      );
       expect(screen.queryByRole('button', { name: 'Москва' })).toBeNull();
     },
   );

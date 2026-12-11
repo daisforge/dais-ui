@@ -52,12 +52,12 @@ const renderLiveEditor = ({ value, onChange }: FilterChipEditorProps) => (
 );
 
 describe('Список применённых фильтров', () => {
-  it('показывает выбранную одиночную опцию с числовым значением 0', () => {
-    function Example() {
+  it('сохраняет чип со значением 0 при смене страницы вариантов', () => {
+    function Example({ options }: { options: typeof choices }) {
       const { filterList, filterListOpened, clearAll } = useFiltersList({
         filters: { city: 0 },
         filtersInfo: { city: { label: 'Город', clearedValue: undefined } },
-        options: { city: choices },
+        options: { city: options },
         updateFilters: vi.fn(),
       });
       return (
@@ -69,10 +69,14 @@ describe('Список применённых фильтров', () => {
       );
     }
 
-    render(<Example />);
+    const { rerender } = render(<Example options={choices} />);
 
     expect(screen.getByRole('combobox', { name: 'Число ноль' })).toBeDefined();
     expect(screen.queryByRole('combobox', { name: 'Строка ноль' })).toBeNull();
+
+    rerender(<Example options={[{ label: 'Два', value: 2 }]} />);
+
+    expect(screen.getByRole('combobox', { name: '0' })).toBeDefined();
   });
 
   it('не оставляет контейнер в закрытом legacy', () => {

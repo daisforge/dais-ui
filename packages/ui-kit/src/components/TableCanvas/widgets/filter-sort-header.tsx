@@ -44,6 +44,7 @@ export function renderFilterSortHeader<
   columnConfig,
   tableConfigSorting,
   tableConfigFiltering,
+  compactReset,
 
   columnIsPinned,
   columnPinningDisabled,
@@ -56,6 +57,7 @@ export function renderFilterSortHeader<
   columnConfig: ColumnConfig<RowType, SummaryRowType>;
   tableConfigSorting: boolean;
   tableConfigFiltering: boolean;
+  compactReset?: { clearedValue: unknown };
   columnIsPinned: boolean;
   /**
    * Закрепление этой колонки менять нельзя (disablePinning): пин рисуем как
@@ -97,6 +99,7 @@ export function renderFilterSortHeader<
       columnConfig,
       contextState.filters,
       contextState.clearedFiltersValue,
+      compactReset,
     );
 
   const subRowExpandAllButtonIsVisible =
