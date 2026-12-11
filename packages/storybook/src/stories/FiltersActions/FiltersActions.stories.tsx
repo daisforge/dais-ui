@@ -2,6 +2,12 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
+import {
+  checkKnowledgeActionOrder,
+  demoKnowledgeContentId,
+  DemoKnowledgeProvider,
+  useKnowledgeStoryLayout,
+} from '@df-storybook/utils/usefulKnowledgeStory';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import { Combobox } from '@ui-kit/components/Combobox';
@@ -32,7 +38,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { userEvent, waitFor, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import styled from 'styled-components';
 
 const meta: Meta<FiltersActionsProps> = {
@@ -329,7 +335,8 @@ export const FilterActionsStory: Story = {
 
         `,
   }),
-  render: () => {
+  render: ({ activeButtonsBlock }, { parameters }) => {
+    const showDemoExtras = parameters.showAdaptiveDemoExtras !== false;
     const [filters, updateFilters] = useReducer(
       filtersReducer,
       DEFAULT_FILTERS,
@@ -785,7 +792,7 @@ export const FilterActionsStory: Story = {
       ];
 
       // Если второстепенная кнопка скрыта - добавляем в dropdown
-      if (!secondaryButtonVisible) {
+      if (showDemoExtras && !secondaryButtonVisible) {
         items.push({
           value: 'secondary',
           label: 'Согласовать (второстепенное)',
@@ -793,7 +800,7 @@ export const FilterActionsStory: Story = {
       }
 
       return items;
-    }, [secondaryButtonVisible]);
+    }, [secondaryButtonVisible, showDemoExtras]);
 
     const renderActiveButtonsBlock = useCallback(
       () => (
@@ -807,7 +814,7 @@ export const FilterActionsStory: Story = {
           />
 
           {/* Второстепенная кнопка (скрывается при < 600px) */}
-          {secondaryButtonVisible && (
+          {showDemoExtras && secondaryButtonVisible && (
             <Button size="s" view="secondary">
               Согласовать
             </Button>
@@ -819,47 +826,49 @@ export const FilterActionsStory: Story = {
           </Button>
         </>
       ),
-      [secondaryButtonVisible, dropdownItems],
+      [secondaryButtonVisible, showDemoExtras, dropdownItems],
     );
 
     return (
       <SegmentProvider defaultSelected={['item_0']}>
-        {/* Индикатор состояния */}
-        <div
-          style={{
-            marginBottom: 16,
-            padding: 12,
-            backgroundColor: '#f0f0f0',
-            borderRadius: 8,
-            fontFamily: 'monospace',
-            fontSize: '12px',
-            minHeight: '146px',
-          }}
-        >
-          <div>
-            <strong>📐 Размеры:</strong>
-          </div>
-          <div>
-            Available width: {Math.round(dimensions.availableMainBlockWidth)}px
-          </div>
-          <div style={{ marginTop: 8 }}>
-            <strong>✅ Видимые:</strong>{' '}
-            {visibleItems.map((i) => i.id).join(', ')}
-          </div>
-          {overlayItems.length > 0 && (
-            <div style={{ color: 'orange' }}>
-              <strong>📤 В popover:</strong>{' '}
-              {overlayItems.map((i) => i.id).join(', ')}
-              {hasActiveFilterInPopover && ' 🔴'}
+        {showDemoExtras && (
+          <div
+            style={{
+              marginBottom: 16,
+              padding: 12,
+              backgroundColor: '#f0f0f0',
+              borderRadius: 8,
+              fontFamily: 'monospace',
+              fontSize: '12px',
+              minHeight: '146px',
+            }}
+          >
+            <div>
+              <strong>📐 Размеры:</strong>
             </div>
-          )}
-          <div style={{ marginTop: 8 }}>
-            <div style={{ color: secondaryButtonVisible ? 'green' : 'red' }}>
-              🔘 Второстепенная кнопка "Согласовать" в правой части:{' '}
-              {secondaryButtonVisible ? 'Видна' : 'В dropdown'}
+            <div>
+              Available width: {Math.round(dimensions.availableMainBlockWidth)}
+              px
+            </div>
+            <div style={{ marginTop: 8 }}>
+              <strong>✅ Видимые:</strong>{' '}
+              {visibleItems.map((i) => i.id).join(', ')}
+            </div>
+            {overlayItems.length > 0 && (
+              <div style={{ color: 'orange' }}>
+                <strong>📤 В popover:</strong>{' '}
+                {overlayItems.map((i) => i.id).join(', ')}
+                {hasActiveFilterInPopover && ' 🔴'}
+              </div>
+            )}
+            <div style={{ marginTop: 8 }}>
+              <div style={{ color: secondaryButtonVisible ? 'green' : 'red' }}>
+                🔘 Второстепенная кнопка "Согласовать" в правой части:{' '}
+                {secondaryButtonVisible ? 'Видна' : 'В dropdown'}
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         <FiltersActions
           containerProps={{ $css: { maxWidth: 'calc(100vw - 32px)' } }}
@@ -923,7 +932,12 @@ export const FilterActionsStory: Story = {
               items={filterList}
             />
           }
-          activeButtonsBlock={renderActiveButtonsBlock()}
+          activeButtonsBlock={
+            <>
+              {activeButtonsBlock}
+              {renderActiveButtonsBlock()}
+            </>
+          }
         />
         <SegmentContentWrapper />
       </SegmentProvider>
@@ -1394,6 +1408,116 @@ export const SimpleFiltersActionsStory: Story = {
         <SegmentContentWrapper />
       </SegmentProvider>
     );
+  },
+};
+
+const usefulKnowledgeCode = `import { Button, FiltersActions } from '@daisforge/ui';
+import type { DropdownItemOption, FiltersActionsProps } from '@daisforge/ui';
+
+export function Example({
+  compact,
+  dropdownItems,
+  ...filtersActionsProps
+}: FiltersActionsProps & {
+  compact?: boolean;
+  dropdownItems: DropdownItemOption[];
+}) {
+  return (
+    <FiltersActions
+      {...filtersActionsProps}
+      activeButtonsBlock={
+        <>
+          <FiltersActions.UsefulKnowledgeButton
+            contentId="my-tasks-list"
+            compact={compact}
+            marginRight={8}
+          />
+          <FiltersActions.DotsIconButton
+            dropdownProps={{ items: dropdownItems }}
+            iconOrientation="vertical"
+          />
+          <Button size="s" view="accent">
+            Создать
+          </Button>
+        </>
+      }
+    />
+  );
+}`;
+
+const knowledgeSource = storySourceDoc(
+  {
+    code: usefulKnowledgeCode,
+    previewSource: 'shown',
+  },
+  'all',
+);
+
+export const WithUsefulKnowledge: Story = {
+  name: 'FiltersActions с кнопкой «Полезно знать»',
+  decorators: [
+    (Story, { args }) => {
+      const { compact } = useKnowledgeStoryLayout();
+      return (
+        <DemoKnowledgeProvider>
+          <Story
+            args={{
+              ...args,
+              activeButtonsBlock: (
+                <FiltersActions.UsefulKnowledgeButton
+                  contentId={demoKnowledgeContentId}
+                  compact={compact}
+                  marginRight={8}
+                />
+              ),
+            }}
+          />
+        </DemoKnowledgeProvider>
+      );
+    },
+  ],
+  render: FilterActionsStory.render,
+  parameters: {
+    ...('parameters' in knowledgeSource ? knowledgeSource.parameters : {}),
+    showAdaptiveDemoExtras: false,
+  },
+  play: ({ canvasElement }) =>
+    checkKnowledgeActionOrder({ canvasElement }, 'Создать'),
+};
+
+export const WithUnavailableKnowledge: Story = {
+  name: 'FiltersActions без доступного контента',
+  render: function WithUnavailableKnowledge() {
+    const [buttonsBlockWidth, setButtonsBlockWidth] = useState<number>();
+    return (
+      <DemoKnowledgeProvider>
+        <FiltersActions
+          mainBlock={<span>Панель фильтров</span>}
+          activeButtonsBlock={
+            <FiltersActions.UsefulKnowledgeButton
+              contentId="unavailable-content"
+              compact
+              marginRight={8}
+            />
+          }
+          onResize={(dimensions) =>
+            setButtonsBlockWidth(dimensions.buttonsBlockWidth)
+          }
+        />
+        <output aria-label="Ширина блока действий">{buttonsBlockWidth}</output>
+      </DemoKnowledgeProvider>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(canvas.getByLabelText('Ширина блока действий')).toHaveTextContent(
+        /^0$/u,
+      ),
+    );
+    await expect(
+      canvas.queryByRole('button', { name: 'Полезно знать' }),
+    ).not.toBeInTheDocument();
   },
 };
 

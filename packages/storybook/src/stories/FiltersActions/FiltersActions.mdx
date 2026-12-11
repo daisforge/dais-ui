@@ -7,6 +7,12 @@ import * as FiltersActionsStories from './FiltersActions.stories';
 
 Композиция для создания панели фильтров и действий. Компонент предоставляет базовые строительные блоки (кнопки, поля поиска, Popover и т.д.), оставляя логику адаптивности и размещения за командой-пользователем.
 
+## Compound-компоненты
+
+- `FiltersActions.UsefulKnowledgeButton` — кнопка «Полезно знать» для `activeButtonsBlock`. [Документация компонента](?path=/docs/локальные-компоненты-usefulknowledgebutton--docs).
+
+Пустой блок `activeButtonsBlock` скрывается. Если переданный элемент возвращает `null`, колбэк `onResize` получает `buttonsBlockWidth: 0`.
+
 ## Ключевые особенности
 
 - Набор строительных блоков: кнопки, поля поиска, Popover для фильтров

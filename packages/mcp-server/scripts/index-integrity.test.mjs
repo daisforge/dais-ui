@@ -373,6 +373,22 @@ test('каталог не предлагает непубличный DataEditor
   ].forEach((name) => assert.equal(index.components[name], undefined, name));
 });
 
+// Провайдер лежит вне папок компонентов, его путь задан в discoverComponents
+// вручную: после переноса папки карточка пропала бы без ошибки.
+test('каталог содержит PlatformNavigationProvider из utils', () => {
+  const provider = index.components.PlatformNavigationProvider;
+  assert.ok(provider, 'проверьте путь провайдера в discoverComponents');
+  assert.equal(provider.group, 'utils');
+  assert.equal(provider.folderName, 'platformNavigation');
+  assert.equal(provider.importPath, '@daisforge/ui');
+  assert.equal(
+    provider.sourceFile,
+    'packages/ui-kit/src/utils/platformNavigation/PlatformNavigationProvider.tsx',
+  );
+  assert.equal(provider.category, 'Utils');
+  assert.ok(provider.minimalUsage?.includes('<PlatformNavigationProvider'));
+});
+
 test('Canvas сохраняет публичный импорт и типизированные JSX-части', () => {
   const canvas = getComponent(index, { name: 'Canvas' });
   assert.equal(canvas.apiKind, 'namespace');
