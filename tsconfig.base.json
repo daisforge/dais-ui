@@ -23,5 +23,5 @@
       "@df-storybook/*": ["packages/storybook/src/*"]
     }
   },
-  "exclude": ["node_modules", "tmp"]
+  "exclude": ["node_modules", "**/node_modules", "tmp", "dist"]
 }
