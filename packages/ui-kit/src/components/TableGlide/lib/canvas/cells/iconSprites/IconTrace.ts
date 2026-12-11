@@ -1,4 +1,5 @@
 import { decodeControlSvg, pixelDifference } from './rasterControls';
+import { getIconRendering } from './utils';
 
 type Fields = Record<string, unknown>;
 type PixelRef = number | string;
@@ -486,7 +487,13 @@ export class IconTrace {
     if (stage === 'first') {
       this.firstDraws.set(id, { original, drawSize });
       r.first = 'awaiting-table-draw';
-      this.event('sprite-drawn', id, { dpr: window.devicePixelRatio });
+      const ctx = canvas.getContext('2d');
+      this.event('sprite-drawn', id, {
+        dpr: window.devicePixelRatio,
+        iconRendering: getIconRendering(),
+        willReadFrequently:
+          ctx?.getContextAttributes?.()?.willReadFrequently ?? null,
+      });
     } else {
       this.event('cache-hit', id, { dpr: window.devicePixelRatio });
     }
@@ -708,6 +715,7 @@ export class IconTrace {
     const start = this.count > MAX_EVENTS ? this.count % MAX_EVENTS : 0;
     return {
       schemaVersion: 3,
+      iconRendering: getIconRendering(),
       table: this.id,
       label: this.label,
       frozen: this.frozen,

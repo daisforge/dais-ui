@@ -221,7 +221,6 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   // Рамка у каждого Ctrl-диапазона ячеек, а не только у активного.
   outlineEachRange = true,
   debug,
-  iconRendering,
   enableLowDprHairline,
   // Controlled нативное выделение (значение + сеттер).
   gridSelection: gridSelectionExternal,
@@ -1613,7 +1612,6 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   useLayoutEffect(() => trace && attachIconTrace(trace), [trace]);
   const customRenderers = useCustomRenderers({
     trace,
-    iconRendering,
     beginOrGetInteractionSession,
     consumeCanvasClickResult,
   });

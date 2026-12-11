@@ -4745,7 +4745,6 @@ export type TableConfig<RowType extends ObjectForExtending, SummaryRowType, RowI
     hoverEffects?: HoverEffectsConfig;
     enableLowDprHairline?: boolean;
     debug?: TableIconDebugConfig;
-    iconRendering?: 'sprite' | 'decoded-svg';
     borders?: BordersConfig<RowType>;
     appearance?: AppearanceConfig;
     rowSize?: Prettify<RowSize>;
@@ -5256,7 +5255,6 @@ export type TableGlideCustomProps<R extends ObjectForExtending_2, SR = unknown> 
     appearance?: AppearanceConfig;
     enableLowDprHairline?: boolean;
     debug?: TableIconDebugConfig;
-    iconRendering?: 'sprite' | 'decoded-svg';
     isErrorRow?: (row: R) => boolean;
     isCellEdited?: (row: R, columnKey: string) => boolean;
     collectRowErrors?: boolean;

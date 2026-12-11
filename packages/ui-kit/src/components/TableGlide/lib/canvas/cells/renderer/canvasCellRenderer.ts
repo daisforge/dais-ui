@@ -13,6 +13,7 @@ import {
   resolveClickPoint,
   toRelativePoint,
 } from '../helpers';
+import { getIconRendering } from '../iconSprites/utils';
 import { retrieveRenderData, storeRenderData } from '../state';
 import type { CanvasCell, CanvasCellData, CanvasRenderArgs } from '../types';
 import { CANVAS_CELL_KIND } from '../types';
@@ -35,7 +36,6 @@ import type {
 
 interface CanvasCellRendererOptions {
   trace?: IconTrace;
-  iconRendering?: 'sprite' | 'decoded-svg';
   /**
    * Создает или возвращает session для текущего gesture.
    * Renderer не принимает policy-решения сам: он получает уже рассчитанный
@@ -173,6 +173,7 @@ export function createCanvasCellRenderer(
     draw: (args: RendererDrawArgs, cell: CanvasCell): void => {
       const { ctx, rect, theme } = args;
       const { render } = cell.data;
+      const iconRendering = getIconRendering();
       const themeForRender =
         args.cellFillColor !== undefined
           ? { ...theme, bgCell: args.cellFillColor }
@@ -200,10 +201,10 @@ export function createCanvasCellRenderer(
               }
             : undefined,
         iconFrame:
-          options.trace || options.iconRendering === 'decoded-svg'
+          options.trace || iconRendering === 'decoded-svg'
             ? {
                 trace: options.trace,
-                iconRendering: options.iconRendering,
+                iconRendering,
                 colIndex: indices.colIndex,
                 rowIndex: indices.rowIndex,
                 hover: args.hoverX !== undefined && args.hoverY !== undefined,

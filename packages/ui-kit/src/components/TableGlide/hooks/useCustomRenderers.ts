@@ -20,7 +20,6 @@ type GenericCustomRenderer = CustomRenderer<CustomCell>;
 
 interface UseCustomRenderersOptions {
   trace?: IconTrace;
-  iconRendering?: 'sprite' | 'decoded-svg';
   /**
    * Renderer получает session API из `TableGlide`, чтобы не принимать
    * interaction-решения самостоятельно и не вызывать canvas `onClick` повторно.
@@ -49,7 +48,6 @@ export function useCustomRenderers(
       renderers.push(
         createCanvasCellRenderer({
           trace: options.trace,
-          iconRendering: options.iconRendering,
           beginOrGetInteractionSession: options.beginOrGetInteractionSession,
           consumeCanvasClickResult: options.consumeCanvasClickResult,
         }) as unknown as GenericCustomRenderer
@@ -60,7 +58,6 @@ export function useCustomRenderers(
   }, [
     hasCanvasColumns,
     options.trace,
-    options.iconRendering,
     options.beginOrGetInteractionSession,
     options.consumeCanvasClickResult,
   ]);

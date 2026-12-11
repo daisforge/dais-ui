@@ -1201,11 +1201,6 @@ export type TableConfig<
    * @default undefined
    */
   debug?: TableIconDebugConfig;
-  /**
-   * Способ рисования встроенных SVG в ячейках для сравнения со спрайтом.
-   * @default 'sprite'
-   */
-  iconRendering?: 'sprite' | 'decoded-svg';
 
   /**
    * Управление рамками (линиями) таблицы: включение и выключение.

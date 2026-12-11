@@ -14147,7 +14147,6 @@ type TableConfig_2<RowType extends ObjectForExtending_2, SummaryRowType, RowIdTy
     hoverEffects?: HoverEffectsConfig;
     enableLowDprHairline?: boolean;
     debug?: TableIconDebugConfig;
-    iconRendering?: 'sprite' | 'decoded-svg';
     borders?: BordersConfig<RowType>;
     appearance?: AppearanceConfig;
     rowSize?: Prettify_2<RowSize_2>;
@@ -14672,7 +14671,6 @@ type TableGlideCustomProps<R extends ObjectForExtending_3, SR = unknown> = {
     appearance?: AppearanceConfig;
     enableLowDprHairline?: boolean;
     debug?: TableIconDebugConfig;
-    iconRendering?: 'sprite' | 'decoded-svg';
     isErrorRow?: (row: R) => boolean;
     isCellEdited?: (row: R, columnKey: string) => boolean;
     collectRowErrors?: boolean;

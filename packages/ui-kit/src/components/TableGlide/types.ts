@@ -524,11 +524,6 @@ export type TableGlideCustomProps<
    * @default undefined
    */
   debug?: TableIconDebugConfig;
-  /**
-   * Способ рисования встроенных SVG в ячейках для сравнения со спрайтом.
-   * @default 'sprite'
-   */
-  iconRendering?: 'sprite' | 'decoded-svg';
 
   /**
    * Ошибка всей строки: одна красная рамка по всей ширине данных вместо

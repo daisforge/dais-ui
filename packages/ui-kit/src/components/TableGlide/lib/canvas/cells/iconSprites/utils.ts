@@ -1,3 +1,23 @@
+export type IconRendering = 'sprite' | 'decoded-svg';
+let iconRendering: IconRendering | undefined;
+
+/** Один режим для таблиц этой загрузки страницы и общего кэша спрайтов. */
+export function getIconRendering(): IconRendering {
+  if (typeof window === 'undefined') return 'sprite';
+  if (iconRendering === undefined) {
+    try {
+      iconRendering =
+        window.localStorage.getItem('tableCanvas.iconRendering') === 'decoded-svg'
+          ? 'decoded-svg'
+          : 'sprite';
+    } catch {
+      // Изолированный iframe может запрещать даже доступ к localStorage.
+      iconRendering = 'sprite';
+    }
+  }
+  return iconRendering;
+}
+
 export function isInlineSvg(icon: unknown): icon is string {
   return typeof icon === 'string' && icon.trimStart().startsWith('<svg');
 }

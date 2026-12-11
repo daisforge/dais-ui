@@ -1,9 +1,10 @@
 import type { IconTrace } from '../cells/iconSprites/IconTrace';
+import type { IconRendering } from '../cells/iconSprites/utils';
 import type { DrawBatcher } from './DrawBatcher';
 
 export interface IconDrawOptions {
   trace?: IconTrace;
-  iconRendering?: 'sprite' | 'decoded-svg';
+  iconRendering?: IconRendering;
 }
 
 export interface IconDrawFrame extends IconDrawOptions {

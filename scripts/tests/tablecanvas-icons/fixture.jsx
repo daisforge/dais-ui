@@ -78,7 +78,6 @@ function TableExample({ index }) {
           debug: query.has('debug')
             ? { icons: true, label: 'fixture-' + index }
             : undefined,
-          iconRendering: query.has('direct') ? 'decoded-svg' : undefined,
           isLoading: rows === null,
           subRows: { getSubRows, rowKeyGetter, expandedIdsState },
           rowSize: { default: 'medium' },

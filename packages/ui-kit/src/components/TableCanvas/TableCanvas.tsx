@@ -1098,7 +1098,6 @@ export function TableCanvas<
                             refTable: stableDataEditorRef,
 
                             debug: tableConfig.debug,
-                            iconRendering: tableConfig.iconRendering,
                             rows: rowsWithSkeletonsOrNot,
 
                             // rowSize and height
