@@ -132,3 +132,20 @@ it('показывает полный заголовок, если обреза�
   );
   fireEvent.mouseLeave(heading);
 });
+
+it('не переключает перенос заголовка по кругу, если переполнение меньше пикселя', () => {
+  // Слово шире строки на долю пикселя: у заголовка без групп слов округлённая
+  // scrollWidth больше clientWidth, а у самой группы после округления равна ей.
+  vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(130);
+  vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockImplementation(
+    function (this: Element) {
+      return this.tagName === 'H3' && this.childElementCount === 0 ? 131 : 130;
+    },
+  );
+
+  render(<ChartCardTitle as="h3" text="Подтверждённый эффект" />);
+
+  expect(
+    screen.getByRole('heading', { name: 'Подтверждённый эффект' }),
+  ).toBeDefined();
+});

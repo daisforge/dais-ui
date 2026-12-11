@@ -6,6 +6,7 @@ import {
   type ReactNode,
   useEffect,
   useLayoutEffect,
+  useRef,
   useState,
 } from 'react';
 import styled, { css } from 'styled-components';
@@ -76,6 +77,8 @@ export function TruncatedText({
   const [layout, setLayout] = useState<'text' | 'words' | 'words-clamped'>(
     'text',
   );
+  // Ширина, лимит строк и текст, при которых заголовок перешёл на группы слов.
+  const wordsKey = useRef<string>();
   const wrapWords = lineClamp !== undefined && layout !== 'text';
   const formatted = withNonBreakingSpaces(text);
   const popup = useChartTextTooltip<HTMLElement>(tooltip, {
@@ -98,11 +101,19 @@ export function TruncatedText({
       const wordOverflow = wrapWords
         ? words.some((word) => word.scrollWidth > word.clientWidth)
         : element.scrollWidth > element.clientWidth;
+      // Проверки text и words округляют ширины по-разному: слово шире строки
+      // меньше чем на пиксель видно только одной из них, и режимы сменяли бы
+      // друг друга без конца. Поэтому в text возвращаемся, только когда
+      // изменились ширина, текст или число строк.
+      const key = `${element.clientWidth}|${lineClamp}|${formatted}`;
+      const keepWords = wrapWords && wordsKey.current === key;
 
-      if (!wordOverflow) {
+      if (!wordOverflow && !keepWords) {
+        wordsKey.current = undefined;
         setLayout('text');
         return;
       }
+      wordsKey.current = key;
 
       // WebKit может добавить многоточие на последней строке с inline-block.
       // Считаем занятые строки, поскольку высота бокса меняется при включении clamp.
@@ -119,11 +130,15 @@ export function TruncatedText({
 
     // Загрузка шрифта может изменить ширину текста при прежнем размере заголовка.
     const fonts = element.ownerDocument.fonts;
-    fonts?.addEventListener?.('loadingdone', update);
+    const onFontsLoaded = () => {
+      wordsKey.current = undefined;
+      update();
+    };
+    fonts?.addEventListener?.('loadingdone', onFontsLoaded);
 
     return () => {
       observer?.disconnect();
-      fonts?.removeEventListener?.('loadingdone', update);
+      fonts?.removeEventListener?.('loadingdone', onFontsLoaded);
     };
   }, [as, formatted, lineClamp, ref, wrapWords]);
 
