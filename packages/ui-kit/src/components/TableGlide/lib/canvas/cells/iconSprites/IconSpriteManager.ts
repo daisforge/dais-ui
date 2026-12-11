@@ -299,7 +299,11 @@ export class IconSpriteManager {
         const canvas = document.createElement('canvas');
         canvas.width = rSize;
         canvas.height = rSize;
-        const ctx = canvas.getContext('2d');
+        // Спрайт рисуется один раз и живёт в кэше до перезагрузки страницы,
+        // поэтому разовый сбой отрисовки SVG на видеокарте остался бы во всех
+        // ячейках (#246). С willReadFrequently браузер держит canvas в памяти
+        // и рисует его на процессоре: результат не зависит от видеокарты.
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
         if (ctx) {
           ctx.drawImage(img, 0, 0, rSize, rSize);
           this.spriteCache.set(key, canvas);
