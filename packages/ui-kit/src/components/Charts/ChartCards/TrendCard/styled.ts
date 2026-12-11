@@ -263,6 +263,7 @@ export const SelectableTick = styled.text<{ $selectable: boolean }>`
 /** Подпись оси длиннее графика: многоточие и подсказка ДС, см. PeriodTicks. */
 export const TickText = styled.span<{ $color: string; $bold: boolean }>`
   ${ellipsis}
+  position: relative;
   display: block;
   font-size: 12px;
   line-height: 16px;

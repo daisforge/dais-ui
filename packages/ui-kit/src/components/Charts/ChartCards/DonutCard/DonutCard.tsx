@@ -7,7 +7,7 @@ import {
 } from '@ui-kit/components/Charts/model/composition/parts';
 import { isChartCardPending } from '@ui-kit/components/Charts/model/isChartCardPending';
 import { ChartCardState } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
-import { TruncatedText } from '@ui-kit/components/Charts/shared/ChartText/TruncatedText';
+import { useChartTextTooltip } from '@ui-kit/components/Charts/shared/ChartText/useChartTextTooltip';
 import {
   CompositionCardFrame,
   partInteractions,
@@ -22,7 +22,10 @@ import {
 import { useCompositionParts } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionParts';
 import { useCompositionSelection } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionSelection';
 import { useTextWidth } from '@ui-kit/components/Charts/shared/useTextWidth';
-import { formatNumber } from '@ui-kit/components/Charts/utils/numberFormat';
+import {
+  formatNumber,
+  withNonBreakingSpaces,
+} from '@ui-kit/components/Charts/utils/numberFormat';
 import {
   forwardRef,
   type MouseEvent as ReactMouseEvent,
@@ -184,7 +187,7 @@ function ReadyDonutCard({
     stopTrackingRef.current?.();
     stopTrackingRef.current = undefined;
   }, []);
-  useEffect(() => (caps ? stopTracking : undefined), [caps, stopTracking]);
+  useEffect(() => stopTracking, [stopTracking]);
 
   const clearBodyHover = () => {
     stopTracking();
@@ -353,16 +356,6 @@ function ReadyDonutCard({
   const legend = () =>
     parts.map((part) => {
       const chosen = active?.key === part.key;
-      const name = (
-        <TruncatedText
-          as={Name}
-          $active={chosen}
-          $compact={compact}
-          text={part.name}
-          tooltip={partTooltip(part)}
-          alwaysTooltip={Boolean(part.members)}
-        />
-      );
       const share = (
         <Share $width={compactShareWidth}>
           {formatShare(part.share, digits)}
@@ -382,7 +375,7 @@ function ReadyDonutCard({
           <PartDot
             $color={active && !chosen ? mutedPartColor(part.color) : part.color}
           />
-          {name}
+          <LegendName part={part} active={chosen} compact={compact} />
           {share}
           {!compact && !caps && (
             <Sum>
@@ -398,8 +391,8 @@ function ReadyDonutCard({
   return (
     <ChartBody
       ref={body}
-      onMouseOverCapture={caps ? trackMouse : undefined}
-      onMouseLeave={caps ? clearBodyHover : undefined}
+      onMouseOverCapture={trackMouse}
+      onMouseLeave={clearBodyHover}
     >
       {!hasParts && <Empty role="status">Нет данных</Empty>}
       {hasParts && !compact && (
@@ -458,5 +451,31 @@ function ReadyDonutCard({
       )}
       {hasParts && <CompositionArrow action={action} />}
     </ChartBody>
+  );
+}
+
+function LegendName({
+  part,
+  active,
+  compact,
+}: {
+  part: CompositionPart;
+  active: boolean;
+  compact: boolean;
+}) {
+  const popup = useChartTextTooltip<HTMLSpanElement>(partTooltip(part), {
+    always: Boolean(part.members),
+  });
+  return (
+    <Name
+      $active={active}
+      $compact={compact}
+      ref={popup.ref}
+      onMouseEnter={popup.onMouseEnter}
+      onMouseLeave={popup.onMouseLeave}
+    >
+      {withNonBreakingSpaces(part.name)}
+      {popup.tooltip}
+    </Name>
   );
 }

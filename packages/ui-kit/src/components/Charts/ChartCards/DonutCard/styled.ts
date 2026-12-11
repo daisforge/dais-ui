@@ -154,6 +154,7 @@ export const LegendItem = styled.button<{
 
 export const Name = styled.span<{ $active: boolean; $compact?: boolean }>`
   ${ellipsis}
+  position: relative;
   flex: 1;
   color: ${({ $active, $compact }) =>
     $compact && !$active ? textSecondary : textPrimary};

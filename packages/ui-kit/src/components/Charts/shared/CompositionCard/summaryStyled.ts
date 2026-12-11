@@ -7,7 +7,8 @@ import { compositionWidths, ellipsis } from './styled';
 export const wideCompositionPlotWidth = 298;
 
 // Колонка итога в M всегда одной ширины, растянутая карточка расширяет только график.
-const wideTotalsWidth = compositionWidths.m - 32 - wideCompositionPlotWidth;
+export const wideTotalsWidth =
+  compositionWidths.m - 32 - wideCompositionPlotWidth;
 
 /** Ширина графика в карточке M по ширине области под шапкой. */
 export const widePlotWidth = (bodyWidth: number) =>

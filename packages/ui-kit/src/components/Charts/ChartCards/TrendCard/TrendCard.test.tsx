@@ -5,6 +5,7 @@ import {
   dataGreen,
   dataOrchid,
   dataRed,
+  textAccent,
   textTertiaryActive,
 } from '@ui-kit/tokens';
 import { describe, expect, expectTypeOf, it, onTestFinished, vi } from 'vitest';
@@ -1075,12 +1076,15 @@ describe('TrendCard', () => {
       (title) => title.textContent,
     );
     expect(titles.filter(Boolean)).toEqual([]);
-    expect(
-      Array.from(
-        container.querySelectorAll('foreignObject'),
-        (node) => node.textContent,
-      ),
-    ).toContain(long);
+    const foreignObject = Array.from(
+      container.querySelectorAll('foreignObject'),
+    ).find((node) => node.textContent === long);
+    const tick = foreignObject?.querySelector('span');
+    if (!tick) throw new Error('В графике нет обрезанной подписи оси');
+    const color = textAccent.replace(/\s/gu, '');
+    const tickRules = getCssRules(tick).replace(/\s/gu, '');
+    expect(tickRules).toContain(`color:${color}`);
+    expect(getComputedStyle(tick).fontWeight).toBe('600');
   });
 
   it('в паре свечения выбранных точек лежат под самими точками', () => {

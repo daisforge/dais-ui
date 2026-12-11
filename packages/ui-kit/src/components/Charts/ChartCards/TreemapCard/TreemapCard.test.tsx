@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import {
   dataArctic,
   dataBlue,
@@ -124,6 +124,63 @@ describe('TreemapCard', () => {
     expect(screen.queryByRole('button', { name: /Поездки/ })).toBeNull();
     expect(screen.getByRole('article', { name: 'Расходы' })).toBeDefined();
   });
+
+  it('показывает состав «Прочего» с мыши и клавиатуры даже без подписи в плитке', () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    onTestFinished(() => {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    });
+    const items = [
+      { id: 'a', name: 'Основная категория', value: 999 },
+      { id: 'b', name: 'Связь', value: 2 },
+      { id: 'c', name: 'Поездки', value: 1 },
+    ];
+    render(<TreemapCard data={{ ...data, items }} maxParts={2} />);
+    const other = screen.getByRole('button', { name: /^Прочее,/u });
+    expect(other.textContent).toBe('');
+    const showTooltip = () => {
+      act(() => vi.advanceTimersByTime(600));
+      expect(screen.getByRole('tooltip').textContent).toBe(
+        'Прочее: Связь, Поездки',
+      );
+    };
+
+    fireEvent.mouseEnter(other);
+    showTooltip();
+    fireEvent.mouseLeave(other);
+    expect(screen.queryByRole('tooltip')).toBeNull();
+
+    act(() => other.focus());
+    showTooltip();
+    act(() => other.blur());
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
+  it.each([
+    { width: 330, plotWidth: 118 },
+    { width: 510, plotWidth: 298 },
+    { width: 600, plotWidth: 388 },
+  ])(
+    'при растягивании до $width px оставляет место для итога',
+    ({ width, plotWidth }) => {
+      const offsetWidth = vi
+        .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+        .mockReturnValue(width);
+      onTestFinished(() => offsetWidth.mockRestore());
+
+      const { container } = render(<TreemapCard data={data} stretch />);
+      const plot = container.querySelector('svg.recharts-surface');
+      expect(plot?.getAttribute('width')).toBe(String(plotWidth));
+      expect(screen.getByText('Всего')).toBeDefined();
+      expect(screen.getByText('100')).toBeDefined();
+    },
+  );
 
   it('возвращает закреплённую категорию после наведения и снимает закрепление', () => {
     render(<TreemapCard data={data} initialSelection="first" />);

@@ -178,7 +178,7 @@ describe('KpiCard', () => {
       valueDigits: 1,
     };
     const { rerender } = render(<KpiCard {...props} />);
-    expect(screen.getByText('из 100%')).toBeDefined();
+    expect(screen.getByText('из 100,0%')).toBeDefined();
     expect(screen.queryByText('95%')).toBeNull();
 
     rerender(<KpiCard {...props} unit="ПШЕ" value={128} plan={135} />);

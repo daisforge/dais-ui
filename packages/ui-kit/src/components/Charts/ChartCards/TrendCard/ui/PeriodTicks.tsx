@@ -1,4 +1,5 @@
-import { TruncatedText } from '@ui-kit/components/Charts/shared/ChartText/TruncatedText';
+import { useChartTextTooltip } from '@ui-kit/components/Charts/shared/ChartText/useChartTextTooltip';
+import { withNonBreakingSpaces } from '@ui-kit/components/Charts/utils/numberFormat';
 import {
   textAccent as accentText,
   textSecondary as secondaryText,
@@ -37,6 +38,30 @@ type TickProps = {
 function labelColor(future: boolean, current: boolean) {
   if (future) return futureText;
   return current ? accentText : secondaryText;
+}
+
+function TruncatedTick({
+  text,
+  color,
+  bold,
+}: {
+  text: string;
+  color: string;
+  bold: boolean;
+}) {
+  const popup = useChartTextTooltip<HTMLSpanElement>(text);
+  return (
+    <TickText
+      ref={popup.ref}
+      $color={color}
+      $bold={bold}
+      onMouseEnter={popup.onMouseEnter}
+      onMouseLeave={popup.onMouseLeave}
+    >
+      {withNonBreakingSpaces(text)}
+      {popup.tooltip}
+    </TickText>
+  );
 }
 
 function FocusTick({ x: sourceX, y: sourceY, payload }: TickProps) {
@@ -100,7 +125,7 @@ function FocusTick({ x: sourceX, y: sourceY, payload }: TickProps) {
         width={Math.max(0, right - left)}
         height={fs * 1.4}
       >
-        <TruncatedText as={TickText} text={full} $color={color} $bold={bold} />
+        <TruncatedTick text={full} color={color} bold={bold} />
       </foreignObject>
     ) : (
       <SelectableTick

@@ -28,7 +28,7 @@ import {
   Note,
   Totals,
   Value,
-  widePlotWidth,
+  wideTotalsWidth,
 } from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
 import { useCompositionParts } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionParts';
 import { useCompositionSelection } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionSelection';
@@ -42,7 +42,10 @@ import {
 } from '@ui-kit/components/Charts/utils/numberFormat';
 import { s } from '@ui-kit/constants';
 import {
+  type ComponentProps,
+  type FocusEvent,
   forwardRef,
+  type MouseEvent,
   type NamedExoticComponent,
   type ReactNode,
   type RefAttributes,
@@ -83,17 +86,12 @@ function TileLabel({
   text,
   lines,
   tooltip,
-  always,
 }: {
   text: string;
   lines: number;
-  tooltip: ReactNode;
-  always: boolean;
+  tooltip: string;
 }) {
-  const popup = useChartTextTooltip<HTMLSpanElement>(tooltip, {
-    lines,
-    always,
-  });
+  const popup = useChartTextTooltip<HTMLSpanElement>(tooltip, { lines });
   return (
     <TileName
       ref={popup.ref}
@@ -106,6 +104,45 @@ function TileLabel({
     </TileName>
   );
 }
+function GroupedTileButton({
+  tooltip,
+  children,
+  onMouseEnter,
+  onMouseLeave,
+  onFocus,
+  onBlur,
+  ...props
+}: ComponentProps<typeof TileButton> & { tooltip: string }) {
+  const popup = useChartTextTooltip<HTMLButtonElement>(tooltip, {
+    always: true,
+  });
+  return (
+    <TileButton
+      {...props}
+      ref={popup.ref}
+      onMouseEnter={(event: MouseEvent<HTMLButtonElement>) => {
+        onMouseEnter?.(event);
+        popup.onMouseEnter();
+      }}
+      onMouseLeave={(event: MouseEvent<HTMLButtonElement>) => {
+        onMouseLeave?.(event);
+        popup.onMouseLeave();
+      }}
+      onFocus={(event: FocusEvent<HTMLButtonElement>) => {
+        onFocus?.(event);
+        popup.onMouseEnter();
+      }}
+      onBlur={(event: FocusEvent<HTMLButtonElement>) => {
+        onBlur?.(event);
+        popup.onMouseLeave();
+      }}
+    >
+      {children}
+      {popup.tooltip}
+    </TileButton>
+  );
+}
+
 /** Строка текста плитки, отступы плитки по вертикали и горизонтали, px. */
 const tileLine = 18;
 const tilePaddingY = 6;
@@ -157,8 +194,12 @@ export const TreemapCard: NamedExoticComponent<
 
 TreemapCard.displayName = 'TreemapCard';
 
+function useTreemapPlotWidth() {
+  return Math.max(1, useCompositionBodyWidth() - wideTotalsWidth);
+}
+
 function TreemapSkeletonMosaic() {
-  const plotWidth = widePlotWidth(useCompositionBodyWidth());
+  const plotWidth = useTreemapPlotWidth();
   return (
     <SkeletonMosaic data-chart-placeholder="treemap" $width={plotWidth}>
       <SkeletonTile width="100%" height="100%" $area="a" />
@@ -182,7 +223,7 @@ function ReadyTreemapCard({
     [parts],
   );
   const selection = useCompositionSelection(parts, initialSelection);
-  const plotWidth = widePlotWidth(useCompositionBodyWidth());
+  const plotWidth = useTreemapPlotWidth();
   const plotHeight = useCompositionBodyHeight();
   const plot = useRef<HTMLDivElement>(null);
   const textWidth = useTextWidth(plot);
@@ -219,16 +260,17 @@ function ReadyTreemapCard({
       part.name,
       (word) => textWidth(word) <= tileWidth - tilePaddingX * 2,
     );
-    const name = (lines: number) => (
-      <TileLabel
-        // Название переносится только по словам: если слово не помещается
-        // в ширину, название остаётся одной строкой с многоточием.
-        text={words && lines > 1 ? words : withNonBreakingSpaces(part.name)}
-        lines={lines}
-        tooltip={partTooltip(part)}
-        always={Boolean(part.members)}
-      />
-    );
+    const name = (lines: number) => {
+      // Название переносится только по словам: если слово не помещается
+      // в ширину, название остаётся одной строкой с многоточием.
+      const text =
+        words && lines > 1 ? words : withNonBreakingSpaces(part.name);
+      return part.members ? (
+        <TileName $lines={lines}>{text}</TileName>
+      ) : (
+        <TileLabel text={text} lines={lines} tooltip={part.name} />
+      );
+    };
     let content: ReactNode = share;
     if (tileWidth >= minNameTileWidth && nameLines >= 1) {
       content = (
@@ -246,6 +288,15 @@ function ReadyTreemapCard({
         </TileRow>
       );
     }
+    const buttonProps = {
+      type: 'button',
+      'aria-label': partLabel(part, digits, unit, valueDigits),
+      'aria-pressed': pinnedKey === part.key,
+      $color: dimmed ? mutedPartColor(part.color) : part.color,
+      $muted: dimmed || part.members !== undefined,
+      ...partInteractions(selection, part.key, { hover: true }),
+    } as const;
+
     return (
       <foreignObject
         x={x + (width - tileWidth) / 2}
@@ -253,16 +304,13 @@ function ReadyTreemapCard({
         width={tileWidth}
         height={tileHeight}
       >
-        <TileButton
-          type="button"
-          aria-label={partLabel(part, digits, unit, valueDigits)}
-          aria-pressed={pinnedKey === part.key}
-          $color={dimmed ? mutedPartColor(part.color) : part.color}
-          $muted={dimmed || part.members !== undefined}
-          {...partInteractions(selection, part.key, { hover: true })}
-        >
-          {content}
-        </TileButton>
+        {part.members ? (
+          <GroupedTileButton {...buttonProps} tooltip={partTooltip(part)}>
+            {content}
+          </GroupedTileButton>
+        ) : (
+          <TileButton {...buttonProps}>{content}</TileButton>
+        )}
       </foreignObject>
     );
   };

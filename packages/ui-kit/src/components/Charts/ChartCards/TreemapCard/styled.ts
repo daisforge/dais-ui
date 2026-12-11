@@ -16,6 +16,7 @@ export const Plot = styled.div<{ $width?: number; $height?: number }>`
 
 export const TileButton = styled.button<{ $color: string; $muted: boolean }>`
   ${partButton}
+  position: relative;
   display: flex;
   box-sizing: border-box;
   flex-direction: column;

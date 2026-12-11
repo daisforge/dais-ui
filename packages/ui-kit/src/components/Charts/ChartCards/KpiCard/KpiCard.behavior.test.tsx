@@ -122,6 +122,21 @@ it('сохраняет дробную разницу и округляет то�
   expect(screen.getByText('0 к прошлому месяцу')).toBeDefined();
 });
 
+it('сохраняет заданную точность целого плана в процентах', () => {
+  const props = {
+    title: 'Выполнение',
+    size: 's',
+    value: 94.8,
+    plan: 100,
+    unit: '%',
+  } as const;
+  const { rerender } = render(<KpiCard {...props} />);
+
+  expect(screen.getByText('из 100%')).toBeDefined();
+  rerender(<KpiCard {...props} valueDigits={2} />);
+  expect(screen.getByText('из 100,00%')).toBeDefined();
+});
+
 it('красит шкалу плана по оценке и использует цвет семейства без направления', () => {
   const props = {
     title: 'Расходы',

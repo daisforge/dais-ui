@@ -206,6 +206,59 @@ describe('DonutCard', () => {
     expect(bubble('Поездки')).not.toBeNull();
   });
 
+  it.each([
+    { size: 's', layout: 'caps' },
+    { size: 's', layout: 'list' },
+    { size: 'm', layout: 'caps' },
+    { size: 'm', layout: 'list' },
+  ] as const)(
+    'сбрасывает приглушение дуг при быстром уходе в размере $size с компоновкой $layout',
+    (props) => {
+      vi.stubGlobal('matchMedia', () => ({
+        matches: true,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }));
+      onTestFinished(() => {
+        vi.unstubAllGlobals();
+      });
+
+      const { container } = render(
+        <>
+          <DonutCard {...props} data={data} />
+          <div>За пределами карточки</div>
+        </>,
+      );
+      const colors = () =>
+        Array.from(
+          container.querySelectorAll(
+            'path[stroke="none"]:not([fill="transparent"])',
+          ),
+          (arc) => arc.getAttribute('fill'),
+        );
+      const originalColors = colors();
+      const arc = container.querySelector('path[fill="transparent"]');
+      if (!arc) throw new Error('В кольце нет интерактивной дуги');
+      fireEvent.mouseEnter(arc);
+      expect(colors()).not.toEqual(originalColors);
+
+      fireEvent.mouseOver(screen.getByText('За пределами карточки'), {
+        relatedTarget: arc,
+      });
+      expect(colors()).toEqual(originalColors);
+    },
+  );
+
+  it('выделяет выбранное название в легенде карточки M', () => {
+    render(<DonutCard data={data} size="m" layout="list" />);
+    const category = screen.getByRole('button', { name: /Аренда, 80%/u });
+    const name = within(category).getByText('Аренда');
+
+    expect(getComputedStyle(name).fontWeight).toBe('400');
+    fireEvent.click(category);
+    expect(getComputedStyle(name).fontWeight).toBe('600');
+  });
+
   it('подписывает процентные значения отдельно от долей состава', () => {
     render(
       <DonutCard

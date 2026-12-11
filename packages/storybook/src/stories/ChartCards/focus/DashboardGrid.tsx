@@ -23,7 +23,7 @@ const breakpoints = {
   xs: minWidthFor(3) - 1,
   xxs: 0,
 };
-const cols = { lg: 6, md: 5, sm: 4, xs: 3, xxs: 2 };
+const cols = { lg: 6, md: 5, sm: 4, xs: 3, xxs: 2 } as const;
 const rowHeights = {
   lg: rowHeight,
   md: rowHeight,
@@ -33,12 +33,22 @@ const rowHeights = {
 };
 
 function getColumnCount(width: number): Columns {
-  if (width >= minWidthFor(6)) return 6;
-  if (width >= minWidthFor(5)) return 5;
-  if (width >= minWidthFor(4)) return 4;
-  if (width >= minWidthFor(3)) return 3;
-  return 2;
+  if (width > breakpoints.lg) return cols.lg;
+  if (width > breakpoints.md) return cols.md;
+  if (width > breakpoints.sm) return cols.sm;
+  if (width > breakpoints.xs) return cols.xs;
+  return cols.xxs;
 }
+
+export const dashboardGridConfig = {
+  breakpoints,
+  cols,
+  gap,
+  getColumnCount,
+  maxGridWidth,
+  minWidthFor,
+  rowHeights,
+};
 
 // Порядки раскладки «Главный график». id виджетов задаёт экран
 const orders: Record<Columns, string[]> = {

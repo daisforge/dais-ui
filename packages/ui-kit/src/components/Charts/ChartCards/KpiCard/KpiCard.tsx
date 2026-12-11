@@ -213,11 +213,8 @@ export const KpiCard: NamedExoticComponent<
       )
     : '';
   const numberText = format(actual ?? 0, valueDigits);
-  // Целый план без нулей после запятой: «94,8 из 100%», а не «из 100,0%».
-  const planText =
-    plan == null
-      ? ''
-      : withUnit(format(plan, Number.isInteger(plan) ? 0 : valueDigits), unit);
+  const planDigits = isPercent || !Number.isInteger(plan) ? valueDigits : 0;
+  const planText = plan == null ? '' : withUnit(format(plan, planDigits), unit);
   const unitText = plan != null && compact ? `из ${planText}` : unit;
   const largeValueSize = numberText.replace(/\D/g, '').length <= 4 ? 56 : 44;
   const innerWidth = cardWidth - 32;

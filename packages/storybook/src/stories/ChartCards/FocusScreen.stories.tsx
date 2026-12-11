@@ -23,43 +23,21 @@ import styled from 'styled-components';
 
 import { AnalyticsGrid } from './focus/AnalyticsGrid';
 import analyticsGridCode from './focus/AnalyticsGrid.tsx?raw';
-import { DashboardGrid } from './focus/DashboardGrid';
+import { DashboardGrid, dashboardGridConfig } from './focus/DashboardGrid';
 import dashboardGridSource from './focus/DashboardGrid.tsx?raw';
 import { FocusWidget, type FocusWidgetId } from './focus/FocusWidget';
 import { showTemplateAction } from './showTemplateAction';
 
-const minColumn = 250;
-const gap = 10;
-const rowHeight = 280;
-type Columns = 2 | 3 | 4 | 5 | 6;
-// Колонок по 250 px и шире столько, сколько помещается, от двух до шести.
-const minWidthFor = (columns: Columns) => columns * (minColumn + gap) - gap;
-// На экране 1920 шесть колонок по 300 px. Шире сетка не тянется и стоит по центру.
-const maxGridWidth = 6 * 300 + 5 * gap;
-// react-grid-layout включает брейкпоинт при ширине строго больше порога.
-const breakpoints = {
-  lg: minWidthFor(6) - 1,
-  md: minWidthFor(5) - 1,
-  sm: minWidthFor(4) - 1,
-  xs: minWidthFor(3) - 1,
-  xxs: 0,
-};
-const gridColumns = { lg: 6, md: 5, sm: 4, xs: 3, xxs: 2 };
-const rowHeights = {
-  lg: rowHeight,
-  md: rowHeight,
-  sm: rowHeight,
-  xs: rowHeight,
-  xxs: rowHeight,
-};
-
-function getColumnCount(width: number): Columns {
-  if (width >= minWidthFor(6)) return 6;
-  if (width >= minWidthFor(5)) return 5;
-  if (width >= minWidthFor(4)) return 4;
-  if (width >= minWidthFor(3)) return 3;
-  return 2;
-}
+const {
+  breakpoints,
+  cols: gridColumns,
+  gap,
+  getColumnCount,
+  maxGridWidth,
+  minWidthFor,
+  rowHeights,
+} = dashboardGridConfig;
+type Columns = ReturnType<typeof getColumnCount>;
 
 // GridDND укладывает виджеты по порядку чтения. Ряды ниже задают этот
 // порядок после заполнения свободных ячеек в сетке референса.
