@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";var t;function n(){return(n=e((()=>{t=`/dais-ui/pr-preview/pr-255/assets/new-year-1280-g6GJfLgN.webp`})))()}var r;function i(){return(i=e((()=>{r=`/dais-ui/pr-preview/pr-255/assets/new-year-1920-D0K78Woa.webp`})))()}export{t as i,r as n,n as r,i as t};
