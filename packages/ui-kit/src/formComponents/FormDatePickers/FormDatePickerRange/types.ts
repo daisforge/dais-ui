@@ -38,6 +38,10 @@ type TPropsFromDatePickerRange = Omit<
 >;
 
 type TProps = {
+  /** Растягивает поле до ширины родителя с сохранением стандартного размера календаря.
+   * @default false
+   */
+  stretchField?: boolean;
   portal?: TDatePickerRangeProps['frame'];
   onChange?: (newValue: string) => void;
   textHint?: string;
