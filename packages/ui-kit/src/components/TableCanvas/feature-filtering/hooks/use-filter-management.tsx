@@ -36,18 +36,15 @@ export const useFilterManagement = <
   HeaderContextValueType
 >) => {
   const options = useFilterOptions(columnConfig, headerContextValue);
-  const filtersInfo = useFiltersInfo(columnConfig, filters, tableConfig);
+  const { filtersInfo, filterColumns } = useFiltersInfo(
+    columnConfig,
+    filters,
+    tableConfig,
+  );
   const filtersOrder = useMemo(() => {
     const order = tableConfig.filtering?.sidebarConfig?.order || [];
     const globalFilterKeys: string[] = [];
-    const columnFilterKeys: string[] = [];
-
-    // 1. Собираем колоночные фильтры
-    columnConfig.forEach((column) => {
-      if (column.filtering) {
-        columnFilterKeys.push(column.filtering.keyInFilterState || column.key);
-      }
-    });
+    const columnFilterKeys = [...filterColumns.keys()];
 
     // 2. Собираем глобальные фильтры из sidebarConfig. Ключ, совпадающий с
     // колоночным фильтром, — это переопределение колонки (label/customRenderFn),
@@ -55,7 +52,7 @@ export const useFilterManagement = <
     // колоночных (так же он классифицируется в SidebarFilter).
     if (tableConfig.filtering?.sidebarConfig?.items) {
       Object.keys(tableConfig.filtering.sidebarConfig.items).forEach((key) => {
-        if (!columnFilterKeys.includes(key)) {
+        if (!filterColumns.has(key)) {
           globalFilterKeys.push(key);
         }
       });
@@ -90,7 +87,7 @@ export const useFilterManagement = <
     ordered.push(...unorderedColumnFilters);
 
     return ordered;
-  }, [columnConfig, tableConfig.filtering?.sidebarConfig]);
+  }, [filterColumns, tableConfig.filtering?.sidebarConfig]);
 
-  return { options, filtersInfo, filtersOrder };
+  return { options, filtersInfo, filtersOrder, filterColumns };
 };

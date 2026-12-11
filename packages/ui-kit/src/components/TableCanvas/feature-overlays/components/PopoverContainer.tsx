@@ -1,13 +1,8 @@
 import React, { useLayoutEffect, useMemo, useState } from 'react';
 
-import {
-  HeaderContextValueTypeInstance,
-  useHeaderContext,
-  useTableResizeObserver,
-} from '../../contexts';
-import { FiltersVariables } from '../../feature-filtering/filtering.type';
-import { FilterComponentInPopover } from '../../feature-filtering/header-filter-button/filter-component-in-popover';
-import { ColumnConfig, ObjectForExtending } from '../../types';
+import { useTableResizeObserver } from '../../contexts';
+import { ColumnFilterContent } from '../../feature-filtering/header-filter-button/column-filter-content';
+import type { ColumnConfig, ObjectForExtending } from '../../types';
 import { viewportToContainerPosition } from '../../utils';
 import { POPOVER_Z_INDEX } from '../constants';
 import { getPopoverBehavior, useTablePopover } from '../context';
@@ -18,57 +13,6 @@ import {
   StyledPopoverBeta,
   StyledPopoverContainer,
 } from './styled';
-
-/**
- * Компонент рендеринга filter контента внутри поповера.
- * Типизированный wrapper для FilterComponentInPopover.
- *
- * ВАЖНО: Обернут в React.memo для предотвращения бесконечных ререндеров.
- * КРИТИЧНО: НЕ используем useTablePopover() внутри этого компонента!
- * Это создаст подписку на контекст, которую React.memo не может предотвратить.
- */
-const FilterContent = React.memo(
-  <
-    FilterStateType extends ObjectForExtending,
-    R extends ObjectForExtending,
-    SR,
-  >({
-    columnConfig,
-    onClose,
-    popoverIsOpen,
-  }: {
-    columnConfig: ColumnConfig<R, SR>;
-    onClose: () => void;
-    popoverIsOpen: boolean;
-  }) => {
-    const headerContextState = useHeaderContext<
-      HeaderContextValueTypeInstance<FilterStateType> & FiltersVariables
-    >();
-
-    return (
-      <FilterComponentInPopover
-        columnConfig={columnConfig}
-        popoverIsOpen={popoverIsOpen}
-        setPopoverIsOpen={(open) => {
-          if (!open) {
-            onClose();
-          }
-        }}
-        tabIndex={-1}
-        headerContextState={headerContextState}
-        filterSource="header"
-      />
-    );
-  },
-) as <
-  _FilterStateType extends ObjectForExtending,
-  R extends ObjectForExtending,
-  SR,
->(props: {
-  columnConfig: ColumnConfig<R, SR>;
-  onClose: () => void;
-  popoverIsOpen: boolean;
-}) => React.ReactElement;
 
 /**
  * Главный компонент поповера в таблице.
@@ -83,7 +27,6 @@ const FilterContent = React.memo(
  * Если передан containerEl, то переводим в координаты контейнера (как ContextMenu/тултип).
  */
 export const PopoverInTable = <
-  FilterStateType extends ObjectForExtending = ObjectForExtending,
   R extends ObjectForExtending = ObjectForExtending,
   SR = unknown,
 >({
@@ -128,14 +71,8 @@ export const PopoverInTable = <
   }, [containerEl, content, position]);
 
   const displayPosition = useMemo(() => {
-    const result = (() => {
-      if (!position) return null;
-      if (containerEl) {
-        return viewportToContainerPosition(position.x, position.y, containerEl);
-      }
-      return position;
-    })();
-    return result;
+    if (!position || !containerEl) return position;
+    return viewportToContainerPosition(position.x, position.y, containerEl);
   }, [position, containerEl]);
 
   // Размер таблицы изменился (окно, полный экран): якорь сдвинулся, закрываем.
@@ -145,7 +82,15 @@ export const PopoverInTable = <
     }
   });
 
-  if (!isOpen || !position || !contentType || !displayPosition) return null;
+  if (
+    !isOpen ||
+    !position ||
+    !contentType ||
+    contentType === 'filter-chip' ||
+    !displayPosition
+  ) {
+    return null;
+  }
 
   // Свой контент (Popover на canvas): якорь размером с элемент или ячейку,
   // рисует его тот, кто открыл, через render.
@@ -192,13 +137,12 @@ export const PopoverInTable = <
             data-popover-trigger
           />
         }
-        outsideClick
         onToggle={(isOpen) => {
           if (!isOpen) {
             // Закрытие инициировано floating-ui (клик мимо / Esc). Помечаем как
             // outsidePress, чтобы повторный клик по той же иконке фильтра не
             // переоткрывал поповер, а оставлял его закрытым (toggle).
-            close({ outsidePress: true });
+            close({ outsidePress: true, sourceKey: state.sourceKey });
           }
         }}
         zIndex={POPOVER_Z_INDEX}
@@ -209,9 +153,10 @@ export const PopoverInTable = <
           ref={setContent}
           $customFilter={columnConfig.filtering?.component === 'custom'}
         >
-          <FilterContent<FilterStateType, R, SR>
+          <ColumnFilterContent
+            key={state.sourceKey ?? columnConfig.key}
             columnConfig={columnConfig}
-            onClose={close}
+            onClose={() => close({ sourceKey: state.sourceKey })}
             popoverIsOpen={isOpen}
           />
         </PopoverContent>

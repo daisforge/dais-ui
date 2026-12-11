@@ -3,7 +3,12 @@ import type {
   GridSelection,
   GroupHeaderClickedEventArgs,
 } from '@daisforge/glide-data-grid';
-import { Group, Item, ItemOrGroup } from '@ui-kit/components/ListOfFilters';
+import type {
+  FilterChipOptions,
+  Group,
+  Item,
+  ItemOrGroup,
+} from '@ui-kit/components/ListOfFilters';
 import type { MassActionsSize } from '@ui-kit/components/MassActions';
 import { SIZE } from '@ui-kit/components/TableCanvas';
 import type {
@@ -241,6 +246,14 @@ export type { FlattenedRowsArrAndMap };
 
 export type FilteringConfig<T> = {
   state: [T, React.Dispatch<React.SetStateAction<T>>];
+  /** Переопределения подписи и редактора по ключу состояния фильтра. */
+  chipOptions?: Partial<Record<keyof T, FilterChipOptions>>;
+  /**
+   * В `compact` один чип показывает всё значение фильтра и может открыть редактор.
+   * В `legacy` видимые значения группы можно удалять по одному.
+   * @default 'compact'
+   */
+  chipPresentation?: 'compact' | 'legacy';
   /**
    * @deprecated Использовать filtersInfo
    *

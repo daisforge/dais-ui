@@ -9,6 +9,7 @@ import {
   checkIsFilterActive,
   renderHeaderFilterButton,
 } from '../feature-filtering/header-filter-button';
+import type { getCompactFilterReset } from '../feature-filtering/utils';
 import { renderHeaderSortButton } from '../feature-sorting';
 import {
   HEADER_TOOLTIP_COLUMN_IS_PINNED_ID,
@@ -44,6 +45,7 @@ export function renderFilterSortHeader<
   columnConfig,
   tableConfigSorting,
   tableConfigFiltering,
+  compactReset,
 
   columnIsPinned,
   columnPinningDisabled,
@@ -56,6 +58,7 @@ export function renderFilterSortHeader<
   columnConfig: ColumnConfig<RowType, SummaryRowType>;
   tableConfigSorting: boolean;
   tableConfigFiltering: boolean;
+  compactReset?: ReturnType<typeof getCompactFilterReset>;
   columnIsPinned: boolean;
   /**
    * Закрепление этой колонки менять нельзя (disablePinning): пин рисуем как
@@ -97,6 +100,7 @@ export function renderFilterSortHeader<
       columnConfig,
       contextState.filters,
       contextState.clearedFiltersValue,
+      compactReset,
     );
 
   const subRowExpandAllButtonIsVisible =

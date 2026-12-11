@@ -979,6 +979,9 @@ export function TableCanvas<
                                       filtersAreVisible &&
                                       !tableCollapseContextVal.isCollapsed // при collapse таблицы не видна строка фильтров
                                     }
+                                    isTableCollapsed={
+                                      tableCollapseContextVal.isCollapsed
+                                    }
                                     activeView={activeView}
                                     {...{
                                       tableConfig,

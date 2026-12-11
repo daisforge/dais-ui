@@ -1,6 +1,42 @@
 import type { ColumnConfig, ObjectForExtending } from '../types';
 import type { FilteringConfig, TableConfig } from '../types/table-config.type';
 
+export function getFilterColumnKey(column: {
+  key: string;
+  filtering?: { keyInFilterState?: string };
+}) {
+  return column.filtering?.keyInFilterState || column.key;
+}
+
+export function getCompactFilterReset<
+  RowType extends ObjectForExtending,
+  SummaryRowType,
+  FilterStateType extends ObjectForExtending,
+>(
+  key: string,
+  column: ColumnConfig<RowType, SummaryRowType> | undefined,
+  filtering?: Pick<
+    FilteringConfig<FilterStateType>,
+    'filtersInfo' | 'clearedValue'
+  >,
+): { clearedValue: unknown; implicitMultiple?: boolean } {
+  const info = filtering?.filtersInfo?.[key];
+  if (info) return { clearedValue: info.clearedValue };
+
+  const deprecated = filtering?.clearedValue;
+  if (deprecated && Object.prototype.hasOwnProperty.call(deprecated, key)) {
+    return { clearedValue: deprecated[key] };
+  }
+
+  if (
+    column?.filtering?.component === 'select' &&
+    column.filtering.filter.typeOfValue === 'multiple'
+  ) {
+    return { clearedValue: [], implicitMultiple: true };
+  }
+  return { clearedValue: undefined };
+}
+
 export function inputStopPropagation(
   event: React.KeyboardEvent<HTMLInputElement>,
 ) {
