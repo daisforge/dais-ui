@@ -1,4 +1,4 @@
-import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4p.js";import{f as n,v as r}from"./blocks-CgaTPoQX.js";import{Tn as i,wn as a}from"./vendor-f5WEo9L4.js";import{o,s}from"./TableContract.stories-D4CX0chr.js";function c(e){let t={a:`a`,code:`code`,h1:`h1`,h3:`h3`,li:`li`,ol:`ol`,p:`p`,pre:`pre`,...i(),...e.components};return(0,u.jsxs)(u.Fragment,{children:[(0,u.jsx)(n,{of:o,name:`Docs for frontend`}),`
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4p.js";import{f as n,v as r}from"./blocks-CgaTPoQX.js";import{Tn as i,wn as a}from"./vendor-f5WEo9L4.js";import{o,s}from"./TableContract.stories-CtGgc7FG.js";function c(e){let t={a:`a`,code:`code`,h1:`h1`,h3:`h3`,li:`li`,ol:`ol`,p:`p`,pre:`pre`,...i(),...e.components};return(0,u.jsxs)(u.Fragment,{children:[(0,u.jsx)(n,{of:o,name:`Docs for frontend`}),`
 `,(0,u.jsx)(t.h1,{id:`tablecontract`,children:`TableContract`}),`
 `,(0,u.jsx)(t.p,{children:`Стилизованный в рамках дизайн-системы компонент Table c возможностью конфигурации отображения полностью на бэкенд-е.
 Имеет возможность гибко настраивать отображаемый вид.`}),`
