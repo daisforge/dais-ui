@@ -1,0 +1,16 @@
+import{n as e,o as t,r as n}from"./rolldown-runtime-DUjHZjTj.js";import{n as r,t as i}from"./react-Gwvb4P4p.js";import{Ju as a,Uu as o,Wu as s,qu as c}from"./vendor-BDnjTwVb.js";import{n as l,t as u}from"./getFuncAsString-2zBKX5zY.js";import{n as d,t as f}from"./storySourceDoc-CZAtbknf.js";import{i as p,n as m,r as h,t as g}from"./TableCanvas-BT8zRLNW.js";import{i as _,n as v,r as y,t as b}from"./avatarFixtures-BVC_7eDp.js";var x=n({Virtualized:()=>O,__namedExportsOrder:()=>k,default:()=>E});function S(){let e=(0,w.useMemo)(()=>{let e=[{label:`5 → 3 +2`,items:v,total:5,visible:3},{label:`2 загружено из 5`,items:v.slice(0,2),total:5,visible:3},{label:`Пустая группа`,items:[],total:0,visible:3},{label:`Известен только total`,items:[],total:5,visible:3},{label:`visibleCount=0`,items:v,total:5,visible:0}];return Array.from({length:700},(t,n)=>{let r=e[n%e.length];if(!r)throw Error(`Нет сценария для строки`);return{...r,id:n,label:`Строка ${n+1}: ${r.label}`,items:r.items.map((e,t)=>({...e,url:`/canvas-images/virtual/${t}?row=${n}`}))}})},[]),t=(0,w.useMemo)(()=>[{key:`label`,name:`Строка и сценарий`,width:280},...[200,60].map(e=>({key:`team-${e}`,name:e===60?`Узко`:`Группа`,width:e,copyData:e=>b(e.items,e.total),renderCell:({row:e})=>(0,T.jsx)(g.Container,{padding:8,children:(0,T.jsx)(g.AvatarGroup,{items:e.items,totalCount:e.total,visibleCount:e.visible})})}))],[]);return(0,T.jsx)(h,{rows:e,columnConfig:t,tableConfig:{rowHeight:44,containerStyle:{height:`360px`}}})}function C(){return(0,T.jsxs)(T.Fragment,{children:[(0,T.jsx)(`p`,{children:`700 строк с локальными PNG-фотографиями и разным количеством участников в обычной и узкой колонках. У каждой строки свои URL фотографий — прокрутите таблицу, чтобы увидеть загрузку новых изображений.`}),(0,T.jsx)(S,{})]})}var w,T,E,D,O,k;function A(){return(A=e((()=>{l(),f(),m(),p(),s(),a(),w=t(r(),1),_(),T=i(),E={title:`Локальные компоненты/TableCanvas/CanvasElements/CanvasAvatarGroup`,tags:[`!autodocs`],parameters:{msw:{handlers:[o.get(`/canvas-images/virtual/:person`,async({params:e})=>{let t=y[Number(e.person)%y.length];if(!t)return new c(null,{status:404});let n=await fetch(t);return new c(await n.arrayBuffer(),{headers:{"Content-Type":`image/png`}})})]}}},D=`
+import React, { useMemo } from 'react';
+import { Canvas, TableCanvas, type ColumnConfig } from '@daisforge/ui/components/TableCanvas';
+import { avatarCopyText, avatarItems } from '../CanvasAvatar/avatarFixtures';
+
+${u(`packages/storybook/src/stories/TableCanvas/CanvasElements/CanvasAvatarGroup/CanvasAvatarGroup.stories.tsx`,`VirtualTable`)}
+${u(`packages/storybook/src/stories/TableCanvas/CanvasElements/CanvasAvatarGroup/CanvasAvatarGroup.stories.tsx`,`AvatarGroupExample`)}
+`,O={name:`Количество участников, узкая колонка и прокрутка`,...d({code:D,type:`code`,previewSource:`hidden`}),render:C},k=[`Virtualized`],O.parameters={...O.parameters,docs:{...O.parameters?.docs,source:{originalSource:`{
+  name: 'Количество участников, узкая колонка и прокрутка',
+  ...storySourceDoc({
+    code: exampleCode,
+    type: 'code',
+    previewSource: 'hidden'
+  }),
+  render: AvatarGroupExample
+}`,...O.parameters?.docs?.source}}}})))()}export{A as n,x as t};

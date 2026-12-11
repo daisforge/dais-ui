@@ -1,0 +1,5 @@
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4p.js";import{f as n,v as r}from"./blocks-DHdhyKob.js";import{Tn as i,wn as a}from"./vendor-BDnjTwVb.js";import{n as o,t as s}from"./TypeSourceViewer-C8FeahiX.js";function c(e){let t={code:`code`,h1:`h1`,h2:`h2`,p:`p`,...i(),...e.components};return(0,u.jsxs)(u.Fragment,{children:[(0,u.jsx)(n,{title:`Локальные компоненты/Table/Filtering/API`}),`
+`,(0,u.jsx)(t.h1,{id:`filtering-api`,children:`Filtering API`}),`
+`,(0,u.jsx)(t.h2,{id:`filtercomponentinpopoverprops`,children:`FilterComponentInPopoverProps`}),`
+`,(0,u.jsxs)(t.p,{children:[`Пропсы, доступные в кастомном компоненте фильтра (`,(0,u.jsx)(t.code,{children:`component: 'custom'`}),`).`]}),`
+`,(0,u.jsx)(s,{language:`ts`,filePath:`packages/ui-kit/src/components/Table/feature-filtering/header-filter-button/types.ts`,typeName:`FilterComponentInPopoverProps`})]})}function l(e={}){let{wrapper:t}={...i(),...e.components};return t?(0,u.jsx)(t,{...e,children:(0,u.jsx)(c,{...e})}):c(e)}var u;function d(){return(d=e((()=>{u=t(),a(),r(),o()})))()}d();export{l as default};
