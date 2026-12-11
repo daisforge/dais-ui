@@ -11313,6 +11313,48 @@ export interface PaceAreaData extends AreaData {
     periods: readonly AreaPeriod[];
 }
 
+// @public
+export const PageAlert: ForwardRefExoticComponent<PageAlertProps & RefAttributes<HTMLDivElement>>;
+
+// @public (undocumented)
+export const pageAlertClassNames: {
+    readonly root: "pageAlert_root";
+    readonly image: "pageAlert_image";
+    readonly content: "pageAlert_content";
+    readonly icon: "pageAlert_icon";
+    readonly texts: "pageAlert_texts";
+    readonly title: "pageAlert_title";
+    readonly description: "pageAlert_description";
+    readonly close: "pageAlert_close";
+};
+
+// @public
+export type PageAlertImageSource = {
+    media?: string;
+    srcSet: string;
+};
+
+// @public
+export type PageAlertProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
+    view?: PageAlertView;
+    onClose?: (event: MouseEvent_2<HTMLButtonElement>) => void;
+    image?: string | PageAlertImageSource[] | ReactElement;
+    imageClassName?: string;
+} & ({
+    title: ReactNode;
+    description?: ReactNode;
+} | {
+    title?: ReactNode;
+    description: ReactNode;
+} | {
+    view: 'newYear';
+    title?: ReactNode;
+    description?: ReactNode;
+});
+
+// @public
+export type PageAlertView = 'info' | 'positive' | 'negative' | 'warning' | 'custom' | 'newYear';
+
 // @public (undocumented)
 export const PageLayout: (input: PageLayoutProps) => JSX_2.Element;
 
