@@ -9,7 +9,7 @@ import { frozenFirst } from '../feature-column-control/columnsRenderOrder';
 import { isServiceEditableColumn } from '../feature-edit';
 import { isEditableCell } from '../feature-edit/typeGuards';
 import {
-  getCompactFilterClearedValue,
+  getCompactFilterReset,
   getFilterColumnKey,
 } from '../feature-filtering/utils';
 import { SKELETON_ROW_KEY } from '../feature-infinity-scroll';
@@ -155,10 +155,9 @@ export const useColumns = <
   );
 
   const tableConfigFiltering = !!tableConfig.filtering;
-  const compactFilterChips =
-    tableConfig.filtering?.chipPresentation !== 'legacy';
-  const filtersInfo = tableConfig.filtering?.filtersInfo;
-  const clearedValue = tableConfig.filtering?.clearedValue;
+  // Шапка читает настройки при отрисовке; новый литерал filtering не меняет колонки Glide.
+  const filteringRef = useRef(tableConfig.filtering);
+  filteringRef.current = tableConfig.filtering;
   const tableConfigSorting = !!tableConfig.sorting;
   const tableConfigEditing = editModeEnabled;
 
@@ -463,25 +462,20 @@ export const useColumns = <
           return;
         }
 
-        const compactReset =
-          compactFilterChips && elHeader.filtering
-            ? {
-                clearedValue: getCompactFilterClearedValue(
-                  getFilterColumnKey(elHeader),
-                  elHeader,
-                  {
-                    filtersInfo,
-                    clearedValue,
-                  },
-                ),
-              }
-            : undefined;
         renderHeaderCell = (p) =>
           renderFilterSortHeader({
             columnConfig: elHeader,
             tableConfigSorting,
             tableConfigFiltering,
-            compactReset,
+            compactReset:
+              filteringRef.current?.chipPresentation !== 'legacy' &&
+              elHeader.filtering
+                ? getCompactFilterReset(
+                    getFilterColumnKey(elHeader),
+                    elHeader,
+                    filteringRef.current,
+                  )
+                : undefined,
             columnIsPinned,
             columnPinningDisabled: getColumnPinningDisabled(el.key),
             reorderInHeaderIsActive: reorderForColIsActive,
@@ -735,9 +729,6 @@ export const useColumns = <
     tableConfigSubRows,
     tableConfigEditing,
     tableConfigFiltering,
-    compactFilterChips,
-    filtersInfo,
-    clearedValue,
     tableConfigSorting,
     tableConfigRowDetailBoolean,
     tableConfigRowsGroupingBoolean,

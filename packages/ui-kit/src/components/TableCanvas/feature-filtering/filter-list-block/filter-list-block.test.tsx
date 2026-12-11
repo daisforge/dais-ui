@@ -13,7 +13,7 @@ import { useTablePopoverState } from '../../feature-overlays/hooks/useTablePopov
 import { useFilteredRows } from '../../table-hooks/useFilteredRows';
 import type { ColumnConfig, TableConfig } from '../../types';
 import { checkIsFilterActive } from '../header-filter-button';
-import { getCompactFilterClearedValue } from '../utils';
+import { getCompactFilterReset } from '../utils';
 import { FilterListBlock } from './filter-list-block';
 
 // Для интеграционного сценария рендерим настоящий список без ожидания lazy-чанка.
@@ -245,13 +245,16 @@ function TableWithCitySelection({
           />
           <output aria-label="Индикатор фильтра">
             {String(
-              checkIsFilterActive(cityColumn, filters, undefined, {
-                clearedValue: getCompactFilterClearedValue(
+              checkIsFilterActive(
+                cityColumn,
+                filters,
+                undefined,
+                getCompactFilterReset(
                   'city',
                   cityColumn,
                   tableConfig.filtering,
                 ),
-              }),
+              ),
             )}
           </output>
           <output aria-label="Строки таблицы">

@@ -11,6 +11,8 @@ import {
 } from '../../TableGlideInstance';
 import { ColumnConfig, ObjectForExtending } from '../../types';
 
+import type { getCompactFilterReset } from '../utils';
+
 /**
  * Проверяет, активен ли фильтр для колонки.
  * Сравнивает текущее значение фильтра с "очищенным" значением.
@@ -23,7 +25,7 @@ export const checkIsFilterActive = <
   columnConfig: ColumnConfig<R, SR>,
   filters: HeaderContextValueTypeInstance<FilterStateType>['filters'],
   clearedFiltersValue: HeaderContextValueTypeInstance<FilterStateType>['clearedFiltersValue'],
-  compactReset?: { clearedValue: unknown },
+  compactReset?: ReturnType<typeof getCompactFilterReset>,
 ): boolean => {
   const keyInFiltersState = columnConfig.filtering?.keyInFilterState;
 
@@ -55,6 +57,8 @@ export const checkIsFilterActive = <
     typeof columnFilter === 'object' && columnFilter.typeOfValue === 'multiple';
 
   if (isMultipleFilter) {
+    if (compactReset?.implicitMultiple && currentV === undefined) return false;
+
     // Пользовательский предикат получает исходное значение и может по-разному фильтровать undefined и [].
     if (
       typeof columnFilter.filteringType === 'function' &&

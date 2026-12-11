@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
 import type { ColumnConfig, TableConfig } from '../../types';
-import { getCompactFilterClearedValue, getFilterColumnKey } from '../utils';
+import { getCompactFilterReset, getFilterColumnKey } from '../utils';
 
 export const useFiltersInfo = <
   FilterStateType extends Record<string, unknown>,
@@ -38,10 +38,8 @@ export const useFiltersInfo = <
         const deprecatedClearedValue =
           tableConfig.filtering?.clearedValue?.[key];
         const clearedValue = compact
-          ? getCompactFilterClearedValue(key, column, {
-              filtersInfo: tableConfig.filtering?.filtersInfo,
-              clearedValue: tableConfig.filtering?.clearedValue,
-            })
+          ? getCompactFilterReset(key, column, tableConfig.filtering)
+              .clearedValue
           : (info?.clearedValue ?? deprecatedClearedValue ?? undefined);
         const compareWithClearedValue =
           compact && column?.filtering?.component === 'custom'

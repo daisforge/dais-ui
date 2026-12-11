@@ -8,7 +8,7 @@ export function getFilterColumnKey(column: {
   return column.filtering?.keyInFilterState || column.key;
 }
 
-export function getCompactFilterClearedValue<
+export function getCompactFilterReset<
   RowType extends ObjectForExtending,
   SummaryRowType,
   FilterStateType extends ObjectForExtending,
@@ -19,22 +19,22 @@ export function getCompactFilterClearedValue<
     FilteringConfig<FilterStateType>,
     'filtersInfo' | 'clearedValue'
   >,
-): unknown {
+): { clearedValue: unknown; implicitMultiple?: boolean } {
   const info = filtering?.filtersInfo?.[key];
-  if (info) return info.clearedValue;
+  if (info) return { clearedValue: info.clearedValue };
 
   const deprecated = filtering?.clearedValue;
   if (deprecated && Object.prototype.hasOwnProperty.call(deprecated, key)) {
-    return deprecated[key];
+    return { clearedValue: deprecated[key] };
   }
 
   if (
     column?.filtering?.component === 'select' &&
     column.filtering.filter.typeOfValue === 'multiple'
   ) {
-    return [];
+    return { clearedValue: [], implicitMultiple: true };
   }
-  return undefined;
+  return { clearedValue: undefined };
 }
 
 export function inputStopPropagation(

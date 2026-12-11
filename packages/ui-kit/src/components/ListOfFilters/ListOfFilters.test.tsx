@@ -79,6 +79,29 @@ describe('Список применённых фильтров', () => {
     expect(screen.getByRole('combobox', { name: '0' })).toBeDefined();
   });
 
+  it('в legacy сохраняет чип 0 без загруженной опции и скрывает его при сбросе в 0', () => {
+    function Example({ clearedValue }: { clearedValue?: number }) {
+      const { filterList, filterListOpened, clearAll } = useFiltersList({
+        filters: { city: 0 },
+        filtersInfo: { city: { label: 'Город', clearedValue } },
+        options: { city: [] },
+        updateFilters: vi.fn(),
+      });
+      return (
+        <ListOfFilters
+          items={filterList}
+          opened={filterListOpened}
+          clearAll={clearAll}
+          chipPresentation="legacy"
+        />
+      );
+    }
+    const { rerender } = render(<Example />);
+    expect(screen.getByText('0')).toBeDefined();
+    rerender(<Example clearedValue={0} />);
+    expect(screen.queryByText('0')).toBeNull();
+  });
+
   it('не оставляет контейнер в закрытом legacy', () => {
     const { container } = render(
       <ListOfFilters
@@ -190,11 +213,20 @@ describe('Список применённых фильтров', () => {
         />
       );
     }
-    const { container } = render(<Example />);
+    const { container } = render(
+      <>
+        <button type="button">Ещё фильтры</button>
+        <Example />
+      </>,
+    );
     expect(
       screen.queryByRole('button', { name: 'Сбросить фильтры' }),
     ).toBeNull();
-    fireEvent.click(screen.getByRole('combobox', { name: /Статус.*2/ }));
+    const more = screen.getByRole('button', { name: 'Ещё фильтры' });
+    more.focus();
+    const firstChip = screen.getByRole('combobox', { name: /Статус.*2/ });
+    firstChip.focus();
+    fireEvent.click(firstChip);
     expect(onChange).not.toHaveBeenCalled();
     const list = await screen.findByRole('tree');
     expect(
@@ -219,9 +251,11 @@ describe('Список применённых фильтров', () => {
     ]);
     expect(screen.queryByRole('tree')).toBeNull();
     expect(screen.queryByRole('combobox', { name: 'Число ноль' })).toBeNull();
+    expect(document.activeElement).toBe(more);
     await waitFor(() =>
-      expect(document.activeElement).toBe(container.firstElementChild),
+      expect(container.querySelector('.ext-container')).toBeNull(),
     );
+    expect(document.activeElement).toBe(more);
   });
 
   it('открывает список за пределами полосы чипов внутри родительского диалога', async () => {

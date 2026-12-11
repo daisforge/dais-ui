@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 
 import type { ColumnConfig } from '../../types';
+import { getCompactFilterReset } from '../utils';
 import { checkIsFilterActive } from './header-filter-button';
 
 const column: ColumnConfig<{ city: string }> = {
@@ -33,6 +34,26 @@ it('различает пустой массив и отсутствие зна�
       selectOptions: { type: 'constant', options: [] },
     },
   };
+  const implicit = getCompactFilterReset('city', custom, {});
+  for (const filters of [{}, { city: undefined }, { city: [] }]) {
+    expect(checkIsFilterActive(custom, filters, undefined, implicit)).toBe(
+      false,
+    );
+  }
+  expect(
+    checkIsFilterActive(custom, { city: ['Москва'] }, undefined, implicit),
+  ).toBe(true);
+  for (const configured of [
+    { filtersInfo: { city: { label: 'Город', clearedValue: undefined } } },
+    { clearedValue: { city: undefined } },
+  ]) {
+    const reset = getCompactFilterReset('city', custom, configured);
+    expect(checkIsFilterActive(custom, {}, undefined, reset)).toBe(false);
+    expect(checkIsFilterActive(custom, { city: [] }, undefined, reset)).toBe(
+      true,
+    );
+  }
+
   expect(checkIsFilterActive(custom, {}, {})).toBe(false);
   expect(checkIsFilterActive(custom, { city: [] }, {})).toBe(true);
   expect(checkIsFilterActive(custom, {}, { city: [] })).toBe(true);

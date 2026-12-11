@@ -45,8 +45,6 @@ const StyledTabs = styled(Tabs)({
 });
 
 const CompactFilterListRoot = styled.div`
-  outline: none;
-
   &:empty {
     display: none;
   }
@@ -139,6 +137,7 @@ const ListOfFiltersNotMemo = ({
   const showResetAll =
     showResetAllFiltersButton && (!compact || visibleChipCount >= 2);
   const listRef = useRef<HTMLDivElement>(null);
+  const previousControl = useRef<HTMLElement | null>(null);
   const localPortal = useRef<HTMLDivElement>(null);
   const portal = chipEditor?.portal ?? localPortal;
   const { entries, hiddenEntry, editorFor, restoreFocus } = useFilterChipEditor(
@@ -146,6 +145,7 @@ const ListOfFiltersNotMemo = ({
       items,
       opened,
       listRef,
+      previousControl,
       compact,
       adapter: chipEditor,
     },
@@ -255,7 +255,10 @@ const ListOfFiltersNotMemo = ({
                 pilled
                 hasClear={false}
                 text="Сбросить фильтры"
-                onClick={clearAll}
+                onClick={(event) => {
+                  clearAll();
+                  restoreFocus(event.currentTarget, true);
+                }}
               />
             ) : (
               <Button
@@ -275,7 +278,17 @@ const ListOfFiltersNotMemo = ({
   if (!compact) return filterList;
 
   return (
-    <CompactFilterListRoot ref={listRef} tabIndex={-1}>
+    <CompactFilterListRoot
+      ref={listRef}
+      onFocusCapture={({ currentTarget, relatedTarget }) => {
+        if (
+          relatedTarget instanceof HTMLElement &&
+          relatedTarget !== currentTarget.ownerDocument.body &&
+          !currentTarget.contains(relatedTarget)
+        )
+          previousControl.current = relatedTarget;
+      }}
+    >
       {filterList}
       {!chipEditor?.portal && (opened || !!hiddenEntry) && (
         <div ref={localPortal} />

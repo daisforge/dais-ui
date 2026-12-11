@@ -33,12 +33,14 @@ const getKey = (entry: ItemOrGroup) =>
 export function useFilterChipEditor({
   items,
   listRef,
+  previousControl,
   compact,
   opened,
   adapter,
 }: {
   items: ItemOrGroup[];
   listRef: RefObject<HTMLDivElement>;
+  previousControl: RefObject<HTMLElement>;
   compact: boolean;
   opened: boolean;
   adapter?: FilterChipEditorAdapter;
@@ -86,11 +88,25 @@ export function useFilterChipEditor({
       (!onlyIfRemoved || !isConnected) &&
       ownerDocument.activeElement === ownerDocument.body
     ) {
-      const target = isConnected ? trigger : listRef.current;
-      target?.focus({ preventScroll: true });
+      if (isConnected) trigger.focus({ preventScroll: true });
+      else {
+        previousControl.current?.focus({ preventScroll: true });
+        // При прямом входе с body предыдущего контрола нет. Ищем кнопку только в панели этой строки.
+        const list = listRef.current;
+        if (ownerDocument.activeElement === ownerDocument.body && list) {
+          const controls = list.parentElement?.querySelectorAll<HTMLElement>(
+            'button:enabled, input:enabled, select:enabled, a[href], [tabindex="0"]',
+          );
+          for (const control of Array.from(controls ?? [])) {
+            if (list.contains(control)) continue;
+            control.focus({ preventScroll: true });
+            if (ownerDocument.activeElement === control) break;
+          }
+        }
+      }
     }
     setFocusRequest(null);
-  }, [focusRequest, listRef]);
+  }, [focusRequest, listRef, previousControl]);
 
   useLayoutEffect(() => {
     if (session && !validSession) {
