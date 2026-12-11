@@ -1,7 +1,6 @@
-import type { ActiveTheme } from './activeTheme.type';
 import type { SIZE } from '../constants';
 import type { AppearanceVariant, Theme } from '../types';
-
+import type { ActiveTheme } from './activeTheme.type';
 import { getCustomColors } from './custom-colors';
 import { getGlideColors } from './glide-colors';
 import type { TablePaletteOverride } from './palette-override';
@@ -18,31 +17,27 @@ import { getSizeProps } from './sizes';
  * под шапкой, разделители в шапке, границу итоговых и закреплённых строк и
  * колонок независимо от borders, и все они берут цвет из borderColor.
  */
-const withCleanAppearance = (theme: Theme): Theme => {
-  // Ключи палитры типизированы литералами hex, поэтому подмена идёт через
-  // строковый словарь и приведение к Theme.
-  const overrides: Partial<Record<keyof Theme, string>> = {
-    bgHeader: theme.bgCell,
-    bgHeaderHasFocus: theme.bgCell,
-    bgHeaderHovered: theme.bgRowHovered,
-    bgGroupHeader: theme.bgCell,
-    bgGroupHeaderHovered: theme.bgRowHovered,
-    borderColor: 'transparent',
-    horizontalBorderColor: 'transparent',
-    headerBottomBorderColor: 'transparent',
-    textHeader: theme.textHeaderClean,
-    textHeaderSelected: theme.textHeaderClean,
-    textGroupHeader: theme.textHeaderClean,
-    // служебные колонки (нумерация, чекбокс) в покое и под курсором
-    selectionServiceBg: theme.bgCell,
-    bgServiceRowHovered: theme.bgRowHovered,
-    // шапка и служебная зона при выделении
-    selectionServiceActiveBg: theme.selectionActiveBg,
-    selectionServiceActiveHoveredBg: theme.selectionActiveHoveredBg,
-    bgHeaderSelectedHovered: theme.selectionActiveHoveredBg,
-  };
-  return { ...theme, ...overrides } as Theme;
-};
+const withCleanAppearance = (theme: Theme): Theme => ({
+  ...theme,
+  bgHeader: theme.bgCell,
+  bgHeaderHasFocus: theme.bgCell,
+  bgHeaderHovered: theme.bgRowHovered,
+  bgGroupHeader: theme.bgCell,
+  bgGroupHeaderHovered: theme.bgRowHovered,
+  borderColor: 'transparent',
+  horizontalBorderColor: 'transparent',
+  headerBottomBorderColor: 'transparent',
+  textHeader: theme.textHeaderClean,
+  textHeaderSelected: theme.textHeaderClean,
+  textGroupHeader: theme.textHeaderClean,
+  // служебные колонки (нумерация, чекбокс) в покое и под курсором
+  selectionServiceBg: theme.bgCell,
+  bgServiceRowHovered: theme.bgRowHovered,
+  // шапка и служебная зона при выделении
+  selectionServiceActiveBg: theme.selectionActiveBg,
+  selectionServiceActiveHoveredBg: theme.selectionActiveHoveredBg,
+  bgHeaderSelectedHovered: theme.selectionActiveHoveredBg,
+});
 
 /**
  * Подмена палитры для стенда подбора цветов (palette-override.ts). Имена
@@ -52,11 +47,10 @@ const withPaletteOverride = (
   theme: Theme,
   override: TablePaletteOverride,
 ): Theme => {
-  const colors: Record<string, string | undefined> = override.colors;
   const next: Record<string, unknown> = { ...theme };
-  Object.keys(colors).forEach((key) => {
-    if (key in next && colors[key] !== undefined) {
-      next[key] = colors[key];
+  Object.entries(override.colors).forEach(([key, color]) => {
+    if (key in next && color !== undefined) {
+      next[key] = color;
     }
   });
   if (override.colors.bgHeader !== undefined) {

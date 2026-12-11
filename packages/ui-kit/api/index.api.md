@@ -2658,7 +2658,17 @@ export type BlockGradientScrollProps = Omit<ComponentProps<'div'>, 'children' | 
 export type BlockGradientScrollVariant = 'white' | 'gray';
 
 // @public (undocumented)
-export const BlockTitle: (input: BlockTitleProps) => JSX_2.Element;
+export const BlockTitle: ((input: BlockTitleProps) => JSX_2.Element) & {
+    UsefulKnowledgeButton: ForwardRefExoticComponent<    {
+    contentId: string;
+    compact?: boolean;
+    size?: "s" | "xs" | "xxs";
+    marginRight?: CSSProperties["marginRight"];
+    marginLeft?: CSSProperties["marginLeft"];
+    onClick?: MouseEventHandler<HTMLElement>;
+    disabled?: boolean;
+    } & Omit<HTMLAttributes<HTMLElement>, "children" | "onClick"> & RefAttributes<HTMLElement>>;
+};
 
 // @public (undocumented)
 export type BlockTitleAdaptiveSlot = ReactNode | ((props: BlockTitleSlotSizesProps) => ReactNode);
@@ -5930,6 +5940,7 @@ type FiltersActionsComponent = typeof FiltersActionsRoot & {
     ResetAllFiltersButton: typeof ResetAllFiltersButton;
     SwitcherFilter: typeof SwitcherFilter;
     RedDot: typeof RedDot;
+    UsefulKnowledgeButton: typeof UsefulKnowledgeButton;
 };
 
 // @public (undocumented)
@@ -7095,58 +7106,58 @@ const getCustomColors: (activeTheme: ActiveTheme_2) => {
     tokens: Tokens;
     fonts: Fonts;
     fontMetrics: FontMetrics;
-    bgEditableCell: "#FFF6E5" | "#211807" | "#FFF5E7" | "#211607" | "#F1DDB8";
-    bgEditableCellHovered: "#FFEFD2" | "#291F0A" | "#FFEDD5" | "#291C0A" | "#EED5A8";
-    bgEditableCellActive: "#E2E9E4" | "#1E2F32" | "#E0E9E5" | "#1A2E31" | "#B5C3BF";
-    bgEditableCellActiveHovered: "#D8E2DB" | "#24373A" | "#D6E2DC" | "#1F3639" | "#ACBCB7";
-    bgEditableCellRowActiveHovered: "#FFE8BF" | "#31260E" | "#FFE5C3" | "#32230E" | "#EBCD97";
-    selectionCheckboxBg: "#ECF6FC" | "#071A26" | "#EFF8FF" | "#0C1A24" | "#CFE5F2";
-    bgSelectedRowActiveHovered: "#D0EAF8" | "#0E2839" | "#D3ECFF" | "#162836" | "#B5D7EA";
-    selectionActiveBg: "#E2F1FB" | "#082436" | "#E0F2FB" | "#052536" | "#BFDDF4";
-    selectionActiveCheckboxBg: "#D1E9F8" | "#09314B" | "#D2EBFB" | "#0A3248" | "#9BC9EA";
-    selectionServiceBg: "#ECF6FC" | "#071A26" | "#EFF8FF" | "#0C1A24" | "#CFE5F2";
-    selectionServiceActiveBg: "#D1E9F8" | "#09314B" | "#D2EBFB" | "#0A3248" | "#9BC9EA";
-    errorOutlineColor: "#FF293E" | "#F81C42" | "#E7002F";
-    bgRowHovered: "#F5F7F9" | "#0C1013" | "#F4F8FA";
-    bgServiceRowHovered: "#DEF0FA" | "#0A212F" | "#E1F2FF" | "#11212D" | "#C2DEEE";
-    bgSelectedRowHovered: "#DEF0FA" | "#0A212F" | "#E1F2FF" | "#11212D" | "#C2DEEE";
-    selectionActiveHoveredBg: "#D5EBF9" | "#0B2B40" | "#D2ECF9" | "#072D40" | "#B2D6F2";
-    selectionActiveCheckboxHoveredBg: "#C3E3F6" | "#0C3956" | "#C4E5FA" | "#0D3A53" | "#8EC2E7";
-    selectionServiceActiveHoveredBg: "#C3E3F6" | "#0C3956" | "#C4E5FA" | "#0D3A53" | "#8EC2E7";
-    bgHeaderSelectedHovered: "#C3E3F6" | "#0C3956" | "#C4E5FA" | "#0D3A53" | "#8EC2E7";
-    editedSuccessfullyCellColor: "#EFF8FF" | "#0C1A24" | "#EDF8FF" | "#0A1924" | "#DAE8F1";
-    editedSuccessfullyCellHoverColor: "#E1F2FF" | "#11212D" | "#DEF2FF" | "#0E202D" | "#CEE1ED";
-    editedSuccessfullyCellActiveColor: "#D2EBFB" | "#0A3248" | "#0B3049" | "#A3CBE9";
-    editedSuccessfullyCellActiveHoverColor: "#C4E5FA" | "#0D3A53" | "#0E3854" | "#97C4E6";
-    editedSuccessfullyCellRowActiveHoverColor: "#D3ECFF" | "#162836" | "#CFECFF" | "#122736" | "#C2DAE9";
-    bgCellPositive: "#E3F3E6" | "#0A2814" | "#E4F3E7" | "#0B2816" | "#BADCB2";
-    bgCellPositiveHovered: "#D7EEDB" | "#0E3019" | "#D8EEDC" | "#0F301B" | "#AFD6A6";
-    bgCellPositiveActive: "#C9E6E5" | "#0B3C3D" | "#C8E7E5" | "#093D3D" | "#8BC2BA";
-    bgCellPositiveActiveHovered: "#BBE0DF" | "#0E4546" | "#BAE1DF" | "#0C4646" | "#7EBCB3";
-    bgCellPositiveRowActiveHovered: "#CBE9D0" | "#12381E" | "#CCE9D1" | "#133821" | "#A4D09A";
-    bgCellNegative: "#FFE0E3" | "#4A0D13" | "#FEDFDE" | "#480B11" | "#F8BDC4";
-    bgCellNegativeHovered: "#FED6DA" | "#561117" | "#FDD5D4" | "#540E15" | "#F6B3BB";
-    bgCellNegativeActive: "#E2D6E3" | "#3F263C" | "#DFD5DE" | "#3A2639" | "#BAABC8";
-    bgCellNegativeActiveHovered: "#DCCDDD" | "#482C45" | "#D8CCD7" | "#432C42" | "#B3A3C2";
-    bgCellNegativeRowActiveHovered: "#FDCCD1" | "#62151B" | "#FCCBCA" | "#601119" | "#F4A9B2";
-    bgCellWarning: "#FEECE1" | "#371B0B" | "#FBEAE0" | "#32190A" | "#F4CDB2";
-    bgCellWarningHovered: "#FDE3D3" | "#41210F" | "#F9E1D2" | "#3C1F0E" | "#F2C4A4";
-    bgCellWarningActive: "#E1E0E1" | "#2F3235" | "#DCDFDF" | "#283134" | "#B7B7BA";
-    bgCellWarningActiveHovered: "#CFDAE5" | "#363A3D" | "#C7D9E7" | "#2F393C" | "#AFAFB2";
-    bgCellWarningRowActiveHovered: "#FCDAC5" | "#4B2713" | "#F7D8C4" | "#462512" | "#EFBB96";
-    bgCellInfo: "#CFECFF" | "#0C283B" | "#D3EBFF" | "#09283D" | "#9CD5FF";
-    bgCellInfoHovered: "#C0E6FF" | "#103045" | "#C5E5FF" | "#0C3048" | "#8DCFFF";
-    bgCellInfoActive: "#B8E0FB" | "#0D3C5C" | "#B9E0FB" | "#073D5C" | "#75BDF4";
-    bgCellInfoActiveHovered: "#AADAFA" | "#104467" | "#ABDAFA" | "#094567" | "#66B6F2";
-    bgCellInfoRowActiveHovered: "#B1E0FF" | "#14384F" | "#B7DFFF" | "#0F3853" | "#7DC9FE";
-    bgZebraRow: "#F4F7F9" | "#15181A" | "#F3F6F8" | "#15181B" | "#E7ECEF";
-    bgZebraRowHovered: "#E9EFF3" | "#1B1F21" | "#E9EEF2" | "#1B1F23" | "#DDE4E8";
-    bgZebraRowActive: "#D8EAF6" | "#142F41" | "#D5EAF4" | "#113041" | "#ADCEE8";
-    bgZebraRowActiveHovered: "#CBE3F3" | "#18374B" | "#C8E3F0" | "#15384B" | "#A1C7E4";
-    textHeaderClean: "#485056B0" | "#D5DFE69E" | "#475158B0" | "#CFDBE49E" | "#03070CB0";
-    bgSummaryRow: "#ECF6FC" | "#071A26" | "#EFF8FF" | "#0C1A24" | "#CFE5F2";
-    fadeWhite: "#FFFFFF" | "#060A0C" | "#060A0D";
-    fadeGray: "#060A0C" | "#060A0D" | "#F2F5F8" | "#F3F7FA" | "#E5EBF1";
+    bgEditableCell: string;
+    bgEditableCellHovered: string;
+    bgEditableCellActive: string;
+    bgEditableCellActiveHovered: string;
+    bgEditableCellRowActiveHovered: string;
+    selectionCheckboxBg: string;
+    bgSelectedRowActiveHovered: string;
+    selectionActiveBg: string;
+    selectionActiveCheckboxBg: string;
+    selectionServiceBg: string;
+    selectionServiceActiveBg: string;
+    errorOutlineColor: string;
+    bgRowHovered: string;
+    bgServiceRowHovered: string;
+    bgSelectedRowHovered: string;
+    selectionActiveHoveredBg: string;
+    selectionActiveCheckboxHoveredBg: string;
+    selectionServiceActiveHoveredBg: string;
+    bgHeaderSelectedHovered: string;
+    editedSuccessfullyCellColor: string;
+    editedSuccessfullyCellHoverColor: string;
+    editedSuccessfullyCellActiveColor: string;
+    editedSuccessfullyCellActiveHoverColor: string;
+    editedSuccessfullyCellRowActiveHoverColor: string;
+    bgCellPositive: string;
+    bgCellPositiveHovered: string;
+    bgCellPositiveActive: string;
+    bgCellPositiveActiveHovered: string;
+    bgCellPositiveRowActiveHovered: string;
+    bgCellNegative: string;
+    bgCellNegativeHovered: string;
+    bgCellNegativeActive: string;
+    bgCellNegativeActiveHovered: string;
+    bgCellNegativeRowActiveHovered: string;
+    bgCellWarning: string;
+    bgCellWarningHovered: string;
+    bgCellWarningActive: string;
+    bgCellWarningActiveHovered: string;
+    bgCellWarningRowActiveHovered: string;
+    bgCellInfo: string;
+    bgCellInfoHovered: string;
+    bgCellInfoActive: string;
+    bgCellInfoActiveHovered: string;
+    bgCellInfoRowActiveHovered: string;
+    bgZebraRow: string;
+    bgZebraRowHovered: string;
+    bgZebraRowActive: string;
+    bgZebraRowActiveHovered: string;
+    textHeaderClean: string;
+    bgSummaryRow: string;
+    fadeWhite: string;
+    fadeGray: string;
 };
 
 // @public
@@ -11369,7 +11380,17 @@ export type PageLoaderProps = Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'ch
 };
 
 // @public
-export const PageTitle: ForwardRefExoticComponent<Omit<PageTitleProps & ClassAttributes<HTMLDivElement> & HTMLAttributes<HTMLDivElement>, "ref"> & RefAttributes<HTMLDivElement>>;
+export const PageTitle: ForwardRefExoticComponent<Omit<PageTitleProps & ClassAttributes<HTMLDivElement> & HTMLAttributes<HTMLDivElement>, "ref"> & RefAttributes<HTMLDivElement>> & {
+    UsefulKnowledgeButton: ForwardRefExoticComponent<    {
+    contentId: string;
+    compact?: boolean;
+    size?: "s" | "xs" | "xxs";
+    marginRight?: CSSProperties["marginRight"];
+    marginLeft?: CSSProperties["marginLeft"];
+    onClick?: MouseEventHandler<HTMLElement>;
+    disabled?: boolean;
+    } & Omit<HTMLAttributes<HTMLElement>, "children" | "onClick"> & RefAttributes<HTMLElement>>;
+};
 
 // @public (undocumented)
 export type PageTitleAdaptiveSlot = ReactNode | ((props: PageTitleSlotSizesProps) => ReactNode);
@@ -16597,6 +16618,28 @@ export const useFiltersList: <FilterKey extends string, OrderKey extends string 
     filterListOpened: boolean;
     filterList: ItemOrGroup[];
 };
+
+// @public (undocumented)
+export const UsefulKnowledgeButton: ForwardRefExoticComponent<    {
+contentId: string;
+compact?: boolean;
+size?: "s" | "xs" | "xxs";
+marginRight?: CSSProperties["marginRight"];
+marginLeft?: CSSProperties["marginLeft"];
+onClick?: MouseEventHandler<HTMLElement>;
+disabled?: boolean;
+} & Omit<HTMLAttributes<HTMLElement>, "children" | "onClick"> & RefAttributes<HTMLElement>>;
+
+// @public
+export type UsefulKnowledgeButtonProps = {
+    contentId: string;
+    compact?: boolean;
+    size?: 's' | 'xs' | 'xxs';
+    marginRight?: CSSProperties['marginRight'];
+    marginLeft?: CSSProperties['marginLeft'];
+    onClick?: MouseEventHandler<HTMLElement>;
+    disabled?: boolean;
+} & Omit<HTMLAttributes<HTMLElement>, 'children' | 'onClick'>;
 
 // @public (undocumented)
 export const useHeaderContext: <CustomType extends ObjectForExtending | void = undefined>() => CustomType extends ObjectForExtending ? CustomType & HeaderContextValueTypeInstance_2<ObjectForExtending> : HeaderContextValueTypeInstance_2<ObjectForExtending>;

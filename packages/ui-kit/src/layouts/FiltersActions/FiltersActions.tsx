@@ -1,6 +1,7 @@
 import { IconButtonDots } from '@ui-kit/components/IconButton';
 import { TextFieldSearch } from '@ui-kit/components/TextField';
 import { TooltipList } from '@ui-kit/components/Tooltip';
+import { UsefulKnowledgeButton } from '@ui-kit/components/UsefulKnowledgeButton';
 import { createSafeResizeObserver, mergeRefs } from '@ui-kit/utils';
 import React, { useLayoutEffect, useRef } from 'react';
 
@@ -177,6 +178,7 @@ type FiltersActionsComponent = typeof FiltersActionsRoot & {
   ResetAllFiltersButton: typeof ResetAllFiltersButton;
   SwitcherFilter: typeof SwitcherFilter;
   RedDot: typeof RedDot;
+  UsefulKnowledgeButton: typeof UsefulKnowledgeButton;
 };
 
 export const FiltersActions: FiltersActionsComponent = Object.assign(
@@ -202,5 +204,6 @@ export const FiltersActions: FiltersActionsComponent = Object.assign(
     SwitcherFilter,
     // Красная точка-индикатор для кастомного таргета FiltersButtonWithPopover (renderTarget)
     RedDot,
+    UsefulKnowledgeButton,
   },
 );

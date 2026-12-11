@@ -1,0 +1,113 @@
+import { Meta, Stories } from '@storybook/addon-docs/blocks';
+import * as ButtonStories from './UsefulKnowledgeButton.stories';
+
+<Meta of={ButtonStories} name="Docs" />
+
+# UsefulKnowledgeButton
+
+Кнопка «Полезно знать» открывает материалы сервиса для текущей страницы.
+
+## Ключевые особенности
+
+- Появляется после подтверждения, что у сервиса есть контент по указанному идентификатору.
+- Поддерживает обычный вид с подписью и компактный вид с лампочкой и подсказкой.
+- Построена на атомах sdds-finai: обычный вид — `LinkButton` (`<a role="button">`, открывается и по Enter или пробелу), компактный — `EmbedIconButton` (`<button>`). Поэтому `ref` имеет тип `HTMLElement`.
+- Принимает HTML-атрибуты, в том числе `disabled`, `className`, `style`, `aria-label` и `data-test-id`.
+
+## Подключение
+
+Кнопка использует шину из `EventBusProvider`, который микрофронт подключает в корне приложения. Отдельно оборачивать кнопку не нужно. Если провайдера нет, кнопка не показывается.
+
+[Как подключить EventBus в микрофронте](?path=/docs/utils-eventbus-docs--docs).
+
+Передайте `contentId`, согласованный с сервисом.
+
+```tsx
+<UsefulKnowledgeButton contentId="my-tasks-list" />
+```
+
+Проп `size` задаёт высоту кнопки.
+
+- `s` — 40 px, размер по умолчанию.
+- `xs` — 32 px.
+- `xxs` — 24 px.
+
+Проп `compact` оставляет лампочку с подсказкой.
+
+Опциональные `marginRight` и `marginLeft` задают внешние боковые отступы. Числа задают отступ в пикселях, строки принимают CSS-значения. В обычном виде отступ получает `LinkButton`, в компактном — внутренняя обёртка `Tooltip`.
+
+Пользовательский `onClick` выполняется перед отправкой запроса на открытие. Вызовите `event.preventDefault()`, чтобы отменить запрос.
+
+## Протокол шины
+
+Канал — `USEFUL_KNOWLEDGE`. Топик — `USEFUL_KNOWLEDGE_SERVICE`.
+
+1. Кнопка подписывается на ответ и отправляет запрос на проверку контента.
+   `{ action: 'CHECK_CONTENT', contentId }`
+2. Сервис сообщает, есть ли контент. Кнопка появляется при `exists: true` для того же `contentId`.
+   `{ action: 'CONTENT_EXISTS', contentId, exists }`
+3. При нажатии кнопка запрашивает открытие контента.
+   `{ action: 'OPEN_MODAL', contentId }`
+
+## Типичные композиции
+
+Для `PageTitle` и `BlockTitle` общий отступ между действиями задаёт `Flow`. Передайте `marginRight={8}`, чтобы добавить ещё 8 px справа от кнопки. Отступ исчезает вместе с кнопкой, если сервис не подтвердил наличие контента.
+
+### PageTitle
+
+```tsx
+<PageTitle
+  title="Мои задачи"
+  rightSlot={({ buttonSize }) => (
+    <Flow mainAxisGap={8}>
+      <PageTitle.UsefulKnowledgeButton
+        contentId="my-tasks-list"
+        size={buttonSize}
+        marginRight={8}
+      />
+      <Button size={buttonSize}>Создать</Button>
+    </Flow>
+  )}
+/>
+```
+
+### BlockTitle
+
+```tsx
+<BlockTitle
+  title="Статистика"
+  rightSlot={({ buttonSize }) => (
+    <Flow mainAxisGap={8}>
+      <BlockTitle.UsefulKnowledgeButton
+        contentId="tasks-statistics"
+        size={buttonSize}
+        marginRight={8}
+      />
+      <Button size={buttonSize}>Обновить</Button>
+    </Flow>
+  )}
+/>
+```
+
+### FiltersActions
+
+В `FiltersActions` дополнительный отступ кнопки складывается со штатным отступом 8 px между действиями.
+
+```tsx
+<FiltersActions
+  activeButtonsBlock={
+    <>
+      <FiltersActions.UsefulKnowledgeButton
+        contentId="tasks-filters"
+        compact
+        marginRight={8}
+      />
+      <Button size="s">Применить</Button>
+    </>
+  }
+/>
+```
+
+Описание пропсов — в разделе [API](?path=/docs/локальные-компоненты-usefulknowledgebutton-api--docs).
+
+<Stories />
