@@ -1,1 +1,0 @@
-import{t as e}from"./iframe-P9Gk-vwp.js";e();
