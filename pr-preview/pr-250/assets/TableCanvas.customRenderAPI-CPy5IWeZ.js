@@ -1,9 +1,0 @@
-import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4p.js";import{f as n,v as r}from"./blocks-CuDsc-c9.js";import{Tn as i,wn as a}from"./vendor-ByV3uNCx.js";import{n as o,t as s}from"./TypeSourceViewer-BuCsNeru.js";function c(e){let t={code:`code`,h1:`h1`,h2:`h2`,p:`p`,...i(),...e.components};return(0,u.jsxs)(u.Fragment,{children:[(0,u.jsx)(n,{title:`Локальные компоненты/TableCanvas/Custom renders/API`}),`
-`,(0,u.jsx)(t.h1,{id:`custom-render-api`,children:`Custom Render API`}),`
-`,(0,u.jsxs)(t.p,{children:[`Кастомный рендеринг настраивается через свойства `,(0,u.jsx)(t.code,{children:`columnConfig`}),`.`]}),`
-`,(0,u.jsx)(t.h2,{id:`cellinfo-rendercell`,children:`CellInfo (renderCell)`}),`
-`,(0,u.jsx)(s,{filePath:`packages/ui-kit/src/components/TableCanvas/types/column-config.type.ts`,typeName:`CellInfo`,language:`ts`}),`
-`,(0,u.jsx)(t.h2,{id:`headercellinfo-renderheadercell`,children:`HeaderCellInfo (renderHeaderCell)`}),`
-`,(0,u.jsx)(s,{filePath:`packages/ui-kit/src/components/TableCanvas/types/column-config.type.ts`,typeName:`HeaderCellInfo`,language:`ts`}),`
-`,(0,u.jsx)(t.h2,{id:`name`,children:`name`}),`
-`,(0,u.jsxs)(t.p,{children:[`Свойство `,(0,u.jsx)(t.code,{children:`name`}),` в `,(0,u.jsx)(t.code,{children:`columnConfig`}),` принимает `,(0,u.jsx)(t.code,{children:`string | ReactElement`}),`. Для кастомного заголовка можно передать `,(0,u.jsx)(t.code,{children:`Canvas.Element`}),`.`]})]})}function l(e={}){let{wrapper:t}={...i(),...e.components};return t?(0,u.jsx)(t,{...e,children:(0,u.jsx)(c,{...e})}):c(e)}var u;function d(){return(d=e((()=>{u=t(),a(),r(),o()})))()}d();export{l as default};
