@@ -6,17 +6,8 @@ const { chromium } = require('playwright');
 
 // Запуск из корня worktree. CHROME_156_PATH указывает на исполняемый файл Chromium.
 async function main() {
-  const app = fs.readFileSync(path.join(__dirname, 'Stand.tsx'), 'utf8');
-  const contents = app.replace(
-    'tableConfig={{ isLoading:',
-    `tableConfig={{
-    debug: location.search.includes('debug=1') ? {icons:true,label:'fixture-' + index} : undefined,
-    iconRendering: location.search.includes('direct=1') ? 'decoded-svg' : undefined,
-    isLoading:`,
-  );
-  assert.notEqual(contents, app);
   const build = await esbuild.build({
-    stdin: { contents, loader: 'tsx', resolveDir: process.cwd() },
+    entryPoints: [path.join(__dirname, 'fixture.jsx')],
     tsconfig: 'tsconfig.base.json',
     jsx: 'automatic',
     outfile: 'app.js',
@@ -67,6 +58,10 @@ async function main() {
               (options.has('firstOnly') && !drawn.has(src)))
           ) {
             this.clearRect(0, 0, 7, 11);
+          }
+          if (options.has('simulateBadgeLoss')) {
+            const ratio = this.canvas.width / 14;
+            this.clearRect(0, 0, 7 * ratio, 11 * ratio);
           }
           drawn.add(src);
         }
