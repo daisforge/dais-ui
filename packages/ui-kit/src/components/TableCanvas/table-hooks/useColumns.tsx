@@ -179,7 +179,8 @@ export const useColumns = <
   const mergedKeys = mergedView?.keys;
   const anyMergedView = mergedView !== null;
   // Создание колонки с нумерацией строк
-  const rowMarkersIsActive = !!tableConfig?.rowMarkers;
+  const rowMarkersIsActive = !!tableConfig.rowMarkers;
+  const rowMarkerStartIndex = tableConfig.rowMarkers?.startIndex ?? 1;
 
   // Столбец-индикатор ошибок строки: появляется вместе с режимом правки,
   // если задан editing.rowErrors (без indicatorColumn: false).
@@ -243,7 +244,7 @@ export const useColumns = <
 
     const rowMarkerColumn = rowMarkersIsActive
       ? (createRowMarkerColumn({
-          startIndex: tableConfig.rowMarkers?.startIndex ?? 1,
+          startIndex: rowMarkerStartIndex,
           width: tableConfig.rowMarkers?.width,
           size: tableConfig.rowMarkers?.size,
           rowsRef,
@@ -723,6 +724,7 @@ export const useColumns = <
     tableConfig.mergeCells?.lazyRowSpan,
 
     selectingRowsIsActive,
+    rowMarkerStartIndex,
     rowErrorsIsActive,
     rowErrorsTooltipExternal,
     isLoadingTable,

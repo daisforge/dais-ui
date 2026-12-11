@@ -150,10 +150,12 @@ describe('Список применённых фильтров', () => {
       <ListOfFilters {...props} maxLengthInGroup={1} />,
     );
 
-    expect(screen.queryByRole('button', { name: 'Сбросить все' })).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Сбросить фильтры' }),
+    ).toBeNull();
 
     rerender(<ListOfFilters {...props} />);
-    const reset = screen.getByRole('button', { name: 'Сбросить все' });
+    const reset = screen.getByRole('button', { name: 'Сбросить фильтры' });
     expect(screen.getByText('Казань').compareDocumentPosition(reset)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
@@ -162,7 +164,9 @@ describe('Список применённых фильтров', () => {
     expect(clearAll).toHaveBeenCalledOnce();
 
     rerender(<ListOfFilters {...props} showResetAllFiltersButton={false} />);
-    expect(screen.queryByRole('button', { name: 'Сбросить все' })).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Сбросить фильтры' }),
+    ).toBeNull();
   });
 
   it('по умолчанию открывает редактор множественного выбора и закрывает меню после последнего значения', async () => {
@@ -187,7 +191,9 @@ describe('Список применённых фильтров', () => {
       );
     }
     const { container } = render(<Example />);
-    expect(screen.queryByRole('button', { name: 'Сбросить все' })).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Сбросить фильтры' }),
+    ).toBeNull();
     fireEvent.click(screen.getByRole('combobox', { name: /Статус.*2/ }));
     expect(onChange).not.toHaveBeenCalled();
     const list = await screen.findByRole('tree');

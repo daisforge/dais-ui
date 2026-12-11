@@ -254,7 +254,7 @@ const ListOfFiltersNotMemo = ({
                 size="xs"
                 pilled
                 hasClear={false}
-                text="Сбросить все"
+                text="Сбросить фильтры"
                 onClick={clearAll}
               />
             ) : (

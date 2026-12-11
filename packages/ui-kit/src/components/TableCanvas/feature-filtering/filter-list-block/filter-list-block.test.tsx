@@ -334,7 +334,7 @@ describe('Редакторы фильтров TableCanvas', () => {
 
   it('показывает чип сброса без крестика после фильтров и очищает весь список', () => {
     render(<TableExample />);
-    const reset = screen.getByRole('button', { name: 'Сбросить все' });
+    const reset = screen.getByRole('button', { name: 'Сбросить фильтры' });
     const lastFilter = screen.getByRole('button', {
       name: 'Сбросить фильтр «Значение»',
     });
@@ -349,7 +349,9 @@ describe('Редакторы фильтров TableCanvas', () => {
     expect(
       screen.queryAllByRole('button', { name: /Сбросить фильтр/ }),
     ).toHaveLength(0);
-    expect(screen.queryByRole('button', { name: 'Сбросить все' })).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Сбросить фильтры' }),
+    ).toBeNull();
   });
 
   it('убирает общий сброс, когда остаётся один активный чип', () => {
@@ -357,13 +359,17 @@ describe('Редакторы фильтров TableCanvas', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Сбросить фильтр «Значение»' }),
     );
-    expect(screen.getByRole('button', { name: 'Сбросить все' })).toBeDefined();
+    expect(
+      screen.getByRole('button', { name: 'Сбросить фильтры' }),
+    ).toBeDefined();
 
     fireEvent.click(
       screen.getByRole('button', { name: 'Сбросить фильтр «Текущий статус»' }),
     );
     expect(screen.getByRole('button', { name: 'Москва' })).toBeDefined();
-    expect(screen.queryByRole('button', { name: 'Сбросить все' })).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Сбросить фильтры' }),
+    ).toBeNull();
   });
 
   it('сохраняет кнопку сброса с крестиком перед фильтрами в legacy', () => {
