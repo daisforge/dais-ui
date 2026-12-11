@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T09:05:48.862Z",
+  "generatedAt": "2026-12-11T14:37:15.427Z",
   "libVersion": "1.31.0",
   "components": {
     "Accordion": {
@@ -657,6 +657,12 @@
         {
           "name": "hintTargetIcon",
           "type": "React.ReactNode",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "hintTargetPlacement",
+          "type": "\"inner\" | \"outer\" | undefined",
           "required": false,
           "description": ""
         },
@@ -6083,6 +6089,13 @@
           "default": "false"
         },
         {
+          "name": "controlArrowsPlacement",
+          "type": "\"inner\" | \"outer\" | undefined",
+          "required": false,
+          "description": "Положение стрелок управления.",
+          "default": "inner"
+        },
+        {
           "name": "defaultIndex",
           "type": "number | undefined",
           "required": false,
@@ -7658,6 +7671,19 @@
       "role": "primary",
       "description": "Выпадающий список с поиском и мультивыбором значений в виде чипов",
       "props": [
+        {
+          "name": "keepSearchOnSelect",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Сохранять строку поиска при изменении выбранных значений в multiple-режиме.",
+          "default": "false"
+        },
+        {
+          "name": "renderTarget",
+          "type": "((value: ItemOption | null, opened?: boolean | undefined, textProps?: TextValueProps | undefined) => React.ReactNode) | ((value: ItemOption[], opened?: boolean | undefined, textProps?: TextValueProps | undefined) => React.ReactNode) | undefined",
+          "required": false,
+          "description": "Callback для кастомной настройки значения в поле.\nТретьим аргументом приходит `textProps` с текущим текстом поля и его обработчиком."
+        },
         {
           "name": "autoComplete",
           "type": "React.HTMLInputAutoCompleteAttribute | undefined",
@@ -25755,7 +25781,7 @@
       "atomicMcpVersion": "0.369.0",
       "importPath": "@daisforge/ui",
       "importStatement": "import { PopoverBeta } from '@daisforge/ui';",
-      "minimalUsage": "<PopoverBeta children={'Контент'} target={'Контент'} />",
+      "minimalUsage": "<PopoverBeta children={'Контент'} target={<span>Контент</span>} />",
       "examples": [
         {
           "exportName": "Usage",
@@ -27243,7 +27269,7 @@
       "atomicMcpVersion": "0.369.0",
       "importPath": "@daisforge/ui",
       "importStatement": "import { PopoverDF } from '@daisforge/ui';",
-      "minimalUsage": "<PopoverDF target={'Контент'}>\n  {/* части: PopoverDF.Header, PopoverDF.Body, PopoverDF.Footer */}\n</PopoverDF>",
+      "minimalUsage": "<PopoverDF target={<span>Контент</span>}>\n  {/* части: PopoverDF.Header, PopoverDF.Body, PopoverDF.Footer */}\n</PopoverDF>",
       "examples": [
         {
           "exportName": "Simple",
@@ -32105,6 +32131,12 @@
       "description": "Ползунок для выбора числа или диапазона чисел в заданных границах (min/max).",
       "props": [
         {
+          "name": "roundingMode",
+          "type": "\"ceil\" | \"floor\" | undefined",
+          "required": false,
+          "description": "Направление округления значения к шагу относительно min.\nceil — в большую сторону, floor — в меньшую.\nБез roundingMode одиночный слайдер вычисляет ближайший шаг;\nдля контролируемого value сообщает его через onChange и ждёт обновления value родителем.\nДвойной слайдер без roundingMode не округляет значения текстовых полей к шагу."
+        },
+        {
           "name": "children",
           "type": "React.ReactNode",
           "required": false,
@@ -34890,6 +34922,13 @@
           "description": ""
         },
         {
+          "name": "keepSearchOnSelect",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Сохранять строку поиска при изменении выбранных значений в multiple-режиме.",
+          "default": "false"
+        },
+        {
           "name": "paddingBlock",
           "type": "number | undefined",
           "required": false,
@@ -34900,6 +34939,12 @@
           "type": "number | undefined",
           "required": false,
           "description": "Горизонтальный отступ ячейки из темы. Без него берётся токен размера строки."
+        },
+        {
+          "name": "renderTarget",
+          "type": "((value: ItemOption | null, opened?: boolean | undefined, textProps?: TextValueProps | undefined) => React.ReactNode) | ((value: ItemOption[], opened?: boolean | undefined, textProps?: TextValueProps | undefined) => React.ReactNode) | undefined",
+          "required": false,
+          "description": "Callback для кастомной настройки значения в поле.\nТретьим аргументом приходит `textProps` с текущим текстом поля и его обработчиком."
         },
         {
           "name": "autoComplete",
@@ -41294,6 +41339,12 @@
           "description": ""
         },
         {
+          "name": "hintTargetPlacement",
+          "type": "\"inner\" | \"outer\" | undefined",
+          "required": false,
+          "description": ""
+        },
+        {
           "name": "hintTrigger",
           "type": "\"click\" | \"hover\" | undefined",
           "required": false,
@@ -43783,9 +43834,9 @@
         },
         {
           "name": "offset",
-          "type": "number | undefined",
+          "type": "[number, number] | number | undefined",
           "required": false,
-          "description": "Отступ всплывающего окна относительно target.",
+          "description": "Отступ всплывающего окна относительно target: число или [поперечный, основной].",
           "default": "0"
         },
         {
@@ -43854,7 +43905,7 @@
       "atomicMcpVersion": "0.369.0",
       "importPath": "@daisforge/ui",
       "importStatement": "import { TooltipBeta } from '@daisforge/ui';",
-      "minimalUsage": "<TooltipBeta children={'значение'} target={'Контент'} />",
+      "minimalUsage": "<TooltipBeta children={'значение'} target={<span>Контент</span>} />",
       "examples": []
     },
     "Tour": {
@@ -52731,6 +52782,13 @@
           "description": "Одновременно отображает label и placeholder (при пустом вводе)"
         },
         {
+          "name": "keepSearchOnSelect",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Сохранять строку поиска при изменении выбранных значений в multiple-режиме.",
+          "default": "false"
+        },
+        {
           "name": "labelPlacement",
           "type": "\"inner\" | \"outer\" | undefined",
           "required": false,
@@ -52809,6 +52867,12 @@
           "type": "((selected: \"indeterminate\" | boolean) => React.ReactNode) | undefined",
           "required": false,
           "description": "Callback для кастомной настройки иконки выбранного элемента."
+        },
+        {
+          "name": "renderTarget",
+          "type": "((value: ItemOption | null, opened?: boolean | undefined, textProps?: TextValueProps | undefined) => React.ReactNode) | ((value: ItemOption[], opened?: boolean | undefined, textProps?: TextValueProps | undefined) => React.ReactNode) | undefined",
+          "required": false,
+          "description": "Callback для кастомной настройки значения в поле.\nТретьим аргументом приходит `textProps` с текущим текстом поля и его обработчиком."
         },
         {
           "name": "requiredPlacement",
@@ -56066,6 +56130,12 @@
         {
           "name": "hintTargetIcon",
           "type": "React.ReactNode",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "hintTargetPlacement",
+          "type": "\"inner\" | \"outer\" | undefined",
           "required": false,
           "description": ""
         },

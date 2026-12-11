@@ -680,6 +680,8 @@ test('minimalUsage рендерится без родителя: даты, ко�
   // Элемент сегмента без SegmentProvider бросает ошибку контекста.
   assert.match(usage('SegmentItem'), /^<SegmentProvider[\s\S]*<SegmentItem /);
   assert.match(usage('StoriesPreview'), /^<Stories>/);
+  // Строка вместо ReactElement роняет Tooltip beta на target.props.
+  assert.match(usage('TooltipBeta'), /target=\{<span>Контент<\/span>\}/);
 });
 
 test('индекс не принимает реэкспорт типа за компонент', () => {

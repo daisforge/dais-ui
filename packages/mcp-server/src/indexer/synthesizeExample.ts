@@ -67,7 +67,9 @@ function placeholderForType(typeText: string | undefined): string {
   if (branches.some((type) => type.kind === ts.SyntaxKind.StringKeyword))
     return "'значение'";
   if (/=>/.test(t)) return '() => {}';
-  if (t.includes('ReactNode') || t.includes('ReactElement')) return "'Контент'";
+  if (t.includes('ReactNode')) return "'Контент'";
+  // Строка — не ReactElement: компонент читает target.props и падает (TooltipBeta).
+  if (t.includes('ReactElement')) return '<span>Контент</span>';
   return '{}';
 }
 
