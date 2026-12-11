@@ -513,6 +513,10 @@ export const Sizes: Story = {
           trendSource(getSizes(args)),
       },
     },
+    // Галерея одновременно анимирует несколько графиков Recharts: программный
+    // рендерер стенда отрисовывает кадры JS-анимации секундами, и захват
+    // расходует на ожидание большую часть бюджета.
+    screenshot: { reducedMotion: true },
   },
   render: (args) => <TrendGallery cards={getSizes(args)} />,
 };
@@ -534,6 +538,10 @@ export const Variants: Story = {
           trendSource(getVariants(args)),
       },
     },
+    // Галерея одновременно анимирует несколько графиков Recharts: программный
+    // рендерер стенда отрисовывает кадры JS-анимации секундами, и захват
+    // расходует на ожидание большую часть бюджета.
+    screenshot: { reducedMotion: true },
   },
   render: (args) => <TrendGallery cards={getVariants(args)} />,
 };
