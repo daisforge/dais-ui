@@ -1,0 +1,295 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { Image } from '@ui-kit/components/Image';
+import {
+  IconAttentionTriangleFill,
+  IconCloseCircleFill,
+  IconDoneCircleFill,
+  IconInfoCircleFill,
+} from '@ui-kit/icons';
+import {
+  textAccent,
+  textNegative,
+  textPositive,
+  textWarning,
+} from '@ui-kit/tokens';
+import React, { createRef, ReactElement } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { cls } from './classNames';
+import { PageAlert } from './PageAlert';
+import type { PageAlertView } from './types';
+
+afterEach(cleanup);
+
+const renderMarkup = (element: ReactElement) => {
+  const { container, unmount } = render(element);
+  const markup = container.innerHTML;
+  unmount();
+  return markup;
+};
+
+describe('PageAlert', () => {
+  it.each<[Exclude<PageAlertView, 'custom' | 'newYear'>, ReactElement]>([
+    ['info', <IconInfoCircleFill key="info" size="s" color={textAccent} />],
+    [
+      'positive',
+      <IconDoneCircleFill key="positive" size="s" color={textPositive} />,
+    ],
+    [
+      'negative',
+      <IconCloseCircleFill key="negative" size="s" color={textNegative} />,
+    ],
+    [
+      'warning',
+      <IconAttentionTriangleFill key="warning" size="s" color={textWarning} />,
+    ],
+  ])('view="%s" показывает свою иконку', (view, expectedIcon) => {
+    const expected = renderMarkup(expectedIcon);
+    expect(expected).toContain('<svg');
+
+    const { container } = render(<PageAlert view={view} title="Заголовок" />);
+
+    expect(container.querySelector(`.${cls.icon}`)?.innerHTML).toBe(expected);
+  });
+
+  it('по умолчанию использует view="info"', () => {
+    const expected = renderMarkup(
+      <IconInfoCircleFill size="s" color={textAccent} />,
+    );
+
+    const { container } = render(<PageAlert title="Заголовок" />);
+
+    expect(container.querySelector(`.${cls.icon}`)?.innerHTML).toBe(expected);
+  });
+
+  it('view="custom" не показывает иконку и рисует фон из URL в image', () => {
+    const { container } = render(
+      <PageAlert
+        view="custom"
+        title="Заголовок"
+        image="/new-year.webp"
+        imageClassName="winter-layer"
+      />,
+    );
+
+    expect(container.querySelector(`.${cls.icon}`)).toBeNull();
+    const image = container.querySelector<HTMLElement>(
+      `.${cls.image} [role="img"]`,
+    );
+    expect(container.querySelector(`.${cls.image}.winter-layer`)).toBeTruthy();
+    // jsdom в разных версиях пишет url() с кавычками и без.
+    expect(image?.style.backgroundImage).toMatch(
+      /^url\("?\/new-year\.webp"?\)$/,
+    );
+  });
+
+  it('сохраняет пропсы Image и классы корня, слоя и переданного элемента', () => {
+    const { container } = render(
+      <PageAlert
+        view="custom"
+        title="Баннер"
+        className="winter-alert"
+        imageClassName="winter-layer"
+        image={
+          <Image
+            base="img"
+            src="/new-year.webp"
+            srcSet="/retina.webp 2x"
+            height="100%"
+            className="winter-art"
+            alt=""
+          />
+        }
+      />,
+    );
+
+    const root = screen.getByRole('status');
+    expect(root.classList.contains(cls.root)).toBe(true);
+    expect(root.classList.contains('winter-alert')).toBe(true);
+    const layer = container.querySelector(`.${cls.image}.winter-layer`);
+    expect(layer?.getAttribute('aria-hidden')).toBe('true');
+    expect(
+      layer?.querySelector('.winter-art img')?.getAttribute('srcset'),
+    ).toBe('/retina.webp 2x');
+  });
+
+  it('принимает свой элемент и убирает слой при очистке image', () => {
+    const { container, rerender } = render(
+      <PageAlert
+        view="custom"
+        title="Баннер"
+        image={
+          <picture>
+            <img src="/bg.webp" alt="" />
+          </picture>
+        }
+      />,
+    );
+    expect(
+      container.querySelector(`.${cls.image} picture img`)?.getAttribute('src'),
+    ).toBe('/bg.webp');
+    rerender(<PageAlert view="custom" title="Баннер" />);
+    expect(container.querySelector(`.${cls.image}`)).toBeNull();
+  });
+
+  it('массив в image рисует picture: source по media и запасной img', () => {
+    const { container } = render(
+      <PageAlert
+        view="custom"
+        title="Баннер"
+        image={[
+          { media: '(min-width: 1600px)', srcSet: '/wide.webp 2x' },
+          { srcSet: '/narrow.webp 2x' },
+        ]}
+      />,
+    );
+
+    const picture = container.querySelector(`.${cls.image} picture`);
+    const sources = picture?.querySelectorAll('source');
+    expect(sources).toHaveLength(1);
+    expect(sources?.[0]?.getAttribute('media')).toBe('(min-width: 1600px)');
+    expect(sources?.[0]?.getAttribute('srcset')).toBe('/wide.webp 2x');
+    const img = picture?.querySelector('img');
+    expect(img?.getAttribute('srcset')).toBe('/narrow.webp 2x');
+    expect(img?.getAttribute('alt')).toBe('');
+  });
+
+  it('без источника без media запасным берёт последний источник', () => {
+    const { container } = render(
+      <PageAlert
+        view="custom"
+        title="Баннер"
+        image={[
+          { media: '(min-width: 1600px)', srcSet: '/wide.webp' },
+          { media: '(min-width: 960px)', srcSet: '/narrow.webp' },
+        ]}
+      />,
+    );
+
+    const picture = container.querySelector(`.${cls.image} picture`);
+    expect(picture?.querySelectorAll('source')).toHaveLength(1);
+    expect(picture?.querySelector('img')?.getAttribute('srcset')).toBe(
+      '/narrow.webp',
+    );
+  });
+
+  it('пустой массив в image не рисует слой фона', () => {
+    const { container } = render(
+      <PageAlert view="custom" title="Баннер" image={[]} />,
+    );
+
+    expect(container.querySelector(`.${cls.image}`)).toBeNull();
+  });
+
+  it('view="newYear" без иконки рисует встроенную иллюстрацию и игнорирует image', () => {
+    const { container } = render(
+      <PageAlert
+        view="newYear"
+        title="С Новым годом!"
+        image="/custom.webp"
+        imageClassName="winter-layer"
+      />,
+    );
+
+    expect(container.querySelector(`.${cls.icon}`)).toBeNull();
+    const layer = container.querySelector(`.${cls.image}.winter-layer`);
+    expect(layer?.getAttribute('aria-hidden')).toBe('true');
+    const source = layer?.querySelector('picture source');
+    expect(source?.getAttribute('media')).toBe('(min-width: 1600px)');
+    expect(source?.getAttribute('srcset')).toMatch(/new-year-1920.*\s2x$/);
+    expect(layer?.querySelector('picture img')?.getAttribute('srcset')).toMatch(
+      /new-year-1280.*\s2x$/,
+    );
+    expect(layer?.querySelector('[role="img"]')).toBeNull();
+  });
+
+  it('view="newYear" по умолчанию показывает поздравление, title его заменяет', () => {
+    const { rerender } = render(<PageAlert view="newYear" />);
+    expect(
+      screen.getByText('Команда FinAI поздравляет вас с Новым годом!'),
+    ).toBeTruthy();
+
+    rerender(<PageAlert view="newYear" title="С праздником!" />);
+    expect(screen.getByText('С праздником!')).toBeTruthy();
+    expect(
+      screen.queryByText('Команда FinAI поздравляет вас с Новым годом!'),
+    ).toBeNull();
+  });
+
+  it('игнорирует image у статусных view', () => {
+    const { container } = render(
+      <PageAlert view="info" title="Заголовок" image="/bg.webp" />,
+    );
+
+    expect(container.querySelector(`.${cls.image}`)).toBeNull();
+  });
+
+  it('показывает только заголовок или только описание', () => {
+    const { container, rerender } = render(<PageAlert title="Заголовок" />);
+    expect(screen.getByText('Заголовок')).toBeTruthy();
+    expect(container.querySelector(`.${cls.description}`)).toBeNull();
+
+    rerender(<PageAlert description="Описание" />);
+    expect(screen.getByText('Описание')).toBeTruthy();
+    expect(container.querySelector(`.${cls.title}`)).toBeNull();
+  });
+
+  it('выводит 0 в обёртке заголовка и описания, пустые узлы пропускает', () => {
+    const { container, rerender } = render(
+      <PageAlert title={0} description={0} />,
+    );
+    expect(container.querySelector(`.${cls.title}`)?.textContent).toBe('0');
+    expect(container.querySelector(`.${cls.description}`)?.textContent).toBe(
+      '0',
+    );
+
+    rerender(<PageAlert title="Заголовок" description="" />);
+    expect(container.querySelector(`.${cls.description}`)).toBeNull();
+  });
+
+  it('без onClose не показывает кнопку закрытия', () => {
+    render(<PageAlert title="Заголовок" />);
+
+    expect(screen.queryByRole('button', { name: 'Закрыть' })).toBeNull();
+  });
+
+  it('с onClose показывает кнопку и вызывает обработчик по клику', () => {
+    const onClose = vi.fn();
+    render(<PageAlert title="Заголовок" onClose={onClose} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Закрыть' }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it.each<[PageAlertView, 'alert' | 'status']>([
+    ['info', 'status'],
+    ['positive', 'status'],
+    ['custom', 'status'],
+    ['newYear', 'status'],
+    ['negative', 'alert'],
+    ['warning', 'alert'],
+  ])('view="%s" получает role="%s"', (view, role) => {
+    render(<PageAlert view={view} title="Заголовок" />);
+
+    expect(screen.getByRole(role)).toBeTruthy();
+  });
+
+  it('передаёт ref и HTML-атрибуты корню, role можно переопределить', () => {
+    const ref = createRef<HTMLDivElement>();
+    render(
+      <PageAlert
+        ref={ref}
+        id="page-alert"
+        className="custom-alert"
+        role="region"
+        title="Заголовок"
+      />,
+    );
+
+    expect(ref.current).toBe(screen.getByRole('region'));
+    expect(ref.current?.id).toBe('page-alert');
+    expect(ref.current?.classList.contains('custom-alert')).toBe(true);
+    expect(ref.current?.classList.contains(cls.root)).toBe(true);
+  });
+});
