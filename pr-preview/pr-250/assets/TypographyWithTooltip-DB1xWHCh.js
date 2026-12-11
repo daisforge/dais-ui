@@ -1,0 +1,21 @@
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4p.js";import{f as n,m as r,v as i}from"./blocks-CuDsc-c9.js";import{Tn as a,wn as o}from"./vendor-ByV3uNCx.js";import{n as s,t as c}from"./TypographyWithAutoTooltip.stories-_m86U6Ja.js";function l(e){let t={a:`a`,blockquote:`blockquote`,h1:`h1`,h2:`h2`,li:`li`,ol:`ol`,p:`p`,ul:`ul`,...a(),...e.components};return(0,d.jsxs)(d.Fragment,{children:[(0,d.jsx)(n,{of:c,name:`Docs`}),`
+`,(0,d.jsx)(t.h1,{id:`typographywithautotooltip`,children:`TypographyWithAutoTooltip`}),`
+`,(0,d.jsxs)(t.p,{children:[`Компонент для автоматического отображения подсказки (Tooltip) при обрезании текста. Является оберткой над `,(0,d.jsx)(t.a,{href:`https://plasma.sberdevices.ru/sdds-finai/components/Tooltip/`,rel:`nofollow`,children:`SDDS Tooltip`}),`.`]}),`
+`,(0,d.jsx)(t.h2,{id:`ключевые-особенности`,children:`Ключевые особенности`}),`
+`,(0,d.jsxs)(t.ul,{children:[`
+`,(0,d.jsx)(t.li,{children:`Автоматически определяет, обрезан ли текст`}),`
+`,(0,d.jsx)(t.li,{children:`Поддерживает как однострочное, так и многострочное обрезание`}),`
+`,(0,d.jsx)(t.li,{children:`Показывает подсказку только при необходимости`}),`
+`,(0,d.jsx)(t.li,{children:`Полностью совместим с Typography компонентом`}),`
+`]}),`
+`,(0,d.jsx)(t.h2,{id:`особенности`,children:`Особенности`}),`
+`,(0,d.jsxs)(t.ol,{children:[`
+`,(0,d.jsx)(t.li,{children:`Компонент измеряет размеры текстового блока`}),`
+`,(0,d.jsx)(t.li,{children:`При наведении проверяет, обрезан ли текст`}),`
+`,(0,d.jsx)(t.li,{children:`Если текст обрезан — показывает подсказку с полным текстом`}),`
+`,(0,d.jsx)(t.li,{children:`Если текст помещается — подсказка не показывается`}),`
+`]}),`
+`,(0,d.jsxs)(t.blockquote,{children:[`
+`,(0,d.jsxs)(t.p,{children:[`Подробнее о типах и пропсах — `,(0,d.jsx)(t.a,{href:`?path=/docs/%D0%BB%D0%BE%D0%BA%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B5-%D0%BA%D0%BE%D0%BC%D0%BF%D0%BE%D0%BD%D0%B5%D0%BD%D1%82%D1%8B-typographywithautotooltip-api--docs`,children:`TypographyWithAutoTooltip API`})]}),`
+`]}),`
+`,(0,d.jsx)(r,{})]})}function u(e={}){let{wrapper:t}={...a(),...e.components};return t?(0,d.jsx)(t,{...e,children:(0,d.jsx)(l,{...e})}):l(e)}var d;function f(){return(f=e((()=>{d=t(),o(),i(),s()})))()}f();export{u as default};
