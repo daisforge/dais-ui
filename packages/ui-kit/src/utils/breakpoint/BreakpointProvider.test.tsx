@@ -1,4 +1,5 @@
 import { cleanup, renderHook } from '@testing-library/react';
+import { breakPoints } from '@ui-kit/constants';
 import { PropsWithChildren } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -56,18 +57,44 @@ describe('BreakpointProvider', () => {
     expect(result.current.up('xl')).toBe(true);
   });
 
-  it('с пользовательским breakpointConfig шире всех границ возвращает самый крупный брейкпоинт', () => {
-    mockScreenWidth(5000);
+  it('с пользовательским breakpointConfig шире последней границы возвращает xxl', () => {
+    mockScreenWidth(2500);
 
     const { result } = renderBreakpoint({
       xs: 320,
       s: 600,
       m: 900,
-      l: 4000,
+      l: 1200,
       xl: 1600,
       xxl: 2000,
     });
 
-    expect(result.current.breakpoint).toBe('l');
+    expect(result.current.breakpoint).toBe('xxl');
+  });
+
+  it.each([3000, 5000])(
+    'на ширине %ipx не возвращает поле конфига вне Breakpoint',
+    (width) => {
+      mockScreenWidth(width);
+      // Переменная с лишним полем проходит проверку типов BreakpointConfig
+      const config = { ...breakPoints, wide: 4000 };
+
+      expect(renderBreakpoint(config).result.current.breakpoint).toBe('xxl');
+    },
+  );
+
+  it('определяет брейкпоинт по границам, а не по порядку ключей конфига', () => {
+    mockScreenWidth(1500);
+
+    const { result } = renderBreakpoint({
+      xxl: 2560,
+      xl: 1920,
+      l: 1280,
+      m: 960,
+      s: 768,
+      xs: 376,
+    });
+
+    expect(result.current.breakpoint).toBe('xl');
   });
 });

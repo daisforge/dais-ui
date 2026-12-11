@@ -1,7 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 
 import { BreakpointContext } from './BreackpointContext';
-import { DEFAULT_BREAKPOINT, DEFAULT_BREAKPOINT_CONFIG } from './const';
+import {
+  BREAKPOINT_KEYS,
+  DEFAULT_BREAKPOINT,
+  DEFAULT_BREAKPOINT_CONFIG,
+  LARGEST_BREAKPOINT,
+} from './const';
 import { MediaProvider } from './MediaProvider';
 import { Breakpoint, BreakpointProviderProps } from './types';
 
@@ -13,25 +18,15 @@ export const BreakpointProvider: React.FC<BreakpointProviderProps> = ({
 
   // Подписка на изменение ширины экрана с помощью matchMedia (срабатывает только при пересечении определенных границ)
   useEffect(() => {
-    const mediaQueryLists = Object.entries(breakpointConfig).map(
-      ([key, value]) => ({
-        key: key as Breakpoint,
-        mql: window.matchMedia(`(max-width: ${value}px)`),
-      }),
-    );
-
-    // Шире самой крупной границы не совпадает ни один max-width: экран относится
-    // к самому крупному брейкпоинту, как и в media.up/only из utils.ts
-    const largestBreakpoint = mediaQueryLists.reduce<Breakpoint>(
-      (largest, { key }) =>
-        breakpointConfig[key] > breakpointConfig[largest] ? key : largest,
-      DEFAULT_BREAKPOINT,
-    );
+    const mediaQueryLists = BREAKPOINT_KEYS.map((key) => ({
+      key,
+      mql: window.matchMedia(`(max-width: ${breakpointConfig[key]}px)`),
+    }));
 
     const handleBreakpointChange = () => {
       const newBreakpoint =
         mediaQueryLists.find(({ mql }) => mql.matches)?.key ??
-        largestBreakpoint;
+        LARGEST_BREAKPOINT;
       setBreakpoint(newBreakpoint);
     };
 
