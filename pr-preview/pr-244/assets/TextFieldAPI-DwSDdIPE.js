@@ -1,8 +1,0 @@
-import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4p.js";import{f as n,v as r}from"./blocks-DOizNLf3.js";import{Tn as i,wn as a}from"./vendor-B45Q1Yhn.js";import{n as o,t as s}from"./TypeSourceViewer-CkNSfkKg.js";function c(e){let t={a:`a`,code:`code`,h1:`h1`,h2:`h2`,p:`p`,...i(),...e.components};return(0,u.jsxs)(u.Fragment,{children:[(0,u.jsx)(n,{title:`Локальные компоненты/TextField/API`}),`
-`,(0,u.jsx)(t.h1,{id:`textfield-api`,children:`TextField API`}),`
-`,(0,u.jsxs)(t.p,{children:[`Обёртка над `,(0,u.jsx)(t.code,{children:`TextField`}),` из `,(0,u.jsx)(t.code,{children:`@salutejs/sdds-finai`}),`. Добавляет `,(0,u.jsx)(t.code,{children:`onClear`}),`.`]}),`
-`,(0,u.jsx)(t.h2,{id:`кастомные-пропсы-добавлены-в-обёртке`,children:`Кастомные пропсы (добавлены в обёртке)`}),`
-`,(0,u.jsx)(s,{language:`ts`,filePath:`packages/ui-kit/src/components/TextField/TextField.tsx`,typeName:`TextFieldProps`}),`
-`,(0,u.jsx)(t.h2,{id:`пропсы-из-salutejssdds-finai`,children:`Пропсы из @salutejs/sdds-finai`}),`
-`,(0,u.jsxs)(t.p,{children:[`Компонент принимает все пропсы атомарного `,(0,u.jsx)(t.code,{children:`TextField`}),` из `,(0,u.jsx)(t.code,{children:`@salutejs/sdds-finai`}),`.`]}),`
-`,(0,u.jsxs)(t.p,{children:[`Полное описание — в документации: `,(0,u.jsx)(t.a,{href:`https://plasma.sberdevices.ru/sdds-finai/components/TextField/`,rel:`nofollow`,children:`TextField`})]})]})}function l(e={}){let{wrapper:t}={...i(),...e.components};return t?(0,u.jsx)(t,{...e,children:(0,u.jsx)(c,{...e})}):c(e)}var u;function d(){return(d=e((()=>{u=t(),a(),r(),o()})))()}d();export{l as default};
