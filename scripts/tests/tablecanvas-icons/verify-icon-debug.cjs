@@ -4,7 +4,7 @@ const path = require('node:path');
 const esbuild = require('esbuild');
 const { chromium } = require('playwright');
 
-// Запуск из корня worktree. CHROME_156_PATH указывает на исполняемый файл Chromium.
+// По умолчанию используется Chromium из Playwright. CHROME_156_PATH позволяет выбрать локальную сборку.
 async function main() {
   const build = await esbuild.build({
     entryPoints: [path.join(__dirname, 'fixture.jsx')],
@@ -41,17 +41,30 @@ async function main() {
       const text = proto.fillText;
       const tiles = new WeakSet();
       const drawn = new WeakSet();
+      const badgeSprites = new Set();
+      window.damageCachedBadge = () => {
+        for (const sprite of badgeSprites)
+          sprite.getContext('2d').clearRect(0, 0, 7, 11);
+        return badgeSprites.size;
+      };
+      window.directSpriteReads = 0;
+      const readPixels = proto.getImageData;
+      proto.getImageData = function (...args) {
+        if (badgeSprites.has(this.canvas)) window.directSpriteReads++;
+        return readPixels.apply(this, args);
+      };
       const lastIcon = new WeakMap();
       proto.drawImage = function (src, ...args) {
-        if (tiles.has(src) && options.has('lateLoss'))
-          src.getContext('2d').clearRect(0, 0, 7, 11);
         const result = draw.call(this, src, ...args);
         if (
           src instanceof HTMLImageElement &&
           src.src.includes('M9.36813') &&
           !this.canvas.isConnected
         ) {
-          tiles.add(this.canvas);
+          if (!this.getContextAttributes().willReadFrequently) {
+            tiles.add(this.canvas);
+            badgeSprites.add(this.canvas);
+          }
           if (
             !src.src.includes('tablecanvas-control=') &&
             (options.has('sameObject') ||
@@ -60,7 +73,7 @@ async function main() {
             this.clearRect(0, 0, 7, 11);
           }
           if (options.has('simulateBadgeLoss')) {
-            const ratio = this.canvas.width / 14;
+            const ratio = args[2] / 14;
             this.clearRect(0, 0, 7 * ratio, 11 * ratio);
           }
           drawn.add(src);
@@ -131,6 +144,20 @@ async function main() {
         '[data-probe-table="0"][data-loading="false"]',
       );
       await page.waitForTimeout(500);
+      if (query.includes('lateLoss'))
+        assert.ok(await page.evaluate(() => window.damageCachedBadge()));
+      // Изменение размера даёт ещё один кадр той же таблицы после первого наблюдения спрайта.
+      const { width, height } = page.viewportSize();
+      await page.setViewportSize({
+        width: width === 1160 ? 1150 : 1160,
+        height,
+      });
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      );
       const tables = await page.evaluate(() => window.tableCanvasDebug.list());
       const table = tables.find((t) => t.label === 'fixture-0');
       assert.ok(table);
@@ -148,6 +175,11 @@ async function main() {
           r.events.some((e) => e.id === s.id && e.stage === 'cell-draw'),
       );
     const control = await run('');
+    assert.equal(
+      await page.evaluate(() => window.directSpriteReads),
+      0,
+      'Диагностика не должна читать getImageData на рабочем спрайте',
+    );
     const skeleton = control.milestones.find(
       (event) => event.stage === 'first-skeleton',
     );
@@ -158,6 +190,14 @@ async function main() {
       skeleton && badgeDraw && skeleton.seq < badgeDraw.seq,
       'Отрисовка скелетона должна предшествовать появлению бейджа с данными',
     );
+    const first = control.milestones.find(
+      (event) => event.stage === 'first' && event.id === badgeDraw.id,
+    );
+    assert.ok(
+      first && badgeDraw.seq < first.seq && first.timing === 'after-table-draw',
+    );
+    assert.equal(control.schemaVersion, 3);
+    assert.equal(badge(control).alphaMismatch, undefined);
     const broken = await run('simulateBadgeLoss=1');
     const good = badge(control),
       bad = badge(broken);
@@ -184,6 +224,7 @@ async function main() {
     };
     equalControls(good);
     equalControls(bad);
+    assert.equal(bad.alphaMismatch, undefined);
     for (const variant of ['firstOnly', 'sameObject']) {
       const report = await run(variant + '=1');
       const s = badge(report);
@@ -193,6 +234,8 @@ async function main() {
         control.pixels[good.first].rgba,
       );
       assert.ok(s.controls.freshDecode.differenceFromFirst.missingAlpha > 0);
+      assert.equal(s.alphaMismatch.pixels, s.first);
+      assert.ok(s.alphaMismatch.significantAlpha >= 3);
       assert.equal(
         s.controls.sameImage.pixels === s.first,
         variant === 'sameObject',
@@ -225,19 +268,28 @@ async function main() {
     );
     const failed = badge(await run('decodeError=1'));
     assert.equal(failed.controls.freshDecode.pixels, 'EncodingError');
-    await page.goto('http://table.test/skeleton/?debug=1&holdControl=1');
+    await page.goto(
+      'http://table.test/skeleton/?debug=1&holdControl=1&tables=2',
+    );
     await page.waitForFunction(
       () =>
         window.heldControls?.length &&
-        document.querySelector('[data-loading="false"]'),
+        document.querySelectorAll('[data-loading="false"]').length === 2,
     );
+    const pendingDownload = page.waitForEvent('download');
     const delayed = await page.evaluate(async () => {
       const dbg = window.tableCanvasDebug;
-      const id = dbg.list()[0].id;
+      const [first, second] = dbg.list();
+      const id = first.id;
       const initial = JSON.parse(dbg.export(id));
       const waiting = dbg.exportReady(id);
+      const other = dbg.exportReady(second.id);
+      const downloading = dbg.download(id);
+      window.unmountTableFixture();
+      await Promise.resolve();
       window.heldControls.forEach((resolve) => resolve());
-      return [initial, JSON.parse(await waiting)];
+      await downloading;
+      return [initial, JSON.parse(await waiting), JSON.parse(await other)];
     });
     const waiting = delayed[0].resources.filter(
       (r) => r.controls?.freshDecode.pixels === 'pending',
@@ -249,6 +301,62 @@ async function main() {
           .freshDecode.pixels,
         'number',
       );
+    const shared = badge(delayed[2]);
+    assert.ok(shared && shared.id === badge(delayed[1])?.id);
+    assert.equal(typeof shared.controls.freshDecode.pixels, 'number');
+    const exportedFile = await pendingDownload;
+    const exported = JSON.parse(
+      fs.readFileSync(await exportedFile.path(), 'utf8'),
+    );
+    assert.deepEqual(exported, delayed[1]);
+    assert.ok(exported.events.length && exported.pixels.length);
+
+    await page.goto('http://table.test/?debug=1&scroll=1');
+    await page.waitForSelector('[data-testid="data-grid-canvas"]');
+    await page.waitForFunction(
+      () => window.tableCanvasDebug?.list().length === 1,
+    );
+    await page.waitForTimeout(500);
+    const scrollReport = await page.evaluate(async () => {
+      const area = Array.from(document.querySelectorAll('section div')).find(
+        (el) =>
+          el.scrollHeight > el.clientHeight + 600 &&
+          /auto|scroll/.test(getComputedStyle(el).overflowY),
+      );
+      if (!area) throw new Error('В таблице не найдена область прокрутки');
+      const scrolled = new Promise((resolve) =>
+        area.addEventListener('scroll', resolve, { once: true }),
+      );
+      area.scrollTop = 850;
+      await scrolled;
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+      if (area.scrollTop < 600)
+        throw new Error('Строка с иконкой осталась видимой');
+      const dbg = window.tableCanvasDebug;
+      return JSON.parse(await dbg.exportReady(dbg.list()[0].id));
+    });
+    const firstRowBadge = badge(scrollReport);
+    assert.ok(
+      firstRowBadge,
+      'До прокрутки должен отрисоваться бейдж первой строки',
+    );
+    assert.ok(
+      scrollReport.events.some(
+        (e) => e.stage === 'batch-end' && e.id === firstRowBadge.id,
+      ),
+    );
+    assert.ok(
+      !scrollReport.events.some(
+        (e) =>
+          e.stage === 'at-freeze' &&
+          e.id === firstRowBadge.id &&
+          typeof e.pixels === 'number',
+      ),
+      'Выгрузка не должна связывать старый бейдж с пикселями новой строки без иконки',
+    );
+
     const timedOut = badge(await run('holdControl=1'));
     assert.equal(timedOut.controls.freshDecode.pixels, 'decode-timeout');
     const late = await run('lateLoss=1');
@@ -266,8 +374,14 @@ async function main() {
       broken.pixels[bad.first].rgba,
     );
     const direct = await run('direct=1');
-    assert.equal(badge(direct).first, 'direct-image-no-sprite');
-    assert.ok(direct.events.some((e) => e.stage === 'direct-image'));
+    const directBadge = direct.resources.find(
+      (resource) =>
+        resource.source.includes('M9.36813') &&
+        direct.events.some(
+          (event) => event.id === resource.id && event.stage === 'direct-image',
+        ),
+    );
+    assert.equal(directBadge?.first, 'direct-image-no-sprite');
     await page.goto('http://table.test/?debug=1&tables=2');
     await page.waitForFunction(
       () => window.tableCanvasDebug?.list().length === 2,

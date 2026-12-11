@@ -1,4 +1,5 @@
 import { iconObjectId } from '../iconSprites/IconTrace';
+import { iconDrawFrames } from '../../core/iconDrawFrame';
 import { DrawBatcher } from '../../core/DrawBatcher';
 import { getImage } from '../../primitives/image/image';
 import {
@@ -21,35 +22,41 @@ export function drawIcon(
 ): void {
   if (!icon || size <= 0) return;
 
+  const frame = iconDrawFrames.get(batcher);
+  const iconTrace = frame?.trace;
   const resources = batcher.imageResources;
-  const iconTrace = resources?.trace ?? batcher.headerIcons?.trace;
   const url =
-    resources?.iconRendering === 'decoded-svg'
+    resources && frame?.iconRendering === 'decoded-svg'
       ? defaultIconManager.decodedSvgUrl(icon, color)
       : undefined;
   if (resources && url && typeof icon === 'string') {
     // Загрузчик связывает URL с ячейкой и запрашивает её перерисовку после decode.
-    const image = getImage(url, batcher.imageResources);
+    const image = getImage(url, resources);
     if (image) {
-      const { trace } = resources;
-      if (trace) {
+      if (iconTrace) {
         const id = iconObjectId(image);
-        trace.resource(
+        iconTrace.resource(
           id,
           'decoded-svg',
           0,
           defaultIconManager.getSvg(icon) ?? icon,
           url,
         );
-        trace.event('direct-image', id);
+        iconTrace.event('direct-image', id);
       }
       batcher.drawImage(image, x, y, size, size);
+      return;
     }
-    return;
   }
 
-  const bitmap = getIconSprite(icon, size, color, iconTrace);
+  // Пока Glide декодирует контрольный SVG, можно показать уже готовый спрайт.
+  // Дополнительная растеризация здесь изменила бы условия сравнения двух режимов.
+  const bitmap = url
+    ? defaultIconManager.getSprite(icon, size, color, iconTrace, 'skip')
+    : getIconSprite(icon, size, color, iconTrace);
   if (bitmap) {
+    if (url && iconTrace)
+      iconTrace.event('direct-pending-sprite', iconObjectId(bitmap));
     batcher.drawImage(bitmap, x, y, size, size);
     return;
   }

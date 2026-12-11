@@ -6,7 +6,7 @@ import type { TableColorTheme } from './table-colors.generated';
 /**
  * Темы, которые понимает таблица. Это ровно шесть тем, для которых
  * посчитана палитра (generators/table-token-states).
- * У тёмной контрастной темы (highContrastDark) своя палитра.
+ * Для highContrastDark генератор использует токены этой темы.
  */
 export type ActiveTheme = TableColorTheme;
 

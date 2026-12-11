@@ -1,4 +1,5 @@
 import { type GlideThemeForRender, resolveTokens } from '../cells/buttons';
+import { iconDrawFrames } from '../core/iconDrawFrame';
 import { CanvasLeaf } from '../core/CanvasLeaf';
 import { DrawBatcher } from '../core/DrawBatcher';
 import type { Tokens } from '../../../tokens';
@@ -138,7 +139,7 @@ export class CanvasSkeleton extends CanvasLeaf {
   }
 
   onPaint(batcher: DrawBatcher, _ctx: CanvasRenderingContext2D): void {
-    const resources = batcher.imageResources;
+    const resources = iconDrawFrames.get(batcher);
     resources?.trace?.skeleton(resources.colIndex, resources.rowIndex);
     const { x, y, width, height } = this.rect;
 

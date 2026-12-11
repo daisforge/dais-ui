@@ -2,6 +2,8 @@ import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { getTheme } from '../../../../theming';
+import { iconDrawFrames } from '../../core/iconDrawFrame';
+import { defaultIconManager } from '../../cells/iconSprites';
 import { buildCanvasTree, Canvas } from '../../components';
 import { DrawBatcher } from '../../core/DrawBatcher';
 
@@ -43,9 +45,13 @@ describe('SVG предупреждения и кнопки дерева', () => 
         .fn()
         .mockReturnValueOnce(undefined)
         .mockReturnValue(image);
+      iconDrawFrames.set(batcher, {
+        iconRendering: 'decoded-svg',
+        colIndex: 2,
+        rowIndex: 3,
+      });
       batcher.imageResources = {
         loader: { loadOrGetImage },
-        iconRendering: 'decoded-svg',
         colIndex: 2,
         rowIndex: 3,
       };
@@ -67,6 +73,42 @@ describe('SVG предупреждения и кнопки дерева', () => 
       expect(decodeURIComponent(url)).not.toContain('currentColor');
     },
   );
+
+  it('показывает готовый спрайт до загрузки контрольного SVG', () => {
+    const fallback = document.createElement('canvas');
+    const getSprite = vi
+      .spyOn(defaultIconManager, 'getSprite')
+      .mockReturnValue(fallback);
+    try {
+      const node = buildCanvasTree({
+        element: <Canvas.Badge view="warning" text="A" leftIcon={svg} />,
+        theme,
+      });
+      const batcher = new DrawBatcher();
+      iconDrawFrames.set(batcher, {
+        iconRendering: 'decoded-svg',
+        colIndex: 2,
+        rowIndex: 3,
+      });
+      batcher.imageResources = {
+        loader: { loadOrGetImage: vi.fn().mockReturnValue(undefined) },
+        colIndex: 2,
+        rowIndex: 3,
+      };
+      const draw = vi.spyOn(batcher, 'drawImage');
+      node.measure(ctx);
+      node.onPaint(batcher, ctx);
+      expect(draw).toHaveBeenCalledWith(
+        fallback,
+        expect.any(Number),
+        expect.any(Number),
+        expect.any(Number),
+        expect.any(Number),
+      );
+    } finally {
+      getSprite.mockRestore();
+    }
+  });
 
   it.each([
     <Canvas.Badge view="warning" text="A" leftIcon={svg} />,

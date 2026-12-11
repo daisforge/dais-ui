@@ -1,4 +1,4 @@
-import type { CanvasImageResources } from '../core/CanvasImageResources';
+import type { IconDrawOptions } from '../core/iconDrawFrame';
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 import React, {
@@ -609,7 +609,7 @@ export function buildCanvasTree({
   idPrefix = 'root',
   theme,
 }: {
-  imageResources?: Pick<CanvasImageResources, 'trace' | 'iconRendering'>;
+  imageResources?: IconDrawOptions;
   element: ReactElement;
   idPrefix?: string;
   theme: GlideThemeForRender;

@@ -14676,8 +14676,8 @@ type TableGlideInstanceProps<R extends ObjectForExtending_2, SR = unknown, Custo
 type TableGlideProps<R extends ObjectForExtending_3, SR> = Omit<GlideProps, keyof TableGlideCustomProps<R, SR> | 'getCellContent' | 'drawGroupHeader' | 'ref' | 'groupHeaderHeight'> & TableGlideCustomProps<R, SR>;
 
 // @public
-interface TableIconDebugConfig {
-    icons: true;
+export interface TableIconDebugConfig {
+    icons: boolean;
     label?: string;
 }
 

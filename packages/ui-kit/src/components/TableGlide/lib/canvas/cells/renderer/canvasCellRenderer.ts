@@ -194,12 +194,19 @@ export function createCanvasCellRenderer(
           typeof args.col === 'number' &&
           typeof args.row === 'number'
             ? {
-                trace: options.trace,
-                iconRendering: options.iconRendering,
-                hover: args.hoverX !== undefined && args.hoverY !== undefined,
                 loader: args.imageLoader,
                 colIndex: args.col,
                 rowIndex: args.row,
+              }
+            : undefined,
+        iconFrame:
+          options.trace || options.iconRendering === 'decoded-svg'
+            ? {
+                trace: options.trace,
+                iconRendering: options.iconRendering,
+                colIndex: indices.colIndex,
+                rowIndex: indices.rowIndex,
+                hover: args.hoverX !== undefined && args.hoverY !== undefined,
               }
             : undefined,
         rowData: args.rowData,

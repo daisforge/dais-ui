@@ -15,7 +15,6 @@ import type {
 import { CSSProperties, ReactNode } from 'react';
 import { CSSObject } from 'styled-components';
 
-import type { TableIconDebugConfig } from '../../TableGlide/lib/canvas/cells/iconSprites/IconTrace';
 import { TableDropdownConfigProps } from '../components/TableDropdown/types';
 import type {
   CellTransferConfig,
@@ -70,6 +69,7 @@ import type {
 } from './column-config.type';
 import { ColumnsGroupingConfig } from './columns-grouping.type';
 import { MergedCellsAlign } from './merged-cells.type';
+import type { TableIconDebugConfig } from './table-icon-debug.type';
 import { Maybe, ObjectForExtending, Prettify } from './utils.type';
 
 export type {
@@ -1196,9 +1196,15 @@ export type TableConfig<
    * @default false
    */
   enableLowDprHairline?: boolean;
-  /** Диагностика SVG-иконок ячеек через window.tableCanvasDebug. По умолчанию выключена. */
+  /**
+   * Диагностика SVG-иконок ячеек через window.tableCanvasDebug.
+   * @default undefined
+   */
   debug?: TableIconDebugConfig;
-  /** Способ рисования встроенных SVG. По умолчанию используется кэш спрайтов. */
+  /**
+   * Способ рисования встроенных SVG в ячейках для сравнения со спрайтом.
+   * @default 'sprite'
+   */
   iconRendering?: 'sprite' | 'decoded-svg';
 
   /**

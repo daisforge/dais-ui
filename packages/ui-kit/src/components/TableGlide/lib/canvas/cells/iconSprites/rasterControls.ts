@@ -29,6 +29,7 @@ export function pixelDifference(
 ) {
   const actual = atob(first);
   const control = atob(reference);
+  let significantAlpha = 0;
   let changed = 0,
     missingAlpha = 0,
     addedAlpha = 0;
@@ -41,6 +42,7 @@ export function pixelDifference(
     changed += 1;
     const alpha = actual.charCodeAt(i + 3),
       expected = control.charCodeAt(i + 3);
+    if (Math.abs(alpha - expected) >= 96) significantAlpha += 1;
     if (alpha === 0 && expected > 0) missingAlpha += 1;
     if (alpha > 0 && expected === 0) addedAlpha += 1;
     const x = (i / 4) % width,
@@ -52,6 +54,7 @@ export function pixelDifference(
   }
   return {
     changed,
+    significantAlpha,
     missingAlpha,
     addedAlpha,
     bounds: changed ? [left, top, right - left + 1, bottom - top + 1] : null,

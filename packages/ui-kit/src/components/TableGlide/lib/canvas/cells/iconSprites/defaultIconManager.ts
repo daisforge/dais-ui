@@ -1,4 +1,4 @@
-import type { CanvasImageResources } from '../../core/CanvasImageResources';
+import type { IconDrawOptions } from '../../core/iconDrawFrame';
 import { IconSpriteManager } from './IconSpriteManager';
 import type { IconTrace } from './IconTrace';
 import type {
@@ -43,7 +43,7 @@ export function getIconSprite(
 export function preloadIconSprites(
   icons: ButtonIcon | ButtonIcon[],
   options: IconSpriteOptions,
-  diagnostics?: Pick<CanvasImageResources, 'trace' | 'iconRendering'>
+  diagnostics?: IconDrawOptions
 ): void {
   defaultIconManager.preload(icons, options, diagnostics);
 }

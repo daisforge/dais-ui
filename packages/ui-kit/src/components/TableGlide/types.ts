@@ -1,4 +1,4 @@
-import type { TableIconDebugConfig } from './lib/canvas/cells/iconSprites/IconTrace';
+import type { TableIconDebugConfig } from '../TableCanvas/types/table-icon-debug.type';
 import type {
   DataEditor,
   DataEditorRef,
@@ -519,9 +519,15 @@ export type TableGlideCustomProps<
   appearance?: AppearanceConfig;
   /** Включает компенсацию тонких canvas-линий при browser zoom ниже 100% / DPR < 1. */
   enableLowDprHairline?: boolean;
-  /** Диагностика SVG-иконок ячеек через window.tableCanvasDebug. По умолчанию выключена. */
+  /**
+   * Диагностика SVG-иконок ячеек через window.tableCanvasDebug.
+   * @default undefined
+   */
   debug?: TableIconDebugConfig;
-  /** Способ рисования встроенных SVG. По умолчанию используется кэш спрайтов. */
+  /**
+   * Способ рисования встроенных SVG в ячейках для сравнения со спрайтом.
+   * @default 'sprite'
+   */
   iconRendering?: 'sprite' | 'decoded-svg';
 
   /**

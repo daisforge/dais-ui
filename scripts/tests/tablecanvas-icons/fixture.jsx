@@ -10,6 +10,10 @@ const delayed = location.pathname === '/skeleton/';
 const exampleRows = [
   { id: 'p', name: 'Parent', subRows: [{ id: 'c', name: 'Child' }] },
 ];
+const scrollRows = Array.from({ length: 100 }, (_, i) => ({
+  id: 'row-' + i,
+  name: 'Строка ' + i,
+}));
 const getSubRows = (row) => row.subRows;
 const rowKeyGetter = (row) => row.id;
 const badge = () => (
@@ -35,14 +39,17 @@ const columns = [
     key: 'status',
     name: 'Статус',
     width: 300,
-    renderCell: badge,
+    renderCell: ({ row }) =>
+      query.has('scroll') && row.id !== 'row-0' ? null : badge(),
     renderSubRowCell: badge,
     subRow: { renderSubRowCell: badge },
   },
 ];
 
 function TableExample({ index }) {
-  const [rows, setRows] = useState(delayed ? null : exampleRows);
+  const [rows, setRows] = useState(
+    delayed ? null : query.has('scroll') ? scrollRows : exampleRows,
+  );
   const expandedIdsState = useState(new Set(['p']));
   useEffect(() => {
     if (!delayed) return;
@@ -81,7 +88,9 @@ function TableExample({ index }) {
     </section>
   );
 }
-createRoot(document.getElementById('root')).render(
+const root = createRoot(document.getElementById('root'));
+window.unmountTableFixture = () => root.unmount();
+root.render(
   <>
     <GlobalStyle theme="light" />
     <TableExample index={0} />

@@ -3,6 +3,7 @@
 /* eslint-disable default-case */
 /* eslint-disable consistent-return */
 import type { CanvasImageResources } from './CanvasImageResources';
+import { iconDrawFrames, type IconDrawOptions } from './iconDrawFrame';
 import { CanvasImageTransitions } from './CanvasImageTransitions';
 
 export type TextBaseline =
@@ -140,12 +141,6 @@ const hasNativeRoundRect =
 
 export class DrawBatcher {
   imageResources?: CanvasImageResources;
-
-  /** Для пользовательских заголовков Glide не передаёт загрузчик изображений ячеек. */
-  headerIcons?: Pick<
-    CanvasImageResources,
-    'trace' | 'colIndex' | 'rowIndex' | 'hover'
-  >;
 
   readonly imageTransitions = new CanvasImageTransitions();
 
@@ -391,7 +386,7 @@ export class DrawBatcher {
     // Batching остается: команды все еще flush-ятся пачкой. Но сортировка больше
     // не группирует по типу/state key, чтобы не менять visual stacking.
     commands.sort(compareCommands);
-    const resources = this.headerIcons ?? this.imageResources;
+    const resources = iconDrawFrames.get(this);
     const trace = resources?.trace;
     const batch =
       trace && resources && commands.some((cmd) => cmd.type === 'drawImage')
@@ -405,7 +400,7 @@ export class DrawBatcher {
           })
         : undefined;
     type Watch = NonNullable<
-      ReturnType<NonNullable<CanvasImageResources['trace']>['painted']>
+      ReturnType<NonNullable<IconDrawOptions['trace']>['painted']>
     >;
     const watchers: Watch[] | undefined = batch === undefined ? undefined : [];
     let checks = 0;

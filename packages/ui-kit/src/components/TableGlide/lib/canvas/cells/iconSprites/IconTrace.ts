@@ -1,13 +1,5 @@
 import { decodeControlSvg, pixelDifference } from './rasterControls';
 
-/** Опциональная запись диагностики иконок ячеек в память страницы. */
-export interface TableIconDebugConfig {
-  /** Начать наблюдение с первого draw этой таблицы. */
-  icons: true;
-  /** Подпись экземпляра в window.tableCanvasDebug.list(). */
-  label?: string;
-}
-
 type Fields = Record<string, unknown>;
 type PixelRef = number | string;
 type Box = readonly [number, number, number, number];
@@ -25,6 +17,15 @@ type Resource = {
   source: string;
   first: PixelRef;
   creator?: string;
+  alphaMismatch?: {
+    stage: string;
+    pixels: number;
+    reference: number;
+    significantAlpha: number;
+    ms: number;
+    environment: ReturnType<typeof environment>;
+  };
+  firstCacheSample?: PixelRef;
   lastRead?: PixelRef;
   firstChangedRead?: { pixels: number; ms: number };
 };
@@ -33,10 +34,11 @@ const MAX_EVENTS = 2048;
 const MAX_RESOURCES = 256;
 const MAX_BYTES = 4 * 1024 * 1024;
 const MAX_SIDE = 128;
-const MAX_VISIBLE = 128;
 const MAX_SOURCE = 65536;
 const objectIds = new WeakMap<object, number>();
 const active = new Set<IconTrace>();
+// У снятой с экрана таблицы может ещё выполняться экспорт общего спрайта.
+const exporting = new Set<IconTrace>();
 let sequence = 0;
 
 export function nextResourceId() {
@@ -97,17 +99,15 @@ export class IconTrace {
   private bytes = 0;
   private discardedResources = 0;
   private discardedPixels = 0;
-  private live = new Map<
-    string,
-    {
-      ctx: CanvasRenderingContext2D;
-      box: Box;
-      id: number;
-      width: number;
-      height: number;
-    }
+  private scratch?: CanvasRenderingContext2D;
+  private firstDraws = new Map<
+    number,
+    { original?: HTMLImageElement; drawSize: number }
   >();
+  private sampleQueue = new Map<number, HTMLCanvasElement>();
+  private sampleFrame?: number;
   private pendingControls = new Map<number, Promise<void>>();
+  private exportJob?: Promise<Fields>;
   private frozen = false;
   private sawSkeleton = false;
   id = '';
@@ -133,8 +133,7 @@ export class IconTrace {
     // Начало загрузки и первый draw должны пережить длительное наведение и скролл.
     if (this.resources.has(id) || stage === 'first-skeleton') {
       const key = id + '/' + stage;
-      if (!this.milestones.has(key) && stage !== 'at-freeze')
-        this.milestones.set(key, event);
+      if (!this.milestones.has(key)) this.milestones.set(key, event);
     }
     return seq;
   }
@@ -187,33 +186,44 @@ export class IconTrace {
       this.bytes += cost;
     }
     this.resources.set(id, resource);
-    if (original && typeof original.first === 'number') {
+    if (original) {
       const owner = Array.from(active).find(
         (s) => s.resources.get(id) === original,
       );
-      const blob = owner?.blobs[original.first];
-      if (blob) {
-        resource.first = this.intern(blob.width, blob.height, blob.rgba);
-        resource.creator = owner?.id;
-        if (owner && original.controls) {
-          const copy = (sample: ControlSample): ControlSample => {
-            const blob =
-              typeof sample.pixels === 'number' && owner.blobs[sample.pixels];
-            return blob
-              ? {
-                  ...sample,
-                  pixels: this.intern(blob.width, blob.height, blob.rgba),
-                }
-              : { ...sample };
-          };
-          resource.controls = {
-            sameImage: copy(original.controls.sameImage),
-            freshDecode: copy(original.controls.freshDecode),
-          };
-          const job = owner.pendingControls.get(id);
-          if (job) this.pendingControls.set(id, job);
-        }
-      }
+      if (owner) this.copyFirst(owner, resource);
+    }
+  }
+
+  private copyFirst(owner: IconTrace, resource: Resource) {
+    const original = owner.resources.get(resource.id);
+    if (!original || typeof original.first !== 'number') return;
+    const copy = (ref: PixelRef) => {
+      const blob = typeof ref === 'number' && owner.blobs[ref];
+      return blob ? this.intern(blob.width, blob.height, blob.rgba) : ref;
+    };
+    resource.first = copy(original.first);
+    resource.creator = original.creator ?? owner.id;
+    if (original.controls) {
+      const { sameImage, freshDecode } = original.controls;
+      resource.controls = {
+        sameImage: { ...sameImage, pixels: copy(sameImage.pixels) },
+        freshDecode: { ...freshDecode, pixels: copy(freshDecode.pixels) },
+      };
+      this.compareControl(
+        resource,
+        'same-image',
+        resource.first,
+        resource.controls.sameImage.pixels,
+      );
+      const job = owner.pendingControls.get(resource.id);
+      if (job) this.pendingControls.set(resource.id, job);
+      else
+        this.compareControl(
+          resource,
+          'fresh-decode',
+          resource.first,
+          resource.controls.freshDecode.pixels,
+        );
     }
   }
 
@@ -232,6 +242,30 @@ export class IconTrace {
     return index;
   }
 
+  private getScratch() {
+    if (!this.scratch) {
+      const tile = document.createElement('canvas');
+      tile.width = MAX_SIDE;
+      tile.height = MAX_SIDE;
+      this.scratch =
+        tile.getContext('2d', { willReadFrequently: true }) ?? undefined;
+    }
+    return this.scratch;
+  }
+
+  private readScratch(
+    ctx: CanvasRenderingContext2D,
+    width: number,
+    height: number,
+  ) {
+    const pixels = ctx.getImageData(0, 0, width, height).data;
+    let binary = '';
+    for (let offset = 0; offset < pixels.length; offset += 4096) {
+      binary += String.fromCharCode(...pixels.subarray(offset, offset + 4096));
+    }
+    return this.intern(width, height, btoa(binary));
+  }
+
   private pixels(ctx: CanvasRenderingContext2D | null, box: Box): PixelRef {
     const [x, y, w, h] = box;
     if (!ctx || w < 1 || h < 1 || w > MAX_SIDE || h > MAX_SIDE)
@@ -244,17 +278,63 @@ export class IconTrace {
       ) {
         return 'context-lost';
       }
-      const pixels = ctx.getImageData(x, y, w, h).data;
-      let binary = '';
-      for (let offset = 0; offset < pixels.length; offset += 4096) {
-        binary += String.fromCharCode(
-          ...pixels.subarray(offset, offset + 4096),
-        );
-      }
-      return this.intern(w, h, btoa(binary));
+      const scratch = this.getScratch();
+      if (!scratch) return 'no-2d-context';
+      scratch.clearRect(0, 0, w, h);
+      scratch.drawImage(ctx.canvas, x, y, w, h, 0, 0, w, h);
+      return this.readScratch(scratch, w, h);
     } catch (error) {
+      // Сброс bitmap снимает ограничение чтения после копии cross-origin изображения.
+      if (this.scratch) this.scratch.canvas.width = MAX_SIDE;
       return error instanceof Error ? error.name : 'read-failed';
     }
+  }
+
+  private compareControl(
+    resource: Resource,
+    stage: string,
+    pixels: PixelRef,
+    reference: PixelRef,
+  ) {
+    if (
+      resource.alphaMismatch ||
+      typeof pixels !== 'number' ||
+      typeof reference !== 'number' ||
+      pixels === reference
+    )
+      return;
+    const actual = this.blobs[pixels],
+      control = this.blobs[reference];
+    if (
+      !actual ||
+      !control ||
+      actual.width !== control.width ||
+      actual.height !== control.height
+    )
+      return;
+    const { significantAlpha } = pixelDifference(
+      actual.rgba,
+      control.rgba,
+      actual.width,
+    );
+    // Небольшие расхождения сглаживания и одиночные пиксели сохраняются в отчёте без предупреждения.
+    if (significantAlpha < 3) return;
+    resource.alphaMismatch = {
+      stage,
+      pixels,
+      reference,
+      significantAlpha,
+      ms: performance.now(),
+      environment: environment(),
+    };
+    this.event('alpha-mismatch', resource.id, resource.alphaMismatch);
+    console.warn(
+      'TableCanvas: icon alpha mismatch',
+      this.id,
+      resource.id,
+      stage,
+      significantAlpha,
+    );
   }
 
   private controlSample(
@@ -266,13 +346,11 @@ export class IconTrace {
   ): ControlSample {
     const ms = performance.now();
     try {
-      const tile = document.createElement('canvas');
-      tile.width = width;
-      tile.height = height;
-      const ctx = tile.getContext('2d');
+      const ctx = this.getScratch();
       if (!ctx) return { pixels: 'no-2d-context', ms };
+      ctx.clearRect(0, 0, width, height);
       ctx.drawImage(image, 0, 0, drawSize, drawSize);
-      const pixels = this.pixels(ctx, [0, 0, width, height]);
+      const pixels = this.readScratch(ctx, width, height);
       const reference = typeof pixels === 'number' && this.blobs[pixels];
       const initial = typeof first === 'number' && this.blobs[first];
       const differenceFromFirst =
@@ -290,7 +368,7 @@ export class IconTrace {
 
   private startControls(
     resource: Resource,
-    original: HTMLImageElement,
+    original: HTMLImageElement | undefined,
     width: number,
     height: number,
     drawSize: number,
@@ -299,8 +377,9 @@ export class IconTrace {
       pixels,
       ms: performance.now(),
     });
+    const baseline = resource.firstCacheSample ?? resource.first;
     if (
-      typeof resource.first !== 'number' ||
+      typeof baseline !== 'number' ||
       !resource.source.trimStart().startsWith('<svg')
     ) {
       resource.controls = {
@@ -310,25 +389,33 @@ export class IconTrace {
       return;
     }
     const { id } = resource;
-    const url = original.src;
-    const sameImage = this.controlSample(
-      original,
-      width,
-      height,
-      drawSize,
-      resource.first,
-    );
+    const url =
+      original?.src ??
+      'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(resource.source);
+    const sameImage = original
+      ? this.controlSample(original, width, height, drawSize, baseline)
+      : status('creation-not-observed');
     resource.controls = { sameImage, freshDecode: status('pending') };
+    this.compareControl(
+      resource,
+      'same-image',
+      resource.first,
+      sameImage.pixels,
+    );
     this.event('control-same-image', id, sameImage);
     this.event('control-decode-start', id);
-    const complete = (image: HTMLImageElement | string) => {
+    const complete = (image: HTMLImageElement | string): void => {
       // Копии вкладки могут делить объект спрайта. Индекс пикселей локален каждой таблице.
-      const observers = Array.from(new Set([this, ...active])).filter(
-        (t) => t.resources.get(id)?.controls,
+      const observers = Array.from(
+        new Set([this, ...active, ...exporting]),
+      ).filter(
+        (t) =>
+          t.pendingControls.get(id) === task && t.resources.get(id)?.controls,
       );
       const owner = observers[0];
       if (!owner) return;
-      const first = owner.resources.get(id)!.first;
+      const ownerResource = owner.resources.get(id)!;
+      const first = ownerResource.firstCacheSample ?? ownerResource.first;
       const sample =
         typeof image === 'string'
           ? status(image)
@@ -341,7 +428,21 @@ export class IconTrace {
             ? table.intern(blob.width, blob.height, blob.rgba)
             : sample.pixels;
         const result = { ...sample, pixels };
-        table.resources.get(id)!.controls!.freshDecode = result;
+        const observed = table.resources.get(id)!;
+        observed.controls!.freshDecode = result;
+        table.compareControl(
+          observed,
+          'fresh-decode',
+          observed.firstCacheSample ?? observed.first,
+          pixels,
+        );
+        if (observed.firstChangedRead)
+          table.compareControl(
+            observed,
+            'cache-sample',
+            observed.firstChangedRead.pixels,
+            pixels,
+          );
         table.pendingControls.delete(id);
         table.event('control-fresh-decode', id, result);
       }
@@ -358,10 +459,18 @@ export class IconTrace {
     this.pendingControls.set(id, task);
   }
 
-  async readyReport() {
+  readyReport() {
     this.freeze();
-    await Promise.all(this.pendingControls.values());
-    return this.report();
+    if (!this.exportJob) {
+      exporting.add(this);
+      this.exportJob = Promise.all(this.pendingControls.values())
+        .then(() => this.report())
+        .finally(() => {
+          exporting.delete(this);
+          this.exportJob = undefined;
+        });
+    }
+    return this.exportJob;
   }
 
   raster(
@@ -374,29 +483,106 @@ export class IconTrace {
     if (this.frozen) return;
     const r = this.resources.get(id);
     if (!r) return;
+    if (stage === 'first') {
+      this.firstDraws.set(id, { original, drawSize });
+      r.first = 'awaiting-table-draw';
+      this.event('sprite-drawn', id, { dpr: window.devicePixelRatio });
+    } else {
+      this.event('cache-hit', id, { dpr: window.devicePixelRatio });
+    }
+  }
+
+  private observeSprite(id: number, canvas: HTMLCanvasElement) {
+    const resource = this.resources.get(id);
+    if (!resource) return;
+    if (typeof resource.first !== 'number' && !this.firstDraws.has(id)) {
+      const owner = Array.from(active).find(
+        (t) => t !== this && t.firstDraws.has(id),
+      );
+      if (owner && !owner.frozen) owner.observeSprite(id, canvas);
+      const recorded = Array.from(active).find(
+        (t) => t !== this && typeof t.resources.get(id)?.first === 'number',
+      );
+      if (recorded) this.copyFirst(recorded, resource);
+    }
     const pixels = this.pixels(canvas.getContext('2d'), [
       0,
       0,
       canvas.width,
       canvas.height,
     ]);
-    if (stage === 'first') {
-      r.first = pixels;
-      r.creator = this.id;
-    } else {
-      r.lastRead = pixels;
-      if (
-        typeof pixels === 'number' &&
-        typeof r.first === 'number' &&
-        pixels !== r.first &&
-        !r.firstChangedRead
-      ) {
-        r.firstChangedRead = { pixels, ms: performance.now() };
+    const creation = this.firstDraws.get(id);
+    if (creation) {
+      this.firstDraws.delete(id);
+      resource.first = pixels;
+      resource.creator = this.id;
+      this.event('first', id, {
+        pixels,
+        timing: 'after-table-draw',
+        dpr: window.devicePixelRatio,
+      });
+      if (creation.original)
+        this.startControls(
+          resource,
+          creation.original,
+          canvas.width,
+          canvas.height,
+          creation.drawSize,
+        );
+    }
+    if (
+      resource.first === 'creation-not-observed' &&
+      resource.lastRead === undefined &&
+      !resource.controls
+    ) {
+      resource.firstCacheSample = pixels;
+      // Ключ хранит дробный размер отрисовки, canvas.width округлён вниз.
+      const drawSize = Number(
+        resource.key.slice(resource.key.lastIndexOf('@') + 1),
+      );
+      if (drawSize > 0 && Math.trunc(drawSize) === canvas.width) {
+        this.startControls(
+          resource,
+          undefined,
+          canvas.width,
+          canvas.height,
+          drawSize,
+        );
       }
     }
-    this.event(stage, id, { pixels, dpr: window.devicePixelRatio });
-    if (stage === 'first' && original && !r.controls)
-      this.startControls(r, original, canvas.width, canvas.height, drawSize);
+    resource.lastRead = pixels;
+    const baseline = resource.firstCacheSample ?? resource.first;
+    if (
+      typeof pixels === 'number' &&
+      typeof baseline === 'number' &&
+      pixels !== baseline &&
+      !resource.firstChangedRead
+    ) {
+      resource.firstChangedRead = { pixels, ms: performance.now() };
+    }
+    const reference = resource.controls?.freshDecode.pixels;
+    if (typeof reference === 'number')
+      this.compareControl(resource, 'cache-sample', pixels, reference);
+    this.event('cache-sample', id, {
+      pixels,
+      timing: 'after-table-draw',
+      dpr: window.devicePixelRatio,
+    });
+  }
+
+  private flushSampling() {
+    if (this.sampleFrame !== undefined) cancelAnimationFrame(this.sampleFrame);
+    this.sampleFrame = undefined;
+    this.sampleQueue.forEach((canvas, id) => this.observeSprite(id, canvas));
+    this.sampleQueue.clear();
+  }
+
+  private releaseSampling() {
+    if (this.sampleFrame !== undefined) cancelAnimationFrame(this.sampleFrame);
+    this.sampleFrame = undefined;
+    this.sampleQueue.clear();
+    this.firstDraws.clear();
+    this.scratch = undefined;
   }
 
   painted(
@@ -411,6 +597,16 @@ export class IconTrace {
     if (this.frozen) return;
     const id = objectIds.get(image);
     if (id === undefined || !this.resources.has(id)) return;
+    const resource = this.resources.get(id)!;
+    const mayReadCell =
+      resource.lastRead !== undefined ||
+      resource.first === 'direct-image-no-sprite';
+    if (image instanceof HTMLCanvasElement) {
+      this.sampleQueue.set(id, image);
+      if (this.sampleFrame === undefined) {
+        this.sampleFrame = requestAnimationFrame(() => this.flushSampling());
+      }
+    }
     const m = ctx.getTransform();
     const [x, y, w, h] = dest;
     const xs = [x, x + w, x, x + w].map(
@@ -427,19 +623,10 @@ export class IconTrace {
       Math.ceil(Math.max(...xs)) - left,
       Math.ceil(Math.max(...ys)) - top,
     ];
-    const addr = [cell[0], cell[1], left, top].join('/');
-    this.live.delete(addr);
-    if (this.live.size >= MAX_VISIBLE)
-      this.live.delete(this.live.keys().next().value as string);
-    this.live.set(addr, {
-      ctx,
-      box,
-      id,
-      width: ctx.canvas.width,
-      height: ctx.canvas.height,
-    });
     const rect = ctx.canvas.getBoundingClientRect();
-    let previous = this.pixels(ctx, box);
+    let previous = mayReadCell
+      ? this.pixels(ctx, box)
+      : 'deferred-until-after-table-draw';
     this.event('cell-draw', id, {
       ...command,
       alpha: ctx.globalAlpha,
@@ -459,7 +646,9 @@ export class IconTrace {
     });
     return (stage: 'after-command' | 'batch-end', details: Fields) => {
       if (this.frozen) return;
-      const pixels = this.pixels(ctx, box);
+      const pixels = mayReadCell
+        ? this.pixels(ctx, box)
+        : 'deferred-until-after-table-draw';
       if (stage === 'batch-end' || previous !== pixels) {
         this.event(stage, id, {
           cell,
@@ -476,21 +665,11 @@ export class IconTrace {
 
   freeze() {
     if (!this.frozen) {
-      this.live.forEach(({ ctx, box, id, width, height }, address) => {
-        this.event('at-freeze', id, {
-          address,
-          box,
-          connected: ctx.canvas.isConnected,
-          backing: [ctx.canvas.width, ctx.canvas.height],
-          pixels:
-            width === ctx.canvas.width && height === ctx.canvas.height
-              ? this.pixels(ctx, box)
-              : 'geometry-changed',
-        });
-      });
+      // После скролла Glide может переместить содержимое без вызова painted.
+      // Адрес ячейки достоверен только внутри записанного draw/batch.
+      this.flushSampling();
       this.frozenEnvironment = environment();
       this.frozen = true;
-      this.live.clear();
     }
   }
 
@@ -503,17 +682,21 @@ export class IconTrace {
 
   close() {
     this.frozen = true;
-    this.live.clear();
-    // React StrictMode может повторно подключить тот же экземпляр сразу после cleanup.
-    // После размонтирования дерево ячейки может оставаться во внешнем кэше.
-    queueMicrotask(() => {
+    const release = () => {
       if (active.has(this)) return;
+      this.releaseSampling();
       this.resources.clear();
       this.pendingControls.clear();
       this.blobs = [];
       this.strings.clear();
       this.events = [];
       this.milestones.clear();
+    };
+    // StrictMode может сразу подключить тот же экземпляр. Начатый экспорт
+    // должен получить пиксели и завершённые контроли до освобождения буферов.
+    queueMicrotask(() => {
+      if (this.exportJob) void this.exportJob.then(release, release);
+      else release();
     });
   }
 
@@ -524,7 +707,7 @@ export class IconTrace {
   report(): Fields {
     const start = this.count > MAX_EVENTS ? this.count % MAX_EVENTS : 0;
     return {
-      schemaVersion: 2,
+      schemaVersion: 3,
       table: this.id,
       label: this.label,
       frozen: this.frozen,
@@ -537,7 +720,6 @@ export class IconTrace {
         resources: MAX_RESOURCES,
         bytes: MAX_BYTES,
         maxSide: MAX_SIDE,
-        recentDraws: MAX_VISIBLE,
       },
       dropped: {
         events: Math.max(0, this.count - MAX_EVENTS),

@@ -1,4 +1,4 @@
-import type { CanvasImageResources } from '../../core/CanvasImageResources';
+import type { IconDrawOptions } from '../../core/iconDrawFrame';
 import {
   type IconTrace,
   iconObjectId,
@@ -14,7 +14,7 @@ import type {
   RegisterOptions,
   ResolvedIcon,
 } from './types';
-import { createSvgDataUrl, getDpr, hashString } from './utils';
+import { createSvgDataUrl, getDpr, hashString, isInlineSvg } from './utils';
 
 /**
  * Manages icon sprite caching and rendering for canvas-based grids.
@@ -117,6 +117,7 @@ export class IconSpriteManager {
     size: number,
     color?: string,
     trace?: IconTrace,
+    onMiss: 'load' | 'skip' = 'load',
   ): HTMLCanvasElement | null {
     const resolved = this.resolveKey(icon, size, color);
     if (!resolved) return null;
@@ -144,6 +145,7 @@ export class IconSpriteManager {
 
     // eslint-disable-next-line no-plusplus
     this.stats.misses++;
+    if (onMiss === 'skip') return null;
     this.loadSprite(
       resolved.key,
       resolved.url,
@@ -162,7 +164,7 @@ export class IconSpriteManager {
   preload(
     icons: ButtonIcon | ButtonIcon[],
     options: IconSpriteOptions,
-    diagnostics?: Pick<CanvasImageResources, 'trace' | 'iconRendering'>,
+    diagnostics?: IconDrawOptions,
   ): this {
     const list = Array.isArray(icons) ? icons : [icons];
     // eslint-disable-next-line no-restricted-syntax
@@ -299,7 +301,7 @@ export class IconSpriteManager {
   decodedSvgUrl(icon: ButtonIcon, color?: string): string | undefined {
     if (
       typeof icon !== 'string' ||
-      (!this.iconRegistry.has(icon) && !icon.trimStart().startsWith('<svg'))
+      (!this.iconRegistry.has(icon) && !isInlineSvg(icon))
     )
       return undefined;
     return this.resolveIconUrl(icon, color).url;
@@ -321,7 +323,7 @@ export class IconSpriteManager {
 
     // Inline SVG
     const trimmed = icon.trimStart();
-    if (trimmed.startsWith('<svg')) {
+    if (isInlineSvg(trimmed)) {
       const key = `s:${hashString(trimmed)}:${colorKey}`;
       if (!this.svgDataUrlCache.has(key)) {
         this.svgDataUrlCache.set(key, createSvgDataUrl(trimmed, color));

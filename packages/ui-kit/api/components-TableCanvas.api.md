@@ -501,9 +501,6 @@ as?: React.ElementType;
 }, "color" | "children" | "ref" | "theme" | "key" | "defaultChecked" | "defaultValue" | "suppressContentEditableWarning" | "suppressHydrationWarning" | "accessKey" | "autoFocus" | "className" | "contentEditable" | "contextMenu" | "dir" | "draggable" | "hidden" | "id" | "lang" | "nonce" | "slot" | "spellCheck" | "style" | "tabIndex" | "title" | "translate" | "radioGroup" | "role" | "about" | "content" | "datatype" | "inlist" | "prefix" | "property" | "rel" | "resource" | "rev" | "typeof" | "vocab" | "autoCapitalize" | "autoCorrect" | "autoSave" | "itemProp" | "itemScope" | "itemType" | "itemID" | "itemRef" | "results" | "security" | "unselectable" | "inputMode" | "is" | "aria-activedescendant" | "aria-atomic" | "aria-autocomplete" | "aria-braillelabel" | "aria-brailleroledescription" | "aria-busy" | "aria-checked" | "aria-colcount" | "aria-colindex" | "aria-colindextext" | "aria-colspan" | "aria-controls" | "aria-current" | "aria-describedby" | "aria-description" | "aria-details" | "aria-disabled" | "aria-dropeffect" | "aria-errormessage" | "aria-expanded" | "aria-flowto" | "aria-grabbed" | "aria-haspopup" | "aria-hidden" | "aria-invalid" | "aria-keyshortcuts" | "aria-label" | "aria-labelledby" | "aria-level" | "aria-live" | "aria-modal" | "aria-multiline" | "aria-multiselectable" | "aria-orientation" | "aria-owns" | "aria-placeholder" | "aria-posinset" | "aria-pressed" | "aria-readonly" | "aria-relevant" | "aria-required" | "aria-roledescription" | "aria-rowcount" | "aria-rowindex" | "aria-rowindextext" | "aria-rowspan" | "aria-selected" | "aria-setsize" | "aria-sort" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "dangerouslySetInnerHTML" | "onCopy" | "onCopyCapture" | "onCut" | "onCutCapture" | "onPaste" | "onPasteCapture" | "onCompositionEnd" | "onCompositionEndCapture" | "onCompositionStart" | "onCompositionStartCapture" | "onCompositionUpdate" | "onCompositionUpdateCapture" | "onFocus" | "onFocusCapture" | "onBlur" | "onBlurCapture" | "onChange" | "onChangeCapture" | "onBeforeInput" | "onBeforeInputCapture" | "onInput" | "onInputCapture" | "onReset" | "onResetCapture" | "onSubmit" | "onSubmitCapture" | "onInvalid" | "onInvalidCapture" | "onLoad" | "onLoadCapture" | "onError" | "onErrorCapture" | "onKeyDown" | "onKeyDownCapture" | "onKeyPress" | "onKeyPressCapture" | "onKeyUp" | "onKeyUpCapture" | "onAbort" | "onAbortCapture" | "onCanPlay" | "onCanPlayCapture" | "onCanPlayThrough" | "onCanPlayThroughCapture" | "onDurationChange" | "onDurationChangeCapture" | "onEmptied" | "onEmptiedCapture" | "onEncrypted" | "onEncryptedCapture" | "onEnded" | "onEndedCapture" | "onLoadedData" | "onLoadedDataCapture" | "onLoadedMetadata" | "onLoadedMetadataCapture" | "onLoadStart" | "onLoadStartCapture" | "onPause" | "onPauseCapture" | "onPlay" | "onPlayCapture" | "onPlaying" | "onPlayingCapture" | "onProgress" | "onProgressCapture" | "onRateChange" | "onRateChangeCapture" | "onResize" | "onResizeCapture" | "onSeeked" | "onSeekedCapture" | "onSeeking" | "onSeekingCapture" | "onStalled" | "onStalledCapture" | "onSuspend" | "onSuspendCapture" | "onTimeUpdate" | "onTimeUpdateCapture" | "onVolumeChange" | "onVolumeChangeCapture" | "onWaiting" | "onWaitingCapture" | "onAuxClick" | "onAuxClickCapture" | "onClick" | "onClickCapture" | "onContextMenu" | "onContextMenuCapture" | "onDoubleClick" | "onDoubleClickCapture" | "onDrag" | "onDragCapture" | "onDragEnd" | "onDragEndCapture" | "onDragEnter" | "onDragEnterCapture" | "onDragExit" | "onDragExitCapture" | "onDragLeave" | "onDragLeaveCapture" | "onDragOver" | "onDragOverCapture" | "onDragStart" | "onDragStartCapture" | "onDrop" | "onDropCapture" | "onMouseDown" | "onMouseDownCapture" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseMoveCapture" | "onMouseOut" | "onMouseOutCapture" | "onMouseOver" | "onMouseOverCapture" | "onMouseUp" | "onMouseUpCapture" | "onSelect" | "onSelectCapture" | "onTouchCancel" | "onTouchCancelCapture" | "onTouchEnd" | "onTouchEndCapture" | "onTouchMove" | "onTouchMoveCapture" | "onTouchStart" | "onTouchStartCapture" | "onPointerDown" | "onPointerDownCapture" | "onPointerMove" | "onPointerMoveCapture" | "onPointerUp" | "onPointerUpCapture" | "onPointerCancel" | "onPointerCancelCapture" | "onPointerEnter" | "onPointerLeave" | "onPointerOver" | "onPointerOverCapture" | "onPointerOut" | "onPointerOutCapture" | "onGotPointerCapture" | "onGotPointerCaptureCapture" | "onLostPointerCapture" | "onLostPointerCaptureCapture" | "onScroll" | "onScrollCapture" | "onWheel" | "onWheelCapture" | "onAnimationStart" | "onAnimationStartCapture" | "onAnimationEnd" | "onAnimationEndCapture" | "onAnimationIteration" | "onAnimationIterationCapture" | "onTransitionEnd" | "onTransitionEndCapture">;
 
 // @public (undocumented)
-type Box_2 = readonly [number, number, number, number];
-
-// @public (undocumented)
 type BoxBaseProps = BoxCSSProperties & {
     $css?: string | CSSObject | FlattenSimpleInterpolation;
     hidden?: boolean;
@@ -1034,14 +1031,8 @@ interface CanvasImageProps_2 extends ImageElementProps<CanvasImage>, CanvasImage
 // @public
 interface CanvasImageResources {
     colIndex: number;
-    // (undocumented)
-    hover?: boolean;
-    // (undocumented)
-    iconRendering?: 'sprite' | 'decoded-svg';
     loader: Pick<ImageWindowLoader, 'loadOrGetImage'>;
     rowIndex: number;
-    // (undocumented)
-    trace?: IconTrace;
 }
 
 // @public
@@ -2064,13 +2055,6 @@ const controlButtonDefaultProps: {
     readonly view: "linkDefault";
 };
 
-// @public (undocumented)
-type ControlSample = {
-    pixels: PixelRef;
-    ms: number;
-    differenceFromFirst?: ReturnType<typeof pixelDifference>;
-};
-
 // @public
 type CopyMeta = {
     range: Rectangle;
@@ -2266,7 +2250,6 @@ class DrawBatcher {
     getAnimationContext(): AnimationContext | undefined;
     // (undocumented)
     getZIndex(): number;
-    headerIcons?: Pick<CanvasImageResources, 'trace' | 'colIndex' | 'rowIndex' | 'hover'>;
     // (undocumented)
     imageResources?: CanvasImageResources;
     // (undocumented)
@@ -2584,9 +2567,6 @@ type FeatureItemWithIcon = FeatureDetailsBase & {
     modal?: ReactNode;
     className?: string;
 } & DataAttributes;
-
-// @public (undocumented)
-type Fields = Record<string, unknown>;
 
 // @public (undocumented)
 type FieldVerticalAlign = 'top' | 'center' | 'bottom';
@@ -3223,37 +3203,6 @@ type IconsPropType = {
 };
 
 // @public (undocumented)
-class IconTrace {
-    constructor(label?: string);
-    // (undocumented)
-    close(): void;
-    // (undocumented)
-    event(stage: string, id: number, fields?: Fields): number | undefined;
-    // (undocumented)
-    freeze(): void;
-    // (undocumented)
-    id: string;
-    // (undocumented)
-    readonly label: string;
-    // (undocumented)
-    open(): void;
-    // (undocumented)
-    painted(ctx: CanvasRenderingContext2D, image: CanvasImageSource, dest: Box_2, cell: readonly number[], frame?: number, hover?: boolean, command?: Fields): ((stage: "after-command" | "batch-end", details: Fields) => void) | undefined;
-    // (undocumented)
-    raster(stage: 'first' | 'cache-hit', id: number, canvas: HTMLCanvasElement, original?: HTMLImageElement, drawSize?: number): void;
-    // (undocumented)
-    readyReport(): Promise<Fields>;
-    // (undocumented)
-    report(): Fields;
-    // (undocumented)
-    resource(id: number, key: string, generation: number, input: string, url: string): void;
-    // (undocumented)
-    readonly resources: Map<number, Resource>;
-    // (undocumented)
-    skeleton(col: number, row: number): void;
-}
-
-// @public (undocumented)
 interface ImageElementProps<T extends CanvasNode> extends CanvasInteractionProps, CanvasLayerProps, CanvasOverlayProps {
     bottom?: PositionValue;
     children?: never;
@@ -3598,17 +3547,6 @@ type PinningMenuItem = {
 };
 
 // @public (undocumented)
-function pixelDifference(first: string, reference: string, width: number): {
-    changed: number;
-    missingAlpha: number;
-    addedAlpha: number;
-    bounds: number[] | null;
-};
-
-// @public (undocumented)
-type PixelRef = number | string;
-
-// @public (undocumented)
 type PopoverBetaCompProps = ComponentProps<typeof Popover>;
 
 // @public (undocumented)
@@ -3728,26 +3666,6 @@ export type RequiredOnly<T, K extends keyof T> = T & {
 
 // @public (undocumented)
 type ResolvedCanvasInteractionConfig = Required<CanvasInteractionOptions>;
-
-// @public (undocumented)
-type Resource = {
-    controls?: {
-        sameImage: ControlSample;
-        freshDecode: ControlSample;
-    };
-    id: number;
-    key: string;
-    generation: number;
-    input: string;
-    source: string;
-    first: PixelRef;
-    creator?: string;
-    lastRead?: PixelRef;
-    firstChangedRead?: {
-        pixels: number;
-        ms: number;
-    };
-};
 
 // @public
 export type RightSidebarConfig = SidebarConfig;
@@ -5405,8 +5323,8 @@ export { TableGlideSizeConfig as TableCanvasSizeConfig }
 export { TableGlideSizeConfig }
 
 // @public
-interface TableIconDebugConfig {
-    icons: true;
+export interface TableIconDebugConfig {
+    icons: boolean;
     label?: string;
 }
 

@@ -236,7 +236,7 @@ export const glideCellRenderer = <R extends ObjectForExtending, SR>({
         return {};
       }
 
-      const cellNode = buildCellNode(jsxElement, nodeIdPrefix, theme, renderArgs?.imageResources);
+      const cellNode = buildCellNode(jsxElement, nodeIdPrefix, theme, renderArgs?.iconFrame);
       if (
         stickyContent?.isCut(rect.height) &&
         stickyContent.report(measureNodeHeight(ctx, cellNode, rect.width))
@@ -320,7 +320,7 @@ export const glideCellRenderer = <R extends ObjectForExtending, SR>({
     const height = rect.height - inset.top - inset.bottom;
     ctx.rect(x, y, width, height);
     ctx.clip();
-    renderArgs?.imageResources?.trace?.event('cell-clip', 0, {
+    renderArgs?.iconFrame?.trace?.event('cell-clip', 0, {
       cell: [cellInfo.colInd, cellInfo.rowInd],
       frame: renderArgs.frameTime,
       clip: [x, y, width, height],
@@ -337,7 +337,8 @@ export const glideCellRenderer = <R extends ObjectForExtending, SR>({
           frameTime: renderArgs?.frameTime,
           requestAnimationFrame: renderArgs?.requestAnimationFrame,
         },
-        renderArgs?.imageResources
+        renderArgs?.imageResources,
+        renderArgs?.iconFrame
       );
     } finally {
       ctx.restore();
