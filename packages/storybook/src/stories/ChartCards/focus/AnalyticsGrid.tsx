@@ -20,6 +20,13 @@ const ScrollableGrid = styled.div`
   }
 `;
 
+const slotGap = 10;
+const pairGap = 10;
+const minColumnWidth = 250;
+const minGridWidth = 2 * minColumnWidth + slotGap;
+const threeColumnWidth = 3 * minColumnWidth + 2 * slotGap;
+const maxGridWidth = 3 * 300 + 2 * slotGap;
+const rowHeight = 280;
 const items: GridDNDItems[] = [
   { id: 'summary', type: 's' },
   { id: 'periods', type: 'm' },
@@ -48,11 +55,15 @@ export function AnalyticsGrid({ onDetails }: { onDetails: () => void }) {
     <ScrollableGrid>
       <GridDND
         items={items}
-        containerStyle={{ width: 770 }}
-        breakpoints={{ lg: 0 }}
-        cols={{ lg: 3 }}
-        rowHeights={{ lg: 250 }}
-        margin={[10, 10]}
+        containerStyle={{
+          minWidth: minGridWidth,
+          maxWidth: maxGridWidth,
+          marginInline: 'auto',
+        }}
+        breakpoints={{ lg: threeColumnWidth - 1, xxs: 0 }}
+        cols={{ lg: 3, xxs: 2 }}
+        rowHeights={{ lg: rowHeight, xxs: rowHeight }}
+        margin={[slotGap, slotGap]}
         containerPadding={[0, 0]}
         compactType={null}
         smartCompact={false}
@@ -61,15 +72,24 @@ export function AnalyticsGrid({ onDetails }: { onDetails: () => void }) {
       >
         {({ id }) =>
           id === 'summary' ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateRows: 'repeat(2, minmax(0, 1fr))',
+                gap: pairGap,
+                height: '100%',
+              }}
+            >
               <KpiCard
                 size="xs"
+                stretch
                 title="Итого за период"
                 value={total}
                 unit="шт."
               />
               <KpiCard
                 size="xs"
+                stretch
                 title="Среднее за день"
                 value={total / periods.length}
                 unit="шт."
@@ -78,6 +98,7 @@ export function AnalyticsGrid({ onDetails }: { onDetails: () => void }) {
           ) : (
             <PeriodPlanCard
               size="m"
+              stretch
               data={{
                 title: 'Показатель по дням',
                 unit: 'шт.',

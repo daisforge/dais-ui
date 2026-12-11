@@ -57,7 +57,6 @@ type KpiStoryArgs = Pick<
   comparisonLayout?: 'plain' | 'bars' | 'delta';
   valueOverride?: number;
   showValue: boolean;
-  showExpected: boolean;
   openDetails: boolean;
   showPeriodSelect: boolean;
 };
@@ -76,7 +75,6 @@ const meta: Meta<KpiStoryArgs & KpiCardProps> = {
     comparisonLayout: 'plain',
     sparkShape: 'line',
     showValue: true,
-    showExpected: true,
     ...defaultActionOptions,
   },
   argTypes: {
@@ -149,13 +147,6 @@ const meta: Meta<KpiStoryArgs & KpiCardProps> = {
       description: 'Пустое поле оставляет план из выбранного набора.',
       control: { type: 'number', min: 1 },
     },
-    showExpected: { name: 'Отметка планового темпа', control: 'boolean' },
-    expected: {
-      name: 'Плановый темп',
-      description:
-        'Доля плана на отчётную дату от 0 до 1. Учитывается, когда включена отметка планового темпа. Пустое поле оставляет долю из выбранного набора.',
-      control: { type: 'number', min: 0, max: 1, step: 0.01 },
-    },
     accent: chartCardAccentControl,
     valueDigits: chartCardValueDigitsControl,
     openDetails: { name: 'Действие «Подробнее»', control: 'boolean' },
@@ -200,9 +191,7 @@ function getCardProps(
         ...props,
         better: args.better ?? demo.better,
         plan: args.plan ?? demo.plan,
-        expected: args.showExpected
-          ? (args.expected ?? demo.expected)
-          : undefined,
+        expected: args.expected,
       };
     default:
       return { ...props, layout: args.numberLayout };
@@ -374,8 +363,6 @@ const selectionControls = {
   sparkShape: forVariant('sparkShape', 'spark'),
   better: meta.argTypes?.better,
   plan: forVariant('plan', 'progress'),
-  showExpected: forVariant('showExpected', 'progress'),
-  expected: forVariant('expected', 'progress'),
 };
 
 const sourceOptions = storySourceDoc({ type: 'dynamic' }, 'lastLevel');
@@ -407,7 +394,11 @@ function cardStory(controlArgs: readonly string[], variant?: KpiKind): Story {
 
 const valueArgs = ['showValue', 'valueOverride', 'valueDigits'];
 
-function variantStory(variant: KpiKind, variantArgs: readonly string[]): Story {
+function variantStory(
+  variant: KpiKind,
+  variantArgs: readonly string[],
+  storyArgs?: Partial<KpiStoryArgs>,
+): Story {
   const { original, alternate } = getKpiDemos(variant);
   return {
     ...cardStory(
@@ -421,7 +412,7 @@ function variantStory(variant: KpiKind, variantArgs: readonly string[]): Story {
       ],
       variant,
     ),
-    args: { ...defaultActionOptions, variant },
+    args: { ...defaultActionOptions, variant, ...storyArgs },
     argTypes: {
       dataset: {
         ...meta.argTypes?.dataset,
@@ -451,7 +442,7 @@ export const Spark: Story = {
 
 export const Progress: Story = {
   name: 'Выполнение плана',
-  ...variantStory('progress', ['better', 'plan', 'showExpected', 'expected']),
+  ...variantStory('progress', ['better', 'plan'], { expected: 0.85 }),
 };
 
 export const Playground: Story = {
@@ -465,8 +456,6 @@ export const Playground: Story = {
     ...valueArgs,
     'better',
     'plan',
-    'showExpected',
-    'expected',
     ...actionArgs,
   ]),
   argTypes: selectionControls,
@@ -519,8 +508,6 @@ export const Variants: Story = {
         'size',
         ...layoutArgs,
         'plan',
-        'showExpected',
-        'expected',
         ...actionArgs,
       ]),
     },
