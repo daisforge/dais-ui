@@ -52,6 +52,29 @@ const renderLiveEditor = ({ value, onChange }: FilterChipEditorProps) => (
 );
 
 describe('Список применённых фильтров', () => {
+  it('показывает выбранную одиночную опцию с числовым значением 0', () => {
+    function Example() {
+      const { filterList, filterListOpened, clearAll } = useFiltersList({
+        filters: { city: 0 },
+        filtersInfo: { city: { label: 'Город', clearedValue: undefined } },
+        options: { city: choices },
+        updateFilters: vi.fn(),
+      });
+      return (
+        <ListOfFilters
+          items={filterList}
+          opened={filterListOpened}
+          clearAll={clearAll}
+        />
+      );
+    }
+
+    render(<Example />);
+
+    expect(screen.getByRole('combobox', { name: 'Число ноль' })).toBeDefined();
+    expect(screen.queryByRole('combobox', { name: 'Строка ноль' })).toBeNull();
+  });
+
   it('не оставляет контейнер в закрытом legacy', () => {
     const { container } = render(
       <ListOfFilters

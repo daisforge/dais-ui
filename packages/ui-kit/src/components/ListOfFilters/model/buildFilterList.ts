@@ -60,8 +60,10 @@ export function buildFilterList<FilterKey extends string>({
   entries.forEach(([key, value]) => {
     const info = filtersInfo[key];
     if (!info) return;
+    const findOption = findOptionByFilter.get(key);
+    const isZeroOption = value === 0 && findOption?.(value) !== undefined;
     const isActive =
-      compactGroups || info.compareWithClearedValue
+      compactGroups || info.compareWithClearedValue || isZeroOption
         ? isFilterValueActive(
             value,
             info.clearedValue,
@@ -76,7 +78,6 @@ export function buildFilterList<FilterKey extends string>({
     const multiple = isOptionValues(value);
     const onChange = (next: unknown) => updateFilters(key, next);
     const onClear = () => onChange(info.clearedValue);
-    const findOption = findOptionByFilter.get(key);
     const getLabel = (selected: unknown) =>
       (isOptionValue(selected) ? findOption?.(selected)?.label : undefined) ??
       getLabelForValue(selected);

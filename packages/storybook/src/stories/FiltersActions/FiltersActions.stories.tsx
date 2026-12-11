@@ -1693,6 +1693,46 @@ export const ScrollArrowsAppearWithoutManualScrollStory: Story = {
       { timeout: 3000 },
     );
 
+    const next = canvas.getByRole('button', { name: 'Следующий таб' });
+    const previous = () =>
+      canvas.queryByRole('button', { name: 'Предыдущий таб' });
+    const lastChip = canvas.getByRole('button', {
+      name: 'Сбросить фильтр «Активный фильтр номер шесть»',
+    });
+
+    await userEvent.click(next);
+    await waitFor(() => expect(previous()).toBeInTheDocument());
+
+    // Дойдём до последнего чипа штатными стрелками.
+    for (let index = 1; index < ARROWS_TEST_FILTER_LABELS.length; index += 1) {
+      const arrow = getNextArrow();
+      if (!arrow) break;
+      const left = lastChip.getBoundingClientRect().left;
+      await userEvent.click(arrow);
+      await waitFor(() =>
+        expect(lastChip.getBoundingClientRect().left).toBeLessThan(left),
+      );
+    }
+    await waitFor(() => {
+      expect(getNextArrow()).not.toBeInTheDocument();
+      const bounds = canvas
+        .getByRole('group', { name: 'Применённые фильтры' })
+        .getBoundingClientRect();
+      expect(lastChip.getBoundingClientRect().right).toBeLessThanOrEqual(
+        bounds.right + 1,
+      );
+    });
+
+    const lastChipLeft = lastChip.getBoundingClientRect().left;
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Предыдущий таб' }),
+    );
+    await waitFor(() => {
+      expect(lastChip.getBoundingClientRect().left).toBeGreaterThan(
+        lastChipLeft,
+      );
+    });
+
     // 3. Выключаем часть фильтров обратно - чипов снова мало, переполнения нет.
     // Стрелка должна пропасть САМА, без имитации скролла
     await userEvent.click(canvas.getByTestId('arrows-test-toggle-filter-2'));

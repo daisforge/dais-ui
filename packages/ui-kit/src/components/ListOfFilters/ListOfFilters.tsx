@@ -11,6 +11,7 @@ import styled, { CSSObject } from 'styled-components';
 import { ChipOrGroup } from './ChipOrGroup';
 import { listOfFiltersClassNames as cls } from './classNames';
 import { AppliedFilterChip } from './components/AppliedFilterChip';
+import { CompactFilterChipSlots } from './components/CompactFilterChipSlots';
 import {
   type FilterChipEditorAdapter,
   useFilterChipEditor,
@@ -150,6 +151,52 @@ const ListOfFiltersNotMemo = ({
     },
   );
 
+  const chips = entries.map((itemOrGroup, index) => {
+    const id =
+      (isGroup(itemOrGroup) ? itemOrGroup.groupId : itemOrGroup.id) ?? index;
+    const presentation = compact
+      ? getFilterChipPresentation(itemOrGroup, {
+          chipStyle,
+          renderGroupLabel,
+          renderChipLabel,
+        })
+      : undefined;
+    if (presentation) {
+      return (
+        <AppliedFilterChip
+          key={id}
+          presentation={presentation}
+          standalone={!chipEditor}
+          editor={editorFor(itemOrGroup, index)}
+          portal={portal}
+          hidden={itemOrGroup === hiddenEntry}
+          restoreFocus={restoreFocus}
+        />
+      );
+    }
+
+    const chip = (
+      <ChipOrGroup
+        maxLengthInGroup={maxLengthInGroup}
+        ellipsisLabel={ellipsisLabel}
+        itemOrGroup={itemOrGroup}
+        chipStyle={chipStyle}
+        renderGroupLabel={renderGroupLabel}
+        renderChipLabel={renderChipLabel}
+      />
+    );
+
+    if (compact) {
+      return <React.Fragment key={id}>{chip}</React.Fragment>;
+    }
+
+    return (
+      <TabItem key={id} view="clear" onClick={(e) => e.preventDefault()}>
+        {chip}
+      </TabItem>
+    );
+  });
+
   const filterList = (
     <Collapse
       isOpen={opened || !!hiddenEntry}
@@ -185,60 +232,11 @@ const ListOfFiltersNotMemo = ({
             // width: maxWidthForCenterElement, // убираем. в splitView вызывает "дерганье"
           }}
         >
-          {entries.map((itemOrGroup, index) => {
-            const id =
-              (isGroup(itemOrGroup) ? itemOrGroup.groupId : itemOrGroup.id) ??
-              index;
-            const presentation = compact
-              ? getFilterChipPresentation(itemOrGroup, {
-                  chipStyle,
-                  renderGroupLabel,
-                  renderChipLabel,
-                })
-              : undefined;
-            if (presentation) {
-              return (
-                <AppliedFilterChip
-                  key={id}
-                  presentation={presentation}
-                  standalone={!chipEditor}
-                  editor={editorFor(itemOrGroup, index)}
-                  portal={portal}
-                  hidden={itemOrGroup === hiddenEntry}
-                  restoreFocus={restoreFocus}
-                />
-              );
-            }
-
-            const chip = (
-              <ChipOrGroup
-                maxLengthInGroup={maxLengthInGroup}
-                ellipsisLabel={ellipsisLabel}
-                itemOrGroup={itemOrGroup}
-                chipStyle={chipStyle}
-                renderGroupLabel={renderGroupLabel}
-                renderChipLabel={renderChipLabel}
-              />
-            );
-
-            if (compact) {
-              return (
-                <Box key={id} $css={{ alignSelf: 'center', flexShrink: 0 }}>
-                  {chip}
-                </Box>
-              );
-            }
-
-            return (
-              <TabItem
-                key={id}
-                view="clear"
-                onClick={(e) => e.preventDefault()}
-              >
-                {chip}
-              </TabItem>
-            );
-          })}
+          {compact ? (
+            <CompactFilterChipSlots>{chips}</CompactFilterChipSlots>
+          ) : (
+            chips
+          )}
         </StyledTabs>
         <Box
           className={cls.clearButtonBlock}

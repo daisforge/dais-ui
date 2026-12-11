@@ -40,6 +40,9 @@ export const useFiltersInfo = <
         const compactClearedValue = info
           ? info.clearedValue
           : deprecatedClearedValue;
+        const usesMultiSelect =
+          column?.filtering?.component === 'select' &&
+          column.filtering.filter.typeOfValue === 'multiple';
         const clearedValue = compact
           ? compactClearedValue
           : (info?.clearedValue ?? deprecatedClearedValue ?? undefined);
@@ -51,7 +54,10 @@ export const useFiltersInfo = <
           key,
           {
             label: info?.label ?? (compact ? columnLabel : undefined) ?? key,
-            clearedValue,
+            clearedValue:
+              compact && usesMultiSelect && clearedValue === undefined
+                ? []
+                : clearedValue,
             compareWithClearedValue,
           },
         ];

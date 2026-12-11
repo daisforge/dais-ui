@@ -253,6 +253,25 @@ describe('Редакторы фильтров TableCanvas', () => {
     },
   );
 
+  it.each([
+    { clearedValue: undefined, rowsAfterClear: 'Москва, Казань' },
+    { clearedValue: ['Казань'], rowsAfterClear: 'Казань' },
+  ])(
+    'очищает множественный фильтр крестиком с clearedValue=$clearedValue',
+    ({ clearedValue, rowsAfterClear }) => {
+      render(<TableWithCitySelection clearedValue={clearedValue} />);
+      const rows = screen.getByLabelText('Строки таблицы');
+      expect(rows.textContent).toBe('Москва');
+
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Сбросить фильтр «Москва»' }),
+      );
+
+      expect(rows.textContent).toBe(rowsAfterClear);
+      expect(screen.queryByRole('button', { name: 'Москва' })).toBeNull();
+    },
+  );
+
   it('показывает чип сброса без крестика после фильтров и очищает весь список', () => {
     render(<TableExample />);
     const reset = screen.getByRole('button', { name: 'Сбросить все' });
