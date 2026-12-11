@@ -531,6 +531,19 @@
       ]
     },
     {
+      "name": "PageAlert",
+      "type": "standalone",
+      "category": "Локальные компоненты",
+      "description": "Информационный баннер под хедером страницы: статус info, positive, negative, warning, готовый новогодний newYear или custom со своим фоновым изображением",
+      "keywords": [
+        "баннер на странице",
+        "page alert",
+        "уведомление под хедером",
+        "новогодний баннер"
+      ],
+      "minimalUsage": "<PageAlert title=\"Плановые работы\" />"
+    },
+    {
       "name": "PageLoader",
       "type": "composition",
       "category": "Композиции",
