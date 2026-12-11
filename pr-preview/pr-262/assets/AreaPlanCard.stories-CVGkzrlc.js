@@ -102,7 +102,7 @@ export function AreaPlanExample() {
       ))}
     </div>
   );
-}`}var F,I,L,R,z,B,V,H,U,W,G,K,q,J,Y,X,Z,Q;function $(){return($=e((()=>{l(),a(),d(),f(),F=n(),g(),te(),u(),v(),D(),k(),I=r(),{expect:L,userEvent:R,within:z}=__STORYBOOK_MODULE_TEST__,B={title:`Графики/AreaPlanCard`,component:p,tags:[`!autodocs`]},V=[`pace`,`gap`],H=Array.from({length:12},(e,t)=>t+1),U=new Intl.DateTimeFormat(`ru`,{month:`long`}),W={scenario:`ok`,variant:`pace`,size:`m`,currentMonth:`dataset`,wholeDeviation:!0,showAction:!0,showPeriodSelect:!0},G={display:`flex`,flexWrap:`wrap`,gap:16,alignItems:`start`},K=m.map(e=>M(j({...W,size:e}),W.scenario)),q=[M({variant:`pace`,size:`s`,data:{...x.lag.pace,title:`Эффект от автоматизации корпоративных процессов к годовому плану`},wholeDeviation:!0},`lag`),M({variant:`gap`,size:`m`,data:x.support.gap},`support`),M({variant:`pace`,size:`m`,data:{...x.support.pace,periods:x.support.pace.periods.map(e=>e.month===9?{...e,actual:null}:e)}},`support`)],J={name:`Песочница`,args:W,argTypes:{variant:{name:`Вид сравнения`,options:V,control:{type:`inline-radio`,labels:{pace:`Темп`,gap:`По месяцам`}}},scenario:{name:`Данные`,options:b.map(([e])=>e),control:{type:`select`,labels:Object.fromEntries(b)}},size:{name:`Размер`,options:m,control:`inline-radio`},currentMonth:{name:`Текущий месяц`,options:[`dataset`,...H],control:{type:`select`,labels:{...Object.fromEntries(H.map(e=>[e,U.format(new Date(2026,e-1,1))])),dataset:`Из набора данных`}}},accent:o,valueDigits:c,better:{name:`Благоприятное направление`,options:[`up`,`down`],control:{type:`inline-radio`,labels:{up:`Выше плана`,down:`Ниже плана`}},description:`В примере расходов по умолчанию благоприятен результат ниже лимита.`},wholeDeviation:{name:`Округлять отклонение до целого`,description:`Имеет приоритет над точностью значения отклонения.`,if:{arg:`variant`,eq:`pace`},control:`boolean`},showAction:{name:`Кнопка действия`,control:`boolean`},showPeriodSelect:{name:`Выбор года в шапке`,control:`boolean`}},parameters:{controls:{exclude:[`data`,`action`,`headerSelect`,`periodLabel`]},docs:{description:{story:`Сравните темп и помесячный разрыв на финансовых данных и обращениях поддержки.`},source:{type:`dynamic`,transform:(e,t)=>P([M(j(t.args),t.args.scenario,t.args.currentMonth)],t.args)}}},render:e=>(0,I.jsx)(N,{periods:M(j(e),e.scenario,e.currentMonth),showAction:e.showAction,showPeriodSelect:e.showPeriodSelect},`${e.scenario}-${e.currentMonth}`),play:async({args:e,canvasElement:t})=>{let n=z(t),r=n.getByRole(`slider`,{name:`Месяц графика`});await L(r.getAttribute(`aria-valuetext`)).toMatch(/^Ноябрь, \+10\sмлн\s₽, выше планового темпа, накоплено 652 из\s700$/u),e.showPeriodSelect&&await L(n.getByRole(`combobox`,{name:`Год отчёта`})).toBeVisible(),e.showAction&&await L(n.getByRole(`button`,{name:/Действие шаблона/})).toBeVisible()}},Y={name:`Размеры`,...i({code:P(K)}),render:()=>(0,I.jsx)(`div`,{style:G,children:K.map(e=>(0,I.jsx)(N,{periods:e},e[0].size))})},X={name:`Варианты`,...i({code:P(q)}),render:()=>(0,I.jsx)(`div`,{style:G,children:q.map(e=>(0,I.jsx)(N,{periods:e},e[0].data.title))})},Z={name:`Загрузка и ошибка`,..._(O),render:()=>(0,I.jsx)(ee,{example:S,controls:[h([`m`,`s`,`l`]),{label:`Вариант`,options:[{label:`Факт и план по месяцам`,props:{variant:`gap`}},{label:`Темп годового плана`,props:{variant:`pace`}},{label:`Вариант станет известен после загрузки`,props:{variant:`unknown`}}]}]}),play:async({canvasElement:e})=>{}},Q=[`Playground`,`Sizes`,`Variants`,`LoadStates`],J.parameters={...J.parameters,docs:{...J.parameters?.docs,source:{originalSource:`{
+}`}var F,I,L,R,z,B,V,H,U,W,G,K,q,J,Y,X,Z,Q;function $(){return($=e((()=>{l(),a(),d(),f(),F=n(),g(),te(),u(),v(),D(),k(),I=r(),{expect:L,userEvent:R,within:z}=__STORYBOOK_MODULE_TEST__,B={title:`Графики/AreaPlanCard`,component:p,tags:[`!autodocs`]},V=[`pace`,`gap`],H=Array.from({length:12},(e,t)=>t+1),U=new Intl.DateTimeFormat(`ru`,{month:`long`}),W={scenario:`ok`,variant:`pace`,size:`m`,currentMonth:`dataset`,wholeDeviation:!0,showAction:!0,showPeriodSelect:!0},G={display:`flex`,flexWrap:`wrap`,gap:16,alignItems:`start`},K=m.map(e=>M(j({...W,size:e}),W.scenario)),q=[M({variant:`pace`,size:`s`,data:{...x.lag.pace,title:`Эффект от автоматизации корпоративных процессов к годовому плану`},wholeDeviation:!0},`lag`),M({variant:`gap`,size:`m`,data:x.support.gap},`support`),M({variant:`pace`,size:`m`,data:{...x.support.pace,periods:x.support.pace.periods.map(e=>e.month===9?{...e,actual:null}:e)}},`support`)],J={name:`Песочница`,args:W,argTypes:{variant:{name:`Вид сравнения`,options:V,control:{type:`inline-radio`,labels:{pace:`Темп`,gap:`По месяцам`}}},scenario:{name:`Данные`,options:b.map(([e])=>e),control:{type:`select`,labels:Object.fromEntries(b)}},size:{name:`Размер`,options:m,control:`inline-radio`},currentMonth:{name:`Текущий месяц`,options:[`dataset`,...H],control:{type:`select`,labels:{...Object.fromEntries(H.map(e=>[e,U.format(new Date(2026,e-1,1))])),dataset:`Из набора данных`}}},accent:o,valueDigits:c,better:{name:`Благоприятное направление`,options:[`up`,`down`],control:{type:`inline-radio`,labels:{up:`Выше плана`,down:`Ниже плана`}},description:`В примере расходов по умолчанию благоприятен результат ниже лимита.`},wholeDeviation:{name:`Округлять отклонение до целого`,description:`Имеет приоритет над точностью значения отклонения.`,if:{arg:`variant`,eq:`pace`},control:`boolean`},showAction:{name:`Кнопка действия`,control:`boolean`},showPeriodSelect:{name:`Выбор года в шапке`,control:`boolean`}},parameters:{controls:{exclude:[`data`,`action`,`headerSelect`,`periodLabel`]},docs:{description:{story:`Сравните темп и помесячный разрыв на финансовых данных и обращениях поддержки.`},source:{type:`dynamic`,transform:(e,t)=>P([M(j(t.args),t.args.scenario,t.args.currentMonth)],t.args)}}},render:e=>(0,I.jsx)(N,{periods:M(j(e),e.scenario,e.currentMonth),showAction:e.showAction,showPeriodSelect:e.showPeriodSelect},`${e.scenario}-${e.currentMonth}`),play:async({args:e,canvasElement:t})=>{let n=z(t),r=n.getByRole(`slider`,{name:`Месяц графика`});await L(r.getAttribute(`aria-valuetext`)).toMatch(/^Ноябрь, \+10\sмлн\s₽, выше планового темпа, накоплено 652 из\s700$/u),e.showPeriodSelect&&await L(n.getByRole(`combobox`,{name:`Год отчёта`})).toBeVisible(),e.showAction&&await L(n.getByRole(`button`,{name:/Действие шаблона/})).toBeVisible()}},Y={name:`Размеры`,parameters:{docs:{source:i({code:P(K)},`lastLevel`)},screenshot:{reducedMotion:!0}},render:()=>(0,I.jsx)(`div`,{style:G,children:K.map(e=>(0,I.jsx)(N,{periods:e},e[0].size))})},X={name:`Варианты`,parameters:{docs:{source:i({code:P(q)},`lastLevel`)},screenshot:{reducedMotion:!0}},render:()=>(0,I.jsx)(`div`,{style:G,children:q.map(e=>(0,I.jsx)(N,{periods:e},e[0].data.title))})},Z={name:`Загрузка и ошибка`,..._(O),render:()=>(0,I.jsx)(ee,{example:S,controls:[h([`m`,`s`,`l`]),{label:`Вариант`,options:[{label:`Факт и план по месяцам`,props:{variant:`gap`}},{label:`Темп годового плана`,props:{variant:`pace`}},{label:`Вариант станет известен после загрузки`,props:{variant:`unknown`}}]}]}),play:async({canvasElement:e})=>{}},Q=[`Playground`,`Sizes`,`Variants`,`LoadStates`],J.parameters={...J.parameters,docs:{...J.parameters?.docs,source:{originalSource:`{
   name: 'Песочница',
   args: defaultArgs,
   argTypes: {
@@ -212,17 +212,37 @@ export function AreaPlanExample() {
   }
 }`,...J.parameters?.docs?.source}}},Y.parameters={...Y.parameters,docs:{...Y.parameters?.docs,source:{originalSource:`{
   name: 'Размеры',
-  ...storySourceDoc({
-    code: exampleSource(sizeCards)
-  }),
+  parameters: {
+    docs: {
+      source: storySourceDoc({
+        code: exampleSource(sizeCards)
+      }, 'lastLevel')
+    },
+    // Галерея одновременно анимирует несколько графиков Recharts: программный
+    // рендерер стенда отрисовывает кадры JS-анимации секундами, и захват
+    // расходует на ожидание большую часть бюджета.
+    screenshot: {
+      reducedMotion: true
+    }
+  },
   render: () => <div style={galleryStyle}>
       {sizeCards.map(periods => <AreaExample key={periods[0].size} periods={periods} />)}
     </div>
 }`,...Y.parameters?.docs?.source}}},X.parameters={...X.parameters,docs:{...X.parameters?.docs,source:{originalSource:`{
   name: 'Варианты',
-  ...storySourceDoc({
-    code: exampleSource(variantCards)
-  }),
+  parameters: {
+    docs: {
+      source: storySourceDoc({
+        code: exampleSource(variantCards)
+      }, 'lastLevel')
+    },
+    // Галерея одновременно анимирует несколько графиков Recharts: программный
+    // рендерер стенда отрисовывает кадры JS-анимации секундами, и захват
+    // расходует на ожидание большую часть бюджета.
+    screenshot: {
+      reducedMotion: true
+    }
+  },
   render: () => <div style={galleryStyle}>
       {variantCards.map(periods => <AreaExample key={periods[0].data.title} periods={periods} />)}
     </div>

@@ -330,7 +330,7 @@ export function DashboardGrid({
   [data-focus-widget] {
     height: 100%;
   }
-`,Gt={title:`Графики/Сетка дашборда`,tags:[`!autodocs`],parameters:{layout:`fullscreen`}},X={name:`В фокусе`,render:()=>(0,K.jsx)(kt,{}),parameters:{screenshot:{reducedMotion:!0}}},Kt={l1:`area-l`,s1:`kpi-pair`,s2:`focus-s`,s3:`line-s`,s4:`shares-s`,m1:`ring-m`,m2:`line-m`},Z={name:`Главный график в сетке`,...de({code:k.replace(`'@ui-kit/components/GridDND'`,`'@daisforge/ui'`),type:`code`,previewSource:`hidden`}),render:()=>(0,K.jsx)(tt,{renderWidget:e=>{let t=Kt[e];return t&&(0,K.jsx)(xt,{id:t})}})},Q={name:`Общий фильтр`,...de({code:Qe.replace(/from '@ui-kit\/components\/[^']+'/g,`from '@daisforge/ui'`),type:`code`,previewSource:`hidden`}),render:()=>(0,K.jsx)(Ue,{onDetails:pe})},qt=[`Focus`,`MainChartLayout`,`ThreeColumns`],X.parameters={...X.parameters,docs:{...X.parameters?.docs,source:{originalSource:`{
+`,Gt={title:`Графики/Сетка дашборда`,tags:[`!autodocs`],parameters:{layout:`fullscreen`}},X={name:`В фокусе`,render:()=>(0,K.jsx)(kt,{}),parameters:{screenshot:{reducedMotion:!0}}},Kt={l1:`area-l`,s1:`kpi-pair`,s2:`focus-s`,s3:`line-s`,s4:`shares-s`,m1:`ring-m`,m2:`line-m`},Z={name:`Главный график в сетке`,parameters:{docs:{source:de({code:k.replace(`'@ui-kit/components/GridDND'`,`'@daisforge/ui'`),type:`code`},`lastLevel`),canvas:{sourceState:`hidden`}},screenshot:{reducedMotion:!0}},render:()=>(0,K.jsx)(tt,{renderWidget:e=>{let t=Kt[e];return t&&(0,K.jsx)(xt,{id:t})}})},Q={name:`Общий фильтр`,...de({code:Qe.replace(/from '@ui-kit\/components\/[^']+'/g,`from '@daisforge/ui'`),type:`code`,previewSource:`hidden`}),render:()=>(0,K.jsx)(Ue,{onDetails:pe})},qt=[`Focus`,`MainChartLayout`,`ThreeColumns`],X.parameters={...X.parameters,docs:{...X.parameters?.docs,source:{originalSource:`{
   name: 'В фокусе',
   render: () => <FocusScreen />,
   parameters: {
@@ -342,11 +342,23 @@ export function DashboardGrid({
   }
 }`,...X.parameters?.docs?.source}}},Z.parameters={...Z.parameters,docs:{...Z.parameters?.docs,source:{originalSource:`{
   name: 'Главный график в сетке',
-  ...storySourceDoc({
-    code: dashboardGridSource.replace("'@ui-kit/components/GridDND'", "'@daisforge/ui'"),
-    type: 'code',
-    previewSource: 'hidden'
-  }),
+  parameters: {
+    docs: {
+      source: storySourceDoc({
+        code: dashboardGridSource.replace("'@ui-kit/components/GridDND'", "'@daisforge/ui'"),
+        type: 'code'
+      }, 'lastLevel'),
+      canvas: {
+        sourceState: 'hidden'
+      }
+    },
+    // Семь графиков Recharts анимируются одновременно. Программный рендерер
+    // стенда не успевает отрисовывать кадры JS-анимации, и захват ждёт их
+    // секундами, а на медленном раннере — дольше бюджета в 10 с.
+    screenshot: {
+      reducedMotion: true
+    }
+  },
   render: () => <DashboardGrid renderWidget={id => {
     const widget = mainChartWidgets[id];
     return widget && <FocusWidget id={widget} />;
