@@ -47,6 +47,7 @@
     "white-label:check": "node scripts/white-label/check-artifact.mjs",
     "white-label:test": "cd scripts/white-label && vitest run",
     "storybook-package:test": "cd scripts/storybook-package && vitest run",
+    "release:test": "cd scripts/release && vitest run",
     "plugins:test": "cd plugins && vitest run",
     "plugins:typecheck": "tsc -p plugins/tsconfig.typecheck.json",
     "table-colors:typecheck": "cd generators/table-token-states && tsc -p tsconfig.json",
