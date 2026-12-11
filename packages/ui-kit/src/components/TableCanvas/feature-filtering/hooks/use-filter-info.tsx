@@ -38,8 +38,10 @@ export const useFiltersInfo = <
         const deprecatedClearedValue =
           tableConfig.filtering?.clearedValue?.[key];
         const clearedValue = compact
-          ? getCompactFilterReset(key, column, tableConfig.filtering)
-              .clearedValue
+          ? getCompactFilterReset(key, column, {
+              filtersInfo: tableConfig.filtering?.filtersInfo,
+              clearedValue: tableConfig.filtering?.clearedValue,
+            }).clearedValue
           : (info?.clearedValue ?? deprecatedClearedValue ?? undefined);
         const compareWithClearedValue =
           compact && column?.filtering?.component === 'custom'

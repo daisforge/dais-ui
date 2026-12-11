@@ -10,7 +10,6 @@ import {
   CanvasEmbedIconButtonProps,
 } from '../../TableGlideInstance';
 import { ColumnConfig, ObjectForExtending } from '../../types';
-
 import type { getCompactFilterReset } from '../utils';
 
 /**
