@@ -1707,9 +1707,13 @@ export const ScrollArrowsAppearWithoutManualScrollStory: Story = {
     }
 
     // Дойдём до последнего чипа штатными стрелками.
+    // Стрелка исчезает с задержкой после прокрутки до конца. Клик по ней в этот
+    // момент не двигает ряд, а её исчезновение расширяет область и уменьшает scrollLeft.
+    const atEnd = () =>
+      viewport.scrollLeft + viewport.clientWidth >= viewport.scrollWidth - 1;
     for (let index = 0; index < ARROWS_TEST_FILTER_LABELS.length; index += 1) {
       const arrow = getNextArrow();
-      if (!arrow) break;
+      if (!arrow || atEnd()) break;
       const left = viewport.scrollLeft;
       await userEvent.click(arrow);
       await waitFor(() => expect(viewport.scrollLeft).toBeGreaterThan(left));
