@@ -30,14 +30,13 @@ export const StyledPopoverContainer = styled.div<{
 `;
 
 /**
- * Контент popover с тенью и скруглением.
+ * Контент popover. Тень и скругление — у StyledPopoverBeta.
  */
 export const PopoverContent = styled.div<{ $customFilter: boolean }>`
   padding: ${({ $customFilter }) =>
     $customFilter ? 4 : FILTER_POPOVER_PADDING}px;
   background-color: ${COLORS.white};
   border-radius: ${POPOVER_CONTENT_BORDER_RADIUS}px;
-  box-shadow: ${() => shadowDownSoftS};
 `;
 
 /**
@@ -57,10 +56,16 @@ export const HiddenTriggerButton = styled.button`
   padding: 0;
 `;
 
+/**
+ * Тень и скругление задаются здесь, на обёртке Popover, а не на контенте:
+ * с plasma-new-hope 0.392 контент лежит в блоке с overflow: auto, и тень
+ * вложенного элемента обрезается.
+ */
 export const StyledPopoverBeta = styled(PopoverBeta)`
   && {
     padding: 0;
-    box-shadow: none;
-    background: transparent;
+    border-radius: ${POPOVER_CONTENT_BORDER_RADIUS}px;
+    background: ${COLORS.white};
+    box-shadow: ${() => shadowDownSoftS};
   }
 `;
