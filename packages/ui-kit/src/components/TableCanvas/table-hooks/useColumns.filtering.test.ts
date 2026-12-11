@@ -31,8 +31,8 @@ it.each(['compact', 'legacy'] as const)(
       rowSize: 'small' as const,
     };
     const { result, rerender } = renderHook(
-      function useTestColumns({ city }) {
-        return useColumns({
+      ({ city }) =>
+        useColumns({
           ...props,
           tablePopoverValue: useTablePopoverState(),
           tableConfig: {
@@ -43,8 +43,7 @@ it.each(['compact', 'legacy'] as const)(
               filtersInfo: { city: { label: 'Город', clearedValue: city } },
             },
           },
-        });
-      },
+        }),
       { initialProps: { city: 'Москва' } },
     );
     const first = result.current.columns;
