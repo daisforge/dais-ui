@@ -75,7 +75,7 @@ export function DotColumns({
           shape={({ x, y, width: w, height: h, index }: BarShapeProps) => {
             // Между точками столбика заметный зазор 2 px, иначе столбик читается сплошным.
             // Точек столько, сколько целиком помещается в высоту: шаг не сжимается.
-            const r = Math.min(w / 2, 3) - 0.5;
+            const r = Math.max(0.5, Math.min(w / 2, 3) - 0.5);
             const step = r * 2 + 2;
             const magnitude = Math.abs(h);
             const count = Math.max(1, Math.floor(magnitude / step + 1e-6));

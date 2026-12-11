@@ -140,6 +140,31 @@ it('оставляет между точками столбика зазор н�
   expect(columns[4]?.length).toBeGreaterThan(columns[0]?.length ?? 0);
 });
 
+it('рисует точки радиусом не меньше 0,5 px в плотном мини-графике', () => {
+  const denseSeries = Array.from({ length: 60 }, (_, i) => ({
+    label: String(i),
+    value: i + 1,
+  }));
+  const { container } = render(
+    <KpiCard
+      title="Продажи"
+      value={60}
+      size="xs"
+      sparkShape="columns"
+      series={denseSeries}
+    />,
+  );
+  expect(container.querySelectorAll('.recharts-bar-rectangle')).toHaveLength(
+    denseSeries.length,
+  );
+  const radii = Array.from(
+    container.querySelectorAll('.recharts-bar-rectangle circle'),
+    (dot) => Number(dot.getAttribute('r')),
+  );
+  expect(radii.length).toBeGreaterThanOrEqual(denseSeries.length);
+  expect(Math.min(...radii)).toBeGreaterThanOrEqual(0.5);
+});
+
 it('рисует пунктир над последней точкой мини-графика без прозрачности', () => {
   const { container } = render(
     <KpiCard title="Продажи" value={20} series={series} />,

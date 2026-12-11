@@ -222,7 +222,12 @@ describe('TreemapCard', () => {
       { id: 'd', name: 'Платформа', value: 24 },
       { id: 'e', name: 'Внутренние сервисы', value: 15 },
     ];
-    render(<TreemapCard data={{ ...data, items }} />);
+    const { rerender } = render(<TreemapCard data={{ ...data, items: [] }} />);
+    expect(screen.getByRole('status').textContent).toBe('Нет данных');
+
+    rerender(<TreemapCard data={{ ...data, items }} />);
+    expect(measureText).toHaveBeenCalledWith('Поддержка');
+
     const nameIn = (name: string) => {
       const tile = screen.getByRole('button', {
         name: new RegExp(`^${name},`),

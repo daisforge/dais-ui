@@ -153,8 +153,7 @@ function ReadyDonutCard({
   const selection = useCompositionSelection(parts, undefined, 90);
   const { active, clearHover, pinnedKey } = selection;
   const total = parts.reduce((sum, part) => sum + part.value, 0);
-  const body = useRef<HTMLDivElement>(null);
-  const textWidth = useTextWidth(body);
+  const { ref: body, measure: textWidth } = useTextWidth<HTMLDivElement>();
   const ringSpacing = smallList ? 3 : 4;
   // Проценты у дуг рисуются только в S: в M те же доли уже есть в легенде.
   const labelled = caps && compact;

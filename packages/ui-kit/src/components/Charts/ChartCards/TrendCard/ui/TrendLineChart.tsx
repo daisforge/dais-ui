@@ -12,7 +12,7 @@ import {
   textSecondary,
   textTertiary,
 } from '@ui-kit/tokens';
-import { type KeyboardEvent, useId, useMemo, useRef } from 'react';
+import { type KeyboardEvent, useId, useMemo } from 'react';
 import {
   Area,
   ComposedChart,
@@ -395,8 +395,7 @@ export function TrendLineChart({
   onSelect,
 }: TrendLineChartProps) {
   const uid = useId().replace(/:/g, '');
-  const frame = useRef<HTMLDivElement>(null);
-  const measure = useTextWidth(frame);
+  const { ref: frame, measure } = useTextWidth<HTMLDivElement>();
   const chartRows = useMemo(
     () => data.map((row, index) => ({ ...row, [bandIndex]: index })),
     [data],

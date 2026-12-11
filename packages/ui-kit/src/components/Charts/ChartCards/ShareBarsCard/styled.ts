@@ -22,7 +22,7 @@ export const ActiveNote = styled.span`
   display: flex;
   flex-wrap: wrap;
   column-gap: ${s.x6};
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 
   b {
     color: ${textAccent};

@@ -43,7 +43,13 @@ const variantLabels: Record<KpiKind, string> = {
 
 type KpiStoryArgs = Pick<
   KpiCardProps,
-  'size' | 'sparkShape' | 'accent' | 'better' | 'plan' | 'valueDigits'
+  | 'size'
+  | 'sparkShape'
+  | 'accent'
+  | 'better'
+  | 'plan'
+  | 'expected'
+  | 'valueDigits'
 > & {
   variant: KpiKind;
   dataset: 'original' | 'alternate';
@@ -185,6 +191,7 @@ function getCardProps(
         ...props,
         better: args.better ?? demo.better,
         plan: args.plan ?? demo.plan,
+        expected: args.expected,
       };
     default:
       return { ...props, layout: args.numberLayout };
@@ -387,7 +394,11 @@ function cardStory(controlArgs: readonly string[], variant?: KpiKind): Story {
 
 const valueArgs = ['showValue', 'valueOverride', 'valueDigits'];
 
-function variantStory(variant: KpiKind, variantArgs: readonly string[]): Story {
+function variantStory(
+  variant: KpiKind,
+  variantArgs: readonly string[],
+  storyArgs?: Partial<KpiStoryArgs>,
+): Story {
   const { original, alternate } = getKpiDemos(variant);
   return {
     ...cardStory(
@@ -401,7 +412,7 @@ function variantStory(variant: KpiKind, variantArgs: readonly string[]): Story {
       ],
       variant,
     ),
-    args: { ...defaultActionOptions, variant },
+    args: { ...defaultActionOptions, variant, ...storyArgs },
     argTypes: {
       dataset: {
         ...meta.argTypes?.dataset,
@@ -431,7 +442,7 @@ export const Spark: Story = {
 
 export const Progress: Story = {
   name: 'Выполнение плана',
-  ...variantStory('progress', ['better', 'plan']),
+  ...variantStory('progress', ['better', 'plan'], { expected: 0.85 }),
 };
 
 export const Playground: Story = {

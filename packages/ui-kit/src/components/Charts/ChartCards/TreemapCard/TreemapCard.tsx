@@ -50,7 +50,6 @@ import {
   type ReactNode,
   type RefAttributes,
   useMemo,
-  useRef,
 } from 'react';
 import { Treemap, type TreemapNode } from 'recharts';
 
@@ -225,8 +224,7 @@ function ReadyTreemapCard({
   const selection = useCompositionSelection(parts, initialSelection);
   const plotWidth = useTreemapPlotWidth();
   const plotHeight = useCompositionBodyHeight();
-  const plot = useRef<HTMLDivElement>(null);
-  const textWidth = useTextWidth(plot);
+  const { ref: plot, measure: textWidth } = useTextWidth<HTMLDivElement>();
   const { active, pinnedKey } = selection;
   const total = parts.reduce((sum, part) => sum + part.value, 0);
   const { unit, previousTotal, comparisonLabel } = data;
