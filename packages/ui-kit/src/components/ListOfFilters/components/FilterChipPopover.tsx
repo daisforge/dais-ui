@@ -1,7 +1,14 @@
 import { PopoverBeta } from '@ui-kit/components/PopoverBeta';
-import { s } from '@ui-kit/constants';
+import { br } from '@ui-kit/constants';
 import { FILTER_CHIP_MENU_OFFSET } from '@ui-kit/constants/filterChipMenu';
 import React, { ReactElement, ReactNode, RefObject } from 'react';
+import styled from 'styled-components';
+
+const StyledPopover = styled(PopoverBeta)`
+  && {
+    border-radius: ${() => br.xs};
+  }
+`;
 
 function EditorContent({
   label,
@@ -33,7 +40,7 @@ export function FilterChipPopover({
   onToggle: (opened: boolean) => void;
 }) {
   return (
-    <PopoverBeta
+    <StyledPopover
       target={target}
       opened={opened}
       portal={portal}
@@ -43,9 +50,8 @@ export function FilterChipPopover({
       shift
       flip
       offset={FILTER_CHIP_MENU_OFFSET}
-      style={{ borderRadius: `calc(${s.x4} + ${s.x1})` }}
     >
       {opened && <EditorContent label={label} render={render} />}
-    </PopoverBeta>
+    </StyledPopover>
   );
 }

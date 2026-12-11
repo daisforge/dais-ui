@@ -23,6 +23,7 @@ export const useFiltersInfo = <
     return columns;
   }, [columnConfig]);
 
+  const compact = tableConfig.filtering?.chipPresentation !== 'legacy';
   const filtersInfo = useMemo(() => {
     const allFilterKeys = new Set([
       ...filterColumns.keys(),
@@ -34,23 +35,30 @@ export const useFiltersInfo = <
         const column = filterColumns.get(key);
         const columnLabel =
           typeof column?.name === 'string' ? column.name : column?.nameAsString;
+        const deprecatedClearedValue =
+          tableConfig.filtering?.clearedValue?.[key];
+        const compactClearedValue = info
+          ? info.clearedValue
+          : deprecatedClearedValue;
+        const clearedValue = compact
+          ? compactClearedValue
+          : (info?.clearedValue ?? deprecatedClearedValue ?? undefined);
         const compareWithClearedValue =
-          column?.filtering?.component === 'custom'
+          compact && column?.filtering?.component === 'custom'
             ? column.filtering.compareWithClearedValue
             : undefined;
         return [
           key,
           {
-            label: info?.label ?? columnLabel ?? key,
-            clearedValue: info
-              ? info.clearedValue
-              : tableConfig.filtering?.clearedValue?.[key],
+            label: info?.label ?? (compact ? columnLabel : undefined) ?? key,
+            clearedValue,
             compareWithClearedValue,
           },
         ];
       }),
     );
   }, [
+    compact,
     filterColumns,
     filters,
     tableConfig.filtering?.clearedValue,

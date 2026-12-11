@@ -100,7 +100,6 @@ export const FilterListBlock = <
       items={filterList}
       chipPresentation={chipPresentation}
       chipEditor={chipEditor}
-      resetAllFiltersAsChip={chipPresentation === 'compact'}
       sizeOnOpen={HEIGHT_FILTERLIST_BLOCK}
       paddingTop={0}
       paddingInline={PADDING_INLINE}

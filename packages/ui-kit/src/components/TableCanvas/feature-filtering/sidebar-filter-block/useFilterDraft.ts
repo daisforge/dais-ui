@@ -33,6 +33,7 @@ function mergeDraft<T extends Record<string, unknown>>(
 export function useFilterDraft<T extends Record<string, unknown>>(
   applied: T | undefined,
   setApplied: Dispatch<SetStateAction<T>> | undefined,
+  preserveDraftOnExternalChange = true,
 ) {
   // При отсутствии применённого фильтра черновик начинается с пустой модели.
   const base = applied ?? (EMPTY_FILTERS as T);
@@ -40,7 +41,9 @@ export function useFilterDraft<T extends Record<string, unknown>>(
   let localFilters = state.draft;
   if (state.base !== base) {
     // Поля, которые пользователь ещё не изменял в сайдбаре, следуют за applied.
-    localFilters = mergeDraft(state.base, state.draft, base);
+    localFilters = preserveDraftOnExternalChange
+      ? mergeDraft(state.base, state.draft, base)
+      : base;
     setState({ base, draft: localFilters });
   }
 
@@ -52,7 +55,11 @@ export function useFilterDraft<T extends Record<string, unknown>>(
   }, []);
 
   const apply = () =>
-    setApplied?.((latest) => mergeDraft(base, localFilters, latest));
+    setApplied?.(
+      preserveDraftOnExternalChange
+        ? (latest) => mergeDraft(base, localFilters, latest)
+        : localFilters,
+    );
   const reset = () => setState({ base, draft: base });
   return {
     localFilters,

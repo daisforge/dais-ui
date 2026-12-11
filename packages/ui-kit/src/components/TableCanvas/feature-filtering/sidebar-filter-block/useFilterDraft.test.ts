@@ -4,6 +4,35 @@ import { describe, expect, it, vi } from 'vitest';
 import { useFilterDraft } from './useFilterDraft';
 
 describe('Черновик фильтров сайдбара', () => {
+  it('в legacy берёт новое внешнее состояние и применяет весь черновик', () => {
+    const setApplied = vi.fn();
+    const { result, rerender } = renderHook(
+      (applied) => useFilterDraft(applied, setApplied, false),
+      { initialProps: { input: 'исходное значение', status: 'a' } },
+    );
+
+    act(() =>
+      result.current.setLocalFilters({ input: 'черновик', status: 'a' }),
+    );
+    rerender({ input: 'исходное значение', status: 'b' });
+    expect(result.current.localFilters).toEqual({
+      input: 'исходное значение',
+      status: 'b',
+    });
+    expect(result.current.isDirty).toBe(false);
+
+    act(() =>
+      result.current.setLocalFilters({
+        input: 'применяемое значение',
+        status: 'b',
+      }),
+    );
+    act(() => result.current.apply());
+    expect(setApplied.mock.calls).toEqual([
+      [{ input: 'применяемое значение', status: 'b' }],
+    ]);
+  });
+
   it('сохраняет правки полей при изменении другого применённого фильтра', () => {
     const setApplied = vi.fn();
     const { result, rerender } = renderHook(

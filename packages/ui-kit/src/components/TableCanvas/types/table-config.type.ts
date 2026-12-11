@@ -248,7 +248,11 @@ export type FilteringConfig<T> = {
   state: [T, React.Dispatch<React.SetStateAction<T>>];
   /** Переопределения подписи и редактора по ключу состояния фильтра. */
   chipOptions?: Partial<Record<keyof T, FilterChipOptions>>;
-  /** Отображение отдельных удаляемых значений в группе. @default 'compact' */
+  /**
+   * В `compact` один чип показывает всё значение фильтра и может открыть редактор.
+   * В `legacy` видимые значения группы можно удалять по одному.
+   * @default 'compact'
+   */
   chipPresentation?: 'compact' | 'legacy';
   /**
    * @deprecated Использовать filtersInfo

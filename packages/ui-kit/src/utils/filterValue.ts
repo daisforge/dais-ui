@@ -4,6 +4,13 @@ export const isOptionValue = (value: unknown): value is string | number =>
 export const isOptionValues = (value: unknown): value is (string | number)[] =>
   Array.isArray(value) && value.every(isOptionValue);
 
+export const isLegacyFilterValueActive = (
+  value: unknown,
+  clearedValue: unknown,
+) =>
+  (Array.isArray(value) ? value.length > 0 : Boolean(value)) &&
+  value !== clearedValue;
+
 export const isFilterValueActive = (
   value: unknown,
   clearedValue: unknown,

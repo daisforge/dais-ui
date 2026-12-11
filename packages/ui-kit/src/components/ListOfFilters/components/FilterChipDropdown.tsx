@@ -2,8 +2,9 @@ import { Checkbox } from '@ui-kit/components/Checkbox';
 import { Dropdown } from '@ui-kit/components/Dropdown';
 import { FILTER_CHIP_MENU_OFFSET } from '@ui-kit/constants/filterChipMenu';
 import { IconDone } from '@ui-kit/icons';
-import React, { ReactElement, RefObject, useRef } from 'react';
+import React, { ReactElement, RefObject, useMemo, useRef } from 'react';
 
+import { createFilterOptionLookup } from '../model/createFilterOptionLookup';
 import type { FilterChipSelectOptions } from '../types';
 
 const makeInert = (indicator: HTMLDivElement | null) => {
@@ -27,8 +28,14 @@ export function FilterChipDropdown({
 }) {
   const trigger = useRef<HTMLButtonElement>(null);
 
+  const findOption = useMemo(
+    () => createFilterOptionLookup(options),
+    [options],
+  );
+  const selectionKey = (id: string | number) =>
+    encode(findOption(id)?.value ?? id);
   const multiple = Array.isArray(value);
-  const selected = new Set((multiple ? value : [value]).map(encode));
+  const selected = new Set((multiple ? value : [value]).map(selectionKey));
   const sourceValues = new Map(
     options.map((item) => [encode(item.value), item.value]),
   );
@@ -79,7 +86,7 @@ export function FilterChipDropdown({
         button?.focus({ preventScroll: true });
         if (multiple) {
           const next = selected.has(item.value)
-            ? value.filter((id) => encode(id) !== item.value)
+            ? value.filter((id) => selectionKey(id) !== item.value)
             : [...value, original];
           onChange(next.length ? next : clearedValue);
           if (!next.length && button) restoreFocus(button);

@@ -137,7 +137,12 @@ export function useFilterChipEditor<
 
     const applyMultiSelection = (value: string[]) => {
       const isLastSelectionRemoved = value.length === 0;
-      updateFilter(key, isLastSelectionRemoved ? clearedValue : value);
+      // Без настройки сброса множественный фильтр получает тот же массив, что и из шапки.
+      const next =
+        isLastSelectionRemoved && clearedValue !== undefined
+          ? clearedValue
+          : value;
+      updateFilter(key, next);
       if (isLastSelectionRemoved) onClose();
     };
 

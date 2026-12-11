@@ -59,6 +59,7 @@ export const SidebarFilters = <
   } = useFilterDraft<FilterStateType>(
     headerContextState.filters,
     headerContextState.setFilters,
+    tableConfig.filtering?.chipPresentation !== 'legacy',
   );
   const wrappedSetFilters = useCallback(
     (next: React.SetStateAction<FilterStateType> | ObjectForExtending) => {

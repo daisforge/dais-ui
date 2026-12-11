@@ -606,18 +606,6 @@ export const FilterActionsStory: Story = {
             labelForSearchingInPopover: 'brics',
           },
         },
-
-        // 7. Кнопка "Сбросить все"
-        {
-          id: 'resetButton',
-          element: (
-            <FiltersActions.ResetAllFiltersButton
-              isVisible={filterList.length > 0}
-              onClick={clearAll}
-              disabled={filterList.length === 0}
-            />
-          ),
-        },
       ],
       [
         filters.searchedV,
@@ -630,8 +618,6 @@ export const FilterActionsStory: Story = {
         blocksOptions,
         tribesOptions,
         allocationOptions,
-        filterList.length,
-        clearAll,
       ],
     );
 
@@ -648,7 +634,6 @@ export const FilterActionsStory: Story = {
               'blocks',
               'tribes',
               'allocation',
-              'resetButton',
             ],
             inOverlay: ['brics'],
             modifications: {
@@ -660,20 +645,12 @@ export const FilterActionsStory: Story = {
             },
             customActions: {
               secondaryButtonVisible: true,
-              resetInPopoverFooter: false,
             },
           },
 
           // >= 1578px: allocation в popup
           1578: {
-            visible: [
-              'segments',
-              'search',
-              'switcher',
-              'blocks',
-              'tribes',
-              'resetButton',
-            ],
+            visible: ['segments', 'search', 'switcher', 'blocks', 'tribes'],
             inOverlay: ['brics', 'allocation'],
             modifications: {
               segments: { width: 'auto' },
@@ -684,19 +661,12 @@ export const FilterActionsStory: Story = {
             },
             customActions: {
               secondaryButtonVisible: true,
-              resetInPopoverFooter: false,
             },
           },
 
           // >= 1486px: tribes в popup
           1486: {
-            visible: [
-              'segments',
-              'search',
-              'switcher',
-              'blocks',
-              'resetButton',
-            ],
+            visible: ['segments', 'search', 'switcher', 'blocks'],
             inOverlay: ['tribes', 'allocation', 'brics'],
             modifications: {
               segments: { width: 'auto' },
@@ -707,13 +677,12 @@ export const FilterActionsStory: Story = {
             },
             customActions: {
               secondaryButtonVisible: true,
-              resetInPopoverFooter: false,
             },
           },
 
           // >= 1260px: blocks в popup
           1260: {
-            visible: ['segments', 'search', 'switcher', 'resetButton'],
+            visible: ['segments', 'search', 'switcher'],
             inOverlay: ['blocks', 'tribes', 'allocation', 'brics'], // ← blocks в popup
             modifications: {
               segments: { width: 'auto' },
@@ -724,13 +693,12 @@ export const FilterActionsStory: Story = {
             },
             customActions: {
               secondaryButtonVisible: true,
-              resetInPopoverFooter: false,
             },
           },
 
           // >= 1068px: switcher в popup
           1068: {
-            visible: ['segments', 'search', 'resetButton'],
+            visible: ['segments', 'search'],
             inOverlay: ['switcher', 'blocks', 'tribes', 'allocation', 'brics'], // ← switcher в popup
             modifications: {
               segments: { width: 'auto' },
@@ -741,15 +709,13 @@ export const FilterActionsStory: Story = {
             },
             customActions: {
               secondaryButtonVisible: true,
-              resetInPopoverFooter: false,
             },
           },
 
-          // >= 960px: ResetButton в footer popover
+          // >= 960px: поиск и сегменты остаются в основной панели
           960: {
             visible: ['segments', 'search'],
             inOverlay: ['switcher', 'blocks', 'allocation', 'tribes', 'brics'],
-            hidden: ['resetButton'], // ← Технически скрыт из main, будет в footer popover
             modifications: {
               segments: { width: 'auto' },
               search: SEARCH_MODIFICATION,
@@ -759,15 +725,13 @@ export const FilterActionsStory: Story = {
             },
             customActions: {
               secondaryButtonVisible: true,
-              resetInPopoverFooter: true, // ← ResetButton в footer popover
             },
           },
 
-          // >= 960px: Вторая secondary кнопка cкрывается в dropdown
+          // < 960px: второстепенная кнопка переносится в dropdown
           0: {
             visible: ['segments', 'search'],
             inOverlay: ['switcher', 'blocks', 'tribes', 'allocation', 'brics'],
-            hidden: ['resetButton'], // ← Технически скрыт из main, будет в footer popover
             modifications: {
               segments: { width: 'auto' },
               search: SEARCH_MODIFICATION,
@@ -777,7 +741,6 @@ export const FilterActionsStory: Story = {
             },
             customActions: {
               secondaryButtonVisible: false,
-              resetInPopoverFooter: true, // ← ResetButton в footer popover
             },
           },
         }),
@@ -790,7 +753,6 @@ export const FilterActionsStory: Story = {
       overlayItems,
       modifications,
       customActions,
-      hiddenItems,
       getItemStyle,
       hasActiveFilters,
     } = useAdaptiveFilters({
@@ -804,16 +766,6 @@ export const FilterActionsStory: Story = {
 
     // Определяем видимость второстепенной кнопки
     const secondaryButtonVisible = customActions.secondaryButtonVisible ?? true;
-    const resetInPopoverFooter = customActions.resetInPopoverFooter ?? false;
-
-    const resetButtonItem = resetInPopoverFooter
-      ? hiddenItems.find((item) => item.id === 'resetButton')
-      : visibleItems.find((item) => item.id === 'resetButton');
-
-    const visibleItemsWithoutResetFilterButton = visibleItems.filter(
-      (item) => item.id !== 'resetButton',
-    );
-
     // Фильтрация элементов по поиску в Popover
     const filteredOverlayItems = useMemo(() => {
       if (!debouncedSearchQueryInPopover.trim()) return overlayItems;
@@ -906,10 +858,6 @@ export const FilterActionsStory: Story = {
               🔘 Второстепенная кнопка "Согласовать" в правой части:{' '}
               {secondaryButtonVisible ? 'Видна' : 'В dropdown'}
             </div>
-            <div style={{ color: resetInPopoverFooter ? 'orange' : 'green' }}>
-              🔄 Reset кнопка:{' '}
-              {resetInPopoverFooter ? 'В footer popover' : 'В mainBlock'}
-            </div>
           </div>
         </div>
 
@@ -918,8 +866,7 @@ export const FilterActionsStory: Story = {
           onResize={handleResize}
           mainBlock={
             <>
-              {/* Видимые элементы с модификациями (без кнопки сбросить фильтры, она правее кнопки фильтров) */}
-              {visibleItemsWithoutResetFilterButton.map((item) => {
+              {visibleItems.map((item) => {
                 const itemMods = modifications[item.id];
                 const style = getItemStyle(
                   itemMods,
@@ -965,34 +912,15 @@ export const FilterActionsStory: Story = {
                     <div>По запросу ничего не найдено</div>
                   ) : null
                 }
-                footer={
-                  resetInPopoverFooter &&
-                  resetButtonItem &&
-                  hasActiveFilterInPopover ? (
-                    <div
-                      style={{
-                        display: 'flex',
-                        width: '100%',
-                        justifyContent: 'end',
-                      }}
-                    >
-                      {resetButtonItem.element}
-                    </div>
-                  ) : undefined
-                }
               />
-              {/* Кнопка "Сбросить фильтры" за кнопкой фильтров */}
-              {resetButtonItem && !resetInPopoverFooter && (
-                <div>{resetButtonItem.element}</div>
-              )}
             </>
           }
           listOfFilters={
             <FiltersActions.ListOfFilters
+              chipPresentation="compact"
               clearAll={clearAll}
               opened={filterListOpened}
               items={filterList}
-              showResetAllFiltersButton={false}
             />
           }
           activeButtonsBlock={renderActiveButtonsBlock()}
@@ -1451,13 +1379,6 @@ export const SimpleFiltersActionsStory: Story = {
                   </>
                 }
               />
-
-              {/* Кнопка сбросить все */}
-              <FiltersActions.ResetAllFiltersButton
-                isVisible={filterList.length > 0}
-                onClick={clearAll}
-                disabled={filterList.length === 0}
-              />
             </>
           }
           listOfFilters={
@@ -1466,7 +1387,6 @@ export const SimpleFiltersActionsStory: Story = {
               clearAll={clearAll}
               opened={filterListOpened}
               items={filterList}
-              showResetAllFiltersButton={false}
             />
           }
           activeButtonsBlock={renderActiveButtonsBlock()}
@@ -1509,9 +1429,9 @@ export const CustomTargetFiltersActionsStory: Story = {
 // --- DOM-тест: стрелки-скролл в списке применённых фильтров -------------------
 
 // Ширина контейнера подобрана так, чтобы переполнение (и его исчезновение)
-// было предсказуемым: у чипа-Item maxWidth = 150px (см. ChipOrGroup), поэтому
-// 6 активных чипов гарантированно переполняют 500px, а 2 - гарантированно нет.
-const ARROWS_TEST_CONTAINER_WIDTH = '500px !important';
+// было предсказуемым: с заданными подписями
+// 6 активных чипов переполняют 600px, а 2 чипа и общий сброс помещаются.
+const ARROWS_TEST_CONTAINER_WIDTH = '600px !important';
 
 const ARROWS_TEST_FILTER_LABELS = [
   'Активный фильтр номер один',
@@ -1543,7 +1463,8 @@ function useArrowsTestFilters() {
     () =>
       ARROWS_TEST_FILTER_LABELS.reduce<Item[]>((acc, label, index) => {
         if (activeFilters[index]) {
-          acc.push({ id: index, label, onClick: () => toggleFilter(index) });
+          const onClear = () => toggleFilter(index);
+          acc.push({ id: index, label, onClick: onClear, chip: { onClear } });
         }
         return acc;
       }, []),
@@ -1586,7 +1507,6 @@ function ScrollArrowsExample() {
             clearAll={clearAll}
             opened={items.length > 0}
             items={items}
-            showResetAllFiltersButton={false}
           />
         }
       />
@@ -1601,7 +1521,7 @@ function ScrollArrowsExample() {
  * обратно, когда чипов снова становится мало.
  *
  * Компонент маунтится без активных фильтров в контейнере фиксированной ширины
- * (500px - для предсказуемого переполнения). Затем через play включается
+ * (600px - для предсказуемого переполнения). Затем через play включается
  * несколько фильтров: чипы переполняют список -> должна появиться стрелка
  * «Следующий таб». После часть фильтров выключается обратно: переполнение
  * исчезает -> стрелка должна пропасть - тоже сама, без скролла.

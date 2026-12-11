@@ -1,4 +1,7 @@
-import { isFilterValueActive } from '@ui-kit/utils/filterValue';
+import {
+  isFilterValueActive,
+  isLegacyFilterValueActive,
+} from '@ui-kit/utils/filterValue';
 import { useMemo } from 'react';
 
 import { getClearedFilters } from '../feature-filtering';
@@ -40,23 +43,39 @@ export const useFilteredRows = <
   const tableConfigFilteringBoolean = !!tableConfig.filtering;
   const manualFiltering = !!tableConfig?.filtering?.manualFiltering;
   const { filtersInfo } = useFiltersInfo(columnConfig, filters, tableConfig);
+  const legacy = tableConfig.filtering?.chipPresentation === 'legacy';
+  const configuredInfo = tableConfig.filtering?.filtersInfo;
+  const clearedValues = tableConfig.filtering?.clearedValue;
 
   const filtersAreVisible = useMemo(
     () =>
       tableConfigFilteringBoolean &&
       !!filters &&
-      Object.entries(filters).some((curr) => {
-        const currKey = curr[0];
-        const currV = curr[1];
+      Object.entries(filters).some(([key, value]) => {
+        if (legacy) {
+          // Видимость строки раньше зависела от наличия записи в filtersInfo.
+          const clearedValue =
+            configuredInfo && key in configuredInfo
+              ? configuredInfo[key]?.clearedValue
+              : clearedValues?.[key];
+          return isLegacyFilterValueActive(value, clearedValue);
+        }
 
-        const info = filtersInfo[currKey];
+        const info = filtersInfo[key];
         return isFilterValueActive(
-          currV,
+          value,
           info?.clearedValue,
           info?.compareWithClearedValue,
         );
       }),
-    [filters, filtersInfo, tableConfigFilteringBoolean],
+    [
+      clearedValues,
+      configuredInfo,
+      filters,
+      filtersInfo,
+      legacy,
+      tableConfigFilteringBoolean,
+    ],
   );
 
   const filteredRows = useMemo(() => {

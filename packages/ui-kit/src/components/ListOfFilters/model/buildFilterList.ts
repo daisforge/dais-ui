@@ -1,5 +1,6 @@
 import {
   isFilterValueActive,
+  isLegacyFilterValueActive,
   isOptionValue,
   isOptionValues,
 } from '@ui-kit/utils/filterValue';
@@ -11,6 +12,7 @@ import type {
   Group,
   ItemOrGroup,
 } from '../types';
+import type { createFilterOptionLookup } from './createFilterOptionLookup';
 
 const getLabelForValue = (value: unknown): string => {
   if (value == null) return '';
@@ -23,8 +25,7 @@ export function buildFilterList<FilterKey extends string>({
   filters,
   filtersInfo,
   options,
-  labelsByValue,
-  labelFromValueMaps,
+  findOptionByFilter,
   updateFilters,
   updateEmptyEditor,
   chipOptions,
@@ -44,8 +45,10 @@ export function buildFilterList<FilterKey extends string>({
     }
   >;
   options: Record<FilterKey, FilterChipSelectOptions['options']>;
-  labelsByValue: Map<string, Map<string | number, string | number>>;
-  labelFromValueMaps: Record<string, Map<string | number, string | number>>;
+  findOptionByFilter: ReadonlyMap<
+    string,
+    ReturnType<typeof createFilterOptionLookup>
+  >;
   updateFilters: (key: FilterKey, next: unknown) => void;
   updateEmptyEditor: (key: FilterKey, next: unknown) => void;
   chipOptions?: Partial<Record<FilterKey, FilterChipOptions>>;
@@ -56,15 +59,16 @@ export function buildFilterList<FilterKey extends string>({
   const entries = Object.entries(filters) as [FilterKey, unknown][];
   entries.forEach(([key, value]) => {
     const info = filtersInfo[key];
-    if (
-      !info ||
-      !isFilterValueActive(
-        value,
-        info.clearedValue,
-        info.compareWithClearedValue,
-      )
-    )
-      return;
+    if (!info) return;
+    const isActive =
+      compactGroups || info.compareWithClearedValue
+        ? isFilterValueActive(
+            value,
+            info.clearedValue,
+            info.compareWithClearedValue,
+          )
+        : isLegacyFilterValueActive(value, info.clearedValue);
+    if (!isActive) return;
     const config = chipOptions?.[key];
     const availableOptions = Object.prototype.hasOwnProperty.call(options, key)
       ? options[key]
@@ -72,11 +76,10 @@ export function buildFilterList<FilterKey extends string>({
     const multiple = isOptionValues(value);
     const onChange = (next: unknown) => updateFilters(key, next);
     const onClear = () => onChange(info.clearedValue);
+    const findOption = findOptionByFilter.get(key);
     const getLabel = (selected: unknown) =>
-      (isOptionValue(selected)
-        ? (labelsByValue.get(key)?.get(selected) ??
-          labelFromValueMaps[key]?.get(String(selected)))
-        : undefined) ?? getLabelForValue(selected);
+      (isOptionValue(selected) ? findOption?.(selected)?.label : undefined) ??
+      getLabelForValue(selected);
     const chip: FilterChip = {
       onClear,
       count: multiple && availableOptions ? value.length : undefined,
@@ -124,7 +127,12 @@ export function buildFilterList<FilterKey extends string>({
       }));
     } else {
       group.items = [
-        { id: String(value), label: getLabel(value), onClick: onClear },
+        {
+          id: String(value),
+          label: getLabel(value),
+          onClick: () =>
+            onChange('clearedValue' in info ? info.clearedValue : ''),
+        },
       ];
     }
     // Без метаданных массив может быть диапазоном или произвольной моделью.

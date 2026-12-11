@@ -43,9 +43,21 @@ const StyledTabs = styled(Tabs)({
   },
 });
 
+const CompactFilterListRoot = styled.div`
+  outline: none;
+
+  &:empty {
+    display: none;
+  }
+`;
+
 export type ListOfFiltersProps = {
   opened: boolean;
-  /** Сохраняет отдельные удаляемые значения в группах. @default 'compact' */
+  /**
+   * В `legacy` видимые значения группы можно удалять по одному.
+   * В `compact` один чип показывает всё значение фильтра и может открыть редактор.
+   * @default 'compact'
+   */
   chipPresentation?: 'compact' | 'legacy';
   clearAll: () => void;
   items: ItemOrGroup[];
@@ -69,7 +81,7 @@ export type ListOfFiltersProps = {
   renderGroupLabel?: (group: Group) => string;
   renderChipLabel?: (group: Group | null, item: Item) => string;
   /**
-   * Показывать ли кнопку "Сбросить все" в блоке примененных фильтров
+   * Включает общий сброс. В `compact` чип появляется при двух и более видимых чипах фильтров.
    * @default true
    */
   showResetAllFiltersButton?: boolean;
@@ -94,10 +106,8 @@ const ListOfFiltersNotMemo = ({
   showResetAllFiltersButton = true,
   extraCss = {},
   chipEditor,
-  resetAllFiltersAsChip = false,
 }: ListOfFiltersProps & {
   chipEditor?: FilterChipEditorAdapter;
-  resetAllFiltersAsChip?: boolean;
 }) => {
   const SIZE = SIZES[size];
   const curPaddingInline = paddingInline ?? SIZE.paddingInline;
@@ -114,6 +124,19 @@ const ListOfFiltersNotMemo = ({
   // но не при изменении списка чипов или ширины контейнера - форсируем пересчёт
   useSyncTabsScrollArrows(refForContainer, opened);
 
+  const compact = chipPresentation === 'compact';
+  const visibleChipCount = compact
+    ? items.reduce(
+        (count, entry) =>
+          count +
+          (isGroup(entry) && !entry.chip
+            ? entry.items.slice(0, maxLengthInGroup).length
+            : 1),
+        0,
+      )
+    : 0;
+  const showResetAll =
+    showResetAllFiltersButton && (!compact || visibleChipCount >= 2);
   const listRef = useRef<HTMLDivElement>(null);
   const localPortal = useRef<HTMLDivElement>(null);
   const portal = chipEditor?.portal ?? localPortal;
@@ -122,125 +145,144 @@ const ListOfFiltersNotMemo = ({
       items,
       opened,
       listRef,
-      compact: chipPresentation === 'compact',
+      compact,
       adapter: chipEditor,
     },
   );
 
-  return (
-    <div ref={listRef} tabIndex={-1}>
-      <Collapse
-        isOpen={opened || !!hiddenEntry}
-        sizeOnOpen={sizeOnOpen ?? curMaxHeight + paddingTop}
-        unMountOnClose
+  const filterList = (
+    <Collapse
+      isOpen={opened || !!hiddenEntry}
+      sizeOnOpen={sizeOnOpen ?? curMaxHeight + paddingTop}
+      unMountOnClose
+    >
+      <Box
+        ref={refForContainer}
+        className={cls.container}
+        $css={{
+          display: 'flex',
+          paddingInline: curPaddingInline,
+          maxHeight: curMaxHeight,
+          marginTop: paddingTop,
+          // transition: `all ${DURATION}s ease`,
+          flexDirection: compact ? 'row' : 'row-reverse',
+          ...extraCss,
+        }}
       >
-        <Box
-          ref={refForContainer}
-          className={cls.container}
-          $css={{
-            display: 'flex',
-            paddingInline: curPaddingInline,
-            maxHeight: curMaxHeight,
-            marginTop: paddingTop,
-            // transition: `all ${DURATION}s ease`,
-            flexDirection: resetAllFiltersAsChip ? 'row' : 'row-reverse',
-            ...extraCss,
+        {/* нужен для корректной работы useUpdateSize */}
+        <Box $css="display: inline;">{leftSlot ?? null}</Box>
+        <StyledTabs
+          className={cls.chipsContainer}
+          aria-label="Применённые фильтры"
+          role={compact ? 'group' : 'tablist'}
+          view="clear"
+          size="xs"
+          style={{
+            height: curMaxHeight - BORDER_WIDTH,
+            flex: compact ? '0 1 auto' : 1,
+            minWidth: 0, // Добавляем стили вместо maxWidthForCenterElement
+            overflow: 'hidden', // Добавляем стили вместо maxWidthForCenterElement
+            // width: maxWidthForCenterElement, // убираем. в splitView вызывает "дерганье"
           }}
         >
-          {/* нужен для корректной работы useUpdateSize */}
-          <Box $css="display: inline;">{leftSlot ?? null}</Box>
-          <StyledTabs
-            className={cls.chipsContainer}
-            aria-label="Применённые фильтры"
-            view="clear"
-            size="xs"
-            style={{
-              height: curMaxHeight - BORDER_WIDTH,
-              flex: resetAllFiltersAsChip ? '0 1 auto' : 1,
-              minWidth: 0, // Добавляем стили вместо maxWidthForCenterElement
-              overflow: 'hidden', // Добавляем стили вместо maxWidthForCenterElement
-              // width: maxWidthForCenterElement, // убираем. в splitView вызывает "дерганье"
-            }}
-          >
-            {entries.map((itemOrGroup, index) => {
-              const id =
-                (isGroup(itemOrGroup) ? itemOrGroup.groupId : itemOrGroup.id) ??
-                index;
-              const presentation =
-                chipPresentation === 'compact'
-                  ? getFilterChipPresentation(itemOrGroup, {
-                      chipStyle,
-                      renderGroupLabel,
-                      renderChipLabel,
-                    })
-                  : undefined;
-              if (presentation) {
-                return (
-                  <AppliedFilterChip
-                    key={id}
-                    presentation={presentation}
-                    standalone={!chipEditor}
-                    editor={editorFor(itemOrGroup, index)}
-                    portal={portal}
-                    hidden={itemOrGroup === hiddenEntry}
-                    restoreFocus={restoreFocus}
-                  />
-                );
-              }
-
+          {entries.map((itemOrGroup, index) => {
+            const id =
+              (isGroup(itemOrGroup) ? itemOrGroup.groupId : itemOrGroup.id) ??
+              index;
+            const presentation = compact
+              ? getFilterChipPresentation(itemOrGroup, {
+                  chipStyle,
+                  renderGroupLabel,
+                  renderChipLabel,
+                })
+              : undefined;
+            if (presentation) {
               return (
-                <TabItem
+                <AppliedFilterChip
                   key={id}
-                  view="clear"
-                  onClick={(e) => e.preventDefault()}
-                >
-                  <ChipOrGroup
-                    maxLengthInGroup={maxLengthInGroup}
-                    ellipsisLabel={ellipsisLabel}
-                    itemOrGroup={itemOrGroup}
-                    chipStyle={chipStyle}
-                    renderGroupLabel={renderGroupLabel}
-                    renderChipLabel={renderChipLabel}
-                  />
-                </TabItem>
+                  presentation={presentation}
+                  standalone={!chipEditor}
+                  editor={editorFor(itemOrGroup, index)}
+                  portal={portal}
+                  hidden={itemOrGroup === hiddenEntry}
+                  restoreFocus={restoreFocus}
+                />
               );
-            })}
-          </StyledTabs>
-          <Box
-            className={cls.clearButtonBlock}
-            $css={
-              resetAllFiltersAsChip
-                ? 'display: inline-flex; align-items: center; flex-shrink: 0;'
-                : 'display: inline-flex; margin-left: auto;'
             }
-          >
-            {showResetAllFiltersButton &&
-              (resetAllFiltersAsChip ? (
-                <Chip
-                  appearance="transparent"
-                  view="default"
-                  size="xs"
-                  pilled
-                  hasClear={false}
-                  text="Сбросить все"
-                  disabled={!items.length}
-                  onClick={clearAll}
-                />
-              ) : (
-                <Button
-                  view="clear"
-                  size="xs"
-                  text="Сбросить все"
-                  disabled={!items.length}
-                  contentLeft={<IconClose size="xs" color="inherit" />}
-                  onClick={clearAll}
-                />
-              ))}
-          </Box>
+
+            const chip = (
+              <ChipOrGroup
+                maxLengthInGroup={maxLengthInGroup}
+                ellipsisLabel={ellipsisLabel}
+                itemOrGroup={itemOrGroup}
+                chipStyle={chipStyle}
+                renderGroupLabel={renderGroupLabel}
+                renderChipLabel={renderChipLabel}
+              />
+            );
+
+            if (compact) {
+              return (
+                <Box key={id} $css={{ alignSelf: 'center', flexShrink: 0 }}>
+                  {chip}
+                </Box>
+              );
+            }
+
+            return (
+              <TabItem
+                key={id}
+                view="clear"
+                onClick={(e) => e.preventDefault()}
+              >
+                {chip}
+              </TabItem>
+            );
+          })}
+        </StyledTabs>
+        <Box
+          className={cls.clearButtonBlock}
+          $css={
+            compact
+              ? 'display: inline-flex; align-items: center; flex-shrink: 0;'
+              : 'display: inline-flex; margin-left: auto;'
+          }
+        >
+          {showResetAll &&
+            (compact ? (
+              <Chip
+                appearance="transparent"
+                view="default"
+                size="xs"
+                pilled
+                hasClear={false}
+                text="Сбросить все"
+                onClick={clearAll}
+              />
+            ) : (
+              <Button
+                view="clear"
+                size="xs"
+                text="Сбросить все"
+                disabled={!items.length}
+                contentLeft={<IconClose size="xs" color="inherit" />}
+                onClick={clearAll}
+              />
+            ))}
         </Box>
-      </Collapse>
-      <div ref={localPortal} />
-    </div>
+      </Box>
+    </Collapse>
+  );
+
+  if (!compact) return filterList;
+
+  return (
+    <CompactFilterListRoot ref={listRef} tabIndex={-1}>
+      {filterList}
+      {!chipEditor?.portal && (opened || !!hiddenEntry) && (
+        <div ref={localPortal} />
+      )}
+    </CompactFilterListRoot>
   );
 };
 export const ListOfFiltersInternal = memo(ListOfFiltersNotMemo);

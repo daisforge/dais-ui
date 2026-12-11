@@ -10,7 +10,8 @@ import {
   useTablePopover,
 } from '../../feature-overlays/context';
 import { useTablePopoverState } from '../../feature-overlays/hooks/useTablePopoverState';
-import type { ColumnConfig } from '../../types';
+import { useFilteredRows } from '../../table-hooks/useFilteredRows';
+import type { ColumnConfig, TableConfig } from '../../types';
 import { FilterListBlock } from './filter-list-block';
 
 // Для интеграционного сценария рендерим настоящий список без ожидания lazy-чанка.
@@ -158,7 +159,100 @@ function TableExample({
   );
 }
 
+type CityRow = { city: string };
+type CityFilters = { city: string[] };
+
+const cityRows: CityRow[] = [{ city: 'Москва' }, { city: 'Казань' }];
+const citySelectionColumns: ColumnConfig<CityRow>[] = [
+  {
+    key: 'city',
+    name: 'Город',
+    filtering: {
+      component: 'select',
+      keyInFilterState: 'city',
+      valueInRow: (row) => row.city,
+      filter: {
+        typeOfValue: 'multiple',
+        filteringType: (cities, city) =>
+          !cities.length || cities.includes(city),
+      },
+      selectOptions: {
+        type: 'constant',
+        options: cityRows.map(({ city }) => ({ text: city, value: city })),
+      },
+    },
+  },
+];
+
+function TableWithCitySelection({ clearedValue }: { clearedValue?: string[] }) {
+  const state = useState<CityFilters>({ city: ['Москва'] });
+  const [filters] = state;
+  const popover = useTablePopoverState();
+  const header = useContext(HeaderContext);
+  const headerContextValue = useMemo(
+    () => ({ ...header, filters, rowSize: 'small' as const }),
+    [header, filters],
+  );
+  const tableConfig: TableConfig<CityRow, unknown, string, CityFilters> = {
+    filtering: {
+      state,
+      filtersInfo: clearedValue
+        ? { city: { label: 'Город', clearedValue } }
+        : undefined,
+    },
+  };
+  const { filteredRows, filtersAreVisible } = useFilteredRows({
+    rows: cityRows,
+    columnConfig: citySelectionColumns,
+    tableConfig,
+    infinityScrollActiveInConfig: false,
+    paginationActiveInConfig: false,
+    searchingActiveInConfig: false,
+    isManualSearching: false,
+  });
+
+  return (
+    <TablePopoverProvider value={popover}>
+      <TableResizeObserverProvider element={null}>
+        <HeaderContext.Provider value={headerContextValue}>
+          <FilterListBlock
+            isOpened={filtersAreVisible}
+            activeView="rows"
+            columnConfig={citySelectionColumns}
+            tableConfig={tableConfig}
+            headerContextValue={undefined}
+            $borderLeftTopRadiusRounded={false}
+            $borderRightTopRadiusRounded={false}
+          />
+          <output aria-label="Строки таблицы">
+            {filteredRows.map(({ city }) => city).join(', ')}
+          </output>
+        </HeaderContext.Provider>
+      </TableResizeObserverProvider>
+    </TablePopoverProvider>
+  );
+}
+
 describe('Редакторы фильтров TableCanvas', () => {
+  it.each([
+    { clearedValue: undefined, rowsAfterClear: 'Москва, Казань' },
+    { clearedValue: ['Казань'], rowsAfterClear: 'Казань' },
+  ])(
+    'снимает последнюю отметку из чипа с clearedValue=$clearedValue',
+    async ({ clearedValue, rowsAfterClear }) => {
+      render(<TableWithCitySelection clearedValue={clearedValue} />);
+      const rows = screen.getByLabelText('Строки таблицы');
+      expect(rows.textContent).toBe('Москва');
+
+      fireEvent.click(screen.getByRole('button', { name: 'Москва' }));
+      fireEvent.click(await screen.findByRole('option', { name: 'Москва' }));
+
+      expect(rows.textContent).toBe(rowsAfterClear);
+      expect(screen.queryByRole('option', { name: 'Москва' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Москва' })).toBeNull();
+    },
+  );
+
   it('показывает чип сброса без крестика после фильтров и очищает весь список', () => {
     render(<TableExample />);
     const reset = screen.getByRole('button', { name: 'Сбросить все' });
@@ -176,7 +270,21 @@ describe('Редакторы фильтров TableCanvas', () => {
     expect(
       screen.queryAllByRole('button', { name: /Сбросить фильтр/ }),
     ).toHaveLength(0);
-    expect(reset).toHaveProperty('disabled', true);
+    expect(screen.queryByRole('button', { name: 'Сбросить все' })).toBeNull();
+  });
+
+  it('убирает общий сброс, когда остаётся один активный чип', () => {
+    render(<TableExample />);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Сбросить фильтр «Значение»' }),
+    );
+    expect(screen.getByRole('button', { name: 'Сбросить все' })).toBeDefined();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Сбросить фильтр «Текущий статус»' }),
+    );
+    expect(screen.getByRole('button', { name: 'Москва' })).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Сбросить все' })).toBeNull();
   });
 
   it('сохраняет кнопку сброса с крестиком перед фильтрами в legacy', () => {

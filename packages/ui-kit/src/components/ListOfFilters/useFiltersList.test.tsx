@@ -30,6 +30,31 @@ const filtersInfo = Object.fromEntries(
 
 afterEach(cleanup);
 
+it('сохраняет прежнюю видимость значений, если компактное сравнение не задано', () => {
+  const cleared = ['a'];
+  const { result } = renderHook(() =>
+    useFiltersList({
+      filters: {
+        zero: 0,
+        invalid: NaN,
+        equalValues: ['a'],
+        sameArray: cleared,
+      },
+      filtersInfo: {
+        zero: { label: 'Ноль', clearedValue: undefined },
+        invalid: { label: 'NaN', clearedValue: undefined },
+        equalValues: { label: 'Отдельный массив', clearedValue: cleared },
+        sameArray: { label: 'Та же ссылка', clearedValue: cleared },
+      },
+      options: {},
+      updateFilters: vi.fn(),
+    }),
+  );
+  expect(result.current.filterList).toEqual([
+    expect.objectContaining({ groupId: 'equalValues' }),
+  ]);
+});
+
 describe('useFiltersList: clearAll compatibility', () => {
   it('keeps per-field calls and their order when updateAllFilters is omitted', () => {
     const updateFilters = vi.fn();

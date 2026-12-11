@@ -7,6 +7,7 @@ import {
 } from 'react';
 
 import { buildFilterList } from './model/buildFilterList';
+import { createFilterOptionLookup } from './model/createFilterOptionLookup';
 import type {
   FilterChipOptions,
   FilterChipSelectOptions,
@@ -61,14 +62,14 @@ export const useFiltersListInternal = <
     updateFiltersRef.current = updateFilters;
   }, [updateFilters]);
 
-  const { labelFromValueMaps, labelsByValue } = useMemo(() => {
+  const { labelFromValueMaps, findOptionByFilter } = useMemo(() => {
     const labelFromValueMaps: Record<
       string,
       Map<string | number, string | number>
     > = {};
-    const labelsByValue = new Map<
+    const findOptionByFilter = new Map<
       string,
-      Map<string | number, string | number>
+      ReturnType<typeof createFilterOptionLookup>
     >();
     // Object.entries теряет тип значения, когда Record параметризован ключами.
     const optionEntries = Object.entries(options) as [
@@ -79,12 +80,9 @@ export const useFiltersListInternal = <
       labelFromValueMaps[key] = new Map(
         entries.map(({ value, label }) => [String(value), label]),
       );
-      labelsByValue.set(
-        key,
-        new Map(entries.map(({ value, label }) => [value, label])),
-      );
+      findOptionByFilter.set(key, createFilterOptionLookup(entries));
     });
-    return { labelFromValueMaps, labelsByValue };
+    return { labelFromValueMaps, findOptionByFilter };
   }, [options]);
 
   const clearAll = useCallback(() => {
@@ -109,8 +107,7 @@ export const useFiltersListInternal = <
       filters,
       filtersInfo,
       options,
-      labelsByValue,
-      labelFromValueMaps,
+      findOptionByFilter,
       updateFilters,
       updateEmptyEditor: (key, next) => updateFiltersRef.current(key, next),
       chipOptions,
@@ -169,8 +166,7 @@ export const useFiltersListInternal = <
     filters,
     filtersInfo,
     options,
-    labelsByValue,
-    labelFromValueMaps,
+    findOptionByFilter,
     updateFilters,
     order,
     chipOptions,

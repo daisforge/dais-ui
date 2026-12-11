@@ -10,7 +10,7 @@ import { createPortal } from 'react-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ListOfFilters } from './ListOfFilters';
-import type { FilterChipEditorProps } from './types';
+import type { FilterChipEditorProps, Group } from './types';
 import { useFiltersList } from './useFiltersList';
 
 const originalScrollIntoView = HTMLElement.prototype.scrollIntoView;
@@ -52,7 +52,93 @@ const renderLiveEditor = ({ value, onChange }: FilterChipEditorProps) => (
 );
 
 describe('Список применённых фильтров', () => {
-  it('сохраняет множественный режим при одном значении и закрывает меню после последнего', async () => {
+  it('не оставляет контейнер в закрытом legacy', () => {
+    const { container } = render(
+      <ListOfFilters
+        chipPresentation="legacy"
+        items={[]}
+        opened={false}
+        clearAll={vi.fn()}
+      />,
+    );
+
+    expect(container.children).toHaveLength(0);
+  });
+
+  it('в legacy удаляет одно выбранное значение и сохраняет остальные', () => {
+    const onChange = vi.fn();
+    function Example() {
+      const [filters, setFilters] = useState<Record<'city', unknown>>({
+        city: ['moscow', 'kazan'],
+      });
+      const { filterList, clearAll } = useFiltersList({
+        filters,
+        filtersInfo: { city: { label: 'Город', clearedValue: [] } },
+        options: {
+          city: [
+            { label: 'Москва', value: 'moscow' },
+            { label: 'Казань', value: 'kazan' },
+          ],
+        },
+        updateFilters: (key, value) => {
+          onChange(key, value);
+          setFilters({ [key]: value });
+        },
+      });
+      return (
+        <ListOfFilters
+          chipPresentation="legacy"
+          items={filterList}
+          opened
+          clearAll={clearAll}
+        />
+      );
+    }
+
+    render(<Example />);
+    fireEvent.click(screen.getByRole('button', { name: 'Москва' }));
+
+    expect(onChange.mock.calls).toEqual([['city', ['kazan']]]);
+    expect(screen.queryByRole('button', { name: 'Москва' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Казань' })).toBeDefined();
+  });
+
+  it('считает только отображённые значения ручной группы без метаданных чипа', () => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    const group: Group = {
+      groupId: 'city',
+      groupLabel: 'Город',
+      items: [
+        { id: 'moscow', label: 'Москва', onClick: vi.fn() },
+        { id: 'kazan', label: 'Казань', onClick: vi.fn() },
+      ],
+    };
+    const clearAll = vi.fn();
+    const props = { items: [group], opened: true, clearAll };
+    const { rerender } = render(
+      <ListOfFilters {...props} maxLengthInGroup={1} />,
+    );
+
+    expect(screen.queryByRole('button', { name: 'Сбросить все' })).toBeNull();
+
+    rerender(<ListOfFilters {...props} />);
+    const reset = screen.getByRole('button', { name: 'Сбросить все' });
+    expect(screen.getByText('Казань').compareDocumentPosition(reset)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(reset.querySelector('svg')).toBeNull();
+    fireEvent.click(reset);
+    expect(clearAll).toHaveBeenCalledOnce();
+
+    rerender(<ListOfFilters {...props} showResetAllFiltersButton={false} />);
+    expect(screen.queryByRole('button', { name: 'Сбросить все' })).toBeNull();
+  });
+
+  it('по умолчанию открывает редактор множественного выбора и закрывает меню после последнего значения', async () => {
     const onChange = vi.fn();
     function Example() {
       const [filters, setFilters] = useState({ status: [0, '0'] as unknown });
@@ -74,6 +160,7 @@ describe('Список применённых фильтров', () => {
       );
     }
     const { container } = render(<Example />);
+    expect(screen.queryByRole('button', { name: 'Сбросить все' })).toBeNull();
     fireEvent.click(screen.getByRole('combobox', { name: /Статус.*2/ }));
     expect(onChange).not.toHaveBeenCalled();
     const list = await screen.findByRole('tree');
@@ -110,6 +197,7 @@ describe('Список применённых фильтров', () => {
     const { container } = render(
       <div role="dialog" aria-label="Родительский диалог">
         <ListOfFilters
+          chipPresentation="compact"
           opened
           clearAll={onClear}
           items={[
@@ -132,7 +220,13 @@ describe('Список применённых фильтров', () => {
       </div>,
     );
     const modal = screen.getByRole('dialog', { name: 'Родительский диалог' });
-    fireEvent.click(screen.getByRole('combobox', { name: 'Число ноль' }));
+    const chips = within(modal).getByRole('group', {
+      name: 'Применённые фильтры',
+    });
+    expect(within(modal).queryByRole('tablist')).toBeNull();
+    fireEvent.click(
+      within(chips).getByRole('combobox', { name: 'Число ноль' }),
+    );
     const list = await within(modal).findByRole('tree');
     expect(container.querySelector('.tabs-clip-scroll')?.contains(list)).toBe(
       false,
@@ -152,7 +246,14 @@ describe('Список применённых фильтров', () => {
           options: { status: options },
           updateFilters,
         });
-        return <ListOfFilters items={filterList} opened clearAll={clearAll} />;
+        return (
+          <ListOfFilters
+            chipPresentation="compact"
+            items={filterList}
+            opened
+            clearAll={clearAll}
+          />
+        );
       }
       return <Example />;
     };
@@ -172,28 +273,103 @@ describe('Список применённых фильтров', () => {
         options: { city: [{ label: 'Москва', value: 42 }] },
         updateFilters,
       });
-      return <ListOfFilters items={filterList} opened clearAll={clearAll} />;
+      return (
+        <ListOfFilters
+          chipPresentation="compact"
+          items={filterList}
+          opened
+          clearAll={clearAll}
+        />
+      );
     }
     render(<Example />);
     fireEvent.click(screen.getByRole('combobox', { name: 'Москва' }));
     const option = await screen.findByRole('treeitem', { name: 'Москва' });
-    expect(option.getAttribute('aria-selected')).toBe('false');
+    expect(option.getAttribute('aria-selected')).toBe('true');
     expect(updateFilters).not.toHaveBeenCalled();
 
     fireEvent.click(option);
     expect(updateFilters.mock.calls).toEqual([['city', 42]]);
   });
 
+  it.each([
+    {
+      scenario: 'снимает отметку, когда опция совпадает по строке',
+      options: [{ label: 'Число 42', value: 42 }],
+      chipLabel: 'Число 42',
+      numberChecked: 'true',
+      stringChecked: undefined,
+      next: [],
+    },
+    {
+      scenario: 'различает строку и число при точном совпадении',
+      options: [
+        { label: 'Число 42', value: 42 },
+        { label: 'Строка 42', value: '42' },
+      ],
+      chipLabel: 'Строка 42',
+      numberChecked: 'false',
+      stringChecked: 'true',
+      next: ['42', 42],
+    },
+  ])(
+    '$scenario',
+    async ({ options, chipLabel, numberChecked, stringChecked, next }) => {
+      const updateFilters = vi.fn();
+      function Example() {
+        const { filterList, clearAll } = useFiltersList({
+          filters: { city: ['42'] },
+          filtersInfo: { city: { label: 'Город', clearedValue: [] } },
+          options: { city: options },
+          updateFilters,
+        });
+        return (
+          <ListOfFilters
+            chipPresentation="compact"
+            items={filterList}
+            opened
+            clearAll={clearAll}
+          />
+        );
+      }
+      render(<Example />);
+      fireEvent.click(screen.getByRole('combobox', { name: chipLabel }));
+      const option = await screen.findByRole('treeitem', { name: 'Число 42' });
+      expect(option.getAttribute('aria-checked')).toBe(numberChecked);
+      const stringOption = screen.queryByRole('treeitem', {
+        name: 'Строка 42',
+      });
+      expect(stringOption?.getAttribute('aria-checked')).toBe(stringChecked);
+      expect(updateFilters).not.toHaveBeenCalled();
+
+      fireEvent.click(option);
+      expect(updateFilters.mock.calls).toEqual([['city', next]]);
+    },
+  );
+
   it('обновляет одиночный выбор через клавиатуру, сохраняя различие типов идентификаторов', async () => {
     const updateFilters = vi.fn();
     function Example() {
       const { filterList, clearAll } = useFiltersList({
         filters: { status: 0 },
-        filtersInfo: { status: { label: 'Статус', clearedValue: '' } },
+        filtersInfo: {
+          status: {
+            label: 'Статус',
+            clearedValue: '',
+            compareWithClearedValue: (cleared, value) => cleared === value,
+          },
+        },
         options: { status: choices },
         updateFilters,
       });
-      return <ListOfFilters items={filterList} opened clearAll={clearAll} />;
+      return (
+        <ListOfFilters
+          chipPresentation="compact"
+          items={filterList}
+          opened
+          clearAll={clearAll}
+        />
+      );
     }
     render(<Example />);
     const trigger = screen.getByRole('combobox', { name: 'Число ноль' });
@@ -231,6 +407,7 @@ describe('Список применённых фильтров', () => {
       });
       return (
         <ListOfFilters
+          chipPresentation="compact"
           items={filterList}
           opened
           clearAll={clearAll}
@@ -260,6 +437,7 @@ describe('Список применённых фильтров', () => {
     const clearGroup = vi.fn();
     render(
       <ListOfFilters
+        chipPresentation="compact"
         opened
         clearAll={vi.fn()}
         items={[
@@ -338,6 +516,7 @@ describe('Список применённых фильтров', () => {
       );
       return (
         <ListOfFilters
+          chipPresentation="compact"
           items={filterList}
           opened={filterListOpened}
           clearAll={clearAll}
@@ -406,6 +585,7 @@ describe('Список применённых фильтров', () => {
           });
         return (
           <ListOfFilters
+            chipPresentation="compact"
             items={filterList}
             opened={filterListOpened}
             clearAll={clearAll}
