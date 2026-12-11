@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/naming-convention */
 export const SELECTING_KEYS = {
   level: 'level' as const,
   parent: 'parent' as const,

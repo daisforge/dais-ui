@@ -6,7 +6,7 @@ import styled, {
 
 import { boxCSSKeys, BoxCSSProperties, keyBoxCSSProperties } from './typeKeys';
 
-type BoxBaseProps = BoxCSSProperties & {
+export type BoxBaseProps = BoxCSSProperties & {
   /**
    * Кастомные стили styled-components для Box-контейнера
    */
@@ -18,7 +18,9 @@ type BoxBaseProps = BoxCSSProperties & {
   /**
    * Компонент, используемый для корневого узла. Либо строка для использования элемента HTML, либо компонента. (Например: `li`, `p`, `button` и т.д.)
    */
-  as?: React.ElementType | keyof JSX.IntrinsicElements;
+  // React.ElementType уже включает все имена из JSX.IntrinsicElements; без
+  // глобального JSX тип читается и с @types/react 19
+  as?: React.ElementType;
 };
 
 // отфильтровываем пропсы, которые относятся к CSS

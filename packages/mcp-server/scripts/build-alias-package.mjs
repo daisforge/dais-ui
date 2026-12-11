@@ -32,7 +32,7 @@ import { fileURLToPath } from 'node:url';
 // переименованная библиотека называли друг друга одинаково. Скрипт
 // запускается только из монорепо; импорт по имени корневого пакета
 // (@dais-ui/source/…) в Node не работает — у него нет поля "exports".
-/* eslint-disable import/no-relative-packages */
+/* eslint-disable import-x/no-relative-packages */
 import {
   applyReplacements as applyBrandReplacements,
   BrandError,
@@ -44,7 +44,7 @@ import {
   toFlatName,
   walkFiles,
 } from '../../../scripts/white-label/brand.mjs';
-/* eslint-enable import/no-relative-packages */
+/* eslint-enable import-x/no-relative-packages */
 
 const PKG_ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),

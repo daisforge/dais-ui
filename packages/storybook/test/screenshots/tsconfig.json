@@ -11,5 +11,5 @@
     "allowSyntheticDefaultImports": true,
     "noEmit": true
   },
-  "include": ["*.ts", "../../.storybook/test-runner.ts"]
+  "include": ["*.ts"]
 }

@@ -51,7 +51,9 @@ export function BottomSheetExample() {
             },
             onChange(value, pageSize, scrollToTop) {
               setPage(
-                pageSize !== undefined && pageSize !== perPage ? 1 : value ?? 1,
+                pageSize !== undefined && pageSize !== perPage
+                  ? 1
+                  : (value ?? 1),
               );
               setPerPage(pageSize ?? perPage);
               scrollToTop();

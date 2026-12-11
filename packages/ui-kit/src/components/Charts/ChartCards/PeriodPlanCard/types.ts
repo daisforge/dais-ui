@@ -58,8 +58,7 @@ export const initialPeriodPlanCardAppearance: PeriodPlanCardAppearance = {
   labels: false,
 };
 
-export interface PeriodPlanCardProps
-  extends ChartCardBaseProps<PeriodPlanCardSize> {
+export interface PeriodPlanCardProps extends ChartCardBaseProps<PeriodPlanCardSize> {
   /** Данные показателя. */
   data: PeriodPlanData;
   /** Благоприятное направление отклонения от плана. Без него оценка нейтральная. */

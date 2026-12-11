@@ -170,7 +170,8 @@ export const useFilteredRows = <
             );
           }
           return col.filtering.filter.filteringType(
-            filterValue as unknown as string[],
+            // Состояние задаёт приложение. Его предикат может различать отсутствующий ключ и пустой массив.
+            filters[col.filtering.keyInFilterState] as string[],
             rowValue.toString(),
           );
         }

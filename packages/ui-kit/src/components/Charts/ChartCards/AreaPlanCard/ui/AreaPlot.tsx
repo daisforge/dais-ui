@@ -193,7 +193,7 @@ function GapClips({
       layout="horizontal"
       points={points.map((value, index) => ({
         x: xScale(at('gap', index)) ?? null,
-        y: value == null ? null : yScale(value) ?? null,
+        y: value == null ? null : (yScale(value) ?? null),
       }))}
       baseLine={plot.y}
     />
@@ -483,8 +483,8 @@ export function AreaPlot({
     ink,
     uid,
     label: deviation
-      ? deviation.zeroLabel ?? 'По плану'
-      : gap?.planLabel ?? 'План',
+      ? (deviation.zeroLabel ?? 'По плану')
+      : (gap?.planLabel ?? 'План'),
     hover,
     select,
     interactive: !!(onSelect || onHover),

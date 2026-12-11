@@ -14,7 +14,6 @@ const SelectComponent = (
 ) => {
   // У button-like нет правого слота: стрелку рисует сама кнопка. Проверка через
   // props, а не деструктуризацию: так TS сужает объединение пропсов ниже.
-  // eslint-disable-next-line react/destructuring-assignment
   if (props.target === 'button-like') {
     return <BaseSelect {...props} ref={ref} />;
   }

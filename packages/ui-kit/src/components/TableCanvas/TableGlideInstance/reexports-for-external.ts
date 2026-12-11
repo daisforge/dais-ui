@@ -71,11 +71,7 @@ type PublicCanvasMember<T, Extra> = T extends {
 
 /** Кликабельные элементы принимают `interaction`, остальным он снаружи не нужен */
 type CanvasMemberWithInteraction =
-  | 'Button'
-  | 'IconButton'
-  | 'EmbedIconButton'
-  | 'Link'
-  | 'Container';
+  'Button' | 'IconButton' | 'EmbedIconButton' | 'Link' | 'Container';
 
 type PublicCanvas = {
   [K in keyof typeof InternalCanvas]: PublicCanvasMember<
