@@ -1,4 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { datePickerClasses } from '@salutejs/sdds-finai';
+import { mCls } from '@ui-kit/utils/mergeClasses';
 import React, { useState } from 'react';
 import type { FieldValues } from 'react-hook-form';
 import { Controller } from 'react-hook-form';
@@ -91,6 +93,8 @@ export const FormDatePickerRange = <TFieldValues extends FieldValues>({
   name,
   options,
   portal,
+  stretchField,
+  className,
   label,
   onChange: handleChange,
   textHint,
@@ -250,6 +254,11 @@ export const FormDatePickerRange = <TFieldValues extends FieldValues>({
             ref={rhfRef}
             isDoubleCalendar
             closeOnOverlayClick
+            className={
+              stretchField
+                ? mCls(className, datePickerClasses.datePickerstretched)
+                : className
+            }
             contentRight={<DefaultRightIconButton datePickerSize={rest.size} />}
             // defaultFirstDate={firstDateValue}
             // defaultSecondDate={secondDateValue}

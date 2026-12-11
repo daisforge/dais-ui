@@ -42,6 +42,30 @@ ModalDF.BackIconButton; // Кнопка «назад»
 - Ширину рекомендуется задавать через `contentContainerProps.css`
 - Базовые пропсы наследуются от `ModalCompProps` ([документация SDDS](https://plasma.sberdevices.ru/sdds-finai/components/modal/))
 
+## Календарь в прокручиваемом содержимом
+
+Укажите `portal` у `FormDatePickerRange`, чтобы открыть календарь поверх границ `ModalDF.Content`. Выберите `zIndex` выше слоя модального окна и передайте селектор портала в `focusTrapSelectors` у `ModalDF`, чтобы фокус мог переходить на календарь.
+
+```tsx
+<ModalDF
+  opened={opened}
+  onClose={onClose}
+  focusTrapSelectors={['#registry-calendar-portal']}
+>
+  <ModalDF.Main>
+    <ModalDF.Header title="Выберите период" />
+    <ModalDF.Content>
+      <FormDatePickerRange
+        name="period"
+        stretchField
+        portal="registry-calendar-portal"
+        zIndex="10001"
+      />
+    </ModalDF.Content>
+  </ModalDF.Main>
+</ModalDF>
+```
+
 Описание типов и compound-пропсов — в разделе [API](/docs/локальные-компоненты-modaldf-api--docs).
 
 <Stories />
