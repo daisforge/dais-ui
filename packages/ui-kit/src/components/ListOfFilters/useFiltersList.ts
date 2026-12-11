@@ -1,23 +1,50 @@
-import { useCallback, useMemo } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from 'react';
 
-import { Group, Item, ItemOrGroup } from './types';
+import { buildFilterList } from './model/buildFilterList';
+import { createFilterOptionLookup } from './model/createFilterOptionLookup';
+import type {
+  FilterChipOptions,
+  FilterChipSelectOptions,
+  ItemOrGroup,
+} from './types';
 
-type Option = { label: string | number; value: string | number };
+const useIsomorphicLayoutEffect =
+  typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-const getLabelForValue = (value: unknown): string => {
-  if (value === undefined || value === null) return '';
-  if (value instanceof Date) return value.toLocaleDateString();
-  if (Array.isArray(value)) {
-    return value
-      .map((v) =>
-        v instanceof Date ? v.toLocaleDateString() : String(v ?? ''),
-      )
-      .join(', ');
-  }
-  return String(value);
+type UseFiltersListProps<FilterKey extends string, OrderKey extends string> = {
+  filters: Record<FilterKey, unknown>;
+  filtersInfo: Record<
+    FilterKey,
+    {
+      label: string;
+      clearedValue: unknown;
+      /** Проверяет равенство с очищенным значением у произвольной модели фильтра. */
+      compareWithClearedValue?: (
+        clearedValue: unknown,
+        value: unknown,
+      ) => boolean;
+    }
+  >;
+  options: Record<FilterKey, FilterChipSelectOptions['options']>;
+  updateFilters: (updatedKey: FilterKey, value: unknown) => void;
+  /**
+   * Обновляет все фильтры одним вызовом при clearAll.
+   * Если не передан, clearAll вызывает updateFilters для каждого поля.
+   * Очистка отдельных чипов всегда использует updateFilters.
+   */
+  updateAllFilters?: (filters: Record<FilterKey, unknown>) => void;
+  order?: 'default' | OrderKey[] | ((groups: ItemOrGroup[]) => ItemOrGroup[]);
+  /** Переопределения чипов по ключу фильтра. */
+  chipOptions?: Partial<Record<FilterKey, FilterChipOptions>>;
 };
 
-export const useFiltersList = <
+export const useFiltersListInternal = <
   FilterKey extends string,
   OrderKey extends string = FilterKey,
 >({
@@ -27,142 +54,65 @@ export const useFiltersList = <
   updateFilters,
   updateAllFilters,
   order,
-}: {
-  filters: Record<FilterKey, unknown>;
-  filtersInfo: Record<
-    FilterKey,
-    {
-      label: string;
-      clearedValue: unknown;
-    }
-  >;
-  options: Record<FilterKey, Option[]>;
-  updateFilters: (updatedKey: FilterKey, value: unknown) => void;
-  /**
-   * Обновляет все фильтры одним вызовом при clearAll.
-   * Если не передан, clearAll вызывает updateFilters для каждого поля.
-   * Очистка отдельных чипов всегда использует updateFilters.
-   */
-  updateAllFilters?: (filters: Record<FilterKey, unknown>) => void;
-  order?: 'default' | OrderKey[] | ((groups: ItemOrGroup[]) => ItemOrGroup[]);
-}) => {
-  const { labelFromValueMaps } = useMemo(() => {
-    // Map-ы  для того, чтобы искать label, зная value
-    const labelFromValueMaps = {} as Record<
+  chipOptions,
+  compactGroups,
+}: UseFiltersListProps<FilterKey, OrderKey> & { compactGroups?: boolean }) => {
+  const updateFiltersRef = useRef(updateFilters);
+  useIsomorphicLayoutEffect(() => {
+    updateFiltersRef.current = updateFilters;
+  }, [updateFilters]);
+
+  const { labelFromValueMaps, findOptionByFilter } = useMemo(() => {
+    const labelFromValueMaps: Record<
       string,
       Map<string | number, string | number>
-    >;
-    for (const option of Object.entries(options)) {
-      const [key, value] = option as [FilterKey, Option[]];
+    > = {};
+    const findOptionByFilter = new Map<
+      string,
+      ReturnType<typeof createFilterOptionLookup>
+    >();
+    // Object.entries теряет тип значения, когда Record параметризован ключами.
+    const optionEntries = Object.entries(options) as [
+      FilterKey,
+      FilterChipSelectOptions['options'],
+    ][];
+    optionEntries.forEach(([key, entries]) => {
       labelFromValueMaps[key] = new Map(
-        value.map((el) => [String(el.value), el.label]),
+        entries.map(({ value, label }) => [String(value), label]),
       );
-    }
-    return { labelFromValueMaps };
+      findOptionByFilter.set(key, createFilterOptionLookup(entries));
+    });
+    return { labelFromValueMaps, findOptionByFilter };
   }, [options]);
 
   const clearAll = useCallback(() => {
+    // Ключи Object.entries здесь получены из Record<FilterKey, ...>.
+    const infoEntries = Object.entries(filtersInfo) as [
+      FilterKey,
+      (typeof filtersInfo)[FilterKey],
+    ][];
     if (updateAllFilters) {
+      // Object.fromEntries не сохраняет тип ключей входного массива.
       const clearedFilters = Object.fromEntries(
-        Object.entries<(typeof filtersInfo)[FilterKey]>(filtersInfo).map(
-          ([key, info]) => [key, info.clearedValue],
-        ),
+        infoEntries.map(([key, info]) => [key, info.clearedValue]),
       ) as Record<FilterKey, unknown>;
-
       updateAllFilters(clearedFilters);
       return;
     }
-
-    for (const option of Object.entries<(typeof filtersInfo)[FilterKey]>(
-      filtersInfo,
-    )) {
-      const [key, value] = option;
-      updateFilters(key as FilterKey, value.clearedValue);
-    }
+    infoEntries.forEach(([key, info]) => updateFilters(key, info.clearedValue));
   }, [filtersInfo, updateFilters, updateAllFilters]);
 
   const filterListData = useMemo(() => {
-    const filterList = Object.entries(filters).reduce(
-      (acc, curr) => {
-        const currKey = curr[0] as FilterKey;
-        const currV = curr[1];
-
-        const currVIsArray = Array.isArray(currV);
-        const currIsEmpty = !(
-          (currVIsArray && currV.length) ||
-          (!currVIsArray && currV && currV !== false)
-        );
-
-        if (currIsEmpty) {
-          return acc;
-        }
-
-        const isCurrVEqualCleared = currV === filtersInfo[currKey].clearedValue;
-
-        if (isCurrVEqualCleared) {
-          return acc;
-        }
-
-        const isBooleanValue = typeof currV === 'boolean';
-        if (isBooleanValue) {
-          const item: Item = {
-            id: currKey,
-            label: filtersInfo[currKey].label,
-            onClick: () => {
-              updateFilters(currKey, filtersInfo[currKey].clearedValue);
-            },
-          };
-          acc.push(item);
-          return acc;
-        }
-
-        const groupObj: Group = {
-          groupId: currKey,
-          groupLabel: filtersInfo[currKey].label,
-          items: [],
-        };
-        if (currVIsArray) {
-          groupObj.items = currV.map((elValue) => ({
-            id: elValue,
-            label:
-              labelFromValueMaps?.[currKey]?.get?.(elValue) ??
-              elValue.toString(),
-            onClick: () => {
-              updateFilters(
-                currKey,
-                currV.filter((fElV) => fElV !== elValue),
-              );
-            },
-          }));
-        } else {
-          const otherLabelOptions = labelFromValueMaps?.[currKey];
-
-          const label = // если это - single select, combobox; (имеют свои label), то otherLabelOptions имеется.
-            otherLabelOptions?.get?.(currV as string) ??
-            getLabelForValue(currV);
-
-          groupObj.items = [
-            {
-              id: currV.toString(),
-              label,
-              onClick: () => {
-                updateFilters(
-                  currKey,
-                  'clearedValue' in filtersInfo[currKey]
-                    ? filtersInfo[currKey].clearedValue
-                    : '',
-                );
-              },
-            },
-          ];
-        }
-        acc.push(groupObj);
-
-        return acc;
-      },
-
-      [] as ItemOrGroup[],
-    );
+    const filterList = buildFilterList({
+      filters,
+      filtersInfo,
+      options,
+      findOptionByFilter,
+      updateFilters,
+      updateEmptyEditor: (key, next) => updateFiltersRef.current(key, next),
+      chipOptions,
+      compactGroups,
+    });
 
     // --- УНИВЕРСАЛЬНАЯ СОРТИРОВКА ДЛЯ ItemOrGroup ---
     let orderedFilterList = filterList;
@@ -212,105 +162,23 @@ export const useFiltersList = <
       filterListOpened: filterList.length > 0,
       filterList: orderedFilterList,
     };
-  }, [filters, filtersInfo, labelFromValueMaps, updateFilters, order]);
+  }, [
+    filters,
+    filtersInfo,
+    options,
+    findOptionByFilter,
+    updateFilters,
+    order,
+    chipOptions,
+    compactGroups,
+  ]);
 
   return { ...filterListData, clearAll, labelFromValueMaps };
 };
-// TODO: если нужно сохранять порядок изменения, то понадобится (вместо filterListData)
-// const [list, setList] = useState<Group[]>([]);
 
-//     useEffect(() => {
-//         const emptyKeysSet = new Set<FilterKey>();
-//         const notEmptyKeysMap = new Map<FilterKey, Group>();
-//         // обновление на основе актуальных значений фильтров (filters)
-//         Object.entries(filters).forEach((curr) => {
-//             const currKey = curr[0] as FilterKey;
-//             const currV = curr[1];
-
-//             const currVIsArray = Array.isArray(currV);
-//             const currIsEmpty = !(
-//                 (currVIsArray && currV.length) ||
-//                 (!currVIsArray && currV)
-//             );
-//             // если текущая группа пустая в активных фильтрах - то удаляем из list группу
-//             if (currIsEmpty) {
-//                 emptyKeysSet.add(currKey);
-//                 return;
-//             }
-
-//             const groupObj: Group = {
-//                 groupId: currKey,
-//                 groupLabel: filtersInfo[currKey].label,
-//                 items: [],
-//             };
-//             if (currVIsArray) {
-//                 groupObj.items = currV.map((elValue) => ({
-//                     id: elValue,
-//                     label: labelFromValueMaps?.[currKey]?.get?.(elValue) ?? '',
-//                     onClick: () => {
-//                         updateFilters(
-//                             currKey,
-//                             currV.filter((fElV) => fElV !== elValue)
-//                         );
-//                     },
-//                 }));
-//             } else {
-//                 const otherLabelOptions = labelFromValueMaps?.[currKey];
-
-//                 const label = otherLabelOptions
-//                     ? // если это - single select, combobox; (имеют свои label), то otherLabelOptions имеется.
-//                       otherLabelOptions?.get?.(currV as string) ?? ''
-//                     : currV.toString();
-
-//                 groupObj.items = [
-//                     {
-//                         id: currV.toString(),
-//                         label,
-//                         onClick: () => {
-//                             updateFilters(
-//                                 currKey,
-//                                 'clearedValue' in filtersInfo[currKey]
-//                                     ? filtersInfo[currKey].clearedValue
-//                                     : ''
-//                             );
-//                         },
-//                     },
-//                 ];
-//             }
-//             notEmptyKeysMap.set(currKey, groupObj);
-//         });
-
-//         setList((prev) => {
-//             const newV = prev.reduce((acc, curr) => {
-//                 if (emptyKeysSet.has(curr.groupId as FilterKey)) {
-//                     return acc;
-//                 }
-//                 const newV = notEmptyKeysMap.get(curr.groupId as FilterKey);
-
-//                 if (!newV) {
-//                     return acc;
-//                 }
-//                 acc.push(newV);
-//                 notEmptyKeysMap.delete(curr.groupId as FilterKey);
-
-//                 return acc;
-//             }, [] as typeof prev);
-
-//             notEmptyKeysMap.forEach((v) => {
-//                 newV.push(v);
-//             });
-
-//             console.log(':::newV: ', { newV, emptyKeysSet, notEmptyKeysMap });
-
-//             return newV;
-//         });
-
-//         // eslint-disable-next-line react-hooks/exhaustive-deps
-//     }, [...Object.values(filters)]);
-
-//     useEffect(
-//         () => () => {
-//             setList([]);
-//         },
-//         []
-//     );
+export const useFiltersList = <
+  FilterKey extends string,
+  OrderKey extends string = FilterKey,
+>(
+  props: UseFiltersListProps<FilterKey, OrderKey>,
+) => useFiltersListInternal(props);

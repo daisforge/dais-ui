@@ -2598,6 +2598,42 @@ type FillMeta = {
 // @public (undocumented)
 type FilterCb<Mode extends 'multiple' | 'single' | void = 'single'> = (filterV: Mode extends 'multiple' ? string[] : string, rowValue: string) => boolean;
 
+// @public
+type FilterChip = {
+    onClear: () => void;
+    label?: string;
+    count?: number;
+    select?: FilterChipSelectOptions;
+    renderEditor?: (onClose: () => void) => ReactNode;
+    disableEditor?: boolean;
+    renderEmptyEditor?: (onClose: () => void) => ReactNode;
+};
+
+// @public
+type FilterChipEditorProps = {
+    value: unknown;
+    onChange: (value: unknown) => void;
+    onClose: () => void;
+};
+
+// @public
+type FilterChipOptions = {
+    renderLabel?: (value: unknown) => string;
+    editor?: false | ((props: FilterChipEditorProps) => ReactNode);
+    keepEditorOnEmpty?: boolean;
+};
+
+// @public
+type FilterChipSelectOptions = {
+    options: {
+        label: OptionValue;
+        value: OptionValue;
+    }[];
+    value: OptionValue | OptionValue[];
+    onChange: (value: unknown) => void;
+    clearedValue: unknown;
+};
+
 // @public (undocumented)
 type FilterComponentInPopoverProps<FilterStateType extends ObjectForExtending, ColumnConfig> = {
     popoverIsOpen: boolean;
@@ -2611,6 +2647,8 @@ type FilterComponentInPopoverProps<FilterStateType extends ObjectForExtending, C
 // @public (undocumented)
 export type FilteringConfig<T> = {
     state: [T, React.Dispatch<React.SetStateAction<T>>];
+    chipOptions?: Partial<Record<keyof T, FilterChipOptions>>;
+    chipPresentation?: 'compact' | 'legacy';
     clearedValue?: T;
     filtersInfo?: Record<keyof T, {
         label: string;
@@ -2900,6 +2938,7 @@ type Group = {
     groupLabel: string;
     groupId: string;
     items: Item[];
+    chip?: FilterChip;
 };
 
 // @public (undocumented)
@@ -3267,6 +3306,7 @@ type Item = {
     id: string | number;
     label: string | number;
     onClick: () => void;
+    chip?: FilterChip;
 };
 
 // @public (undocumented)
@@ -3476,6 +3516,9 @@ export type ObjectForExtending = Record<string | number, any>;
 
 // @public (undocumented)
 type ObjectForExtending_2 = Record<string, any>;
+
+// @public (undocumented)
+type OptionValue = string | number;
 
 // @public
 export const OUTER_BORDER_COLOR_VAR = "--table-outer-border-color";
