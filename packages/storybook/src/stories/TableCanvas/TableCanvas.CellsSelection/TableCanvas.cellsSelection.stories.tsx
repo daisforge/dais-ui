@@ -559,7 +559,7 @@ ${taskTableDataCode}`,
       allRows.slice(0, PAGE_SIZE),
     );
     const [selectedRows, setSelectedRows] = useState<ReadonlySet<number>>(
-      new Set(),
+      () => new Set<number>(),
     );
 
     const goToPage = (next: number) => {
