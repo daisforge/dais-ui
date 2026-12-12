@@ -103,6 +103,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 Аналогично `FormDatePicker`, но для диапазона дат.
 
-- `portal` (`HTMLElement`) — портал для календаря
+- `stretchField` (`boolean`) — растянуть поле до ширины родителя с сохранением стандартного размера календаря. По умолчанию `false`.
+- `portal` (`string | RefObject<HTMLElement>`) — ID или ref контейнера для попапа календаря. Для вывода над модальным окном укажите `zIndex` выше слоя модалки.
 - `format` (`string`) — формат даты
 - `invalidFormatMessage` (`string`) — текст ошибки при некорректном формате

@@ -15656,6 +15656,7 @@ type TProps_4 = {
 
 // @public (undocumented)
 type TProps_5 = {
+    stretchField?: boolean;
     portal?: TDatePickerRangeProps['frame'];
     onChange?: (newValue: string) => void;
     textHint?: string;

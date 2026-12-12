@@ -112,6 +112,13 @@ export const StyledMain: typeof Box = styled(Box).attrs({
     margin-right: ${C.spaceX};
     ${leftAndMainYStyles}
 
+    &:has(> .${cls.content}) {
+      // Content отвечает за прокрутку, а обводка кнопок шапки и футера выходит за границы Main.
+      overflow: visible;
+      min-width: 0;
+      min-height: 0;
+    }
+
     height: 100%;
     /* border-radius: 0px ${C.borderRadius} ${C.borderRadius} 0px; */
 
