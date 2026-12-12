@@ -15,8 +15,6 @@ import type {
   CanvasNodeDropdownProps,
   CanvasNodePopoverProps,
 } from '@ui-kit/components/TableGlide';
-// FIXME: Ждем адаптации фичи RowInstauments
-// import { RowInstrumentsType, SIZE } from '@ui-kit/components/TableCanvas';
 import { CSSProperties, ReactNode } from 'react';
 import { CSSObject } from 'styled-components';
 
@@ -37,6 +35,7 @@ import type { LoadingOverlayConfig } from '../feature-loading-overlay/types';
 import type { TableNotificationsConfig } from '../feature-notifications';
 import { PaginationProps } from '../feature-pagination/types';
 import type { RowErrorsOption } from '../feature-row-errors/types';
+import type { RowInstrumentsConfig } from '../feature-row-instruments/types';
 import { RowsGrouping } from '../feature-rows-grouping/types';
 import { SearchingProps } from '../feature-searching/types';
 import {
@@ -1598,22 +1597,11 @@ export type TableConfig<
   columnsControl?: ColumnsControlConfig;
   // FIXME:
   // rowDetailPanel?: RowDetailConfig<RowType>;
-  // FIXME: Временно комментирую использование, пока не адаптируем TableCanvas
-  // rowInstruments?: {
-  //   getRowDropdownConfig: RowInstrumentsType<RowType>;
-  //   /**
-  //    * @default false
-  //    */
-  //   defaultOpened?: boolean;
-  //   /**
-  //    * @default true
-  //    */
-  //   showInControl?: boolean;
-  //   /**
-  //    * Внешний стейт видимости
-  //    */
-  //   openedState?: [boolean, React.Dispatch<React.SetStateAction<boolean>>];
-  // };
+  /**
+   * Действия у правого края строки. Передайте renderActions для своих кнопок
+   * или mode: 'hover' с getRowDropdownConfig для готового меню.
+   */
+  rowInstruments?: RowInstrumentsConfig<RowType>;
   fullScreenEnabled?: FullScreen;
   /**
    * Переносит портал editor overlay внутрь контейнера таблицы вместо document.body.
