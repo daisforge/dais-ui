@@ -195,7 +195,7 @@
     "workspaces — только ui-kit, НЕ packages/*. Тестовый проект vite-project намеренно автономен: ставится и запускается через --prefix со своим node_modules, чтобы проверять ui-kit так, как его увидит внешний потребитель — установленным из tgz, без хойстинга из корня. Под glob packages/* тестовые проекты втягивались в корневой package-lock.json на машинах разработчиков, а CI (lerna version делает npm install --package-lock-only) каждый релиз вычищала их обратно — отсюда тысячи строк диффа в локе на релизных коммитах.",
     "sdds-finai 0.371.1 сам требует plasma-new-hope 0.392.1; override не нужен. Публичные темы dais-ui берём из @sddsjs/sdds_finai 0.2.3; его зависимость plasma-new-hope latest фиксируется lockfile.",
     "plasma-typo ^0.61.0, а не latest: plasma-new-hope 0.392.1 точно пинит 0.61.0, с ^0.62 в дереве появляется вторая копия. При обновлении sdds-finai сверяйте версию с dependencies plasma-new-hope.",
-    "npm run update ставит sdds-finai@latest. В 0.374.0 (plasma-new-hope 0.395.0) сломан вывод типов пропсов компонентов с appearance — salute-developers/plasma#3479. Пока он не исправлен, не поднимайтесь выше 0.371.1: после update верните версию вручную."
+    "npm run update ставит sdds-finai@latest. В 0.374.0 и новее (plasma-new-hope 0.395.0+, проверено по 0.375.0 от 2026-12-11) сломан вывод типов пропсов компонентов с appearance — salute-developers/plasma#3479. Пока он не исправлен, не поднимайтесь выше 0.371.1: после update верните вручную sdds-finai 0.371.1, @sddsjs/sdds_finai 0.2.3 и plasma-typo ^0.61.0."
   ],
   "overrides": {
     "react-number-format": "5.4.5"
