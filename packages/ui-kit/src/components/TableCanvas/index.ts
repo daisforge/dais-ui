@@ -45,10 +45,8 @@ export {
   type RowWithDetailPanel,
 } from './feature-row-detail/typeGuards';
 export type {
-  RowInstrumentsColumnConfig,
   RowInstrumentsConfig,
   RowInstrumentsDropdownItemOption,
-  RowInstrumentsHoverConfig,
   RowInstrumentsMenuConfig,
   RowInstrumentsRenderProps,
   RowInstrumentsRow,

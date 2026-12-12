@@ -1,56 +1,34 @@
-import type { DataEditorRef, GridSelection } from '@daisforge/glide-data-grid';
-import { type RefObject, useLayoutEffect, useRef, useState } from 'react';
+import type { GridMouseEventArgs } from '@daisforge/glide-data-grid';
+import { useLayoutEffect, useRef, useState } from 'react';
 
-import type { Key, ObjectForExtending } from '../types';
+import type { ObjectForExtending } from '../types';
 import {
-  getRowInstrumentsPlacement,
-  type RowInstrumentsPlacement,
-} from './geometry';
+  type Anchor,
+  type Cell,
+  getIdentity,
+  getPhysicalRow,
+  type InteractionProps,
+  resolveAnchor,
+} from './anchor';
 import {
-  getActionableRow,
-  getRowInstrumentsIdentity,
-  isSameRow,
-  type RowInstrumentsIdentity,
-} from './rows';
+  FOCUSABLE_ACTION,
+  focusPanel,
+  getSelectedCell,
+  isPanelShortcut,
+  movePanelFocus,
+  ownsEscape,
+} from './focus';
+import { isSameRow } from './rows';
 
 const SCROLL_SETTLE_MS = 500;
-const EDITOR_SELECTOR = "[id^='gdg-overlay-']";
-const FOCUSABLE_ACTION =
-  'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
-
 type Position = { x: number; y: number };
-type Cell = readonly [number, number];
-type MouseArgs = ReturnType<DataEditorRef['getMouseArgsForPosition']>;
-
-const getPhysicalRow = (event: MouseArgs) =>
-  event?.kind === 'cell' ? (event.rawLocation ?? event.location)[1] : undefined;
-
-export type InteractionProps<RowType> = {
-  container: HTMLDivElement;
-  scroller: HTMLDivElement;
-  gridRef: RefObject<DataEditorRef>;
-  editorPortalRef: RefObject<HTMLDivElement>;
-  selection: GridSelection;
-  lastColumnIndex: number;
-  hasStickyRows: boolean;
-  layout: object;
-  rows: readonly RowType[];
-  summaryRowCount: number;
-  rowKeyGetter?: (row: RowType) => Key;
-};
-
-type Anchor<RowType> = RowInstrumentsIdentity<RowType> & {
-  activation: number;
-  col: number;
-  rowIdx: number;
-  placement: RowInstrumentsPlacement;
-};
 
 export function useRowInstrumentsInteraction<
   RowType extends ObjectForExtending,
 >(props: InteractionProps<RowType>) {
-  const { container, scroller, gridRef, editorPortalRef } = props;
+  const { container, scroller, gridRef, subscribe } = props;
   const inputs = useRef(props);
+  const sequence = useRef(0);
   const panelRef = useRef<HTMLDivElement>(null);
   const portalRef = useRef<HTMLDivElement>(null);
   const keyboardFocus = useRef<HTMLElement | true>();
@@ -71,7 +49,7 @@ export function useRowInstrumentsInteraction<
     if (!win || !canvas) return undefined;
 
     let current: Anchor<RowType> | undefined;
-    let sequence = 0;
+    let editing = false;
     let popupOpened = false;
     let usingKeyboard = false;
     let panelFocus: HTMLElement | undefined;
@@ -93,22 +71,18 @@ export function useRowInstrumentsInteraction<
     const inGrid = (target: EventTarget | null) =>
       target === canvas || target === scroller;
 
-    const editing = () =>
-      editorPortalRef.current?.querySelector(EDITOR_SELECTOR) != null;
-
     const setPopup = (next: boolean) => {
       if (popupOpened === next) return;
       popupOpened = next;
       setOpened(next);
     };
 
+    const hasActionFocus = () =>
+      inActions(doc.activeElement) ||
+      (actionHadFocus && doc.activeElement === doc.body);
+
     const releaseActions = (restoreFocus: boolean) => {
-      if (
-        restoreFocus &&
-        (inActions(doc.activeElement) ||
-          (actionHadFocus && doc.activeElement === doc.body)) &&
-        !editing()
-      ) {
+      if (restoreFocus && hasActionFocus() && !editing) {
         gridRef.current?.focus();
       }
       usingKeyboard = false;
@@ -126,97 +100,54 @@ export function useRowInstrumentsInteraction<
       }
     };
 
-    const getIdentity = (rowIdx: number) => {
-      const { rows, rowKeyGetter } = inputs.current;
-      const row = getActionableRow(rows, rowIdx);
-      return row && getRowInstrumentsIdentity(row, rowIdx, rowKeyGetter);
-    };
-
-    const positionRow = ([col, rowIdx]: Cell, forcePlacement = false) => {
-      const identity = getIdentity(rowIdx);
-      if (!identity) return undefined;
-      const previous =
-        current?.rowIdx === rowIdx && isSameRow(current, identity)
-          ? current
-          : undefined;
-
-      // X внутри одной строки не меняет позицию панели. Геометрию обновляют
-      // подписки на resize и смену раскладки, а прокрутка сбрасывает якорь.
-      if (previous && !forcePlacement && previous.row === identity.row)
-        return previous;
-
-      const latest = inputs.current;
-      const grid = gridRef.current;
-      const bounds = grid?.getBounds(col, rowIdx);
-      if (!grid || !bounds || latest.lastColumnIndex < 0) return undefined;
-
-      const placement = getRowInstrumentsPlacement(
-        scroller,
-        bounds,
-        grid.getBounds(col, -1),
-        latest.summaryRowCount > 0
-          ? grid.getBounds(col, latest.rows.length)
-          : undefined,
-        scroller.scrollWidth <= scroller.clientWidth
-          ? grid.getBounds(latest.lastColumnIndex, rowIdx)
-          : undefined,
-        latest.hasStickyRows
-          ? (x, y) =>
-              getPhysicalRow(grid.getMouseArgsForPosition(x, y)) === rowIdx
-          : undefined,
+    const positionRow = (cell: Cell, forcePlacement = false) => {
+      const next = resolveAnchor(
+        inputs.current,
+        current,
+        cell,
+        forcePlacement,
+        sequence.current + 1,
       );
-      if (!placement) return undefined;
+      if (!next || next === current) return next;
+      if (next.activation !== current?.activation) {
+        releaseActions(usingKeyboard);
+        sequence.current = next.activation;
+      }
+      current = next;
+      setAnchor(next);
+      return next;
+    };
 
-      const previousPlacement = previous?.placement;
+    const hoverBlocked = () =>
+      popupOpened ||
+      usingKeyboard ||
+      dragging ||
+      editing ||
+      settleTimer !== undefined;
+
+    const showHoveredRow = (event: GridMouseEventArgs | undefined) => {
+      const rowIdx = getPhysicalRow(event);
       if (
-        previous?.row !== identity.row ||
-        previousPlacement?.x !== placement.x ||
-        previousPlacement.y !== placement.y ||
-        previousPlacement.height !== placement.height ||
-        previousPlacement.maxWidth !== placement.maxWidth
+        !event ||
+        rowIdx === undefined ||
+        !positionRow([event.location[0], rowIdx])
       ) {
-        if (!previous) {
-          close(usingKeyboard);
-          sequence += 1;
-        }
-        current = {
-          ...identity,
-          col,
-          rowIdx,
-          placement,
-          activation: previous?.activation ?? sequence,
-        };
-        setAnchor(current);
-      }
-      return current;
-    };
-
-    const hitTest = (target: EventTarget | null, position: Position) => {
-      if (dragging || settleTimer !== undefined || editing()) {
         close();
-        return;
       }
-      if (popupOpened || usingKeyboard || inActions(target)) return;
-      if (inGrid(target)) {
-        const event = gridRef.current?.getMouseArgsForPosition(
-          position.x,
-          position.y,
-        );
-        const rowIdx = getPhysicalRow(event);
-        if (
-          event &&
-          rowIdx !== undefined &&
-          positionRow([event.location[0], rowIdx])
-        ) {
-          return;
-        }
-      }
-      close();
     };
 
+    // При неподвижном указателе Glide не присылает новое событие после прокрутки.
     const probe = () => {
-      if (pointer) hitTest(doc.elementFromPoint(pointer.x, pointer.y), pointer);
-      else if (!popupOpened && !usingKeyboard) close();
+      if (hoverBlocked()) return;
+      const target = pointer && doc.elementFromPoint(pointer.x, pointer.y);
+      if (inActions(target ?? null)) return;
+      if (pointer && target && inGrid(target)) {
+        showHoveredRow(
+          gridRef.current?.getMouseArgsForPosition(pointer.x, pointer.y),
+        );
+      } else {
+        close();
+      }
     };
 
     const deferProbe = () => {
@@ -244,11 +175,12 @@ export function useRowInstrumentsInteraction<
 
     const onPointerMove = (event: PointerEvent) => {
       if (event.pointerType === 'touch') return;
-      pointer = { x: event.clientX, y: event.clientY };
-      if (!current && !inGrid(event.target)) return;
-      if (event.buttons !== 0 && !inActions(event.target)) return;
-      observeScroll();
-      hitTest(event.target, pointer);
+      if (inGrid(event.target) || inActions(event.target)) {
+        pointer = { x: event.clientX, y: event.clientY };
+        return;
+      }
+      pointer = undefined;
+      if (current && !popupOpened && !usingKeyboard) close();
     };
 
     const onPointerOut = (event: PointerEvent) => {
@@ -297,28 +229,14 @@ export function useRowInstrumentsInteraction<
       if (!popupOpened) deferProbe();
     };
 
+    const restorePanelFocus = () => {
+      usingKeyboard = true;
+      keyboardFocus.current = panelFocus ?? true;
+    };
+
     const onKeyDown = (event: KeyboardEvent) => {
       const panel = panelRef.current;
-      if (
-        event.key === 'Tab' &&
-        !event.altKey &&
-        !event.ctrlKey &&
-        !event.metaKey &&
-        !popupOpened &&
-        panel &&
-        event.target instanceof HTMLElement &&
-        panel.contains(event.target)
-      ) {
-        const controls = getFocusableActions(panel);
-        const index = controls.indexOf(event.target);
-        const next = controls[index + (event.shiftKey ? -1 : 1)];
-        if (next) {
-          event.preventDefault();
-          event.stopPropagation();
-          next.focus({ preventScroll: true });
-          return;
-        }
-      }
+      if (!popupOpened && panel && movePanelFocus(event, panel)) return;
 
       const inCanvas =
         event.target instanceof Node && canvas.contains(event.target);
@@ -326,13 +244,16 @@ export function useRowInstrumentsInteraction<
         event.key === 'Escape' &&
         (inActions(event.target) || (popupOpened && inCanvas))
       ) {
+        if (event.defaultPrevented || !(event.target instanceof Element))
+          return;
+        const host = portalRef.current?.contains(event.target)
+          ? portalRef.current
+          : panel;
+        if (!inCanvas && host && ownsEscape(event.target, host, popupOpened))
+          return;
         if (popupOpened) {
-          usingKeyboard = true;
-          keyboardFocus.current = panelFocus ?? true;
+          restorePanelFocus();
           setPopup(false);
-          // Dropdown сам закрывает вложенный список по Esc. Canvas не должен
-          // получить Esc, если фокус остался в таблице при открытии попапа.
-          if (!inCanvas) return;
         } else {
           close(true);
         }
@@ -340,31 +261,11 @@ export function useRowInstrumentsInteraction<
         event.stopPropagation();
         return;
       }
-      if (
-        !inCanvas ||
-        event.defaultPrevented ||
-        event.repeat ||
-        !event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.shiftKey ||
-        event.key !== 'F10' ||
-        dragging ||
-        settleTimer !== undefined ||
-        editing()
-      ) {
-        return;
-      }
+      if (!inCanvas || !isPanelShortcut(event) || dragging || editing) return;
 
       observeScroll();
       if (settleTimer !== undefined) return;
-      const { current: cell, rows } = inputs.current.selection;
-      const lastSelectedRow = rows.last();
-      const location =
-        cell?.cell ??
-        (lastSelectedRow === undefined
-          ? undefined
-          : ([0, lastSelectedRow] as const));
+      const location = getSelectedCell(inputs.current.selection);
       const previous = current;
       const next = location && positionRow(location);
       if (!next) return;
@@ -382,9 +283,9 @@ export function useRowInstrumentsInteraction<
 
     const canInteract = (activation: number) => {
       observeScroll();
-      if (!current || current.activation !== activation || editing())
+      if (!current || current.activation !== activation || editing)
         return false;
-      const identity = getIdentity(current.rowIdx);
+      const identity = getIdentity(inputs.current, current.rowIdx);
       if (identity && isSameRow(current, identity)) return true;
       close(usingKeyboard);
       deferProbe();
@@ -396,11 +297,13 @@ export function useRowInstrumentsInteraction<
       panelMissing: () => releaseActions(usingKeyboard),
       requestOpen: (activation, next) => {
         if (!canInteract(activation) || popupOpened === next) return;
+        if (!next && usingKeyboard && hasActionFocus()) {
+          restorePanelFocus();
+        }
         setPopup(next);
         if (!next && !usingKeyboard) deferProbe();
       },
       syncLayout: (layoutChanged) => {
-        syncEditorObserver();
         if (
           layoutChanged &&
           current &&
@@ -422,29 +325,36 @@ export function useRowInstrumentsInteraction<
     };
     const resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(scroller);
-    const editorObserver = new MutationObserver(() => {
-      if (editing()) close();
-      else if (pointer) deferProbe();
+    const unsubscribe = subscribe({
+      onMouseMove: (event) => {
+        if (event.isTouch || event.buttons || hoverBlocked()) return;
+        if (event.kind === 'out-of-bounds' && !current) return;
+        observeScroll();
+        if (settleTimer === undefined) showHoveredRow(event);
+      },
+      onEditorChange: (editorOpened) => {
+        if (editing === editorOpened) return;
+        editing = editorOpened;
+        if (editing) close();
+        else if (pointer) deferProbe();
+      },
     });
-    let observedEditorPortal: HTMLDivElement | null = null;
-    const syncEditorObserver = () => {
-      const next = editorPortalRef.current;
-      if (observedEditorPortal === next) return;
-      editorObserver.disconnect();
-      if (next) editorObserver.observe(next, { childList: true });
-      observedEditorPortal = next;
-    };
-    syncEditorObserver();
 
-    doc.addEventListener('pointermove', onPointerMove, true);
-    doc.addEventListener('pointerout', onPointerOut, true);
-    doc.addEventListener('pointerdown', onPointerDown, true);
-    doc.addEventListener('pointerup', onPointerEnd, true);
-    doc.addEventListener('pointercancel', onPointerEnd, true);
-    doc.addEventListener('keydown', onKeyDown, true);
-    doc.addEventListener('focusin', onFocusIn);
-    scroller.addEventListener('scroll', observeScroll, { passive: true });
-    win.addEventListener('resize', handleResize);
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    const capture = { capture: true, signal };
+    doc.addEventListener('pointermove', onPointerMove, capture);
+    doc.addEventListener('pointerout', onPointerOut, capture);
+    doc.addEventListener('pointerdown', onPointerDown, capture);
+    doc.addEventListener('pointerup', onPointerEnd, capture);
+    doc.addEventListener('pointercancel', onPointerEnd, capture);
+    doc.addEventListener('keydown', onKeyDown, capture);
+    doc.addEventListener('focusin', onFocusIn, { signal });
+    scroller.addEventListener('scroll', observeScroll, {
+      passive: true,
+      signal,
+    });
+    win.addEventListener('resize', handleResize, { signal });
 
     return () => {
       if (settleTimer !== undefined) win.clearTimeout(settleTimer);
@@ -452,18 +362,10 @@ export function useRowInstrumentsInteraction<
       close();
       interaction.current = undefined;
       resizeObserver.disconnect();
-      editorObserver.disconnect();
-      doc.removeEventListener('pointermove', onPointerMove, true);
-      doc.removeEventListener('pointerout', onPointerOut, true);
-      doc.removeEventListener('pointerdown', onPointerDown, true);
-      doc.removeEventListener('pointerup', onPointerEnd, true);
-      doc.removeEventListener('pointercancel', onPointerEnd, true);
-      doc.removeEventListener('keydown', onKeyDown, true);
-      doc.removeEventListener('focusin', onFocusIn);
-      scroller.removeEventListener('scroll', observeScroll);
-      win.removeEventListener('resize', handleResize);
+      unsubscribe();
+      listeners.abort();
     };
-  }, [container, editorPortalRef, gridRef, scroller]);
+  }, [container, gridRef, scroller, subscribe]);
 
   useLayoutEffect(() => {
     const layoutChanged =
@@ -476,18 +378,11 @@ export function useRowInstrumentsInteraction<
     interaction.current?.syncLayout(layoutChanged);
   }, [props]);
 
-  const row = anchor && getActionableRow(props.rows, anchor.rowIdx);
-  let liveAnchor;
-  if (
-    anchor &&
-    row &&
-    isSameRow(
-      anchor,
-      getRowInstrumentsIdentity(row, anchor.rowIdx, props.rowKeyGetter),
-    )
-  ) {
-    liveAnchor = row === anchor.row ? anchor : { ...anchor, row };
-  }
+  const identity = anchor && getIdentity(props, anchor.rowIdx);
+  const liveAnchor =
+    anchor && identity && isSameRow(anchor, identity)
+      ? { ...anchor, row: identity.row }
+      : undefined;
 
   return {
     anchor: liveAnchor,
@@ -497,20 +392,4 @@ export function useRowInstrumentsInteraction<
     panelRef,
     portalRef,
   };
-}
-
-function getFocusableActions(panel: HTMLDivElement) {
-  return Array.from(
-    panel.querySelectorAll<HTMLElement>(FOCUSABLE_ACTION),
-  ).filter(
-    (element) => element.tabIndex >= 0 && element.getClientRects().length > 0,
-  );
-}
-
-export function focusPanel(panel: HTMLDivElement, preferred?: HTMLElement) {
-  const button =
-    preferred && panel.contains(preferred)
-      ? preferred
-      : getFocusableActions(panel)[0];
-  (button ?? panel).focus({ preventScroll: true });
 }

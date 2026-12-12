@@ -1,7 +1,5 @@
 import type { Rectangle } from '@daisforge/glide-data-grid';
 
-import { viewportToContainerPosition } from '../utils';
-
 export type RowInstrumentsPlacement = {
   x: number;
   y: number;
@@ -60,17 +58,11 @@ export function getRowInstrumentsPlacement(
     }
   }
 
-  const { x, y } = viewportToContainerPosition(right, visibleTop, scroller);
+  const maxWidth = (right - left) / scale;
   return {
-    x:
-      (x - scroller.scrollLeft) / scale +
-      scroller.scrollLeft -
-      scroller.clientLeft,
-    y:
-      (y - scroller.scrollTop) / scale +
-      scroller.scrollTop -
-      scroller.clientTop,
+    x: maxWidth + scroller.scrollLeft,
+    y: (visibleTop - top) / scale + scroller.scrollTop,
     height: (visibleBottom - visibleTop) / scale,
-    maxWidth: (right - left) / scale,
+    maxWidth,
   };
 }

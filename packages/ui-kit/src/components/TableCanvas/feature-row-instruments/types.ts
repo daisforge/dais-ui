@@ -57,7 +57,7 @@ export type RowInstrumentsRenderProps<RowType extends ObjectForExtending> =
   };
 
 /** Компактная панель строки. С клавиатуры открывается через Alt+F10. */
-export type RowInstrumentsHoverConfig<RowType extends ObjectForExtending> = {
+export type RowInstrumentsConfig<RowType extends ObjectForExtending> = {
   /** Функция стабильного ключа строки. По умолчанию используется ключ таблицы. */
   rowKeyGetter?: (row: RowType) => Key;
 } & (
@@ -75,17 +75,12 @@ export type RowInstrumentsHoverConfig<RowType extends ObjectForExtending> = {
     }
 );
 
-/** Совместимость с конфигурацией отдельной служебной колонки. */
+// Старые конфигурации могли передавать колонку в обход типов TableCanvas.
 export type RowInstrumentsColumnConfig<RowType extends ObjectForExtending> = {
   mode?: 'column';
   renderActions?: never;
   getRowDropdownConfig: RowInstrumentsType<RowType>;
   /** @default false */
   defaultOpened?: boolean;
-  showInControl?: boolean;
   openedState?: [boolean, React.Dispatch<React.SetStateAction<boolean>>];
 };
-
-export type RowInstrumentsConfig<RowType extends ObjectForExtending> =
-  | RowInstrumentsHoverConfig<RowType>
-  | RowInstrumentsColumnConfig<RowType>;

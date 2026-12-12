@@ -23,7 +23,7 @@ import { CanvasOverlayListener, PopoverInTable } from '../feature-overlays';
 import { TablePagination } from '../feature-pagination';
 import type { PaginationProps } from '../feature-pagination/types';
 import { RowInstrumentsOverlay } from '../feature-row-instruments/RowInstrumentsOverlay';
-import type { RowInstrumentsHoverConfig } from '../feature-row-instruments/types';
+import type { RowInstrumentsConfig } from '../feature-row-instruments/types';
 import { BottomSheet } from '../feature-sidebar/ui/BottomSheet';
 import { CanvasTooltipOverlay } from '../feature-tooltip';
 import { ContainerStyled, SIZES, tableClassNames as cls } from '../styles';
@@ -177,7 +177,7 @@ export const TableOrCardsUI = <
   tooltip?: TableConfigTooltip;
   popover?: TableConfigPopover<RowType>;
   dropdown?: TableConfigDropdown<RowType>;
-  rowInstruments?: RowInstrumentsHoverConfig<RowType>;
+  rowInstruments?: RowInstrumentsConfig<RowType>;
   /** По ключу строки поповеры проверяют, какая строка находится под якорем. */
   rowKeyGetter?: (row: RowType) => Key;
   fullScreened?: boolean;

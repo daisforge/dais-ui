@@ -1,28 +1,31 @@
 import type { ReactNode, SyntheticEvent } from 'react';
-import { Children, useLayoutEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 
 import { hideRowServiceKeysHandler } from '../data/hideServiceKeysHanlder';
 import type { ObjectForExtending } from '../types';
+import type { InteractionProps } from './anchor';
+import { focusPanel } from './focus';
 import { RowInstrumentsMenu } from './renderMenu';
 import {
   RowInstrumentsActions,
   RowInstrumentsPanel,
   RowInstrumentsPopupHost,
 } from './styled';
-import type { RowInstrumentsHoverConfig } from './types';
-import {
-  focusPanel,
-  type InteractionProps,
-  useRowInstrumentsInteraction,
-} from './useRowInstrumentsInteraction';
+import type { RowInstrumentsConfig } from './types';
+import { useRowInstrumentsInteraction } from './useRowInstrumentsInteraction';
 
 const stopPropagation = (event: SyntheticEvent) => event.stopPropagation();
+
+function hasActionContent(node: ReactNode): boolean {
+  if (Array.isArray(node)) return node.some(hasActionContent);
+  return node != null && typeof node !== 'boolean' && node !== '';
+}
 
 export function RowInstrumentsOverlay<RowType extends ObjectForExtending>({
   config,
   ...props
-}: InteractionProps<RowType> & { config: RowInstrumentsHoverConfig<RowType> }) {
+}: InteractionProps<RowType> & { config: RowInstrumentsConfig<RowType> }) {
   const { anchor, interaction, keyboardFocus, opened, panelRef, portalRef } =
     useRowInstrumentsInteraction({
       ...props,
@@ -59,7 +62,7 @@ export function RowInstrumentsOverlay<RowType extends ObjectForExtending>({
     }
   }
 
-  const hasActions = Children.toArray(actions).length > 0;
+  const hasActions = hasActionContent(actions);
   const validateAction = (event: SyntheticEvent) => {
     if (anchor && interaction.current?.canInteract(anchor.activation)) return;
     event.preventDefault();
@@ -99,6 +102,10 @@ export function RowInstrumentsOverlay<RowType extends ObjectForExtending>({
             onPointerDown={stopPropagation}
             onPointerUp={stopPropagation}
             onKeyDownCapture={validateAction}
+            onKeyDown={(event) => {
+              // Сначала Escape обрабатывает вложенный список, затем останавливаем всплытие.
+              if (opened && event.key === 'Escape') event.stopPropagation();
+            }}
             onClickCapture={validateAction}
           >
             <RowInstrumentsActions>{actions}</RowInstrumentsActions>

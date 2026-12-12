@@ -233,6 +233,14 @@ test.describe('действия строки TableCanvas', () => {
     await expect(open).toBeFocused();
     await grid.press('Enter');
     await expect(popup(page, 'A-02')).toBeVisible();
+    await popup(page, 'A-02')
+      .getByRole('button', { name: 'Закрыть действия' })
+      .focus();
+    await grid.press('Enter');
+    await expect(popup(page, 'A-02')).toHaveCount(0);
+    await expect(open).toBeFocused();
+    await grid.press('Enter');
+    await expect(popup(page, 'A-02')).toBeVisible();
     await grid.press('Escape');
     await expect(popup(page, 'A-02')).toHaveCount(0);
     await expect(open).toBeFocused();
@@ -251,6 +259,36 @@ test.describe('действия строки TableCanvas', () => {
     await expect(
       page.locator('td[role="gridcell"][aria-selected="true"]'),
     ).toHaveText(['Архивный отчёт']);
+  });
+
+  test('Escape во вложенном меню оставляет окно строки открытым', async ({
+    grid,
+    page,
+  }) => {
+    await grid.hover([1, 0]);
+    await clickAction(actions(page, 'A-01'));
+    const dialog = popup(page, 'A-01');
+    await expect(dialog).toBeVisible();
+    // Меню потребителя само обрабатывает Escape внутри портала действий.
+    await dialog.evaluate((host) => {
+      const menu = document.createElement('div');
+      menu.setAttribute('role', 'menu');
+      menu.tabIndex = -1;
+      menu.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        event.stopPropagation();
+        menu.remove();
+      });
+      host.append(menu);
+      menu.focus();
+    });
+    await grid.press('Escape');
+    await expect(dialog.getByRole('menu')).toHaveCount(0);
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Закрыть действия' }).focus();
+    await grid.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(actions(page, 'A-01')).toBeFocused();
   });
 
   test('перетаскивание выделяет диапазон через место, занятое кнопками', async ({
@@ -372,29 +410,54 @@ test('объединение сохраняет действия физичес�
   expect(clipped.y + clipped.height).toBeCloseTo(rowBottom, 0);
 });
 
+const hoverFirstRow = async (region: Locator) => {
+  const body = region.getByTestId('data-grid-canvas');
+  await expect(body).toBeVisible();
+  const point = await body.evaluate((canvas) => {
+    const rect = canvas.getBoundingClientRect();
+    const header = canvas.parentElement?.querySelector(
+      'canvas:not([data-testid])',
+    );
+    if (!header) throw new Error('Холст шапки не найден');
+    return {
+      x: rect.x + 120,
+      y: rect.y + header.getBoundingClientRect().height + 20,
+    };
+  });
+  await region.page().mouse.move(point.x, point.y);
+};
+
+test('Escape закрывает готовое меню и не доходит до внешнего окна', async ({
+  page,
+}) => {
+  await page.goto(STAND_URL);
+  await page
+    .getByRole('checkbox', { name: 'Готовое меню во второй таблице' })
+    .check();
+  const second = page.getByRole('region', { name: 'Вторая таблица' });
+  await hoverFirstRow(second);
+  const trigger = second.getByRole('combobox', { name: 'Действия строки' });
+  await clickAction(trigger);
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await trigger.focus();
+  await page.evaluate(() => {
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') performance.mark('внешний Escape');
+    });
+  });
+  await page.keyboard.press('Escape');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  expect(
+    await page.evaluate(() => performance.getEntriesByName('внешний Escape')),
+  ).toHaveLength(0);
+});
+
 test('переход мыши между таблицами показывает действия только нужного экземпляра', async ({
   page,
 }) => {
   await page.goto(STAND_URL);
   const first = page.getByRole('region', { name: 'Основная таблица' });
   const second = page.getByRole('region', { name: 'Вторая таблица' });
-
-  const hoverFirstRow = async (region: Locator) => {
-    const body = region.getByTestId('data-grid-canvas');
-    await expect(body).toBeVisible();
-    const point = await body.evaluate((canvas) => {
-      const rect = canvas.getBoundingClientRect();
-      const header = canvas.parentElement?.querySelector(
-        'canvas:not([data-testid])',
-      );
-      if (!header) throw new Error('Холст шапки не найден');
-      return {
-        x: rect.x + 120,
-        y: rect.y + header.getBoundingClientRect().height + 20,
-      };
-    });
-    await page.mouse.move(point.x, point.y);
-  };
 
   await hoverFirstRow(first);
   await expect(actions(page, 'A-01')).toBeVisible();

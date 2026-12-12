@@ -192,11 +192,12 @@ export function TableCanvas<
   });
 
   // ------------------------------------------------ rowInstruments -----------------------------------------
-  const { rowInstruments } = tableConfig;
-  const hasRowInstrumentsOverlay =
-    rowInstruments?.mode === 'hover' || !!rowInstruments?.renderActions;
-  const { showRowInstruments, setShowRowInstruments, getRowDropdownConfig } =
-    useRowInstruments(hasRowInstrumentsOverlay ? undefined : rowInstruments);
+  const {
+    overlay: rowInstrumentsOverlay,
+    showRowInstruments,
+    setShowRowInstruments,
+    getRowDropdownConfig,
+  } = useRowInstruments(tableConfig.rowInstruments);
   // ------------------------------------------------ selecting rows -----------------------------------------
   // В merged-виде subRows входные rows — это ДЕРЕВО (узлы-предки). Selecting и
   // summary (select-all) должны работать на ОТОБРАЖАЕМЫХ листьях (как в flat/
@@ -1270,9 +1271,7 @@ export function TableCanvas<
                           popover={tableConfig.popover}
                           dropdown={tableConfig.dropdown}
                           rowInstruments={
-                            hasRowInstrumentsOverlay && !isLoadingTable
-                              ? rowInstruments
-                              : undefined
+                            isLoadingTable ? undefined : rowInstrumentsOverlay
                           }
                           rowKeyGetter={
                             tableConfig.editing?.rowKeyGetter ??

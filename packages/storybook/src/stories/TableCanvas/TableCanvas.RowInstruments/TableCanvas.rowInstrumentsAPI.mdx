@@ -9,22 +9,12 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 ## RowInstrumentsConfig
 
-Конфигурация `tableConfig.rowInstruments`.
+В `tableConfig.rowInstruments` передайте собственные кнопки через `renderActions` или готовое меню через `mode: 'hover'` и `getRowDropdownConfig`.
 
 <TypeSourceViewer
   language="ts"
   filePath="packages/ui-kit/src/components/TableCanvas/feature-row-instruments/types.ts"
   typeName="RowInstrumentsConfig"
-/>
-
-## RowInstrumentsHoverConfig
-
-Варианты панели по наведению. Передайте собственные элементы через `renderActions` или готовые пункты меню через `mode: 'hover'` и `getRowDropdownConfig`.
-
-<TypeSourceViewer
-  language="ts"
-  filePath="packages/ui-kit/src/components/TableCanvas/feature-row-instruments/types.ts"
-  typeName="RowInstrumentsHoverConfig"
 />
 
 ## RowInstrumentsRenderProps
@@ -47,12 +37,12 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="RowInstrumentsRow"
 />
 
-## RowInstrumentsColumnConfig
+## RowInstrumentsMenuConfig
 
-Вариант со служебной колонкой инструментов. При одном `getRowDropdownConfig` без `mode` выбирается колонка.
+Результат `getRowDropdownConfig`. Если все пункты скрыты или список пуст, кнопка меню скрывается.
 
 <TypeSourceViewer
   language="ts"
   filePath="packages/ui-kit/src/components/TableCanvas/feature-row-instruments/types.ts"
-  typeName="RowInstrumentsColumnConfig"
+  typeName="RowInstrumentsMenuConfig"
 />

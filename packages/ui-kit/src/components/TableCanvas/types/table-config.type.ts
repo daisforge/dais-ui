@@ -1598,8 +1598,8 @@ export type TableConfig<
   // FIXME:
   // rowDetailPanel?: RowDetailConfig<RowType>;
   /**
-   * Действия строки. renderActions или mode: 'hover' включают панель у правого края.
-   * Конфигурация getRowDropdownConfig без режима сохраняет служебную колонку.
+   * Действия у правого края строки. Передайте renderActions для своих кнопок
+   * или mode: 'hover' с getRowDropdownConfig для готового меню.
    */
   rowInstruments?: RowInstrumentsConfig<RowType>;
   fullScreenEnabled?: FullScreen;
