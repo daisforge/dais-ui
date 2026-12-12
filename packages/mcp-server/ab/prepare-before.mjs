@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-/* eslint-disable no-console */
 /**
  * Готовит «до» для A/B: git worktree на коммите ДО T1 со своим собранным
  * сервером и своим (старым) data/component-index.json — индекс закоммичен,

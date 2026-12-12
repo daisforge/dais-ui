@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import {
   HeaderContext,
@@ -19,7 +19,7 @@ const headerContext = {
   rowSize: 'big',
 } as unknown as HeaderContextValueTypeInstance<Record<string, unknown>>;
 
-type CloseMock = ReturnType<typeof vi.fn>;
+type CloseMock = Mock<React.ComponentProps<typeof CanvasPopover>['close']>;
 
 interface OverlayCase {
   name: string;

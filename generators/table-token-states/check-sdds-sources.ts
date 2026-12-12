@@ -8,7 +8,9 @@
  * в SDDS появился токен, которого не было (там, где у палитры пусто и стоит
  * временный цвет), или поменялся цвет, палитра об этом не узнает. Скрипт
  * сравнивает снимок с темами из node_modules и пишет в консоль расхождения —
- * их нужно передать дизайнеру, чтобы она обновила исходные цвета.
+ * их нужно передать дизайнеру, чтобы она обновила исходные цвета. Так же
+ * сверяются наши токены чистого вида и зебры (clean-view-colors.ts), их
+ * расхождения правятся у нас.
  *
  * Сам скрипт ничего не меняет и не падает: код дизайнера не правим.
  *
@@ -27,6 +29,7 @@ import { fileURLToPath } from 'node:url';
 import { readThemeVariables } from '../table-content-tokens/lib/parse-css-variables.js';
 import { printWarnings } from '../table-content-tokens/lib/print-warnings.js';
 import { THEME_SOURCES } from '../table-content-tokens/lib/theme-sources.js';
+import { CLEAN_VIEW_SEMANTIC } from './clean-view-colors';
 import { SEMANTIC } from './code/table-token-sources';
 import {
   type SourceToken,
@@ -79,7 +82,11 @@ const describeMismatch = (
   return undefined;
 };
 
-const sourceTokens: SourceToken[] = Object.values(SEMANTIC);
+// Токены дизайнера и наши токены чистого вида и зебры (clean-view-colors.ts).
+const sourceTokens: SourceToken[] = [
+  ...Object.values(SEMANTIC),
+  ...Object.values(CLEAN_VIEW_SEMANTIC),
+];
 
 const mismatches = sourceTokens.flatMap((token) =>
   STATE_SUFFIXES.flatMap(([field, suffix]) => {
@@ -107,7 +114,7 @@ if (mismatches.length === 0) {
   console.log('Палитра таблицы: исходные цвета совпадают с темами SDDS.');
 } else {
   printWarnings(
-    'исходные цвета палитры таблицы расходятся с темами SDDS — передать дизайнеру (generators/table-token-states/code/table-token-sources.ts)',
+    'исходные цвета палитры таблицы расходятся с темами SDDS — токены дизайнера передать дизайнеру (generators/table-token-states/code/table-token-sources.ts), токены чистого вида и зебры поправить в generators/table-token-states/clean-view-colors.ts',
     mismatches,
   );
 }

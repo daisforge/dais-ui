@@ -51,6 +51,8 @@ export const FormRadioGroup = <TFieldValues extends FieldValues>({
             />
           )}
           <div className={cls.groupBoxContainer}>
+            {/* FormRadiobox передаются детьми — это API группы */}
+            {/* eslint-disable-next-line @eslint-react/no-children-map */}
             {React.Children.map(children, (child) => {
               if (React.isValidElement(child)) {
                 const isFormRadiobox =

@@ -1,5 +1,3 @@
-/* eslint-disable no-continue */
-/* eslint-disable no-bitwise */
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -24,6 +22,7 @@ export interface ComponentEntry {
 }
 
 const GROUPS: ComponentGroup[] = ['components', 'formComponents', 'layouts'];
+const NAVIGATION_PROVIDER = 'PlatformNavigationProvider';
 
 // Папки, физически лежащие рядом с компонентами, но не являющиеся ими —
 // внутренние Storybook-хелперы и т.п. Небольшой явный список, а не эвристика,
@@ -89,12 +88,35 @@ function findChartFolders(dir: string): string[] {
   return childDirs(dir).flatMap(findChartFolders);
 }
 
+/**
+ * `export type { TextCellEntry as TextCellEntryType }` переименовывает
+ * компонент, но экспортирует только тип: значения под этим именем нет.
+ */
+function isTypeOnlyReexport(symbol: TsSymbol): boolean {
+  let current: TsSymbol | undefined = symbol;
+  while (current?.isAlias()) {
+    const typeOnly = current
+      .getDeclarations()
+      .some(
+        (decl) =>
+          Node.isExportSpecifier(decl) &&
+          (decl.isTypeOnly() || decl.getExportDeclaration().isTypeOnly()),
+      );
+    if (typeOnly) return true;
+    current = current.getImmediatelyAliasedSymbol();
+  }
+  return false;
+}
+
 /** PascalCase-значение (не тип, не хук, не ALL_CAPS-константа, не enum). */
 function isComponentLikeSymbol(symbol: TsSymbol): boolean {
   const name = symbol.getName();
   if (!/^[A-Z]/.test(name) || isAllCaps(name)) return false;
+  if (isTypeOnlyReexport(symbol)) return false;
 
-  const real = symbol.isAlias() ? symbol.getAliasedSymbol() ?? symbol : symbol;
+  const real = symbol.isAlias()
+    ? (symbol.getAliasedSymbol() ?? symbol)
+    : symbol;
   const decl = real.getDeclarations()[0];
   // Классы движка Canvas не являются React class components.
   if (decl && Node.isClassDeclaration(decl)) {
@@ -115,7 +137,8 @@ function isComponentLikeSymbol(symbol: TsSymbol): boolean {
 
 /**
  * Обходит packages/ui-kit/src/{components,formComponents,layouts}, включая
- * вложенные группы графиков. Одна папка может
+ * вложенные группы графиков, и добавляет PlatformNavigationProvider из utils.
+ * Одна папка может
  * содержать НЕСКОЛЬКО компонентов (FormDatePickers → FormDatePicker +
  * FormDatePickerRange; Segment → SegmentGroup/SegmentItem/...; IconButton →
  * IconButton/IconButtonDots/IconButtonFilter) — поэтому не полагаемся на
@@ -162,6 +185,21 @@ export function discoverComponents(): ComponentEntry[] {
         entries.push({ name, dir: compDir, group, barrelPath, folderName });
       }
     }
+  }
+
+  // Утилиты обходить целиком нельзя: там хелперы и хуки, а не компоненты.
+  // Провайдер навигации — исключение: он лежит рядом со своими хуками и
+  // экспортируется из корня.
+  const navigationDir = path.join(UI_KIT_SRC, 'utils', 'platformNavigation');
+  const navigationBarrel = findBarrelPath(navigationDir);
+  if (navigationBarrel && isRootExportName(NAVIGATION_PROVIDER)) {
+    entries.push({
+      name: NAVIGATION_PROVIDER,
+      dir: navigationDir,
+      group: 'utils',
+      barrelPath: navigationBarrel,
+      folderName: 'platformNavigation',
+    });
   }
 
   return entries;

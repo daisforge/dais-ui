@@ -2,7 +2,7 @@ import {
   chartCardAccentControl,
   chartCardValueDigitsControl,
 } from '@df-storybook/utils/chartCardControls';
-import type { ArgTypes } from '@storybook/react';
+import type { ArgTypes } from '@storybook/react-vite';
 import type { CompositionCardData } from '@ui-kit/components/Charts/ChartCards/DonutCard';
 import { useState } from 'react';
 

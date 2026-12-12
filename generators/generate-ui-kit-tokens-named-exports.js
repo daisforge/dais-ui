@@ -1,6 +1,5 @@
 /* eslint-disable no-console */
-/* eslint-disable import/extensions */
-// eslint-disable-next-line import/no-unresolved
+
 import * as tokens from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import fs from 'fs';
 import { join } from 'path';
@@ -40,10 +39,7 @@ log(
 const exportTokensPath = '@sddsjs/sdds_finai/theme/tokens/index.js';
 const tokenValues = tokens.default ?? tokens;
 
-const heading = `/* eslint-disable simple-import-sort/exports */
-/* eslint-disable import/extensions -- Полные JS-пути обязательны для ESM-потребителей на webpack. */
-
-/**
+const heading = `/**
  * Это автоматический сгенерированый файл
  * Не изменяйте этот файл
  */`;
@@ -67,6 +63,13 @@ const tokensIndexFilePath = join(dirname, ...tokensPath, 'index.ts');
 
 // -------------------------- TOKENS --------------------------
 const JOIN_STR = ',\n  ';
+// Порядок как у simple-import-sort: сгенерированные файлы проходят ESLint без
+// eslint-disable (неиспользуемая директива — ошибка линта)
+const collator = new Intl.Collator('en', {
+  sensitivity: 'base',
+  numeric: true,
+});
+const byName = (a, b) => collator.compare(a, b) || (a < b ? -1 : Number(a > b));
 const TOKENS = [
   {
     dirName: 'color',
@@ -81,6 +84,7 @@ const TOKENS = [
           !value.includes('--spacing'),
       )
       .map((el) => el[0])
+      .sort(byName)
       .join(JOIN_STR),
   },
   {
@@ -89,6 +93,7 @@ const TOKENS = [
     tokenNames: Object.entries(tokenValues)
       .filter(([key, value]) => typeof value === 'object' && key !== 'default')
       .map((el) => el[0])
+      .sort(byName)
       .join(JOIN_STR),
   },
   {
@@ -107,6 +112,7 @@ const TOKENS = [
           !value.includes('--spacing'),
       )
       .map((el) => el[0])
+      .sort(byName)
       .join(JOIN_STR),
   },
   {
@@ -117,6 +123,7 @@ const TOKENS = [
         ([_, value]) => typeof value === 'string' && value.includes('--border'),
       )
       .map((el) => el[0])
+      .sort(byName)
       .join(JOIN_STR),
   },
   {
@@ -127,6 +134,7 @@ const TOKENS = [
         ([_, value]) => typeof value === 'string' && value.includes('--shadow'),
       )
       .map((el) => el[0])
+      .sort(byName)
       .join(JOIN_STR),
   },
   {
@@ -138,6 +146,7 @@ const TOKENS = [
           typeof value === 'string' && value.includes('--spacing'),
       )
       .map((el) => el[0])
+      .sort(byName)
       .join(JOIN_STR),
   },
 ];
@@ -153,9 +162,10 @@ async function generate(tokensDir, tokens) {
 }
 
 async function generateTokensIndexFile() {
-  const indexFileInner = `${heading}\n\n${TOKENS.map(
-    (t) => `export * from './${t.dirName}';\n`,
-  ).join('')}`;
+  const indexFileInner = `${heading}\n\n${TOKENS.map((t) => t.dirName)
+    .sort(byName)
+    .map((dirName) => `export * from './${dirName}';\n`)
+    .join('')}`;
 
   await writeFile(tokensIndexFilePath, indexFileInner);
 }

@@ -1,5 +1,10 @@
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { ArgTypes, Meta, StoryContext, StoryObj } from '@storybook/react';
+import type {
+  ArgTypes,
+  Meta,
+  StoryContext,
+  StoryObj,
+} from '@storybook/react-vite';
 import {
   ShareBarsCard,
   type ShareBarsCardProps,
@@ -30,7 +35,6 @@ import {
   LoadStatesExample,
   type LoadStatesExampleOptions,
 } from './examples/LoadStates';
-// eslint-disable-next-line import/extensions -- Vite читает исходный TSX из файла через ?raw.
 import loadStatesCode from './examples/LoadStates.tsx?raw';
 
 type StoryArgs = ShareBarsCardProps & {
@@ -185,9 +189,7 @@ const sizesCode = compositionShowcaseSource('ShareBarsCard', sizes);
 export const Sizes: Story = {
   name: 'Размеры',
   ...storySourceDoc({ code: sizesCode }),
-  render: () => (
-    <CompositionShowcase card={ShareBarsCard} examples={sizes} totalPeriod />
-  ),
+  render: () => <CompositionShowcase card={ShareBarsCard} examples={sizes} />,
 };
 
 const variantsCode = compositionShowcaseSource('ShareBarsCard', variants);
@@ -196,7 +198,7 @@ export const Variants: Story = {
   name: 'Варианты',
   ...storySourceDoc({ code: variantsCode }),
   render: () => (
-    <CompositionShowcase card={ShareBarsCard} examples={variants} totalPeriod />
+    <CompositionShowcase card={ShareBarsCard} examples={variants} />
   ),
 };
 

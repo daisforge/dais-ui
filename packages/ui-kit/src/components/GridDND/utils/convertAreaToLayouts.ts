@@ -1,5 +1,3 @@
-/* eslint-disable no-continue */
-/* eslint-disable no-plusplus */
 import type { Layout } from 'react-grid-layout';
 
 import { isEmptyCell } from './isEmptyCell';

@@ -1,0 +1,165 @@
+import { EmbedIconButton } from '@ui-kit/components/EmbedIconButton';
+import { Image } from '@ui-kit/components/Image';
+import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
+import { IconClose } from '@ui-kit/icons';
+import { textPrimary } from '@ui-kit/tokens';
+import { forwardRef, type ReactNode } from 'react';
+
+import {
+  PAGE_ALERT_DEFAULT_VIEW,
+  PAGE_ALERT_ICONS,
+  PAGE_ALERT_NEW_YEAR_SOURCES,
+  PAGE_ALERT_NEW_YEAR_TITLE,
+  PAGE_ALERT_ROLES,
+} from './constants';
+import {
+  StyledClose,
+  StyledContent,
+  StyledDescription,
+  StyledIcon,
+  StyledImageLayer,
+  StyledPicture,
+  StyledRoot,
+  StyledTexts,
+  StyledTitle,
+} from './styled';
+import type {
+  PageAlertImageSource,
+  PageAlertProps,
+  PageAlertView,
+} from './types';
+
+// Пропускает пустые узлы, но не 0: `title && …` вывел бы 0 мимо обёртки текста.
+const hasContent = (node: ReactNode) =>
+  node !== undefined && node !== null && node !== false && node !== '';
+
+const renderPicture = (
+  sources: PageAlertImageSource[],
+  view: PageAlertView,
+) => {
+  const fallback =
+    sources.find(({ media }) => !media) ?? sources[sources.length - 1];
+
+  return (
+    <StyledPicture $view={view}>
+      {sources
+        .filter((source) => source !== fallback)
+        .map(({ media, srcSet }) => (
+          <source key={`${media}|${srcSet}`} media={media} srcSet={srcSet} />
+        ))}
+      <img srcSet={fallback?.srcSet} alt="" />
+    </StyledPicture>
+  );
+};
+
+const getBackground = (view: PageAlertView, image: PageAlertProps['image']) => {
+  if (view === 'newYear') return PAGE_ALERT_NEW_YEAR_SOURCES;
+  if (view === 'custom') return image;
+  return undefined;
+};
+
+const renderImage = (
+  image: NonNullable<PageAlertProps['image']>,
+  view: PageAlertView,
+) => {
+  if (typeof image === 'string') {
+    return <Image base="div" src={image} height="100%" />;
+  }
+  if (Array.isArray(image)) return renderPicture(image, view);
+  return image;
+};
+
+/**
+ * Информационный баннер страницы. Размещается под хедером на всю ширину.
+ *
+ * - `view` задаёт фон и иконку: `info`, `positive`, `negative`, `warning`.
+ *   У `custom` иконки нет, фон — изображение из `image`. `newYear` — готовый
+ *   новогодний баннер со встроенной иллюстрацией и заголовком по умолчанию.
+ * - `title` и `description` — текст в одну строку; при обрезке показывается
+ *   тултип. Нужен хотя бы один из них.
+ * - Кнопка закрытия показывается, если передан `onClose`. Алерт сам не
+ *   скрывается — показом управляет приложение.
+ */
+export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
+  (
+    {
+      view = PAGE_ALERT_DEFAULT_VIEW,
+      title: titleProp,
+      description,
+      onClose,
+      image,
+      imageClassName,
+      ...rest
+    },
+    ref,
+  ) => {
+    const hasClose = Boolean(onClose);
+    const title =
+      titleProp ?? (view === 'newYear' ? PAGE_ALERT_NEW_YEAR_TITLE : undefined);
+    const background = getBackground(view, image);
+    const icon = PAGE_ALERT_ICONS[view];
+    const hasBackground = Array.isArray(background)
+      ? background.length > 0
+      : Boolean(background);
+
+    return (
+      <StyledRoot
+        ref={ref}
+        role={PAGE_ALERT_ROLES[view]}
+        $view={view}
+        $hasClose={hasClose}
+        {...rest}
+      >
+        {background && hasBackground && (
+          <StyledImageLayer aria-hidden className={imageClassName}>
+            {renderImage(background, view)}
+          </StyledImageLayer>
+        )}
+
+        <StyledContent $hasClose={hasClose}>
+          {icon && <StyledIcon>{icon}</StyledIcon>}
+          <StyledTexts>
+            {hasContent(title) && (
+              <StyledTitle>
+                <TypographyWithAutoTooltip
+                  variant="BodyS"
+                  bold
+                  color={textPrimary}
+                  tooltipText={title}
+                >
+                  {title}
+                </TypographyWithAutoTooltip>
+              </StyledTitle>
+            )}
+            {hasContent(description) && (
+              <StyledDescription>
+                <TypographyWithAutoTooltip
+                  variant="BodyS"
+                  color={textPrimary}
+                  tooltipText={description}
+                >
+                  {description}
+                </TypographyWithAutoTooltip>
+              </StyledDescription>
+            )}
+          </StyledTexts>
+        </StyledContent>
+
+        {onClose && (
+          <StyledClose>
+            <EmbedIconButton
+              size="m"
+              view="secondary"
+              aria-label="Закрыть"
+              onClick={onClose}
+            >
+              <IconClose size="s" color="inherit" />
+            </EmbedIconButton>
+          </StyledClose>
+        )}
+      </StyledRoot>
+    );
+  },
+);
+
+PageAlert.displayName = 'PageAlert';

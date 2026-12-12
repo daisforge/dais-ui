@@ -20,6 +20,7 @@ import { TrendLineChart } from '../ui/TrendLineChart';
 import {
   formatNumber,
   formatSigned,
+  periodHeading,
   periodTitle,
   shortMonthLabel,
   withUnitText,
@@ -88,6 +89,7 @@ export function ForecastCard({
   const value = (future ? selected?.fc : selected?.fact) ?? null;
   const forecast = future && value !== null;
   const month = periodTitle(chartRows[sel]?.label);
+  const heading = periodHeading(chartRows[sel]?.label ?? '', data.year);
   const num =
     value === null
       ? '—'
@@ -152,15 +154,13 @@ export function ForecastCard({
       unit={unit}
       cap={
         <>
-          {forecast ? 'прогноз' : month} · {status}
+          {heading} · {status}
           {selectedPlan === 0 && absolute && <> · {absolute}</>}
         </>
       }
       side={
         <>
-          <Caption>
-            {forecast ? `${month}, прогноз` : `${month} ${data.year}`}
-          </Caption>
+          <Caption>{forecast ? `${heading}, прогноз` : heading}</Caption>
           <Big value={num} unit={unit} size={40} />
           <Caption>{status}</Caption>
           {absolute && <Detail>{absolute}</Detail>}

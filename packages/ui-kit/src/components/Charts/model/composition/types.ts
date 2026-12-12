@@ -16,7 +16,7 @@ export interface CompositionCardData {
   title: string;
   /** Заголовок для размера S. По умолчанию используется title. */
   shortTitle?: string;
-  /** Период в подписи итога TreemapCard и ShareBarsCard размера M и в шапке, если не задан periodLabel. */
+  /** Период в шапке, если не задан periodLabel. Подпись итога в M всегда «Всего», период в ней не повторяется. */
   period?: string;
   /** Единица измерения значений. */
   unit?: string;
@@ -28,8 +28,9 @@ export interface CompositionCardData {
   comparisonLabel?: string;
 }
 
-export interface BaseCompositionCardProps
-  extends ChartCardBaseProps<'s' | 'm'> {
+export interface BaseCompositionCardProps extends ChartCardBaseProps<
+  's' | 'm'
+> {
   /** Заголовок, период и категории карточки. */
   data: CompositionCardData;
   /** Подпись периода в шапке. По умолчанию используется data.period. */

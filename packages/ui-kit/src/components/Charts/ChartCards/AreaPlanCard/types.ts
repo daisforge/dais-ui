@@ -9,8 +9,7 @@ import type { GapAreaData, PaceAreaData } from './model/plan';
 export const areaPlanCardSizes = ['s', 'm', 'l'] as const;
 export type AreaPlanCardSize = (typeof areaPlanCardSizes)[number];
 
-export interface AreaPlanCardOptions
-  extends ChartCardBaseProps<AreaPlanCardSize> {
+export interface AreaPlanCardOptions extends ChartCardBaseProps<AreaPlanCardSize> {
   /** Компоновка карточки. @default 's' */
   size?: AreaPlanCardSize;
   /** Статичная подпись периода. По умолчанию показывается год из данных. */

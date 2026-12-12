@@ -34,7 +34,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'fs';
 import { basename, join, dirname } from 'path';
 import { execSync } from 'child_process';
 import { fileURLToPath } from 'url';
-import { toId } from '@storybook/csf';
+import { toId } from 'storybook/internal/csf';
 
 import { getStrWithReplacedNewLineSymbols } from '../helpers.js';
 import { copyTypeAsStringSync } from '../storybook/copy-types-as-string.js';

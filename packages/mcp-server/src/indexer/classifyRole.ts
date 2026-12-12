@@ -17,6 +17,8 @@ const INTERNAL_EXACT_NAMES = new Set([
   'TableFilterSelectListItem',
   'RedDot',
   'SplitIconButton',
+  // Адаптер TableGlide: работает только внутри DataGrid, сам по себе не рендерится.
+  'TableGlideInstance',
 ]);
 
 const INTERNAL_NAME_PATTERNS = [

@@ -39,8 +39,7 @@ export async function checkFinishedAnimations(browser: Browser) {
         animations: document.getAnimations().length,
       };
     });
-    // Сравниваем поля по отдельности: объект из page.evaluate создан в другом
-    // VM-контексте Jest, и строгий deepEqual отверг бы его из-за прототипа.
+    // Сравниваем поля по отдельности: сообщение называет конкретную проблему.
     assert.equal(
       state.closingRemoved,
       true,

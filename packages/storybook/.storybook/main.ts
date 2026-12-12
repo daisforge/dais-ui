@@ -1,11 +1,15 @@
 import type { StorybookConfig } from '@storybook/react-vite';
 
+import { createRequire } from 'module';
 import { dirname, join, resolve } from 'path';
 import https from 'https';
 import { readFileSync, utimesSync } from 'fs';
 import { normalizePath } from 'vite';
 import { existsSync } from 'fs';
 import { transformSync } from 'esbuild';
+
+// Storybook 10 загружает main.ts как ESM — require и __dirname недоступны
+const require = createRequire(import.meta.url);
 
 function getAbsolutePath(value: string): any {
   return dirname(require.resolve(join(value, 'package.json')));
@@ -37,8 +41,8 @@ function isSyntaxValid(code: string, filePath: string): boolean {
 // В остальных случаях стори НУЖНЫ и включаются:
 //   - локальный dev-сервер (`storybook`);
 //   - превью PR (pr-preview-storybook.yml);
-//   - прогон скриншот-тестов (test-runner читает этот конфиг под jest — там
-//     NODE_ENV=test, НЕ production), иначе он их не находит (0 matches).
+//   - сборка для скриншот-тестов (STORYBOOK_SCREENSHOT_TEST=1, флаг ниже):
+//     раннер берёт stories из её index.json.
 // Постоянный флаг отдельной тестовой сборки: локальные ресурсы и визуальные stories.
 // В обычной сборке Storybook и в приложениях-потребителях он не включается.
 const isScreenshotBuild = process.env.STORYBOOK_SCREENSHOT_TEST === '1';
@@ -54,8 +58,8 @@ const config: StorybookConfig = {
   ],
 
   addons: [
-    getAbsolutePath('@storybook/addon-essentials'),
-    getAbsolutePath('@storybook/addon-interactions'),
+    // essentials и interactions с Storybook 9 входят в ядро
+    getAbsolutePath('@storybook/addon-docs'),
     getAbsolutePath('@storybook/addon-links'),
   ],
   staticDirs: [
@@ -125,10 +129,10 @@ const config: StorybookConfig = {
                 try {
                   return new https.Agent({
                     key: readFileSync(
-                      resolve(__dirname, '../../../certs/key.pem'),
+                      resolve(import.meta.dirname, '../../../certs/key.pem'),
                     ),
                     cert: readFileSync(
-                      resolve(__dirname, '../../../certs/cert.pem'),
+                      resolve(import.meta.dirname, '../../../certs/cert.pem'),
                     ),
                     rejectUnauthorized: false, // Дублирует secure: false на уровне агента
                   });
@@ -211,6 +215,13 @@ const config: StorybookConfig = {
       // резолвятся по неверным абсолютным путям и 404-ятся.
       return mergeConfig(config, {
         base: process.env.STORYBOOK_BASE_PATH || '/',
+        build: {
+          // Lightning CSS (минификатор Vite 8 по умолчанию) сводит
+          // translate3d(0, 0, 0) скроллера glide-data-grid к 2D translate(0, 0),
+          // и скроллер таблиц теряет свой GPU-слой. esbuild пишет translateZ(0)
+          // и слой сохраняет, как сборка на Vite 5.
+          cssMinify: 'esbuild',
+        },
       } as typeof config);
     }
     return mergeConfig(config, {

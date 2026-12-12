@@ -110,7 +110,7 @@ export function LoadStatePreviews<Options extends object>({
           </Button>
         ))}
       </div>
-      <Example {...exampleProps} key={revision} initialLoadState={loadState} />
+      <Example key={revision} {...exampleProps} initialLoadState={loadState} />
     </>
   );
 }

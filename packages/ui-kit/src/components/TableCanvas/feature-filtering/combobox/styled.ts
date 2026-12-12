@@ -15,10 +15,6 @@ export const StyledTotalListItemContainer = styled(Box)<{
   $beforeList: boolean;
 }>`
   background-color: ${COLORS.white};
-  /* закомментировано, пока beforeList не sticky
-  position: sticky;
-  top: 0;
-  z-index: 1; */
   position: relative;
   ${({ $listIsNonEmpty }) =>
     $listIsNonEmpty &&
@@ -52,6 +48,16 @@ export const StyledTotalListItemContainer = styled(Box)<{
     `}
 `;
 
+// Вся строка переключает нативный чекбокс, включая свободное место справа.
+export const SelectAllLabel = styled.label`
+  cursor: pointer;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+`;
+
 const listStylesMapper = {
   small: () => ({
     ...bodyXS,
@@ -78,6 +84,46 @@ const listStylesMapper = {
     borderRadius: '10px',
   }),
 };
+// Пустое состояние получает те же боковые отступы, что и варианты текущего размера.
+export const EmptyListItem = styled.li<{ $size: SIZE }>`
+  padding: ${({ $size }) => listStylesMapper[$size]().padding};
+  padding-block: 0;
+`;
+
+// При высоких пользовательских слотах оставляем место хотя бы для одной строки.
+export const ListWithSlots = styled.div<{
+  $maxHeight: string;
+  $pinned: boolean;
+  $slotsHeight: number;
+  $size: SIZE;
+}>`
+  max-height: ${({ $maxHeight }) => $maxHeight};
+  ${({ $pinned, $slotsHeight, $size }) =>
+    $pinned
+      ? css`
+          display: flex;
+          flex-direction: column;
+          min-height: ${
+            $slotsHeight
+              ? `${$slotsHeight + listStylesMapper[$size]().minHeight}px`
+              : 0
+          };
+        `
+      : css`
+          overflow-y: auto;
+          overflow-x: hidden;
+          > ul {
+            max-height: none;
+            overflow: visible;
+          }
+        `}
+`;
+
+export const SlotBlock = styled.div`
+  display: flow-root;
+  flex: none;
+`;
+
 export const StyledList = styled.ul<{ $maxHeight?: string }>`
   * {
     box-sizing: border-box;

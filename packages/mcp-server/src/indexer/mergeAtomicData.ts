@@ -1,4 +1,3 @@
-/* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/naming-convention */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -126,7 +125,7 @@ export function loadAtomicComponent(
   if (!isBeta && PAGE_FILES_OF_OTHER_ATOM.has(atomicBase)) return undefined;
   const fileBase = isBeta
     ? atomicBase
-    : ATOMIC_PAGE_FILE_BY_BASE[atomicBase] ?? atomicBase;
+    : (ATOMIC_PAGE_FILE_BY_BASE[atomicBase] ?? atomicBase);
 
   const filePath = path.join(dir, `${fileBase}.json`);
   if (!fs.existsSync(filePath)) return undefined;

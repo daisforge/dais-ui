@@ -18,9 +18,8 @@ export type ChartCardPropsWithLoadState<
   Props extends ChartCardLoadOptions,
   DataKeys extends keyof Props,
 > = Props extends unknown
-  ?
-      | Props
-      | (Omit<Props, DataKeys | 'loadState'> &
-          Partial<Pick<Props, DataKeys>> &
-          ChartCardPendingState)
+  ? | Props
+    | (Omit<Props, DataKeys | 'loadState'> &
+        Partial<Pick<Props, DataKeys>> &
+        ChartCardPendingState)
   : never;

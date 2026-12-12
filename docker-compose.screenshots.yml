@@ -10,6 +10,8 @@ services:
     environment:
       SCREENSHOT_MODE: ${SCREENSHOT_MODE:-compare}
       SCREENSHOT_FILTER: ${SCREENSHOT_FILTER:-}
+      # file — новая страница на каждый story-файл, для разбора утечек между stories.
+      SCREENSHOT_PAGE_PER: ${SCREENSHOT_PAGE_PER:-}
       SCREENSHOT_ARTIFACTS_DIR: /artifacts
     volumes:
       - ./packages/storybook/__snapshots__:/app/packages/storybook/__snapshots__:ro

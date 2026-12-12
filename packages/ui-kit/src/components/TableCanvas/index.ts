@@ -28,6 +28,7 @@ export {
   TableFilterSelectSearchTextfield,
   TableFilterSelectTotalListItemContainer,
 } from './feature-filtering';
+export type { TableFilterListControls } from './feature-filtering/filtering.type';
 export { addSkeletonToCellInRow } from './feature-infinity-scroll';
 export * from './feature-logger';
 export type {

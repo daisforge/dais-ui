@@ -4,6 +4,7 @@ import {
   Tabs,
   type TabsProps,
 } from '@ui-kit/components/Tabs';
+import type { ReactElement } from 'react';
 import styled, { CSSObject } from 'styled-components';
 
 export type FiltersActionsTabsProps = TabsProps & {
@@ -16,7 +17,15 @@ export type FiltersActionsTabItemProps = TabItemProps & {
   $css?: CSSObject | TemplateStringsArray;
 };
 
-export const FiltersActionsTabs = styled(Tabs).attrs((props) => ({
+// Tabs в sdds-finai объявлен функцией, которая возвращает глобальный
+// JSX.Element, а его нет в @types/react 19. styled(Tabs) копирует этот тип в
+// .d.ts пакета, и у потребителя на React 19 ошибка оказывается у нас. Тип
+// пропсов — именно параметр Tabs: экспортируемый TabsProps с ним несовместим,
+// а с другим типом TypeScript разворачивает пропсы в .d.ts в плоский список
+// HTML-атрибутов из @types/react сборки.
+const TabsBase: (props: Parameters<typeof Tabs>[0]) => ReactElement = Tabs;
+
+export const FiltersActionsTabs = styled(TabsBase).attrs((props) => ({
   size: 'xs' as typeof props.size,
   view: 'filled' as typeof props.view,
   ...props,

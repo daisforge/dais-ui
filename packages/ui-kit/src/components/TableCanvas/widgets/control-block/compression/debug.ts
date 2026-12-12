@@ -23,7 +23,6 @@ const cbLog = createDebugLogger('CB');
  */
 export const isCompressionDebugEnabled = () =>
   typeof window !== 'undefined' &&
-  // eslint-disable-next-line no-underscore-dangle
   !!(window as unknown as Record<string, unknown>)['__CB_DEBUG__'];
 
 let initLogged = false;

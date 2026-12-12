@@ -1,17 +1,40 @@
 import { templatePalette } from '@ui-kit/components/Charts/constants/templatePalette';
+import { TruncatedText } from '@ui-kit/components/Charts/shared/ChartText/TruncatedText';
+import { useChartTextTooltip } from '@ui-kit/components/Charts/shared/ChartText/useChartTextTooltip';
 import { finite } from '@ui-kit/components/Charts/utils/finiteValue';
 import { dataBlue } from '@ui-kit/tokens';
 import { useEffect, useMemo, useState } from 'react';
 
-import { getPairReadout } from '../model/pairReadout';
+import { getPairDigits, getPairReadout } from '../model/pairReadout';
 import { SeriesDot } from '../pairStyled';
 import { Corner, EmptyPlot } from '../styled';
 import type { TrendCardProps } from '../types';
 import { pairCardChartHeight } from '../ui/CardLayout';
 import { TrendLineChart } from '../ui/TrendLineChart';
-import { formatNumber, withUnitText } from '../utils/format';
+import {
+  formatNumber,
+  periodHeading,
+  sinceLabel,
+  withUnitText,
+} from '../utils/format';
 
 type TrendPairCardProps = Extract<TrendCardProps, { variant: 'pair' }>;
+
+/** Строка изменения под значением: цветная разница, обрезка с подсказкой ДС. */
+function PairDetail({ status, tone }: { status: string; tone?: string }) {
+  const popup = useChartTextTooltip<HTMLDivElement>(status);
+  return (
+    <div
+      className="trend-pair-detail"
+      ref={popup.ref}
+      onMouseEnter={popup.onMouseEnter}
+      onMouseLeave={popup.onMouseLeave}
+    >
+      <span data-tone={tone}>{status}</span>
+      {popup.tooltip}
+    </div>
+  );
+}
 
 const seriesKeys = [
   { key: 'first', at: 0 },
@@ -65,6 +88,23 @@ export function TrendPairCard({
   const selectedIndex = hoverIndex ?? pinIndex ?? rows.length - 1;
   const selected = rows[selectedIndex];
   const baseline = rows[0];
+  // Период и база одной строкой над обоими рядами: подпись общая, а не к левому ряду
+  const heading =
+    selected &&
+    [
+      periodHeading(selected.dateLabel, data.year),
+      baseline && baseline !== selected
+        ? `изменение с\u00a0${sinceLabel(baseline.dateLabel, data.year)}`
+        : '',
+    ]
+      .filter(Boolean)
+      .join(', ');
+  const digits = getPairDigits(
+    seriesKeys.map(({ key }) => [
+      selected?.[key] ?? null,
+      baseline?.[key] ?? null,
+    ]),
+  );
 
   return (
     <div className="trend-pair-body">
@@ -104,19 +144,14 @@ export function TrendPairCard({
         )}
       </div>
       <div className="trend-pair-readout">
-        {selected && (
+        {heading && (
           <div className="trend-pair-readout-head">
-            <div className="trend-pair-period" title={selected.dateLabel}>
-              {selected.dateLabel}
-            </div>
-            {size === 'l' && baseline?.dateLabel && (
-              <div
-                className="trend-pair-baseline"
-                title={`Изменение с ${baseline.dateLabel}`}
-              >
-                Изменение с&nbsp;{baseline.dateLabel}
-              </div>
-            )}
+            <TruncatedText
+              as="div"
+              className="trend-pair-period"
+              text={heading}
+              lines={size === 'm' ? 2 : 1}
+            />
           </div>
         )}
         <div className="trend-pair-series-list">
@@ -127,37 +162,35 @@ export function TrendPairCard({
               primaryTone,
               status,
               title,
-              context = '',
               detailTone,
             } = getPairReadout(
               selected?.[key] ?? null,
               baseline?.[key] ?? null,
               baseline?.dateLabel ?? '',
               data.unit,
-              size,
               valueDigits,
               better,
+              digits,
             );
             return (
               <div className="trend-pair-series" key={key}>
-                <div className="trend-pair-series-name" title={label}>
+                <div className="trend-pair-series-name">
                   <SeriesDot aria-hidden="true" $color={color} />
-                  <span>{label}</span>
+                  <TruncatedText text={label} />
                 </div>
-                <div
-                  className="trend-pair-value"
-                  data-tone={primaryTone}
-                  title={title ?? withUnitText(primary, primaryUnit)}
-                >
-                  <span>{primary}</span>
+                <div className="trend-pair-value" data-tone={primaryTone}>
+                  <TruncatedText
+                    text={primary}
+                    tooltip={title ?? withUnitText(primary, primaryUnit)}
+                  />
                   {primaryUnit && (
-                    <small>{withUnitText('', primaryUnit)}</small>
+                    <TruncatedText
+                      as="small"
+                      text={withUnitText('', primaryUnit)}
+                    />
                   )}
                 </div>
-                <div className="trend-pair-detail" title={status + context}>
-                  <span data-tone={detailTone}>{status}</span>
-                  {size !== 's' && context}
-                </div>
+                <PairDetail status={status} tone={detailTone} />
               </div>
             );
           })}

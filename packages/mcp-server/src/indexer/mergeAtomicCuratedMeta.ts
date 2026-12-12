@@ -51,6 +51,7 @@ export function mergeAtomicCuratedMeta(
     ...(entry.supersededBy ? { supersededBy: entry.supersededBy } : {}),
     ...(entry.chooseWhen ? { chooseWhen: entry.chooseWhen } : {}),
     ...(entry.gotchas?.length ? { gotchas: entry.gotchas } : {}),
+    ...(entry.minimalUsage ? { minimalUsage: entry.minimalUsage } : {}),
     hasCuratedMeta: true as const,
   };
 }

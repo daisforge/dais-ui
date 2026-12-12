@@ -16,6 +16,7 @@ import { TrendLineChart } from '../ui/TrendLineChart';
 import {
   formatNumber,
   formatSigned,
+  periodHeading,
   periodTitle,
   shortMonthLabel,
   withUnitText,
@@ -54,6 +55,7 @@ export function RangeScaleCard({
   );
   const selected = rows[selectedIndex];
   const month = selected ? periodTitle(selected.month) : undefined;
+  const heading = selected ? periodHeading(selected.month, year) : undefined;
   const value = selected?.value ?? null;
   const previous = rows[selectedIndex - 1]?.value ?? null;
   const january = rows[0]?.value ?? null;
@@ -120,18 +122,14 @@ export function RangeScaleCard({
       unit={numUnit}
       cap={
         <>
-          {month && `${month} · `}
+          {heading && `${heading} · `}
           {monthlyChange}
         </>
       }
       side={
         <>
-          {month && (
-            <Caption>
-              {month} {year}
-            </Caption>
-          )}
-          <Big value={num} unit={numUnit} size={32} />
+          {heading && <Caption>{heading}</Caption>}
+          <Big value={num} unit={numUnit} size={40} />
           <Caption>{monthlyChange}</Caption>
           {januaryChange && <Detail>{januaryChange}</Detail>}
         </>

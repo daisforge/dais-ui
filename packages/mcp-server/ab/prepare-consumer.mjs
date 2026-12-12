@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-/* eslint-disable no-console */
 /**
  * Стенд «потребитель» для A/B-замера (T10).
  *

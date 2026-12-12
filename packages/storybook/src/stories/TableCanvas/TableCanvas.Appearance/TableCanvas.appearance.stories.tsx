@@ -2,7 +2,7 @@
 import { createRows, type Row } from '@df-storybook/data/tableData';
 import DocStoryTemplate from '@df-storybook/templates/DocStoryTemplate.mdx';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Select } from '@ui-kit/components/Select';
 import { Switch } from '@ui-kit/components/Switch';
 import {
@@ -64,12 +64,7 @@ const SELECTION_MODE_OPTIONS: Array<{
 const PER_PAGE = 15;
 
 type LeafColumnKey =
-  | 'id'
-  | 'task'
-  | 'priority'
-  | 'issueType'
-  | 'developer'
-  | 'complete';
+  'id' | 'task' | 'priority' | 'issueType' | 'developer' | 'complete';
 
 /**
  * Таблица с блоком управления, фильтрами, пагинацией, группировкой шапки и
@@ -403,7 +398,7 @@ export const Appearance: Story = {
                   setPage(
                     pageSize !== undefined && pageSize !== perPage
                       ? 1
-                      : value ?? 1,
+                      : (value ?? 1),
                   );
                   setPerPage(pageSize ?? perPage);
                   scrollToTop();

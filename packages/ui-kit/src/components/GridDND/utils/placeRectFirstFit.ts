@@ -1,7 +1,3 @@
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable no-plusplus */
-/* eslint-disable no-sequences */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 import type { Layout } from 'react-grid-layout';
 
 /**

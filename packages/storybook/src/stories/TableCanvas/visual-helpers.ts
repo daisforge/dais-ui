@@ -13,9 +13,9 @@
  * Колонку нумерации и угол select-all реф адресовать не умеет — для них
  * всегда раскладка.
  */
-import { expect, fireEvent, waitFor, within } from '@storybook/test';
 import type { DataEditorRef } from '@ui-kit/components/TableCanvas/TableGlideInstance/type';
 import type { RefObject } from 'react';
+import { expect, fireEvent, waitFor, within } from 'storybook/test';
 
 export type Point = { x: number; y: number };
 

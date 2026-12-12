@@ -189,7 +189,7 @@ export const FeaturesSidebarBlock: React.FC<{ features: FeatureItem[] }> = ({
     {features.map((feature, index) => (
       <FeatureRenderer
         feature={feature}
-        // eslint-disable-next-line react/no-array-index-key
+        // eslint-disable-next-line @eslint-react/no-array-index-key
         key={`${feature.value}-${feature?.details?.type}-${index}`}
       />
     ))}

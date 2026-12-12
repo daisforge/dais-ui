@@ -1,3 +1,5 @@
+import type { ReactElement } from 'react';
+
 import type { TooltipProps } from '../Tooltip';
 import type { TypographyProps, TypographyVariant } from './Typography';
 
@@ -9,6 +11,6 @@ export type TypographyWithAutoTooltipProps<T extends TypographyVariant> = {
 
 export type TypographyWithAutoTooltipComp = <T extends TypographyVariant>(
   props: TypographyWithAutoTooltipProps<T>,
-) => JSX.Element;
+) => ReactElement;
 export type TypographyWithAutoTooltipCompGeneric<T extends TypographyVariant> =
-  (props: TypographyWithAutoTooltipProps<T>) => JSX.Element;
+  (props: TypographyWithAutoTooltipProps<T>) => ReactElement;

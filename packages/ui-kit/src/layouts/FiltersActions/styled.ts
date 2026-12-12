@@ -17,6 +17,10 @@ export const StyledCard = styled.div`
 `;
 
 export const StyledButtonsBlock = styled(StyledCard)`
+  &:empty {
+    display: none;
+  }
+
   display: flex;
   column-gap: 8px;
   flex-shrink: 0;

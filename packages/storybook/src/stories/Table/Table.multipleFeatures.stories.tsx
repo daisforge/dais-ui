@@ -3,7 +3,7 @@
 import { createRows, type Row } from '@df-storybook/data/tableData';
 import DocStoryTemplate from '@df-storybook/templates/DocStoryTemplate.mdx';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { EmbedIconButton } from '@ui-kit/components/EmbedIconButton';
 import { LinkButton } from '@ui-kit/components/LinkButton';
 import { Switch } from '@ui-kit/components/Switch';
@@ -49,6 +49,110 @@ import { IconRefresh, IconResetOutline, IconSber } from '@daisforge/ui';
 import React, { useCallback, useMemo, useState } from 'react';
 import { SortColumn } from 'react-data-grid';
 `;
+
+const RefreshFeatureIcon = () => (
+  <StyledTooltipWrapper>
+    <Tooltip
+      text="Кастомная фича обновить"
+      trigger="hover"
+      mouseEnterDelay={750}
+      usePortal
+      animated
+      target={
+        <EmbedIconButton
+          size="m"
+          onClick={() => {
+            alert('Click on customFeatureRefresh in ControlBlock');
+          }}
+          style={{
+            width: '40px',
+            height: '40px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <IconRefresh size="s" />
+        </EmbedIconButton>
+      }
+    />
+  </StyledTooltipWrapper>
+);
+
+const CustomFeature1Icon = () => (
+  <EmbedIconButton
+    size="m"
+    onClick={() => {
+      alert('Click on customFeature1 in ControlBlock');
+    }}
+    style={{
+      width: '40px',
+      height: '40px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    }}
+  >
+    <IconSber size="s" />
+  </EmbedIconButton>
+);
+
+const Label2FeatureIcon = () => (
+  <EmbedIconButton
+    size="m"
+    onClick={() => {
+      alert('Click on customFeatureLabel2 in ControlBlock');
+    }}
+    title="custom feature 2"
+    style={{
+      width: '40px',
+      height: '40px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    }}
+  >
+    <IconSber size="s" />
+  </EmbedIconButton>
+);
+
+const Label3FeatureIcon = () => (
+  <EmbedIconButton
+    size="m"
+    onClick={() => {
+      alert('Click on customFeatureLabel3 in ControlBlock');
+    }}
+    title="custom feature 3"
+    style={{
+      width: '40px',
+      height: '40px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    }}
+  >
+    <IconSber size="s" />
+  </EmbedIconButton>
+);
+
+const StatusSelectFeatureIcon = () => (
+  <EmbedIconButton
+    size="m"
+    onClick={() => {
+      alert('Click on customFeatureStatus in ControlBlock');
+    }}
+    title="custom feature status"
+    style={{
+      width: '40px',
+      height: '40px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    }}
+  >
+    <IconSber size="s" />
+  </EmbedIconButton>
+);
 
 export const MultipleFeatures: Story = {
   name: 'Пример конфигурации с подключением множественных функциональных возможностей',
@@ -435,42 +539,11 @@ export const MultipleFeatures: Story = {
               customFeatures: [
                 {
                   value: 'customFeatureRefresh',
-                  CustomIconRender: () => (
-                    <StyledTooltipWrapper>
-                      <Tooltip
-                        text="Кастомная фича обновить"
-                        trigger="hover"
-                        mouseEnterDelay={750}
-                        usePortal
-                        animated
-                        target={
-                          <EmbedIconButton
-                            size="m"
-                            onClick={() => {
-                              // eslint-disable-next-line no-alert
-                              alert(
-                                'Click on customFeatureRefresh in ControlBlock',
-                              );
-                            }}
-                            style={{
-                              width: '40px',
-                              height: '40px',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                            }}
-                          >
-                            <IconRefresh size="s" />
-                          </EmbedIconButton>
-                        }
-                      />
-                    </StyledTooltipWrapper>
-                  ),
+                  CustomIconRender: RefreshFeatureIcon,
                   details: {
                     type: 'button',
                     label: 'Обновить',
                     onClick: () =>
-                      // eslint-disable-next-line no-alert
                       alert('Click for customFeatureRefresh in Sidebar'),
                     icon: <IconRefresh size="s" />,
                     'data-test-id': 'store3',
@@ -478,60 +551,22 @@ export const MultipleFeatures: Story = {
                 },
                 {
                   value: 'customFeature1',
-                  CustomIconRender: () => (
-                    <EmbedIconButton
-                      size="m"
-                      onClick={() => {
-                        // eslint-disable-next-line no-alert
-                        alert('Click on customFeature1 in ControlBlock');
-                      }}
-                      style={{
-                        width: '40px',
-                        height: '40px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <IconSber size="s" />
-                    </EmbedIconButton>
-                  ),
+                  CustomIconRender: CustomFeature1Icon,
                   details: {
                     type: 'button',
                     label: 'Label1',
-                    onClick: () =>
-                      // eslint-disable-next-line no-alert
-                      alert('Click for customFeature1 in Sidebar'),
+                    onClick: () => alert('Click for customFeature1 in Sidebar'),
                     icon: <IconSber size="s" />,
                   },
                 },
                 {
                   value: 'Label2',
                   label: 'Label2',
-                  CustomIconRender: () => (
-                    <EmbedIconButton
-                      size="m"
-                      onClick={() => {
-                        // eslint-disable-next-line no-alert
-                        alert('Click on customFeatureLabel2 in ControlBlock');
-                      }}
-                      title="custom feature 2"
-                      style={{
-                        width: '40px',
-                        height: '40px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <IconSber size="s" />
-                    </EmbedIconButton>
-                  ),
+                  CustomIconRender: Label2FeatureIcon,
                   details: {
                     type: 'button',
                     label: 'Label2',
                     onClick: () =>
-                      // eslint-disable-next-line no-alert
                       alert('Click for customFeatureLabel2 in sidebar'),
                     icon: <IconSber size="s" />,
                   },
@@ -539,55 +574,18 @@ export const MultipleFeatures: Story = {
                 {
                   value: 'Label3',
                   label: 'Label3',
-                  CustomIconRender: () => (
-                    <EmbedIconButton
-                      size="m"
-                      onClick={() => {
-                        // eslint-disable-next-line no-alert
-                        alert('Click on customFeatureLabel3 in ControlBlock');
-                      }}
-                      title="custom feature 3"
-                      style={{
-                        width: '40px',
-                        height: '40px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <IconSber size="s" />
-                    </EmbedIconButton>
-                  ),
+                  CustomIconRender: Label3FeatureIcon,
                   details: {
                     type: 'button',
                     label: 'Label3',
                     onClick: () =>
-                      // eslint-disable-next-line no-alert
                       alert('Click for customFeatureLabel3 in Sidebar'),
                     icon: <IconSber size="s" />,
                   },
                 },
                 {
                   value: 'statusSelect',
-                  CustomIconRender: () => (
-                    <EmbedIconButton
-                      size="m"
-                      onClick={() => {
-                        // eslint-disable-next-line no-alert
-                        alert('Click on customFeatureStatus in ControlBlock');
-                      }}
-                      title="custom feature status"
-                      style={{
-                        width: '40px',
-                        height: '40px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <IconSber size="s" />
-                    </EmbedIconButton>
-                  ),
+                  CustomIconRender: StatusSelectFeatureIcon,
                   details: {
                     type: 'select',
                     label: 'Статус',

@@ -7,4 +7,4 @@ import type { FieldError } from 'react-hook-form';
 export const getErrorHelper = <THelper>(
   error: Pick<FieldError, 'message'> | undefined,
   helper: THelper,
-): THelper | string | undefined => (error ? error.message ?? helper : helper);
+): THelper | string | undefined => (error ? (error.message ?? helper) : helper);

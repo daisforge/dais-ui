@@ -1,7 +1,5 @@
 /* eslint-disable no-console */
-/* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable max-classes-per-file -- два маркерных класса ошибок (см. ниже) дешевле отдельного модуля ради них */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -195,9 +193,7 @@ async function fetchRaw(url: string): Promise<RawResponse> {
   };
 
   const attempts = Array.from({ length: RETRIES }, (_, i) => i);
-  // eslint-disable-next-line no-restricted-syntax
   for (const n of attempts) {
-    // eslint-disable-next-line no-await-in-loop
     const res = await attempt(n);
     if (res) return res;
   }
@@ -242,13 +238,11 @@ async function mapPool<T, R>(
   const results: R[] = new Array<R>(items.length);
   let cursor = 0;
   const runner = async (): Promise<void> => {
-    // eslint-disable-next-line no-restricted-syntax, no-constant-condition
     while (true) {
       const index = cursor;
       cursor += 1;
       const item = items[index];
       if (index >= items.length || item === undefined) return;
-      // eslint-disable-next-line no-await-in-loop
       results[index] = await worker(item);
     }
   };
@@ -341,18 +335,15 @@ async function fetchSnapshot(
   // появится новая — приедет сама, без правки кода.
   const sectionNames = Object.keys(manifest.paths);
 
-  // eslint-disable-next-line no-restricted-syntax
   for (const section of sectionNames) {
     const indexHref = manifest.paths[section] as string;
     const indexUrl = `${root}/${indexHref}`;
-    // eslint-disable-next-line no-await-in-loop
     const indexFile = await fetchJsonFile(indexUrl);
     const entries = assertIndex(indexFile.parsed, indexUrl);
     const dir = path.posix.dirname(indexHref);
 
     files.push({ relPath: indexHref, text: indexFile.text });
 
-    // eslint-disable-next-line no-await-in-loop
     const docs = await mapPool(entries, async (entry) => {
       const relPath = path.posix.join(dir, entry.href);
       const url = `${root}/${relPath}`;
@@ -619,6 +610,7 @@ async function resolveRemote(opts: Options): Promise<{
     if (opts.onMissing === 'fail') {
       throw new Error(
         `Версия ${opts.lib}@${requested} не опубликована на CDN (${message}).`,
+        { cause: error },
       );
     }
     if (opts.onMissing === 'keep') {

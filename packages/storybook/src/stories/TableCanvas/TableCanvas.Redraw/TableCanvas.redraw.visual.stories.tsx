@@ -9,7 +9,7 @@
  */
 import type { GridSelection } from '@daisforge/glide-data-grid';
 import { CompactSelection } from '@daisforge/glide-data-grid';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   Canvas,
   type ColumnConfig,

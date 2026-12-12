@@ -39,7 +39,6 @@ export const useSortedRows = <
     if (columnsWithSorting.length === 0) return rows;
 
     return [...rows].sort((a, b) => {
-      // eslint-disable-next-line no-restricted-syntax
       for (const sort of sortColumns) {
         const currColumnConfig = columnsWithSorting.find(
           (c) => c.key === sort.columnKey,

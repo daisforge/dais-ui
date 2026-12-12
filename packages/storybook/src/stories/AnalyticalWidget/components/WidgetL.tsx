@@ -108,7 +108,7 @@ export const WidgetL = ({
                 <SegmentGroup hasBackground size="xs">
                   {someItems.map((_, i) => (
                     <SegmentItem
-                      // eslint-disable-next-line react/no-array-index-key
+                      // eslint-disable-next-line @eslint-react/no-array-index-key
                       key={`item:${i}`}
                       value={`item_${i}`}
                       label={`Label${i + 1}`}
@@ -139,7 +139,7 @@ export const WidgetL = ({
           <Tabs view="divider" orientation="horizontal" size="xs">
             {tabItems.map((_, i) => (
               <TabItem
-                // eslint-disable-next-line react/no-array-index-key
+                // eslint-disable-next-line @eslint-react/no-array-index-key
                 key={i}
                 view="divider"
                 orientation="horizontal"

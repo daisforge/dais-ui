@@ -12,8 +12,7 @@ export interface AreaChartSeries extends CartesianCurveSeries {
 
 /** График с областями для сравнения объёмов по категориям. */
 export interface AreaChartProps
-  extends CartesianChartOptions,
-    CartesianCurveOptions {
+  extends CartesianChartOptions, CartesianCurveOptions {
   /** Ряды в порядке отображения. */
   series: readonly AreaChartSeries[];
   /** Непрозрачность заливки по умолчанию от 0 до 1. @default 0.2 */

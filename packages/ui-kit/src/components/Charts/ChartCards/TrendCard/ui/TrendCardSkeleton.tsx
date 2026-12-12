@@ -15,7 +15,7 @@ import {
   pairCardChartHeight,
 } from './CardLayout';
 import { getEndLabelCapacity } from './ChartLabels';
-import { getTrendPlotHeight } from './TrendLineChart';
+import { getEndLabelAreaHeight } from './TrendLineChart';
 
 const CompactSummary = styled(CardSkeletonStack)`
   width: 154px;
@@ -79,7 +79,7 @@ export function TrendCardSkeleton(props: TrendCardInputProps) {
   );
   const labelCount = Math.min(
     validSeries?.length ?? 3,
-    getEndLabelCapacity(getTrendPlotHeight(chartHeight)),
+    getEndLabelCapacity(getEndLabelAreaHeight(chartHeight)),
   );
   const showEndLabels = variant === 'ends' && labelCount > 0;
   const forecastData = requestedVariant === 'forecast' ? data : undefined;

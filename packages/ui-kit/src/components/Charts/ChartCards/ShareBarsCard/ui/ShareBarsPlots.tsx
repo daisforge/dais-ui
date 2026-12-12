@@ -3,11 +3,20 @@ import {
   formatShare,
   mutedPartColor,
   partLabel,
+  partTooltip,
 } from '@ui-kit/components/Charts/model/composition/parts';
-import { partInteractions } from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardFrame';
-import { wideCompositionPlotWidth } from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
+import { useChartTextTooltip } from '@ui-kit/components/Charts/shared/ChartText/useChartTextTooltip';
+import {
+  partInteractions,
+  useCompositionBodyWidth,
+} from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardFrame';
+import { widePlotWidth } from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
 import type { CompositionSelection } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionSelection';
-import { formatNumber } from '@ui-kit/components/Charts/utils/numberFormat';
+import {
+  formatNumber,
+  withNonBreakingSpaces,
+  withUnit,
+} from '@ui-kit/components/Charts/utils/numberFormat';
 import { useMemo } from 'react';
 import { Bar, BarChart, type BarShapeProps, XAxis, YAxis } from 'recharts';
 
@@ -18,7 +27,6 @@ import {
   Name,
   RowButton,
   RowButtons,
-  rowHeight,
   Shape,
   Strip,
 } from '../styled';
@@ -26,7 +34,6 @@ import {
 const zeroMargin = { top: 0, right: 0, bottom: 0, left: 0 };
 const barHeight = 10;
 const stripHeight = 22;
-const stripWidth = 218;
 const gap = 3;
 const minPartWidth = 4;
 
@@ -37,7 +44,7 @@ function colorOf(part: CompositionPart, active?: CompositionPart) {
 }
 
 // Делаем очень малые доли видимыми, сохраняя общую ширину полосы и зазоры.
-function segmentWidths(parts: CompositionPart[]) {
+function segmentWidths(parts: CompositionPart[], stripWidth: number) {
   let free = stripWidth - gap * (parts.length - 1);
   let value = parts.reduce((sum, part) => sum + part.fraction, 0);
   const widths = Array<number>(parts.length).fill(0);
@@ -96,14 +103,15 @@ function StripPartShape({
 }
 
 export function ShareStrip({ parts, selection }: ShareBarsPlotProps) {
+  const stripWidth = useCompositionBodyWidth();
   const rows = useMemo(() => {
     const row: Record<string, number | string> = { row: 'share' };
-    segmentWidths(parts).forEach((width, index) => {
+    segmentWidths(parts, stripWidth).forEach((width, index) => {
       row[partKey(index)] = width;
       if (index < parts.length - 1) row[gapKey(index)] = gap;
     });
     return [row];
-  }, [parts]);
+  }, [parts, stripWidth]);
   return (
     <Strip onMouseLeave={selection.leave} aria-hidden="true">
       <BarChart
@@ -151,13 +159,16 @@ export function ShareList({
   unit,
   digits,
   valueDigits,
+  pitch,
 }: ShareBarsPlotProps & {
   unit?: string;
   digits: 0 | 1;
   valueDigits?: number;
+  /** Шаг строк, px. */
+  pitch: number;
 }) {
+  const plotWidth = widePlotWidth(useCompositionBodyWidth());
   const percentageWidth = digits ? 44 : 36;
-  const percentUnit = unit?.trim() === '%' ? '%' : '';
   const maximum = Math.max(1, ...parts.map(({ share }) => share));
   const shape = ({ x, y, width, height, index }: BarShapeProps) => {
     const part = parts[index];
@@ -176,8 +187,8 @@ export function ShareList({
   return (
     <ListPlot>
       <BarChart
-        width={wideCompositionPlotWidth}
-        height={rowHeight * parts.length}
+        width={plotWidth}
+        height={pitch * parts.length}
         data={parts}
         layout="vertical"
         margin={{
@@ -201,25 +212,74 @@ export function ShareList({
       </BarChart>
       <RowButtons>
         {parts.map((part) => (
-          <RowButton
+          <ShareRow
             key={part.key}
-            type="button"
-            title={part.members?.join(', ') ?? part.name}
-            $active={selection.active?.key === part.key}
-            $shareWidth={percentageWidth}
-            aria-label={partLabel(part, digits, unit, valueDigits)}
-            aria-pressed={selection.pinnedKey === part.key}
-            {...partInteractions(selection, part.key)}
-          >
-            <Name>{part.name}</Name>
-            <b>{formatShare(part.share, digits)}</b>
-            <span>
-              {formatNumber(part.value, valueDigits)}
-              {percentUnit}
-            </span>
-          </RowButton>
+            part={part}
+            selection={selection}
+            shareWidth={percentageWidth}
+            height={pitch}
+            unit={unit}
+            digits={digits}
+            valueDigits={valueDigits}
+          />
         ))}
       </RowButtons>
     </ListPlot>
+  );
+}
+
+/**
+ * Строка полос M. Наведение только показывает подсказку со значением и ничего
+ * не подсвечивает: название, число и полоса уже видны в строке. Щелчок
+ * и выбор с клавиатуры закрепляют часть, как в легенде.
+ */
+function ShareRow({
+  part,
+  selection,
+  shareWidth,
+  height,
+  unit,
+  digits,
+  valueDigits,
+}: {
+  part: CompositionPart;
+  selection: CompositionSelection;
+  shareWidth: number;
+  height: number;
+  unit?: string;
+  digits: 0 | 1;
+  valueDigits?: number;
+}) {
+  const percentUnit = unit?.trim() === '%' ? '%' : '';
+  const share = formatShare(part.share, digits);
+  const popup = useChartTextTooltip<HTMLButtonElement>(
+    [
+      partTooltip(part),
+      share,
+      withUnit(formatNumber(part.value, valueDigits), unit ?? ''),
+    ].join(' · '),
+    { always: true },
+  );
+  return (
+    <RowButton
+      ref={popup.ref}
+      type="button"
+      $active={selection.active?.key === part.key}
+      $shareWidth={shareWidth}
+      $height={height}
+      aria-label={partLabel(part, digits, unit, valueDigits)}
+      aria-pressed={selection.pinnedKey === part.key}
+      onMouseEnter={popup.onMouseEnter}
+      onMouseLeave={popup.onMouseLeave}
+      {...partInteractions(selection, part.key)}
+    >
+      <Name>{withNonBreakingSpaces(part.name)}</Name>
+      <b>{share}</b>
+      <span>
+        {formatNumber(part.value, valueDigits)}
+        {percentUnit}
+      </span>
+      {popup.tooltip}
+    </RowButton>
   );
 }

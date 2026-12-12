@@ -1,9 +1,13 @@
 import { Button } from '@ui-kit/components/Button';
+import { chartTitleCss } from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
 import { ChartCardFrame } from '@ui-kit/components/Charts/shared/styles/ChartCardFrame';
 import { BodyS, TextXS } from '@ui-kit/components/Typography';
 import { s } from '@ui-kit/constants';
 import {
+  bodyM,
+  bodyMBold,
   dataBlue,
+  surfaceTransparentPrimary,
   surfaceTransparentSecondary,
   textNegative,
   textPositive,
@@ -46,6 +50,7 @@ export const Card = styled(ChartCardFrame).attrs<PeriodPlanFrameProps>(
   --period-plan-accent: ${({ $color }) => $color};
   width: ${({ $size }) => ($size === 's' ? 250 : 510)}px;
   max-width: 100%;
+  --chart-card-height: ${({ $size }) => ($size === 'l' ? 510 : 250)}px;
   height: ${({ $size }) => ($size === 'l' ? 510 : 250)}px;
   padding: ${s.x8};
   color: ${textPrimary};
@@ -65,14 +70,10 @@ export const Header = styled.header`
   gap: ${s.x4};
 `;
 
-export const HeaderTitle = styled.div`
-  flex: 1 1 0;
-  min-width: 0;
-  overflow-wrap: anywhere;
-
-  [role='heading'] {
-    width: 100%;
-  }
+export const Title = styled.h4`
+  ${css(bodyMBold)}
+  ${chartTitleCss}
+  letter-spacing: normal;
 `;
 
 export const HeaderControl = styled.div`
@@ -80,18 +81,6 @@ export const HeaderControl = styled.div`
   min-width: 0;
   max-width: min(160px, 100%);
   margin-left: auto;
-`;
-
-export const PeriodBadge = styled(TextXS)`
-  display: inline-block;
-  box-sizing: border-box;
-  max-width: 100%;
-  padding: ${s.x2} calc(${s.x4} + ${s.x1});
-  border-radius: 999px;
-  background-color: ${surfaceTransparentSecondary};
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 `;
 
 export const PlanLegend = styled.div`
@@ -119,15 +108,19 @@ export const PlanLegendValue = styled(TextXS)`
   color: ${textPrimary};
 `;
 
-export const ChartSlot = styled.div<{ $size: PeriodPlanCardSize }>`
+export const ChartSlot = styled.div<{
+  $size: PeriodPlanCardSize;
+  $stretch?: boolean;
+}>`
   width: 100%;
   min-width: 0;
   min-height: 0;
-  ${({ $size }) =>
+  ${({ $size, $stretch }) =>
     $size === 'l'
       ? css`
-          /* При двух строках заголовка график уступает место подвалу. */
-          flex: 0 1 auto;
+          /* При двух строках заголовка график уступает место подвалу,
+             а в растянутой карточке забирает добавку высоты. */
+          flex: ${$stretch ? 1 : 0} 1 auto;
           height: 172px;
           margin-top: ${s.x2};
         `
@@ -154,12 +147,16 @@ export const SummaryRail = styled.div`
   padding-top: ${s.x2};
 `;
 
+// Под числом всегда место под две строки подписи: у выбранного не текущего
+// периода «к текущему» переносит подпись на вторую строку, а число и график
+// стоят на месте. Строки считаются по токенам: кегль числа зависит от ширины
+// экрана. Одна строка подписи стоит посередине своего места, вровень с кнопкой.
 export const CompactSummary = styled.div`
   display: grid;
   flex: none;
   grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(calc(2 * ${textXS.lineHeight}), auto);
   align-items: center;
-  min-height: calc(4 * var(--plasma-typo-text-xs-line-height) + 2px);
   margin-top: ${s.x3};
 
   > ${OpenButton} {
@@ -188,7 +185,7 @@ export const PeriodLine = styled.div`
   align-items: center;
   gap: ${s.x1} ${s.x4};
   color: ${textSecondary};
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 `;
 
 export const ReturnButton = styled.button`
@@ -217,6 +214,16 @@ export const Caption = styled(TextXS)<{ $tone?: Tone }>`
   color: ${({ $tone = 'neutral' }) => toneColor[$tone]};
 `;
 
+// Пустой набор периодов: одна подпись вместо планового числа и пустого графика.
+export const Empty = styled.div`
+  ${css(bodyM)}
+  display: grid;
+  flex: 1 1 auto;
+  place-items: center;
+  color: ${textSecondary};
+  letter-spacing: normal;
+`;
+
 export const CardFooter = styled.footer`
   display: flex;
   flex: none;
@@ -227,9 +234,11 @@ export const CardFooter = styled.footer`
 
 export const DetailTable = styled.table`
   flex: none;
-  width: 100%;
+  /* Текст ячеек стоит по полям карточки, вровень с заголовком и бейджем,
+     а фон строк заходит в поле карточки на отступ ячейки. */
+  width: calc(100% + 2 * ${s.x3});
   border-collapse: collapse;
-  margin-top: ${s.x2};
+  margin: ${s.x2} calc(-1 * ${s.x3}) 0;
 
   th,
   td {
@@ -245,6 +254,12 @@ export const DetailTable = styled.table`
   tbody th,
   tbody td {
     height: 32px;
+  }
+
+  /* Зебра как у таблиц ДС: строки через одну с фоном, чтобы название
+     и значение на разных краях читались одной строкой. */
+  tbody tr:nth-child(odd) {
+    background-color: ${surfaceTransparentPrimary};
   }
 
   tbody tr:hover {

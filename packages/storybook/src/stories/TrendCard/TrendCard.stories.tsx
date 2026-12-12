@@ -4,7 +4,7 @@ import {
   chartCardValueDigitsControl,
 } from '@df-storybook/utils/chartCardControls';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   type TrendCalendarData,
   TrendCard,
@@ -35,7 +35,6 @@ import {
   LoadStatesExample,
   type LoadStatesExampleOptions,
 } from './examples/LoadStates';
-// eslint-disable-next-line import/extensions -- Vite читает исходный TSX из файла через ?raw.
 import loadStatesCode from './examples/LoadStates.tsx?raw';
 import { type TrendReports, trendSource } from './trendSource';
 

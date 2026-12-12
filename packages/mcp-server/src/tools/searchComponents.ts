@@ -344,44 +344,38 @@ export function searchComponents(
 
   const componentResults: ComponentHit[] = Object.values(index.components)
     .filter(isOkComponent)
-    .map(
-      (c): ComponentHit => ({
-        kind: 'component',
-        score: scoreComponent(
-          c,
-          tokens,
-          hasWordStart,
-          chartCards.has(c.name) ? hasStemStart : noStemStart,
-        ),
-        record: c,
-      }),
-    )
+    .map((c): ComponentHit => ({
+      kind: 'component',
+      score: scoreComponent(
+        c,
+        tokens,
+        hasWordStart,
+        chartCards.has(c.name) ? hasStemStart : noStemStart,
+      ),
+      record: c,
+    }))
     .filter((r) => r.score > 0);
 
   const featureResults: FeatureHit[] = index.features
-    .map(
-      (f): FeatureHit => ({
-        kind: 'feature',
-        score: scoreFeature(
-          f,
-          tokens,
-          hasWordStart,
-          chartCards.has(f.component) ? hasStemStart : noStemStart,
-        ),
-        record: f,
-      }),
-    )
+    .map((f): FeatureHit => ({
+      kind: 'feature',
+      score: scoreFeature(
+        f,
+        tokens,
+        hasWordStart,
+        chartCards.has(f.component) ? hasStemStart : noStemStart,
+      ),
+      record: f,
+    }))
     .filter((r) => r.score > 0);
 
   const typeResults: TypeHit[] = Object.entries(index.types)
-    .map(
-      ([key, record]): TypeHit => ({
-        kind: 'type',
-        score: scoreType(record, tokens, hasWordStart),
-        key,
-        record,
-      }),
-    )
+    .map(([key, record]): TypeHit => ({
+      kind: 'type',
+      score: scoreType(record, tokens, hasWordStart),
+      key,
+      record,
+    }))
     .filter((r) => r.score > 0);
 
   const scored: SearchHit[] = [

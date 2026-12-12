@@ -15,3 +15,6 @@ packages/ui-kit/api/*.api.md
 # Скиллы и агенты Claude Code: frontmatter читает сам Claude Code, перенос
 # длинного description на новую строку ради printWidth ему ни к чему.
 .claude/
+
+/.nx/workspace-data
+.nx/self-healing

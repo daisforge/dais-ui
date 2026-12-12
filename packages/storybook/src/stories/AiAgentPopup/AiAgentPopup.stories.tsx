@@ -1,8 +1,7 @@
-/* eslint-disable import/no-extraneous-dependencies */
 /* eslint-disable react-hooks/rules-of-hooks */
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { AiAgentLeftPanelItem } from '@ui-kit/components/AiAgentPopup';
 import { AiAgentInput, AiAgentPopup } from '@ui-kit/components/AiAgentPopup';
 import { IconButton } from '@ui-kit/components/IconButton';
@@ -240,7 +239,7 @@ function ChatContent({
       <div style={messagesStyle}>
         {messages.map((message, index) => (
           <Typography
-            // eslint-disable-next-line react/no-array-index-key
+            // eslint-disable-next-line @eslint-react/no-array-index-key
             key={index}
             variant="BodyS"
             style={message.system ? systemMessageStyle : bubbleStyle}

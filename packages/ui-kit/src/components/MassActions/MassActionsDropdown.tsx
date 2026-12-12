@@ -114,6 +114,9 @@ export const MassActionsDropdown = ({
   /** Использовать TableDropdown внутри Table; вне Table — обычный Dropdown */
   useTableDropdown?: boolean;
 }) => {
+  // Table кладёт в контекст TableDropdown уровня модуля, ссылка стабильна.
+  // Правило считает созданием компонента любой вызов функции в рендере
+  // eslint-disable-next-line @eslint-react/static-components
   const TableDropdown = useMassActionsDropdown();
   const { dropdownItems, handlerMap, $summaryCSS } =
     useMassActionsButtonsToDropdownItems(buttons);
@@ -142,6 +145,7 @@ export const MassActionsDropdown = ({
   // Для таблицы используем TableDropdown, который подставляет Table
   if (useTableDropdown && TableDropdown) {
     return (
+      // eslint-disable-next-line @eslint-react/static-components -- см. useMassActionsDropdown выше
       <TableDropdown $css={$summaryCSS} {...forTable}>
         {triggerSlot}
       </TableDropdown>

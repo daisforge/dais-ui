@@ -1,6 +1,5 @@
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
-import { expect, userEvent, waitFor, within } from '@storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   TypographyWithCollapse,
   type TypographyWithCollapseProps,
@@ -8,6 +7,7 @@ import {
 import { normalizeLines } from '@ui-kit/components/TypographyWithCollapse/normalizeLines';
 import { backgroundPrimary, surfaceSolidCard } from '@ui-kit/tokens';
 import type { CSSProperties } from 'react';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 const meta: Meta<TypographyWithCollapseProps> = {
   title: 'Локальные компоненты/TypographyWithCollapse',

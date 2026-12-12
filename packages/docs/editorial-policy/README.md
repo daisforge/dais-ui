@@ -17,6 +17,6 @@ UX-writing и редакционные правила дизайн-систем�
 | `editorial-policy-placeholders.mdx`         | Плейсхолдеры и тексты для полей   |
 | `editorial-policy-statuses.mdx`             | Статусы                           |
 | `editorial-policy-notifications.mdx`        | Уведомления и тосты               |
-| `editorial-policy-widgets.mdx`              | Виджеты                           |
+| `editorial-policy-widgets.mdx`              | Дашборды                          |
 
 Именование — `kebab-case`, `id` в frontmatter совпадает с именем файла (см. [CONVENTIONS.md](../CONVENTIONS.md)).

@@ -3,8 +3,7 @@ import {
   chartCardValueDigitsControl,
 } from '@df-storybook/utils/chartCardControls';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
-import { expect, userEvent, within } from '@storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   AreaPlanCard,
   type AreaPlanCardProps,
@@ -12,6 +11,7 @@ import {
   areaPlanCardSizes,
 } from '@ui-kit/components/Charts/ChartCards/AreaPlanCard';
 import { useState } from 'react';
+import { expect, userEvent, within } from 'storybook/test';
 
 import {
   LoadStatePreviews,
@@ -29,7 +29,6 @@ import {
   LoadStatesExample,
   type LoadStatesExampleOptions,
 } from './examples/LoadStates';
-// eslint-disable-next-line import/extensions -- Vite читает исходный TSX из файла через ?raw.
 import loadStatesCode from './examples/LoadStates.tsx?raw';
 
 const meta: Meta<typeof AreaPlanCard> = {
@@ -202,14 +201,14 @@ function AreaExample({ periods }: { periods: typeof cards[number] }) {${
       }}`
           : ''
       }${
-    showAction
-      ? `
+        showAction
+          ? `
       action={{
         label: 'Действие шаблона «' + props.data.title + '»',
         onClick: () => window.alert('Нажата стрелка шаблона'),
       }}`
-      : ''
-  }
+          : ''
+      }
     />
   );
 }
@@ -368,7 +367,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     const canvas = within(canvasElement);
     const month = canvas.getByRole('slider', { name: 'Месяц графика' });
     await expect(month.getAttribute('aria-valuetext')).toMatch(
-      /^Ноябрь, \+10\sмлн ₽, выше планового темпа, накоплено 652 из\s700$/u,
+      /^Ноябрь, \+10\sмлн\s₽, выше планового темпа, накоплено 652 из\s700$/u,
     );
     if (args.showPeriodSelect) {
       await expect(

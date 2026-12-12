@@ -108,7 +108,7 @@ describe('useNativeGridSelection: смена числа ведущих служ�
 
     rerender(TWO_SERVICE);
     expect(onGridSelectionChange).toHaveBeenCalledTimes(1);
-    expect(onGridSelectionChange.mock.calls[0][0].current.cell).toEqual([2, 2]);
+    expect(onGridSelectionChange.mock.calls[0]?.[0].current.cell).toEqual([2, 2]);
   });
 
   it('без выделения смена колонок ничего не вызывает', () => {

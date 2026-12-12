@@ -193,7 +193,7 @@ export const usePopupPosition = ({
      */
     positionForStorage: externalPositionState
       ? undefined
-      : internalPosition ?? undefined,
+      : (internalPosition ?? undefined),
     containerRef,
     setContainerRef,
   };

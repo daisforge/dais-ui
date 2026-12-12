@@ -373,6 +373,22 @@ test('каталог не предлагает непубличный DataEditor
   ].forEach((name) => assert.equal(index.components[name], undefined, name));
 });
 
+// Провайдер лежит вне папок компонентов, его путь задан в discoverComponents
+// вручную: после переноса папки карточка пропала бы без ошибки.
+test('каталог содержит PlatformNavigationProvider из utils', () => {
+  const provider = index.components.PlatformNavigationProvider;
+  assert.ok(provider, 'проверьте путь провайдера в discoverComponents');
+  assert.equal(provider.group, 'utils');
+  assert.equal(provider.folderName, 'platformNavigation');
+  assert.equal(provider.importPath, '@daisforge/ui');
+  assert.equal(
+    provider.sourceFile,
+    'packages/ui-kit/src/utils/platformNavigation/PlatformNavigationProvider.tsx',
+  );
+  assert.equal(provider.category, 'Utils');
+  assert.ok(provider.minimalUsage?.includes('<PlatformNavigationProvider'));
+});
+
 test('Canvas сохраняет публичный импорт и типизированные JSX-части', () => {
   const canvas = getComponent(index, { name: 'Canvas' });
   assert.equal(canvas.apiKind, 'namespace');
@@ -651,4 +667,24 @@ test('Canvas.icon не выдаётся за JSX-компонент', () => {
   assert.ok(
     !index.components.Canvas.compoundParts.some((part) => part.name === 'icon'),
   );
+});
+
+test('minimalUsage рендерится без родителя: даты, кортежи и обёртки', () => {
+  const usage = (name) => index.components[name].minimalUsage;
+  // `{}` вместо даты роняет календарь на value.getTime().
+  assert.match(usage('CalendarBase'), /value=\{new Date\(\)\}/);
+  assert.match(
+    usage('CalendarBaseRange'),
+    /value=\{\[new Date\(\), new Date\(\)\]\}/,
+  );
+  // Элемент сегмента без SegmentProvider бросает ошибку контекста.
+  assert.match(usage('SegmentItem'), /^<SegmentProvider[\s\S]*<SegmentItem /);
+  assert.match(usage('StoriesPreview'), /^<Stories>/);
+});
+
+test('индекс не принимает реэкспорт типа за компонент', () => {
+  // export type { TextCellEntry as TextCellEntryType }
+  assert.equal(index.components.TextCellEntryType, undefined);
+  assert.ok(index.components.TextCellEntry);
+  assert.equal(index.components.TableGlideInstance.role, 'internal');
 });

@@ -18,7 +18,7 @@ const layouts = {
       { label: '24 ноя', value: 92 },
     ],
   },
-  plan: { plan: 100, expected: 0.9 },
+  plan: { plan: 100 },
 } satisfies Record<string, Partial<KpiCardProps>>;
 
 export type LoadStatesExampleOptions = Pick<KpiCardProps, 'size'> & {

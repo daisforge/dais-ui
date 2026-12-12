@@ -1,5 +1,6 @@
 import {
   formatNumber,
+  withMinusSign,
   withUnit,
 } from '@ui-kit/components/Charts/utils/numberFormat';
 
@@ -23,7 +24,7 @@ export function formatAxisTick(value: unknown): string {
     return value == null ? '' : String(value);
   }
   return Math.abs(value) >= 1_000_000
-    ? compact.format(value)
+    ? withMinusSign(compact.format(value))
     : formatNumber(value);
 }
 
@@ -79,6 +80,57 @@ export function monthIndex(label: unknown) {
 export function periodTitle(label: unknown) {
   const month = monthIndex(label);
   return month >= 0 ? monthFull[month] : String(label ?? '');
+}
+
+/** Текст из данных в начале фразы: с большой буквы, остальное как есть. */
+export function capitalized(text: string) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+const monthGenitive = [
+  'января',
+  'февраля',
+  'марта',
+  'апреля',
+  'мая',
+  'июня',
+  'июля',
+  'августа',
+  'сентября',
+  'октября',
+  'ноября',
+  'декабря',
+];
+
+const monthOf = (label: string) =>
+  monthShort.indexOf(label.trim().toLowerCase());
+
+/** Дата вида «31 окт» с годом: «31 окт 2026». Иначе undefined. */
+function datedLabel(label: string, year?: number) {
+  const dayMonth = /^\d{1,2}\s+(\S+)$/u.exec(label.trim())?.[1];
+  return year !== undefined && dayMonth && monthOf(dayMonth) >= 0
+    ? `${label} ${year}`
+    : undefined;
+}
+
+/**
+ * Подпись периода над главным числом. Месяц: «Май 2027», без года «Май».
+ * Дата «31 окт» получает год: «31 окт 2026». Другой период из данных
+ * («Нед. 6») как есть, с большой буквы.
+ */
+export function periodHeading(label: string, year?: number) {
+  const month = monthFull[monthOf(label)];
+  if (month !== undefined)
+    return year === undefined ? month : `${month} ${year}`;
+  return datedLabel(label, year) ?? capitalized(label);
+}
+
+/**
+ * База сравнения после «с»: месяц в родительном падеже («с января»), дата
+ * с годом, как над числом («с 1 окт 2026»). Другой период из данных как есть.
+ */
+export function sinceLabel(label: string, year?: number) {
+  return monthGenitive[monthOf(label)] ?? datedLabel(label, year) ?? label;
 }
 
 /** Разворачивает только отдельное сокращение месяца, сохраняя пользовательский текст. */

@@ -339,3 +339,85 @@ export const checkRestrictedImports = (
   });
   return errors;
 };
+
+/**
+ * Точка входа со своим кодом не входит в цикл статических импортов с другими
+ * чанками.
+ *
+ * Точка входа не попадает в ручной чанк (см. createCodeSplitting), поэтому код
+ * из её index.ts лежит в её собственном файле. Если модули чанка импортируют
+ * этот index.ts, а он берёт что-то из чанка, файлы импортируют друг друга. В
+ * приложении код верхнего уровня точки входа может тогда выполниться раньше,
+ * чем объявлено то, что он берёт из чанка: `new IconSpriteManager()` в
+ * TableGlide/lib/canvas/cells/iconSprites падал с «is not a constructor».
+ * Фасад без кода, который только реэкспортирует, так не ломается.
+ */
+export const checkEntryCycles = ({
+  bundle,
+}: Pick<CheckContext, 'bundle'>): string[] => {
+  const chunks = getChunks(bundle);
+  const byFileName = new Map(chunks.map((c) => [c.fileName, c]));
+  const importsOf = (chunk: Rollup.OutputChunk) =>
+    chunk.imports.flatMap((id) => byFileName.get(id) ?? []);
+
+  // Компоненты сильной связности (Тарьян): чанки, которые достижимы друг из
+  // друга по статическим импортам
+  const indexOf = new Map<Rollup.OutputChunk, number>();
+  const lowOf = new Map<Rollup.OutputChunk, number>();
+  const stack: Rollup.OutputChunk[] = [];
+  const onStack = new Set<Rollup.OutputChunk>();
+  const components: Rollup.OutputChunk[][] = [];
+  const visit = (chunk: Rollup.OutputChunk) => {
+    const index = indexOf.size;
+    indexOf.set(chunk, index);
+    let low = index;
+    stack.push(chunk);
+    onStack.add(chunk);
+    importsOf(chunk).forEach((next) => {
+      if (!indexOf.has(next)) {
+        visit(next);
+        low = Math.min(low, lowOf.get(next) ?? low);
+      } else if (onStack.has(next)) {
+        low = Math.min(low, indexOf.get(next) ?? low);
+      }
+    });
+    lowOf.set(chunk, low);
+    if (low !== index) return;
+    const component: Rollup.OutputChunk[] = [];
+    let member: Rollup.OutputChunk | undefined;
+    do {
+      member = stack.pop();
+      if (member) {
+        onStack.delete(member);
+        component.push(member);
+      }
+    } while (member && member !== chunk);
+    if (component.length > 1) components.push(component);
+  };
+  chunks.forEach((chunk) => {
+    if (!indexOf.has(chunk)) visit(chunk);
+  });
+
+  const hasOwnCode = (chunk: Rollup.OutputChunk) =>
+    Object.values(chunk.modules).some((m) => m.renderedLength > 0);
+
+  return components.flatMap((component) =>
+    component
+      .filter((chunk) => chunk.isEntry && hasOwnCode(chunk))
+      .map((entry) => {
+        const own = Object.entries(entry.modules)
+          .filter(([, m]) => m.renderedLength > 0)
+          .map(([id]) => toSrcPath(id));
+        const others = component
+          .filter((chunk) => chunk !== entry)
+          .map((chunk) => chunk.name);
+        return (
+          `Точка входа ${entry.name} содержит код (${limitList(own)}) и ` +
+          `импортирует по кругу чанки ${limitList(others)}: в приложении её ` +
+          `код может выполниться раньше, чем то, что он из них берёт. ` +
+          `Вынесите код из index.ts в отдельный модуль и оставьте в index.ts ` +
+          `только реэкспорт.`
+        );
+      }),
+  );
+};

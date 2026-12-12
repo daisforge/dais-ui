@@ -205,7 +205,8 @@ export const StyledContainer = styled.div.attrs({
   width: fit-content;
   color: ${C.titleColor};
   border: 4px solid transparent;
-  background: linear-gradient(
+  background:
+    linear-gradient(
         var(${tokens.background}, ${C.cardBg}),
         var(${tokens.background}, ${C.cardBg})
       )
@@ -433,7 +434,9 @@ export const StyledBullet = styled.span.attrs({
   background: var(${tokens.bulletBackground}, ${surfaceTransparentTertiary});
   transform: scale(1);
   transform-origin: center;
-  transition: background-color 300ms ease, opacity 300ms ease,
+  transition:
+    background-color 300ms ease,
+    opacity 300ms ease,
     transform 300ms ease;
 
   &.${cls.bulletActive} {

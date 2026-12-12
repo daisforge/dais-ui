@@ -89,7 +89,7 @@ const ErrorState = styled(EmptyState)<{ $compact: boolean }>`
   min-width: 0;
   min-height: 0;
   flex: 1;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 
   ${({ $compact }) =>
     $compact &&

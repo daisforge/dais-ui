@@ -1,4 +1,3 @@
-/* eslint-disable no-continue */
 import type { GridSelection } from '@daisforge/glide-data-grid';
 import { createDebugLogger } from '@ui-kit/shared/utils/debug';
 import { useCallback, useLayoutEffect, useRef } from 'react';

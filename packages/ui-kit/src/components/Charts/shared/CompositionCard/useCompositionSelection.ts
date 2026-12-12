@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { CompositionPart } from '../../model/composition/parts';
 
@@ -17,6 +17,11 @@ export function useCompositionSelection(
   const focused = parts.find(({ key }) => key === focusedKey);
   const pinned = parts.find(({ key }) => key === pinnedKey);
 
+  const clearHover = useCallback(() => {
+    clearTimeout(pendingLeave.current);
+    setHoveredKey(null);
+  }, []);
+
   useEffect(() => () => clearTimeout(pendingLeave.current), []);
   useEffect(() => {
     if (!hovered) setHoveredKey(null);
@@ -27,6 +32,7 @@ export function useCompositionSelection(
   return {
     active: hovered ?? focused ?? pinned,
     pinnedKey: pinned?.key,
+    clearHover,
     hover(key: string) {
       clearTimeout(pendingLeave.current);
       setHoveredKey(key);

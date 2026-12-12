@@ -9,9 +9,10 @@ import type { ColumnConfig, ObjectForExtending } from '../../types';
 import type { Option } from '../../types/additional.type';
 import { ComboboxX } from '../combobox';
 import { StyledSearchBlockFilter } from '../combobox/styled';
+import type { TableFilterListControls } from '../filtering.type';
 import { RenderSlot } from '../render-slot';
 import { useFocusSearchInput } from '../use-focus-search-input';
-import { inputStopPropagation } from '../utils';
+import { getFilterColumnKey, inputStopPropagation } from '../utils';
 import { FilterComponentInPopoverProps } from './types';
 
 const PFX = '[FilterComponentInPopover]';
@@ -102,9 +103,12 @@ const FilterComponentInPopoverInner = <
   FilterStateType extends ObjectForExtending,
   R extends ObjectForExtending,
   SR,
->(
-  props: FilterComponentInPopoverProps<FilterStateType, ColumnConfig<R, SR>>,
-) => {
+>({
+  applyMultiSelection,
+  ...props
+}: FilterComponentInPopoverProps<FilterStateType, ColumnConfig<R, SR>> & {
+  applyMultiSelection?: (value: string[]) => void;
+}) => {
   const { columnConfig, popoverIsOpen, setPopoverIsOpen, headerContextState } =
     props;
 
@@ -137,11 +141,7 @@ const FilterComponentInPopoverInner = <
 
   if (columnConfigFiltering.component === 'input') {
     // Используем keyInFilterState если он задан, иначе columnConfig.key
-    const valueKeyInFilters = (
-      columnConfigFiltering.keyInFilterState
-        ? columnConfigFiltering.keyInFilterState
-        : columnConfig.key
-    ) as keyof typeof filters;
+    const valueKeyInFilters = getFilterColumnKey(columnConfig);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       setFilters?.((prev: FilterStateType) => ({
@@ -156,16 +156,15 @@ const FilterComponentInPopoverInner = <
       <FreeTextFilterInput
         size={searchSize}
         width={textFilterPopoverWidth - 2 * FILTER_POPOVER_PADDING}
-        value={filters?.[valueKeyInFilters] as string}
+        value={(filters?.[valueKeyInFilters] ?? '') as string}
         onChange={handleInputChange}
       />
     );
   }
 
-  const keyInFilterState =
-    columnConfigFiltering.keyInFilterState as keyof typeof filters;
+  const keyInFilterState = getFilterColumnKey(columnConfig);
 
-  const valueX = filters?.[keyInFilterState] as string;
+  const value = filters?.[keyInFilterState];
   const mode = columnConfigFiltering.filter.typeOfValue;
 
   const handleSingleChange = (v: string) => {
@@ -179,24 +178,15 @@ const FilterComponentInPopoverInner = <
 
   const handleMultiChange = (v: string[]) => {
     filterDebug(PFX, 'handleMultiChange', { v, keyInFilterState });
+    if (applyMultiSelection) {
+      applyMultiSelection(v);
+      return;
+    }
     setFilters?.((prev: FilterStateType) => ({
       ...prev,
       [keyInFilterState]: v,
     }));
   };
-
-  const { value, onChange } = (() => {
-    if (mode === 'single') {
-      return {
-        value: valueX,
-        onChange: handleSingleChange,
-      };
-    }
-    return {
-      value: valueX as unknown as string[],
-      onChange: handleMultiChange,
-    };
-  })();
 
   const options = (() => {
     if (columnConfigFiltering.selectOptions.type === 'constant') {
@@ -213,23 +203,35 @@ const FilterComponentInPopoverInner = <
 
     return [];
   })();
-  const BeforeList = columnConfigFiltering?.beforeList ?? (() => undefined);
-  const AfterList = columnConfigFiltering?.afterList ?? (() => undefined);
+  const { beforeList: BeforeList, afterList: AfterList } =
+    columnConfigFiltering;
+  // Тип состояния фильтров задаётся приложением. Конфигурация колонки определяет тип значения и слота.
+  const slotProps = props as FilterComponentInPopoverProps<
+    ObjectForExtending,
+    ColumnConfig<R, SR>
+  >;
+  // В заголовке штатный массовый выбор отделён от поиска и при пустом верхнем слоте.
+  const renderBeforeList = (controls: TableFilterListControls) =>
+    BeforeList ? <BeforeList {...slotProps} {...controls} /> : null;
+  const selection =
+    mode === 'single'
+      ? { mode, value: value as string, onChange: handleSingleChange }
+      : {
+          mode,
+          value: (value ?? []) as string[],
+          onChange: handleMultiChange,
+        };
 
   return (
     <HeaderFilterList key={columnConfig.key} size={rowSize}>
       <ComboboxX
-        // tabIndex={tabIndex} // Комментирую, чтобы в TableCanvas после открытия поповера с фильтрами фокус переключился на инпут
+        {...selection}
         size={rowSize}
-        mode={mode as 'single'}
-        value={value as string}
-        onChange={onChange as (v: string) => void}
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        options={options as any}
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        beforeList={<BeforeList {...(props as any)} />}
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        afterList={<AfterList {...(props as any)} />}
+        listControls={columnConfigFiltering.listControls}
+        // Значения передаются приложению в исходном виде, включая числовые ключи.
+        options={options as Option[]}
+        beforeList={renderBeforeList}
+        afterList={AfterList && <AfterList {...slotProps} />}
         listMaxHeight={columnConfigFiltering.listMaxHeight ?? '360px'}
       />
     </HeaderFilterList>

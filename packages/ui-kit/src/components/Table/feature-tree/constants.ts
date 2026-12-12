@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/naming-convention */
 export const TREE_ID_KEY = 'treeId';
 export const SUBROWS_KEY = 'subRows';
 

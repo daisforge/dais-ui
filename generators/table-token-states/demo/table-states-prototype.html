@@ -120,7 +120,7 @@ details summary{cursor:pointer;font-weight:600}
         <li><b>Disabled-строка</b> — переключатель сверху: строка 9 показана с непрозрачностью 40 %, без hover, по правилу ДС.</li>
         <li><b>Шапка и групповая шапка</b> — наведение, выделение колонки или группы, наведение на выделенную.</li>
         <li><b>Отмеченная строка</b> — чекбокс, затем наведение и клик по ячейке в ней.</li>
-        <li><b>Временные значения</b> — в Light редактируемая ячейка показана с amber-100 <span class="mono">#FFF6E5</span> (в теме amber-150, запрошен возврат), в Beta Light с amber/100 <span class="mono">#FFF5E7</span> (в теме amber/150, запрошено исправление). В Beta и контрастной токены редактирования называются data-*-on-light. Всё помечено «временно» в панели.</li>
+        <li><b>Редактируемая ячейка</b> — в Light amber-100 <span class="mono">#FFF6E5</span>, как в теме SDDS из PR 3368, временных значений больше нет. В Beta и контрастной редактируемая и сохранённая ячейки красятся парой data-yellow-soft / data-blue-soft, в Beta Light это amber/100 <span class="mono">#FFF5E7</span>.</li>
         <li><b>HC Light и HC Dark</b> — значения пакета sdds_finai_high_contrast 0.1.2: в светлой выделение 25 % и статусы 30 %. Множитель ступени для контрастных тем подбирается на стенде (ползунок в панели формулы).</li>
         <li><b>Токен → ячейки</b> — наведите на строку в панели справа: ячейки с этим ключом обведутся пунктиром. Клик по HEX копирует его.</li>
       </ol>
@@ -290,15 +290,17 @@ var TS = (() => {
     }
     return "#" + rgb.map((v) => toHex2(toGamma(Math.min(1, Math.max(0, v))))).join("").toUpperCase();
   };
-  var stepHex = (baseHex, d, mode, slopeHex) => {
+  var RAY_SHARE = 0.75;
+  var stepHex = (baseHex, d, mode, slopeHex, share = RAY_SHARE) => {
     const base = hexToOklch(baseHex);
     const anchor = mode === "light" ? 1 : 0;
     const slope = slopeHex ? hexToOklch(slopeHex) : base;
     const span = Math.abs(slope.l - anchor);
     const sigma = span > 1e-6 ? slope.c / span : 0;
-    const dl = d / Math.sqrt(1 + sigma * sigma);
+    const dl = d / Math.sqrt(1 + (share * sigma) ** 2);
     const l = mode === "light" ? base.l - dl : base.l + dl;
-    return oklchToHex({ l, c: sigma * Math.abs(l - anchor), h: slope.h });
+    const c = base.c + share * (sigma * Math.abs(l - anchor) - base.c);
+    return oklchToHex({ l, c: Math.max(0, c), h: slope.h });
   };
   var deltaE = (hexA, hexB) => {
     const toLab = (hex) => {
@@ -409,49 +411,53 @@ var SRC = (() => {
     TABLE_COLORS: () => TABLE_COLORS,
     THEME_SETTINGS: () => THEME_SETTINGS
   });
-  var v = (light, dark, betaCoreLight, betaCoreDark, highContrastLight = null, highContrastDark = dark) => ({ light, dark, betaCoreLight, betaCoreDark, highContrastLight, highContrastDark });
+  var v = (light, dark, betaCoreLight, betaCoreDark, highContrastLight = null, highContrastDark = null) => ({ light, dark, betaCoreLight, betaCoreDark, highContrastLight, highContrastDark });
+
   var THEME_SETTINGS = {
-    light: { mode: "light" },
-    dark: { mode: "dark" },
-    betaCoreLight: { mode: "light" },
-    betaCoreDark: { mode: "dark" },
-    highContrastLight: { mode: "light", stepFactor: 1, note: "\u043C\u043D\u043E\u0436\u0438\u0442\u0435\u043B\u044C \u0441\u0442\u0443\u043F\u0435\u043D\u0438 \u043F\u043E\u0434\u043E\u0431\u0440\u0430\u0442\u044C \u0433\u043B\u0430\u0437\u0430\u043C\u0438 \u043D\u0430 \u0441\u0442\u0435\u043D\u0434\u0435" },
-    highContrastDark: { mode: "dark", note: "sdds_finai_high_contrast 0.1.2; \u043C\u043D\u043E\u0436\u0438\u0442\u0435\u043B\u044C \u043A\u0430\u043A \u0443 dark, \u0443\u0442\u043E\u0447\u043D\u0438\u0442\u044C \u043D\u0430 \u0441\u0442\u0435\u043D\u0434\u0435" }
+    light: { mode: 'light' },
+    dark: { mode: 'dark' },
+    betaCoreLight: { mode: 'light' },
+    betaCoreDark: { mode: 'dark' },
+    highContrastLight: { mode: 'light', stepFactor: 1, note: 'множитель шага 1 (решения 48 и 55 от 27.10)' },
+    highContrastDark: { mode: 'dark', stepFactor: 1.2, note: 'множитель шага 1,2, как у Beta Dark (решение 55г от 27.10)' },
   };
+
   var src = (tokens) => tokens;
-  var ON_LIGHT = (name) => ({ betaCoreLight: name, betaCoreDark: name, highContrastLight: name, highContrastDark: name });
+
+  var NAMES = (beta, hc) => ({ betaCoreLight: beta, betaCoreDark: beta, highContrastLight: hc, highContrastDark: hc });
+
   var SEMANTIC = src({
-    surfaceSolidCard: { name: "surface-solid-card", values: v("#FFFFFFFF", "#060A0C", "#FFFFFF", "#060A0D", "#FFFFFF") },
-    surfaceSolidPrimary: { name: "surface-solid-primary", values: v("#F2F5F8", "#13181B", "#F3F7FA", "#14191D", "#D6DFE7") },
-    backgroundPrimary: { name: "background-primary", values: v("#F2F5F8", "#060A0C", "#F3F7FA", "#060A0D", "#E5EBF1") },
-    surfaceAccentMinor: { name: "surface-accent-minor", values: v("#ECF6FCFF", "#071A26FF", "#EFF8FF", "#0C1A24", "#CFE5F2FF") },
-    surfaceAccent: { name: "surface-accent", values: v("#199AF0", "#199AF0", "#1F9EEB", "#1F9EEB", "#0076D2", "#118CDF") },
-    outlineAccent: { name: "outline-accent", values: v("#0B7ECB", "#199AF0", "#0087CD", "#1F9EEB", "#0058A2") },
-    outlineSolidPrimary: { name: "outline-solid-primary", values: v("#D5DFE6", "#23292D", "#CFDBE4", "#262626", "#A3ACB4", "#25262D") },
-    surfaceNegative: { name: "surface-negative", values: v("#FF293E", "#FF293E", "#F81C42", "#F81C42", "#E7002F") },
+    surfaceSolidCard: { name: 'surface-solid-card', values: v('#FFFFFFFF', '#060A0C', '#FFFFFF', '#060A0D', '#FFFFFF', '#060A0D') },
+    surfaceSolidPrimary: { name: 'surface-solid-primary', values: v('#F2F5F8', '#13181B', '#F3F7FA', '#14191D', '#E9EFF3', '#171D22') },
+    backgroundPrimary: { name: 'background-primary', values: v('#F2F5F8', '#060A0C', '#F3F7FA', '#060A0D', '#E9EFF3', '#060A0D') },
+    surfaceAccentMinor: { name: 'surface-accent-minor', values: v('#ECF6FCFF', '#071A26FF', '#EFF8FF', '#0C1A24', '#E0F1FE', '#0D1E2B') },
+    surfaceAccent: { name: 'surface-accent', values: v('#199AF0', '#199AF0', '#1F9EEB', '#1F9EEB', '#0073B1', '#0073B1') },
+    outlineAccent: { name: 'outline-accent', values: v('#0B7ECB', '#199AF0', '#0087CD', '#1F9EEB', '#005481', '#23A1EE') },
+    outlineSolidPrimary: { name: 'outline-solid-primary', values: v('#D5DFE6', '#23292D', '#CFDBE4', '#20272C', '#8997A0', '#535F67') },
+    surfaceNegative: { name: 'surface-negative', values: v('#FF293E', '#FF293E', '#F81C42', '#F81C42', '#DA0035', '#DA0035') },
     // выделение: полупрозрачная акцентная заливка, накладывается на цвет покоя (макет «Выделение ячеек»)
-    // в контрастной светлой заливки плотнее: выделение 25 %, статусы 30 %
-    surfaceTransparentAccent: { name: "surface-transparent-accent", values: v("#118CDF1F", "#118CDF33", "#0090DA1F", "#0090DA33", "#0076D240") },
+    // в контрастной заливки по правилу подложек: в светлой выделение и статусы 24 %, в тёмной (k 1,25) выделение 46 %, статусы 25 %
+    surfaceTransparentAccent: { name: 'surface-transparent-accent', values: v('#118CDF1F', '#118CDF33', '#0090DA1F', '#0090DA33', '#0890D63E', '#00537D76') },
     // статусные заливки: в макете positive и warning — полупрозрачные surface-transparent-*, negative — surface-negative-minor
-    surfaceTransparentPositive: { name: "surface-transparent-positive", values: v("#1A9E321F", "#1A9E3233", "#21A0381F", "#21A03833", "#198A004D") },
-    surfaceTransparentWarning: { name: "surface-transparent-warning", values: v("#FA5F051F", "#FA5F0533", "#E154001F", "#E1540033", "#D958004D") },
+    surfaceTransparentPositive: { name: 'surface-transparent-positive', values: v('#1A9E321F', '#1A9E3233', '#21A0381F', '#21A03833', '#29983E3E', '#16A14140') },
+    surfaceTransparentWarning: { name: 'surface-transparent-warning', values: v('#FA5F051F', '#FA5F0533', '#E154001F', '#E1540033', '#D256083E', '#E157013F') },
     // минорные статусные заливки — есть во всех шести темах
-    surfacePositiveMinor: { name: "surface-positive-minor", values: v("#9EFAAF", "#0A2B10", "#AFFFB1", "#0F2D11", "#96DAA1") },
-    surfaceNegativeMinor: { name: "surface-negative-minor", values: v("#FFE0E3", "#4A0D13", "#FEDFDE", "#480B11", "#F8BDC4") },
-    surfaceWarningMinor: { name: "surface-warning-minor", values: v("#FEE2D2", "#3D1D0A", "#FEE1D6", "#3C1C0F", "#F7C29D") },
-    surfaceInfoMinor: { name: "surface-info-minor", values: v("#CFECFF", "#0C283B", "#D3EBFF", "#09283D", "#9CD5FF") },
-    // редактирование: в beta core и контрастной семья называется data-*-on-light (поле names).
-    // light: в теме amber-150 #FFE4AE, по решению дизайнера нужен amber-100 #FFF6E5 — запрошено, до исправления таблица
-    // использует временное #FFF6E5; beta light: в теме amber/150 #FFE3BD, запрошен amber/100 #FFF5E7, временное #FFF5E7
-    dataYellowLight: { name: "data-yellow-light", names: ON_LIGHT("data-yellow-on-light"), values: v("#FFE4AE", "#211807", "#FFE3BD", "#211607", "#F1DDB8", "#211807") },
-    dataBlueLight: { name: "data-blue-light", names: ON_LIGHT("data-blue-on-light"), values: v("#EDF8FF", "#0A1924", "#EFF8FF", "#0C1A24", "#DAE8F1", "#0A1924") },
-    dataYellow: { name: "data-yellow", values: v("#F3A912", "#A16B00", "#E9A431", "#9A6700", "#D49100") },
+    surfacePositiveMinor: { name: 'surface-positive-minor', values: v('#9EFAAF', '#0A2B10', '#AFFFB1', '#0F2D11', '#71F17A', '#103613') },
+    surfaceNegativeMinor: { name: 'surface-negative-minor', values: v('#FFE0E3', '#4A0D13', '#FEDFDE', '#480B11', '#F8C0BF', '#560C14') },
+    surfaceWarningMinor: { name: 'surface-warning-minor', values: v('#FEE2D2', '#3D1D0A', '#FEE1D6', '#3C1C0F', '#F8C4B0', '#492110') },
+    surfaceInfoMinor: { name: 'surface-info-minor', values: v('#CFECFF', '#0C283B', '#D3EBFF', '#09283D', '#AAD6FA', '#07304A') },
+    // редактирование: в beta core и контрастной пара data-yellow-soft / data-blue-soft (поле names, решение 63).
+    // light: в теме amber-150 #FFE4AE, по решению дизайнера нужен amber-100 #FFF6E5, запрошено. beta: по запросу Beta
+    // data-yellow-soft amber/100 #FFF5E7 и amber/950 #211607, data-blue-soft blue/100 #EFF8FF и blue/950 #0C1A24 (в пакете 0.1.0 пары ещё нет)
+    dataYellowLight: { name: 'data-yellow-light', names: NAMES('data-yellow-soft', 'data-yellow-soft'), values: v('#FFF6E5', '#211807', '#FFF5E7', '#211607', '#FEEBD1', '#271906') },
+    dataBlueLight: { name: 'data-blue-light', names: NAMES('data-blue-soft', 'data-blue-soft'), values: v('#EDF8FF', '#0A1924', '#EFF8FF', '#0C1A24', '#E0F1FE', '#0D1E2B') },
+    dataYellow: { name: 'data-yellow', values: v('#F3A912', '#A16B00', '#C88700', '#9A6700', '#C88700', '#9A6700') },
     textPrimary: {
-      name: "text-primary",
-      values: v("#13181BF5", "#F2F5F8F5", "#14191DF5", "#F3F7FAF5", "#13181BF5"),
-      hover: v("#13181B93", "#F2F5F893", "#151A1E93", "#F4F8FA93", "#13181B93"),
-      active: v("#13181BC4", "#F2F5F8C4", "#151A1EC4", "#F4F8FAC4", "#13181BC4")
-    }
+      name: 'text-primary',
+      values: v('#13181BF5', '#F2F5F8F5', '#14191DF5', '#F3F7FAF5', '#14191DF5', '#F3F7FAF5'),
+      hover: v('#13181B93', '#F2F5F893', '#151A1E93', '#F4F8FA93', '#151A1E93', '#F4F8FA93'),
+      active: v('#13181BC4', '#F2F5F8C4', '#151A1EC4', '#F4F8FAC4', '#151A1EC4', '#F4F8FAC4'),
+    },
   });
   var CELL = { card: SEMANTIC.surfaceSolidCard, primary: SEMANTIC.surfaceSolidPrimary, selection: SEMANTIC.surfaceTransparentAccent };
   var TABLE_COLORS = {
@@ -571,8 +577,8 @@ const THEME_META = {
   dark: { label: 'Dark', mode: 'dark', src: '@salutejs/sdds-themes 0.79.1 · sdds_finai__dark' },
   betaCoreLight: { label: 'Beta Light', mode: 'light', src: '@salutejs-ds/sdds_finai_beta_core 0.1.0 · light' },
   betaCoreDark: { label: 'Beta Dark', mode: 'dark', src: '@salutejs-ds/sdds_finai_beta_core 0.1.0 · dark' },
-  highContrastLight: { label: 'HC Light', mode: 'light', src: '@salutejs-ds/sdds_finai_high_contrast 0.1.2 · light' },
-  highContrastDark: { label: 'HC Dark', mode: 'dark', src: '@salutejs-ds/sdds_finai_high_contrast 0.1.2 · dark' },
+  highContrastLight: { label: 'HC Light', mode: 'light', src: 'контрастная светлая по правилам OKLCH от Beta Light, 27.10.2026' },
+  highContrastDark: { label: 'HC Dark', mode: 'dark', src: 'контрастная тёмная по правилам OKLCH от Beta Dark, 27.10.2026' },
 };
 const EXPORT_THEMES = [...THEME_ORDER];
 // токены для оформления самой страницы
@@ -581,16 +587,14 @@ const CHROME = {
   dark: { 'text-secondary': '#D5DFE69E', 'text-tertiary': '#D5DFE64D', 'text-accent': '#199AF0', 'surface-transparent-accent': '#118CDF33' },
   betaCoreLight: { 'text-secondary': '#475158B0', 'text-tertiary': '#707F897A', 'text-accent': '#0087CD', 'surface-transparent-accent': '#0090DA1F' },
   betaCoreDark: { 'text-secondary': '#CFDBE49E', 'text-tertiary': '#CFDBE44D', 'text-accent': '#1F9EEB', 'surface-transparent-accent': '#0090DA33' },
-  highContrastLight: { 'text-secondary': '#03070CB0', 'text-tertiary': '#000206A8', 'text-accent': '#0058A2', 'surface-transparent-accent': '#0076D240' },
-  highContrastDark: { 'text-secondary': '#D5DFE69E', 'text-tertiary': '#D5DFE64D', 'text-accent': '#199AF0', 'surface-transparent-accent': '#118CDF33' },
+  highContrastLight: { 'text-secondary': '#475157', 'text-tertiary': '#616E78', 'text-accent': '#005481', 'surface-transparent-accent': '#0890D63E' },
+  highContrastDark: { 'text-secondary': '#D2DDE6AF', 'text-tertiary': '#D7E9F680', 'text-accent': '#23A1EE', 'surface-transparent-accent': '#00537D76' },
 };
 const THEMES = {};
 for (const id of THEME_ORDER) { const t = {}; for (const src of Object.values(SRC.SEMANTIC)) t[src.name] = src.values[id] ?? null; Object.assign(t, CHROME[id]); if (!t['background-primary']) t['background-primary'] = t['surface-solid-card']; THEMES[id] = t; }
-// Временные значения поверх темы (помечены «временно»):
-//  light: data-yellow-light = amber-100 #FFF6E5 — значение темы до релиза 0.78.0; в 0.78.0+ стоит amber-150 #FFE4AE, запрос на возврат отправлен (решение дизайнера 18.09)
-//  beta light: data-yellow-on-light в теме amber/150 #FFE3BD, по решению дизайнера amber/100 #FFF5E7 — запрошено исправление (19.10). data-blue-on-light и тёмные значения берутся из темы
-const TEMP = { light: { dataYellowLight: '#FFF6E5' }, betaCoreLight: { dataYellowLight: '#FFF5E7' } };
-const TEMP_NOTE = { light: 'временно: amber-100, до исправления темы', betaCoreLight: 'временно: amber/100, в теме amber/150, запрошено исправление' };
+// Временных значений поверх темы нет: с 03.11.2026 (генератор 1.7) light data-yellow-light = amber-100 #FFF6E5, как в теме SDDS из PR 3368
+const TEMP = {};
+const TEMP_NOTE = {};
 function sourcesFor(id) { const out = {}; for (const [k, src] of Object.entries(SRC.SEMANTIC)) { const tv = TEMP[id] && TEMP[id][k]; out[k] = tv ? { ...src, values: { ...src.values, [id]: tv }, temp: true, tempNote: TEMP_NOTE[id] } : src; } return out; }
 
 // ───────────────────────── Сейчас в коде (dais-ui main 15.09.2026) ─────────────────────────
@@ -1111,8 +1115,8 @@ function renderFormula() {
 
 шаг по лучу (code/table-token-states.ts):
   опора: белый (L=1) в светлых, чёрный (L=0) в тёмных
-  σ  = C / |L − L_опоры|,  ΔL = d / √(1 + σ²)
-  L′ = L ∓ ΔL (от опоры),  C′ = σ · |L′ − L_опоры|,  h′ = h
+  σ  = C / |L − L_опоры|,  k = 0,75 (доля луча),  ΔL = d / √(1 + k²σ²)
+  L′ = L ∓ ΔL (от опоры),  C′ = C + k · (σ · |L′ − L_опоры| − C),  h′ = h
   фон без хромы: луч задаёт surface-solid-primary
   текст и обводки: пока из темы
 
@@ -1130,7 +1134,7 @@ function renderModuleCheck() {
   const mod = TS.buildTableColors(SRC.TABLE_COLORS, SEM, SRC.THEME_SETTINGS, SRC.CELL);
   let same = 0, total = 0; const diff = [];
   for (const id of THEME_ORDER) { const rule = ruleValues(id); for (const key in rule) { const m = mod[key] && mod[key][id]; if (m == null) continue; total++; if (m === rule[key].hex) same++; else diff.push(`${id} ${key}`); } }
-  $('moduleCheck').innerHTML = diff.length ? `<span class="warn">Расходится с генератором: ${diff.join(', ')}</span>` : `<span class="muted">✓ Совпадает с code/table-token-states.ts + table-token-sources.ts: ${same} из ${total} hex (временные значения light и beta переданы генератору как вход).</span>`;
+  $('moduleCheck').innerHTML = diff.length ? `<span class="warn">Расходится с генератором: ${diff.join(', ')}</span>` : `<span class="muted">✓ Совпадает с code/table-token-states.ts + table-token-sources.ts: ${same} из ${total} hex.</span>`;
 }
 function renderParams() {
   $('params').innerHTML = PARAM_UI.map(([k, l, mn, mx, s]) => `<label class="small" for="p_${k}">${l}</label><input type="range" id="p_${k}" min="${mn}" max="${mx}" step="${s}" value="${P[k]}"><output id="o_${k}">${fmt(P[k])}</output>`).join('');
@@ -1142,7 +1146,7 @@ const CUSTOM_KEYS = ['bgEditableCell', 'bgEditableCellHovered', 'bgEditableCellA
 const TABLE_KEYS = [['headerColor', 'bgHeader'], ['editableCellColor', 'bgEditableCell'], ['editableCellHoverColor', 'bgEditableCellHovered'], 'editedSuccessfullyCellColor', 'editedSuccessfullyCellHoverColor', 'editedSuccessfullyCellActiveColor', 'editedSuccessfullyCellActiveHoverColor', 'editedSuccessfullyCellRowActiveHoverColor'];
 const valueFor = (t, key) => ruleValues(t)[key];
 function renderExport() {
-  const head = `// Модель «токен + состояние»: hover — δ ${fmt(P.step)} ΔEok по лучу (тёмные ×${fmt(P.darkK)}, контрастная ×${fmt(P.hcK)}); выделение — наложение surface-transparent-accent на цвет покоя (макет «Выделение ячеек»); hover на выделении — +1δ по лучу от цвета выделения; выбранная строка (highlightActiveType=row) — как отмеченная (× rest), нажатый чекбокс — на ступень глубже (× hover), цветные ячейки — свой hover; под курсором ещё ступень (hover2 = +2δ от покоя; ключи bgSelectedRowActiveHovered и …RowActiveHovered, решение 07.10)\n// Контрастные темы из пакета sdds_finai_high_contrast 0.1.2. Временные значения: light data-yellow-light = amber-100 #FFF6E5 (в теме amber-150, запрошен возврат); beta light data-yellow-on-light = amber/100 #FFF5E7 (в теме amber/150, запрошено исправление). В beta и контрастной data-*-light называются data-*-on-light.\n`;
+  const head = `// Модель «токен + состояние»: hover — δ ${fmt(P.step)} ΔEok по лучу (тёмные ×${fmt(P.darkK)}, контрастная ×${fmt(P.hcK)}); выделение — наложение surface-transparent-accent на цвет покоя (макет «Выделение ячеек»); hover на выделении — +1δ по лучу от цвета выделения; выбранная строка (highlightActiveType=row) — как отмеченная (× rest), нажатый чекбокс — на ступень глубже (× hover), цветные ячейки — свой hover; под курсором ещё ступень (hover2 = +2δ от покоя; ключи bgSelectedRowActiveHovered и …RowActiveHovered, решение 07.10)\n// Контрастные темы по правилам OKLCH от Beta Core (27.10.2026). Временное значение: light data-yellow-light = amber-100 #FFF6E5 (в теме amber-150, запрошен возврат). В beta и контрастной вместо data-yellow-light / data-blue-light пара data-yellow-soft / data-blue-soft.\n`;
   if (S.exp === 'json') {
     const o = {}; for (const t of EXPORT_THEMES) { o[t] = {}; for (const k in ruleValues('light')) o[t][k] = valueFor(t, k).hex; }
     $('exp').value = JSON.stringify({ params: P, themes: o }, null, 2);

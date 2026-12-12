@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { DonutCard } from './DonutCard';
@@ -54,7 +54,7 @@ describe('DonutCard', () => {
     expect(screen.getByText('100,000')).toBeDefined();
     expect(screen.getByText('80,000')).toBeDefined();
     expect(
-      screen.getByRole('button', { name: /Аренда, 80,0%, 80,000\sмлн ₽/u }),
+      screen.getByRole('button', { name: /Аренда, 80,0%, 80,000\sмлн\s₽/u }),
     ).toBeDefined();
   });
 
@@ -86,14 +86,12 @@ describe('DonutCard', () => {
       />,
     );
 
-    const period = screen.getByTitle('Декабрь 2026');
-    expect(period.textContent).toBe('Декабрь 2026');
+    const period = screen.getByText('Декабрь 2026');
+    expect(period.closest('[title]')).toBeNull();
     expect(period.querySelector('svg')).toBeNull();
     expect(screen.queryByRole('combobox')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
-    expect(screen.getByRole('status').textContent).toBe(
-      'Нет данных для отображения',
-    );
+    expect(screen.getByRole('status').textContent).toBe('Нет данных');
   });
 
   it('принимает periodLabel без периода в данных и заменяет подпись селектом', () => {
@@ -101,7 +99,7 @@ describe('DonutCard', () => {
       <DonutCard data={data} periodLabel="За декабрь" />,
     );
 
-    expect(screen.getByTitle('За декабрь').textContent).toBe('За декабрь');
+    expect(screen.getByText('За декабрь')).toBeDefined();
 
     rerender(
       <DonutCard
@@ -117,8 +115,8 @@ describe('DonutCard', () => {
     );
 
     expect(screen.getByRole('combobox')).toBeDefined();
-    expect(screen.queryByTitle('За декабрь')).toBeNull();
-    expect(screen.queryByTitle('2026')).toBeNull();
+    expect(screen.queryByText('За декабрь')).toBeNull();
+    expect(screen.queryByText('2026')).toBeNull();
   });
 
   it('подписывает категории для клавиатуры и объединяет малые доли', () => {
@@ -135,6 +133,130 @@ describe('DonutCard', () => {
     expect(category.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(category);
     expect(category.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('убирает плашку наведения при уходе на соседнюю карточку и восстанавливает выбранную категорию', () => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+
+    render(
+      <>
+        <DonutCard data={data} />
+        <DonutCard data={{ ...data, shortTitle: 'Соседняя карточка' }} />
+      </>,
+    );
+
+    const card = screen.getByRole('article', { name: 'Расходы' });
+    const outside = screen.getByRole('article', { name: 'Соседняя карточка' });
+    const category = within(card);
+    const bubble = (name: string) =>
+      category.queryByText(name, { selector: 'text' });
+
+    const findArc = () => {
+      const arc = card.querySelector('path[fill="transparent"]');
+      if (!arc) throw new Error('В кольце нет интерактивной дуги');
+      return arc;
+    };
+    const hoverAndLeave = () => {
+      const arc = findArc();
+      fireEvent.mouseEnter(arc);
+      expect(bubble('Аренда')).not.toBeNull();
+
+      // Recharts заменяет дугу, и при быстром переходе mouseover приходит
+      // только на соседний элемент со ссылкой на прежнюю SVG-дугу.
+      fireEvent.mouseOver(outside, { relatedTarget: arc });
+      expect(bubble('Аренда')).toBeNull();
+    };
+
+    act(() => {
+      fireEvent.mouseEnter(findArc());
+      fireEvent.mouseMove(outside);
+    });
+    expect(bubble('Аренда')).toBeNull();
+
+    hoverAndLeave();
+
+    const pinned = category.getByRole('button', { name: /Поездки, 10%/ });
+    fireEvent.click(pinned);
+    const focused = category.getByRole('button', { name: /Связь, 10%/ });
+    // jsdom не переключает :focus-visible при программной фокусировке кнопки.
+    const keyboardFocus = vi
+      .spyOn(focused, 'matches')
+      .mockImplementation(
+        (selector) =>
+          selector === ':focus-visible' ||
+          Element.prototype.matches.call(focused, selector),
+      );
+    onTestFinished(() => {
+      keyboardFocus.mockRestore();
+    });
+    act(() => focused.focus());
+    expect(bubble('Связь')).not.toBeNull();
+
+    hoverAndLeave();
+    expect(bubble('Связь')).not.toBeNull();
+    act(() => focused.blur());
+    expect(pinned.getAttribute('aria-pressed')).toBe('true');
+    expect(bubble('Поездки')).not.toBeNull();
+  });
+
+  it.each([
+    { size: 's', layout: 'caps' },
+    { size: 's', layout: 'list' },
+    { size: 'm', layout: 'caps' },
+    { size: 'm', layout: 'list' },
+  ] as const)(
+    'сбрасывает приглушение дуг при быстром уходе в размере $size с компоновкой $layout',
+    (props) => {
+      vi.stubGlobal('matchMedia', () => ({
+        matches: true,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }));
+      onTestFinished(() => {
+        vi.unstubAllGlobals();
+      });
+
+      const { container } = render(
+        <>
+          <DonutCard {...props} data={data} />
+          <div>За пределами карточки</div>
+        </>,
+      );
+      const colors = () =>
+        Array.from(
+          container.querySelectorAll(
+            'path[stroke="none"]:not([fill="transparent"])',
+          ),
+          (arc) => arc.getAttribute('fill'),
+        );
+      const originalColors = colors();
+      const arc = container.querySelector('path[fill="transparent"]');
+      if (!arc) throw new Error('В кольце нет интерактивной дуги');
+      fireEvent.mouseEnter(arc);
+      expect(colors()).not.toEqual(originalColors);
+
+      fireEvent.mouseOver(screen.getByText('За пределами карточки'), {
+        relatedTarget: arc,
+      });
+      expect(colors()).toEqual(originalColors);
+    },
+  );
+
+  it('выделяет выбранное название в легенде карточки M', () => {
+    render(<DonutCard data={data} size="m" layout="list" />);
+    const category = screen.getByRole('button', { name: /Аренда, 80%/u });
+    const name = within(category).getByText('Аренда');
+
+    expect(getComputedStyle(name).fontWeight).toBe('400');
+    fireEvent.click(category);
+    expect(getComputedStyle(name).fontWeight).toBe('600');
   });
 
   it('подписывает процентные значения отдельно от долей состава', () => {
@@ -159,6 +281,23 @@ describe('DonutCard', () => {
     expect(screen.getAllByText('80%')).toHaveLength(2);
   });
 
+  it('в списке S ставит название слева, а долю справа', () => {
+    render(<DonutCard data={data} layout="list" />);
+
+    const rent = screen.getByRole('button', { name: /Аренда, 80%/ });
+    expect(rent.textContent).toBe('Аренда80%');
+  });
+
+  it.each(['caps', 'list'] as const)(
+    'в размере M с компоновкой %s показывает в кольце выбранное значение',
+    (layout) => {
+      render(<DonutCard data={data} layout={layout} size="m" />);
+
+      fireEvent.click(screen.getByRole('button', { name: /Аренда, 80%/ }));
+      expect(screen.queryByText('100')).toBeNull();
+    },
+  );
+
   it('показывает в кольце выбранное значение в списке размера M', () => {
     render(<DonutCard data={data} layout="list" size="m" />);
 
@@ -166,5 +305,16 @@ describe('DonutCard', () => {
     fireEvent.click(screen.getByRole('button', { name: /Аренда, 80%/ }));
     expect(screen.queryByText('100')).toBeNull();
     expect(screen.getAllByText('80')).toHaveLength(2);
+  });
+
+  it('не меняет итог в кольце при наведении на пункт легенды', () => {
+    render(<DonutCard data={data} layout="list" size="m" />);
+
+    const rent = screen.getByRole('button', { name: /Аренда, 80%/ });
+    fireEvent.mouseEnter(rent);
+    expect(screen.getByText('100')).toBeDefined();
+    expect(rent.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.mouseLeave(rent);
+    expect(screen.getByText('100')).toBeDefined();
   });
 });

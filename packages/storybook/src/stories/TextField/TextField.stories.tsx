@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TextField } from '@ui-kit/components/TextField';
 import { IconCalendarOutline } from '@ui-kit/icons';
 import type { ComponentProps } from 'react';
@@ -114,8 +114,8 @@ export const Sizes: Story = {
       >
         {sizes.map((size) => (
           <TextField
-            {...args}
             key={size}
+            {...args}
             size={size}
             label={`Size: ${size}`}
             placeholder="Заполните поле"

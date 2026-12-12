@@ -427,7 +427,6 @@ export const useMeasurementEffects = (
     measureAll(visRef.current, iconsRef.current);
     // Зависимости только структурные сигналы, не сами массивы: ссылки
     // нестабильны, прямое включение гоняло бы reflow замеры каждый рендер
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     measureAll,
     visSignature,

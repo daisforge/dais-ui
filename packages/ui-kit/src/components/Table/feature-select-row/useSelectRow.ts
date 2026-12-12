@@ -78,7 +78,6 @@ export function useSelectRow<
 
     const flattenedRowsArray = flatten(
       rows,
-      // eslint-disable-next-line @typescript-eslint/dot-notation
       (r) => r?.[SUBROWS_KEY],
       (r) => r,
     );

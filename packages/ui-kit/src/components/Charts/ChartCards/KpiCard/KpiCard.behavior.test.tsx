@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { dataGreen, dataOrange, dataOrchid, dataRed } from '@ui-kit/tokens';
-import { expect, it } from 'vitest';
+import { expect, it, onTestFinished, vi } from 'vitest';
 
 import { KpiCard } from './KpiCard';
 
@@ -42,6 +42,137 @@ it('рисует точку и пунктир на последней позиц
   expect(Number(dot?.getAttribute('cx'))).toBeGreaterThan(100);
 });
 
+it('уменьшает мини-график в S, когда длинная подпись оставляет меньше места', () => {
+  let availableHeight = 88;
+  let resize: (() => void) | undefined;
+  const height = vi
+    .spyOn(Element.prototype, 'clientHeight', 'get')
+    .mockImplementation(() => availableHeight);
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(callback: ResizeObserverCallback) {
+        resize = () => callback([], this);
+      }
+
+      observe = vi.fn();
+      unobserve = vi.fn();
+      disconnect = vi.fn();
+    },
+  );
+  onTestFinished(() => {
+    height.mockRestore();
+    vi.unstubAllGlobals();
+  });
+
+  const props = { title: 'Заявки', value: 20, series };
+  const { container, rerender } = render(<KpiCard {...props} />);
+  const line = () => container.querySelector('.recharts-reference-line line');
+  const plotBottom = () => {
+    const reference = line();
+    return Math.max(
+      Number(reference?.getAttribute('y1')),
+      Number(reference?.getAttribute('y2')),
+    );
+  };
+  const regular = plotBottom();
+
+  rerender(
+    <KpiCard
+      {...props}
+      subtitle="Среднее значение показателя по всем рабочим направлениям"
+    />,
+  );
+  availableHeight = 48;
+  act(() => resize?.());
+  expect(line()).not.toBeNull();
+  // Координаты SVG включают 16px сверху под свечение.
+  expect(plotBottom()).toBeLessThanOrEqual(availableHeight + 16);
+  expect(plotBottom()).toBeLessThan(regular);
+
+  availableHeight = 0;
+  act(() => resize?.());
+  expect(line()).toBeNull();
+
+  rerender(<KpiCard {...props} />);
+  availableHeight = 88;
+  act(() => resize?.());
+  expect(plotBottom()).toBe(regular);
+
+  rerender(<KpiCard {...props} loadState="loading" />);
+  expect(line()).toBeNull();
+  availableHeight = 48;
+  rerender(<KpiCard {...props} />);
+  expect(line()).not.toBeNull();
+  expect(plotBottom()).toBeLessThan(regular);
+});
+
+it('оставляет между точками столбика зазор не меньше 2 px', () => {
+  const { container } = render(
+    <KpiCard
+      title="Численность"
+      value={128}
+      size="xs"
+      sparkShape="columns"
+      series={[114, 116, 119, 123, 128].map((value, i) => ({
+        label: String(i),
+        value,
+      }))}
+    />,
+  );
+  const columns = Array.from(
+    container.querySelectorAll('.recharts-bar-rectangle'),
+    (bar) =>
+      Array.from(bar.querySelectorAll('circle'), (dot) => ({
+        cy: Number(dot.getAttribute('cy')),
+        r: Number(dot.getAttribute('r')),
+      })),
+  );
+  expect(columns).toHaveLength(5);
+  const gaps = columns.flatMap((dots) =>
+    dots
+      .slice(1)
+      .map((dot, i) => Math.abs((dots[i]?.cy ?? 0) - dot.cy) - dot.r * 2),
+  );
+  expect(gaps.length).toBeGreaterThan(0);
+  expect(Math.min(...gaps)).toBeGreaterThanOrEqual(2 - 1e-6);
+  // Рост на 12% виден: в последнем столбике точек больше, чем в первом
+  expect(columns[4]?.length).toBeGreaterThan(columns[0]?.length ?? 0);
+});
+
+it('рисует точки радиусом не меньше 0,5 px в плотном мини-графике', () => {
+  const denseSeries = Array.from({ length: 60 }, (_, i) => ({
+    label: String(i),
+    value: i + 1,
+  }));
+  const { container } = render(
+    <KpiCard
+      title="Продажи"
+      value={60}
+      size="xs"
+      sparkShape="columns"
+      series={denseSeries}
+    />,
+  );
+  expect(container.querySelectorAll('.recharts-bar-rectangle')).toHaveLength(
+    denseSeries.length,
+  );
+  const radii = Array.from(
+    container.querySelectorAll('.recharts-bar-rectangle circle'),
+    (dot) => Number(dot.getAttribute('r')),
+  );
+  expect(radii.length).toBeGreaterThanOrEqual(denseSeries.length);
+  expect(Math.min(...radii)).toBeGreaterThanOrEqual(0.5);
+});
+
+it('рисует пунктир над последней точкой мини-графика без прозрачности', () => {
+  const { container } = render(
+    <KpiCard title="Продажи" value={20} series={series} />,
+  );
+  const line = container.querySelector('.recharts-reference-line line');
+  expect(line?.getAttribute('stroke-opacity')).toBeNull();
+});
+
 it('рисует точки отрицательных столбцов вниз от нуля пропорционально значению', () => {
   const { container } = render(
     <KpiCard
@@ -79,6 +210,21 @@ it('сохраняет дробную разницу и округляет то�
   expect(screen.getByText(/\+0,3 к прошлому месяцу/u)).toBeDefined();
   rerender(<KpiCard {...props} valueDigits={0} />);
   expect(screen.getByText('0 к прошлому месяцу')).toBeDefined();
+});
+
+it('сохраняет заданную точность целого плана в процентах', () => {
+  const props = {
+    title: 'Выполнение',
+    size: 's',
+    value: 94.8,
+    plan: 100,
+    unit: '%',
+  } as const;
+  const { rerender } = render(<KpiCard {...props} />);
+
+  expect(screen.getByText('из 100%')).toBeDefined();
+  rerender(<KpiCard {...props} valueDigits={2} />);
+  expect(screen.getByText('из 100,00%')).toBeDefined();
 });
 
 it('красит шкалу плана по оценке и использует цвет семейства без направления', () => {

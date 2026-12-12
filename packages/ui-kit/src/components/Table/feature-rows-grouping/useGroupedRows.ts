@@ -57,7 +57,6 @@ export function useGroupedRows<
 
       const arr = Object.entries(rowGrouper(rows, groupByKey));
 
-      // eslint-disable-next-line no-restricted-syntax
       for (const [key, childRows] of arr) {
         // Recursively group each parent group
         const [childGroups, childRowsCount] =

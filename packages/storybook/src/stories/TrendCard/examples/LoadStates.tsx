@@ -28,7 +28,10 @@ const online = {
   })),
 };
 const examples = {
-  pair: { variant: 'pair', data: { title, unit, series: channels, points } },
+  pair: {
+    variant: 'pair',
+    data: { title, year: 2026, unit, series: channels, points },
+  },
   ends: {
     variant: 'ends',
     data: {

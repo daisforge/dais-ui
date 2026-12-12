@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-use-before-define */
 import { Modal } from '@ui-kit/components/Modal';
 import { PopupProvider } from '@ui-kit/components/Popup';
 import type {

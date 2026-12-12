@@ -28,7 +28,7 @@ export function buildCalendarWindow(
     : Math.max(0, ...values.keys());
   const rows = Array.from({ length: monthCount }, (_, index) => {
     const month = index + 1;
-    return { month, value: month <= end ? values.get(month) ?? null : null };
+    return { month, value: month <= end ? (values.get(month) ?? null) : null };
   });
   return { rows, currentIndex: end - 1 };
 }

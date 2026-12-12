@@ -24,10 +24,6 @@
         "forwardAllArgs": false,
         "description": "Type check with tsc"
       }
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"]
     }
   }
 }

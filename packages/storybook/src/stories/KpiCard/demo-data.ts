@@ -23,11 +23,6 @@ export function getKpiDemos(kind: KpiKind, period: KpiDemoPeriod = '2026-11') {
   ];
   const expenses = [61, 60, 62, 59, 58, 57, 56, 57, 55, 55, 52] as const;
   const supportRequests = [78, 82, 81, 87, 85, 89, 87, 91, 94, 89, 96] as const;
-
-  // Демонстрация рассчитывает темп на дату отчёта, чтобы он не менялся день ото дня.
-  const reportDate = Date.parse(`${period}-25`);
-  const kpiLinearPace = (start: string, end: string) =>
-    (reportDate - Date.parse(start)) / (Date.parse(end) - Date.parse(start));
   const november = period === '2026-11';
   const lastMonth = november ? 10 : 9;
   const baseMonth = november ? 9 : 8;
@@ -77,7 +72,6 @@ export function getKpiDemos(kind: KpiKind, period: KpiDemoPeriod = '2026-11') {
       value: november ? 650 : 566,
       unit: 'млн ₽',
       plan: 700,
-      expected: kpiLinearPace('2026-01-01', '2026-12-31'),
       accent: 'electric-blue',
       periodLabel,
     },
@@ -125,7 +119,6 @@ export function getKpiDemos(kind: KpiKind, period: KpiDemoPeriod = '2026-11') {
       subtitle: `План на IV квартал · ${periodLabel}`,
       value: november ? 164 : 82,
       plan: 400,
-      expected: kpiLinearPace('2026-10-01', '2026-12-31'),
       accent: 'electric-blue',
       periodLabel,
     },

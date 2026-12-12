@@ -1,14 +1,13 @@
 import { ObjectForExtending } from '../types';
 
-/* eslint-disable @typescript-eslint/naming-convention */
 export function isAtBottom({
-  event: { currentTarget, target },
+  event: { currentTarget: _currentTarget, target },
   scrollThreshold = 100,
 }: {
   event: React.UIEvent<HTMLElement>;
   scrollThreshold: number | undefined;
 }): boolean {
-  const neededTarget = target as typeof currentTarget;
+  const neededTarget = target as typeof _currentTarget;
   return (
     neededTarget.scrollTop + scrollThreshold >=
     neededTarget.scrollHeight - neededTarget.clientHeight
@@ -25,8 +24,7 @@ export const addSkeletonToCellInRow = <
   columnKeyForSkeleton: string,
 ) => {
   const currentSkeletonCells = row?.[SKELETON_CELLS_KEY] as
-    | Set<string>
-    | undefined;
+    Set<string> | undefined;
   if (!currentSkeletonCells) {
     return { ...row, [SKELETON_CELLS_KEY]: new Set([columnKeyForSkeleton]) };
   }
@@ -42,8 +40,7 @@ export const deleteSkeletonCellFromRow = <
   columnKeyWithSkeleton: string,
 ) => {
   const currentSkeletonCells = row?.[SKELETON_CELLS_KEY] as
-    | Set<string>
-    | undefined;
+    Set<string> | undefined;
   if (!currentSkeletonCells) return row;
   const newRow = { ...row };
   if (currentSkeletonCells.has(columnKeyWithSkeleton)) {

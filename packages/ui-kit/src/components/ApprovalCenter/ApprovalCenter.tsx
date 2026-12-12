@@ -42,7 +42,7 @@ export const ApprovalCenter = (props: ApprovalCenterProps) => {
 
   const getTabTitle = (tab: string) =>
     isTabVariant(tab)
-      ? tabs.titles?.[tab] ?? tabNameByType[tab]
+      ? (tabs.titles?.[tab] ?? tabNameByType[tab])
       : getCustomTab(tab)?.title;
 
   const renderTabContent = (tab: string | undefined) => {

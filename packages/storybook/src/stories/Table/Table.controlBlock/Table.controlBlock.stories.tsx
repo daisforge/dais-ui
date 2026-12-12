@@ -3,7 +3,7 @@
 import { createRows, type Row } from '@df-storybook/data/tableData';
 import DocStoryTemplate from '@df-storybook/templates/DocStoryTemplate.mdx';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { EmbedIconButton } from '@ui-kit/components/EmbedIconButton';
 import { ColumnConfig, Table } from '@ui-kit/components/Table';
 import {
@@ -69,6 +69,24 @@ type UserFilter = 'all' | 'my' | 'team';
 
 `;
 
+const RefreshFeatureIcon = () => (
+  <EmbedIconButton
+    size="m"
+    onClick={() => {
+      alert('Click on refresh-feature in ControlBlock');
+    }}
+    style={{
+      width: '40px',
+      height: '40px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    }}
+  >
+    <IconRefresh size="s" />
+  </EmbedIconButton>
+);
+
 export const ControlBlockWithCustomFeatures: Story = {
   ...storySourceDoc({
     preCode,
@@ -128,29 +146,11 @@ export const ControlBlockWithCustomFeatures: Story = {
               },
               {
                 value: 'refresh-feature',
-                CustomIconRender: () => (
-                  <EmbedIconButton
-                    size="m"
-                    onClick={() => {
-                      // eslint-disable-next-line no-alert
-                      alert('Click on refresh-feature in ControlBlock');
-                    }}
-                    style={{
-                      width: '40px',
-                      height: '40px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <IconRefresh size="s" />
-                  </EmbedIconButton>
-                ),
+                CustomIconRender: RefreshFeatureIcon,
                 details: {
                   type: 'button',
                   label: 'Обновить',
                   onClick: () =>
-                    // eslint-disable-next-line no-alert
                     alert('Click for customFeatureRefresh2 in Sidebar'),
                   icon: <IconRefresh size="s" />,
                 },

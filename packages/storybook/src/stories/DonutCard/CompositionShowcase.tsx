@@ -21,11 +21,9 @@ type Card<Props> = ComponentType<
 function CompositionShowcaseItem<Props extends object>({
   card: Card,
   example: { label, versions, props },
-  totalPeriod,
 }: {
   card: Card<Props>;
   example: CompositionExample<Props>;
-  totalPeriod: boolean;
 }) {
   const { data, periodLabel, headerSelect } = useCompositionPeriod(versions);
 
@@ -34,7 +32,7 @@ function CompositionShowcaseItem<Props extends object>({
       <figcaption style={{ marginBottom: 8 }}>{label}</figcaption>
       <Card
         {...props}
-        data={totalPeriod ? { ...data, period: periodLabel } : data}
+        data={data}
         periodLabel={periodLabel}
         headerSelect={headerSelect}
         action={{ label: 'Подробнее', onClick: showTemplateAction }}
@@ -46,11 +44,9 @@ function CompositionShowcaseItem<Props extends object>({
 export function CompositionShowcase<Props extends object>({
   card,
   examples,
-  totalPeriod = false,
 }: {
   card: Card<Props>;
   examples: ReadonlyArray<CompositionExample<Props>>;
-  totalPeriod?: boolean;
 }) {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24 }}>
@@ -59,7 +55,6 @@ export function CompositionShowcase<Props extends object>({
           key={example.label}
           card={card}
           example={example}
-          totalPeriod={totalPeriod}
         />
       ))}
     </div>

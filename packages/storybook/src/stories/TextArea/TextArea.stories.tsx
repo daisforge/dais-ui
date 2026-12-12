@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TextArea } from '@ui-kit/components/TextArea';
 import { IconSb } from '@ui-kit/icons';
 import type { ComponentProps } from 'react';
@@ -111,8 +111,8 @@ export const Sizes: Story = {
       >
         {sizes.map((size) => (
           <TextArea
-            {...args}
             key={size}
+            {...args}
             size={size}
             label={`Size: ${size}`}
             placeholder="Заполните поле"

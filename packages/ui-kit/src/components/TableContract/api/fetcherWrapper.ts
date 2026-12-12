@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { FetcherFunc, FetcherProps } from '../types';
 import { ErrorApi } from './types';
 

@@ -1,4 +1,4 @@
-import { Canvas, Controls, Meta, Stories } from '@storybook/blocks';
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
 import * as PeriodPlanCardStories from './PeriodPlanCard.stories';
 
 <Meta of={PeriodPlanCardStories} name="Docs" />
@@ -19,7 +19,7 @@ import * as PeriodPlanCardStories from './PeriodPlanCard.stories';
 
 ## Данные
 
-В `data` передайте `title`, `unit`, общий `targetPerPeriod` и `periods` в порядке отображения. Задайте каждому периоду уникальный `id`, короткий `label` для оси и при необходимости `fullLabel` для сводки и подсказки. Укажите `currentPeriodId` из того же набора.
+В `data` передайте `title`, `unit`, общий `targetPerPeriod` и `periods` в порядке отображения. Задайте каждому периоду уникальный `id`, короткий `label` для оси и при необходимости `fullLabel` для сводки, таблицы и подсказки. В них подпись начинает фразу, поэтому карточка пишет её с заглавной буквы. Укажите `currentPeriodId` из того же набора. `shortTitle` задаёт заголовок для S. Без периодов карточка показывает «Нет данных».
 
 `actual: null` означает отсутствие факта. В сводке за такой период отображается план. За будущие периоды без факта на графике отображаются плановые столбцы. Фактический ноль отображается как значение. При нулевом плане карточка показывает абсолютное отклонение без процента исполнения.
 

@@ -1,7 +1,9 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import { mutedPartColor } from '@ui-kit/components/Charts/model/composition/parts';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ShareBarsCard } from './ShareBarsCard';
+import { legendColumns } from './styled';
 
 const data = {
   title: 'Расходы по статьям',
@@ -22,7 +24,7 @@ describe('ShareBarsCard', () => {
     );
 
     const category = screen.getByRole('button', {
-      name: /Аренда, 30,0%, 30,000\sмлн ₽/u,
+      name: /Аренда, 30,0%, 30,000\sмлн\s₽/u,
     });
     expect(within(category).getByText('30,000')).toBeDefined();
     expect(screen.getByText('100,000')).toBeDefined();
@@ -66,8 +68,10 @@ describe('ShareBarsCard', () => {
       const empty = { ...data, period: 'Декабрь 2026', items: [] };
       const { rerender } = render(<ShareBarsCard size={size} data={empty} />);
 
-      const period = screen.getByTitle('Декабрь 2026');
-      expect(period.textContent).toBe('Декабрь 2026');
+      const period = screen.getByText('Декабрь 2026');
+      expect(period.closest('[title]')).toBeNull();
+      expect(screen.getByRole('status').textContent).toBe('Нет данных');
+      expect(screen.queryByText('0')).toBeNull();
       expect(period.querySelector('svg')).toBeNull();
       expect(screen.queryByRole('combobox')).toBeNull();
       expect(screen.queryByRole('button')).toBeNull();
@@ -84,7 +88,7 @@ describe('ShareBarsCard', () => {
     },
   );
 
-  it('после наведения возвращает закреплённую категорию, повторный клик восстанавливает итог', () => {
+  it('не меняет выбор при наведении на пункт легенды, повторный клик восстанавливает итог', () => {
     render(<ShareBarsCard data={data} initialSelection="first" />);
 
     const payroll = screen.getByRole('button', { name: /Оплата труда, 60%/ });
@@ -92,7 +96,8 @@ describe('ShareBarsCard', () => {
     expect(payroll.getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByText('60')).toBeDefined();
     fireEvent.mouseEnter(rent);
-    expect(screen.getByText('30')).toBeDefined();
+    expect(screen.getByText('60')).toBeDefined();
+    expect(screen.queryByText('30')).toBeNull();
     fireEvent.mouseLeave(rent);
     expect(screen.getByText('60')).toBeDefined();
     fireEvent.click(payroll);
@@ -105,23 +110,67 @@ describe('ShareBarsCard', () => {
     render(<ShareBarsCard data={data} size="m" shareDigits={1} />);
 
     const rent = screen.getByRole('button', { name: /Аренда, 30,0%/ });
+    fireEvent.mouseEnter(rent);
+    expect(rent.getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByText('100')).toBeDefined();
     fireEvent.click(rent);
     expect(rent.getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByText('100')).toBeDefined();
   });
 
-  it('заменяет подпись в шапке и сохраняет период данных рядом с итогом', () => {
+  it('в S показывает все части в легенде: название слева, доля справа столбцом', () => {
+    const { container } = render(<ShareBarsCard data={data} size="s" />);
+    const legend = screen.getByRole('button', {
+      name: /^Оплата труда,/,
+    }).parentElement;
+    if (!legend) throw new Error('нет легенды');
+
+    expect(within(legend).getAllByRole('button')).toHaveLength(3);
+    expect(
+      getComputedStyle(legend).gridTemplateColumns.replace(/\s/gu, ''),
+    ).toBe('repeat(1,minmax(0,1fr))');
+    const share = within(legend).getByText('60%');
+    expect(getComputedStyle(share).marginLeft).toBe('auto');
+    expect(container.textContent).toContain('Оплата труда60%');
+  });
+
+  it('в S переходит на две колонки, когда все части не помещаются в одну', () => {
+    // Высота 170 px остаётся под двухстрочным заголовком.
+    expect(legendColumns(5, 170)).toBe(1);
+    expect(legendColumns(6, 170)).toBe(2);
+    // Полоса стоит вплотную к строке пояснения, поэтому шесть строк
+    // помещаются в одну колонку уже при 186 px, а при 184 px ещё нет.
+    expect(legendColumns(6, 184)).toBe(2);
+    expect(legendColumns(6, 186)).toBe(1);
+  });
+
+  it('в M начинает итог вровень с первой строкой полос', () => {
+    render(<ShareBarsCard data={data} size="m" />);
+    const totals = screen.getByText('Всего').parentElement;
+    if (!totals) throw new Error('нет итога');
+
+    // Три строки по 28 px по центру графика высотой 186 px и подпись 18 px
+    // по центру первой строки.
+    expect(getComputedStyle(totals).paddingTop).toBe('56px');
+  });
+
+  it('приглушает невыбранные части так, что они остаются различимы', () => {
+    const share = /(\d+)%/u.exec(mutedPartColor('red'));
+    expect(Number(share?.[1])).toBeGreaterThanOrEqual(50);
+  });
+
+  it('заменяет подпись в шапке и не повторяет период в подписи итога', () => {
     const props = { data: { ...data, period: '2026' }, size: 'm' } as const;
     const { rerender } = render(
       <ShareBarsCard {...props} periodLabel="За декабрь" />,
     );
 
-    expect(screen.getByTitle('За декабрь').textContent).toBe('За декабрь');
-    expect(screen.queryByTitle('2026')).toBeNull();
-    expect(screen.getByText('Всего 2026')).toBeDefined();
+    expect(screen.getByText('За декабрь')).toBeDefined();
+    expect(screen.queryByText('2026')).toBeNull();
+    expect(screen.getByText('Всего')).toBeDefined();
 
     rerender(<ShareBarsCard {...props} periodLabel="" />);
-    expect(screen.queryByTitle('2026')).toBeNull();
-    expect(screen.getByText('Всего 2026')).toBeDefined();
+    expect(screen.queryByText('2026')).toBeNull();
+    expect(screen.getByText('Всего')).toBeDefined();
   });
 });

@@ -10,8 +10,7 @@ export function adaptGroupHeaderHandler<R extends ObjectForExtending, SR>(
   handler: GroupHeaderHandler<R, SR> | undefined,
   groupsByKey: ReadonlyMap<string, ColumnGroupConfig<R, SR>>,
 ):
-  | ((colIndex: number, event: GroupHeaderClickedEventArgs) => void)
-  | undefined {
+  ((colIndex: number, event: GroupHeaderClickedEventArgs) => void) | undefined {
   if (!handler) return undefined;
   return (colIndex, event) => {
     const group = groupsByKey.get(event.group);

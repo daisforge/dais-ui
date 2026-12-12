@@ -10,8 +10,7 @@ export const CHARTS_DIR = path.join(UI_KIT_SRC, 'components', 'Charts');
 const ROOT_IMPORT_PATH = '@daisforge/ui';
 
 let cachedRootExportedDecls:
-  | ReadonlyMap<string, ExportedDeclarations[]>
-  | undefined;
+  ReadonlyMap<string, ExportedDeclarations[]> | undefined;
 
 /**
  * packages/ui-kit/src/index.ts реэкспортирует почти всё единым плоским
@@ -208,7 +207,7 @@ function findPublicExportSite(
     const folder = publicFolders.get(key);
     return Boolean(
       folder &&
-        isExportedFromFolderBarrel(folder.sourceDir, name, sourceFilePath),
+      isExportedFromFolderBarrel(folder.sourceDir, name, sourceFilePath),
     );
   });
   if (!hit) return undefined;

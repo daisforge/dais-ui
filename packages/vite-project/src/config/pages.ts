@@ -56,6 +56,11 @@ export const pages = {
       default: m.NumberFormatAmountExample,
     }))
   ),
+  entryPoints: lazy(() =>
+    import('../pages/EntryPoints').then((m) => ({
+      default: m.EntryPointsCheck,
+    }))
+  ),
 } as const;
 
 export type PageKey = keyof typeof pages;
@@ -74,6 +79,7 @@ export const pageLabels: Record<PageKey, string> = {
   tableCanvasFiltering: 'TableCanvas Filtering',
   tree: 'Tree',
   numberFormatAmount: 'NumberFormatAmount',
+  entryPoints: 'Entry points',
 };
 
 export const pageIcons: Record<PageKey, string> = {
@@ -90,6 +96,7 @@ export const pageIcons: Record<PageKey, string> = {
   tableCanvasFiltering: 'F',
   tree: 'Tree',
   numberFormatAmount: '$',
+  entryPoints: '*',
 };
 
 /** Страницы, закреплённые в шапке навигации */

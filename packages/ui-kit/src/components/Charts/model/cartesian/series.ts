@@ -44,7 +44,7 @@ export function curveProps(
     strokeLinecap: 'round',
     strokeLinejoin: 'round',
     dot:
-      series.showDots ?? options.showDots
+      (series.showDots ?? options.showDots)
         ? { r: 3, fill: series.color, stroke: surfaceSolidCard, strokeWidth: 1 }
         : false,
     connectNulls: series.connectNulls ?? options.connectNulls ?? false,

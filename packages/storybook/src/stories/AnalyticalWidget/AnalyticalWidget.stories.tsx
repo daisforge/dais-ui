@@ -1,12 +1,9 @@
-/* eslint-disable react/jsx-boolean-value */
 /* eslint-disable react-hooks/rules-of-hooks */
-/* eslint-disable react/no-unescaped-entities */
 import './lib/global.css';
 
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-// eslint-disable-next-line import/no-extraneous-dependencies
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { AnalyticalWidgetProps } from '@ui-kit/components/AnalyticalWidget';
 import {
   AnalyticalWidget,
@@ -415,7 +412,7 @@ export const AnalyticalWidgetL: Story = {
                       <SegmentGroup hasBackground size="xs">
                         {someItems.map((_, i) => (
                           <SegmentItem
-                            // eslint-disable-next-line react/no-array-index-key
+                            // eslint-disable-next-line @eslint-react/no-array-index-key
                             key={`item:${i}`}
                             value={`item_${i}`}
                             label={`Label${i + 1}`}
@@ -470,7 +467,7 @@ export const AnalyticalWidgetL: Story = {
                     dotsButton:
                       filters.dotsButton === item.value?.toString()
                         ? ''
-                        : item.value?.toString() ?? '',
+                        : (item.value?.toString() ?? ''),
                   });
                 },
               }}
@@ -593,7 +590,7 @@ export const AnalyticalWidgetM: Story = {
                       <SegmentGroup hasBackground size="xs">
                         {someItems.map((_, i) => (
                           <SegmentItem
-                            // eslint-disable-next-line react/no-array-index-key
+                            // eslint-disable-next-line @eslint-react/no-array-index-key
                             key={`item:${i}`}
                             value={`item_${i}`}
                             label={`Label${i + 1}`}
@@ -648,7 +645,7 @@ export const AnalyticalWidgetM: Story = {
                     dotsButton:
                       filters.dotsButton === item.value?.toString()
                         ? ''
-                        : item.value?.toString() ?? '',
+                        : (item.value?.toString() ?? ''),
                   });
                 },
               }}
@@ -801,7 +798,7 @@ export const AnalyticalWidgetS: Story = {
                     dotsButton:
                       filters.dotsButton === item.value?.toString()
                         ? ''
-                        : item.value?.toString() ?? '',
+                        : (item.value?.toString() ?? ''),
                   });
                 },
               }}
@@ -905,7 +902,7 @@ export const AnalyticalWidgetCustomTopSlot: Story = {
                     {renderedChips.map((chip, index) => (
                       <button
                         type="button"
-                        // eslint-disable-next-line react/no-array-index-key
+                        // eslint-disable-next-line @eslint-react/no-array-index-key
                         key={`${chip.label}-${index}`}
                         onClick={chip.onClick}
                         style={{
@@ -943,7 +940,7 @@ export const AnalyticalWidgetCustomTopSlot: Story = {
                   dotsButton:
                     filters.dotsButton === item.value?.toString()
                       ? ''
-                      : item.value?.toString() ?? '',
+                      : (item.value?.toString() ?? ''),
                 });
               },
             }}

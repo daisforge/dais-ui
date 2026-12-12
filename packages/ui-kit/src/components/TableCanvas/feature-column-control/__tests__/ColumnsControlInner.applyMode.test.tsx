@@ -37,15 +37,15 @@ vi.mock('../ColumnsList', () => ({
   ),
 }));
 
-// eslint-disable-next-line import/first
+// eslint-disable-next-line import-x/first
 import type { KeyTextMap } from '../../feature-key-text/types';
-// eslint-disable-next-line import/first
+// eslint-disable-next-line import-x/first
 import { useReorderDragable } from '../../feature-reorder-columns/useReorderDragable';
-// eslint-disable-next-line import/first
+// eslint-disable-next-line import-x/first
 import { ColumnsControlInner } from '../ColumnsControlInner';
-// eslint-disable-next-line import/first
+// eslint-disable-next-line import-x/first
 import { ColumnsControlConfig } from '../types';
-// eslint-disable-next-line import/first
+// eslint-disable-next-line import-x/first
 import { useColumnsControl } from '../useColumnsControl';
 
 afterEach(() => cleanup());
@@ -246,7 +246,7 @@ describe('ColumnsControlInner: режим применения', () => {
     render(<Harness config={{ ...baseConfig, onConfirm }} />);
     const apply = screen.getByRole('button', { name: 'Применить' });
     fireEvent.click(apply);
-    const { setColumnsOrder } = onConfirm.mock.calls[0][1];
+    const { setColumnsOrder } = onConfirm.mock.calls[0]?.[1] ?? {};
 
     fireEvent.click(screen.getByText('переставить a и b'));
     const reset = screen.getByRole<HTMLButtonElement>('button', {
@@ -289,7 +289,7 @@ describe('ColumnsControlInner: режим применения', () => {
       <Harness config={config} columns={columnConfig.slice(0, 2)} />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Применить' }));
-    const { setColumnsOrder } = onConfirm.mock.calls[0][1];
+    const { setColumnsOrder } = onConfirm.mock.calls[0]?.[1] ?? {};
 
     rerender(<Harness config={config} />);
     act(() => setColumnsOrder(['c', 'b', 'a']));
@@ -307,7 +307,7 @@ describe('ColumnsControlInner: режим применения', () => {
     fireEvent.click(screen.getByText('Применить'));
     expect(screen.getByTestId('table-hidden').textContent).toBe('b');
     expect(onConfirm).toHaveBeenCalledTimes(1);
-    expect(onConfirm.mock.calls[0][0]).toMatchObject({
+    expect(onConfirm.mock.calls[0]?.[0]).toMatchObject({
       hidden: ['b'],
       changed: { hidden: 'hidden' },
     });
@@ -325,7 +325,7 @@ describe('ColumnsControlInner: режим применения', () => {
     fireEvent.click(screen.getByText('скрыть b'));
     expect(screen.getByTestId('table-hidden').textContent).toBe('b');
     expect(onConfirm).toHaveBeenCalledTimes(1);
-    expect(onConfirm.mock.calls[0][0]).toEqual({
+    expect(onConfirm.mock.calls[0]?.[0]).toEqual({
       order: ['a', 'b', 'c'],
       pinned: [],
       hidden: ['b'],
@@ -346,7 +346,7 @@ describe('ColumnsControlInner: режим применения', () => {
     // После внешнего изменения действие в панели по-прежнему доходит до onConfirm.
     fireEvent.click(screen.getByText('скрыть b'));
     expect(onConfirm).toHaveBeenCalledTimes(1);
-    expect(onConfirm.mock.calls[0][0]).toMatchObject({
+    expect(onConfirm.mock.calls[0]?.[0]).toMatchObject({
       hidden: ['c', 'b'],
       changed: { hidden: 'hidden' },
     });
@@ -395,7 +395,7 @@ describe('ColumnsControlInner: режим применения', () => {
     fireEvent.click(screen.getByText('скрыть пару name'));
     expect(screen.getByTestId('state-hidden').textContent).toBe('name');
     expect(onConfirm).toHaveBeenCalledTimes(1);
-    expect(onConfirm.mock.calls[0][0]).toMatchObject({
+    expect(onConfirm.mock.calls[0]?.[0]).toMatchObject({
       hidden: ['name_key', 'name'],
       changed: { hidden: 'hidden' },
     });

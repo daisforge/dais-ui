@@ -81,7 +81,7 @@ export const useFlattenedRows = <
   groupedCols: string[] | undefined;
 }) => {
   const localExpandedRowsIdsStateAndSetter = useState(
-    new Set<string | number>(),
+    () => new Set<string | number>(),
   );
   const expandedRowsIdsStateAndSetter =
     tableConfig.subRows?.expandedIdsState ?? localExpandedRowsIdsStateAndSetter;

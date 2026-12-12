@@ -7,6 +7,7 @@ export default function Example() {
       periodLabel="12–15 октября"
       data={{
         title: 'Обращения по каналам',
+        year: 2026,
         unit: 'шт.',
         series: [{ name: 'Чат' }, { name: 'Телефон' }],
         points: [

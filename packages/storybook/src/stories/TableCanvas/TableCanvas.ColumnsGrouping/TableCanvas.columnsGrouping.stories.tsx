@@ -3,7 +3,7 @@ import { createRows, type Row } from '@df-storybook/data/tableData';
 import DocStoryTemplate from '@df-storybook/templates/DocStoryTemplate.mdx';
 import { StoryHint } from '@df-storybook/utils/StoryHint';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Switch } from '@ui-kit/components/Switch';
 import {
   Canvas,
@@ -296,7 +296,7 @@ export const GroupHeaderClick: Story = {
           {log.length === 0
             ? 'событий пока нет'
             : log.map((line, index) => (
-                // eslint-disable-next-line react/no-array-index-key
+                // eslint-disable-next-line @eslint-react/no-array-index-key
                 <span key={index} style={{ display: 'block' }}>
                   {line}
                 </span>

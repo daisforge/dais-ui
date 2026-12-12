@@ -89,6 +89,9 @@ export function useEscapeClose({
       if (event.key !== 'Escape') return;
       if (currentEscape !== event) {
         currentEscape = event;
+        // Сбрасывает переменную модуля, а не состояние компонента: после
+        // размонтирования таймер безвреден
+        // eslint-disable-next-line @eslint-react/web-api-no-leaked-timeout
         window.setTimeout(() => {
           if (currentEscape === event) currentEscape = null;
         }, 0);

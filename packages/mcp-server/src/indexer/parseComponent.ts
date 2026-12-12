@@ -1,5 +1,3 @@
-/* eslint-disable no-continue */
-/* eslint-disable no-bitwise */
 import path from 'node:path';
 
 import type {

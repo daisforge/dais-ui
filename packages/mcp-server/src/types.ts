@@ -159,7 +159,12 @@ export interface ChartsGuide {
 /* ─────────────── Компонент ─────────────── */
 
 export type ComponentType = 'wrapper' | 'composition' | 'standalone' | 'form';
-export type ComponentGroup = 'components' | 'formComponents' | 'layouts';
+/**
+ * Папка `packages/ui-kit/src`, где лежит компонент. `utils` — отдельные
+ * компоненты-провайдеры из утилит, их список задан в discoverComponents.
+ */
+export type ComponentGroup =
+  'components' | 'formComponents' | 'layouts' | 'utils';
 
 /** Роль экспорта относительно его папки — см. src/indexer/classifyRole.ts. */
 export type ComponentRole = 'primary' | 'part' | 'internal';
@@ -382,6 +387,8 @@ export interface AtomicCuratedMetaEntry {
   supersededBy?: string;
   chooseWhen?: string;
   gotchas?: string[];
+  /** Ручной пример вместо синтезированного — для частей, которым нужен родитель или провайдер. */
+  minimalUsage?: string;
 }
 
 export interface AtomicCuratedMeta {
@@ -393,8 +400,10 @@ export interface AtomicCuratedMeta {
    месте (record.type = 'wrapper', delete record.internalComponentImports),
    поэтому конвейеру нужен мутабельный вид, отличный от ComponentRecord. */
 
-export interface WorkingComponentRecord
-  extends Omit<Partial<ComponentRecord>, 'error'> {
+export interface WorkingComponentRecord extends Omit<
+  Partial<ComponentRecord>,
+  'error'
+> {
   name: string;
   group: ComponentGroup;
   type?: ComponentType;

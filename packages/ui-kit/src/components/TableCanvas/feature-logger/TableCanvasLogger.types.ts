@@ -57,8 +57,7 @@ export type TableCanvasLoggerGroupItem = TableCanvasLoggerItemBase & {
 };
 
 export type TableCanvasLoggerItem =
-  | TableCanvasLoggerMessageItem
-  | TableCanvasLoggerGroupItem;
+  TableCanvasLoggerMessageItem | TableCanvasLoggerGroupItem;
 
 /** Тексты компонента. Переопределяются целиком или частично */
 export type TableCanvasLoggerLabels = {
@@ -98,9 +97,7 @@ export type TableCanvasLoggerClasses = {
 };
 
 export type TableCanvasLoggerCssProp =
-  | string
-  | CSSObject
-  | FlattenSimpleInterpolation;
+  string | CSSObject | FlattenSimpleInterpolation;
 
 /** Контекст, который получает кастомный рендер сообщения */
 export type TableCanvasLoggerMessageRenderContext = {

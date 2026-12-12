@@ -1,4 +1,3 @@
-/* eslint-disable no-nested-ternary */
 import { IconButton } from '@ui-kit/components/IconButton';
 import { type CompPopoverProps, Popover } from '@ui-kit/components/Popover';
 import type { TextFieldProps } from '@ui-kit/components/TextField';

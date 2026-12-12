@@ -19,17 +19,17 @@
  * иконке (через controlBlock.pinningMenu.iconDomMetadata). Левая иконка = тоглер
  * pin/unpin ВЫБРАННЫХ; шеврон рядом открывает дропдаун («Открепить всё» /
  * «Закрепить столбцы»). Дропдаун Plasma рендерится в портал ВНЕ #storybook-root
- * (test-runner снимает только его), поэтому открытый дропдаун проверяем не скрином,
+ * (снимок берётся только с него), поэтому открытый дропдаун проверяем не скрином,
  * а функционально (наличие пунктов).
  *
  * Данные детерминированы: createRows (seeded-random, сид 42) — стабильные строки.
  */
 import { createRows, type Row } from '@df-storybook/data/tableData';
-import type { Meta, StoryObj } from '@storybook/react';
-import { fireEvent, userEvent, waitFor, within } from '@storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { type ColumnConfig, TableCanvas } from '@ui-kit/components/TableCanvas';
 import type { DataEditorRef } from '@ui-kit/components/TableCanvas/TableGlideInstance/type';
 import { createRef } from 'react';
+import { fireEvent, userEvent, waitFor, within } from 'storybook/test';
 
 const meta: Meta = {
   title:
@@ -66,39 +66,38 @@ const COLS: readonly ColumnConfig<Row>[] = [
 /** Общий рендер: фиксированный грид, закрепление + выделение столбцов. */
 const renderGrid =
   (pinnedDefault: string[] = []) =>
-  () =>
-    (
-      <div style={{ padding: 8 }}>
-        <TableCanvas
-          refTable={tableRef}
-          tableConfig={{
-            containerStyle: { height: '360px', width: '900px' },
-            rowSize: { default: 'medium', showInControl: false },
-            rowMarkers: { startIndex: 1 },
-            cellsSelection: {
-              mode: 'range-cell',
-              enableColumnSelection: true,
-              enableRowSelection: true,
-              enableSelectAll: true,
-            },
-            columnsControl: {
-              enable: true,
-              pinning: true,
-              pinnedDefault,
-            },
-            controlBlock: {
-              pinningMenu: {
-                iconDomMetadata: {
-                  dataAttributes: { 'data-testid': PIN_TESTID },
-                },
+  () => (
+    <div style={{ padding: 8 }}>
+      <TableCanvas
+        refTable={tableRef}
+        tableConfig={{
+          containerStyle: { height: '360px', width: '900px' },
+          rowSize: { default: 'medium', showInControl: false },
+          rowMarkers: { startIndex: 1 },
+          cellsSelection: {
+            mode: 'range-cell',
+            enableColumnSelection: true,
+            enableRowSelection: true,
+            enableSelectAll: true,
+          },
+          columnsControl: {
+            enable: true,
+            pinning: true,
+            pinnedDefault,
+          },
+          controlBlock: {
+            pinningMenu: {
+              iconDomMetadata: {
+                dataAttributes: { 'data-testid': PIN_TESTID },
               },
             },
-          }}
-          columnConfig={COLS}
-          rows={ROWS}
-        />
-      </div>
-    );
+          },
+        }}
+        columnConfig={COLS}
+        rows={ROWS}
+      />
+    </div>
+  );
 
 // --- Хелперы взаимодействия с канвасом (только ref, без раскладки) ------------
 // eslint-disable-next-line no-promise-executor-return
@@ -256,20 +255,15 @@ export const DropdownOpens: Story = {
     // Холодный старт первой стори: контрл-блок дорисовывается/ре-рендерится и может
     // закрыть только что открытое меню. Переоткрываем до 3 попыток, пока пункты не
     // окажутся в портале (у остальных стори прогрев даёт предшествующий selectColumn).
-    // eslint-disable-next-line no-restricted-syntax
     for (let attempt = 0; attempt < 3; attempt += 1) {
-      // eslint-disable-next-line no-await-in-loop
       await openPinningMenu();
       try {
-        // eslint-disable-next-line no-await-in-loop
         await within(document.body).findByText('Закрепить столбцы', undefined, {
           timeout: 1500,
         });
-        // eslint-disable-next-line no-await-in-loop
         await within(document.body).findByText('Открепить всё');
         return;
       } catch {
-        // eslint-disable-next-line no-await-in-loop
         await settle();
       }
     }

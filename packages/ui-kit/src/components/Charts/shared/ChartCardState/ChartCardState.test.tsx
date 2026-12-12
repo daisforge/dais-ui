@@ -28,14 +28,21 @@ import {
 } from '@ui-kit/components/Charts/ChartCards/TrendCard';
 import { br } from '@ui-kit/constants';
 import {
-  cloneElement,
   type ComponentRef,
   type ComponentType,
   createRef,
+  type Ref,
 } from 'react';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 
+import type { ChartCardBaseProps } from '../../model/cardBaseProps';
 import type { ChartCardLoadState } from '../../model/cardLoadState';
+
+// Пропсы, которые тест накладывает на готовую карточку поверх её собственных
+type ReadyProps = Pick<
+  ChartCardBaseProps,
+  'className' | 'headerSelect' | 'loadState'
+> & { ref?: Ref<HTMLElement> };
 
 type PendingProps = {
   loadState: 'loading' | 'error';
@@ -60,7 +67,7 @@ const cases = [
     pending: (props: PendingProps) => (
       <TrendCard {...props} variant="pair" size="l" />
     ),
-    ready: (
+    ready: (props?: ReadyProps) => (
       <TrendCard
         variant="pair"
         size="l"
@@ -70,6 +77,7 @@ const cases = [
           points: [],
           series: [{ name: 'Текущий' }, { name: 'Прошлый' }],
         }}
+        {...props}
       />
     ),
   },
@@ -80,11 +88,12 @@ const cases = [
     pending: (props: PendingProps) => (
       <AreaPlanCard {...props} variant="gap" size="m" />
     ),
-    ready: (
+    ready: (props?: ReadyProps) => (
       <AreaPlanCard
         variant="gap"
         size="m"
         data={{ title, unit: '₽', year: 2026, currentMonth: 1, periods: [] }}
+        {...props}
       />
     ),
   },
@@ -93,35 +102,45 @@ const cases = [
     width: 510,
     height: 510,
     pending: (props: PendingProps) => <PeriodPlanCard {...props} size="l" />,
-    ready: <PeriodPlanCard data={periodData} size="l" />,
+    ready: (props?: ReadyProps) => (
+      <PeriodPlanCard data={periodData} size="l" {...props} />
+    ),
   },
   {
     name: 'DonutCard',
     width: 250,
     height: 250,
     pending: (props: PendingProps) => <DonutCard {...props} size="s" />,
-    ready: <DonutCard data={compositionData} size="s" />,
+    ready: (props?: ReadyProps) => (
+      <DonutCard data={compositionData} size="s" {...props} />
+    ),
   },
   {
     name: 'ShareBarsCard',
     width: 510,
     height: 250,
     pending: (props: PendingProps) => <ShareBarsCard {...props} size="m" />,
-    ready: <ShareBarsCard data={compositionData} size="m" />,
+    ready: (props?: ReadyProps) => (
+      <ShareBarsCard data={compositionData} size="m" {...props} />
+    ),
   },
   {
     name: 'TreemapCard',
     width: 510,
     height: 250,
     pending: (props: PendingProps) => <TreemapCard {...props} />,
-    ready: <TreemapCard data={compositionData} />,
+    ready: (props?: ReadyProps) => (
+      <TreemapCard data={compositionData} {...props} />
+    ),
   },
   {
     name: 'KpiCard XS',
     width: 250,
     height: 120,
     pending: (props: PendingProps) => <KpiCard {...props} size="xs" />,
-    ready: <KpiCard title={title} value={null} size="xs" />,
+    ready: (props?: ReadyProps) => (
+      <KpiCard title={title} value={null} size="xs" {...props} />
+    ),
   },
 ];
 
@@ -143,7 +162,7 @@ describe('Состояния аналитических карточек', () =>
           '--chart-card-glow',
         );
 
-      const { rerender } = render(ready);
+      const { rerender } = render(ready());
       expect(glow()).toBe(expectedGlow);
       rerender(pending({ loadState: 'loading' }));
       expect(glow()).toBe(expectedGlow);
@@ -185,7 +204,7 @@ describe('Состояния аналитических карточек', () =>
       expect(onRetry).toHaveBeenCalledWith();
       expectFrame(width, height);
 
-      rerender(ready);
+      rerender(ready());
       expect(screen.getByRole('heading', { name: title })).toBeDefined();
       expect(screen.queryByRole('alert')).toBeNull();
       expect(screen.queryByRole('button', { name: 'Обновить' })).toBeNull();
@@ -212,7 +231,7 @@ describe('Состояния аналитических карточек', () =>
         onChange: vi.fn(),
       };
       const card = (loadState: ChartCardLoadState) =>
-        cloneElement(ready, {
+        ready({
           ref,
           className: 'report-card',
           headerSelect,
@@ -532,9 +551,21 @@ describe('Компоновка скелетонов карточек', () => {
       })),
     };
     const { container, rerender } = render(
-      <TrendCard size="s" variant="ends" loadState="loading" data={data} />,
+      <TrendCard
+        size="s"
+        variant="ends"
+        loadState="loading"
+        data={{
+          ...data,
+          series: data.series.map((row, index) => ({
+            ...row,
+            values: [index],
+          })),
+        }}
+      />,
     );
-    expect(placeholder(container, 'end-labels')?.children).toHaveLength(4);
+    // Подписи в S могут опускаться ниже графика, помещается шесть строк
+    expect(placeholder(container, 'end-labels')?.children).toHaveLength(6);
 
     rerender(
       <TrendCard size="l" variant="ends" loadState="loading" data={data} />,

@@ -4,7 +4,7 @@ import type { BaseCompositionCardProps } from '@ui-kit/components/Charts/model/c
 /** Карточка состава целого с кольцевой диаграммой. */
 export interface DonutCardProps extends BaseCompositionCardProps {
   /**
-   * caps — проценты у дуг. list — список с долями.
+   * caps — проценты у дуг в S, в M доли только в списке. list — список с долями.
    * @default 'caps'
    */
   layout?: 'caps' | 'list';

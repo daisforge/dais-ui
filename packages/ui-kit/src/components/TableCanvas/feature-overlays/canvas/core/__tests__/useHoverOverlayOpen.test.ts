@@ -1,5 +1,13 @@
 import { cleanup, renderHook } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type Mock,
+  vi,
+} from 'vitest';
 
 import { CANVAS_PORTAL_PRIORITY } from '../../../../../TableGlide/lib/canvas/utils/portalClickEvents';
 import {
@@ -51,7 +59,9 @@ const movePointer = (x: number, y: number) => {
 describe('useHoverOverlayOpen: открытие поповера по наведению', () => {
   let container: HTMLDivElement;
   let stateRef: { current: TablePopoverState };
-  let openOverlay: ReturnType<typeof vi.fn>;
+  let openOverlay: Mock<
+    Parameters<typeof useHoverOverlayOpen>[0]['openOverlay']
+  >;
 
   // ref не меняются между рендерами, как в CanvasOverlayListener.
   const renderOpenHook = (isOpen = false, rows: readonly unknown[] = ROWS) => {

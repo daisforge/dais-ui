@@ -56,7 +56,7 @@ export class AddPagesError extends Error {
   }
 }
 
-/** Как sanitize из @storybook/csf: кириллица сохраняется. */
+/** Как sanitize из storybook/internal/csf: кириллица сохраняется. */
 const sanitize = (value) =>
   value
     .toLowerCase()
@@ -65,7 +65,7 @@ const sanitize = (value) =>
     .replace(/^-+/, '')
     .replace(/-+$/, '');
 
-/** Как toId из @storybook/csf: 'Changelog', 'Docs' → 'changelog--docs'. */
+/** Как toId из storybook/internal/csf: 'Changelog', 'Docs' → 'changelog--docs'. */
 export const entryId = (title, name) => {
   const kind = sanitize(title);
   const story = sanitize(name);

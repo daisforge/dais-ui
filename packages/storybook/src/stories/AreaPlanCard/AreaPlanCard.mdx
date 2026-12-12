@@ -1,4 +1,4 @@
-import { Canvas, Controls, Meta, Stories } from '@storybook/blocks';
+import { Canvas, Controls, Meta, Stories } from '@storybook/addon-docs/blocks';
 import * as AreaPlanCardStories from './AreaPlanCard.stories';
 
 <Meta of={AreaPlanCardStories} name="Docs" />
@@ -19,7 +19,7 @@ import * as AreaPlanCardStories from './AreaPlanCard.stories';
 
 ## Данные
 
-Передайте `data.title`, `unit`, `year`, `currentMonth` и `periods`. Указывайте `month` и `currentMonth` числами от 1 до 12. Каждый месяц указывайте в `periods` один раз. Факт после текущего месяца скрыт. Чтобы обозначить отсутствие значения, используйте `null`. Число `0` считается значением.
+Передайте `data.title`, `unit`, `year`, `currentMonth` и `periods`. Указывайте `month` и `currentMonth` числами от 1 до 12. Каждый месяц указывайте в `periods` один раз. Факт после текущего месяца скрыт. Чтобы обозначить отсутствие значения, используйте `null`. Число `0` считается значением. `data.shortTitle` задаёт заголовок для S.
 
 - Для [`pace`](?path=/docs/графики-areaplancard-режимы-темп-годового-плана--docs) укажите `annualPlan` и `actual` за каждый прошедший месяц. Ожидаемый накопленный результат равен `annualPlan × month / 12`. Пропуск факта делает расчёт накопления недоступным для этого и следующих месяцев.
 - Для [`gap`](?path=/docs/графики-areaplancard-режимы-разница-с-планом-по-месяцам--docs) укажите `actual` и `plan` для каждого месяца. План можно передать и на будущие месяцы. При нулевом плане в сводке остаётся абсолютная разница без процента исполнения.

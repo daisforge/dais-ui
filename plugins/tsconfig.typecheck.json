@@ -13,7 +13,9 @@
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "allowSyntheticDefaultImports": true,
-    "noEmit": true
+    "noEmit": true,
+    // Плагины импортируют друг друга с расширением .ts (native config loader Vite 8)
+    "allowImportingTsExtensions": true
   },
   "include": ["*.ts"]
 }

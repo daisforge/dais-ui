@@ -1,19 +1,8 @@
-/* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable no-await-in-loop */
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable import/extensions */
 /* eslint-disable no-console */
 
 import path from 'path';
 
-import {
-  FINPORTAL_PROJECT,
-  FINPORTAL_PROJECT_FLAG,
-  getProjectName,
-  VITE_PROJECT,
-  WEBPACK_PROJECT,
-  WEBPACK_PROJECT_FLAG,
-} from './test-project-constants.js';
+import { getProjectName, VITE_PROJECT } from './test-project-constants.js';
 import {
   defaultColor,
   execWithLog,
@@ -23,17 +12,8 @@ import {
   rmrf,
 } from './utils.js';
 
-//  ------------ Динамический выбор проекта
-let PROJECT = VITE_PROJECT;
-const args = process.argv.slice(2);
-
-if (args.includes(WEBPACK_PROJECT_FLAG)) {
-  PROJECT = WEBPACK_PROJECT;
-} else if (args.includes(FINPORTAL_PROJECT_FLAG)) {
-  PROJECT = FINPORTAL_PROJECT;
-}
+const PROJECT = VITE_PROJECT;
 const PROJECT_NAME = getProjectName(PROJECT);
-//  ------------------------------------------------
 
 /**
  * В этом файле скрипт для тестирования билда ui-kit в тестовом изолированном проекте project
@@ -50,7 +30,7 @@ async function main() {
   try {
     // 1. Установка зависимостей
     console.log('Установка зависимостей...');
-    await execWithLog('node scripts/vite-project-install-deps.js', {
+    await execWithLog('node scripts/test-project-install-deps.js', {
       maxBuffer: 10 * 1024 * 1024,
       shell: true,
     });
@@ -74,6 +54,7 @@ async function main() {
   } catch (error) {
     throw new Error(
       `Произошла ошибка при попытке тестирования билда ui-kit на локальном проекте. Информация об ошибке: ${error.message}`,
+      { cause: error },
     );
   } finally {
     // Очистка в finally - но только если не было успешной очистки в try
