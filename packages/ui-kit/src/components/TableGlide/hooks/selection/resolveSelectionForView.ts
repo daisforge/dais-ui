@@ -1,13 +1,23 @@
 import type { GridSelection, Rectangle } from '@daisforge/glide-data-grid';
 import isEqual from 'lodash.isequal';
 
-import { EMPTY_SELECTION, shiftSelectionColumns } from './gridSelection';
+import {
+  EMPTY_SELECTION,
+  sameSelection,
+  shiftSelectionColumns,
+} from './gridSelection';
 import { findFirstDataColumnIndex } from './rectGeometry';
 import type { SelectionQuery, SelectionSnapshot } from './selectionViewTypes';
 
 type View<R> = SelectionSnapshot<R>['view'];
 
 export function queryChanged(prev: SelectionQuery, next: SelectionQuery) {
+  return (
+    resultChanged(prev, next) || !isEqual(prev.sortColumns, next.sortColumns)
+  );
+}
+
+function resultChanged(prev: SelectionQuery, next: SelectionQuery) {
   return (
     prev.page !== next.page ||
     prev.perPage !== next.perPage ||
@@ -29,6 +39,86 @@ function sameColumns(
 
 function summaryStart<R>(view: View<R>) {
   return view.rows.length + (view.placeholderCount ?? 0);
+}
+
+/** У подсветки своя ось. Переносим только её, без фокуса и прокрутки грида. */
+export function resolveActiveRow<R>(
+  index: number,
+  prev: View<R>,
+  next: View<R>,
+) {
+  if (prev.revision !== next.revision) return undefined;
+  const record = prev.rows[index];
+  const key = record !== undefined ? prev.rowKey?.(record) : undefined;
+  if (key == null || !next.rowKey)
+    return !queryChanged(prev, next) && sameRowAt(index, prev, next)
+      ? index
+      : undefined;
+  const getKey = next.rowKey;
+  const atIndex = next.rows[index];
+  if (atIndex !== undefined && getKey(atIndex) === key) return index;
+  const moved = next.rows.findIndex((row) => getKey(row) === key);
+  return moved < 0 ? undefined : moved;
+}
+
+/** Сортировка на странице может заменить сами записи. Для полного списка
+ * без ключей опираемся на длину и версию набора данных. */
+function sameRecords<R>(prev: View<R>, next: View<R>) {
+  if (
+    next.page !== undefined ||
+    next.perPage !== undefined ||
+    prev.rows.length !== next.rows.length
+  )
+    return false;
+  if (prev.rows === next.rows || !prev.rowKey || !next.rowKey) return true;
+  const keys = new Set<string | number>();
+  for (const row of prev.rows) {
+    const key = prev.rowKey(row);
+    if (key == null || keys.has(key)) return false;
+    keys.add(key);
+  }
+  const getKey = next.rowKey;
+  return next.rows.every((row) => {
+    const key = getKey(row);
+    return key != null && keys.delete(key);
+  });
+}
+
+/** Рамка остаётся прямоугольной, только если все её колонки по-прежнему рядом. */
+function moveColumns<R>(
+  current: NonNullable<GridSelection['current']>,
+  prev: View<R>,
+  next: View<R>,
+): GridSelection['current'] {
+  const positions = new Map<string, number>();
+  next.columns.forEach(({ id, isServiceColumn }, i) => {
+    if (id !== undefined && !isServiceColumn) positions.set(id, i);
+  });
+  const position = (i: number) => {
+    const id = prev.columns[i]?.id;
+    return id !== undefined ? positions.get(id) : undefined;
+  };
+  const move = (rect: Rectangle) => {
+    let left = Infinity;
+    let right = -1;
+    for (let i = rect.x; i < rect.x + rect.width; i++) {
+      const x = position(i);
+      if (x === undefined) return undefined;
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+    }
+    return right - left + 1 === rect.width ? { ...rect, x: left } : undefined;
+  };
+  const x = position(current.cell[0]);
+  const range = move(current.range);
+  if (x === undefined || !range) return undefined;
+  const rangeStack: Rectangle[] = [];
+  for (const rect of current.rangeStack) {
+    const moved = move(rect);
+    if (!moved) return undefined;
+    rangeStack.push(moved);
+  }
+  return { cell: [x, current.cell[1]], range, rangeStack };
 }
 
 /** Черновики без ключа распознаются по позиции, пока там остаётся черновик. */
@@ -156,17 +246,33 @@ export function resolveSelectionForView<R>(
   )
     return undefined;
   const { resetOnViewChange } = next;
-  if (resetOnViewChange && queryChanged(prev, next)) return EMPTY_SELECTION;
+  const { current } = selection;
+  const wholeColumn =
+    columnsSelected &&
+    current !== undefined &&
+    current.range.y === 0 &&
+    current.range.height === displayHeight(prev);
+  if (resetOnViewChange && queryChanged(prev, next)) {
+    const columnOnly =
+      wholeColumn ||
+      (hasAxes && selectedColumns.length > 0 && !selectedRows.length);
+    if (!columnOnly || resultChanged(prev, next) || !sameRecords(prev, next))
+      return EMPTY_SELECTION;
+  }
+  let mapped = selection;
   if (resetOnViewChange && !sameColumns(prev.columns, next.columns)) {
     // Сдвиг ведущих служебных колонок обрабатывает useGridSelectionState.
+    if (hasAxes) return EMPTY_SELECTION;
     if (
-      hasAxes ||
       !sameColumns(
         prev.columns.filter((c) => !c.isServiceColumn),
         next.columns.filter((c) => !c.isServiceColumn),
       )
-    )
-      return EMPTY_SELECTION;
+    ) {
+      const moved = current && moveColumns(current, prev, next);
+      if (!moved) return EMPTY_SELECTION;
+      mapped = { ...selection, current: moved };
+    }
   }
   if (
     resetOnViewChange &&
@@ -179,27 +285,23 @@ export function resolveSelectionForView<R>(
       ? undefined
       : EMPTY_SELECTION;
   }
-  const { current } = selection;
-  const wholeColumn =
-    columnsSelected &&
-    current !== undefined &&
-    current.range.y === 0 &&
-    current.range.height === displayHeight(prev);
   const height = displayHeight(next);
   if (wholeColumn && !height) return EMPTY_SELECTION;
+  const visible = mapped.current;
   const resized =
-    wholeColumn && height !== current.range.height
+    wholeColumn && visible && height !== visible.range.height
       ? {
-          ...selection,
-          current: { ...current, range: { ...current.range, height } },
+          ...mapped,
+          current: { ...visible, range: { ...visible.range, height } },
         }
-      : selection;
-  if (!resetOnViewChange || resized !== selection) {
+      : mapped;
+  if (!resetOnViewChange || wholeColumn) {
     // Проверяем координаты после сдвига ведущих служебных колонок.
     const delta =
       findFirstDataColumnIndex(next.columns) -
       findFirstDataColumnIndex(prev.columns);
-    const shifted = shiftSelectionColumns(resized, delta);
+    const shifted =
+      mapped === selection ? shiftSelectionColumns(resized, delta) : resized;
     if (
       !resetOnViewChange &&
       !selectionFitsView(shifted, next, {
@@ -212,15 +314,45 @@ export function resolveSelectionForView<R>(
     }
     // Glide проверяет якорь при изменении числа колонок. Передаём ему
     // новый индекс сразу. Состояние кастомных осей ведётся отдельно.
-    if (resized !== selection || (!hasAxes && shifted !== selection)) {
+    if (!hasAxes && !sameSelection(shifted, selection)) {
       return shifted;
     }
   }
-  if (!resetOnViewChange || wholeColumn || !current) return undefined;
-  if (!sameRowAt(current.cell[1], prev, next)) return EMPTY_SELECTION;
-  return [current.range, ...current.rangeStack].every((r) =>
-    sameRowsInRange(r, prev, next),
+  if (!resetOnViewChange || wholeColumn || !current || !visible)
+    return undefined;
+  const offset = summaryStart(next) - summaryStart(prev);
+  if (
+    offset &&
+    current.cell[1] >= summaryStart(prev) &&
+    [current.range, ...current.rangeStack].every(
+      (r) => r.y >= summaryStart(prev),
+    )
+  ) {
+    const move = (r: Rectangle) => ({ ...r, y: r.y + offset });
+    const shifted: GridSelection = {
+      ...mapped,
+      current: {
+        cell: [visible.cell[0], visible.cell[1] + offset],
+        range: move(visible.range),
+        rangeStack: visible.rangeStack.map(move),
+      },
+    };
+    const delta =
+      mapped === selection
+        ? findFirstDataColumnIndex(next.columns) -
+          findFirstDataColumnIndex(prev.columns)
+        : 0;
+    const result = shiftSelectionColumns(shifted, delta);
+    return selectionFitsView(selection, prev) && selectionFitsView(result, next)
+      ? result
+      : EMPTY_SELECTION;
+  }
+  if (
+    !sameRowAt(current.cell[1], prev, next) ||
+    ![current.range, ...current.rangeStack].every((r) =>
+      sameRowsInRange(r, prev, next),
+    )
   )
-    ? undefined
-    : EMPTY_SELECTION;
+    return EMPTY_SELECTION;
+  return sameSelection(selection, mapped) ? undefined : mapped;
 }

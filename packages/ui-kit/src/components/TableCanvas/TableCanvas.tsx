@@ -558,8 +558,8 @@ export function TableCanvas<
     [overlayRecordKey, treeGrouping],
   );
   const selectionCriteria = useMemo(
-    () => ({ sortColumns, filters, searchQuery, groupedCols }),
-    [sortColumns, filters, searchQuery, groupedCols],
+    () => ({ filters, searchQuery, groupedCols }),
+    [filters, searchQuery, groupedCols],
   );
 
   // ------------------------------------------------ changing rows ------------------------------------------------
@@ -744,11 +744,12 @@ export function TableCanvas<
   const selectionQuery = useMemo(
     () => ({
       criteria: selectionCriteria,
+      sortColumns,
       page,
       perPage,
       revision: selectionRevision,
     }),
-    [selectionCriteria, page, perPage, selectionRevision],
+    [selectionCriteria, sortColumns, page, perPage, selectionRevision],
   );
   const [externalSelection, setExternalSelection] =
     tableConfig.cellsSelection?.state ?? [];
@@ -805,13 +806,21 @@ export function TableCanvas<
     const activeRow = activeRowChangedExternally
       ? externalActiveRow
       : previousActiveRow;
+    // При наличии ключа дождёмся данных, с которыми грид вернётся из-под оверлея.
     const clearActiveRow =
-      changedQuery && !activeRowChangedExternally && activeRow !== undefined;
+      changedQuery &&
+      !activeRowChangedExternally &&
+      activeRow !== undefined &&
+      (!snapshot?.view.rowKey ||
+        snapshot.view.revision !== selectionQuery.revision);
     lastOverlaySelection.current = {
       query: selectionQuery,
       controlled: externalSelection,
       explicit: explicit || (!changedQuery && !!lastHidden?.explicit),
       activeRow: clearActiveRow ? undefined : activeRow,
+      explicitActiveRow:
+        activeRowChangedExternally ||
+        (!changedQuery && !!lastHidden?.explicitActiveRow),
       // Если владелец стейта удерживает прежнее значение, повторно не очищаем.
       controlledActiveRow: externalActiveRow,
     };
@@ -1290,7 +1299,7 @@ export function TableCanvas<
                               resetOnViewChange,
                               expandedRows: expandedRowsIdsStateAndSetter[0],
                               summaryCount: summaryRowsIsActive
-                                ? bottomSummaryRows?.length ?? 0
+                                ? (bottomSummaryRows?.length ?? 0)
                                 : 0,
                               rows: rowsWithExpDetails,
                               placeholderCount:

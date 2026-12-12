@@ -5,6 +5,7 @@ import type { CellsSelectionMode } from '../../types';
 
 export interface SelectionQuery {
   criteria: object;
+  sortColumns?: readonly unknown[];
   revision?: string | number;
   page?: number;
   perPage?: number;
@@ -15,6 +16,7 @@ export interface OverlaySelectionSnapshot {
   controlled?: GridSelection;
   uncontrolledSelection?: GridSelection;
   activeRow?: number;
+  explicitActiveRow?: boolean;
   explicit: boolean;
 }
 
@@ -38,6 +40,7 @@ export interface SelectionSnapshot<R> {
   mode?: CellsSelectionMode;
   activeRow?: number;
   controlledPending?: boolean;
+  activeRowPending?: boolean;
 }
 
 export type InternalSelectionViewProps<R> = {

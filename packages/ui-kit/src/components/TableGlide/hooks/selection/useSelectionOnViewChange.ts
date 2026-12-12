@@ -12,7 +12,7 @@ import {
   displayHeight,
   queryChanged,
   resolveSelectionForView,
-  sameRowAt,
+  resolveActiveRow,
   selectionFitsView,
 } from './resolveSelectionForView';
 import type { SelectionSnapshot, SelectionView } from './selectionViewTypes';
@@ -69,6 +69,16 @@ export function useSelectionOnViewChange<R>({
   const { rows, rowKey, expandedRows, placeholderCount, summaryCount } =
     data ?? {};
   const { criteria, page, perPage, revision, loading } = view ?? {};
+  // Для выбора по шапке результат сортировки проверяем по пришедшим
+  // записям. На скелетонах старые строки ещё не с чем сравнить.
+  const sortColumns =
+    loading &&
+    prev &&
+    page === undefined &&
+    perPage === undefined &&
+    (columnsSelected || selectedColumns?.length)
+      ? prev.sortColumns
+      : view?.sortColumns;
   const next = useMemo(
     () =>
       rows && criteria && loading !== undefined
@@ -79,6 +89,7 @@ export function useSelectionOnViewChange<R>({
             placeholderCount,
             summaryCount,
             criteria,
+            sortColumns,
             page,
             perPage,
             revision,
@@ -93,6 +104,7 @@ export function useSelectionOnViewChange<R>({
       placeholderCount,
       summaryCount,
       criteria,
+      sortColumns,
       page,
       perPage,
       revision,
@@ -113,11 +125,9 @@ export function useSelectionOnViewChange<R>({
   // его только для сброса, если запрос изменился на рендере закрытия оверлея.
   const selectionToProject =
     queryChangedAfterOverlay && controlled === undefined
-      ? hidden?.uncontrolledSelection ?? selection
+      ? (hidden?.uncontrolledSelection ?? selection)
       : selection;
-  const previousValue = hidden
-    ? hidden.controlled
-    : last?.controlled;
+  const previousValue = hidden ? hidden.controlled : last?.controlled;
   const externalOverride =
     controlled !== undefined &&
     ((hidden?.explicit && !queryChangedAfterOverlay) ||
@@ -198,28 +208,43 @@ export function useSelectionOnViewChange<R>({
     )
       return;
     const last = previous.current;
-    previous.current = {
-      view: next,
-      controlled,
-      mode: controlledPending && next.loading ? last?.mode ?? mode : mode,
-      activeRow,
-      controlledPending: next.loading && controlledPending,
-    };
-    if (controlledPending && !next.loading) acceptExternalCoordinates?.();
-    const old = last && (hidden ? { ...last.view, ...hidden.query } : last.view);
     const previousActiveRow = hidden ? hidden.activeRow : last?.activeRow;
     const activeRowToCheck =
       hidden && !activeRowControlled ? hidden.activeRow : activeRow;
+    const activeRowPending =
+      next.loading &&
+      (!last ||
+        last.activeRowPending ||
+        previousActiveRow !== activeRowToCheck);
+    previous.current = {
+      view: next,
+      controlled,
+      mode: controlledPending && next.loading ? (last?.mode ?? mode) : mode,
+      activeRow: activeRowToCheck,
+      activeRowPending,
+      controlledPending: next.loading && controlledPending,
+    };
+    if (controlledPending && !next.loading) acceptExternalCoordinates?.();
+    const old =
+      last && (hidden ? { ...last.view, ...hidden.query } : last.view);
     if (
       resetOnViewChange &&
       old &&
-      last?.view !== next &&
+      (!next.loading || !old.rowKey || old.revision !== next.revision) &&
+      last &&
+      last.view !== next &&
       activeRowToCheck !== undefined &&
-      previousActiveRow === activeRowToCheck &&
-      (queryChanged(old, next) ||
-        (old.rows !== next.rows && !sameRowAt(activeRowToCheck, old, next)))
+      previousActiveRow === activeRowToCheck
     ) {
-      commitActiveRow?.(undefined);
+      const index =
+        last.activeRowPending ||
+        (hidden?.explicitActiveRow && !queryChangedAfterOverlay)
+          ? activeRowToCheck < next.rows.length
+            ? activeRowToCheck
+            : undefined
+          : resolveActiveRow(activeRowToCheck, old, next);
+      if (index !== activeRowToCheck || (hidden && !activeRowControlled))
+        commitActiveRow?.(index);
     }
     if (changed)
       apply(
@@ -240,6 +265,7 @@ export function useSelectionOnViewChange<R>({
     activeRowControlled,
     commitActiveRow,
     hidden,
+    queryChangedAfterOverlay,
     mode,
     controlledPending,
     resetOnViewChange,

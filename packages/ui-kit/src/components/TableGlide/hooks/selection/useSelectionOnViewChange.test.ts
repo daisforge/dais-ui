@@ -230,9 +230,22 @@ describe('выделение после изменения таблицы', () =
     ).toBe(EMPTY_SELECTION);
   });
 
-  it('сбрасывает диапазон при перестановке или скрытии колонок', () => {
+  it('переносит рамку и активную ячейку по ключам соседних колонок', () => {
+    const moved = project({ columns: [c, a, b] });
+    expect(moved?.current).toEqual({
+      cell: [2, 1],
+      range: { x: 1, y: 1, width: 2, height: 2 },
+      rangeStack: [],
+    });
+    expect(project({ columns: [a, b] })).toBeUndefined();
+    expect(project({ columns: [b, a, c] })?.current?.cell).toEqual([0, 1]);
+    expect(project({ columns: [c, a, b], rows: [...rows].reverse() })).toBe(
+      EMPTY_SELECTION,
+    );
+  });
+
+  it('сбрасывает диапазон при разрыве или скрытии выбранной колонки', () => {
     for (const next of [
-      [c, a, b],
       [a, c, b],
       [a, c],
     ]) {
@@ -670,7 +683,108 @@ describe('выделение после изменения таблицы', () =
     },
   );
 
-  it('снимает выбор итоговой строки при дозагрузке и фильтрации', () => {
+  it('сохраняет выбор по шапке только при сортировке тех же записей', () => {
+    const full = {
+      ...initial,
+      current: {
+        ...initial.current!,
+        range: { x: 0, y: 0, width: 3, height: rows.length },
+      },
+    };
+    const before = { ...view, page: undefined, perPage: undefined };
+    const sorted = {
+      ...before,
+      sortColumns: ['name'],
+      rows: [...rows].reverse(),
+    };
+    const column = (next: typeof sorted) =>
+      resolveSelectionForView(before, next, full, false, [], true);
+    expect(column(sorted)).toBeUndefined();
+    expect(
+      resolveSelectionForView(
+        before,
+        sorted,
+        EMPTY_SELECTION,
+        true,
+        [],
+        false,
+        [0, 2],
+      ),
+    ).toBeUndefined();
+    expect(resolveSelectionForView(before, sorted, initial, false)).toBe(
+      EMPTY_SELECTION,
+    );
+    expect(column({ ...sorted, criteria: { filter: true } })).toBe(
+      EMPTY_SELECTION,
+    );
+    expect(column({ ...sorted, rows: rows.slice(1) })).toBe(EMPTY_SELECTION);
+    expect(
+      column({ ...sorted, rows: rows.map((r) => ({ ...r, id: r.id + 1 })) }),
+    ).toBe(EMPTY_SELECTION);
+    expect(
+      resolveSelectionForView(
+        view,
+        { ...view, sortColumns: ['name'] },
+        full,
+        false,
+        [],
+        true,
+      ),
+    ).toBe(EMPTY_SELECTION);
+  });
+
+  it('проверяет состав выбранной колонки после ответа на сортировку', () => {
+    const apply = vi.fn();
+    const selection: GridSelection = {
+      ...initial,
+      current: {
+        cell: [0, 0],
+        range: { x: 0, y: 0, width: 1, height: rows.length },
+        rangeStack: [],
+      },
+    };
+    const { rerender } = renderHook(
+      (data: SelectionView<(typeof rows)[number]>) =>
+        useSelectionOnViewChange({
+          view: data,
+          columns,
+          selection,
+          columnsSelected: true,
+          hasAxes: false,
+          getBlock: singleCell,
+          apply,
+        }),
+      { initialProps: { ...view, page: undefined, perPage: undefined } },
+    );
+    const sorted = {
+      ...view,
+      page: undefined,
+      perPage: undefined,
+      sortColumns: ['name'],
+    };
+    rerender({ ...sorted, loading: true, rows: [] });
+    expect(apply).not.toHaveBeenCalled();
+    rerender({ ...sorted, rows: rows.slice(1) });
+    expect(apply).toHaveBeenCalledWith(EMPTY_SELECTION, false);
+  });
+
+  it('переносит ячейку итогов при дозагрузке с исчезновением заглушек', () => {
+    const before = { ...view, summaryCount: 2, placeholderCount: 1 };
+    const selected: GridSelection = {
+      ...initial,
+      current: { cell: [1, 6], range: singleCell(1, 6), rangeStack: [] },
+    };
+    const next = { ...before, rows: [...rows, ...rows], placeholderCount: 0 };
+    expect(
+      resolveSelectionForView(before, next, selected, false)?.current,
+    ).toEqual({
+      cell: [1, 9],
+      range: singleCell(1, 9),
+      rangeStack: [],
+    });
+  });
+
+  it('снимает выбор итоговой строки при фильтрации и исчезновении итога', () => {
     const v = { ...view, summaryCount: 2, placeholderCount: 1 };
     const y = rows.length + 2;
     const selected: GridSelection = {
@@ -743,7 +857,7 @@ describe('выделение после изменения таблицы', () =
     expect(apply).not.toHaveBeenCalled();
   });
 
-  it('подсветка строки сбрасывается при замене записи', () => {
+  it('подсветка следует за ключом и снимается при исчезновении записи', () => {
     const commit = vi.fn();
     const { rerender } = renderHook(
       ({ records, activeRow }) => {
@@ -762,10 +876,43 @@ describe('выделение после изменения таблицы', () =
     );
     const reversed = [...rows].reverse();
     rerender({ records: reversed, activeRow: 0 });
-    expect(commit).toHaveBeenLastCalledWith(undefined);
+    expect(commit).toHaveBeenLastCalledWith(3);
     rerender({ records: reversed, activeRow: 3 });
     rerender({ records: reversed.slice(0, 3), activeRow: 3 });
     expect(commit).toHaveBeenLastCalledWith(undefined);
+  });
+
+  it('ждёт серверный ответ и не подменяет новый выбор приложения прежней подсветкой', () => {
+    const commit = vi.fn();
+    const { rerender } = renderHook(
+      ({ loading, activeRow, page, records }) =>
+        useSelectionOnViewChange({
+          view: { ...view, page, loading, rows: records },
+          columns,
+          selection: EMPTY_SELECTION,
+          activeRow,
+          activeRowControlled: true,
+          commitActiveRow: commit,
+          hasAxes: false,
+          getBlock: singleCell,
+          apply: vi.fn(),
+        }),
+      {
+        initialProps: { loading: false, activeRow: 0, page: 1, records: rows },
+      },
+    );
+    rerender({ loading: true, activeRow: 0, page: 2, records: [] });
+    expect(commit).not.toHaveBeenCalled();
+    rerender({
+      loading: false,
+      activeRow: 0,
+      page: 2,
+      records: [...rows].reverse(),
+    });
+    expect(commit.mock.calls).toEqual([[3]]);
+    rerender({ loading: true, activeRow: 1, page: 3, records: [] });
+    rerender({ loading: false, activeRow: 1, page: 3, records: rows });
+    expect(commit.mock.calls).toEqual([[3]]);
   });
 
   it('при отключённом сбросе не очищает подсветку на другой странице', () => {

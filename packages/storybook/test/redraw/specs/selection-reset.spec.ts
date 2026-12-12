@@ -20,8 +20,6 @@ test('активная запись при серверной сортировк
   await page.getByRole('button', { name: 'Выделить Бориса' }).click();
   await expect(status).toHaveText('ID 20, колонка 2, диапазон 1 × 1');
   await page.getByRole('button', { name: 'Переместить имя в начало' }).click();
-  await expect(status).toHaveText('Выделение пусто');
-  await page.getByRole('button', { name: 'Выделить Бориса' }).click();
   await expect(status).toHaveText('ID 20, колонка 1, диапазон 1 × 1');
   await page.getByTestId('data-grid-canvas').focus();
   await page.keyboard.press('Control+c');

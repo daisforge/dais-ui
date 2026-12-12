@@ -1,9 +1,8 @@
-import isEqual from 'lodash.isequal';
 import type { MutableRefObject, PointerEvent } from 'react';
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 
 import type { GlideProps } from '../../types';
-import { sameRowKey } from './resolveSelectionForView';
+import { queryChanged, sameRowKey } from './resolveSelectionForView';
 import type { SelectionView } from './selectionViewTypes';
 
 type GridHandlers = Pick<
@@ -97,11 +96,8 @@ export function useGridInteractionGuard<R>(
     committed.current = view;
     if (!editor.current && !gesture.current) return;
     const changedData =
-      before.data?.page !== view.data?.page ||
-      before.data?.perPage !== view.data?.perPage ||
-      before.data?.revision !== view.data?.revision ||
       before.data?.loading !== view.data?.loading ||
-      !isEqual(before.data?.criteria, view.data?.criteria);
+      (before.data && view.data && queryChanged(before.data, view.data));
     const cell = editor.current;
     if (
       cell &&
@@ -127,7 +123,9 @@ export function useGridInteractionGuard<R>(
       before.rows !== view.rows &&
       before.data?.rowKey &&
       view.data?.rowKey &&
-      before.rows.some((_, i) => i < oldRowCount && !sameRecord(before, view, i));
+      before.rows.some(
+        (_, i) => i < oldRowCount && !sameRecord(before, view, i),
+      );
     if (changedGeometry || replacedRows) staleGesture.current = true;
   });
 

@@ -98,6 +98,8 @@ const columns: ColumnConfig<Row>[] = [
 ];
 
 function Table({
+  records = rows,
+  rowKeyGetter,
   page = 1,
   pagination = true,
   overlay = false,
@@ -110,6 +112,8 @@ function Table({
   sorting,
   filtering,
 }: {
+  records?: Row[];
+  rowKeyGetter?: (row: Row) => string;
   page?: number;
   pagination?: boolean;
   overlay?: boolean;
@@ -136,7 +140,7 @@ function Table({
         Выделить вторую ячейку извне
       </button>
       <TableCanvas
-        rows={rows}
+        rows={records}
         columnConfig={columns}
         tableConfig={{
           loadingOverlay: { mode: 'replace', active: overlay },
@@ -151,6 +155,7 @@ function Table({
             onChange: onHighlightChange,
           },
           cellsSelection: {
+            rowKeyGetter,
             ...(resetOnViewChange !== undefined && { resetOnViewChange }),
             state: controlled ? [selection, setControlledSelection] : undefined,
             onChange,
@@ -167,11 +172,13 @@ beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   vi.stubGlobal(
     'ResizeObserver',
-    vi.fn(() => ({
-      observe: vi.fn(),
-      unobserve: vi.fn(),
-      disconnect: vi.fn(),
-    })),
+    class {
+      observe = vi.fn();
+
+      unobserve = vi.fn();
+
+      disconnect = vi.fn();
+    },
   );
   vi.stubGlobal('matchMedia', () => ({ matches: false }));
 });
@@ -183,6 +190,56 @@ afterEach(() => {
 });
 
 describe('Выделение TableCanvas с заменяющим оверлеем', () => {
+  it('подсветку, заданную под оверлеем, применяет к новому результату', () => {
+    const onHighlightChange = vi.fn();
+    const setIndex = vi.fn();
+    const show = (overlay: boolean, index: number, records: Row[]) => (
+      <Table
+        resetOnViewChange
+        records={records}
+        rowKeyGetter={(row) => row.name}
+        overlay={overlay}
+        highlightState={[index, setIndex]}
+        onHighlightChange={onHighlightChange}
+        onSet={vi.fn()}
+        onChange={vi.fn()}
+      />
+    );
+    const { rerender } = render(show(false, 0, rows));
+    rerender(show(true, 1, rows));
+    rerender(show(false, 1, [...rows].reverse()));
+    expect(setIndex).not.toHaveBeenCalled();
+    expect(onHighlightChange).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])(
+    'после сдвига записи передаёт новый индекс и саму запись, оверлей=%s',
+    (overlay) => {
+      const onHighlightChange = vi.fn();
+      const setIndex = vi.fn();
+      const show = (records: Row[], hidden = false) => (
+        <Table
+          resetOnViewChange
+          records={records}
+          rowKeyGetter={(row) => row.name}
+          overlay={hidden}
+          highlightState={[0, setIndex]}
+          onHighlightChange={onHighlightChange}
+          onSet={vi.fn()}
+          onChange={vi.fn()}
+        />
+      );
+      const { rerender } = render(show(rows));
+      if (overlay) rerender(show(rows, true));
+      const updated = { ...firstRow };
+      rerender(show([{ name: 'Новая строка' }, updated]));
+      expect(setIndex.mock.calls).toEqual([[1]]);
+      expect(onHighlightChange.mock.calls).toEqual([
+        [{ index: 1, row: updated }],
+      ]);
+    },
+  );
+
   it.each([true, false])(
     'один раз сообщает о сбросе при смене страницы под оверлеем, controlled=%s',
     (controlled) => {
