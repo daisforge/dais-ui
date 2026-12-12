@@ -64,8 +64,6 @@ const PLASMA_SB_UTILS_MANIFEST = 'utils/plasma-sb-utils/package.json';
 const PLASMA_PATHS = [
   `/${PLASMA_PACKAGE_DIR}/src/`,
   `/${PLASMA_PACKAGE_DIR}/.storybook/`,
-  `/${PLASMA_PACKAGE_DIR}/README.md`,
-  `/${PLASMA_PACKAGE_DIR}/README.mdx`,
   `/${PLASMA_PACKAGE_DIR}/LICENSE.txt`,
   `/${PLASMA_PACKAGE_DIR}/package.json`,
   `/${PLASMA_SB_UTILS_MANIFEST}`,
@@ -109,8 +107,6 @@ export const SUPPORT_FILES = [
   /^src\/components\/.+\.styles$/,
   // Обёртки над sb-utils и переключатель черновых конфигов
   /^src\/helpers(\/[A-Za-z]+)?$/,
-  // Текст страницы About
-  /^README\.md$/,
 ];
 
 const CONFIG_RE = /^src\/components\/.+\.config(\.draft)?$/;
@@ -537,41 +533,6 @@ export function transformModule({ file, text, isStory, context }) {
   return { text: result, supportFiles, errors, title, stories };
 }
 
-/**
- * Значки в README Plasma строятся при просмотре: версия — последняя в npm,
- * зависимости — из текущей ветки Plasma. У нас страница About описывает
- * установленную версию, поэтому значок версии закрепляется на ней, а значки
- * зависимостей из ветки убираются.
- */
-export function pinReadmeBadges(text, version) {
-  const npmPage = `https://www.npmjs.com/package/${PACKAGE_NAME}`;
-  // В статическом значке shields.io дефис разделяет части, в тексте он удваивается.
-  const badge = `https://img.shields.io/badge/npm-v${version.replaceAll('-', '--')}-orange`;
-  return text
-    .replace(
-      /^\[!\[[^\]]*\]\(https:\/\/img\.shields\.io\/github\/package-json\/.*\n/gm,
-      '',
-    )
-    .replaceAll(
-      `(https://img.shields.io/npm/v/${PACKAGE_NAME}.svg)](${npmPage})`,
-      `(${badge})](${npmPage}/v/${version})`,
-    );
-}
-
-/** Относительные импорты MDX-страницы: файлы рядом, которые нужно забрать. */
-export function mdxSupportFiles(file, text) {
-  const files = [];
-  const errors = [];
-  for (const match of text.matchAll(
-    /^import\s.*?from\s+['"](\.[^'"]+)['"]/gm,
-  )) {
-    const target = resolveTarget(file, match[1]);
-    if (isSupportFile(target)) files.push(target);
-    else errors.push(`${file} → '${match[1]}': импорт не из SUPPORT_FILES`);
-  }
-  return { files, errors };
-}
-
 // ---------------------------------------------------------------------------
 // Сборка набора файлов
 // ---------------------------------------------------------------------------
@@ -621,7 +582,6 @@ export function buildOutput({ sourceDir, pkg }) {
   }
 
   const queue = storyFiles.map((file) => ({ file, isStory: true }));
-  if (source.exists('README.mdx')) queue.push({ file: 'README.mdx' });
   const seen = new Set(queue.map((item) => item.file));
   const enqueue = (file) => {
     if (seen.has(file)) return;
@@ -641,13 +601,6 @@ export function buildOutput({ sourceDir, pkg }) {
         storyCount += result.stories.length;
       }
       files.set(file, `// ${GENERATED_NOTICE}\n${result.text}`);
-    } else if (file.endsWith('.mdx')) {
-      const result = mdxSupportFiles(file, text);
-      errors.push(...result.errors);
-      result.files.forEach(enqueue);
-      files.set(file, `{/* ${GENERATED_NOTICE} */}\n\n${text}`);
-    } else if (file === 'README.md' && pkg.version) {
-      files.set(file, pinReadmeBadges(text, pkg.version));
     } else {
       files.set(file, text);
     }

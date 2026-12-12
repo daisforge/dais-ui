@@ -87,7 +87,7 @@ const config: StorybookConfig = {
           {
             directory: '../sdds-finai',
             titlePrefix: 'Atoms',
-            files: '**/*.@(mdx|stories.tsx)',
+            files: '**/*.stories.tsx',
           },
         ]),
   ],

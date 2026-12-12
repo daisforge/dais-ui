@@ -110,8 +110,6 @@
     ".storybook/public/images/320_320_9.jpg",
     ".storybook/public/images/avocado.png",
     "LICENSE.txt",
-    "README.md",
-    "README.mdx",
     "src/components/Accordion/Accordion.stories.tsx",
     "src/components/Attach/Attach.stories.tsx",
     "src/components/Autocomplete/Autocomplete.stories.tsx",

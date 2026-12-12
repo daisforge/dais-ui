@@ -11,11 +11,9 @@ import {
   DIST_ALIAS,
   findBrokenImports,
   MANIFEST_NAME,
-  mdxSupportFiles,
   OUT_DIR,
   PACKAGE_NAME,
   parseArgs,
-  pinReadmeBadges,
   SB_UTILS_NAME,
   STORY_MODULE,
   SyncError,
@@ -290,65 +288,6 @@ describe('transformModule: meta и stories', () => {
   });
 });
 
-describe('mdxSupportFiles', () => {
-  it('находит файлы рядом, включая импорт с ?raw', () => {
-    expect(
-      mdxSupportFiles(
-        'README.mdx',
-        `import { Meta } from "@storybook/addon-docs/blocks";\nimport ReadmeMd from './README.md?raw';\n`,
-      ),
-    ).toEqual({ files: ['README.md'], errors: [] });
-  });
-
-  it('сообщает о неизвестном файле', () => {
-    const { errors } = mdxSupportFiles(
-      'README.mdx',
-      `import X from './other.md';\n`,
-    );
-
-    expect(errors).toEqual([
-      `README.mdx → './other.md': импорт не из SUPPORT_FILES`,
-    ]);
-  });
-});
-
-describe('pinReadmeBadges', () => {
-  const readme = [
-    '# SDDS',
-    '',
-    '[![license](https://img.shields.io/github/license/salute-developers/plasma)](https://github.com/salute-developers/plasma/blob/master/LICENSE.txt)',
-    `[![npm version](https://img.shields.io/npm/v/${PACKAGE_NAME}.svg)](https://www.npmjs.com/package/${PACKAGE_NAME})`,
-    '[![typescript](https://img.shields.io/github/package-json/dependency-version/salute-developers/plasma/dev/typescript)](https://www.typescriptlang.org/)',
-    '',
-    'Текст.',
-    '',
-  ].join('\n');
-
-  it('закрепляет значок версии на установленной и убирает значки ветки Plasma', () => {
-    expect(pinReadmeBadges(readme, '0.369.0')).toBe(
-      [
-        '# SDDS',
-        '',
-        '[![license](https://img.shields.io/github/license/salute-developers/plasma)](https://github.com/salute-developers/plasma/blob/master/LICENSE.txt)',
-        `[![npm version](https://img.shields.io/badge/npm-v0.369.0-orange)](https://www.npmjs.com/package/${PACKAGE_NAME}/v/0.369.0)`,
-        '',
-        'Текст.',
-        '',
-      ].join('\n'),
-    );
-  });
-
-  it('удваивает дефис версии в адресе значка', () => {
-    expect(pinReadmeBadges(readme, '0.370.0-canary.1')).toContain(
-      'badge/npm-v0.370.0--canary.1-orange)',
-    );
-  });
-
-  it('не меняет README без значков', () => {
-    expect(pinReadmeBadges('# SDDS\n', '0.369.0')).toBe('# SDDS\n');
-  });
-});
-
 describe('buildOutput', () => {
   const makeSourceDir = (extra = {}) => {
     const dir = makeTmp();
@@ -358,6 +297,7 @@ describe('buildOutput', () => {
       'src/components/Button/Button.stories.tsx': `import { Button } from './Button';\nimport { Wrapper } from './Button.styles';\n\nexport default { title: 'Data Entry/Button' };\nexport const Default = {};\nexport const Second = {};\n`,
       'src/components/Button/Button.styles.ts': `import { Counter } from '../Counter/Counter';\nexport const Wrapper = Counter;\n`,
       'src/components/Counter/Counter.ts': '',
+      // Страницу About не переносим: в источнике она есть, в результате — нет
       'README.mdx': `import ReadmeMd from './README.md?raw';\n\n<Meta title="About" />\n`,
       'README.md': '# SDDS\n',
       'LICENSE.txt': 'MIT',
@@ -368,15 +308,13 @@ describe('buildOutput', () => {
     return dir;
   };
 
-  it('собирает stories, их вспомогательные файлы, About, лицензию и картинки', () => {
+  it('собирает stories, их вспомогательные файлы, лицензию и картинки', () => {
     const output = buildOutput({ sourceDir: makeSourceDir(), pkg: makePkg() });
 
     expect(output.errors).toEqual([]);
     expect([...output.files.keys()].sort()).toEqual([
       '.storybook/public/images/a.jpg',
       'LICENSE.txt',
-      'README.md',
-      'README.mdx',
       'src/components/Button/Button.stories.tsx',
       'src/components/Button/Button.styles.ts',
     ]);
@@ -396,21 +334,6 @@ describe('buildOutput', () => {
     expect(files.get('src/components/Button/Button.styles.ts')).toContain(
       `import { Counter } from '${PACKAGE_NAME}';`,
     );
-    expect(files.get('README.mdx')).toMatch(/^\{\/\* Сгенерировано/);
-    expect(files.get('README.md')).toBe('# SDDS\n');
-  });
-
-  it('закрепляет значок версии в README на версии установленного пакета', () => {
-    const sourceDir = makeSourceDir({
-      'README.md': `[![npm version](https://img.shields.io/npm/v/${PACKAGE_NAME}.svg)](https://www.npmjs.com/package/${PACKAGE_NAME})\n`,
-    });
-
-    const { files } = buildOutput({
-      sourceDir,
-      pkg: { ...makePkg(), version: '0.369.0' },
-    });
-
-    expect(files.get('README.md')).toContain('badge/npm-v0.369.0-orange');
   });
 
   it('возвращает ошибки всех файлов сразу', () => {
