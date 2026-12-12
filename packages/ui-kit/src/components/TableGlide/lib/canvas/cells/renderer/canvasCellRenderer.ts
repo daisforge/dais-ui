@@ -13,7 +13,7 @@ import {
   resolveClickPoint,
   toRelativePoint,
 } from '../helpers';
-import { getIconRendering } from '../iconSprites/utils';
+import { getIconRendering } from '../iconSprites/iconRendering';
 import { retrieveRenderData, storeRenderData } from '../state';
 import type { CanvasCell, CanvasCellData, CanvasRenderArgs } from '../types';
 import { CANVAS_CELL_KIND } from '../types';

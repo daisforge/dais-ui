@@ -1,5 +1,5 @@
 import { decodeControlSvg, pixelDifference } from './rasterControls';
-import { getIconRendering } from './utils';
+import { getIconRendering } from './iconRendering';
 
 type Fields = Record<string, unknown>;
 type PixelRef = number | string;
