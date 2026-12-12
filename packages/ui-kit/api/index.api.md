@@ -4433,7 +4433,9 @@ export { counterTokens }
 export const createClickStreamEventValue: (values: string[], userAction?: string) => string;
 
 // @public
-export const createSafeResizeObserver: (callback: ResizeObserverCallback) => ResizeObserver;
+export const createSafeResizeObserver: (callback: ResizeObserverCallback, options?: {
+    accumulateEntries?: boolean;
+}) => ResizeObserver;
 
 // @public (undocumented)
 export function createStore<Store>(initialState: Store): {
@@ -16577,6 +16579,7 @@ export type TypographyWithAutoTooltipProps<T extends TypographyVariant> = {
     tooltipText?: React.ReactNode;
     tooltipProps?: Omit<TooltipProps, 'text' | 'target' | 'trigger' | 'opened'>;
     lines?: number;
+    truncateByWords?: boolean;
 } & Omit<TypographyProps<T>, 'frame'>;
 
 // @public (undocumented)

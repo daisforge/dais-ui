@@ -32,6 +32,7 @@ const meta: Meta<typeof TypographyWithAutoTooltip> = {
       ] satisfies TypographyVariant[],
     },
     bold: { control: 'boolean' },
+    truncateByWords: { control: 'boolean' },
     lines: { control: { type: 'number', min: 1, max: 5, step: 1 } },
   },
   args: {
@@ -100,10 +101,14 @@ export const InteractiveDemo: Story = {
             padding: 8,
           }}
         >
-          <TypographyWithAutoTooltip {...args} lines={lines}>
-            Этот текст будет обрезаться в зависимости от выбранной ширины
-            контейнера и количества строк. Наведите курсор на текст, чтобы
-            увидеть подсказку, если текст обрезан
+          <TypographyWithAutoTooltip
+            {...args}
+            tooltipText={args.truncateByWords ? undefined : args.tooltipText}
+            lines={lines}
+          >
+            {args.truncateByWords
+              ? 'Подтверждённый эффект'
+              : 'Этот текст будет обрезаться в зависимости от выбранной ширины контейнера и количества строк. Наведите курсор на текст, чтобы увидеть подсказку, если текст обрезан'}
           </TypographyWithAutoTooltip>
         </div>
       </div>

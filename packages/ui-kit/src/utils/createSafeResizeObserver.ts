@@ -37,22 +37,37 @@ const cancelFrame = (id: number): void => {
   }
 };
 
+/** Передаёт изменения размеров в следующем кадре, после расчёта раскладки. */
 export const createSafeResizeObserver = (
   callback: ResizeObserverCallback,
+  options: {
+    /**
+     * Сохранять последнюю запись каждого элемента за кадр.
+     * По умолчанию передаётся только последняя порция уведомлений.
+     * @default false
+     */
+    accumulateEntries?: boolean;
+  } = {},
 ): ResizeObserver => {
   let frameId: number | null = null;
+  const pending = options.accumulateEntries
+    ? new Map<Element, ResizeObserverEntry>()
+    : undefined;
 
   return new ResizeObserver((entries, observer) => {
-    // Если предыдущий вызов ещё не выполнился, отменяем его и планируем новый.
-    // Это даёт нам бесплатный debounce: при быстрых последовательных ресайзах
-    // колбек вызовется только один раз с последними данными.
-    if (frameId !== null) {
+    if (pending) {
+      // Разные элементы могут измениться в разных уведомлениях одного кадра.
+      for (const entry of entries) pending.set(entry.target, entry);
+      if (frameId !== null) return;
+    } else if (frameId !== null) {
       cancelFrame(frameId);
     }
 
     frameId = scheduleFrame(() => {
       frameId = null;
-      callback(entries, observer);
+      const changes = pending ? Array.from(pending.values()) : entries;
+      pending?.clear();
+      callback(changes, observer);
     });
   });
 };
