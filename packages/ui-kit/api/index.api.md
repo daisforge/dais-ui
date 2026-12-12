@@ -3415,7 +3415,10 @@ type CellReadOnlyEditorGlideInstanceStaticProps = {
 };
 
 // @public
-type CellsSelectionConfig = {
+type CellsSelectionConfig<RowType = ObjectForExtending_2> = {
+    resetOnViewChange?: boolean;
+    rowKeyGetter?: (row: RowType) => string | number;
+    dataRevision?: string | number;
     mode?: CellsSelectionMode;
     enableColumnSelection?: boolean;
     enableRowSelection?: boolean;
@@ -14183,7 +14186,7 @@ export type TableConfig<RowType extends ObjectForExtending, SummaryRowType, RowI
 type TableConfig_2<RowType extends ObjectForExtending_2, SummaryRowType, RowIdType extends string | number, FilterStateType extends ObjectForExtending_2> = {
     columnsGrouping?: ColumnsGroupingConfig;
     highlightActiveType?: HighlightActiveType_2;
-    cellsSelection?: CellsSelectionConfig;
+    cellsSelection?: CellsSelectionConfig<RowType>;
     highlightActiveRow?: {
         state?: [
         number | undefined,

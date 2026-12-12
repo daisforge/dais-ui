@@ -1,0 +1,714 @@
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
+import type { GlideProps } from '@ui-kit/components/TableGlide';
+import { type SetStateAction, useCallback, useState } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { EMPTY_SELECTION } from '../TableGlide/hooks/selection/gridSelection';
+import {
+  CANVAS_PORTAL_PRIORITY,
+  dispatchCanvasPortalClick,
+} from '../TableGlide/lib/canvas/utils/portalClickEvents';
+import type {
+  ColumnConfig,
+  GridSelection,
+  GroupRow,
+  TableConfig,
+} from './index';
+import { tableClassNames } from './styles';
+import { TableCanvas } from './TableCanvas';
+
+const firstSelection: GridSelection = {
+  ...EMPTY_SELECTION,
+  current: {
+    cell: [0, 0],
+    range: { x: 0, y: 0, width: 1, height: 1 },
+    rangeStack: [],
+  },
+};
+const explicitSelection: GridSelection = {
+  ...EMPTY_SELECTION,
+  current: {
+    cell: [0, 1],
+    range: { x: 0, y: 1, width: 1, height: 1 },
+    rangeStack: [],
+  },
+};
+
+vi.mock('./widgets/control-block/ControlBlock.lazy', () => ({
+  ControlBlockLazy: () => null,
+}));
+
+vi.mock('../TableGlide/styled', async (importOriginal) => {
+  const { forwardRef } = await import('react');
+  const Editor = forwardRef<HTMLDivElement, GlideProps>((props, _ref) => (
+    <div className="gdg-table">
+      <output aria-label="Активная ячейка">
+        {JSON.stringify(props.gridSelection?.current?.cell ?? null)}
+      </output>
+      <button
+        type="button"
+        onClick={() => props.onGridSelectionChange?.(firstSelection)}
+      >
+        Выделить первую ячейку
+      </button>
+      <button
+        type="button"
+        onPointerDown={() => props.onGridSelectionChange?.(firstSelection)}
+      >
+        Подсветить первую строку
+      </button>
+    </div>
+  ));
+  Editor.displayName = 'TestEditor';
+
+  return {
+    ...(await importOriginal<typeof import('../TableGlide/styled')>()),
+    StyledGlideDataEditor: Editor,
+  };
+});
+
+const firstRow = { name: 'Первая строка' };
+const rows = [firstRow, { name: 'Вторая строка' }];
+type Row = (typeof rows)[number];
+type Filters = { name?: string };
+type Config = TableConfig<Row, unknown, string, Filters>;
+type HighlightState = NonNullable<Config['highlightActiveRow']>['state'];
+type HighlightOnChange = NonNullable<Config['highlightActiveRow']>['onChange'];
+
+const columns: ColumnConfig<Row>[] = [
+  {
+    key: 'name',
+    name: 'Название',
+    width: 120,
+    sortingType: 'stringSort',
+    filtering: {
+      component: 'input',
+      keyInFilterState: 'name',
+      valueInRow: (row) => row.name,
+      filter: 'equal',
+    },
+  },
+];
+
+function Table({
+  records = rows,
+  rowKeyGetter,
+  page = 1,
+  pagination = true,
+  overlay = false,
+  controlled = true,
+  resetOnViewChange,
+  onSet,
+  onChange,
+  highlightState,
+  onHighlightChange,
+  sorting,
+  filtering,
+}: {
+  records?: Row[];
+  rowKeyGetter?: (row: Row) => string;
+  page?: number;
+  pagination?: boolean;
+  overlay?: boolean;
+  controlled?: boolean;
+  resetOnViewChange?: boolean;
+  onSet: (selection: SetStateAction<GridSelection>) => void;
+  onChange: (selection: GridSelection) => void;
+  highlightState?: HighlightState;
+  onHighlightChange?: HighlightOnChange;
+  sorting?: Config['sorting'];
+  filtering?: Config['filtering'];
+}) {
+  const [selection, setSelection] = useState(EMPTY_SELECTION);
+  const setControlledSelection = useCallback(
+    (next: SetStateAction<GridSelection>) => {
+      onSet(next);
+      setSelection(next);
+    },
+    [onSet],
+  );
+  return (
+    <>
+      <button type="button" onClick={() => setSelection(explicitSelection)}>
+        Выделить вторую ячейку извне
+      </button>
+      <TableCanvas
+        rows={records}
+        columnConfig={columns}
+        tableConfig={{
+          loadingOverlay: { mode: 'replace', active: overlay },
+          pagination: pagination
+            ? { value: page, perPage: 10, count: 40 }
+            : undefined,
+          sorting,
+          filtering,
+          highlightActiveType: onHighlightChange ? 'row' : undefined,
+          highlightActiveRow: onHighlightChange && {
+            state: highlightState,
+            onChange: onHighlightChange,
+          },
+          cellsSelection: {
+            rowKeyGetter,
+            ...(resetOnViewChange !== undefined && { resetOnViewChange }),
+            state: controlled ? [selection, setControlledSelection] : undefined,
+            onChange,
+          },
+        }}
+      />
+    </>
+  );
+}
+
+const label = 'Активная ячейка';
+
+beforeEach(() => {
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe = vi.fn();
+
+      unobserve = vi.fn();
+
+      disconnect = vi.fn();
+    },
+  );
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+describe('Выделение TableCanvas с заменяющим оверлеем', () => {
+  it('подсветку, заданную под оверлеем, применяет к новому результату', () => {
+    const onHighlightChange = vi.fn();
+    const setIndex = vi.fn();
+    const show = (overlay: boolean, index: number, records: Row[]) => (
+      <Table
+        resetOnViewChange
+        records={records}
+        rowKeyGetter={(row) => row.name}
+        overlay={overlay}
+        highlightState={[index, setIndex]}
+        onHighlightChange={onHighlightChange}
+        onSet={vi.fn()}
+        onChange={vi.fn()}
+      />
+    );
+    const { rerender } = render(show(false, 0, rows));
+    rerender(show(true, 1, rows));
+    rerender(show(false, 1, [...rows].reverse()));
+    expect(setIndex).not.toHaveBeenCalled();
+    expect(onHighlightChange).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])(
+    'после сдвига записи передаёт новый индекс и саму запись, оверлей=%s',
+    (overlay) => {
+      const onHighlightChange = vi.fn();
+      const setIndex = vi.fn();
+      const show = (records: Row[], hidden = false) => (
+        <Table
+          resetOnViewChange
+          records={records}
+          rowKeyGetter={(row) => row.name}
+          overlay={hidden}
+          highlightState={[0, setIndex]}
+          onHighlightChange={onHighlightChange}
+          onSet={vi.fn()}
+          onChange={vi.fn()}
+        />
+      );
+      const { rerender } = render(show(rows));
+      if (overlay) rerender(show(rows, true));
+      const updated = { ...firstRow };
+      rerender(show([{ name: 'Новая строка' }, updated]));
+      expect(setIndex.mock.calls).toEqual([[1]]);
+      expect(onHighlightChange.mock.calls).toEqual([
+        [{ index: 1, row: updated }],
+      ]);
+    },
+  );
+
+  it.each([true, false])(
+    'один раз сообщает о сбросе при смене страницы под оверлеем, controlled=%s',
+    (controlled) => {
+      const onSet = vi.fn();
+      const onChange = vi.fn();
+      const show = (overlay = false, page = 1) => (
+        <Table
+          resetOnViewChange
+          overlay={overlay}
+          page={page}
+          controlled={controlled}
+          onSet={onSet}
+          onChange={onChange}
+        />
+      );
+      const { rerender } = render(show());
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Выделить первую ячейку' }),
+      );
+      expect(screen.getByLabelText(label).textContent).toBe('[0,0]');
+      onSet.mockClear();
+      onChange.mockClear();
+
+      rerender(show(true));
+      expect(screen.queryByLabelText(label)).toBeNull();
+      expect(screen.getByText('Загрузка таблицы')).toBeTruthy();
+      expect(onChange).not.toHaveBeenCalled();
+      rerender(show(true, 2));
+      expect(screen.queryByLabelText(label)).toBeNull();
+      expect(onChange.mock.calls).toEqual([[EMPTY_SELECTION]]);
+      expect(onSet.mock.calls).toEqual(controlled ? [[EMPTY_SELECTION]] : []);
+
+      rerender(show(false, 3));
+      expect(screen.getByLabelText(label).textContent).toBe('null');
+      rerender(show(false, 3));
+      expect(onChange.mock.calls).toEqual([[EMPTY_SELECTION]]);
+      expect(onSet.mock.calls).toEqual(controlled ? [[EMPTY_SELECTION]] : []);
+    },
+  );
+
+  it('при закрытии восстанавливает внешний выбор, заданный после смены страницы под оверлеем', () => {
+    const onSet = vi.fn();
+    const onChange = vi.fn();
+    const show = (overlay = false, page = 1) => (
+      <Table
+        resetOnViewChange
+        overlay={overlay}
+        page={page}
+        onSet={onSet}
+        onChange={onChange}
+      />
+    );
+    const { rerender } = render(show());
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Выделить первую ячейку' }),
+    );
+    expect(screen.getByLabelText(label).textContent).toBe('[0,0]');
+    rerender(show(true));
+    rerender(show(true, 2));
+    expect(screen.queryByLabelText(label)).toBeNull();
+    onSet.mockClear();
+    onChange.mockClear();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Выделить вторую ячейку извне' }),
+    );
+    rerender(show(false, 2));
+    expect(screen.getByLabelText(label).textContent).toBe('[0,1]');
+    rerender(show(false, 2));
+    expect(onSet).not.toHaveBeenCalled();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('сбрасывает внешний выбор ровно один раз при новой странице одновременно с закрытием', () => {
+    const onSet = vi.fn();
+    const onChange = vi.fn();
+    const show = (overlay = false, page = 1) => (
+      <Table
+        resetOnViewChange
+        overlay={overlay}
+        page={page}
+        onSet={onSet}
+        onChange={onChange}
+      />
+    );
+    const { rerender } = render(show());
+    rerender(show(true));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Выделить вторую ячейку извне' }),
+    );
+    expect(screen.queryByLabelText(label)).toBeNull();
+    expect(onSet).not.toHaveBeenCalled();
+    expect(onChange).not.toHaveBeenCalled();
+
+    rerender(show(false, 2));
+    expect(screen.getByLabelText(label).textContent).toBe('null');
+    expect(onSet.mock.calls).toEqual([[EMPTY_SELECTION]]);
+    expect(onChange.mock.calls).toEqual([[EMPTY_SELECTION]]);
+    rerender(show(false, 2));
+    expect(onSet.mock.calls).toEqual([[EMPTY_SELECTION]]);
+    expect(onChange.mock.calls).toEqual([[EMPTY_SELECTION]]);
+  });
+
+  it('сообщает об одном сбросе неконтролируемого выбора, если страница изменилась при закрытии', () => {
+    const onSet = vi.fn();
+    const onChange = vi.fn();
+    const show = (overlay = false, page = 1) => (
+      <Table
+        resetOnViewChange
+        controlled={false}
+        overlay={overlay}
+        page={page}
+        onSet={onSet}
+        onChange={onChange}
+      />
+    );
+    const { rerender } = render(show());
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Выделить первую ячейку' }),
+    );
+    expect(screen.getByLabelText(label).textContent).toBe('[0,0]');
+    onChange.mockClear();
+
+    rerender(show(true));
+    expect(screen.queryByLabelText(label)).toBeNull();
+    expect(onChange).not.toHaveBeenCalled();
+
+    rerender(show(false, 2));
+    expect(screen.getByLabelText(label).textContent).toBe('null');
+    expect(onChange.mock.calls).toEqual([[EMPTY_SELECTION]]);
+    rerender(show(false, 2));
+    expect(onChange.mock.calls).toEqual([[EMPTY_SELECTION]]);
+    expect(onSet).not.toHaveBeenCalled();
+  });
+
+  it.each([false, true])(
+    'сохраняет внешний выбор и подсветку без сброса при смене страницы под оверлеем, задан под оверлеем=%s',
+    (setWhileHidden) => {
+      const onSet = vi.fn();
+      const onChange = vi.fn();
+      const onHighlightSet = vi.fn();
+      const onHighlightChange = vi.fn();
+      const show = (overlay = false, page = 1) => (
+        <Table
+          resetOnViewChange={false}
+          overlay={overlay}
+          page={page}
+          onSet={onSet}
+          onChange={onChange}
+          highlightState={[0, onHighlightSet]}
+          onHighlightChange={onHighlightChange}
+        />
+      );
+      const { rerender } = render(show());
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Выделить первую ячейку' }),
+      );
+      expect(screen.getByLabelText(label).textContent).toBe('[0,0]');
+      onSet.mockClear();
+      onChange.mockClear();
+
+      rerender(show(true, 2));
+      expect(screen.queryByLabelText(label)).toBeNull();
+      if (setWhileHidden) {
+        fireEvent.click(
+          screen.getByRole('button', { name: 'Выделить вторую ячейку извне' }),
+        );
+      }
+      rerender(show(false, 3));
+
+      expect(screen.getByLabelText(label).textContent).toBe(
+        setWhileHidden ? '[0,1]' : '[0,0]',
+      );
+      expect(onSet).not.toHaveBeenCalled();
+      expect(onChange).not.toHaveBeenCalled();
+      expect(onHighlightSet).not.toHaveBeenCalled();
+      expect(onHighlightChange).not.toHaveBeenCalled();
+    },
+  );
+});
+
+describe('Подсветка строки TableCanvas с заменяющим оверлеем', () => {
+  it.each([
+    { title: 'под оверлеем', closeWithNewPage: false },
+    { title: 'при закрытии оверлея', closeWithNewPage: true },
+  ])(
+    'один раз сообщает о сбросе неконтролируемой подсветки $title',
+    ({ closeWithNewPage }) => {
+      const onHighlightChange = vi.fn();
+      const onSet = vi.fn();
+      const onChange = vi.fn();
+      const show = (overlay = false, page = 1) => (
+        <Table
+          resetOnViewChange
+          controlled={false}
+          overlay={overlay}
+          page={page}
+          onSet={onSet}
+          onChange={onChange}
+          onHighlightChange={onHighlightChange}
+        />
+      );
+      const { rerender } = render(show());
+      fireEvent(
+        screen.getByRole('button', { name: 'Подсветить первую строку' }),
+        new MouseEvent('pointerdown', { bubbles: true, button: 0 }),
+      );
+      expect(onHighlightChange.mock.calls).toEqual([
+        [{ index: 0, row: firstRow }],
+      ]);
+      onHighlightChange.mockClear();
+
+      rerender(show(true));
+      expect(onHighlightChange).not.toHaveBeenCalled();
+      rerender(show(!closeWithNewPage, 2));
+      expect(onHighlightChange.mock.calls).toEqual([
+        [{ index: undefined, row: undefined }],
+      ]);
+
+      rerender(show(!closeWithNewPage, 2));
+      rerender(show(!closeWithNewPage, 3));
+      rerender(show(false, 4));
+      expect(onHighlightChange.mock.calls).toEqual([
+        [{ index: undefined, row: undefined }],
+      ]);
+    },
+  );
+
+  it('не сообщает о сбросе, если строка не была подсвечена', () => {
+    const onHighlightChange = vi.fn();
+    const onSet = vi.fn();
+    const onChange = vi.fn();
+    const show = (overlay = false, page = 1) => (
+      <Table
+        resetOnViewChange
+        overlay={overlay}
+        page={page}
+        onSet={onSet}
+        onChange={onChange}
+        onHighlightChange={onHighlightChange}
+      />
+    );
+    const { rerender } = render(show());
+    rerender(show(true, 2));
+    rerender(show(false, 3));
+    expect(onHighlightChange).not.toHaveBeenCalled();
+  });
+
+  it('один раз запрашивает сброс controlled-подсветки, пока значение удерживает потребитель', () => {
+    const onHighlightSet = vi.fn();
+    const onHighlightChange = vi.fn();
+    const onSet = vi.fn();
+    const onChange = vi.fn();
+    const show = (overlay = false, page = 1) => (
+      <Table
+        resetOnViewChange
+        overlay={overlay}
+        page={page}
+        onSet={onSet}
+        onChange={onChange}
+        highlightState={[0, onHighlightSet]}
+        onHighlightChange={onHighlightChange}
+      />
+    );
+    const { rerender } = render(show());
+    rerender(show(true, 2));
+    expect(onHighlightSet.mock.calls).toEqual([[undefined]]);
+    expect(onHighlightChange.mock.calls).toEqual([
+      [{ index: undefined, row: undefined }],
+    ]);
+
+    rerender(show(true, 3));
+    rerender(show(false, 4));
+    expect(onHighlightSet.mock.calls).toEqual([[undefined]]);
+    expect(onHighlightChange.mock.calls).toEqual([
+      [{ index: undefined, row: undefined }],
+    ]);
+  });
+
+  it('не сообщает о сбросе неконтролируемого выбора и подсветки при закрытии оверлея с отключённым сбросом', () => {
+    const onHighlightChange = vi.fn();
+    const onSet = vi.fn();
+    const onChange = vi.fn();
+    const show = (overlay = false, page = 1) => (
+      <Table
+        resetOnViewChange={false}
+        controlled={false}
+        overlay={overlay}
+        page={page}
+        onSet={onSet}
+        onChange={onChange}
+        onHighlightChange={onHighlightChange}
+      />
+    );
+    const { rerender } = render(show());
+    fireEvent(
+      screen.getByRole('button', { name: 'Подсветить первую строку' }),
+      new MouseEvent('pointerdown', { bubbles: true, button: 0 }),
+    );
+    expect(onHighlightChange.mock.calls).toEqual([
+      [{ index: 0, row: firstRow }],
+    ]);
+    expect(screen.getByLabelText(label).textContent).toBe('[0,0]');
+    onHighlightChange.mockClear();
+    onChange.mockClear();
+
+    rerender(show(true, 2));
+    rerender(show(false, 3));
+    expect(screen.getByLabelText(label).textContent).toBe('null');
+    expect(onHighlightChange).not.toHaveBeenCalled();
+    expect(onChange).not.toHaveBeenCalled();
+    expect(onSet).not.toHaveBeenCalled();
+  });
+});
+
+describe('Выделение TableCanvas без заменяющего оверлея', () => {
+  const criteriaChanges: [
+    string,
+    Pick<Config, 'sorting' | 'filtering'> & { page?: number },
+  ][] = [
+    [
+      'сортировки',
+      {
+        sorting: {
+          state: [[{ columnKey: 'name', direction: 'DESC' }], vi.fn()],
+        },
+      },
+    ],
+    ['фильтра', { filtering: { state: [{ name: firstRow.name }, vi.fn()] } }],
+    ['страницы', { page: 2 }],
+  ];
+
+  const cases = criteriaChanges.flatMap(([criterion, criteria]) =>
+    [
+      { resetOnViewChange: true, resets: true },
+      { resetOnViewChange: false, resets: false },
+      { resetOnViewChange: undefined, resets: false },
+    ].map((mode) => ({ criterion, criteria, ...mode })),
+  );
+
+  it.each(cases)(
+    'обрабатывает смену $criterion, resetOnViewChange=$resetOnViewChange',
+    ({ criteria, resetOnViewChange, resets }) => {
+      const onSet = vi.fn();
+      const onChange = vi.fn();
+      const show = (props: typeof criteria = {}) => (
+        <Table
+          controlled={false}
+          pagination={criteria.page !== undefined}
+          resetOnViewChange={resetOnViewChange}
+          onSet={onSet}
+          onChange={onChange}
+          {...props}
+        />
+      );
+      const { rerender } = render(show());
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Выделить первую ячейку' }),
+      );
+      expect(screen.getByLabelText(label).textContent).toBe('[0,0]');
+      onChange.mockClear();
+
+      rerender(show(criteria));
+      expect(screen.getByLabelText(label).textContent).toBe(
+        resets ? 'null' : '[0,0]',
+      );
+      expect(onChange.mock.calls).toEqual(resets ? [[EMPTY_SELECTION]] : []);
+      rerender(show(criteria));
+      expect(onChange.mock.calls).toEqual(resets ? [[EMPTY_SELECTION]] : []);
+      expect(onSet).not.toHaveBeenCalled();
+    },
+  );
+});
+
+async function openRowOverlay(
+  container: HTMLElement,
+  row: unknown,
+  kind: string,
+) {
+  const onOpen = vi.fn();
+  const onClose = vi.fn();
+  const detail = {
+    x: 10,
+    y: 10,
+    width: 20,
+    height: 20,
+    originId: 'action',
+    priority: CANVAS_PORTAL_PRIORITY.NODE,
+    tooltipContext: { column: { id: 'name' }, rowInd: 0, row },
+    ...(kind === 'Popover'
+      ? { popoverFromNode: { content: 'Действие', onOpen, onClose } }
+      : {
+          dropdownFromNode: {
+            items: [{ value: 1, label: 'Действие' }],
+            onOpen,
+            onClose,
+          },
+        }),
+  };
+  const target = container.querySelector(`.${tableClassNames.tableContainer}`);
+  await waitFor(() => {
+    act(() => dispatchCanvasPortalClick(detail, target));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+  return onClose;
+}
+
+describe('Ключ строки Popover и Dropdown в TableCanvas', () => {
+  it.each([
+    { kind: 'Popover', fallback: false },
+    { kind: 'Popover', fallback: true },
+    { kind: 'Dropdown', fallback: false },
+    { kind: 'Dropdown', fallback: true },
+  ])(
+    '$kind использует прежнее сравнение строк при заданном cellsSelection.rowKeyGetter, fallback=$fallback',
+    async ({ kind, fallback }) => {
+      const row = { id: 1, name: 'Первая строка' };
+      const cellsRowKey = (item: typeof row) => item.name;
+      const overlayRowKey = (item: typeof row) => item.id;
+      const show = (item: typeof row) => (
+        <TableCanvas
+          rows={[item]}
+          columnConfig={[{ key: 'name', name: 'Название', width: 120 }]}
+          tableConfig={{
+            cellsSelection: { rowKeyGetter: cellsRowKey },
+            mergeCells: fallback ? { rowKeyGetter: overlayRowKey } : undefined,
+          }}
+        />
+      );
+      const { rerender, container } = render(show(row));
+      const onClose = await openRowOverlay(container, row, kind);
+
+      rerender(show({ id: 1, name: fallback ? 'Новое название' : row.name }));
+      expect(onClose).toHaveBeenCalledTimes(fallback ? 0 : 1);
+      rerender(show({ id: 2, name: 'Другая строка' }));
+      expect(onClose).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('сравнивает групповые строки, не вызывая ключ редактирования на служебных данных', async () => {
+    const row = { identity: { id: 1 }, name: 'Первая группа' };
+    const getEditingKey = vi.fn((item: typeof row) => item.identity.id);
+    const groupRowReplaceTo = vi.fn((group: GroupRow<typeof row>) => group);
+    const groupByState: [string[], () => void] = [['name'], vi.fn()];
+    const show = (name: string) => (
+      <TableCanvas
+        rows={[{ ...row, name }]}
+        columnConfig={[{ key: 'name', name: 'Название', width: 120 }]}
+        tableConfig={{
+          rowsGrouping: {
+            groupByState,
+            rowKeyGetter: (item) => item.identity.id,
+            groupRowReplaceTo,
+          },
+          editing: { rowKeyGetter: getEditingKey, onRowsChange: undefined },
+          cellsSelection: { rowKeyGetter: (item) => item.identity.id },
+        }}
+      />
+    );
+    const { rerender, container } = render(show(row.name));
+    const group = groupRowReplaceTo.mock.lastCall?.[0];
+    expect(group).toBeDefined();
+    const onClose = await openRowOverlay(container, group, 'Popover');
+    getEditingKey.mockClear();
+
+    rerender(show(row.name));
+    expect(onClose).not.toHaveBeenCalled();
+    rerender(show('Другая группа'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(getEditingKey).not.toHaveBeenCalled();
+  });
+});

@@ -1569,7 +1569,10 @@ export type CellReadOnlyEditorGlideInstanceStaticProps = {
 export type CellReadOnlyEditorProps<RowType extends ObjectForExtending, SummaryRowType> = CellReadOnlyEditorGlideInstanceStaticProps & EditingCellInfo<RowType, SummaryRowType>;
 
 // @public
-export type CellsSelectionConfig = {
+export type CellsSelectionConfig<RowType = ObjectForExtending> = {
+    resetOnViewChange?: boolean;
+    rowKeyGetter?: (row: RowType) => string | number;
+    dataRevision?: string | number;
     mode?: CellsSelectionMode;
     enableColumnSelection?: boolean;
     enableRowSelection?: boolean;
@@ -4774,7 +4777,7 @@ type TableColorTheme = (typeof TABLE_COLOR_THEMES)[number];
 export type TableConfig<RowType extends ObjectForExtending, SummaryRowType, RowIdType extends string | number, FilterStateType extends ObjectForExtending> = {
     columnsGrouping?: ColumnsGroupingConfig;
     highlightActiveType?: HighlightActiveType;
-    cellsSelection?: CellsSelectionConfig;
+    cellsSelection?: CellsSelectionConfig<RowType>;
     highlightActiveRow?: {
         state?: [
         number | undefined,
@@ -5302,7 +5305,7 @@ export type TableGlideCustomProps<R extends ObjectForExtending_2, SR = unknown> 
 };
 
 // @public (undocumented)
-export const TableGlideInstance: <R extends ObjectForExtending, SR = unknown>(input: TableGlideInstanceProps<R, SR>) => JSX_2.Element;
+export const TableGlideInstance: <R extends ObjectForExtending, SR = unknown>(props: TableGlideInstanceProps<R, SR>) => JSX_2.Element;
 
 // @public (undocumented)
 export type TableGlideInstanceContextMenu<R extends ObjectForExtending, SR = unknown, CustomCtxs extends ObjectForExtending = {}> = {

@@ -4,11 +4,13 @@ import {
   GridCell,
   ProvideEditorCallback,
   SpanAlignment,
-  TableGlide,
   TableGlideProps,
   Theme,
 } from '@ui-kit/components/TableGlide';
+import type { InternalSelectionViewProps } from '@ui-kit/components/TableGlide/hooks/selection/selectionViewTypes';
+import { TableGlide } from '@ui-kit/components/TableGlide/TableGlide';
 import { useCallback, useMemo, useRef } from 'react';
+import type { JSX } from 'react/jsx-runtime';
 
 import {
   HeaderContextValueTypeInstance,
@@ -54,7 +56,7 @@ export const TableGlideInstance = <R extends ObjectForExtending, SR = unknown>({
   stickyColumnsConfig,
   stickyRowsConfig,
   ...rest
-}: TableGlideInstanceProps<R, SR>) => {
+}: TableGlideInstanceProps<R, SR> & InternalSelectionViewProps<R>) => {
   const { columnsGlide, columnsInGlideOrder, frozenColsCount, groupMaxLength } =
     useMemo(() => {
       const frozenColumns: ColumnGlideLast<R, SR>[] = [];
@@ -605,3 +607,10 @@ export const TableGlideInstance = <R extends ObjectForExtending, SR = unknown>({
     />
   );
 };
+
+export const TableGlideInstancePublic: <
+  R extends ObjectForExtending,
+  SR = unknown,
+>(
+  props: TableGlideInstanceProps<R, SR>,
+) => JSX.Element = TableGlideInstance;

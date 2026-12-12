@@ -21,6 +21,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import type { JSX } from 'react/jsx-runtime';
 import { createPortal } from 'react-dom';
 
 import { glideCellRenderer } from './cellRenderer';
@@ -31,7 +32,10 @@ import {
 } from './constants';
 import {
   useColoringLayers,
-  useNativeGridSelection,
+  useGridInteractionGuard,
+  useGridSelectionState,
+  useSelectionHeaders,
+  useSelectionOnViewChange,
   useSelectionGeometry,
   useTableSelectionSystem,
 } from './hooks/selection';
@@ -104,6 +108,10 @@ import {
 } from './utils/editorFrame';
 import { cellEdgeInset, gridLinesAroundCell } from './utils/cellEdgeInset';
 import { createBlockEditedLookup } from './utils/hasEditedCellInBlock';
+import { EMPTY_SELECTION, sameSelection } from './hooks/selection/gridSelection';
+import { findFirstDataColumnIndex } from './hooks/selection/rectGeometry';
+import { queryChanged } from './hooks/selection/resolveSelectionForView';
+import type { InternalSelectionViewProps } from './hooks/selection/selectionViewTypes';
 import { findBlockOrigin } from './utils/findBlockOrigin';
 import { mergeThemeOverrides } from './utils/mergeThemeOverrides';
 import { queryGlideElements } from './utils/queryGlideElements';
@@ -135,8 +143,6 @@ import {
 function noop(..._: unknown[]) {
   // no operation performed
 }
-
-// utils
 
 export class CellContentCache {
   // column -> row -> value
@@ -226,6 +232,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   // Канал для copy/paste (selectionRef потребителя) — отдельно от controlled.
   onSelectionEmit,
   onSelectionSync,
+  selectionView,
   // Канал наверх: индексы выделенных колонок (объединённые) для контрл-блока.
   onColumnSelectionChange,
   // Follow: после реордера (закрепление) заново выделить эти ключи.
@@ -257,7 +264,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   onVisibleRegionChanged: onVisibleRegionChangedExternal,
   portalElementRef: _portalElementRef, // на всякий вытащили, чтобы в составе resProps не перезаписал внутреннюю логику.
   ...restProps
-}: TableGlideProps<R, SR>) => {
+}: TableGlideProps<R, SR> & InternalSelectionViewProps<R>) => {
   const activeTheme = useActiveTheme();
   const appearanceVariant = appearance?.variant ?? 'default';
   // Подмена палитры есть только у стенда подбора цветов в Storybook.
@@ -440,19 +447,6 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   }, []);
   const onFrameDrawn = useSnapshotRepaint(repaintSnapshot, dataEditorRef);
 
-  // Controlled-выделение приходит, когда грид НЕ в фокусе (напр. клик по внешней
-  // кнопке) — тогда glide рисует якорную ячейку без заливки (нативный стиль
-  // «активная ячейка, грид не сфокусирован»). Фокусируем грид, чтобы выделение
-  // выглядело как обычное. На интеракции мышью грид уже в фокусе -> focus().
-  useEffect(() => {
-    if (
-      focusOnStateChange &&
-      gridSelectionExternal?.current !== undefined
-    ) {
-      dataEditorRef.current?.focus();
-    }
-  }, [gridSelectionExternal, focusOnStateChange]);
-
   const {
     interactionSessionStore,
     beginOrGetInteractionSession,
@@ -468,14 +462,16 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   // Подробнее: Ctrl-выбор сбрасывает система выделения, она объявлена ниже,
   // поэтому функция сброса приходит через ref.
   const resetAxesRef = useRef<() => void>();
+  const resetSelectionAxes = useCallback(() => resetAxesRef.current?.(), []);
   const handleExternalSelectionChange = useCallback(
     (next: GridSelection, initial: boolean) => {
       // При монтировании Ctrl-выбора ещё нет, сбрасывать нечего
-      if (!initial) resetAxesRef.current?.();
+      if (!initial) resetSelectionAxes();
       onSelectionSync?.(next);
     },
-    [onSelectionSync],
+    [onSelectionSync, resetSelectionAxes],
   );
+
   // Прилипшие строки (stickyRows) для точечных дорисовок.
   // Подробнее: glide рисует их всегда, но в видимую область не включает, поэтому
   // дорисовки добавляют их отдельно. Читаются через функцию с постоянной
@@ -484,19 +480,26 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   stickyRowsRef.current = restProps.stickyRows;
   const getStickyRows = useCallback(() => stickyRowsRef.current, []);
 
+  const snapshot = selectionView?.history.current;
   const {
-    selection,
+    selection: nativeSelection,
+    applyViewSelection,
+    acceptExternalCoordinates,
+    isViewSelection,
     handleGridSelectionChange,
     handleSelectionCleared,
     rangeSelect,
     spanRangeBehavior,
-  } = useNativeGridSelection({
+  } = useGridSelectionState({
     cellsSelectionMode,
-    columns: columnsLast,
+    columns: selectionView?.loading && snapshot ? snapshot.view.columns : columnsLast,
+    previousControlled: snapshot?.controlled,
+    previousLeadingColumns: snapshot && findFirstDataColumnIndex(snapshot.view.columns),
     gridSelection: gridSelectionExternal,
     onGridSelectionChange: onGridSelectionChangeExternal,
     onSelectionEmit,
     onExternalSelectionChange: handleExternalSelectionChange,
+    resetSelectionAxes,
   });
 
   // div-обертка над Glide для DOM-поиска элементов
@@ -513,31 +516,6 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     rowHeights: rowHeightGlide,
     takeShift: takeAnchorShift,
   });
-
-  // Прыжок с клавиатуры через ещё не измеренные строки: докручиваем к ячейке,
-  // когда строки дорастут до своей высоты
-  useKeepCellInView({
-    enabled: rowHeight === 'auto',
-    dataEditorRef,
-    cell: selection.current?.cell,
-    rowHeights: rowHeightGlide,
-  });
-
-  const selectionVisualState = useSelectionGeometry({
-    columns: columnsLast,
-    selection,
-    cellsSelectionMode,
-    checkboxSelectedRowIndexes,
-  });
-  // Выделение для отрисовки ячеек. Лежит в ref, чтобы функция содержимого
-  // ячеек не менялась на каждый клик и glide не перерисовывал весь экран.
-  // Подробнее: для glide новая функция getCellContent значит «поменялось
-  // всё», и он перерисовывал весь экран. Ref обновляется в рендере, до
-  // эффектов glide.
-  // Строки, у которых сменился признак active, дорисовываются отдельно
-  // (useActiveRowsRedraw).
-  const selectionVisualStateRef = useRef(selectionVisualState);
-  selectionVisualStateRef.current = selectionVisualState;
 
   // Обогащаем controlled-сеттер подсветки самим объектом строки (rows[index]),
   // чтобы потребитель получал узел напрямую и не слушал onCellClicked. Если
@@ -556,28 +534,15 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
 
   // Две независимые от glide оси выделения: колонки по клику на шапку и строки
   // по клику/драгу на нумерации. Стейты, хендлеры и drawFocusRing — в хуке.
-  const {
-    selectedColumnIndexes,
-    selectedColumnKeysAll,
-    selectColumnsByKeys,
-    selectedColumnSet,
-    headerSelectedRowIndexes,
-    activeRow,
-    numberingColumnIndex,
-    drawFocusRing,
-    selectColumnFromHeader,
-    handleGridSelectionWithColumnReset,
-    handleSelectionClearedWithColumns,
-    resetAxes,
-  } = useTableSelectionSystem({
+  const selectionSystem = useTableSelectionSystem({
     columns: columnsLast,
-    selection,
+    selection: nativeSelection,
     cellsSelectionMode,
     highlightActiveType,
     enableColumnSelection,
     enableRowSelection,
     enableSelectAll,
-    leadingServiceColumnsCount: selectionVisualState.leadingServiceColumnsCount,
+    leadingServiceColumnsCount: findFirstDataColumnIndex(columnsLast),
     dataRowCount: rows.length + summaryRowsLength,
     handleGridSelectionChange,
     handleSelectionCleared,
@@ -585,18 +550,27 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     onHighlightActiveRowChange: handleHighlightActiveRowChange,
     isHighlightActiveRowControlled: highlightActiveRowControlled,
   });
+  const {
+    hasAxisSelection,
+    isNativeColumnSelection,
+    selectColumnsByKeys,
+    activeRow,
+    commitActiveRow,
+    numberingColumnIndex,
+    drawFocusRing,
+    selectColumnFromHeader,
+    handleGridSelectionWithColumnReset,
+    handleSelectionClearedWithColumns,
+    resetAxes,
+  } = selectionSystem;
   resetAxesRef.current = resetAxes;
+
   // selectColumnFromHeader пересоздаётся на каждую смену выделения. Клик по шапке
   // зовёт его через ref, чтобы drawHeader оставался прежним и glide не перерисовывал
   // шапку на каждый клик.
   const selectColumnFromHeaderRef = useRef(selectColumnFromHeader);
   selectColumnFromHeaderRef.current = selectColumnFromHeader;
 
-  // Отдаём объединённое выделение колонок (ключи) наверх (контрл-блок). Эффект,
-  // а не вызов в рендере: колбэк потребителя может быть нестабильным.
-  useEffect(() => {
-    onColumnSelectionChange?.(selectedColumnKeysAll);
-  }, [selectedColumnKeysAll, onColumnSelectionChange]);
 
   // После закрепления колонок выделяем те же колонки заново, по ключам.
   // Делаем это один раз, когда порядок колонок устоялся.
@@ -615,59 +589,32 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   selectColumnsByKeysRef.current = selectColumnsByKeys;
   const onColumnSelectionAppliedRef = useRef(onColumnSelectionApplied);
   onColumnSelectionAppliedRef.current = onColumnSelectionApplied;
+  const cancelPendingColumnSelection = Boolean(
+    pendingColumnSelectionKeys &&
+    snapshot &&
+    selectionView?.resetOnViewChange &&
+    queryChanged(snapshot.view, selectionView),
+  );
+  const loadingSelectionView = selectionView?.loading;
   useEffect(() => {
     if (!pendingColumnSelectionKeys) return undefined;
+    // Пин восстанавливает колонки только в пределах того же запроса.
+    if (cancelPendingColumnSelection) {
+      onColumnSelectionAppliedRef.current?.();
+      return undefined;
+    }
+    if (loadingSelectionView) return undefined;
     const timer = setTimeout(() => {
       selectColumnsByKeysRef.current(pendingColumnSelectionKeys);
       onColumnSelectionAppliedRef.current?.();
     }, 0);
     return () => clearTimeout(timer);
-  }, [pendingColumnSelectionKeys, columnsOrderKey]);
-
-  // При выделении строк по нумерации вся строка активна по всем колонкам —
-  // используется для затемнения шапок data-колонок (как нативный 'row').
-  const hasSelectedRows = headerSelectedRowIndexes.length > 0;
-
-  // Data-колонки, покрытые ячейками rangeStack (multi-range-cell). Их шапки
-  // темнеем так же, как у активного диапазона — чтобы multi-range выглядел как
-  // выделение колонок/строк (current.range уже покрыт isActiveHeaderColumn).
-  const rangeStackColumnSet = useMemo(() => {
-    const set = new Set<number>();
-    const stack = selection.current?.rangeStack;
-    if (stack) {
-      const firstDataCol = selectionVisualState.firstDataColumnIndex;
-      for (const rect of stack) {
-        const startCol = Math.max(rect.x, firstDataCol);
-        for (let col = startCol; col < rect.x + rect.width; col += 1) {
-          set.add(col);
-        }
-      }
-    }
-    return set;
-  }, [selection, selectionVisualState.firstDataColumnIndex]);
-
-  // Выделена ли колонка. По этому признаку темнеет её шапка и показываются
-  // кнопки фильтра и сортировки.
-  //
-  // Подробнее: колонка считается выделенной, если она активная колонка
-  // текущего диапазона, выделена кликом по шапке (своё состояние, у Glide
-  // selection.columns намеренно пуст) или покрыта ячейками rangeStack.
-  // Выделение строк сюда не входит: оно темнит шапки всех колонок, но
-  // кнопки на всех шапках показывать незачем.
-  const isColumnInSelection = useCallback(
-    (columnIndex: number) =>
-      selectionVisualState.isActiveHeaderColumn(columnIndex) ||
-      selectedColumnSet.has(columnIndex) ||
-      rangeStackColumnSet.has(columnIndex),
-    [selectionVisualState, selectedColumnSet, rangeStackColumnSet],
-  );
-
-  // Признаки выделения для шапки. В ref, чтобы drawHeader не менялся на каждый
-  // клик (подробнее у drawHeader).
-  const isColumnInSelectionRef = useRef(isColumnInSelection);
-  isColumnInSelectionRef.current = isColumnInSelection;
-  const hasSelectedRowsRef = useRef(hasSelectedRows);
-  hasSelectedRowsRef.current = hasSelectedRows;
+  }, [
+    pendingColumnSelectionKeys,
+    columnsOrderKey,
+    cancelPendingColumnSelection,
+    loadingSelectionView,
+  ]);
 
   const columnsForRender = useMemo(() => {
     return columnsLast.map((column, columnIndex) => {
@@ -778,6 +725,122 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     [columnsForRender, getProbeInfo, spanColumnIndexes],
   );
 
+  // Сверяем старую рамку с новыми строками и колонками до их передачи в Glide.
+  const selectionForView = useSelectionOnViewChange({
+    view: selectionView,
+    history: selectionView?.history,
+    columns: columnsLast,
+    selection: nativeSelection,
+    controlled: gridSelectionExternal,
+    hasAxes: hasAxisSelection,
+    selectedRows: selectionSystem.headerSelectedRowIndexes,
+    selectedColumns: selectionSystem.selectedColumnIndexes,
+    columnsSelected: isNativeColumnSelection,
+    mode: cellsSelectionMode,
+    activeRow,
+    activeRowControlled: highlightActiveRowControlled,
+    commitActiveRow,
+    getBlock(col, row) {
+      const [x, y] = findCellBlockOrigin(col, row);
+      const column = columnsForRender[x];
+      const info = getProbeInfo(x, y);
+      const right = getSpan(column?.colSpan, info)?.[1] ?? x;
+      const bottom = getRowSpan(column?.rowSpan, info)?.[1] ?? y;
+      return { x, y, width: right - x + 1, height: bottom - y + 1 };
+    },
+    apply: applyViewSelection,
+    acceptExternalCoordinates,
+  });
+
+  // Хук возвращает undefined, когда текущее выделение подходит для этих данных.
+  const selection = selectionForView ?? nativeSelection;
+
+  // Пока строк нет, ждём появления ячейки из нового внешнего выбора. Само
+  // возвращение строк или эквивалентная копия state фокус не перехватывают.
+  const lastFocusSelection = useRef<GridSelection>();
+  const pendingSelectionFocus = useRef(false);
+  useEffect(() => {
+    const last = lastFocusSelection.current;
+    lastFocusSelection.current = gridSelectionExternal;
+    if (
+      !focusOnStateChange ||
+      !gridSelectionExternal?.current ||
+      isViewSelection
+    ) {
+      pendingSelectionFocus.current = false;
+      return;
+    }
+    if (!last || !sameSelection(last, gridSelectionExternal)) {
+      pendingSelectionFocus.current = true;
+    }
+    if (loadingSelectionView) return;
+    if (
+      selectionForView &&
+      !sameSelection(selectionForView, gridSelectionExternal)
+    ) {
+      pendingSelectionFocus.current = false;
+      return;
+    }
+    if (pendingSelectionFocus.current) {
+      pendingSelectionFocus.current = false;
+      dataEditorRef.current?.focus();
+    }
+  }, [
+    gridSelectionExternal,
+    focusOnStateChange,
+    loadingSelectionView,
+    selectionForView,
+    isViewSelection,
+  ]);
+
+  // Геометрия задаёт границы подсветки ячеек, шапки и нумерации строк.
+  const selectionVisualState = useSelectionGeometry({
+    columns: columnsLast,
+    selection,
+    cellsSelectionMode,
+    checkboxSelectedRowIndexes,
+  });
+
+  // Выделение для отрисовки ячеек. Лежит в ref, чтобы функция содержимого
+  // ячеек не менялась на каждый клик и glide не перерисовывал весь экран.
+  // Подробнее: для glide новая функция getCellContent значит «поменялось
+  // всё», и он перерисовывал весь экран. Ref обновляется в рендере, до
+  // эффектов glide.
+  // Строки, у которых сменился признак active, дорисовываются отдельно
+  // (useActiveRowsRedraw).
+  const selectionVisualStateRef = useRef(selectionVisualState);
+  selectionVisualStateRef.current = selectionVisualState;
+
+  const {
+    selectedColumnIndexes,
+    selectedColumnSet,
+    headerSelectedRowIndexes,
+    hasSelectedRows,
+    isColumnInSelection,
+  } = useSelectionHeaders({
+    axes: selectionSystem,
+    hideAxes: selectionForView === EMPTY_SELECTION,
+    geometry: selectionVisualState,
+    rangeStack: selection.current?.rangeStack,
+    onColumnSelectionChange,
+  });
+
+  // Признаки выделения для шапки. В ref, чтобы drawHeader не менялся на каждый
+  // клик (подробнее у drawHeader).
+  const isColumnInSelectionRef = useRef(isColumnInSelection);
+  isColumnInSelectionRef.current = isColumnInSelection;
+  const hasSelectedRowsRef = useRef(hasSelectedRows);
+  hasSelectedRowsRef.current = hasSelectedRows;
+
+  // Прыжок с клавиатуры через ещё не измеренные строки: докручиваем к ячейке,
+  // когда строки дорастут до своей высоты
+  useKeepCellInView({
+    enabled: rowHeight === 'auto' && !selectionForView && !isViewSelection,
+    dataEditorRef,
+    cell: selection.current?.cell,
+    rowHeights: rowHeightGlide,
+  });
+
   // Строки, которые подсвечивает курсор: на объединённом блоке все строки
   // блока, иначе строка под мышью.
   const resolveHoverRows = useCallback<ResolveHoverRows>(
@@ -842,6 +905,23 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   // рамку за блоком при прокрутке. Закрытие узнаём по оверлею в портале: Glide
   // об этом не сообщает.
   const editorCellRef = useRef<readonly [number, number]>();
+  const {
+    beginGesture,
+    isGestureCurrent,
+    setEditorCell,
+    handlers: interactionHandlers,
+  } = useGridInteractionGuard(
+    { rows, columns: columnsLast, data: selectionView },
+    editorCellRef,
+    {
+      onGridSelectionChange: handleGridSelectionWithColumnReset,
+      onSelectionCleared: handleSelectionClearedWithColumns,
+      onCellsEdited: restProps.onCellsEdited,
+      onFillPattern: restProps.onFillPattern,
+      onFinishedEditing: restProps.onFinishedEditing,
+    },
+  );
+
   const editorFrameRef = useRef<EditorFrame>();
   const updateEditorFrameRef = useRef<() => void>();
   // Портал пересоздаётся, когда появляется контейнер таблицы (режим inside),
@@ -855,11 +935,11 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     const observer = new MutationObserver(() => {
       if (portal.querySelector("[id^='gdg-overlay-']")) return;
       editorFrameRef.current = undefined;
-      editorCellRef.current = undefined;
+      setEditorCell(undefined);
     });
     observer.observe(portal, { childList: true });
     portalObserverRef.current = observer;
-  }, []);
+  }, [setEditorCell]);
 
   // Подсвеченная строка для отрисовки. В ref по той же причине, что и
   // выделение выше.
@@ -1797,7 +1877,9 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
 
       // 2) Выделение столбца (включается/сбрасывается внутри хука; работает при
       //    любом highlightActiveType — независимая ось).
-      selectColumnFromHeaderRef.current(columnIndex, event);
+      if (isGestureCurrent()) {
+        selectColumnFromHeaderRef.current(columnIndex, event);
+      }
     };
 
     return { drawHeader, onHeaderClicked };
@@ -1808,6 +1890,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     columnsHeaderCanvasRootInstanceMap,
     portalEventTargetRef,
     dataEditorRef,
+    isGestureCurrent,
   ]);
 
   const onGroupHeaderClicked = useCallback<
@@ -1819,12 +1902,13 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
         event,
         groupRoot: groupHeaderParts.rootAt(event.group, event.location[0]),
         columns: columnsForRender,
-        enableColumnSelection,
+        enableColumnSelection: enableColumnSelection && isGestureCurrent(),
         selectColumnsByKeys,
         onGroupHeaderClicked: onGroupHeaderClickedExternal,
       }),
     [
       enableColumnSelection,
+      isGestureCurrent,
       columnsForRender,
       selectColumnsByKeys,
       onGroupHeaderClickedExternal,
@@ -1845,11 +1929,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     const groupAllSelected = new Map<string, boolean>();
     columnsForRender.forEach((column, columnIndex) => {
       if (column.isServiceColumn) return;
-      const leafSelected =
-        selectionVisualState.isActiveHeaderColumn(columnIndex) ||
-        selectedColumnSet.has(columnIndex) ||
-        rangeStackColumnSet.has(columnIndex) ||
-        hasSelectedRows;
+      const leafSelected = hasSelectedRows || isColumnInSelection(columnIndex);
       getColumnGroupPath(column.group).forEach((name) => {
         if (name === '') return;
         const prev = groupAllSelected.get(name);
@@ -1862,13 +1942,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
       if (allSelected) result.push(name);
     });
     return result.join(GROUP_KEY_SEPARATOR);
-  }, [
-    columnsForRender,
-    selectionVisualState,
-    selectedColumnSet,
-    rangeStackColumnSet,
-    hasSelectedRows,
-  ]);
+  }, [columnsForRender, isColumnInSelection, hasSelectedRows]);
   const fullySelectedGroupNames = useMemo(
     () =>
       new Set(
@@ -2231,6 +2305,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   useLayoutEffect(() => {
     updateEditorBgRef.current?.();
   }, [activeRow, checkboxSelectedRowIndexes, theme, isCellEdited]);
+
   // Ссылка постоянная: новая функция заставила бы форк пересоздать открытый редактор.
   const provideEditorExternalRef = useRef(restProps.provideEditor);
   provideEditorExternalRef.current = restProps.provideEditor;
@@ -2244,7 +2319,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
             const [col, row] = cell.location;
             // Пока оверлей открыт, canvas рамку не рисует (no-editor), поэтому
             // ячейку запоминаем при любом редакторе, даже встроенном у Glide.
-            editorCellRef.current = cell.location;
+            setEditorCell(cell.location);
             if (!provided) return provided;
             // Редактор-функцию оборачиваем, чтобы задать ему те же стили и рамку.
             const editor =
@@ -2261,7 +2336,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
             };
           }
         : undefined,
-    [hasProvideEditor],
+    [hasProvideEditor, setEditorCell],
   );
 
   // Нажатие, которое откроет редактор в частично спрятанной редактируемой
@@ -2404,6 +2479,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   return (
     <div
       ref={mergedContainerRef}
+      onPointerDownCapture={beginGesture}
       className={containerClassName}
       style={wrapperStyle}
     >
@@ -2459,8 +2535,8 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
           // Пока открыт редактор, рамку рисует он сам (styled.ts), canvas нет.
           drawFocusRing={drawFocusRing ? 'no-editor' : false}
           gridSelection={selection}
-          onGridSelectionChange={handleGridSelectionWithColumnReset}
-          onSelectionCleared={handleSelectionClearedWithColumns}
+          onGridSelectionChange={interactionHandlers.onGridSelectionChange}
+          onSelectionCleared={interactionHandlers.onSelectionCleared}
           width={width ?? '100%'}
           onColumnMoved={onColumnMoved}
           onColumnResize={resizableColumn ? onColumnResizeInternal : undefined}
@@ -2481,6 +2557,10 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
           onItemHovered={onItemHovered}
           onVisibleRegionChanged={handleVisibleRegionChanged}
           {...restProps}
+          onCellsEdited={interactionHandlers.onCellsEdited}
+          onFillPattern={interactionHandlers.onFillPattern}
+          onFinishedEditing={interactionHandlers.onFinishedEditing}
+          scrollToActiveCell={selectionForView ? false : restProps.scrollToActiveCell}
           onColumnResizeStart={
             resizableColumn ? onColumnResizeStartInternal : undefined
           }
@@ -2512,3 +2592,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     </div>
   );
 };
+
+export const TableGlidePublic: <R extends ObjectForExtending, SR = unknown>(
+  props: TableGlideProps<R, SR>,
+) => JSX.Element = TableGlide;

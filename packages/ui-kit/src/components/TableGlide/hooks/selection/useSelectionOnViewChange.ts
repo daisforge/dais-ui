@@ -1,0 +1,278 @@
+import type { GridSelection, Rectangle } from '@daisforge/glide-data-grid';
+import { type MutableRefObject, useLayoutEffect, useMemo, useRef } from 'react';
+
+import type { CellsSelectionMode } from '../../types';
+import {
+  EMPTY_SELECTION,
+  sameSelection,
+  shiftSelectionColumns,
+} from './gridSelection';
+import { findFirstDataColumnIndex } from './rectGeometry';
+import {
+  displayHeight,
+  queryChanged,
+  resolveSelectionForView,
+  resolveActiveRow,
+  selectionFitsView,
+} from './resolveSelectionForView';
+import type { SelectionSnapshot, SelectionView } from './selectionViewTypes';
+
+/**
+ * Возвращает рамку для новых данных в том же рендере, в котором они попадут в Glide.
+ * Если прежняя рамка подходит, возвращает undefined. После применения рендера
+ * сохраняет снимок и передаёт изменившееся выделение владельцу состояния.
+ */
+export function useSelectionOnViewChange<R>({
+  view,
+  history,
+  selectedRows,
+  selectedColumns,
+  columnsSelected,
+  mode,
+  activeRow,
+  activeRowControlled,
+  commitActiveRow,
+  columns,
+  selection,
+  controlled,
+  hasAxes,
+  getBlock,
+  apply,
+  acceptExternalCoordinates,
+}: {
+  view?: SelectionView<R>;
+  history?: MutableRefObject<SelectionSnapshot<R> | undefined>;
+  mode?: CellsSelectionMode;
+  activeRow?: number;
+  activeRowControlled?: boolean;
+  commitActiveRow?: (row: number | undefined) => void;
+  selectedRows?: readonly number[];
+  selectedColumns?: readonly number[];
+  columnsSelected?: boolean;
+  columns: SelectionSnapshot<R>['view']['columns'];
+  selection: GridSelection;
+  controlled?: GridSelection;
+  hasAxes: boolean;
+  getBlock: (x: number, y: number) => Rectangle;
+  apply: (next: GridSelection, preserveColumnSelection?: boolean) => void;
+  acceptExternalCoordinates?: () => void;
+}) {
+  const localHistory = useRef<SelectionSnapshot<R>>();
+  const previous = history ?? localHistory;
+  const last = previous.current;
+  const prev = last?.view;
+  const resetOnViewChange = view?.resetOnViewChange === true;
+  // При загрузке работаем с последними данными. Со включённым сбросом новый
+  // критерий снимает диапазон, даже если новые строки ещё не пришли.
+  const data = view?.loading && prev ? prev : view;
+  const visibleColumns = view?.loading && prev ? prev.columns : columns;
+  const { rows, rowKey, expandedRows, placeholderCount, summaryCount } =
+    data ?? {};
+  const { criteria, page, perPage, revision, loading } = view ?? {};
+  // Для выбора по шапке результат сортировки проверяем по пришедшим
+  // записям. На скелетонах старые строки ещё не с чем сравнить.
+  const sortColumns =
+    loading &&
+    prev &&
+    page === undefined &&
+    perPage === undefined &&
+    (columnsSelected || selectedColumns?.length)
+      ? prev.sortColumns
+      : view?.sortColumns;
+  const next = useMemo(
+    () =>
+      rows && criteria && loading !== undefined
+        ? {
+            rows,
+            rowKey,
+            expandedRows,
+            placeholderCount,
+            summaryCount,
+            criteria,
+            sortColumns,
+            page,
+            perPage,
+            revision,
+            loading,
+            columns: visibleColumns,
+          }
+        : undefined,
+    [
+      rows,
+      rowKey,
+      expandedRows,
+      placeholderCount,
+      summaryCount,
+      criteria,
+      sortColumns,
+      page,
+      perPage,
+      revision,
+      loading,
+      visibleColumns,
+    ],
+  );
+  // При возврате грида могла смениться страница одновременно с закрытием
+  // оверлея. Внешний выбор из последнего скрытого запроса тогда уже устарел.
+  const hidden = view?.beforeOverlayClosed;
+  const queryChangedAfterOverlay = !!(
+    resetOnViewChange &&
+    view &&
+    hidden &&
+    queryChanged(hidden.query, view)
+  );
+  // В новом неконтролируемом гриде прежнего выделения уже нет. Учитываем
+  // его только для сброса, если запрос изменился на рендере закрытия оверлея.
+  const selectionToProject =
+    queryChangedAfterOverlay && controlled === undefined
+      ? (hidden?.uncontrolledSelection ?? selection)
+      : selection;
+  const previousValue = hidden ? hidden.controlled : last?.controlled;
+  const externalOverride =
+    controlled !== undefined &&
+    ((hidden?.explicit && !queryChangedAfterOverlay) ||
+      (previousValue !== undefined
+        ? !sameSelection(controlled, previousValue)
+        : last !== undefined || hidden !== undefined));
+  // Выбор, который приложение задало, пока нужных строк ещё не было,
+  // проверяем по ответу этого запроса, а не по предыдущим записям.
+  const controlledPending =
+    controlled !== undefined &&
+    !!next &&
+    ((!prev && next.loading) ||
+      ((next.loading || prev?.loading) && externalOverride) ||
+      (last?.controlledPending &&
+        !queryChangedAfterOverlay &&
+        !!prev &&
+        (!resetOnViewChange || !queryChanged(prev, next))));
+  let projected: GridSelection | undefined;
+  if (controlledPending) {
+    if (!next.loading && !selectionFitsView(controlled, next)) {
+      projected = EMPTY_SELECTION;
+    }
+  } else if (prev && next && prev !== next && !externalOverride) {
+    projected = resolveSelectionForView(
+      queryChangedAfterOverlay && hidden ? { ...prev, ...hidden.query } : prev,
+      { ...next, resetOnViewChange },
+      selectionToProject,
+      hasAxes,
+      selectedRows,
+      columnsSelected,
+      selectedColumns,
+    );
+  }
+  let normalized = projected;
+  if (
+    prev &&
+    next &&
+    mode !== last?.mode &&
+    !(controlledPending && next.loading)
+  ) {
+    const delta =
+      externalOverride || controlledPending
+        ? 0
+        : findFirstDataColumnIndex(next.columns) -
+          findFirstDataColumnIndex(prev.columns);
+    const remapped = projected ?? shiftSelectionColumns(selection, delta);
+    if (remapped !== selection) normalized = remapped;
+    const { current } = remapped;
+    if (mode === 'disabled' || (mode === 'cell' && hasAxes))
+      normalized = EMPTY_SELECTION;
+    else if (current && mode === 'cell') {
+      const [x, y] = current.cell;
+      normalized = {
+        ...EMPTY_SELECTION,
+        current: { cell: current.cell, range: getBlock(x, y), rangeStack: [] },
+      };
+    } else if (current?.rangeStack.length && mode === 'range-cell') {
+      normalized = {
+        ...remapped,
+        current: { ...current, rangeStack: [] },
+      };
+    }
+  }
+  const changed =
+    normalized && (hasAxes || !sameSelection(selectionToProject, normalized))
+      ? normalized
+      : undefined;
+
+  useLayoutEffect(() => {
+    if (!next) return;
+    // Читаем только последнее зафиксированное представление. Прерванный рендер
+    // не меняет историю. Повторный layout-эффект для того же снимка ничего не отправляет.
+    if (
+      previous.current?.view === next &&
+      previous.current.controlled === controlled &&
+      previous.current.mode === mode &&
+      previous.current.activeRow === activeRow
+    )
+      return;
+    const last = previous.current;
+    const previousActiveRow = hidden ? hidden.activeRow : last?.activeRow;
+    const activeRowToCheck =
+      hidden && !activeRowControlled ? hidden.activeRow : activeRow;
+    const activeRowPending =
+      next.loading &&
+      (!last ||
+        last.activeRowPending ||
+        previousActiveRow !== activeRowToCheck);
+    previous.current = {
+      view: next,
+      controlled,
+      mode: controlledPending && next.loading ? (last?.mode ?? mode) : mode,
+      activeRow: activeRowToCheck,
+      activeRowPending,
+      controlledPending: next.loading && controlledPending,
+    };
+    if (controlledPending && !next.loading) acceptExternalCoordinates?.();
+    const old =
+      last && (hidden ? { ...last.view, ...hidden.query } : last.view);
+    if (
+      resetOnViewChange &&
+      old &&
+      (!next.loading || !old.rowKey || old.revision !== next.revision) &&
+      last &&
+      last.view !== next &&
+      activeRowToCheck !== undefined &&
+      previousActiveRow === activeRowToCheck
+    ) {
+      const index =
+        last.activeRowPending ||
+        (hidden?.explicitActiveRow && !queryChangedAfterOverlay)
+          ? activeRowToCheck < next.rows.length
+            ? activeRowToCheck
+            : undefined
+          : resolveActiveRow(activeRowToCheck, old, next);
+      if (index !== activeRowToCheck || (hidden && !activeRowControlled))
+        commitActiveRow?.(index);
+    }
+    if (changed)
+      apply(
+        changed,
+        columnsSelected &&
+          changed.current?.range.y === 0 &&
+          changed.current.range.height === displayHeight(next),
+      );
+  }, [
+    previous,
+    next,
+    controlled,
+    columnsSelected,
+    changed,
+    apply,
+    acceptExternalCoordinates,
+    activeRow,
+    activeRowControlled,
+    commitActiveRow,
+    hidden,
+    queryChangedAfterOverlay,
+    mode,
+    controlledPending,
+    resetOnViewChange,
+  ]);
+
+  // Glide проверяет границы и растягивает рамку объединённой ячейки в эффектах.
+  // Передаём ему новые строки и новые координаты уже в одном рендере.
+  if (view?.loading) return EMPTY_SELECTION;
+  return changed ?? (prev?.loading ? selection : undefined);
+}

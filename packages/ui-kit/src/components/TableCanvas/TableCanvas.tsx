@@ -1,6 +1,22 @@
 import { mergeRefs } from '@ui-kit/utils';
-import { Suspense, useCallback, useMemo, useRef, useState } from 'react';
+import {
+  Suspense,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
+import {
+  EMPTY_SELECTION,
+  sameSelection,
+} from '../TableGlide/hooks/selection/gridSelection';
+import { queryChanged } from '../TableGlide/hooks/selection/resolveSelectionForView';
+import type {
+  OverlaySelectionSnapshot,
+  SelectionSnapshot,
+} from '../TableGlide/hooks/selection/selectionViewTypes';
 import {
   ColumnGroupContext,
   ContextProviders,
@@ -43,7 +59,7 @@ import {
 import { RowInstrumentsCtxProvider } from './feature-row-instruments';
 import type { AllRowsMapEntry } from './feature-row-markers/types';
 import { getDefuaultRowSize } from './feature-row-size';
-import { useGroupedRows } from './feature-rows-grouping';
+import { getSelectionRowKey, useGroupedRows } from './feature-rows-grouping';
 import { SelectingContextProvider } from './feature-select-row/selecting-contexts';
 import { useCheckboxRowIndexes } from './feature-select-row/useCheckboxRowIndexes';
 import { useSelectRow } from './feature-select-row/useSelectRow';
@@ -82,6 +98,8 @@ import { ControlBlockLazy, TableOrCardsUI } from './widgets';
 import { ControlBlockWithoutResize } from './widgets/control-block';
 import { ControlBlockStyled } from './widgets/control-block/styled';
 import { useFeatureArray } from './widgets/control-block/use-feature-array';
+
+const DISABLED_CELL_TRANSFER_CONFIG = { enabled: false };
 
 export interface Props {
   direction: 'ltr' | 'rtl';
@@ -290,6 +308,7 @@ export function TableCanvas<
   const {
     columns,
     reorderedColumns,
+    displayedColumns,
     renderColKeys,
     columnsOrder,
     getDefaultColumnsOrder,
@@ -518,6 +537,31 @@ export function TableCanvas<
   flattenedRowsRef.current = flattenedRows;
   allRowsMapRef.current = allRowsMap;
 
+  const selectionHistory = useRef<SelectionSnapshot<RowType>>();
+  const overlayRecordKey =
+    tableConfig.editing?.rowKeyGetter ??
+    tableConfig.selecting?.rowKeyGetter ??
+    tableConfig.subRows?.rowKeyGetter ??
+    tableConfig.mergeCells?.rowKeyGetter;
+  const selectionRecordKey =
+    tableConfig.cellsSelection?.rowKeyGetter ??
+    overlayRecordKey ??
+    tableConfig.rowsGrouping?.rowKeyGetter;
+  const treeGrouping =
+    !!tableConfig.rowsGrouping && tableConfig.rowsGrouping.view !== 'merged';
+  const selectionRowKey = useMemo(
+    () => getSelectionRowKey(selectionRecordKey, treeGrouping),
+    [selectionRecordKey, treeGrouping],
+  );
+  const overlayRowKey = useMemo(
+    () => getSelectionRowKey(overlayRecordKey, treeGrouping),
+    [overlayRecordKey, treeGrouping],
+  );
+  const selectionCriteria = useMemo(
+    () => ({ filters, searchQuery, groupedCols }),
+    [filters, searchQuery, groupedCols],
+  );
+
   // ------------------------------------------------ changing rows ------------------------------------------------
   const { isCellEdited, markEditedCells, clearSession } = useEditedCells(
     !!tableConfig.editing && !!editModeEnabled,
@@ -532,13 +576,17 @@ export function TableCanvas<
   });
 
   // ------------------------------------------------ cell transfer (copy/paste/fill) ------------------------------------------------
+  // Скелетоны скрывают выделение. До ответа сервера перенос данных недоступен.
+  const cellTransferConfig = isLoadingTable
+    ? DISABLED_CELL_TRANSFER_CONFIG
+    : tableConfig.cellTransfer;
   const { onGridSelectionChange: cellTransferOnSelectionChange } = useClipboard(
     {
       editModeEnabled: !!editModeEnabled,
-      cellTransferConfig: tableConfig.cellTransfer,
+      cellTransferConfig,
       rowContextValue: rowContextValue as ObjectForExtending | undefined,
       headerContextValue: headerContextValue as ObjectForExtending | undefined,
-      columns: reorderedColumns as unknown as Parameters<
+      columns: displayedColumns as unknown as Parameters<
         typeof useClipboard
       >[0]['columns'],
       flattenedRows,
@@ -553,8 +601,8 @@ export function TableCanvas<
   // ------------------------------------------------ fill handle ------------------------------------------------
   const { fillHandleProps, onSelectionChangeForFill } = useFillHandle({
     editModeEnabled: !!editModeEnabled,
-    cellTransferConfig: tableConfig.cellTransfer,
-    columns: reorderedColumns as unknown as Parameters<
+    cellTransferConfig,
+    columns: displayedColumns as unknown as Parameters<
       typeof useFillHandle
     >[0]['columns'],
     flattenedRows,
@@ -566,11 +614,14 @@ export function TableCanvas<
     onNotification: tableConfig.notifications?.onNotification,
   });
 
+  const lastEmittedSelection = useRef(EMPTY_SELECTION);
+
   // Выделение сменили из кода (cellsSelection.state), а не мышью.
   // Копирование, вставка и протяжка заполнения узнают о нём, а onChange
   // потребителя не зовётся: это не действие пользователя.
   const syncInternalSelection = useCallback(
     (selection: Parameters<typeof cellTransferOnSelectionChange>[0]) => {
+      lastEmittedSelection.current = selection;
       cellTransferOnSelectionChange(selection);
       onSelectionChangeForFill(selection);
     },
@@ -581,15 +632,10 @@ export function TableCanvas<
   const onCellsSelectionChange = tableConfig.cellsSelection?.onChange;
   const combinedOnGridSelectionChange = useCallback(
     (selection: Parameters<typeof cellTransferOnSelectionChange>[0]) => {
-      cellTransferOnSelectionChange(selection);
-      onSelectionChangeForFill(selection);
+      syncInternalSelection(selection);
       onCellsSelectionChange?.(selection);
     },
-    [
-      cellTransferOnSelectionChange,
-      onSelectionChangeForFill,
-      onCellsSelectionChange,
-    ],
+    [syncInternalSelection, onCellsSelectionChange],
   );
 
   // ------------------------------------------------  data-grid props ------------------------------------------------
@@ -686,6 +732,127 @@ export function TableCanvas<
   const [pendingSelectKeys, setPendingSelectKeys] = useState<string[] | null>(
     null,
   );
+
+  const replacesGrid =
+    tableConfig.loadingOverlay?.active &&
+    tableConfig.loadingOverlay.mode !== 'cover';
+  const page = pagination?.value;
+  const perPage = pagination?.perPage;
+  const selectionRevision = tableConfig.cellsSelection?.dataRevision;
+  const resetOnViewChange =
+    tableConfig.cellsSelection?.resetOnViewChange ?? false;
+  const selectionQuery = useMemo(
+    () => ({
+      criteria: selectionCriteria,
+      sortColumns,
+      page,
+      perPage,
+      revision: selectionRevision,
+    }),
+    [selectionCriteria, sortColumns, page, perPage, selectionRevision],
+  );
+  const [externalSelection, setExternalSelection] =
+    tableConfig.cellsSelection?.state ?? [];
+
+  const highlightState = tableConfig.highlightActiveRow?.state;
+  const externalActiveRow = highlightState?.[0];
+  const highlightControlled = highlightState !== undefined;
+  const lastOverlaySelection = useRef<
+    OverlaySelectionSnapshot & { controlledActiveRow?: number }
+  >();
+  // При возврате грида снимок попадает в его пропсы во время рендера,
+  // до очистки родительского ref в layout-эффекте.
+  const lastHiddenSelection = lastOverlaySelection.current;
+  const beforeOverlayClosed =
+    !replacesGrid && lastHiddenSelection
+      ? {
+          ...lastHiddenSelection,
+          uncontrolledSelection:
+            externalSelection === undefined
+              ? lastEmittedSelection.current
+              : undefined,
+        }
+      : undefined;
+
+  // Заменяющий оверлей размонтирует грид. Пока он скрыт, сравниваем запросы
+  // отдельно от истории отрисованной таблицы и сообщаем о сбросе сами.
+  useLayoutEffect(() => {
+    if (!replacesGrid) {
+      lastOverlaySelection.current = undefined;
+      return;
+    }
+    const lastHidden = lastOverlaySelection.current;
+    const snapshot = selectionHistory.current;
+    const previous =
+      lastHidden ??
+      (snapshot && { query: snapshot.view, controlled: snapshot.controlled });
+    const changedQuery = !!(
+      resetOnViewChange &&
+      previous &&
+      queryChanged(previous.query, selectionQuery)
+    );
+    const explicit = !!(
+      externalSelection &&
+      (!previous?.controlled ||
+        !sameSelection(externalSelection, previous.controlled))
+    );
+    const previousActiveRow = lastHidden
+      ? lastHidden.activeRow
+      : snapshot?.activeRow;
+    const activeRowChangedExternally =
+      highlightControlled &&
+      externalActiveRow !==
+        (lastHidden ? lastHidden.controlledActiveRow : snapshot?.activeRow);
+    const activeRow = activeRowChangedExternally
+      ? externalActiveRow
+      : previousActiveRow;
+    // При наличии ключа дождёмся данных, с которыми грид вернётся из-под оверлея.
+    const clearActiveRow =
+      changedQuery &&
+      !activeRowChangedExternally &&
+      activeRow !== undefined &&
+      (!snapshot?.view.rowKey ||
+        snapshot.view.revision !== selectionQuery.revision);
+    lastOverlaySelection.current = {
+      query: selectionQuery,
+      controlled: externalSelection,
+      explicit: explicit || (!changedQuery && !!lastHidden?.explicit),
+      activeRow: clearActiveRow ? undefined : activeRow,
+      explicitActiveRow:
+        activeRowChangedExternally ||
+        (!changedQuery && !!lastHidden?.explicitActiveRow),
+      // Если владелец стейта удерживает прежнее значение, повторно не очищаем.
+      controlledActiveRow: externalActiveRow,
+    };
+    if (!changedQuery) return;
+
+    if (clearActiveRow) handleHighlightActiveRowChange?.(undefined);
+
+    setPendingSelectKeys(null);
+    setSelectedColumnKeys((keys) => (keys.length ? [] : keys));
+    if (explicit) return;
+    if (
+      sameSelection(externalSelection ?? EMPTY_SELECTION, EMPTY_SELECTION) &&
+      sameSelection(lastEmittedSelection.current, EMPTY_SELECTION)
+    ) {
+      return;
+    }
+    if (externalSelection) {
+      lastOverlaySelection.current.controlled = EMPTY_SELECTION;
+    }
+    setExternalSelection?.(EMPTY_SELECTION);
+    combinedOnGridSelectionChange(EMPTY_SELECTION);
+  }, [
+    replacesGrid,
+    selectionQuery,
+    resetOnViewChange,
+    externalSelection,
+    setExternalSelection,
+    combinedOnGridSelectionChange,
+    externalActiveRow,
+    highlightControlled,
+    handleHighlightActiveRowChange,
+  ]);
 
   // ------------------------------------------------ all activated features lists ------------------------------------------------
   const featuresObj = useFeatureArray({
@@ -1126,6 +1293,22 @@ export function TableCanvas<
                             // controlled gridSelection.
                             onSelectionEmit: combinedOnGridSelectionChange,
                             onSelectionSync: syncInternalSelection,
+                            selectionView: {
+                              history: selectionHistory,
+                              ...selectionQuery,
+                              resetOnViewChange,
+                              expandedRows: expandedRowsIdsStateAndSetter[0],
+                              summaryCount: summaryRowsIsActive
+                                ? (bottomSummaryRows?.length ?? 0)
+                                : 0,
+                              rows: rowsWithExpDetails,
+                              placeholderCount:
+                                rowsWithSkeletonsOrNot.length -
+                                rowsWithExpDetails.length,
+                              loading: isLoadingTable,
+                              beforeOverlayClosed,
+                              rowKey: selectionRowKey,
+                            },
 
                             // Ключи выделенных колонок наверх → контрл-блок
                             // (нативный экшен «Закрепить столбцы»).
@@ -1141,11 +1324,8 @@ export function TableCanvas<
                               tableConfig.cellsSelection?.state?.[0],
                             onGridSelectionChange:
                               tableConfig.cellsSelection?.state?.[1],
-                            highlightActiveRow:
-                              tableConfig.highlightActiveRow?.state?.[0],
-                            // controlled только если задан state-кортеж.
-                            highlightActiveRowControlled:
-                              !!tableConfig.highlightActiveRow?.state,
+                            highlightActiveRow: externalActiveRow,
+                            highlightActiveRowControlled: highlightControlled,
                             onHighlightActiveRowChange:
                               handleHighlightActiveRowChange,
 
@@ -1267,12 +1447,7 @@ export function TableCanvas<
                           tooltip={tableConfig.tooltip}
                           popover={tableConfig.popover}
                           dropdown={tableConfig.dropdown}
-                          rowKeyGetter={
-                            tableConfig.editing?.rowKeyGetter ??
-                            tableConfig.selecting?.rowKeyGetter ??
-                            tableConfig.subRows?.rowKeyGetter ??
-                            tableConfig.mergeCells?.rowKeyGetter
-                          }
+                          rowKeyGetter={overlayRowKey}
                           massActionPanel={
                             tableConfig?.controlBlock?.massActionPanel
                           }
