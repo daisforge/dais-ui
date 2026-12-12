@@ -47,6 +47,9 @@ export default [
       '**/*.config.cjs',
       '**/generators/table-token-states/code/**',
       '**/generators/table-token-states/demo/**',
+      // Stories sdds-finai (packages/storybook/sdds-finai): чужой код в стиле
+      // Plasma, его пишет scripts/sdds-stories/sync.mjs, руками не правится
+      '**/sdds-finai/**',
     ],
   },
   {

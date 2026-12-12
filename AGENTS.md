@@ -204,6 +204,7 @@ Codex — `.codex/hooks.json`, работает после доверия про
 | сборка ui-kit, чанки  | `npm run vite-project:browser-check`                |
 | meta-config, MDX, MCP | `npm run mcp:check`                                 |
 | Markdown              | `npm run format:md`                                 |
+| версия sdds-finai     | `npm run sdds-stories:sync`, diff stories           |
 
 Упавшую или не запущенную проверку называй прямо. Не выдавай частичный прогон
 за полный.
@@ -226,7 +227,9 @@ Codex — `.codex/hooks.json`, работает после доверия про
 
 - Не правь сгенерированное: `dist/`, `_docs/meta/`,
   `packages/storybook/src/*.string.json`, `CHANGELOG.md`, токены из
-  `ui-kit:generate-tokens`.
+  `ui-kit:generate-tokens`, stories sdds-finai в `packages/storybook/sdds-finai`
+  (их пишет `npm run sdds-stories:sync`; правила переноса меняй в
+  `scripts/sdds-stories/sync.mjs`).
 - Не обновляй и не добавляй зависимости без просьбы.
 - Не повышай допуски скриншотов и не добавляй skip ради зелёного прогона.
 - Не ослабляй правила ESLint, `tsconfig` и проверки CI, чтобы прошёл код. В том

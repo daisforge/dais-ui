@@ -725,6 +725,40 @@ npm run ui-kit:updateX
 `@salutejs/sdds-finai`. Её можно узнать командой
 `npm view @salutejs/sdds-finai@<версия> dependencies --json`.
 
+### Stories sdds-finai
+
+Раздел `Atoms` в Storybook — дерево Storybook sdds-finai той версии пакета, что
+установлена у нас. Stories лежат в `packages/storybook/sdds-finai`: их переносит
+из репозитория Plasma скрипт `scripts/sdds-stories/sync.mjs` и переписывает
+импорты исходников на npm-пакет. Руками папку не правят — всё, чего нет в
+Plasma, скрипт из неё удаляет.
+
+```bash
+npm run sdds-stories:sync   # перенести stories установленной версии
+npm run sdds-stories:check  # stories соответствуют установленному пакету (CI)
+npm run sdds-stories:sync -- --dry-run --version 0.375.0  # проба на другой версии
+```
+
+Чем stories у нас отличаются от оригинала (темы из нашего переключателя,
+параметры, декораторы), описано в
+`packages/storybook/src/utils/sddsFinaiStories.ts` — скрипт подключает этот
+модуль к каждой story.
+
+`npm run update` и `npm run updateX` запускают синхронизацию сами. Скрипт
+берёт исходники с GitHub по тегу `@salutejs/sdds-finai@<версия>`; без доступа
+к GitHub укажите локальный клон Plasma: `PLASMA_DIR=<путь>`.
+
+Если синхронизация упала, файлы не меняются, а скрипт называет причину:
+
+- **нужна другая версия `@salutejs/plasma-sb-utils`** — stories пишутся под
+  версию из того же коммита Plasma; выполните команду из сообщения и повторите;
+- **неизвестный относительный импорт** — в новой версии stories подключают
+  файл нового вида; добавьте правило или шаблон в `SUPPORT_FILES` в скрипте и
+  тест к нему;
+- **нет экспорта в установленных пакетах** — версии `@salutejs/sdds-finai`,
+  `@salutejs/plasma-sb-utils` и `@salutejs/plasma-icons` не соответствуют друг
+  другу.
+
 ### Test projects
 
 ```bash

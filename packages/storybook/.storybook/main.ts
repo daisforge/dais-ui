@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'path';
 import https from 'https';
 import { readFileSync, utimesSync } from 'fs';
 import { normalizePath } from 'vite';
+import type { AliasOptions } from 'vite';
 import { existsSync } from 'fs';
 import { transformSync } from 'esbuild';
 
@@ -13,6 +14,19 @@ const require = createRequire(import.meta.url);
 
 function getAbsolutePath(value: string): any {
   return dirname(require.resolve(join(value, 'package.json')));
+}
+
+// Vite принимает alias и объектом, и массивом — приводим к массиву, чтобы
+// добавить правило с регулярным выражением и не потерять уже заданные.
+function toAliasArray(
+  alias: AliasOptions | undefined,
+): Array<{ find: string | RegExp; replacement: string }> {
+  if (!alias) return [];
+  if (Array.isArray(alias)) return alias;
+  return Object.entries(alias).map(([find, replacement]) => ({
+    find,
+    replacement,
+  }));
 }
 
 function isSyntaxValid(code: string, filePath: string): boolean {
@@ -49,12 +63,33 @@ const isScreenshotBuild = process.env.STORYBOOK_SCREENSHOT_TEST === '1';
 const isProductionBuild =
   process.env.NODE_ENV === 'production' && !isScreenshotBuild;
 
+// Каталог dist пакета sdds-finai. Перенесённые stories (packages/storybook/sdds-finai,
+// их пишет scripts/sdds-stories/sync.mjs) берут из него конфиги компонентов:
+// в пакете они есть, но закрыты картой exports, поэтому нужен алиас на файлы.
+// package.json пакета тоже закрыт картой exports, поэтому путь считаем от его
+// CJS-входа: dist/styled-components/cjs/index.js → dist/styled-components/es.
+const sddsFinaiDist = join(
+  dirname(require.resolve('@salutejs/sdds-finai')),
+  '../es',
+);
+
 const config: StorybookConfig = {
   stories: [
     '../src/**/*.mdx',
     isProductionBuild
       ? '../src/**/!(*.visual).stories.@(js|jsx|mjs|ts|tsx)'
       : '../src/**/*.stories.@(js|jsx|mjs|ts|tsx)',
+    // Дерево Storybook sdds-finai той версии, что установлена у нас. В сборку
+    // для скриншотов не идёт: чужие компоненты мы не снимаем.
+    ...(isScreenshotBuild
+      ? []
+      : [
+          {
+            directory: '../sdds-finai',
+            titlePrefix: 'Atoms',
+            files: '**/*.@(mdx|stories.tsx)',
+          },
+        ]),
   ],
 
   addons: [
@@ -72,7 +107,13 @@ const config: StorybookConfig = {
             to: '/pl/static-res/finportal_icons/images',
           },
         ]
-      : []),
+      : [
+          // Картинки, на которые stories sdds-finai ссылаются как ./images/…
+          {
+            from: '../sdds-finai/.storybook/public/images',
+            to: '/images',
+          },
+        ]),
   ],
   // В тестовом стенде заменяем CDN-шрифты локальными файлами из закреплённой версии Plasma.
   previewHead: (head) =>
@@ -108,6 +149,16 @@ const config: StorybookConfig = {
       'process.env.STORYBOOK_SCREENSHOT_TEST': JSON.stringify(
         isScreenshotBuild ? '1' : '0',
       ),
+    };
+    config.resolve = {
+      ...config.resolve,
+      alias: [
+        ...toAliasArray(config.resolve?.alias),
+        {
+          find: /^@sdds-finai-dist\//,
+          replacement: `${normalizePath(sddsFinaiDist)}/`,
+        },
+      ],
     };
 
     if (configType === 'DEVELOPMENT') {

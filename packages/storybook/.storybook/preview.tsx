@@ -53,7 +53,9 @@ const preview: Preview = {
         order: [
           'Images',
           'Skills',
-          'SDDS',
+          'Atoms',
+          // Порядок разделов — как в Storybook sdds-finai
+          ['Links', 'About', 'Tokens', 'Layout', '*'],
           'Локальные компоненты',
           'Композиции',
           [

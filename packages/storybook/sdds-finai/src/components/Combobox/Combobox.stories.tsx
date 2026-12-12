@@ -1,0 +1,46 @@
+// Сгенерировано из репозитория Plasma, вручную не править: npm run sdds-stories:sync
+import { sddsDecorators, sddsParameters } from '../../../../src/utils/sddsFinaiStories';
+import React from 'react';
+import type { ComponentProps } from 'react';
+import type { Meta } from '@storybook/react-vite';
+import { getComboboxStories } from '@salutejs/plasma-sb-utils';
+import { IconLockOutline } from '@salutejs/plasma-icons';
+
+import { Combobox } from '@salutejs/sdds-finai';
+import { config } from '@sdds-finai-dist/components/Combobox/Combobox.config';
+
+type ComboboxProps = ComponentProps<typeof Combobox>;
+
+const { meta: META, Single, Multiple, SelectAll, AddItem } = getComboboxStories({
+    component: Combobox,
+    componentConfig: config,
+    defaultArgs: {
+        ...config.defaults,
+        appearance: 'default',
+    },
+    additionalArgTypes: {
+        appearance: {
+            options: ['default', 'viewMode'],
+            control: { type: 'select' },
+        },
+    },
+    getContentRight: (size: string, disabled?: boolean) => {
+        if (disabled) {
+            return <IconLockOutline size={size === 'xs' ? 'xs' : 's'} color="inherit" />;
+        }
+
+        return undefined;
+    },
+});
+
+const meta: Meta<ComboboxProps> = {
+    ...META,
+    title: 'Data Entry/Combobox',
+    tags: ['!autodocs', '!test'],
+    parameters: sddsParameters((META).parameters),
+    decorators: sddsDecorators((META).decorators),
+};
+
+export default meta;
+
+export { Single, Multiple, SelectAll, AddItem };
