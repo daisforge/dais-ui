@@ -3590,7 +3590,10 @@ type PinningMenuItem = {
 };
 
 // @public (undocumented)
-type PopoverBetaCompProps = ComponentProps<typeof Popover>;
+const PopoverBeta: typeof Popover;
+
+// @public (undocumented)
+type PopoverBetaCompProps = ComponentProps<typeof PopoverBeta>;
 
 // @public (undocumented)
 type PositionType = 'static' | 'relative' | 'absolute';

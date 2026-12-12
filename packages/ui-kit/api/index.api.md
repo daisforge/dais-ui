@@ -1801,7 +1801,7 @@ import { PointerEventHandler } from 'react';
 import { PolymorphicClassName } from '@salutejs/plasma-new-hope/types/engines/types.js';
 import { PolymorphicComponentPropsWithRef } from '@salutejs/plasma-new-hope';
 import { Popover } from '@salutejs/sdds-finai';
-import { Popover as PopoverBeta } from '@salutejs/sdds-finai/beta';
+import { Popover as Popover_2 } from '@salutejs/sdds-finai/beta';
 import { PopoverPlacement } from '@salutejs/sdds-finai';
 import { PopoverProps } from '@salutejs/sdds-finai';
 import { PopoverTrigger } from '@salutejs/sdds-finai';
@@ -11646,7 +11646,8 @@ export const PlatformNavigationProvider: FC<IPlatformNavigationProviderProps>;
 
 export { Popover }
 
-export { PopoverBeta }
+// @public (undocumented)
+export const PopoverBeta: typeof Popover_2;
 
 // @public (undocumented)
 export type PopoverBetaCompProps = ComponentProps<typeof PopoverBeta>;

@@ -1,5 +1,6 @@
-import { Popover as PopoverBeta } from '@salutejs/sdds-finai/beta';
 import { ComponentProps } from 'react';
+
+import { PopoverBeta } from './PopoverBeta';
 
 type PopoverBetaCompProps = ComponentProps<typeof PopoverBeta>;
 
