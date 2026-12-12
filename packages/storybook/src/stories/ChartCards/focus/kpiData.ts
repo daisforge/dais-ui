@@ -28,7 +28,7 @@ const people = {
   title: 'Численность',
   subtitle: 'Ноябрь 2026',
   value: 12115,
-  unit: 'чел.',
+  unit: 'ПШЕ',
   compare: { base: 12430, label: 'к плану' },
   better: 'up',
   series: points([
@@ -51,11 +51,10 @@ const novemberExpenses = 57;
 const progress = getKpiDemos('progress').original;
 const budget = {
   title: 'Исполнение бюджета',
-  subtitle: 'Январь–ноябрь 2026',
+  subtitle: 'Январь – ноябрь 2026',
   value: 675,
   unit: rubles,
   plan: 744,
-  expected: progress.expected,
   accent: 'blue',
 } satisfies KpiCardProps;
 
@@ -87,7 +86,6 @@ export const kpiReports = {
       subtitle: 'Ноябрь 2026',
       value: novemberExpenses,
       plan: budget.plan / 12,
-      expected: 25 / 30,
     },
   },
 } satisfies Record<string, { current: KpiCardProps; alternate: KpiCardProps }>;
@@ -114,10 +112,9 @@ export const kpiProgressPair = [
   { ...progress, subtitle: 'Заявка, план 2026', periodLabel: undefined },
   {
     title: 'Закрыто вакансий',
-    subtitle: 'Январь–ноябрь 2026',
+    subtitle: 'Январь – ноябрь 2026',
     value: 452,
     plan: 520,
-    expected: progress.expected,
     accent: 'electric-blue',
   },
 ] satisfies [KpiCardProps, KpiCardProps];

@@ -1,6 +1,5 @@
 import { s } from '@ui-kit/constants';
 import {
-  surfaceTransparentSecondary,
   textNegative,
   textPositive,
   textPrimary,
@@ -19,17 +18,13 @@ export const SeriesDot = styled.span<{ $color: string }>`
 `;
 
 export const PairCard = styled(Card)`
-  &[data-variant='pair'][data-slot='l'] {
-    padding: ${s.x10};
-  }
-
   .trend-pair-body {
     position: relative;
     display: grid;
     flex: 1;
     min-height: 0;
     grid-template-columns: minmax(0, 1fr) 32px;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, auto) minmax(0, 1fr) auto;
     grid-template-areas: 'chart chart' '. .' 'readout open';
     column-gap: 8px;
     margin-top: 8px;
@@ -38,6 +33,7 @@ export const PairCard = styled(Card)`
   .trend-pair-plot {
     grid-area: chart;
     min-width: 0;
+    min-height: 0;
   }
 
   .trend-pair-readout {
@@ -54,6 +50,18 @@ export const PairCard = styled(Card)`
     gap: 14px;
   }
 
+  /* В S строка периода и базы идёт и над колонкой кнопки: кнопка внизу,
+     а «Май 2027, изменение с января» шире колонки сводки */
+  &[data-slot='s'] .trend-pair-readout-head {
+    margin-right: calc(-32px - ${s.x4});
+  }
+
+  /* В S колонки по содержимому: значение с десятыми помещается целиком,
+     второй ряд начинается после первого, а не с середины. */
+  &[data-slot='s'] .trend-pair-series-list {
+    grid-template-columns: repeat(2, minmax(0, max-content));
+  }
+
   .trend-pair-series-name {
     display: flex;
     gap: 6px;
@@ -61,11 +69,11 @@ export const PairCard = styled(Card)`
   }
 
   .trend-pair-period,
-  .trend-pair-baseline,
   .trend-pair-series-name > span:last-child,
   .trend-pair-value > span,
   .trend-pair-value > small,
   .trend-pair-detail {
+    position: relative;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -106,8 +114,9 @@ export const PairCard = styled(Card)`
     align-self: end;
   }
 
+  /* Колонка шире на 6 px: строка изменения у кнопки помещается вместе с зазором */
   &[data-slot='m'] .trend-pair-body {
-    grid-template-columns: minmax(0, 1fr) 150px;
+    grid-template-columns: minmax(0, 1fr) 156px;
     grid-template-rows: minmax(0, 1fr);
     grid-template-areas: 'chart readout';
     column-gap: 16px;
@@ -117,13 +126,27 @@ export const PairCard = styled(Card)`
     align-self: center;
   }
 
+  /* Строка периода и базы общая для обоих рядов: в узкой колонке M в две
+     строки и с отступом больше, чем от названия ряда до числа */
+  &[data-slot='m'] .trend-pair-readout-head {
+    margin-bottom: ${s.x4};
+  }
+
+  &[data-slot='m'] .trend-pair-period {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
+
   &[data-slot='m'] .trend-pair-series-list {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
 
+  /* Зазор до круглой кнопки как в остальных карточках */
   &[data-slot='m'] .trend-pair-series:last-child .trend-pair-detail {
-    padding-right: 36px;
+    padding-right: calc(32px + ${s.x4});
   }
 
   &[data-slot='m'] .trend-pair-value {
@@ -143,18 +166,22 @@ export const PairCard = styled(Card)`
     line-height: 24px;
   }
 
+  /* График занимает всё место над сводкой, как у остальных вариантов L.
+     Текст сводки на том же расстоянии от оси, без линий-разделителей. */
   &[data-slot='l'] .trend-pair-body {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto;
+    grid-template-rows: minmax(0, 1fr) auto;
     grid-template-areas: 'chart' 'readout';
-    align-content: space-between;
-    row-gap: 12px;
+    row-gap: ${s.x8};
     margin-top: 12px;
   }
 
+  &[data-slot='l'] .trend-pair-plot > * {
+    height: 100%;
+    max-height: none;
+  }
+
   &[data-slot='l'] .trend-pair-readout {
-    padding-top: 12px;
-    border-top: 1px solid ${surfaceTransparentSecondary};
     font-size: 13px;
     line-height: 18px;
   }
@@ -167,21 +194,9 @@ export const PairCard = styled(Card)`
     margin-bottom: 8px;
   }
 
-  &[data-slot='l'] .trend-pair-period {
-    color: ${textPrimary};
-    font-size: 14px;
-    line-height: 20px;
-    font-weight: 600;
-  }
-
   &[data-slot='l'] .trend-pair-series-list {
     gap: 16px;
     padding-right: 44px;
-  }
-
-  &[data-slot='l'] .trend-pair-series + .trend-pair-series {
-    padding-left: 16px;
-    border-left: 1px solid ${surfaceTransparentSecondary};
   }
 
   &[data-slot='l'] .trend-pair-value {

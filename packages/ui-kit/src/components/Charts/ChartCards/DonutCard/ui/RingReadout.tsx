@@ -16,6 +16,8 @@ interface ReadoutLine {
   weight?: number;
   optional?: boolean;
   ellipsis?: boolean;
+  /** Отбивка над строкой, px. */
+  spaceBefore?: number;
 }
 
 interface RingReadoutProps {
@@ -30,6 +32,12 @@ interface RingReadoutProps {
 }
 
 const lineHeight = 1.18;
+// Строка под крупным числом отбита от него: с общим межстрочным единица
+// почти касается цифр.
+const spaceAfterTotal = 3;
+
+const lineSpan = (line: ReadoutLine) =>
+  (line.spaceBefore ?? 0) + line.size * lineHeight;
 
 function fitLines(
   lines: ReadoutLine[],
@@ -39,9 +47,9 @@ function fitLines(
   // Доступная ширина — хорда отверстия на высоте строки.
   const result = lines.map((line) => ({ ...line }));
   for (let pass = 0; pass < 80; pass += 1) {
-    let top =
-      -result.reduce((sum, line) => sum + line.size * lineHeight, 0) / 2;
+    let top = -result.reduce((sum, line) => sum + lineSpan(line), 0) / 2;
     const overflowing = result.find((line) => {
+      top += line.spaceBefore ?? 0;
       const bottom = top + line.size * lineHeight;
       const reach = Math.max(Math.abs(top), Math.abs(bottom));
       top = bottom;
@@ -106,6 +114,7 @@ export function RingReadout({
       color: textAccent,
       weight: 600,
       optional: true,
+      spaceBefore: spaceAfterTotal,
     });
   } else if (unit && !percentUnit) {
     lines.push({
@@ -115,16 +124,16 @@ export function RingReadout({
       minSize: 10,
       color: textSecondary,
       optional: true,
+      spaceBefore: spaceAfterTotal,
     });
   }
   const fitted = fitLines(lines, hole - 4, measure);
-  let y =
-    (size - fitted.reduce((sum, line) => sum + line.size * lineHeight, 0)) / 2;
+  let y = (size - fitted.reduce((sum, line) => sum + lineSpan(line), 0)) / 2;
   return (
-    <ChartCenter width={size} height={size}>
+    <ChartCenter width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
       <text textAnchor="middle">
         {fitted.map((line) => {
-          y += line.size * lineHeight;
+          y += lineSpan(line);
           return (
             <CenterLine
               key={line.key}

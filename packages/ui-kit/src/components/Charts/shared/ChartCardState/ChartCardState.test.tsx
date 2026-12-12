@@ -551,9 +551,21 @@ describe('Компоновка скелетонов карточек', () => {
       })),
     };
     const { container, rerender } = render(
-      <TrendCard size="s" variant="ends" loadState="loading" data={data} />,
+      <TrendCard
+        size="s"
+        variant="ends"
+        loadState="loading"
+        data={{
+          ...data,
+          series: data.series.map((row, index) => ({
+            ...row,
+            values: [index],
+          })),
+        }}
+      />,
     );
-    expect(placeholder(container, 'end-labels')?.children).toHaveLength(4);
+    // Подписи в S могут опускаться ниже графика, помещается шесть строк
+    expect(placeholder(container, 'end-labels')?.children).toHaveLength(6);
 
     rerender(
       <TrendCard size="l" variant="ends" loadState="loading" data={data} />,

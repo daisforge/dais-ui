@@ -227,7 +227,10 @@ export * from './mixins';
 export * from './tokens';
 
 // utils
-export type { ChartCardBaseProps } from './components/Charts/model/cardBaseProps';
+export type {
+  ChartCardBaseProps,
+  ChartCardTitleTooltipProps,
+} from './components/Charts/model/cardBaseProps';
 export type {
   ChartCardLoadOptions,
   ChartCardLoadState,

@@ -3,13 +3,13 @@ import {
   chartCardAccents,
 } from '@ui-kit/components/Charts/constants/chartCardAccents';
 import { ChartCardArrow } from '@ui-kit/components/Charts/shared/ChartCardArrow';
+import { chartTitleCss } from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
 import { ChartCardFrame } from '@ui-kit/components/Charts/shared/styles/ChartCardFrame';
 import { chartPointerFocus } from '@ui-kit/components/Charts/shared/styles/chartPointerFocus';
 import { s } from '@ui-kit/constants';
 import {
   dataBlue,
   onDarkTextPrimary,
-  surfaceTransparentSecondary,
   textNegative,
   textPositive,
   textPrimary,
@@ -33,6 +33,7 @@ export const Card = styled(ChartCardFrame).attrs({
   flex: none;
   width: ${({ $size }) => ($size === 's' ? 250 : 510)}px;
   max-width: 100%;
+  --chart-card-height: ${({ $size }) => ($size === 'l' ? 510 : 250)}px;
   height: ${({ $size }) => ($size === 'l' ? 510 : 250)}px;
   padding: ${s.x8};
   color: ${textPrimary};
@@ -74,28 +75,10 @@ export const Header = styled.header`
 `;
 
 export const Title = styled.h4`
-  ${ellipsis}
-  margin: 0;
+  ${chartTitleCss}
   font-size: 16px;
   line-height: 20px;
   font-weight: 600;
-`;
-
-export const PeriodBadge = styled.span`
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  max-width: 46%;
-  padding: ${s.x2} calc(${s.x4} + ${s.x1});
-  border-radius: 999px;
-  background: ${surfaceTransparentSecondary};
-  font-size: 12px;
-  line-height: 16px;
-  white-space: nowrap;
-
-  > span {
-    ${ellipsis}
-  }
 `;
 
 export const Corner = styled(ChartCardArrow)`
@@ -111,7 +94,10 @@ export const Corner = styled(ChartCardArrow)`
     color-mix(in oklab, var(--trend-accent) 45%, transparent);
 `;
 
+// Двухстрочный заголовок отнимает высоту у графика, а не выталкивает подвал.
 export const CompactPlot = styled.div`
+  flex: 0 1 auto;
+  min-height: 0;
   margin-top: ${s.x4};
 `;
 
@@ -131,17 +117,29 @@ export const CompactSummary = styled.div`
   min-width: 0;
 `;
 
+// В L график занимает всё место над сводкой: сводка стоит на одном расстоянии
+// от оси во всех вариантах, сколько бы строк в ней ни было.
 export const LargePlot = styled.div`
-  flex: none;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
   margin-top: ${s.x4};
+
+  && > * {
+    flex: 1 1 0;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+  }
 `;
 
 export const LargeFooter = styled.div`
   display: flex;
+  flex: none;
   justify-content: space-between;
   align-items: flex-end;
   gap: ${s.x8};
-  margin-top: auto;
   padding-top: ${s.x8};
 `;
 
@@ -199,8 +197,14 @@ export const FinalDetail = styled(Detail)`
   margin-top: ${s.x3};
 `;
 
+// Строка под числом в S до двух строк: месяц с годом и сравнение с единицей
+// не всегда помещаются в одну. График уступает место второй строке.
 export const CompactDetail = styled(Detail)`
-  ${ellipsis}
+  position: relative;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 `;
 
 export const Value = styled.div<{ $size: number }>`
@@ -231,6 +235,7 @@ export const PlotFrame = styled.div<{ $height: number; $clipId?: string }>`
   width: 100%;
   min-width: 0;
   height: ${({ $height }) => $height}px;
+  max-height: 100%;
 
   .trend-series-hit {
     cursor: pointer;
@@ -255,16 +260,35 @@ export const SelectableTick = styled.text<{ $selectable: boolean }>`
   cursor: ${({ $selectable }) => ($selectable ? 'pointer' : 'inherit')};
 `;
 
+/** Подпись оси длиннее графика: многоточие и подсказка ДС, см. PeriodTicks. */
+export const TickText = styled.span<{ $color: string; $bold: boolean }>`
+  ${ellipsis}
+  position: relative;
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: ${({ $bold }) => ($bold ? 600 : 400)};
+  text-align: center;
+  color: ${({ $color }) => $color};
+`;
+
 export const SeriesHit = styled.g`
   cursor: pointer;
 `;
 
 export const LabelText = styled.div`
   display: flex;
+  align-items: flex-start;
   gap: ${s.x2};
   font-size: 12px;
   line-height: 16px;
   white-space: nowrap;
+
+  /* Точка ряда по центру первой строки, и у названия в две строки тоже */
+  > svg {
+    flex: none;
+    margin-top: 5px;
+  }
 `;
 
 export const LabelValue = styled.span<{ $dim: boolean }>`
@@ -273,8 +297,18 @@ export const LabelValue = styled.span<{ $dim: boolean }>`
   font-weight: 600;
 `;
 
-export const LabelName = styled.span<{ $dim: boolean }>`
+export const LabelName = styled.span<{ $dim: boolean; $lines?: number }>`
   ${ellipsis}
+  position: relative;
   flex: 1 1 0;
   color: ${({ $dim }) => ($dim ? 'inherit' : textSecondary)};
+
+  ${({ $lines = 1 }) =>
+    $lines > 1 &&
+    css`
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: ${$lines};
+      white-space: normal;
+    `}
 `;

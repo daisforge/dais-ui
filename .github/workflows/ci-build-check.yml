@@ -79,6 +79,11 @@ jobs:
       - name: Test Storybook package scripts
         run: npm run storybook-package:test
 
+      # Скрипт версии и проверки тестовых выпусков (publish-dev.yml): его
+      # ошибка всплыла бы только при ручном выпуске.
+      - name: Test release scripts
+        run: npm run release:test
+
       # Генератор meta-info (generators/) тоже вне nx-проектов. Он собирает
       # примеры кода для индекса MCP; без теста нерезолвленный getFuncAsString
       # тихо попадает в индекс сырым текстом.

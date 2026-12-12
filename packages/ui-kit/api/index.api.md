@@ -2498,6 +2498,7 @@ type ApprovalCenterTabs = {
 // @public (undocumented)
 interface AreaData {
     currentMonth: number;
+    shortTitle?: string;
     // (undocumented)
     title: string;
     // (undocumented)
@@ -3485,6 +3486,9 @@ export interface ChartCardBaseProps<Size extends string = 'xs' | 's' | 'm' | 'l'
     headerSelect?: ChartPeriodSelectProps;
     periodLabel?: string;
     size?: Size;
+    stretch?: boolean;
+    titleLines?: number;
+    titleTooltipProps?: ChartCardTitleTooltipProps;
     valueDigits?: number;
 }
 
@@ -3504,6 +3508,13 @@ export type ChartCardPendingState = {
 
 // @public
 export type ChartCardPropsWithLoadState<Props extends ChartCardLoadOptions, DataKeys extends keyof Props> = Props extends unknown ? Props | (Omit<Props, DataKeys | 'loadState'> & Partial<Pick<Props, DataKeys>> & ChartCardPendingState) : never;
+
+// @public
+export interface ChartCardTitleTooltipProps {
+    mouseEnterDelay?: number;
+    mouseLeaveDelay?: number;
+    text?: string;
+}
 
 // @public (undocumented)
 export interface ChartPeriodSelectProps {
@@ -5852,6 +5863,42 @@ type FilterCb<Mode extends 'multiple' | 'single' | void = 'single'> = (filterV: 
 // @public (undocumented)
 type FilterCb_2<Mode extends 'multiple' | 'single' | void = 'single'> = (filterV: Mode extends 'multiple' ? string[] : string, rowValue: string) => boolean;
 
+// @public
+export type FilterChip = {
+    onClear: () => void;
+    label?: string;
+    count?: number;
+    select?: FilterChipSelectOptions;
+    renderEditor?: (onClose: () => void) => ReactNode;
+    disableEditor?: boolean;
+    renderEmptyEditor?: (onClose: () => void) => ReactNode;
+};
+
+// @public
+export type FilterChipEditorProps = {
+    value: unknown;
+    onChange: (value: unknown) => void;
+    onClose: () => void;
+};
+
+// @public
+export type FilterChipOptions = {
+    renderLabel?: (value: unknown) => string;
+    editor?: false | ((props: FilterChipEditorProps) => ReactNode);
+    keepEditorOnEmpty?: boolean;
+};
+
+// @public
+export type FilterChipSelectOptions = {
+    options: {
+        label: OptionValue;
+        value: OptionValue;
+    }[];
+    value: OptionValue | OptionValue[];
+    onChange: (value: unknown) => void;
+    clearedValue: unknown;
+};
+
 // @public (undocumented)
 type FilterComponentInPopoverProps<FilterStateType extends ObjectForExtending_2, ColumnConfig> = {
     popoverIsOpen: boolean;
@@ -5896,6 +5943,8 @@ export type FilteringConfig<T> = {
 // @public (undocumented)
 type FilteringConfig_2<T> = {
     state: [T, React.Dispatch<React.SetStateAction<T>>];
+    chipOptions?: Partial<Record<keyof T, FilterChipOptions>>;
+    chipPresentation?: 'compact' | 'legacy';
     clearedValue?: T;
     filtersInfo?: Record<keyof T, {
         label: string;
@@ -7356,6 +7405,7 @@ export type Group = {
     groupLabel: string;
     groupId: string;
     items: Item[];
+    chip?: FilterChip;
 };
 
 // @public (undocumented)
@@ -8643,6 +8693,7 @@ export type Item = {
     id: string | number;
     label: string | number;
     onClick: () => void;
+    chip?: FilterChip;
 };
 
 // @public
@@ -8971,7 +9022,7 @@ export const LIST_WIDTH: Record<keyof typeof SIZES, string>;
 export { ListItem }
 
 // @public (undocumented)
-export const ListOfFilters: default_2.MemoExoticComponent<(input: ListOfFiltersProps) => JSX_2.Element>;
+export const ListOfFilters: default_2.MemoExoticComponent<(props: ListOfFiltersProps) => JSX_2.Element>;
 
 // @public (undocumented)
 export const listOfFiltersClassNames: {
@@ -8985,11 +9036,12 @@ export const listOfFiltersClassNames: {
 };
 
 // @public (undocumented)
-const ListOfFiltersLazy: LazyExoticComponent<MemoExoticComponent<(input: ListOfFiltersProps) => JSX_2.Element>>;
+const ListOfFiltersLazy: LazyExoticComponent<MemoExoticComponent<(props: ListOfFiltersProps) => JSX_2.Element>>;
 
 // @public (undocumented)
 export type ListOfFiltersProps = {
     opened: boolean;
+    chipPresentation?: 'compact' | 'legacy';
     clearAll: () => void;
     items: ItemOrGroup[];
     size?: 'xs';
@@ -11136,10 +11188,7 @@ export { onLightTextWarningMinorActive }
 export { onLightTextWarningMinorHover }
 
 // @public (undocumented)
-type Option_2 = {
-    label: string | number;
-    value: string | number;
-};
+type OptionValue = string | number;
 
 export { outlineAccent }
 
@@ -11552,6 +11601,7 @@ export interface PeriodPlanCardTooltipOptions {
 export interface PeriodPlanData {
     currentPeriodId: string;
     periods: readonly PeriodPlanPeriod[];
+    shortTitle?: string;
     targetPerPeriod: number;
     title: string;
     unit: string;
@@ -15853,6 +15903,7 @@ export interface TrendPairData {
     title: string;
     // (undocumented)
     unit: string;
+    year?: number;
 }
 
 // @public
@@ -16610,21 +16661,26 @@ export const useDropdownItemClickHandler: (handlerMap: Map<string, (item: Dropdo
 export const useEventBus: () => EventBus;
 
 // @public (undocumented)
-export const useFiltersList: <FilterKey extends string, OrderKey extends string = FilterKey>(input: {
-    filters: Record<FilterKey, unknown>;
-    filtersInfo: Record<FilterKey, {
-        label: string;
-        clearedValue: unknown;
-    }>;
-    options: Record<FilterKey, Option_2[]>;
-    updateFilters: (updatedKey: FilterKey, value: unknown) => void;
-    updateAllFilters?: (filters: Record<FilterKey, unknown>) => void;
-    order?: "default" | OrderKey[] | ((groups: ItemOrGroup[]) => ItemOrGroup[]);
-}) => {
+export const useFiltersList: <FilterKey extends string, OrderKey extends string = FilterKey>(props: UseFiltersListProps<FilterKey, OrderKey>) => {
     clearAll: () => void;
     labelFromValueMaps: Record<string, Map<string | number, string | number>>;
     filterListOpened: boolean;
     filterList: ItemOrGroup[];
+};
+
+// @public (undocumented)
+type UseFiltersListProps<FilterKey extends string, OrderKey extends string> = {
+    filters: Record<FilterKey, unknown>;
+    filtersInfo: Record<FilterKey, {
+        label: string;
+        clearedValue: unknown;
+        compareWithClearedValue?: (clearedValue: unknown, value: unknown) => boolean;
+    }>;
+    options: Record<FilterKey, FilterChipSelectOptions['options']>;
+    updateFilters: (updatedKey: FilterKey, value: unknown) => void;
+    updateAllFilters?: (filters: Record<FilterKey, unknown>) => void;
+    order?: 'default' | OrderKey[] | ((groups: ItemOrGroup[]) => ItemOrGroup[]);
+    chipOptions?: Partial<Record<FilterKey, FilterChipOptions>>;
 };
 
 // @public (undocumented)

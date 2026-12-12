@@ -198,6 +198,88 @@ export const Variants: Story = {
   render: () => <CompositionShowcase card={DonutCard} examples={variants} />,
 };
 
+const titleData = {
+  title:
+    'Расходы на содержание инфраструктуры и обслуживание информационных систем во всех регионах присутствия',
+  shortTitle:
+    'Расходы на инфраструктуру и обслуживание информационных систем во всех регионах',
+  period: 'За ноябрь',
+  items: [
+    { id: 'infra', name: 'Инфраструктура', value: 72 },
+    { id: 'it', name: 'Обслуживание', value: 28 },
+  ],
+};
+
+const titleTooltipProps = {
+  text: 'Текущие расходы по данным финансового отчёта',
+  mouseEnterDelay: 100,
+};
+
+export const Titles: Story = {
+  name: 'Длинные заголовки',
+  ...storySourceDoc({
+    code: `import { DonutCard } from '@daisforge/ui';
+
+const data = ${JSON.stringify(titleData, null, 2)};
+
+export function Example() {
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24 }}>
+      <DonutCard data={data} />
+      <DonutCard
+        data={data}
+        titleLines={3}
+        titleTooltipProps={${JSON.stringify(titleTooltipProps)}}
+      />
+    </div>
+  );
+}`,
+  }),
+  render: () => (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24 }}>
+      <DonutCard data={titleData} />
+      <DonutCard
+        data={titleData}
+        titleLines={3}
+        titleTooltipProps={titleTooltipProps}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const { ownerDocument } = canvasElement;
+    await ownerDocument.fonts.ready;
+    const canvas = within(canvasElement);
+    const page = within(ownerDocument.body);
+    const getHeadings = (): [HTMLElement, HTMLElement] => {
+      const [first, second] = canvas.getAllByRole('heading', {
+        name: (name) => name.replace(/\u00a0/g, ' ') === titleData.shortTitle,
+        level: 3,
+      });
+      if (!first || !second) {
+        throw new Error('В примере должны быть оба заголовка');
+      }
+      return [first, second];
+    };
+    const [defaultHeading, customHeading] = getHeadings();
+    const getLineCount = (heading: HTMLElement) =>
+      Math.round(
+        heading.clientHeight / parseFloat(getComputedStyle(heading).lineHeight),
+      );
+
+    await expect(getLineCount(defaultHeading)).toBe(2);
+    await expect(getLineCount(customHeading)).toBe(3);
+    await expect(defaultHeading).not.toHaveAttribute('title');
+
+    await userEvent.hover(defaultHeading);
+    await expect(await page.findByText(titleData.title)).toBeVisible();
+    await userEvent.unhover(getHeadings()[0]);
+
+    await userEvent.hover(customHeading);
+    await expect(await page.findByText(titleTooltipProps.text)).toBeVisible();
+    await userEvent.unhover(getHeadings()[1]);
+  },
+};
+
 export const LoadStates: Story = {
   name: 'Загрузка и ошибка',
   ...loadStatesSourceDoc(loadStatesCode),

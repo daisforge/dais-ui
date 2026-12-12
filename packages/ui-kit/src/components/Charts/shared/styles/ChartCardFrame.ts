@@ -4,9 +4,24 @@ import {
   surfaceSolidCard,
   surfaceTransparentCard,
 } from '@ui-kit/tokens';
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 
 import { cardGlowPercent } from './cardGlow';
+
+// Карточки задают размер в своих стилях, в том числе через &[data-slot].
+// Тройной класс перекрывает их без !important. Растянутая карточка берёт
+// высоту ячейки сетки, но не меньше высоты своего размера: она приходит
+// из --chart-card-height, а в контейнере без высоты остаётся по размеру.
+const stretchCss = css`
+  &&& {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    height: 100%;
+    min-height: var(--chart-card-height);
+  }
+`;
 
 // В тёмных темах FinAI слой карточки имеет alpha 15/255. Цвет кольца
 // воспроизводит этот слой над фоном Storybook и экрана «В фокусе».
@@ -18,7 +33,10 @@ export const ChartCardFrame = styled.article<{
   $glow?: number;
   $solid?: boolean;
   $glowSpace?: 'oklab' | 'oklch';
+  $stretch?: boolean;
 }>`
+  ${({ $stretch }) => $stretch && stretchCss}
+
   --chart-card-point-ring: ${surfaceSolidCard};
 
   @supports (color: color-mix(in srgb, black, white)) {

@@ -10,6 +10,7 @@ import {
   CanvasEmbedIconButtonProps,
 } from '../../TableGlideInstance';
 import { ColumnConfig, ObjectForExtending } from '../../types';
+import type { getCompactFilterReset } from '../utils';
 
 /**
  * Проверяет, активен ли фильтр для колонки.
@@ -23,6 +24,7 @@ export const checkIsFilterActive = <
   columnConfig: ColumnConfig<R, SR>,
   filters: HeaderContextValueTypeInstance<FilterStateType>['filters'],
   clearedFiltersValue: HeaderContextValueTypeInstance<FilterStateType>['clearedFiltersValue'],
+  compactReset?: ReturnType<typeof getCompactFilterReset>,
 ): boolean => {
   const keyInFiltersState = columnConfig.filtering?.keyInFilterState;
 
@@ -31,7 +33,9 @@ export const checkIsFilterActive = <
   }
 
   const currentV = filters?.[keyInFiltersState];
-  const clearedV = clearedFiltersValue?.[keyInFiltersState];
+  const clearedV = compactReset
+    ? compactReset.clearedValue
+    : clearedFiltersValue?.[keyInFiltersState];
 
   if (columnConfig.filtering?.component === 'custom') {
     const customFiltering = columnConfig.filtering;
@@ -52,6 +56,8 @@ export const checkIsFilterActive = <
     typeof columnFilter === 'object' && columnFilter.typeOfValue === 'multiple';
 
   if (isMultipleFilter) {
+    if (compactReset?.implicitMultiple && currentV === undefined) return false;
+
     // Пользовательский предикат получает исходное значение и может по-разному фильтровать undefined и [].
     if (
       typeof columnFilter.filteringType === 'function' &&
