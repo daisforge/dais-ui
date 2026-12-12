@@ -43,7 +43,7 @@ const getEditorBoxStyle = (
   ({
     width: Math.max(cellWidth, occupiedWidth + MIN_EDITOR_FIELD_WIDTH),
     [CSS_VARIABLES.editorCellHeight]: `${cellHeight}px`,
-  } as CSSProperties);
+  }) as CSSProperties;
 
 /**
  * Обёртка для кастомных редакторов (`editingCell.component` в виде функции).

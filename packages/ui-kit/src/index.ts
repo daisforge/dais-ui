@@ -121,6 +121,7 @@ export * from './components/NumberFormat';
 export * from './components/NumberFormatAmount';
 export * from './components/NumberInput';
 export * from './components/Overlay';
+export * from './components/PageAlert';
 export * from './components/PageLoader';
 export * from './components/PageTitle';
 export * from './components/Pagination';
@@ -179,6 +180,7 @@ export * from './components/TourWidget';
 export * from './components/Tree';
 export * from './components/Typography';
 export * from './components/TypographyWithCollapse';
+export * from './components/UsefulKnowledgeButton';
 export * from './components/ViewContainer';
 export * from './components/Widget';
 
@@ -224,7 +226,10 @@ export * from './mixins';
 export * from './tokens';
 
 // utils
-export type { ChartCardBaseProps } from './components/Charts/model/cardBaseProps';
+export type {
+  ChartCardBaseProps,
+  ChartCardTitleTooltipProps,
+} from './components/Charts/model/cardBaseProps';
 export type {
   ChartCardLoadOptions,
   ChartCardLoadState,

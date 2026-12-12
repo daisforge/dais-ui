@@ -5,6 +5,8 @@ interface AreaPeriod {
 
 interface AreaData {
   title: string;
+  /** Заголовок для размера S. По умолчанию используется title. */
+  shortTitle?: string;
   unit: string;
   year: number;
   /** Номер календарного месяца от 1 до 12. */

@@ -65,8 +65,7 @@ export type RowErrorsConfig<RowType extends ObjectForExtending> = {
 
 /** Значение `tableConfig.editing.rowErrors`: `true` или объект с настройками. */
 export type RowErrorsOption<RowType extends ObjectForExtending> =
-  | boolean
-  | RowErrorsConfig<RowType>;
+  boolean | RowErrorsConfig<RowType>;
 
 /** Приводит `rowErrors` к объекту; `undefined`, если ошибки строк не включены. */
 export const normalizeRowErrorsConfig = <RowType extends ObjectForExtending>(

@@ -1,4 +1,4 @@
-import { Canvas, Markdown, Meta } from '@storybook/blocks';
+import { Canvas, Markdown, Meta } from '@storybook/addon-docs/blocks';
 import * as FocusScreenStories from './FocusScreen.stories';
 import gridPage from './assets/grid-page.svg';
 import gridLayoutNumbersTwoLarge from './assets/grid-layout-numbers-two-large.svg';
@@ -19,7 +19,7 @@ export const [overview, numbers, mainChart, pairs, noMain, placement] =
 
 <img
   src={gridLayoutNumbersTwoLarge}
-  alt="Числа и два больших графика на четырёх, трёх и двух колонках"
+  alt="Числа и два больших графика на шести, пяти, четырёх, трёх и двух колонках"
   style={{ maxWidth: '100%' }}
 />
 
@@ -27,7 +27,7 @@ export const [overview, numbers, mainChart, pairs, noMain, placement] =
 
 <img
   src={gridLayoutMainChart}
-  alt="Главный график на четырёх, трёх и двух колонках"
+  alt="Главный график на шести, пяти, четырёх, трёх и двух колонках"
   style={{ maxWidth: '100%' }}
 />
 
@@ -35,7 +35,7 @@ export const [overview, numbers, mainChart, pairs, noMain, placement] =
 
 <img
   src={gridLayoutXsPairs}
-  alt="Пары чисел XS на четырёх, трёх и двух колонках"
+  alt="Пары чисел XS на шести, пяти, четырёх, трёх и двух колонках"
   style={{ maxWidth: '100%' }}
 />
 
@@ -43,7 +43,7 @@ export const [overview, numbers, mainChart, pairs, noMain, placement] =
 
 <img
   src={gridLayoutNoMain}
-  alt="Графики без главного на четырёх, трёх и двух колонках"
+  alt="Графики без главного на шести, пяти, четырёх, трёх и двух колонках"
   style={{ maxWidth: '100%' }}
 />
 
@@ -59,14 +59,16 @@ export const [overview, numbers, mainChart, pairs, noMain, placement] =
 
 ## Живые примеры
 
-### Три колонки
+Измените ширину области просмотра, чтобы увидеть, как перестраивается сетка. Карточки заполняют слоты на каждой ширине. Если в области уже не помещаются две колонки минимальной ширины, сетку можно прокрутить по горизонтали.
 
-Две KPI-карточки XS делят один слот S. Рядом столбчатая карточка M занимает две колонки. Переключите неделю в селекте: изменятся значения на графике и в обеих KPI-карточках. В **Show code** видно, как приложение связывает выбор с данными трёх карточек.
+### Главный график в сетке
 
-<Canvas of={FocusScreenStories.ThreeColumns} sourceState="hidden" />
-
-### Адаптивная раскладка
-
-В [истории «Главный график в сетке»](?path=/story/графики-сетка-дашборда--main-chart-layout) можно изменить ширину окна и увидеть, как переставляются те же семь виджетов. **Show code** открывает реализацию сетки. Функция `renderWidget` связывает идентификатор слота с карточкой приложения. Полный пример дашборда доступен в истории [«В фокусе»](?path=/story/графики-сетка-дашборда--focus).
+Те же семь виджетов перестраиваются от шести до двух колонок. В **Show code** доступна настройка сетки. Функция `renderWidget` связывает идентификатор слота с карточкой. Полный пример дашборда доступен в истории [«В фокусе»](?path=/story/графики-сетка-дашборда--focus).
 
 <Canvas of={FocusScreenStories.MainChartLayout} sourceState="hidden" />
+
+### Общий фильтр
+
+При трёх колонках две KPI-карточки XS стоят в слоте S рядом с графиком M. При двух колонках график переходит на следующий ряд и занимает его целиком. Переключите неделю в селекте «Период», чтобы обновить значения во всех трёх карточках. В **Show code** видно, как настройка сетки и выбор периода связаны с карточками.
+
+<Canvas of={FocusScreenStories.ThreeColumns} sourceState="hidden" />

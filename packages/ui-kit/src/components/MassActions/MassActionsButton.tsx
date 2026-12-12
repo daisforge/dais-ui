@@ -50,6 +50,9 @@ export const MassActionsButton = ({
   /** Использовать TableDropdown внутри Table; вне Table — обычный Dropdown */
   useTableDropdown?: boolean;
 }) => {
+  // Table кладёт в контекст TableDropdown уровня модуля, ссылка стабильна.
+  // Правило считает созданием компонента любой вызов функции в рендере
+  // eslint-disable-next-line @eslint-react/static-components
   const TableDropdown = useMassActionsDropdown();
   // Определяем тип кнопки: если type не указан, используем linkButton для обратной совместимости
   const buttonType = type ?? 'linkButton';
@@ -102,6 +105,7 @@ export const MassActionsButton = ({
     if (dropdown.items && dropdown.items.length > 0) {
       // Для таблицы используем TableDropdown, который подставляет Table
       if (useTableDropdown && TableDropdown) {
+        // eslint-disable-next-line @eslint-react/static-components -- см. useMassActionsDropdown выше
         btn = <TableDropdown {...dropdown}>{btn}</TableDropdown>;
       } else {
         // Для standalone используем обычный Dropdown

@@ -75,11 +75,12 @@ export const CellEditorCombobox = forwardRef(
     const { rowSize } = useRowContext();
 
     useEffect(() => {
-      if (autoFocusType === 'none') return;
+      if (autoFocusType === 'none') return undefined;
 
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         ref.current?.click?.();
       }, 0);
+      return () => clearTimeout(timer);
       // autoFocus только во время первого маунта
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Box } from '@ui-kit/components/Box';
 import { Button } from '@ui-kit/components/Button';
 import { Flow } from '@ui-kit/components/Flow';
@@ -81,14 +81,15 @@ export default meta;
 type Story = StoryObj<LayoutProps>;
 
 const DefaultContent = () => {
-  const items = Array(4).fill(0);
+  const items = ['Label1', 'Label2', 'Label3', 'Label4'];
   const [index, setIndex] = useState(0);
 
   return (
     <Flow orientation="vertical" mainAxisGap={10} style={{ padding: '0.5rem' }}>
       <Tabs view="filled" stretch size="xs">
-        {items.map((_, i) => (
+        {items.map((label, i) => (
           <TabItem
+            key={label}
             view="secondary"
             size="xs"
             selected={i === index}
@@ -96,7 +97,7 @@ const DefaultContent = () => {
             contentLeft={<IconClock size="xs" color="inherit" />}
             onClick={() => setIndex(i)}
           >
-            {`Label${i + 1}`}
+            {label}
           </TabItem>
         ))}
       </Tabs>

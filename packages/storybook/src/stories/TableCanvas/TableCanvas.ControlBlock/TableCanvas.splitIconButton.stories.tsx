@@ -2,7 +2,7 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import { createRows, type Row } from '@df-storybook/data/tableData';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   ColumnConfig,
   SplitIconButton,
@@ -26,6 +26,16 @@ const preCode = `import {
   SplitIconButton,
   TableCanvas,
 } from '@daisforge/ui/components/TableCanvas';`;
+
+const CopySplitButton = () => (
+  <SplitIconButton
+    icon={<IconSb size="s" />}
+    chevronSize="xs"
+    size="m"
+    onIconClick={() => alert('Скопировать')}
+    onChevronClick={() => alert('Дополнительно')}
+  />
+);
 
 /**
  * Несколько SplitIconButton как кастомные фичи ControlBlock. Включены поиск,
@@ -97,6 +107,9 @@ export const AsCustomFeatures: Story = {
               {
                 value: 'label',
                 // Панель: SplitIconButton с выбором метки и галочкой.
+                // CustomIconRender получает только контекст таблицы, а кнопке нужен
+                // setLabel из render: наверх модуля её не вынести
+                // eslint-disable-next-line @eslint-react/no-nested-component-definitions
                 CustomIconRender: () => (
                   <SplitIconButton
                     icon={<IconStar size="s" />}
@@ -120,6 +133,7 @@ export const AsCustomFeatures: Story = {
               },
               {
                 value: 'export',
+                // eslint-disable-next-line @eslint-react/no-nested-component-definitions -- нужен setFmt из render
                 CustomIconRender: () => (
                   <SplitIconButton
                     icon={<IconSb size="s" />}
@@ -143,15 +157,7 @@ export const AsCustomFeatures: Story = {
               {
                 value: 'copy',
                 // Без items: шеврон становится обычной кнопкой (onChevronClick).
-                CustomIconRender: () => (
-                  <SplitIconButton
-                    icon={<IconSb size="s" />}
-                    chevronSize="xs"
-                    size="m"
-                    onIconClick={() => alert('Скопировать')}
-                    onChevronClick={() => alert('Дополнительно')}
-                  />
-                ),
+                CustomIconRender: CopySplitButton,
               },
             ],
           },

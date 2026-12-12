@@ -7,6 +7,7 @@ import {
 import {
   STEP,
   THEMES,
+  RAY_SHARE,
   buildTableColors,
   deltaE,
   deriveStates,
@@ -15,6 +16,8 @@ import {
   detectGroup,
   defaultUsage,
   hexToOklch,
+  oklchToHex,
+  stepHex,
   type ThemeName,
   STEP_FACTOR,
 } from './table-token-states';
@@ -28,25 +31,28 @@ import {
 const KNOWN: ThemeName[] = ['light', 'dark', 'betaCoreLight', 'betaCoreDark'];
 const colors = buildTableColors(TABLE_COLORS, SEMANTIC, THEME_SETTINGS, CELL);
 
-/** Ключи покоя и hover: совпадают со спекой 15.09 (table-state-colors.ts). Выделение считается иначе — наложением. */
+/** Ключи покоя: совпадают со спекой 15.09 (table-state-colors.ts). Выделение считается иначе — наложением. */
 const SAME_AS_SPEC = [
   'bgCell',
-  'bgRowHovered',
   'bgHeader',
   'bgHeaderHasFocus',
   'bgGroupHeader',
-  'bgHeaderHovered',
-  'bgGroupHeaderHovered',
   'selectionCheckboxBg',
   'selectionServiceBg',
-  'bgSelectedRowHovered',
-  'bgServiceRowHovered',
   'textDark',
   'borderColor',
   'accentColor',
   'errorOutlineColor',
   'fadeWhite',
   'fadeGray',
+];
+/** Ключи hover: спека 15.09 считалась долей луча 1; с версии 1.6 доля 0,75, а при доле 1 формула даёт ровно спеку. */
+const HOVER_AS_SPEC: [string, 'surfaceSolidCard' | 'surfaceAccentMinor'][] = [
+  ['bgRowHovered', 'surfaceSolidCard'],
+  ['bgHeaderHovered', 'surfaceAccentMinor'],
+  ['bgGroupHeaderHovered', 'surfaceAccentMinor'],
+  ['bgSelectedRowHovered', 'surfaceAccentMinor'],
+  ['bgServiceRowHovered', 'surfaceAccentMinor'],
 ];
 /** Раздел «Наложение цветов (for dev)» макета «Выделение ячеек»: подложка + surface-transparent-accent = результат. */
 const DOC_LIGHT: [string, string][] = [
@@ -95,6 +101,17 @@ describe('модель «токен + состояние» против спек
       ) as Record<string, string>;
       for (const key of SAME_AS_SPEC)
         expect(colors[key][theme], key).toBe(spec[key]);
+      const { mode, stepFactor } = THEME_SETTINGS[theme];
+      const card = flattenHex(SEMANTIC.surfaceSolidCard.values[theme]!);
+      const d = STEP * (stepFactor ?? STEP_FACTOR[mode]);
+      for (const [key, source] of HOVER_AS_SPEC) {
+        const rest = flattenHex(SEMANTIC[source].values[theme]!, card);
+        const slope =
+          source === 'surfaceSolidCard'
+            ? flattenHex(SEMANTIC.surfaceSolidPrimary.values[theme]!, card)
+            : undefined;
+        expect(stepHex(rest, d, mode, slope, 1), key).toBe(spec[key]);
+      }
     });
   }
 
@@ -249,7 +266,7 @@ describe('модель «токен + состояние» против спек
     const s = deriveStates(SEMANTIC.dataYellowLight, THEME_SETTINGS, CELL);
     expect(colors.bgEditableCellActive.light).toBe(s.light!.active);
     expect(colors.bgEditableCellActive.light).toBe(
-      fillStates('#FFE4AE', 'light', { selectionHex: '#118CDF1F' }).active,
+      fillStates('#FFF6E5', 'light', { selectionHex: '#118CDF1F' }).active,
     );
     expect(colors.bgEditableCellActive.dark).toBe(
       fillStates('#211807', 'dark', {
@@ -259,21 +276,25 @@ describe('модель «токен + состояние» против спек
     );
   });
 
-  it('редактирование — data-yellow-light / data-blue-light; в beta и контрастной это data-*-on-light', () => {
-    expect(colors.bgEditableCell.light).toBe('#FFE4AE');
+  it('редактирование — data-yellow-light / data-blue-light; в beta и контрастной пара data-*-soft', () => {
+    expect(colors.bgEditableCell.light).toBe('#FFF6E5');
     expect(colors.bgEditableCell.dark).toBe('#211807');
     expect(colors.editedSuccessfullyCellColor.light).toBe('#EDF8FF');
-    expect(colors.bgEditableCell.betaCoreLight).toBe('#FFE3BD');
+    expect(colors.bgEditableCell.betaCoreLight).toBe('#FFF5E7');
     expect(colors.editedSuccessfullyCellColor.betaCoreDark).toBe('#0C1A24');
-    expect(colors.bgEditableCell.highContrastLight).toBe('#F1DDB8');
-    expect(colors.editedSuccessfullyCellColor.highContrastDark).toBe('#0A1924');
+    expect(colors.bgEditableCell.highContrastLight).toBe('#FEEBD1');
+    expect(colors.editedSuccessfullyCellColor.highContrastDark).toBe('#0D1E2B');
     expect(SEMANTIC.dataYellowLight.names?.betaCoreLight).toBe(
-      'data-yellow-on-light',
+      'data-yellow-soft',
+    );
+    expect(SEMANTIC.dataBlueLight.names?.betaCoreDark).toBe('data-blue-soft');
+    expect(SEMANTIC.dataYellowLight.names?.highContrastLight).toBe(
+      'data-yellow-soft',
     );
     expect(SEMANTIC.dataBlueLight.names?.highContrastDark).toBe(
-      'data-blue-on-light',
+      'data-blue-soft',
     );
-    expect(SEMANTIC.surfaceAccentMinor.names).toBeUndefined();
+    expect('names' in SEMANTIC.surfaceAccentMinor).toBe(false);
   });
 });
 
@@ -283,24 +304,41 @@ describe('шесть тем', () => {
       expect(Object.keys(record)).toEqual([...THEMES]);
   });
 
-  it('highContrastDark (пакет 0.1.2) отличается от dark только сеткой: outline-solid-primary #25262D', () => {
-    for (const [key, record] of Object.entries(colors)) {
-      if (key === 'borderColor')
-        expect(record.highContrastDark).toBe('#25262D');
-      else expect(record.highContrastDark, key).toBe(record.dark);
-    }
+  it('highContrastDark (правила OKLCH от Beta Dark, 27.10): подложки ×1,25, сетка 3:1, шаг ×1,2', () => {
+    expect(THEME_SETTINGS.highContrastDark.stepFactor).toBe(1.2);
+    expect(colors.bgCell.highContrastDark).toBe('#060A0D');
+    expect(colors.bgHeader.highContrastDark).toBe('#0D1E2B');
+    expect(
+      deltaE(
+        colors.bgHeader.highContrastDark!,
+        colors.bgCell.highContrastDark!,
+      ),
+    ).toBeGreaterThan(
+      deltaE(colors.bgHeader.betaCoreDark!, colors.bgCell.betaCoreDark!),
+    );
+    expect(colors.borderColor.highContrastDark).toBe('#535F67');
+    expect(colors.accentColor.highContrastDark).toBe('#23A1EE');
+    expect(colors.errorOutlineColor.highContrastDark).toBe('#DA0035');
+    expect(
+      deltaE(
+        colors.bgCell.highContrastDark!,
+        colors.bgRowHovered.highContrastDark!,
+      ),
+    ).toBeCloseTo(100 * STEP * 1.2, 0);
   });
 
-  it('highContrastLight (пакет 0.1.2): данные есть у всех ключей, выделение плотнее', () => {
+  it('highContrastLight (правила OKLCH от Beta Light, 27.10): подложки k 2, выделение 24 %, шаг ×1', () => {
+    expect(THEME_SETTINGS.highContrastLight.stepFactor).toBe(1);
     expect(colors.bgCell.highContrastLight).toBe('#FFFFFF');
     for (const [key, record] of Object.entries(colors))
       expect(record.highContrastLight, key).not.toBeNull();
-    expect(colors.bgHeader.highContrastLight).toBe('#CFE5F2');
+    expect(colors.bgHeader.highContrastLight).toBe('#E0F1FE');
     expect(colors.bgRowHovered.highContrastLight).not.toBe('#FFFFFF');
     expect(colors.selectionActiveBg.highContrastLight).toBe(
-      flattenHex('#0076D240', '#FFFFFF'),
+      flattenHex('#0890D63E', '#FFFFFF'),
     );
-    expect(colors.fadeGray.highContrastLight).toBe('#E5EBF1');
+    expect(colors.fadeGray.highContrastLight).toBe('#E9EFF3');
+    expect(colors.borderColor.highContrastLight).toBe('#8997A0');
   });
 
   it('null в результате нет ни у одного ключа ни в одной теме', () => {
@@ -375,6 +413,53 @@ describe('группа и правило', () => {
     expect(
       fillStates('#FFFFFF', 'light', { selectionHex: '#118CDF1F' }).active,
     ).toBe('#E2F1FB');
+  });
+
+  it('доля луча 0,75 (версия 1.6): хрома проходит 75 % пути к лучу, длина шага прежняя; при доле 1 формула версии 1.5', () => {
+    expect(RAY_SHARE).toBe(0.75);
+    // светлые ступени в светлой теме, тёмные в тёмной: так их и используют заливками
+    const CASES: ['light' | 'dark', string[]][] = [
+      [
+        'light',
+        ['#EFF8FF', '#FFF5E7', '#D3EBFF', '#FEDFDE', '#E5FFE5', '#62BDFF'],
+      ],
+      [
+        'dark',
+        ['#0C1A24', '#211607', '#480B11', '#0F2D11', '#09283D', '#005483'],
+      ],
+    ];
+    for (const [mode, hexes] of CASES) {
+      for (const hex of hexes) {
+        const d = STEP * STEP_FACTOR[mode];
+        const A = mode === 'light' ? 1 : 0;
+        const b = hexToOklch(hex);
+        const sigma = b.c / Math.abs(b.l - A);
+        const h = stepHex(hex, d, mode);
+        expect(deltaE(hex, h), `${hex} ${mode} ΔE`).toBeCloseTo(100 * d, 0);
+        const o = hexToOklch(h);
+        expect(
+          Math.abs(o.c - (b.c + RAY_SHARE * (sigma * Math.abs(o.l - A) - b.c))),
+          `${hex} ${mode} C`,
+        ).toBeLessThan(0.003);
+        const dl = d / Math.sqrt(1 + sigma * sigma);
+        const l = mode === 'light' ? b.l - dl : b.l + dl;
+        expect(
+          stepHex(hex, d, mode, undefined, 1),
+          `${hex} ${mode} доля 1`,
+        ).toBe(oklchToHex({ l, c: sigma * Math.abs(l - A), h: b.h }));
+      }
+    }
+    // светлая ступень палитры: при доле 1 нажатие шло по краю sRGB (#D3ECFF), при 0,75 уходит внутрь
+    const p1 = stepHex(
+      stepHex('#EFF8FF', STEP, 'light', undefined, 1),
+      STEP,
+      'light',
+      undefined,
+      1,
+    );
+    const p75 = stepHex(stepHex('#EFF8FF', STEP, 'light'), STEP, 'light');
+    expect(p1).toBe('#D3ECFF');
+    expect(hexToOklch(p75).c).toBeLessThan(hexToOklch(p1).c);
   });
 
   it('насыщенный токен как заливка: выход за sRGB снимается уменьшением хромы, тон сохраняется', () => {

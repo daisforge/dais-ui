@@ -84,8 +84,8 @@ export const TableSettingsWithTabs: FC<{
     activeTabExists && activeTabId
       ? activeTabId
       : tabs.length > 0 && tabs[0]
-      ? tabs[0].id
-      : null;
+        ? tabs[0].id
+        : null;
 
   // Обновляем состояние, если нужно выбрать другой таб
   useEffect(() => {
@@ -101,7 +101,6 @@ export const TableSettingsWithTabs: FC<{
 
   // Если только 1 таб - рендерим контент напрямую без переключалки
   if (tabs.length === 1) {
-    // eslint-disable-next-line react/jsx-no-useless-fragment
     return <>{tabs[0] && tabs[0].content}</>;
   }
 

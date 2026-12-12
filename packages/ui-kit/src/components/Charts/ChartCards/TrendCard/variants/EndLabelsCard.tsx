@@ -1,3 +1,4 @@
+import { TruncatedText } from '@ui-kit/components/Charts/shared/ChartText/TruncatedText';
 import { finite } from '@ui-kit/components/Charts/utils/finiteValue';
 import {
   differenceUnit,
@@ -18,9 +19,10 @@ import {
 } from '../ui/CardLayout';
 import { type Row, TrendLineChart } from '../ui/TrendLineChart';
 import {
-  exactPeriodTitle,
+  capitalized,
   formatNumber,
   formatSigned,
+  periodHeading,
   withUnitText,
 } from '../utils/format';
 
@@ -125,9 +127,10 @@ export function EndLabelsCard({
     series.some(({ key }) => row[key] !== null),
   );
   const period = data.periods[currentIndex];
-  const currentLabel = exactPeriodTitle(period ?? '');
-  const who = selected?.label ?? data.totalLabel ?? 'Итого';
-  const readoutLabel = currentLabel ? `${currentLabel}, ${who}` : who;
+  // Сумма рядов за последний период, а не итог с начала года: «Май 2027».
+  // Чья это сумма или какой ряд выбран, говорит строка под числом.
+  const readoutLabel = periodHeading(period ?? '', data.year);
+  const who = capitalized(selected?.label ?? data.totalLabel ?? 'Итого');
   const num = value === null ? '—' : formatNumber(value, valueDigits);
   const unit = value === null ? undefined : data.unit;
   const comparisonLabel = (data.comparisonLabel ?? 'с начала периода').replace(
@@ -194,11 +197,18 @@ export function EndLabelsCard({
       }
       side={
         <>
-          {hasReadings && (
-            <SummaryLabel title={readoutLabel}>{readoutLabel}</SummaryLabel>
+          {hasReadings && readoutLabel && (
+            <TruncatedText as={SummaryLabel} text={readoutLabel} />
           )}
           <Big value={num} unit={unit} size={40} />
-          {status && <Caption>{status}</Caption>}
+          {hasReadings ? (
+            <Caption>
+              {who}
+              {status && <> · {status}</>}
+            </Caption>
+          ) : (
+            status && <Caption>{status}</Caption>
+          )}
           {share !== null && (
             <Detail>
               {pctText(share)} {data.shareLabel ?? 'от суммы'}

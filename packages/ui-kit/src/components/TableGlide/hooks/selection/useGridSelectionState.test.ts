@@ -106,7 +106,7 @@ describe('useGridSelectionState: смена числа ведущих служе
 
     rerender(TWO_SERVICE);
     expect(onGridSelectionChange).toHaveBeenCalledTimes(1);
-    expect(onGridSelectionChange.mock.calls[0][0].current.cell).toEqual([2, 2]);
+    expect(onGridSelectionChange.mock.calls[0]?.[0].current.cell).toEqual([2, 2]);
   });
 
   it('без выделения смена колонок ничего не вызывает', () => {

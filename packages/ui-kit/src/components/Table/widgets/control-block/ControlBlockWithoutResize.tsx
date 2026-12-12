@@ -1,5 +1,3 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events */
-/* eslint-disable jsx-a11y/no-static-element-interactions */
 import { Box } from '@ui-kit/components/Box';
 import { Collapse } from '@ui-kit/components/Collapse';
 import { Flow } from '@ui-kit/components/Flow';
@@ -101,7 +99,9 @@ export const ControlBlockWithoutResize = ({
 
             {resultLeftSightInner?.map((props, i, arr) => (
               <ControlBlockButton
-                key={props['key'] ?? `${props['text']}${i}` ?? i}
+                // Индекс различает кнопки без key с одинаковым text
+                // eslint-disable-next-line @eslint-react/no-array-index-key
+                key={props['key'] ?? `${props['text']}${i}`}
                 {...props}
                 index={i}
                 isLastButtonInnArray={i === arr.length - 1}
@@ -123,6 +123,8 @@ export const ControlBlockWithoutResize = ({
             <>
               {resultRightSightInner.map((props, i, arr) => (
                 <ControlBlockButton
+                  // Индекс различает кнопки без key с одинаковым text
+                  // eslint-disable-next-line @eslint-react/no-array-index-key
                   key={props['key'] ?? `${props?.['text']} ${i}`}
                   {...props}
                   index={i}

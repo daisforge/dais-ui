@@ -135,7 +135,6 @@ export function TableCanvas<
   // Внутренний ref (остаётся MutableRefObject)
   const refTableContainerInternal = useRef<HTMLDivElement | null>(null);
   // Объединяем refs (стабилизируем через useMemo)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const refTableContainerCombined = useMemo(
     () => mergeRefs(refTableContainerInternal, refTableContainerExternal),
     [refTableContainerExternal],
@@ -228,7 +227,6 @@ export function TableCanvas<
       );
     }
     return rows;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows, tableConfig?.subRows]);
 
   const {
@@ -1001,7 +999,6 @@ export function TableCanvas<
 
   // Merged ref для DataEditor — glideCallbackRef убран из цепочки,
   // поиск DOM-элементов теперь через useEffect + MutationObserver в useGlideElements
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const stableDataEditorRef = useMemo(
     () => mergeRefs(refTable, refTableX),
     [refTable],
@@ -1139,6 +1136,9 @@ export function TableCanvas<
                                     isOpened={
                                       filtersAreVisible &&
                                       !tableCollapseContextVal.isCollapsed // при collapse таблицы не видна строка фильтров
+                                    }
+                                    isTableCollapsed={
+                                      tableCollapseContextVal.isCollapsed
                                     }
                                     activeView={activeView}
                                     {...{

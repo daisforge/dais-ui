@@ -11,26 +11,28 @@ import {
 } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
 import { ChartPeriodSelect } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/ChartPeriodSelect';
 import {
+  ChartCardTitle,
+  ChartPeriodBadge,
+} from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
+import {
   differenceUnit,
   formatNumber,
   formatSigned,
   withNonBreakingSpaces,
   withUnit,
 } from '@ui-kit/components/Charts/utils/numberFormat';
-import {
-  BodyS,
-  BodyXS,
-  H1,
-  H2,
-  TextXS,
-  TypographyWithAutoTooltip,
-} from '@ui-kit/components/Typography';
+import { BodyS, BodyXS, H1, H2, TextXS } from '@ui-kit/components/Typography';
 import { s } from '@ui-kit/constants';
 import { IconArrowRight } from '@ui-kit/icons';
 import { dataBlue, dataGray, dataGreen, dataRed } from '@ui-kit/tokens';
 import { forwardRef, useEffect, useMemo, useState } from 'react';
 
-import { getActual, getCurrentIndex, getSelectedIndex } from './model';
+import {
+  getActual,
+  getCurrentIndex,
+  getPeriodTitle,
+  getSelectedIndex,
+} from './model';
 import * as Styled from './styled';
 import {
   initialPeriodPlanCardAppearance,
@@ -104,8 +106,9 @@ function Details({
       tone,
     });
   }
+  // Исполнение окрашено, как «108% плана» в S и M.
   if (completion != null)
-    rows.push({ name: 'Исполнение', value: `${completion}%` });
+    rows.push({ name: 'Исполнение', value: `${completion}%`, tone });
 
   return (
     <Styled.DetailTable aria-label="Исполнение плана">
@@ -154,6 +157,7 @@ export const PeriodPlanCard = forwardRef<HTMLElement, PeriodPlanCardInputProps>(
       headerSelect,
       periodLabel,
       valueDigits,
+      stretch,
     } = props;
     const pending = isChartCardPending(props);
     const title = data?.title;
@@ -178,22 +182,18 @@ export const PeriodPlanCard = forwardRef<HTMLElement, PeriodPlanCardInputProps>(
         $size={size}
         $color={color}
         $hasAction={Boolean(action)}
+        $stretch={stretch}
         aria-label={title}
       >
         <Styled.Header>
           {title !== undefined && (
-            <Styled.HeaderTitle>
-              <TypographyWithAutoTooltip
-                variant="BodyM"
-                bold
-                lines={2}
-                role="heading"
-                aria-level={4}
-                tooltipText={title}
-              >
-                {withNonBreakingSpaces(title)}
-              </TypographyWithAutoTooltip>
-            </Styled.HeaderTitle>
+            <ChartCardTitle
+              as={Styled.Title}
+              text={size === 's' ? (data?.shortTitle ?? title) : title}
+              fullText={title}
+              titleLines={props.titleLines}
+              titleTooltipProps={props.titleTooltipProps}
+            />
           )}
           {title === undefined && props.loadState === 'loading' && (
             <CardSkeletonBlock
@@ -203,16 +203,12 @@ export const PeriodPlanCard = forwardRef<HTMLElement, PeriodPlanCardInputProps>(
               height={s.x10}
             />
           )}
-          {(headerSelect || periodLabel) && (
+          {headerSelect ? (
             <Styled.HeaderControl>
-              {headerSelect ? (
-                <ChartPeriodSelect {...headerSelect} />
-              ) : (
-                <Styled.PeriodBadge forwardedAs="span">
-                  {periodLabel}
-                </Styled.PeriodBadge>
-              )}
+              <ChartPeriodSelect {...headerSelect} />
             </Styled.HeaderControl>
+          ) : (
+            periodLabel && <ChartPeriodBadge period={periodLabel} />
           )}
         </Styled.Header>
         {pending ? (
@@ -245,6 +241,7 @@ function ReadyPeriodPlanCard({
   tooltip,
   selectedPeriodId,
   onSelectedPeriodChange,
+  stretch,
 }: PeriodPlanCardProps & { currentIndex: number }) {
   const { title, targetPerPeriod, periods } = data;
   const scope = headerSelect?.value;
@@ -282,7 +279,7 @@ function ReadyPeriodPlanCard({
       return {
         id: period.id,
         label: period.label,
-        fullLabel: period.fullLabel ?? period.label,
+        fullLabel: getPeriodTitle(period),
         isFuture,
         values: { actual: isFuture ? targetPerPeriod : actual },
       };
@@ -295,9 +292,7 @@ function ReadyPeriodPlanCard({
     onSelectedPeriodChange?.(id);
   };
 
-  const label = withNonBreakingSpaces(
-    selected?.fullLabel ?? selected?.label ?? '',
-  );
+  const label = withNonBreakingSpaces(getPeriodTitle(selected));
   const unit = withNonBreakingSpaces(data.unit);
   const formatValue = (point: number) => formatNumber(point, valueDigits);
   const actual = getActual(selected);
@@ -366,8 +361,16 @@ function ReadyPeriodPlanCard({
       view="accent"
     />
   );
+  if (periods.length === 0)
+    return (
+      <>
+        <Styled.Empty role="status">Нет данных</Styled.Empty>
+        {actionButton && <Styled.CardFooter>{actionButton}</Styled.CardFooter>}
+      </>
+    );
+
   const chart = (
-    <Styled.ChartSlot $size={size}>
+    <Styled.ChartSlot $size={size} $stretch={stretch}>
       <BarChart
         ariaLabel={title}
         data={chartData}

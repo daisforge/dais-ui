@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-19, table-token-states.ts v1.3 (модель «токен + состояние»; hover2 для выбранной строки; контрастная тема из пакета 0.1.2; имена data-*-on-light в beta и контрастной) + table-token-sources.ts",
+  "generated": "2026-11-03, table-token-states.ts v1.7 (модель «токен + состояние»; доля луча 0,75; темы сверены с PR SDDS 3368; hover2 для выбранной строки; контрастная тема по правилам OKLCH от Beta Core, множитель шага светлой 1 и тёмной 1,2; пара таблицы data-*-soft в beta и контрастной) + table-token-sources.ts",
   "themes": [
     "light",
     "dark",
@@ -8,50 +8,50 @@
     "highContrastLight",
     "highContrastDark"
   ],
-  "note": "null не ожидается: у всех 19 токенов есть значения в шести темах (проверено тестом). В beta core и контрастной data-yellow-light и data-blue-light называются data-*-on-light — поле names у токена",
+  "note": "null не ожидается: у всех 19 токенов есть значения в шести темах (проверено тестом). В beta core и контрастной таблица берёт вместо data-yellow-light и data-blue-light пару data-yellow-soft / data-blue-soft: поле names у токена",
   "bySemanticToken": {
     "surfaceSolidCard": {
       "light": {
         "rest": "#FFFFFF",
         "hover": "#F5F7F9",
-        "hover2": "#EAEFF4",
+        "hover2": "#EBEFF3",
         "active": "#E2F1FB",
-        "hoverActive": "#D5EBF9"
+        "hoverActive": "#D6EAF7"
       },
       "dark": {
         "rest": "#060A0C",
         "hover": "#0C1013",
         "hover2": "#12171A",
         "active": "#082436",
-        "hoverActive": "#0B2B40"
+        "hoverActive": "#0C2C40"
       },
       "betaCoreLight": {
         "rest": "#FFFFFF",
-        "hover": "#F4F8FA",
-        "hover2": "#E9F0F6",
+        "hover": "#F4F7F9",
+        "hover2": "#E9EFF4",
         "active": "#E0F2FB",
-        "hoverActive": "#D2ECF9"
+        "hoverActive": "#D3EBF8"
       },
       "betaCoreDark": {
         "rest": "#060A0D",
         "hover": "#0C1013",
         "hover2": "#12171A",
         "active": "#052536",
-        "hoverActive": "#072D40"
+        "hoverActive": "#092D40"
       },
       "highContrastLight": {
         "rest": "#FFFFFF",
         "hover": "#F5F7F9",
-        "hover2": "#EBEFF3",
-        "active": "#BFDDF4",
-        "hoverActive": "#B2D6F2"
+        "hover2": "#EAEFF3",
+        "active": "#C3E4F5",
+        "hoverActive": "#B6DDF1"
       },
       "highContrastDark": {
-        "rest": "#060A0C",
-        "hover": "#0C1013",
-        "hover2": "#12171A",
-        "active": "#082436",
-        "hoverActive": "#0B2B40"
+        "rest": "#060A0D",
+        "hover": "#0C1014",
+        "hover2": "#12171B",
+        "active": "#032C41",
+        "hoverActive": "#06344B"
       }
     },
     "surfaceSolidPrimary": {
@@ -60,42 +60,42 @@
         "hover": "#E8EDF2",
         "hover2": "#DEE5EC",
         "active": "#D7E8F5",
-        "hoverActive": "#CBE1F2"
+        "hoverActive": "#CCE1F1"
       },
       "dark": {
         "rest": "#13181B",
-        "hover": "#191F23",
-        "hover2": "#1F262B",
+        "hover": "#191F22",
+        "hover2": "#20262A",
         "active": "#132F42",
-        "hoverActive": "#17374C"
+        "hoverActive": "#18374C"
       },
       "betaCoreLight": {
         "rest": "#F3F7FA",
-        "hover": "#E8F0F5",
-        "hover2": "#DDE9F0",
+        "hover": "#E8EFF4",
+        "hover2": "#DEE7EE",
         "active": "#D5EAF6",
-        "hoverActive": "#C8E3F3"
+        "hoverActive": "#C9E3F2"
       },
       "betaCoreDark": {
         "rest": "#14191D",
         "hover": "#1A2025",
-        "hover2": "#20272D",
+        "hover2": "#21272D",
         "active": "#103143",
-        "hoverActive": "#14394D"
+        "hoverActive": "#15394D"
       },
       "highContrastLight": {
-        "rest": "#D6DFE7",
-        "hover": "#CCD7E1",
-        "hover2": "#C2CFDB",
-        "active": "#A0C5E2",
-        "hoverActive": "#94BEDE"
+        "rest": "#E9EFF3",
+        "hover": "#DFE7ED",
+        "hover2": "#D5DFE7",
+        "active": "#B2D8EC",
+        "hoverActive": "#A6D1E7"
       },
       "highContrastDark": {
-        "rest": "#13181B",
-        "hover": "#191F23",
-        "hover2": "#1F262B",
-        "active": "#132F42",
-        "hoverActive": "#17374C"
+        "rest": "#171D22",
+        "hover": "#1D242A",
+        "hover2": "#242B32",
+        "active": "#0C364C",
+        "hoverActive": "#113E56"
       }
     },
     "backgroundPrimary": {
@@ -128,106 +128,106 @@
         "hoverActive": "#060A0D"
       },
       "highContrastLight": {
-        "rest": "#E5EBF1",
-        "hover": "#E5EBF1",
-        "hover2": "#E5EBF1",
-        "active": "#E5EBF1",
-        "hoverActive": "#E5EBF1"
+        "rest": "#E9EFF3",
+        "hover": "#E9EFF3",
+        "hover2": "#E9EFF3",
+        "active": "#E9EFF3",
+        "hoverActive": "#E9EFF3"
       },
       "highContrastDark": {
-        "rest": "#060A0C",
-        "hover": "#060A0C",
-        "hover2": "#060A0C",
-        "active": "#060A0C",
-        "hoverActive": "#060A0C"
+        "rest": "#060A0D",
+        "hover": "#060A0D",
+        "hover2": "#060A0D",
+        "active": "#060A0D",
+        "hoverActive": "#060A0D"
       }
     },
     "surfaceAccentMinor": {
       "light": {
         "rest": "#ECF6FC",
-        "hover": "#DEF0FA",
-        "hover2": "#D0EAF8",
+        "hover": "#E0EFF8",
+        "hover2": "#D4E8F4",
         "active": "#D1E9F8",
-        "hoverActive": "#C3E3F6"
+        "hoverActive": "#C5E2F4"
       },
       "dark": {
         "rest": "#071A26",
-        "hover": "#0A212F",
-        "hover2": "#0E2839",
+        "hover": "#0B212F",
+        "hover2": "#102838",
         "active": "#09314B",
-        "hoverActive": "#0C3956"
+        "hoverActive": "#0E3955"
       },
       "betaCoreLight": {
         "rest": "#EFF8FF",
-        "hover": "#E1F2FF",
-        "hover2": "#D3ECFF",
+        "hover": "#E2F1FD",
+        "hover2": "#D6EAFA",
         "active": "#D2EBFB",
-        "hoverActive": "#C4E5FA"
+        "hoverActive": "#C5E4F8"
       },
       "betaCoreDark": {
         "rest": "#0C1A24",
         "hover": "#11212D",
         "hover2": "#162836",
         "active": "#0A3248",
-        "hoverActive": "#0D3A53"
+        "hoverActive": "#0F3A52"
       },
       "highContrastLight": {
-        "rest": "#CFE5F2",
-        "hover": "#C2DEEE",
-        "hover2": "#B5D7EA",
-        "active": "#9BC9EA",
-        "hoverActive": "#8EC2E7"
+        "rest": "#E0F1FE",
+        "hover": "#D3EAFC",
+        "hover2": "#C7E3F9",
+        "active": "#ABD9F4",
+        "hoverActive": "#9ED2F0"
       },
       "highContrastDark": {
-        "rest": "#071A26",
-        "hover": "#0A212F",
-        "hover2": "#0E2839",
-        "active": "#09314B",
-        "hoverActive": "#0C3956"
+        "rest": "#0D1E2B",
+        "hover": "#122534",
+        "hover2": "#172C3D",
+        "active": "#073751",
+        "hoverActive": "#0C3F5B"
       }
     },
     "surfaceAccent": {
       "light": {
         "rest": "#199AF0",
-        "hover": "#0093E9",
-        "hover2": "#008CDE",
+        "hover": "#0093E8",
+        "hover2": "#008CDD",
         "active": "#1898EE",
-        "hoverActive": "#0091E7"
+        "hoverActive": "#0091E6"
       },
       "dark": {
         "rest": "#199AF0",
-        "hover": "#1BA3FE",
-        "hover2": "#41ACFF",
+        "hover": "#1FA3FD",
+        "hover2": "#42ADFF",
         "active": "#1797ED",
-        "hoverActive": "#19A0FB"
+        "hoverActive": "#1DA0FA"
       },
       "betaCoreLight": {
         "rest": "#1F9EEB",
         "hover": "#0097E5",
-        "hover2": "#0090DA",
+        "hover2": "#008FDA",
         "active": "#1B9CE9",
         "hoverActive": "#0095E2"
       },
       "betaCoreDark": {
         "rest": "#1F9EEB",
-        "hover": "#21A7F9",
-        "hover2": "#3BB0FF",
+        "hover": "#25A8F8",
+        "hover2": "#3CB1FF",
         "active": "#199BE8",
-        "hoverActive": "#1BA4F6"
+        "hoverActive": "#1FA4F5"
       },
       "highContrastLight": {
-        "rest": "#0076D2",
-        "hover": "#006FC6",
-        "hover2": "#0068BA",
-        "active": "#0076D2",
-        "hoverActive": "#006FC6"
+        "rest": "#0073B1",
+        "hover": "#006CA6",
+        "hover2": "#00659B",
+        "active": "#027ABA",
+        "hoverActive": "#0073AF"
       },
       "highContrastDark": {
-        "rest": "#118CDF",
-        "hover": "#1395ED",
-        "hover2": "#159EFB",
-        "active": "#118CDF",
-        "hoverActive": "#1395ED"
+        "rest": "#0073B1",
+        "hover": "#077CBD",
+        "hover2": "#0F85C9",
+        "active": "#006499",
+        "hoverActive": "#056DA5"
       }
     },
     "outlineAccent": {
@@ -260,18 +260,18 @@
         "hoverActive": "#1F9EEB"
       },
       "highContrastLight": {
-        "rest": "#0058A2",
-        "hover": "#0058A2",
-        "hover2": "#0058A2",
-        "active": "#0058A2",
-        "hoverActive": "#0058A2"
+        "rest": "#005481",
+        "hover": "#005481",
+        "hover2": "#005481",
+        "active": "#005481",
+        "hoverActive": "#005481"
       },
       "highContrastDark": {
-        "rest": "#199AF0",
-        "hover": "#199AF0",
-        "hover2": "#199AF0",
-        "active": "#199AF0",
-        "hoverActive": "#199AF0"
+        "rest": "#23A1EE",
+        "hover": "#23A1EE",
+        "hover2": "#23A1EE",
+        "active": "#23A1EE",
+        "hoverActive": "#23A1EE"
       }
     },
     "outlineSolidPrimary": {
@@ -297,509 +297,509 @@
         "hoverActive": "#CFDBE4"
       },
       "betaCoreDark": {
-        "rest": "#262626",
-        "hover": "#262626",
-        "hover2": "#262626",
-        "active": "#262626",
-        "hoverActive": "#262626"
+        "rest": "#20272C",
+        "hover": "#20272C",
+        "hover2": "#20272C",
+        "active": "#20272C",
+        "hoverActive": "#20272C"
       },
       "highContrastLight": {
-        "rest": "#A3ACB4",
-        "hover": "#A3ACB4",
-        "hover2": "#A3ACB4",
-        "active": "#A3ACB4",
-        "hoverActive": "#A3ACB4"
+        "rest": "#8997A0",
+        "hover": "#8997A0",
+        "hover2": "#8997A0",
+        "active": "#8997A0",
+        "hoverActive": "#8997A0"
       },
       "highContrastDark": {
-        "rest": "#25262D",
-        "hover": "#25262D",
-        "hover2": "#25262D",
-        "active": "#25262D",
-        "hoverActive": "#25262D"
+        "rest": "#535F67",
+        "hover": "#535F67",
+        "hover2": "#535F67",
+        "active": "#535F67",
+        "hoverActive": "#535F67"
       }
     },
     "surfaceNegative": {
       "light": {
         "rest": "#FF293E",
-        "hover": "#FB0033",
-        "hover2": "#F00030",
+        "hover": "#FA0032",
+        "hover2": "#EE002F",
         "active": "#E23552",
-        "hoverActive": "#DE1F49"
+        "hoverActive": "#DD2149"
       },
       "dark": {
         "rest": "#FF293E",
-        "hover": "#FF4C51",
-        "hover2": "#FF6463",
+        "hover": "#FF4C52",
+        "hover2": "#FF6464",
         "active": "#CF3D5E",
-        "hoverActive": "#DD4265"
+        "hoverActive": "#DC4365"
       },
       "betaCoreLight": {
         "rest": "#F81C42",
-        "hover": "#F1003B",
-        "hover2": "#E60038",
+        "hover": "#F0003B",
+        "hover2": "#E40038",
         "active": "#DA2A54",
-        "hoverActive": "#D60C4B"
+        "hoverActive": "#D5114C"
       },
       "betaCoreDark": {
         "rest": "#F81C42",
-        "hover": "#FF364E",
-        "hover2": "#FF545F",
+        "hover": "#FF374E",
+        "hover2": "#FF555F",
         "active": "#C63360",
-        "hoverActive": "#D43767"
+        "hoverActive": "#D33967"
       },
       "highContrastLight": {
-        "rest": "#E7002F",
-        "hover": "#DC002C",
-        "hover2": "#D10029",
-        "active": "#AD1E58",
-        "hoverActive": "#A80351"
+        "rest": "#DA0035",
+        "hover": "#CE0032",
+        "hover2": "#C2002F",
+        "active": "#A7235C",
+        "hoverActive": "#A11255"
       },
       "highContrastDark": {
-        "rest": "#FF293E",
-        "hover": "#FF4C51",
-        "hover2": "#FF6463",
-        "active": "#CF3D5E",
-        "hoverActive": "#DD4265"
+        "rest": "#DA0035",
+        "hover": "#E80A3A",
+        "hover2": "#F6133F",
+        "active": "#752656",
+        "hoverActive": "#802C5F"
       }
     },
     "surfaceTransparentAccent": {
       "light": {
         "rest": "#E2F1FB",
-        "hover": "#D5EBF9",
-        "hover2": "#C7E5F7",
+        "hover": "#D6EAF7",
+        "hover2": "#CAE3F3",
         "active": "#C9E5F8",
-        "hoverActive": "#BBDEF6"
+        "hoverActive": "#BDDEF5"
       },
       "dark": {
         "rest": "#082436",
-        "hover": "#0B2B40",
-        "hover2": "#0E334A",
+        "hover": "#0C2C40",
+        "hover2": "#11344A",
         "active": "#0A3958",
-        "hoverActive": "#0D4163"
+        "hoverActive": "#0F4163"
       },
       "betaCoreLight": {
         "rest": "#E0F2FB",
-        "hover": "#D2ECF9",
-        "hover2": "#C4E6F7",
+        "hover": "#D3EBF8",
+        "hover2": "#C6E4F4",
         "active": "#C5E6F7",
-        "hoverActive": "#B7E0F5"
+        "hoverActive": "#B8DFF3"
       },
       "betaCoreDark": {
         "rest": "#052536",
-        "hover": "#072D40",
-        "hover2": "#09354A",
+        "hover": "#092D40",
+        "hover2": "#0E354A",
         "active": "#043A57",
-        "hoverActive": "#054262"
+        "hoverActive": "#084262"
       },
       "highContrastLight": {
-        "rest": "#BFDDF4",
-        "hover": "#B2D6F2",
-        "hover2": "#A5CFF0",
-        "active": "#8FC3EB",
-        "hoverActive": "#82BCE8"
+        "rest": "#C3E4F5",
+        "hover": "#B6DDF1",
+        "hover2": "#A9D6ED",
+        "active": "#96D0ED",
+        "hoverActive": "#89C9E9"
       },
       "highContrastDark": {
-        "rest": "#082436",
-        "hover": "#0B2B40",
-        "hover2": "#0E334A",
-        "active": "#0A3958",
-        "hoverActive": "#0D4163"
+        "rest": "#032C41",
+        "hover": "#06344B",
+        "hover2": "#0A3C55",
+        "active": "#023E5D",
+        "hoverActive": "#064668"
       }
     },
     "surfaceTransparentPositive": {
       "light": {
         "rest": "#E3F3E6",
-        "hover": "#D7EEDB",
-        "hover2": "#CBE9D0",
+        "hover": "#D7EDDC",
+        "hover2": "#CCE7D2",
         "active": "#C9E6E5",
-        "hoverActive": "#BBE0DF"
+        "hoverActive": "#BDDFDE"
       },
       "dark": {
         "rest": "#0A2814",
-        "hover": "#0E3019",
-        "hover2": "#12381E",
+        "hover": "#0F301A",
+        "hover2": "#143820",
         "active": "#0B3C3D",
-        "hoverActive": "#0E4546"
+        "hoverActive": "#104445"
       },
       "betaCoreLight": {
         "rest": "#E4F3E7",
-        "hover": "#D8EEDC",
-        "hover2": "#CCE9D1",
+        "hover": "#D9EDDD",
+        "hover2": "#CEE7D3",
         "active": "#C8E7E5",
-        "hoverActive": "#BAE1DF"
+        "hoverActive": "#BBE0DE"
       },
       "betaCoreDark": {
         "rest": "#0B2816",
-        "hover": "#0F301B",
-        "hover2": "#133821",
+        "hover": "#10301C",
+        "hover2": "#153822",
         "active": "#093D3D",
-        "hoverActive": "#0C4646"
+        "hoverActive": "#0E4545"
       },
       "highContrastLight": {
-        "rest": "#BADCB2",
-        "hover": "#AFD6A6",
-        "hover2": "#A4D09A",
-        "active": "#8BC2BA",
-        "hoverActive": "#7EBCB3"
+        "rest": "#CBE6D0",
+        "hover": "#C0E0C6",
+        "hover2": "#B5DABC",
+        "active": "#9CD1D1",
+        "hoverActive": "#8FCACA"
       },
       "highContrastDark": {
-        "rest": "#0A2814",
-        "hover": "#0E3019",
-        "hover2": "#12381E",
-        "active": "#0B3C3D",
-        "hoverActive": "#0E4546"
+        "rest": "#0A301A",
+        "hover": "#0F3820",
+        "hover2": "#144026",
+        "active": "#054048",
+        "hoverActive": "#094851"
       }
     },
     "surfaceTransparentWarning": {
       "light": {
         "rest": "#FEECE1",
-        "hover": "#FDE3D3",
-        "hover2": "#FCDAC5",
+        "hover": "#FBE3D4",
+        "hover2": "#F8DAC7",
         "active": "#E1E0E1",
-        "hoverActive": "#CFDAE5"
+        "hoverActive": "#D1DAE2"
       },
       "dark": {
         "rest": "#371B0B",
-        "hover": "#41210F",
-        "hover2": "#4B2713",
+        "hover": "#412110",
+        "hover2": "#4B2715",
         "active": "#2F3235",
         "hoverActive": "#363A3D"
       },
       "betaCoreLight": {
         "rest": "#FBEAE0",
-        "hover": "#F9E1D2",
-        "hover2": "#F7D8C4",
+        "hover": "#F7E1D4",
+        "hover2": "#F3D8C8",
         "active": "#DCDFDF",
-        "hoverActive": "#C7D9E7"
+        "hoverActive": "#CAD9E3"
       },
       "betaCoreDark": {
         "rest": "#32190A",
-        "hover": "#3C1F0E",
-        "hover2": "#462512",
+        "hover": "#3B1F0F",
+        "hover2": "#452514",
         "active": "#283134",
         "hoverActive": "#2F393C"
       },
       "highContrastLight": {
-        "rest": "#F4CDB2",
-        "hover": "#F2C4A4",
-        "hover2": "#EFBB96",
-        "active": "#B7B7BA",
-        "hoverActive": "#AFAFB2"
+        "rest": "#F4D6C3",
+        "hover": "#F0CDB7",
+        "hover2": "#ECC4AB",
+        "active": "#BBC5C8",
+        "hoverActive": "#B2BDC1"
       },
       "highContrastDark": {
-        "rest": "#371B0B",
-        "hover": "#41210F",
-        "hover2": "#4B2713",
-        "active": "#2F3235",
-        "hoverActive": "#363A3D"
+        "rest": "#3C1D0A",
+        "hover": "#46230E",
+        "hover2": "#502A13",
+        "active": "#20363F",
+        "hoverActive": "#263E48"
       }
     },
     "surfacePositiveMinor": {
       "light": {
         "rest": "#9EFAAF",
-        "hover": "#8CF9A2",
-        "hover2": "#78F895",
+        "hover": "#8DF7A2",
+        "hover2": "#7AF495",
         "active": "#8DEDB5",
-        "hoverActive": "#79EAAA"
+        "hoverActive": "#7AE9AB"
       },
       "dark": {
         "rest": "#0A2B10",
-        "hover": "#0D3314",
-        "hover2": "#103B18",
+        "hover": "#0F3315",
+        "hover2": "#143B1A",
         "active": "#0B3E39",
-        "hoverActive": "#0E4741"
+        "hoverActive": "#104641"
       },
       "betaCoreLight": {
         "rest": "#AFFFB1",
-        "hover": "#9FFEA3",
-        "hover2": "#8EFD95",
+        "hover": "#A0FDA3",
+        "hover2": "#90FB94",
         "active": "#9AF2B6",
-        "hoverActive": "#87F0AB"
+        "hoverActive": "#89EEAB"
       },
       "betaCoreDark": {
         "rest": "#0F2D11",
-        "hover": "#133515",
-        "hover2": "#173D19",
+        "hover": "#143516",
+        "hover2": "#193D1B",
         "active": "#0C4139",
-        "hoverActive": "#0F4A41"
+        "hoverActive": "#114A41"
       },
       "highContrastLight": {
-        "rest": "#96DAA1",
-        "hover": "#88D595",
-        "hover2": "#79D089",
-        "active": "#70C1AD",
-        "hoverActive": "#60BBA5"
+        "rest": "#71F17A",
+        "hover": "#5CEE6A",
+        "hover2": "#42EA59",
+        "active": "#57D990",
+        "hoverActive": "#3ED485"
       },
       "highContrastDark": {
-        "rest": "#0A2B10",
-        "hover": "#0D3314",
-        "hover2": "#103B18",
-        "active": "#0B3E39",
-        "hoverActive": "#0E4741"
+        "rest": "#103613",
+        "hover": "#153E18",
+        "hover2": "#1A471D",
+        "active": "#094344",
+        "hoverActive": "#0E4C4D"
       }
     },
     "surfaceNegativeMinor": {
       "light": {
         "rest": "#FFE0E3",
-        "hover": "#FED6DA",
-        "hover2": "#FDCCD1",
+        "hover": "#FDD6DA",
+        "hover2": "#FACCD1",
         "active": "#E2D6E3",
-        "hoverActive": "#DCCDDD"
+        "hoverActive": "#DBCDDC"
       },
       "dark": {
         "rest": "#4A0D13",
-        "hover": "#561117",
-        "hover2": "#62151B",
+        "hover": "#551218",
+        "hover2": "#60171D",
         "active": "#3F263C",
-        "hoverActive": "#482C45"
+        "hoverActive": "#482D45"
       },
       "betaCoreLight": {
         "rest": "#FEDFDE",
-        "hover": "#FDD5D4",
-        "hover2": "#FCCBCA",
+        "hover": "#FBD5D4",
+        "hover2": "#F8CBCA",
         "active": "#DFD5DE",
         "hoverActive": "#D8CCD7"
       },
       "betaCoreDark": {
         "rest": "#480B11",
-        "hover": "#540E15",
-        "hover2": "#601119",
+        "hover": "#531016",
+        "hover2": "#5E151B",
         "active": "#3A2639",
-        "hoverActive": "#432C42"
+        "hoverActive": "#432D42"
       },
       "highContrastLight": {
-        "rest": "#F8BDC4",
-        "hover": "#F6B3BB",
-        "hover2": "#F4A9B2",
-        "active": "#BAABC8",
-        "hoverActive": "#B3A3C2"
+        "rest": "#F8C0BF",
+        "hover": "#F5B6B5",
+        "hover2": "#F1ACAB",
+        "active": "#BEB4C5",
+        "hoverActive": "#B7ACBE"
       },
       "highContrastDark": {
-        "rest": "#4A0D13",
-        "hover": "#561117",
-        "hover2": "#62151B",
-        "active": "#3F263C",
-        "hoverActive": "#482C45"
+        "rest": "#560C14",
+        "hover": "#621119",
+        "hover2": "#6E161E",
+        "active": "#2E2D45",
+        "hoverActive": "#35344F"
       }
     },
     "surfaceWarningMinor": {
       "light": {
         "rest": "#FEE2D2",
-        "hover": "#FDD9C4",
-        "hover2": "#FCD0B6",
+        "hover": "#FBD9C5",
+        "hover2": "#F8D0B8",
         "active": "#E1D8D4",
-        "hoverActive": "#DACFCB"
+        "hoverActive": "#DAD0CB"
       },
       "dark": {
         "rest": "#3D1D0A",
-        "hover": "#47230D",
-        "hover2": "#512910",
+        "hover": "#47230E",
+        "hover2": "#512913",
         "active": "#343335",
-        "hoverActive": "#333D43"
+        "hoverActive": "#353D41"
       },
       "betaCoreLight": {
         "rest": "#FEE1D6",
-        "hover": "#FDD7C9",
-        "hover2": "#FCCDBC",
+        "hover": "#FBD8CA",
+        "hover2": "#F8CFBE",
         "active": "#DFD7D6",
-        "hoverActive": "#D8CECD"
+        "hoverActive": "#D8CFCD"
       },
       "betaCoreDark": {
         "rest": "#3C1C0F",
-        "hover": "#462213",
-        "hover2": "#502817",
+        "hover": "#462214",
+        "hover2": "#502819",
         "active": "#303338",
         "hoverActive": "#373B40"
       },
       "highContrastLight": {
-        "rest": "#F7C29D",
-        "hover": "#F5B98E",
-        "hover2": "#F3B07F",
-        "active": "#B9AFAA",
-        "hoverActive": "#B2A7A2"
+        "rest": "#F8C4B0",
+        "hover": "#F5BBA4",
+        "hover2": "#F1B298",
+        "active": "#BEB7B9",
+        "hoverActive": "#B7AFB1"
       },
       "highContrastDark": {
-        "rest": "#3D1D0A",
-        "hover": "#47230D",
-        "hover2": "#512910",
-        "active": "#343335",
-        "hoverActive": "#333D43"
+        "rest": "#492110",
+        "hover": "#532715",
+        "hover2": "#5D2D1A",
+        "active": "#273842",
+        "hoverActive": "#2D404B"
       }
     },
     "surfaceInfoMinor": {
       "light": {
         "rest": "#CFECFF",
-        "hover": "#C0E6FF",
-        "hover2": "#B1E0FF",
+        "hover": "#C1E5FD",
+        "hover2": "#B4DEFA",
         "active": "#B8E0FB",
-        "hoverActive": "#AADAFA"
+        "hoverActive": "#ABD9F8"
       },
       "dark": {
         "rest": "#0C283B",
-        "hover": "#103045",
-        "hover2": "#14384F",
+        "hover": "#113045",
+        "hover2": "#16384F",
         "active": "#0D3C5C",
-        "hoverActive": "#104467"
+        "hoverActive": "#124467"
       },
       "betaCoreLight": {
         "rest": "#D3EBFF",
-        "hover": "#C5E5FF",
-        "hover2": "#B7DFFF",
+        "hover": "#C6E4FD",
+        "hover2": "#B9DDFA",
         "active": "#B9E0FB",
-        "hoverActive": "#ABDAFA"
+        "hoverActive": "#ACD9F8"
       },
       "betaCoreDark": {
         "rest": "#09283D",
-        "hover": "#0C3048",
-        "hover2": "#0F3853",
+        "hover": "#0E3047",
+        "hover2": "#133851",
         "active": "#073D5C",
-        "hoverActive": "#094567"
+        "hoverActive": "#0C4567"
       },
       "highContrastLight": {
-        "rest": "#9CD5FF",
-        "hover": "#8DCFFF",
-        "hover2": "#7DC9FE",
-        "active": "#75BDF4",
-        "hoverActive": "#66B6F2"
+        "rest": "#AAD6FA",
+        "hover": "#9DCFF7",
+        "hover2": "#90C8F4",
+        "active": "#83C5F1",
+        "hoverActive": "#75BEED"
       },
       "highContrastDark": {
-        "rest": "#0C283B",
-        "hover": "#103045",
-        "hover2": "#14384F",
-        "active": "#0D3C5C",
-        "hoverActive": "#104467"
+        "rest": "#07304A",
+        "hover": "#0B3854",
+        "hover2": "#10405F",
+        "active": "#044062",
+        "hoverActive": "#08486D"
       }
     },
     "dataYellowLight": {
       "light": {
-        "rest": "#FFE4AE",
-        "hover": "#FFDD99",
-        "hover2": "#FFD683",
-        "active": "#E2D9B4",
-        "hoverActive": "#DCD2A5"
+        "rest": "#FFF6E5",
+        "hover": "#FDEFD3",
+        "hover2": "#FAE8C2",
+        "active": "#E2E9E4",
+        "hoverActive": "#D9E1DB"
       },
       "dark": {
         "rest": "#211807",
-        "hover": "#291F0A",
-        "hover2": "#31260E",
+        "hover": "#291F0B",
+        "hover2": "#312610",
         "active": "#1E2F32",
         "hoverActive": "#24373A"
       },
       "betaCoreLight": {
-        "rest": "#FFE3BD",
-        "hover": "#FFDBAA",
-        "hover2": "#FFD397",
-        "active": "#E0D9C1",
-        "hoverActive": "#DAD1B4"
+        "rest": "#FFF5E7",
+        "hover": "#FDEDD6",
+        "hover2": "#FAE5C6",
+        "active": "#E0E9E5",
+        "hoverActive": "#D6E1DC"
       },
       "betaCoreDark": {
         "rest": "#211607",
-        "hover": "#291C0A",
-        "hover2": "#32230E",
+        "hover": "#291D0B",
+        "hover2": "#312410",
         "active": "#1A2E31",
-        "hoverActive": "#1F3639"
+        "hoverActive": "#203639"
       },
       "highContrastLight": {
-        "rest": "#F1DDB8",
-        "hover": "#EED5A8",
-        "hover2": "#EBCD97",
-        "active": "#B5C3BF",
-        "hoverActive": "#ACBCB7"
+        "rest": "#FEEBD1",
+        "hover": "#FCE3C1",
+        "hover2": "#F9DBB1",
+        "active": "#C2D5D2",
+        "hoverActive": "#B8CECA"
       },
       "highContrastDark": {
-        "rest": "#211807",
-        "hover": "#291F0A",
-        "hover2": "#31260E",
-        "active": "#1E2F32",
-        "hoverActive": "#24373A"
+        "rest": "#271906",
+        "hover": "#2F200A",
+        "hover2": "#38270F",
+        "active": "#15343D",
+        "hoverActive": "#1A3C46"
       }
     },
     "dataBlueLight": {
       "light": {
         "rest": "#EDF8FF",
-        "hover": "#DEF2FF",
-        "hover2": "#CFECFF",
+        "hover": "#E0F2FD",
+        "hover2": "#D3EBFA",
         "active": "#D2EBFB",
-        "hoverActive": "#C4E5FA"
+        "hoverActive": "#C5E4F8"
       },
       "dark": {
         "rest": "#0A1924",
-        "hover": "#0E202D",
-        "hover2": "#122736",
+        "hover": "#0F202D",
+        "hover2": "#142736",
         "active": "#0B3049",
-        "hoverActive": "#0E3854"
+        "hoverActive": "#103853"
       },
       "betaCoreLight": {
         "rest": "#EFF8FF",
-        "hover": "#E1F2FF",
-        "hover2": "#D3ECFF",
+        "hover": "#E2F1FD",
+        "hover2": "#D6EAFA",
         "active": "#D2EBFB",
-        "hoverActive": "#C4E5FA"
+        "hoverActive": "#C5E4F8"
       },
       "betaCoreDark": {
         "rest": "#0C1A24",
         "hover": "#11212D",
         "hover2": "#162836",
         "active": "#0A3248",
-        "hoverActive": "#0D3A53"
+        "hoverActive": "#0F3A52"
       },
       "highContrastLight": {
-        "rest": "#DAE8F1",
-        "hover": "#CEE1ED",
-        "hover2": "#C2DAE9",
-        "active": "#A3CBE9",
-        "hoverActive": "#97C4E6"
+        "rest": "#E0F1FE",
+        "hover": "#D3EAFC",
+        "hover2": "#C7E3F9",
+        "active": "#ABD9F4",
+        "hoverActive": "#9ED2F0"
       },
       "highContrastDark": {
-        "rest": "#0A1924",
-        "hover": "#0E202D",
-        "hover2": "#122736",
-        "active": "#0B3049",
-        "hoverActive": "#0E3854"
+        "rest": "#0D1E2B",
+        "hover": "#122534",
+        "hover2": "#172C3D",
+        "active": "#073751",
+        "hoverActive": "#0C3F5B"
       }
     },
     "dataYellow": {
       "light": {
         "rest": "#F3A912",
-        "hover": "#ECA300",
-        "hover2": "#E49D00",
+        "hover": "#EBA200",
+        "hover2": "#E29C00",
         "active": "#D8A52B",
         "hoverActive": "#D39D00"
       },
       "dark": {
         "rest": "#A16B00",
-        "hover": "#AC7300",
-        "hover2": "#B77B00",
+        "hover": "#AC7306",
+        "hover2": "#B77B0D",
         "active": "#84722D",
-        "hoverActive": "#8E7B31"
+        "hoverActive": "#8E7B32"
       },
       "betaCoreLight": {
-        "rest": "#E9A431",
-        "hover": "#E69C00",
-        "hover2": "#DD9600",
-        "active": "#CDA246",
-        "hoverActive": "#C99A2F"
+        "rest": "#C88700",
+        "hover": "#BF8000",
+        "hover2": "#B67900",
+        "active": "#B0881B",
+        "hoverActive": "#A98000"
       },
       "betaCoreDark": {
         "rest": "#9A6700",
-        "hover": "#A56F00",
-        "hover2": "#B07700",
+        "hover": "#A56F06",
+        "hover2": "#B0770D",
         "active": "#7B6F2C",
-        "hoverActive": "#847830"
+        "hoverActive": "#847831"
       },
       "highContrastLight": {
-        "rest": "#D49100",
-        "hover": "#CB8B00",
-        "hover2": "#C28500",
-        "active": "#9F8A35",
-        "hoverActive": "#998222"
+        "rest": "#C88700",
+        "hover": "#BF8000",
+        "hover2": "#B67900",
+        "active": "#998934",
+        "hoverActive": "#928124"
       },
       "highContrastDark": {
-        "rest": "#A16B00",
-        "hover": "#AC7300",
-        "hover2": "#B77B00",
-        "active": "#84722D",
-        "hoverActive": "#8E7B31"
+        "rest": "#9A6700",
+        "hover": "#A56F06",
+        "hover2": "#B0770D",
+        "active": "#535E3A",
+        "hoverActive": "#5B6740"
       }
     },
     "textPrimary": {
@@ -832,18 +832,18 @@
         "hoverActive": "#F4F8FAC4"
       },
       "highContrastLight": {
-        "rest": "#13181BF5",
-        "hover": "#13181B93",
-        "hover2": "#13181B93",
-        "active": "#13181BC4",
-        "hoverActive": "#13181BC4"
+        "rest": "#14191DF5",
+        "hover": "#151A1E93",
+        "hover2": "#151A1E93",
+        "active": "#151A1EC4",
+        "hoverActive": "#151A1EC4"
       },
       "highContrastDark": {
-        "rest": "#F2F5F8F5",
-        "hover": "#F2F5F893",
-        "hover2": "#F2F5F893",
-        "active": "#F2F5F8C4",
-        "hoverActive": "#F2F5F8C4"
+        "rest": "#F3F7FAF5",
+        "hover": "#F4F8FA93",
+        "hover2": "#F4F8FA93",
+        "active": "#F4F8FAC4",
+        "hoverActive": "#F4F8FAC4"
       }
     }
   },
@@ -854,463 +854,463 @@
       "betaCoreLight": "#FFFFFF",
       "betaCoreDark": "#060A0D",
       "highContrastLight": "#FFFFFF",
-      "highContrastDark": "#060A0C"
+      "highContrastDark": "#060A0D"
     },
     "bgRowHovered": {
       "light": "#F5F7F9",
       "dark": "#0C1013",
-      "betaCoreLight": "#F4F8FA",
+      "betaCoreLight": "#F4F7F9",
       "betaCoreDark": "#0C1013",
       "highContrastLight": "#F5F7F9",
-      "highContrastDark": "#0C1013"
+      "highContrastDark": "#0C1014"
     },
     "bgHeader": {
       "light": "#ECF6FC",
       "dark": "#071A26",
       "betaCoreLight": "#EFF8FF",
       "betaCoreDark": "#0C1A24",
-      "highContrastLight": "#CFE5F2",
-      "highContrastDark": "#071A26"
+      "highContrastLight": "#E0F1FE",
+      "highContrastDark": "#0D1E2B"
     },
     "bgHeaderHasFocus": {
       "light": "#ECF6FC",
       "dark": "#071A26",
       "betaCoreLight": "#EFF8FF",
       "betaCoreDark": "#0C1A24",
-      "highContrastLight": "#CFE5F2",
-      "highContrastDark": "#071A26"
+      "highContrastLight": "#E0F1FE",
+      "highContrastDark": "#0D1E2B"
     },
     "bgGroupHeader": {
       "light": "#ECF6FC",
       "dark": "#071A26",
       "betaCoreLight": "#EFF8FF",
       "betaCoreDark": "#0C1A24",
-      "highContrastLight": "#CFE5F2",
-      "highContrastDark": "#071A26"
+      "highContrastLight": "#E0F1FE",
+      "highContrastDark": "#0D1E2B"
     },
     "bgHeaderHovered": {
-      "light": "#DEF0FA",
-      "dark": "#0A212F",
-      "betaCoreLight": "#E1F2FF",
+      "light": "#E0EFF8",
+      "dark": "#0B212F",
+      "betaCoreLight": "#E2F1FD",
       "betaCoreDark": "#11212D",
-      "highContrastLight": "#C2DEEE",
-      "highContrastDark": "#0A212F"
+      "highContrastLight": "#D3EAFC",
+      "highContrastDark": "#122534"
     },
     "bgGroupHeaderHovered": {
-      "light": "#DEF0FA",
-      "dark": "#0A212F",
-      "betaCoreLight": "#E1F2FF",
+      "light": "#E0EFF8",
+      "dark": "#0B212F",
+      "betaCoreLight": "#E2F1FD",
       "betaCoreDark": "#11212D",
-      "highContrastLight": "#C2DEEE",
-      "highContrastDark": "#0A212F"
+      "highContrastLight": "#D3EAFC",
+      "highContrastDark": "#122534"
     },
     "selectionServiceActiveBg": {
       "light": "#D1E9F8",
       "dark": "#09314B",
       "betaCoreLight": "#D2EBFB",
       "betaCoreDark": "#0A3248",
-      "highContrastLight": "#9BC9EA",
-      "highContrastDark": "#09314B"
+      "highContrastLight": "#ABD9F4",
+      "highContrastDark": "#073751"
     },
     "bgHeaderSelectedHovered": {
-      "light": "#C3E3F6",
-      "dark": "#0C3956",
-      "betaCoreLight": "#C4E5FA",
-      "betaCoreDark": "#0D3A53",
-      "highContrastLight": "#8EC2E7",
-      "highContrastDark": "#0C3956"
+      "light": "#C5E2F4",
+      "dark": "#0E3955",
+      "betaCoreLight": "#C5E4F8",
+      "betaCoreDark": "#0F3A52",
+      "highContrastLight": "#9ED2F0",
+      "highContrastDark": "#0C3F5B"
     },
     "selectionCheckboxBg": {
       "light": "#ECF6FC",
       "dark": "#071A26",
       "betaCoreLight": "#EFF8FF",
       "betaCoreDark": "#0C1A24",
-      "highContrastLight": "#CFE5F2",
-      "highContrastDark": "#071A26"
+      "highContrastLight": "#E0F1FE",
+      "highContrastDark": "#0D1E2B"
     },
     "selectionServiceBg": {
       "light": "#ECF6FC",
       "dark": "#071A26",
       "betaCoreLight": "#EFF8FF",
       "betaCoreDark": "#0C1A24",
-      "highContrastLight": "#CFE5F2",
-      "highContrastDark": "#071A26"
+      "highContrastLight": "#E0F1FE",
+      "highContrastDark": "#0D1E2B"
     },
     "bgSelectedRowHovered": {
-      "light": "#DEF0FA",
-      "dark": "#0A212F",
-      "betaCoreLight": "#E1F2FF",
+      "light": "#E0EFF8",
+      "dark": "#0B212F",
+      "betaCoreLight": "#E2F1FD",
       "betaCoreDark": "#11212D",
-      "highContrastLight": "#C2DEEE",
-      "highContrastDark": "#0A212F"
+      "highContrastLight": "#D3EAFC",
+      "highContrastDark": "#122534"
     },
     "bgSelectedRowActiveHovered": {
-      "light": "#D0EAF8",
-      "dark": "#0E2839",
-      "betaCoreLight": "#D3ECFF",
+      "light": "#D4E8F4",
+      "dark": "#102838",
+      "betaCoreLight": "#D6EAFA",
       "betaCoreDark": "#162836",
-      "highContrastLight": "#B5D7EA",
-      "highContrastDark": "#0E2839"
+      "highContrastLight": "#C7E3F9",
+      "highContrastDark": "#172C3D"
     },
     "bgServiceRowHovered": {
-      "light": "#DEF0FA",
-      "dark": "#0A212F",
-      "betaCoreLight": "#E1F2FF",
+      "light": "#E0EFF8",
+      "dark": "#0B212F",
+      "betaCoreLight": "#E2F1FD",
       "betaCoreDark": "#11212D",
-      "highContrastLight": "#C2DEEE",
-      "highContrastDark": "#0A212F"
+      "highContrastLight": "#D3EAFC",
+      "highContrastDark": "#122534"
     },
     "selectionServiceActiveHoveredBg": {
-      "light": "#C3E3F6",
-      "dark": "#0C3956",
-      "betaCoreLight": "#C4E5FA",
-      "betaCoreDark": "#0D3A53",
-      "highContrastLight": "#8EC2E7",
-      "highContrastDark": "#0C3956"
+      "light": "#C5E2F4",
+      "dark": "#0E3955",
+      "betaCoreLight": "#C5E4F8",
+      "betaCoreDark": "#0F3A52",
+      "highContrastLight": "#9ED2F0",
+      "highContrastDark": "#0C3F5B"
     },
     "selectionActiveBg": {
       "light": "#E2F1FB",
       "dark": "#082436",
       "betaCoreLight": "#E0F2FB",
       "betaCoreDark": "#052536",
-      "highContrastLight": "#BFDDF4",
-      "highContrastDark": "#082436"
+      "highContrastLight": "#C3E4F5",
+      "highContrastDark": "#032C41"
     },
     "accentLight": {
       "light": "#E2F1FB",
       "dark": "#082436",
       "betaCoreLight": "#E0F2FB",
       "betaCoreDark": "#052536",
-      "highContrastLight": "#BFDDF4",
-      "highContrastDark": "#082436"
+      "highContrastLight": "#C3E4F5",
+      "highContrastDark": "#032C41"
     },
     "selectionActiveCheckboxBg": {
       "light": "#D1E9F8",
       "dark": "#09314B",
       "betaCoreLight": "#D2EBFB",
       "betaCoreDark": "#0A3248",
-      "highContrastLight": "#9BC9EA",
-      "highContrastDark": "#09314B"
+      "highContrastLight": "#ABD9F4",
+      "highContrastDark": "#073751"
     },
     "selectionActiveHoveredBg": {
-      "light": "#D5EBF9",
-      "dark": "#0B2B40",
-      "betaCoreLight": "#D2ECF9",
-      "betaCoreDark": "#072D40",
-      "highContrastLight": "#B2D6F2",
-      "highContrastDark": "#0B2B40"
+      "light": "#D6EAF7",
+      "dark": "#0C2C40",
+      "betaCoreLight": "#D3EBF8",
+      "betaCoreDark": "#092D40",
+      "highContrastLight": "#B6DDF1",
+      "highContrastDark": "#06344B"
     },
     "selectionActiveCheckboxHoveredBg": {
-      "light": "#C3E3F6",
-      "dark": "#0C3956",
-      "betaCoreLight": "#C4E5FA",
-      "betaCoreDark": "#0D3A53",
-      "highContrastLight": "#8EC2E7",
-      "highContrastDark": "#0C3956"
+      "light": "#C5E2F4",
+      "dark": "#0E3955",
+      "betaCoreLight": "#C5E4F8",
+      "betaCoreDark": "#0F3A52",
+      "highContrastLight": "#9ED2F0",
+      "highContrastDark": "#0C3F5B"
     },
     "bgEditableCell": {
-      "light": "#FFE4AE",
+      "light": "#FFF6E5",
       "dark": "#211807",
-      "betaCoreLight": "#FFE3BD",
+      "betaCoreLight": "#FFF5E7",
       "betaCoreDark": "#211607",
-      "highContrastLight": "#F1DDB8",
-      "highContrastDark": "#211807"
+      "highContrastLight": "#FEEBD1",
+      "highContrastDark": "#271906"
     },
     "bgEditableCellHovered": {
-      "light": "#FFDD99",
-      "dark": "#291F0A",
-      "betaCoreLight": "#FFDBAA",
-      "betaCoreDark": "#291C0A",
-      "highContrastLight": "#EED5A8",
-      "highContrastDark": "#291F0A"
+      "light": "#FDEFD3",
+      "dark": "#291F0B",
+      "betaCoreLight": "#FDEDD6",
+      "betaCoreDark": "#291D0B",
+      "highContrastLight": "#FCE3C1",
+      "highContrastDark": "#2F200A"
     },
     "bgEditableCellActive": {
-      "light": "#E2D9B4",
+      "light": "#E2E9E4",
       "dark": "#1E2F32",
-      "betaCoreLight": "#E0D9C1",
+      "betaCoreLight": "#E0E9E5",
       "betaCoreDark": "#1A2E31",
-      "highContrastLight": "#B5C3BF",
-      "highContrastDark": "#1E2F32"
+      "highContrastLight": "#C2D5D2",
+      "highContrastDark": "#15343D"
     },
     "bgEditableCellActiveHovered": {
-      "light": "#DCD2A5",
+      "light": "#D9E1DB",
       "dark": "#24373A",
-      "betaCoreLight": "#DAD1B4",
-      "betaCoreDark": "#1F3639",
-      "highContrastLight": "#ACBCB7",
-      "highContrastDark": "#24373A"
+      "betaCoreLight": "#D6E1DC",
+      "betaCoreDark": "#203639",
+      "highContrastLight": "#B8CECA",
+      "highContrastDark": "#1A3C46"
     },
     "bgEditableCellRowActiveHovered": {
-      "light": "#FFD683",
-      "dark": "#31260E",
-      "betaCoreLight": "#FFD397",
-      "betaCoreDark": "#32230E",
-      "highContrastLight": "#EBCD97",
-      "highContrastDark": "#31260E"
+      "light": "#FAE8C2",
+      "dark": "#312610",
+      "betaCoreLight": "#FAE5C6",
+      "betaCoreDark": "#312410",
+      "highContrastLight": "#F9DBB1",
+      "highContrastDark": "#38270F"
     },
     "editedSuccessfullyCellColor": {
       "light": "#EDF8FF",
       "dark": "#0A1924",
       "betaCoreLight": "#EFF8FF",
       "betaCoreDark": "#0C1A24",
-      "highContrastLight": "#DAE8F1",
-      "highContrastDark": "#0A1924"
+      "highContrastLight": "#E0F1FE",
+      "highContrastDark": "#0D1E2B"
     },
     "editedSuccessfullyCellHoverColor": {
-      "light": "#DEF2FF",
-      "dark": "#0E202D",
-      "betaCoreLight": "#E1F2FF",
+      "light": "#E0F2FD",
+      "dark": "#0F202D",
+      "betaCoreLight": "#E2F1FD",
       "betaCoreDark": "#11212D",
-      "highContrastLight": "#CEE1ED",
-      "highContrastDark": "#0E202D"
+      "highContrastLight": "#D3EAFC",
+      "highContrastDark": "#122534"
     },
     "editedSuccessfullyCellActiveColor": {
       "light": "#D2EBFB",
       "dark": "#0B3049",
       "betaCoreLight": "#D2EBFB",
       "betaCoreDark": "#0A3248",
-      "highContrastLight": "#A3CBE9",
-      "highContrastDark": "#0B3049"
+      "highContrastLight": "#ABD9F4",
+      "highContrastDark": "#073751"
     },
     "editedSuccessfullyCellActiveHoverColor": {
-      "light": "#C4E5FA",
-      "dark": "#0E3854",
-      "betaCoreLight": "#C4E5FA",
-      "betaCoreDark": "#0D3A53",
-      "highContrastLight": "#97C4E6",
-      "highContrastDark": "#0E3854"
+      "light": "#C5E4F8",
+      "dark": "#103853",
+      "betaCoreLight": "#C5E4F8",
+      "betaCoreDark": "#0F3A52",
+      "highContrastLight": "#9ED2F0",
+      "highContrastDark": "#0C3F5B"
     },
     "editedSuccessfullyCellRowActiveHoverColor": {
-      "light": "#CFECFF",
-      "dark": "#122736",
-      "betaCoreLight": "#D3ECFF",
+      "light": "#D3EBFA",
+      "dark": "#142736",
+      "betaCoreLight": "#D6EAFA",
       "betaCoreDark": "#162836",
-      "highContrastLight": "#C2DAE9",
-      "highContrastDark": "#122736"
+      "highContrastLight": "#C7E3F9",
+      "highContrastDark": "#172C3D"
     },
     "bgCellPositive": {
       "light": "#E3F3E6",
       "dark": "#0A2814",
       "betaCoreLight": "#E4F3E7",
       "betaCoreDark": "#0B2816",
-      "highContrastLight": "#BADCB2",
-      "highContrastDark": "#0A2814"
+      "highContrastLight": "#CBE6D0",
+      "highContrastDark": "#0A301A"
     },
     "bgCellPositiveHovered": {
-      "light": "#D7EEDB",
-      "dark": "#0E3019",
-      "betaCoreLight": "#D8EEDC",
-      "betaCoreDark": "#0F301B",
-      "highContrastLight": "#AFD6A6",
-      "highContrastDark": "#0E3019"
+      "light": "#D7EDDC",
+      "dark": "#0F301A",
+      "betaCoreLight": "#D9EDDD",
+      "betaCoreDark": "#10301C",
+      "highContrastLight": "#C0E0C6",
+      "highContrastDark": "#0F3820"
     },
     "bgCellPositiveActive": {
       "light": "#C9E6E5",
       "dark": "#0B3C3D",
       "betaCoreLight": "#C8E7E5",
       "betaCoreDark": "#093D3D",
-      "highContrastLight": "#8BC2BA",
-      "highContrastDark": "#0B3C3D"
+      "highContrastLight": "#9CD1D1",
+      "highContrastDark": "#054048"
     },
     "bgCellPositiveActiveHovered": {
-      "light": "#BBE0DF",
-      "dark": "#0E4546",
-      "betaCoreLight": "#BAE1DF",
-      "betaCoreDark": "#0C4646",
-      "highContrastLight": "#7EBCB3",
-      "highContrastDark": "#0E4546"
+      "light": "#BDDFDE",
+      "dark": "#104445",
+      "betaCoreLight": "#BBE0DE",
+      "betaCoreDark": "#0E4545",
+      "highContrastLight": "#8FCACA",
+      "highContrastDark": "#094851"
     },
     "bgCellPositiveRowActiveHovered": {
-      "light": "#CBE9D0",
-      "dark": "#12381E",
-      "betaCoreLight": "#CCE9D1",
-      "betaCoreDark": "#133821",
-      "highContrastLight": "#A4D09A",
-      "highContrastDark": "#12381E"
+      "light": "#CCE7D2",
+      "dark": "#143820",
+      "betaCoreLight": "#CEE7D3",
+      "betaCoreDark": "#153822",
+      "highContrastLight": "#B5DABC",
+      "highContrastDark": "#144026"
     },
     "bgCellNegative": {
       "light": "#FFE0E3",
       "dark": "#4A0D13",
       "betaCoreLight": "#FEDFDE",
       "betaCoreDark": "#480B11",
-      "highContrastLight": "#F8BDC4",
-      "highContrastDark": "#4A0D13"
+      "highContrastLight": "#F8C0BF",
+      "highContrastDark": "#560C14"
     },
     "bgCellNegativeHovered": {
-      "light": "#FED6DA",
-      "dark": "#561117",
-      "betaCoreLight": "#FDD5D4",
-      "betaCoreDark": "#540E15",
-      "highContrastLight": "#F6B3BB",
-      "highContrastDark": "#561117"
+      "light": "#FDD6DA",
+      "dark": "#551218",
+      "betaCoreLight": "#FBD5D4",
+      "betaCoreDark": "#531016",
+      "highContrastLight": "#F5B6B5",
+      "highContrastDark": "#621119"
     },
     "bgCellNegativeActive": {
       "light": "#E2D6E3",
       "dark": "#3F263C",
       "betaCoreLight": "#DFD5DE",
       "betaCoreDark": "#3A2639",
-      "highContrastLight": "#BAABC8",
-      "highContrastDark": "#3F263C"
+      "highContrastLight": "#BEB4C5",
+      "highContrastDark": "#2E2D45"
     },
     "bgCellNegativeActiveHovered": {
-      "light": "#DCCDDD",
-      "dark": "#482C45",
+      "light": "#DBCDDC",
+      "dark": "#482D45",
       "betaCoreLight": "#D8CCD7",
-      "betaCoreDark": "#432C42",
-      "highContrastLight": "#B3A3C2",
-      "highContrastDark": "#482C45"
+      "betaCoreDark": "#432D42",
+      "highContrastLight": "#B7ACBE",
+      "highContrastDark": "#35344F"
     },
     "bgCellNegativeRowActiveHovered": {
-      "light": "#FDCCD1",
-      "dark": "#62151B",
-      "betaCoreLight": "#FCCBCA",
-      "betaCoreDark": "#601119",
-      "highContrastLight": "#F4A9B2",
-      "highContrastDark": "#62151B"
+      "light": "#FACCD1",
+      "dark": "#60171D",
+      "betaCoreLight": "#F8CBCA",
+      "betaCoreDark": "#5E151B",
+      "highContrastLight": "#F1ACAB",
+      "highContrastDark": "#6E161E"
     },
     "bgCellWarning": {
       "light": "#FEECE1",
       "dark": "#371B0B",
       "betaCoreLight": "#FBEAE0",
       "betaCoreDark": "#32190A",
-      "highContrastLight": "#F4CDB2",
-      "highContrastDark": "#371B0B"
+      "highContrastLight": "#F4D6C3",
+      "highContrastDark": "#3C1D0A"
     },
     "bgCellWarningHovered": {
-      "light": "#FDE3D3",
-      "dark": "#41210F",
-      "betaCoreLight": "#F9E1D2",
-      "betaCoreDark": "#3C1F0E",
-      "highContrastLight": "#F2C4A4",
-      "highContrastDark": "#41210F"
+      "light": "#FBE3D4",
+      "dark": "#412110",
+      "betaCoreLight": "#F7E1D4",
+      "betaCoreDark": "#3B1F0F",
+      "highContrastLight": "#F0CDB7",
+      "highContrastDark": "#46230E"
     },
     "bgCellWarningActive": {
       "light": "#E1E0E1",
       "dark": "#2F3235",
       "betaCoreLight": "#DCDFDF",
       "betaCoreDark": "#283134",
-      "highContrastLight": "#B7B7BA",
-      "highContrastDark": "#2F3235"
+      "highContrastLight": "#BBC5C8",
+      "highContrastDark": "#20363F"
     },
     "bgCellWarningActiveHovered": {
-      "light": "#CFDAE5",
+      "light": "#D1DAE2",
       "dark": "#363A3D",
-      "betaCoreLight": "#C7D9E7",
+      "betaCoreLight": "#CAD9E3",
       "betaCoreDark": "#2F393C",
-      "highContrastLight": "#AFAFB2",
-      "highContrastDark": "#363A3D"
+      "highContrastLight": "#B2BDC1",
+      "highContrastDark": "#263E48"
     },
     "bgCellWarningRowActiveHovered": {
-      "light": "#FCDAC5",
-      "dark": "#4B2713",
-      "betaCoreLight": "#F7D8C4",
-      "betaCoreDark": "#462512",
-      "highContrastLight": "#EFBB96",
-      "highContrastDark": "#4B2713"
+      "light": "#F8DAC7",
+      "dark": "#4B2715",
+      "betaCoreLight": "#F3D8C8",
+      "betaCoreDark": "#452514",
+      "highContrastLight": "#ECC4AB",
+      "highContrastDark": "#502A13"
     },
     "bgCellInfo": {
       "light": "#CFECFF",
       "dark": "#0C283B",
       "betaCoreLight": "#D3EBFF",
       "betaCoreDark": "#09283D",
-      "highContrastLight": "#9CD5FF",
-      "highContrastDark": "#0C283B"
+      "highContrastLight": "#AAD6FA",
+      "highContrastDark": "#07304A"
     },
     "bgCellInfoHovered": {
-      "light": "#C0E6FF",
-      "dark": "#103045",
-      "betaCoreLight": "#C5E5FF",
-      "betaCoreDark": "#0C3048",
-      "highContrastLight": "#8DCFFF",
-      "highContrastDark": "#103045"
+      "light": "#C1E5FD",
+      "dark": "#113045",
+      "betaCoreLight": "#C6E4FD",
+      "betaCoreDark": "#0E3047",
+      "highContrastLight": "#9DCFF7",
+      "highContrastDark": "#0B3854"
     },
     "bgCellInfoActive": {
       "light": "#B8E0FB",
       "dark": "#0D3C5C",
       "betaCoreLight": "#B9E0FB",
       "betaCoreDark": "#073D5C",
-      "highContrastLight": "#75BDF4",
-      "highContrastDark": "#0D3C5C"
+      "highContrastLight": "#83C5F1",
+      "highContrastDark": "#044062"
     },
     "bgCellInfoActiveHovered": {
-      "light": "#AADAFA",
-      "dark": "#104467",
-      "betaCoreLight": "#ABDAFA",
-      "betaCoreDark": "#094567",
-      "highContrastLight": "#66B6F2",
-      "highContrastDark": "#104467"
+      "light": "#ABD9F8",
+      "dark": "#124467",
+      "betaCoreLight": "#ACD9F8",
+      "betaCoreDark": "#0C4567",
+      "highContrastLight": "#75BEED",
+      "highContrastDark": "#08486D"
     },
     "bgCellInfoRowActiveHovered": {
-      "light": "#B1E0FF",
-      "dark": "#14384F",
-      "betaCoreLight": "#B7DFFF",
-      "betaCoreDark": "#0F3853",
-      "highContrastLight": "#7DC9FE",
-      "highContrastDark": "#14384F"
+      "light": "#B4DEFA",
+      "dark": "#16384F",
+      "betaCoreLight": "#B9DDFA",
+      "betaCoreDark": "#133851",
+      "highContrastLight": "#90C8F4",
+      "highContrastDark": "#10405F"
     },
     "textDark": {
       "light": "#13181BF5",
       "dark": "#F2F5F8F5",
       "betaCoreLight": "#14191DF5",
       "betaCoreDark": "#F3F7FAF5",
-      "highContrastLight": "#13181BF5",
-      "highContrastDark": "#F2F5F8F5"
+      "highContrastLight": "#14191DF5",
+      "highContrastDark": "#F3F7FAF5"
     },
     "textHeader": {
       "light": "#13181BF5",
       "dark": "#F2F5F8F5",
       "betaCoreLight": "#14191DF5",
       "betaCoreDark": "#F3F7FAF5",
-      "highContrastLight": "#13181BF5",
-      "highContrastDark": "#F2F5F8F5"
+      "highContrastLight": "#14191DF5",
+      "highContrastDark": "#F3F7FAF5"
     },
     "textHeaderSelected": {
       "light": "#13181BF5",
       "dark": "#F2F5F8F5",
       "betaCoreLight": "#14191DF5",
       "betaCoreDark": "#F3F7FAF5",
-      "highContrastLight": "#13181BF5",
-      "highContrastDark": "#F2F5F8F5"
+      "highContrastLight": "#14191DF5",
+      "highContrastDark": "#F3F7FAF5"
     },
     "textGroupHeader": {
       "light": "#13181BF5",
       "dark": "#F2F5F8F5",
       "betaCoreLight": "#14191DF5",
       "betaCoreDark": "#F3F7FAF5",
-      "highContrastLight": "#13181BF5",
-      "highContrastDark": "#F2F5F8F5"
+      "highContrastLight": "#14191DF5",
+      "highContrastDark": "#F3F7FAF5"
     },
     "borderColor": {
       "light": "#D5DFE6",
       "dark": "#23292D",
       "betaCoreLight": "#CFDBE4",
-      "betaCoreDark": "#262626",
-      "highContrastLight": "#A3ACB4",
-      "highContrastDark": "#25262D"
+      "betaCoreDark": "#20272C",
+      "highContrastLight": "#8997A0",
+      "highContrastDark": "#535F67"
     },
     "accentColor": {
       "light": "#0B7ECB",
       "dark": "#199AF0",
       "betaCoreLight": "#0087CD",
       "betaCoreDark": "#1F9EEB",
-      "highContrastLight": "#0058A2",
-      "highContrastDark": "#199AF0"
+      "highContrastLight": "#005481",
+      "highContrastDark": "#23A1EE"
     },
     "hiddenColumnsIndicatorColor": {
       "light": "#0B7ECB",
       "dark": "#199AF0",
       "betaCoreLight": "#0087CD",
       "betaCoreDark": "#1F9EEB",
-      "highContrastLight": "#0058A2",
-      "highContrastDark": "#199AF0"
+      "highContrastLight": "#005481",
+      "highContrastDark": "#23A1EE"
     },
     "errorOutlineColor": {
       "light": "#FF293E",
       "dark": "#FF293E",
       "betaCoreLight": "#F81C42",
       "betaCoreDark": "#F81C42",
-      "highContrastLight": "#E7002F",
-      "highContrastDark": "#FF293E"
+      "highContrastLight": "#DA0035",
+      "highContrastDark": "#DA0035"
     },
     "fadeWhite": {
       "light": "#FFFFFF",
@@ -1318,15 +1318,15 @@
       "betaCoreLight": "#FFFFFF",
       "betaCoreDark": "#060A0D",
       "highContrastLight": "#FFFFFF",
-      "highContrastDark": "#060A0C"
+      "highContrastDark": "#060A0D"
     },
     "fadeGray": {
       "light": "#F2F5F8",
       "dark": "#060A0C",
       "betaCoreLight": "#F3F7FA",
       "betaCoreDark": "#060A0D",
-      "highContrastLight": "#E5EBF1",
-      "highContrastDark": "#060A0C"
+      "highContrastLight": "#E9EFF3",
+      "highContrastDark": "#060A0D"
     }
   }
 }

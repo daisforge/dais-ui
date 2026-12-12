@@ -374,7 +374,6 @@ export const TableGlideInstance = <R extends ObjectForExtending, SR = unknown>({
 
         if (preview === 'cellEditorAsPreview' && EditCellComp) {
           return {
-            // eslint-disable-next-line react/no-unstable-nested-components
             editor: (props) => {
               const {
                 theme,
@@ -410,7 +409,6 @@ export const TableGlideInstance = <R extends ObjectForExtending, SR = unknown>({
 
         if (typeof preview === 'function') {
           return {
-            // eslint-disable-next-line react/no-unstable-nested-components
             editor: (props) => {
               const {
                 theme,
@@ -440,7 +438,6 @@ export const TableGlideInstance = <R extends ObjectForExtending, SR = unknown>({
         }
 
         return {
-          // eslint-disable-next-line react/no-unstable-nested-components
           editor: (props) => {
             const {
               theme,
@@ -486,7 +483,6 @@ export const TableGlideInstance = <R extends ObjectForExtending, SR = unknown>({
 
       if (EditCellComp) {
         return {
-          // eslint-disable-next-line react/no-unstable-nested-components
           editor: (props) => {
             const {
               theme,

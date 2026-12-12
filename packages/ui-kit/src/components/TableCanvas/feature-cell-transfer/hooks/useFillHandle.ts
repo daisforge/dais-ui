@@ -1,4 +1,3 @@
-/* eslint-disable no-continue */
 import type { GridSelection } from '@daisforge/glide-data-grid';
 import { createDebugLogger } from '@ui-kit/shared/utils/debug';
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -116,8 +115,7 @@ export function useFillHandle<R extends ObjectForExtending>({
       return {
         enabled: false,
         fillHandleStyle: false as
-          | boolean
-          | Pick<FillHandleConfig, 'shape' | 'size' | 'outline'>,
+          boolean | Pick<FillHandleConfig, 'shape' | 'size' | 'outline'>,
         resolvedConfig: DEFAULT_FILL_CONFIG,
       };
     }
@@ -126,8 +124,7 @@ export function useFillHandle<R extends ObjectForExtending>({
       return {
         enabled: true,
         fillHandleStyle: true as
-          | boolean
-          | Pick<FillHandleConfig, 'shape' | 'size' | 'outline'>,
+          boolean | Pick<FillHandleConfig, 'shape' | 'size' | 'outline'>,
         resolvedConfig: DEFAULT_FILL_CONFIG,
       };
     }
@@ -136,8 +133,7 @@ export function useFillHandle<R extends ObjectForExtending>({
       return {
         enabled: false,
         fillHandleStyle: false as
-          | boolean
-          | Pick<FillHandleConfig, 'shape' | 'size' | 'outline'>,
+          boolean | Pick<FillHandleConfig, 'shape' | 'size' | 'outline'>,
         resolvedConfig: DEFAULT_FILL_CONFIG,
       };
     }
@@ -151,8 +147,7 @@ export function useFillHandle<R extends ObjectForExtending>({
     return {
       enabled: true,
       fillHandleStyle: (hasStyle ? style : true) as
-        | boolean
-        | Pick<FillHandleConfig, 'shape' | 'size' | 'outline'>,
+        boolean | Pick<FillHandleConfig, 'shape' | 'size' | 'outline'>,
       resolvedConfig: {
         allowedDirections:
           raw.allowedDirections ?? DEFAULT_FILL_CONFIG.allowedDirections,

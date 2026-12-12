@@ -93,7 +93,6 @@ export const calculateWidth = (
   const hasLeftSideInner = state.leftSide.leftSideInner.length > 0;
   const featureLeftBtnCount = state.leftSide.editRowFeature.isActive
     ? // в режиме редактирования две кнопки (Отменить и Сохранить), иначе одна
-      // eslint-disable-next-line no-nested-ternary
       state.leftSide.editRowFeature.editModeEnabled
       ? 2
       : 1

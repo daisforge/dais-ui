@@ -7,12 +7,19 @@ import {
 } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
 import { ChartPeriodSelect } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/ChartPeriodSelect';
 import {
+  ChartCardTitle,
+  ChartPeriodBadge,
+} from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
+import { useStretchSize } from '@ui-kit/components/Charts/shared/useStretchSize';
+import {
   differenceUnit,
   formatNumber as format,
   formatSigned as signed,
   relativeChange,
+  withNonBreakingSpaces as nbsp,
   withUnit,
 } from '@ui-kit/components/Charts/utils/numberFormat';
+import { s } from '@ui-kit/constants';
 import {
   dataGray,
   dataGreen,
@@ -31,6 +38,8 @@ import {
   type NamedExoticComponent,
   type ReactNode,
   type RefAttributes,
+  useEffect,
+  useState,
 } from 'react';
 
 import { resolveKpiLayout } from './layout';
@@ -39,7 +48,10 @@ import {
   Body,
   Caption,
   Card,
+  CompactHeaderSlot,
+  CompactPeriodBadge,
   CompactSummary,
+  CompactTitle,
   DifferenceArrow,
   DifferenceCaption,
   DifferenceRow,
@@ -47,11 +59,11 @@ import {
   Emphasis,
   Footer,
   Header,
+  kpiCardHeight,
   kpiCardWidth,
   NoData,
   Open,
   Percent,
-  Period,
   PlanPercent,
   Subtitle,
   SummaryText,
@@ -151,6 +163,7 @@ export const KpiCard: NamedExoticComponent<
     headerSelect,
     layout = 'plain',
     action,
+    stretch = false,
   } = props;
   const pending = isChartCardPending(props);
   const { compact, actual, compare, plan, spark, bare } = resolveKpiLayout({
@@ -161,6 +174,31 @@ export const KpiCard: NamedExoticComponent<
     series,
     layout,
   });
+  const [rootRef, cardWidth, cardHeight] = useStretchSize(
+    { width: kpiCardWidth, height: kpiCardHeight(compact) },
+    stretch,
+    ref,
+  );
+  // Добавку высоты растянутой карточки забирает мини-график, текст не растёт.
+  const extraHeight = Math.max(0, cardHeight - kpiCardHeight(compact));
+  const [sparkBody, setSparkBody] = useState<HTMLDivElement | null>(null);
+  const [sparkBodyHeight, setSparkBodyHeight] = useState<number>();
+  const maxSparkHeight = 64 + extraHeight;
+  const sparkHeight = Math.min(
+    maxSparkHeight,
+    sparkBodyHeight ?? maxSparkHeight,
+  );
+
+  useEffect(() => {
+    if (!sparkBody || typeof ResizeObserver === 'undefined') return undefined;
+    // Подпись и нижняя строка могут занимать больше одной строки.
+    const update = () => setSparkBodyHeight(sparkBody.clientHeight);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(sparkBody);
+    return () => observer.disconnect();
+  }, [sparkBody]);
+
   const headerPeriod = periodLabel;
   const share = plan == null ? 0 : (actual ?? 0) / plan;
   const pace =
@@ -188,20 +226,41 @@ export const KpiCard: NamedExoticComponent<
   const isPercent = unit.trim() === '%';
   const deltaUnit = differenceUnit(unit);
   const differenceLabel = compare
-    ? `${withUnit(signed(difference, valueDigits), deltaUnit)} ${compare.label}`
+    ? nbsp(
+        `${withUnit(signed(difference, valueDigits), deltaUnit)} ${
+          compare.label
+        }`,
+      )
     : '';
   const numberText = format(actual ?? 0, valueDigits);
-  const planText =
-    plan == null ? '' : withUnit(format(plan, valueDigits), unit);
+  const planDigits = isPercent || !Number.isInteger(plan) ? valueDigits : 0;
+  const planText = plan == null ? '' : withUnit(format(plan, planDigits), unit);
   const unitText = plan != null && compact ? `из ${planText}` : unit;
   const largeValueSize = numberText.replace(/\D/g, '').length <= 4 ? 56 : 44;
-  const innerWidth = kpiCardWidth - 32;
+  const innerWidth = cardWidth - 32;
 
-  const numberAt = (fontSize: number, lineHeight: number, large?: boolean) => (
+  // Стрелка сравнения в S стоит над единицей, у верхнего края цифр.
+  const compareArrow = (large: boolean) =>
+    compare && (
+      <DifferenceArrow
+        $color={differenceColor}
+        $top={large && largeValueSize < 56 ? s.x2 : s.x3}
+      >
+        <Arrow up={difference >= 0} diagonal size={large ? 18 : 14} />
+      </DifferenceArrow>
+    );
+
+  const numberAt = (
+    fontSize: number,
+    lineHeight: number,
+    large?: boolean,
+    arrow?: ReactNode,
+  ) => (
     <Value $size={fontSize} $lineHeight={lineHeight}>
       {numberText}
-      {unitText && (
+      {(unitText || arrow) && (
         <Unit $large={large} $percent={isPercent && !(plan != null && compact)}>
+          {arrow}
           {unitText}
         </Unit>
       )}
@@ -245,7 +304,8 @@ export const KpiCard: NamedExoticComponent<
     $hasPeriodSelect: Boolean(headerSelect),
     $color: pending ? dataGray : color,
     $glow: pending || actual == null ? 0 : undefined,
-    ref,
+    $stretch: stretch,
+    ref: rootRef,
   };
   const progressProps = {
     share,
@@ -257,22 +317,37 @@ export const KpiCard: NamedExoticComponent<
     tick: textSecondary,
   };
 
-  const header = (
-    <Header $compact={compact}>
-      {title && <Title $compact={compact}>{title}</Title>}
-      {!title && props.loadState === 'loading' && (
-        <CardSkeletonHeading compact={compact} />
+  const heading = title && (
+    <ChartCardTitle
+      as={compact ? CompactTitle : Title}
+      text={title}
+      titleLines={props.titleLines}
+      titleTooltipProps={props.titleTooltipProps}
+    />
+  );
+  const skeletonHeading = !title && props.loadState === 'loading' && (
+    <CardSkeletonHeading compact={compact} />
+  );
+  const periodSelect = headerSelect && <ChartPeriodSelect {...headerSelect} />;
+  const header = compact ? (
+    <Header $compact>
+      {heading}
+      {skeletonHeading && (
+        <CompactHeaderSlot $grow>{skeletonHeading}</CompactHeaderSlot>
       )}
-      {compact && !pending && openButton}
-      {headerSelect ? (
-        <ChartPeriodSelect {...headerSelect} />
+      {!pending && openButton}
+      {periodSelect ? (
+        <CompactHeaderSlot>{periodSelect}</CompactHeaderSlot>
       ) : (
-        headerPeriod && (
-          <Period title={headerPeriod}>
-            <span>{headerPeriod}</span>
-          </Period>
-        )
+        headerPeriod && <CompactPeriodBadge period={headerPeriod} />
       )}
+    </Header>
+  ) : (
+    <Header>
+      {heading}
+      {skeletonHeading}
+      {periodSelect ||
+        (headerPeriod && <ChartPeriodBadge period={headerPeriod} />)}
     </Header>
   );
 
@@ -292,7 +367,7 @@ export const KpiCard: NamedExoticComponent<
   }
 
   if (compact) {
-    let caption: ReactNode = subtitle ?? note;
+    let caption: ReactNode = nbsp(subtitle ?? note ?? '');
     if (compare) {
       caption =
         spark && relative ? (
@@ -301,12 +376,17 @@ export const KpiCard: NamedExoticComponent<
               <Arrow up={difference >= 0} size={13} />
               {relative}
             </Percent>{' '}
-            {compare.label}
+            {nbsp(compare.label)}
           </>
         ) : (
           differenceLabel
         );
     }
+
+    // При единице «%» и плане 100 доля плана равна самому числу, второй раз её не пишем.
+    const planShare = plan != null && !(isPercent && plan === 100) && (
+      <PlanPercent $color={planColor}>{format(share * 100, 0)}%</PlanPercent>
+    );
 
     return (
       <Card {...cardProps}>
@@ -321,39 +401,34 @@ export const KpiCard: NamedExoticComponent<
                   {relative}
                 </Percent>
               )}
+              {planShare}
             </ValueRow>
             {plan == null && <Caption>{caption}</Caption>}
           </SummaryText>
           {spark &&
             (sparkShape === 'columns' ? (
-              <DotColumns series={spark} color={color} glow={chartGlow} />
+              <DotColumns
+                series={spark}
+                color={color}
+                glow={chartGlow}
+                extraHeight={extraHeight}
+              />
             ) : (
               <MiniSpark
                 series={spark}
                 color={color}
                 ring={pointRing}
                 shape={sparkShape}
+                extraHeight={extraHeight}
               />
             ))}
-          {plan != null && (
-            <PlanPercent $color={planColor}>
-              {format(share * 100, 0)}%
-            </PlanPercent>
-          )}
         </CompactSummary>
         {plan != null && <DotProgress {...progressProps} />}
       </Card>
     );
   }
 
-  const compareArrow = (large: boolean) =>
-    compare && (
-      <DifferenceArrow $color={differenceColor} $large={large}>
-        <Arrow up={difference >= 0} diagonal size={large ? 18 : 14} />
-      </DifferenceArrow>
-    );
-
-  let foot: ReactNode = note;
+  let foot: ReactNode = note && nbsp(note);
   if (compare && bare !== 'delta') {
     foot = (
       <>
@@ -369,10 +444,12 @@ export const KpiCard: NamedExoticComponent<
   if (plan != null) {
     foot = (
       <>
-        <Emphasis $color={planColor}>{format(share * 100, 0)}% плана</Emphasis>
-        {' из '}
+        <Emphasis $color={planColor}>
+          {format(share * 100, 0)}%{'\u00a0'}плана
+        </Emphasis>
+        {' из\u00a0'}
         {planText}
-        {pace != null && <>, по темпу {format(pace * 100, 0)}%</>}
+        {pace != null && `, по\u00a0темпу\u00a0${format(pace * 100, 0)}%`}
       </>
     );
   }
@@ -381,19 +458,22 @@ export const KpiCard: NamedExoticComponent<
   return (
     <Card {...cardProps}>
       {header}
-      {subtitle && <Subtitle>{subtitle}</Subtitle>}
+      <Subtitle>{subtitle && nbsp(subtitle)}</Subtitle>
       {actual != null && bare !== 'big' && (
         <ValueRow>
-          {number}
-          {bare !== 'delta' && compareArrow(false)}
+          {numberAt(40, 46, false, bare !== 'delta' && compareArrow(false))}
         </ValueRow>
       )}
-      <Body>
+      <Body ref={spark ? setSparkBody : undefined}>
         {actual == null && number}
         {bare === 'big' && (
           <ValueRow>
-            {numberAt(largeValueSize, largeValueSize + 4, true)}
-            {compareArrow(true)}
+            {numberAt(
+              largeValueSize,
+              largeValueSize + 4,
+              true,
+              compareArrow(true),
+            )}
           </ValueRow>
         )}
         {bare === 'bars' && compare && actual != null && (
@@ -430,7 +510,7 @@ export const KpiCard: NamedExoticComponent<
                   <Emphasis $color={differenceColor}>{relative}</Emphasis>{' '}
                 </>
               )}
-              {compare.label}
+              {nbsp(compare.label)}
             </DifferenceCaption>
           </div>
         )}
@@ -441,6 +521,7 @@ export const KpiCard: NamedExoticComponent<
             ring={pointRing}
             glow={chartGlow}
             width={innerWidth}
+            height={sparkHeight}
           />
         )}
         {plan != null && <TrendBar {...progressProps} ring={pointRing} />}

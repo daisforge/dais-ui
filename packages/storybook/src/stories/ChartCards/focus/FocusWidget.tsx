@@ -72,9 +72,16 @@ function useReportYear() {
 
 function KpiStack({ cards }: { cards: [KpiCardProps, KpiCardProps] }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 10,
+        height: '100%',
+      }}
+    >
       {cards.map((card) => (
-        <KpiCard {...card} key={card.title} size="xs" action={action} />
+        <KpiCard key={card.title} {...card} size="xs" action={action} stretch />
       ))}
     </div>
   );
@@ -90,6 +97,7 @@ function KpiReport({ id }: { id: KpiReportId }) {
       {...data}
       size="s"
       action={action}
+      stretch
       headerSelect={{
         label: `Период для показателя «${data.title}»`,
         value: period,
@@ -116,6 +124,7 @@ function SalesFocus({ size }: { size: 's' | 'm' }) {
       better="up"
       periodLabel={range.label}
       size={size}
+      stretch
       headerSelect={{
         label: 'Год продаж',
         value: range.value,
@@ -135,6 +144,7 @@ function AreaFocus({ size }: { size: AreaPlanCardSize }) {
       variant="gap"
       data={sample.gap}
       size={size}
+      stretch
       headerSelect={headerSelect}
       action={action}
     />
@@ -143,6 +153,7 @@ function AreaFocus({ size }: { size: AreaPlanCardSize }) {
       variant="pace"
       data={sample.pace}
       size={size}
+      stretch
       wholeDeviation
       headerSelect={headerSelect}
       action={action}
@@ -165,6 +176,7 @@ function BalanceFocus() {
       variant="pair"
       data={period === 'full' ? balances : balancesToMidMonth}
       size="m"
+      stretch
       headerSelect={{
         label: 'Период остатков',
         value: period,
@@ -194,6 +206,7 @@ function SalesTrendFocus({ variant }: { variant: 'forecast' | 'change' }) {
         current ? forecastDatasets.original : previousForecastDatasets.original
       }
       size="s"
+      stretch
       headerSelect={headerSelect}
       action={action}
     />
@@ -202,6 +215,7 @@ function SalesTrendFocus({ variant }: { variant: 'forecast' | 'change' }) {
       variant={variant}
       data={current ? baselineChangeDatasets.original : previousChange}
       size="s"
+      stretch
       headerSelect={headerSelect}
       action={action}
     />
@@ -218,10 +232,15 @@ function CompositionFocus({
   const { data, periodLabel, headerSelect } = useCompositionPeriod(
     compositionScenarios.expenses,
   );
-  const props = { size, headerSelect, periodLabel, action };
+  const props = { size, headerSelect, periodLabel, action, stretch: true };
   if (variant === 'treemap') {
     return (
-      <TreemapCard data={data} headerSelect={headerSelect} action={action} />
+      <TreemapCard
+        data={data}
+        headerSelect={headerSelect}
+        action={action}
+        stretch
+      />
     );
   }
   return variant === 'shares' ? (
@@ -231,6 +250,7 @@ function CompositionFocus({
   );
 }
 
+// Виджеты стоят в ячейках сетки: со stretch карточка заполняет ячейку по ширине и высоте.
 export function FocusWidget({ id }: { id: FocusWidgetId }) {
   switch (id) {
     case 'kpi-pair':

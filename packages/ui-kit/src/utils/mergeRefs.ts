@@ -24,7 +24,6 @@ export default function mergeRefs<T>(
   }
 
   return function mergedRefs(ref) {
-    // eslint-disable-next-line no-restricted-syntax
     for (const inputRef of filteredInputRefs) {
       if (typeof inputRef === 'function') {
         inputRef(ref);

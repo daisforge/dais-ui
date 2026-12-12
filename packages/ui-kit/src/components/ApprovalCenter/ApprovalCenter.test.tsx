@@ -32,11 +32,16 @@ beforeEach(() => {
   });
   vi.stubGlobal(
     'ResizeObserver',
-    vi.fn(() => ({
-      observe: vi.fn(),
-      unobserve: vi.fn(),
-      disconnect: vi.fn(),
-    })),
+    // Vitest 4+ вызывает реализацию мока через new, поэтому нужен класс, а не стрелочная функция
+    vi.fn(
+      class {
+        observe = vi.fn();
+
+        unobserve = vi.fn();
+
+        disconnect = vi.fn();
+      },
+    ),
   );
 });
 
@@ -346,6 +351,70 @@ describe('ApprovalCenter', () => {
   });
 
   describe('жизненный цикл', () => {
+    // React предупреждает о key один раз на компонент, поэтому тест идёт
+    // первым из тех, что рендерят кнопки шага
+    it('кнопки шага и этапов рендерятся без предупреждения о key', () => {
+      const consoleError = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
+      const buttons = [
+        { text: 'Добавить', contentLeft: null, onClick: vi.fn() },
+        { text: 'Удалить', contentLeft: null, onClick: vi.fn() },
+      ];
+
+      renderApprovalCenter({
+        tabs: { active: 'LIFE_CYCLE', available: ['LIFE_CYCLE'] },
+        lifeCycle: [
+          { ...draftStep, buttons },
+          {
+            ...draftStep,
+            title: 'Согласование',
+            stages: [{ status: 'WAIT', title: 'Юрист' }],
+            buttons,
+          },
+        ],
+      });
+
+      const missingKeyWarnings = consoleError.mock.calls.filter(([message]) =>
+        String(message).includes('unique "key"'),
+      );
+
+      expect(screen.getAllByRole('button', { name: 'Добавить' })).toHaveLength(
+        2,
+      );
+      expect(missingKeyWarnings).toHaveLength(0);
+    });
+
+    it('кнопки шага с одинаковым или пустым text рендерятся без дублей ключей', () => {
+      const consoleError = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
+
+      renderApprovalCenter({
+        tabs: { active: 'LIFE_CYCLE', available: ['LIFE_CYCLE'] },
+        lifeCycle: [
+          {
+            ...draftStep,
+            buttons: [
+              { text: 'Скачать', contentLeft: null, onClick: vi.fn() },
+              { text: 'Скачать', contentLeft: null, onClick: vi.fn() },
+              { text: '', contentLeft: null, onClick: vi.fn() },
+              { text: '', contentLeft: null, onClick: vi.fn() },
+            ],
+          },
+        ],
+      });
+
+      const duplicateKeyWarnings = consoleError.mock.calls.filter(([message]) =>
+        String(message).includes('same key'),
+      );
+
+      expect(screen.getAllByRole('button', { name: 'Скачать' })).toHaveLength(
+        2,
+      );
+      expect(duplicateKeyWarnings).toHaveLength(0);
+    });
+
     it('вызывает onClick кнопки шага', () => {
       const onClick = vi.fn();
 

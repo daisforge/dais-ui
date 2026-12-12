@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable react-hooks/rules-of-hooks */
 import { createRows, type Row } from '@df-storybook/data/tableData';
 import {
@@ -7,10 +6,11 @@ import {
 } from '@df-storybook/data/tableData';
 import DocStoryTemplate from '@df-storybook/templates/DocStoryTemplate.mdx';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Box } from '@ui-kit/components/Box';
 import { Button } from '@ui-kit/components/Button';
 import { Calendar } from '@ui-kit/components/Calendar';
+import { Checkbox } from '@ui-kit/components/Checkbox';
 import { Combobox, ComboboxItemOption } from '@ui-kit/components/Combobox';
 import { Divider } from '@ui-kit/components/Divider';
 import {
@@ -568,6 +568,221 @@ import { TableCanvas, Button } from '@daisforge/ui';`,
                     </Button>
                   )
                 : undefined,
+            },
+          },
+        ]}
+      />
+    );
+  },
+};
+
+export const EditableFilterChips: StoryObj = {
+  ...storySourceDoc({
+    preCode: `import { useState } from 'react';
+import { Button, Checkbox, TableCanvas } from '@daisforge/ui';`,
+    previewSource: 'shown',
+  }),
+  name: 'Редактируемые чипы фильтров',
+  render: () => {
+    const rows = [
+      {
+        title: 'Доставка оборудования',
+        city: 'Москва',
+        priority: 'Срочный',
+        status: 'В работе',
+        active: 'Да',
+      },
+      {
+        title: 'Доставка терминалов',
+        city: 'Казань',
+        priority: 'Срочный',
+        status: 'В работе',
+        active: 'Да',
+      },
+      {
+        title: 'Доставка карт',
+        city: 'Самара',
+        priority: 'Срочный',
+        status: 'В работе',
+        active: 'Да',
+      },
+      {
+        title: 'Доставка документов',
+        city: 'Москва',
+        priority: 'Срочный',
+        status: 'Готово',
+        active: 'Да',
+      },
+      {
+        title: 'Доставка образцов',
+        city: 'Казань',
+        priority: 'Срочный',
+        status: 'В работе',
+        active: 'Нет',
+      },
+      {
+        title: 'Доставка расходников',
+        city: 'Казань',
+        priority: 'Обычный',
+        status: 'В работе',
+        active: 'Да',
+      },
+      {
+        title: 'Возврат терминалов',
+        city: 'Москва',
+        priority: 'Срочный',
+        status: 'В работе',
+        active: 'Да',
+      },
+      {
+        title: 'Доставка сейфа',
+        city: 'Москва',
+        priority: 'Срочный',
+        status: 'Готово',
+        active: 'Нет',
+      },
+    ];
+    const state = useState({
+      title: 'Доставка',
+      city: ['Москва', 'Казань'],
+      priority: 'Срочный',
+      status: 'В работе',
+      active: true,
+    });
+    const options = (values: string[]) =>
+      values.map((value) => ({ text: value, value }));
+
+    return (
+      <TableCanvas
+        rows={rows}
+        tableConfig={{
+          containerStyle: { height: 380, maxWidth: 920 },
+          fullScreenEnabled: true,
+          searching: {
+            enabled: true,
+            isDebounceActive: false,
+            placeholder: 'Поиск по заявкам',
+          },
+          filtering: {
+            state,
+            filtersInfo: {
+              title: { label: 'Заявка', clearedValue: '' },
+              city: { label: 'Город', clearedValue: [] },
+              priority: { label: 'Приоритет', clearedValue: '' },
+              status: { label: 'Статус', clearedValue: '' },
+              active: { label: 'Только активные', clearedValue: false },
+            },
+          },
+        }}
+        columnConfig={[
+          {
+            key: 'title',
+            name: 'Заявка',
+            width: 250,
+            searching: { valueInRow: (row) => row.title },
+            filtering: {
+              component: 'input',
+              keyInFilterState: 'title',
+              valueInRow: (row) => row.title,
+              filter: 'includes',
+            },
+          },
+          {
+            key: 'city',
+            name: 'Город',
+            width: 150,
+            filtering: {
+              component: 'select',
+              keyInFilterState: 'city',
+              valueInRow: (row) => row.city,
+              filter: {
+                typeOfValue: 'multiple',
+                filteringType: (cities, city) =>
+                  !cities.length || cities.includes(city),
+              },
+              selectOptions: {
+                type: 'constant',
+                options: options(['Москва', 'Казань', 'Самара']),
+              },
+              listControls: 'slots',
+              beforeList: ({ search, selectAll }) => (
+                <>
+                  {search}
+                  {selectAll}
+                </>
+              ),
+              afterList: ({ setPopoverIsOpen }) => (
+                <Button
+                  size="xs"
+                  view="accent"
+                  stretch
+                  onClick={() => setPopoverIsOpen(false)}
+                >
+                  Закрыть список
+                </Button>
+              ),
+            },
+          },
+          {
+            key: 'priority',
+            name: 'Приоритет',
+            width: 150,
+            filtering: {
+              component: 'select',
+              keyInFilterState: 'priority',
+              valueInRow: (row) => row.priority,
+              filter: {
+                typeOfValue: 'single',
+                filteringType: (value, priority) =>
+                  !value || value === priority,
+              },
+              selectOptions: {
+                type: 'constant',
+                options: options(['Срочный', 'Обычный']),
+              },
+            },
+          },
+          {
+            key: 'status',
+            name: 'Статус',
+            width: 150,
+            filtering: {
+              component: 'select',
+              keyInFilterState: 'status',
+              valueInRow: (row) => row.status,
+              filter: {
+                typeOfValue: 'single',
+                filteringType: (value, status) => !value || value === status,
+              },
+              selectOptions: {
+                type: 'constant',
+                options: options(['В работе', 'Готово']),
+              },
+            },
+          },
+          {
+            key: 'active',
+            name: 'Активна',
+            width: 140,
+            filtering: {
+              component: 'custom',
+              keyInFilterState: 'active',
+              valueInRow: (row) => row.active,
+              filter: (onlyActive, active) => !onlyActive || active === 'Да',
+              customRender: ({ headerContextState }) => (
+                <Checkbox
+                  size="s"
+                  label="Только активные"
+                  checked={headerContextState.filters?.active === true}
+                  onChange={(event) => {
+                    const active = event.target.checked;
+                    headerContextState.setFilters?.((prev) => ({
+                      ...prev,
+                      active,
+                    }));
+                  }}
+                />
+              ),
             },
           },
         ]}

@@ -97,13 +97,11 @@ export function Table<
   // Внутренний ref (остаётся MutableRefObject)
   const refTableContainerInternal = useRef<HTMLDivElement | null>(null);
   // Объединяем refs (стабилизируем через useMemo)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const refTableContainerCombined = useMemo(
     () => mergeRefs(refTableContainerInternal, refTableContainerExternal),
     [refTableContainerExternal],
   );
   const refTableX = useRef<DataGridHandle>(null);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const stableRefTable = useMemo(
     () => (refTable ? mergeRefs(refTable, refTableX) : refTableX),
     [refTable],

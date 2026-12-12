@@ -1,5 +1,5 @@
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import {
   GridDND,
@@ -22,32 +22,22 @@ import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 
 import { AnalyticsGrid } from './focus/AnalyticsGrid';
-// eslint-disable-next-line import/extensions -- Исходник того же примера для Show code.
 import analyticsGridCode from './focus/AnalyticsGrid.tsx?raw';
-import { DashboardGrid } from './focus/DashboardGrid';
-// eslint-disable-next-line import/extensions -- Vite читает исходник примера для Show code.
+import { DashboardGrid, dashboardGridConfig } from './focus/DashboardGrid';
 import dashboardGridSource from './focus/DashboardGrid.tsx?raw';
 import { FocusWidget, type FocusWidgetId } from './focus/FocusWidget';
 import { showTemplateAction } from './showTemplateAction';
 
-const cellSize = 250;
-const gap = 10;
-const gridColumns = { lg: 4, md: 3, sm: 2 } as const;
-const gridWidthFor = (columns: number) => columns * (cellSize + gap) - gap;
-const gridWidths = {
-  2: gridWidthFor(2),
-  3: gridWidthFor(3),
-  4: gridWidthFor(4),
-};
-// react-grid-layout включает брейкпоинт при ширине строго больше порога.
-const breakpoints = { lg: gridWidths[4] - 1, md: gridWidths[3] - 1, sm: 0 };
-const rowHeights = { lg: cellSize, md: cellSize, sm: cellSize };
-
-function getColumnCount(width: number) {
-  if (width >= gridWidths[4]) return 4;
-  if (width >= gridWidths[3]) return 3;
-  return 2;
-}
+const {
+  breakpoints,
+  cols: gridColumns,
+  gap,
+  getColumnCount,
+  maxGridWidth,
+  minWidthFor,
+  rowHeights,
+} = dashboardGridConfig;
+type Columns = ReturnType<typeof getColumnCount>;
 
 // GridDND укладывает виджеты по порядку чтения. Ряды ниже задают этот
 // порядок после заполнения свободных ячеек в сетке референса.
@@ -90,7 +80,22 @@ const widgetRows = {
     ['ring-m2'],
     ['line-s2'],
   ],
-} satisfies Record<2 | 3 | 4, FocusWidgetId[][]>;
+  5: [
+    ['kpi-pair', 'kpi-people', 'kpi-it', 'kpi-budget', 'kpi-dots'],
+    ['focus-m', 'focus-s', 'line-m'],
+    ['area-m', 'line-s', 'ring-m'],
+    ['shares-m', 'area-s', 'ring-s', 'shares-s'],
+    ['area-l', 'shares-m2', 'line-s2'],
+    ['ring-m2'],
+  ],
+  6: [
+    ['kpi-pair', 'kpi-people', 'kpi-it', 'kpi-budget', 'kpi-dots', 'focus-s'],
+    ['focus-m', 'line-m', 'area-m'],
+    ['ring-m', 'shares-m', 'line-s', 'area-s'],
+    ['area-l', 'ring-s', 'shares-s', 'shares-m2'],
+    ['ring-m2', 'line-s2'],
+  ],
+} satisfies Record<Columns, FocusWidgetId[][]>;
 
 const widgetSizes: Partial<Record<FocusWidgetId, GridDNDItems['type']>> = {
   'focus-m': 'm',
@@ -103,7 +108,7 @@ const widgetSizes: Partial<Record<FocusWidgetId, GridDNDItems['type']>> = {
   'ring-m2': 'm',
 };
 
-const items: GridDNDItems[] = widgetRows[4].flat().map((id) => ({
+const items: GridDNDItems[] = widgetRows[6].flat().map((id) => ({
   id,
   type: widgetSizes[id] ?? 's',
 }));
@@ -111,13 +116,14 @@ const items: GridDNDItems[] = widgetRows[4].flat().map((id) => ({
 const Screen = styled.section`
   min-width: 0;
   min-height: 100vh;
-  padding: 24px clamp(12px, 3vw, 40px);
+  padding: 24px 35px;
   color: ${textPrimary};
   background: color-mix(in srgb, ${backgroundPrimary} 76%, ${surfaceSolidCard});
 `;
 
+// Шапка и сетка одной ширины: тянутся до 1850 px, шире стоят по центру.
 const Frame = styled.div`
-  max-width: 100%;
+  max-width: ${maxGridWidth}px;
   margin-inline: auto;
 `;
 
@@ -187,8 +193,7 @@ const GridScroll = styled.div`
 function FocusScreen() {
   const contentRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<GridDNDRef>(null);
-  const activeColumns = useRef<2 | 3 | 4>(4);
-  const [columns, setColumns] = useState<2 | 3 | 4>(4);
+  const activeColumns = useRef<Columns>(6);
   const [isNarrow, setIsNarrow] = useState(false);
 
   useLayoutEffect(() => {
@@ -196,9 +201,7 @@ function FocusScreen() {
     if (!content) return undefined;
 
     const measure = () => {
-      const { clientWidth } = content;
-      setColumns(getColumnCount(clientWidth));
-      setIsNarrow(clientWidth < gridWidths[2]);
+      setIsNarrow(content.clientWidth < minWidthFor(2));
     };
     measure();
     const observer = createSafeResizeObserver(measure);
@@ -214,12 +217,10 @@ function FocusScreen() {
     gridRef.current.api.setOrder(widgetRows[nextColumns].flat());
   }, []);
 
-  const gridWidth = gridWidths[columns];
-
   return (
     <Screen aria-label="В фокусе">
       <div ref={contentRef}>
-        <Frame style={{ width: gridWidth }}>
+        <Frame>
           <Header>
             <BodyL as="h2" bold>
               В фокусе
@@ -252,7 +253,7 @@ function FocusScreen() {
           >
             <GridDND
               ref={gridRef}
-              containerStyle={{ width: gridWidth }}
+              containerStyle={{ minWidth: minWidthFor(2) }}
               containerPadding={[0, 0]}
               items={items}
               breakpoints={breakpoints}
@@ -289,6 +290,11 @@ export default meta;
 export const Focus: StoryObj<typeof meta> = {
   name: 'В фокусе',
   render: () => <FocusScreen />,
+  parameters: {
+    // У полного дашборда Recharts запускает несколько JS-анимаций одновременно,
+    // захват их не завершает: снимаем в режиме уменьшенного движения.
+    screenshot: { reducedMotion: true },
+  },
 };
 
 const mainChartWidgets: Record<string, FocusWidgetId> = {
@@ -322,7 +328,7 @@ export const MainChartLayout: StoryObj<typeof meta> = {
 };
 
 export const ThreeColumns: StoryObj<typeof meta> = {
-  name: 'Три колонки',
+  name: 'Общий фильтр',
   ...storySourceDoc({
     code: analyticsGridCode.replace(
       /from '@ui-kit\/components\/[^']+'/g,

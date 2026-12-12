@@ -1,4 +1,3 @@
-// eslint-disable-next-line no-restricted-imports
 import { Box } from '@ui-kit/components/Box';
 import { Popup, popupClasses } from '@ui-kit/components/Popup';
 import { br, s } from '@ui-kit/constants';

@@ -1,13 +1,11 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 /**
  * Скриншотные тесты Dropdown на canvas. Каждая история приводит таблицу к
  * одному состоянию (список открыт) и делает один снимок. `play` кликает или
  * наводит курсор по координатам canvas, поэтому ширины колонок заданы явно.
  * `screenshot.keepState` не сбрасывает мышь перед снимком. Эталонные PNG
- * создаёт test-runner (`-u`).
+ * создаёт `npm run screenshot:update`.
  */
-import type { Meta, StoryObj } from '@storybook/react';
-import { fireEvent, waitFor } from '@storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   Canvas,
   ColumnConfig,
@@ -15,6 +13,7 @@ import {
 } from '@ui-kit/components/TableCanvas';
 import { IconDotsVerticalCenteredOutline } from '@ui-kit/icons';
 import React, { useMemo } from 'react';
+import { fireEvent, waitFor } from 'storybook/test';
 
 const meta: Meta = {
   title: 'Локальные компоненты/TableCanvas/Dropdown/Визуальные тесты',

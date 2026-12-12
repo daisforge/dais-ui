@@ -1,4 +1,3 @@
-/* eslint-disable import/extensions -- Полные JS-пути обязательны для ESM-потребителей на webpack. */
 type ThemeModule = { light: string; dark: string };
 export type { ThemeModule };
 

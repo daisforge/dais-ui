@@ -103,9 +103,11 @@ export const ListWithSlots = styled.div<{
       ? css`
           display: flex;
           flex-direction: column;
-          min-height: ${$slotsHeight
-            ? `${$slotsHeight + listStylesMapper[$size]().minHeight}px`
-            : 0};
+          min-height: ${
+            $slotsHeight
+              ? `${$slotsHeight + listStylesMapper[$size]().minHeight}px`
+              : 0
+          };
         `
       : css`
           overflow-y: auto;
