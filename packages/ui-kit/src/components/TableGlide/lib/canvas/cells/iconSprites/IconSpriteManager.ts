@@ -9,22 +9,7 @@ import type {
 } from './types';
 import { createSvgDataUrl, getDpr, hashString } from './utils';
 
-/**
- * Служебный переключатель для расследования #246, не публичное API.
- * Значение 'sprite-cpu' включает отрисовку спрайтов на процессоре:
- * localStorage.setItem('tableCanvas.iconRendering', 'sprite-cpu') и
- * перезагрузка страницы.
- */
-const ICON_RENDERING_STORAGE_KEY = 'tableCanvas.iconRendering';
-
-function isCpuSpriteRequested(): boolean {
-  try {
-    return localStorage.getItem(ICON_RENDERING_STORAGE_KEY) === 'sprite-cpu';
-  } catch {
-    // Хранилище бывает недоступно: изолированный iframe, запрет в браузере.
-    return false;
-  }
-}
+import { getIconRendering } from './iconRendering';
 
 /**
  * Manages icon sprite caching and rendering for canvas-based grids.
@@ -68,9 +53,6 @@ export class IconSpriteManager {
   private loadListeners = new Set<IconLoadCallback>();
 
   private inFlightCount = 0;
-
-  /** Флаг читается один раз на менеджер: режим спрайтов не меняется до перезагрузки. */
-  private cpuSprites: boolean | undefined;
 
   private stats: IconSpriteStats = {
     requests: 0,
@@ -312,6 +294,8 @@ export class IconSpriteManager {
     img.src = url;
 
     const rSize = size * getDpr();
+    // Пока идёт decode, режим в localStorage может измениться из другой вкладки.
+    const rendering = getIconRendering();
 
     img
       .decode?.()
@@ -319,17 +303,11 @@ export class IconSpriteManager {
         const canvas = document.createElement('canvas');
         canvas.width = rSize;
         canvas.height = rSize;
-        // Спрайт рисуется один раз и живёт в кэше до перезагрузки страницы,
-        // поэтому разовый сбой отрисовки SVG на видеокарте остался бы во всех
-        // ячейках (#246). Для проверки этой гипотезы флаг включает
-        // willReadFrequently: браузер держит canvas в памяти и рисует его на
-        // процессоре. Без флага контекст создаётся как раньше.
-        if (this.cpuSprites === undefined) {
-          this.cpuSprites = isCpuSpriteRequested();
-        }
-        const ctx = this.cpuSprites
-          ? canvas.getContext('2d', { willReadFrequently: true })
-          : canvas.getContext('2d');
+        // willReadFrequently запрашивает оптимизацию чтения. Выбор способа растеризации остаётся за браузером.
+        const ctx =
+          rendering === 'sprite-cpu'
+            ? canvas.getContext('2d', { willReadFrequently: true })
+            : canvas.getContext('2d');
         if (ctx) {
           ctx.drawImage(img, 0, 0, rSize, rSize);
           this.spriteCache.set(key, canvas);
