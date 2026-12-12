@@ -1,0 +1,37 @@
+import{n as e,o as t}from"./rolldown-runtime-DUjHZjTj.js";import{n,t as r}from"./react-Gwvb4P4p.js";import{a as i,n as a,o}from"./styled-components-fopW_kFC.js";import{Cn as s,Dn as c,En as l,On as u,Sn as d,Tn as f,_n as p,at as m,bn as h,fn as g,gn as _,hn as v,kn as y,mn as b,ot as x,pn as S,vn as C,wn as w,xn as T,yn as ee}from"./@salutejs/sdds-finai-B7HUWEJx.js";import{St as E,p as D,x as te,xt as ne}from"./utils-Cl445wh2.js";function O({variant:e,children:t,refTypography:n,...r}){let i=ie[e];return(0,re.jsx)(i,{...r,ref:n,children:t})}var re,ie;function k(){return(k=e((()=>{y(),n(),re=r(),ie={BodyL:g,BodyM:S,BodyS:b,BodyXS:v,BodyXXS:_,DsplL:p,DsplM:C,DsplS:ee,H1:h,H2:T,H3:d,H4:s,H5:w,TextL:f,TextM:l,TextS:c,TextXS:u},O.displayName=`Typography`})))()}function A(e,t=1,n=!1){if(t>1||n)return e.scrollHeight>e.clientHeight||e.scrollWidth>e.clientWidth;try{let t=document.createRange();t.selectNodeContents(e);let n=t.getBoundingClientRect().width,r=e.getBoundingClientRect().width;t.detach();let i=window.devicePixelRatio||1;return(n-r)*i>j}catch{return!1}}var j;function M(){return(M=e((()=>{j=1})))()}function ae(){if(typeof document>`u`)return;let e=document.getElementById(N);e&&e.querySelectorAll(`[id^='plasma-popover-root']:empty`).forEach(e=>e.remove())}function oe(){P||(P=!0,F=setTimeout(()=>{P=!1,F=null,ae()},0))}function se(){F&&=(clearTimeout(F),null),P=!1}function ce(){F&&=(clearTimeout(F),null),P=!1,ae()}function le(){if(typeof document<`u`){if(I+=1,I===1){let e=document.createElement(`div`);e.id=N,document.body.appendChild(e)}return()=>{if(--I,I===0){let e=document.getElementById(N);e&&(e.querySelectorAll(`[id^='plasma-popover-root']`).length>0||e.remove())}}}}function ue(){return{schedule:oe,flush:ce,cancel:se,getContainerId:()=>N,createContainer:le}}var N,P,F,I;function L(){return(L=e((()=>{N=`typography-with-auto-tooltip-root`,P=!1,F=null,I=0})))()}function R(e,{lines:t,lineClamped:n=!1,checkChildOverflow:r=!1,always:i=!1,tooltipProps:a}){let{mouseEnterDelay:o=500,mouseLeaveDelay:s=0,placement:c,offset:l=H,...u}=a??{},d=c===void 0,f=l?.[1]??8,p=(0,z.useRef)(null),h=(0,z.useRef)(),[g,_]=(0,z.useState)(!1),[v,y]=(0,z.useState)(null),[b,x]=(0,z.useState)(`top`),{schedule:S,getContainerId:C,createContainer:w}=ue();(0,z.useEffect)(()=>w(),[w]),(0,z.useEffect)(()=>()=>{clearTimeout(h.current),S()},[S]),V(()=>{let e=p.current,t=v?.ownerDocument.defaultView;if(!d||!v||!e||!t)return;let n=t.visualViewport,r=!1,i=()=>{if(r)return;let i=n?.offsetTop??0,a=i+(n?.height??t.innerHeight),o=e.getBoundingClientRect(),s=v.getBoundingClientRect().height+f,c=o.top-i,l=a-o.bottom;x(c>=s||c>=l?`top`:`bottom`)};i();let a=typeof ResizeObserver>`u`?void 0:ne(i);return a?.observe(v),a?.observe(e),t.addEventListener(`scroll`,i,!0),t.addEventListener(`resize`,i),n?.addEventListener(`scroll`,i),n?.addEventListener(`resize`,i),()=>{r=!0,a?.disconnect(),t.removeEventListener(`scroll`,i,!0),t.removeEventListener(`resize`,i),n?.removeEventListener(`scroll`,i),n?.removeEventListener(`resize`,i)}},[d,v,f]);let T=!!e,ee=(0,z.useCallback)(()=>{let e=p.current;clearTimeout(h.current),e&&T&&(i||A(e,t,n)||r&&Array.from(e.children).some(e=>e.scrollWidth>e.clientWidth))&&(h.current=setTimeout(()=>_(!0),o))},[i,r,T,n,t,o]),E=(0,z.useCallback)(()=>{clearTimeout(h.current);let e=()=>{_(!1),S()};s>0?h.current=setTimeout(e,s):e()},[s,S]);function D(){if(!g||!T)return null;let t=v?b:`top`;return(0,B.jsx)(m,{opened:!0,text:e??``,target:p,frame:C(),ref:d?y:void 0,placement:d?t:c,offset:l,...u})}return{ref:p,onMouseEnter:ee,onMouseLeave:E,tooltip:D()}}var z,B,V,H;function U(){return(U=e((()=>{x(),E(),z=n(),M(),L(),B=r(),V=typeof window>`u`?z.useEffect:z.useLayoutEffect,H=[3,8]})))()}var W,G,K,q;function J(){return(J=e((()=>{i(),x(),W=o(m)`
+  &.popover-target {
+    width: 100%;
+  }
+`,G=o.div`
+  display: flex;
+  align-items: center;
+  min-width: 0;
+
+  & .popover-target {
+    width: 100%;
+  }
+
+  & .popover-wrapper {
+    overflow: hidden;
+    width: 100%;
+    display: flex;
+  }
+`,K=o.span`
+  position: relative;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: normal;
+  white-space: normal;
+
+  ${({$lineClamp:e})=>e!==void 0&&a`
+      -webkit-line-clamp: ${e};
+    `}
+`,q=o.span`
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  white-space: nowrap;
+`})))()}function de(e,t){return typeof ResizeObserver>`u`?()=>void 0:(Z??=ne(e=>{for(let{target:t}of e)X.get(t)?.()},{accumulateEntries:!0}),X.set(e,t),Z.observe(e),()=>{Z?.unobserve(e),X.delete(e)})}function fe(e,t,n,r){let[i,a]=(0,Y.useState)(`text`),o=(0,Y.useRef)(),s=i!==`text`;return me(()=>{let r=e.current;if(!r)return;let i=()=>{let e=Array.from(r.querySelectorAll(String(q))),i=s?e.some(e=>e.scrollWidth>e.clientWidth):r.scrollWidth>r.clientWidth,c=`${r.clientWidth}|${n}|${t}`;if(!i&&!(s&&o.current===c)){o.current=void 0,a(`text`);return}o.current=c;let l=new Set(e.map(e=>e.offsetTop)).size;a(l>n?`words-clamped`:`words`)};i();let c=de(r,i),l=r.ownerDocument.fonts,u=()=>{o.current=void 0,i()};return l?.addEventListener?.(`loadingdone`,u),()=>{c(),l?.removeEventListener?.(`loadingdone`,u)}},[r,n,e,t,s]),{clamp:s&&i===`words`?void 0:n,content:s?Array.from(t.matchAll(he),({0:e,index:t})=>e.trim()?(0,pe.jsx)(q,{children:e},t):e):t}}var Y,pe,me,he,X,Z;function ge(){return(ge=e((()=>{E(),Y=n(),J(),pe=r(),me=typeof window>`u`?Y.useEffect:Y.useLayoutEffect,he=/[^ \t\n\r\f]+|[ \t\n\r\f]+/gu,X=new WeakMap})))()}function _e({textComponent:e,truncateByWords:t,children:n,tooltipText:r=n,tooltipProps:i,lines:a=1,as:o,className:s,variant:c,onMouseEnter:l,onMouseLeave:u,...d}){let f=R(r,{lines:a,lineClamped:!0,checkChildOverflow:!0,tooltipProps:i}),{clamp:p,content:m}=fe(f.ref,n,a,e??o),h=e?{ref:f.ref}:{refTypography:f.ref,variant:c,forwardedAs:o};return(0,$.jsxs)(K,{...d,...h,as:e??O,className:s,$lineClamp:p,onMouseEnter:e=>{l?.(e),f.onMouseEnter()},onMouseLeave:e=>{u?.(e),f.onMouseLeave()},children:[m,f.tooltip]})}var Q,$,ve,ye;function be(){return(be=e((()=>{D(),Q=t(n(),1),U(),L(),ge(),k(),J(),M(),$=r(),ve=e=>e.truncateByWords&&typeof e.children==`string`?(0,$.jsx)(_e,{...e,children:e.children}):(0,$.jsx)(ye,{...e}),ye=({truncateByWords:e,tooltipText:t,tooltipProps:n,lines:r=1,className:i,children:a,...o})=>{let{mouseEnterDelay:s=500,mouseLeaveDelay:c=0,...l}=n||{},u=(0,Q.useRef)(null),[d,f]=(0,Q.useState)(!1),p=(0,Q.useRef)(),{schedule:m,getContainerId:h,createContainer:g}=ue(),_=(0,Q.useCallback)(()=>u.current?A(u.current,r):!1,[r]),v=(0,Q.useCallback)(()=>{_()&&(p.current=setTimeout(()=>{f(!0)},s))},[_,s]),y=(0,Q.useCallback)(()=>{clearTimeout(p.current),setTimeout(()=>{f(!1),m()},c)},[c,m]),{variant:b,bold:x,size:S,...C}=o,w={variant:b,...x!==void 0&&{bold:x},...S!==void 0&&{size:S},...C,refTypography:u,onMouseEnter:e=>{C.onMouseEnter?.(e)},onMouseLeave:e=>{C.onMouseLeave?.(e)},style:{...te({lines:r}),...C.style||{}},children:a},T=(0,$.jsx)(O,{...w,children:a});return(0,Q.useEffect)(()=>g(),[g]),(0,Q.useEffect)(()=>()=>{clearTimeout(p.current),m()},[m]),(0,$.jsx)(G,{className:i,onMouseEnter:v,onMouseLeave:y,children:d?(0,$.jsx)(W,{opened:d,text:t??``,target:T,frame:h(),...l}):T})}})))()}export{R as a,U as i,_e as n,O as o,be as r,k as s,ve as t};
