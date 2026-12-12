@@ -3,6 +3,28 @@ import{n as e,o as t}from"./rolldown-runtime-DUjHZjTj.js";import{n,t as r}from".
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.32.0](https://github.com/daisforge/dais-ui/compare/v1.31.0...v1.32.0) (2026-12-12)
+
+### Bug Fixes
+
+* **AnalyticalWidget, FiltersActions, Stories, Table, TableCanvas, Typography:** .d.ts без глобального JSX и импортов из node_modules ([03a991c](https://github.com/daisforge/dais-ui/commit/03a991c86a3f1cb8d9c575d16653446e566a046e))
+* **ApprovalCenter, FiltersActions:** добавлены key у элементов списков ([f7990b5](https://github.com/daisforge/dais-ui/commit/f7990b51f44fb7cf594a8e308c5aaacdf1fc54cd))
+* **breakpoint:** исправлено определение xxl в useBreakpoint шире 2560px ([604c83f](https://github.com/daisforge/dais-ui/commit/604c83fea0f18ebf746ac91c132a4d0625ec78f5))
+* **MassActions:** позиция не уточняется после размонтирования ([0ec3ae1](https://github.com/daisforge/dais-ui/commit/0ec3ae11c2d6aa6588653d3c3234f65d9e0883a9))
+* **mcp:** примеры календарей, Segment и Stories рендерятся без ошибок ([c454516](https://github.com/daisforge/dais-ui/commit/c45451663121bf6cd3f97689e3b0886073dccef1))
+* **Table, TableContract:** автоклик select-редактора срабатывает один раз ([e2d866f](https://github.com/daisforge/dais-ui/commit/e2d866f5b0d148a592aa2d939a7a8b9d24f5d563))
+* **TableCanvas:** Editing — автоклик Combobox-редактора срабатывает один раз ([26c9288](https://github.com/daisforge/dais-ui/commit/26c92887ca334c9313ab9786c9dd0c71340d7721))
+
+### Features
+
+* **Charts:** обновлены аналитические карточки и сетка дашборда ([#255](https://github.com/daisforge/dais-ui/issues/255)) ([78ce800](https://github.com/daisforge/dais-ui/commit/78ce800b35927e481d2e59646354b9b286fec21e))
+* **ListOfFilters:** добавлены редактируемые чипы фильтров ([#250](https://github.com/daisforge/dais-ui/issues/250)) ([e61df58](https://github.com/daisforge/dais-ui/commit/e61df58fd1783342199e5c5b35d326b732fb49e1))
+* **PageAlert:** добавлен компонент PageAlert ([7c6e26b](https://github.com/daisforge/dais-ui/commit/7c6e26bd19765db13c19096e9501753b582f2e42))
+* **TableCanvas:** ColoringStates - обновлена палитра таблицы до v1.7 ([#212](https://github.com/daisforge/dais-ui/issues/212)) ([72409d4](https://github.com/daisforge/dais-ui/commit/72409d4d02b6683a0fa41318a3d0d52f35dc10da))
+* **TableCanvas:** Filtering, RowsGrouping — настраиваемый фильтр \`listControls\` и подтверждение группировки \`applyMode\` ([#211](https://github.com/daisforge/dais-ui/issues/211)) ([43d956f](https://github.com/daisforge/dais-ui/commit/43d956f2e782d5ea8dc9a9f2c2de554caad926f6))
+* **UsefulKnowledgeButton:** добавлена кнопка «Полезно знать» ([#242](https://github.com/daisforge/dais-ui/issues/242)) ([949958d](https://github.com/daisforge/dais-ui/commit/949958dc0647f82f44af8d3d0f27969f1adecc99))
+
+
 # [1.31.0](https://github.com/daisforge/dais-ui/compare/v1.30.1...v1.31.0) (2026-12-05)
 
 
