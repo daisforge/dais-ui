@@ -50,7 +50,7 @@ async function main() {
           if (type === '2d' && !this.isConnected)
             return getContext.call(this, type, {
               ...settings,
-              willReadFrequently: true,
+              willReadFrequently: options.get('readFrequently') === '1',
             });
           return getContext.call(this, type, settings);
         };
@@ -223,6 +223,7 @@ async function main() {
       (event) =>
         event.stage === 'sprite-drawn' && event.id === badge(control)?.id,
     );
+    assert.equal(control.requestedIconRendering, 'sprite');
     assert.equal(control.iconRendering, 'sprite');
     assert.equal(badgeCreated?.iconRendering, 'sprite');
     await checkSpriteReads(badgeCreated.willReadFrequently);
@@ -425,6 +426,51 @@ async function main() {
       late.pixels[changed.firstChangedRead.pixels].rgba,
       broken.pixels[bad.first].rgba,
     );
+    const modeKey = 'tableCanvas.iconRendering';
+    await page.evaluate(
+      (key) => localStorage.setItem(key, 'sprite-cpu'),
+      modeKey,
+    );
+    // Один флаг без подтверждения контекста не доказывает применение режима.
+    const fallback = await run('readFrequently=0');
+    assert.equal(fallback.requestedIconRendering, 'sprite-cpu');
+    assert.equal(fallback.iconRendering, 'sprite');
+    assert.equal(badge(fallback).willReadFrequently, false);
+
+    // Воспроизводим атрибут рабочего контекста из #259 и общий кэш двух таблиц.
+    await page.goto('http://table.test/?debug=1&tables=2&readFrequently=1');
+    await page.waitForFunction(
+      () =>
+        window.tableCanvasDebug?.list().length === 2 &&
+        window.badgeReadbacks().length > 0,
+    );
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        ),
+    );
+    await page.evaluate((key) => localStorage.removeItem(key), modeKey);
+    const cpuCopies = await page.evaluate(() =>
+      window.tableCanvasDebug
+        .list()
+        .map(({ id }) => JSON.parse(window.tableCanvasDebug.export(id))),
+    );
+    for (const copy of cpuCopies) {
+      assert.equal(copy.iconRendering, 'sprite-cpu');
+      assert.equal(copy.requestedIconRendering, 'sprite-cpu');
+      assert.equal(badge(copy).willReadFrequently, true);
+    }
+    const created = cpuCopies
+      .flatMap((copy) => copy.milestones)
+      .find(
+        (event) =>
+          event.stage === 'sprite-drawn' && event.id === badge(cpuCopies[0]).id,
+      );
+    assert.equal(created?.iconRendering, 'sprite-cpu');
+    assert.equal(created.willReadFrequently, true);
+    assert.equal(badge(cpuCopies[0]).id, badge(cpuCopies[1]).id);
+    await checkSpriteReads(true);
     await page.goto('http://table.test/?debug=1&tables=2');
     await page.waitForFunction(
       () => window.tableCanvasDebug?.list().length === 2,
@@ -452,6 +498,7 @@ async function main() {
     );
     for (const copy of copies) {
       const shared = badge(copy);
+      assert.equal(shared.willReadFrequently, badgeCreated.willReadFrequently);
       equalControls(shared);
       assert.equal(
         copy.pixels[shared.controls.freshDecode.pixels].rgba,
@@ -468,7 +515,6 @@ async function main() {
     const file = await download;
     const saved = JSON.parse(fs.readFileSync(await file.path(), 'utf8'));
     assert.deepEqual(saved, copies[0]);
-    const modeKey = 'tableCanvas.iconRendering';
     await page.evaluate(
       (key) => localStorage.setItem(key, 'decoded-svg'),
       modeKey,
@@ -509,6 +555,7 @@ async function main() {
       modeKey,
     );
     const denied = await run('denyStorage=1');
+    assert.equal(denied.requestedIconRendering, 'sprite');
     assert.equal(denied.iconRendering, 'sprite');
     assert.equal(typeof badge(denied)?.first, 'number');
     await page.evaluate((key) => localStorage.removeItem(key), modeKey);

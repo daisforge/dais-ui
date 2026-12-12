@@ -26,6 +26,7 @@ type Resource = {
     ms: number;
     environment: ReturnType<typeof environment>;
   };
+  willReadFrequently?: boolean | null;
   firstCacheSample?: PixelRef;
   lastRead?: PixelRef;
   firstChangedRead?: { pixels: number; ms: number };
@@ -79,6 +80,12 @@ function environment() {
     viewport: [window.innerWidth, window.innerHeight],
     fonts: document.fonts?.status,
   };
+}
+
+// Сборка без поддержки sprite-cpu тоже может получить этот флаг из localStorage.
+function reportedRendering(readFrequently: boolean | null) {
+  const requested = getIconRendering();
+  return requested === 'sprite-cpu' && !readFrequently ? 'sprite' : requested;
 }
 
 function boundedText(value: string) {
@@ -484,15 +491,20 @@ export class IconTrace {
     if (this.frozen) return;
     const r = this.resources.get(id);
     if (!r) return;
+    // При прогретом кэше у этой таблицы может не быть события создания спрайта.
+    if (r.willReadFrequently === undefined) {
+      const ctx = canvas.getContext('2d');
+      r.willReadFrequently =
+        ctx?.getContextAttributes?.()?.willReadFrequently ?? null;
+    }
     if (stage === 'first') {
       this.firstDraws.set(id, { original, drawSize });
       r.first = 'awaiting-table-draw';
-      const ctx = canvas.getContext('2d');
       this.event('sprite-drawn', id, {
         dpr: window.devicePixelRatio,
-        iconRendering: getIconRendering(),
-        willReadFrequently:
-          ctx?.getContextAttributes?.()?.willReadFrequently ?? null,
+        requestedIconRendering: getIconRendering(),
+        iconRendering: reportedRendering(r.willReadFrequently),
+        willReadFrequently: r.willReadFrequently,
       });
     } else {
       this.event('cache-hit', id, { dpr: window.devicePixelRatio });
@@ -713,9 +725,15 @@ export class IconTrace {
 
   report(): Fields {
     const start = this.count > MAX_EVENTS ? this.count % MAX_EVENTS : 0;
+    const resources = Array.from(this.resources.values());
+    const sprites = resources.filter((r) => r.willReadFrequently !== undefined);
     return {
       schemaVersion: 3,
-      iconRendering: getIconRendering(),
+      requestedIconRendering: getIconRendering(),
+      iconRendering: reportedRendering(
+        sprites.length > 0 &&
+          sprites.every((r) => r.willReadFrequently === true),
+      ),
       table: this.id,
       label: this.label,
       frozen: this.frozen,
@@ -735,7 +753,7 @@ export class IconTrace {
         pixels: this.discardedPixels,
       },
       milestones: Array.from(this.milestones.values()),
-      resources: Array.from(this.resources.values()),
+      resources,
       pixels: this.blobs,
       events: this.events.slice(start).concat(this.events.slice(0, start)),
     };
