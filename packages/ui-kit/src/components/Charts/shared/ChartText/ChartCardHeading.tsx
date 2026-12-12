@@ -1,4 +1,6 @@
 import type { ChartCardBaseProps } from '@ui-kit/components/Charts/model/cardBaseProps';
+import { withNonBreakingSpaces } from '@ui-kit/components/Charts/utils/numberFormat';
+import { TypographyWithWordTooltip } from '@ui-kit/components/Typography/TypographyWithAutoTooltip';
 import { s } from '@ui-kit/constants';
 import {
   surfaceTransparentSecondary,
@@ -10,19 +12,10 @@ import styled, { css } from 'styled-components';
 
 import { TruncatedText } from './TruncatedText';
 
-/**
- * Заголовок переносится по словам. Многоточие появляется при
- * переполнении строки или превышении лимита строк.
- */
 export const chartTitleCss = css`
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
   flex: 1 1 0;
   min-width: 0;
   margin: 0;
-  overflow: hidden;
-  overflow-wrap: normal;
-  white-space: normal;
 `;
 
 interface ChartCardTitleProps extends Pick<
@@ -53,18 +46,20 @@ export function ChartCardTitle({
     Number.isInteger(titleLines) && titleLines >= 1 ? titleLines : 2;
 
   return (
-    <TruncatedText
-      as={as}
+    <TypographyWithWordTooltip
+      textComponent={as}
+      variant="BodyM"
       id={id}
       className={className}
-      text={text}
-      tooltip={tooltip}
+      tooltipText={tooltip}
       tooltipProps={{
         ...tooltipProps,
         maxWidth: 'min(320px, calc(100vw - 24px))',
       }}
-      lineClamp={lines}
-    />
+      lines={lines}
+    >
+      {withNonBreakingSpaces(text)}
+    </TypographyWithWordTooltip>
   );
 }
 
