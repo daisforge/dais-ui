@@ -2,6 +2,8 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "../../dist/out-tsc",
+    // vite-конфиги импортируют плагины с расширением .ts (требование native config loader Vite 8)
+    "allowImportingTsExtensions": true,
     "types": [
       "node",
       "@nx/react/typings/cssmodule.d.ts",
@@ -9,6 +11,9 @@
     ]
   },
   "exclude": [
+    // у test/screenshots и test/redraw свои tsconfig (lib ES2022), их проверяют
+    // screenshot:typecheck и redraw:typecheck
+    "test/**",
     "jest.config.ts",
     "**/*.spec.ts",
     "**/*.test.ts",

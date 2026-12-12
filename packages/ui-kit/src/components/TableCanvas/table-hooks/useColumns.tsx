@@ -1,5 +1,4 @@
 /* eslint-disable no-nested-ternary */
-/* eslint-disable @typescript-eslint/dot-notation */
 
 import { SIZE } from '@ui-kit/components/TableCanvas';
 import { useCallback, useMemo, useRef } from 'react';
@@ -9,14 +8,14 @@ import { hideRowServiceKeysHandler } from '../data/hideServiceKeysHanlder';
 import { frozenFirst } from '../feature-column-control/columnsRenderOrder';
 import { isServiceEditableColumn } from '../feature-edit';
 import { isEditableCell } from '../feature-edit/typeGuards';
+import {
+  getCompactFilterReset,
+  getFilterColumnKey,
+} from '../feature-filtering/utils';
 import { SKELETON_ROW_KEY } from '../feature-infinity-scroll';
 import { getColsWithKeyText } from '../feature-key-text';
 import type { KeyText, KeyTextMap } from '../feature-key-text/types';
-import {
-  calculateFilterPopoverPositionX,
-  calculateFilterPopoverPositionY,
-  TablePopoverContextValue,
-} from '../feature-overlays';
+import { getFilterAnchor, TablePopoverContextValue } from '../feature-overlays';
 import { useReorderDragable } from '../feature-reorder-columns/useReorderDragable';
 import {
   getDetailPanelColSpanFunc,
@@ -143,11 +142,7 @@ export const useColumns = <
       event: CanvasEvent,
     ) => {
       openTablePopover({
-        // Формируем координату через координату ячейки + смещение таргета (иконка фильтра)
-        position: {
-          x: calculateFilterPopoverPositionX(event),
-          y: calculateFilterPopoverPositionY(event),
-        },
+        ...getFilterAnchor(event),
         contentType: 'filter',
         contentData: {
           columnConfig,
@@ -160,6 +155,9 @@ export const useColumns = <
   );
 
   const tableConfigFiltering = !!tableConfig.filtering;
+  // Шапка читает настройки при отрисовке; новый литерал filtering не меняет колонки Glide.
+  const filteringRef = useRef(tableConfig.filtering);
+  filteringRef.current = tableConfig.filtering;
   const tableConfigSorting = !!tableConfig.sorting;
   const tableConfigEditing = editModeEnabled;
 
@@ -180,7 +178,8 @@ export const useColumns = <
   const mergedKeys = mergedView?.keys;
   const anyMergedView = mergedView !== null;
   // Создание колонки с нумерацией строк
-  const rowMarkersIsActive = !!tableConfig?.rowMarkers;
+  const rowMarkersIsActive = !!tableConfig.rowMarkers;
+  const rowMarkerStartIndex = tableConfig.rowMarkers?.startIndex ?? 1;
 
   // Столбец-индикатор ошибок строки: появляется вместе с режимом правки,
   // если задан editing.rowErrors (без indicatorColumn: false).
@@ -244,7 +243,7 @@ export const useColumns = <
 
     const rowMarkerColumn = rowMarkersIsActive
       ? (createRowMarkerColumn({
-          startIndex: tableConfig.rowMarkers?.startIndex ?? 1,
+          startIndex: rowMarkerStartIndex,
           width: tableConfig.rowMarkers?.width,
           size: tableConfig.rowMarkers?.size,
           rowsRef,
@@ -468,6 +467,15 @@ export const useColumns = <
             columnConfig: elHeader,
             tableConfigSorting,
             tableConfigFiltering,
+            compactReset:
+              filteringRef.current?.chipPresentation !== 'legacy' &&
+              elHeader.filtering
+                ? getCompactFilterReset(
+                    getFilterColumnKey(elHeader),
+                    elHeader,
+                    filteringRef.current,
+                  )
+                : undefined,
             columnIsPinned,
             columnPinningDisabled: getColumnPinningDisabled(el.key),
             reorderInHeaderIsActive: reorderForColIsActive,
@@ -540,7 +548,6 @@ export const useColumns = <
           return undefined;
         }
 
-        // eslint-disable-next-line react/no-unstable-nested-components
         return (renderEditCellProps) => (
           <RenderEditCell
             editingCellInfo={renderEditCellProps}
@@ -711,6 +718,7 @@ export const useColumns = <
     tableConfig.mergeCells?.lazyRowSpan,
 
     selectingRowsIsActive,
+    rowMarkerStartIndex,
     rowErrorsIsActive,
     rowErrorsTooltipExternal,
     isLoadingTable,

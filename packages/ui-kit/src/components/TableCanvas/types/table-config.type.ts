@@ -3,7 +3,12 @@ import type {
   GridSelection,
   GroupHeaderClickedEventArgs,
 } from '@daisforge/glide-data-grid';
-import { Group, Item, ItemOrGroup } from '@ui-kit/components/ListOfFilters';
+import type {
+  FilterChipOptions,
+  Group,
+  Item,
+  ItemOrGroup,
+} from '@ui-kit/components/ListOfFilters';
 import type { MassActionsSize } from '@ui-kit/components/MassActions';
 import { SIZE } from '@ui-kit/components/TableCanvas';
 import type {
@@ -240,6 +245,14 @@ export type { FlattenedRowsArrAndMap };
 
 export type FilteringConfig<T> = {
   state: [T, React.Dispatch<React.SetStateAction<T>>];
+  /** Переопределения подписи и редактора по ключу состояния фильтра. */
+  chipOptions?: Partial<Record<keyof T, FilterChipOptions>>;
+  /**
+   * В `compact` один чип показывает всё значение фильтра и может открыть редактор.
+   * В `legacy` видимые значения группы можно удалять по одному.
+   * @default 'compact'
+   */
+  chipPresentation?: 'compact' | 'legacy';
   /**
    * @deprecated Использовать filtersInfo
    *
@@ -614,8 +627,8 @@ export type BottomSheetConfig = {
 export function activeViewIs<T extends 'cards' | 'rows'>(
   checkType: T,
   viewState: 'cards' | 'rows',
-  view: View,
-): view is ViewMods[T] {
+  _view: View,
+): _view is ViewMods[T] {
   return checkType === viewState;
 }
 
@@ -792,7 +805,7 @@ export type EditingConfig<
    * по умолчанию, объект позволяет их задать. Столбец появляется только
    * в режиме правки и исчезает при выходе из него.
    *
-   * @see {@link RowErrorsConfig} — полное описание и пример.
+   * @see `RowErrorsConfig` — полное описание и пример.
    */
   rowErrors?: RowErrorsOption<RowType>;
   /**
@@ -1014,10 +1027,10 @@ export type CellsSelectionConfig = {
   enableSelectAll?: boolean;
   /**
    * Рамка у каждого диапазона несмежного Ctrl-выбора ячеек (`multi-range-cell`).
-   * По умолчанию рамку рисует только активный (последний) диапазон, остальные
-   * показываются заливкой. Ограничение: соседние диапазоны дают общую линию на
-   * стыке; диапазон, поглощённый более поздним, не обводится.
-   * @default false
+   * При false рамка остаётся только у активного диапазона, остальные видны по заливке.
+   * У соседних диапазонов видна общая граница. Диапазон, целиком поглощённый
+   * более поздним, отдельной рамки не получает.
+   * @default true
    */
   outlineEachRange?: boolean;
   /**
@@ -1152,7 +1165,7 @@ export type TableConfig<
   /**
    * Единый конфиг выделения ячеек: режим (`mode`), оси
    * (`enableColumnSelection`/`enableRowSelection`/`enableSelectAll`) и controlled
-   * (`state`). См. {@link CellsSelectionConfig}.
+   * (`state`). См. `CellsSelectionConfig`.
    */
   cellsSelection?: CellsSelectionConfig;
   /**
@@ -1436,7 +1449,7 @@ export type TableConfig<
    * Столбец с нумерацией строк.
    * Активируется наличием этого свойства. Поддерживает `subRows` любой глубины.
    *
-   * @see {@link RowMarkersTableConfig} — полное описание конфигурации и примеры.
+   * @see `RowMarkersTableConfig` — полное описание конфигурации и примеры.
    */
   rowMarkers?: RowMarkersTableConfig<RowType>;
   rowsGrouping?: RowsGrouping<RowType, SummaryRowType>;

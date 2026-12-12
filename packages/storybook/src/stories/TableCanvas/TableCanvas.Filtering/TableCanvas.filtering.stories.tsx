@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable react-hooks/rules-of-hooks */
 import { createRows, type Row } from '@df-storybook/data/tableData';
 import {
@@ -7,10 +6,11 @@ import {
 } from '@df-storybook/data/tableData';
 import DocStoryTemplate from '@df-storybook/templates/DocStoryTemplate.mdx';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Box } from '@ui-kit/components/Box';
 import { Button } from '@ui-kit/components/Button';
 import { Calendar } from '@ui-kit/components/Calendar';
+import { Checkbox } from '@ui-kit/components/Checkbox';
 import { Combobox, ComboboxItemOption } from '@ui-kit/components/Combobox';
 import { Divider } from '@ui-kit/components/Divider';
 import {
@@ -175,24 +175,52 @@ export const FilteringTable: StoryObj = {
           key: 'issueType',
           name: 'Issue Type',
           filtering: {
-            beforeList(props) {
+            listControls: 'slots',
+            beforeList({ headerContextState, search, selectAll }) {
               return (
-                <TableFilterSelectListItem
-                  $size={props.headerContextState.rowSize}
-                >
-                  Произвольный вспомогательный элемент заголовка списка с
-                  подсказкой сверху списка
-                </TableFilterSelectListItem>
+                <>
+                  {search}
+                  <TableFilterSelectListItem
+                    as="div"
+                    $size={headerContextState.rowSize}
+                  >
+                    Произвольный вспомогательный элемент заголовка списка с
+                    подсказкой сверху списка
+                  </TableFilterSelectListItem>
+                  {selectAll}
+                </>
               );
             },
-            afterList(props) {
+            afterList({ headerContextState, setPopoverIsOpen }) {
               return (
-                <TableFilterSelectListItem
-                  $size={props.headerContextState.rowSize}
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: 4,
+                    padding: 4,
+                  }}
                 >
-                  Произвольный вспомогательный элемент заголовка списка с
-                  подсказкой внизу списка
-                </TableFilterSelectListItem>
+                  <Button
+                    size="xs"
+                    view="secondary"
+                    onClick={() =>
+                      headerContextState.setFilters?.((prev) => ({
+                        ...prev,
+                        issueType: [],
+                      }))
+                    }
+                  >
+                    Сбросить выбор
+                  </Button>
+                  <Button
+                    size="xs"
+                    view="secondary"
+                    onClick={() => setPopoverIsOpen(false)}
+                  >
+                    Закрыть
+                  </Button>
+                </div>
               );
             },
             component: 'select',
@@ -254,27 +282,29 @@ export const FilteringTable: StoryObj = {
                   options={issueTypeOptions}
                   size={rowSize}
                   width="232px"
-                  beforeList={
-                    <TableFilterSelectListItem $size={rowSize}>
-                      Произвольный вспомогательный элемент заголовка списка с
-                      подсказкой
-                    </TableFilterSelectListItem>
-                  }
+                  listControls="slots"
+                  beforeList={({ search, selectAll }) => (
+                    <>
+                      {search}
+                      {selectAll}
+                    </>
+                  )}
                   afterList={
-                    <Box
-                      $css={`position: sticky; bottom: 0; background-color: white; display: grid; gap: ${
-                        rowSize === 'big' ? '4px' : '4px'
-                      }; margin-top: 4px;`}
-                    >
+                    <Box $css="display: grid; gap: 4px; margin-top: 4px;">
                       <Divider />
-                      <Button
-                        size={rowSize === 'small' ? 'xxs' : 's'}
-                        style={{ marginLeft: 'auto ' }}
-                        view="accent"
-                        onClick={apply}
-                      >
-                        Применить
-                      </Button>
+                      <Box $css="display: flex; gap: 4px;">
+                        <Button
+                          size="xs"
+                          stretch
+                          view="secondary"
+                          onClick={() => setPopoverIsOpen(false)}
+                        >
+                          Отменить
+                        </Button>
+                        <Button size="xs" stretch view="accent" onClick={apply}>
+                          Применить
+                        </Button>
+                      </Box>
                     </Box>
                   }
                 />
@@ -449,6 +479,313 @@ export const FilteringTable: StoryObj = {
         columnConfig={columnConfig}
         rows={rows}
         headerContextValue={headerContextValue}
+      />
+    );
+  },
+};
+
+export const FilterSlots: StoryObj<{
+  before: 'Нет' | 'Поиск' | 'Выбрать всё' | 'Поиск и выбор';
+  footer: boolean;
+}> = {
+  ...storySourceDoc({
+    preCode: `import { useState } from 'react';
+import { TableCanvas, Button } from '@daisforge/ui';`,
+    previewSource: 'shown',
+  }),
+  name: 'Слоты фильтра',
+  args: { before: 'Поиск и выбор', footer: true },
+  argTypes: {
+    before: {
+      name: 'Верхний блок',
+      control: 'select',
+      options: ['Нет', 'Поиск', 'Выбрать всё', 'Поиск и выбор'],
+    },
+    footer: { name: 'Кнопка снизу', control: 'boolean' },
+  },
+  render: ({ before, footer }) => {
+    const state = useState<{ city: string[] }>({ city: [] });
+    const rows = [
+      'Москва',
+      'Самара',
+      'Волгоград',
+      'Челябинск',
+      'Екатеринбург',
+      'Казань',
+    ].map((city) => ({ city }));
+    return (
+      <TableCanvas
+        rows={rows}
+        tableConfig={{
+          containerStyle: { height: 430, maxWidth: 560 },
+          filtering: {
+            state,
+            filtersInfo: { city: { label: 'Город', clearedValue: [] } },
+          },
+        }}
+        columnConfig={[
+          {
+            key: 'city',
+            name: 'Город',
+            width: 260,
+            filtering: {
+              component: 'select',
+              keyInFilterState: 'city',
+              valueInRow: (row) => row.city,
+              filter: {
+                typeOfValue: 'multiple',
+                filteringType: (cities, city) =>
+                  !cities?.length || cities.includes(city),
+              },
+              selectOptions: {
+                type: 'constant',
+                options: rows.map(({ city }) => ({ text: city, value: city })),
+              },
+              listControls: 'slots',
+              listMaxHeight: '240px',
+              beforeList:
+                before === 'Нет'
+                  ? undefined
+                  : ({ search, selectAll }) => {
+                      if (before === 'Поиск') return search;
+                      if (before === 'Выбрать всё') return selectAll;
+                      return (
+                        <>
+                          {search}
+                          {selectAll}
+                        </>
+                      );
+                    },
+              afterList: footer
+                ? ({ setPopoverIsOpen }) => (
+                    <Button
+                      size="xs"
+                      view="accent"
+                      stretch
+                      onClick={() => setPopoverIsOpen(false)}
+                    >
+                      Закрыть
+                    </Button>
+                  )
+                : undefined,
+            },
+          },
+        ]}
+      />
+    );
+  },
+};
+
+export const EditableFilterChips: StoryObj = {
+  ...storySourceDoc({
+    preCode: `import { useState } from 'react';
+import { Button, Checkbox, TableCanvas } from '@daisforge/ui';`,
+    previewSource: 'shown',
+  }),
+  name: 'Редактируемые чипы фильтров',
+  render: () => {
+    const rows = [
+      {
+        title: 'Доставка оборудования',
+        city: 'Москва',
+        priority: 'Срочный',
+        status: 'В работе',
+        active: 'Да',
+      },
+      {
+        title: 'Доставка терминалов',
+        city: 'Казань',
+        priority: 'Срочный',
+        status: 'В работе',
+        active: 'Да',
+      },
+      {
+        title: 'Доставка карт',
+        city: 'Самара',
+        priority: 'Срочный',
+        status: 'В работе',
+        active: 'Да',
+      },
+      {
+        title: 'Доставка документов',
+        city: 'Москва',
+        priority: 'Срочный',
+        status: 'Готово',
+        active: 'Да',
+      },
+      {
+        title: 'Доставка образцов',
+        city: 'Казань',
+        priority: 'Срочный',
+        status: 'В работе',
+        active: 'Нет',
+      },
+      {
+        title: 'Доставка расходников',
+        city: 'Казань',
+        priority: 'Обычный',
+        status: 'В работе',
+        active: 'Да',
+      },
+      {
+        title: 'Возврат терминалов',
+        city: 'Москва',
+        priority: 'Срочный',
+        status: 'В работе',
+        active: 'Да',
+      },
+      {
+        title: 'Доставка сейфа',
+        city: 'Москва',
+        priority: 'Срочный',
+        status: 'Готово',
+        active: 'Нет',
+      },
+    ];
+    const state = useState({
+      title: 'Доставка',
+      city: ['Москва', 'Казань'],
+      priority: 'Срочный',
+      status: 'В работе',
+      active: true,
+    });
+    const options = (values: string[]) =>
+      values.map((value) => ({ text: value, value }));
+
+    return (
+      <TableCanvas
+        rows={rows}
+        tableConfig={{
+          containerStyle: { height: 380, maxWidth: 920 },
+          fullScreenEnabled: true,
+          searching: {
+            enabled: true,
+            isDebounceActive: false,
+            placeholder: 'Поиск по заявкам',
+          },
+          filtering: {
+            state,
+            filtersInfo: {
+              title: { label: 'Заявка', clearedValue: '' },
+              city: { label: 'Город', clearedValue: [] },
+              priority: { label: 'Приоритет', clearedValue: '' },
+              status: { label: 'Статус', clearedValue: '' },
+              active: { label: 'Только активные', clearedValue: false },
+            },
+          },
+        }}
+        columnConfig={[
+          {
+            key: 'title',
+            name: 'Заявка',
+            width: 250,
+            searching: { valueInRow: (row) => row.title },
+            filtering: {
+              component: 'input',
+              keyInFilterState: 'title',
+              valueInRow: (row) => row.title,
+              filter: 'includes',
+            },
+          },
+          {
+            key: 'city',
+            name: 'Город',
+            width: 150,
+            filtering: {
+              component: 'select',
+              keyInFilterState: 'city',
+              valueInRow: (row) => row.city,
+              filter: {
+                typeOfValue: 'multiple',
+                filteringType: (cities, city) =>
+                  !cities.length || cities.includes(city),
+              },
+              selectOptions: {
+                type: 'constant',
+                options: options(['Москва', 'Казань', 'Самара']),
+              },
+              listControls: 'slots',
+              beforeList: ({ search, selectAll }) => (
+                <>
+                  {search}
+                  {selectAll}
+                </>
+              ),
+              afterList: ({ setPopoverIsOpen }) => (
+                <Button
+                  size="xs"
+                  view="accent"
+                  stretch
+                  onClick={() => setPopoverIsOpen(false)}
+                >
+                  Закрыть список
+                </Button>
+              ),
+            },
+          },
+          {
+            key: 'priority',
+            name: 'Приоритет',
+            width: 150,
+            filtering: {
+              component: 'select',
+              keyInFilterState: 'priority',
+              valueInRow: (row) => row.priority,
+              filter: {
+                typeOfValue: 'single',
+                filteringType: (value, priority) =>
+                  !value || value === priority,
+              },
+              selectOptions: {
+                type: 'constant',
+                options: options(['Срочный', 'Обычный']),
+              },
+            },
+          },
+          {
+            key: 'status',
+            name: 'Статус',
+            width: 150,
+            filtering: {
+              component: 'select',
+              keyInFilterState: 'status',
+              valueInRow: (row) => row.status,
+              filter: {
+                typeOfValue: 'single',
+                filteringType: (value, status) => !value || value === status,
+              },
+              selectOptions: {
+                type: 'constant',
+                options: options(['В работе', 'Готово']),
+              },
+            },
+          },
+          {
+            key: 'active',
+            name: 'Активна',
+            width: 140,
+            filtering: {
+              component: 'custom',
+              keyInFilterState: 'active',
+              valueInRow: (row) => row.active,
+              filter: (onlyActive, active) => !onlyActive || active === 'Да',
+              customRender: ({ headerContextState }) => (
+                <Checkbox
+                  size="s"
+                  label="Только активные"
+                  checked={headerContextState.filters?.active === true}
+                  onChange={(event) => {
+                    const active = event.target.checked;
+                    headerContextState.setFilters?.((prev) => ({
+                      ...prev,
+                      active,
+                    }));
+                  }}
+                />
+              ),
+            },
+          },
+        ]}
       />
     );
   },

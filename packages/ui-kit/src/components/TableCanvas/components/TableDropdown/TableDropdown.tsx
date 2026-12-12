@@ -1,26 +1,23 @@
-import { Dropdown, DropdownItemOption } from '@ui-kit/components/Dropdown';
+import { DropdownItemOption } from '@ui-kit/components/Dropdown';
 import { tableClassNames } from '@ui-kit/components/TableCanvas/styles';
-import React, { useEffect, useRef } from 'react';
-import styled, { CSSObject } from 'styled-components';
+import React, { createContext, useCallback, useEffect, useRef } from 'react';
 
-import {
-  useHeaderContext,
-  useRefTableGlobalContainerContext,
-} from '../../contexts';
-import { LIST_WIDTH, SIZES } from '../../styles/styles.constants';
+import { useRefTableGlobalContainerContext } from '../../contexts';
+import { SizedTableDropdown } from './SizedTableDropdown';
 import { TableDropdownProps } from './types';
-
-const StyledDropdown: typeof Dropdown = styled(Dropdown)<{ $css?: CSSObject }>(
-  ({ $css }) => $css,
-);
 
 // Закрываем неуправляемый Plasma-дропдаун его же путём: диспатчим mousedown на
 // document. Его ловит внутренний useOutsideClick Plasma (target=document вне
 // меню) и закрывает штатно, со своей анимацией и onToggle(false), без ремаунта.
 // Один механизм на оба случая: клик в canvas и ручное закрытие по выбору пункта.
-const closeTableDropdown = () => {
+export const closeTableDropdown = () => {
   document.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
 };
+
+// Порталы Plasma сохраняют контекст, в том числе у подменю узкой панели.
+export const TableDropdownTriggerContext = createContext<
+  () => HTMLElement | null
+>(() => null);
 
 export const TableDropdown = (
   props: TableDropdownProps & {
@@ -33,7 +30,6 @@ export const TableDropdown = (
   },
 ) => {
   const refTableGlobalContainer = useRefTableGlobalContainerContext();
-  const { rowSize } = useHeaderContext();
 
   const {
     onToggle: onToggleProp,
@@ -55,6 +51,14 @@ export const TableDropdown = (
   // шеврона на живом элементе, без ремаунта. target=document вне меню, поэтому
   // Plasma считает клик снаружи.
   const isOpenRef = useRef(false);
+  const menuRef = useRef<HTMLButtonElement>(null);
+  const getTrigger = useCallback(() => {
+    const tree = menuRef.current?.querySelector('[role="tree"]');
+    if (!tree?.id) return null;
+    return tree.ownerDocument.querySelector<HTMLElement>(
+      `[role="combobox"][aria-controls="${tree.id}"]`,
+    );
+  }, []);
 
   useEffect(() => {
     const handlePointerDownCapture = (event: PointerEvent) => {
@@ -93,18 +97,19 @@ export const TableDropdown = (
     : onItemSelectProp;
 
   return (
-    <StyledDropdown
-      portal={refTableGlobalContainer}
-      listWidth={LIST_WIDTH[rowSize]}
-      size={SIZES[rowSize].input}
-      {...restProps}
-      closeOnSelect={manualCloseOnSelect ? false : closeOnSelectProp}
-      onItemSelect={handleItemSelect}
-      onToggle={(opened, event) => {
-        isOpenRef.current = opened;
-        onToggleProp?.(opened, event);
-      }}
-    />
+    <TableDropdownTriggerContext.Provider value={getTrigger}>
+      <SizedTableDropdown
+        portal={refTableGlobalContainer}
+        {...restProps}
+        ref={menuRef}
+        closeOnSelect={manualCloseOnSelect ? false : closeOnSelectProp}
+        onItemSelect={handleItemSelect}
+        onToggle={(opened, event) => {
+          isOpenRef.current = opened;
+          onToggleProp?.(opened, event);
+        }}
+      />
+    </TableDropdownTriggerContext.Provider>
   );
 };
 
@@ -115,7 +120,6 @@ export const TableDropdownWithCustomClickOutside = ({
   ...props
 }: TableDropdownProps & { isOpen?: boolean; onClose?: () => void }) => {
   const refTableGlobalContainer = useRefTableGlobalContainerContext();
-  const { rowSize } = useHeaderContext();
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -171,9 +175,7 @@ export const TableDropdownWithCustomClickOutside = ({
   }, [isOpen, onClose, portal, refTableGlobalContainer]);
 
   return (
-    <StyledDropdown
-      listWidth={LIST_WIDTH[rowSize]}
-      size={SIZES[rowSize].input}
+    <SizedTableDropdown
       closeOnOverlayClick={false}
       portal={portal}
       {...props}

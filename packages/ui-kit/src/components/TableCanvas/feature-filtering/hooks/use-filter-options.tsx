@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
-import { ColumnConfig, SelectOptions } from '../../types';
+import type { ColumnConfig, SelectOptions } from '../../types';
+import { getFilterColumnKey } from '../utils';
 
 export const useFilterOptions = <
   HeaderContextValueType extends Record<string, unknown>,
@@ -17,43 +18,22 @@ export const useFilterOptions = <
     > = {};
 
     columnConfig.forEach((col) => {
-      if (col.filtering?.component === 'select') {
-        const key = col.filtering.keyInFilterState;
-        let optionsArray: Array<{ label: string; value: string | number }> = [];
+      if (col.filtering?.component !== 'select') return;
 
-        if (col.filtering.selectOptions.type === 'constant') {
-          optionsArray =
-            col.filtering.selectOptions.options?.map((opt) => ({
-              label: opt.text?.toString() ?? opt.value.toString(),
-              value: opt.value,
-            })) ?? [];
-        } else if (headerContextValue) {
-          const contextKey =
-            col.filtering.selectOptions.optionsKeyInHeaderContext;
+      const { selectOptions } = col.filtering;
+      const source =
+        selectOptions.type === 'constant'
+          ? selectOptions.options
+          : headerContextValue?.[selectOptions.optionsKeyInHeaderContext];
+      if (!Array.isArray(source)) return;
 
-          // Безопасное приведение типов
-          const contextValue =
-            headerContextValue[contextKey as keyof HeaderContextValueType];
-          const contextOptions = (
-            Array.isArray(contextValue)
-              ? (contextValue as SelectOptions[])
-              : undefined
-          )?.filter(
-            (opt): opt is SelectOptions =>
-              opt && typeof opt.value !== 'undefined',
-          );
-
-          optionsArray =
-            (contextOptions ?? []).map((opt) => ({
-              label: opt.text?.toString() ?? opt.value.toString(),
-              value: opt.value,
-            })) ?? [];
-        }
-
-        if (optionsArray.length > 0) {
-          result[key] = optionsArray;
-        }
-      }
+      const key = getFilterColumnKey(col);
+      result[key] = (source as SelectOptions[])
+        .filter((opt) => opt && typeof opt.value !== 'undefined')
+        .map((opt) => ({
+          label: opt.text?.toString() ?? opt.value.toString(),
+          value: opt.value,
+        }));
     });
 
     return result;

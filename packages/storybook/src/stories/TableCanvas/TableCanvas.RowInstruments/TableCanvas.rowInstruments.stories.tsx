@@ -1,7 +1,6 @@
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
-import { expect, userEvent, waitFor, within } from '@storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import { IconButton } from '@ui-kit/components/IconButton';
 import { Popover } from '@ui-kit/components/Popover';
@@ -16,6 +15,7 @@ import { Tooltip } from '@ui-kit/components/Tooltip';
 import { IconDotsVerticalCenteredOutline, IconPlus } from '@ui-kit/icons';
 import { surfaceSolidCard, textPrimary } from '@ui-kit/tokens';
 import React, { useCallback, useId, useMemo, useState } from 'react';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { getGridTarget, hover } from '../visual-helpers';
 

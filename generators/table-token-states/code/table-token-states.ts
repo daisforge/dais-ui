@@ -29,7 +29,10 @@
  *
  * Формула «шаг по лучу» (вывод — table-states-formula.md). Опора A: белый (L = 1) в светлых темах,
  * чёрный (L = 0) в тёмных; направляющий B — токен. При постоянном тоне:
- *   σ = C_B / |L_B − L_A|,  ΔL = d / √(1 + σ²),  L′ = L_P ± ΔL (от опоры),  C′ = σ·|L′ − L_A|,  h′ = h_B
+ *   σ = C_B / |L_B − L_A|,  s = k·σ,  ΔL = d / √(1 + s²),  L′ = L_P ± ΔL (от опоры),
+ *   C′ = C_P + k·(σ·|L′ − L_A| − C_P),  h′ = h_B
+ * k — доля луча (RAY_SHARE, 0,75 с версии 1.6): хрома проходит только долю пути к хроме луча, светлота шагает
+ * как раньше. При k = 1 это прежняя формула C′ = σ·|L′ − L_A| (версии 1.1-1.5).
  * ΔEok(токен, состояние) = 100·d ровно. Выход за sRGB (только у насыщенных цветов) снимается
  * уменьшением хромы при тех же L′ и h′.
  */
@@ -65,6 +68,13 @@ export const STEP = 0.025;
 /** Множитель ступени по режиму темы. */
 export const STEP_FACTOR: Record<ColorMode, number> = { light: 1, dark: 1.2 };
 
+/**
+ * Доля луча: какую часть прироста хромы по лучу получает состояние (решение 72 от 03.11.2026, версия 1.6).
+ * Светлые ступени палитры уже стоят на краю sRGB; при доле 1 hover и hover2 шли по этому краю и выглядели
+ * неоновыми, при 0,75 они уходят внутрь (78-90 % от края), не серея. Длина шага в ΔEok от доли не зависит.
+ */
+export const RAY_SHARE = 0.75;
+
 /** Ниже этой хромы луч не определён — направление берётся у surface-solid-primary. */
 export const ACHROMATIC_CHROMA = 0.004;
 
@@ -86,7 +96,7 @@ export type ThemeValues = Partial<Record<ThemeName, string | null>>;
 /** Семантический токен темы: имя как в CSS темы и hex по темам. */
 export type SourceToken = {
   name: string;
-  /** Имя токена в темах, где оно отличается: в beta core и контрастной семья data-*-light называется data-*-on-light. */
+  /** Имя токена в темах, где оно отличается: в beta core и контрастной таблица берёт пару data-yellow-soft / data-blue-soft. */
   names?: Partial<Record<ThemeName, string>>;
   values: ThemeValues;
   /** Собственные состояния темы — используются для text / outline (например text-primary-hover). */
@@ -267,23 +277,26 @@ export const oklchToHex = (color: Oklch): string => {
 
 /**
  * Шаг d по лучу «опора → токен». Опора: белый в светлых темах, чёрный в тёмных.
- * slopeHex — направляющий цвет вместо базы (для фона без хромы). База располагается на луче
- * по своей светлоте; её собственная хрома не участвует.
+ * slopeHex — направляющий цвет вместо базы (для фона без хромы).
+ * share — доля луча: хрома базы проходит эту долю пути к хроме луча на новой светлоте (по умолчанию RAY_SHARE).
+ * При share = 1 база располагается на луче по своей светлоте, её собственная хрома не участвует (как до версии 1.6).
  */
 export const stepHex = (
   baseHex: string,
   d: number,
   mode: ColorMode,
   slopeHex?: string,
+  share = RAY_SHARE,
 ): string => {
   const base = hexToOklch(baseHex);
   const anchor = mode === 'light' ? 1 : 0;
   const slope = slopeHex ? hexToOklch(slopeHex) : base;
   const span = Math.abs(slope.l - anchor);
   const sigma = span > 1e-6 ? slope.c / span : 0;
-  const dl = d / Math.sqrt(1 + sigma * sigma);
+  const dl = d / Math.sqrt(1 + (share * sigma) ** 2);
   const l = mode === 'light' ? base.l - dl : base.l + dl;
-  return oklchToHex({ l, c: sigma * Math.abs(l - anchor), h: slope.h });
+  const c = base.c + share * (sigma * Math.abs(l - anchor) - base.c);
+  return oklchToHex({ l, c: Math.max(0, c), h: slope.h });
 };
 
 /** ΔEok × 100 между двумя hex — для проверок. */

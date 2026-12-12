@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 
 import type { ExportedDeclarations, Node } from 'ts-morph';
@@ -5,11 +6,11 @@ import type { ExportedDeclarations, Node } from 'ts-morph';
 import { getProject, UI_KIT_SRC } from './tsProject.js';
 
 const ROOT_BARREL_PATH = path.join(UI_KIT_SRC, 'index.ts');
+export const CHARTS_DIR = path.join(UI_KIT_SRC, 'components', 'Charts');
 const ROOT_IMPORT_PATH = '@daisforge/ui';
 
 let cachedRootExportedDecls:
-  | ReadonlyMap<string, ExportedDeclarations[]>
-  | undefined;
+  ReadonlyMap<string, ExportedDeclarations[]> | undefined;
 
 /**
  * packages/ui-kit/src/index.ts реэкспортирует почти всё единым плоским
@@ -28,6 +29,11 @@ function getRootExportedDecls(): ReadonlyMap<string, ExportedDeclarations[]> {
     cachedRootExportedDecls = barrel.getExportedDeclarations();
   }
   return cachedRootExportedDecls;
+}
+
+/** Экспортирует ли корневой баррель имя — без сверки файла декларации. */
+export function isRootExportName(name: string): boolean {
+  return getRootExportedDecls().has(name);
 }
 
 let cachedRootExportNames: Map<Node, string[]> | undefined;
@@ -65,14 +71,40 @@ function isExportedFromRoot(name: string, sourceFilePath: string): boolean {
   );
 }
 
-/** "packages/ui-kit/src/components/TableCanvas/types.ts" → { group: "components", folderName: "TableCanvas" }. */
+interface ComponentFolder {
+  group: string;
+  folderName: string;
+  sourceDir: string;
+}
+
+export function findBarrelPath(dir: string): string | undefined {
+  return ['index.ts', 'index.tsx']
+    .map((filename) => path.join(dir, filename))
+    .find((file) => fs.existsSync(file));
+}
+
+/** У графиков подпуть вложен в Charts, а ключ типа использует имя компонента. */
 export function deriveGroupAndFolder(
   absoluteFilePath: string,
-): { group: string; folderName: string } | undefined {
-  const rel = path.relative(UI_KIT_SRC, absoluteFilePath);
-  const [group, folderName] = rel.split(path.sep);
-  if (!group || !folderName || group.startsWith('..')) return undefined;
-  return { group, folderName };
+): ComponentFolder | undefined {
+  const parts = path.relative(UI_KIT_SRC, absoluteFilePath).split(path.sep);
+  const [group, firstFolder] = parts;
+  if (!group || !firstFolder || group.startsWith('..')) return undefined;
+
+  let depth = 2;
+  if (path.join(UI_KIT_SRC, group, firstFolder) === CHARTS_DIR) {
+    for (let candidate = parts.length - 1; candidate > 2; candidate -= 1) {
+      if (findBarrelPath(path.join(UI_KIT_SRC, ...parts.slice(0, candidate)))) {
+        depth = candidate;
+        break;
+      }
+    }
+  }
+  return {
+    group,
+    folderName: parts[depth - 1] ?? firstFolder,
+    sourceDir: parts.slice(0, depth).join('/'),
+  };
 }
 
 /**
@@ -97,7 +129,7 @@ export function resolveImportPath(
   };
 }
 
-let cachedPublicFolders: ReadonlySet<string> | undefined;
+let cachedPublicFolders: ReadonlyMap<string, ComponentFolder> | undefined;
 
 /**
  * Папки, из которых корневой баррель реально что-то экспортирует, — то есть
@@ -109,13 +141,13 @@ let cachedPublicFolders: ReadonlySet<string> | undefined;
  * "публичность" папки определяется по корневому баррелю, а не по факту
  * существования файла.
  */
-function getPublicFolders(): ReadonlySet<string> {
+function getPublicFolders(): ReadonlyMap<string, ComponentFolder> {
   if (!cachedPublicFolders) {
-    const folders = new Set<string>();
+    const folders = new Map<string, ComponentFolder>();
     getRootExportedDecls().forEach((decls) => {
       decls.forEach((decl) => {
-        const parts = deriveGroupAndFolder(decl.getSourceFile().getFilePath());
-        if (parts) folders.add(`${parts.group}/${parts.folderName}`);
+        const folder = deriveGroupAndFolder(decl.getSourceFile().getFilePath());
+        if (folder) folders.set(`${folder.group}/${folder.folderName}`, folder);
       });
     });
     cachedPublicFolders = folders;
@@ -131,13 +163,15 @@ function getPublicFolders(): ReadonlySet<string> {
  * отдельный от легаси-`Table`).
  */
 function isExportedFromFolderBarrel(
-  group: string,
-  folderName: string,
+  sourceDir: string,
   name: string,
   sourceFilePath: string,
 ): boolean {
-  const barrelPath = path.join(UI_KIT_SRC, group, folderName, 'index.ts');
-  const barrel = getProject().getSourceFile(barrelPath);
+  const dir = path.join(UI_KIT_SRC, sourceDir);
+  const project = getProject();
+  const barrel =
+    project.getSourceFile(path.join(dir, 'index.ts')) ??
+    project.getSourceFile(path.join(dir, 'index.tsx'));
   if (!barrel) return false;
 
   return (
@@ -159,28 +193,26 @@ function isExportedFromFolderBarrel(
 function findPublicExportSite(
   name: string,
   sourceFilePath: string,
-): { group: string; folderName: string } | undefined {
+): ComponentFolder | undefined {
   const publicFolders = getPublicFolders();
   const own = deriveGroupAndFolder(sourceFilePath);
   const ownKey = own ? `${own.group}/${own.folderName}` : undefined;
 
   const ordered = [
     ...(ownKey && publicFolders.has(ownKey) ? [ownKey] : []),
-    ...[...publicFolders].filter((folder) => folder !== ownKey).sort(),
+    ...[...publicFolders.keys()].filter((folder) => folder !== ownKey).sort(),
   ];
 
   const hit = ordered.find((key) => {
-    const [group, folderName] = key.split('/');
+    const folder = publicFolders.get(key);
     return Boolean(
-      group &&
-        folderName &&
-        isExportedFromFolderBarrel(group, folderName, name, sourceFilePath),
+      folder &&
+      isExportedFromFolderBarrel(folder.sourceDir, name, sourceFilePath),
     );
   });
   if (!hit) return undefined;
 
-  const [group, folderName] = hit.split('/');
-  return group && folderName ? { group, folderName } : undefined;
+  return publicFolders.get(hit);
 }
 
 export interface ResolvedTypeImport {
@@ -214,7 +246,7 @@ export function resolveTypeImport(
 
   const site = findPublicExportSite(name, sourceFilePath);
   if (site) {
-    const importPath = `${ROOT_IMPORT_PATH}/${site.group}/${site.folderName}`;
+    const importPath = `${ROOT_IMPORT_PATH}/${site.sourceDir}`;
     return {
       importPath,
       importStatement: `import { ${name} } from '${importPath}';`,

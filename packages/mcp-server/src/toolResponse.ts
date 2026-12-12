@@ -1,4 +1,3 @@
-/* eslint-disable import/extensions -- The MCP SDK uses explicit .js subpaths. */
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 import { truncateForResponse } from './tools/truncate.js';

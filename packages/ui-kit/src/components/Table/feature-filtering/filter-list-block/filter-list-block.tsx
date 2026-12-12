@@ -82,6 +82,7 @@ export const FilterListBlock = <
       clearAll={clearAll}
       opened={isFiltersListVisible}
       items={filterList}
+      chipPresentation="legacy"
       ellipsisLabel
       sizeOnOpen={HEIGHT_FILTERLIST_BLOCK}
       paddingTop={0}

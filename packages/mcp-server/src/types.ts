@@ -114,10 +114,57 @@ export interface TypeRecord {
   sourceFile: string;
 }
 
+/* ─────────────── Графики ─────────────── */
+
+/** Категория метаконфига, по которой компонент считается карточкой графика. */
+export const CHART_CATEGORY = 'Графики';
+
+/**
+ * Режим карточки графика — ветвь публичного типа пропсов, в которой данные
+ * уже переданы (`loadState` необязателен). Ветви загрузки и ошибки сюда не
+ * входят: правило про них описано в JSDoc `loadState`.
+ */
+export interface ChartModeRecord {
+  /** Значение пропа-переключателя. Нет у карточки без режимов. */
+  value?: string;
+  /** Пропсы ветви плоским списком, переключатель режима — первым. */
+  props: PropRecord[];
+  /**
+   * Ключи index.types: типы, названные в пропсах режима, и типы, на которые
+   * они ссылаются (до трёх уровней), кроме общих типов всех карточек.
+   */
+  types: string[];
+}
+
+export interface ChartModes {
+  /** Проп-переключатель режима (`variant`). Нет у карточки с одной ветвью. */
+  prop?: string;
+  modes: ChartModeRecord[];
+}
+
+/** Тексты руководства по графикам из метаконфига (раздел `charts`). */
+export interface ChartsGuide {
+  /** Как выбрать карточку по форме данных и что настроить по смыслу — markdown. */
+  selectionGuide: string;
+  /** Как поставить карточку в сетку дашборда — markdown. */
+  gridGuide: string;
+  /** Общие настройки карточек — markdown. */
+  commonPropsGuide?: string;
+  /** Правила оформления текстов, если подключены в метаконфиге. */
+  textRules?: { notice: string; text: string };
+  /** Слова запроса, по которым search_components подсказывает get_chart_guide. */
+  searchTerms: string[];
+}
+
 /* ─────────────── Компонент ─────────────── */
 
 export type ComponentType = 'wrapper' | 'composition' | 'standalone' | 'form';
-export type ComponentGroup = 'components' | 'formComponents' | 'layouts';
+/**
+ * Папка `packages/ui-kit/src`, где лежит компонент. `utils` — отдельные
+ * компоненты-провайдеры из утилит, их список задан в discoverComponents.
+ */
+export type ComponentGroup =
+  'components' | 'formComponents' | 'layouts' | 'utils';
 
 /** Роль экспорта относительно его папки — см. src/indexer/classifyRole.ts. */
 export type ComponentRole = 'primary' | 'part' | 'internal';
@@ -162,6 +209,8 @@ export interface ComponentRecord {
   compoundParts?: CompoundPart[];
   /** Объект с компонентами (Canvas), сам не является JSX-компонентом. */
   apiKind?: 'namespace';
+  /** Только у карточек графиков (category: CHART_CATEGORY) — режимы и их пропсы. */
+  chartModes?: ChartModes;
 
   // из classify
   atomicBase?: string;
@@ -199,12 +248,12 @@ export interface ComponentRecord {
   importStatement: string;
   examples: ExampleRecord[];
   /**
-   * Синтетический `<Component requiredProp={placeholder} />` из обязательных
-   * пропсов — всегда вычислен, независимо от того, есть ли реальные examples.
+   * Краткое JSX-выражение из метаконфига или синтетический
+   * `<Component requiredProp={placeholder} />` из обязательных пропсов.
    * Раньше это был единственный "пример" (type: 'synthesized') внутри
    * examples[] — вынесен в отдельное поле (TASKS.md T3), чтобы
    * exampleTitles: [] честно означало «настоящих примеров нет», а не тратило
-   * вызов get_component_examples на строку, уже известную из importStatement.
+   * вызов get_component_examples.
    */
   minimalUsage: string;
 }
@@ -241,6 +290,8 @@ export interface ComponentIndex {
   features: FeatureRecord[];
   types: Record<string, TypeRecord>;
   guides: { installation?: InstallationGuide };
+  /** Есть, только если библиотека содержит карточки графиков и их руководство. */
+  charts?: ChartsGuide;
 }
 
 export type IndexSource = 'workspace' | 'installed' | 'bundled';
@@ -287,6 +338,8 @@ export interface FeatureMeta {
 }
 
 export interface ComponentMeta {
+  /** Явные, готовые к копированию примеры вместо извлечённых фрагментов JSX. */
+  consumerExamples?: boolean;
   category?: string;
   type?: ComponentType;
   /** Оверрайд эвристики classifyRole для спорных случаев — curated wins over heuristic (см. TASKS.md T11). */
@@ -299,6 +352,7 @@ export interface ComponentMeta {
   docs?: string;
   apiDocs?: string;
   stories?: ExampleRecord[];
+  minimalUsage?: string;
   features?: Record<string, FeatureMeta>;
   /** См. одноимённые поля ComponentRecord — TASKS.md T9. */
   supersededBy?: string;
@@ -315,6 +369,7 @@ export interface PageMeta {
 export interface MetaJson {
   components: Record<string, ComponentMeta>;
   pages?: Record<string, PageMeta>;
+  charts?: ChartsGuide;
 }
 
 /* ─────────────── Внешний контракт: vendor/atomic-curated-meta.json ─────────────── */
@@ -332,6 +387,8 @@ export interface AtomicCuratedMetaEntry {
   supersededBy?: string;
   chooseWhen?: string;
   gotchas?: string[];
+  /** Ручной пример вместо синтезированного — для частей, которым нужен родитель или провайдер. */
+  minimalUsage?: string;
 }
 
 export interface AtomicCuratedMeta {
@@ -343,8 +400,10 @@ export interface AtomicCuratedMeta {
    месте (record.type = 'wrapper', delete record.internalComponentImports),
    поэтому конвейеру нужен мутабельный вид, отличный от ComponentRecord. */
 
-export interface WorkingComponentRecord
-  extends Omit<Partial<ComponentRecord>, 'error'> {
+export interface WorkingComponentRecord extends Omit<
+  Partial<ComponentRecord>,
+  'error'
+> {
   name: string;
   group: ComponentGroup;
   type?: ComponentType;
@@ -360,4 +419,10 @@ export interface WorkingComponentRecord
    * записи — наружу не должен уйти сырой снэпшот-формат, см. TASKS.md T3.
    */
   vendorExampleSnippets?: { title?: string; snippet: string }[];
+  /**
+   * Промежуточное поле parseComponent — пропсы каждой ветви публичного
+   * объединения. Из него buildIndex строит chartModes у карточек графиков и
+   * удаляет его перед записью: наружу ветви уходят только как режимы.
+   */
+  unionBranches?: PropRecord[][];
 }

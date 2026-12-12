@@ -1,4 +1,3 @@
-/* eslint-disable prefer-destructuring */
 /* eslint-disable no-console */
 import { Plugin } from 'vite';
 
@@ -33,7 +32,7 @@ export function vitePluginRollupOutputChunkFileNames(): Plugin {
       const finalChunkFileNames = CHUNK_FILE_NAMES_PATTERN(chunkExt);
 
       console.log(
-        `Изменение chunkFileNames: ${options.chunkFileNames} → ${finalChunkFileNames}\n`
+        `Изменение chunkFileNames: ${options.chunkFileNames} → ${finalChunkFileNames}\n`,
       );
       return {
         ...options,

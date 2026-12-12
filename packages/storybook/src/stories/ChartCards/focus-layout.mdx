@@ -1,0 +1,74 @@
+import { Canvas, Markdown, Meta } from '@storybook/addon-docs/blocks';
+import * as FocusScreenStories from './FocusScreen.stories';
+import gridPage from './assets/grid-page.svg';
+import gridLayoutNumbersTwoLarge from './assets/grid-layout-numbers-two-large.svg';
+import gridLayoutMainChart from './assets/grid-layout-main-chart.svg';
+import gridLayoutXsPairs from './assets/grid-layout-xs-pairs.svg';
+import gridLayoutNoMain from './assets/grid-layout-no-main.svg';
+
+import gridGuide from './grid.md?raw';
+
+export const [overview, numbers, mainChart, pairs, noMain, placement] =
+  gridGuide.split(/(?=^### |^## Если состав экрана отличается)/m);
+
+<Meta of={FocusScreenStories} name="Docs" />
+
+<Markdown>{overview}</Markdown>
+
+<Markdown>{numbers}</Markdown>
+
+<img
+  src={gridLayoutNumbersTwoLarge}
+  alt="Числа и два больших графика на шести, пяти, четырёх, трёх и двух колонках"
+  style={{ maxWidth: '100%' }}
+/>
+
+<Markdown>{mainChart}</Markdown>
+
+<img
+  src={gridLayoutMainChart}
+  alt="Главный график на шести, пяти, четырёх, трёх и двух колонках"
+  style={{ maxWidth: '100%' }}
+/>
+
+<Markdown>{pairs}</Markdown>
+
+<img
+  src={gridLayoutXsPairs}
+  alt="Пары чисел XS на шести, пяти, четырёх, трёх и двух колонках"
+  style={{ maxWidth: '100%' }}
+/>
+
+<Markdown>{noMain}</Markdown>
+
+<img
+  src={gridLayoutNoMain}
+  alt="Графики без главного на шести, пяти, четырёх, трёх и двух колонках"
+  style={{ maxWidth: '100%' }}
+/>
+
+<Markdown>{placement}</Markdown>
+
+<img
+  src={gridPage}
+  alt="Заголовок и общие фильтры расположены выше сетки виджетов"
+  style={{ maxWidth: '100%' }}
+/>
+
+Подберите [аналитический шаблон](?path=/docs/графики-как-выбрать-график--docs) для каждого показателя.
+
+## Живые примеры
+
+Измените ширину области просмотра, чтобы увидеть, как перестраивается сетка. Карточки заполняют слоты на каждой ширине. Если в области уже не помещаются две колонки минимальной ширины, сетку можно прокрутить по горизонтали.
+
+### Главный график в сетке
+
+Те же семь виджетов перестраиваются от шести до двух колонок. В **Show code** доступна настройка сетки. Функция `renderWidget` связывает идентификатор слота с карточкой. Полный пример дашборда доступен в истории [«В фокусе»](?path=/story/графики-сетка-дашборда--focus).
+
+<Canvas of={FocusScreenStories.MainChartLayout} sourceState="hidden" />
+
+### Общий фильтр
+
+При трёх колонках две KPI-карточки XS стоят в слоте S рядом с графиком M. При двух колонках график переходит на следующий ряд и занимает его целиком. Переключите неделю в селекте «Период», чтобы обновить значения во всех трёх карточках. В **Show code** видно, как настройка сетки и выбор периода связаны с карточками.
+
+<Canvas of={FocusScreenStories.ThreeColumns} sourceState="hidden" />

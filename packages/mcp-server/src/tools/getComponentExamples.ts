@@ -1,5 +1,7 @@
 import type { ExampleRecord, RuntimeIndex } from '../types.js';
 import { isOkComponent, ToolError } from '../types.js';
+import type { ChartGuideLink } from './getChartGuide.js';
+import { cardChartGuide } from './getChartGuide.js';
 import { findComponent } from './shared.js';
 
 export interface GetComponentExamplesArgs {
@@ -11,11 +13,13 @@ interface ExamplesListPayload {
   name: string;
   titles: string[];
   example: ExampleRecord | undefined;
+  chartGuide?: ChartGuideLink;
 }
 
 interface SingleExamplePayload {
   name: string;
   example: ExampleRecord;
+  chartGuide?: ChartGuideLink;
 }
 
 export function getComponentExamples(
@@ -31,11 +35,13 @@ export function getComponentExamples(
   }
 
   const examples = record.examples || [];
+  const chartGuide = cardChartGuide(index, record);
   if (!title) {
     return {
       name: record.name,
       titles: examples.map((e) => e.displayName || e.exportName),
       example: examples[0],
+      ...(chartGuide ? { chartGuide } : {}),
     };
   }
 
@@ -51,5 +57,9 @@ export function getComponentExamples(
       }`,
     );
   }
-  return { name: record.name, example: found };
+  return {
+    name: record.name,
+    example: found,
+    ...(chartGuide ? { chartGuide } : {}),
+  };
 }

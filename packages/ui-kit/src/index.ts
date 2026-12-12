@@ -21,6 +21,63 @@ export * from './components/Calendar';
 export * from './components/Card';
 export * from './components/Carousel';
 export * from './components/Cell';
+export {
+  AreaPlanCard,
+  type AreaPlanCardInputProps,
+  type AreaPlanCardOptions,
+  type AreaPlanCardProps,
+  type AreaPlanCardSize,
+  areaPlanCardSizes,
+  type GapAreaData,
+  type PaceAreaData,
+} from './components/Charts/ChartCards/AreaPlanCard';
+export {
+  type CompositionCardData,
+  type CompositionCardItem,
+  DonutCard,
+  type DonutCardInputProps,
+  type DonutCardProps,
+} from './components/Charts/ChartCards/DonutCard';
+export * from './components/Charts/ChartCards/KpiCard';
+export {
+  initialPeriodPlanCardAppearance,
+  PeriodPlanCard,
+  type PeriodPlanCardAppearance,
+  type PeriodPlanCardInputProps,
+  type PeriodPlanCardProps,
+  type PeriodPlanCardSize,
+  periodPlanCardSizes,
+  type PeriodPlanCardTooltipOptions,
+  type PeriodPlanData,
+  type PeriodPlanPeriod,
+} from './components/Charts/ChartCards/PeriodPlanCard';
+export {
+  ShareBarsCard,
+  type ShareBarsCardInputProps,
+  type ShareBarsCardProps,
+} from './components/Charts/ChartCards/ShareBarsCard';
+export {
+  TreemapCard,
+  type TreemapCardInputProps,
+  type TreemapCardProps,
+} from './components/Charts/ChartCards/TreemapCard';
+export {
+  type TrendCalendarData,
+  type TrendCalendarMonth,
+  TrendCard,
+  type TrendCardInputProps,
+  type TrendCardOptions,
+  type TrendCardProps,
+  type TrendCardSize,
+  trendCardSizes,
+  type TrendEndLabelsData,
+  type TrendEndSeries,
+  type TrendForecastData,
+  type TrendForecastPeriod,
+  type TrendPairData,
+  type TrendPairPoint,
+  type TrendPairSeries,
+} from './components/Charts/ChartCards/TrendCard';
 export * from './components/Checkbox';
 export * from './components/Chip';
 export * from './components/ChipGroup';
@@ -64,6 +121,7 @@ export * from './components/NumberFormat';
 export * from './components/NumberFormatAmount';
 export * from './components/NumberInput';
 export * from './components/Overlay';
+export * from './components/PageAlert';
 export * from './components/PageLoader';
 export * from './components/PageTitle';
 export * from './components/Pagination';
@@ -104,6 +162,7 @@ export type {
   TableCanvasEditedCells,
   TableCanvasSidebarConfig,
   TableCanvasSidebarTab,
+  TableFilterListControls,
 } from './components/TableCanvas';
 export {
   TableCanvas,
@@ -127,10 +186,12 @@ export * from './components/TourWidget';
 export * from './components/Tree';
 export * from './components/Typography';
 export * from './components/TypographyWithCollapse';
+export * from './components/UsefulKnowledgeButton';
 export * from './components/ViewContainer';
 export * from './components/Widget';
 
 // constants
+export type { ChartCardAccent } from './components/Charts/constants/chartCardAccents';
 export * from './constants';
 
 // types
@@ -171,4 +232,17 @@ export * from './mixins';
 export * from './tokens';
 
 // utils
+export type {
+  ChartCardBaseProps,
+  ChartCardTitleTooltipProps,
+} from './components/Charts/model/cardBaseProps';
+export type {
+  ChartCardLoadOptions,
+  ChartCardLoadState,
+  ChartCardPendingState,
+  ChartCardPropsWithLoadState,
+} from './components/Charts/model/cardLoadState';
+export type { BaseCompositionCardProps } from './components/Charts/model/composition/types';
+export type { ChartCardAction } from './components/Charts/shared/ChartCardArrow';
+export type { ChartPeriodSelectProps } from './components/Charts/shared/ChartPeriodSelect/types';
 export * from './utils';

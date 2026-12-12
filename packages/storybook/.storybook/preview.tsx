@@ -1,8 +1,8 @@
-import type { Preview } from '@storybook/react';
-import { configure } from '@storybook/test';
+import type { Preview } from '@storybook/react-vite';
+import { configure } from 'storybook/test';
 import storybookTheme from './theme';
 
-import { mswInitialize, mswLoader } from '../src/msw';
+import { mswLoader } from '../src/msw';
 import { previewSourceTransform } from './sourceCode/previewSourceTransform';
 import { globalTypeTheme, withTheme } from './decoratorThemes';
 import { docsPage } from './docsPage';
@@ -13,8 +13,6 @@ if (typeof document !== 'undefined') {
   document.documentElement.setAttribute('lang', 'ru');
 }
 
-mswInitialize();
-
 if (process.env.STORYBOOK_SCREENSHOT_TEST === '1') {
   // В CI ждём фактическое состояние до 10 секунд; фиксированную задержку не добавляем.
   configure({ asyncUtilTimeout: 10000 });
@@ -23,7 +21,7 @@ if (process.env.STORYBOOK_SCREENSHOT_TEST === '1') {
 const preview: Preview = {
   parameters: {
     viewport: {
-      viewports: {
+      options: {
         mobile: {
           name: '<= 1280',
           styles: {
@@ -54,6 +52,7 @@ const preview: Preview = {
       storySort: {
         order: [
           'Images',
+          'Skills',
           'SDDS',
           'Локальные компоненты',
           'Композиции',
@@ -71,6 +70,18 @@ const preview: Preview = {
               'RowsGrouping',
               ['API и пример простой реализации'],
             ],
+          ],
+          'Графики',
+          [
+            'Как выбрать график',
+            'Сетка дашборда',
+            'TrendCard',
+            'PeriodPlanCard',
+            'AreaPlanCard',
+            'DonutCard',
+            'ShareBarsCard',
+            'TreemapCard',
+            'KpiCard',
           ],
         ],
       },

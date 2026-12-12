@@ -1,1 +1,2 @@
-export { Select } from '@salutejs/sdds-finai';
+export { Select } from './Select';
+export type { SelectItemOption, SelectProps } from '@salutejs/sdds-finai';

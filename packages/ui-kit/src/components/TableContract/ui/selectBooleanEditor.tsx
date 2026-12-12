@@ -51,9 +51,10 @@ export function SelectBooleanEditor<
   const refTableGlobalContainer = useRefTableGlobalContainerContext();
 
   useEffect(() => {
-    setTimeout(() => {
+    const timer = setTimeout(() => {
       ref.current?.click?.();
     }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   return (

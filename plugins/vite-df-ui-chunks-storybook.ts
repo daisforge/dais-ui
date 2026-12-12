@@ -1,16 +1,15 @@
-/* eslint-disable no-restricted-syntax */
 import { Plugin } from 'vite';
 
-import PackageJson from '../package.json';
-import { ALL_MANUAL_UIKIT_CHUNKS } from './vite-df-ui-chunks';
+import PackageJson from '../package.json' with { type: 'json' };
+import { ALL_MANUAL_UIKIT_CHUNKS } from './vite-df-ui-chunks.ts';
 
 const PACKAGES_FOR_VENDOR = ['react-dom']; // 'react-dom' - имеет сложности при переводе в чанки
 const packages = Object.keys(PackageJson.dependencies).filter(
-  (p) => !PACKAGES_FOR_VENDOR.some((el) => p === el) //
+  (p) => !PACKAGES_FOR_VENDOR.some((el) => p === el), //
 );
 
 const filteredUIKitChunks = ALL_MANUAL_UIKIT_CHUNKS.filter(
-  (m) => m.chunkName !== 'vendor'
+  (m) => m.chunkName !== 'vendor',
 );
 
 const manualStorybookChunks = (id: string) => {
@@ -65,15 +64,16 @@ export function viteDFUIStorybookChunks(): Plugin {
     config(_config) {
       return {
         build: {
-          rollupOptions: {
+          rolldownOptions: {
             output: {
-              manualChunks: manualStorybookChunks,
-              // Не втягиваем общие зависимости в ручные чанки. В частности,
-              // preload-helper остаётся вне vendor, поэтому iframe не тянет весь vendor сразу.
-              // TODO(Vite 8 / Rolldown): перенести правила в output.codeSplitting,
-              // исключить пакеты Storybook из групп и задать includeDependenciesRecursively: false.
-              // На превью проверить Interactions и статические импорты iframe.
-              onlyExplicitManualChunks: true,
+              codeSplitting: {
+                // Не втягиваем зависимости модулей группы в её чанк (аналог
+                // onlyExplicitManualChunks из Rollup). В частности, preload-helper
+                // остаётся вне vendor, поэтому iframe не тянет весь vendor сразу,
+                // а пакеты Storybook не попадают в vendor через зависимости.
+                includeDependenciesRecursively: false,
+                groups: [{ name: manualStorybookChunks }],
+              },
             },
           },
         },

@@ -33,6 +33,8 @@ export const Layout: React.FC<LayoutProps> = ({
 
     return (
       <LayoutGridContainer className={mergedClasses.main} $variant={variant}>
+        {/* Каждый элемент mainSlot оборачивается в ячейку сетки — API Layout */}
+        {/* eslint-disable-next-line @eslint-react/no-children-map */}
         {React.Children.map(mainSlot, (child, index) => {
           // Для 5_1 второй элемент (index === 1) получает дополнительный класс
           const gridItemClass =

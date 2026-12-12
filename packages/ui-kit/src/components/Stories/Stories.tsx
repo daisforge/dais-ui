@@ -54,6 +54,8 @@ const collectPreviews = (
   nodes: ReactNode,
 ): ReactElement<StoriesPreviewInternalProps>[] => {
   const previews: ReactElement<StoriesPreviewInternalProps>[] = [];
+  // Превью передаются детьми на любой глубине — это API Stories
+  // eslint-disable-next-line @eslint-react/no-children-for-each
   Children.forEach(nodes, (child) => {
     if (isPreviewElement(child)) {
       previews.push(child);
@@ -73,13 +75,17 @@ const injectPreviewIndices = (
   nodes: ReactNode,
   counter: { value: number },
 ): ReactNode =>
+  // Индексы проставляются превью из children без смены API Stories
+  // eslint-disable-next-line @eslint-react/no-children-map
   Children.map(nodes, (child) => {
     if (isPreviewElement(child)) {
       const index = counter.value;
       counter.value += 1;
+      // eslint-disable-next-line @eslint-react/no-clone-element
       return cloneElement(child, { __index: index });
     }
     if (isValidElement(child) && child.props?.children) {
+      // eslint-disable-next-line @eslint-react/no-clone-element
       return cloneElement(
         child,
         undefined,
@@ -94,7 +100,7 @@ const injectPreviewIndices = (
  * первого открытия и держит смонтированным дальше (ради анимации закрытия и
  * повторных открытий). До первого открытия в дереве только лёгкие триггеры.
  */
-const ViewerGate = (): JSX.Element | null => {
+const ViewerGate = (): ReactElement | null => {
   const { store } = useStoriesContext();
   const { isOpen } = useStoriesSnapshot(store);
   const [everOpened, setEverOpened] = useState(isOpen);
@@ -115,7 +121,7 @@ const ViewerGate = (): JSX.Element | null => {
 const StoriesRender = (
   props: StoriesProps,
   ref: Ref<StoriesRef>,
-): JSX.Element => {
+): ReactElement => {
   const {
     children,
     defaultDuration = STORIES_DEFAULTS.duration,

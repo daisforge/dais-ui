@@ -25,11 +25,35 @@ jobs:
       - name: Install dependencies
         run: npm ci --ignore-scripts
 
-      - name: Prepare MCP for lint
+      - name: Prepare MCP for lint and typecheck
         run: npm run mcp:ci
+
+      # Файлы *.string.json, на которые опирается Storybook, в .gitignore.
+      # Без генерации падают storybook:lint (import-x/no-unresolved) и
+      # storybook:typecheck (так же в Dockerfile.screenshots)
+      - name: Generate Storybook docs utils
+        run: npm run generate-storybook-docs-utils
 
       - name: Lint
         run: npm run lint
+
+      # tsc по nx-проектам: ui-kit (код и тесты), storybook, mcp-server.
+      # Цели идут параллельно, ~1,5 мин. До этого шага типы проверял только
+      # необязательный job Screenshots, и ошибка типов не блокировала merge.
+      # tsc storybook занимает ~3,1 ГБ и не помещается в кучу node по
+      # умолчанию, поэтому лимит поднят, как у сборки ui-kit
+      - name: Typecheck
+        run: npx nx run-many --targets=typecheck,typecheck-tests
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
+
+      # Остальное в test/ уже проверяет storybook:typecheck. Этот шаг нужен
+      # для файлов, которые он не видит: redraw/specs/*.spec.ts и
+      # screenshots/stories.spec.ts (исключены как *.spec.ts)
+      - name: Typecheck screenshot and redraw tests
+        run: npm run screenshot:typecheck && npm run redraw:typecheck
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
 
       # ESLint (с prettier/prettier) проверяет только код; Markdown форматирует
       # pre-commit через lint-staged. Эта проверка ловит то, что прошло мимо хука:
@@ -55,10 +79,43 @@ jobs:
       - name: Test Storybook package scripts
         run: npm run storybook-package:test
 
-      - name: Build ui-kit
-        run: npx nx build ui-kit
+      # Скрипт версии и проверки тестовых выпусков (publish-dev.yml): его
+      # ошибка всплыла бы только при ручном выпуске.
+      - name: Test release scripts
+        run: npm run release:test
+
+      # Генератор meta-info (generators/) тоже вне nx-проектов. Он собирает
+      # примеры кода для индекса MCP; без теста нерезолвленный getFuncAsString
+      # тихо попадает в индекс сырым текстом.
+      - name: Test meta-info generator
+        run: npm run meta:test
+
+      # Плагины сборки (plugins/) тоже вне nx-проектов. Проверки графа чанков
+      # (vite-df-ui-chunks.checks.ts) сборка ui-kit ниже запускает на
+      # настоящем бандле, а тесты проверяют граничные случаи на поддельном.
+      - name: Lint build plugins
+        run: npm run lint:plugins
+
+      - name: Typecheck build plugins
+        run: npm run plugins:typecheck
+
+      - name: Test build plugins
+        run: npm run plugins:test
+
+      # Storybook собирается здесь же, параллельно с ui-kit, только для
+      # проверки white-label ниже. *.string.json для него уже сгенерированы
+      # шагом Generate Storybook docs utils.
+      - name: Build ui-kit and Storybook
+        run: npx nx run-many --targets=build,build-storybook --projects=ui-kit,storybook --parallel=2
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
+
+      # Библиотеку и статику Storybook у потребителя переименовывает
+      # white-label-prepare; новая форма бренда (страница, скилл, ссылка)
+      # иначе всплыла бы только у него после релиза. Каталоги не меняются —
+      # переименовываются их копии.
+      - name: Check white-label of ui-kit and Storybook
+        run: npm run white-label:check -- dist/packages/ui-kit dist/storybook
 
       # Отчёты о публичном API (packages/ui-kit/api/*.api.md — корень и
       # документированные подпути) должны совпадать с типами только что
@@ -70,3 +127,56 @@ jobs:
             echo "::error::Проверка отчётов о публичном API не прошла. Причина и diff — в логе шага выше, порядок работы — в Contributing.md, раздел «Отчёт о публичном API»."
             exit 1
           }
+
+      # .d.ts собранного пакета глазами потребителя: tsc со skipLibCheck: false
+      # на самом старом, нашем и самом новом TypeScript и @types/react.
+      # Ошибки в .d.ts зависимостей печатаются сводкой и проверку не роняют.
+      - name: Check d.ts in consumer projects
+        run: npm run api:dts-check
+
+  # Собранный ui-kit в приложении-потребителе: vite-project ставит пакет из
+  # .tgz, Playwright открывает все страницы и загружает каждую точку входа,
+  # рендерит компоненты из индекса MCP по их minimalUsage. Ловит то, чего не
+  # видят Storybook и юнит-тесты (они работают с исходниками): порядок
+  # выполнения чанков, экспорт undefined. Идёт параллельно с build, поэтому
+  # собирает ui-kit сам. Регрессия — то, что в снимке
+  # packages/vite-project/browser-check.snapshot.json работало, а теперь
+  # падает. Описание — packages/vite-project/README.md.
+  consumer-app-check:
+    name: Consumer app check (browser)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      # Версия браузера — из playwright в корневом package.json. Проверка
+      # запускает его без окна, поэтому хватает headless shell.
+      - name: Install Chromium
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Build ui-kit and install it into vite-project
+        run: npm run vite-project:install
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
+
+      - name: Check ui-kit in browser
+        run: npm run vite-project:browser-check
+
+      - name: Upload browser check report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-check-report
+          path: packages/vite-project/browser-check-report.json
+          if-no-files-found: ignore
+          retention-days: 7

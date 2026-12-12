@@ -1,5 +1,3 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events */
-/* eslint-disable jsx-a11y/no-static-element-interactions */
 import { Box } from '@ui-kit/components/Box';
 import type { MassActionsSize } from '@ui-kit/components/MassActions';
 import { useActiveTheme } from '@ui-kit/utils';
@@ -54,8 +52,8 @@ import { MassActionButtonProps, MassActions } from './mass-actions';
 function activeViewIs<T extends 'cards' | 'rows'>(
   checkType: T,
   viewState: 'cards' | 'rows',
-  view: View,
-): view is ViewMods[T] {
+  _view: View,
+): _view is ViewMods[T] {
   return checkType === viewState;
 }
 

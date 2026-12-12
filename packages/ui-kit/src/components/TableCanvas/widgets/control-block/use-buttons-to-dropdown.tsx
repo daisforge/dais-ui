@@ -15,6 +15,8 @@ import {
   ITEM_ID_GROUPED_ROWS,
   NAME_TRIGGER_DROPDOWN_GROUPED_ROWS,
 } from '../../feature-rows-grouping/constants';
+import { GroupingSubmenuFooter } from '../../feature-rows-grouping/GroupingApply';
+import { getTableDropdownConfig } from '../../styles/dropdown-sizes';
 import { ControlBlockButtonProps } from './control-block-button.types';
 import { isFeatureItem } from './typeGuards';
 import {
@@ -29,7 +31,7 @@ import {
 // чтобы наши кнопки (ключ-текст, группировка) задавали тот же размер в
 // своём dropdownIconRender.
 export const getDropdownIconSize = (rowSize: DropdownRenderCtx['rowSize']) =>
-  rowSize === 'small' ? ('xs' as const) : ('s' as const);
+  getTableDropdownConfig(rowSize).iconSize;
 
 // Иконка может быть готовым узлом или функцией от контекста. Функцию
 // вызываем с контекстом (потребитель сам подбирает размер), узел отдаём
@@ -371,9 +373,8 @@ export const useButtonsToDropdownItems = (
 
         // Листы группировки помечаем keep-open: выбор колонки не закрывает
         // дропдаун, можно отметить несколько подряд.
-        if (button['itemID'] === ITEM_ID_GROUPED_ROWS) {
-          collectItemValues(processedItems, keepOpenItemValues);
-        }
+        const isGrouping = button.itemID === ITEM_ID_GROUPED_ROWS;
+        if (isGrouping) collectItemValues(processedItems, keepOpenItemValues);
 
         if (button.dropdown?.$css) {
           Object.assign($summaryCSS, button.dropdown?.$css);
@@ -388,6 +389,12 @@ export const useButtonsToDropdownItems = (
             ? button.dropdownIconRender(ctx)
             : button['contentLeft'],
           items: processedItems,
+          beforeList: isGrouping && button.dropdown.afterList && (
+            <GroupingSubmenuFooter>
+              {button.dropdown.afterList}
+            </GroupingSubmenuFooter>
+          ),
+          listMaxHeight: button.dropdown.listMaxHeight,
           className: button['className'],
         });
       } else {
@@ -467,8 +474,7 @@ export const useButtonsToDropdownItems = (
     // Дивайдер после последнего пункта не рисуем (как в CB: у крайнего
     // элемента dividerLeft не рендерится)
     const lastItem = items[items.length - 1] as
-      | (DropdownItemOption & { dividerAfter?: boolean })
-      | undefined;
+      (DropdownItemOption & { dividerAfter?: boolean }) | undefined;
     if (lastItem?.dividerAfter) {
       delete lastItem.dividerAfter;
     }
@@ -489,7 +495,6 @@ export const useButtonsToDropdownItems = (
     };
 
     // setRowSize вернётся в зависимости вместе с веткой rowSize
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeView, buttons, setActiveView, rowSize]);
 };
 

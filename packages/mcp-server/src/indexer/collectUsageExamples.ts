@@ -1,4 +1,3 @@
-/* eslint-disable no-continue */
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -55,9 +54,8 @@ interface UsageCandidate {
 
 /**
  * "apps/**, packages/** кроме ui-kit" из формулировки задачи — в этом
- * чекауте физически есть только packages/storybook и packages/vite-project
- * (webpack-finportal-platform/webpack-project-finalheader из CLAUDE.md здесь
- * не выкачаны), но список считается динамически по содержимому apps/ и
+ * чекауте физически есть только packages/storybook и packages/vite-project,
+ * но список считается динамически по содержимому apps/ и
  * packages/, а не хардкодится — появятся новые пакеты-потребители, попадут
  * в поиск сами. mcp-server исключён явно: это сам MCP-сервер, а не
  * потребитель ui-kit, сканировать его src на JSX-вхождения бессмысленно.
@@ -229,7 +227,10 @@ function scanFile(
     false,
     scriptKind,
   );
-  const relSourceFile = path.relative(REPO_ROOT, filePath);
+  const relSourceFile = path
+    .relative(REPO_ROOT, filePath)
+    .split(path.sep)
+    .join('/');
   const imports = collectUiKitImports(sourceFile);
   if (!imports.named.size && !imports.namespaces.size) return; // файл вообще не импортирует ui-kit — сканировать нечего
 
@@ -320,17 +321,26 @@ export function buildUsageExamples(
   candidates.forEach((list, name) => {
     const top = pickRichest(list);
     if (!top.length) return;
+    const filenames = top.map((candidate) =>
+      path.posix.basename(candidate.sourceFile),
+    );
     result.set(
       name,
-      top.map(
-        (c, i): ExampleRecord => ({
-          exportName: top.length > 1 ? `Usage${i + 1}` : 'Usage',
-          displayName: `Использование в ${path.basename(c.sourceFile)}`,
+      top.map((candidate, index): ExampleRecord => {
+        const exportName = top.length > 1 ? `Usage${index + 1}` : 'Usage';
+        const filename = filenames[index];
+        const sameNameCount = filenames.filter(
+          (file) => file === filename,
+        ).length;
+        const suffix = sameNameCount > 1 ? ` (${index + 1})` : '';
+        return {
+          exportName,
+          displayName: `Использование в ${filename}${suffix}`,
           type: 'usage',
-          code: c.code,
-          sourceFile: c.sourceFile,
-        }),
-      ),
+          code: candidate.code,
+          sourceFile: candidate.sourceFile,
+        };
+      }),
     );
   });
 

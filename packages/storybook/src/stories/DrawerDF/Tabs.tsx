@@ -23,7 +23,7 @@ export function TabsComp({
         {items.map((_, i) => (
           <TabItem
             view="divider"
-            // eslint-disable-next-line react/no-array-index-key
+            // eslint-disable-next-line @eslint-react/no-array-index-key
             key={`item:${i}`}
             size="m"
             itemIndex={i}

@@ -1,4 +1,4 @@
-/* eslint-disable no-restricted-syntax, no-console, import/extensions -- Скрипт Node.js собирает и проверяет тестовый стенд Storybook. */
+/* eslint-disable no-console -- Скрипт Node.js собирает и проверяет тестовый стенд Storybook. */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -53,7 +53,12 @@ try {
   const require = createRequire(path.join(root, 'package.json'));
   const packageFile = require.resolve('storybook/package.json');
   const cliPackage = JSON.parse(fs.readFileSync(packageFile, 'utf8'));
-  const cli = path.resolve(path.dirname(packageFile), cliPackage.bin.storybook);
+  // Storybook 10 объявляет bin строкой, Storybook 8 — объектом с ключом storybook
+  const bin =
+    typeof cliPackage.bin === 'string'
+      ? cliPackage.bin
+      : cliPackage.bin.storybook;
+  const cli = path.resolve(path.dirname(packageFile), bin);
   run(
     process.execPath,
     [

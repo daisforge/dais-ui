@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-use-before-define */
-
 import {
   ColumnConfig,
   // ControlBlockSwitch,
@@ -201,7 +199,7 @@ export const useFeatureArray = <
       activeViewIsRows &&
       !!tableConfig.fullScreenEnabled &&
       (typeof tableConfig.fullScreenEnabled === 'object'
-        ? tableConfig.fullScreenEnabled.showInControl ?? true
+        ? (tableConfig.fullScreenEnabled.showInControl ?? true)
         : true),
     rowInstruments: activeViewIsRows && false,
     // FIXME
@@ -288,6 +286,7 @@ export const useFeatureArray = <
   }, [pinIconState.action, onUnpinSelectedColumns, onPinSelectedColumns]);
 
   const { rowsGroupingButtonProps } = useGetRowsGroupingBtnProps({
+    rowSize,
     tableConfig,
     columnConfig,
     groupedCols,

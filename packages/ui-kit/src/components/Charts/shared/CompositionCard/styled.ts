@@ -1,0 +1,126 @@
+import {
+  type ChartCardAccent,
+  chartCardAccents,
+} from '@ui-kit/components/Charts/constants/chartCardAccents';
+import { ChartCardArrow } from '@ui-kit/components/Charts/shared/ChartCardArrow';
+import { chartTitleCss } from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
+import { ChartCardFrame } from '@ui-kit/components/Charts/shared/styles/ChartCardFrame';
+import { chartPointerFocus } from '@ui-kit/components/Charts/shared/styles/chartPointerFocus';
+import { s } from '@ui-kit/constants';
+import {
+  onDarkTextPrimary,
+  outlineAccent,
+  textPrimary,
+  textS,
+  textSecondary,
+} from '@ui-kit/tokens';
+import styled, { css } from 'styled-components';
+
+export const compositionWidths = { s: 250, m: 510 };
+export const compositionHeight = 250;
+export const chartBodyHeight = 186;
+
+export const Card = styled(ChartCardFrame).attrs<{ $ring: boolean }>(
+  ({ $ring }) => ({
+    $cardAccent: 'var(--composition-accent)',
+    $glowSpace: $ring ? 'oklab' : 'oklch',
+  }),
+)<{
+  $width: number;
+  $accent?: ChartCardAccent;
+  $ring: boolean;
+  $hasPeriodSelect: boolean;
+}>`
+  ${chartPointerFocus}
+  --composition-accent: ${({ $accent = 'blue' }) => chartCardAccents[$accent]};
+  position: relative;
+  width: ${({ $width }) => $width}px;
+  --chart-card-height: ${compositionHeight}px;
+  height: ${compositionHeight}px;
+  padding: ${s.x8};
+  color: ${textPrimary};
+  ${textS}
+  font-size: ${({ $ring }) => ($ring ? 16 : 14)}px;
+  line-height: 1.3;
+  letter-spacing: normal;
+  font-synthesis: none;
+  font-variant-numeric: ${({ $ring }) => ($ring ? 'normal' : 'tabular-nums')};
+  overflow: ${({ $ring, $hasPeriodSelect }) =>
+    $ring && !$hasPeriodSelect ? 'hidden' : 'visible'};
+`;
+
+export const Header = styled.header<{ $ring: boolean }>`
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: ${s.x4};
+  min-height: ${({ $ring }) => ($ring ? s.x12 : s.x10)};
+`;
+
+export const ellipsis = css`
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
+export const CardTitle = styled.h3`
+  ${chartTitleCss}
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+`;
+
+export const Body = styled.div<{ $pending?: boolean }>`
+  display: ${({ $pending }) => ($pending ? 'flex' : 'block')};
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: ${s.x4};
+`;
+
+export const CompositionArrow = styled(ChartCardArrow)`
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: ${s.x16};
+  height: ${s.x16};
+  border-radius: 50%;
+  color: ${onDarkTextPrimary};
+  background: var(--composition-accent);
+  box-shadow: 0 2px 12px
+    color-mix(in oklch, var(--composition-accent) 45%, transparent);
+`;
+
+export const PartDot = styled.i<{ $color: string }>`
+  width: ${s.x4};
+  height: ${s.x4};
+  border-radius: 50%;
+  flex: none;
+  background: ${({ $color }) => $color};
+`;
+
+export const partButton = css`
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+
+  &:focus-visible {
+    outline: 1px solid ${outlineAccent};
+    outline-offset: -1px;
+  }
+`;
+
+export const Empty = styled.div`
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: ${textSecondary};
+`;

@@ -1,4 +1,3 @@
-/* eslint-disable no-await-in-loop -- Кадры нужно получать последовательно. */
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -13,10 +12,22 @@ export interface ScreenshotParameters {
   capture?: 'root' | 'page';
   /** Ожидаемые ошибки ресурсов в примерах запасного состояния: подстроки URL. */
   allowedResourceErrors?: string[];
+  /**
+   * Снимать на новой странице: story меняет состояние, которое переживает
+   * переключение stories (модули, глобальные обработчики). Следующая story тоже
+   * начнёт с новой страницы. Причина — в комментарии рядом с параметром.
+   */
+  freshPage?: boolean;
+  /**
+   * Снимать с `prefers-reduced-motion: reduce`: story запускает JS-анимации,
+   * которые захват не завершает (Recharts). Причина — в комментарии рядом с
+   * параметром.
+   */
+  reducedMotion?: boolean;
 }
 
-// test-runner 0.18 может повторить посещение при потере контекста исполнения.
-// Повтор явно завершаем ошибкой, чтобы внутренний retry не скрывал нестабильность.
+// Повторное посещение story (дубль id или повтор после сбоя) завершаем ошибкой,
+// чтобы повтор не скрывал нестабильность.
 export function beginVisit(artifacts: string, id: string) {
   const folder = path.join(artifacts, 'stories');
   const file = path.join(folder, `${id}.json`);
@@ -59,7 +70,7 @@ async function stableCapture(
       frame = await capture(remainingMs(), remainingMs);
     } catch (error) {
       options.onUnstable?.(frames);
-      // Ошибка Playwright может прийти из другого VM-контекста Jest, где другой Error.
+      // Тайм-аут узнаём по имени: его бросают и Playwright, и remainingMs выше.
       if (
         error &&
         typeof error === 'object' &&
@@ -70,6 +81,7 @@ async function stableCapture(
           `Screenshot did not stabilize: capture exceeded the ${timeoutMs} ms deadline. ${
             'message' in error ? String(error.message) : ''
           }`,
+          { cause: error },
         );
       throw error;
     }
@@ -105,14 +117,77 @@ async function stableCapture(
 }
 
 /** Таймер и отмена RAF находятся в браузере: таймаут в Node оставил бы RAF работающими. */
-async function prepareScreenshotFrame(page: Page, timeoutMs: number) {
+export async function prepareScreenshotFrame(page: Page, timeoutMs: number) {
   const completed = await page.evaluate(async (budgetMs) => {
     const started = performance.now();
-    document.getAnimations().forEach((animation) => {
-      const endTime = animation.effect?.getComputedTiming().endTime;
-      if (typeof endTime === 'number' && Number.isFinite(endTime))
-        animation.finish();
+    // Каждое ожидание кадра ограничено общим бюджетом: если браузер не отдаёт
+    // кадр, RAF отменяется и подготовка завершается TimeoutError, а не зависает.
+    const nextFrame = () =>
+      new Promise<boolean>((resolve) => {
+        const remaining = budgetMs - (performance.now() - started);
+        if (remaining <= 0) {
+          resolve(false);
+          return;
+        }
+        let raf = 0;
+        const timer = setTimeout(() => {
+          cancelAnimationFrame(raf);
+          resolve(false);
+        }, remaining);
+        raf = requestAnimationFrame(() => {
+          clearTimeout(timer);
+          resolve(performance.now() - started < budgetMs);
+        });
+      });
+    // Storybook 9+ в тестовом окружении (user agent StorybookTestRunner) после
+    // рендера ставит анимации на паузу в конечном кадре: стиль pauseAnimations
+    // разворачивает их (animation-direction: reverse) и отключает transition.
+    // finish() у развёрнутой анимации дал бы начальный кадр, а Canvas без
+    // переходов не получает transitionend. Снимаем паузу: дальше анимации
+    // завершаются, как без неё.
+    document.head.querySelectorAll('style').forEach((style) => {
+      if (
+        style.textContent?.includes('animation-play-state: paused !important')
+      )
+        style.remove();
     });
+    const filled: Animation[] = [];
+    document.getAnimations().forEach((animation) => {
+      const timing = animation.effect?.getComputedTiming();
+      const endTime = timing?.endTime;
+      if (typeof endTime !== 'number' || !Number.isFinite(endTime)) return;
+      animation.finish();
+      if (timing?.fill === 'forwards' || timing?.fill === 'both')
+        filled.push(animation);
+    });
+    if (filled.length) {
+      // animationend и finish браузер отправляет при следующем обновлении анимаций,
+      // перед колбэками RAF. Отмена в той же задаче заменила бы animationend на
+      // animationcancel, и компоненты, которые размонтируются по animationend
+      // (например, StoriesViewer при закрытии), остались бы в DOM.
+      if (!(await nextFrame())) return false;
+      // Завершённая анимация с fill: forwards/both остаётся активной и держит
+      // элемент в отдельном композитном слое. Текст в таком слое растеризуется
+      // по-разному от перерисовки к перерисовке. Переносим итоговые значения
+      // в inline-стиль и снимаем анимацию: кадр тот же, слой не нужен.
+      // Псевдоэлементам inline-стиль не задать, их оставляем как есть.
+      filled.forEach((animation) => {
+        const effect = animation.effect as KeyframeEffect | null;
+        // Обработчик завершения мог удалить элемент или перезапустить анимацию.
+        if (
+          animation.playState !== 'finished' ||
+          !effect?.target?.isConnected ||
+          effect.pseudoElement
+        )
+          return;
+        try {
+          animation.commitStyles();
+          animation.cancel();
+        } catch {
+          // Элемент без отрисовки (display: none) не принимает commitStyles.
+        }
+      });
+    }
     // Перерисовываем видимую область грида, чтобы проверять и повторную отрисовку фото.
     // Выделение, наведение и данные при этом не меняем.
     const repaint = (
@@ -121,21 +196,7 @@ async function prepareScreenshotFrame(page: Page, timeoutMs: number) {
     const grids = repaint?.() ?? 0;
     if (!grids && document.querySelector('.gdg-table'))
       throw new Error('Canvas snapshot repaint instrumentation is missing');
-    const remaining = budgetMs - (performance.now() - started);
-    if (remaining <= 0) return false;
-    return new Promise<boolean>((resolve) => {
-      let raf = 0;
-      const timer = setTimeout(() => {
-        cancelAnimationFrame(raf);
-        resolve(false);
-      }, remaining);
-      raf = requestAnimationFrame(() => {
-        raf = requestAnimationFrame(() => {
-          clearTimeout(timer);
-          resolve(performance.now() - started < budgetMs);
-        });
-      });
-    });
+    return (await nextFrame()) && nextFrame();
   }, timeoutMs);
   if (!completed)
     throw Object.assign(
@@ -151,7 +212,7 @@ export async function captureStory(
   params: ScreenshotParameters,
   artifactDir: string,
 ) {
-  // Перед захватом ждём сеть, декодирование изображений и готовность шрифтов.
+  // Перед захватом ждём сеть, загрузку изображений и готовность шрифтов.
   // Только явно разрешённые ошибки ресурсов исключаются из этих проверок.
   await page.waitForLoadState('networkidle', { timeout: 10000 });
   const allowed = params.allowedResourceErrors ?? [];
@@ -170,8 +231,12 @@ export async function captureStory(
       Array.from(document.images)
         .filter((image) => !ignored.some((url) => image.src.includes(url)))
         .map(async (image) => {
-          if (image.complete && image.naturalWidth > 0) await image.decode();
-          else if (!image.complete)
+          // Загруженное изображение браузер отрисует сам. decode() здесь не
+          // вызываем: при GPU-растеризации он запускает повторную растеризацию
+          // уменьшенной картинки примерно через 100 мс, и снимок попадает то
+          // до неё, то после.
+          if (image.complete && image.naturalWidth > 0) return;
+          if (!image.complete)
             await new Promise<void>((resolve, reject) => {
               image.addEventListener('load', () => resolve(), { once: true });
               image.addEventListener(

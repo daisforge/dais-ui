@@ -3,8 +3,9 @@ import { FIXED_DATE_TIMESTAMP } from '@df-storybook/data/tableData';
 /* eslint-disable react-hooks/rules-of-hooks */
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
+import { TimePicker } from '@ui-kit/components/TimePicker';
 import { FormAutocomplete } from '@ui-kit/formComponents/FormAutocomplete';
 import { FormCheckbox } from '@ui-kit/formComponents/FormCheckbox';
 import { FormCombobox } from '@ui-kit/formComponents/FormCombobox';
@@ -577,6 +578,110 @@ export const WithZod: Story = {
           <Button type="submit">Отправить</Button>
         </FormProvider>
       </form>
+    );
+  },
+};
+
+const preCodeDisabled = `
+import {
+  FormAutocomplete,
+  FormCombobox,
+  FormDatePicker,
+  FormDatePickerRange,
+  FormMask,
+  FormNumberFormat,
+  FormSelect,
+  FormTextArea,
+  FormTextField,
+  TimePicker,
+} from '@daisforge/ui';
+import { FormProvider, useForm } from 'react-hook-form';
+`;
+
+export const Disabled: Story = {
+  name: 'Заблокированные поля',
+  ...storySourceDoc({
+    preCode: preCodeDisabled,
+    previewSource: 'shown',
+  }),
+  render: () => {
+    const form = useForm({
+      defaultValues: {
+        textfield: 'Значение',
+        mask: '1-2-3',
+        textarea: 'Многострочное значение',
+        autocomplete: 'Алексей Смирнов',
+        combobox: 'north_america',
+        comboboxMultiple: ['north_america', 'paris'],
+        select: 'north_america',
+        selectMulti: ['north_america', 'paris'],
+        numberFormat: '1234567.89',
+        date: '05.05.2024',
+        dateRange: {
+          dateFrom: '05.05.2024',
+          dateTo: '07.05.2024',
+        },
+      },
+    });
+
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <FormProvider {...form}>
+          <FormTextField label="FormTextField" name="textfield" disabled />
+          <FormMask label="FormMask" name="mask" mask="*-*-*" disabled />
+          <FormTextArea label="FormTextArea" name="textarea" disabled />
+          <FormAutocomplete
+            label="FormAutocomplete"
+            name="autocomplete"
+            suggestions={mockData}
+            disabled
+          />
+          <FormCombobox
+            label="FormCombobox"
+            name="combobox"
+            items={items}
+            disabled
+          />
+          <FormCombobox
+            label="FormCombobox multiple"
+            name="comboboxMultiple"
+            multiple
+            items={items}
+            disabled
+          />
+          <FormSelect label="FormSelect" name="select" items={items} disabled />
+          <FormSelect
+            style={{ maxWidth: '50%' }}
+            label="FormSelect multiple"
+            name="selectMulti"
+            multiselect
+            items={items}
+            disabled
+          />
+          <FormNumberFormat
+            label="FormNumberFormat"
+            name="numberFormat"
+            size="s"
+            thousandSeparator=" "
+            decimalSeparator="."
+            disabled
+          />
+          <FormDatePicker
+            label="FormDatePicker"
+            name="date"
+            style={{ maxWidth: '559px' }}
+            disabled
+          />
+          <FormDatePickerRange
+            label="FormDatePickerRange"
+            name="dateRange"
+            size="s"
+            style={{ maxWidth: '559px' }}
+            disabled
+          />
+          <TimePicker label="TimePicker" value="12:30" disabled />
+        </FormProvider>
+      </div>
     );
   },
 };

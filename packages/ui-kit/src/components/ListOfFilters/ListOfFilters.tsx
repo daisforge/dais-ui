@@ -1,15 +1,23 @@
 import { Box } from '@ui-kit/components/Box';
 import { Button } from '@ui-kit/components/Button';
+import { Chip } from '@ui-kit/components/Chip';
 import { Collapse } from '@ui-kit/components/Collapse';
 import { TabItem, Tabs } from '@ui-kit/components/Tabs';
 import { IconClose } from '@ui-kit/icons';
 import { useDebouncedValue } from '@ui-kit/utils';
-import React, { memo, ReactNode } from 'react';
+import React, { memo, ReactNode, useRef } from 'react';
 import styled, { CSSObject } from 'styled-components';
 
 import { ChipOrGroup } from './ChipOrGroup';
 import { listOfFiltersClassNames as cls } from './classNames';
-import { Group, Item, ItemOrGroup } from './types';
+import { AppliedFilterChip } from './components/AppliedFilterChip';
+import { CompactFilterChipSlots } from './components/CompactFilterChipSlots';
+import {
+  type FilterChipEditorAdapter,
+  useFilterChipEditor,
+} from './hooks/useFilterChipEditor';
+import { getFilterChipPresentation } from './model/getFilterChipPresentation';
+import { Group, isGroup, Item, ItemOrGroup } from './types';
 import { useSyncTabsScrollArrows } from './useSyncTabsScrollArrows';
 import { useUpdateSize } from './useUpdateSize';
 
@@ -36,8 +44,20 @@ const StyledTabs = styled(Tabs)({
   },
 });
 
+const CompactFilterListRoot = styled.div`
+  &:empty {
+    display: none;
+  }
+`;
+
 export type ListOfFiltersProps = {
   opened: boolean;
+  /**
+   * В `legacy` видимые значения группы можно удалять по одному.
+   * В `compact` один чип показывает всё значение фильтра и может открыть редактор.
+   * @default 'compact'
+   */
+  chipPresentation?: 'compact' | 'legacy';
   clearAll: () => void;
   items: ItemOrGroup[];
   size?: 'xs';
@@ -60,7 +80,7 @@ export type ListOfFiltersProps = {
   renderGroupLabel?: (group: Group) => string;
   renderChipLabel?: (group: Group | null, item: Item) => string;
   /**
-   * Показывать ли кнопку "Сбросить все" в блоке примененных фильтров
+   * Включает общий сброс. В `compact` чип появляется при двух и более видимых чипах фильтров.
    * @default true
    */
   showResetAllFiltersButton?: boolean;
@@ -69,6 +89,7 @@ export type ListOfFiltersProps = {
 const ListOfFiltersNotMemo = ({
   opened,
   items,
+  chipPresentation = 'compact',
   clearAll,
   size = 'xs',
   paddingTop = 0,
@@ -83,7 +104,10 @@ const ListOfFiltersNotMemo = ({
   renderChipLabel,
   showResetAllFiltersButton = true,
   extraCss = {},
-}: ListOfFiltersProps) => {
+  chipEditor,
+}: ListOfFiltersProps & {
+  chipEditor?: FilterChipEditorAdapter;
+}) => {
   const SIZE = SIZES[size];
   const curPaddingInline = paddingInline ?? SIZE.paddingInline;
   const curMaxHeight = maxHeight ?? SIZE.height;
@@ -99,9 +123,83 @@ const ListOfFiltersNotMemo = ({
   // но не при изменении списка чипов или ширины контейнера - форсируем пересчёт
   useSyncTabsScrollArrows(refForContainer, opened);
 
-  return (
+  const compact = chipPresentation === 'compact';
+  const visibleChipCount = compact
+    ? items.reduce(
+        (count, entry) =>
+          count +
+          (isGroup(entry) && !entry.chip
+            ? entry.items.slice(0, maxLengthInGroup).length
+            : 1),
+        0,
+      )
+    : 0;
+  const showResetAll =
+    showResetAllFiltersButton && (!compact || visibleChipCount >= 2);
+  const listRef = useRef<HTMLDivElement>(null);
+  const previousControl = useRef<HTMLElement | null>(null);
+  const localPortal = useRef<HTMLDivElement>(null);
+  const portal = chipEditor?.portal ?? localPortal;
+  const { entries, hiddenEntry, editorFor, restoreFocus } = useFilterChipEditor(
+    {
+      items,
+      opened,
+      listRef,
+      previousControl,
+      compact,
+      adapter: chipEditor,
+    },
+  );
+
+  const chips = entries.map((itemOrGroup, index) => {
+    const id =
+      (isGroup(itemOrGroup) ? itemOrGroup.groupId : itemOrGroup.id) ?? index;
+    const presentation = compact
+      ? getFilterChipPresentation(itemOrGroup, {
+          chipStyle,
+          renderGroupLabel,
+          renderChipLabel,
+        })
+      : undefined;
+    if (presentation) {
+      return (
+        <AppliedFilterChip
+          key={id}
+          presentation={presentation}
+          standalone={!chipEditor}
+          editor={editorFor(itemOrGroup, index)}
+          portal={portal}
+          hidden={itemOrGroup === hiddenEntry}
+          restoreFocus={restoreFocus}
+        />
+      );
+    }
+
+    const chip = (
+      <ChipOrGroup
+        maxLengthInGroup={maxLengthInGroup}
+        ellipsisLabel={ellipsisLabel}
+        itemOrGroup={itemOrGroup}
+        chipStyle={chipStyle}
+        renderGroupLabel={renderGroupLabel}
+        renderChipLabel={renderChipLabel}
+      />
+    );
+
+    if (compact) {
+      return <React.Fragment key={id}>{chip}</React.Fragment>;
+    }
+
+    return (
+      <TabItem key={id} view="clear" onClick={(e) => e.preventDefault()}>
+        {chip}
+      </TabItem>
+    );
+  });
+
+  const filterList = (
     <Collapse
-      isOpen={opened}
+      isOpen={opened || !!hiddenEntry}
       sizeOnOpen={sizeOnOpen ?? curMaxHeight + paddingTop}
       unMountOnClose
     >
@@ -114,7 +212,7 @@ const ListOfFiltersNotMemo = ({
           maxHeight: curMaxHeight,
           marginTop: paddingTop,
           // transition: `all ${DURATION}s ease`,
-          flexDirection: 'row-reverse',
+          flexDirection: compact ? 'row' : 'row-reverse',
           ...extraCss,
         }}
       >
@@ -122,63 +220,83 @@ const ListOfFiltersNotMemo = ({
         <Box $css="display: inline;">{leftSlot ?? null}</Box>
         <StyledTabs
           className={cls.chipsContainer}
+          aria-label="Применённые фильтры"
+          role={compact ? 'group' : 'tablist'}
           view="clear"
           size="xs"
           style={{
             height: curMaxHeight - BORDER_WIDTH,
-            flex: 1, //  Добавляем стили вместо maxWidthForCenterElement
+            flex: compact ? '0 1 auto' : 1,
             minWidth: 0, // Добавляем стили вместо maxWidthForCenterElement
             overflow: 'hidden', // Добавляем стили вместо maxWidthForCenterElement
             // width: maxWidthForCenterElement, // убираем. в splitView вызывает "дерганье"
           }}
         >
-          {!!items.length &&
-            items.map((itemOrGroup, index) => {
-              let id;
-
-              if ('groupId' in itemOrGroup) {
-                id = itemOrGroup.groupId ?? index;
-              }
-
-              if ('id' in itemOrGroup) {
-                id = itemOrGroup.id ?? index;
-              }
-
-              return (
-                <TabItem
-                  key={id}
-                  view="clear"
-                  onClick={(e) => e.preventDefault()}
-                >
-                  <ChipOrGroup
-                    maxLengthInGroup={maxLengthInGroup}
-                    ellipsisLabel={ellipsisLabel}
-                    itemOrGroup={itemOrGroup}
-                    chipStyle={chipStyle}
-                    renderGroupLabel={renderGroupLabel}
-                    renderChipLabel={renderChipLabel}
-                  />
-                </TabItem>
-              );
-            })}
+          {compact ? (
+            <CompactFilterChipSlots>{chips}</CompactFilterChipSlots>
+          ) : (
+            chips
+          )}
         </StyledTabs>
         <Box
           className={cls.clearButtonBlock}
-          $css="display: inline-flex; margin-left: auto;"
+          $css={
+            compact
+              ? 'display: inline-flex; align-items: center; flex-shrink: 0;'
+              : 'display: inline-flex; margin-left: auto;'
+          }
         >
-          {showResetAllFiltersButton && (
-            <Button
-              view="clear"
-              size="xs"
-              text="Сбросить все"
-              disabled={!items.length}
-              contentLeft={<IconClose size="xs" color="inherit" />}
-              onClick={clearAll}
-            />
-          )}
+          {showResetAll &&
+            (compact ? (
+              <Chip
+                appearance="transparent"
+                view="default"
+                size="xs"
+                pilled
+                hasClear={false}
+                text="Сбросить фильтры"
+                onClick={(event) => {
+                  clearAll();
+                  restoreFocus(event.currentTarget, true);
+                }}
+              />
+            ) : (
+              <Button
+                view="clear"
+                size="xs"
+                text="Сбросить все"
+                disabled={!items.length}
+                contentLeft={<IconClose size="xs" color="inherit" />}
+                onClick={clearAll}
+              />
+            ))}
         </Box>
       </Box>
     </Collapse>
   );
+
+  if (!compact) return filterList;
+
+  return (
+    <CompactFilterListRoot
+      ref={listRef}
+      onFocusCapture={({ currentTarget, relatedTarget }) => {
+        if (
+          relatedTarget instanceof HTMLElement &&
+          relatedTarget !== currentTarget.ownerDocument.body &&
+          !currentTarget.contains(relatedTarget)
+        )
+          previousControl.current = relatedTarget;
+      }}
+    >
+      {filterList}
+      {!chipEditor?.portal && (opened || !!hiddenEntry) && (
+        <div ref={localPortal} />
+      )}
+    </CompactFilterListRoot>
+  );
 };
-export const ListOfFilters = memo(ListOfFiltersNotMemo);
+export const ListOfFiltersInternal = memo(ListOfFiltersNotMemo);
+export const ListOfFilters = memo((props: ListOfFiltersProps) => (
+  <ListOfFiltersInternal {...props} />
+));

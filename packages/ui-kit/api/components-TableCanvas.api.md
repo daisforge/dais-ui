@@ -16,7 +16,6 @@ import { ClipboardEventHandler } from 'react';
 import { Combobox } from '@salutejs/sdds-finai';
 import { ComboboxItemOption } from '@salutejs/sdds-finai';
 import { CompactSelection } from '@daisforge/glide-data-grid';
-import { ComponentClass } from 'react';
 import { ComponentProps } from 'react';
 import { CompositionEventHandler } from 'react';
 import { CSSObject } from 'styled-components';
@@ -26,6 +25,7 @@ import { DataEditor } from '@daisforge/glide-data-grid';
 import { DataEditorRef } from '@daisforge/glide-data-grid';
 import { default as default_2 } from 'react';
 import { DefaultTheme } from 'styled-components';
+import { DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES } from 'react';
 import { DragEventHandler } from 'react';
 import { DropdownItemOption } from '@salutejs/sdds-finai';
 import { DropdownProps as DropdownProps_2 } from '@salutejs/sdds-finai';
@@ -36,7 +36,6 @@ import { FlattenSimpleInterpolation } from 'styled-components';
 import { FocusEventHandler } from 'react';
 import { FormEventHandler } from 'react';
 import { ForwardRefExoticComponent } from 'react';
-import { FunctionComponent } from 'react';
 import { GridCell } from '@daisforge/glide-data-grid';
 import { GridSelection } from '@daisforge/glide-data-grid';
 import { GroupHeaderClickedEventArgs } from '@daisforge/glide-data-grid';
@@ -79,11 +78,11 @@ import { TransitionEventHandler } from 'react';
 import { UIEventHandler } from 'react';
 import { WheelEventHandler } from 'react';
 
-// @public (undocumented)
+// @public
 export type ActiveTheme = TableColorTheme;
 
 // @public (undocumented)
-export function activeViewIs<T extends 'cards' | 'rows'>(checkType: T, viewState: 'cards' | 'rows', view: View): view is ViewMods[T];
+export function activeViewIs<T extends 'cards' | 'rows'>(checkType: T, viewState: 'cards' | 'rows', _view: View): _view is ViewMods[T];
 
 // @public (undocumented)
 export type ActiveViewModsType = Exclude<keyof ViewMods, 'bothTypes'>;
@@ -99,24 +98,22 @@ type Align = 'flex-start' | 'flex-end' | 'center' | 'stretch';
 // @public (undocumented)
 type AlignContent = 'flex-start' | 'flex-end' | 'center' | 'space-between' | 'space-around' | 'space-evenly' | 'stretch';
 
-// @public (undocumented)
+// @public
 type AllowedFillDirections = 'horizontal' | 'vertical' | 'orthogonal' | 'any';
 
-// @public (undocumented)
+// @public
 interface AnimationContext {
-    // (undocumented)
     frameTime?: number;
-    // (undocumented)
     requestAnimationFrame?: () => void;
 }
 
-// @public (undocumented)
+// @public
 export type AppearanceConfig = {
     variant?: AppearanceVariant;
     zebra?: boolean;
 };
 
-// @public (undocumented)
+// @public
 export type AppearanceVariant = 'default' | 'clean';
 
 // @public (undocumented)
@@ -135,56 +132,41 @@ export function autoFocusAndSelect<T extends HTMLInputElement | HTMLTextAreaElem
 
 // @public (undocumented)
 export interface AvatarContent {
-    // (undocumented)
     customText?: string;
-    // (undocumented)
     name?: string;
-    // (undocumented)
     url?: string;
 }
 
 // @public (undocumented)
 export interface AvatarGroupItemClick {
-    // (undocumented)
     event: CanvasEvent<CanvasAvatar>;
-    // (undocumented)
     index: number;
-    // (undocumented)
     item: CanvasAvatarItem;
 }
 
 // @public (undocumented)
 export interface AvatarGroupOverflowClick {
-    // (undocumented)
     event: CanvasEvent<CanvasAvatar>;
-    // (undocumented)
     hiddenCount: number;
-    // (undocumented)
     hiddenItems: readonly CanvasAvatarItem[];
-    // (undocumented)
     totalCount: number;
 }
 
-// @public (undocumented)
+// @public
 export type AvatarSize = 's' | 'm' | 'l' | 'xxl';
 
 // @public (undocumented)
 interface BadgeProps extends CanvasInteractionProps, CanvasLayerProps, CanvasOverlayProps {
     // (undocumented)
     bottom?: PositionValue;
-    // (undocumented)
     children?: ReactNode;
-    // (undocumented)
     clear?: boolean;
-    // (undocumented)
     customBackgroundColor?: string;
-    // (undocumented)
     customColor?: string;
     // (undocumented)
     id?: string;
     // (undocumented)
     left?: PositionValue;
-    // (undocumented)
     leftIcon?: ButtonIcon;
     // (undocumented)
     pilled?: boolean;
@@ -194,19 +176,14 @@ interface BadgeProps extends CanvasInteractionProps, CanvasLayerProps, CanvasOve
     position?: 'absolute';
     // (undocumented)
     right?: PositionValue;
-    // (undocumented)
     rightIcon?: ButtonIcon;
-    // (undocumented)
     size?: BadgeSize;
     // (undocumented)
     style?: Partial<CanvasFlexStyle>;
-    // (undocumented)
     text?: string;
     // (undocumented)
     top?: PositionValue;
-    // (undocumented)
     transparent?: boolean;
-    // (undocumented)
     view?: BadgeView;
 }
 
@@ -216,7 +193,7 @@ type BadgeSize = 'xs' | 's' | 'm' | 'l';
 // @public (undocumented)
 type BadgeView = 'default' | 'accent' | 'positive' | 'warning' | 'negative' | 'dark' | 'light';
 
-// @public (undocumented)
+// @public
 export type BordersConfig<RowType = ObjectForExtending> = {
     vertical?: boolean;
     horizontal?: boolean;
@@ -238,7 +215,7 @@ export type BordersConfig<RowType = ObjectForExtending> = {
     }) => CellBorderVisibility | undefined;
 };
 
-// @public (undocumented)
+// @public
 export type BottomSheetConfig = {
     enabled?: boolean;
     height?: string | number;
@@ -249,111 +226,110 @@ export type BottomSheetConfig = {
 
 // @public (undocumented)
 const Box: StyledComponent<"div", DefaultTheme, {
-color?: string | undefined;
+color?: string | undefined | undefined;
 children?: ReactNode;
-key?: Key_2 | null | undefined;
-defaultChecked?: boolean | undefined;
+defaultChecked?: boolean | undefined | undefined;
 defaultValue?: string | number | readonly string[] | undefined;
-suppressContentEditableWarning?: boolean | undefined;
-suppressHydrationWarning?: boolean | undefined;
-accessKey?: string | undefined;
-autoFocus?: boolean | undefined;
+suppressContentEditableWarning?: boolean | undefined | undefined;
+suppressHydrationWarning?: boolean | undefined | undefined;
+accessKey?: string | undefined | undefined;
+autoFocus?: boolean | undefined | undefined;
 contentEditable?: "inherit" | (boolean | "true" | "false") | "plaintext-only" | undefined;
-contextMenu?: string | undefined;
-dir?: string | undefined;
+contextMenu?: string | undefined | undefined;
+dir?: string | undefined | undefined;
 draggable?: (boolean | "true" | "false") | undefined;
-hidden?: boolean | undefined;
-id?: string | undefined;
-lang?: string | undefined;
-nonce?: string | undefined;
-slot?: string | undefined;
+hidden?: boolean | undefined | undefined;
+id?: string | undefined | undefined;
+lang?: string | undefined | undefined;
+nonce?: string | undefined | undefined;
+slot?: string | undefined | undefined;
 spellCheck?: (boolean | "true" | "false") | undefined;
 style?: CSSProperties_2 | undefined;
-tabIndex?: number | undefined;
-title?: string | undefined;
-translate?: "yes" | "no" | undefined;
-radioGroup?: string | undefined;
+tabIndex?: number | undefined | undefined;
+title?: string | undefined | undefined;
+translate?: "yes" | "no" | undefined | undefined;
+radioGroup?: string | undefined | undefined;
 role?: AriaRole | undefined;
-about?: string | undefined;
-content?: string | undefined;
-datatype?: string | undefined;
+about?: string | undefined | undefined;
+content?: string | undefined | undefined;
+datatype?: string | undefined | undefined;
 inlist?: any;
-prefix?: string | undefined;
-property?: string | undefined;
-rel?: string | undefined;
-resource?: string | undefined;
-rev?: string | undefined;
-typeof?: string | undefined;
-vocab?: string | undefined;
-autoCapitalize?: string | undefined;
-autoCorrect?: string | undefined;
-autoSave?: string | undefined;
-itemProp?: string | undefined;
-itemScope?: boolean | undefined;
-itemType?: string | undefined;
-itemID?: string | undefined;
-itemRef?: string | undefined;
-results?: number | undefined;
-security?: string | undefined;
-unselectable?: "on" | "off" | undefined;
-inputMode?: "none" | "search" | "text" | "tel" | "url" | "email" | "numeric" | "decimal" | undefined;
-is?: string | undefined;
-"aria-activedescendant"?: string | undefined;
+prefix?: string | undefined | undefined;
+property?: string | undefined | undefined;
+rel?: string | undefined | undefined;
+resource?: string | undefined | undefined;
+rev?: string | undefined | undefined;
+typeof?: string | undefined | undefined;
+vocab?: string | undefined | undefined;
+autoCapitalize?: string | undefined | undefined;
+autoCorrect?: string | undefined | undefined;
+autoSave?: string | undefined | undefined;
+itemProp?: string | undefined | undefined;
+itemScope?: boolean | undefined | undefined;
+itemType?: string | undefined | undefined;
+itemID?: string | undefined | undefined;
+itemRef?: string | undefined | undefined;
+results?: number | undefined | undefined;
+security?: string | undefined | undefined;
+unselectable?: "on" | "off" | undefined | undefined;
+inputMode?: "none" | "text" | "tel" | "url" | "email" | "numeric" | "decimal" | "search" | undefined | undefined;
+is?: string | undefined | undefined;
+"aria-activedescendant"?: string | undefined | undefined;
 "aria-atomic"?: (boolean | "true" | "false") | undefined;
-"aria-autocomplete"?: "none" | "list" | "inline" | "both" | undefined;
-"aria-braillelabel"?: string | undefined;
-"aria-brailleroledescription"?: string | undefined;
+"aria-autocomplete"?: "none" | "inline" | "list" | "both" | undefined | undefined;
+"aria-braillelabel"?: string | undefined | undefined;
+"aria-brailleroledescription"?: string | undefined | undefined;
 "aria-busy"?: (boolean | "true" | "false") | undefined;
-"aria-checked"?: boolean | "true" | "false" | "mixed" | undefined;
-"aria-colcount"?: number | undefined;
-"aria-colindex"?: number | undefined;
-"aria-colindextext"?: string | undefined;
-"aria-colspan"?: number | undefined;
-"aria-controls"?: string | undefined;
-"aria-current"?: boolean | "time" | "step" | "true" | "false" | "page" | "location" | "date" | undefined;
-"aria-describedby"?: string | undefined;
-"aria-description"?: string | undefined;
-"aria-details"?: string | undefined;
+"aria-checked"?: boolean | "false" | "mixed" | "true" | undefined | undefined;
+"aria-colcount"?: number | undefined | undefined;
+"aria-colindex"?: number | undefined | undefined;
+"aria-colindextext"?: string | undefined | undefined;
+"aria-colspan"?: number | undefined | undefined;
+"aria-controls"?: string | undefined | undefined;
+"aria-current"?: boolean | "false" | "true" | "page" | "step" | "location" | "date" | "time" | undefined | undefined;
+"aria-describedby"?: string | undefined | undefined;
+"aria-description"?: string | undefined | undefined;
+"aria-details"?: string | undefined | undefined;
 "aria-disabled"?: (boolean | "true" | "false") | undefined;
-"aria-dropeffect"?: "none" | "link" | "copy" | "execute" | "move" | "popup" | undefined;
-"aria-errormessage"?: string | undefined;
+"aria-dropeffect"?: "none" | "copy" | "execute" | "link" | "move" | "popup" | undefined | undefined;
+"aria-errormessage"?: string | undefined | undefined;
 "aria-expanded"?: (boolean | "true" | "false") | undefined;
-"aria-flowto"?: string | undefined;
+"aria-flowto"?: string | undefined | undefined;
 "aria-grabbed"?: (boolean | "true" | "false") | undefined;
-"aria-haspopup"?: boolean | "dialog" | "menu" | "grid" | "true" | "false" | "listbox" | "tree" | undefined;
+"aria-haspopup"?: boolean | "false" | "true" | "menu" | "listbox" | "tree" | "grid" | "dialog" | undefined | undefined;
 "aria-hidden"?: (boolean | "true" | "false") | undefined;
-"aria-invalid"?: boolean | "true" | "false" | "grammar" | "spelling" | undefined;
-"aria-keyshortcuts"?: string | undefined;
-"aria-label"?: string | undefined;
-"aria-labelledby"?: string | undefined;
-"aria-level"?: number | undefined;
-"aria-live"?: "off" | "assertive" | "polite" | undefined;
+"aria-invalid"?: boolean | "false" | "true" | "grammar" | "spelling" | undefined | undefined;
+"aria-keyshortcuts"?: string | undefined | undefined;
+"aria-label"?: string | undefined | undefined;
+"aria-labelledby"?: string | undefined | undefined;
+"aria-level"?: number | undefined | undefined;
+"aria-live"?: "off" | "assertive" | "polite" | undefined | undefined;
 "aria-modal"?: (boolean | "true" | "false") | undefined;
 "aria-multiline"?: (boolean | "true" | "false") | undefined;
 "aria-multiselectable"?: (boolean | "true" | "false") | undefined;
-"aria-orientation"?: "vertical" | "horizontal" | undefined;
-"aria-owns"?: string | undefined;
-"aria-placeholder"?: string | undefined;
-"aria-posinset"?: number | undefined;
-"aria-pressed"?: boolean | "true" | "false" | "mixed" | undefined;
+"aria-orientation"?: "horizontal" | "vertical" | undefined | undefined;
+"aria-owns"?: string | undefined | undefined;
+"aria-placeholder"?: string | undefined | undefined;
+"aria-posinset"?: number | undefined | undefined;
+"aria-pressed"?: boolean | "false" | "mixed" | "true" | undefined | undefined;
 "aria-readonly"?: (boolean | "true" | "false") | undefined;
-"aria-relevant"?: "text" | "additions" | "additions removals" | "additions text" | "all" | "removals" | "removals additions" | "removals text" | "text additions" | "text removals" | undefined;
+"aria-relevant"?: "additions" | "additions removals" | "additions text" | "all" | "removals" | "removals additions" | "removals text" | "text" | "text additions" | "text removals" | undefined | undefined;
 "aria-required"?: (boolean | "true" | "false") | undefined;
-"aria-roledescription"?: string | undefined;
-"aria-rowcount"?: number | undefined;
-"aria-rowindex"?: number | undefined;
-"aria-rowindextext"?: string | undefined;
-"aria-rowspan"?: number | undefined;
+"aria-roledescription"?: string | undefined | undefined;
+"aria-rowcount"?: number | undefined | undefined;
+"aria-rowindex"?: number | undefined | undefined;
+"aria-rowindextext"?: string | undefined | undefined;
+"aria-rowspan"?: number | undefined | undefined;
 "aria-selected"?: (boolean | "true" | "false") | undefined;
-"aria-setsize"?: number | undefined;
-"aria-sort"?: "none" | "ascending" | "descending" | "other" | undefined;
-"aria-valuemax"?: number | undefined;
-"aria-valuemin"?: number | undefined;
-"aria-valuenow"?: number | undefined;
-"aria-valuetext"?: string | undefined;
+"aria-setsize"?: number | undefined | undefined;
+"aria-sort"?: "none" | "ascending" | "descending" | "other" | undefined | undefined;
+"aria-valuemax"?: number | undefined | undefined;
+"aria-valuemin"?: number | undefined | undefined;
+"aria-valuenow"?: number | undefined | undefined;
+"aria-valuetext"?: string | undefined | undefined;
 dangerouslySetInnerHTML?: {
 __html: string | TrustedHTML;
-} | undefined;
+} | undefined | undefined;
 onCopy?: ClipboardEventHandler<HTMLDivElement> | undefined;
 onCopyCapture?: ClipboardEventHandler<HTMLDivElement> | undefined;
 onCut?: ClipboardEventHandler<HTMLDivElement> | undefined;
@@ -514,20 +490,21 @@ onAnimationIteration?: AnimationEventHandler<HTMLDivElement> | undefined;
 onAnimationIterationCapture?: AnimationEventHandler<HTMLDivElement> | undefined;
 onTransitionEnd?: TransitionEventHandler<HTMLDivElement> | undefined;
 onTransitionEndCapture?: TransitionEventHandler<HTMLDivElement> | undefined;
-ref?: ((instance: HTMLDivElement | null) => void) | RefObject<HTMLDivElement> | null | undefined;
+key?: Key_2 | null | undefined;
+ref?: ((instance: HTMLDivElement | null) => void | DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES[keyof DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES]) | RefObject<HTMLDivElement> | null | undefined;
 theme: DefaultTheme;
 className: string | undefined;
 } & BoxCSSProperties & {
-$css?: string | CSSObject | FlattenSimpleInterpolation | undefined;
-hidden?: boolean | undefined;
-as?: "symbol" | "object" | "s" | ComponentClass<any, any> | FunctionComponent<any> | "search" | "big" | "link" | "small" | "sub" | "sup" | "view" | "slot" | "style" | "title" | "a" | "abbr" | "address" | "area" | "article" | "aside" | "audio" | "b" | "base" | "bdi" | "bdo" | "blockquote" | "body" | "br" | "button" | "canvas" | "caption" | "center" | "cite" | "code" | "col" | "colgroup" | "data" | "datalist" | "dd" | "del" | "details" | "dfn" | "dialog" | "div" | "dl" | "dt" | "em" | "embed" | "fieldset" | "figcaption" | "figure" | "footer" | "form" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "head" | "header" | "hgroup" | "hr" | "html" | "i" | "iframe" | "img" | "input" | "ins" | "kbd" | "keygen" | "label" | "legend" | "li" | "main" | "map" | "mark" | "menu" | "menuitem" | "meta" | "meter" | "nav" | "noindex" | "noscript" | "ol" | "optgroup" | "option" | "output" | "p" | "param" | "picture" | "pre" | "progress" | "q" | "rp" | "rt" | "ruby" | "samp" | "script" | "section" | "select" | "source" | "span" | "strong" | "summary" | "table" | "template" | "tbody" | "td" | "textarea" | "tfoot" | "th" | "thead" | "time" | "tr" | "track" | "u" | "ul" | "var" | "video" | "wbr" | "webview" | "svg" | "animate" | "animateMotion" | "animateTransform" | "circle" | "clipPath" | "defs" | "desc" | "ellipse" | "feBlend" | "feColorMatrix" | "feComponentTransfer" | "feComposite" | "feConvolveMatrix" | "feDiffuseLighting" | "feDisplacementMap" | "feDistantLight" | "feDropShadow" | "feFlood" | "feFuncA" | "feFuncB" | "feFuncG" | "feFuncR" | "feGaussianBlur" | "feImage" | "feMerge" | "feMergeNode" | "feMorphology" | "feOffset" | "fePointLight" | "feSpecularLighting" | "feSpotLight" | "feTile" | "feTurbulence" | "filter" | "foreignObject" | "g" | "image" | "line" | "linearGradient" | "marker" | "mask" | "metadata" | "mpath" | "path" | "pattern" | "polygon" | "polyline" | "radialGradient" | "rect" | "set" | "stop" | "switch" | "text" | "textPath" | "tspan" | "use" | undefined;
-}, "color" | "children" | "ref" | "theme" | "key" | "defaultChecked" | "defaultValue" | "suppressContentEditableWarning" | "suppressHydrationWarning" | "accessKey" | "autoFocus" | "className" | "contentEditable" | "contextMenu" | "dir" | "draggable" | "hidden" | "id" | "lang" | "nonce" | "slot" | "spellCheck" | "style" | "tabIndex" | "title" | "translate" | "radioGroup" | "role" | "about" | "content" | "datatype" | "inlist" | "prefix" | "property" | "rel" | "resource" | "rev" | "typeof" | "vocab" | "autoCapitalize" | "autoCorrect" | "autoSave" | "itemProp" | "itemScope" | "itemType" | "itemID" | "itemRef" | "results" | "security" | "unselectable" | "inputMode" | "is" | "aria-activedescendant" | "aria-atomic" | "aria-autocomplete" | "aria-braillelabel" | "aria-brailleroledescription" | "aria-busy" | "aria-checked" | "aria-colcount" | "aria-colindex" | "aria-colindextext" | "aria-colspan" | "aria-controls" | "aria-current" | "aria-describedby" | "aria-description" | "aria-details" | "aria-disabled" | "aria-dropeffect" | "aria-errormessage" | "aria-expanded" | "aria-flowto" | "aria-grabbed" | "aria-haspopup" | "aria-hidden" | "aria-invalid" | "aria-keyshortcuts" | "aria-label" | "aria-labelledby" | "aria-level" | "aria-live" | "aria-modal" | "aria-multiline" | "aria-multiselectable" | "aria-orientation" | "aria-owns" | "aria-placeholder" | "aria-posinset" | "aria-pressed" | "aria-readonly" | "aria-relevant" | "aria-required" | "aria-roledescription" | "aria-rowcount" | "aria-rowindex" | "aria-rowindextext" | "aria-rowspan" | "aria-selected" | "aria-setsize" | "aria-sort" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "dangerouslySetInnerHTML" | "onCopy" | "onCopyCapture" | "onCut" | "onCutCapture" | "onPaste" | "onPasteCapture" | "onCompositionEnd" | "onCompositionEndCapture" | "onCompositionStart" | "onCompositionStartCapture" | "onCompositionUpdate" | "onCompositionUpdateCapture" | "onFocus" | "onFocusCapture" | "onBlur" | "onBlurCapture" | "onChange" | "onChangeCapture" | "onBeforeInput" | "onBeforeInputCapture" | "onInput" | "onInputCapture" | "onReset" | "onResetCapture" | "onSubmit" | "onSubmitCapture" | "onInvalid" | "onInvalidCapture" | "onLoad" | "onLoadCapture" | "onError" | "onErrorCapture" | "onKeyDown" | "onKeyDownCapture" | "onKeyPress" | "onKeyPressCapture" | "onKeyUp" | "onKeyUpCapture" | "onAbort" | "onAbortCapture" | "onCanPlay" | "onCanPlayCapture" | "onCanPlayThrough" | "onCanPlayThroughCapture" | "onDurationChange" | "onDurationChangeCapture" | "onEmptied" | "onEmptiedCapture" | "onEncrypted" | "onEncryptedCapture" | "onEnded" | "onEndedCapture" | "onLoadedData" | "onLoadedDataCapture" | "onLoadedMetadata" | "onLoadedMetadataCapture" | "onLoadStart" | "onLoadStartCapture" | "onPause" | "onPauseCapture" | "onPlay" | "onPlayCapture" | "onPlaying" | "onPlayingCapture" | "onProgress" | "onProgressCapture" | "onRateChange" | "onRateChangeCapture" | "onResize" | "onResizeCapture" | "onSeeked" | "onSeekedCapture" | "onSeeking" | "onSeekingCapture" | "onStalled" | "onStalledCapture" | "onSuspend" | "onSuspendCapture" | "onTimeUpdate" | "onTimeUpdateCapture" | "onVolumeChange" | "onVolumeChangeCapture" | "onWaiting" | "onWaitingCapture" | "onAuxClick" | "onAuxClickCapture" | "onClick" | "onClickCapture" | "onContextMenu" | "onContextMenuCapture" | "onDoubleClick" | "onDoubleClickCapture" | "onDrag" | "onDragCapture" | "onDragEnd" | "onDragEndCapture" | "onDragEnter" | "onDragEnterCapture" | "onDragExit" | "onDragExitCapture" | "onDragLeave" | "onDragLeaveCapture" | "onDragOver" | "onDragOverCapture" | "onDragStart" | "onDragStartCapture" | "onDrop" | "onDropCapture" | "onMouseDown" | "onMouseDownCapture" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseMoveCapture" | "onMouseOut" | "onMouseOutCapture" | "onMouseOver" | "onMouseOverCapture" | "onMouseUp" | "onMouseUpCapture" | "onSelect" | "onSelectCapture" | "onTouchCancel" | "onTouchCancelCapture" | "onTouchEnd" | "onTouchEndCapture" | "onTouchMove" | "onTouchMoveCapture" | "onTouchStart" | "onTouchStartCapture" | "onPointerDown" | "onPointerDownCapture" | "onPointerMove" | "onPointerMoveCapture" | "onPointerUp" | "onPointerUpCapture" | "onPointerCancel" | "onPointerCancelCapture" | "onPointerEnter" | "onPointerLeave" | "onPointerOver" | "onPointerOverCapture" | "onPointerOut" | "onPointerOutCapture" | "onGotPointerCapture" | "onGotPointerCaptureCapture" | "onLostPointerCapture" | "onLostPointerCaptureCapture" | "onScroll" | "onScrollCapture" | "onWheel" | "onWheelCapture" | "onAnimationStart" | "onAnimationStartCapture" | "onAnimationEnd" | "onAnimationEndCapture" | "onAnimationIteration" | "onAnimationIterationCapture" | "onTransitionEnd" | "onTransitionEndCapture">;
+$css?: string | CSSObject | FlattenSimpleInterpolation;
+hidden?: boolean;
+as?: React.ElementType;
+}, "color" | "children" | "ref" | "theme" | "defaultChecked" | "defaultValue" | "suppressContentEditableWarning" | "suppressHydrationWarning" | "accessKey" | "autoFocus" | "className" | "contentEditable" | "contextMenu" | "dir" | "draggable" | "hidden" | "id" | "lang" | "nonce" | "slot" | "spellCheck" | "style" | "tabIndex" | "title" | "translate" | "radioGroup" | "role" | "about" | "content" | "datatype" | "inlist" | "prefix" | "property" | "rel" | "resource" | "rev" | "typeof" | "vocab" | "autoCapitalize" | "autoCorrect" | "autoSave" | "itemProp" | "itemScope" | "itemType" | "itemID" | "itemRef" | "results" | "security" | "unselectable" | "inputMode" | "is" | "aria-activedescendant" | "aria-atomic" | "aria-autocomplete" | "aria-braillelabel" | "aria-brailleroledescription" | "aria-busy" | "aria-checked" | "aria-colcount" | "aria-colindex" | "aria-colindextext" | "aria-colspan" | "aria-controls" | "aria-current" | "aria-describedby" | "aria-description" | "aria-details" | "aria-disabled" | "aria-dropeffect" | "aria-errormessage" | "aria-expanded" | "aria-flowto" | "aria-grabbed" | "aria-haspopup" | "aria-hidden" | "aria-invalid" | "aria-keyshortcuts" | "aria-label" | "aria-labelledby" | "aria-level" | "aria-live" | "aria-modal" | "aria-multiline" | "aria-multiselectable" | "aria-orientation" | "aria-owns" | "aria-placeholder" | "aria-posinset" | "aria-pressed" | "aria-readonly" | "aria-relevant" | "aria-required" | "aria-roledescription" | "aria-rowcount" | "aria-rowindex" | "aria-rowindextext" | "aria-rowspan" | "aria-selected" | "aria-setsize" | "aria-sort" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "dangerouslySetInnerHTML" | "onCopy" | "onCopyCapture" | "onCut" | "onCutCapture" | "onPaste" | "onPasteCapture" | "onCompositionEnd" | "onCompositionEndCapture" | "onCompositionStart" | "onCompositionStartCapture" | "onCompositionUpdate" | "onCompositionUpdateCapture" | "onFocus" | "onFocusCapture" | "onBlur" | "onBlurCapture" | "onChange" | "onChangeCapture" | "onBeforeInput" | "onBeforeInputCapture" | "onInput" | "onInputCapture" | "onReset" | "onResetCapture" | "onSubmit" | "onSubmitCapture" | "onInvalid" | "onInvalidCapture" | "onLoad" | "onLoadCapture" | "onError" | "onErrorCapture" | "onKeyDown" | "onKeyDownCapture" | "onKeyPress" | "onKeyPressCapture" | "onKeyUp" | "onKeyUpCapture" | "onAbort" | "onAbortCapture" | "onCanPlay" | "onCanPlayCapture" | "onCanPlayThrough" | "onCanPlayThroughCapture" | "onDurationChange" | "onDurationChangeCapture" | "onEmptied" | "onEmptiedCapture" | "onEncrypted" | "onEncryptedCapture" | "onEnded" | "onEndedCapture" | "onLoadedData" | "onLoadedDataCapture" | "onLoadedMetadata" | "onLoadedMetadataCapture" | "onLoadStart" | "onLoadStartCapture" | "onPause" | "onPauseCapture" | "onPlay" | "onPlayCapture" | "onPlaying" | "onPlayingCapture" | "onProgress" | "onProgressCapture" | "onRateChange" | "onRateChangeCapture" | "onResize" | "onResizeCapture" | "onSeeked" | "onSeekedCapture" | "onSeeking" | "onSeekingCapture" | "onStalled" | "onStalledCapture" | "onSuspend" | "onSuspendCapture" | "onTimeUpdate" | "onTimeUpdateCapture" | "onVolumeChange" | "onVolumeChangeCapture" | "onWaiting" | "onWaitingCapture" | "onAuxClick" | "onAuxClickCapture" | "onClick" | "onClickCapture" | "onContextMenu" | "onContextMenuCapture" | "onDoubleClick" | "onDoubleClickCapture" | "onDrag" | "onDragCapture" | "onDragEnd" | "onDragEndCapture" | "onDragEnter" | "onDragEnterCapture" | "onDragExit" | "onDragExitCapture" | "onDragLeave" | "onDragLeaveCapture" | "onDragOver" | "onDragOverCapture" | "onDragStart" | "onDragStartCapture" | "onDrop" | "onDropCapture" | "onMouseDown" | "onMouseDownCapture" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseMoveCapture" | "onMouseOut" | "onMouseOutCapture" | "onMouseOver" | "onMouseOverCapture" | "onMouseUp" | "onMouseUpCapture" | "onSelect" | "onSelectCapture" | "onTouchCancel" | "onTouchCancelCapture" | "onTouchEnd" | "onTouchEndCapture" | "onTouchMove" | "onTouchMoveCapture" | "onTouchStart" | "onTouchStartCapture" | "onPointerDown" | "onPointerDownCapture" | "onPointerMove" | "onPointerMoveCapture" | "onPointerUp" | "onPointerUpCapture" | "onPointerCancel" | "onPointerCancelCapture" | "onPointerEnter" | "onPointerLeave" | "onPointerOver" | "onPointerOverCapture" | "onPointerOut" | "onPointerOutCapture" | "onGotPointerCapture" | "onGotPointerCaptureCapture" | "onLostPointerCapture" | "onLostPointerCaptureCapture" | "onScroll" | "onScrollCapture" | "onWheel" | "onWheelCapture" | "onAnimationStart" | "onAnimationStartCapture" | "onAnimationEnd" | "onAnimationEndCapture" | "onAnimationIteration" | "onAnimationIterationCapture" | "onTransitionEnd" | "onTransitionEndCapture" | "key">;
 
 // @public (undocumented)
 type BoxBaseProps = BoxCSSProperties & {
     $css?: string | CSSObject | FlattenSimpleInterpolation;
     hidden?: boolean;
-    as?: React.ElementType | keyof JSX.IntrinsicElements;
+    as?: React.ElementType;
 };
 
 // @public (undocumented)
@@ -539,7 +516,7 @@ type BoxProps = ComponentProps<typeof Box> & BoxBaseProps;
 // @public (undocumented)
 type ButtonCompProps = ComponentProps<typeof Button>;
 
-// @public (undocumented)
+// @public
 type ButtonIcon = string | HTMLImageElement | ReactElement | null | undefined;
 
 // @public (undocumented)
@@ -560,7 +537,6 @@ interface ButtonProps_3 extends CanvasInteractionProps, CanvasLayerProps, Canvas
     id?: string;
     // (undocumented)
     left?: PositionValue;
-    // (undocumented)
     leftIcon?: ButtonIcon;
     // (undocumented)
     onClick?: (event: CanvasEvent<CanvasButton>) => void;
@@ -570,17 +546,14 @@ interface ButtonProps_3 extends CanvasInteractionProps, CanvasLayerProps, Canvas
     position?: 'absolute';
     // (undocumented)
     right?: PositionValue;
-    // (undocumented)
     rightIcon?: ButtonIcon;
-    // (undocumented)
     size?: ButtonSize;
     // (undocumented)
     style?: Partial<CanvasFlexStyle>;
     // (undocumented)
     top?: PositionValue;
-    // (undocumented)
+    // @deprecated (undocumented)
     variant?: 'primary' | 'secondary' | 'danger';
-    // (undocumented)
     view?: ButtonView;
 }
 
@@ -619,7 +592,7 @@ const Canvas_2: {
     icon: typeof normalizeIcon;
 };
 
-// @public (undocumented)
+// @public
 const CANVAS_PORTAL_PRIORITY: {
     readonly COLUMN: 0;
     readonly NODE: 1;
@@ -632,14 +605,12 @@ class CanvasAvatar extends CanvasLeaf {
     cutLeft: boolean;
     // (undocumented)
     cutRight: boolean;
-    // (undocumented)
     getAnchorRect(): {
         x: number;
         y: number;
         width: 48 | 24 | 36 | 88;
         height: 48 | 24 | 36 | 88;
     };
-    // (undocumented)
     groupClip?: Rect;
     // (undocumented)
     measure(): void;
@@ -682,47 +653,37 @@ class CanvasAvatarGroup extends CanvasContainer {
 
 // @public (undocumented)
 interface CanvasAvatarGroupOptions extends Pick<CanvasAvatarOptions, 'size' | 'theme'> {
-    // (undocumented)
     items: readonly CanvasAvatarItem[];
-    // (undocumented)
     onItemClick?: (args: AvatarGroupItemClick) => void;
-    // (undocumented)
     onOverflowClick?: (args: AvatarGroupOverflowClick) => void;
-    // (undocumented)
     overflowTooltip?: CanvasNodeTooltipConfig;
-    // (undocumented)
     totalCount?: number;
-    // (undocumented)
     visibleCount?: number;
 }
 
 // @public (undocumented)
 export type CanvasAvatarGroupProps = PublicCanvasProps<CanvasAvatarGroupProps_2>;
 
-// @public (undocumented)
+// @public
 interface CanvasAvatarGroupProps_2 extends ImageElementProps<CanvasAvatarGroup>, Omit<CanvasAvatarGroupOptions, 'theme'> {
 }
 
 // @public (undocumented)
 export interface CanvasAvatarItem extends AvatarContent {
-    // (undocumented)
     id: string;
-    // (undocumented)
     tooltip?: CanvasNodeTooltipConfig;
 }
 
 // @public (undocumented)
 interface CanvasAvatarOptions extends AvatarContent {
-    // (undocumented)
     size?: AvatarSize;
-    // (undocumented)
     theme?: GlideThemeForRender;
 }
 
 // @public (undocumented)
 export type CanvasAvatarProps = PublicCanvasProps<CanvasAvatarProps_2>;
 
-// @public (undocumented)
+// @public
 interface CanvasAvatarProps_2 extends ImageElementProps<CanvasAvatar>, Omit<CanvasAvatarOptions, 'theme'> {
 }
 
@@ -734,7 +695,6 @@ class CanvasButton extends CanvasLeaf {
     constructor(id: string, text: string, options?: CanvasButtonOptions);
     // (undocumented)
     disabled: boolean;
-    // (undocumented)
     getAnchorRect(): {
         x: number;
         y: number;
@@ -762,7 +722,7 @@ class CanvasButton extends CanvasLeaf {
     get style(): CanvasFlexStyle;
     // (undocumented)
     text: string;
-    // (undocumented)
+    // @deprecated (undocumented)
     variant: 'primary' | 'secondary' | 'danger';
     // (undocumented)
     view: ButtonView;
@@ -772,19 +732,14 @@ class CanvasButton extends CanvasLeaf {
 interface CanvasButtonOptions {
     // (undocumented)
     disabled?: boolean;
-    // (undocumented)
     leftIcon?: ButtonIcon;
     // (undocumented)
     onClick?: (event: CanvasEvent) => void;
-    // (undocumented)
     rightIcon?: ButtonIcon;
-    // (undocumented)
     size?: ButtonSize;
-    // (undocumented)
     theme?: GlideThemeForRender;
-    // (undocumented)
+    // @deprecated (undocumented)
     variant?: 'primary' | 'secondary' | 'danger';
-    // (undocumented)
     view?: ButtonView;
 }
 
@@ -814,9 +769,7 @@ class CanvasContainer extends CanvasNode implements ICanvasContainer {
     // (undocumented)
     get flexOptions(): FlexBoxOptions;
     set flexOptions(value: FlexBoxOptions);
-    // (undocumented)
     hasFixedWidth(): boolean;
-    // (undocumented)
     isSizedByContent(): boolean;
     // (undocumented)
     measure(ctx: CanvasRenderingContext2D): void;
@@ -839,13 +792,13 @@ export type CanvasContainerProps = PublicClickableProps<ContainerProps>;
 // @public (undocumented)
 export type CanvasContent = ReactElement | string;
 
-// @public (undocumented)
+// @public
 export interface CanvasDropdownApi {
     // (undocumented)
     close: () => void;
 }
 
-// @public (undocumented)
+// @public
 export interface CanvasDropdownErrorApi extends CanvasDropdownApi {
     // (undocumented)
     error: unknown;
@@ -868,7 +821,6 @@ class CanvasEmbedIconButton extends CanvasLeaf {
     protected containsHitPoint(x: number, y: number): boolean;
     // (undocumented)
     disabled: boolean;
-    // (undocumented)
     getAnchorRect(): {
         x: number;
         y: number;
@@ -897,12 +849,12 @@ class CanvasEmbedIconButton extends CanvasLeaf {
     overrideSquareSize?: number;
     // (undocumented)
     overrideWidth?: number;
-    // (undocumented)
+    // @deprecated (undocumented)
     size: number | 'auto';
     set style(value: CanvasFlexStyle);
     // (undocumented)
     get style(): CanvasFlexStyle;
-    // (undocumented)
+    // @deprecated (undocumented)
     variant: 'primary' | 'secondary' | 'danger';
     // (undocumented)
     view: ButtonView;
@@ -910,29 +862,21 @@ class CanvasEmbedIconButton extends CanvasLeaf {
 
 // @public (undocumented)
 interface CanvasEmbedIconButtonOptions {
-    // (undocumented)
     buttonSize?: EmbedIconButtonSize;
     // (undocumented)
     disabled?: boolean;
-    // (undocumented)
     iconColor?: string;
-    // (undocumented)
     iconColorHovered?: string;
     // (undocumented)
     onClick?: (event: CanvasEvent) => void;
-    // (undocumented)
     overrideIconSize?: number;
-    // (undocumented)
     overrideSquareSize?: number;
-    // (undocumented)
     overrideWidth?: number;
-    // (undocumented)
+    // @deprecated (undocumented)
     size?: number | 'auto';
-    // (undocumented)
     theme?: GlideThemeForRender;
-    // (undocumented)
+    // @deprecated (undocumented)
     variant?: 'primary' | 'secondary' | 'danger';
-    // (undocumented)
     view?: ButtonView;
 }
 
@@ -974,7 +918,6 @@ class CanvasIcon extends CanvasLeaf {
     constructor(id: string, icon: ButtonIcon, options?: CanvasIconOptions);
     // (undocumented)
     color?: string;
-    // (undocumented)
     getAnchorRect(): {
         x: number;
         y: number;
@@ -1000,7 +943,6 @@ class CanvasIconButton extends CanvasLeaf {
     protected containsHitPoint(x: number, y: number): boolean;
     // (undocumented)
     disabled: boolean;
-    // (undocumented)
     getAnchorRect(): {
         x: number;
         y: number;
@@ -1019,12 +961,12 @@ class CanvasIconButton extends CanvasLeaf {
     onMouseLeave(): void;
     // (undocumented)
     onPaint(batcher: DrawBatcher, _ctx: CanvasRenderingContext2D): void;
-    // (undocumented)
+    // @deprecated (undocumented)
     size: number | 'auto';
     set style(value: CanvasFlexStyle);
     // (undocumented)
     get style(): CanvasFlexStyle;
-    // (undocumented)
+    // @deprecated (undocumented)
     variant: 'primary' | 'secondary' | 'danger';
     // (undocumented)
     view: ButtonView;
@@ -1032,19 +974,16 @@ class CanvasIconButton extends CanvasLeaf {
 
 // @public (undocumented)
 interface CanvasIconButtonOptions {
-    // (undocumented)
     buttonSize?: ButtonSize;
     // (undocumented)
     disabled?: boolean;
     // (undocumented)
     onClick?: (event: CanvasEvent) => void;
-    // (undocumented)
+    // @deprecated (undocumented)
     size?: number | 'auto';
-    // (undocumented)
     theme?: GlideThemeForRender;
-    // (undocumented)
+    // @deprecated (undocumented)
     variant?: 'primary' | 'secondary' | 'danger';
-    // (undocumented)
     view?: ButtonView;
 }
 
@@ -1078,30 +1017,25 @@ class CanvasImage extends CanvasLeaf {
 
 // @public (undocumented)
 interface CanvasImageOptions {
-    // (undocumented)
     fit?: ImageFit;
-    // (undocumented)
     src: string;
 }
 
 // @public (undocumented)
 export type CanvasImageProps = PublicCanvasProps<CanvasImageProps_2>;
 
-// @public (undocumented)
+// @public
 interface CanvasImageProps_2 extends ImageElementProps<CanvasImage>, CanvasImageOptions {
 }
 
-// @public (undocumented)
+// @public
 interface CanvasImageResources {
-    // (undocumented)
     colIndex: number;
-    // (undocumented)
     loader: Pick<ImageWindowLoader, 'loadOrGetImage'>;
-    // (undocumented)
     rowIndex: number;
 }
 
-// @public (undocumented)
+// @public
 class CanvasImageTransitions {
     // (undocumented)
     beginFrame(resources?: CanvasImageResources): void;
@@ -1113,33 +1047,27 @@ class CanvasImageTransitions {
     isActive: boolean;
 }
 
-// @public (undocumented)
+// @public
 export type CanvasInteractionConfig = Pick<CanvasInteractionConfig_2, 'selection' | 'cellClick'>;
 
 // @public (undocumented)
 type CanvasInteractionConfig_2 = CanvasInteractionOptions;
 
-// @public (undocumented)
+// @public
 interface CanvasInteractionOptions {
-    // (undocumented)
     cellClick?: 'normal' | 'stop';
-    // (undocumented)
     contextMenu?: 'normal' | 'keep-selection' | 'none';
-    // (undocumented)
     editor?: 'normal' | 'never' | 'open-on-click';
-    // (undocumented)
     selection?: 'normal' | 'keep';
 }
 
 // @public (undocumented)
 interface CanvasInteractionProps {
-    // (undocumented)
     interaction?: CanvasInteractionConfig_2;
 }
 
 // @public (undocumented)
 interface CanvasLayerProps {
-    // (undocumented)
     zIndex?: number;
 }
 
@@ -1205,11 +1133,10 @@ interface CanvasLinkOptions extends CanvasTextOptions {
 export interface CanvasMarkProps {
     // (undocumented)
     children?: ReactNode;
-    // (undocumented)
     color: string;
 }
 
-// @public (undocumented)
+// @public
 type CanvasMemberWithInteraction = 'Button' | 'IconButton' | 'EmbedIconButton' | 'Link' | 'Container';
 
 // @public (undocumented)
@@ -1240,11 +1167,8 @@ abstract class CanvasNode implements ICanvasNode {
     static DEBUG: boolean;
     // (undocumented)
     debugColor: string;
-    // (undocumented)
     dropdown?: CanvasNodeDropdownConfig;
-    // (undocumented)
     getAnchorRect(): Rect;
-    // (undocumented)
     getTooltip(): CanvasNodeTooltipConfig | undefined;
     // (undocumented)
     hitTest(x: number, y: number): CanvasNode[];
@@ -1299,7 +1223,6 @@ abstract class CanvasNode implements ICanvasNode {
     paint(batcher: DrawBatcher, ctx: CanvasRenderingContext2D): void;
     // (undocumented)
     parent: CanvasNode | null;
-    // (undocumented)
     popover?: CanvasNodePopoverConfig;
     // (undocumented)
     portalHoverEnabled: boolean;
@@ -1320,7 +1243,6 @@ abstract class CanvasNode implements ICanvasNode {
     // (undocumented)
     get style(): CanvasFlexStyle;
     set style(value: CanvasFlexStyle);
-    // (undocumented)
     tooltip?: CanvasNodeTooltipConfig;
     // (undocumented)
     get top(): PositionValue | undefined;
@@ -1329,10 +1251,10 @@ abstract class CanvasNode implements ICanvasNode {
     zIndex: number;
 }
 
-// @public (undocumented)
+// @public
 export type CanvasNodeDropdownConfig = CanvasNodeDropdownProps & CanvasNodeDropdownItems;
 
-// @public (undocumented)
+// @public
 export type CanvasNodeDropdownItems = {
     items: CanvasDropdownItem[];
     getItems?: never;
@@ -1343,7 +1265,7 @@ export type CanvasNodeDropdownItems = {
     items?: never;
 };
 
-// @public (undocumented)
+// @public
 export type CanvasNodeDropdownProps = Pick<DropdownProps, 'placement' | 'offset' | 'listWidth' | 'listMaxHeight' | 'variant' | 'zIndex' | 'closeOnSelect' | 'renderItem' | 'beforeList' | 'afterList'> & {
     trigger?: 'click' | 'hover';
     mouseEnterDelay?: number;
@@ -1360,10 +1282,10 @@ export type CanvasNodeDropdownProps = Pick<DropdownProps, 'placement' | 'offset'
     onClose?: () => void;
 };
 
-// @public (undocumented)
+// @public
 export type CanvasNodePopoverConfig = CanvasNodePopoverProps & CanvasNodePopoverContent;
 
-// @public (undocumented)
+// @public
 export type CanvasNodePopoverContent = {
     content: ReactNode;
     renderContent?: never;
@@ -1372,7 +1294,7 @@ export type CanvasNodePopoverContent = {
     content?: never;
 };
 
-// @public (undocumented)
+// @public
 export type CanvasNodePopoverProps = Pick<PopoverBetaCompProps, 'placement' | 'offset' | 'hasTail' | 'flip' | 'shift' | 'zIndex' | 'resizable'> & {
     trigger?: 'click' | 'hover';
     mouseEnterDelay?: number;
@@ -1385,30 +1307,27 @@ export type CanvasNodePopoverProps = Pick<PopoverBetaCompProps, 'placement' | 'o
     onClose?: () => void;
 };
 
-// @public (undocumented)
+// @public
 export type CanvasNodeTooltipConfig = string | (CanvasNodeTooltipProps & {
     text: string;
     mouseEnterDelay?: number;
     mouseLeaveDelay?: number;
 });
 
-// @public (undocumented)
+// @public
 export type CanvasNodeTooltipProps = Pick<TooltipProps, 'placement' | 'view' | 'minWidth' | 'maxWidth'> & {
     preserveLineBreaks?: boolean;
     offsetX?: number;
 };
 
-// @public (undocumented)
+// @public
 interface CanvasOverlayProps {
-    // (undocumented)
     dropdown?: CanvasNodeDropdownConfig;
-    // (undocumented)
     popover?: CanvasNodePopoverConfig;
-    // (undocumented)
     tooltip?: CanvasNodeTooltipConfig;
 }
 
-// @public (undocumented)
+// @public
 export interface CanvasPopoverRenderApi {
     // (undocumented)
     close: () => void;
@@ -1416,7 +1335,6 @@ export interface CanvasPopoverRenderApi {
 
 // @public (undocumented)
 export interface CanvasPortalHoverDetail<TContext extends TooltipContextShape = TooltipContextShape> {
-    // (undocumented)
     dropdownFromNode?: CanvasNodeDropdownConfig;
     // (undocumented)
     height: number;
@@ -1426,15 +1344,11 @@ export interface CanvasPortalHoverDetail<TContext extends TooltipContextShape = 
     nodeId?: string;
     // (undocumented)
     originId?: string;
-    // (undocumented)
     popoverFromNode?: CanvasNodePopoverConfig;
-    // (undocumented)
     priority?: CanvasPortalPriority;
     // (undocumented)
     source?: CanvasPortalSource;
-    // (undocumented)
     tooltipContext?: TContext;
-    // (undocumented)
     tooltipFromNode?: CanvasNodeTooltipConfig;
     // (undocumented)
     visible: boolean;
@@ -1470,7 +1384,6 @@ class CanvasText_2 extends CanvasNode {
     fontSize: number | undefined;
     // (undocumented)
     protected getLastPaintedTextWidth(): number;
-    // (undocumented)
     getTooltip(): CanvasNodeTooltipConfig | undefined;
     // (undocumented)
     lineHeight: number;
@@ -1488,7 +1401,6 @@ class CanvasText_2 extends CanvasNode {
     minWidthByContent: boolean;
     // (undocumented)
     onPaint(batcher: DrawBatcher, ctx: CanvasRenderingContext2D): void;
-    // (undocumented)
     protected onPaintLine(_batcher: DrawBatcher, _ctx: CanvasRenderingContext2D, _text: string, _x: number, _y: number, _fontSize: number, _lineHeightPx: number): void;
     // (undocumented)
     overflow: CanvasTextOverflowMode;
@@ -1500,7 +1412,7 @@ class CanvasText_2 extends CanvasNode {
     wordWrap: boolean;
 }
 
-// @public (undocumented)
+// @public
 type CanvasTextAutoTooltip = boolean | (CanvasNodeTooltipProps & {
     enabled?: boolean;
     text?: string | ((fullText: string) => string | null);
@@ -1508,7 +1420,7 @@ type CanvasTextAutoTooltip = boolean | (CanvasNodeTooltipProps & {
     mouseLeaveDelay?: number;
 });
 
-// @public (undocumented)
+// @public
 interface CanvasTextMark {
     // (undocumented)
     color: string;
@@ -1538,7 +1450,6 @@ interface CanvasTextOptions {
     marks?: readonly CanvasTextMark[];
     // (undocumented)
     maxLines?: number;
-    // (undocumented)
     minWidthByContent?: boolean;
     // (undocumented)
     overflow?: CanvasTextOverflowMode;
@@ -1563,7 +1474,7 @@ export type CellActiveState = {
     rowActive: boolean;
 };
 
-// @public (undocumented)
+// @public
 export type CellBorderVisibility = {
     top?: boolean;
     right?: boolean;
@@ -1574,7 +1485,7 @@ export type CellBorderVisibility = {
 // @public (undocumented)
 export type CellContent = CanvasContent | GridCell;
 
-// @public (undocumented)
+// @public
 export type CellContextMenuDropdownProps<RowType extends ObjectForExtending, SummaryRowType, CustomCtxs extends ObjectForExtending = ObjectForExtending> = ContextMenuDropdownProps & {
     type: 'dropdown';
     getDropdownItems: (params: TableInfoWithRow<RowType, SummaryRowType, CustomCtxs>) => DropdownProps['items'];
@@ -1657,7 +1568,7 @@ export type CellReadOnlyEditorGlideInstanceStaticProps = {
 // @public (undocumented)
 export type CellReadOnlyEditorProps<RowType extends ObjectForExtending, SummaryRowType> = CellReadOnlyEditorGlideInstanceStaticProps & EditingCellInfo<RowType, SummaryRowType>;
 
-// @public (undocumented)
+// @public
 export type CellsSelectionConfig = {
     mode?: CellsSelectionMode;
     enableColumnSelection?: boolean;
@@ -1669,7 +1580,7 @@ export type CellsSelectionConfig = {
     focusOnStateChange?: boolean;
 };
 
-// @public (undocumented)
+// @public
 export type CellsSelectionMode = 'cell' | 'range-cell' | 'multi-range-cell' | 'disabled';
 
 // @public (undocumented)
@@ -1679,7 +1590,7 @@ export type CellThemeOverrideResult = Partial<{
     cellVerticalPadding: number;
 }>;
 
-// @public (undocumented)
+// @public
 type CellTransferCellInfo = {
     row: ObjectForExtending;
     column: TransferColumnConfig;
@@ -1690,7 +1601,7 @@ type CellTransferCellInfo = {
     formattedValue: string;
 };
 
-// @public (undocumented)
+// @public
 export type CellTransferConfig = {
     enabled?: boolean;
     hotkeys?: {
@@ -1756,7 +1667,7 @@ export const COLLAPSE_DECOR_DELAY = 0.5;
 // @public (undocumented)
 export const COLLAPSE_DECOR_FADE = 0.15;
 
-// @public (undocumented)
+// @public
 export const COLLAPSE_DURATION = 0.5;
 
 // @public (undocumented)
@@ -1796,7 +1707,8 @@ export type ColumnConfig<Row extends ObjectForExtending, SummRow = unknown, Cust
         filter: 'includes' | 'startWith' | 'equal' | FilterCb<'single'>;
     } | {
         component: 'select';
-        beforeList?: (props: FilterComponentInPopoverProps<ObjectForExtending, ColumnConfig<Row, SummRow>>) => ReactNode;
+        listControls?: 'default' | 'slots';
+        beforeList?: (props: FilterComponentInPopoverProps<ObjectForExtending, ColumnConfig<Row, SummRow>> & Partial<TableFilterListControls>) => ReactNode;
         afterList?: (props: FilterComponentInPopoverProps<ObjectForExtending, ColumnConfig<Row, SummRow>>) => ReactNode;
         filter: {
             typeOfValue: 'single';
@@ -1843,7 +1755,7 @@ export type ColumnConfig<Row extends ObjectForExtending, SummRow = unknown, Cust
     mergedCellsAlign?: MergedCellsAlign | ((row: Row) => MergedCellsAlign | undefined);
 };
 
-// @public (undocumented)
+// @public
 type ColumnConfigInternal<R extends ObjectForExtending, SR = unknown> = ColumnConfig<R, SR> & Pick<ColumnGlideInstance<R, SR>, DefaultOmittedKeys> & {
     spanAlign?: SpanCellAlign | ((cellInfo: CellInfo_2<R, SR>) => SpanCellAlign | undefined);
     hasOwnRenderCell?: boolean;
@@ -1945,13 +1857,9 @@ type ColumnGlideLast<R extends ObjectForExtending_2, SR> = СolumnGlide & Column
 
 // @public (undocumented)
 export interface ColumnGroupConfig<R extends ObjectForExtending, SR = unknown> {
-    // (undocumented)
     readonly children: readonly ColumnOrColumnGroupConfig<R, SR>[];
-    // (undocumented)
     readonly key: string;
-    // (undocumented)
     readonly name: string | ReactElement;
-    // (undocumented)
     readonly squashedHeaderAlign?: HeaderAlignment;
 }
 
@@ -2022,7 +1930,7 @@ type ColumnsControlConfig = {
     switchDomMetadata?: DomMetadata;
 };
 
-// @public (undocumented)
+// @public
 export type ColumnsGroupingConfig = {
     squashEmptyCells?: boolean;
     squashedHeaderAlign?: HeaderAlignment;
@@ -2088,23 +1996,23 @@ $borderLeftBottomRadiusRounded: boolean | undefined;
 $borderRightBottomRadiusRounded: boolean | undefined;
 $fullScreened: boolean;
 $rowHeight: SIZE;
-$containerCss?: string | CSSObject | undefined;
-$css?: string | CSSObject | undefined;
-$isCollapsed?: boolean | undefined;
-$isEnabledCollapse?: boolean | undefined;
+$containerCss?: string | CSSObject;
+$css?: string | CSSObject;
+$isCollapsed?: boolean;
+$isEnabledCollapse?: boolean;
 $highlightActiveType: HighlightActiveType;
 $activeTheme: ActiveTheme;
 $appearanceVariant: AppearanceVariant;
-$isCoverOverlayActive?: boolean | undefined;
+$isCoverOverlayActive?: boolean;
 }, never>;
 
 // @public (undocumented)
 export type ContentFormat = 'number' | CustomFormat | NumberFormatOptions;
 
-// @public (undocumented)
+// @public
 export type ContextMenuDropdownItem = NonNullable<DropdownProps['items']>[number];
 
-// @public (undocumented)
+// @public
 export type ContextMenuDropdownProps = Omit<DropdownProps, 'children' | 'items' | 'placement' | 'closeOnOverlayClick' | 'portal' | 'openByRightClick' | 'onItemClick' | 'hoverIndex' | 'alwaysOpened' | 'trigger' | 'hasArrow' | 'onItemSelect'>;
 
 // @public (undocumented)
@@ -2138,16 +2046,16 @@ export type ControlBlockConfig = {
     };
 };
 
-// @public (undocumented)
+// @public
 export type ControlBlockSize = 'm' | 's' | 'xs';
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 const controlButtonDefaultProps: {
     readonly size: "s";
     readonly view: "linkDefault";
 };
 
-// @public (undocumented)
+// @public
 type CopyMeta = {
     range: Rectangle;
     cells: CellTransferCellInfo[][];
@@ -2180,21 +2088,21 @@ type CtxsType<Customs extends ObjectForExtending | void = {}> = {
 // @public (undocumented)
 export const CUSTOM_TOKENS: {
     readonly zIndexCell: "var(--zIndexCell)";
-    readonly editedSuccessfullyCellColor: "var(--editedSuccessfullyCellColor)";
-    readonly editedSuccessfullyCellHoverColor: "var(--editedSuccessfullyCellHoverColor)";
     readonly headerColor: "var(--headerColor)";
     readonly editableCellColor: "var(--editableCellColor)";
     readonly editableCellHoverColor: "var(--editableCellHoverColor)";
+    readonly editedSuccessfullyCellColor: "var(--editedSuccessfullyCellColor)";
+    readonly editedSuccessfullyCellHoverColor: "var(--editedSuccessfullyCellHoverColor)";
 };
 
 // @public (undocumented)
 export const CUSTOM_TOKENS_KEYS: {
     readonly zIndexCell: "--zIndexCell";
-    readonly editedSuccessfullyCellColor: "--editedSuccessfullyCellColor";
-    readonly editedSuccessfullyCellHoverColor: "--editedSuccessfullyCellHoverColor";
     readonly headerColor: "--headerColor";
     readonly editableCellColor: "--editableCellColor";
     readonly editableCellHoverColor: "--editableCellHoverColor";
+    readonly editedSuccessfullyCellColor: "--editedSuccessfullyCellColor";
+    readonly editedSuccessfullyCellHoverColor: "--editedSuccessfullyCellHoverColor";
 };
 
 // @public (undocumented)
@@ -2213,27 +2121,27 @@ type CustomCellStyleProps = {
 };
 
 // @public (undocumented)
-export const customColorGlobalVars: (theme: "light" | "dark" | "highContrastLight" | "highContrastDark" | "betaCoreLight" | "betaCoreDark") => string;
+export const customColorGlobalVars: (theme: ActiveTheme) => string;
 
 // @public (undocumented)
 export const customColorTokens: {
-    editedSuccessfullyCellColor: "var(--editedSuccessfullyCellColor)";
-    editedSuccessfullyCellHoverColor: "var(--editedSuccessfullyCellHoverColor)";
     headerColor: "var(--headerColor)";
     editableCellColor: "var(--editableCellColor)";
     editableCellHoverColor: "var(--editableCellHoverColor)";
+    editedSuccessfullyCellColor: "var(--editedSuccessfullyCellColor)";
+    editedSuccessfullyCellHoverColor: "var(--editedSuccessfullyCellHoverColor)";
 };
 
 // @public (undocumented)
 export const customColorTokensKeys: {
-    editedSuccessfullyCellColor: "--editedSuccessfullyCellColor";
-    editedSuccessfullyCellHoverColor: "--editedSuccessfullyCellHoverColor";
     headerColor: "--headerColor";
     editableCellColor: "--editableCellColor";
     editableCellHoverColor: "--editableCellHoverColor";
+    editedSuccessfullyCellColor: "--editedSuccessfullyCellColor";
+    editedSuccessfullyCellHoverColor: "--editedSuccessfullyCellHoverColor";
 };
 
-// @public (undocumented)
+// @public
 export type CustomFormat = {
     alignContent?: 'right' | 'left' | 'center';
     customFormat?: (value: string) => React.ReactNode;
@@ -2292,7 +2200,7 @@ type DimensionValue = number | '100%';
 // @public (undocumented)
 type Direction = 'row' | 'row-reverse' | 'column' | 'column-reverse';
 
-// @public (undocumented)
+// @public
 export const DOM_METADATA_ACTIONS: {
     readonly TOGGLE_GROUP: "toggle-group";
     readonly RESET_GROUPS: "reset-groups";
@@ -2306,7 +2214,7 @@ export const DOM_METADATA_ACTIONS: {
     readonly SHOW_COLUMN: "show-column";
 };
 
-// @public (undocumented)
+// @public
 type DomMetadata = {
     className?: string;
     dataAttributes?: DataAttributes;
@@ -2339,7 +2247,6 @@ class DrawBatcher {
     }, textBaseline?: TextBaseline, textAlign?: TextAlign): this;
     // (undocumented)
     flush(ctx: CanvasRenderingContext2D): void;
-    // (undocumented)
     getAnimationContext(): AnimationContext | undefined;
     // (undocumented)
     getZIndex(): number;
@@ -2359,7 +2266,6 @@ class DrawBatcher {
         strokeStyle?: string;
         lineWidth?: number;
     }): this;
-    // (undocumented)
     setAnimationContext(context?: AnimationContext): this;
     // (undocumented)
     setZIndex(zIndex: number): this;
@@ -2396,13 +2302,13 @@ type DropdownItemOption_2 = {
 // @public (undocumented)
 type DropdownProps<T extends DropdownItemOption = DropdownItemOption> = DropdownProps_2<T> & RefAttributes<HTMLButtonElement>;
 
-// @public (undocumented)
+// @public
 type DropdownRenderCtx = {
     rowSize: SIZE;
     isInDropdown: boolean;
 };
 
-// @public (undocumented)
+// @public
 export const DURATION = 0.5;
 
 // @public (undocumented)
@@ -2439,7 +2345,7 @@ export type Editing<RowType extends ObjectForExtending, SummaryRowType> = {
     showSelectIcon?: boolean;
 });
 
-// @public (undocumented)
+// @public
 export type EditingButtonProps = Omit<Partial<ControlBlockButtonProps>, 'onClick' | 'size' | 'dropdown' | 'isTargetAction' | 'skipRightDivider' | 'tooltipText'>;
 
 // @public (undocumented)
@@ -2508,15 +2414,12 @@ const EDITOR_CELL_PADDING: {
 interface EmbedIconButtonProps extends CanvasInteractionProps, CanvasLayerProps, CanvasOverlayProps {
     // (undocumented)
     bottom?: PositionValue;
-    // (undocumented)
     buttonSize?: EmbedIconButtonSize;
     // (undocumented)
     disabled?: boolean;
     // (undocumented)
     icon: ButtonIcon;
-    // (undocumented)
     iconColor?: string;
-    // (undocumented)
     iconColorHovered?: string;
     // (undocumented)
     id?: string;
@@ -2524,11 +2427,8 @@ interface EmbedIconButtonProps extends CanvasInteractionProps, CanvasLayerProps,
     left?: PositionValue;
     // (undocumented)
     onClick?: (event: CanvasEvent<CanvasEmbedIconButton>) => void;
-    // (undocumented)
     overrideIconSize?: number;
-    // (undocumented)
     overrideSquareSize?: number;
-    // (undocumented)
     overrideWidth?: number;
     // (undocumented)
     portalHoverEnabled?: boolean;
@@ -2536,15 +2436,14 @@ interface EmbedIconButtonProps extends CanvasInteractionProps, CanvasLayerProps,
     position?: 'absolute';
     // (undocumented)
     right?: PositionValue;
-    // (undocumented)
+    // @deprecated (undocumented)
     size?: number | 'auto';
     // (undocumented)
     style?: Partial<CanvasFlexStyle>;
     // (undocumented)
     top?: PositionValue;
-    // (undocumented)
+    // @deprecated (undocumented)
     variant?: 'primary' | 'secondary' | 'danger';
-    // (undocumented)
     view?: ButtonView;
 }
 
@@ -2564,10 +2463,10 @@ type EmptyStateClasses = {
     extraButton?: string;
 };
 
-// @public (undocumented)
+// @public
 type EmptyStateImageVariant = EmptyStateVariant | ErrorPageVariant;
 
-// @public (undocumented)
+// @public
 type EmptyStateProps = {
     size: 's' | 'm' | 'l';
     title?: ReactNode;
@@ -2583,8 +2482,10 @@ type EmptyStateProps = {
     $css?: string | CSSObject | FlattenSimpleInterpolation;
 };
 
-// @public (undocumented)
-type EmptyStateVariant = 'loading' | 'life-circle' | 'need-access' | 'no-access' | 'no-content' | 'not-found' | 'not-result' | 'success';
+// @public
+type EmptyStateVariant = 'loading' | 'life-circle' | 'need-access' | 'no-access' | 'no-content' | 'not-found'
+/** @deprecated Используйте `'not-found'` */
+| 'not-result' | 'success';
 
 // @public (undocumented)
 type ErrorPageProps = {
@@ -2598,7 +2499,7 @@ type ErrorPageProps = {
     size?: 's' | 'm' | 'l';
 };
 
-// @public (undocumented)
+// @public
 type ErrorPageVariant = '400' | '401' | '403' | '404' | '409' | '500' | '502' | '503' | 'unidentified';
 
 // @public (undocumented)
@@ -2607,7 +2508,7 @@ type ExpandedRowsChangeContextV = default_2.Dispatch<default_2.SetStateAction<Ex
 // @public (undocumented)
 type ExpandedRowsContextV = Set<string | number>;
 
-// @public (undocumented)
+// @public
 type FeatureDetails = ({
     type: 'button';
     label: string;
@@ -2637,26 +2538,26 @@ type FeatureDetails = ({
     render: (ctx: DropdownRenderCtx) => ReactNode;
 };
 
-// @public (undocumented)
+// @public
 type FeatureDetailsBase = {
     mandatory?: boolean;
     canBeCompressedInToolsMenu?: boolean;
     details?: FeatureDetails;
 };
 
-// @public (undocumented)
+// @public
 type FeatureIconRender = ReactNode | ((ctx: DropdownRenderCtx) => ReactNode);
 
-// @public (undocumented)
+// @public
 type FeatureItem = FeatureItemWithIcon | FeatureItemWithCustomIcon;
 
-// @public (undocumented)
+// @public
 type FeatureItemWithCustomIcon = FeatureDetailsBase & {
     value: string;
     CustomIconRender: (ctx: DropdownRenderCtx) => ReactNode;
 };
 
-// @public (undocumented)
+// @public
 type FeatureItemWithIcon = FeatureDetailsBase & {
     value: string;
     label: string;
@@ -2670,12 +2571,12 @@ type FeatureItemWithIcon = FeatureDetailsBase & {
 // @public (undocumented)
 type FieldVerticalAlign = 'top' | 'center' | 'bottom';
 
-// @public (undocumented)
+// @public
 type FieldVerticalAlignProps = {
     verticalAlign?: FieldVerticalAlign;
 };
 
-// @public (undocumented)
+// @public
 type FillHandleConfig = {
     enabled?: boolean;
     shape?: 'square' | 'circle';
@@ -2686,7 +2587,7 @@ type FillHandleConfig = {
     allowSubRows?: boolean;
 };
 
-// @public (undocumented)
+// @public
 type FillMeta = {
     sourceRange: Rectangle;
     destinationRange: Rectangle;
@@ -2696,6 +2597,42 @@ type FillMeta = {
 
 // @public (undocumented)
 type FilterCb<Mode extends 'multiple' | 'single' | void = 'single'> = (filterV: Mode extends 'multiple' ? string[] : string, rowValue: string) => boolean;
+
+// @public
+type FilterChip = {
+    onClear: () => void;
+    label?: string;
+    count?: number;
+    select?: FilterChipSelectOptions;
+    renderEditor?: (onClose: () => void) => ReactNode;
+    disableEditor?: boolean;
+    renderEmptyEditor?: (onClose: () => void) => ReactNode;
+};
+
+// @public
+type FilterChipEditorProps = {
+    value: unknown;
+    onChange: (value: unknown) => void;
+    onClose: () => void;
+};
+
+// @public
+type FilterChipOptions = {
+    renderLabel?: (value: unknown) => string;
+    editor?: false | ((props: FilterChipEditorProps) => ReactNode);
+    keepEditorOnEmpty?: boolean;
+};
+
+// @public
+type FilterChipSelectOptions = {
+    options: {
+        label: OptionValue;
+        value: OptionValue;
+    }[];
+    value: OptionValue | OptionValue[];
+    onChange: (value: unknown) => void;
+    clearedValue: unknown;
+};
 
 // @public (undocumented)
 type FilterComponentInPopoverProps<FilterStateType extends ObjectForExtending, ColumnConfig> = {
@@ -2710,6 +2647,8 @@ type FilterComponentInPopoverProps<FilterStateType extends ObjectForExtending, C
 // @public (undocumented)
 export type FilteringConfig<T> = {
     state: [T, React.Dispatch<React.SetStateAction<T>>];
+    chipOptions?: Partial<Record<keyof T, FilterChipOptions>>;
+    chipPresentation?: 'compact' | 'legacy';
     clearedValue?: T;
     filtersInfo?: Record<keyof T, {
         label: string;
@@ -2794,7 +2733,6 @@ interface FlexStyle {
     id?: string;
     // (undocumented)
     metadata?: unknown;
-    // (undocumented)
     minWidth?: number;
     // (undocumented)
     width?: number;
@@ -2873,63 +2811,63 @@ type FullScreenObj = {
 // @public (undocumented)
 export const fullScreenStyles: FlattenInterpolation<ThemeProps<DefaultTheme>>;
 
-// @public (undocumented)
+// @public
 const getCustomColors: (activeTheme: ActiveTheme) => {
     tokens: Tokens;
     fonts: Fonts;
     fontMetrics: FontMetrics;
-    bgEditableCell: "#FFF6E5" | "#211807" | "#FFF5E7" | "#211607" | "#F1DDB8";
-    bgEditableCellHovered: "#FFEFD2" | "#291F0A" | "#FFEDD5" | "#291C0A" | "#EED5A8";
-    bgEditableCellActive: "#E2E9E4" | "#1E2F32" | "#E0E9E5" | "#1A2E31" | "#B5C3BF";
-    bgEditableCellActiveHovered: "#D8E2DB" | "#24373A" | "#D6E2DC" | "#1F3639" | "#ACBCB7";
-    bgEditableCellRowActiveHovered: "#FFE8BF" | "#31260E" | "#FFE5C3" | "#32230E" | "#EBCD97";
-    selectionCheckboxBg: "#ECF6FC" | "#071A26" | "#EFF8FF" | "#0C1A24" | "#CFE5F2";
-    bgSelectedRowActiveHovered: "#D0EAF8" | "#0E2839" | "#D3ECFF" | "#162836" | "#B5D7EA";
-    selectionActiveBg: "#E2F1FB" | "#082436" | "#E0F2FB" | "#052536" | "#BFDDF4";
-    selectionActiveCheckboxBg: "#D1E9F8" | "#09314B" | "#D2EBFB" | "#0A3248" | "#9BC9EA";
-    selectionServiceBg: "#ECF6FC" | "#071A26" | "#EFF8FF" | "#0C1A24" | "#CFE5F2";
-    selectionServiceActiveBg: "#D1E9F8" | "#09314B" | "#D2EBFB" | "#0A3248" | "#9BC9EA";
-    errorOutlineColor: "#FF293E" | "#F81C42" | "#E7002F";
-    bgRowHovered: "#F5F7F9" | "#0C1013" | "#F4F8FA";
-    bgServiceRowHovered: "#DEF0FA" | "#0A212F" | "#E1F2FF" | "#11212D" | "#C2DEEE";
-    bgSelectedRowHovered: "#DEF0FA" | "#0A212F" | "#E1F2FF" | "#11212D" | "#C2DEEE";
-    selectionActiveHoveredBg: "#D5EBF9" | "#0B2B40" | "#D2ECF9" | "#072D40" | "#B2D6F2";
-    selectionActiveCheckboxHoveredBg: "#C3E3F6" | "#0C3956" | "#C4E5FA" | "#0D3A53" | "#8EC2E7";
-    selectionServiceActiveHoveredBg: "#C3E3F6" | "#0C3956" | "#C4E5FA" | "#0D3A53" | "#8EC2E7";
-    bgHeaderSelectedHovered: "#C3E3F6" | "#0C3956" | "#C4E5FA" | "#0D3A53" | "#8EC2E7";
-    editedSuccessfullyCellColor: "#EFF8FF" | "#0C1A24" | "#EDF8FF" | "#0A1924" | "#DAE8F1";
-    editedSuccessfullyCellHoverColor: "#E1F2FF" | "#11212D" | "#DEF2FF" | "#0E202D" | "#CEE1ED";
-    editedSuccessfullyCellActiveColor: "#D2EBFB" | "#0A3248" | "#0B3049" | "#A3CBE9";
-    editedSuccessfullyCellActiveHoverColor: "#C4E5FA" | "#0D3A53" | "#0E3854" | "#97C4E6";
-    editedSuccessfullyCellRowActiveHoverColor: "#D3ECFF" | "#162836" | "#CFECFF" | "#122736" | "#C2DAE9";
-    bgCellPositive: "#E3F3E6" | "#0A2814" | "#E4F3E7" | "#0B2816" | "#BADCB2";
-    bgCellPositiveHovered: "#D7EEDB" | "#0E3019" | "#D8EEDC" | "#0F301B" | "#AFD6A6";
-    bgCellPositiveActive: "#C9E6E5" | "#0B3C3D" | "#C8E7E5" | "#093D3D" | "#8BC2BA";
-    bgCellPositiveActiveHovered: "#BBE0DF" | "#0E4546" | "#BAE1DF" | "#0C4646" | "#7EBCB3";
-    bgCellPositiveRowActiveHovered: "#CBE9D0" | "#12381E" | "#CCE9D1" | "#133821" | "#A4D09A";
-    bgCellNegative: "#FFE0E3" | "#4A0D13" | "#FEDFDE" | "#480B11" | "#F8BDC4";
-    bgCellNegativeHovered: "#FED6DA" | "#561117" | "#FDD5D4" | "#540E15" | "#F6B3BB";
-    bgCellNegativeActive: "#E2D6E3" | "#3F263C" | "#DFD5DE" | "#3A2639" | "#BAABC8";
-    bgCellNegativeActiveHovered: "#DCCDDD" | "#482C45" | "#D8CCD7" | "#432C42" | "#B3A3C2";
-    bgCellNegativeRowActiveHovered: "#FDCCD1" | "#62151B" | "#FCCBCA" | "#601119" | "#F4A9B2";
-    bgCellWarning: "#FEECE1" | "#371B0B" | "#FBEAE0" | "#32190A" | "#F4CDB2";
-    bgCellWarningHovered: "#FDE3D3" | "#41210F" | "#F9E1D2" | "#3C1F0E" | "#F2C4A4";
-    bgCellWarningActive: "#E1E0E1" | "#2F3235" | "#DCDFDF" | "#283134" | "#B7B7BA";
-    bgCellWarningActiveHovered: "#CFDAE5" | "#363A3D" | "#C7D9E7" | "#2F393C" | "#AFAFB2";
-    bgCellWarningRowActiveHovered: "#FCDAC5" | "#4B2713" | "#F7D8C4" | "#462512" | "#EFBB96";
-    bgCellInfo: "#CFECFF" | "#0C283B" | "#D3EBFF" | "#09283D" | "#9CD5FF";
-    bgCellInfoHovered: "#C0E6FF" | "#103045" | "#C5E5FF" | "#0C3048" | "#8DCFFF";
-    bgCellInfoActive: "#B8E0FB" | "#0D3C5C" | "#B9E0FB" | "#073D5C" | "#75BDF4";
-    bgCellInfoActiveHovered: "#AADAFA" | "#104467" | "#ABDAFA" | "#094567" | "#66B6F2";
-    bgCellInfoRowActiveHovered: "#B1E0FF" | "#14384F" | "#B7DFFF" | "#0F3853" | "#7DC9FE";
-    bgZebraRow: "#F4F7F9" | "#15181A" | "#F3F6F8" | "#15181B" | "#E7ECEF";
-    bgZebraRowHovered: "#E9EFF3" | "#1B1F21" | "#E9EEF2" | "#1B1F23" | "#DDE4E8";
-    bgZebraRowActive: "#D8EAF6" | "#142F41" | "#D5EAF4" | "#113041" | "#ADCEE8";
-    bgZebraRowActiveHovered: "#CBE3F3" | "#18374B" | "#C8E3F0" | "#15384B" | "#A1C7E4";
-    textHeaderClean: "#485056B0" | "#D5DFE69E" | "#475158B0" | "#CFDBE49E" | "#03070CB0";
-    bgSummaryRow: "#ECF6FC" | "#071A26" | "#EFF8FF" | "#0C1A24" | "#CFE5F2";
-    fadeWhite: "#FFFFFF" | "#060A0C" | "#060A0D";
-    fadeGray: "#060A0C" | "#060A0D" | "#F2F5F8" | "#F3F7FA" | "#E5EBF1";
+    bgEditableCell: string;
+    bgEditableCellHovered: string;
+    bgEditableCellActive: string;
+    bgEditableCellActiveHovered: string;
+    bgEditableCellRowActiveHovered: string;
+    selectionCheckboxBg: string;
+    bgSelectedRowActiveHovered: string;
+    selectionActiveBg: string;
+    selectionActiveCheckboxBg: string;
+    selectionServiceBg: string;
+    selectionServiceActiveBg: string;
+    errorOutlineColor: string;
+    bgRowHovered: string;
+    bgServiceRowHovered: string;
+    bgSelectedRowHovered: string;
+    selectionActiveHoveredBg: string;
+    selectionActiveCheckboxHoveredBg: string;
+    selectionServiceActiveHoveredBg: string;
+    bgHeaderSelectedHovered: string;
+    editedSuccessfullyCellColor: string;
+    editedSuccessfullyCellHoverColor: string;
+    editedSuccessfullyCellActiveColor: string;
+    editedSuccessfullyCellActiveHoverColor: string;
+    editedSuccessfullyCellRowActiveHoverColor: string;
+    bgCellPositive: string;
+    bgCellPositiveHovered: string;
+    bgCellPositiveActive: string;
+    bgCellPositiveActiveHovered: string;
+    bgCellPositiveRowActiveHovered: string;
+    bgCellNegative: string;
+    bgCellNegativeHovered: string;
+    bgCellNegativeActive: string;
+    bgCellNegativeActiveHovered: string;
+    bgCellNegativeRowActiveHovered: string;
+    bgCellWarning: string;
+    bgCellWarningHovered: string;
+    bgCellWarningActive: string;
+    bgCellWarningActiveHovered: string;
+    bgCellWarningRowActiveHovered: string;
+    bgCellInfo: string;
+    bgCellInfoHovered: string;
+    bgCellInfoActive: string;
+    bgCellInfoActiveHovered: string;
+    bgCellInfoRowActiveHovered: string;
+    bgZebraRow: string;
+    bgZebraRowHovered: string;
+    bgZebraRowActive: string;
+    bgZebraRowActiveHovered: string;
+    textHeaderClean: string;
+    bgSummaryRow: string;
+    fadeWhite: string;
+    fadeGray: string;
 };
 
 // @public (undocumented)
@@ -2939,7 +2877,7 @@ export function getRowWithoutServiceKeys<Row extends ObjectForExtending>(r: Row)
 export const getTableCanvasLoggerGroupIds: (items?: TableCanvasLoggerItem[] | null) => string[];
 
 // @public (undocumented)
-export const getTableHeightStyles: (tableContainerHeight: string | number | undefined, tableContainerMaxHeight: string | number | undefined, isHaveControlBlock: boolean | undefined, filtersAreVisible: boolean, fullScreened: boolean, paginationActiveInConfig: boolean, paginationHeight: number, paginationCustomSize: PaginationSize | undefined, isSearchingBellow: boolean, isCollapsed: boolean, collapseButtonPlacement?: 'inside' | 'above', controlBlockHeight?: number, minContentHeight?: number) => {
+export const getTableHeightStyles: (tableContainerHeight: string | number | undefined, tableContainerMaxHeight: string | number | undefined, isHaveControlBlock: boolean | undefined, filtersAreVisible: boolean, fullScreened: boolean, paginationActiveInConfig: boolean, paginationHeight: number, paginationCustomSize: PaginationSize | undefined, isSearchingBellow: boolean, isCollapsed: boolean, collapseButtonPlacement?: "inside" | "above", controlBlockHeight?: number, minContentHeight?: number) => {
     height: string | undefined;
     maxHeight: string | undefined;
 };
@@ -3000,12 +2938,14 @@ type Group = {
     groupLabel: string;
     groupId: string;
     items: Item[];
+    chip?: FilterChip;
 };
 
 // @public (undocumented)
-export type GroupHeaderHandler<RowType extends ObjectForExtending, SummaryRowType = unknown> = (colIndex: number, info: GroupHeaderInfo<RowType, SummaryRowType>, event: GroupHeaderClickedEventArgs) => void;
+export type GroupHeaderHandler<RowType extends ObjectForExtending, SummaryRowType = unknown> = (colIndex: number, info: GroupHeaderInfo<RowType, SummaryRowType>,
+event: GroupHeaderClickedEventArgs) => void;
 
-// @public (undocumented)
+// @public
 export type GroupHeaderInfo<RowType extends ObjectForExtending, SummaryRowType = unknown> = {
     key: string;
     children: readonly ColumnOrColumnGroupConfig<RowType, SummaryRowType>[];
@@ -3026,7 +2966,7 @@ type GroupRowsOrRows<RowType> = readonly (GroupRow<RowType> | RowType)[];
 // @public (undocumented)
 type HandleExpandDetail<RowType extends ObjectForExtending> = (row: RowType) => void;
 
-// @public (undocumented)
+// @public
 export type HeaderAlignment = {
     horizontal?: 'left' | 'center' | 'right';
     vertical?: 'top' | 'center' | 'bottom';
@@ -3053,7 +2993,7 @@ export type HeaderCellInfoGlideInstance<R extends ObjectForExtending, SR, Custom
     ctxs: CtxsType<CustomCtxs>;
 };
 
-// @public (undocumented)
+// @public
 export type HeaderContextMenuDropdownProps<RowType extends ObjectForExtending, SummaryRowType = unknown, CustomCtxs extends ObjectForExtending = ObjectForExtending> = ContextMenuDropdownProps & {
     type: 'dropdown';
     getDropdownItems: (params: TableInfoBase<RowType, SummaryRowType, CustomCtxs>) => DropdownProps['items'];
@@ -3088,17 +3028,17 @@ export const HEIGHT_FILTERLIST_BLOCK = 33;
 // @public (undocumented)
 export const HEIGHT_TABLE_DEFAULT = 350;
 
-// @public (undocumented)
+// @public
 type HiddenColumnsIndicatorExpandInfo = {
     keys: string[];
     leftKey?: string;
     rightKey?: string;
 };
 
-// @public (undocumented)
+// @public @deprecated
 export type HighlightActiveType = 'cell' | 'row' | 'range-cell' | 'disabled';
 
-// @public (undocumented)
+// @public
 type HotkeyConfig = {
     code: string;
     ctrl?: boolean;
@@ -3107,7 +3047,7 @@ type HotkeyConfig = {
     meta?: boolean;
 };
 
-// @public (undocumented)
+// @public
 export type HoverEffectsConfig = {
     row?: boolean;
 };
@@ -3118,26 +3058,18 @@ interface ICanvasContainer extends ICanvasNode {
     cachedGap: number;
     // (undocumented)
     cachedIsRow: boolean;
-    // (undocumented)
     cachedPadding: PaddingBox;
-    // (undocumented)
     flexOptions: FlexBoxOptions;
-    // (undocumented)
     hasFixedWidth(): boolean;
-    // (undocumented)
     isSizedByContent(): boolean;
-    // (undocumented)
     measure(ctx: CanvasRenderingContext2D): void;
-    // (undocumented)
     onPaint(batcher: DrawBatcher, ctx: CanvasRenderingContext2D): void;
     // (undocumented)
     performLayout(ctx: CanvasRenderingContext2D, preserveCurrentRect?: boolean): void;
-    // (undocumented)
     separateChildrenByLayoutMode(): {
         layoutChildren: ICanvasNode[];
         absoluteChildren: ICanvasNode[];
     };
-    // (undocumented)
     setFlexOptions(options: Partial<FlexBoxOptions>): void;
 }
 
@@ -3181,7 +3113,6 @@ interface ICanvasNode {
     markMeasureDirty(): void;
     // (undocumented)
     measure(ctx: CanvasRenderingContext2D): void;
-    // (undocumented)
     minContentWidth?: number;
     // (undocumented)
     onClick(event: CanvasEvent<ICanvasNode>): void;
@@ -3239,7 +3170,6 @@ type IconButtonProps = ComponentProps<typeof IconButton>;
 interface IconButtonProps_2 extends CanvasInteractionProps, CanvasLayerProps, CanvasOverlayProps {
     // (undocumented)
     bottom?: PositionValue;
-    // (undocumented)
     buttonSize?: ButtonSize;
     // (undocumented)
     disabled?: boolean;
@@ -3257,15 +3187,14 @@ interface IconButtonProps_2 extends CanvasInteractionProps, CanvasLayerProps, Ca
     position?: 'absolute';
     // (undocumented)
     right?: PositionValue;
-    // (undocumented)
+    // @deprecated (undocumented)
     size?: number | 'auto';
     // (undocumented)
     style?: Partial<CanvasFlexStyle>;
     // (undocumented)
     top?: PositionValue;
-    // (undocumented)
+    // @deprecated (undocumented)
     variant?: 'primary' | 'secondary' | 'danger';
-    // (undocumented)
     view?: ButtonView;
 }
 
@@ -3314,33 +3243,21 @@ type IconsPropType = {
 
 // @public (undocumented)
 interface ImageElementProps<T extends CanvasNode> extends CanvasInteractionProps, CanvasLayerProps, CanvasOverlayProps {
-    // (undocumented)
     bottom?: PositionValue;
-    // (undocumented)
     children?: never;
-    // (undocumented)
     id?: string;
-    // (undocumented)
     left?: PositionValue;
-    // (undocumented)
     onClick?: (event: CanvasEvent<T>) => void;
-    // (undocumented)
     onMouseEnter?: (event: CanvasEvent<T>) => void;
-    // (undocumented)
     onMouseLeave?: (event: CanvasEvent<T>) => void;
-    // (undocumented)
     portalHoverEnabled?: boolean;
-    // (undocumented)
     position?: 'relative' | 'absolute';
-    // (undocumented)
     right?: PositionValue;
-    // (undocumented)
     style?: Partial<CanvasFlexStyle>;
-    // (undocumented)
     top?: PositionValue;
 }
 
-// @public (undocumented)
+// @public
 export type ImageFit = 'fill' | 'cover' | 'contain';
 
 // @public (undocumented)
@@ -3355,7 +3272,7 @@ export type InfinityScrollConfig<RowType extends ObjectForExtending> = {
 type InteractionLockListener = (locked: boolean) => void;
 
 // @public (undocumented)
-export const isCanvasContent: (element: unknown) => element is string | CanvasEl;
+export const isCanvasContent: (element: unknown) => element is CanvasEl | string;
 
 // @public (undocumented)
 export const isCanvasEl: (element: unknown) => element is CanvasEl;
@@ -3364,11 +3281,7 @@ export const isCanvasEl: (element: unknown) => element is CanvasEl;
 export const isCanvasString: (element: unknown) => element is string;
 
 // @public (undocumented)
-export const isDetailPanelRow: <TRow extends ObjectForExtending>(r: TRow | DetailPanelRow<TRow>) => r is {
-    SERVICE_IS_DETAIL_PANEL_ROW: boolean;
-    SERVICE_ROW_DATA: TRow;
-    SERVICE_ROW_DETAIL_RENDER: RowDetailConfig<TRow>;
-};
+export const isDetailPanelRow: <TRow extends ObjectForExtending>(r: TRow | DetailPanelRow<TRow>) => r is Prettify<DetailPanelRow<TRow>>;
 
 // @public (undocumented)
 export function isGlideGridCellObj(cell: CellContent): cell is GridCell;
@@ -3380,7 +3293,7 @@ export function isGroupRow<RowType>(row: RowType | GroupRow<RowType>): row is Gr
 export function isNotGroupRow<RowType>(row: RowType | GroupRow<RowType>): row is RowType;
 
 // @public (undocumented)
-export const isRowWithDetailPanelRow: <TRow extends ObjectForExtending>(r: TRow | RowWithDetailPanel<TRow>) => r is RowWithDetailPanel<TRow> extends infer T ? { [K in keyof T]: RowWithDetailPanel<TRow>[K]; } : never;
+export const isRowWithDetailPanelRow: <TRow extends ObjectForExtending>(r: TRow | RowWithDetailPanel<TRow>) => r is Prettify<RowWithDetailPanel<TRow>>;
 
 // @public (undocumented)
 export const isTableCanvasLoggerGroup: (item: TableCanvasLoggerItem) => item is TableCanvasLoggerGroupItem;
@@ -3393,6 +3306,7 @@ type Item = {
     id: string | number;
     label: string | number;
     onClick: () => void;
+    chip?: FilterChip;
 };
 
 // @public (undocumented)
@@ -3404,10 +3318,10 @@ export type Justify = 'flex-start' | 'flex-end' | 'center' | 'space-between' | '
 // @public (undocumented)
 export type Key = string | number | bigint;
 
-// @public (undocumented)
+// @public
 type KeyText = 'key' | 'text' | 'keyText' | 'textKey';
 
-// @public (undocumented)
+// @public
 export type KeyTextColumnConfig<Row extends ObjectForExtending, SummRow = unknown> = ((props: {
     keyText: KeyText;
 }) => ColumnConfig<Row, SummRow>) | ColumnConfig<Row, SummRow>;
@@ -3424,7 +3338,7 @@ type KeyTextConfig = {
     };
 };
 
-// @public (undocumented)
+// @public
 export type LeftSidebarConfig = TableCanvasSidebarConfig;
 
 // @public (undocumented)
@@ -3509,7 +3423,7 @@ type LinkView_2<V extends string | undefined> = V extends string ? `link${Capita
 // @public (undocumented)
 type LinkView_3 = Extract<LinkAllProps['view'], string>;
 
-// @public (undocumented)
+// @public @deprecated
 export const LIST_WIDTH: Record<SIZE, string>;
 
 // @public (undocumented)
@@ -3528,7 +3442,7 @@ type LoadingOverlayMode = 'replace' | 'cover';
 // @public (undocumented)
 type LocalColumnInstance = Record<'key' | 'name' | 'width' | string, unknown>;
 
-// @public (undocumented)
+// @public
 type LockTarget = EventTarget | null | undefined;
 
 // @public (undocumented)
@@ -3553,19 +3467,19 @@ type MassActionButtonPropsLinkButton = DataAttributes & Partial<LinkButtonProps_
     disabledTooltipProps?: TooltipProps;
 };
 
-// @public (undocumented)
+// @public
 type MassActionsSize = 'm' | 's' | 'xs';
 
 // @public (undocumented)
 export type Maybe<T> = T | undefined | null;
 
-// @public (undocumented)
+// @public
 export type MergedCellsAlign = {
     horizontal?: 'left' | 'center' | 'right';
     vertical?: 'top' | 'center' | 'bottom';
 };
 
-// @public (undocumented)
+// @public
 export type MergedCellsRegion = {
     rowKeys: Array<string | number>;
     colKeys: string[];
@@ -3582,7 +3496,7 @@ type Multiple = {
     onChange: (v: string[]) => void;
 };
 
-// @public (undocumented)
+// @public
 function normalizeIcon(icon: string | ReactElement): string;
 
 // @public (undocumented)
@@ -3612,12 +3526,15 @@ export type ObjectForExtending = Record<string | number, any>;
 type ObjectForExtending_2 = Record<string, any>;
 
 // @public (undocumented)
+type OptionValue = string | number;
+
+// @public
 export const OUTER_BORDER_COLOR_VAR = "--table-outer-border-color";
 
 // @public (undocumented)
 export const outerBorderColor: string;
 
-// @public (undocumented)
+// @public
 type OverflowBehavior = 'truncate' | 'abort';
 
 // @public (undocumented)
@@ -3643,7 +3560,7 @@ type PaginationProps = Omit<ComponentProps<typeof Pagination>, 'onChangePageValu
 // @public (undocumented)
 type PaginationSize = NonNullable<PaginationProps['size']>;
 
-// @public (undocumented)
+// @public
 type PasteConfig = {
     readonlyBehavior?: ReadonlyBehavior;
     allowSubRows?: boolean;
@@ -3652,7 +3569,7 @@ type PasteConfig = {
     validation?: ValidationMode;
 };
 
-// @public (undocumented)
+// @public
 type PasteMeta = {
     target: {
         col: number;
@@ -3662,14 +3579,14 @@ type PasteMeta = {
     selection: GridSelection;
 };
 
-// @public (undocumented)
+// @public
 type PinningMenuConfig = {
     enable?: boolean;
     items?: PinningMenuItem[];
     iconDomMetadata?: DomMetadata;
 };
 
-// @public (undocumented)
+// @public
 type PinningMenuItem = {
     value: string;
     label: string;
@@ -3731,7 +3648,7 @@ type PublicInteractionProps = {
     interaction?: CanvasInteractionConfig;
 };
 
-// @public (undocumented)
+// @public
 type ReadonlyBehavior = 'skip' | 'abort';
 
 // @public (undocumented)
@@ -3774,7 +3691,7 @@ interface RectProps extends CanvasInteractionProps, CanvasLayerProps, CanvasOver
     top?: PositionValue;
 }
 
-// @public (undocumented)
+// @public
 export type RenderCellPreview<Row extends ObjectForExtending, SummRow = unknown, CustomCtxs extends ObjectForExtending = {}> = 'none' | 'cellEditorAsPreview' | ((cellInfo: PreviewCellInfo<Row, SummRow, CustomCtxs>) => ReactNode);
 
 // @public (undocumented)
@@ -3801,7 +3718,7 @@ export type RequiredOnly<T, K extends keyof T> = T & {
 // @public (undocumented)
 type ResolvedCanvasInteractionConfig = Required<CanvasInteractionOptions>;
 
-// @public (undocumented)
+// @public
 export type RightSidebarConfig = SidebarConfig;
 
 // @public (undocumented)
@@ -3841,7 +3758,7 @@ const ROW_WITH_DETAIL_DETAIL_KEYS: {
 // @public (undocumented)
 type RowCheckboxDisabled<RowType> = (row: RowType, lvl?: number, parent?: RowType | null) => boolean;
 
-// @public (undocumented)
+// @public
 type RowContextV = {
     rowSize: SIZE;
 };
@@ -3862,14 +3779,14 @@ type RowDetailConfig<RowType> = {
     icons?: Prettify<IconsPropType>;
 };
 
-// @public (undocumented)
+// @public
 export type RowErrorsConfig<RowType extends ObjectForExtending> = {
     indicatorColumn?: boolean;
     isErrorRow?: (row: RowType, treeLevel: number) => boolean;
     tooltip?: (info: RowErrorsInfo<RowType>) => CanvasNodeTooltipConfig | null;
 };
 
-// @public (undocumented)
+// @public
 export type RowErrorsInfo<RowType extends ObjectForExtending> = {
     row: RowType;
     treeLevel: number;
@@ -3878,10 +3795,10 @@ export type RowErrorsInfo<RowType extends ObjectForExtending> = {
     isErrorRow: boolean;
 };
 
-// @public (undocumented)
+// @public
 type RowErrorsOption<RowType extends ObjectForExtending> = boolean | RowErrorsConfig<RowType>;
 
-// @public (undocumented)
+// @public
 type RowErrorsSummary = {
     errorCellsCount: number;
     errorColumnKeys: readonly string[];
@@ -3935,7 +3852,7 @@ export type RowHeightFunc<RowType> = (row: RowType, currentRowSize: {
     rowSizeValue: number;
 }, rowIndex: number) => number;
 
-// @public (undocumented)
+// @public
 type RowHeightProp<R> = ((row: R, currentRowSize: {
     rowSizeName: SIZE;
     rowSizeValue: number;
@@ -3947,7 +3864,7 @@ export const rowIColumnStyles: FlattenSimpleInterpolation;
 // @public (undocumented)
 type RowIdTypeInstance = string | number;
 
-// @public (undocumented)
+// @public
 export type RowInstrumentsColumnConfig<RowType extends ObjectForExtending> = {
     mode?: 'column';
     renderActions?: never;
@@ -3965,7 +3882,7 @@ export type RowInstrumentsDropdownItemOption = Prettify<DropdownItemOption_2 & {
     onItemSelect?: (item: DropdownItemOption_2, event: SyntheticEvent) => void;
 }>;
 
-// @public (undocumented)
+// @public
 export type RowInstrumentsHoverConfig<RowType extends ObjectForExtending> = {
     rowKeyGetter?: (row: RowType) => Key;
 } & ({
@@ -3993,7 +3910,7 @@ export type RowInstrumentsRenderProps<RowType extends ObjectForExtending> = RowI
     onOpenChange: (opened: boolean) => void;
 };
 
-// @public (undocumented)
+// @public
 export type RowInstrumentsRow<RowType extends ObjectForExtending> = {
     row: RowType;
     rowIdx: number;
@@ -4011,7 +3928,7 @@ export type RowInstrumentsType<RowType extends ObjectForExtending> = (rowProps: 
 // @public (undocumented)
 type RowKeyGetter<RowType, RowIdType> = (row: RowType) => RowIdType;
 
-// @public (undocumented)
+// @public
 export type RowMarkersTableConfig<RowType extends ObjectForExtending = ObjectForExtending> = {
     startIndex?: number;
     width?: number;
@@ -4031,13 +3948,10 @@ export type RowMarkersTableConfig<RowType extends ObjectForExtending = ObjectFor
 
 // @public (undocumented)
 export interface RowsChangeData<R extends ObjectForExtending, SR = unknown, RowId = string | number> {
-    // (undocumented)
     changedCells?: readonly TableCanvasChangedCell<RowId>[];
     // (undocumented)
     column: ColumnConfig<R, SR>;
-    // (undocumented)
     fillMeta?: FillMeta;
-    // (undocumented)
     fillResult?: string[][];
     // (undocumented)
     indexes: number[];
@@ -4046,7 +3960,6 @@ export interface RowsChangeData<R extends ObjectForExtending, SR = unknown, RowI
         before: R;
         after: R;
     }[];
-    // (undocumented)
     type: RowsChangeType;
 }
 
@@ -4054,19 +3967,15 @@ export interface RowsChangeData<R extends ObjectForExtending, SR = unknown, RowI
 export interface RowsChangeDataGlideInstance<R extends ObjectForExtending, SR = unknown, CustomCtxs extends ObjectForExtending = {}> {
     // (undocumented)
     column: ColumnGlideInstance<R, SR, CustomCtxs>;
-    // (undocumented)
     fillMeta?: FillMeta;
-    // (undocumented)
     fillResult?: string[][];
     // (undocumented)
     indexes: number[];
-    // (undocumented)
     type: RowsChangeType;
-    // (undocumented)
     writtenCells?: WrittenCell[];
 }
 
-// @public (undocumented)
+// @public
 type RowsChangeType = 'edit' | 'paste' | 'fill';
 
 // @public (undocumented)
@@ -4092,6 +4001,7 @@ type RowsGrouping<RowType extends ObjectForExtending, SummaryRowType = unknown, 
         }) => boolean;
     };
     groupButton?: {
+        applyMode?: 'instant' | 'confirm';
         getGroupedCount?: (props: {
             currCount: number;
             groupedCols: string[];
@@ -4149,10 +4059,10 @@ export type RowWithDetailPanel<TRow extends ObjectForExtending> = {
 // @public (undocumented)
 export const scrollbarStyles: FlattenInterpolation<ThemeProps<DefaultTheme>>;
 
-// @public (undocumented)
+// @public
 type SearchAutocompleteConfig = Pick<AutocompleteProps, 'suggestions' | 'onSuggestionSelect' | 'threshold' | 'renderList' | 'renderListEnd' | 'beforeList' | 'listMaxHeight' | 'listWidth' | 'portal' | 'hasDivider' | 'beforeList' | 'afterList' | 'virtual' | 'hasDivider' | 'onScroll' | 'zIndex' | 'filter' | 'renderItem'>;
 
-// @public (undocumented)
+// @public
 type SearchingProps = {
     enabled: boolean;
     manualSearching?: boolean;
@@ -4265,7 +4175,7 @@ export type SelectOptions = {
     text: string | number;
 };
 
-// @public (undocumented)
+// @public
 export type SidebarConfig = TableCanvasSidebarConfig & {
     defaultTabs?: Array<{
         id: 'filtering' | 'columns';
@@ -4334,23 +4244,14 @@ type SIZES_2 = GlideSizes;
 
 // @public (undocumented)
 interface SkeletonProps extends CanvasInteractionProps, CanvasLayerProps {
-    // (undocumented)
     animated?: boolean;
-    // (undocumented)
     customGradientColor?: string;
-    // (undocumented)
     height?: number | string;
-    // (undocumented)
     id?: string;
-    // (undocumented)
     lighter?: boolean;
-    // (undocumented)
     roundness?: number | string;
-    // (undocumented)
     shimmerDuration?: number;
-    // (undocumented)
     style?: Partial<CanvasFlexStyle>;
-    // (undocumented)
     width?: number | string;
 }
 
@@ -4365,14 +4266,14 @@ export interface SortColumn {
 // @public (undocumented)
 export type SortDirection = 'ASC' | 'DESC';
 
-// @public (undocumented)
+// @public
 type SpanCellAlign = {
     horizontal?: 'left' | 'center' | 'right';
     vertical?: 'top' | 'center' | 'bottom';
 };
 
-// @public (undocumented)
-export const SplitIconButton: ({ icon, onIconClick, iconTooltip, chevronIcon, chevronSize, size, items, onItemSelect, onChevronClick, onToggle, dropdownProps, domMetadata, iconDomMetadata, chevronDomMetadata, }: SplitIconButtonProps) => JSX_2.Element;
+// @public
+export const SplitIconButton: (input: SplitIconButtonProps) => JSX_2.Element;
 
 // @public (undocumented)
 export type SplitIconButtonProps = {
@@ -4419,10 +4320,10 @@ type SubRows<RowType, RowIdType> = {
     mergedColumns?: string[];
 };
 
-// @public (undocumented)
+// @public
 export function subscribeToCanvasPortalHover(listener: CanvasPortalHoverListener, target?: EventTarget | null): () => void;
 
-// @public (undocumented)
+// @public
 export function subscribeToPortalHoverLock(listener: InteractionLockListener, target?: LockTarget): () => void;
 
 // @public (undocumented)
@@ -4471,7 +4372,7 @@ export type SummaryRowsConfig = {
 // @public (undocumented)
 export const TABLE_BORDER_RADIUS = 8;
 
-// @public (undocumented)
+// @public
 const TABLE_COLOR_THEMES: readonly ["light", "dark", "betaCoreLight", "betaCoreDark", "highContrastLight", "highContrastDark"];
 
 // @public (undocumented)
@@ -4554,7 +4455,7 @@ export const TABLE_GLIDE_SIZES: {
 export const tableBorderRadius: (borderTopLeftRadiusRounded: boolean | undefined, borderTopRightRadiusRounded: boolean | undefined, borderBottomLeftRadiusRounded: boolean | undefined, borderBottomRightRadiusRounded: boolean | undefined) => FlattenSimpleInterpolation;
 
 // @public (undocumented)
-export function TableCanvas<FilterStateType extends ObjectForExtending, RowIdType extends string | number, HeaderContextValueType extends ObjectForExtending, RowContextValueType extends ObjectForExtending, RowType extends ObjectForExtending, SummaryRowType = unknown>({ tableConfig: tableConfigExternal, columnConfig: colsOrGroupColsConfig, rows, bottomSummaryRows, headerContextValue, rowContextValue, refTable, refTableContainer: refTableContainerExternal, }: TableProps<FilterStateType, RowIdType, HeaderContextValueType, RowContextValueType, RowType, SummaryRowType>): JSX_2.Element;
+export function TableCanvas<FilterStateType extends ObjectForExtending, RowIdType extends string | number, HeaderContextValueType extends ObjectForExtending, RowContextValueType extends ObjectForExtending, RowType extends ObjectForExtending, SummaryRowType = unknown>(input: TableProps<FilterStateType, RowIdType, HeaderContextValueType, RowContextValueType, RowType, SummaryRowType>): JSX_2.Element;
 
 // @public (undocumented)
 export type TableCanvasChangedCell<RowId = string | number> = {
@@ -4571,10 +4472,10 @@ type TableCanvasContentStateBase = {
 // @public (undocumented)
 export type TableCanvasEditedCells<RowId = string | number> = ReadonlyMap<RowId, ReadonlySet<string>>;
 
-// @public (undocumented)
+// @public
 export type TableCanvasEmptyStateConfig = TableCanvasContentStateBase & Partial<EmptyStateProps>;
 
-// @public (undocumented)
+// @public
 export type TableCanvasErrorStateConfig = TableCanvasContentStateBase & Partial<ErrorPageProps>;
 
 // @public (undocumented)
@@ -4583,7 +4484,7 @@ export const tableCanvasFonts: Fonts;
 // @public (undocumented)
 export const TableCanvasLogger: FC<TableCanvasLoggerProps>;
 
-// @public (undocumented)
+// @public
 export type TableCanvasLoggerAction = {
     id: string;
     text?: string;
@@ -4594,7 +4495,7 @@ export type TableCanvasLoggerAction = {
     onClick?: (item: TableCanvasLoggerMessageItem) => void;
 };
 
-// @public (undocumented)
+// @public
 export type TableCanvasLoggerClasses = {
     root?: string;
     header?: string;
@@ -4632,10 +4533,10 @@ export const tableCanvasLoggerClassNames: {
     readonly messageDescription: "rdg-table-logger__messageDescription";
 };
 
-// @public (undocumented)
+// @public
 export type TableCanvasLoggerCopyKind = 'traceId' | 'description';
 
-// @public (undocumented)
+// @public
 export type TableCanvasLoggerCounts = Partial<Record<TableCanvasLoggerStatus, number>>;
 
 // @public (undocumented)
@@ -4654,13 +4555,13 @@ export type TableCanvasLoggerFiltersProps = {
     extra?: ReactNode;
 };
 
-// @public (undocumented)
+// @public
 export type TableCanvasLoggerFilterValue = 'all' | TableCanvasLoggerStatus;
 
 // @public (undocumented)
 export const TableCanvasLoggerGroup: default_2.NamedExoticComponent<TableCanvasLoggerGroupProps>;
 
-// @public (undocumented)
+// @public
 export type TableCanvasLoggerGroupItem = TableCanvasLoggerItemBase & {
     items: TableCanvasLoggerItem[];
     defaultOpen?: boolean;
@@ -4674,7 +4575,7 @@ export type TableCanvasLoggerGroupProps = {
     children?: ReactNode;
 };
 
-// @public (undocumented)
+// @public
 export type TableCanvasLoggerGroupRenderContext = {
     item: TableCanvasLoggerGroupItem;
     open: boolean;
@@ -4686,7 +4587,7 @@ export type TableCanvasLoggerGroupRenderContext = {
 // @public (undocumented)
 export type TableCanvasLoggerItem = TableCanvasLoggerMessageItem | TableCanvasLoggerGroupItem;
 
-// @public (undocumented)
+// @public
 type TableCanvasLoggerItemBase = {
     id: string;
     status: TableCanvasLoggerStatus;
@@ -4695,12 +4596,12 @@ type TableCanvasLoggerItemBase = {
     meta?: Record<string, unknown>;
 };
 
-// @public (undocumented)
+// @public
 export const TableCanvasLoggerItems: FC<{
     items: TableCanvasLoggerItem[];
 }>;
 
-// @public (undocumented)
+// @public
 export type TableCanvasLoggerLabels = {
     title: string;
     all: string;
@@ -4718,7 +4619,7 @@ export type TableCanvasLoggerLabels = {
 // @public (undocumented)
 export const TableCanvasLoggerList: FC<TableCanvasLoggerListProps>;
 
-// @public (undocumented)
+// @public
 export type TableCanvasLoggerListProps = TableCanvasLoggerRenderProps & {
     items?: TableCanvasLoggerItem[] | null;
     expandedIds?: string[];
@@ -4734,7 +4635,7 @@ export type TableCanvasLoggerListProps = TableCanvasLoggerRenderProps & {
 // @public (undocumented)
 export const TableCanvasLoggerMessage: default_2.NamedExoticComponent<TableCanvasLoggerMessageProps>;
 
-// @public (undocumented)
+// @public
 export type TableCanvasLoggerMessageItem = TableCanvasLoggerItemBase & {
     description?: ReactNode;
     date?: string | number | Date;
@@ -4752,7 +4653,7 @@ export type TableCanvasLoggerMessageProps = {
     onOpenChange?: (open: boolean, item: TableCanvasLoggerMessageItem) => void;
 };
 
-// @public (undocumented)
+// @public
 export type TableCanvasLoggerMessageRenderContext = {
     item: TableCanvasLoggerMessageItem;
     open: boolean;
@@ -4761,7 +4662,7 @@ export type TableCanvasLoggerMessageRenderContext = {
     defaultRender: () => ReactNode;
 };
 
-// @public (undocumented)
+// @public
 export type TableCanvasLoggerProps = Omit<TableCanvasLoggerListProps, 'filter'> & {
     open?: boolean;
     defaultOpen?: boolean;
@@ -4788,7 +4689,7 @@ export type TableCanvasLoggerProviderProps = TableCanvasLoggerRenderProps & {
     children: ReactNode;
 };
 
-// @public (undocumented)
+// @public
 export type TableCanvasLoggerRenderProps = {
     statusIcons?: Partial<Record<TableCanvasLoggerStatus, ReactNode>>;
     renderMessage?: (ctx: TableCanvasLoggerMessageRenderContext) => ReactNode;
@@ -4804,10 +4705,10 @@ export type TableCanvasLoggerRenderProps = {
     onCodeClick?: (code: string, item: TableCanvasLoggerMessageItem) => void;
 };
 
-// @public (undocumented)
+// @public
 export type TableCanvasLoggerStatus = 'error' | 'warning' | 'info' | 'success';
 
-// @public (undocumented)
+// @public
 export const TableCanvasLoggerStatusIcon: FC<TableCanvasLoggerStatusIconProps>;
 
 // @public (undocumented)
@@ -4816,7 +4717,7 @@ export type TableCanvasLoggerStatusIconProps = {
     className?: string;
 };
 
-// @public (undocumented)
+// @public
 export type TableCanvasSidebarConfig = {
     enabled?: boolean;
     defaultOpen?: boolean;
@@ -4846,7 +4747,7 @@ export type TableCanvasSidebarTab = {
     domMetadata?: DomMetadata;
 };
 
-// @public (undocumented)
+// @public
 export const tableCanvasTheme: Theme;
 
 // @public (undocumented)
@@ -5021,23 +4922,24 @@ export type TableConfig<RowType extends ObjectForExtending, SummaryRowType, RowI
     onHeaderContextMenuDropdown?: TableGlideInstanceProps<RowType, SummaryRowType>['onHeaderContextMenuDropdown'];
     onCellContextMenuDropdown?: TableGlideInstanceProps<RowType, SummaryRowType>['onCellContextMenuDropdown'];
     onCellContextMenu?: TableGlideInstanceProps<RowType, SummaryRowType>['onCellContextMenu'];
-    onCellClicked?: (cell: readonly [number, number], info: TableInfoWithRow<RowType, SummaryRowType>, event: CellClickedEventArgs) => void;
+    onCellClicked?: (cell: readonly [number, number], info: TableInfoWithRow<RowType, SummaryRowType>,
+    event: CellClickedEventArgs) => void;
     onGroupHeaderClicked?: GroupHeaderHandler<RowType, SummaryRowType>;
     onGroupHeaderContextMenu?: GroupHeaderHandler<RowType, SummaryRowType>;
 } & GlideInstanceOmitted<RowType, SummaryRowType>;
 
-// @public (undocumented)
+// @public
 export type TableConfigDropdown<RowType = ObjectForExtending> = Pick<CanvasNodeDropdownProps, 'placement' | 'offset' | 'listWidth' | 'listMaxHeight' | 'variant' | 'size' | 'zIndex' | 'closeOnSelect' | 'closeOnScroll' | 'closeOnOutsideClick' | 'closeOnEsc' | 'mouseEnterDelay' | 'mouseLeaveDelay' | 'loadingItems' | 'renderError'> & TableConfigOverlayRowKey<RowType>;
 
-// @public (undocumented)
+// @public
 type TableConfigOverlayRowKey<RowType> = {
     rowKeyGetter?: (row: RowType) => string | number;
 };
 
-// @public (undocumented)
+// @public
 export type TableConfigPopover<RowType = ObjectForExtending> = Pick<CanvasNodePopoverProps, 'placement' | 'offset' | 'hasTail' | 'flip' | 'shift' | 'zIndex' | 'closeOnScroll' | 'closeOnOutsideClick' | 'closeOnEsc' | 'mouseEnterDelay' | 'mouseLeaveDelay'> & TableConfigOverlayRowKey<RowType>;
 
-// @public (undocumented)
+// @public
 export type TableConfigTooltip = {
     enabled?: boolean;
     mouseEnterDelay?: number;
@@ -5070,7 +4972,7 @@ type TableContentStateFrame = {
 // @public (undocumented)
 type TableContentStateOverlay = TableContentStateEmptyOverlay | TableContentStateErrorOverlay;
 
-// @public (undocumented)
+// @public
 type TableDropdownConfigProps = Omit<TableDropdownProps, 'onItemSelect' | 'items' | 'onToggle' | 'size' | 'portal'>;
 
 // @public (undocumented)
@@ -5078,15 +4980,22 @@ type TableDropdownProps = DropdownProps & {
     $css?: CSSObject;
 };
 
-// @public (undocumented)
-export const TableFilterSelect: ({ value, onChange, mode, options, tabIndex, beforeList, afterList, size, listMaxHeight, width, }: (Single | Multiple) & {
+// @public
+export type TableFilterListControls = {
+    search: ReactNode;
+    selectAll: ReactNode;
+};
+
+// @public
+export const TableFilterSelect: (input: (Single | Multiple) & {
     options: {
         text: string;
         value: string;
     }[];
     tabIndex?: number | undefined;
     size?: SIZE;
-    beforeList?: ReactNode;
+    beforeList?: ReactNode | ((controls: TableFilterListControls) => ReactNode);
+    listControls?: "default" | "slots";
     afterList?: ReactNode;
     listMaxHeight?: string;
     width?: string;
@@ -5094,14 +5003,14 @@ export const TableFilterSelect: ({ value, onChange, mode, options, tabIndex, bef
 
 // @public (undocumented)
 export const TableFilterSelectList: StyledComponent<"ul", DefaultTheme, {
-$maxHeight?: string | undefined;
+$maxHeight?: string;
 }, never>;
 
 // @public (undocumented)
 export const TableFilterSelectListItem: StyledComponent<"li", DefaultTheme, {
-$css?: FlattenSimpleInterpolation | undefined;
-$size?: "big" | "small" | "medium" | undefined;
-$selected?: boolean | undefined;
+$css?: FlattenSimpleInterpolation;
+$size?: SIZE;
+$selected?: boolean;
 }, never>;
 
 // @public (undocumented)
@@ -5109,111 +5018,110 @@ export const TableFilterSelectSearchTextfield: StyledComponent<ForwardRefExoticC
 
 // @public (undocumented)
 export const TableFilterSelectTotalListItemContainer: StyledComponent<"div", DefaultTheme, {
-color?: string | undefined;
+color?: string | undefined | undefined;
 children?: ReactNode;
-key?: Key_2 | null | undefined;
-defaultChecked?: boolean | undefined;
+defaultChecked?: boolean | undefined | undefined;
 defaultValue?: string | number | readonly string[] | undefined;
-suppressContentEditableWarning?: boolean | undefined;
-suppressHydrationWarning?: boolean | undefined;
-accessKey?: string | undefined;
-autoFocus?: boolean | undefined;
+suppressContentEditableWarning?: boolean | undefined | undefined;
+suppressHydrationWarning?: boolean | undefined | undefined;
+accessKey?: string | undefined | undefined;
+autoFocus?: boolean | undefined | undefined;
 contentEditable?: "inherit" | (boolean | "true" | "false") | "plaintext-only" | undefined;
-contextMenu?: string | undefined;
-dir?: string | undefined;
+contextMenu?: string | undefined | undefined;
+dir?: string | undefined | undefined;
 draggable?: (boolean | "true" | "false") | undefined;
-hidden?: boolean | undefined;
-id?: string | undefined;
-lang?: string | undefined;
-nonce?: string | undefined;
-slot?: string | undefined;
+hidden?: boolean | undefined | undefined;
+id?: string | undefined | undefined;
+lang?: string | undefined | undefined;
+nonce?: string | undefined | undefined;
+slot?: string | undefined | undefined;
 spellCheck?: (boolean | "true" | "false") | undefined;
 style?: CSSProperties_2 | undefined;
-tabIndex?: number | undefined;
-title?: string | undefined;
-translate?: "yes" | "no" | undefined;
-radioGroup?: string | undefined;
+tabIndex?: number | undefined | undefined;
+title?: string | undefined | undefined;
+translate?: "yes" | "no" | undefined | undefined;
+radioGroup?: string | undefined | undefined;
 role?: AriaRole | undefined;
-about?: string | undefined;
-content?: string | undefined;
-datatype?: string | undefined;
+about?: string | undefined | undefined;
+content?: string | undefined | undefined;
+datatype?: string | undefined | undefined;
 inlist?: any;
-prefix?: string | undefined;
-property?: string | undefined;
-rel?: string | undefined;
-resource?: string | undefined;
-rev?: string | undefined;
-typeof?: string | undefined;
-vocab?: string | undefined;
-autoCapitalize?: string | undefined;
-autoCorrect?: string | undefined;
-autoSave?: string | undefined;
-itemProp?: string | undefined;
-itemScope?: boolean | undefined;
-itemType?: string | undefined;
-itemID?: string | undefined;
-itemRef?: string | undefined;
-results?: number | undefined;
-security?: string | undefined;
-unselectable?: "on" | "off" | undefined;
-inputMode?: "none" | "search" | "text" | "tel" | "url" | "email" | "numeric" | "decimal" | undefined;
-is?: string | undefined;
-"aria-activedescendant"?: string | undefined;
+prefix?: string | undefined | undefined;
+property?: string | undefined | undefined;
+rel?: string | undefined | undefined;
+resource?: string | undefined | undefined;
+rev?: string | undefined | undefined;
+typeof?: string | undefined | undefined;
+vocab?: string | undefined | undefined;
+autoCapitalize?: string | undefined | undefined;
+autoCorrect?: string | undefined | undefined;
+autoSave?: string | undefined | undefined;
+itemProp?: string | undefined | undefined;
+itemScope?: boolean | undefined | undefined;
+itemType?: string | undefined | undefined;
+itemID?: string | undefined | undefined;
+itemRef?: string | undefined | undefined;
+results?: number | undefined | undefined;
+security?: string | undefined | undefined;
+unselectable?: "on" | "off" | undefined | undefined;
+inputMode?: "none" | "text" | "tel" | "url" | "email" | "numeric" | "decimal" | "search" | undefined | undefined;
+is?: string | undefined | undefined;
+"aria-activedescendant"?: string | undefined | undefined;
 "aria-atomic"?: (boolean | "true" | "false") | undefined;
-"aria-autocomplete"?: "none" | "list" | "inline" | "both" | undefined;
-"aria-braillelabel"?: string | undefined;
-"aria-brailleroledescription"?: string | undefined;
+"aria-autocomplete"?: "none" | "inline" | "list" | "both" | undefined | undefined;
+"aria-braillelabel"?: string | undefined | undefined;
+"aria-brailleroledescription"?: string | undefined | undefined;
 "aria-busy"?: (boolean | "true" | "false") | undefined;
-"aria-checked"?: boolean | "true" | "false" | "mixed" | undefined;
-"aria-colcount"?: number | undefined;
-"aria-colindex"?: number | undefined;
-"aria-colindextext"?: string | undefined;
-"aria-colspan"?: number | undefined;
-"aria-controls"?: string | undefined;
-"aria-current"?: boolean | "time" | "step" | "true" | "false" | "page" | "location" | "date" | undefined;
-"aria-describedby"?: string | undefined;
-"aria-description"?: string | undefined;
-"aria-details"?: string | undefined;
+"aria-checked"?: boolean | "false" | "mixed" | "true" | undefined | undefined;
+"aria-colcount"?: number | undefined | undefined;
+"aria-colindex"?: number | undefined | undefined;
+"aria-colindextext"?: string | undefined | undefined;
+"aria-colspan"?: number | undefined | undefined;
+"aria-controls"?: string | undefined | undefined;
+"aria-current"?: boolean | "false" | "true" | "page" | "step" | "location" | "date" | "time" | undefined | undefined;
+"aria-describedby"?: string | undefined | undefined;
+"aria-description"?: string | undefined | undefined;
+"aria-details"?: string | undefined | undefined;
 "aria-disabled"?: (boolean | "true" | "false") | undefined;
-"aria-dropeffect"?: "none" | "link" | "copy" | "execute" | "move" | "popup" | undefined;
-"aria-errormessage"?: string | undefined;
+"aria-dropeffect"?: "none" | "copy" | "execute" | "link" | "move" | "popup" | undefined | undefined;
+"aria-errormessage"?: string | undefined | undefined;
 "aria-expanded"?: (boolean | "true" | "false") | undefined;
-"aria-flowto"?: string | undefined;
+"aria-flowto"?: string | undefined | undefined;
 "aria-grabbed"?: (boolean | "true" | "false") | undefined;
-"aria-haspopup"?: boolean | "dialog" | "menu" | "grid" | "true" | "false" | "listbox" | "tree" | undefined;
+"aria-haspopup"?: boolean | "false" | "true" | "menu" | "listbox" | "tree" | "grid" | "dialog" | undefined | undefined;
 "aria-hidden"?: (boolean | "true" | "false") | undefined;
-"aria-invalid"?: boolean | "true" | "false" | "grammar" | "spelling" | undefined;
-"aria-keyshortcuts"?: string | undefined;
-"aria-label"?: string | undefined;
-"aria-labelledby"?: string | undefined;
-"aria-level"?: number | undefined;
-"aria-live"?: "off" | "assertive" | "polite" | undefined;
+"aria-invalid"?: boolean | "false" | "true" | "grammar" | "spelling" | undefined | undefined;
+"aria-keyshortcuts"?: string | undefined | undefined;
+"aria-label"?: string | undefined | undefined;
+"aria-labelledby"?: string | undefined | undefined;
+"aria-level"?: number | undefined | undefined;
+"aria-live"?: "off" | "assertive" | "polite" | undefined | undefined;
 "aria-modal"?: (boolean | "true" | "false") | undefined;
 "aria-multiline"?: (boolean | "true" | "false") | undefined;
 "aria-multiselectable"?: (boolean | "true" | "false") | undefined;
-"aria-orientation"?: "vertical" | "horizontal" | undefined;
-"aria-owns"?: string | undefined;
-"aria-placeholder"?: string | undefined;
-"aria-posinset"?: number | undefined;
-"aria-pressed"?: boolean | "true" | "false" | "mixed" | undefined;
+"aria-orientation"?: "horizontal" | "vertical" | undefined | undefined;
+"aria-owns"?: string | undefined | undefined;
+"aria-placeholder"?: string | undefined | undefined;
+"aria-posinset"?: number | undefined | undefined;
+"aria-pressed"?: boolean | "false" | "mixed" | "true" | undefined | undefined;
 "aria-readonly"?: (boolean | "true" | "false") | undefined;
-"aria-relevant"?: "text" | "additions" | "additions removals" | "additions text" | "all" | "removals" | "removals additions" | "removals text" | "text additions" | "text removals" | undefined;
+"aria-relevant"?: "additions" | "additions removals" | "additions text" | "all" | "removals" | "removals additions" | "removals text" | "text" | "text additions" | "text removals" | undefined | undefined;
 "aria-required"?: (boolean | "true" | "false") | undefined;
-"aria-roledescription"?: string | undefined;
-"aria-rowcount"?: number | undefined;
-"aria-rowindex"?: number | undefined;
-"aria-rowindextext"?: string | undefined;
-"aria-rowspan"?: number | undefined;
+"aria-roledescription"?: string | undefined | undefined;
+"aria-rowcount"?: number | undefined | undefined;
+"aria-rowindex"?: number | undefined | undefined;
+"aria-rowindextext"?: string | undefined | undefined;
+"aria-rowspan"?: number | undefined | undefined;
 "aria-selected"?: (boolean | "true" | "false") | undefined;
-"aria-setsize"?: number | undefined;
-"aria-sort"?: "none" | "ascending" | "descending" | "other" | undefined;
-"aria-valuemax"?: number | undefined;
-"aria-valuemin"?: number | undefined;
-"aria-valuenow"?: number | undefined;
-"aria-valuetext"?: string | undefined;
+"aria-setsize"?: number | undefined | undefined;
+"aria-sort"?: "none" | "ascending" | "descending" | "other" | undefined | undefined;
+"aria-valuemax"?: number | undefined | undefined;
+"aria-valuemin"?: number | undefined | undefined;
+"aria-valuenow"?: number | undefined | undefined;
+"aria-valuetext"?: string | undefined | undefined;
 dangerouslySetInnerHTML?: {
 __html: string | TrustedHTML;
-} | undefined;
+} | undefined | undefined;
 onCopy?: ClipboardEventHandler<HTMLDivElement> | undefined;
 onCopyCapture?: ClipboardEventHandler<HTMLDivElement> | undefined;
 onCut?: ClipboardEventHandler<HTMLDivElement> | undefined;
@@ -5374,17 +5282,18 @@ onAnimationIteration?: AnimationEventHandler<HTMLDivElement> | undefined;
 onAnimationIterationCapture?: AnimationEventHandler<HTMLDivElement> | undefined;
 onTransitionEnd?: TransitionEventHandler<HTMLDivElement> | undefined;
 onTransitionEndCapture?: TransitionEventHandler<HTMLDivElement> | undefined;
-ref?: ((instance: HTMLDivElement | null) => void) | RefObject<HTMLDivElement> | null | undefined;
+key?: Key_2 | null | undefined;
+ref?: ((instance: HTMLDivElement | null) => void | DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES[keyof DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES]) | RefObject<HTMLDivElement> | null | undefined;
 theme: DefaultTheme;
 className: string | undefined;
 } & BoxCSSProperties & {
-$css?: string | CSSObject | FlattenSimpleInterpolation | undefined;
-hidden?: boolean | undefined;
-as?: "symbol" | "object" | "s" | ComponentClass<any, any> | FunctionComponent<any> | "search" | "big" | "link" | "small" | "sub" | "sup" | "view" | "slot" | "style" | "title" | "a" | "abbr" | "address" | "area" | "article" | "aside" | "audio" | "b" | "base" | "bdi" | "bdo" | "blockquote" | "body" | "br" | "button" | "canvas" | "caption" | "center" | "cite" | "code" | "col" | "colgroup" | "data" | "datalist" | "dd" | "del" | "details" | "dfn" | "dialog" | "div" | "dl" | "dt" | "em" | "embed" | "fieldset" | "figcaption" | "figure" | "footer" | "form" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "head" | "header" | "hgroup" | "hr" | "html" | "i" | "iframe" | "img" | "input" | "ins" | "kbd" | "keygen" | "label" | "legend" | "li" | "main" | "map" | "mark" | "menu" | "menuitem" | "meta" | "meter" | "nav" | "noindex" | "noscript" | "ol" | "optgroup" | "option" | "output" | "p" | "param" | "picture" | "pre" | "progress" | "q" | "rp" | "rt" | "ruby" | "samp" | "script" | "section" | "select" | "source" | "span" | "strong" | "summary" | "table" | "template" | "tbody" | "td" | "textarea" | "tfoot" | "th" | "thead" | "time" | "tr" | "track" | "u" | "ul" | "var" | "video" | "wbr" | "webview" | "svg" | "animate" | "animateMotion" | "animateTransform" | "circle" | "clipPath" | "defs" | "desc" | "ellipse" | "feBlend" | "feColorMatrix" | "feComponentTransfer" | "feComposite" | "feConvolveMatrix" | "feDiffuseLighting" | "feDisplacementMap" | "feDistantLight" | "feDropShadow" | "feFlood" | "feFuncA" | "feFuncB" | "feFuncG" | "feFuncR" | "feGaussianBlur" | "feImage" | "feMerge" | "feMergeNode" | "feMorphology" | "feOffset" | "fePointLight" | "feSpecularLighting" | "feSpotLight" | "feTile" | "feTurbulence" | "filter" | "foreignObject" | "g" | "image" | "line" | "linearGradient" | "marker" | "mask" | "metadata" | "mpath" | "path" | "pattern" | "polygon" | "polyline" | "radialGradient" | "rect" | "set" | "stop" | "switch" | "text" | "textPath" | "tspan" | "use" | undefined;
+$css?: string | CSSObject | FlattenSimpleInterpolation;
+hidden?: boolean;
+as?: React.ElementType;
 } & {
 $listIsNonEmpty: boolean;
 $beforeList: boolean;
-}, "color" | "children" | "ref" | "theme" | "key" | "defaultChecked" | "defaultValue" | "suppressContentEditableWarning" | "suppressHydrationWarning" | "accessKey" | "autoFocus" | "className" | "contentEditable" | "contextMenu" | "dir" | "draggable" | "hidden" | "id" | "lang" | "nonce" | "slot" | "spellCheck" | "style" | "tabIndex" | "title" | "translate" | "radioGroup" | "role" | "about" | "content" | "datatype" | "inlist" | "prefix" | "property" | "rel" | "resource" | "rev" | "typeof" | "vocab" | "autoCapitalize" | "autoCorrect" | "autoSave" | "itemProp" | "itemScope" | "itemType" | "itemID" | "itemRef" | "results" | "security" | "unselectable" | "inputMode" | "is" | "aria-activedescendant" | "aria-atomic" | "aria-autocomplete" | "aria-braillelabel" | "aria-brailleroledescription" | "aria-busy" | "aria-checked" | "aria-colcount" | "aria-colindex" | "aria-colindextext" | "aria-colspan" | "aria-controls" | "aria-current" | "aria-describedby" | "aria-description" | "aria-details" | "aria-disabled" | "aria-dropeffect" | "aria-errormessage" | "aria-expanded" | "aria-flowto" | "aria-grabbed" | "aria-haspopup" | "aria-hidden" | "aria-invalid" | "aria-keyshortcuts" | "aria-label" | "aria-labelledby" | "aria-level" | "aria-live" | "aria-modal" | "aria-multiline" | "aria-multiselectable" | "aria-orientation" | "aria-owns" | "aria-placeholder" | "aria-posinset" | "aria-pressed" | "aria-readonly" | "aria-relevant" | "aria-required" | "aria-roledescription" | "aria-rowcount" | "aria-rowindex" | "aria-rowindextext" | "aria-rowspan" | "aria-selected" | "aria-setsize" | "aria-sort" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "dangerouslySetInnerHTML" | "onCopy" | "onCopyCapture" | "onCut" | "onCutCapture" | "onPaste" | "onPasteCapture" | "onCompositionEnd" | "onCompositionEndCapture" | "onCompositionStart" | "onCompositionStartCapture" | "onCompositionUpdate" | "onCompositionUpdateCapture" | "onFocus" | "onFocusCapture" | "onBlur" | "onBlurCapture" | "onChange" | "onChangeCapture" | "onBeforeInput" | "onBeforeInputCapture" | "onInput" | "onInputCapture" | "onReset" | "onResetCapture" | "onSubmit" | "onSubmitCapture" | "onInvalid" | "onInvalidCapture" | "onLoad" | "onLoadCapture" | "onError" | "onErrorCapture" | "onKeyDown" | "onKeyDownCapture" | "onKeyPress" | "onKeyPressCapture" | "onKeyUp" | "onKeyUpCapture" | "onAbort" | "onAbortCapture" | "onCanPlay" | "onCanPlayCapture" | "onCanPlayThrough" | "onCanPlayThroughCapture" | "onDurationChange" | "onDurationChangeCapture" | "onEmptied" | "onEmptiedCapture" | "onEncrypted" | "onEncryptedCapture" | "onEnded" | "onEndedCapture" | "onLoadedData" | "onLoadedDataCapture" | "onLoadedMetadata" | "onLoadedMetadataCapture" | "onLoadStart" | "onLoadStartCapture" | "onPause" | "onPauseCapture" | "onPlay" | "onPlayCapture" | "onPlaying" | "onPlayingCapture" | "onProgress" | "onProgressCapture" | "onRateChange" | "onRateChangeCapture" | "onResize" | "onResizeCapture" | "onSeeked" | "onSeekedCapture" | "onSeeking" | "onSeekingCapture" | "onStalled" | "onStalledCapture" | "onSuspend" | "onSuspendCapture" | "onTimeUpdate" | "onTimeUpdateCapture" | "onVolumeChange" | "onVolumeChangeCapture" | "onWaiting" | "onWaitingCapture" | "onAuxClick" | "onAuxClickCapture" | "onClick" | "onClickCapture" | "onContextMenu" | "onContextMenuCapture" | "onDoubleClick" | "onDoubleClickCapture" | "onDrag" | "onDragCapture" | "onDragEnd" | "onDragEndCapture" | "onDragEnter" | "onDragEnterCapture" | "onDragExit" | "onDragExitCapture" | "onDragLeave" | "onDragLeaveCapture" | "onDragOver" | "onDragOverCapture" | "onDragStart" | "onDragStartCapture" | "onDrop" | "onDropCapture" | "onMouseDown" | "onMouseDownCapture" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseMoveCapture" | "onMouseOut" | "onMouseOutCapture" | "onMouseOver" | "onMouseOverCapture" | "onMouseUp" | "onMouseUpCapture" | "onSelect" | "onSelectCapture" | "onTouchCancel" | "onTouchCancelCapture" | "onTouchEnd" | "onTouchEndCapture" | "onTouchMove" | "onTouchMoveCapture" | "onTouchStart" | "onTouchStartCapture" | "onPointerDown" | "onPointerDownCapture" | "onPointerMove" | "onPointerMoveCapture" | "onPointerUp" | "onPointerUpCapture" | "onPointerCancel" | "onPointerCancelCapture" | "onPointerEnter" | "onPointerLeave" | "onPointerOver" | "onPointerOverCapture" | "onPointerOut" | "onPointerOutCapture" | "onGotPointerCapture" | "onGotPointerCaptureCapture" | "onLostPointerCapture" | "onLostPointerCaptureCapture" | "onScroll" | "onScrollCapture" | "onWheel" | "onWheelCapture" | "onAnimationStart" | "onAnimationStartCapture" | "onAnimationEnd" | "onAnimationEndCapture" | "onAnimationIteration" | "onAnimationIterationCapture" | "onTransitionEnd" | "onTransitionEndCapture">;
+}, "color" | "children" | "ref" | "theme" | "defaultChecked" | "defaultValue" | "suppressContentEditableWarning" | "suppressHydrationWarning" | "accessKey" | "autoFocus" | "className" | "contentEditable" | "contextMenu" | "dir" | "draggable" | "hidden" | "id" | "lang" | "nonce" | "slot" | "spellCheck" | "style" | "tabIndex" | "title" | "translate" | "radioGroup" | "role" | "about" | "content" | "datatype" | "inlist" | "prefix" | "property" | "rel" | "resource" | "rev" | "typeof" | "vocab" | "autoCapitalize" | "autoCorrect" | "autoSave" | "itemProp" | "itemScope" | "itemType" | "itemID" | "itemRef" | "results" | "security" | "unselectable" | "inputMode" | "is" | "aria-activedescendant" | "aria-atomic" | "aria-autocomplete" | "aria-braillelabel" | "aria-brailleroledescription" | "aria-busy" | "aria-checked" | "aria-colcount" | "aria-colindex" | "aria-colindextext" | "aria-colspan" | "aria-controls" | "aria-current" | "aria-describedby" | "aria-description" | "aria-details" | "aria-disabled" | "aria-dropeffect" | "aria-errormessage" | "aria-expanded" | "aria-flowto" | "aria-grabbed" | "aria-haspopup" | "aria-hidden" | "aria-invalid" | "aria-keyshortcuts" | "aria-label" | "aria-labelledby" | "aria-level" | "aria-live" | "aria-modal" | "aria-multiline" | "aria-multiselectable" | "aria-orientation" | "aria-owns" | "aria-placeholder" | "aria-posinset" | "aria-pressed" | "aria-readonly" | "aria-relevant" | "aria-required" | "aria-roledescription" | "aria-rowcount" | "aria-rowindex" | "aria-rowindextext" | "aria-rowspan" | "aria-selected" | "aria-setsize" | "aria-sort" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "dangerouslySetInnerHTML" | "onCopy" | "onCopyCapture" | "onCut" | "onCutCapture" | "onPaste" | "onPasteCapture" | "onCompositionEnd" | "onCompositionEndCapture" | "onCompositionStart" | "onCompositionStartCapture" | "onCompositionUpdate" | "onCompositionUpdateCapture" | "onFocus" | "onFocusCapture" | "onBlur" | "onBlurCapture" | "onChange" | "onChangeCapture" | "onBeforeInput" | "onBeforeInputCapture" | "onInput" | "onInputCapture" | "onReset" | "onResetCapture" | "onSubmit" | "onSubmitCapture" | "onInvalid" | "onInvalidCapture" | "onLoad" | "onLoadCapture" | "onError" | "onErrorCapture" | "onKeyDown" | "onKeyDownCapture" | "onKeyPress" | "onKeyPressCapture" | "onKeyUp" | "onKeyUpCapture" | "onAbort" | "onAbortCapture" | "onCanPlay" | "onCanPlayCapture" | "onCanPlayThrough" | "onCanPlayThroughCapture" | "onDurationChange" | "onDurationChangeCapture" | "onEmptied" | "onEmptiedCapture" | "onEncrypted" | "onEncryptedCapture" | "onEnded" | "onEndedCapture" | "onLoadedData" | "onLoadedDataCapture" | "onLoadedMetadata" | "onLoadedMetadataCapture" | "onLoadStart" | "onLoadStartCapture" | "onPause" | "onPauseCapture" | "onPlay" | "onPlayCapture" | "onPlaying" | "onPlayingCapture" | "onProgress" | "onProgressCapture" | "onRateChange" | "onRateChangeCapture" | "onResize" | "onResizeCapture" | "onSeeked" | "onSeekedCapture" | "onSeeking" | "onSeekingCapture" | "onStalled" | "onStalledCapture" | "onSuspend" | "onSuspendCapture" | "onTimeUpdate" | "onTimeUpdateCapture" | "onVolumeChange" | "onVolumeChangeCapture" | "onWaiting" | "onWaitingCapture" | "onAuxClick" | "onAuxClickCapture" | "onClick" | "onClickCapture" | "onContextMenu" | "onContextMenuCapture" | "onDoubleClick" | "onDoubleClickCapture" | "onDrag" | "onDragCapture" | "onDragEnd" | "onDragEndCapture" | "onDragEnter" | "onDragEnterCapture" | "onDragExit" | "onDragExitCapture" | "onDragLeave" | "onDragLeaveCapture" | "onDragOver" | "onDragOverCapture" | "onDragStart" | "onDragStartCapture" | "onDrop" | "onDropCapture" | "onMouseDown" | "onMouseDownCapture" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseMoveCapture" | "onMouseOut" | "onMouseOutCapture" | "onMouseOver" | "onMouseOverCapture" | "onMouseUp" | "onMouseUpCapture" | "onSelect" | "onSelectCapture" | "onTouchCancel" | "onTouchCancelCapture" | "onTouchEnd" | "onTouchEndCapture" | "onTouchMove" | "onTouchMoveCapture" | "onTouchStart" | "onTouchStartCapture" | "onPointerDown" | "onPointerDownCapture" | "onPointerMove" | "onPointerMoveCapture" | "onPointerUp" | "onPointerUpCapture" | "onPointerCancel" | "onPointerCancelCapture" | "onPointerEnter" | "onPointerLeave" | "onPointerOver" | "onPointerOverCapture" | "onPointerOut" | "onPointerOutCapture" | "onGotPointerCapture" | "onGotPointerCaptureCapture" | "onLostPointerCapture" | "onLostPointerCaptureCapture" | "onScroll" | "onScrollCapture" | "onWheel" | "onWheelCapture" | "onAnimationStart" | "onAnimationStartCapture" | "onAnimationEnd" | "onAnimationEndCapture" | "onAnimationIteration" | "onAnimationIterationCapture" | "onTransitionEnd" | "onTransitionEndCapture" | "key">;
 
 // @public (undocumented)
 export type TableGlideCustomProps<R extends ObjectForExtending_2, SR = unknown> = {
@@ -5451,7 +5360,7 @@ export type TableGlideCustomProps<R extends ObjectForExtending_2, SR = unknown> 
 };
 
 // @public (undocumented)
-export const TableGlideInstance: <R extends ObjectForExtending, SR = unknown>({ columns, className, headerHeight, groupHeaderRowHeight, onColumnResize, onVisibleRegionChanged, refTable, onCellContextMenu, onHeaderContextMenu, rows, portalEventTargetRef, containerProps, contentStateOverlay, renderOverlayFeatures, fullScreened, onRowsChange, CellReadOnlyEditor, onCellClicked: onCellClickedExternal, stickyColumnsConfig, stickyRowsConfig, ...rest }: TableGlideInstanceProps<R, SR>) => JSX_2.Element;
+export const TableGlideInstance: <R extends ObjectForExtending, SR = unknown>(input: TableGlideInstanceProps<R, SR>) => JSX_2.Element;
 
 // @public (undocumented)
 export type TableGlideInstanceContextMenu<R extends ObjectForExtending, SR = unknown, CustomCtxs extends ObjectForExtending = {}> = {
@@ -5480,7 +5389,8 @@ export type TableGlideInstanceProps<R extends ObjectForExtending, SR = unknown, 
     renderOverlayFeatures?: TableGlideProps<R, SR>['renderOverlayFeatures'];
     CellReadOnlyEditor: (props: CellReadOnlyEditorGlideInstanceProps<R, SR>) => ReactNode;
     onRowsChange?: (rows: R[], data: RowsChangeDataGlideInstance<R, SR, CustomCtxs>) => void;
-    onCellClicked?: (cell: readonly [number, number], info: TableInfoWithRow<R, SR, CustomCtxs>, event: CellClickedEventArgs) => void;
+    onCellClicked?: (cell: readonly [number, number], info: TableInfoWithRow<R, SR, CustomCtxs>,
+    event: CellClickedEventArgs) => void;
     stickyColumnsConfig?: StickyColumnsConfig<ColumnGlideInstance<R, SR, CustomCtxs>>;
     stickyRowsConfig?: StickyRowsConfig<R>;
 } & TableGlideInstanceContextMenu<R, SR, CustomCtxs>;
@@ -5506,45 +5416,39 @@ type TableGlideSizeConfig = {
 export { TableGlideSizeConfig as TableCanvasSizeConfig }
 export { TableGlideSizeConfig }
 
-// @public (undocumented)
+// @public
 export type TableInfoBase<R extends ObjectForExtending, SR = unknown, CustomCtxs extends ObjectForExtending = {}> = {
     column: ColumnOrColumnGroupGlideInstance<R, SR, CustomCtxs>;
     ctxs: CustomCtxs;
     refTable?: React.Ref<DataEditorRef>;
 };
 
-// @public (undocumented)
+// @public
 export type TableInfoWithRow<R extends ObjectForExtending, SR = unknown, CustomCtxs extends ObjectForExtending = {}> = TableInfoBase<R, SR, CustomCtxs> & {
     row: R;
 };
 
-// @public (undocumented)
+// @public
 export interface TableNotification {
-    // (undocumented)
     code: TableNotificationCode;
-    // (undocumented)
     level: TableNotificationLevel;
-    // (undocumented)
     message: string;
-    // (undocumented)
     meta?: Record<string, unknown>;
-    // (undocumented)
     type: TableNotificationType;
 }
 
-// @public (undocumented)
+// @public
 export type TableNotificationCode = 'multi-range-scattered' | 'readonly-abort' | 'overflow-abort' | 'validation-skipped' | 'no-selection';
 
-// @public (undocumented)
+// @public
 export type TableNotificationLevel = 'error' | 'warning' | 'info';
 
-// @public (undocumented)
+// @public
 export interface TableNotificationsConfig {
-    // (undocumented)
     onNotification: (event: TableNotification) => void;
 }
 
-// @public (undocumented)
+// @public
 export type TableNotificationType = 'copy' | 'paste' | 'fill' | 'pin';
 
 // @public (undocumented)
@@ -5636,14 +5540,14 @@ type ThemeDynamicCustoms = {
     activeSizes: GlideSizeConfig;
 };
 
-// @public (undocumented)
+// @public
 type Tokens = {
     [K in keyof typeof TOKENS_LIGHT]: string;
 } & {
     surfaceAccent20?: string;
 };
 
-// @public (undocumented)
+// @public
 const TOKENS_LIGHT: {
     readonly textPrimary: "#13181BF5";
     readonly textPrimaryHover: "#13181B93";
@@ -5752,10 +5656,10 @@ const TOKENS_LIGHT: {
     readonly dataTeal: "#14CC98";
 };
 
-// @public (undocumented)
+// @public
 export type TooltipConfigResult = CanvasNodeTooltipConfig | null;
 
-// @public (undocumented)
+// @public
 interface TooltipContextShape<T = unknown> {
     // (undocumented)
     colInd?: T;
@@ -5777,7 +5681,7 @@ interface TooltipContextShape<T = unknown> {
 type TransferColumnConfig = Pick<ColumnConfigInternal<ObjectForExtending, unknown>, 'key' | 'name' | 'isServiceColumn' | 'copyData' | 'editable' | 'editingCell' | 'contentFormat' | 'subRow' | 'colSpan' | 'rowSpan'>;
 
 // @public (undocumented)
-export const useHeaderContext: <CustomType extends void | ObjectForExtending = undefined>() => CustomType extends ObjectForExtending ? CustomType & HeaderContextValueTypeInstance<ObjectForExtending> : HeaderContextValueTypeInstance<ObjectForExtending>;
+export const useHeaderContext: <CustomType extends ObjectForExtending | void = undefined>() => CustomType extends ObjectForExtending ? CustomType & HeaderContextValueTypeInstance<ObjectForExtending> : HeaderContextValueTypeInstance<ObjectForExtending>;
 
 // @public (undocumented)
 export const useLeftSidebar: () => LeftSidebarContextValue;
@@ -5785,11 +5689,11 @@ export const useLeftSidebar: () => LeftSidebarContextValue;
 // @public (undocumented)
 export const useRefTableGlobalContainerContext: () => default_2.MutableRefObject<HTMLDivElement | null> | undefined;
 
-// @public (undocumented)
+// @public
 export const useRightSidebar: () => SidebarContextValue;
 
 // @public (undocumented)
-export const useRowContext: <CustomType extends void | ObjectForExtending = undefined>() => CustomType extends ObjectForExtending ? CustomType & RowContextV : RowContextV;
+export const useRowContext: <CustomType extends ObjectForExtending | void = undefined>() => CustomType extends ObjectForExtending ? CustomType & RowContextV : RowContextV;
 
 // @public (undocumented)
 export const useSidebar: () => SidebarContextValue;
@@ -5835,13 +5739,13 @@ export type UseTableCanvasLoggerOptions = {
 // @public (undocumented)
 export type UseTableCanvasLoggerResult = ReturnType<typeof useTableCanvasLogger>;
 
-// @public (undocumented)
+// @public
 type ValidationMode = 'none' | 'type-check';
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export type View = ViewMods['rows' | 'bothTypes' | 'cards'];
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export type ViewMods = {
     rows: {
         type: 'rows';
@@ -5860,7 +5764,7 @@ export type ViewMods = {
     };
 };
 
-// @public (undocumented)
+// @public
 type WrittenCell = {
     rowIndex: number;
     columnKey: string;
