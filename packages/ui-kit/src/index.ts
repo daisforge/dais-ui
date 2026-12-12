@@ -157,6 +157,7 @@ export type {
   TableCanvasSidebarConfig,
   TableCanvasSidebarTab,
   TableFilterListControls,
+  TableIconDebugConfig,
 } from './components/TableCanvas';
 export {
   TableCanvas,

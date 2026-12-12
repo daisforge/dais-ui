@@ -3,6 +3,7 @@
 /* eslint-disable default-case */
 /* eslint-disable consistent-return */
 import type { CanvasImageResources } from './CanvasImageResources';
+import { iconDrawFrames, type IconDrawOptions } from './iconDrawFrame';
 import { CanvasImageTransitions } from './CanvasImageTransitions';
 
 export type TextBaseline =
@@ -385,6 +386,26 @@ export class DrawBatcher {
     // Batching остается: команды все еще flush-ятся пачкой. Но сортировка больше
     // не группирует по типу/state key, чтобы не менять visual stacking.
     commands.sort(compareCommands);
+    const resources = iconDrawFrames.get(this);
+    const trace = resources?.trace;
+    const batch =
+      trace && resources && commands.some((cmd) => cmd.type === 'drawImage')
+        ? trace.event('batch-start', 0, {
+            cell: [resources.colIndex, resources.rowIndex],
+            frame: this.animationContext?.frameTime,
+            count: len,
+            commands: commands
+              .slice(0, 32)
+              .map(({ type, order, zIndex }) => ({ type, order, zIndex })),
+          })
+        : undefined;
+    type Watch = NonNullable<
+      ReturnType<NonNullable<IconDrawOptions['trace']>['painted']>
+    >;
+    const watchers: Watch[] | undefined = batch === undefined ? undefined : [];
+    let checks = 0;
+    let skippedChecks = 0;
+    let unwatchedIcons = 0;
 
     let currentFillStyle = '';
     let currentStrokeStyle = '';
@@ -396,6 +417,7 @@ export class DrawBatcher {
     for (let i = 0; i < len; i++) {
       const cmd = commands[i];
       if (cmd !== undefined) {
+        let nextWatcher: Watch | undefined;
         switch (cmd.type) {
           case 'fillRect':
             if (currentFillStyle !== cmd.fillStyle) {
@@ -457,9 +479,22 @@ export class DrawBatcher {
             this.executeFillTextClipped(ctx, cmd);
             break;
 
-          case 'drawImage':
+          case 'drawImage': {
             ctx.drawImage(cmd.image, cmd.x, cmd.y, cmd.width, cmd.height);
+            if (resources?.trace && watchers) {
+              const { trace, colIndex, rowIndex, hover } = resources;
+              nextWatcher = trace.painted(
+                ctx,
+                cmd.image,
+                [cmd.x, cmd.y, cmd.width, cmd.height],
+                [colIndex, rowIndex],
+                this.animationContext?.frameTime,
+                hover,
+                { batch, slot: i, order: cmd.order, zIndex: cmd.zIndex },
+              );
+            }
             break;
+          }
 
           case 'roundedRect':
             this.executeRoundedRect(ctx, cmd);
@@ -482,8 +517,31 @@ export class DrawBatcher {
             currentTextAlign = '';
             break;
         }
+        if (watchers) {
+          for (const watch of watchers) {
+            if (checks < 64) {
+              watch('after-command', {
+                batch,
+                slot: i,
+                type: cmd.type,
+                order: cmd.order,
+                zIndex: cmd.zIndex,
+              });
+              checks += 1;
+            } else {
+              skippedChecks += 1;
+            }
+          }
+          if (nextWatcher) {
+            if (watchers.length < 8) watchers.push(nextWatcher);
+            else unwatchedIcons += 1;
+          }
+        }
       }
     }
+    watchers?.forEach((watch) =>
+      watch('batch-end', { batch, checks, skippedChecks, unwatchedIcons }),
+    );
 
     this.clear();
   }

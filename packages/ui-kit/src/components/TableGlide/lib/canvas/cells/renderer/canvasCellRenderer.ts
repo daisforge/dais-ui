@@ -1,3 +1,4 @@
+import type { IconTrace } from '../iconSprites/IconTrace';
 import { GridCellKind } from '@daisforge/glide-data-grid';
 
 import type {
@@ -12,6 +13,7 @@ import {
   resolveClickPoint,
   toRelativePoint,
 } from '../helpers';
+import { getIconRendering } from '../iconSprites/iconRendering';
 import { retrieveRenderData, storeRenderData } from '../state';
 import type { CanvasCell, CanvasCellData, CanvasRenderArgs } from '../types';
 import { CANVAS_CELL_KIND } from '../types';
@@ -33,6 +35,7 @@ import type {
 } from './types';
 
 interface CanvasCellRendererOptions {
+  trace?: IconTrace;
   /**
    * Создает или возвращает session для текущего gesture.
    * Renderer не принимает policy-решения сам: он получает уже рассчитанный
@@ -170,6 +173,7 @@ export function createCanvasCellRenderer(
     draw: (args: RendererDrawArgs, cell: CanvasCell): void => {
       const { ctx, rect, theme } = args;
       const { render } = cell.data;
+      const iconRendering = getIconRendering();
       const themeForRender =
         args.cellFillColor !== undefined
           ? { ...theme, bgCell: args.cellFillColor }
@@ -194,6 +198,16 @@ export function createCanvasCellRenderer(
                 loader: args.imageLoader,
                 colIndex: args.col,
                 rowIndex: args.row,
+              }
+            : undefined,
+        iconFrame:
+          options.trace || iconRendering === 'decoded-svg'
+            ? {
+                trace: options.trace,
+                iconRendering,
+                colIndex: indices.colIndex,
+                rowIndex: indices.rowIndex,
+                hover: args.hoverX !== undefined && args.hoverY !== undefined,
               }
             : undefined,
         rowData: args.rowData,

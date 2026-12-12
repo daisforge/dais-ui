@@ -4,9 +4,8 @@ import { ActiveTheme } from '../types/utils.type';
 // Цвета устаревшей Table по темам.
 // light / dark / highContrastLight / betaCoreLight — прежние значения, не
 // меняются (чтобы у тех, кто на них сидит, ничего не поменялось).
-// betaCoreDark и highContrastDark добавлены позже: betaCoreDark берётся из
-// палитры TableCanvas, highContrastDark повторяет dark (своих значений у
-// дизайнера для неё нет).
+// betaCoreDark использует палитру TableCanvas.
+// Для highContrastDark устаревшая Table намеренно использует обычную тёмную палитру.
 //
 // betaCoreLight: headerColor привязан к токену surface-accent-minor (beta #EFF8FF),
 // остальные цвета редактируемых/сохранённых ячеек в теме токенов не имеют —

@@ -1,3 +1,7 @@
+export function isInlineSvg(icon: unknown): icon is string {
+  return typeof icon === 'string' && icon.trimStart().startsWith('<svg');
+}
+
 /**
  * Get device pixel ratio (ceiling for crisp rendering)
  */

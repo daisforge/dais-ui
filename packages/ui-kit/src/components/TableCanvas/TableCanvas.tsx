@@ -1100,6 +1100,7 @@ export function TableCanvas<
                           dataGridProps={{
                             refTable: stableDataEditorRef,
 
+                            debug: tableConfig.debug,
                             rows: rowsWithSkeletonsOrNot,
 
                             // rowSize and height
