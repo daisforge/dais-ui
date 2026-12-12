@@ -26,6 +26,65 @@ describe('TypographyWithAutoTooltip', () => {
     vi.restoreAllMocks();
   });
 
+  it('сохраняет изменения разных заголовков за кадр и пропускает снятую подписку', () => {
+    vi.useFakeTimers();
+    try {
+      let notify: (targets: Element[]) => void;
+      const observe = vi.fn();
+      const unobserve = vi.fn();
+      const create = vi.fn();
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(callback: (entries: { target: Element }[]) => void) {
+            create();
+            notify = (targets) =>
+              callback(targets.map((target) => ({ target })));
+          }
+          observe = observe;
+          unobserve = unobserve;
+        },
+      );
+      const labels = ['Первый', 'Второй', 'Третий'];
+      const renderTitles = (count: number, byWords: boolean) => (
+        <>
+          {labels.slice(0, count).map((label) => (
+            <TypographyWithAutoTooltip
+              key={label}
+              variant="BodyM"
+              truncateByWords={byWords}
+            >
+              {label}
+            </TypographyWithAutoTooltip>
+          ))}
+        </>
+      );
+      const { rerender } = render(renderTitles(3, false));
+      expect(create).not.toHaveBeenCalled();
+      rerender(renderTitles(3, true));
+      expect(create).toHaveBeenCalledTimes(1);
+      const a = screen.getByText('Первый');
+      const b = screen.getByText('Второй');
+      const c = screen.getByText('Третий');
+      const reads = [a, b, c].map((element) =>
+        vi.spyOn(element, 'scrollWidth', 'get'),
+      );
+      act(() => {
+        notify([a, c]);
+        notify([a, b]);
+      });
+      rerender(renderTitles(2, true));
+      expect(unobserve).toHaveBeenCalledWith(c);
+      expect(reads.map((read) => read.mock.calls.length)).toEqual([0, 0, 0]);
+      act(() => {
+        vi.advanceTimersByTime(40);
+      });
+      expect(reads.map((read) => read.mock.calls.length)).toEqual([1, 1, 0]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('показывает полный текст, когда обрезано только первое слово', async () => {
     vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(100);
     vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockImplementation(

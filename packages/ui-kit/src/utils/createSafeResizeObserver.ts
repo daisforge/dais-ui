@@ -56,3 +56,24 @@ export const createSafeResizeObserver = (
     });
   });
 };
+
+/**
+ * Для независимых целей одного наблюдателя сохраняем все изменения за кадр.
+ * Один элемент может попасть в несколько порций уведомлений до отрисовки.
+ */
+export function createSharedResizeObserver(update: (target: Element) => void) {
+  const pending = new Set<Element>();
+  let scheduled = false;
+
+  return new ResizeObserver((entries) => {
+    for (const entry of entries) pending.add(entry.target);
+    if (scheduled) return;
+    scheduled = true;
+    scheduleFrame(() => {
+      scheduled = false;
+      const targets = Array.from(pending);
+      pending.clear();
+      for (const target of targets) update(target);
+    });
+  });
+}

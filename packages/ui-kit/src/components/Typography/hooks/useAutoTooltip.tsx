@@ -1,4 +1,5 @@
 import { Tooltip } from '@ui-kit/components/Tooltip';
+import { createSafeResizeObserver } from '@ui-kit/utils/createSafeResizeObserver';
 import {
   type ReactNode,
   useCallback,
@@ -72,7 +73,10 @@ export function useAutoTooltip<T extends HTMLElement>(
     // Массив placement включает автоматический выбор стороны. Сохраняем верх,
     // пока там помещается подсказка целиком.
     const viewport = view.visualViewport;
+    let disposed = false;
     const updatePlacement = () => {
+      // После закрытия подсказки в очереди может остаться кадр.
+      if (disposed) return;
       const viewportTop = viewport?.offsetTop ?? 0;
       const viewportBottom =
         viewportTop + (viewport?.height ?? view.innerHeight);
@@ -92,7 +96,7 @@ export function useAutoTooltip<T extends HTMLElement>(
     const observer =
       typeof ResizeObserver === 'undefined'
         ? undefined
-        : new ResizeObserver(updatePlacement);
+        : createSafeResizeObserver(updatePlacement);
     observer?.observe(tooltipElement);
     observer?.observe(target);
     view.addEventListener('scroll', updatePlacement, true);
@@ -100,6 +104,7 @@ export function useAutoTooltip<T extends HTMLElement>(
     viewport?.addEventListener('scroll', updatePlacement);
     viewport?.addEventListener('resize', updatePlacement);
     return () => {
+      disposed = true;
       observer?.disconnect();
       view.removeEventListener('scroll', updatePlacement, true);
       view.removeEventListener('resize', updatePlacement);
