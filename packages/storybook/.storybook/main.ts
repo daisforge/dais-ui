@@ -143,6 +143,18 @@ const config: StorybookConfig = {
 
   typescript: {
     reactDocgen: 'react-docgen-typescript',
+    reactDocgenTypescriptOptions: {
+      // tsconfig.json пакета — только ссылки на другие конфиги, без своих
+      // файлов. С ним плагин docgen не находит ни одного компонента, и
+      // ArgTypes пусты. Путь — от корня Vite (packages/storybook). Docgen
+      // разбирает только файлы этого проекта, поэтому компоненты-заглушки для
+      // ArgTypes лежат в src/utils/StoriesUtils, а не в ui-kit.
+      tsconfigPath: './tsconfig.lib.json',
+      // Без include плагин берёт каждый .tsx, включая ui-kit, и на каждый
+      // файл вне проекта пишет в лог предупреждение. Путь абсолютный: его
+      // сверяют и glob от корня Vite, и фильтр Vite от рабочей папки процесса.
+      include: [resolve(import.meta.dirname, '../src/**/*.tsx')],
+    },
   },
   async viteFinal(config, { configType }) {
     const { mergeConfig } = await import('vite');
