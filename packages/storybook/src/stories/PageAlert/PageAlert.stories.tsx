@@ -1,8 +1,12 @@
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Flow } from '@ui-kit/components/Flow';
-import { PageAlert, type PageAlertProps } from '@ui-kit/components/PageAlert';
-import { fn } from 'storybook/test';
+import {
+  PageAlert,
+  pageAlertClassNames,
+  type PageAlertProps,
+} from '@ui-kit/components/PageAlert';
+import { expect, fn, within } from 'storybook/test';
 
 import { PageFrame } from './PageFrame';
 
@@ -71,6 +75,23 @@ export const Default: Story = {
 export const Views: Story = {
   name: 'Все view',
   ...storySourceDoc({ previewSource: 'shown', preCode, type: 'code' }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const alert = within(canvasElement).getAllByRole('status')[0];
+    if (!alert) throw new Error('Нет информационного алерта');
+    const icon = alert.querySelector(`.${pageAlertClassNames.icon}`);
+    if (!icon) throw new Error('В информационном алерте нет иконки');
+
+    const centerY = (element: Element) => {
+      const { top, height } = element.getBoundingClientRect();
+      return top + height / 2;
+    };
+
+    for (const text of ['Alert Title', 'Alert Description']) {
+      const element = within(alert).getByText(text);
+      await expect(getComputedStyle(element).fontSize).toBe('16px');
+      await expect(centerY(element)).toBe(centerY(icon));
+    }
+  },
   render: () => (
     <Flow orientation="vertical" mainAxisGap={16}>
       <PageAlert
