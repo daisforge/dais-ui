@@ -751,6 +751,11 @@ Notification и др.), stories атома рендерят обёртку: та
 библиотека заменяет своими с другим API (Table, EmptyState), не переносятся —
 `EXCLUDED_STORIES`.
 
+Наши stories и документация таких обёрток лежат в том же разделе `Atoms`
+(`Atoms/Data Entry/TextField` и др.): в meta у них `title` раздела атома и
+прежний `id`, поэтому адреса stories и скриншотные эталоны не меняются. Имена
+наших stories начинаются с `DF`, чтобы отличать их от stories атома.
+
 `npm run update` и `npm run updateX` запускают синхронизацию сами. Скрипт
 берёт исходники с GitHub по тегу `@salutejs/sdds-finai@<версия>`; без доступа
 к GitHub укажите локальный клон Plasma: `PLASMA_DIR=<путь>`.

@@ -20,7 +20,10 @@ const mockData = [
 ];
 
 const meta: Meta<AutocompleteProps> = {
-  title: 'Локальные компоненты/Autocomplete',
+  title: 'Atoms/Data Entry/Autocomplete',
+  // Раздел перенесён из «Локальные компоненты» к stories атома sdds-finai;
+  // id прежний — ссылки на stories и скриншотные эталоны не меняются
+  id: 'локальные-компоненты-autocomplete',
   component: Autocomplete,
   parameters: {
     docs: {
@@ -76,7 +79,7 @@ import { Autocomplete } from '@daisforge/ui';
  * При `disabled` или `readOnly` автоматически отображается иконка замка справа.
  */
 export const Default: Story = {
-  name: 'Default',
+  name: 'DF Default',
   ...storySourceDoc({
     preCode,
   }),
@@ -105,7 +108,7 @@ export const Default: Story = {
  * Демонстрация Autocomplete во всех доступных размерах: `l`, `m`, `s`, `xs`.
  */
 export const Sizes: Story = {
-  name: 'Размеры',
+  name: 'DF Размеры',
   ...storySourceDoc({
     preCode,
   }),
@@ -160,7 +163,7 @@ export const Sizes: Story = {
  * 4. иначе → `contentRight` как есть
  */
 export const WithClear: Story = {
-  name: 'Различные варианты',
+  name: 'DF Различные варианты',
   ...storySourceDoc({
     preCode,
   }),

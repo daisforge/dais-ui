@@ -75,12 +75,10 @@ const sddsFinaiDist = join(
 
 const config: StorybookConfig = {
   stories: [
-    '../src/**/*.mdx',
-    isProductionBuild
-      ? '../src/**/!(*.visual).stories.@(js|jsx|mjs|ts|tsx)'
-      : '../src/**/*.stories.@(js|jsx|mjs|ts|tsx)',
     // Дерево Storybook sdds-finai той версии, что установлена у нас. В сборку
-    // для скриншотов не идёт: чужие компоненты мы не снимаем.
+    // для скриншотов не идёт: чужие компоненты мы не снимаем. Подключается
+    // первым: наши stories, перенесённые в его разделы (Atoms/Data Entry/
+    // TextField и др.), встают на место атома, а не в начало раздела.
     ...(isScreenshotBuild
       ? []
       : [
@@ -90,6 +88,10 @@ const config: StorybookConfig = {
             files: '**/*.stories.tsx',
           },
         ]),
+    '../src/**/*.mdx',
+    isProductionBuild
+      ? '../src/**/!(*.visual).stories.@(js|jsx|mjs|ts|tsx)'
+      : '../src/**/*.stories.@(js|jsx|mjs|ts|tsx)',
   ],
 
   addons: [
