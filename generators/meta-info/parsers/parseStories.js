@@ -54,7 +54,7 @@ import {
  * @param {string} filePath — путь к .stories.tsx файлу
  * @param {Object} typesMap — lookup типов (ключи "filePath$$$typeName")
  * @param {Object} funcsMap — lookup функций (ключи "filePath$$$funcName")
- * @returns {{ meta: { title, category }, stories: Array<{ exportName, displayName, type, code }> }}
+ * @returns {{ meta: { title, category, id }, stories: Array<{ exportName, displayName, type, code }> }}
  */
 export function parseStories(filePath, typesMap, funcsMap) {
   let content = readFileSync(filePath, 'utf8');
@@ -128,12 +128,20 @@ export function parseStories(filePath, typesMap, funcsMap) {
 // =====================================================================
 
 // Из title: 'Категория/Компонент' достаём { title, category }
-// Пример: 'Локальные компоненты/TextField' → category = 'Локальные компоненты'
+// Пример: 'Organisms/Box' → category = 'Organisms'
+// id — явный id из meta, если он задан: тогда адреса stories строятся по нему,
+// а не по title
 function extractMeta(content) {
   const metaStart = content.search(/(?:const\s+meta\b|export\s+default\s*\{)/);
   const searchContent = metaStart >= 0 ? content.slice(metaStart) : content;
   const titleMatch = searchContent.match(/title:\s*['"]([^'"]+)['"]/);
   const title = titleMatch ? titleMatch[1] : null;
+  // Только свойство верхнего уровня meta (отступ в два пробела после
+  // Prettier): id внутри args или parameters — не id stories
+  const idMatch = extractObjectText(searchContent)?.match(
+    /^ {2}id:\s*['"]([^'"]+)['"]/m,
+  );
+  const id = idMatch ? idMatch[1] : null;
 
   let category = null;
   if (title) {
@@ -143,7 +151,23 @@ function extractMeta(content) {
     }
   }
 
-  return { title, category };
+  return { title, category, id };
+}
+
+// Текст первого объектного литерала в строке, с фигурными скобками. Скобки
+// внутри строк не учитываются — для meta stories этого хватает
+function extractObjectText(text) {
+  const start = text.indexOf('{');
+  if (start < 0) return null;
+  let depth = 0;
+  for (let i = start; i < text.length; i += 1) {
+    if (text[i] === '{') depth += 1;
+    else if (text[i] === '}') {
+      depth -= 1;
+      if (depth === 0) return text.slice(start, i + 1);
+    }
+  }
+  return null;
 }
 
 // =====================================================================
