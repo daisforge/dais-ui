@@ -5,7 +5,7 @@ import type { StoryObj, Meta } from '@storybook/react-vite';
 import { InSpacingDecorator } from '@salutejs/plasma-sb-utils';
 
 import { Button } from '@salutejs/sdds-finai';
-import { TextField } from '@salutejs/sdds-finai';
+import { TextField } from '@ui-kit/components/TextField';
 import { Checkbox } from '@salutejs/sdds-finai';
 
 import { ViewContainer } from '@salutejs/sdds-finai';

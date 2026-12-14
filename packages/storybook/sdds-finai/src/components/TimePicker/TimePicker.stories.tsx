@@ -4,7 +4,7 @@ import React from 'react';
 import { getTimePickerStories } from '@salutejs/plasma-sb-utils';
 import { IconClockCircleOutline, IconLockOutline } from '@salutejs/plasma-icons';
 
-import { TimePicker } from '@salutejs/sdds-finai';
+import { TimePicker } from '@ui-kit/components/TimePicker';
 import { config } from '@sdds-finai-dist/components/TimePicker/TimePicker.config';
 
 const { meta: META, Default } = getTimePickerStories({

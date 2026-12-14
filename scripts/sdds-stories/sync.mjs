@@ -15,7 +15,12 @@
  *   имя вне публичных экспортов   → тот же алиас на файл компонента в dist;
  *   вспомогательные файлы         → копируются рядом, импорт не меняется
  *                                   (см. SUPPORT_FILES);
- *   .storybook/themes             → наш модуль (см. REPLACED_MODULES).
+ *   .storybook/themes             → наш модуль (см. REPLACED_MODULES);
+ *   TextField, Select и др.       → обёртка из ui-kit, если @daisforge/ui
+ *                                   отдаёт её вместо атома (см. WRAPPED_EXPORTS).
+ *
+ * Stories компонентов, которые ui-kit заменяет своими с другим API, не
+ * переносятся (EXCLUDED_STORIES).
  *
  * В meta каждой story добавляются теги (STORY_TAGS), а параметры и декораторы
  * оборачиваются функциями из нашего модуля packages/storybook/src/utils/
@@ -109,6 +114,53 @@ export const SUPPORT_FILES = [
   /^src\/helpers(\/[A-Za-z]+)?$/,
 ];
 
+/**
+ * Имена, которые @daisforge/ui отдаёт своей обёрткой, а не атомом sdds-finai:
+ * имя → модуль ui-kit. Stories атомов рендерят обёртку — так раздел Atoms
+ * показывает то, что получит потребитель (замок у disabled и readOnly,
+ * крестик onClear, наш вид Notification). Импорт переписывается, где бы имя ни
+ * встретилось: в story самого компонента и в stories, которые его используют.
+ *
+ * Новая обёртка в ui-kit с тем же API, что у атома, — повод добавить имя
+ * сюда. Если API другое, story атома с ней не заработает: такой раздел
+ * исключается целиком (EXCLUDED_STORIES).
+ */
+export const WRAPPED_EXPORTS = {
+  Autocomplete: '@ui-kit/components/Autocomplete',
+  Combobox: '@ui-kit/components/Combobox',
+  DatePicker: '@ui-kit/components/DatePicker',
+  DatePickerRange: '@ui-kit/components/DatePicker',
+  Mask: '@ui-kit/components/Mask',
+  Notification: '@ui-kit/components/Notification',
+  addNotification: '@ui-kit/components/Notification',
+  NumberFormat: '@ui-kit/components/NumberFormat',
+  Select: '@ui-kit/components/Select',
+  Switch: '@ui-kit/components/Switch',
+  TextArea: '@ui-kit/components/TextArea',
+  TextField: '@ui-kit/components/TextField',
+  TimePicker: '@ui-kit/components/TimePicker',
+};
+
+/**
+ * Пакеты, из которых stories берут атомы не относительным путём. Импорт имени
+ * из WRAPPED_EXPORTS из них тоже переписывается на обёртку.
+ */
+const ATOM_PACKAGES = new Set([
+  PACKAGE_NAME,
+  '@salutejs/plasma-new-hope/styled-components',
+]);
+
+/**
+ * Stories, которые не переносятся. Пути — от каталога пакета в Plasma. Шаблон,
+ * которому не соответствует ни одна story, — ошибка: исключение устарело.
+ */
+export const EXCLUDED_STORIES = [
+  // Table из @daisforge/ui — наша таблица на react-data-grid, а не атом
+  /^src\/components\/Table\//,
+  // EmptyState из @daisforge/ui — свой компонент с другим API
+  /^src\/components\/EmptyState\//,
+];
+
 const CONFIG_RE = /^src\/components\/.+\.config(\.draft)?$/;
 const COMPONENT_RE = /^src\/components\//;
 const BETA_RE = /^src\/components\/_beta\//;
@@ -180,6 +232,21 @@ const printImport = (typeOnly, elements, specifier) => {
   return `import ${typeOnly ? 'type ' : ''}{ ${names} } from '${specifier}';`;
 };
 
+const importedName = (el) => (el.propertyName ?? el.name).text;
+const isWrapped = (el) => Object.hasOwn(WRAPPED_EXPORTS, importedName(el));
+
+/** Импорты обёрток ui-kit: по одному на модуль, в порядке первого имени. */
+const printWrappedImports = (typeOnly, elements) => {
+  const byModule = new Map();
+  for (const el of elements) {
+    const module = WRAPPED_EXPORTS[importedName(el)];
+    byModule.set(module, [...(byModule.get(module) ?? []), el]);
+  }
+  return [...byModule].map(([module, els]) =>
+    printImport(typeOnly, els, module),
+  );
+};
+
 /**
  * Куда переписать импорт компонента: имена расходятся по точкам входа пакета,
  * а те, которых в публичных экспортах нет, идут напрямую в dist.
@@ -204,15 +271,18 @@ const rewriteComponentImport = (node, target, context) => {
 
   const fromEntry = [];
   const fromDist = [];
+  // В beta свои реализации компонентов: обёртки ui-kit построены не на них
+  const wrapped = isBeta ? [] : bindings.elements.filter(isWrapped);
   for (const el of bindings.elements) {
-    const name = (el.propertyName ?? el.name).text;
-    (exported.has(name) ? fromEntry : fromDist).push(el);
+    if (wrapped.includes(el)) continue;
+    (exported.has(importedName(el)) ? fromEntry : fromDist).push(el);
   }
 
   const lines = [];
   if (fromEntry.length > 0) {
     lines.push(printImport(clause.isTypeOnly, fromEntry, entry));
   }
+  lines.push(...printWrappedImports(clause.isTypeOnly, wrapped));
   if (fromDist.length > 0) {
     const distModule = stripExtension(stripSrc(moduleFile));
     const names = fromDist.map((el) => (el.propertyName ?? el.name).text);
@@ -421,7 +491,33 @@ export function transformModule({ file, text, isStory, context }) {
     }
     if (!ts.isImportDeclaration(st)) continue;
     const specifier = st.moduleSpecifier.text;
-    if (!specifier.startsWith('.')) continue;
+    if (!specifier.startsWith('.')) {
+      const bindings = st.importClause?.namedBindings;
+      if (
+        ATOM_PACKAGES.has(specifier) &&
+        bindings &&
+        ts.isNamedImports(bindings) &&
+        bindings.elements.some(isWrapped)
+      ) {
+        const { isTypeOnly } = st.importClause;
+        const rest = bindings.elements.filter((el) => !isWrapped(el));
+        const lines = [
+          ...(rest.length > 0
+            ? [printImport(isTypeOnly, rest, specifier)]
+            : []),
+          ...printWrappedImports(
+            isTypeOnly,
+            bindings.elements.filter(isWrapped),
+          ),
+        ];
+        edits.push({
+          start: st.getStart(),
+          end: st.end,
+          text: lines.join('\n'),
+        });
+      }
+      continue;
+    }
 
     const target = resolveTarget(file, specifier);
     if (target.startsWith('..')) {
@@ -573,10 +669,19 @@ export function buildOutput({ sourceDir, pkg }) {
   const titles = [];
   let storyCount = 0;
 
-  const storyFiles = walk(path.join(sourceDir, 'src'))
+  const allStoryFiles = walk(path.join(sourceDir, 'src'))
     .filter((f) => f.endsWith('.stories.tsx'))
     .map((f) => `src/${f}`)
     .sort();
+  const isExcluded = (f) => EXCLUDED_STORIES.some((re) => re.test(f));
+  const storyFiles = allStoryFiles.filter((f) => !isExcluded(f));
+  for (const re of EXCLUDED_STORIES) {
+    if (!allStoryFiles.some((f) => re.test(f))) {
+      errors.push(
+        `исключение ${re} не находит ни одной story — уберите его из EXCLUDED_STORIES`,
+      );
+    }
+  }
   if (storyFiles.length === 0) {
     errors.push('в src не найдено ни одного *.stories.tsx');
   }
@@ -668,6 +773,8 @@ export function findBrokenImports({ files, outDir, repoRoot }) {
     // Типы dist лежат в types/ пакета с теми же путями, что и модули
     paths: {
       [`${DIST_ALIAS}/*`]: [`node_modules/${PACKAGE_NAME}/types/*`],
+      // Обёртки из WRAPPED_EXPORTS — исходники ui-kit, как в tsconfig.base.json
+      '@ui-kit/*': ['packages/ui-kit/src/*'],
     },
   };
   const host = ts.createCompilerHost(options);

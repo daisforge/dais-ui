@@ -6,7 +6,7 @@ import type { Meta } from '@storybook/react-vite';
 import { getDatePickerRangeStories, exampleOnly } from '@salutejs/plasma-sb-utils';
 import { IconCalendarOutline, IconLockOutline } from '@salutejs/plasma-icons';
 
-import { DatePickerRange } from '@salutejs/sdds-finai';
+import { DatePickerRange } from '@ui-kit/components/DatePicker';
 import { config } from '@sdds-finai-dist/components/DatePicker/DatePicker.config';
 
 type DatePickerRangeProps = ComponentProps<typeof DatePickerRange>;

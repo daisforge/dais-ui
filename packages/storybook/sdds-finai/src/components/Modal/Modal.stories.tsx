@@ -8,7 +8,7 @@ import { InSpacingDecorator, disableProps } from '@salutejs/plasma-sb-utils';
 
 import { SSRProvider } from '@salutejs/sdds-finai';
 import { Button } from '@salutejs/sdds-finai';
-import { TextField } from '@salutejs/sdds-finai';
+import { TextField } from '@ui-kit/components/TextField';
 import { PopupProvider, popupClasses } from '@salutejs/sdds-finai';
 
 import { Modal, modalClasses } from '@salutejs/sdds-finai';

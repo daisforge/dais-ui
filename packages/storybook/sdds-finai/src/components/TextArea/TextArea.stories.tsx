@@ -6,7 +6,7 @@ import type { Meta } from '@storybook/react-vite';
 import { getTextAreaStories } from '@salutejs/plasma-sb-utils';
 import { IconLockOutline, IconBellFill } from '@salutejs/plasma-icons';
 
-import { TextArea } from '@salutejs/sdds-finai';
+import { TextArea } from '@ui-kit/components/TextArea';
 import { config } from '@sdds-finai-dist/components/TextArea/TextArea.config';
 
 type TextAreaProps = ComponentProps<typeof TextArea>;

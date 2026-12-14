@@ -8,7 +8,7 @@ import { getNumberFormatStories } from '@salutejs/plasma-sb-utils';
 
 import { config } from '@sdds-finai-dist/components/TextField/TextField.config';
 
-import { NumberFormat } from '@salutejs/sdds-finai';
+import { NumberFormat } from '@ui-kit/components/NumberFormat';
 
 type NumberFormatProps = ComponentProps<typeof NumberFormat>;
 

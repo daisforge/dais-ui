@@ -6,7 +6,7 @@ import { action } from 'storybook/actions';
 import styled from 'styled-components';
 import { InSpacingDecorator, disableProps } from '@salutejs/plasma-sb-utils';
 
-import { Switch } from '@salutejs/sdds-finai';
+import { Switch } from '@ui-kit/components/Switch';
 import type { SwitchProps } from '@salutejs/sdds-finai';
 
 const onChange = action('onChange');

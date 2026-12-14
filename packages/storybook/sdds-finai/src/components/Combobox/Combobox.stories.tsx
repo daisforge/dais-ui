@@ -6,7 +6,7 @@ import type { Meta } from '@storybook/react-vite';
 import { getComboboxStories } from '@salutejs/plasma-sb-utils';
 import { IconLockOutline } from '@salutejs/plasma-icons';
 
-import { Combobox } from '@salutejs/sdds-finai';
+import { Combobox } from '@ui-kit/components/Combobox';
 import { config } from '@sdds-finai-dist/components/Combobox/Combobox.config';
 
 type ComboboxProps = ComponentProps<typeof Combobox>;

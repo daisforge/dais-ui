@@ -5,7 +5,7 @@ import { sdds_finai_default__light } from '@sddsjs/sdds_finai';
 import { createToastNotify, getTokenUsageStories } from '@salutejs/plasma-sb-utils';
 
 import { Accordion, AccordionItem } from '@salutejs/sdds-finai';
-import { TextField } from '@salutejs/sdds-finai';
+import { TextField } from '@ui-kit/components/TextField';
 import { ToastProvider, useToast } from '@salutejs/sdds-finai';
 
 const { meta: META, Default } = getTokenUsageStories({

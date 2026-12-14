@@ -6,7 +6,7 @@ import type { Meta } from '@storybook/react-vite';
 import { getSelectStories } from '@salutejs/plasma-sb-utils';
 import { IconLockOutline } from '@salutejs/plasma-icons';
 
-import { Select } from '@salutejs/sdds-finai';
+import { Select } from '@ui-kit/components/Select';
 import { config } from '@sdds-finai-dist/components/Select/Select.config';
 
 type SelectProps = ComponentProps<typeof Select>;

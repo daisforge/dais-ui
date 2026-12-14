@@ -7,7 +7,7 @@ import { getConfigVariations, InSpacingDecorator } from '@salutejs/plasma-sb-uti
 import { IconPlasma, IconLockOutline } from '@salutejs/plasma-icons';
 import type { PopoverPlacement } from '@salutejs/plasma-new-hope';
 
-import { Autocomplete } from '@salutejs/sdds-finai';
+import { Autocomplete } from '@ui-kit/components/Autocomplete';
 import { config } from '@sdds-finai-dist/components/Autocomplete/Autocomplete.config';
 
 const { views, sizes } = getConfigVariations(config);

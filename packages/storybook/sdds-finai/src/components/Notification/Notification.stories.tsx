@@ -6,14 +6,15 @@ import type { StoryObj, Meta } from '@storybook/react-vite';
 import { IconDisclosureRight, IconTrash } from '@salutejs/plasma-icons';
 import { InSpacingDecorator } from '@salutejs/plasma-sb-utils';
 import { action } from 'storybook/actions';
-import { addNotification } from '@salutejs/plasma-new-hope/styled-components';
+import { addNotification } from '@ui-kit/components/Notification';
 import type { NotificationIconPlacement } from '@salutejs/plasma-new-hope';
 
 import { Button } from '@salutejs/sdds-finai';
 import { Modal } from '@salutejs/sdds-finai';
 import { PopupProvider } from '@salutejs/sdds-finai';
 
-import { Notification, NotificationsProvider } from '@salutejs/sdds-finai';
+import { NotificationsProvider } from '@salutejs/sdds-finai';
+import { Notification } from '@ui-kit/components/Notification';
 import { NotificationPlacement } from '@sdds-finai-dist/components/Notification/Notification';
 
 const titles = ['Выполнено', 'Внимание', 'Ошибка'];

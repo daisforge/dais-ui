@@ -744,6 +744,13 @@ npm run sdds-stories:sync -- --dry-run --version 0.375.0  # проба на др
 `packages/storybook/src/utils/sddsFinaiStories.ts` — скрипт подключает этот
 модуль к каждой story.
 
+Если `@daisforge/ui` отдаёт вместо атома свою обёртку (TextField, Select,
+Notification и др.), stories атома рендерят обёртку: так раздел показывает то,
+что получит потребитель. Список — `WRAPPED_EXPORTS` в скрипте; новую обёртку
+с тем же API, что у атома, добавьте туда. Stories компонентов, которые
+библиотека заменяет своими с другим API (Table, EmptyState), не переносятся —
+`EXCLUDED_STORIES`.
+
 `npm run update` и `npm run updateX` запускают синхронизацию сами. Скрипт
 берёт исходники с GitHub по тегу `@salutejs/sdds-finai@<версия>`; без доступа
 к GitHub укажите локальный клон Plasma: `PLASMA_DIR=<путь>`.

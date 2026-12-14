@@ -6,7 +6,7 @@ import type { Meta } from '@storybook/react-vite';
 import { getTextFieldStories } from '@salutejs/plasma-sb-utils';
 import { IconLockOutline, IconBellFill } from '@salutejs/plasma-icons';
 
-import { TextField } from '@salutejs/sdds-finai';
+import { TextField } from '@ui-kit/components/TextField';
 import { config } from '@sdds-finai-dist/components/TextField/TextField.config';
 
 type TextFieldProps = ComponentProps<typeof TextField>;

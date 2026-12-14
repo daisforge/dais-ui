@@ -5,7 +5,7 @@ import type { ComponentProps } from 'react';
 import type { StoryObj, Meta } from '@storybook/react-vite';
 import { disableProps, getConfigVariations, InSpacingDecorator } from '@salutejs/plasma-sb-utils';
 
-import { TextField } from '@salutejs/sdds-finai';
+import { TextField } from '@ui-kit/components/TextField';
 
 import { TextFieldGroup } from '@salutejs/sdds-finai';
 import { config } from '@sdds-finai-dist/components/TextFieldGroup/TextFieldGroup.config';

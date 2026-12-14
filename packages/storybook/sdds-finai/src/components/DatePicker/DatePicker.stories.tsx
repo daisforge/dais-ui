@@ -6,7 +6,7 @@ import type { Meta } from '@storybook/react-vite';
 import { getDatePickerStories, exampleOnly } from '@salutejs/plasma-sb-utils';
 import { IconCalendarOutline, IconLockOutline } from '@salutejs/plasma-icons';
 
-import { DatePicker } from '@salutejs/sdds-finai';
+import { DatePicker } from '@ui-kit/components/DatePicker';
 import { config } from '@sdds-finai-dist/components/DatePicker/DatePicker.config';
 
 type DatePickerProps = ComponentProps<typeof DatePicker>;

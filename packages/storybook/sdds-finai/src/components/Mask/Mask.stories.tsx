@@ -8,7 +8,7 @@ import { InSpacingDecorator, disableProps, getConfigVariations } from '@salutejs
 
 import { config } from '@sdds-finai-dist/components/TextField/TextField.config';
 
-import { Mask } from '@salutejs/sdds-finai';
+import { Mask } from '@ui-kit/components/Mask';
 
 const onChange = action('onChange');
 const onKeyDown = action('onKeyDown');

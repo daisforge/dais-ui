@@ -9,6 +9,7 @@ import {
   check,
   diffOutput,
   DIST_ALIAS,
+  EXCLUDED_STORIES,
   findBrokenImports,
   MANIFEST_NAME,
   OUT_DIR,
@@ -18,6 +19,7 @@ import {
   STORY_MODULE,
   SyncError,
   transformModule,
+  WRAPPED_EXPORTS,
   writeOutput,
 } from './sync.mjs';
 
@@ -43,8 +45,17 @@ afterEach(() => {
 
 /** Установленный пакет: что экспортирует и какие модули есть в dist. */
 const makePkg = ({
-  publicExports = ['Button', 'Counter', 'ButtonProps', 'Toast', 'Popover'],
-  betaExports = ['Popover'],
+  publicExports = [
+    'Button',
+    'Counter',
+    'ButtonProps',
+    'Toast',
+    'Popover',
+    'TextField',
+    'Notification',
+    'NotificationsProvider',
+  ],
+  betaExports = ['Popover', 'TextField'],
   dist = [
     'components/Button/Button.config',
     'components/Toast/Toast',
@@ -66,6 +77,9 @@ const SOURCE_FILES = [
   'src/components/Counter/Counter.ts',
   'src/components/Toast/Toast.tsx',
   'src/components/_beta/Popover/Popover.ts',
+  'src/components/_beta/TextField/TextField.ts',
+  'src/components/TextField/TextField.ts',
+  'src/components/Notification/Notification.ts',
   'src/components/Tokens/Colors/Colors.styles.ts',
   'src/helpers/index.ts',
 ];
@@ -146,6 +160,38 @@ describe('transformModule: импорты', () => {
     expect(result.errors).toEqual([]);
     expect(result.text).toBe(
       `import { Popover } from '${PACKAGE_NAME}/beta';\nimport { Button } from '${PACKAGE_NAME}';\n`,
+    );
+  });
+
+  it('имя, которое ui-kit отдаёт обёрткой, импортирует из ui-kit', () => {
+    const result = transform(
+      `import { TextField } from '../TextField/TextField';\nimport { NotificationsProvider, Notification as N } from '../Notification/Notification';\n`,
+    );
+
+    expect(result.errors).toEqual([]);
+    expect(result.text).toBe(
+      `import { TextField } from '${WRAPPED_EXPORTS.TextField}';\nimport { NotificationsProvider } from '${PACKAGE_NAME}';\nimport { Notification as N } from '${WRAPPED_EXPORTS.Notification}';\n`,
+    );
+  });
+
+  it('в beta обёртку не подставляет: ui-kit построен на основном компоненте', () => {
+    const result = transform(`import { TextField } from './TextField';\n`, {
+      file: 'src/components/_beta/TextField/TextField.stories.tsx',
+    });
+
+    expect(result.text).toBe(
+      `import { TextField } from '${PACKAGE_NAME}/beta';\n`,
+    );
+  });
+
+  it('подставляет обёртку и при импорте атома из пакета', () => {
+    const result = transform(
+      `import { addNotification, closeNotification } from '@salutejs/plasma-new-hope/styled-components';\nimport type { TextField } from '${PACKAGE_NAME}';\nimport { TextField as T } from 'other-lib';\n`,
+    );
+
+    expect(result.errors).toEqual([]);
+    expect(result.text).toBe(
+      `import { closeNotification } from '@salutejs/plasma-new-hope/styled-components';\nimport { addNotification } from '${WRAPPED_EXPORTS.addNotification}';\nimport type { TextField } from '${WRAPPED_EXPORTS.TextField}';\nimport { TextField as T } from 'other-lib';\n`,
     );
   });
 
@@ -289,9 +335,16 @@ describe('transformModule: meta и stories', () => {
 });
 
 describe('buildOutput', () => {
-  const makeSourceDir = (extra = {}) => {
+  // Stories, которые EXCLUDED_STORIES исключает: без них исключения устарели бы
+  const EXCLUDED_SOURCES = {
+    'src/components/Table/Table.stories.tsx': `export default { title: 'Data Display/Table' };\n`,
+    'src/components/EmptyState/EmptyState.stories.tsx': `export default { title: 'Data Entry/EmptyState' };\n`,
+  };
+
+  const makeSourceDir = (extra = {}, { excluded = EXCLUDED_SOURCES } = {}) => {
     const dir = makeTmp();
     writeFiles(dir, {
+      ...excluded,
       'src/components/Button/Button.ts': '',
       'src/components/Button/Button.component-test.tsx': 'not a story',
       'src/components/Button/Button.stories.tsx': `import { Button } from './Button';\nimport { Wrapper } from './Button.styles';\n\nexport default { title: 'Data Entry/Button' };\nexport const Default = {};\nexport const Second = {};\n`,
@@ -333,6 +386,33 @@ describe('buildOutput', () => {
     );
     expect(files.get('src/components/Button/Button.styles.ts')).toContain(
       `import { Counter } from '${PACKAGE_NAME}';`,
+    );
+  });
+
+  it('не переносит исключённые stories', () => {
+    const { files, titles, errors } = buildOutput({
+      sourceDir: makeSourceDir(),
+      pkg: makePkg(),
+    });
+
+    expect(errors).toEqual([]);
+    for (const file of Object.keys(EXCLUDED_SOURCES)) {
+      expect(files.has(file)).toBe(false);
+    }
+    expect(titles).toEqual(['Data Entry/Button']);
+  });
+
+  it('сообщает об исключении, которому не соответствует ни одна story', () => {
+    const { errors } = buildOutput({
+      sourceDir: makeSourceDir({}, { excluded: {} }),
+      pkg: makePkg(),
+    });
+
+    expect(errors).toEqual(
+      EXCLUDED_STORIES.map(
+        (re) =>
+          `исключение ${re} не находит ни одной story — уберите его из EXCLUDED_STORIES`,
+      ),
     );
   });
 
@@ -574,6 +654,22 @@ describe('findBrokenImports', () => {
     ).toEqual([
       `src/components/Button/Button.stories.tsx → '${PACKAGE_NAME}': нет экспорта Removed`,
       `src/components/Button/Button.stories.tsx → '${DIST_ALIAS}/components/Button/Button.config': нет экспорта draft`,
+    ]);
+  });
+
+  it('находит обёртки ui-kit по алиасу @ui-kit', () => {
+    const repoRoot = makeRepo();
+    writeFiles(repoRoot, {
+      'packages/ui-kit/src/components/TextField/index.ts': `export const TextField = 1;\n`,
+    });
+
+    expect(
+      run(
+        repoRoot,
+        `import { TextField } from '@ui-kit/components/TextField';\nimport { Secret } from '@ui-kit/components/TextField';\n`,
+      ),
+    ).toEqual([
+      `src/components/Button/Button.stories.tsx → '@ui-kit/components/TextField': нет экспорта Secret`,
     ]);
   });
 

@@ -7,8 +7,8 @@ import { getTourStories } from '@salutejs/plasma-sb-utils';
 import { Avatar } from '@salutejs/sdds-finai';
 import { Button } from '@salutejs/sdds-finai';
 import { Range } from '@salutejs/sdds-finai';
-import { Switch } from '@salutejs/sdds-finai';
-import { TextField } from '@salutejs/sdds-finai';
+import { Switch } from '@ui-kit/components/Switch';
+import { TextField } from '@ui-kit/components/TextField';
 
 import { config } from '@sdds-finai-dist/components/Tour/Tour.config';
 import { Tour } from '@salutejs/sdds-finai';
