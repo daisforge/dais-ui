@@ -9,7 +9,7 @@ import React, { ChangeEvent, useState } from 'react';
 type TextFieldSearchProps = ComponentProps<typeof TextFieldSearch>;
 
 const meta: Meta<TextFieldSearchProps> = {
-  title: 'Локальные компоненты/TextFieldSearch',
+  title: 'Organisms/TextFieldSearch',
   component: TextFieldSearch,
   parameters: {
     docs: {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
 
 export const persistedOrderStoryId =
-  'локальные-компоненты-tablecanvas-columnscontrol--columns-control-persisted-order';
+  'organisms-tablecanvas-columnscontrol--columns-control-persisted-order';
 export const persistedOrderStorageKey =
   'storybook.tableCanvas.columnsControl.order.v1';
 export const restoredColumnOrder = ['id', 'version', 'model'];

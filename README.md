@@ -753,8 +753,9 @@ Notification и др.), stories атома рендерят обёртку: та
 
 Наши stories и документация таких обёрток лежат в том же разделе `Atoms`
 (`Atoms/Data Entry/TextField` и др.): в meta у них `title` раздела атома и
-прежний `id`, поэтому адреса stories и скриншотные эталоны не меняются. Имена
-наших stories начинаются с `DF`, чтобы отличать их от stories атома.
+свой `id` с суффиксом `-df` (`atoms-data-entry-textfield-df`), иначе id наших
+stories могли бы совпасть с id stories атома. Имена наших stories начинаются с
+`DF`, чтобы отличать их от stories атома.
 
 `npm run update` и `npm run updateX` запускают синхронизацию сами. Скрипт
 берёт исходники с GitHub по тегу `@salutejs/sdds-finai@<версия>`; без доступа

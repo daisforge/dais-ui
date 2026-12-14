@@ -7,7 +7,7 @@ import { ColumnConfig, TableCanvas } from '@ui-kit/components/TableCanvas';
 import React, { useEffect, useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/Filtering/Manual',
+  title: 'Organisms/TableCanvas/Filtering/Manual',
   tags: ['!autodocs'],
   parameters: {
     docs: {

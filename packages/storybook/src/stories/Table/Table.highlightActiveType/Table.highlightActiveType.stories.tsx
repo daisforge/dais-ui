@@ -13,7 +13,7 @@ import React, { useMemo, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/Table/HighlightActiveType',
+  title: 'Organisms/Table/HighlightActiveType',
   tags: ['!autodocs'],
   parameters: {
     docs: {

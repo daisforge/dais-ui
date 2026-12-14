@@ -12,7 +12,7 @@ import { useState } from 'react';
 import { longLorem, shortLorem } from '../DrawerDF/data';
 
 const meta: Meta<ModalDFProps> = {
-  title: 'Локальные компоненты/ModalDF',
+  title: 'Organisms/ModalDF',
   parameters: {
     docs: {
       layout: 'fullscreen',

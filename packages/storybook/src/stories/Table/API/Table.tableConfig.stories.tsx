@@ -6,7 +6,7 @@ import type { ComponentType } from 'react';
 import React from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/Table/API/tableConfig',
+  title: 'Organisms/Table/API/tableConfig',
   tags: ['!autodocs'],
   parameters: {
     docs: {

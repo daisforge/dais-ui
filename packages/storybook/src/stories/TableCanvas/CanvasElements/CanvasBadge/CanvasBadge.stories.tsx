@@ -26,7 +26,7 @@ type ViewRow = { id: string; view: (typeof VIEWS)[number] };
 const rows: ViewRow[] = VIEWS.map((view) => ({ id: view, view }));
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/CanvasElements/CanvasBadge',
+  title: 'Organisms/TableCanvas/CanvasElements/CanvasBadge',
   tags: ['!autodocs'],
 };
 

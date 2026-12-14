@@ -105,7 +105,7 @@ function useLoadingColumns(
 }
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/ErrorState',
+  title: 'Organisms/TableCanvas/ErrorState',
   tags: ['!autodocs'],
   parameters: {
     docs: {

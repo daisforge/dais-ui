@@ -11,8 +11,7 @@ import {
 import React, { useCallback, useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title:
-    'Локальные компоненты/TableCanvas/SelectingRow/WithSubRowsAndInfinityScroll',
+  title: 'Organisms/TableCanvas/SelectingRow/WithSubRowsAndInfinityScroll',
   tags: ['!autodocs'],
   parameters: {
     docs: {

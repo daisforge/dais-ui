@@ -18,8 +18,8 @@
  *   [
  *     { "file": "ai-chat", "title": "AI-чат", "before": "changelog--docs" },
  *     { "file": "guide", "title": "Раздел/Гайд", "after": "<id записи>" },
- *     { "file": "box-notes", "title": "Локальные компоненты/Box",
- *       "name": "Заметки", "after": "локальные-компоненты-box--docs" }
+ *     { "file": "box-notes", "title": "Organisms/Box",
+ *       "name": "Заметки", "after": "organisms-box--docs" }
  *   ]
  *   file   — имя модуля в static/internal/ без .js: [a-z0-9-]
  *   title  — путь в дереве, как title в Storybook ('Раздел/Страница'). Если он
