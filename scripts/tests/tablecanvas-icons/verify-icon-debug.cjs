@@ -437,8 +437,8 @@ async function main() {
     assert.equal(fallback.iconRendering, 'sprite');
     assert.equal(badge(fallback).willReadFrequently, false);
 
-    // Воспроизводим атрибут рабочего контекста из #259 и общий кэш двух таблиц.
-    await page.goto('http://table.test/?debug=1&tables=2&readFrequently=1');
+    // Проверяем реальный контекст общего спрайта двух таблиц без подмены getContext.
+    await page.goto('http://table.test/?debug=1&tables=2');
     await page.waitForFunction(
       () =>
         window.tableCanvasDebug?.list().length === 2 &&

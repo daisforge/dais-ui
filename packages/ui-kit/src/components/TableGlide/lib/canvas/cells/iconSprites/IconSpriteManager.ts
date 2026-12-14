@@ -16,6 +16,8 @@ import type {
 } from './types';
 import { createSvgDataUrl, getDpr, hashString, isInlineSvg } from './utils';
 
+import { getIconRendering } from './iconRendering';
+
 /**
  * Manages icon sprite caching and rendering for canvas-based grids.
  *
@@ -371,6 +373,8 @@ export class IconSpriteManager {
     img.src = url;
 
     const rSize = size * getDpr();
+    // Пока идёт decode, режим в localStorage может измениться из другой вкладки.
+    const rendering = getIconRendering();
 
     let phase = 'decode';
     img
@@ -384,7 +388,11 @@ export class IconSpriteManager {
         const canvas = document.createElement('canvas');
         canvas.width = rSize;
         canvas.height = rSize;
-        const ctx = canvas.getContext('2d');
+        // willReadFrequently запрашивает оптимизацию чтения. Выбор способа растеризации остаётся за браузером.
+        const ctx =
+          rendering === 'sprite-cpu'
+            ? canvas.getContext('2d', { willReadFrequently: true })
+            : canvas.getContext('2d');
         if (ctx) {
           ctx.drawImage(img, 0, 0, rSize, rSize);
           if (trace && id !== undefined) {
