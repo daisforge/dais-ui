@@ -1,1 +1,0 @@
-import{t as e}from"./iframe-DoTIaKZ_.js";e();
