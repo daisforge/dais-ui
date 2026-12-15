@@ -190,3 +190,56 @@ export const Named: Story = {
     assert.equal(code, `${IMPORTS}\n\n${X_EXAMPLE}`);
   });
 });
+
+describe('parseStories: параметры из отдельного storySourceDoc', () => {
+  it('предпочитает код из переданных параметров чужому render', () => {
+    const code = parseCode(`
+const other = storySourceDoc({ code: wrongCode });
+const wrongCode = \`<Wrong />\`;
+const example = \`${IMPORTS}
+
+<X />\`;
+const docs = storySourceDoc(
+  { code: example, previewSource: 'shown' },
+  'all',
+);
+export const WithDocs: Story = {
+  render: BasicStory.render,
+  parameters: {
+    ...('parameters' in docs ? docs.parameters : {}),
+    custom: true,
+  },
+};`);
+
+    assert.equal(code, `${IMPORTS}\n\n<X />`);
+  });
+
+  it('не берёт код соседнего вызова, если в параметрах есть только preCode', () => {
+    const code = parseCode(`
+const docs = storySourceDoc({ preCode: imports });
+const other = storySourceDoc({ code: wrongCode });
+const wrongCode = \`<Wrong />\`;
+export const WithDocs: Story = {
+  parameters: { ...docs.parameters },
+  render: () => <Right />,
+};`);
+
+    assert.equal(code, '() => <Right />');
+  });
+
+  it('сохраняет авторский пример FiltersActions с кнопкой «Полезно знать»', () => {
+    const file = new URL(
+      '../../../packages/storybook/src/stories/FiltersActions/FiltersActions.stories.tsx',
+      import.meta.url,
+    );
+    const { stories } = parseStories(file, {}, {});
+    const example = stories.find(
+      (story) => story.exportName === 'WithUsefulKnowledge',
+    );
+
+    assert.match(example.code, /export function Example/);
+    assert.match(example.code, /<FiltersActions\.UsefulKnowledgeButton/);
+    assert.match(example.code, /contentId="my-tasks-list"/);
+    assert.doesNotMatch(example.code, /\[meta-info\]/);
+  });
+});

@@ -231,7 +231,7 @@ function extractCodeFromStorySourceDoc(
   funcsMap,
   typesMap,
 ) {
-  const codeVarName = extractStorySourceDocCodeVar(objectText);
+  const codeVarName = extractStorySourceDocCodeVar(objectText, fileContent);
   if (!codeVarName) return null;
 
   return resolveCodeVariable(fileContent, codeVarName, funcsMap, typesMap);

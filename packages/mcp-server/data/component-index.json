@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T17:45:28.357Z",
+  "generatedAt": "2026-12-15T10:58:30.494Z",
   "libVersion": "1.32.0",
   "components": {
     "Accordion": {
@@ -60011,7 +60011,7 @@
           "exportName": "WithUsefulKnowledge",
           "displayName": "FiltersActions с кнопкой «Полезно знать»",
           "type": "full-code",
-          "code": "// [meta-info] Функция FilterActionsStory не найдена"
+          "code": "import { Button, FiltersActions } from '@daisforge/ui';\nimport type { DropdownItemOption, FiltersActionsProps } from '@daisforge/ui';\n\nexport function Example({\n  compact,\n  dropdownItems,\n  ...filtersActionsProps\n}: FiltersActionsProps & {\n  compact?: boolean;\n  dropdownItems: DropdownItemOption[];\n}) {\n  return (\n    <FiltersActions\n      {...filtersActionsProps}\n      activeButtonsBlock={\n        <>\n          <FiltersActions.UsefulKnowledgeButton\n            contentId=\"my-tasks-list\"\n            compact={compact}\n            marginRight={8}\n          />\n          <FiltersActions.DotsIconButton\n            dropdownProps={{ items: dropdownItems }}\n            iconOrientation=\"vertical\"\n          />\n          <Button size=\"s\" view=\"accent\">\n            Создать\n          </Button>\n        </>\n      }\n    />\n  );\n}"
         },
         {
           "exportName": "WithUnavailableKnowledge",
@@ -60065,7 +60065,7 @@
           "exportName": "WithUsefulKnowledge",
           "displayName": "FiltersActions с кнопкой «Полезно знать»",
           "type": "full-code",
-          "code": "// [meta-info] Функция FilterActionsStory не найдена"
+          "code": "import { Button, FiltersActions } from '@daisforge/ui';\nimport type { DropdownItemOption, FiltersActionsProps } from '@daisforge/ui';\n\nexport function Example({\n  compact,\n  dropdownItems,\n  ...filtersActionsProps\n}: FiltersActionsProps & {\n  compact?: boolean;\n  dropdownItems: DropdownItemOption[];\n}) {\n  return (\n    <FiltersActions\n      {...filtersActionsProps}\n      activeButtonsBlock={\n        <>\n          <FiltersActions.UsefulKnowledgeButton\n            contentId=\"my-tasks-list\"\n            compact={compact}\n            marginRight={8}\n          />\n          <FiltersActions.DotsIconButton\n            dropdownProps={{ items: dropdownItems }}\n            iconOrientation=\"vertical\"\n          />\n          <Button size=\"s\" view=\"accent\">\n            Создать\n          </Button>\n        </>\n      }\n    />\n  );\n}"
         },
         {
           "exportName": "WithUnavailableKnowledge",
