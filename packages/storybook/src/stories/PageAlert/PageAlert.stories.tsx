@@ -76,8 +76,9 @@ export const Views: Story = {
   name: 'Все view',
   ...storySourceDoc({ previewSource: 'shown', preCode, type: 'code' }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    const alert = within(canvasElement).getAllByRole('status')[0];
-    if (!alert) throw new Error('Нет информационного алерта');
+    const alert = within(canvasElement).getByRole('status', {
+      name: 'Информационный баннер',
+    });
     const icon = alert.querySelector(`.${pageAlertClassNames.icon}`);
     if (!icon) throw new Error('В информационном алерте нет иконки');
 
@@ -96,6 +97,7 @@ export const Views: Story = {
     <Flow orientation="vertical" mainAxisGap={16}>
       <PageAlert
         view="info"
+        aria-label="Информационный баннер"
         title="Alert Title"
         description="Alert Description"
         onClose={() => {}}
