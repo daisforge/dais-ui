@@ -63,6 +63,8 @@
     "updateX": "npm run ui-kit:updateX && npm install @salutejs/plasma-icons@x.x.0 @salutejs/plasma-typo@x.x.0 && npm install --save-exact @salutejs/sdds-finai@x.x.x @sddsjs/sdds_finai@x.x.x && npm run clean-after-update && npm run ui-kit:generate-tokens && npm run table-colors:content && npm run table-colors:check-sdds",
     "i": "npm i --prefix ./packages/ui-kit -d ${npm_config_pack} && npm run ui-kit:delete-after-update && npm i -d ${npm_config_pack} && npm run clean-after-update",
     "generate-storybook-docs-utils": "node ./generators/storybook/generate-TableContract-schema.js && node ./generators/storybook/generate-storybook-types-as-string-json.js && node ./generators/storybook/generate-storybook-func-as-string-json.js",
+    "docs:export": "npm run meta && npm run mcp:export-docs && node scripts/docs-export/export.mjs",
+    "docs:export:test": "node --test scripts/docs-export/documents.test.mjs",
     "meta": "node ./generators/meta-info/generate-meta.js",
     "meta:split": "node ./generators/meta-info/generate-meta.js --split",
     "meta:both": "node ./generators/meta-info/generate-meta.js --both",
