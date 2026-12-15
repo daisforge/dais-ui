@@ -1,4 +1,4 @@
-import { CompactSelection } from '@daisforge/glide-data-grid';
+import { CompactSelection, type GridSelection } from '@daisforge/glide-data-grid';
 import { useCallback, useMemo, useRef, useState } from 'react';
 
 import type { ColumnGlideLast, ObjectForExtending } from '../../types';
@@ -8,6 +8,7 @@ interface UseColumnAxisSelectionParams<
   SR = unknown
 > {
   columns: readonly ColumnGlideLast<R, SR>[];
+  restoredHeader?: GridSelection;
 }
 
 /**
@@ -22,9 +23,9 @@ interface UseColumnAxisSelectionParams<
 export function useColumnAxisSelection<
   R extends ObjectForExtending,
   SR = unknown
->({ columns }: UseColumnAxisSelectionParams<R, SR>) {
+>({ columns, restoredHeader }: UseColumnAxisSelectionParams<R, SR>) {
   const [selectedColumns, setSelectedColumns] = useState<CompactSelection>(() =>
-    CompactSelection.empty()
+    restoredHeader?.columns ?? CompactSelection.empty()
   );
 
   // Источник для подсветки и copy; без сервисных колонок.
@@ -42,12 +43,14 @@ export function useColumnAxisSelection<
   );
 
   // Последняя кликнутая по шапке колонка — якорь для shift-диапазона.
-  const lastSelectedColumnRef = useRef<number | undefined>(undefined);
+  const lastSelectedColumnRef = useRef(
+    restoredHeader?.current?.cell[0] ?? restoredHeader?.columns.last()
+  );
 
   // true, когда текущее нативное выделение — синтетический range колонки
   // (клик по шапке). Нужен, чтобы погасить focus-ring на якоре колонки (иначе
   // glide рисует яркую верхнюю ячейку).
-  const [isNativeColumnSelection, setIsNativeColumnSelection] = useState(false);
+  const [isNativeColumnSelection, setIsNativeColumnSelection] = useState(!!restoredHeader?.current);
 
   const clearColumnSelection = useCallback(() => {
     setSelectedColumns(CompactSelection.empty());

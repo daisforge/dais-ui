@@ -26,6 +26,17 @@ function resultChanged(prev: SelectionQuery, next: SelectionQuery) {
   );
 }
 
+/** До ответа сервера можно отличить смену сортировки от смены выборки.
+ * Фактический состав строк проверяем позже в sameRecords. */
+export function isUnpagedSort(prev: SelectionQuery, next: SelectionQuery) {
+  return (
+    next.page === undefined &&
+    next.perPage === undefined &&
+    !resultChanged(prev, next) &&
+    !isEqual(prev.sortColumns, next.sortColumns)
+  );
+}
+
 function sameColumns(
   before: View<unknown>['columns'],
   after: View<unknown>['columns'],
@@ -64,12 +75,7 @@ export function resolveActiveRow<R>(
 /** Сортировка на странице может заменить сами записи. Для полного списка
  * без ключей опираемся на длину и версию набора данных. */
 function sameRecords<R>(prev: View<R>, next: View<R>) {
-  if (
-    next.page !== undefined ||
-    next.perPage !== undefined ||
-    prev.rows.length !== next.rows.length
-  )
-    return false;
+  if (prev.rows.length !== next.rows.length) return false;
   if (prev.rows === next.rows || !prev.rowKey || !next.rowKey) return true;
   const keys = new Set<string | number>();
   for (const row of prev.rows) {
@@ -291,7 +297,7 @@ export function resolveSelectionForView<R>(
     const columnOnly =
       wholeColumn ||
       (hasAxes && selectedColumns.length > 0 && !selectedRows.length);
-    if (!columnOnly || resultChanged(prev, next) || !sameRecords(prev, next))
+    if (!columnOnly || !isUnpagedSort(prev, next) || !sameRecords(prev, next))
       return EMPTY_SELECTION;
   }
   let mapped = selection;

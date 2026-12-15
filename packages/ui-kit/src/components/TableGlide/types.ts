@@ -458,7 +458,8 @@ export type TableGlideCustomProps<
    * Начальное и последующие значения `gridSelection`, заданные приложением.
    * При первом монтировании без `gridSelection` вызова нет. При восстановлении
    * грида в TableCanvas без внешнего состояния пустой выбор очищает прежний
-   * адрес вставки и протяжки. Синхронизация не вызывает `onSelectionEmit`.
+   * адрес вставки и протяжки, если выбор по шапке не сохранён.
+   * Синхронизация не вызывает `onSelectionEmit`.
    */
   onSelectionSync?: (selection: GridSelection) => void;
   /**

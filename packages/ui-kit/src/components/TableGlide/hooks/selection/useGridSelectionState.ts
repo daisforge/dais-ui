@@ -14,6 +14,7 @@ import { findFirstDataColumnIndex } from './rectGeometry';
 
 interface UseGridSelectionStateParams {
   restoringView?: boolean;
+  restoredHeader?: GridSelection;
   previousLeadingColumns?: number;
   previousControlled?: GridSelection;
   cellsSelectionMode: CellsSelectionMode;
@@ -39,6 +40,7 @@ interface UseGridSelectionStateParams {
 
 export function useGridSelectionState({
   restoringView,
+  restoredHeader,
   cellsSelectionMode,
   columns,
   previousLeadingColumns,
@@ -50,7 +52,7 @@ export function useGridSelectionState({
   resetSelectionAxes,
 }: UseGridSelectionStateParams) {
   const [gridSelectionInternal, setGridSelectionInternal] =
-    useState<GridSelection>(EMPTY_SELECTION);
+    useState<GridSelection>(restoredHeader?.current ? restoredHeader : EMPTY_SELECTION);
 
   const isControlled = gridSelectionExternal !== undefined;
   const selection = gridSelectionExternal ?? gridSelectionInternal;
@@ -68,9 +70,13 @@ export function useGridSelectionState({
   // только первое совпавшее по содержимому значение (это значение, которое
   // вернул потребитель, копия или тот же объект), а дальше сравниваем по
   // тождеству с ним.
-  const lastViewSelectionRef = useRef<GridSelection>();
-  const lastSentRef = useRef<GridSelection | null>(null);
-  const lastSentWithAxesRef = useRef(false);
+  const lastViewSelectionRef = useRef<GridSelection | undefined>(restoredHeader);
+  // При восстановлении шапки буфер уже знает выбор. Повторная синхронизация
+  // пустого нативного значения затёрла бы Ctrl-выбор колонок.
+  const lastSentRef = useRef<GridSelection | null>(
+    restoredHeader ? gridSelectionExternal ?? EMPTY_SELECTION : null,
+  );
+  const lastSentWithAxesRef = useRef(!!restoredHeader?.columns.length);
   const axesEchoPendingRef = useRef(false);
   const leadingServiceColumnsCount = findFirstDataColumnIndex(columns);
   const prevLeadingCountRef = useRef(

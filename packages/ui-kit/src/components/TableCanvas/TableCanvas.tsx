@@ -12,7 +12,10 @@ import {
   EMPTY_SELECTION,
   sameSelection,
 } from '../TableGlide/hooks/selection/gridSelection';
-import { queryChanged } from '../TableGlide/hooks/selection/resolveSelectionForView';
+import {
+  isUnpagedSort,
+  queryChanged,
+} from '../TableGlide/hooks/selection/resolveSelectionForView';
 import type {
   OverlaySelectionSnapshot,
   SelectionSnapshot,
@@ -763,10 +766,26 @@ export function TableCanvas<
   // При возврате грида снимок попадает в его пропсы во время рендера,
   // до очистки родительского ref в layout-эффекте.
   const lastHiddenSelection = lastOverlaySelection.current;
+  // При replace грид размонтирован. Ключи из шапки отличают выбор колонки
+  // от диапазона ячеек той же высоты. Сверяемся с последним видимым запросом.
+  const snapshotBeforeOverlay = selectionHistory.current;
+  const headerSelection =
+    (replacesGrid || lastHiddenSelection) &&
+    resetOnViewChange &&
+    selectedColumnKeys.length > 0 &&
+    snapshotBeforeOverlay &&
+    !lastHiddenSelection?.explicit &&
+    (!externalSelection ||
+      (snapshotBeforeOverlay.controlled &&
+        sameSelection(externalSelection, snapshotBeforeOverlay.controlled))) &&
+    isUnpagedSort(snapshotBeforeOverlay.view, selectionQuery)
+      ? lastEmittedSelection.current
+      : undefined;
   const beforeOverlayClosed =
     !replacesGrid && lastHiddenSelection
       ? {
           ...lastHiddenSelection,
+          headerSelection,
           uncontrolledSelection:
             externalSelection === undefined
               ? lastEmittedSelection.current
@@ -829,6 +848,7 @@ export function TableCanvas<
     if (clearActiveRow) handleHighlightActiveRowChange?.(undefined);
 
     setPendingSelectKeys(null);
+    if (headerSelection) return;
     setSelectedColumnKeys((keys) => (keys.length ? [] : keys));
     if (explicit) return;
     if (
@@ -844,6 +864,7 @@ export function TableCanvas<
     combinedOnGridSelectionChange(EMPTY_SELECTION);
   }, [
     replacesGrid,
+    headerSelection,
     selectionQuery,
     resetOnViewChange,
     externalSelection,

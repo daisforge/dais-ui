@@ -13,6 +13,7 @@ export interface SelectionQuery {
 
 export interface OverlaySelectionSnapshot {
   query: SelectionQuery;
+  headerSelection?: GridSelection;
   controlled?: GridSelection;
   uncontrolledSelection?: GridSelection;
   activeRow?: number;

@@ -26,6 +26,7 @@ interface UseTableSelectionSystemParams<
 > {
   columns: readonly ColumnGlideLast<R, SR>[];
   selection: GridSelection;
+  restoredHeader?: GridSelection;
   cellsSelectionMode: CellsSelectionMode;
   /** Визуальная подсветка строки: 'row' включает sticky-подсветку по клику. */
   highlightActiveType: HighlightActiveType;
@@ -121,6 +122,7 @@ export function useTableSelectionSystem<
 >({
   columns,
   selection,
+  restoredHeader,
   cellsSelectionMode,
   highlightActiveType,
   enableColumnSelection,
@@ -142,7 +144,7 @@ export function useTableSelectionSystem<
     lastSelectedColumnRef,
     isNativeColumnSelection,
     setIsNativeColumnSelection,
-  } = useColumnAxisSelection<R, SR>({ columns });
+  } = useColumnAxisSelection<R, SR>({ columns, restoredHeader });
 
   const {
     setSelectedRows,

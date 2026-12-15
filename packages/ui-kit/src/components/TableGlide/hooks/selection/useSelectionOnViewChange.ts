@@ -154,7 +154,9 @@ export function useSelectionOnViewChange<R>({
     }
   } else if (prev && next && prev !== next && !externalOverride) {
     projected = resolveSelectionForView(
-      queryChangedAfterOverlay && hidden ? { ...prev, ...hidden.query } : prev,
+      queryChangedAfterOverlay && hidden && !hidden.headerSelection
+        ? { ...prev, ...hidden.query }
+        : prev,
       { ...next, resetOnViewChange },
       selectionToProject,
       hasAxes,

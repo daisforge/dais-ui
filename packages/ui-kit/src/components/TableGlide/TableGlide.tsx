@@ -481,6 +481,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   const getStickyRows = useCallback(() => stickyRowsRef.current, []);
 
   const snapshot = selectionView?.history.current;
+  const restoredHeader = selectionView?.beforeOverlayClosed?.headerSelection;
   const {
     selection: nativeSelection,
     applyViewSelection,
@@ -492,6 +493,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     spanRangeBehavior,
   } = useGridSelectionState({
     restoringView: snapshot !== undefined,
+    restoredHeader,
     cellsSelectionMode,
     columns: selectionView?.loading && snapshot ? snapshot.view.columns : columnsLast,
     previousControlled: snapshot?.controlled,
@@ -536,6 +538,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   // Две независимые от glide оси выделения: колонки по клику на шапку и строки
   // по клику/драгу на нумерации. Стейты, хендлеры и drawFocusRing — в хуке.
   const selectionSystem = useTableSelectionSystem({
+    restoredHeader,
     columns: columnsLast,
     selection: nativeSelection,
     cellsSelectionMode,

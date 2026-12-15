@@ -71,6 +71,22 @@ vi.mock('../TableGlide/styled', async (importOriginal) => {
       <output aria-label="Активная ячейка">
         {JSON.stringify(props.gridSelection?.current?.cell ?? null)}
       </output>
+      <output aria-label="Высота рамки">
+        {props.gridSelection?.current?.range.height ?? 0}
+      </output>
+      <button
+        type="button"
+        onClick={(event) => {
+          // У тестового редактора нет canvas. Для выбора по шапке нужны только модификаторы.
+          props.onHeaderClicked?.(0, {
+            ctrlKey: event.ctrlKey,
+            shiftKey: false,
+            metaKey: false,
+          } as Parameters<NonNullable<GlideProps['onHeaderClicked']>>[1]);
+        }}
+      >
+        Выделить колонку
+      </button>
       <button
         type="button"
         onClick={() => props.onGridSelectionChange?.(firstSelection)}
@@ -301,6 +317,138 @@ describe('Совместимость cellsSelection без resetOnViewChange', (
       );
     },
   );
+});
+
+describe('Сортировка с заменой грида оверлеем', () => {
+  function setup(controlled: boolean, pagination = false) {
+    const onSet = vi.fn();
+    const onChange = vi.fn();
+    const show = (overlay: boolean, sorted: boolean, records = rows) => (
+      <Table
+        resetOnViewChange
+        controlled={controlled}
+        pagination={pagination}
+        records={records}
+        rowKeyGetter={(row) => row.name}
+        overlay={overlay}
+        sorting={{
+          manualSorting: true,
+          state: [
+            sorted ? [{ columnKey: 'name', direction: 'DESC' }] : [],
+            vi.fn(),
+          ],
+        }}
+        onSet={onSet}
+        onChange={onChange}
+      />
+    );
+    const { rerender } = render(show(false, false));
+    const clickHeader = (ctrlKey = false) =>
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Выделить колонку' }),
+        { ctrlKey },
+      );
+    const selectColumn = (ctrlKey = false) => {
+      clickHeader(ctrlKey);
+      if (ctrlKey)
+        expect(onChange.mock.calls[0]?.[0].columns.toArray()).toEqual([0]);
+      else
+        expect(onChange).toHaveBeenLastCalledWith(
+          rangeSelection(0, rows.length),
+        );
+      onSet.mockClear();
+      onChange.mockClear();
+    };
+    return { show, rerender, selectColumn, clickHeader, onChange, onSet };
+  }
+
+  it.each([true, false])(
+    'сохраняет выбор по шапке при двух сортировках тех же записей, controlled=%s',
+    (controlled) => {
+      const { show, rerender, selectColumn, onSet, onChange } =
+        setup(controlled);
+      selectColumn();
+      rerender(show(true, true, []));
+      expect(screen.queryByLabelText(label)).toBeNull();
+      expect(onChange).not.toHaveBeenCalled();
+      rerender(
+        show(
+          false,
+          true,
+          [...rows].reverse().map((row) => ({ ...row })),
+        ),
+      );
+      expect(screen.getByLabelText('Высота рамки').textContent).toBe('2');
+      rerender(show(true, true));
+      rerender(show(false, false));
+      expect(screen.getByLabelText('Высота рамки').textContent).toBe('2');
+      expect(onChange).not.toHaveBeenCalled();
+      expect(onSet).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([true, false])(
+    'снимает выбор один раз после ответа с другим ключом, controlled=%s',
+    (controlled) => {
+      const { show, rerender, selectColumn, onSet, onChange } =
+        setup(controlled);
+      selectColumn();
+      rerender(show(true, true));
+      expect(onChange).not.toHaveBeenCalled();
+      const changed = [firstRow, { name: 'Другая запись' }];
+      rerender(show(false, true, changed));
+      rerender(show(false, true, changed));
+      expect(screen.getByLabelText(label).textContent).toBe('null');
+      expect(onChange.mock.calls).toEqual([[EMPTY_SELECTION]]);
+      expect(onSet.mock.calls).toEqual(controlled ? [[EMPTY_SELECTION]] : []);
+    },
+  );
+
+  it('восстанавливает Ctrl-выбор без повторного события', () => {
+    const { show, rerender, selectColumn, clickHeader, onChange } = setup(true);
+    selectColumn(true);
+    rerender(show(true, true));
+    rerender(show(false, true, [...rows].reverse()));
+    expect(onChange).not.toHaveBeenCalled();
+    clickHeader(true);
+    expect(onChange.mock.calls).toEqual([[EMPTY_SELECTION]]);
+  });
+
+  it('при пагинации сразу снимает выбор по шапке', () => {
+    const { show, rerender, selectColumn, onChange } = setup(true, true);
+    selectColumn();
+    rerender(show(true, true));
+    expect(onChange.mock.calls).toEqual([[EMPTY_SELECTION]]);
+    rerender(show(false, true));
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('сбрасывает обычный диапазон на всю высоту уже при запросе сортировки', () => {
+    const { show, rerender, onChange } = setup(false);
+    const records = [...rows, { name: 'Третья строка' }];
+    rerender(show(false, false, records));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Выделить три строки' }),
+    );
+    expect(onChange).toHaveBeenLastCalledWith(rangeSelection(0, 3));
+    onChange.mockClear();
+    rerender(show(true, true, records));
+    expect(onChange.mock.calls).toEqual([[EMPTY_SELECTION]]);
+    rerender(show(false, true, [...records].reverse()));
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('сохраняет новый выбор приложения, заданный под оверлеем', () => {
+    const { show, rerender, selectColumn, onChange } = setup(true);
+    selectColumn();
+    rerender(show(true, true));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Выделить вторую ячейку извне' }),
+    );
+    rerender(show(false, true, [...rows].reverse()));
+    expect(screen.getByLabelText(label).textContent).toBe('[0,1]');
+    expect(onChange).not.toHaveBeenCalled();
+  });
 });
 
 describe('Выделение TableCanvas с заменяющим оверлеем', () => {
