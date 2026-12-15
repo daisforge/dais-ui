@@ -61,8 +61,36 @@ export default [
     files: TS_FILES,
     languageOptions: {
       parserOptions: {
-        project: './tsconfig.base.json',
+        // Файл попадает в программу ближайшего tsconfig пакета. С `project`
+        // `eslint --fix` (lint-staged) строит watch-программу по
+        // tsconfig.base.json — она без include берёт и игнорируемые файлы
+        // вроде dist/ — и падает по памяти на 4 ГБ
+        projectService: {
+          // Файлы, которых нет в tsconfig пакетов, проверяются с
+          // tsconfig.base.json, как раньше. `**` здесь запрещён
+          allowDefaultProject: [
+            'packages/mcp-server/ab/fixtures/*.tsx',
+            'packages/mcp-server/ab/fixtures/*/*.tsx',
+            'packages/storybook/src/stories/*/*/*.test.ts',
+          ],
+          defaultProject: 'tsconfig.base.json',
+        },
         tsconfigRootDir: rootDir,
+        // Иначе парсер возьмёт `jsx: react-jsx` из tsconfig пакета и сочтёт
+        // `import React` неиспользуемым (сотни ошибок). С tsconfig.base.json
+        // без `jsx` было 'React' по умолчанию
+        jsxPragma: 'React',
+      },
+    },
+  },
+  {
+    // tsconfig плагинов назван не tsconfig.json (см. комментарий в нём), и
+    // project service его не находит. Программа из одних плагинов маленькая
+    files: ['plugins/*.ts'],
+    languageOptions: {
+      parserOptions: {
+        projectService: false,
+        project: './plugins/tsconfig.typecheck.json',
       },
     },
   },
