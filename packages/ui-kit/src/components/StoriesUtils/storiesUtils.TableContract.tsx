@@ -1,13 +1,12 @@
-// Пустые компоненты для блока ArgTypes: Storybook строит таблицу пропсов по
-// типу их единственного аргумента. Лежат в Storybook, а не в ui-kit: docgen
-// разбирает только файлы проекта Storybook, и у заглушек из ui-kit таблицы
-// были пустыми.
-import type { ContractQueryParams } from '@ui-kit/components/TableContract/types.contractQueryParams';
+/**
+ * Пути для импорта типов должны быть относительно текущего файл
+ */
+import type { ContractQueryParams } from '../TableContract/types.contractQueryParams';
 import type {
   ContractColumnConfig,
   ContractResponse,
   ContractTableConfig,
-} from '@ui-kit/components/TableContract/types.contractResponse';
+} from '../TableContract/types.contractResponse';
 
 export function StoryContractDataMain(
   _p: Pick<ContractResponse['data'], 'main'>,

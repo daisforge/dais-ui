@@ -143,20 +143,6 @@ const config: StorybookConfig = {
 
   typescript: {
     reactDocgen: 'react-docgen-typescript',
-    reactDocgenTypescriptOptions: {
-      // tsconfig.json пакета — только ссылки на другие конфиги, без своих
-      // файлов. С ним плагин docgen не находит ни одного компонента, и
-      // ArgTypes пусты. Путь — от корня Vite (packages/storybook). Docgen
-      // разбирает только файлы этого проекта, поэтому компоненты-заглушки для
-      // ArgTypes лежат в src/utils/StoriesUtils, а не в ui-kit.
-      tsconfigPath: './tsconfig.lib.json',
-      // Без include плагин берёт каждый .tsx, включая ui-kit, и на каждый
-      // файл вне проекта пишет в лог предупреждение. Шаблоны сверяют дважды:
-      // glob от корня Vite (первый шаблон) и фильтр Vite от рабочей папки
-      // процесса (второй: шаблон с ** в начале фильтр не привязывает к папке).
-      // Абсолютный путь не подходит: опции попадают в project.json статики.
-      include: ['src/**/*.tsx', '**/packages/storybook/src/**/*.tsx'],
-    },
   },
   async viteFinal(config, { configType }) {
     const { mergeConfig } = await import('vite');
@@ -176,24 +162,6 @@ const config: StorybookConfig = {
         },
       ],
     };
-    // Docgen пишет в __docgenInfo абсолютные пути файлов (filePath, parent,
-    // declarations). В статику попадал путь сборочной машины с именем
-    // репозитория, и на нём падала проверка white-label. Storybook эти пути
-    // не использует — делаем их относительными от корня репозитория.
-    const repoRoot = `${normalizePath(resolve(import.meta.dirname, '../../..'))}/`;
-    config.plugins = [
-      ...(config.plugins ?? []),
-      {
-        name: 'df-docgen-relative-paths',
-        enforce: 'post',
-        transform(code) {
-          if (!code.includes('__docgenInfo') || !code.includes(repoRoot)) {
-            return null;
-          }
-          return { code: code.replaceAll(repoRoot, ''), map: null };
-        },
-      },
-    ];
 
     if (configType === 'DEVELOPMENT') {
       // 🔁 Хранилище состояния: нормализованный путь → был ли в ошибке

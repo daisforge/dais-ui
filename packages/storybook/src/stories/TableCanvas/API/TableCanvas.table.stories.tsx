@@ -1,7 +1,6 @@
 import DocArgsTemplate from '@df-storybook/templates/DocArgsTemplate.mdx';
-import { StoryTableCanvasComp } from '@df-storybook/utils/StoriesUtils/storiesUtils.TableCanvas';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { ComponentType } from 'react';
+import { TableCanvas } from '@ui-kit/components/TableCanvas';
 import React from 'react';
 
 /**
@@ -14,7 +13,7 @@ const meta: Meta = {
       page: DocArgsTemplate,
     },
   },
-  component: StoryTableCanvasComp as ComponentType<unknown>,
+  component: TableCanvas,
 };
 
 export default meta;
