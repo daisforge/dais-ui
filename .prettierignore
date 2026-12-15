@@ -11,6 +11,8 @@
 **/CHANGELOG.md
 generators/table-content-tokens/report.md
 packages/ui-kit/api/*.api.md
+#   - stories sdds-finai, перенесённые из Plasma (npm run sdds-stories:sync).
+packages/storybook/sdds-finai/
 
 # Скиллы и агенты Claude Code: frontmatter читает сам Claude Code, перенос
 # длинного description на новую строку ради printWidth ему ни к чему.
