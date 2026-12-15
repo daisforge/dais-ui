@@ -1,4 +1,4 @@
-import { createSafeResizeObserver } from '@ui-kit/utils/createSafeResizeObserver';
+import { createSharedResizeObserver } from '@ui-kit/utils/createSafeResizeObserver';
 import {
   type ElementType,
   type RefObject,
@@ -22,12 +22,9 @@ const updates = new WeakMap<Element, () => void>();
 let observer: ResizeObserver | undefined;
 function observeWidth(element: HTMLElement, update: () => void) {
   if (typeof ResizeObserver === 'undefined') return () => undefined;
-  observer ??= createSafeResizeObserver(
-    (entries) => {
-      for (const { target } of entries) updates.get(target)?.();
-    },
-    { accumulateEntries: true },
-  );
+  observer ??= createSharedResizeObserver((entries) => {
+    for (const { target } of entries) updates.get(target)?.();
+  });
   updates.set(element, update);
   observer.observe(element);
   return () => {

@@ -40,17 +40,19 @@ const cancelFrame = (id: number): void => {
 /** Передаёт изменения размеров в следующем кадре, после расчёта раскладки. */
 export const createSafeResizeObserver = (
   callback: ResizeObserverCallback,
-  options: {
-    /**
-     * Сохранять последнюю запись каждого элемента за кадр.
-     * По умолчанию передаётся только последняя порция уведомлений.
-     * @default false
-     */
-    accumulateEntries?: boolean;
-  } = {},
+): ResizeObserver => createObserver(callback, false);
+
+/** Для общего наблюдателя сохраняем последнюю запись каждого элемента за кадр. */
+export const createSharedResizeObserver = (
+  callback: ResizeObserverCallback,
+): ResizeObserver => createObserver(callback, true);
+
+const createObserver = (
+  callback: ResizeObserverCallback,
+  accumulateEntries: boolean,
 ): ResizeObserver => {
   let frameId: number | null = null;
-  const pending = options.accumulateEntries
+  const pending = accumulateEntries
     ? new Map<Element, ResizeObserverEntry>()
     : undefined;
 

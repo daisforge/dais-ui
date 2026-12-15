@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createSafeResizeObserver } from './createSafeResizeObserver';
+import {
+  createSafeResizeObserver,
+  createSharedResizeObserver,
+} from './createSafeResizeObserver';
 
 type Entry = Pick<ResizeObserverEntry, 'target'>;
 
-describe('createSafeResizeObserver', () => {
+describe('Наблюдатели за размерами', () => {
   let notify: (entries: Entry[]) => void;
   beforeEach(() => {
     vi.useFakeTimers();
@@ -23,7 +26,7 @@ describe('createSafeResizeObserver', () => {
     vi.unstubAllGlobals();
   });
 
-  it('без настроек передаёт только последнюю порцию и исходный наблюдатель', () => {
+  it('createSafeResizeObserver передаёт только последнюю порцию и исходный наблюдатель', () => {
     const callback = vi.fn();
     const observer = createSafeResizeObserver(callback);
     const last = [{ target: document.createElement('span') }];
@@ -36,11 +39,9 @@ describe('createSafeResizeObserver', () => {
     expect(callback.mock.calls[0]?.[0]).toBe(last);
   });
 
-  it('с accumulateEntries сохраняет последнюю запись каждой цели и очищает очередь между кадрами', () => {
+  it('createSharedResizeObserver сохраняет последнюю запись каждой цели и очищает очередь между кадрами', () => {
     const callback = vi.fn();
-    const observer = createSafeResizeObserver(callback, {
-      accumulateEntries: true,
-    });
+    const observer = createSharedResizeObserver(callback);
     const first = { target: document.createElement('span'), width: 100 };
     const second = { target: document.createElement('div'), width: 150 };
     const updated = { ...first, width: 200 };

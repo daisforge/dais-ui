@@ -4433,9 +4433,7 @@ export { counterTokens }
 export const createClickStreamEventValue: (values: string[], userAction?: string) => string;
 
 // @public
-export const createSafeResizeObserver: (callback: ResizeObserverCallback, options?: {
-    accumulateEntries?: boolean;
-}) => ResizeObserver;
+export const createSafeResizeObserver: (callback: ResizeObserverCallback) => ResizeObserver;
 
 // @public (undocumented)
 export function createStore<Store>(initialState: Store): {
