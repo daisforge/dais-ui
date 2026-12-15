@@ -166,6 +166,7 @@ export function TypographyWithWordTooltip<T extends TypographyVariant>({
     text,
     lines,
     textComponent ?? as,
+    textComponent ? undefined : variant,
   );
   const target = textComponent
     ? { ref: popup.ref }

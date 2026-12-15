@@ -8,6 +8,7 @@ import {
   useState,
 } from 'react';
 
+import type { TypographyVariant } from '../Typography';
 import { EllipsisWord } from '../TypographyWithAutoTooltip.styled';
 
 const useIsomorphicLayoutEffect =
@@ -39,6 +40,7 @@ export function useWordEllipsis(
   text: string,
   lines: number,
   as?: ElementType,
+  variant?: TypographyVariant,
 ) {
   const [layout, setLayout] = useState<'text' | 'words' | 'words-clamped'>(
     'text',
@@ -60,7 +62,7 @@ export function useWordEllipsis(
 
       // Измерения строки и отдельных слов могут отличаться на долю пикселя.
       // При той же ширине не переключаемся между режимами по кругу.
-      const key = `${element.clientWidth}|${lines}|${text}`;
+      const key = `${variant}|${element.clientWidth}|${lines}|${text}`;
       if (!wordOverflow && !(wrapWords && wordsKey.current === key)) {
         wordsKey.current = undefined;
         setLayout('text');
@@ -88,7 +90,7 @@ export function useWordEllipsis(
       unsubscribe();
       fonts?.removeEventListener?.('loadingdone', onFontsLoaded);
     };
-  }, [as, lines, ref, text, wrapWords]);
+  }, [as, lines, ref, text, variant, wrapWords]);
 
   return {
     clamp: wrapWords && layout === 'words' ? undefined : lines,

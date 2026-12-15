@@ -85,6 +85,31 @@ describe('TypographyWithAutoTooltip', () => {
     }
   });
 
+  it('пересчитывает обрезку при смене BodyM на H1 и обратно без изменения ширины', () => {
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(100);
+    const width = vi.spyOn(Element.prototype, 'scrollWidth', 'get');
+    width.mockReturnValue(90);
+    const heading = (variant: 'BodyM' | 'H1') => (
+      <TypographyWithAutoTooltip variant={variant} truncateByWords lines={2}>
+        {title}
+      </TypographyWithAutoTooltip>
+    );
+
+    const { rerender } = render(heading('BodyM'));
+    expect(screen.getByText(title)).toBeTruthy();
+
+    width.mockImplementation(function (this: Element) {
+      return this.textContent?.startsWith('Подтверждённый') ? 150 : 90;
+    });
+    rerender(heading('H1'));
+    expect(screen.getByText('Подтверждённый')).toBeTruthy();
+    expect(screen.getByText('эффект')).toBeTruthy();
+
+    width.mockReturnValue(90);
+    rerender(heading('BodyM'));
+    expect(screen.getByText(title)).toBeTruthy();
+  });
+
   it('показывает полный текст, когда обрезано только первое слово', async () => {
     vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(100);
     vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockImplementation(
