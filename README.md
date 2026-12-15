@@ -735,7 +735,7 @@ Plasma, скрипт из неё удаляет.
 
 ```bash
 npm run sdds-stories:sync   # перенести stories установленной версии
-npm run sdds-stories:check  # stories соответствуют установленному пакету (CI)
+npm run sdds-stories:check  # stories в git совпадают с перенесёнными заново (CI)
 npm run sdds-stories:sync -- --dry-run --version 0.375.0  # проба на другой версии
 ```
 
@@ -759,6 +759,11 @@ Notification и др.), stories атома рендерят обёртку: та
 `npm run update` и `npm run updateX` запускают синхронизацию сами. Скрипт
 берёт исходники с GitHub по тегу `@salutejs/sdds-finai@<версия>`; без доступа
 к GitHub укажите локальный клон Plasma: `PLASMA_DIR=<путь>`.
+
+`sdds-stories:check` переносит stories заново во временную папку и сравнивает
+с файлами в git. CI падает, если обновили пакет, поменяли правила в скрипте
+или поправили сгенерированный файл без синхронизации. Исправление одно —
+`npm run sdds-stories:sync` и коммит результата.
 
 Если синхронизация упала, файлы не меняются, а скрипт называет причину:
 

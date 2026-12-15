@@ -560,6 +560,14 @@ describe('writeOutput и diffOutput', () => {
 });
 
 describe('check', () => {
+  const MANIFEST = {
+    version: '1.2.0',
+    sbUtils: '0.5.0',
+    titles: ['A'],
+    files: ['src/A.stories.tsx'],
+  };
+  const manifestText = (manifest) => `${JSON.stringify(manifest, null, 2)}\n`;
+
   const makeRepo = ({ version = '1.2.0', sbUtils = '0.5.0' } = {}) => {
     const repoRoot = makeTmp();
     writeFiles(repoRoot, {
@@ -570,27 +578,38 @@ describe('check', () => {
         version: sbUtils,
       }),
       [path.join(OUT_DIR, 'src/A.stories.tsx')]: 'a',
-      [path.join(OUT_DIR, MANIFEST_NAME)]: JSON.stringify({
-        version: '1.2.0',
-        sbUtils: '0.5.0',
-        files: ['src/A.stories.tsx'],
-      }),
+      [path.join(OUT_DIR, MANIFEST_NAME)]: manifestText(MANIFEST),
     });
     return repoRoot;
   };
 
-  it('проходит, когда версии совпадают и файлы на месте', () => {
-    expect(check({ repoRoot: makeRepo() }).version).toBe('1.2.0');
+  /** Перенос заново без сети: тот же набор, что лежит в репозитории. */
+  const sameRebuild = () => ({
+    files: new Map([['src/A.stories.tsx', 'a']]),
+    manifest: MANIFEST,
+  });
+  const failRebuild = () => {
+    throw new Error('перенос заново не должен запускаться');
+  };
+
+  it('проходит, когда версии совпадают и перенос заново ничего не меняет', () => {
+    expect(check({ repoRoot: makeRepo(), rebuild: sameRebuild }).version).toBe(
+      '1.2.0',
+    );
   });
 
   it('падает, если sdds-finai обновили без синхронизации', () => {
-    expect(() => check({ repoRoot: makeRepo({ version: '1.3.0' }) })).toThrow(
+    expect(() =>
+      check({ repoRoot: makeRepo({ version: '1.3.0' }), rebuild: failRebuild }),
+    ).toThrow(
       `stories перенесены из ${PACKAGE_NAME}@1.2.0, а установлен 1.3.0`,
     );
   });
 
   it('падает, если версия sb-utils не та', () => {
-    expect(() => check({ repoRoot: makeRepo({ sbUtils: '0.6.0' }) })).toThrow(
+    expect(() =>
+      check({ repoRoot: makeRepo({ sbUtils: '0.6.0' }), rebuild: failRebuild }),
+    ).toThrow(
       `stories рассчитаны на ${SB_UTILS_NAME}@0.5.0, а установлен 0.6.0`,
     );
   });
@@ -599,13 +618,41 @@ describe('check', () => {
     const repoRoot = makeRepo();
     fs.rmSync(path.join(repoRoot, OUT_DIR, 'src/A.stories.tsx'));
 
-    expect(() => check({ repoRoot })).toThrow('нет файлов из манифеста');
+    expect(() => check({ repoRoot, rebuild: failRebuild })).toThrow(
+      'нет файлов из манифеста',
+    );
   });
 
   it('падает, если stories ещё не переносили', () => {
     const repoRoot = makeTmp();
 
-    expect(() => check({ repoRoot })).toThrow(SyncError);
+    expect(() => check({ repoRoot, rebuild: failRebuild })).toThrow(SyncError);
+  });
+
+  it('падает, если правила переноса поменяли без синхронизации', () => {
+    const rebuild = () => ({
+      files: new Map([
+        ['src/A.stories.tsx', 'a2'],
+        ['src/B.stories.tsx', 'b'],
+      ]),
+      manifest: {
+        ...MANIFEST,
+        files: ['src/A.stories.tsx', 'src/B.stories.tsx'],
+      },
+    });
+
+    expect(() => check({ repoRoot: makeRepo(), rebuild })).toThrow(
+      /добавила бы \(1\): src\/B\.stories\.tsx[\s\S]*изменила бы \(2\): src\/A\.stories\.tsx, manifest\.json/,
+    );
+  });
+
+  it('падает, если в папке лежит файл, которого нет в переносе', () => {
+    const repoRoot = makeRepo();
+    writeFiles(path.join(repoRoot, OUT_DIR), { 'src/Extra.tsx': 'x' });
+
+    expect(() => check({ repoRoot, rebuild: sameRebuild })).toThrow(
+      'удалила бы (1): src/Extra.tsx',
+    );
   });
 });
 

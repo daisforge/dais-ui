@@ -35,8 +35,9 @@
  *
  * Запуск:
  *   node scripts/sdds-stories/sync.mjs              — синхронизация
- *   node scripts/sdds-stories/sync.mjs --check      — версия в манифесте
- *                                                     совпадает с установленной
+ *   node scripts/sdds-stories/sync.mjs --check      — stories в git совпадают
+ *                                                     с перенесёнными заново
+ *                                                     из Plasma (нужна сеть)
  *   node scripts/sdds-stories/sync.mjs --dry-run [--version <x>]
  *                                                   — прогон без записи, можно
  *                                                     на другом теге
@@ -1041,11 +1042,30 @@ export function writeOutput({ files, manifest }, outDir) {
   for (const [file, content] of files) {
     writeIfChanged(path.join(outDir, file), content);
   }
-  writeIfChanged(
-    path.join(outDir, MANIFEST_NAME),
-    `${JSON.stringify(manifest, null, 2)}\n`,
-  );
+  writeIfChanged(path.join(outDir, MANIFEST_NAME), manifestText(manifest));
   removeEmptyDirs(outDir);
+}
+
+const manifestText = (manifest) => `${JSON.stringify(manifest, null, 2)}\n`;
+
+/**
+ * Чем папка назначения отличается от набора, перенесённого заново: файлы,
+ * которые синхронизация добавила бы, изменила или удалила, и манифест.
+ */
+export function findStaleFiles({ files, manifest }, outDir) {
+  const diff = diffOutput({ files, titles: manifest.titles }, outDir);
+  const extra = fs.existsSync(outDir)
+    ? walk(outDir).filter((file) => file !== MANIFEST_NAME && !files.has(file))
+    : [];
+  const manifestFile = path.join(outDir, MANIFEST_NAME);
+  const manifestStale =
+    !fs.existsSync(manifestFile) ||
+    fs.readFileSync(manifestFile, 'utf8') !== manifestText(manifest);
+  return {
+    added: diff.added,
+    changed: [...diff.changed, ...(manifestStale ? [MANIFEST_NAME] : [])],
+    removed: [...new Set([...diff.removed, ...extra])].sort(),
+  };
 }
 
 const formatList = (label, items, limit = 20) => {
@@ -1080,8 +1100,21 @@ export function formatSummary({ manifest, diff, dryRun }) {
 // Команды
 // ---------------------------------------------------------------------------
 
-/** `--check`: stories в git соответствуют установленным пакетам. Без сети. */
-export function check({ repoRoot = REPO_ROOT } = {}) {
+/**
+ * `--check`: stories в git соответствуют установленным пакетам и правилам
+ * переноса. Сначала без сети сверяет версии в манифесте, затем переносит
+ * stories заново во временную папку и сравнивает с файлами в git — так видны
+ * и обновление пакета, и правка правил в этом скрипте без синхронизации.
+ *
+ * @param {object} [args]
+ * @param {() => { files: Map<string, string | Buffer>, manifest: object }} [args.rebuild]
+ *   — перенос заново; по умолчанию пробный прогон sync
+ */
+export function check({
+  repoRoot = REPO_ROOT,
+  plasmaDir = process.env.PLASMA_DIR,
+  rebuild = () => sync({ repoRoot, dryRun: true, plasmaDir }),
+} = {}) {
   const outDir = path.join(repoRoot, OUT_DIR);
   const manifest = readManifest(outDir);
   if (!manifest) {
@@ -1108,9 +1141,23 @@ export function check({ repoRoot = REPO_ROOT } = {}) {
   if (missing.length > 0) {
     problems.push(`нет файлов из манифеста: ${missing.slice(0, 5).join(', ')}`);
   }
+  if (problems.length === 0) {
+    const stale = findStaleFiles(rebuild(), outDir);
+    for (const [label, items] of [
+      ['синхронизация добавила бы', stale.added],
+      ['изменила бы', stale.changed],
+      ['удалила бы', stale.removed],
+    ]) {
+      if (items.length > 0) {
+        const shown = items.slice(0, 10).join(', ');
+        const rest = items.length > 10 ? ` и ещё ${items.length - 10}` : '';
+        problems.push(`${label} (${items.length}): ${shown}${rest}`);
+      }
+    }
+  }
   if (problems.length > 0) {
     throw new SyncError(
-      `Stories sdds-finai расходятся с установленными пакетами:\n${problems
+      `Stories sdds-finai в git расходятся с установленными пакетами или правилами переноса:\n${problems
         .map((p) => `  - ${p}`)
         .join(
           '\n',
@@ -1209,7 +1256,7 @@ export function sync({
     };
     const diff = diffOutput(output, outDir);
     if (!dryRun) writeOutput({ files: output.files, manifest }, outDir);
-    return { manifest, diff, notes, dryRun };
+    return { manifest, files: output.files, diff, notes, dryRun };
   } finally {
     plasma.cleanup();
   }
@@ -1239,7 +1286,8 @@ function main() {
     if (options.check) {
       const manifest = check();
       console.log(
-        `Stories sdds-finai соответствуют ${PACKAGE_NAME}@${manifest.version}.`,
+        `Stories sdds-finai соответствуют ${PACKAGE_NAME}@${manifest.version} ` +
+          `и правилам переноса.`,
       );
       return;
     }

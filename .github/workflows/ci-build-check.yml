@@ -80,8 +80,10 @@ jobs:
         run: npm run storybook-package:test
 
       # Stories sdds-finai в packages/storybook/sdds-finai перенесены из Plasma
-      # под установленную версию пакета. Обновление пакета без
-      # npm run sdds-stories:sync оставило бы в Storybook stories старой версии.
+      # под установленную версию пакета. Проверка переносит их заново (тег
+      # Plasma с GitHub) и сравнивает с git: обновление пакета, правка правил
+      # в scripts/sdds-stories/sync.mjs или ручная правка без
+      # npm run sdds-stories:sync оставили бы в Storybook устаревшие stories.
       - name: Check sdds-finai stories match installed package
         run: npm run sdds-stories:check
 
