@@ -1,7 +1,7 @@
 import type { StorybookConfig } from '@storybook/react-vite';
 
 import { createRequire } from 'module';
-import { dirname, join, resolve } from 'path';
+import { basename, dirname, join, resolve } from 'path';
 import https from 'https';
 import { readFileSync, utimesSync } from 'fs';
 import { normalizePath } from 'vite';
@@ -108,9 +108,11 @@ const config: StorybookConfig = {
       // ArgTypes лежат в src/utils/StoriesUtils, а не в ui-kit.
       tsconfigPath: './tsconfig.lib.json',
       // Без include плагин берёт каждый .tsx, включая ui-kit, и на каждый
-      // файл вне проекта пишет в лог предупреждение. Путь абсолютный: его
-      // сверяют и glob от корня Vite, и фильтр Vite от рабочей папки процесса.
-      include: [resolve(import.meta.dirname, '../src/**/*.tsx')],
+      // файл вне проекта пишет в лог предупреждение. Шаблоны сверяют дважды:
+      // glob от корня Vite (первый шаблон) и фильтр Vite от рабочей папки
+      // процесса (второй: шаблон с ** в начале фильтр не привязывает к папке).
+      // Абсолютный путь не подходит: опции попадают в project.json статики.
+      include: ['src/**/*.tsx', '**/packages/storybook/src/**/*.tsx'],
     },
   },
   async viteFinal(config, { configType }) {
@@ -121,6 +123,30 @@ const config: StorybookConfig = {
         isScreenshotBuild ? '1' : '0',
       ),
     };
+    // Docgen пишет в __docgenInfo пути файлов: filePath — абсолютный, а
+    // fileName в parent и declarations — от папки над общим с рабочей папкой
+    // предком, то есть у node_modules в начале имя папки репозитория. В
+    // статику попадали путь сборочной машины и имя папки репозитория, и на них
+    // падала проверка white-label. Storybook эти пути не использует —
+    // приводим их к путям от корня репозитория.
+    const repoRoot = normalizePath(resolve(import.meta.dirname, '../../..'));
+    const repoDirFileName = `"fileName":"${basename(repoRoot)}/`;
+    config.plugins = [
+      ...(config.plugins ?? []),
+      {
+        name: 'df-docgen-relative-paths',
+        enforce: 'post',
+        transform(code) {
+          if (!code.includes('__docgenInfo')) return null;
+          const relativeCode = code
+            .replaceAll(`${repoRoot}/`, '')
+            .replaceAll(repoDirFileName, '"fileName":"');
+          return relativeCode === code
+            ? null
+            : { code: relativeCode, map: null };
+        },
+      },
+    ];
 
     if (configType === 'DEVELOPMENT') {
       // 🔁 Хранилище состояния: нормализованный путь → был ли в ошибке
