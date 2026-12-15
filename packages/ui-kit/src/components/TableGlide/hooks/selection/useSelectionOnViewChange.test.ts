@@ -373,7 +373,7 @@ describe('выделение после изменения таблицы', () =
     expect(rowKey).not.toHaveBeenCalled();
   });
 
-  it('при отключённом сбросе отклоняет диапазон, вышедший за пределы данных', () => {
+  it('без сброса сохраняет основные ячейки, если дополнительный диапазон исчез', () => {
     const selected: GridSelection = {
       ...initial,
       current: { ...initial.current!, rangeStack: [singleCell(2, 0)] },
@@ -382,6 +382,37 @@ describe('выделение после изменения таблицы', () =
       resolveSelectionForView(
         view,
         { ...view, resetOnViewChange: false, columns: [a, b] },
+        selected,
+        false,
+      ),
+    ).toEqual(initial);
+  });
+
+  it('без сброса обрезает каждый диапазон, пока активная ячейка видна', () => {
+    const selected: GridSelection = {
+      ...initial,
+      current: {
+        ...initial.current!,
+        rangeStack: [{ x: 1, y: 0, width: 2, height: 3 }],
+      },
+    };
+    const next = {
+      ...view,
+      resetOnViewChange: false,
+      columns: [a, b],
+      rows: rows.slice(0, 2),
+    };
+    expect(
+      resolveSelectionForView(view, next, selected, false)?.current,
+    ).toEqual({
+      cell: [1, 1],
+      range: { x: 0, y: 1, width: 2, height: 1 },
+      rangeStack: [{ x: 1, y: 0, width: 1, height: 2 }],
+    });
+    expect(
+      resolveSelectionForView(
+        view,
+        { ...next, rows: rows.slice(0, 1) },
         selected,
         false,
       ),

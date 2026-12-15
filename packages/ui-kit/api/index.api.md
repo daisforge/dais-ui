@@ -3417,7 +3417,7 @@ type CellReadOnlyEditorGlideInstanceStaticProps = {
 // @public
 type CellsSelectionConfig<RowType = ObjectForExtending_2> = {
     resetOnViewChange?: boolean;
-    rowKeyGetter?: (row: RowType) => string | number;
+    rowKeyGetter?(row: RowType): string | number;
     dataRevision?: string | number;
     mode?: CellsSelectionMode;
     enableColumnSelection?: boolean;

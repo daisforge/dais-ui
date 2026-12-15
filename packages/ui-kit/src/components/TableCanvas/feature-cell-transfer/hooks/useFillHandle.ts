@@ -82,7 +82,7 @@ export function useFillHandle<R extends ObjectForExtending>({
   onRowsChange,
   onNotification,
 }: UseFillHandleParams<R>) {
-  const [sourceCellEditable, setSourceCellEditable] = useState(true);
+  const [sourceCellEditable, setSourceCellEditable] = useState(false);
   const source = useRef<readonly [number, number] | null>();
   const refreshSource = useCallback(() => {
     const cell = source.current;

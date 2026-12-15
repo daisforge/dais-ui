@@ -8,7 +8,15 @@ import {
 } from '@testing-library/react';
 import type { GlideProps } from '@ui-kit/components/TableGlide';
 import { type SetStateAction, useCallback, useState } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  expectTypeOf,
+  it,
+  vi,
+} from 'vitest';
 
 import { EMPTY_SELECTION } from '../TableGlide/hooks/selection/gridSelection';
 import {
@@ -16,6 +24,7 @@ import {
   dispatchCanvasPortalClick,
 } from '../TableGlide/lib/canvas/utils/portalClickEvents';
 import type {
+  CellsSelectionConfig,
   ColumnConfig,
   GridSelection,
   GroupRow,
@@ -32,6 +41,16 @@ const firstSelection: GridSelection = {
     rangeStack: [],
   },
 };
+function rangeSelection(y: number, height: number): GridSelection {
+  return {
+    ...EMPTY_SELECTION,
+    current: {
+      cell: [0, y],
+      range: { x: 0, y, width: 1, height },
+      rangeStack: [],
+    },
+  };
+}
 const explicitSelection: GridSelection = {
   ...EMPTY_SELECTION,
   current: {
@@ -57,6 +76,18 @@ vi.mock('../TableGlide/styled', async (importOriginal) => {
         onClick={() => props.onGridSelectionChange?.(firstSelection)}
       >
         Выделить первую ячейку
+      </button>
+      <button
+        type="button"
+        onClick={() => props.onGridSelectionChange?.(rangeSelection(0, 3))}
+      >
+        Выделить три строки
+      </button>
+      <button
+        type="button"
+        onClick={() => props.onGridSelectionChange?.(rangeSelection(2, 2))}
+      >
+        Захватить заглушку
       </button>
       <button
         type="button"
@@ -99,6 +130,7 @@ const columns: ColumnConfig<Row>[] = [
 
 function Table({
   records = rows,
+  infinityScroll,
   rowKeyGetter,
   page = 1,
   pagination = true,
@@ -113,6 +145,7 @@ function Table({
   filtering,
 }: {
   records?: Row[];
+  infinityScroll?: Config['infinityScroll'];
   rowKeyGetter?: (row: Row) => string;
   page?: number;
   pagination?: boolean;
@@ -144,6 +177,7 @@ function Table({
         columnConfig={columns}
         tableConfig={{
           loadingOverlay: { mode: 'replace', active: overlay },
+          infinityScroll,
           pagination: pagination
             ? { value: page, perPage: 10, count: 40 }
             : undefined,
@@ -187,6 +221,86 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+describe('Совместимость cellsSelection без resetOnViewChange', () => {
+  it('позволяет читать и передавать конфиг без указания типа строки', () => {
+    expectTypeOf<Config['cellsSelection']>().toExtend<
+      CellsSelectionConfig | undefined
+    >();
+    expectTypeOf<CellsSelectionConfig>().toExtend<
+      NonNullable<Config['cellsSelection']>
+    >();
+  });
+
+  it.each([true, false])(
+    'после фильтра обрезает только вышедшую за границы часть, controlled=%s',
+    (controlled) => {
+      const onSet = vi.fn();
+      const onChange = vi.fn();
+      const records = [...rows, { ...firstRow }, { name: 'Четвёртая строка' }];
+      const show = (filtering?: Config['filtering']) => (
+        <Table
+          records={records}
+          controlled={controlled}
+          pagination={false}
+          filtering={filtering}
+          onSet={onSet}
+          onChange={onChange}
+        />
+      );
+      const { rerender } = render(show());
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Выделить три строки' }),
+      );
+      expect(onChange).toHaveBeenLastCalledWith(rangeSelection(0, 3));
+      onChange.mockClear();
+      onSet.mockClear();
+      const filter: Config['filtering'] = {
+        state: [{ name: firstRow.name }, vi.fn()],
+      };
+      rerender(show(filter));
+      rerender(show(filter));
+      expect(screen.getByLabelText(label).textContent).toBe('[0,0]');
+      expect(onChange.mock.calls).toEqual([[rangeSelection(0, 2)]]);
+      expect(onSet.mock.calls).toEqual(
+        controlled ? [[rangeSelection(0, 2)]] : [],
+      );
+    },
+  );
+
+  it.each([true, false])(
+    'обновление тех же строк с заглушкой не сбрасывает диапазон, controlled=%s',
+    (controlled) => {
+      const onSet = vi.fn();
+      const onChange = vi.fn();
+      const records = [...rows, { name: 'Третья строка' }];
+      const show = () => (
+        <Table
+          records={records.map((row) => ({ ...row }))}
+          controlled={controlled}
+          pagination={false}
+          infinityScroll={{
+            hasMore: true,
+            isLoading: false,
+            onTrigger: vi.fn(),
+          }}
+          onSet={onSet}
+          onChange={onChange}
+        />
+      );
+      const { rerender } = render(show());
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Захватить заглушку' }),
+      );
+      rerender(show());
+      expect(screen.getByLabelText(label).textContent).toBe('[0,2]');
+      expect(onChange.mock.calls).toEqual([[rangeSelection(2, 2)]]);
+      expect(onSet.mock.calls).toEqual(
+        controlled ? [[rangeSelection(2, 2)]] : [],
+      );
+    },
+  );
 });
 
 describe('Выделение TableCanvas с заменяющим оверлеем', () => {

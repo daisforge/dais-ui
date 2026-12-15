@@ -13,6 +13,7 @@ import { EMPTY_SELECTION, sameSelection, shiftSelectionColumns } from './gridSel
 import { findFirstDataColumnIndex } from './rectGeometry';
 
 interface UseGridSelectionStateParams {
+  restoringView?: boolean;
   previousLeadingColumns?: number;
   previousControlled?: GridSelection;
   cellsSelectionMode: CellsSelectionMode;
@@ -37,6 +38,7 @@ interface UseGridSelectionStateParams {
 }
 
 export function useGridSelectionState({
+  restoringView,
   cellsSelectionMode,
   columns,
   previousLeadingColumns,
@@ -77,11 +79,14 @@ export function useGridSelectionState({
   const leadingCountRef = useRef(leadingServiceColumnsCount);
   leadingCountRef.current = leadingServiceColumnsCount;
   const mountedControlled = useRef(previousControlled);
+  // После замены грида оверлеем в TableCanvas мог остаться адрес вставки
+  // от прежнего грида. При первом монтировании синхронизировать нечего.
+  const remounted = useRef(restoringView);
   const onExternalSelectionChangeRef = useRef(onExternalSelectionChange);
   onExternalSelectionChangeRef.current = onExternalSelectionChange;
   useLayoutEffect(() => {
     if (gridSelectionExternal === undefined) {
-      if (lastSentRef.current === null)
+      if (remounted.current && lastSentRef.current === null)
         onExternalSelectionChangeRef.current?.(EMPTY_SELECTION, true);
       return;
     }

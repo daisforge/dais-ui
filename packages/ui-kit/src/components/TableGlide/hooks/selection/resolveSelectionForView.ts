@@ -228,7 +228,42 @@ export function selectionFitsView<R>(
   );
 }
 
-/** Проверяем только прежние позиции. Устаревшее выделение сбрасывается целиком. */
+/** Без сброса границы определяет видимая сетка, включая хвост дозагрузки.
+ * Если якорь остался в сетке, сокращаем только вышедшие за неё диапазоны. */
+export function fitSelectionToGrid<R>(
+  selection: GridSelection,
+  view: View<R>,
+  selectedRows?: readonly number[],
+  selectedColumns?: readonly number[],
+): GridSelection | undefined {
+  const bounds = { allowPlaceholderRows: true, selectedRows, selectedColumns };
+  if (selectionFitsView(selection, view, bounds)) return undefined;
+  const { current } = selection;
+  if (!current) return EMPTY_SELECTION;
+  const width = view.columns.length;
+  const height = displayHeight(view);
+  const clip = (rect: Rectangle) => ({
+    ...rect,
+    width: Math.min(rect.width, width - rect.x),
+    height: Math.min(rect.height, height - rect.y),
+  });
+  const range = clip(current.range);
+  // Нулевая ширина бывает у выбора по нумерации строк.
+  if (range.width === 0 && current.range.width > 0) return EMPTY_SELECTION;
+  const clipped = {
+    ...selection,
+    current: {
+      ...current,
+      range,
+      rangeStack: current.rangeStack
+        .map(clip)
+        .filter((r) => r.width > 0 && r.height > 0),
+    },
+  };
+  return selectionFitsView(clipped, view, bounds) ? clipped : EMPTY_SELECTION;
+}
+
+/** При включённом сбросе проверяем записи на всех выбранных позициях. */
 export function resolveSelectionForView<R>(
   prev: View<R>,
   next: View<R> & { resetOnViewChange: boolean },
@@ -302,15 +337,14 @@ export function resolveSelectionForView<R>(
       findFirstDataColumnIndex(prev.columns);
     const shifted =
       mapped === selection ? shiftSelectionColumns(resized, delta) : resized;
-    if (
-      !resetOnViewChange &&
-      !selectionFitsView(shifted, next, {
-        allowPlaceholderRows: wholeColumn,
+    if (!resetOnViewChange) {
+      const fitted = fitSelectionToGrid(
+        shifted,
+        next,
         selectedRows,
         selectedColumns,
-      })
-    ) {
-      return EMPTY_SELECTION;
+      );
+      if (fitted) return fitted;
     }
     // Glide проверяет якорь при изменении числа колонок. Передаём ему
     // новый индекс сразу. Состояние кастомных осей ведётся отдельно.

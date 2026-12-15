@@ -10,6 +10,7 @@ import {
 import { findFirstDataColumnIndex } from './rectGeometry';
 import {
   displayHeight,
+  fitSelectionToGrid,
   queryChanged,
   resolveSelectionForView,
   resolveActiveRow,
@@ -147,8 +148,9 @@ export function useSelectionOnViewChange<R>({
         (!resetOnViewChange || !queryChanged(prev, next))));
   let projected: GridSelection | undefined;
   if (controlledPending) {
-    if (!next.loading && !selectionFitsView(controlled, next)) {
-      projected = EMPTY_SELECTION;
+    if (!next.loading) {
+      if (!resetOnViewChange) projected = fitSelectionToGrid(controlled, next);
+      else if (!selectionFitsView(controlled, next)) projected = EMPTY_SELECTION;
     }
   } else if (prev && next && prev !== next && !externalOverride) {
     projected = resolveSelectionForView(

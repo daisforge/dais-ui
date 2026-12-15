@@ -491,6 +491,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     rangeSelect,
     spanRangeBehavior,
   } = useGridSelectionState({
+    restoringView: snapshot !== undefined,
     cellsSelectionMode,
     columns: selectionView?.loading && snapshot ? snapshot.view.columns : columnsLast,
     previousControlled: snapshot?.controlled,

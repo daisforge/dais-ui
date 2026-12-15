@@ -161,6 +161,16 @@ describe('TableGlide при смене представления', () => {
     },
   );
 
+  it('без state не синхронизирует пустое выделение при первом монтировании', () => {
+    const sync = vi.fn();
+    const table = render(<Table controlled={false} sync={sync} />);
+    expect(sync).not.toHaveBeenCalled();
+    act(() => captured.editor?.onGridSelectionChange?.(initial));
+    table.rerender(<Table controlled={false} sync={sync} mounted={false} />);
+    table.rerender(<Table controlled={false} sync={sync} />);
+    expect(sync.mock.calls).toEqual([[EMPTY_SELECTION]]);
+  });
+
   it('при отключённом сбросе проверяет границы после ухода служебной колонки', () => {
     const sync = vi.fn();
     const emit = vi.fn();
