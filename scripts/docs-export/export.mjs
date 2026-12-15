@@ -1,3 +1,4 @@
+// Собирает данные для трёх направлений и проверяет комплект перед заменой предыдущей выгрузки.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';

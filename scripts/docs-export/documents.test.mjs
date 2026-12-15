@@ -1,3 +1,4 @@
+// Проверяет разбор документов и то, какие данные попадут в выгрузку.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';

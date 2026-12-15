@@ -1,3 +1,4 @@
+// Читает MDX и готовит метаданные компонентов для переноса между проектами.
 import fs from 'node:fs';
 import path from 'node:path';
 
