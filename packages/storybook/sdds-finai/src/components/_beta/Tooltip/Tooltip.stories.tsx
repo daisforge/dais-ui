@@ -5,9 +5,9 @@ import type { ComponentProps } from 'react';
 import type { StoryObj, Meta } from '@storybook/react-vite';
 import { IconPlasma } from '@salutejs/plasma-icons';
 
-import { Button } from '@salutejs/sdds-finai';
+import { Button } from '@ui-kit/components/Button';
 
-import { Tooltip } from '@salutejs/sdds-finai/beta';
+import { TooltipBeta as Tooltip } from '@ui-kit/components/TooltipBeta';
 
 type StoryProps = ComponentProps<typeof Tooltip> & {
     hasIcon?: boolean;

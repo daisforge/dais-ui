@@ -2,8 +2,8 @@
 import styled from 'styled-components';
 import { segmentTokens, bodyXS, bodyM } from '@salutejs/plasma-new-hope/styled-components';
 
-import { AccordionItem } from '@salutejs/sdds-finai';
-import { SegmentItem } from '@salutejs/sdds-finai';
+import { AccordionItem } from '@ui-kit/components/Accordion';
+import { SegmentItem } from '@ui-kit/components/Segment';
 
 export const TypographyTokensWrapper = styled.div`
     width: 100%;

@@ -4,12 +4,12 @@ import * as React from 'react';
 import type { ComponentProps } from 'react';
 import type { StoryObj, Meta } from '@storybook/react-vite';
 
-import { Cell, CellTextbox, CellTextboxTitle, CellTextboxSubtitle } from '@salutejs/sdds-finai';
-import { Button } from '@salutejs/sdds-finai';
-import { ButtonGroup } from '@salutejs/sdds-finai';
-import { ViewContainer } from '@salutejs/sdds-finai';
+import { Cell, CellTextbox, CellTextboxTitle, CellTextboxSubtitle } from '@ui-kit/components/Cell';
+import { Button } from '@ui-kit/components/Button';
+import { ButtonGroup } from '@ui-kit/components/ButtonGroup';
+import { ViewContainer } from '@ui-kit/components/ViewContainer';
 
-import { Popover } from '@salutejs/sdds-finai/beta';
+import { PopoverBeta as Popover } from '@ui-kit/components/PopoverBeta';
 
 type ResizableOptions = Exclude<ComponentProps<typeof Popover>['resizable'], boolean | undefined>;
 type StoryProps = ComponentProps<typeof Popover> & {

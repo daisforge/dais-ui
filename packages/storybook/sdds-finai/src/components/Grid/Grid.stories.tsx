@@ -5,7 +5,7 @@ import type { Meta } from '@storybook/react-vite';
 import { InSpacingDecorator } from '@salutejs/plasma-sb-utils';
 import styled from 'styled-components';
 
-import { Col, Grid, Row } from '@salutejs/sdds-finai';
+import { Col, Grid, Row } from '@ui-kit/components/Grid';
 
 const meta: Meta = {
     title: 'Layout/Grid',

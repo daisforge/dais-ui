@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import type { Meta } from '@storybook/react-vite';
 import { getDropzoneStories } from '@salutejs/plasma-sb-utils';
 
-import { Dropzone } from '@salutejs/sdds-finai';
+import { Dropzone } from '@ui-kit/components/Dropzone';
 import { config } from '@sdds-finai-dist/components/Dropzone/Dropzone.config';
 
 type DropzoneProps = ComponentProps<typeof Dropzone>;

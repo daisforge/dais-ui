@@ -6,7 +6,7 @@ import { getLinkStories } from '@salutejs/plasma-sb-utils';
 
 import { config } from '@sdds-finai-dist/components/Link/Link.config';
 
-import { Link } from '@salutejs/sdds-finai';
+import { Link } from '@ui-kit/components/Link';
 
 type LinkProps = ComponentProps<typeof Link>;
 

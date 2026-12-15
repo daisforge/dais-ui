@@ -5,11 +5,11 @@ import type { ComponentProps } from 'react';
 import type { Meta } from '@storybook/react-vite';
 import { getChipStories, exampleOnly } from '@salutejs/plasma-sb-utils';
 
-import { Avatar } from '@salutejs/sdds-finai';
+import { Avatar } from '@ui-kit/components/Avatar';
 
 import { config } from '@sdds-finai-dist/components/Chip/Chip.config';
 
-import { Chip } from '@salutejs/sdds-finai';
+import { Chip } from '@ui-kit/components/Chip';
 
 type ChipProps = ComponentProps<typeof Chip>;
 

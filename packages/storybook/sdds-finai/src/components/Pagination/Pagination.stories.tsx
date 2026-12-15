@@ -4,9 +4,9 @@ import type { ComponentProps } from 'react';
 import type { Meta } from '@storybook/react-vite';
 import { getPaginationStories } from '@salutejs/plasma-sb-utils';
 
-import { IconButton } from '@salutejs/sdds-finai';
+import { IconButton } from '@ui-kit/components/IconButton';
 
-import { Pagination } from '@salutejs/sdds-finai';
+import { Pagination } from '@ui-kit/components/Pagination';
 import { config } from '@sdds-finai-dist/components/Pagination/Pagination.config';
 
 type PaginationProps = ComponentProps<typeof Pagination>;

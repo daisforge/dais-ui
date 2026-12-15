@@ -6,7 +6,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { IconPlasma } from '@salutejs/plasma-icons';
 import { InSpacingDecorator, exampleOnly } from '@salutejs/plasma-sb-utils';
 
-import { EmbeddedButton } from '@salutejs/sdds-finai/beta';
+import { EmbeddedButtonBeta as EmbeddedButton } from '@ui-kit/components/EmbeddedButtonBeta';
 
 type StoryProps = ComponentProps<typeof EmbeddedButton> & {
     buttonContainerWidth?: string;

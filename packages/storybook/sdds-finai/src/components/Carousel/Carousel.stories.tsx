@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import type { Meta } from '@storybook/react-vite';
 import { getCarouselStories } from '@salutejs/plasma-sb-utils';
 
-import { Carousel } from '@salutejs/sdds-finai';
+import { Carousel } from '@ui-kit/components/Carousel';
 import { config } from '@sdds-finai-dist/components/Carousel/Carousel.config';
 
 type CarouselProps = ComponentProps<typeof Carousel>;

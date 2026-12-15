@@ -5,7 +5,7 @@ import type { Meta } from '@storybook/react-vite';
 import { getRangeStories, exampleOnly } from '@salutejs/plasma-sb-utils';
 import { IconDisclosureRight, IconLockOutline, IconPlasma } from '@salutejs/plasma-icons';
 
-import { Range } from '@salutejs/sdds-finai';
+import { Range } from '@ui-kit/components/Range';
 import { config } from '@sdds-finai-dist/components/Range/Range.config';
 
 type RangeProps = ComponentProps<typeof Range>;

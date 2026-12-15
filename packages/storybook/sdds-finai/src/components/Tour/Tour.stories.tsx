@@ -4,14 +4,14 @@ import type { ComponentProps } from 'react';
 import type { Meta } from '@storybook/react-vite';
 import { getTourStories } from '@salutejs/plasma-sb-utils';
 
-import { Avatar } from '@salutejs/sdds-finai';
-import { Button } from '@salutejs/sdds-finai';
-import { Range } from '@salutejs/sdds-finai';
+import { Avatar } from '@ui-kit/components/Avatar';
+import { Button } from '@ui-kit/components/Button';
+import { Range } from '@ui-kit/components/Range';
 import { Switch } from '@ui-kit/components/Switch';
 import { TextField } from '@ui-kit/components/TextField';
 
 import { config } from '@sdds-finai-dist/components/Tour/Tour.config';
-import { Tour } from '@salutejs/sdds-finai';
+import { Tour } from '@ui-kit/components/Tour';
 
 type TourProps = ComponentProps<typeof Tour>;
 

@@ -4,11 +4,11 @@ import React, { ComponentProps } from 'react';
 import type { StoryObj, Meta } from '@storybook/react-vite';
 import { InSpacingDecorator } from '@salutejs/plasma-sb-utils';
 
-import { Button } from '@salutejs/sdds-finai';
+import { Button } from '@ui-kit/components/Button';
 import { TextField } from '@ui-kit/components/TextField';
-import { Checkbox } from '@salutejs/sdds-finai';
+import { Checkbox } from '@ui-kit/components/Checkbox';
 
-import { ViewContainer } from '@salutejs/sdds-finai';
+import { ViewContainer } from '@ui-kit/components/ViewContainer';
 
 type StoryViewProps = ComponentProps<typeof ViewContainer>;
 

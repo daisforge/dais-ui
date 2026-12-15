@@ -6,12 +6,12 @@ import type { Meta } from '@storybook/react-vite';
 import { getSegmentStories } from '@salutejs/plasma-sb-utils';
 import { IconPlasma } from '@salutejs/plasma-icons';
 
-import { Counter } from '@salutejs/sdds-finai';
+import { Counter } from '@ui-kit/components/Counter';
 
 import { config as groupConfig } from '@sdds-finai-dist/components/Segment/SegmentGroup.config';
 import { config as itemConfig } from '@sdds-finai-dist/components/Segment/SegmentItem.config';
 import { config as iconItemConfig } from '@sdds-finai-dist/components/Segment/SegmentIconItem.config';
-import { SegmentProvider, SegmentItem, SegmentIconItem, SegmentGroup, useSegment } from '@salutejs/sdds-finai';
+import { SegmentProvider, SegmentItem, SegmentIconItem, SegmentGroup, useSegment } from '@ui-kit/components/Segment';
 
 type SegmentGroupProps = ComponentProps<typeof SegmentGroup>;
 

@@ -4,8 +4,8 @@ import React from 'react';
 import type { StoryObj, Meta } from '@storybook/react-vite';
 import { InSpacingDecorator, disableProps } from '@salutejs/plasma-sb-utils';
 
-import { Image, Ratio } from '@salutejs/sdds-finai';
-import type { ImageProps } from '@salutejs/sdds-finai';
+import { Image, Ratio } from '@ui-kit/components/Image';
+import type { ImageProps } from '@ui-kit/components/Image';
 
 const meta: Meta<ImageProps> = {
     title: 'Data Display/Image',

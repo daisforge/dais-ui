@@ -5,9 +5,9 @@ import type { ComponentProps } from 'react';
 import type { StoryObj, Meta } from '@storybook/react-vite';
 import { getAttachStories, exampleOnly } from '@salutejs/plasma-sb-utils';
 
-import { InformationWrapper } from '@salutejs/sdds-finai';
+import { InformationWrapper } from '@ui-kit/components/InformationWrapper';
 
-import { Attach } from '@salutejs/sdds-finai';
+import { Attach } from '@ui-kit/components/Attach';
 import { config } from '@sdds-finai-dist/components/Attach/Attach.config';
 
 type AttachProps = ComponentProps<typeof Attach> & {

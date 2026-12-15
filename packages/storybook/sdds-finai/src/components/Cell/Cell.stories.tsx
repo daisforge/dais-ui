@@ -7,12 +7,12 @@ import { IconDisclosureRight, IconPlasma } from '@salutejs/plasma-icons';
 import { getConfigVariations } from '@salutejs/plasma-sb-utils';
 import styled from 'styled-components';
 
-import { Avatar } from '@salutejs/sdds-finai';
-import { IconButton } from '@salutejs/sdds-finai';
+import { Avatar } from '@ui-kit/components/Avatar';
+import { IconButton } from '@ui-kit/components/IconButton';
 
 import { config } from '@sdds-finai-dist/components/Cell/Cell.config';
 
-import { Cell, CellTextbox, CellTextboxTitle } from '@salutejs/sdds-finai';
+import { Cell, CellTextbox, CellTextboxTitle } from '@ui-kit/components/Cell';
 
 type StoryProps = Omit<ComponentProps<typeof Cell>, 'contentLeft' | 'contentRight'> & {
     contentLeft: ContentLeftType;

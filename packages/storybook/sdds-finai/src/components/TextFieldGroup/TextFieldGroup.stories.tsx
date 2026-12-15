@@ -7,7 +7,7 @@ import { disableProps, getConfigVariations, InSpacingDecorator } from '@salutejs
 
 import { TextField } from '@ui-kit/components/TextField';
 
-import { TextFieldGroup } from '@salutejs/sdds-finai';
+import { TextFieldGroup } from '@ui-kit/components/TextFieldGroup';
 import { config } from '@sdds-finai-dist/components/TextFieldGroup/TextFieldGroup.config';
 
 type StoryProps = Omit<ComponentProps<typeof TextFieldGroup>, 'gap'> & {

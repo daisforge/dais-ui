@@ -9,12 +9,11 @@ import { action } from 'storybook/actions';
 import { addNotification } from '@ui-kit/components/Notification';
 import type { NotificationIconPlacement } from '@salutejs/plasma-new-hope';
 
-import { Button } from '@salutejs/sdds-finai';
-import { Modal } from '@salutejs/sdds-finai';
-import { PopupProvider } from '@salutejs/sdds-finai';
+import { Button } from '@ui-kit/components/Button';
+import { Modal } from '@ui-kit/components/Modal';
+import { PopupProvider } from '@ui-kit/components/Popup';
 
-import { NotificationsProvider } from '@salutejs/sdds-finai';
-import { Notification } from '@ui-kit/components/Notification';
+import { Notification, NotificationsProvider } from '@ui-kit/components/Notification';
 import { NotificationPlacement } from '@sdds-finai-dist/components/Notification/Notification';
 
 const titles = ['Выполнено', 'Внимание', 'Ошибка'];

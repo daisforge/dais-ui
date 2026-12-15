@@ -4,14 +4,14 @@ import type { ComponentProps } from 'react';
 import type { Meta } from '@storybook/react-vite';
 import { getDrawerStories } from '@salutejs/plasma-sb-utils';
 
-import { Button } from '@salutejs/sdds-finai';
-import { SSRProvider } from '@salutejs/sdds-finai';
-import { H2, H3 } from '@salutejs/sdds-finai';
-import { PopupProvider } from '@salutejs/sdds-finai';
+import { Button } from '@ui-kit/components/Button';
+import { SSRProvider } from '@ui-kit/components/SSRProvider';
+import { H2, H3 } from '@ui-kit/components/Typography';
+import { PopupProvider } from '@ui-kit/components/Popup';
 
 import { config } from '@sdds-finai-dist/components/Drawer/Drawer.config';
 
-import { Drawer, DrawerContent, DrawerFooter, DrawerHeader } from '@salutejs/sdds-finai';
+import { Drawer, DrawerContent, DrawerFooter, DrawerHeader } from '@ui-kit/components/Drawer';
 
 type DrawerProps = ComponentProps<typeof Drawer>;
 

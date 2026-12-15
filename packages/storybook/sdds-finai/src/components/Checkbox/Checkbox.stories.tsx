@@ -7,8 +7,8 @@ import { InSpacingDecorator, disableProps, getConfigVariations } from '@salutejs
 
 import { config } from '@sdds-finai-dist/components/Checkbox/Checkbox.config';
 
-import { Checkbox } from '@salutejs/sdds-finai';
-import type { CheckboxProps } from '@salutejs/sdds-finai';
+import { Checkbox } from '@ui-kit/components/Checkbox';
+import type { CheckboxProps } from '@ui-kit/components/Checkbox';
 
 const onChange = action('onChange');
 const onFocus = action('onFocus');

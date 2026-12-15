@@ -6,13 +6,13 @@ import { action } from 'storybook/actions';
 import styled from 'styled-components';
 import { InSpacingDecorator, disableProps, getConfigVariations } from '@salutejs/plasma-sb-utils';
 
-import { Button } from '@salutejs/sdds-finai';
+import { Button } from '@ui-kit/components/Button';
 
-import { ToastProvider } from '@salutejs/sdds-finai';
+import { ToastProvider } from '@ui-kit/components/Toast';
 import { ToastController } from '@sdds-finai-dist/components/Toast/Toast';
 import { config } from '@sdds-finai-dist/components/Toast/Toast.config';
 
-import { Toast, useToast } from '@salutejs/sdds-finai';
+import { Toast, useToast } from '@ui-kit/components/Toast';
 
 const { views } = getConfigVariations(config);
 

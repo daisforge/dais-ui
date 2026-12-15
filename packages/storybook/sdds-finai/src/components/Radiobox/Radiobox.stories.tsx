@@ -7,7 +7,7 @@ import { disableProps, InSpacingDecorator, getConfigVariations } from '@salutejs
 
 import { config } from '@sdds-finai-dist/components/Radiobox/Radiobox.config';
 
-import { Radiobox, RadioboxProps } from '@salutejs/sdds-finai';
+import { Radiobox, RadioboxProps } from '@ui-kit/components/Radiobox';
 
 const onChange = action('onChange');
 const onFocus = action('onFocus');

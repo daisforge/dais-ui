@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import type { Meta } from '@storybook/react-vite';
 import { getTreeStories } from '@salutejs/plasma-sb-utils';
 
-import { Tree } from '@salutejs/sdds-finai';
+import { Tree } from '@ui-kit/components/Tree';
 import { config } from '@sdds-finai-dist/components/Tree/Tree.config';
 
 type StoryProps = ComponentProps<typeof Tree>;

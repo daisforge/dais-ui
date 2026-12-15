@@ -744,12 +744,16 @@ npm run sdds-stories:sync -- --dry-run --version 0.375.0  # проба на др
 `packages/storybook/src/utils/sddsFinaiStories.ts` — скрипт подключает этот
 модуль к каждой story.
 
-Если `@daisforge/ui` отдаёт вместо атома свою обёртку (TextField, Select,
-Notification и др.), stories атома рендерят обёртку: так раздел показывает то,
-что получит потребитель. Список — `WRAPPED_EXPORTS` в скрипте; новую обёртку
-с тем же API, что у атома, добавьте туда. Stories компонентов, которые
-библиотека заменяет своими с другим API (Table, EmptyState), не переносятся —
-`EXCLUDED_STORIES`.
+Компоненты stories берут из `@daisforge/ui`, а не из sdds-finai: так раздел
+показывает то, что получит потребитель, а код story — импорт, который он
+напишет. Скрипт сверяет экспорты `packages/ui-kit/src/index.ts` с атомами
+по TypeScript и переписывает импорт, если ui-kit отдаёт тот же атом
+(`Button`, `PopoverBeta` вместо `Popover` из beta) или свою обёртку с именем
+атома (TextField, Select, Notification и др.). Атомы, которых в ui-kit нет
+(Editable, Group, H6), остаются из sdds-finai. Новый экспорт или обёртка в
+ui-kit подхватываются при следующей синхронизации без правки скрипта.
+Stories компонентов, которые библиотека заменяет своими с другим API (Table,
+EmptyState), не переносятся — `EXCLUDED_STORIES`.
 
 Наши stories и документация таких обёрток лежат в том же разделе `Atoms`
 (`Atoms/Data Entry/TextField` и др.): в meta у них `title` раздела атома и

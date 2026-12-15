@@ -5,10 +5,10 @@ import type { ComponentProps } from 'react';
 import type { StoryObj, Meta } from '@storybook/react-vite';
 import { disableProps, InSpacingDecorator, getConfigVariations } from '@salutejs/plasma-sb-utils';
 
-import { Button } from '@salutejs/sdds-finai';
+import { Button } from '@ui-kit/components/Button';
 
 import { config } from '@sdds-finai-dist/components/ButtonGroup/ButtonGroup.config';
-import { ButtonGroup } from '@salutejs/sdds-finai';
+import { ButtonGroup } from '@ui-kit/components/ButtonGroup';
 
 type StoryProps = ComponentProps<typeof ButtonGroup> & { itemsCount?: number };
 type Story = StoryObj<StoryProps>;

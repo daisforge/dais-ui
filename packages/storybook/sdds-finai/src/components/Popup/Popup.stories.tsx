@@ -6,11 +6,11 @@ import styled from 'styled-components';
 import type { StoryObj, Meta } from '@storybook/react-vite';
 import { InSpacingDecorator } from '@salutejs/plasma-sb-utils';
 
-import { SSRProvider } from '@salutejs/sdds-finai';
-import { Button } from '@salutejs/sdds-finai';
+import { SSRProvider } from '@ui-kit/components/SSRProvider';
+import { Button } from '@ui-kit/components/Button';
 
-import { Popup, popupClasses, PopupProvider } from '@salutejs/sdds-finai';
-import type { PopupProps } from '@salutejs/sdds-finai';
+import { Popup, popupClasses, PopupProvider } from '@ui-kit/components/Popup';
+import type { PopupProps } from '@ui-kit/components/Popup';
 
 const meta: Meta<PopupProps> = {
     title: 'Overlay/Popup',

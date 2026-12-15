@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import type { Meta } from '@storybook/react-vite';
 import { getSliderStories } from '@salutejs/plasma-sb-utils';
 
-import { Slider } from '@salutejs/sdds-finai';
+import { Slider } from '@ui-kit/components/Slider';
 import { config } from '@sdds-finai-dist/components/Slider/Slider.config';
 
 type SliderProps = ComponentProps<typeof Slider>;

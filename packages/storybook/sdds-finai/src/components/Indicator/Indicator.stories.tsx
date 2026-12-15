@@ -3,7 +3,7 @@ import { sddsDecorators, sddsParameters } from '../../../../src/utils/sddsFinaiS
 import type { ComponentProps } from 'react';
 import type { StoryObj, Meta } from '@storybook/react-vite';
 
-import { Indicator } from '@salutejs/sdds-finai';
+import { Indicator } from '@ui-kit/components/Indicator';
 
 const meta: Meta<typeof Indicator> = {
     title: 'Data Display/Indicator',

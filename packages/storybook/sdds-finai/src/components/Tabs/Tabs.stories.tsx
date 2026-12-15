@@ -4,11 +4,11 @@ import type { ComponentProps } from 'react';
 import type { Meta } from '@storybook/react-vite';
 import { getTabsStories } from '@salutejs/plasma-sb-utils';
 
-import { Dropdown } from '@salutejs/sdds-finai';
-import { Counter } from '@salutejs/sdds-finai';
+import { Dropdown } from '@ui-kit/components/Dropdown';
+import { Counter } from '@ui-kit/components/Counter';
 
-import { Tabs } from '@salutejs/sdds-finai';
-import { TabItem, IconTabItem } from '@salutejs/sdds-finai';
+import { Tabs } from '@ui-kit/components/Tabs';
+import { TabItem, IconTabItem } from '@ui-kit/components/Tabs';
 import { config as horizontalConfig } from '@sdds-finai-dist/components/Tabs/horizontal/HorizontalTabItem.config';
 import { config as verticalConfig } from '@sdds-finai-dist/components/Tabs/vertical/VerticalTabItem.config';
 

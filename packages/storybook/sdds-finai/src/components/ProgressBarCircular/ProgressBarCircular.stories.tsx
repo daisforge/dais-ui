@@ -7,7 +7,7 @@ import { IconCross } from '@salutejs/plasma-icons';
 
 import { config } from '@sdds-finai-dist/components/ProgressBarCircular/ProgressBarCircular.config';
 
-import { ProgressBarCircular } from '@salutejs/sdds-finai';
+import { ProgressBarCircular } from '@ui-kit/components/Progress';
 
 const { views, sizes } = getConfigVariations(config);
 

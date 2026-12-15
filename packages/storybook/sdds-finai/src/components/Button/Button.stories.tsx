@@ -6,9 +6,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { getButtonStories } from '@salutejs/plasma-sb-utils';
 import { IconMic } from '@salutejs/plasma-icons';
 
-import { Counter } from '@salutejs/sdds-finai';
+import { Counter } from '@ui-kit/components/Counter';
 
-import { Button } from '@salutejs/sdds-finai';
+import { Button } from '@ui-kit/components/Button';
 import { config } from '@sdds-finai-dist/components/Button/Button.config';
 
 type ButtonProps = ComponentProps<typeof Button>;

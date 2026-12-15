@@ -4,7 +4,7 @@ import React from 'react';
 import { getDateTimePickerStories } from '@salutejs/plasma-sb-utils';
 import { IconCalendarOutline, IconLockOutline } from '@salutejs/plasma-icons';
 
-import { DateTimePicker } from '@salutejs/sdds-finai';
+import { DateTimePicker } from '@ui-kit/components/DateTimePicker';
 import { config } from '@sdds-finai-dist/components/DateTimePicker/DateTimePicker.config';
 
 const { meta: META, Default } = getDateTimePickerStories({

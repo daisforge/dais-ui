@@ -4,9 +4,9 @@ import type { ComponentProps } from 'react';
 import type { StoryObj, Meta } from '@storybook/react-vite';
 import * as React from 'react';
 
-import { Avatar } from '@salutejs/sdds-finai';
+import { Avatar } from '@ui-kit/components/Avatar';
 
-import { AvatarGroup } from '@salutejs/sdds-finai';
+import { AvatarGroup } from '@ui-kit/components/AvatarGroup';
 
 type Story = StoryObj<ComponentProps<typeof AvatarGroup>>;
 

@@ -4,7 +4,7 @@ import React, { ComponentProps } from 'react';
 import type { StoryObj, Meta } from '@storybook/react-vite';
 import { disableProps, InSpacingDecorator } from '@salutejs/plasma-sb-utils';
 
-import { Price } from '@salutejs/sdds-finai';
+import { Price } from '@ui-kit/components/Price';
 
 const meta: Meta<typeof Price> = {
     title: 'Data Display/Price',

@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import type { Meta } from '@storybook/react';
 import { getInformationWrapperStories } from '@salutejs/plasma-sb-utils';
 
-import { InformationWrapper } from '@salutejs/sdds-finai';
+import { InformationWrapper } from '@ui-kit/components/InformationWrapper';
 import { config } from '@sdds-finai-dist/components/InformationWrapper/InformationWrapper.config';
 
 type InformationWrapperProps = ComponentProps<typeof InformationWrapper>;

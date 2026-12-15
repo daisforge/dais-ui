@@ -4,9 +4,9 @@ import type { ComponentProps } from 'react';
 import type { Meta } from '@storybook/react-vite';
 import { getPopoverStories } from '@salutejs/plasma-sb-utils';
 
-import { Button } from '@salutejs/sdds-finai';
+import { Button } from '@ui-kit/components/Button';
 
-import { Popover } from '@salutejs/sdds-finai';
+import { Popover } from '@ui-kit/components/Popover';
 import { config } from '@sdds-finai-dist/components/Popover/Popover.config';
 
 type PopoverProps = ComponentProps<typeof Popover>;

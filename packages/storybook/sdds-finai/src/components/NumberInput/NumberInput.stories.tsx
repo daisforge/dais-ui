@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import type { Meta } from '@storybook/react-vite';
 import { getNumberInputStories } from '@salutejs/plasma-sb-utils';
 
-import { NumberInput } from '@salutejs/sdds-finai';
+import { NumberInput } from '@ui-kit/components/NumberInput';
 import { config } from '@sdds-finai-dist/components/NumberInput/NumberInput.config';
 
 type NumberInputProps = ComponentProps<typeof NumberInput>;

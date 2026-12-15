@@ -124,11 +124,12 @@ Squash-merge через GitHub заменяет тело коммита опис
   обёртка получает `<Name>.tsx`, заведи папке чанк в `MANUAL_UIKIT_COMP_CHUNKS`
   — её код импортируют минимум две точки входа (`components/<Name>/index` и
   корневой `index`), и без ручного чанка он уходит в общий или чужой чанк.
-  Если обёртка получила свой код, а API у неё как у атома, добавь её имя в
-  `WRAPPED_EXPORTS` (`scripts/sdds-stories/sync.mjs`) и выполни
-  `npm run sdds-stories:sync` — stories атома в разделе `Atoms` будут
-  рендерить обёртку. Если библиотека заменяет атом своим компонентом с другим
-  API, добавь шаблон в `EXCLUDED_STORIES`.
+  Stories атомов в разделе `Atoms` берут компонент из ui-kit, если он там
+  экспортируется (реэкспорт или обёртка с именем атома). Добавил экспорт или
+  обёртку — выполни `npm run sdds-stories:sync`, иначе CI упадёт на
+  `sdds-stories:check`. Если библиотека заменяет атом своим компонентом с
+  другим API, добавь шаблон в `EXCLUDED_STORIES`
+  (`scripts/sdds-stories/sync.mjs`).
 - **Собственный компонент** (см. `ModalDF`, `DrawerDF`):
   - `<Name>.tsx` — компонент, `forwardRef`, compound-части через
     `Object.assign(Comp, { Header, Footer })`;

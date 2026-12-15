@@ -4,11 +4,11 @@ import type { ComponentProps } from 'react';
 import type { Meta } from '@storybook/react-vite';
 import { getBreadcrumbsStories } from '@salutejs/plasma-sb-utils';
 
-import { Dropdown } from '@salutejs/sdds-finai';
+import { Dropdown } from '@ui-kit/components/Dropdown';
 
 import { config } from '@sdds-finai-dist/components/Breadcrumbs/Breadcrumbs.config';
 
-import { Breadcrumbs } from '@salutejs/sdds-finai';
+import { Breadcrumbs } from '@ui-kit/components/Breadcrumbs';
 
 type BreadcrumbsProps = ComponentProps<typeof Breadcrumbs>;
 

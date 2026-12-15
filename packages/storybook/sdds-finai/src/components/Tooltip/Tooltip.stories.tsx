@@ -6,10 +6,10 @@ import { IconScribbleDiagonal } from '@salutejs/plasma-icons';
 import type { StoryObj, Meta } from '@storybook/react-vite';
 import { InSpacingDecorator, disableProps } from '@salutejs/plasma-sb-utils';
 
-import { Button } from '@salutejs/sdds-finai';
+import { Button } from '@ui-kit/components/Button';
 
-import { Tooltip } from '@salutejs/sdds-finai';
-import type { TooltipProps } from '@salutejs/sdds-finai';
+import { Tooltip } from '@ui-kit/components/Tooltip';
+import type { TooltipProps } from '@ui-kit/components/Tooltip';
 
 const placements: Array<string> = [
     'top',

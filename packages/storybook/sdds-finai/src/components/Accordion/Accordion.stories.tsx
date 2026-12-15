@@ -4,9 +4,9 @@ import type { ComponentProps } from 'react';
 import type { Meta } from '@storybook/react-vite';
 import { getAccordionStories } from '@salutejs/plasma-sb-utils';
 
-import { IconButton } from '@salutejs/sdds-finai';
+import { IconButton } from '@ui-kit/components/IconButton';
 
-import { Accordion, AccordionItem } from '@salutejs/sdds-finai';
+import { Accordion, AccordionItem } from '@ui-kit/components/Accordion';
 import { config } from '@sdds-finai-dist/components/Accordion/Accordion.config';
 
 type AccordionProps = ComponentProps<typeof Accordion>;

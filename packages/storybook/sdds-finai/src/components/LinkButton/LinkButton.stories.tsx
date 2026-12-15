@@ -5,9 +5,9 @@ import type { ComponentProps } from 'react';
 import type { StoryObj, Meta } from '@storybook/react-vite';
 import { InSpacingDecorator, getConfigVariations } from '@salutejs/plasma-sb-utils';
 
-import { Counter } from '@salutejs/sdds-finai';
+import { Counter } from '@ui-kit/components/Counter';
 
-import { LinkButton } from '@salutejs/sdds-finai';
+import { LinkButton } from '@ui-kit/components/LinkButton';
 import { config } from '@sdds-finai-dist/components/LinkButton/LinkButton.config';
 
 const { views, sizes } = getConfigVariations(config);

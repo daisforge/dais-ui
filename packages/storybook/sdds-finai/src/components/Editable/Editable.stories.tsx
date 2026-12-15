@@ -7,7 +7,8 @@ import { InSpacingDecorator, disableProps } from '@salutejs/plasma-sb-utils';
 import { editableTokens } from '@salutejs/plasma-new-hope/styled-components';
 import { IconEditOutline } from '@salutejs/plasma-icons';
 
-import { H5, H6 } from '@salutejs/sdds-finai';
+import { H6 } from '@salutejs/sdds-finai';
+import { H5 } from '@ui-kit/components/Typography';
 
 import { Editable } from '@salutejs/sdds-finai';
 

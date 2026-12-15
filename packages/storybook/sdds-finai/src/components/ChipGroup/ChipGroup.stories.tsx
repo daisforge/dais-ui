@@ -5,9 +5,9 @@ import type { ComponentProps } from 'react';
 import type { StoryObj, Meta } from '@storybook/react-vite';
 import { InSpacingDecorator, disableProps, getConfigVariations } from '@salutejs/plasma-sb-utils';
 
-import { Chip } from '@salutejs/sdds-finai';
+import { Chip } from '@ui-kit/components/Chip';
 
-import { ChipGroup } from '@salutejs/sdds-finai';
+import { ChipGroup } from '@ui-kit/components/ChipGroup';
 import { config } from '@sdds-finai-dist/components/ChipGroup/ChipGroup.config';
 
 type StoryProps = ComponentProps<typeof ChipGroup> & { itemsCount?: number };

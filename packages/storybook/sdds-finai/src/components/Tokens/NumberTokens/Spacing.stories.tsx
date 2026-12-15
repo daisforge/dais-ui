@@ -5,8 +5,8 @@ import type { StoryObj, Meta } from '@storybook/react-vite';
 import { InSpacingDecorator, getGroupedCornerRadiusTokens } from '@salutejs/plasma-sb-utils';
 
 import { getTheme } from '../../../../../src/utils/sddsFinaiStories';
-import { ToastProvider, useToast } from '@salutejs/sdds-finai';
-import type { ShowToastArgs } from '@salutejs/sdds-finai';
+import { ToastProvider, useToast } from '@ui-kit/components/Toast';
+import type { ShowToastArgs } from '@ui-kit/components/Toast';
 
 import {
     TokenData,

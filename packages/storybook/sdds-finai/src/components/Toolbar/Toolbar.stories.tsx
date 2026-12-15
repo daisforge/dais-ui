@@ -6,9 +6,9 @@ import { InSpacingDecorator, getConfigVariations } from '@salutejs/plasma-sb-uti
 import type { StoryObj, Meta } from '@storybook/react-vite';
 import { IconEdit } from '@salutejs/plasma-icons';
 
-import { Button } from '@salutejs/sdds-finai';
+import { Button } from '@ui-kit/components/Button';
 
-import { Toolbar, ToolbarDivider } from '@salutejs/sdds-finai';
+import { Toolbar, ToolbarDivider } from '@ui-kit/components/Toolbar';
 import { config } from '@sdds-finai-dist/components/Toolbar/Toolbar.config';
 
 const orientations: Array<string> = ['vertical', 'horizontal'];

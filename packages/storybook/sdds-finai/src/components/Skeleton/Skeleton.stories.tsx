@@ -4,10 +4,10 @@ import type { Meta } from '@storybook/react-vite';
 import { getSkeletonStories } from '@salutejs/plasma-sb-utils';
 import { lineSkeletonConfig, radiuses, mergeConfig, withSkeleton } from '@salutejs/plasma-new-hope/styled-components';
 
-import { Button as BasicButton } from '@salutejs/sdds-finai';
+import { Button as BasicButton } from '@ui-kit/components/Button';
 
 import { config as lineSkeletonCustomConfig } from '@sdds-finai-dist/components/Skeleton/LineSkeleton.config';
-import { LineSkeleton, TextSkeleton, RectSkeleton } from '@salutejs/sdds-finai';
+import { LineSkeleton, TextSkeleton, RectSkeleton } from '@ui-kit/components/Skeleton';
 
 const mergedLineSkeletonConfig = mergeConfig(lineSkeletonConfig, lineSkeletonCustomConfig);
 

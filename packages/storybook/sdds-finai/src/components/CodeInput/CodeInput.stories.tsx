@@ -6,7 +6,7 @@ import { getCodeInputStories } from '@salutejs/plasma-sb-utils';
 
 import { config } from '@sdds-finai-dist/components/CodeInput/CodeInput.config';
 
-import { CodeInput } from '@salutejs/sdds-finai';
+import { CodeInput } from '@ui-kit/components/CodeInput';
 
 type CodeInputProps = ComponentProps<typeof CodeInput>;
 

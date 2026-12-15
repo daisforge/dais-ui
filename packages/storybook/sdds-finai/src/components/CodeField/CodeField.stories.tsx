@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import type { Meta } from '@storybook/react-vite';
 import { getCodeFieldStories } from '@salutejs/plasma-sb-utils';
 
-import { CodeField } from '@salutejs/sdds-finai';
+import { CodeField } from '@ui-kit/components/CodeField';
 import { config } from '@sdds-finai-dist/components/CodeField/CodeField.config';
 
 type CodeFieldProps = ComponentProps<typeof CodeField>;

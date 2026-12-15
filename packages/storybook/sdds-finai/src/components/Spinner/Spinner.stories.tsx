@@ -6,12 +6,12 @@ import type { StoryObj, Meta } from '@storybook/react-vite';
 import { getConfigVariations } from '@salutejs/plasma-sb-utils';
 
 import { InSpacingDecorator, disableProps } from '../../helpers';
-import { Button } from '@salutejs/sdds-finai';
-import { BodyL } from '@salutejs/sdds-finai';
+import { Button } from '@ui-kit/components/Button';
+import { BodyL } from '@ui-kit/components/Typography';
 
 import { config } from '@sdds-finai-dist/components/Spinner/Spinner.config';
 
-import { Spinner } from '@salutejs/sdds-finai';
+import { Spinner } from '@ui-kit/components/Spinner';
 
 const { views, sizes } = getConfigVariations(config);
 

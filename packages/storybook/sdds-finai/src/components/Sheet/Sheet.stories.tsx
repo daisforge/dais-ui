@@ -5,11 +5,11 @@ import type { StoryObj, Meta } from '@storybook/react-vite';
 import { InSpacingDecorator } from '@salutejs/plasma-sb-utils';
 import styled from 'styled-components';
 
-import { Button } from '@salutejs/sdds-finai';
-import { BodyM } from '@salutejs/sdds-finai';
+import { Button } from '@ui-kit/components/Button';
+import { BodyM } from '@ui-kit/components/Typography';
 
-import { Sheet } from '@salutejs/sdds-finai';
-import type { SheetProps } from '@salutejs/sdds-finai';
+import { Sheet } from '@ui-kit/components/Sheet';
+import type { SheetProps } from '@ui-kit/components/Sheet';
 
 const meta: Meta<SheetProps> = {
     title: 'Overlay/Sheet',

@@ -15,11 +15,11 @@ import {
   OUT_DIR,
   PACKAGE_NAME,
   parseArgs,
+  readUiKitExports,
   SB_UTILS_NAME,
   STORY_MODULE,
   SyncError,
   transformModule,
-  WRAPPED_EXPORTS,
   writeOutput,
 } from './sync.mjs';
 
@@ -43,7 +43,24 @@ afterEach(() => {
   }
 });
 
-/** Установленный пакет: что экспортирует и какие модули есть в dist. */
+/** Обёртки ui-kit со своим кодом: имя атома → модуль ui-kit. */
+const UI_KIT_WRAPPERS = {
+  TextField: '@ui-kit/components/TextField',
+  Notification: '@ui-kit/components/Notification',
+  addNotification: '@ui-kit/components/Notification',
+};
+const wrappersMap = () =>
+  new Map(
+    Object.entries(UI_KIT_WRAPPERS).map(([name, module]) => [
+      `${PACKAGE_NAME}:${name}`,
+      { module, name, own: true },
+    ]),
+  );
+
+/**
+ * Установленный пакет: что экспортирует, какие модули есть в dist и что из
+ * него отдаёт ui-kit (по умолчанию — только обёртки).
+ */
 const makePkg = ({
   publicExports = [
     'Button',
@@ -61,10 +78,12 @@ const makePkg = ({
     'components/Toast/Toast',
     'components/Divider/Divider.config.draft',
   ],
+  uiKit = wrappersMap(),
 } = {}) => ({
   publicExports: new Set(publicExports),
   betaExports: new Set(betaExports),
   distHas: (module) => dist.includes(module),
+  uiKit,
 });
 
 /** Исходники Plasma: какие файлы существуют в пакете. */
@@ -170,7 +189,7 @@ describe('transformModule: импорты', () => {
 
     expect(result.errors).toEqual([]);
     expect(result.text).toBe(
-      `import { TextField } from '${WRAPPED_EXPORTS.TextField}';\nimport { NotificationsProvider } from '${PACKAGE_NAME}';\nimport { Notification as N } from '${WRAPPED_EXPORTS.Notification}';\n`,
+      `import { TextField } from '${UI_KIT_WRAPPERS.TextField}';\nimport { NotificationsProvider } from '${PACKAGE_NAME}';\nimport { Notification as N } from '${UI_KIT_WRAPPERS.Notification}';\n`,
     );
   });
 
@@ -191,7 +210,39 @@ describe('transformModule: импорты', () => {
 
     expect(result.errors).toEqual([]);
     expect(result.text).toBe(
-      `import { closeNotification } from '@salutejs/plasma-new-hope/styled-components';\nimport { addNotification } from '${WRAPPED_EXPORTS.addNotification}';\nimport type { TextField } from '${WRAPPED_EXPORTS.TextField}';\nimport { TextField as T } from 'other-lib';\n`,
+      `import { closeNotification } from '@salutejs/plasma-new-hope/styled-components';\nimport { addNotification } from '${UI_KIT_WRAPPERS.addNotification}';\nimport type { TextField } from '${UI_KIT_WRAPPERS.TextField}';\nimport { TextField as T } from 'other-lib';\n`,
+    );
+  });
+
+  it('реэкспорт ui-kit подставляет под именем ui-kit, сохраняя локальное', () => {
+    const uiKit = wrappersMap()
+      .set(`${PACKAGE_NAME}/beta:Popover`, {
+        module: '@ui-kit/components/PopoverBeta',
+        name: 'PopoverBeta',
+        own: false,
+      })
+      .set(`${PACKAGE_NAME}:Button`, {
+        module: '@ui-kit/components/Button',
+        name: 'Button',
+        own: false,
+      });
+    const pkg = makePkg({ uiKit });
+    const result = transform(
+      `import { Popover } from './Popover';\nimport { Button as B, Counter } from '../../Button';\n`,
+      { file: 'src/components/_beta/Popover/Popover.stories.tsx', pkg },
+    );
+    const direct = transform(
+      `import { Popover } from '${PACKAGE_NAME}/beta';\nimport { Button } from '@salutejs/plasma-new-hope/styled-components';\n`,
+      { pkg },
+    );
+
+    expect(result.errors).toEqual([]);
+    expect(result.text).toBe(
+      `import { PopoverBeta as Popover } from '@ui-kit/components/PopoverBeta';\nimport { Counter } from '${PACKAGE_NAME}';\nimport { Button as B } from '@ui-kit/components/Button';\n`,
+    );
+    // Реэкспорты ui-kit — компоненты sdds-finai, а не plasma-new-hope
+    expect(direct.text).toBe(
+      `import { PopoverBeta as Popover } from '@ui-kit/components/PopoverBeta';\nimport { Button } from '@salutejs/plasma-new-hope/styled-components';\n`,
     );
   });
 
@@ -653,6 +704,65 @@ describe('check', () => {
     expect(() => check({ repoRoot, rebuild: sameRebuild })).toThrow(
       'удалила бы (1): src/Extra.tsx',
     );
+  });
+});
+
+describe('readUiKitExports', () => {
+  it('находит реэкспорты атомов и обёртки, одноимённый тип пропускает', () => {
+    // realpath: TypeScript отдаёт пути без симлинков (/var → /private/var)
+    const dir = fs.realpathSync(makeTmp());
+    writeFiles(dir, {
+      'atom/index.d.ts': [
+        'export declare const Button: () => null;',
+        'export declare const Popover: () => null;',
+        'export declare const TextField: () => null;',
+        'export declare const Group: () => null;',
+        'export declare const Editable: () => null;',
+      ].join('\n'),
+      'atom/beta.d.ts': 'export declare const Popover: () => null;\n',
+      'ui/src/components/Button/index.ts':
+        "export { Button } from '../../../../atom';\n",
+      'ui/src/components/PopoverBeta/index.ts':
+        "import { Popover as PopoverBeta } from '../../../../atom/beta';\nexport { PopoverBeta };\n",
+      'ui/src/components/TextField/index.ts':
+        'export const TextField = () => null;\n',
+      'ui/src/components/ListOfFilters/index.ts':
+        'export type Group = { id: string };\n',
+      'ui/src/index.ts': [
+        "export * from './components/Button';",
+        "export * from './components/ListOfFilters';",
+        "export * from './components/PopoverBeta';",
+        "export * from './components/TextField';",
+      ].join('\n'),
+    });
+
+    const result = readUiKitExports({
+      indexFile: path.join(dir, 'ui/src/index.ts'),
+      uiKitSrc: path.join(dir, 'ui/src'),
+      compilerOptions: {},
+      atomEntries: {
+        [PACKAGE_NAME]: path.join(dir, 'atom/index.d.ts'),
+        [`${PACKAGE_NAME}/beta`]: path.join(dir, 'atom/beta.d.ts'),
+      },
+    });
+
+    expect(Object.fromEntries(result)).toEqual({
+      [`${PACKAGE_NAME}:Button`]: {
+        module: '@ui-kit/components/Button',
+        name: 'Button',
+        own: false,
+      },
+      [`${PACKAGE_NAME}/beta:Popover`]: {
+        module: '@ui-kit/components/PopoverBeta',
+        name: 'PopoverBeta',
+        own: false,
+      },
+      [`${PACKAGE_NAME}:TextField`]: {
+        module: '@ui-kit/components/TextField',
+        name: 'TextField',
+        own: true,
+      },
+    });
   });
 });
 

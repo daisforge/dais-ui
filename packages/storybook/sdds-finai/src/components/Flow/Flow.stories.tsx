@@ -5,7 +5,7 @@ import type { StoryObj, Meta } from '@storybook/react-vite';
 import { InSpacingDecorator, disableProps } from '@salutejs/plasma-sb-utils';
 import styled from 'styled-components';
 
-import { Flow } from '@salutejs/sdds-finai';
+import { Flow } from '@ui-kit/components/Flow';
 
 const orientations = ['vertical', 'horizontal'];
 const arrangements = ['start', 'center', 'end', 'spaceBetween', 'spaceAround'];

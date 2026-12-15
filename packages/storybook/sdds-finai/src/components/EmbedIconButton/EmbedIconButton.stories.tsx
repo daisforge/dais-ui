@@ -5,7 +5,7 @@ import type { StoryObj, Meta } from '@storybook/react-vite';
 import { IconPlayCircleFill } from '@salutejs/plasma-icons';
 import { disableProps, getConfigVariations, InSpacingDecorator } from '@salutejs/plasma-sb-utils';
 
-import { EmbedIconButton } from '@salutejs/sdds-finai';
+import { EmbedIconButton } from '@ui-kit/components/EmbedIconButton';
 import { config } from '@sdds-finai-dist/components/EmbedIconButton/EmbedIconButton.config';
 
 type StoryButtonProps = ComponentProps<typeof EmbedIconButton> & { contentType: string; isLoading: boolean };

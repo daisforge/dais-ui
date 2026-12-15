@@ -6,7 +6,7 @@ import { getStepsStories } from '@salutejs/plasma-sb-utils';
 
 import { config as stepItemConfig } from '@sdds-finai-dist/components/Steps/StepItem.config';
 import { config } from '@sdds-finai-dist/components/Steps/Steps.config';
-import { Steps } from '@salutejs/sdds-finai';
+import { Steps } from '@ui-kit/components/Steps';
 
 type StepsProps = ComponentProps<typeof Steps>;
 

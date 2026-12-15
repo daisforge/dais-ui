@@ -6,13 +6,13 @@ import styled, { css } from 'styled-components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { InSpacingDecorator, disableProps } from '@salutejs/plasma-sb-utils';
 
-import { SSRProvider } from '@salutejs/sdds-finai';
-import { Button } from '@salutejs/sdds-finai';
+import { SSRProvider } from '@ui-kit/components/SSRProvider';
+import { Button } from '@ui-kit/components/Button';
 import { TextField } from '@ui-kit/components/TextField';
-import { PopupProvider, popupClasses } from '@salutejs/sdds-finai';
+import { PopupProvider, popupClasses } from '@ui-kit/components/Popup';
 
-import { Modal, modalClasses } from '@salutejs/sdds-finai';
-import type { ModalProps } from '@salutejs/sdds-finai';
+import { Modal, modalClasses } from '@ui-kit/components/Modal';
+import type { ModalProps } from '@ui-kit/components/Modal';
 
 const meta: Meta<ModalProps> = {
     title: 'Overlay/Modal',

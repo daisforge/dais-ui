@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import type { Meta } from '@storybook/react-vite';
 import { getBadgeStories } from '@salutejs/plasma-sb-utils';
 
-import { Badge } from '@salutejs/sdds-finai';
+import { Badge } from '@ui-kit/components/Badge';
 import { config } from '@sdds-finai-dist/components/Badge/Badge.config';
 
 type BadgeProps = ComponentProps<typeof Badge>;

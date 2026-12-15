@@ -4,9 +4,9 @@ import type { ComponentProps } from 'react';
 import type { Meta } from '@storybook/react-vite';
 import { getNoteStories } from '@salutejs/plasma-sb-utils';
 
-import { LinkButton } from '@salutejs/sdds-finai';
+import { LinkButton } from '@ui-kit/components/LinkButton';
 
-import { Note } from '@salutejs/sdds-finai';
+import { Note } from '@ui-kit/components/Note';
 import { config } from '@sdds-finai-dist/components/Note/Note.config';
 
 type NoteProps = ComponentProps<typeof Note>;

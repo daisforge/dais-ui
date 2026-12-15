@@ -3,7 +3,7 @@ import { sddsDecorators, sddsParameters } from '../../../../src/utils/sddsFinaiS
 import { disableProps, getConfigVariations, InSpacingDecorator } from '@salutejs/plasma-sb-utils';
 import type { StoryObj, Meta } from '@storybook/react-vite';
 
-import { Counter } from '@salutejs/sdds-finai';
+import { Counter } from '@ui-kit/components/Counter';
 import { config } from '@sdds-finai-dist/components/Counter/Counter.config';
 
 const { views, sizes } = getConfigVariations(config);

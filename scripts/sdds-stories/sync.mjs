@@ -16,8 +16,9 @@
  *   вспомогательные файлы         → копируются рядом, импорт не меняется
  *                                   (см. SUPPORT_FILES);
  *   .storybook/themes             → наш модуль (см. REPLACED_MODULES);
- *   TextField, Select и др.       → обёртка из ui-kit, если @daisforge/ui
- *                                   отдаёт её вместо атома (см. WRAPPED_EXPORTS).
+ *   Button, TextField и др.       → модуль ui-kit, если @daisforge/ui
+ *                                   экспортирует этот компонент (см.
+ *                                   readUiKitExports).
  *
  * Stories компонентов, которые ui-kit заменяет своими с другим API, не
  * переносятся (EXCLUDED_STORIES).
@@ -116,40 +117,32 @@ export const SUPPORT_FILES = [
 ];
 
 /**
- * Имена, которые @daisforge/ui отдаёт своей обёрткой, а не атомом sdds-finai:
- * имя → модуль ui-kit. Stories атомов рендерят обёртку — так раздел Atoms
- * показывает то, что получит потребитель (замок у disabled и readOnly,
- * крестик onClear, наш вид Notification). Импорт переписывается, где бы имя ни
- * встретилось: в story самого компонента и в stories, которые его используют.
- *
- * Новая обёртка в ui-kit с тем же API, что у атома, — повод добавить имя
- * сюда. Если API другое, story атома с ней не заработает: такой раздел
- * исключается целиком (EXCLUDED_STORIES).
+ * Компоненты stories берут из ui-kit, а не из sdds-finai: так раздел Atoms
+ * показывает то, что получит потребитель @daisforge/ui, а код story — импорт,
+ * который он напишет. Имя переписывается на модуль ui-kit, если ui-kit
+ * экспортирует:
+ *   - тот же атом — реэкспорт, в том числе под другим именем (Popover из beta
+ *     → PopoverBeta);
+ *   - своё значение с именем атома основной точки входа — обёртку (замок у
+ *     disabled и readOnly, крестик onClear, наш вид Notification).
+ * Атомы, которых в ui-kit нет, и одноимённые типы остаются из sdds-finai.
+ * Карту строит readUiKitExports по packages/ui-kit/src/index.ts — новая
+ * обёртка или реэкспорт подхватываются без правки скрипта. Обёртка с другим
+ * API, чем у атома, сломает его story: такой раздел исключается целиком
+ * (EXCLUDED_STORIES).
  */
-export const WRAPPED_EXPORTS = {
-  Autocomplete: '@ui-kit/components/Autocomplete',
-  Combobox: '@ui-kit/components/Combobox',
-  DatePicker: '@ui-kit/components/DatePicker',
-  DatePickerRange: '@ui-kit/components/DatePicker',
-  Mask: '@ui-kit/components/Mask',
-  Notification: '@ui-kit/components/Notification',
-  addNotification: '@ui-kit/components/Notification',
-  NumberFormat: '@ui-kit/components/NumberFormat',
-  Select: '@ui-kit/components/Select',
-  Switch: '@ui-kit/components/Switch',
-  TextArea: '@ui-kit/components/TextArea',
-  TextField: '@ui-kit/components/TextField',
-  TimePicker: '@ui-kit/components/TimePicker',
-};
+export const UI_KIT_DIR = path.join('packages', 'ui-kit');
+const UI_KIT_ALIAS = '@ui-kit';
+
+const BETA_ENTRY = `${PACKAGE_NAME}/beta`;
+const PLASMA_NEW_HOPE = '@salutejs/plasma-new-hope/styled-components';
 
 /**
- * Пакеты, из которых stories берут атомы не относительным путём. Импорт имени
- * из WRAPPED_EXPORTS из них тоже переписывается на обёртку.
+ * Пакеты, из которых stories берут атомы не относительным путём. Их импорты
+ * тоже переписываются на ui-kit; из plasma-new-hope — только на обёртки:
+ * реэкспорты ui-kit — компоненты sdds-finai, а не plasma-new-hope.
  */
-const ATOM_PACKAGES = new Set([
-  PACKAGE_NAME,
-  '@salutejs/plasma-new-hope/styled-components',
-]);
+const ATOM_PACKAGES = new Set([PACKAGE_NAME, BETA_ENTRY, PLASMA_NEW_HOPE]);
 
 /**
  * Stories, которые не переносятся. Пути — от каталога пакета в Plasma. Шаблон,
@@ -222,30 +215,59 @@ const storyModuleSpecifier = (file) =>
 const stripSrc = (p) => p.replace(/^src\//, '');
 const stripExtension = (p) => p.replace(/\.tsx?$/, '');
 
+const importedName = (el) => (el.propertyName ?? el.name).text;
+
+/** Имя импорта: { imported, local, isTypeOnly }. */
+const toItem = (el) => ({
+  imported: importedName(el),
+  local: el.name.text,
+  isTypeOnly: el.isTypeOnly,
+});
+
 /** Текст одного импорта с теми же модификаторами `type` и псевдонимами. */
-const printImport = (typeOnly, elements, specifier) => {
-  const names = elements
-    .map((el) => {
-      const imported = el.propertyName ? `${el.propertyName.text} as ` : '';
-      return `${el.isTypeOnly ? 'type ' : ''}${imported}${el.name.text}`;
+const printImport = (typeOnly, items, specifier) => {
+  const names = items
+    .map(({ imported, local, isTypeOnly }) => {
+      const name = imported === local ? local : `${imported} as ${local}`;
+      return `${isTypeOnly ? 'type ' : ''}${name}`;
     })
     .join(', ');
   return `import ${typeOnly ? 'type ' : ''}{ ${names} } from '${specifier}';`;
 };
 
-const importedName = (el) => (el.propertyName ?? el.name).text;
-const isWrapped = (el) => Object.hasOwn(WRAPPED_EXPORTS, importedName(el));
+/**
+ * Модуль и имя в ui-kit для атома `name` из точки входа `entry` или null.
+ * @returns {{ module: string, name: string, own: boolean } | null}
+ */
+const uiKitImportOf = (pkg, entry, name) => {
+  if (entry === PLASMA_NEW_HOPE) {
+    const hit = pkg.uiKit.get(`${PACKAGE_NAME}:${name}`);
+    return hit?.own ? hit : null;
+  }
+  return pkg.uiKit.get(`${entry}:${name}`) ?? null;
+};
 
-/** Импорты обёрток ui-kit: по одному на модуль, в порядке первого имени. */
-const printWrappedImports = (typeOnly, elements) => {
+/**
+ * Делит имена импорта атомов: что есть в ui-kit, а что остаётся в пакете.
+ * @returns {{ atom: ts.ImportSpecifier[], lines: string[] }} lines — импорты
+ *   из ui-kit, по одному на модуль, в порядке первого имени
+ */
+const splitUiKitImports = (typeOnly, elements, entry, pkg) => {
+  const atom = [];
   const byModule = new Map();
   for (const el of elements) {
-    const module = WRAPPED_EXPORTS[importedName(el)];
-    byModule.set(module, [...(byModule.get(module) ?? []), el]);
+    const hit = uiKitImportOf(pkg, entry, importedName(el));
+    if (!hit) {
+      atom.push(el);
+      continue;
+    }
+    const item = { ...toItem(el), imported: hit.name };
+    byModule.set(hit.module, [...(byModule.get(hit.module) ?? []), item]);
   }
-  return [...byModule].map(([module, els]) =>
-    printImport(typeOnly, els, module),
+  const lines = [...byModule].map(([module, items]) =>
+    printImport(typeOnly, items, module),
   );
+  return { atom, lines };
 };
 
 /**
@@ -267,23 +289,26 @@ const rewriteComponentImport = (node, target, context) => {
   if (!moduleFile) return { error: 'модуль не найден в исходниках Plasma' };
 
   const isBeta = BETA_RE.test(target);
-  const entry = isBeta ? `${PACKAGE_NAME}/beta` : PACKAGE_NAME;
+  const entry = isBeta ? BETA_ENTRY : PACKAGE_NAME;
   const exported = isBeta ? pkg.betaExports : pkg.publicExports;
 
   const fromEntry = [];
   const fromDist = [];
-  // В beta свои реализации компонентов: обёртки ui-kit построены не на них
-  const wrapped = isBeta ? [] : bindings.elements.filter(isWrapped);
-  for (const el of bindings.elements) {
-    if (wrapped.includes(el)) continue;
+  const { atom, lines: uiKitLines } = splitUiKitImports(
+    clause.isTypeOnly,
+    bindings.elements,
+    entry,
+    pkg,
+  );
+  for (const el of atom) {
     (exported.has(importedName(el)) ? fromEntry : fromDist).push(el);
   }
 
   const lines = [];
   if (fromEntry.length > 0) {
-    lines.push(printImport(clause.isTypeOnly, fromEntry, entry));
+    lines.push(printImport(clause.isTypeOnly, fromEntry.map(toItem), entry));
   }
-  lines.push(...printWrappedImports(clause.isTypeOnly, wrapped));
+  lines.push(...uiKitLines);
   if (fromDist.length > 0) {
     const distModule = stripExtension(stripSrc(moduleFile));
     const names = fromDist.map((el) => (el.propertyName ?? el.name).text);
@@ -298,7 +323,11 @@ const rewriteComponentImport = (node, target, context) => {
       };
     }
     lines.push(
-      printImport(clause.isTypeOnly, fromDist, `${DIST_ALIAS}/${distModule}`),
+      printImport(
+        clause.isTypeOnly,
+        fromDist.map(toItem),
+        `${DIST_ALIAS}/${distModule}`,
+      ),
     );
   }
   return { text: lines.join('\n') };
@@ -496,26 +525,27 @@ export function transformModule({ file, text, isStory, context }) {
       const bindings = st.importClause?.namedBindings;
       if (
         ATOM_PACKAGES.has(specifier) &&
+        !st.importClause.name &&
         bindings &&
-        ts.isNamedImports(bindings) &&
-        bindings.elements.some(isWrapped)
+        ts.isNamedImports(bindings)
       ) {
         const { isTypeOnly } = st.importClause;
-        const rest = bindings.elements.filter((el) => !isWrapped(el));
-        const lines = [
-          ...(rest.length > 0
-            ? [printImport(isTypeOnly, rest, specifier)]
-            : []),
-          ...printWrappedImports(
-            isTypeOnly,
-            bindings.elements.filter(isWrapped),
-          ),
-        ];
-        edits.push({
-          start: st.getStart(),
-          end: st.end,
-          text: lines.join('\n'),
-        });
+        const { atom, lines } = splitUiKitImports(
+          isTypeOnly,
+          bindings.elements,
+          specifier,
+          context.pkg,
+        );
+        if (lines.length > 0) {
+          if (atom.length > 0) {
+            lines.unshift(printImport(isTypeOnly, atom.map(toItem), specifier));
+          }
+          edits.push({
+            start: st.getStart(),
+            end: st.end,
+            text: lines.join('\n'),
+          });
+        }
       }
       continue;
     }
@@ -774,7 +804,7 @@ export function findBrokenImports({ files, outDir, repoRoot }) {
     // Типы dist лежат в types/ пакета с теми же путями, что и модули
     paths: {
       [`${DIST_ALIAS}/*`]: [`node_modules/${PACKAGE_NAME}/types/*`],
-      // Обёртки из WRAPPED_EXPORTS — исходники ui-kit, как в tsconfig.base.json
+      // Компоненты ui-kit — его исходники, как в tsconfig.base.json
       '@ui-kit/*': ['packages/ui-kit/src/*'],
     },
   };
@@ -840,7 +870,120 @@ const exportsOfDts = (file) => {
   return new Set(checker.getExportsOfModule(symbol).map((s) => s.name));
 };
 
-/** Сведения об установленном @salutejs/sdds-finai. */
+/**
+ * Что из атомов sdds-finai экспортирует ui-kit (см. описание UI_KIT_DIR).
+ *
+ * Сверяет символы, а не имена: реэкспорт под другим именем (PopoverBeta)
+ * находится, а одноимённый тип ui-kit (Group из ListOfFilters) атом не
+ * подменяет.
+ *
+ * @param {object} args
+ * @param {string} args.indexFile — точка входа ui-kit (src/index.ts)
+ * @param {string} args.uiKitSrc — каталог исходников ui-kit: значения,
+ *   объявленные в нём, — обёртки
+ * @param {ts.CompilerOptions} args.compilerOptions — как у сборки ui-kit, с
+ *   его алиасами
+ * @param {Record<string, string>} args.atomEntries — точка входа sdds-finai →
+ *   её d.ts
+ * @returns {Map<string, { module: string, name: string, own: boolean }>}
+ *   ключ — `${точка входа}:${имя атома}`
+ */
+export function readUiKitExports({
+  indexFile,
+  uiKitSrc,
+  compilerOptions,
+  atomEntries,
+}) {
+  const program = ts.createProgram([indexFile, ...Object.values(atomEntries)], {
+    ...compilerOptions,
+    noEmit: true,
+    skipLibCheck: true,
+  });
+  const checker = program.getTypeChecker();
+  const moduleOf = (file) => {
+    const sourceFile = program.getSourceFile(file);
+    const symbol = sourceFile && checker.getSymbolAtLocation(sourceFile);
+    if (!symbol) throw new SyncError(`Не удалось прочитать экспорты ${file}`);
+    return symbol;
+  };
+  const target = (symbol) =>
+    symbol.flags & ts.SymbolFlags.Alias
+      ? checker.getAliasedSymbol(symbol)
+      : symbol;
+
+  const atomsBySymbol = new Map();
+  for (const [entry, file] of Object.entries(atomEntries)) {
+    for (const symbol of checker.getExportsOfModule(moduleOf(file))) {
+      const key = target(symbol);
+      const names = atomsBySymbol.get(key) ?? [];
+      atomsBySymbol.set(key, [...names, { entry, name: symbol.name }]);
+    }
+  }
+
+  // Модуль ui-kit для имени — тот, из которого его реэкспортирует index.ts
+  const index = program.getSourceFile(indexFile);
+  const moduleByName = new Map();
+  for (const st of index.statements) {
+    if (!ts.isExportDeclaration(st) || !st.moduleSpecifier) continue;
+    const specifier = st.moduleSpecifier.text;
+    if (!specifier.startsWith('./')) continue;
+    const module = `${UI_KIT_ALIAS}/${specifier.slice(2)}`;
+    const names =
+      st.exportClause && ts.isNamedExports(st.exportClause)
+        ? st.exportClause.elements.map((el) => el.name.text)
+        : checker
+            .getExportsOfModule(checker.getSymbolAtLocation(st.moduleSpecifier))
+            .map((s) => s.name);
+    for (const name of names) {
+      if (!moduleByName.has(name)) moduleByName.set(name, module);
+    }
+  }
+
+  const isOwn = (symbol) =>
+    Boolean(symbol.flags & ts.SymbolFlags.Value) &&
+    (symbol.declarations ?? []).some((d) =>
+      path.resolve(d.getSourceFile().fileName).startsWith(uiKitSrc + path.sep),
+    );
+
+  const result = new Map();
+  for (const symbol of checker.getExportsOfModule(moduleOf(indexFile))) {
+    const module = moduleByName.get(symbol.name);
+    if (!module) continue;
+    const resolved = target(symbol);
+    const atoms = atomsBySymbol.get(resolved);
+    if (atoms) {
+      for (const { entry, name } of atoms) {
+        const key = `${entry}:${name}`;
+        // Если атом реэкспортирован под несколькими именами, берём его имя
+        if (!result.has(key) || symbol.name === name) {
+          result.set(key, { module, name: symbol.name, own: false });
+        }
+      }
+    } else if (isOwn(resolved)) {
+      const key = `${PACKAGE_NAME}:${symbol.name}`;
+      if (!result.has(key)) {
+        result.set(key, { module, name: symbol.name, own: true });
+      }
+    }
+  }
+  return result;
+}
+
+/** Параметры компилятора сборки ui-kit: с ними index.ts находит свои алиасы. */
+const uiKitCompilerOptions = (repoRoot) => {
+  const file = path.join(repoRoot, UI_KIT_DIR, 'tsconfig.lib.json');
+  const parsed = ts.getParsedCommandLineOfConfigFile(file, undefined, {
+    ...ts.sys,
+    onUnRecoverableConfigFileDiagnostic: (diagnostic) => {
+      throw new SyncError(
+        `Не удалось прочитать ${file}: ${ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n')}`,
+      );
+    },
+  });
+  return parsed.options;
+};
+
+/** Сведения об установленном @salutejs/sdds-finai и о том, что из него отдаёт ui-kit. */
 export function readInstalledPackage(repoRoot = REPO_ROOT) {
   const dir = path.join(repoRoot, 'node_modules', ...PACKAGE_NAME.split('/'));
   const manifestFile = path.join(dir, 'package.json');
@@ -862,11 +1005,21 @@ export function readInstalledPackage(repoRoot = REPO_ROOT) {
   };
   // Алиас DIST_ALIAS в .storybook/main.ts смотрит в этот же каталог
   const distDir = path.join(dir, 'dist', 'styled-components', 'es');
+  const uiKitSrc = path.join(repoRoot, UI_KIT_DIR, 'src');
   return {
     version: manifest.version,
     publicExports: exportsOfDts(typesOf('.')),
     betaExports: exportsOfDts(typesOf('./beta')),
     distHas: (module) => fs.existsSync(path.join(distDir, `${module}.js`)),
+    uiKit: readUiKitExports({
+      indexFile: path.join(uiKitSrc, 'index.ts'),
+      uiKitSrc,
+      compilerOptions: uiKitCompilerOptions(repoRoot),
+      atomEntries: {
+        [PACKAGE_NAME]: typesOf('.'),
+        [BETA_ENTRY]: typesOf('./beta'),
+      },
+    }),
   };
 }
 

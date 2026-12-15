@@ -9,7 +9,7 @@ import { disableProps, getConfigVariations } from '@salutejs/plasma-sb-utils';
 
 import { config } from '@sdds-finai-dist/components/List/List.config';
 
-import { List, ListItem } from '@salutejs/sdds-finai';
+import { List, ListItem } from '@ui-kit/components/List';
 
 type StoryPropsDefault = ComponentProps<typeof List>;
 

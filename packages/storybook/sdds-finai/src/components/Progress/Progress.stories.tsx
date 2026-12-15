@@ -6,7 +6,7 @@ import { getProgressStories } from '@salutejs/plasma-sb-utils';
 
 import { config } from '@sdds-finai-dist/components/Progress/Progress.config';
 
-import { Progress } from '@salutejs/sdds-finai';
+import { Progress } from '@ui-kit/components/Progress';
 
 type ProgressProps = ComponentProps<typeof Progress>;
 

@@ -6,7 +6,7 @@ import type { Meta } from '@storybook/react-vite';
 import { IconClose } from '@salutejs/plasma-icons';
 import { getIconButtonStories } from '@salutejs/plasma-sb-utils';
 
-import { IconButton } from '@salutejs/sdds-finai';
+import { IconButton } from '@ui-kit/components/IconButton';
 import { config } from '@sdds-finai-dist/components/IconButton/IconButton.config';
 
 type IconButtonProps = ComponentProps<typeof IconButton>;

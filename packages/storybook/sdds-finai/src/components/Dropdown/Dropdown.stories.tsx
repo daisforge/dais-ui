@@ -4,9 +4,9 @@ import type { ComponentProps } from 'react';
 import type { Meta } from '@storybook/react-vite';
 import { getDropdownStories } from '@salutejs/plasma-sb-utils';
 
-import { Button } from '@salutejs/sdds-finai';
+import { Button } from '@ui-kit/components/Button';
 
-import { Dropdown } from '@salutejs/sdds-finai';
+import { Dropdown } from '@ui-kit/components/Dropdown';
 import { config } from '@sdds-finai-dist/components/Dropdown/Dropdown.config';
 
 type SelectProps = ComponentProps<typeof Dropdown>;

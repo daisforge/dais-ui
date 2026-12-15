@@ -5,9 +5,9 @@ import type { Meta } from '@storybook/react-vite';
 import { IconClose } from '@salutejs/plasma-icons';
 import { getGroupStories } from '@salutejs/plasma-sb-utils';
 
-import { Button } from '@salutejs/sdds-finai';
-import { Chip } from '@salutejs/sdds-finai';
-import { IconButton } from '@salutejs/sdds-finai';
+import { Button } from '@ui-kit/components/Button';
+import { Chip } from '@ui-kit/components/Chip';
+import { IconButton } from '@ui-kit/components/IconButton';
 
 import { Group } from '@salutejs/sdds-finai';
 import { config } from '@sdds-finai-dist/components/Group/Group.config';

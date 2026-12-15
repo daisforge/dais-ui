@@ -6,10 +6,10 @@ import { InSpacingDecorator } from '@salutejs/plasma-sb-utils';
 import type { ComponentProps } from 'react';
 import styled from 'styled-components';
 
-import { Button } from '@salutejs/sdds-finai';
-import { BodyM } from '@salutejs/sdds-finai';
+import { Button } from '@ui-kit/components/Button';
+import { BodyM } from '@ui-kit/components/Typography';
 
-import { Portal } from '@salutejs/sdds-finai';
+import { Portal } from '@ui-kit/components/Portal';
 
 const meta: Meta<typeof Portal> = {
     title: 'Data Entry/Portal',

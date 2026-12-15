@@ -4,7 +4,8 @@ import React from 'react';
 import type { StoryObj, Meta } from '@storybook/react-vite';
 import { InSpacingDecorator, disableProps } from '@salutejs/plasma-sb-utils';
 
-import { DsplL, DsplM, DsplS, H1, H2, H3, H4, H5, H6, BodyL, BodyM, BodyS, BodyXS, BodyXXS, TextL, TextM, TextS, TextXS } from '@salutejs/sdds-finai';
+import { H6 } from '@salutejs/sdds-finai';
+import { DsplL, DsplM, DsplS, H1, H2, H3, H4, H5, BodyL, BodyM, BodyS, BodyXS, BodyXXS, TextL, TextM, TextS, TextXS } from '@ui-kit/components/Typography';
 
 const meta: Meta = {
     title: 'Data Display/Typography',

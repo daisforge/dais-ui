@@ -7,11 +7,11 @@ import type { TokenData } from '@salutejs/plasma-sb-utils';
 import { cx } from '@salutejs/plasma-new-hope/styled-components';
 
 import { getTheme } from '../../../../../src/utils/sddsFinaiStories';
-import { Accordion } from '@salutejs/sdds-finai';
-import { ToastProvider, useToast } from '@salutejs/sdds-finai';
-import { SegmentGroup } from '@salutejs/sdds-finai';
-import type { ShowToastArgs } from '@salutejs/sdds-finai';
-import { SegmentProvider, useSegment } from '@salutejs/sdds-finai';
+import { Accordion } from '@ui-kit/components/Accordion';
+import { ToastProvider, useToast } from '@ui-kit/components/Toast';
+import { SegmentGroup } from '@ui-kit/components/Segment';
+import type { ShowToastArgs } from '@ui-kit/components/Toast';
+import { SegmentProvider, useSegment } from '@ui-kit/components/Segment';
 
 import {
     AccordionInfo,

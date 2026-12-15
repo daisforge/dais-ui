@@ -7,7 +7,7 @@ import { disableProps, InSpacingDecorator } from '@salutejs/plasma-sb-utils';
 import type { StoryObj, Meta } from '@storybook/react-vite';
 import { dividerConfig } from '@salutejs/plasma-new-hope/styled-components';
 
-import { BodyS } from '@salutejs/sdds-finai';
+import { BodyS } from '@ui-kit/components/Typography';
 import { hasComponentDraftConfig } from '../../helpers/hasComponentDraftConfig';
 import { createComponentByConfig } from '../../helpers/createComponentByConfig';
 

@@ -7,9 +7,9 @@ import type { StoryObj, Meta } from '@storybook/react-vite';
 import { action } from 'storybook/actions';
 import { disableProps, InSpacingDecorator } from '@salutejs/plasma-sb-utils';
 
-import { Button } from '@salutejs/sdds-finai';
+import { Button } from '@ui-kit/components/Button';
 
-import { Overlay } from '@salutejs/sdds-finai';
+import { Overlay } from '@ui-kit/components/Overlay';
 
 const onOverlayClick = action('onOverlayClick');
 
