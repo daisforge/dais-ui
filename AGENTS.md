@@ -124,6 +124,11 @@ Squash-merge через GitHub заменяет тело коммита опис
   обёртка получает `<Name>.tsx`, заведи папке чанк в `MANUAL_UIKIT_COMP_CHUNKS`
   — её код импортируют минимум две точки входа (`components/<Name>/index` и
   корневой `index`), и без ручного чанка он уходит в общий или чужой чанк.
+  Если обёртка получила свой код, а API у неё как у атома, добавь её имя в
+  `WRAPPED_EXPORTS` (`scripts/sdds-stories/sync.mjs`) и выполни
+  `npm run sdds-stories:sync` — stories атома в разделе `Atoms` будут
+  рендерить обёртку. Если библиотека заменяет атом своим компонентом с другим
+  API, добавь шаблон в `EXCLUDED_STORIES`.
 - **Собственный компонент** (см. `ModalDF`, `DrawerDF`):
   - `<Name>.tsx` — компонент, `forwardRef`, compound-части через
     `Object.assign(Comp, { Header, Footer })`;
@@ -204,7 +209,7 @@ Codex — `.codex/hooks.json`, работает после доверия про
 | сборка ui-kit, чанки  | `npm run vite-project:browser-check`                |
 | meta-config, MDX, MCP | `npm run mcp:check`                                 |
 | Markdown              | `npm run format:md`                                 |
-| версия sdds-finai     | `npm run sdds-stories:sync`, diff stories           |
+| sdds-finai, sync.mjs  | `npm run sdds-stories:sync`, diff stories           |
 
 Упавшую или не запущенную проверку называй прямо. Не выдавай частичный прогон
 за полный.
