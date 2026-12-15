@@ -1,4 +1,4 @@
-import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4p.js";import{f as n,m as r,v as i}from"./blocks-DUcmS4cx.js";import{Tn as a,wn as o}from"./vendor-CLK4vYaR.js";import{n as s,t as c}from"./PageAlert.stories-WS5tJPCd.js";function l(e){let t={a:`a`,blockquote:`blockquote`,code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...a(),...e.components};return(0,d.jsxs)(d.Fragment,{children:[(0,d.jsx)(n,{of:c,name:`Docs`}),`
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4p.js";import{f as n,m as r,v as i}from"./blocks-DUcmS4cx.js";import{Tn as a,wn as o}from"./vendor-CLK4vYaR.js";import{n as s,t as c}from"./PageAlert.stories-C9ObB8zs.js";function l(e){let t={a:`a`,blockquote:`blockquote`,code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...a(),...e.components};return(0,d.jsxs)(d.Fragment,{children:[(0,d.jsx)(n,{of:c,name:`Docs`}),`
 `,(0,d.jsx)(t.h1,{id:`pagealert`,children:`PageAlert`}),`
 `,(0,d.jsx)(t.p,{children:`Информационный баннер платформы. Размещается под хедером на всю ширину страницы и сообщает о статусе сервиса: сбое, плановых работах, успешном событии.`}),`
 `,(0,d.jsx)(t.h2,{id:`ключевые-особенности`,children:`Ключевые особенности`}),`
@@ -13,7 +13,7 @@ import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4
 `,(0,d.jsxs)(t.ul,{children:[`
 `,(0,d.jsxs)(t.li,{children:[`Алерт сам не скрывается и не хранит состояние: показом управляет приложение. По `,(0,d.jsx)(t.code,{children:`onClose`}),` уберите алерт из разметки`]}),`
 `,(0,d.jsx)(t.li,{children:`Позицию задаёт приложение: алерт ставится сразу под хедером, без отступа сверху, и игнорирует боковые отступы страницы 32px`}),`
-`,(0,d.jsxs)(t.li,{children:[`Длина `,(0,d.jsx)(t.code,{children:`title`}),` и `,(0,d.jsx)(t.code,{children:`description`}),` вместе — до 190 символов на экране 1920px и до 118 символов на 1280px. Длиннее текст обрезается многоточием, полный текст — в тултипе`]}),`
+`,(0,d.jsxs)(t.li,{children:[`Для `,(0,d.jsx)(t.code,{children:`title`}),` и `,(0,d.jsx)(t.code,{children:`description`}),` вместе ориентируйтесь на 118 символов при ширине 1280px и 190 при 1920px. Сколько текста поместится, зависит от ширины символов и места, которое занимают иконка и кнопка закрытия. Если текст не помещается, он обрезается многоточием. Полный текст доступен в подсказке`]}),`
 `,(0,d.jsxs)(t.li,{children:[(0,d.jsx)(t.code,{children:`negative`}),` и `,(0,d.jsx)(t.code,{children:`warning`}),` получают `,(0,d.jsx)(t.code,{children:`role="alert"`}),` — скринридер зачитывает их сразу. Остальные виды — `,(0,d.jsx)(t.code,{children:`role="status"`}),`. Роль можно переопределить пропом `,(0,d.jsx)(t.code,{children:`role`})]}),`
 `,(0,d.jsxs)(t.li,{children:[(0,d.jsx)(t.code,{children:`custom`}),` используется только по согласованию с дизайн-системой и командой уведомлений. Изображения экспортируются в ×2: на ретина-экранах ×1 выглядит размыто. Для веба экспорт лучше сконвертировать в WebP`]}),`
 `]}),`
@@ -22,21 +22,12 @@ import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4
 `,(0,d.jsx)(t.pre,{children:(0,d.jsx)(t.code,{className:`language-tsx`,children:`<PageAlert view="newYear" onClose={() => setOpened(false)} />
 `})}),`
 `,(0,d.jsxs)(t.ul,{children:[`
-`,(0,d.jsxs)(t.li,{children:[`
-`,(0,d.jsxs)(t.p,{children:[`Заголовок по умолчанию — «Команда FinAI поздравляет вас с Новым годом!». Переданный `,(0,d.jsx)(t.code,{children:`title`}),` его заменяет, `,(0,d.jsx)(t.code,{children:`description`}),` можно добавить`]}),`
-`]}),`
-`,(0,d.jsxs)(t.li,{children:[`
-`,(0,d.jsx)(t.p,{children:`Высота 48px, как у остальных видов. Иллюстрация показана в своём размере и не шире PageLayout (1920px). Всё, что шире, — заливка цветом неба иллюстрации`}),`
-`]}),`
-`,(0,d.jsxs)(t.li,{children:[`
-`,(0,d.jsxs)(t.p,{children:[`Картинку выбирает браузер через `,(0,d.jsx)(t.code,{children:`<picture>`}),` и медиа-запрос, без JS: до 1599px — иллюстрация под 1280, с 1600px — под 1920. Загружается только одна`]}),`
-`]}),`
-`,(0,d.jsxs)(t.li,{children:[`
-`,(0,d.jsxs)(t.p,{children:[`Между этими ширинами края иллюстрации обрезаются или открывают заливку — не больше 160px с каждой стороны. Края растворяются в заливке через `,(0,d.jsx)(t.code,{children:`mask-image`}),`, поэтому обрезанный декор не обрывается и не ложится под крестик`]}),`
-`]}),`
-`,(0,d.jsxs)(t.li,{children:[`
-`,(0,d.jsx)(t.p,{children:`Иллюстрации встроены в пакет, CDN не нужен`}),`
-`]}),`
+`,(0,d.jsxs)(t.li,{children:[`Заголовок по умолчанию — «Команда FinAI поздравляет вас с Новым годом!». Переданный `,(0,d.jsx)(t.code,{children:`title`}),` его заменяет`]}),`
+`,(0,d.jsxs)(t.li,{children:[`На экранах уже 1600px между элементами иллюстрации для текста остаётся около 410px. Для своего `,(0,d.jsx)(t.code,{children:`title`}),` без описания ориентируйтесь на 45 символов и проверяйте, не перекрывает ли текст снеговика. Если добавляете `,(0,d.jsx)(t.code,{children:`description`}),`, сократите заголовок — даже со стандартным поздравлением описание может попасть на иллюстрацию`]}),`
+`,(0,d.jsx)(t.li,{children:`Высота 48px, как у остальных видов. Иллюстрация показана в своём размере и не шире PageLayout (1920px). Всё, что шире, — заливка цветом неба иллюстрации`}),`
+`,(0,d.jsxs)(t.li,{children:[`Картинку выбирает браузер через `,(0,d.jsx)(t.code,{children:`<picture>`}),` и медиа-запрос, без JS: до 1599px — иллюстрация под 1280, с 1600px — под 1920. Загружается только одна`]}),`
+`,(0,d.jsxs)(t.li,{children:[`Между этими ширинами края иллюстрации обрезаются или открывают заливку — не больше 160px с каждой стороны. Края растворяются в заливке через `,(0,d.jsx)(t.code,{children:`mask-image`}),`, поэтому обрезанный декор не обрывается и не ложится под крестик`]}),`
+`,(0,d.jsx)(t.li,{children:`Иллюстрации встроены в пакет, CDN не нужен`}),`
 `]}),`
 `,(0,d.jsx)(t.h2,{id:`фон-в-custom`,children:`Фон в Custom`}),`
 `,(0,d.jsxs)(t.p,{children:[(0,d.jsx)(t.code,{children:`custom`}),` — свой баннер. `,(0,d.jsx)(t.code,{children:`image`}),` принимает строку, массив источников или React-элемент:`]}),`
