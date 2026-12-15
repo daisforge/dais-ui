@@ -69,6 +69,8 @@ export default [
           // Файлы, которых нет в tsconfig пакетов, проверяются с
           // tsconfig.base.json, как раньше. `**` здесь запрещён
           allowDefaultProject: [
+            'generators/meta-info/config/meta-config.types.ts',
+            'generators/table-token-states/stand-palette.d.ts',
             'packages/mcp-server/ab/fixtures/*.tsx',
             'packages/mcp-server/ab/fixtures/*/*.tsx',
             'packages/storybook/src/stories/*/*/*.test.ts',
