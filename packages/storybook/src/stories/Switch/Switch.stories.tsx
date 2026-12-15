@@ -27,7 +27,7 @@ const preCodeSlots = `
 `;
 
 export const SwitchStory: Story = {
-  name: 'DF Example',
+  name: 'С подложкой',
   ...storySourceDoc({
     preCode: preCodeSlots,
   }),

@@ -205,7 +205,7 @@ ${getFuncAsString(
  * #####ℹ️ Для просмотра примера нажми `Show code`.
  */
 export const Variants: Story = {
-  name: 'DF Примеры разных view',
+  name: 'Примеры разных view',
   ...storySourceDoc({
     previewSource: 'shown',
     code: variantsPreCode,

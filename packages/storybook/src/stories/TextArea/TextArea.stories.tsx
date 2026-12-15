@@ -63,7 +63,7 @@ import { TextArea } from '@daisforge/ui';
  * При `disabled` или `readOnly` автоматически отображается иконка замка справа.
  */
 export const Default: Story = {
-  name: 'DF Default',
+  name: 'Управляемое значение',
   ...storySourceDoc({
     preCode,
   }),
@@ -90,7 +90,7 @@ export const Default: Story = {
  * Демонстрация TextArea во всех доступных размерах: `l`, `m`, `s`, `xs`.
  */
 export const Sizes: Story = {
-  name: 'DF Размеры',
+  name: 'Размеры',
   ...storySourceDoc({
     preCode,
   }),
@@ -140,7 +140,7 @@ export const Sizes: Story = {
  * 4. иначе → `contentRight` как есть
  */
 export const WithClear: Story = {
-  name: 'DF Различные варианты',
+  name: 'Кнопка очистки и замок',
   ...storySourceDoc({
     preCode,
   }),
