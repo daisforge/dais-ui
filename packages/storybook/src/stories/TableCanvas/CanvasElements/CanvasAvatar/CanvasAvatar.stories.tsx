@@ -12,7 +12,7 @@ import React from 'react';
 import { avatarItems } from './avatarFixtures';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/CanvasElements/CanvasAvatar',
+  title: 'Локальные компоненты/TableCanvas/CanvasElements/CanvasAvatar',
   tags: ['!autodocs'],
   parameters: {
     // Намеренно отсутствующее фото проверяет запасное отображение аватара.

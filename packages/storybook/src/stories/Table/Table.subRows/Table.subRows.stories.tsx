@@ -10,7 +10,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import styled from 'styled-components';
 
 const meta: Meta = {
-  title: 'Organisms/Table/SubRows',
+  title: 'Локальные компоненты/Table/SubRows',
   tags: ['!autodocs'],
   parameters: {
     docs: {

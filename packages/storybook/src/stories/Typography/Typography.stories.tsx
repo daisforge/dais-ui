@@ -3,7 +3,7 @@ import { Typography } from '@ui-kit/components/Typography';
 import { TypographyVariant } from '@ui-kit/components/Typography/Typography';
 
 const meta: Meta<typeof Typography> = {
-  title: 'Organisms/Typography',
+  title: 'Локальные компоненты/Typography',
   component: Typography,
   tags: ['!autodocs'],
   argTypes: {

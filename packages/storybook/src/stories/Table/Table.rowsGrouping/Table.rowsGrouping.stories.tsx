@@ -15,7 +15,7 @@ import { createRowsForGrouping, type RowForGrouping } from '../dataRowGrouping';
 
 const meta: Meta = {
   title:
-    'Organisms/Table/RowsGrouping/Комбинация фичи группировка строк и других фичей',
+    'Локальные компоненты/Table/RowsGrouping/Комбинация фичи группировка строк и других фичей',
   tags: ['!autodocs'],
   parameters: {
     docs: {

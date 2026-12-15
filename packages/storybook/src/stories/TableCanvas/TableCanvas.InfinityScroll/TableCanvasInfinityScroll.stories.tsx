@@ -10,7 +10,7 @@ import {
 import React, { useCallback, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/InfinityScroll',
+  title: 'Локальные компоненты/TableCanvas/InfinityScroll',
   component: TableCanvas,
   parameters: {
     docs: {},

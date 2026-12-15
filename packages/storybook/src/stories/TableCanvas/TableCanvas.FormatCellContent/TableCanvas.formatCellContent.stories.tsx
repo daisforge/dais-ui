@@ -12,7 +12,7 @@ import { ColumnConfig, TableCanvas } from '@ui-kit/components/TableCanvas';
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/FormatCellContent',
+  title: 'Локальные компоненты/TableCanvas/FormatCellContent',
   tags: ['!autodocs'],
   parameters: {
     docs: {

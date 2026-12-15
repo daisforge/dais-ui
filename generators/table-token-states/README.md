@@ -192,7 +192,7 @@ npm run table-colors:check-sdds     # сверка исходных цветов
    `emit-table-colors.ts`: возможно, дыры тем уже закрыты настоящими
    токенами и подстановки пора удалить.
 4. `npm run table-colors:palette`, затем `npx nx test ui-kit`.
-5. Глазами по стенду: Storybook → Organisms → TableCanvas →
+5. Глазами по стенду: Storybook → Локальные компоненты → TableCanvas →
    ColoringStates (все режимы выделения, hover, ошибки, 6 тем).
 
 ## Связанное

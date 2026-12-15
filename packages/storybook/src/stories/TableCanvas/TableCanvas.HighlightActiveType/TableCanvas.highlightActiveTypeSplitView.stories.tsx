@@ -19,7 +19,7 @@ import { useState } from 'react';
 import styled from 'styled-components';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/HighlightActiveType/SplitView',
+  title: 'Локальные компоненты/TableCanvas/HighlightActiveType/SplitView',
   tags: ['!autodocs'],
 };
 

@@ -8,7 +8,7 @@ import { ColumnConfig, TableCanvas } from '@ui-kit/components/TableCanvas';
 import React, { useMemo, useRef, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/IsLoading',
+  title: 'Локальные компоненты/TableCanvas/IsLoading',
   tags: ['!autodocs'],
   parameters: {
     docs: {

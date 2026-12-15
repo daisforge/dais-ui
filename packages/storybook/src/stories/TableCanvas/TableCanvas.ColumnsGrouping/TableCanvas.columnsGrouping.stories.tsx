@@ -18,7 +18,7 @@ import { IconStar } from '@ui-kit/icons';
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/ColumnsGrouping',
+  title: 'Локальные компоненты/TableCanvas/ColumnsGrouping',
   tags: ['!autodocs'],
   parameters: {
     docs: {

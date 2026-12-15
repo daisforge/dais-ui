@@ -17,7 +17,7 @@ import {
 import { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/CellsSelection',
+  title: 'Локальные компоненты/TableCanvas/CellsSelection',
   tags: ['!autodocs'],
   parameters: {
     docs: {

@@ -21,9 +21,9 @@ const mockData = [
 
 const meta: Meta<AutocompleteProps> = {
   title: 'Atoms/Data Entry/Autocomplete',
-  // Свой id: без суффикса id наших stories могли бы совпасть с id stories
-  // атома sdds-finai из того же раздела (например, Default)
-  id: 'atoms-data-entry-autocomplete-df',
+  // Раздел перенесён из «Локальные компоненты» к stories атома sdds-finai;
+  // id прежний — ссылки на stories и скриншотные эталоны не меняются
+  id: 'локальные-компоненты-autocomplete',
   component: Autocomplete,
   parameters: {
     docs: {

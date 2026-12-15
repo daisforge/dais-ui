@@ -9,7 +9,7 @@ import React, { useMemo, useState } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 
 const meta: Meta = {
-  title: 'Organisms/Table/ControlBlock/MassPanelAction',
+  title: 'Локальные компоненты/Table/ControlBlock/MassPanelAction',
   tags: ['!autodocs'],
   parameters: {
     docs: {

@@ -26,7 +26,7 @@ import React, {
 } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/StickyRowsCols',
+  title: 'Локальные компоненты/TableCanvas/StickyRowsCols',
   tags: ['!autodocs'],
   parameters: {
     docs: {

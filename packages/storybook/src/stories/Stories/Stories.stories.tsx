@@ -12,7 +12,7 @@ import { surfaceAccentMinor, surfaceInfo } from '@ui-kit/tokens';
 import React, { useRef, useState } from 'react';
 
 const meta: Meta<typeof Stories> = {
-  title: 'Organisms/Stories',
+  title: 'Локальные компоненты/Stories',
   component: Stories,
   tags: ['!autodocs'],
 };

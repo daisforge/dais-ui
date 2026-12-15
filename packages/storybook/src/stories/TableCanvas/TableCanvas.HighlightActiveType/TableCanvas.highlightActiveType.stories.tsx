@@ -16,7 +16,7 @@ import {
 import { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/HighlightActiveType',
+  title: 'Локальные компоненты/TableCanvas/HighlightActiveType',
   parameters: {
     docs: {
       page: DocStoryTemplate,

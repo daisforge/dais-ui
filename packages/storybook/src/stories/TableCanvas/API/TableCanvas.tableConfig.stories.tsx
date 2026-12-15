@@ -7,7 +7,7 @@ import React from 'react';
  * ### API tableConfig:
  */
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/API/tableConfig',
+  title: 'Локальные компоненты/TableCanvas/API/tableConfig',
   parameters: {
     docs: {
       page: DocArgsTemplate,

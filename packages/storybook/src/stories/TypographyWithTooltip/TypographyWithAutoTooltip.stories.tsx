@@ -5,7 +5,7 @@ import { TypographyVariant } from '@ui-kit/components/Typography/Typography';
 import { useState } from 'react';
 
 const meta: Meta<typeof TypographyWithAutoTooltip> = {
-  title: 'Organisms/TypographyWithAutoTooltip',
+  title: 'Локальные компоненты/TypographyWithAutoTooltip',
   component: TypographyWithAutoTooltip,
   tags: ['!autodocs'],
   argTypes: {

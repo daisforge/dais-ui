@@ -10,9 +10,9 @@ type TextFieldProps = ComponentProps<typeof TextField>;
 
 const meta: Meta<TextFieldProps> = {
   title: 'Atoms/Data Entry/TextField',
-  // Свой id: без суффикса id наших stories могли бы совпасть с id stories
-  // атома sdds-finai из того же раздела (например, Default)
-  id: 'atoms-data-entry-textfield-df',
+  // Раздел перенесён из «Локальные компоненты» к stories атома sdds-finai;
+  // id прежний — ссылки на stories и скриншотные эталоны не меняются
+  id: 'локальные-компоненты-textfield',
   component: TextField,
   tags: ['!autodocs'],
   args: {

@@ -7,7 +7,7 @@ import { ColumnConfig, Table } from '@ui-kit/components/Table';
 import React, { useEffect, useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/Table/Filtering/Manual',
+  title: 'Локальные компоненты/Table/Filtering/Manual',
   tags: ['!autodocs'],
   parameters: {
     docs: {

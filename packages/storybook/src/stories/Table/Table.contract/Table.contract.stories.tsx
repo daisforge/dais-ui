@@ -7,7 +7,7 @@ import {
 import TableContractDocsMdx from './Table.contract.mdx';
 
 const meta: Meta = {
-  title: 'Organisms/Table/Contract',
+  title: 'Локальные компоненты/Table/Contract',
   tags: ['!autodocs'],
   parameters: {
     docs: {

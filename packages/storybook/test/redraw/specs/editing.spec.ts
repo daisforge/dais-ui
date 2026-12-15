@@ -3,7 +3,7 @@ import type { FrameExpectation } from '../grid';
 
 // Редактируемые (название, сумма) и нередактируемые ячейки вперемешку, маркер
 // растяжения, ошибка в ячейке суммы при отрицательном значении.
-const STAND = 'organisms-tablecanvas-redraw--editing';
+const STAND = 'локальные-компоненты-tablecanvas-redraw--editing';
 
 // Шапку не проверяем: пока в первой видимой строке есть обводка (ошибка), glide
 // перерисовывает шапку при любой смене регионов подсветки.
@@ -18,7 +18,7 @@ const crossing: FrameExpectation = { kinds: ['full', 'selection', 'damage'] };
 
 test('внешние отметки обновляют фон открытого редактора', async ({ page }) => {
   await page.goto(
-    '/iframe.html?id=organisms-tablecanvas-editing--editing-controlled-highlights&viewMode=story',
+    '/iframe.html?id=локальные-компоненты-tablecanvas-editing--editing-controlled-highlights&viewMode=story',
   );
   await page
     .locator('button')

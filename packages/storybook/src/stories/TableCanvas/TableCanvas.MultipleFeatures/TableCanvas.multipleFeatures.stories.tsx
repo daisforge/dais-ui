@@ -22,7 +22,7 @@ import { IconInfo, IconRefresh, IconSb, IconStar } from '@ui-kit/icons';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/MultipleFeatures',
+  title: 'Локальные компоненты/TableCanvas/MultipleFeatures',
   tags: ['!autodocs'],
   parameters: {
     docs: {

@@ -9,7 +9,7 @@ import { IconSber } from '@ui-kit/icons';
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/Table/FullScreenMode',
+  title: 'Локальные компоненты/Table/FullScreenMode',
   tags: ['!autodocs'],
   parameters: {
     docs: {

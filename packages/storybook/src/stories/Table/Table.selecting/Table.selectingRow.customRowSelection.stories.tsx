@@ -7,7 +7,7 @@ import { ColumnConfig, Table } from '@ui-kit/components/Table';
 import { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/Table/SelectingRow/Ручная настройка выбор строк',
+  title: 'Локальные компоненты/Table/SelectingRow/Ручная настройка выбор строк',
   tags: ['!autodocs'],
   parameters: {
     docs: {

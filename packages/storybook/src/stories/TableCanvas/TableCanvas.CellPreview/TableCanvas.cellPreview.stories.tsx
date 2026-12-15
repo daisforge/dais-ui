@@ -12,7 +12,7 @@ import { BodyS, BodyXS, H5 } from '@ui-kit/components/Typography';
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/Cell Preview',
+  title: 'Локальные компоненты/TableCanvas/Cell Preview',
   parameters: {
     docs: {
       page: DocStoryTemplate,

@@ -37,7 +37,7 @@ import { TableCanvasLoggerInTableExample } from './TableCanvasLogger.inTable';
 import { declareSource } from './TableCanvasLogger.source';
 
 const meta: Meta<TableCanvasLoggerProps> = {
-  title: 'Organisms/TableCanvas/BottomSheet/Logger',
+  title: 'Локальные компоненты/TableCanvas/BottomSheet/Logger',
   component: TableCanvasLogger,
   tags: ['!autodocs'],
   parameters: { docs: { layout: 'padded' } },

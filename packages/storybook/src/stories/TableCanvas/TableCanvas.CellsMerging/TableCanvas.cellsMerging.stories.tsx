@@ -17,7 +17,7 @@ import {
 import { useMemo, useRef, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/CellsMerging',
+  title: 'Локальные компоненты/TableCanvas/CellsMerging',
   tags: ['!autodocs'],
   parameters: {
     docs: {

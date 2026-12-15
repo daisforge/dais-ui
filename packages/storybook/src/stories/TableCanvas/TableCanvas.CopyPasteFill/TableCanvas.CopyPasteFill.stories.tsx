@@ -24,7 +24,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/Copy-Paste-Fill',
+  title: 'Локальные компоненты/TableCanvas/Copy-Paste-Fill',
   tags: ['!autodocs'],
   parameters: {
     docs: {

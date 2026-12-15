@@ -408,7 +408,7 @@ const mainArgTypes = {
 };
 
 const meta: Meta<AiAgentPopupStoryArgs> = {
-  title: 'Organisms/AiAgentPopup',
+  title: 'Локальные компоненты/AiAgentPopup',
   component: AiAgentPopup,
   tags: ['!autodocs'],
   parameters: {

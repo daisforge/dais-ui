@@ -18,7 +18,7 @@ import { IconSb } from '@ui-kit/icons';
 import React, { useCallback, useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/Appearance',
+  title: 'Локальные компоненты/TableCanvas/Appearance',
   tags: ['!autodocs'],
   parameters: {
     docs: {

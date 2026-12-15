@@ -14,7 +14,7 @@ import {
 import React, { ComponentType, useCallback, useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/Table/RowHeight',
+  title: 'Локальные компоненты/Table/RowHeight',
   tags: ['!autodocs'],
 
   parameters: {

@@ -2,7 +2,7 @@ import { test } from '../fixtures';
 import type { FrameExpectation } from '../grid';
 
 // Колонка 2 (отдел) объединена блоками по 4 строки, колонка 3 (роль) по 2.
-const STAND = 'organisms-tablecanvas-redraw--merged';
+const STAND = 'локальные-компоненты-tablecanvas-redraw--merged';
 
 /** Наведение на блок подсвечивает все его строки. */
 const blockRows: FrameExpectation = {

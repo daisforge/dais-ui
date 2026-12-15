@@ -17,7 +17,7 @@ import { MenuTable } from '../visual-fixtures/MenuTable';
 import { getGridTarget, gridReady, settle } from '../visual-helpers';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/ContextMenu/Визуальные тесты',
+  title: 'Локальные компоненты/TableCanvas/ContextMenu/Визуальные тесты',
   tags: ['!autodocs'],
 };
 

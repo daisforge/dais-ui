@@ -17,7 +17,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/SummaryRows',
+  title: 'Локальные компоненты/TableCanvas/SummaryRows',
   parameters: {
     docs: {
       page: DocStoryTemplate,

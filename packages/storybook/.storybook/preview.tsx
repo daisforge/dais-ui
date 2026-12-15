@@ -60,7 +60,7 @@ const preview: Preview = {
           'Skills',
           // Порядок внутри — ниже, в отдельной ветке для Atoms
           'Atoms',
-          'Organisms',
+          'Локальные компоненты',
           'Композиции',
           [
             'Table',

@@ -27,7 +27,7 @@ const rows: CanvasMarkRow[] = [
 ];
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/CanvasElements/CanvasMark',
+  title: 'Локальные компоненты/TableCanvas/CanvasElements/CanvasMark',
   tags: ['!autodocs'],
 };
 

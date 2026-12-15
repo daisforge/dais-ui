@@ -49,7 +49,7 @@ const STEP_FACTOR_CONTROL = {
 } as const;
 
 const meta: Meta<ColoringArgs> = {
-  title: 'Organisms/TableCanvas/ColoringStates',
+  title: 'Локальные компоненты/TableCanvas/ColoringStates',
   // Стенд лежит в файле *.visual.stories, поэтому он есть в локальном Storybook
   // и в прогоне снимков, но не в опубликованной сборке. Тег hideInSidebar
   // не годится: он убирает у истории панель контролов.

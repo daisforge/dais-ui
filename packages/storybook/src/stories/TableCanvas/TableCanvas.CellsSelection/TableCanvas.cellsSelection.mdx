@@ -44,7 +44,7 @@ import * as CellsSelectionStories from './TableCanvas.cellsSelection.stories';
 
 Разброс сразу **по строкам и колонкам** (2D) не переносится — copy/paste для него
 не срабатывают. Об этом таблица сообщает через модуль
-[Notifications](?path=/docs/organisms-tablecanvas-notifications--docs)
+[Notifications](?path=/docs/локальные-компоненты-tablecanvas-notifications--docs)
 (`copy` / `paste`, code `multi-range-scattered`). Сама таблица тост не рисует:
 подключите `notifications.onNotification` и покажите ошибку пользователю — иначе
 отказ копирования выглядит как молчаливая поломка.
@@ -155,6 +155,6 @@ const gridSelectionState = useState<GridSelection>(EMPTY_SELECTION);
 `cellsSelection.onChange` и храните в `useRef`: так ваш компонент не будет
 перерисовываться на каждый клик.
 
-> Подробнее о типах — [CellsSelection API](?path=/docs/organisms-tablecanvas-cellsselection-api--docs)
+> Подробнее о типах — [CellsSelection API](?path=/docs/локальные-компоненты-tablecanvas-cellsselection-api--docs)
 
 <Stories />

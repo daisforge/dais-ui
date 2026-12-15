@@ -21,7 +21,7 @@ import { expect, waitFor } from 'storybook/test';
 import { gridReady } from '../visual-helpers';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/RowHeight/Визуальные тесты',
+  title: 'Локальные компоненты/TableCanvas/RowHeight/Визуальные тесты',
   tags: ['!autodocs'],
 };
 export default meta;

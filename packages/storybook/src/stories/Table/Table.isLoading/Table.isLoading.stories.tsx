@@ -8,7 +8,7 @@ import { ColumnConfig, Table } from '@ui-kit/components/Table';
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/Table/IsLoading',
+  title: 'Локальные компоненты/Table/IsLoading',
   tags: ['!autodocs'],
   parameters: {
     docs: {

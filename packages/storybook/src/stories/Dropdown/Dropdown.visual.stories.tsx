@@ -5,7 +5,7 @@ import { ModalDF } from '@ui-kit/components/ModalDF';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 const meta = {
-  title: 'Organisms/Dropdown/Меню поверх модалки и шторки',
+  title: 'Локальные компоненты/Dropdown/Меню поверх модалки и шторки',
   component: Dropdown,
   args: { items: [] },
 } satisfies Meta<typeof Dropdown>;

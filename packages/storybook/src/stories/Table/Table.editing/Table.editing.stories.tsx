@@ -22,7 +22,7 @@ import React, { useMemo, useState } from 'react';
 import { expect, within } from 'storybook/test';
 
 const meta: Meta = {
-  title: 'Organisms/Table/Editing',
+  title: 'Локальные компоненты/Table/Editing',
   tags: ['!autodocs'],
   parameters: {
     docs: {

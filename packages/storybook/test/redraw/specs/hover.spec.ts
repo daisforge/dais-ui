@@ -1,7 +1,7 @@
 import { test } from '../fixtures';
 import type { FrameExpectation } from '../grid';
 
-const STAND = 'organisms-tablecanvas-redraw--basic';
+const STAND = 'локальные-компоненты-tablecanvas-redraw--basic';
 
 /** Наведение дорисовывает только прежнюю и новую строки, шапку не трогает. */
 const rowsOnly: FrameExpectation = {

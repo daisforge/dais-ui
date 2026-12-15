@@ -18,7 +18,7 @@ import {
 import React, { useCallback, useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/SimpleTable',
+  title: 'Локальные компоненты/TableCanvas/SimpleTable',
   tags: ['!autodocs'],
   parameters: {
     docs: {

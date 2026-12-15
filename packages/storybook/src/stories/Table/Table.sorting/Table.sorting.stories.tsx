@@ -8,7 +8,7 @@ import React, { useMemo, useState } from 'react';
 import { SortColumn } from 'react-data-grid';
 
 const meta: Meta = {
-  title: 'Organisms/Table/Sorting/Simple',
+  title: 'Локальные компоненты/Table/Sorting/Simple',
   parameters: {
     docs: {
       page: DocStoryTemplate,

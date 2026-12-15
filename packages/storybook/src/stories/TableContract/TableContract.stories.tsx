@@ -12,7 +12,7 @@ import {
 } from '@ui-kit/components/TableContract';
 
 const meta: Meta = {
-  title: 'Organisms/TableContract',
+  title: 'Локальные компоненты/TableContract',
   tags: ['!autodocs'],
   parameters: {
     screenshot: {

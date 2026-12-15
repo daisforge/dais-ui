@@ -36,7 +36,7 @@ import {
 } from '../visual-helpers';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/ColoringStates/Визуальные тесты',
+  title: 'Локальные компоненты/TableCanvas/ColoringStates/Визуальные тесты',
   tags: ['!autodocs'],
 };
 export default meta;

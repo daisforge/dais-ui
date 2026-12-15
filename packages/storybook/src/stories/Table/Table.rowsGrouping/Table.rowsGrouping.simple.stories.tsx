@@ -9,7 +9,8 @@ import { createRowsForGrouping, type RowForGrouping } from '../dataRowGrouping';
 import TableRowsGroupingSimpleMdx from './Table.rowsGrouping.simple.mdx';
 
 const meta: Meta = {
-  title: 'Organisms/Table/RowsGrouping/API и пример простой реализации',
+  title:
+    'Локальные компоненты/Table/RowsGrouping/API и пример простой реализации',
   tags: ['!autodocs'],
   parameters: {
     docs: {

@@ -9,7 +9,7 @@ import { createRowsForGrouping, RowForGrouping } from '../dataRowGrouping';
 
 const meta: Meta = {
   title:
-    'Organisms/TableCanvas/SelectingRow/Пример кастомного выбора строк в группированной таблице',
+    'Локальные компоненты/TableCanvas/SelectingRow/Пример кастомного выбора строк в группированной таблице',
   tags: ['!autodocs'],
   parameters: {
     docs: {

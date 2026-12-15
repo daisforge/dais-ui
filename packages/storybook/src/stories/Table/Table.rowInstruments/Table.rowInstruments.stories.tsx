@@ -18,7 +18,7 @@ import { IconAddOutline, IconBoxOutline } from '@ui-kit/icons';
 import React, { useCallback, useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/Table/RowInstruments',
+  title: 'Локальные компоненты/Table/RowInstruments',
   tags: ['!autodocs'],
   parameters: {
     docs: {

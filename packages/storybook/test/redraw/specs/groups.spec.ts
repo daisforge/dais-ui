@@ -3,7 +3,7 @@ import type { FrameExpectation } from '../grid';
 
 // Группы колонок: уровень 1 (Основное, Подразделение, Деньги, Месяцы), внутри Месяцев
 // ещё два полугодия. Строка -2 это нижний ряд групп, -3 верхний.
-const STAND = 'organisms-tablecanvas-redraw--groups';
+const STAND = 'локальные-компоненты-tablecanvas-redraw--groups';
 
 const rowsOnly: FrameExpectation = {
   kinds: ['damage'],

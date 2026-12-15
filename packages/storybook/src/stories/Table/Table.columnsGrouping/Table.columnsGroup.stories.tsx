@@ -7,7 +7,7 @@ import { ColumnOrColumnGroupConfig, Table } from '@ui-kit/components/Table';
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/Table/ColumnsGrouping',
+  title: 'Локальные компоненты/Table/ColumnsGrouping',
   tags: ['!autodocs'],
   parameters: {
     docs: {

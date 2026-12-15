@@ -32,7 +32,8 @@ import {
 } from '../visual-helpers';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/Copy-Paste-Fill/Визуальные тесты выделения',
+  title:
+    'Локальные компоненты/TableCanvas/Copy-Paste-Fill/Визуальные тесты выделения',
   tags: ['!autodocs'],
 };
 export default meta;

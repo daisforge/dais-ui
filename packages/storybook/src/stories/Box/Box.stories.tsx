@@ -7,7 +7,7 @@ import { textAccent, textNegative, textPositive } from '@ui-kit/tokens';
 import React from 'react';
 
 const meta: Meta<BoxProps> = {
-  title: 'Organisms/Box',
+  title: 'Локальные компоненты/Box',
   component: Box,
   args: {
     hidden: false,

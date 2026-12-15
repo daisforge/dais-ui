@@ -11,7 +11,7 @@ import { UsefulKnowledgeButton } from '@ui-kit/components/UsefulKnowledgeButton'
 import { textSecondary } from '@ui-kit/tokens';
 
 const meta: Meta<typeof UsefulKnowledgeButton> = {
-  title: 'Organisms/UsefulKnowledgeButton',
+  title: 'Локальные компоненты/UsefulKnowledgeButton',
   component: UsefulKnowledgeButton,
   tags: ['!autodocs'],
   decorators: [

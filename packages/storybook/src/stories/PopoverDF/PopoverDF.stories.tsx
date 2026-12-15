@@ -197,7 +197,7 @@ function Example() {
 }`;
 
 const meta: Meta<PopoverDFStoryArgs> = {
-  title: 'Organisms/PopoverDF',
+  title: 'Локальные компоненты/PopoverDF',
   component: PopoverDF,
   tags: ['!autodocs'],
   parameters: {

@@ -8,7 +8,7 @@ import { IconSber } from '@ui-kit/icons';
 import React, { ComponentProps, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/Table/No Rows Fallback/Simple',
+  title: 'Локальные компоненты/Table/No Rows Fallback/Simple',
   tags: ['!autodocs'],
   parameters: {
     docs: {

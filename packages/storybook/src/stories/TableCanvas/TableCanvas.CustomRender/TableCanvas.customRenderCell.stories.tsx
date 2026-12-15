@@ -15,7 +15,7 @@ import { IconSearch } from '@ui-kit/icons';
 import React, { ComponentProps, useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/Custom renders',
+  title: 'Локальные компоненты/TableCanvas/Custom renders',
   parameters: {
     docs: {
       page: DocStoryTemplate,

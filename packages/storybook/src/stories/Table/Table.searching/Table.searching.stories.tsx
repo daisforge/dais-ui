@@ -8,7 +8,7 @@ import { ColumnConfig, Table } from '@ui-kit/components/Table';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/Table/Searching',
+  title: 'Локальные компоненты/Table/Searching',
   tags: ['!autodocs'],
   parameters: {
     docs: {

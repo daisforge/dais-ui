@@ -22,7 +22,7 @@ import React, {
 } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/Table/Custom render/Cell Context',
+  title: 'Локальные компоненты/Table/Custom render/Cell Context',
   tags: ['!autodocs'],
   parameters: {
     docs: {

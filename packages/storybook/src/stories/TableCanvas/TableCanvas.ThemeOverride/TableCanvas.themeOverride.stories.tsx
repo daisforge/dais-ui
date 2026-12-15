@@ -16,7 +16,7 @@ import {
 import React, { ComponentProps, useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/Theme Override',
+  title: 'Локальные компоненты/TableCanvas/Theme Override',
   parameters: {
     docs: {
       page: DocStoryTemplate,

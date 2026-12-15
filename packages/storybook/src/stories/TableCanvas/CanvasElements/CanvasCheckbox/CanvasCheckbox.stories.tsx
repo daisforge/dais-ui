@@ -15,7 +15,7 @@ interface Row {
 const rows: Row[] = [{ id: 1 }, { id: 2 }, { id: 3 }];
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/CanvasElements/CanvasCheckbox',
+  title: 'Локальные компоненты/TableCanvas/CanvasElements/CanvasCheckbox',
   tags: ['!autodocs'],
 };
 

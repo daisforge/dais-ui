@@ -8,7 +8,7 @@ import { ColumnConfig, TableCanvas } from '@ui-kit/components/TableCanvas';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/Searching',
+  title: 'Локальные компоненты/TableCanvas/Searching',
   tags: ['!autodocs'],
   parameters: {
     docs: {

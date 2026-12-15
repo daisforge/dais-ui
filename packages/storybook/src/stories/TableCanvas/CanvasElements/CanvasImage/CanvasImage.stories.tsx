@@ -12,7 +12,7 @@ import React from 'react';
 import wideImage from '../CanvasAvatar/images/wide.png';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/CanvasElements/CanvasImage',
+  title: 'Локальные компоненты/TableCanvas/CanvasElements/CanvasImage',
   tags: ['!autodocs'],
 };
 export default meta;

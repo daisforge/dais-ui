@@ -10,7 +10,7 @@ import { Table } from '@ui-kit/components/Table';
 import React, { ComponentProps, FC, PropsWithChildren } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/Table/Custom render/Cell',
+  title: 'Локальные компоненты/Table/Custom render/Cell',
   tags: ['!autodocs'],
   parameters: {
     docs: {

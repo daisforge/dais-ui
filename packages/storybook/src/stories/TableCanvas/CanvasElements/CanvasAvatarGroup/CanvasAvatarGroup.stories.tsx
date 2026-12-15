@@ -16,7 +16,7 @@ import {
 } from '../CanvasAvatar/avatarFixtures';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/CanvasElements/CanvasAvatarGroup',
+  title: 'Локальные компоненты/TableCanvas/CanvasElements/CanvasAvatarGroup',
   tags: ['!autodocs'],
   parameters: {
     msw: {

@@ -77,7 +77,7 @@ npx nx test ui-kit --coverage
 
 ```typescript
 const meta: Meta<typeof ComponentName> = {
-  title: 'Organisms/ComponentName',
+  title: 'Локальные компоненты/ComponentName',
   component: ComponentName,
   tags: ['!autodocs'],
 };

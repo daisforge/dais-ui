@@ -9,7 +9,7 @@ import { ColumnConfig, Table } from '@ui-kit/components/Table';
 import React, { ComponentType, useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/Table/RowDetailPanel/WithSubRows',
+  title: 'Локальные компоненты/Table/RowDetailPanel/WithSubRows',
   tags: ['!autodocs'],
   parameters: {
     docs: {

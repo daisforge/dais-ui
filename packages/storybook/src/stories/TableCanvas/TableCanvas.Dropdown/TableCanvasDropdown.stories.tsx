@@ -15,7 +15,7 @@ import {
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/Dropdown',
+  title: 'Локальные компоненты/TableCanvas/Dropdown',
   component: TableCanvas,
   parameters: {
     docs: {},

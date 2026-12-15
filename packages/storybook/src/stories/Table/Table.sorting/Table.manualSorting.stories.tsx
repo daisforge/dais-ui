@@ -8,7 +8,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { SortColumn } from 'react-data-grid';
 
 const meta: Meta = {
-  title: 'Organisms/Table/Sorting/Manual',
+  title: 'Локальные компоненты/Table/Sorting/Manual',
   tags: ['!autodocs'],
   parameters: {
     docs: {

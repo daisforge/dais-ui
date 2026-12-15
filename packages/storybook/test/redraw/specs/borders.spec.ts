@@ -3,7 +3,7 @@ import type { FrameExpectation } from '../grid';
 
 // Свои рамки ячеек (у чётных колонок нет правой линии, у каждой третьей строки нижней),
 // колонки с ресайзом, кнопка над таблицей скрывает и показывает колонку «Роль».
-const STAND = 'organisms-tablecanvas-redraw--borders';
+const STAND = 'локальные-компоненты-tablecanvas-redraw--borders';
 
 const rowsOnly: FrameExpectation = {
   kinds: ['damage'],

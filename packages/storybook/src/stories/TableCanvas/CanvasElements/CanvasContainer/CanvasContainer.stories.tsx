@@ -16,7 +16,7 @@ const JUSTIFY = ['flex-start', 'center', 'flex-end', 'space-between'] as const;
 const boldFont = (font: string) => font.replace(/^\d+/, '600');
 
 const meta: Meta = {
-  title: 'Organisms/TableCanvas/CanvasElements/CanvasContainer',
+  title: 'Локальные компоненты/TableCanvas/CanvasElements/CanvasContainer',
   tags: ['!autodocs'],
 };
 
