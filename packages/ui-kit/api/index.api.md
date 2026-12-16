@@ -847,7 +847,7 @@ import { inverseTextWarningMinor } from '@sddsjs/sdds_finai/theme/tokens/index.j
 import { inverseTextWarningMinorActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseTextWarningMinorHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { JSX as JSX_2 } from 'react/jsx-runtime';
-import { Key as Key_2 } from 'react';
+import { Key as Key_3 } from 'react';
 import { KeyboardEventHandler } from 'react';
 import { Layout as Layout_2 } from 'react-grid-layout';
 import { LazyExoticComponent } from 'react';
@@ -3074,7 +3074,7 @@ onAnimationIteration?: AnimationEventHandler<HTMLDivElement> | undefined;
 onAnimationIterationCapture?: AnimationEventHandler<HTMLDivElement> | undefined;
 onTransitionEnd?: TransitionEventHandler<HTMLDivElement> | undefined;
 onTransitionEndCapture?: TransitionEventHandler<HTMLDivElement> | undefined;
-key?: Key_2 | null | undefined;
+key?: Key_3 | null | undefined;
 ref?: ((instance: HTMLDivElement | null) => void | DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES[keyof DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES]) | RefObject<HTMLDivElement> | null | undefined;
 theme: DefaultTheme;
 className: string | undefined;
@@ -6598,7 +6598,7 @@ form?: string | undefined | undefined;
 label?: ReactNode;
 name?: string | undefined | undefined;
 type?: "submit" | "reset" | "button" | undefined | undefined;
-key?: Key_2 | null | undefined;
+key?: Key_3 | null | undefined;
 formAction?: string | undefined;
 formEncType?: string | undefined | undefined;
 formMethod?: string | undefined | undefined;
@@ -8711,6 +8711,9 @@ export type ItemOrGroup = Item | Group;
 // @public (undocumented)
 export type Key = string | number | bigint;
 
+// @public (undocumented)
+type Key_2 = string | number | bigint;
+
 // @public
 type KeyText = 'key' | 'text' | 'keyText' | 'textKey';
 
@@ -8928,6 +8931,14 @@ export type LeftSidebarConfig = TableCanvasSidebarConfig;
 // @public (undocumented)
 type LeftSidebarContextValue = Omit<SidebarContextValue, 'width' | 'setWidth'> & {
     width: string | number;
+};
+
+// @public (undocumented)
+type LegacyRowInstrumentsMenuConfig = {
+    items: RowInstrumentsDropdownItemOption_2[];
+    dropdownProps?: Partial<DropdownProps> & {
+        useItemContentAsButtonContent?: boolean;
+    };
 };
 
 // @public (undocumented)
@@ -12152,10 +12163,50 @@ export const rowIColumnStyles: FlattenSimpleInterpolation;
 // @public (undocumented)
 type RowIdTypeInstance = string | number;
 
+// @public
+export type RowInstrumentsConfig<RowType extends ObjectForExtending_2> = {
+    rowKeyGetter?: (row: RowType) => Key_2;
+} & ({
+    mode?: 'hover';
+    renderActions: (props: RowInstrumentsRenderProps<RowType>) => ReactNode;
+    getRowDropdownConfig?: never;
+} | {
+    mode: 'hover';
+    renderActions?: never;
+    getRowDropdownConfig: (props: RowInstrumentsRow<RowType>) => RowInstrumentsMenuConfig;
+});
+
 // @public (undocumented)
 export type RowInstrumentsDropdownItemOption = Prettify<DropdownItemOption_3 & {
     onItemSelect?: (item: DropdownItemOption_3, event: SyntheticEvent) => void;
 }>;
+
+// @public (undocumented)
+type RowInstrumentsDropdownItemOption_2 = Prettify_2<DropdownItemOption_2 & {
+    onItemSelect?: (item: DropdownItemOption_2, event: SyntheticEvent) => void;
+}>;
+
+// @public (undocumented)
+export type RowInstrumentsMenuConfig = {
+    items: (RowInstrumentsDropdownItemOption_2 & {
+        hidden?: boolean;
+    })[];
+    dropdownProps?: Omit<NonNullable<LegacyRowInstrumentsMenuConfig['dropdownProps']>, 'alwaysOpened' | 'children' | 'items' | 'portal'>;
+};
+
+// @public (undocumented)
+export type RowInstrumentsRenderProps<RowType extends ObjectForExtending_2> = RowInstrumentsRow<RowType> & {
+    portalRef: RefObject<HTMLDivElement>;
+    opened: boolean;
+    onOpenChange: (opened: boolean) => void;
+};
+
+// @public
+export type RowInstrumentsRow<RowType extends ObjectForExtending_2> = {
+    row: RowType;
+    rowIdx: number;
+    rowKey: Key_2;
+};
 
 // @public (undocumented)
 export type RowInstrumentsType<RowType extends ObjectForExtending> = (rowProps: {
@@ -12194,6 +12245,22 @@ type RowMarkersTableConfig<RowType extends ObjectForExtending_2 = ObjectForExten
         parentKey: string | number | null;
         rows: readonly RowType[];
     }) => string | number;
+};
+
+// @public (undocumented)
+type RowOverlayContext = {
+    scroller: HTMLDivElement;
+    gridRef: RefObject<DataEditorRef>;
+    selection: GridSelection;
+    lastColumnIndex: number;
+    layout: object;
+    subscribe: (listener: RowOverlayListener) => () => void;
+};
+
+// @public (undocumented)
+type RowOverlayListener = {
+    onMouseMove: NonNullable<GlideProps['onMouseMove']>;
+    onEditorChange: (opened: boolean) => void;
 };
 
 // @public (undocumented)
@@ -14268,6 +14335,7 @@ type TableConfig_2<RowType extends ObjectForExtending_2, SummaryRowType, RowIdTy
     emptyState?: TableCanvasEmptyStateConfig;
     errorState?: TableCanvasErrorStateConfig;
     columnsControl?: ColumnsControlConfig;
+    rowInstruments?: RowInstrumentsConfig<RowType>;
     fullScreenEnabled?: FullScreen;
     editorOverlayPortal?: 'inside';
     keyText?: boolean | KeyTextConfig;
@@ -14655,7 +14723,7 @@ onAnimationIteration?: AnimationEventHandler<HTMLDivElement> | undefined;
 onAnimationIterationCapture?: AnimationEventHandler<HTMLDivElement> | undefined;
 onTransitionEnd?: TransitionEventHandler<HTMLDivElement> | undefined;
 onTransitionEndCapture?: TransitionEventHandler<HTMLDivElement> | undefined;
-key?: Key_2 | null | undefined;
+key?: Key_3 | null | undefined;
 ref?: ((instance: HTMLDivElement | null) => void | DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES[keyof DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES]) | RefObject<HTMLDivElement> | null | undefined;
 theme: DefaultTheme;
 className: string | undefined;
@@ -14692,6 +14760,7 @@ type TableGlideCustomProps<R extends ObjectForExtending_3, SR = unknown> = {
     renderOverlayFeatures?: (ctx: {
         containerElement: HTMLDivElement;
         renderInContainer: (children: ReactNode) => ReactPortal | null;
+        rowOverlay?: RowOverlayContext;
     }) => ReactNode;
     hideGrid?: boolean;
     contentStateNode?: ReactNode;
@@ -14748,10 +14817,7 @@ type TableGlideInstanceProps<R extends ObjectForExtending_2, SR = unknown, Custo
         ref?: React.Ref<HTMLDivElement>;
     };
     contentStateOverlay?: TableContentStateOverlay;
-    renderOverlayFeatures?: (ctx: {
-        containerElement: HTMLDivElement;
-        renderInContainer: (children: React.ReactNode) => React.ReactPortal | null;
-    }) => React.ReactNode;
+    renderOverlayFeatures?: TableGlideProps<R, SR>['renderOverlayFeatures'];
     CellReadOnlyEditor: (props: CellReadOnlyEditorGlideInstanceProps<R, SR>) => ReactNode;
     onRowsChange?: (rows: R[], data: RowsChangeDataGlideInstance<R, SR, CustomCtxs>) => void;
     onCellClicked?: (cell: readonly [number, number], info: TableInfoWithRow<R, SR, CustomCtxs>,

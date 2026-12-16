@@ -30,7 +30,7 @@ export function isEscapeInProgress(): boolean {
  * всплывающем элементе, лежащем внутри `boundary` (сам `boundary` не считается:
  * у контейнера Popover тоже роль dialog).
  */
-function hasOwnEscape(target: Element, boundary: Element): boolean {
+export function hasOwnEscape(target: Element, boundary: Element): boolean {
   if (isEditableElement(target)) return true;
   const own = target.closest(OWN_ESCAPE_SELECTOR);
   return !!own && own !== boundary && boundary.contains(own);
