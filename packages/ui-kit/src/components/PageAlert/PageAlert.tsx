@@ -122,7 +122,7 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
             {hasContent(title) && (
               <StyledTitle>
                 <TypographyWithAutoTooltip
-                  variant="BodyS"
+                  variant="BodyM"
                   bold
                   color={textPrimary}
                   tooltipText={title}
@@ -134,7 +134,7 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
             {hasContent(description) && (
               <StyledDescription>
                 <TypographyWithAutoTooltip
-                  variant="BodyS"
+                  variant="BodyM"
                   color={textPrimary}
                   tooltipText={description}
                 >
