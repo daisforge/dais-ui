@@ -1,0 +1,311 @@
+#!/usr/bin/env node
+/**
+ * Проверка CSS-модулей ui-kit (`*.module.css`):
+ *
+ * 1. Типы. Рядом с `X.module.css` лежит `X.module.d.css.ts` со списком его
+ *    классов — его пишет этот скрипт (`npm run css-modules:types`), а
+ *    `--check` сверяет файл с CSS. Ручной список расходится с CSS незаметно:
+ *    класс, которого нет, даёт undefined вместо ошибки типов.
+ * 2. Токены. `var(--токен, fallback)` повторяет токен из `@ui-kit/tokens`
+ *    (пакет `@sddsjs/sdds_finai/theme/tokens`) вместе с fallback: если
+ *    значение разойдётся с токеном, вне темы компонент покрасится не так.
+ *    Переменная, которой нет среди токенов, — своя переменная компонента, её
+ *    не проверяем.
+ * 3. Цвета. Литералов цветов (`#fff`, `rgb()` и т. п.) в значениях нет — цвет
+ *    берётся из токена. Fallback токена проверен в п. 2 и литералом не
+ *    считается.
+ *
+ * Файлы `*.generated.module.css` пишут генераторы — их вывод и типы проверяют
+ * они сами.
+ *
+ * Использование:
+ *   node scripts/css-modules/css-modules.mjs          — записать типы и проверить
+ *   node scripts/css-modules/css-modules.mjs --check  — только проверить (CI)
+ */
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { transform } from 'lightningcss';
+
+export const REPO_ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '../..',
+);
+export const SRC_DIR = path.join('packages', 'ui-kit', 'src');
+
+const MODULE_RE = /\.module\.css$/;
+const GENERATED_RE = /\.generated\.module\.css$/;
+
+/**
+ * Какие имена CSS-модуль экспортирует. Ui-kit и Storybook собирает Vite через
+ * postcss-modules: он переименовывает классы, id и `@keyframes`, а
+ * `view-transition-name`, имена grid и `@container` оставляет глобальными.
+ * Lightning CSS по умолчанию переименовал бы и их — настройки повторяют Vite.
+ */
+const CSS_MODULES_CONFIG = {
+  animation: true,
+  grid: false,
+  container: false,
+  customIdents: false,
+  dashedIdents: false,
+};
+
+/** Все `*.module.css` в каталоге, кроме сгенерированных, по алфавиту. */
+export function findModules(dir) {
+  const found = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name !== 'node_modules') found.push(...findModules(full));
+    } else if (MODULE_RE.test(entry.name) && !GENERATED_RE.test(entry.name)) {
+      found.push(full);
+    }
+  }
+  return found.sort();
+}
+
+/** Путь файла типов для CSS-модуля: `X.module.css` → `X.module.d.css.ts`. */
+export const typesFileOf = (cssFile) => cssFile.replace(/\.css$/, '.d.css.ts');
+
+/** Имена, которые CSS-модуль экспортирует, по алфавиту. */
+export function exportedNames(css, filename = 'file.module.css') {
+  const { exports } = transform({
+    filename,
+    code: Buffer.from(css),
+    cssModules: CSS_MODULES_CONFIG,
+  });
+  return Object.keys(exports ?? {}).sort();
+}
+
+const IDENTIFIER_RE = /^[A-Za-z_$][\w$]*$/;
+
+/** Текст `X.module.d.css.ts` — в форме, которую принимает Prettier. */
+export function renderTypes(names, cssFileName) {
+  const fields = names
+    .map((name) => {
+      const key = IDENTIFIER_RE.test(name) ? name : `'${name}'`;
+      return `  readonly ${key}: string;\n`;
+    })
+    .join('');
+  return (
+    `// Классы ${cssFileName}. Файл пишет npm run css-modules:types — не правьте руками\n` +
+    `declare const styles: {\n${fields}};\n\nexport default styles;\n`
+  );
+}
+
+/**
+ * CSS-переменные токенов: имя → fallback (null — токен без fallback).
+ * Типографика в пакете — объекты, их значения тоже `var(...)`.
+ */
+export function tokenVars(tokens) {
+  const result = new Map();
+  const visit = (value) => {
+    if (typeof value === 'string') {
+      const call = parseVarCall(value.trim());
+      if (call) result.set(call.name, call.fallback);
+    } else if (value && typeof value === 'object') {
+      Object.values(value).forEach(visit);
+    }
+  };
+  Object.values(tokens).forEach(visit);
+  return result;
+}
+
+/** `var(--x)` или `var(--x, fallback)` целиком — иначе null. */
+function parseVarCall(text) {
+  if (!text.startsWith('var(')) return null;
+  const end = closingParen(text, 3);
+  if (end !== text.length - 1) return null;
+  return splitVarArgs(text.slice(4, end));
+}
+
+/** Индекс скобки, закрывающей открытую в `open`, или -1. */
+function closingParen(text, open) {
+  let depth = 0;
+  for (let i = open; i < text.length; i += 1) {
+    if (text[i] === '(') depth += 1;
+    else if (text[i] === ')') {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+/** Аргументы `var()`: имя и fallback (null, если его нет). */
+function splitVarArgs(args) {
+  let depth = 0;
+  for (let i = 0; i < args.length; i += 1) {
+    if (args[i] === '(') depth += 1;
+    else if (args[i] === ')') depth -= 1;
+    else if (args[i] === ',' && depth === 0) {
+      return {
+        name: args.slice(0, i).trim(),
+        fallback: args.slice(i + 1).trim(),
+      };
+    }
+  }
+  return { name: args.trim(), fallback: null };
+}
+
+const normalize = (value) =>
+  value === null ? null : value.trim().replace(/\s+/g, ' ').toLowerCase();
+
+/** Комментарии заменяются пробелами — позиции и номера строк не сдвигаются. */
+const stripComments = (css) =>
+  css.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' '));
+
+const lineOf = (text, index) => text.slice(0, index).split('\n').length;
+
+/** Вызовы `var()` в тексте, включая вложенные в fallback. */
+function varCalls(text) {
+  const calls = [];
+  const re = /var\(/g;
+  let match;
+  while ((match = re.exec(text))) {
+    const open = match.index + 3;
+    const end = closingParen(text, open);
+    if (end === -1) break;
+    calls.push({
+      start: match.index,
+      end: end + 1,
+      ...splitVarArgs(text.slice(open + 1, end)),
+    });
+  }
+  return calls;
+}
+
+/**
+ * Ошибки токенов: fallback не совпадает с токеном, отсутствует или лишний.
+ * @returns {string[]} сообщения вида `строка N: …`
+ */
+export function checkTokens(css, tokens) {
+  const text = stripComments(css);
+  const errors = [];
+  for (const call of varCalls(text)) {
+    if (!tokens.has(call.name)) continue;
+    const expected = tokens.get(call.name);
+    if (normalize(call.fallback) === normalize(expected)) continue;
+    const where = `строка ${lineOf(text, call.start)}`;
+    const got = text.slice(call.start, call.end);
+    const want =
+      expected === null
+        ? `var(${call.name})`
+        : `var(${call.name}, ${expected})`;
+    errors.push(`${where}: ${got} — в токене ${want}`);
+  }
+  return errors;
+}
+
+const COLOR_RES = [
+  /#[0-9a-f]{3,8}\b/gi,
+  /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/gi,
+];
+
+/**
+ * Литералы цветов в значениях свойств. Вызовы `var()` токенов вырезаются:
+ * их fallback проверяет checkTokens. Селекторы не смотрим — `#id` в них
+ * не цвет.
+ * @returns {string[]} сообщения вида `строка N: …`
+ */
+export function checkColorLiterals(css, tokens) {
+  let text = stripComments(css);
+  // Вызов заменяется пробелами той же длины: позиции остальных не сдвигаются
+  const tokenCalls = varCalls(text).filter((call) => tokens.has(call.name));
+  for (const call of tokenCalls) {
+    text =
+      text.slice(0, call.start) +
+      text.slice(call.start, call.end).replace(/[^\n]/g, ' ') +
+      text.slice(call.end);
+  }
+
+  const errors = [];
+  // Объявление: свойство, двоеточие, значение до ; или }. Селектор с
+  // псевдоклассом сюда не попадает — он заканчивается на {
+  const declarationRe = /([\w-]+)\s*:([^;{}]*)(?=[;}])/g;
+  let declaration;
+  while ((declaration = declarationRe.exec(text))) {
+    const valueStart =
+      declaration.index + declaration[0].length - declaration[2].length;
+    for (const re of COLOR_RES) {
+      re.lastIndex = 0;
+      let color;
+      while ((color = re.exec(declaration[2]))) {
+        errors.push(
+          `строка ${lineOf(text, valueStart + color.index)}: ${declaration[1]} — ` +
+            `литерал цвета ${color[0]}, используйте токен из @ui-kit/tokens`,
+        );
+      }
+    }
+  }
+  return errors;
+}
+
+/** Токены, которые реэкспортирует `@ui-kit/tokens`. */
+const loadTokens = () =>
+  createRequire(import.meta.url)('@sddsjs/sdds_finai/theme/tokens/index.js');
+
+/**
+ * Проверяет CSS-модули ui-kit; без check заодно записывает файлы типов.
+ * @returns {{ errors: string[], written: string[] }}
+ */
+export function run({
+  repoRoot = REPO_ROOT,
+  check = false,
+  tokens = tokenVars(loadTokens()),
+} = {}) {
+  const errors = [];
+  const written = [];
+
+  for (const file of findModules(path.join(repoRoot, SRC_DIR))) {
+    const relative = path.relative(repoRoot, file);
+    const css = fs.readFileSync(file, 'utf8');
+
+    let names;
+    try {
+      names = exportedNames(css, relative);
+    } catch (error) {
+      errors.push(`${relative}: не удалось разобрать CSS — ${error.message}`);
+      continue;
+    }
+
+    const typesFile = typesFileOf(file);
+    const types = renderTypes(names, path.basename(file));
+    const current = fs.existsSync(typesFile)
+      ? fs.readFileSync(typesFile, 'utf8')
+      : null;
+    if (current !== types) {
+      if (check) {
+        const problem =
+          current === null ? 'нет файла типов' : 'типы расходятся с CSS';
+        errors.push(
+          `${path.relative(repoRoot, typesFile)}: ${problem} — выполните npm run css-modules:types`,
+        );
+      } else {
+        fs.writeFileSync(typesFile, types);
+        written.push(path.relative(repoRoot, typesFile));
+      }
+    }
+
+    for (const message of [
+      ...checkTokens(css, tokens),
+      ...checkColorLiterals(css, tokens),
+    ]) {
+      errors.push(`${relative}, ${message}`);
+    }
+  }
+  return { errors, written };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const { errors, written } = run({ check: process.argv.includes('--check') });
+  for (const file of written) console.log(`Записаны типы: ${file}`);
+  if (errors.length > 0) {
+    console.error(`CSS-модули ui-kit — ошибок: ${errors.length}`);
+    for (const error of errors) console.error(`  - ${error}`);
+    process.exit(1);
+  }
+  console.log('CSS-модули ui-kit: типы, токены и цвета в порядке.');
+}

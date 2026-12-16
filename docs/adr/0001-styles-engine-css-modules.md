@@ -27,8 +27,8 @@ ui-kit написан на styled-components 5 (peer-зависимость по
 
 ## Варианты
 
-1. **CSS Modules.** Обычные `.module.css`, которые Vite собирает сам (Lightning
-   CSS). Значения из TypeScript в CSS не попадают: варианты задаются атрибутами,
+1. **CSS Modules.** Обычные `.module.css`, которые Vite собирает сам
+   (postcss-modules). Значения из TypeScript в CSS не попадают: варианты задаются атрибутами,
    непрерывные значения — CSS-переменными.
 2. **Linaria** (`@linaria/react` + `@wyw-in-js/vite`). Синтаксис как у
    styled-components; при сборке шаблоны вычисляются, и получается статический
@@ -123,12 +123,12 @@ styled-components; выигрыш здесь — отсутствие генер
   подключает CSS чанков импортами без имён (`vite-plugin-lib-inject-css`), и
   бандлер потребителя с `sideEffects: false` может их выбросить. Это нужно при
   любом движке.
-- Токены: в CSS сейчас пишутся литералы `var(--token, fallback)`, и fallback
-  дублирует значение из `@ui-kit/tokens`. Нужна проверка (stylelint или
-  сгенерированный файл токенов), чтобы значения не разошлись и в CSS не
-  появлялись литералы цветов.
-- Типы `.module.d.css.ts` в пилоте написаны руками. Нужна генерация или
-  проверка их соответствия CSS.
+- Токены: в CSS пишутся `var(--token, fallback)`, и fallback дублирует
+  значение из `@ui-kit/tokens`. Типы `.module.d.css.ts` нужно держать в
+  соответствии с CSS. Обе вещи закрывает `npm run css-modules:check` в CI
+  (`scripts/css-modules`, на `lightningcss`): он сверяет файлы типов с CSS,
+  fallback — с токенами и не пропускает литералы цветов. Типы пишет
+  `npm run css-modules:types`. Именованные цвета (`red`) проверка не ловит.
 - Правила выше — в AGENTS.md и скилл `component-change`.
 
 ### Что пилот не проверил

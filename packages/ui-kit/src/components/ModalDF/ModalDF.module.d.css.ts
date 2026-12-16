@@ -1,12 +1,12 @@
-// Классы ModalDF.module.css: при правке CSS список нужно поменять вместе с ним
+// Классы ModalDF.module.css. Файл пишет npm run css-modules:types — не правьте руками
 declare const styles: {
   readonly container: string;
+  readonly content: string;
+  readonly divider: string;
+  readonly footer: string;
+  readonly header: string;
   readonly left: string;
   readonly main: string;
-  readonly header: string;
-  readonly content: string;
-  readonly footer: string;
-  readonly divider: string;
   readonly serviceButtons: string;
   readonly withBackground: string;
 };

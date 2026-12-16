@@ -134,8 +134,9 @@ Squash-merge через GitHub заменяет тело коммита опис
   - `<Name>.tsx` — компонент, `forwardRef`, compound-части через
     `Object.assign(Comp, { Header, Footer })`;
   - `types.ts` — публичные типы пропсов (`<Name>Props`);
-  - `<Name>.module.css` и `<Name>.module.d.css.ts` — стили и типы их классов
-    (в старом коде — `styled.ts` на styled-components);
+  - `<Name>.module.css` — стили, `<Name>.module.d.css.ts` — типы их классов
+    (пишет `npm run css-modules:types`); в старом коде — `styled.ts` на
+    styled-components;
   - `classNames.ts` — `export const cls = { root: '<name>_root', ... } as const`;
   - `constants.ts`, `components/`, `hooks/`, `utils/` — по необходимости;
   - `index.ts` — явные именованные экспорты; в новом коде без `export *`,
@@ -232,6 +233,7 @@ Codex — `.codex/hooks.json`, работает после доверия про
 | meta-config, MDX, MCP | `npm run mcp:check`                                 |
 | Markdown              | `npm run format:md`                                 |
 | sdds-finai, sync.mjs  | `npm run sdds-stories:sync`, diff stories           |
+| `*.module.css`        | `npm run css-modules:types`, `css-modules:check`    |
 
 Упавшую или не запущенную проверку называй прямо. Не выдавай частичный прогон
 за полный.

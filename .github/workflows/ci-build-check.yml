@@ -90,6 +90,16 @@ jobs:
       - name: Test sdds-finai stories sync script
         run: npm run sdds-stories:test
 
+      # CSS-модули ui-kit: файлы типов X.module.d.css.ts совпадают с CSS,
+      # fallback в var(--токен, …) — с @ui-kit/tokens, литералов цветов нет.
+      # Расхождение типов не ловит tsc: класс, которого нет в CSS, даёт
+      # undefined, а разошедшийся fallback виден только вне темы.
+      - name: Check ui-kit CSS modules
+        run: npm run css-modules:check
+
+      - name: Test CSS modules check script
+        run: npm run css-modules:test
+
       # Скрипт версии и проверки тестовых выпусков (publish-dev.yml): его
       # ошибка всплыла бы только при ручном выпуске.
       - name: Test release scripts
