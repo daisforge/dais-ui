@@ -134,7 +134,8 @@ Squash-merge через GitHub заменяет тело коммита опис
   - `<Name>.tsx` — компонент, `forwardRef`, compound-части через
     `Object.assign(Comp, { Header, Footer })`;
   - `types.ts` — публичные типы пропсов (`<Name>Props`);
-  - `styled.ts` — styled-components;
+  - `<Name>.module.css` и `<Name>.module.d.css.ts` — стили и типы их классов
+    (в старом коде — `styled.ts` на styled-components);
   - `classNames.ts` — `export const cls = { root: '<name>_root', ... } as const`;
   - `constants.ts`, `components/`, `hooks/`, `utils/` — по необходимости;
   - `index.ts` — явные именованные экспорты; в новом коде без `export *`,
@@ -149,11 +150,31 @@ Squash-merge через GitHub заменяет тело коммита опис
 - **TypeScript:** без `any` (используй `unknown`, дженерики, типы sdds-finai),
   без `@ts-ignore`; `as`-приведения и `eslint-disable` — только с комментарием,
   почему иначе нельзя.
-- **Стили:** styled-components и токены. Цвета и типографика — из
-  `@ui-kit/tokens`, отступы `s.x8`, радиусы `br.m`, брейкпоинты `breakP` — из
-  `@ui-kit/constants`. Никаких литералов цветов и инлайн-стилей в коде
-  библиотеки (в stories допустимо). Служебные пропсы styled-компонентов — с
-  префиксом `$` (`$fullScreened`), чтобы не попадали в DOM.
+- **Стили:** CSS Modules ([ADR-0001](docs/adr/0001-styles-engine-css-modules.md)).
+  Новый код пишется на них, существующий переводится с styled-components по
+  одному компоненту в PR, вид — без изменений на скриншотах.
+  - Токены — CSS-переменные с тем же fallback, что в `@ui-kit/tokens`
+    (`var(--spacing-8x, 1rem)`); литералов цветов нет. Типографика —
+    свойства из переменных `--plasma-typo-*` (см. `ModalDF.module.css`).
+  - Варианты — атрибуты `data-*` под `:where()`
+    (`.root:where([data-size='s'])`): специфичность остаётся равной одному
+    классу, и CSS потребителя перекрывает наш как раньше.
+  - Непрерывные значения из пропсов (высота, ширина) — CSS-переменная в
+    `style`. Это единственный допустимый инлайн-стиль в коде библиотеки (в
+    stories инлайн-стили допустимы).
+  - Значения, вычисляемые из TypeScript, — генератор, который пишет
+    `*.generated.module.css` (пример — `emit-table-colors.ts`).
+  - Публичные классы из `classNames.ts` и классы сторонних библиотек — через
+    `:global()`.
+  - Пока элемент — styled-компонент (`Box`, `Container`), его стили
+    вставляются после статического CSS: поднимай специфичность наших правил
+    (`.x.x`), чтобы они не проигрывали.
+  - Публичное API на styled-components до major-версии не меняется: проп
+    `$css`, тип `typeof Box` и экспорты styled-компонентов. Для них остаётся
+    тонкая обёртка — `styled(X).attrs({ className })` с пустым шаблоном.
+  - В коде на styled-components служебные пропсы — с префиксом `$`
+    (`$fullScreened`), отступы `s.x8`, радиусы `br.m`, брейкпоинты `breakP` —
+    из `@ui-kit/constants`.
 - **Анимации:** итоговое состояние элемента задаёт стиль, а не
   `animation-fill-mode`. Появление — базовый стиль с конечными значениями
   (`opacity: 1`) и анимация с `backwards`, если есть задержка, или без fill;
