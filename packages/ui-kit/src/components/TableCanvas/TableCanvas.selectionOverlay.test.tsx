@@ -74,19 +74,33 @@ vi.mock('../TableGlide/styled', async (importOriginal) => {
       <output aria-label="Высота рамки">
         {props.gridSelection?.current?.range.height ?? 0}
       </output>
-      <button
-        type="button"
-        onClick={(event) => {
-          // У тестового редактора нет canvas. Для выбора по шапке нужны только модификаторы.
-          props.onHeaderClicked?.(0, {
-            ctrlKey: event.ctrlKey,
-            shiftKey: false,
-            metaKey: false,
-          } as Parameters<NonNullable<GlideProps['onHeaderClicked']>>[1]);
-        }}
-      >
-        Выделить колонку
-      </button>
+      {[0, 2].map((index) => (
+        <button
+          key={index}
+          type="button"
+          onClick={(event) => {
+            // У тестового редактора нет canvas. Для выбора по шапке нужны только модификаторы.
+            props.onHeaderClicked?.(index, {
+              ctrlKey: event.ctrlKey,
+              shiftKey: false,
+              metaKey: false,
+            } as Parameters<NonNullable<GlideProps['onHeaderClicked']>>[1]);
+          }}
+        >
+          {index === 0 ? 'Выделить колонку' : 'Выделить третью колонку'}
+        </button>
+      ))}
+      {[0, 3].map((y) => (
+        <button
+          key={y}
+          type="button"
+          onPointerDown={() =>
+            props.onGridSelectionChange?.(rangeSelection(y, 1))
+          }
+        >
+          Выбрать строку {y + 1}
+        </button>
+      ))}
       <button
         type="button"
         onClick={() => props.onGridSelectionChange?.(firstSelection)}
@@ -146,6 +160,8 @@ const columns: ColumnConfig<Row>[] = [
 
 function Table({
   records = rows,
+  visibleColumns = columns,
+  numbered = false,
   infinityScroll,
   rowKeyGetter,
   page = 1,
@@ -161,6 +177,8 @@ function Table({
   filtering,
 }: {
   records?: Row[];
+  visibleColumns?: ColumnConfig<Row>[];
+  numbered?: boolean;
   infinityScroll?: Config['infinityScroll'];
   rowKeyGetter?: (row: Row) => string;
   page?: number;
@@ -190,8 +208,9 @@ function Table({
       </button>
       <TableCanvas
         rows={records}
-        columnConfig={columns}
+        columnConfig={visibleColumns}
         tableConfig={{
+          rowMarkers: numbered ? { startIndex: 1 } : undefined,
           loadingOverlay: { mode: 'replace', active: overlay },
           infinityScroll,
           pagination: pagination
@@ -240,6 +259,83 @@ afterEach(() => {
 });
 
 describe('Совместимость cellsSelection без resetOnViewChange', () => {
+  it.each([true, false])(
+    'оставляет доступные Ctrl-колонки после скрытия, controlled=%s',
+    (controlled) => {
+      const onChange = vi.fn();
+      const all: ColumnConfig<Row>[] = ['a', 'b', 'c'].map((key) => ({
+        key,
+        name: key,
+        width: 120,
+      }));
+      const show = (visibleColumns: ColumnConfig<Row>[]) => (
+        <Table
+          controlled={controlled}
+          visibleColumns={visibleColumns}
+          onChange={onChange}
+          onSet={vi.fn()}
+        />
+      );
+      const { rerender } = render(show(all));
+      const click = (third = false) =>
+        fireEvent.click(
+          screen.getByRole('button', {
+            name: third ? 'Выделить третью колонку' : 'Выделить колонку',
+          }),
+          { ctrlKey: true },
+        );
+      click();
+      click(true);
+      expect(onChange.mock.lastCall?.[0].columns.toArray()).toEqual([0, 2]);
+      onChange.mockClear();
+      rerender(show(all.slice(0, 2)));
+      rerender(show(all));
+      expect(onChange).toHaveBeenCalledOnce();
+      expect(onChange.mock.lastCall?.[0].columns.toArray()).toEqual([0]);
+      click();
+      expect(onChange).toHaveBeenLastCalledWith(EMPTY_SELECTION);
+    },
+  );
+
+  it.each([true, false])(
+    'оставляет доступные Ctrl-строки при сокращении данных, controlled=%s',
+    (controlled) => {
+      const onChange = vi.fn();
+      const show = (records: Row[]) => (
+        <Table
+          numbered
+          controlled={controlled}
+          records={records}
+          onChange={onChange}
+          onSet={vi.fn()}
+        />
+      );
+      const all = [...rows, ...rows];
+      const { rerender } = render(show(all));
+      const click = (n: number) => {
+        fireEvent(
+          screen.getByRole('button', { name: `Выбрать строку ${n}` }),
+          new MouseEvent('pointerdown', {
+            bubbles: true,
+            ctrlKey: true,
+            button: 0,
+          }),
+        );
+        fireEvent.pointerUp(window);
+      };
+      click(4);
+      click(1);
+      expect(onChange.mock.lastCall?.[0].rows.toArray()).toEqual([0, 3]);
+      onChange.mockClear();
+      rerender(show(rows));
+      rerender(show(all));
+      expect(onChange).toHaveBeenCalledOnce();
+      expect(onChange.mock.lastCall?.[0].rows.toArray()).toEqual([0]);
+      click(1);
+      expect(onChange).toHaveBeenLastCalledWith(EMPTY_SELECTION);
+    },
+  );
+
   it('позволяет читать и передавать конфиг без указания типа строки', () => {
     expectTypeOf<Config['cellsSelection']>().toExtend<
       CellsSelectionConfig | undefined
@@ -403,6 +499,43 @@ describe('Сортировка с заменой грида оверлеем', (
       expect(onSet.mock.calls).toEqual(controlled ? [[EMPTY_SELECTION]] : []);
     },
   );
+
+  it.each([true, false])(
+    'сохраняет колонку, если оверлей открылся после сортировки, controlled=%s',
+    (controlled) => {
+      const { show, rerender, selectColumn, onSet, onChange } =
+        setup(controlled);
+      selectColumn();
+      rerender(show(false, true));
+      rerender(show(true, true));
+      rerender(show(false, true, [...rows].reverse()));
+      expect(screen.getByLabelText('Высота рамки').textContent).toBe('2');
+      expect(onChange).not.toHaveBeenCalled();
+      expect(onSet).not.toHaveBeenCalled();
+    },
+  );
+
+  it('при позднем оверлее проверяет ключи после ответа', () => {
+    const { show, rerender, selectColumn, onChange } = setup(false);
+    selectColumn();
+    rerender(show(false, true));
+    rerender(show(true, true));
+    expect(onChange).not.toHaveBeenCalled();
+    rerender(show(false, true, [firstRow, { name: 'Новая строка' }]));
+    expect(onChange.mock.calls).toEqual([[EMPTY_SELECTION]]);
+  });
+
+  it('сохраняет Ctrl-выбор при возврате к исходной сортировке под оверлеем', () => {
+    const { show, rerender, selectColumn, clickHeader, onChange } =
+      setup(false);
+    selectColumn(true);
+    rerender(show(true, true));
+    rerender(show(true, false));
+    rerender(show(false, false));
+    expect(onChange).not.toHaveBeenCalled();
+    clickHeader(true);
+    expect(onChange.mock.calls).toEqual([[EMPTY_SELECTION]]);
+  });
 
   it('восстанавливает Ctrl-выбор без повторного события', () => {
     const { show, rerender, selectColumn, clickHeader, onChange } = setup(true);

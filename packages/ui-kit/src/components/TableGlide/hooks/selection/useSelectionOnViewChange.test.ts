@@ -339,6 +339,27 @@ describe('выделение после изменения таблицы', () =
     ).toBeUndefined();
   });
 
+  it('без сброса оставляет Ctrl-строку даже при потере якоря и очищает пустой набор', () => {
+    const next = { ...view, resetOnViewChange: false, rows: rows.slice(0, 1) };
+    const clipped = resolveSelectionForView(view, next, initial, true, [0, 1]);
+    expect(clipped?.current).toBeUndefined();
+    expect(clipped?.rows.toArray()).toEqual([0]);
+    expect(resolveSelectionForView(view, next, initial, true, [1, 2])).toBe(
+      EMPTY_SELECTION,
+    );
+    expect(
+      resolveSelectionForView(
+        view,
+        { ...next, columns: [a] },
+        EMPTY_SELECTION,
+        true,
+        [],
+        false,
+        [1, 2],
+      ),
+    ).toBe(EMPTY_SELECTION);
+  });
+
   it('при отключённом сбросе расширяет выбранную колонку и проверяет её границы', () => {
     const rowKey = vi.fn(view.rowKey);
     const before = { ...view, rowKey };

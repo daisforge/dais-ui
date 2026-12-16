@@ -466,6 +466,18 @@ export function useTableSelectionSystem<
     setIsNativeColumnSelection(false);
   }, [lastSelectedColumnRef, setSelectedColumns, setSelectedRows, setIsNativeColumnSelection]);
 
+  const applyClippedAxes = useCallback(
+    (native: GridSelection, { rows, columns }: GridSelection) => {
+      setSelectedRows(rows);
+      setSelectedColumns(columns);
+      ctrlBaseRowsRef.current = rows;
+      if (!columns.hasIndex(lastSelectedColumnRef.current ?? -1))
+        lastSelectedColumnRef.current = columns.last();
+      handleGridSelectionChange(native, axisSelection({ rows, columns }));
+    },
+    [setSelectedRows, setSelectedColumns, ctrlBaseRowsRef, lastSelectedColumnRef, handleGridSelectionChange]
+  );
+
   // Объединённое множество выделенных КОЛОНОК (ключи) для внешних потребителей
   // (например «Закрепить столбцы» в контрл-блоке). Два канала выделения колонок:
   //  - Ctrl/Meta-мультивыбор → кастомный selectedColumns (→ selectedColumnIndexes);
@@ -701,6 +713,7 @@ export function useTableSelectionSystem<
   return {
     isNativeColumnSelection,
     hasAxisSelection: selectedColumns.length > 0 || headerSelectedRowIndexes.length > 0,
+    applyClippedAxes,
     selectedColumnIndexes,
     selectedColumnKeysAll,
     selectColumnsByKeys,

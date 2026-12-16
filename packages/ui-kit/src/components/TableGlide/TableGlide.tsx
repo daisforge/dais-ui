@@ -753,6 +753,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
       return { x, y, width: right - x + 1, height: bottom - y + 1 };
     },
     apply: applyViewSelection,
+    applyAxes: selectionSystem.applyClippedAxes,
     acceptExternalCoordinates,
   });
 

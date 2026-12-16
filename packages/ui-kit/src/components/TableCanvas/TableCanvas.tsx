@@ -778,7 +778,9 @@ export function TableCanvas<
     (!externalSelection ||
       (snapshotBeforeOverlay.controlled &&
         sameSelection(externalSelection, snapshotBeforeOverlay.controlled))) &&
-    isUnpagedSort(snapshotBeforeOverlay.view, selectionQuery)
+    // Загрузка может начаться в эффекте, когда грид уже принял сортировку.
+    (!queryChanged(snapshotBeforeOverlay.view, selectionQuery) ||
+      isUnpagedSort(snapshotBeforeOverlay.view, selectionQuery))
       ? lastEmittedSelection.current
       : undefined;
   const beforeOverlayClosed =

@@ -14,6 +14,7 @@ import {
   queryChanged,
   resolveSelectionForView,
   resolveActiveRow,
+  sameRecords,
   selectionFitsView,
 } from './resolveSelectionForView';
 import type { SelectionSnapshot, SelectionView } from './selectionViewTypes';
@@ -39,6 +40,7 @@ export function useSelectionOnViewChange<R>({
   hasAxes,
   getBlock,
   apply,
+  applyAxes,
   acceptExternalCoordinates,
 }: {
   view?: SelectionView<R>;
@@ -56,6 +58,7 @@ export function useSelectionOnViewChange<R>({
   hasAxes: boolean;
   getBlock: (x: number, y: number) => Rectangle;
   apply: (next: GridSelection, preserveColumnSelection?: boolean) => void;
+  applyAxes?: (native: GridSelection, axes: GridSelection) => void;
   acceptExternalCoordinates?: () => void;
 }) {
   const localHistory = useRef<SelectionSnapshot<R>>();
@@ -150,20 +153,28 @@ export function useSelectionOnViewChange<R>({
   if (controlledPending) {
     if (!next.loading) {
       if (!resetOnViewChange) projected = fitSelectionToGrid(controlled, next);
-      else if (!selectionFitsView(controlled, next)) projected = EMPTY_SELECTION;
+      else if (!selectionFitsView(controlled, next))
+        projected = EMPTY_SELECTION;
     }
   } else if (prev && next && prev !== next && !externalOverride) {
-    projected = resolveSelectionForView(
-      queryChangedAfterOverlay && hidden && !hidden.headerSelection
-        ? { ...prev, ...hidden.query }
-        : prev,
-      { ...next, resetOnViewChange },
-      selectionToProject,
-      hasAxes,
-      selectedRows,
-      columnsSelected,
-      selectedColumns,
-    );
+    // Если запрос успел попасть в снимок до открытия оверлея,
+    // сверяем состав строк и при совпадающих критериях.
+    projected =
+      hidden?.headerSelection &&
+      !queryChanged(prev, next) &&
+      !sameRecords(prev, next)
+        ? EMPTY_SELECTION
+        : resolveSelectionForView(
+            queryChangedAfterOverlay && hidden && !hidden.headerSelection
+              ? { ...prev, ...hidden.query }
+              : prev,
+            { ...next, resetOnViewChange },
+            selectionToProject,
+            hasAxes,
+            selectedRows,
+            columnsSelected,
+            selectedColumns,
+          );
   }
   let normalized = projected;
   if (
@@ -199,6 +210,16 @@ export function useSelectionOnViewChange<R>({
     normalized && (hasAxes || !sameSelection(selectionToProject, normalized))
       ? normalized
       : undefined;
+
+  // Ctrl-выбор рисует TableCanvas. В Glide и внешний state передаём только
+  // допустимый якорь, а полный набор индексов уходит в onChange.
+  const clippedAxes =
+    hasAxes && changed && (changed.rows.length || changed.columns.length)
+      ? changed
+      : undefined;
+  const nativeChange = clippedAxes
+    ? { ...EMPTY_SELECTION, current: clippedAxes.current }
+    : changed;
 
   useLayoutEffect(() => {
     if (!next) return;
@@ -250,7 +271,9 @@ export function useSelectionOnViewChange<R>({
       if (index !== activeRowToCheck || (hidden && !activeRowControlled))
         commitActiveRow?.(index);
     }
-    if (changed)
+    if (clippedAxes && nativeChange && applyAxes)
+      applyAxes(nativeChange, clippedAxes);
+    else if (changed)
       apply(
         changed,
         columnsSelected &&
@@ -263,6 +286,9 @@ export function useSelectionOnViewChange<R>({
     controlled,
     columnsSelected,
     changed,
+    clippedAxes,
+    nativeChange,
+    applyAxes,
     apply,
     acceptExternalCoordinates,
     activeRow,
@@ -278,5 +304,5 @@ export function useSelectionOnViewChange<R>({
   // Glide проверяет границы и растягивает рамку объединённой ячейки в эффектах.
   // Передаём ему новые строки и новые координаты уже в одном рендере.
   if (view?.loading) return EMPTY_SELECTION;
-  return changed ?? (prev?.loading ? selection : undefined);
+  return nativeChange ?? (prev?.loading ? selection : undefined);
 }

@@ -1,4 +1,8 @@
-import type { GridSelection, Rectangle } from '@daisforge/glide-data-grid';
+import {
+  CompactSelection,
+  type GridSelection,
+  type Rectangle,
+} from '@daisforge/glide-data-grid';
 import isEqual from 'lodash.isequal';
 
 import {
@@ -74,7 +78,7 @@ export function resolveActiveRow<R>(
 
 /** Сортировка на странице может заменить сами записи. Для полного списка
  * без ключей опираемся на длину и версию набора данных. */
-function sameRecords<R>(prev: View<R>, next: View<R>) {
+export function sameRecords<R>(prev: View<R>, next: View<R>) {
   if (prev.rows.length !== next.rows.length) return false;
   if (prev.rows === next.rows || !prev.rowKey || !next.rowKey) return true;
   const keys = new Set<string | number>();
@@ -234,6 +238,12 @@ export function selectionFitsView<R>(
   );
 }
 
+function clipAxis(indexes: readonly number[], limit: number) {
+  return CompactSelection.fromArray(
+    indexes.filter((index) => index >= 0 && index < limit),
+  );
+}
+
 /** Без сброса границы определяет видимая сетка, включая хвост дозагрузки.
  * Если якорь остался в сетке, сокращаем только вышедшие за неё диапазоны. */
 export function fitSelectionToGrid<R>(
@@ -244,10 +254,18 @@ export function fitSelectionToGrid<R>(
 ): GridSelection | undefined {
   const bounds = { allowPlaceholderRows: true, selectedRows, selectedColumns };
   if (selectionFitsView(selection, view, bounds)) return undefined;
-  const { current } = selection;
-  if (!current) return EMPTY_SELECTION;
   const width = view.columns.length;
   const height = displayHeight(view);
+  if (selectedRows?.length || selectedColumns?.length) {
+    const rows = clipAxis(selectedRows ?? [], height);
+    const columns = clipAxis(selectedColumns ?? [], width);
+    if (!rows.length && !columns.length) return EMPTY_SELECTION;
+    // Якорь Glide может исчезнуть раньше последней выбранной строки.
+    const native = fitSelectionToGrid(selection, view) ?? selection;
+    return { current: native.current, rows, columns };
+  }
+  const { current } = selection;
+  if (!current) return EMPTY_SELECTION;
   const clip = (rect: Rectangle) => ({
     ...rect,
     width: Math.min(rect.width, width - rect.x),
