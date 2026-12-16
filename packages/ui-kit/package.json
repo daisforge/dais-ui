@@ -5,7 +5,9 @@
   "module": "./index.mjs",
   "types": "./index.d.ts",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "description": "React UI component library for dais design system",
   "keywords": [
     "react",

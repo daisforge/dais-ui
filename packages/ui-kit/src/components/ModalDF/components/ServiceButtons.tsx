@@ -1,29 +1,29 @@
 import { Box } from '@ui-kit/components/Box';
 import { IconButton } from '@ui-kit/components/IconButton';
-import { s } from '@ui-kit/constants';
 import { IconClose, IconFullscreenOff, IconFullscreenOn } from '@ui-kit/icons';
-import { surfaceSolidCard } from '@ui-kit/tokens';
+import { mCls } from '@ui-kit/utils';
 import React, { ComponentProps, useContext } from 'react';
 import styled from 'styled-components';
 
 import { cls } from '../classNames';
 import { FullScreenedCtx, FullScreenedToggleCtx, OnCloseCtx } from '../ctxs';
+import styles from '../ModalDF.module.css';
 
-/** компонент скрывается, если компонент вставлен внутрь [`StyledLeft`](../styled.ts) */
+/**
+ * Компонент скрывается, если вставлен внутрь [`StyledLeft`](../styled.ts).
+ * Стили — в ModalDF.module.css; styled(Box) с пустым шаблоном остаётся ради
+ * публичного типа ModalDFServiceButtonsProps до major-версии
+ */
 export const StyledServiceButtons = styled(Box).attrs({
-  className: cls.serviceButtons,
-})<{ hasBackground?: boolean }>`
-  display: inline-flex;
-  column-gap: ${s.x2};
-  background-color: ${({ hasBackground }) =>
-    hasBackground ? surfaceSolidCard : 'transparent'};
-`;
+  className: mCls(cls.serviceButtons, styles.serviceButtons),
+})<{ hasBackground?: boolean }>``;
 export type ModalDFServiceButtonsProps = ComponentProps<
   typeof StyledServiceButtons
 >;
 
 export const ServiceButtons = ({
   hasBackground = true,
+  className,
   ...restProps
 }: ModalDFServiceButtonsProps) => {
   const fullScreened = useContext(FullScreenedCtx);
@@ -35,7 +35,11 @@ export const ServiceButtons = ({
   const IconFullS = fullScreened ? IconFullscreenOff : IconFullscreenOn;
 
   return (
-    <StyledServiceButtons hasBackground={hasBackground} {...restProps}>
+    <StyledServiceButtons
+      hasBackground={hasBackground}
+      {...restProps}
+      className={mCls(hasBackground && styles.withBackground, className)}
+    >
       {fullScreenEnabled && (
         <IconButton
           onClick={toggleFullScreened ?? undefined}

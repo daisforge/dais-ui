@@ -1,0 +1,190 @@
+/*
+ * Глобальные классы modalDF_* — публичное API (modalDFClassNames), поэтому они
+ * в :global(). Значения токенов — те же CSS-переменные с fallback, что в
+ * @ui-kit/tokens; типографика bodyS и h4Bold развёрнута в свойства.
+ */
+
+/*
+ * Корень вешается на Container, а стили Container пока на styled-components:
+ * они вставляются в <head> во время рендера, то есть после статического CSS,
+ * и при равной специфичности побеждают. Удвоенный класс поднимает
+ * специфичность, пока Container не переведён на статический CSS
+ */
+.container.container,
+.container.container * {
+  box-sizing: border-box;
+}
+
+.container.container {
+  view-transition-name: modalDF_root;
+  /* для появления скролла у нужного компонента (Main) */
+  display: grid;
+
+  min-width: 400px;
+  /* breakP.xl - 32 */
+  max-width: calc(1888px - 32px);
+  max-height: calc(100vh - 32px);
+
+  position: relative;
+  background: var(--surface-solid-card, #060a0d);
+  box-shadow: var(--shadow-up-soft-l, 0rem -3.75rem 7rem -0.5rem #09090914);
+  border-radius: var(--border-radius-m, 0.75rem);
+
+  /* bodyS */
+  font-family: var(--plasma-typo-body-s-font-family);
+  font-size: var(--plasma-typo-body-s-font-size);
+  font-style: var(--plasma-typo-body-s-font-style);
+  font-weight: var(--plasma-typo-body-s-font-weight);
+  letter-spacing: var(--plasma-typo-body-s-letter-spacing);
+  line-height: var(--plasma-typo-body-s-line-height);
+
+  /* для оберток компонента Container (для корректной высоты блока) */
+  & > div:not(:global(.modalDF_left)):not(:global(.modalDF_main-container)) {
+    max-height: inherit;
+  }
+
+  &:not(:has(:global(.modalDF_left))) :global(.modalDF_main-container) {
+    margin-left: var(--spacing-8x, 1rem);
+  }
+
+  &:global(.modalDF_full-screened) {
+    width: calc(100vw - 32px);
+    height: calc(100vh - 32px);
+  }
+}
+
+.left:global(.modalDF_left) {
+  margin-left: var(--spacing-8x, 1rem);
+}
+
+.main:global(.modalDF_main-container) {
+  margin-right: var(--spacing-8x, 1rem);
+}
+
+/* общий блок Left и Main */
+.left:global(.modalDF_left),
+.main:global(.modalDF_main-container) {
+  overflow: hidden;
+
+  margin-block: var(--spacing-8x, 1rem);
+
+  /* отступы модального окна сверху и снизу */
+  max-height: calc(100% - var(--spacing-8x, 1rem) - var(--spacing-8x, 1rem));
+
+  &:not(:has(:global(.modalDF_content))) {
+    overflow-y: scroll;
+
+    & :global(.modalDF_header) {
+      position: sticky;
+      background-color: var(--surface-solid-card, #060a0d);
+      top: 0px;
+    }
+  }
+
+  /* для корректного появления скролла у контента блока (у контента flex-grow:1;) */
+  display: flex;
+  flex-direction: column;
+}
+
+.left:global(.modalDF_left)
+  :global(.modalDF_header)
+  :global(.modalDF_service-buttons) {
+  display: none;
+}
+
+.main:global(.modalDF_main-container) {
+  height: 100%;
+}
+
+.header:global(.modalDF_header) {
+  flex-shrink: 0;
+  height: fit-content;
+  min-height: var(--spacing-24x, 3rem);
+
+  padding-bottom: var(--spacing-8x, 1rem);
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  column-gap: var(--spacing-12x, 1.5rem);
+
+  & :global(.modalDF_header-title-container) {
+    display: flex;
+    gap: var(--spacing-8x, 1rem);
+    align-content: flex-start;
+  }
+
+  & :global(.modalDF_header-titles-box) {
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--spacing-1x, 0.125rem);
+
+    & :global(.modalDF_header-title) {
+      padding: 0px;
+      margin: 0px;
+      color: var(--text-primary, #f3f7faf5);
+      /* h4Bold */
+      font-family: var(--plasma-typo-h4-bold-font-family);
+      font-size: var(--plasma-typo-h4-bold-font-size);
+      font-style: var(--plasma-typo-h4-bold-font-style);
+      font-weight: var(--plasma-typo-h4-bold-font-weight);
+      letter-spacing: var(--plasma-typo-h4-bold-letter-spacing);
+      line-height: var(--plasma-typo-h4-bold-line-height);
+    }
+
+    & :global(.modalDF_header-subTitle) {
+      padding: 0px;
+      margin: 0px;
+      color: var(--text-secondary, #cfdbe49e);
+      /* bodyS */
+      font-family: var(--plasma-typo-body-s-font-family);
+      font-size: var(--plasma-typo-body-s-font-size);
+      font-style: var(--plasma-typo-body-s-font-style);
+      font-weight: var(--plasma-typo-body-s-font-weight);
+      letter-spacing: var(--plasma-typo-body-s-letter-spacing);
+      line-height: var(--plasma-typo-body-s-line-height);
+    }
+  }
+
+  & :global(.modalDF_back-icon-button) {
+    flex-shrink: 0;
+  }
+
+  & :global(.modalDF_header-right-block) {
+    display: flex;
+    height: fit-content;
+    align-items: center;
+
+    margin-bottom: auto;
+  }
+}
+
+.content {
+  flex-grow: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.footer:global(.modalDF_footer) {
+  flex-shrink: 0;
+  height: fit-content;
+
+  padding-top: var(--spacing-8x, 1rem);
+
+  display: flex;
+  justify-content: space-between;
+}
+
+.divider {
+  margin-inline: var(--spacing-4x, 0.5rem);
+}
+
+.serviceButtons {
+  display: inline-flex;
+  column-gap: var(--spacing-2x, 0.25rem);
+  background-color: transparent;
+}
+
+.serviceButtons.withBackground {
+  background-color: var(--surface-solid-card, #060a0d);
+}

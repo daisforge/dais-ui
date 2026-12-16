@@ -2,6 +2,8 @@ export const cls = {
   cardWrapper: 'modalDF_card-wrapper',
   container: 'modalDF_container',
   root: 'modalDF_root',
+  /** Модификатор корня в полноэкранном режиме */
+  fullScreened: 'modalDF_full-screened',
   left: 'modalDF_left',
   main: 'modalDF_main-container',
   serviceButtons: 'modalDF_service-buttons',
