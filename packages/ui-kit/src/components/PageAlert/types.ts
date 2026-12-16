@@ -60,8 +60,8 @@ export type PageAlertProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
   imageClassName?: string;
   /**
    * Падающий снег поверх иллюстрации. Только для `view="newYear"`, у
-   * остальных видов игнорируется. При `prefers-reduced-motion: reduce`
-   * снег неподвижен.
+   * остальных видов игнорируется. Падает около минуты после показа и
+   * останавливается. При `prefers-reduced-motion: reduce` снег неподвижен.
    * @default true
    */
   snow?: boolean;

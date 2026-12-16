@@ -90,6 +90,13 @@ export const PAGE_ALERT_ANIMATION: KeyframeAnimationOptions = {
 /** Высота плитки снега равна высоте алерта: слой сдвигается на неё за проход. */
 export const PAGE_ALERT_SNOW_TILE_HEIGHT = PAGE_ALERT_HEIGHT;
 
+/**
+ * Сколько снег падает после показа, с. Дальше останавливается: постоянная
+ * анимация нагружает CPU без аппаратного ускорения и трафик удалённых
+ * рабочих столов.
+ */
+export const PAGE_ALERT_SNOW_TIME = 60;
+
 export type PageAlertSnowLayer = {
   /** Ширина плитки, px. Разная у слоёв, чтобы узор не совпадал. */
   width: number;

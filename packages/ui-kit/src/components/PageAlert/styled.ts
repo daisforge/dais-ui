@@ -9,6 +9,7 @@ import {
   PAGE_ALERT_NEW_YEAR_MAX_WIDTH,
   PAGE_ALERT_NEW_YEAR_SKY,
   PAGE_ALERT_SNOW_TILE_HEIGHT,
+  PAGE_ALERT_SNOW_TIME,
   type PageAlertSnowLayer,
 } from './constants';
 import type { PageAlertView } from './types';
@@ -125,8 +126,11 @@ export const StyledSnowLayer = styled.div<{ $layer: PageAlertSnowLayer }>`
   mask-image: ${({ $layer }) => getSnowTile($layer)};
   mask-size: ${({ $layer }) =>
     `${$layer.width}px ${PAGE_ALERT_SNOW_TILE_HEIGHT}px`};
+  /* Целое число проходов: последний кадр совпадает с базовым стилем, и
+     снег останавливается без скачка. */
   animation: ${({ $layer }) => css`
-    ${getSnowFall($layer.sway)} ${$layer.duration}s linear infinite
+    ${getSnowFall($layer.sway)} ${$layer.duration}s linear
+      ${Math.round(PAGE_ALERT_SNOW_TIME / $layer.duration)}
   `};
 
   @media (prefers-reduced-motion: reduce) {
