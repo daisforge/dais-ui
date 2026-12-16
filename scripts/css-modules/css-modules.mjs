@@ -6,14 +6,15 @@
  *    классов — его пишет этот скрипт (`npm run css-modules:types`), а
  *    `--check` сверяет файл с CSS. Ручной список расходится с CSS незаметно:
  *    класс, которого нет, даёт undefined вместо ошибки типов.
- * 2. Токены. `var(--токен, fallback)` повторяет токен из `@ui-kit/tokens`
- *    (пакет `@sddsjs/sdds_finai/theme/tokens`) вместе с fallback: если
- *    значение разойдётся с токеном, вне темы компонент покрасится не так.
- *    Переменная, которой нет среди токенов, — своя переменная компонента, её
- *    не проверяем.
+ * 2. Токены. Токены и брейкпоинты пишутся как `token(textPrimary)`,
+ *    `typography: token(bodyS)`, `breakP(xl)` — значение подставляет
+ *    плагин сборки (plugins/postcss-ui-kit-tokens.ts). Проверка ловит
+ *    неизвестные имена тем же кодом, что и плагин, и переменные токенов,
+ *    вписанные руками (`var(--text-primary, …)`): их fallback никто не сверит
+ *    с токеном. Переменная, которой нет среди токенов, — своя переменная
+ *    компонента, её не проверяем.
  * 3. Цвета. Литералов цветов (`#fff`, `rgb()` и т. п.) в значениях нет — цвет
- *    берётся из токена. Fallback токена проверен в п. 2 и литералом не
- *    считается.
+ *    берётся из токена.
  *
  * Файлы `*.generated.module.css` пишут генераторы — их вывод и типы проверяют
  * они сами.
@@ -23,11 +24,17 @@
  *   node scripts/css-modules/css-modules.mjs --check  — только проверить (CI)
  */
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { breakP } from '@daisforge/ui/src/constants/breakPoints.ts';
 import { transform } from 'lightningcss';
+
+import {
+  expandAtRule,
+  expandDeclaration,
+  loadTokens,
+} from '../../plugins/postcss-ui-kit-tokens.ts';
 
 export const REPO_ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -96,21 +103,25 @@ export function renderTypes(names, cssFileName) {
 }
 
 /**
- * CSS-переменные токенов: имя → fallback (null — токен без fallback).
- * Типографика в пакете — объекты, их значения тоже `var(...)`.
+ * Переменные токенов → что писать вместо них: `token(textPrimary)` или, для
+ * переменных типографики, `typography: token(bodyS)`.
  */
-export function tokenVars(tokens) {
-  const result = new Map();
-  const visit = (value) => {
+export function tokenVarHints(tokens) {
+  const hints = new Map();
+  for (const [name, value] of Object.entries(tokens)) {
     if (typeof value === 'string') {
       const call = parseVarCall(value.trim());
-      if (call) result.set(call.name, call.fallback);
+      if (call && !hints.has(call.name)) hints.set(call.name, `token(${name})`);
     } else if (value && typeof value === 'object') {
-      Object.values(value).forEach(visit);
+      for (const part of Object.values(value)) {
+        const call = typeof part === 'string' && parseVarCall(part.trim());
+        if (call && !hints.has(call.name)) {
+          hints.set(call.name, `typography: token(${name})`);
+        }
+      }
     }
-  };
-  Object.values(tokens).forEach(visit);
-  return result;
+  }
+  return hints;
 }
 
 /** `var(--x)` или `var(--x, fallback)` целиком — иначе null. */
@@ -150,9 +161,6 @@ function splitVarArgs(args) {
   return { name: args.trim(), fallback: null };
 }
 
-const normalize = (value) =>
-  value === null ? null : value.trim().replace(/\s+/g, ' ').toLowerCase();
-
 /** Комментарии заменяются пробелами — позиции и номера строк не сдвигаются. */
 const stripComments = (css) =>
   css.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' '));
@@ -177,26 +185,62 @@ function varCalls(text) {
   return calls;
 }
 
+// Объявление: свойство, двоеточие, значение до ; или }. Селектор с
+// псевдоклассом сюда не попадает — он заканчивается на {
+const DECLARATION_RE = /([\w-]+)\s*:([^;{}]*)(?=[;}])/g;
+const AT_RULE_RE = /@([\w-]+)([^{;]*)/g;
+
+/** Узел для кода плагина: error() возвращает ошибку, а не бросает. */
+const fakeNode = (fields) => ({
+  ...fields,
+  error: (message) => new Error(message),
+  cloneBefore: () => undefined,
+  remove: () => undefined,
+});
+
 /**
- * Ошибки токенов: fallback не совпадает с токеном, отсутствует или лишний.
+ * Ошибки токенов: неизвестное имя в token() и breakP(), не тот вид токена,
+ * переменная токена, вписанная руками.
  * @returns {string[]} сообщения вида `строка N: …`
  */
-export function checkTokens(css, tokens) {
+export function checkTokens(css, sources, hints) {
   const text = stripComments(css);
-  const errors = [];
+  const found = [];
+
   for (const call of varCalls(text)) {
-    if (!tokens.has(call.name)) continue;
-    const expected = tokens.get(call.name);
-    if (normalize(call.fallback) === normalize(expected)) continue;
-    const where = `строка ${lineOf(text, call.start)}`;
-    const got = text.slice(call.start, call.end);
-    const want =
-      expected === null
-        ? `var(${call.name})`
-        : `var(${call.name}, ${expected})`;
-    errors.push(`${where}: ${got} — в токене ${want}`);
+    const hint = hints.get(call.name);
+    if (hint) {
+      const got = text.slice(call.start, call.end).replace(/\s+/g, ' ');
+      found.push({ index: call.start, message: `${got} — пишите ${hint}` });
+    }
   }
-  return errors;
+
+  const expand = (index, apply) => {
+    try {
+      apply();
+    } catch (error) {
+      found.push({ index, message: error.message });
+    }
+  };
+  for (const match of text.matchAll(DECLARATION_RE)) {
+    expand(match.index, () =>
+      expandDeclaration(
+        fakeNode({ prop: match[1], value: match[2].trim() }),
+        sources,
+      ),
+    );
+  }
+  for (const match of text.matchAll(AT_RULE_RE)) {
+    expand(match.index, () =>
+      expandAtRule(
+        fakeNode({ name: match[1], params: match[2].trim() }),
+        sources,
+      ),
+    );
+  }
+  return found
+    .sort((a, b) => a.index - b.index)
+    .map(({ index, message }) => `строка ${lineOf(text, index)}: ${message}`);
 }
 
 const COLOR_RES = [
@@ -206,14 +250,13 @@ const COLOR_RES = [
 
 /**
  * Литералы цветов в значениях свойств. Вызовы `var()` токенов вырезаются:
- * их fallback проверяет checkTokens. Селекторы не смотрим — `#id` в них
- * не цвет.
+ * о них уже сообщает checkTokens. Селекторы не смотрим — `#id` в них не цвет.
  * @returns {string[]} сообщения вида `строка N: …`
  */
-export function checkColorLiterals(css, tokens) {
+export function checkColorLiterals(css, hints) {
   let text = stripComments(css);
   // Вызов заменяется пробелами той же длины: позиции остальных не сдвигаются
-  const tokenCalls = varCalls(text).filter((call) => tokens.has(call.name));
+  const tokenCalls = varCalls(text).filter((call) => hints.has(call.name));
   for (const call of tokenCalls) {
     text =
       text.slice(0, call.start) +
@@ -222,11 +265,7 @@ export function checkColorLiterals(css, tokens) {
   }
 
   const errors = [];
-  // Объявление: свойство, двоеточие, значение до ; или }. Селектор с
-  // псевдоклассом сюда не попадает — он заканчивается на {
-  const declarationRe = /([\w-]+)\s*:([^;{}]*)(?=[;}])/g;
-  let declaration;
-  while ((declaration = declarationRe.exec(text))) {
+  for (const declaration of text.matchAll(DECLARATION_RE)) {
     const valueStart =
       declaration.index + declaration[0].length - declaration[2].length;
     for (const re of COLOR_RES) {
@@ -243,10 +282,6 @@ export function checkColorLiterals(css, tokens) {
   return errors;
 }
 
-/** Токены, которые реэкспортирует `@ui-kit/tokens`. */
-const loadTokens = () =>
-  createRequire(import.meta.url)('@sddsjs/sdds_finai/theme/tokens/index.js');
-
 /**
  * Проверяет CSS-модули ui-kit; без check заодно записывает файлы типов.
  * @returns {{ errors: string[], written: string[] }}
@@ -254,8 +289,9 @@ const loadTokens = () =>
 export function run({
   repoRoot = REPO_ROOT,
   check = false,
-  tokens = tokenVars(loadTokens()),
+  sources = { tokens: loadTokens(), breakpoints: breakP },
 } = {}) {
+  const hints = tokenVarHints(sources.tokens);
   const errors = [];
   const written = [];
 
@@ -290,8 +326,8 @@ export function run({
     }
 
     for (const message of [
-      ...checkTokens(css, tokens),
-      ...checkColorLiterals(css, tokens),
+      ...checkTokens(css, sources, hints),
+      ...checkColorLiterals(css, hints),
     ]) {
       errors.push(`${relative}, ${message}`);
     }

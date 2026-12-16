@@ -1,7 +1,7 @@
 /*
  * Глобальные классы modalDF_* — публичное API (modalDFClassNames), поэтому они
- * в :global(). Значения токенов — те же CSS-переменные с fallback, что в
- * @ui-kit/tokens; типографика bodyS и h4Bold развёрнута в свойства.
+ * в :global(). Токены — token(<имя из @ui-kit/tokens>), значение подставляет
+ * сборка (plugins/postcss-ui-kit-tokens.ts).
  */
 
 /*
@@ -21,22 +21,15 @@
   display: grid;
 
   min-width: 400px;
-  /* breakP.xl - 32 */
-  max-width: calc(1888px - 32px);
+  max-width: calc(breakP(xl) - 32px - 32px);
   max-height: calc(100vh - 32px);
 
   position: relative;
-  background: var(--surface-solid-card, #060a0d);
-  box-shadow: var(--shadow-up-soft-l, 0rem -3.75rem 7rem -0.5rem #09090914);
-  border-radius: var(--border-radius-m, 0.75rem);
+  background: token(surfaceSolidCard);
+  box-shadow: token(shadowUpSoftL);
+  border-radius: token(borderRadiusM);
 
-  /* bodyS */
-  font-family: var(--plasma-typo-body-s-font-family);
-  font-size: var(--plasma-typo-body-s-font-size);
-  font-style: var(--plasma-typo-body-s-font-style);
-  font-weight: var(--plasma-typo-body-s-font-weight);
-  letter-spacing: var(--plasma-typo-body-s-letter-spacing);
-  line-height: var(--plasma-typo-body-s-line-height);
+  typography: token(bodyS);
 
   /* для оберток компонента Container (для корректной высоты блока) */
   & > div:not(:global(.modalDF_left)):not(:global(.modalDF_main-container)) {
@@ -44,7 +37,7 @@
   }
 
   &:not(:has(:global(.modalDF_left))) :global(.modalDF_main-container) {
-    margin-left: var(--spacing-8x, 1rem);
+    margin-left: token(spacing8x);
   }
 
   &:global(.modalDF_full-screened) {
@@ -54,11 +47,11 @@
 }
 
 .left:global(.modalDF_left) {
-  margin-left: var(--spacing-8x, 1rem);
+  margin-left: token(spacing8x);
 }
 
 .main:global(.modalDF_main-container) {
-  margin-right: var(--spacing-8x, 1rem);
+  margin-right: token(spacing8x);
 }
 
 /* общий блок Left и Main */
@@ -66,17 +59,17 @@
 .main:global(.modalDF_main-container) {
   overflow: hidden;
 
-  margin-block: var(--spacing-8x, 1rem);
+  margin-block: token(spacing8x);
 
   /* отступы модального окна сверху и снизу */
-  max-height: calc(100% - var(--spacing-8x, 1rem) - var(--spacing-8x, 1rem));
+  max-height: calc(100% - token(spacing8x) - token(spacing8x));
 
   &:not(:has(:global(.modalDF_content))) {
     overflow-y: scroll;
 
     & :global(.modalDF_header) {
       position: sticky;
-      background-color: var(--surface-solid-card, #060a0d);
+      background-color: token(surfaceSolidCard);
       top: 0px;
     }
   }
@@ -99,50 +92,38 @@
 .header:global(.modalDF_header) {
   flex-shrink: 0;
   height: fit-content;
-  min-height: var(--spacing-24x, 3rem);
+  min-height: token(spacing24x);
 
-  padding-bottom: var(--spacing-8x, 1rem);
+  padding-bottom: token(spacing8x);
 
   display: flex;
   justify-content: space-between;
   align-items: center;
-  column-gap: var(--spacing-12x, 1.5rem);
+  column-gap: token(spacing12x);
 
   & :global(.modalDF_header-title-container) {
     display: flex;
-    gap: var(--spacing-8x, 1rem);
+    gap: token(spacing8x);
     align-content: flex-start;
   }
 
   & :global(.modalDF_header-titles-box) {
     display: flex;
     flex-direction: column;
-    row-gap: var(--spacing-1x, 0.125rem);
+    row-gap: token(spacing1x);
 
     & :global(.modalDF_header-title) {
       padding: 0px;
       margin: 0px;
-      color: var(--text-primary, #f3f7faf5);
-      /* h4Bold */
-      font-family: var(--plasma-typo-h4-bold-font-family);
-      font-size: var(--plasma-typo-h4-bold-font-size);
-      font-style: var(--plasma-typo-h4-bold-font-style);
-      font-weight: var(--plasma-typo-h4-bold-font-weight);
-      letter-spacing: var(--plasma-typo-h4-bold-letter-spacing);
-      line-height: var(--plasma-typo-h4-bold-line-height);
+      color: token(textPrimary);
+      typography: token(h4Bold);
     }
 
     & :global(.modalDF_header-subTitle) {
       padding: 0px;
       margin: 0px;
-      color: var(--text-secondary, #cfdbe49e);
-      /* bodyS */
-      font-family: var(--plasma-typo-body-s-font-family);
-      font-size: var(--plasma-typo-body-s-font-size);
-      font-style: var(--plasma-typo-body-s-font-style);
-      font-weight: var(--plasma-typo-body-s-font-weight);
-      letter-spacing: var(--plasma-typo-body-s-letter-spacing);
-      line-height: var(--plasma-typo-body-s-line-height);
+      color: token(textSecondary);
+      typography: token(bodyS);
     }
   }
 
@@ -169,22 +150,22 @@
   flex-shrink: 0;
   height: fit-content;
 
-  padding-top: var(--spacing-8x, 1rem);
+  padding-top: token(spacing8x);
 
   display: flex;
   justify-content: space-between;
 }
 
 .divider {
-  margin-inline: var(--spacing-4x, 0.5rem);
+  margin-inline: token(spacing4x);
 }
 
 .serviceButtons {
   display: inline-flex;
-  column-gap: var(--spacing-2x, 0.25rem);
+  column-gap: token(spacing2x);
   background-color: transparent;
 }
 
 .serviceButtons.withBackground {
-  background-color: var(--surface-solid-card, #060a0d);
+  background-color: token(surfaceSolidCard);
 }

@@ -12,20 +12,23 @@ import {
   renderTypes,
   run,
   SRC_DIR,
-  tokenVars,
+  tokenVarHints,
   typesFileOf,
 } from './css-modules.mjs';
 
-const TOKENS = tokenVars({
-  surfaceSolidCard: 'var(--surface-solid-card, #060A0D)',
-  spacing8x: 'var(--spacing-8x, 1rem)',
-  shadowUpSoftL:
-    'var(--shadow-up-soft-l, 0rem -3.75rem 7rem -0.5rem #09090914)',
-  bodyS: {
-    fontFamily: 'var(--plasma-typo-body-s-font-family)',
-    fontSize: 'var(--plasma-typo-body-s-font-size)',
+const SOURCES = {
+  tokens: {
+    surfaceSolidCard: 'var(--surface-solid-card, #060A0D)',
+    spacing8x: 'var(--spacing-8x, 1rem)',
+    bodyS: {
+      fontFamily: 'var(--plasma-typo-body-s-font-family)',
+      fontSize: 'var(--plasma-typo-body-s-font-size)',
+    },
   },
-});
+  breakpoints: { m: 960, xl: 1920 },
+};
+const HINTS = tokenVarHints(SOURCES.tokens);
+const check = (css) => checkTokens(css, SOURCES, HINTS);
 
 const tmpDirs = [];
 const makeRepo = (files) => {
@@ -44,11 +47,13 @@ afterEach(() => {
   }
 });
 
-describe('tokenVars', () => {
-  it('собирает переменные токенов с fallback, включая объекты типографики', () => {
-    expect(TOKENS.get('--surface-solid-card')).toBe('#060A0D');
-    expect(TOKENS.get('--plasma-typo-body-s-font-size')).toBeNull();
-    expect(TOKENS.has('--unknown')).toBe(false);
+describe('tokenVarHints', () => {
+  it('подсказывает token() для переменной токена и typography для типографики', () => {
+    expect(HINTS.get('--surface-solid-card')).toBe('token(surfaceSolidCard)');
+    expect(HINTS.get('--plasma-typo-body-s-font-size')).toBe(
+      'typography: token(bodyS)',
+    );
+    expect(HINTS.has('--unknown')).toBe(false);
   });
 });
 
@@ -67,6 +72,15 @@ describe('exportedNames', () => {
     const css = '.root { view-transition-name: modal_root; }';
     expect(exportedNames(css)).toEqual(['root']);
   });
+
+  it('разбирает token(), typography и breakP() до подстановки', () => {
+    const css = `.root {
+      color: token(surfaceSolidCard);
+      typography: token(bodyS);
+      max-width: calc(breakP(xl) - 32px);
+    }`;
+    expect(exportedNames(css)).toEqual(['root']);
+  });
 });
 
 describe('renderTypes', () => {
@@ -82,42 +96,49 @@ describe('renderTypes', () => {
 });
 
 describe('checkTokens', () => {
-  it('принимает fallback токена без учёта регистра и пробелов', () => {
+  it('принимает token(), typography и breakP() с известными именами', () => {
+    const css = `.a {
+      background: token(surfaceSolidCard);
+      margin: calc(100% - token(spacing8x));
+      typography: token(bodyS);
+      max-width: breakP(xl);
+      @media (max-width: breakP(m)) { margin: 0; }
+    }`;
+    expect(check(css)).toEqual([]);
+  });
+
+  it('ловит неизвестные имена и не тот вид токена', () => {
+    const css = `.a {
+      color: token(surfaceSolidCrad);
+      margin: token(bodyS);
+      typography: token(spacing8x);
+      max-width: breakP(xxxl);
+    }
+    @media (max-width: breakP(mobile)) {}`;
+    expect(check(css)).toEqual([
+      'строка 2: token(surfaceSolidCrad): такого токена нет в @ui-kit/tokens',
+      'строка 3: token(bodyS): типографика, пишите typography: token(bodyS)',
+      'строка 4: token(spacing8x) — не токен типографики',
+      'строка 5: breakP(xxxl): такого брейкпоинта нет — m, xl',
+      'строка 7: breakP(mobile): такого брейкпоинта нет — m, xl',
+    ]);
+  });
+
+  it('не пускает переменные токенов, вписанные руками', () => {
     const css = `.a {
       background: var(--surface-solid-card, #060a0d);
-      box-shadow: var(--shadow-up-soft-l,  0rem -3.75rem 7rem -0.5rem #09090914);
       font-size: var(--plasma-typo-body-s-font-size);
     }`;
-    expect(checkTokens(css, TOKENS)).toEqual([]);
-  });
-
-  it('ловит fallback, который разошёлся с токеном', () => {
-    const css = '.a {\n  margin: var(--spacing-8x, 2rem);\n}';
-    expect(checkTokens(css, TOKENS)).toEqual([
-      'строка 2: var(--spacing-8x, 2rem) — в токене var(--spacing-8x, 1rem)',
+    expect(check(css)).toEqual([
+      'строка 2: var(--surface-solid-card, #060a0d) — пишите token(surfaceSolidCard)',
+      'строка 3: var(--plasma-typo-body-s-font-size) — пишите typography: token(bodyS)',
     ]);
   });
 
-  it('ловит токен без fallback и лишний fallback', () => {
-    const css = `.a {
-      margin: var(--spacing-8x);
-      font-size: var(--plasma-typo-body-s-font-size, 14px);
-    }`;
-    expect(checkTokens(css, TOKENS)).toEqual([
-      'строка 2: var(--spacing-8x) — в токене var(--spacing-8x, 1rem)',
-      'строка 3: var(--plasma-typo-body-s-font-size, 14px) — в токене var(--plasma-typo-body-s-font-size)',
-    ]);
-  });
-
-  it('не проверяет свои переменные компонента и комментарии', () => {
-    const css = `/* var(--spacing-8x, 2rem) */
+  it('не трогает свои переменные компонента и комментарии', () => {
+    const css = `/* color: token(nope); var(--spacing-8x) */
       .a { max-height: var(--logger-max-height, none); }`;
-    expect(checkTokens(css, TOKENS)).toEqual([]);
-  });
-
-  it('проверяет вызов, вложенный в fallback своей переменной', () => {
-    const css = '.a { margin: var(--local, var(--spacing-8x, 3rem)); }';
-    expect(checkTokens(css, TOKENS)).toHaveLength(1);
+    expect(check(css)).toEqual([]);
   });
 });
 
@@ -127,46 +148,51 @@ describe('checkColorLiterals', () => {
       color: #fff;
       background: rgba(0, 0, 0, 0.5);
     }`;
-    expect(checkColorLiterals(css, TOKENS)).toEqual([
+    expect(checkColorLiterals(css, HINTS)).toEqual([
       'строка 2: color — литерал цвета #fff, используйте токен из @ui-kit/tokens',
       'строка 3: background — литерал цвета rgba(, используйте токен из @ui-kit/tokens',
     ]);
   });
 
-  it('не считает литералом fallback токена, id в селекторе и комментарий', () => {
+  it('не считает литералом token(), id в селекторе и комментарий', () => {
     const css = `/* color: #fff */
-      #anchor:not(:has(.b)) { background: var(--surface-solid-card, #060a0d); }`;
-    expect(checkColorLiterals(css, TOKENS)).toEqual([]);
+      #anchor:not(:has(.b)) { background: token(surfaceSolidCard); }`;
+    expect(checkColorLiterals(css, HINTS)).toEqual([]);
+  });
+
+  it('не повторяет ошибку для переменной токена, вписанной руками', () => {
+    const css = '.a { color: var(--surface-solid-card, #060a0d); }';
+    expect(checkColorLiterals(css, HINTS)).toEqual([]);
   });
 
   it('ловит цвет в fallback своей переменной', () => {
     const css = '.a { color: var(--local-color, #ff0000); }';
-    expect(checkColorLiterals(css, TOKENS)).toHaveLength(1);
+    expect(checkColorLiterals(css, HINTS)).toHaveLength(1);
   });
 });
 
 describe('run', () => {
-  const CSS = '.root { margin: var(--spacing-8x, 1rem); }\n';
+  const CSS = '.root { margin: token(spacing8x); }\n';
+  const TYPES = path.join(SRC_DIR, 'components/A/A.module.d.css.ts');
 
   it('пишет недостающие типы, а с check только сообщает о них', () => {
     const root = makeRepo({ 'components/A/A.module.css': CSS });
     const cssFile = path.join(root, SRC_DIR, 'components/A/A.module.css');
 
-    expect(run({ repoRoot: root, check: true, tokens: TOKENS }).errors).toEqual(
-      [
-        `${path.join(SRC_DIR, 'components/A/A.module.d.css.ts')}: нет файла типов — выполните npm run css-modules:types`,
-      ],
-    );
+    expect(
+      run({ repoRoot: root, check: true, sources: SOURCES }).errors,
+    ).toEqual([
+      `${TYPES}: нет файла типов — выполните npm run css-modules:types`,
+    ]);
     expect(fs.existsSync(typesFileOf(cssFile))).toBe(false);
 
-    const written = run({ repoRoot: root, tokens: TOKENS });
-    expect(written).toEqual({
+    expect(run({ repoRoot: root, sources: SOURCES })).toEqual({
       errors: [],
-      written: [path.join(SRC_DIR, 'components/A/A.module.d.css.ts')],
+      written: [TYPES],
     });
-    expect(run({ repoRoot: root, check: true, tokens: TOKENS }).errors).toEqual(
-      [],
-    );
+    expect(
+      run({ repoRoot: root, check: true, sources: SOURCES }).errors,
+    ).toEqual([]);
   });
 
   it('сообщает о типах, которые разошлись с CSS', () => {
@@ -174,11 +200,11 @@ describe('run', () => {
       'components/A/A.module.css': CSS,
       'components/A/A.module.d.css.ts': renderTypes(['old'], 'A.module.css'),
     });
-    expect(run({ repoRoot: root, check: true, tokens: TOKENS }).errors).toEqual(
-      [
-        `${path.join(SRC_DIR, 'components/A/A.module.d.css.ts')}: типы расходятся с CSS — выполните npm run css-modules:types`,
-      ],
-    );
+    expect(
+      run({ repoRoot: root, check: true, sources: SOURCES }).errors,
+    ).toEqual([
+      `${TYPES}: типы расходятся с CSS — выполните npm run css-modules:types`,
+    ]);
   });
 
   it('пропускает сгенерированные модули', () => {
@@ -186,20 +212,23 @@ describe('run', () => {
       'components/A/colors.generated.module.css': '.dark { --c: #000; }',
     });
     expect(findModules(path.join(root, SRC_DIR))).toEqual([]);
-    expect(run({ repoRoot: root, check: true, tokens: TOKENS }).errors).toEqual(
-      [],
-    );
+    expect(
+      run({ repoRoot: root, check: true, sources: SOURCES }).errors,
+    ).toEqual([]);
   });
 
   it('добавляет к ошибкам токенов и цветов путь файла', () => {
     const root = makeRepo({
-      'components/A/A.module.css': '.root { color: #fff; }\n',
+      'components/A/A.module.css':
+        '.root { color: #fff; margin: token(nope); }\n',
       'components/A/A.module.d.css.ts': renderTypes(['root'], 'A.module.css'),
     });
-    expect(run({ repoRoot: root, check: true, tokens: TOKENS }).errors).toEqual(
-      [
-        `${path.join(SRC_DIR, 'components/A/A.module.css')}, строка 1: color — литерал цвета #fff, используйте токен из @ui-kit/tokens`,
-      ],
-    );
+    const file = path.join(SRC_DIR, 'components/A/A.module.css');
+    expect(
+      run({ repoRoot: root, check: true, sources: SOURCES }).errors,
+    ).toEqual([
+      `${file}, строка 1: token(nope): такого токена нет в @ui-kit/tokens`,
+      `${file}, строка 1: color — литерал цвета #fff, используйте токен из @ui-kit/tokens`,
+    ]);
   });
 });

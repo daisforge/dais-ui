@@ -154,9 +154,12 @@ Squash-merge через GitHub заменяет тело коммита опис
 - **Стили:** CSS Modules ([ADR-0001](docs/adr/0001-styles-engine-css-modules.md)).
   Новый код пишется на них, существующий переводится с styled-components по
   одному компоненту в PR, вид — без изменений на скриншотах.
-  - Токены — CSS-переменные с тем же fallback, что в `@ui-kit/tokens`
-    (`var(--spacing-8x, 1rem)`); литералов цветов нет. Типографика —
-    свойства из переменных `--plasma-typo-*` (см. `ModalDF.module.css`).
+  - Токены — `token(<имя из @ui-kit/tokens>)`: `color: token(textPrimary)`,
+    `margin: token(spacing8x)`; типографика — `typography: token(bodyS)`;
+    брейкпоинты — `breakP(xl)`, в том числе в `@media`. Значения подставляет
+    сборка (`plugins/postcss-ui-kit-tokens.ts`), неизвестное имя — ошибка
+    сборки. `var(--токен)` руками и литералы цветов не пропускает
+    `npm run css-modules:check`.
   - Варианты — атрибуты `data-*` под `:where()`
     (`.root:where([data-size='s'])`): специфичность остаётся равной одному
     классу, и CSS потребителя перекрывает наш как раньше.
