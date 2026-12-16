@@ -1,4 +1,4 @@
-import { Switch } from '@salutejs/sdds-finai';
+import { Switch } from '@salutejs/sdds-finai/css';
 import { surfaceTransparentSecondary } from '@ui-kit/tokens';
 import styled from 'styled-components';
 

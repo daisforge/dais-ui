@@ -1,4 +1,8 @@
-import { SegmentGroup, SegmentItem, useSegment } from '@salutejs/sdds-finai';
+import {
+  SegmentGroup,
+  SegmentItem,
+  useSegment,
+} from '@salutejs/sdds-finai/css';
 import { BodyXS } from '@ui-kit/components/Typography';
 import { getIsRequired } from '@ui-kit/formComponents/utils';
 import { getViewColor } from '@ui-kit/utils';

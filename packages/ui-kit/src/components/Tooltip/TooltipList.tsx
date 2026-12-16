@@ -1,5 +1,5 @@
-import type { TooltipProps } from '@salutejs/sdds-finai';
-import { Tooltip } from '@salutejs/sdds-finai';
+import type { TooltipProps } from '@salutejs/sdds-finai/css';
+import { Tooltip } from '@salutejs/sdds-finai/css';
 import { bodyXS, inverseTextPrimary } from '@ui-kit/tokens';
 import React, { FC } from 'react';
 import styled, { css } from 'styled-components';

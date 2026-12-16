@@ -1,4 +1,4 @@
-import { Notification as NotificationNative } from '@salutejs/sdds-finai';
+import { Notification as NotificationNative } from '@salutejs/sdds-finai/css';
 import { ComponentRef, forwardRef } from 'react';
 
 import { getClassName } from './utils/getClassName';

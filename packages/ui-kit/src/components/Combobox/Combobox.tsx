@@ -1,4 +1,4 @@
-import { Combobox, type ComboboxItemOption } from '@salutejs/sdds-finai';
+import { Combobox, type ComboboxItemOption } from '@salutejs/sdds-finai/css';
 import { getContentRight } from '@ui-kit/shared/utils/inputs';
 import type { ComponentProps, ForwardedRef } from 'react';
 import React, { forwardRef } from 'react';

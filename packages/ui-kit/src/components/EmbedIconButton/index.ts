@@ -1,1 +1,1 @@
-export { EmbedIconButton } from '@salutejs/sdds-finai';
+export { EmbedIconButton } from '@salutejs/sdds-finai/css';

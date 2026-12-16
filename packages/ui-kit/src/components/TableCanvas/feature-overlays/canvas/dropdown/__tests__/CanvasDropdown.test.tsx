@@ -91,7 +91,14 @@ describe('CanvasDropdown на настоящем Dropdown', () => {
       const list = await screen.findByRole('tree');
       const wrapper = list.parentElement;
       expect(wrapper).toBeInstanceOf(HTMLElement);
-      expect(getComputedStyle(wrapper as HTMLElement).width).toBe(width);
+      // Css-сборка sdds-finai (Linaria) передаёт ширину CSS-переменной в style,
+      // а правило `width: var(...)` лежит в статическом CSS, который jsdom не
+      // загружает. Поэтому проверяем значение переменной, а не вычисленную ширину
+      const { style } = wrapper as HTMLElement;
+      const customPropertyValues = Array.from(style)
+        .filter((property) => property.startsWith('--'))
+        .map((property) => style.getPropertyValue(property));
+      expect(customPropertyValues).toContain(width);
     },
   );
 

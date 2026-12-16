@@ -4,5 +4,8 @@ export type {
   NotificationIconPlacement,
   NotificationLayout,
   NotificationProps,
-} from '@salutejs/sdds-finai';
-export { closeNotification, NotificationsProvider } from '@salutejs/sdds-finai';
+} from '@salutejs/sdds-finai/css';
+export {
+  closeNotification,
+  NotificationsProvider,
+} from '@salutejs/sdds-finai/css';

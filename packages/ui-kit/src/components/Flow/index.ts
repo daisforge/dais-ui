@@ -1,1 +1,1 @@
-export { Flow } from '@salutejs/sdds-finai';
+export { Flow } from '@salutejs/sdds-finai/css';

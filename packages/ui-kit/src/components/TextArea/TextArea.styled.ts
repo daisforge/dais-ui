@@ -1,4 +1,4 @@
-import { TextArea } from '@salutejs/sdds-finai';
+import { TextArea } from '@salutejs/sdds-finai/css';
 import { s } from '@ui-kit/constants';
 import styled, { css } from 'styled-components';
 

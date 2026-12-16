@@ -7,5 +7,5 @@ export type {
   ScreenConfig,
   ScreenMap,
   ScreenVariant,
-} from '@salutejs/sdds-finai';
-export { Col, Grid, Row } from '@salutejs/sdds-finai';
+} from '@salutejs/sdds-finai/css';
+export { Col, Grid, Row } from '@salutejs/sdds-finai/css';

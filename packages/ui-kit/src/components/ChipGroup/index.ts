@@ -1,1 +1,1 @@
-export { ChipGroup } from '@salutejs/sdds-finai';
+export { ChipGroup } from '@salutejs/sdds-finai/css';

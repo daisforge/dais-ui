@@ -1,4 +1,4 @@
-import type { Autocomplete as BaseAutocomplete } from '@salutejs/sdds-finai';
+import type { Autocomplete as BaseAutocomplete } from '@salutejs/sdds-finai/css';
 import type { ComponentProps } from 'react';
 
 type AutocompleteBaseProps = ComponentProps<typeof BaseAutocomplete>;
