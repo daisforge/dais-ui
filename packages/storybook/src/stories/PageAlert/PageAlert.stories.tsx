@@ -1,12 +1,16 @@
+import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Button } from '@ui-kit/components/Button';
 import { Flow } from '@ui-kit/components/Flow';
 import {
   PageAlert,
   pageAlertClassNames,
   type PageAlertProps,
 } from '@ui-kit/components/PageAlert';
-import { expect, fn, within } from 'storybook/test';
+import { PAGE_ALERT_HEIGHT_VAR } from '@ui-kit/constants/pageAlert';
+import { useState } from 'react';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { PageFrame } from './PageFrame';
 
@@ -152,4 +156,95 @@ export const NewYear: Story = {
   render: () => (
     <PageFrame alert={<PageAlert view="newYear" onClose={() => {}} />} />
   ),
+};
+
+function OpenedExample() {
+  const [opened, setOpened] = useState(true);
+  const [newYear, setNewYear] = useState(false);
+  const close = () => setOpened(false);
+
+  return (
+    <Flow orientation="vertical" mainAxisGap={16}>
+      <Flow mainAxisGap={8}>
+        <Button
+          view="secondary"
+          size="s"
+          text={opened ? 'Скрыть алерт' : 'Показать алерт'}
+          onClick={() => setOpened((value) => !value)}
+        />
+        <Button
+          view="secondary"
+          size="s"
+          text={
+            newYear ? 'Сменить на плановые работы' : 'Сменить на новогодний'
+          }
+          onClick={() => setNewYear((value) => !value)}
+        />
+      </Flow>
+      <PageFrame
+        alert={
+          newYear ? (
+            <PageAlert opened={opened} view="newYear" onClose={close} />
+          ) : (
+            <PageAlert
+              opened={opened}
+              view="warning"
+              title="Плановые работы"
+              description="Сервис будет недоступен 10 августа с 9:00 до 10:00 мск"
+              onClose={close}
+            />
+          )
+        }
+      />
+    </Flow>
+  );
+}
+
+export const Opened: Story = {
+  name: 'Управление показом',
+  parameters: {
+    ...fullscreen,
+    docs: {
+      source: storySourceDoc(
+        {
+          preCode: `
+import { Button, Flow, PageAlert } from '@daisforge/ui';
+import { useState } from 'react';
+
+import { PageFrame } from './PageFrame';
+
+${getFuncAsString(
+  'packages/storybook/src/stories/PageAlert/PageAlert.stories.tsx',
+  'OpenedExample',
+)}
+`,
+        },
+        'lastLevel',
+      ),
+      canvas: { sourceState: 'shown' },
+      description: {
+        story:
+          'С `opened` алерт сам задаёт на `body` переменную `--global-page-alert-height`: 48px у открытого, 0px у закрытого. Высота меняется анимацией, после закрытия алерт не рендерится. Вторая кнопка переключает вид на `newYear` и обратно.',
+      },
+    },
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const canvas = within(canvasElement);
+    const bodyHeight = () =>
+      document.body.style.getPropertyValue(PAGE_ALERT_HEIGHT_VAR);
+    await expect(bodyHeight()).toBe('48px');
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Закрыть' }));
+    await expect(bodyHeight()).toBe('0px');
+    await waitFor(() => expect(canvas.queryByRole('alert')).toBeNull());
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Показать алерт' }),
+    );
+    await expect(canvas.getByRole('alert')).toBeTruthy();
+    await expect(bodyHeight()).toBe('48px');
+    // Скриншот снимается после анимации открытия.
+    await waitFor(() => expect(document.body.getAnimations()).toHaveLength(0));
+  },
+  render: () => <OpenedExample />,
 };

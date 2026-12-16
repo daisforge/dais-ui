@@ -11386,6 +11386,7 @@ export type PageAlertImageSource = {
 // @public
 export type PageAlertProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
     view?: PageAlertView;
+    opened?: boolean;
     onClose?: (event: MouseEvent_2<HTMLButtonElement>) => void;
     image?: string | PageAlertImageSource[] | ReactElement;
     imageClassName?: string;

@@ -1,4 +1,5 @@
 import { s } from '@ui-kit/constants';
+import { PAGE_ALERT_HEIGHT_VAR } from '@ui-kit/constants/pageAlert';
 import styled, { css } from 'styled-components';
 
 import { cls } from './classNames';
@@ -22,7 +23,7 @@ const getNewYearMask = () =>
 
 export const StyledRoot = styled.div.attrs({
   className: cls.root as string,
-})<{ $view: PageAlertView; $hasClose: boolean }>`
+})<{ $view: PageAlertView; $hasClose: boolean; $animating: boolean }>`
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -50,6 +51,17 @@ export const StyledRoot = styled.div.attrs({
       background: ${PAGE_ALERT_BACKGROUNDS[$view]};
     `;
   }}
+
+  /* Пока меняется opened, высоту задаёт анимируемая переменная на body:
+     алерт и зависящий от неё контент страницы движутся вместе. */
+  ${({ $animating }) =>
+    $animating &&
+    css`
+      box-sizing: border-box;
+      height: var(${PAGE_ALERT_HEIGHT_VAR});
+      min-height: 0;
+      padding-block: 0;
+    `}
 `;
 
 export const StyledImageLayer = styled.div.attrs({

@@ -12,7 +12,7 @@ import {
   textPositive,
   textWarning,
 } from '@ui-kit/tokens';
-import React, { createRef, ReactElement } from 'react';
+import React, { act, createRef, ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { cls } from './classNames';
@@ -291,5 +291,130 @@ describe('PageAlert', () => {
     expect(ref.current?.id).toBe('page-alert');
     expect(ref.current?.classList.contains('custom-alert')).toBe(true);
     expect(ref.current?.classList.contains(cls.root)).toBe(true);
+  });
+});
+
+describe('PageAlert с opened', () => {
+  const VAR = '--global-page-alert-height';
+  const bodyHeight = () => document.body.style.getPropertyValue(VAR);
+
+  type FakeAnimation = Pick<Animation, 'cancel'> & {
+    onfinish: (() => void) | null;
+  };
+
+  const mockAnimate = () => {
+    const animations: FakeAnimation[] = [];
+    const animate = vi.fn(() => {
+      const animation: FakeAnimation = { onfinish: null, cancel: vi.fn() };
+      animations.push(animation);
+      return animation;
+    });
+    Object.defineProperty(document.body, 'animate', {
+      configurable: true,
+      value: animate,
+    });
+    return { animate, animations };
+  };
+
+  afterEach(() => {
+    Reflect.deleteProperty(document.body, 'animate');
+    document.body.style.removeProperty(VAR);
+  });
+
+  it('без opened не задаёт переменную на body', () => {
+    render(<PageAlert title="Заголовок" />);
+
+    expect(bodyHeight()).toBe('');
+  });
+
+  it('открытый задаёт 48px, закрытый — 0px и убирает алерт', () => {
+    const { rerender } = render(<PageAlert opened title="Заголовок" />);
+    expect(bodyHeight()).toBe('48px');
+    expect(screen.getByRole('status')).toBeTruthy();
+
+    rerender(<PageAlert opened={false} title="Заголовок" />);
+    expect(bodyHeight()).toBe('0px');
+    expect(screen.queryByRole('status')).toBeNull();
+
+    rerender(<PageAlert opened title="Заголовок" />);
+    expect(bodyHeight()).toBe('48px');
+    expect(screen.getByRole('status')).toBeTruthy();
+  });
+
+  it('opened={false} при монтировании ничего не рендерит', () => {
+    const { container } = render(
+      <PageAlert opened={false} title="Заголовок" />,
+    );
+
+    expect(container.innerHTML).toBe('');
+    expect(bodyHeight()).toBe('0px');
+  });
+
+  it('первый показ без анимации, при размонтировании убирает переменную', () => {
+    const { animate } = mockAnimate();
+    const { unmount } = render(<PageAlert opened title="Заголовок" />);
+
+    expect(animate).not.toHaveBeenCalled();
+    unmount();
+    expect(bodyHeight()).toBe('');
+  });
+
+  it('закрытие анимирует переменную и убирает алерт после анимации', () => {
+    const { animate, animations } = mockAnimate();
+    const { rerender } = render(<PageAlert opened title="Заголовок" />);
+
+    rerender(<PageAlert opened={false} title="Заголовок" />);
+
+    expect(animate).toHaveBeenCalledWith(
+      [{ [VAR]: '48px' }, { [VAR]: '0px' }],
+      expect.objectContaining({ duration: 300 }),
+    );
+    expect(bodyHeight()).toBe('0px');
+    expect(screen.getByRole('status')).toBeTruthy();
+
+    act(() => animations[0]?.onfinish?.());
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('открытие анимирует переменную от 0px до 48px', () => {
+    const { animate } = mockAnimate();
+    const { rerender } = render(<PageAlert opened={false} title="Заголовок" />);
+
+    rerender(<PageAlert opened title="Заголовок" />);
+
+    expect(screen.getByRole('status')).toBeTruthy();
+    expect(animate).toHaveBeenCalledWith(
+      [{ [VAR]: '0px' }, { [VAR]: '48px' }],
+      expect.objectContaining({ duration: 300 }),
+    );
+    expect(bodyHeight()).toBe('48px');
+  });
+
+  it('повторное открытие во время закрытия отменяет анимацию и оставляет алерт', () => {
+    const { animations } = mockAnimate();
+    const { rerender } = render(<PageAlert opened title="Заголовок" />);
+
+    rerender(<PageAlert opened={false} title="Заголовок" />);
+    rerender(<PageAlert opened title="Заголовок" />);
+
+    expect(animations[0]?.cancel).toHaveBeenCalled();
+    act(() => animations[1]?.onfinish?.());
+    expect(screen.getByRole('status')).toBeTruthy();
+    expect(bodyHeight()).toBe('48px');
+  });
+
+  it('при prefers-reduced-motion закрывает сразу', () => {
+    const { animate } = mockAnimate();
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches: true })),
+    );
+    const { rerender } = render(<PageAlert opened title="Заголовок" />);
+
+    rerender(<PageAlert opened={false} title="Заголовок" />);
+
+    expect(animate).not.toHaveBeenCalled();
+    expect(screen.queryByRole('status')).toBeNull();
+    vi.unstubAllGlobals();
   });
 });

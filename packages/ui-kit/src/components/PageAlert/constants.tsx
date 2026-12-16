@@ -73,3 +73,13 @@ export const PAGE_ALERT_NEW_YEAR_SOURCES: PageAlertImageSource[] = [
   { media: '(min-width: 1600px)', srcSet: `${image1920} 2x` },
   { srcSet: `${image1280} 2x` },
 ];
+
+/** Значения переменной у открытого и закрытого алерта. */
+export const PAGE_ALERT_OPENED_HEIGHT = '48px';
+export const PAGE_ALERT_CLOSED_HEIGHT = '0px';
+
+/** Анимация высоты при смене `opened` — как у TypographyWithCollapse. */
+export const PAGE_ALERT_ANIMATION: KeyframeAnimationOptions = {
+  duration: 300,
+  easing: 'ease-in-out',
+};

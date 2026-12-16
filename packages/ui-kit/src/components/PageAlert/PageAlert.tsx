@@ -12,6 +12,7 @@ import {
   PAGE_ALERT_NEW_YEAR_TITLE,
   PAGE_ALERT_ROLES,
 } from './constants';
+import { usePageAlertHeight } from './hooks/usePageAlertHeight';
 import {
   StyledClose,
   StyledContent,
@@ -79,11 +80,15 @@ const renderImage = (
  *   тултип. Нужен хотя бы один из них.
  * - Кнопка закрытия показывается, если передан `onClose`. Алерт сам не
  *   скрывается — показом управляет приложение.
+ * - `opened` включает управление показом: алерт задаёт на `body` переменную
+ *   `--global-page-alert-height` (48px или 0px), анимирует её смену и после
+ *   закрытия не рендерится.
  */
 export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
   (
     {
       view = PAGE_ALERT_DEFAULT_VIEW,
+      opened,
       title: titleProp,
       description,
       onClose,
@@ -93,6 +98,7 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
     },
     ref,
   ) => {
+    const { rendered, animating } = usePageAlertHeight(opened);
     const hasClose = Boolean(onClose);
     const title =
       titleProp ?? (view === 'newYear' ? PAGE_ALERT_NEW_YEAR_TITLE : undefined);
@@ -102,12 +108,15 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
       ? background.length > 0
       : Boolean(background);
 
+    if (!rendered) return null;
+
     return (
       <StyledRoot
         ref={ref}
         role={PAGE_ALERT_ROLES[view]}
         $view={view}
         $hasClose={hasClose}
+        $animating={animating}
         {...rest}
       >
         {background && hasBackground && (
