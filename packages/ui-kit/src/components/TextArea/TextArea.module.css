@@ -1,0 +1,15 @@
+/*
+ * Стили поверх атома TextArea из sdds-finai.
+ *
+ * Когда справа и крестик очистки, и contentRight, им нужен отступ шире
+ * стандартного. Модификатор — класс, а не data-атрибут: атом кладёт на корень
+ * только className и style, остальные пропсы уходят на <textarea>.
+ *
+ * Класс атома textarea-has-right-content стоит на самой <textarea> (потомок
+ * корня). Атом задаёт ей padding-right одним классом, наше правило с
+ * потомком — два класса, поэтому выигрывает без удвоения и не зависит от
+ * порядка подключения CSS.
+ */
+.hasManyIcons :global(.textarea-has-right-content) {
+  padding-right: token(spacing32x);
+}
