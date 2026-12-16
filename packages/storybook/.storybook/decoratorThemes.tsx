@@ -26,7 +26,7 @@ const ResetCss = createGlobalStyle`
   }
 `;
 
-const FINAI_THEMES = {
+export const FINAI_THEMES = {
   LIGHT_THEME: 'FinAI:light',
   DARK_THEME: 'FinAI:dark',
   BOTH_THEMES: 'FinAI:both',
@@ -37,7 +37,7 @@ const FINAI_THEMES = {
 } as const;
 type FinAIThemes = typeof FINAI_THEMES;
 type FinAIThemeKey = keyof FinAIThemes;
-type FinAIThemeValue = FinAIThemes[keyof FinAIThemes];
+export type FinAIThemeValue = FinAIThemes[keyof FinAIThemes];
 
 const globalStylesThemeMapper: Record<
   Exclude<FinAIThemeValue, typeof FINAI_THEMES.BOTH_THEMES>,
