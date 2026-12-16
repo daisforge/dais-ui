@@ -725,6 +725,62 @@ npm run ui-kit:updateX
 `@salutejs/sdds-finai`. Её можно узнать командой
 `npm view @salutejs/sdds-finai@<версия> dependencies --json`.
 
+### Stories sdds-finai
+
+Раздел `Atoms` в Storybook — дерево Storybook sdds-finai той версии пакета, что
+установлена у нас. Stories лежат в `packages/storybook/sdds-finai`: их переносит
+из репозитория Plasma скрипт `scripts/sdds-stories/sync.mjs` и переписывает
+импорты исходников на npm-пакет. Руками папку не правят — всё, чего нет в
+Plasma, скрипт из неё удаляет.
+
+```bash
+npm run sdds-stories:sync   # перенести stories установленной версии
+npm run sdds-stories:check  # stories в git совпадают с перенесёнными заново (CI)
+npm run sdds-stories:sync -- --dry-run --version 0.375.0  # проба на другой версии
+```
+
+Чем stories у нас отличаются от оригинала (темы из нашего переключателя,
+параметры, декораторы), описано в
+`packages/storybook/src/utils/sddsFinaiStories.ts` — скрипт подключает этот
+модуль к каждой story.
+
+Компоненты stories берут из `@daisforge/ui`, а не из sdds-finai: так раздел
+показывает то, что получит потребитель, а код story — импорт, который он
+напишет. Скрипт сверяет экспорты `packages/ui-kit/src/index.ts` с атомами
+по TypeScript и переписывает импорт, если ui-kit отдаёт тот же атом
+(`Button`, `PopoverBeta` вместо `Popover` из beta) или свою обёртку с именем
+атома (TextField, Select, Notification и др.). Атомы, которых в ui-kit нет
+(Editable, Group, H6), остаются из sdds-finai. Новый экспорт или обёртка в
+ui-kit подхватываются при следующей синхронизации без правки скрипта.
+Stories компонентов, которые библиотека заменяет своими с другим API (Table,
+EmptyState), не переносятся — `EXCLUDED_STORIES`.
+
+Наши stories и документация таких обёрток лежат в том же разделе `Atoms`
+(`Atoms/Data Entry/TextField` и др.): в meta у них `title` раздела атома и
+прежний `id`, поэтому адреса stories и скриншотные эталоны не меняются. Наши
+stories называются по тому, что показывают («Размеры», «Кнопка очистки и
+замок»), и не повторяют имена stories атома (`Default` и др.).
+
+`npm run update` и `npm run updateX` запускают синхронизацию сами. Скрипт
+берёт исходники с GitHub по тегу `@salutejs/sdds-finai@<версия>`; без доступа
+к GitHub укажите локальный клон Plasma: `PLASMA_DIR=<путь>`.
+
+`sdds-stories:check` переносит stories заново во временную папку и сравнивает
+с файлами в git. CI падает, если обновили пакет, поменяли правила в скрипте
+или поправили сгенерированный файл без синхронизации. Исправление одно —
+`npm run sdds-stories:sync` и коммит результата.
+
+Если синхронизация упала, файлы не меняются, а скрипт называет причину:
+
+- **нужна другая версия `@salutejs/plasma-sb-utils`** — stories пишутся под
+  версию из того же коммита Plasma; выполните команду из сообщения и повторите;
+- **неизвестный относительный импорт** — в новой версии stories подключают
+  файл нового вида; добавьте правило или шаблон в `SUPPORT_FILES` в скрипте и
+  тест к нему;
+- **нет экспорта в установленных пакетах** — версии `@salutejs/sdds-finai`,
+  `@salutejs/plasma-sb-utils` и `@salutejs/plasma-icons` не соответствуют друг
+  другу.
+
 ### Test projects
 
 ```bash

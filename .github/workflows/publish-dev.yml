@@ -196,6 +196,14 @@ jobs:
             npm publish "./$TARBALL" --tag "$TAG" --access public --ignore-scripts
           fi
 
+      # Если npm не обменял OIDC-токен, publish падает с безликим E404, а
+      # причину отказа npm пишет только в свой журнал. Обмен идёт и при
+      # --dry-run, поэтому проверить доверие можно без публикации. Токены в
+      # эти строки не попадают.
+      - name: Show npm OIDC log
+        if: always()
+        run: grep -h ' oidc ' "$HOME"/.npm/_logs/*-debug-*.log || echo "Строк oidc в журнале npm нет"
+
       - name: Summary
         env:
           VERSION: ${{ needs.build.outputs.version }}
