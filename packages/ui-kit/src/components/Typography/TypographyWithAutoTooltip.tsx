@@ -1,12 +1,10 @@
-import { truncateText } from '@ui-kit/utils';
+import { Tooltip } from '@ui-kit/components/Tooltip';
+import { mCls, truncateText } from '@ui-kit/utils';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 import { usePopoverCleanup } from './hooks/usePopoverCleanup';
 import { Typography, TypographyProps } from './Typography';
-import {
-  StyledTooltip,
-  StyleTooltipWrapper,
-} from './TypographyWithAutoTooltip.styled';
+import styles from './TypographyWithAutoTooltip.module.css';
 import type { TypographyWithAutoTooltipComp } from './TypographyWithAutoTooltip.types';
 import { isTextOverflowed } from './utils/isTextOverflowed';
 
@@ -21,6 +19,7 @@ export const TypographyWithAutoTooltip: TypographyWithAutoTooltipComp = ({
   const {
     mouseEnterDelay = 500,
     mouseLeaveDelay = 0,
+    className: tooltipClassName,
     ...otherTooltipProps
   } = tooltipProps || {};
 
@@ -93,22 +92,23 @@ export const TypographyWithAutoTooltip: TypographyWithAutoTooltipComp = ({
   );
 
   return (
-    <StyleTooltipWrapper
-      className={className}
+    <div
+      className={mCls(styles.root, className)}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
       {showTooltip ? (
-        <StyledTooltip
+        <Tooltip
           opened={showTooltip}
           text={tooltipText ?? ''}
           target={textElement}
           frame={getContainerId()}
           {...otherTooltipProps}
+          className={mCls(styles.tooltip, tooltipClassName)}
         />
       ) : (
         textElement
       )}
-    </StyleTooltipWrapper>
+    </div>
   );
 };

@@ -1,0 +1,34 @@
+/*
+ * Стили TypographyWithAutoTooltip: обёртка над текстом и Tooltip из sdds-finai.
+ *
+ * .popover-wrapper и .popover-target — классы Popover из sdds-finai, не
+ * хешируются, поэтому через :global(). Атом задаёт им одним классом только
+ * display: inline-flex, box-sizing и position; наши правила — из двух классов
+ * (как и в sc-версии), поэтому выигрывают независимо от порядка подключения
+ * CSS, удваивать класс не нужно.
+ */
+
+.root {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+
+  & :global(.popover-target) {
+    width: 100%;
+  }
+
+  & :global(.popover-wrapper) {
+    overflow: hidden;
+    width: 100%;
+    display: flex;
+  }
+}
+
+/*
+ * Tooltip кладёт className на свой корень в портале, а Popover повторяет
+ * классы этого корня на элементе-цели (.popover-target) рядом с текстом —
+ * правило срабатывает именно там.
+ */
+.tooltip:global(.popover-target) {
+  width: 100%;
+}
