@@ -58,6 +58,13 @@ export type PageAlertProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
   image?: string | PageAlertImageSource[] | ReactElement;
   /** Дополнительный CSS-класс слоя фона рядом с `pageAlertClassNames.image`. */
   imageClassName?: string;
+  /**
+   * Падающий снег поверх иллюстрации. Только для `view="newYear"`, у
+   * остальных видов игнорируется. При `prefers-reduced-motion: reduce`
+   * снег неподвижен.
+   * @default true
+   */
+  snow?: boolean;
 } & (
     | {
         /** Заголовок. Нужен заголовок, описание или оба. */

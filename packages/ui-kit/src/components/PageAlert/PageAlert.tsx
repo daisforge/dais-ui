@@ -11,6 +11,7 @@ import {
   PAGE_ALERT_NEW_YEAR_SOURCES,
   PAGE_ALERT_NEW_YEAR_TITLE,
   PAGE_ALERT_ROLES,
+  PAGE_ALERT_SNOW_LAYERS,
 } from './constants';
 import { usePageAlertHeight } from './hooks/usePageAlertHeight';
 import {
@@ -21,6 +22,8 @@ import {
   StyledImageLayer,
   StyledPicture,
   StyledRoot,
+  StyledSnow,
+  StyledSnowLayer,
   StyledTexts,
   StyledTitle,
 } from './styled';
@@ -75,7 +78,8 @@ const renderImage = (
  *
  * - `view` задаёт фон и иконку: `info`, `positive`, `negative`, `warning`.
  *   У `custom` иконки нет, фон — изображение из `image`. `newYear` — готовый
- *   новогодний баннер со встроенной иллюстрацией и заголовком по умолчанию.
+ *   новогодний баннер со встроенной иллюстрацией и заголовком по умолчанию,
+ *   по умолчанию со снегом, `snow={false}` его выключает.
  * - `title` и `description` — текст в одну строку; при обрезке показывается
  *   тултип. Нужен хотя бы один из них.
  * - Кнопка закрытия показывается, если передан `onClose`. Алерт сам не
@@ -94,6 +98,7 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
       onClose,
       image,
       imageClassName,
+      snow = true,
       ...rest
     },
     ref,
@@ -123,6 +128,14 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
           <StyledImageLayer aria-hidden className={imageClassName}>
             {renderImage(background, view)}
           </StyledImageLayer>
+        )}
+
+        {snow && view === 'newYear' && (
+          <StyledSnow aria-hidden>
+            {PAGE_ALERT_SNOW_LAYERS.map((layer) => (
+              <StyledSnowLayer key={layer.width} $layer={layer} />
+            ))}
+          </StyledSnow>
         )}
 
         <StyledContent $hasClose={hasClose}>

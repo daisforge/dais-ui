@@ -14,7 +14,7 @@ import * as PageAlertStories from './PageAlert.stories';
 - Кнопка закрытия показывается, если передан `onClose`
 - `opened` включает управление показом: алерт задаёт высоту в CSS-переменной `--global-page-alert-height` на `body` и плавно открывается и закрывается
 - `custom` — без иконки, фон — изображение из `image`: URL, массив картинок по медиа-запросам или свой элемент
-- `newYear` — готовый новогодний баннер: иллюстрация встроена, ничего настраивать не нужно
+- `newYear` — готовый новогодний баннер: иллюстрация встроена, ничего настраивать не нужно. По умолчанию идёт снег, `snow={false}` его выключает
 
 ## Особенности
 
@@ -45,10 +45,10 @@ import * as PageAlertStories from './PageAlert.stories';
 
 ## NewYear
 
-`view="newYear"` — новогодний баннер из коробки: достаточно `onClose`.
+`view="newYear"` — новогодний баннер из коробки: достаточно `opened` и `onClose`.
 
 ```tsx
-<PageAlert view="newYear" onClose={() => setOpened(false)} />
+<PageAlert view="newYear" opened={opened} onClose={() => setOpened(false)} />
 ```
 
 - Заголовок по умолчанию — «Команда FinAI поздравляет вас с Новым годом!». Переданный `title` его заменяет
@@ -57,6 +57,7 @@ import * as PageAlertStories from './PageAlert.stories';
 - Картинку выбирает браузер через `<picture>` и медиа-запрос, без JS: до 1599px — иллюстрация под 1280, с 1600px — под 1920. Загружается только одна
 - Между этими ширинами края иллюстрации обрезаются или открывают заливку — не больше 160px с каждой стороны. Края растворяются в заливке через `mask-image`, поэтому обрезанный декор не обрывается и не ложится под крестик
 - Иллюстрации встроены в пакет, CDN не нужен
+- По умолчанию идёт снег, `snow={false}` его выключает. Три слоя снежинок разного размера и скорости сдвигаются через `transform` — анимация идёт на GPU без перерисовки и JS. У краёв снег растворяется, как иллюстрация. При `prefers-reduced-motion: reduce` снег неподвижен. У остальных видов `snow` игнорируется
 
 ## Фон в Custom
 
@@ -115,14 +116,15 @@ import { useState } from 'react';
 
 const [opened, setOpened] = useState(true);
 
-return opened ? (
+return (
   <PageAlert
+    opened={opened}
     view="warning"
     title="Плановые работы"
     description="Сервис будет недоступен 10 августа с 9:00 до 10:00 мск"
     onClose={() => setOpened(false)}
   />
-) : null;
+);
 ```
 
 > Подробнее о типах и пропсах — [PageAlert API](?path=/docs/локальные-компоненты-pagealert-api--docs)

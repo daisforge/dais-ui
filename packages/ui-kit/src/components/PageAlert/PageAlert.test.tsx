@@ -216,6 +216,33 @@ describe('PageAlert', () => {
     ).toBeNull();
   });
 
+  it('newYear по умолчанию рисует скрытый слой снега поверх иллюстрации', () => {
+    const { container } = render(<PageAlert view="newYear" />);
+
+    const snow = container.querySelector(`.${cls.snow}`);
+    expect(snow?.getAttribute('aria-hidden')).toBe('true');
+    expect(snow?.children).toHaveLength(3);
+    // Снег идёт после фона: в одном слое z-index он ложится поверх иллюстрации.
+    expect(snow?.previousElementSibling?.classList.contains(cls.image)).toBe(
+      true,
+    );
+  });
+
+  it('snow={false} и другие view — без снега', () => {
+    const { container, rerender } = render(
+      <PageAlert view="newYear" snow={false} />,
+    );
+    expect(container.querySelector(`.${cls.snow}`)).toBeNull();
+
+    rerender(<PageAlert view="info" title="Заголовок" snow />);
+    expect(container.querySelector(`.${cls.snow}`)).toBeNull();
+
+    rerender(
+      <PageAlert view="custom" title="Заголовок" image="/bg.webp" snow />,
+    );
+    expect(container.querySelector(`.${cls.snow}`)).toBeNull();
+  });
+
   it('игнорирует image у статусных view', () => {
     const { container } = render(
       <PageAlert view="info" title="Заголовок" image="/bg.webp" />,

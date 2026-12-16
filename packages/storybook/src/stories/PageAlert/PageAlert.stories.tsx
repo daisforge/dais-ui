@@ -54,6 +54,10 @@ export const Default: Story = {
     },
     title: { control: 'text' },
     description: { control: 'text' },
+    snow: {
+      description: 'Падающий снег, только для `view="newYear"`',
+      control: 'boolean',
+    },
     hasClose: {
       name: 'hasClose',
       description: 'Показать кнопку закрытия — в коде передайте `onClose`',
@@ -66,6 +70,7 @@ export const Default: Story = {
     view: 'info',
     title: 'Alert Title',
     description: 'Alert Description',
+    snow: true,
     hasClose: true,
     onClose: fn(),
   },
@@ -149,7 +154,7 @@ export const NewYear: Story = {
       canvas: { sourceState: 'shown' },
       description: {
         story:
-          'Готовый новогодний баннер: `view="newYear"`. Иллюстрация 48px в высоту, не шире PageLayout (1920px), дальше — заливка. До 1599px — картинка 1280, с 1600px — 1920; края растворяются в заливке и не ложатся под крестик.',
+          'Готовый новогодний баннер: `view="newYear"`. Иллюстрация 48px в высоту, не шире PageLayout (1920px), дальше — заливка. До 1599px — картинка 1280, с 1600px — 1920; края растворяются в заливке и не ложатся под крестик. По умолчанию идёт снег: три слоя разной скорости и размера, анимация только `transform`. `snow={false}` его выключает.',
       },
     },
   },
