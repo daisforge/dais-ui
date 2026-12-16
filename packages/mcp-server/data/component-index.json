@@ -46403,6 +46403,13 @@
           "description": "Жирное начертание."
         },
         {
+          "name": "lines",
+          "type": "number | undefined",
+          "required": false,
+          "description": "Максимальное число строк текста.",
+          "default": "1"
+        },
+        {
           "name": "medium",
           "type": "boolean | undefined",
           "required": false,
@@ -46436,12 +46443,6 @@
         {
           "name": "isNumeric",
           "type": "boolean | undefined",
-          "required": false,
-          "description": ""
-        },
-        {
-          "name": "lines",
-          "type": "number | undefined",
           "required": false,
           "description": ""
         },
@@ -46561,7 +46562,7 @@
         }
       ],
       "propsTypeName": "TypographyWithAutoTooltipProps",
-      "rawType": "export type TypographyWithAutoTooltipProps<T extends TypographyVariant> = {\n  tooltipText?: React.ReactNode;\n  tooltipProps?: Omit<TooltipProps, 'text' | 'target' | 'trigger' | 'opened'>;\n  lines?: number;\n  /** Укорачивает многоточием слова, которые шире строки. Для строкового текста. @default false */\n  truncateByWords?: boolean;\n} & Omit<TypographyProps<T>, 'frame'>;",
+      "rawType": "export type TypographyWithAutoTooltipProps<T extends TypographyVariant> = {\n  tooltipText?: React.ReactNode;\n  tooltipProps?: Omit<TooltipProps, 'text' | 'target' | 'trigger' | 'opened'>;\n  /** Максимальное число строк текста. @default 1 */\n  lines?: number;\n  /** Укорачивает многоточием слова, которые шире строки. Для строкового текста. @default false */\n  truncateByWords?: boolean;\n} & Omit<TypographyProps<T>, 'frame'>;",
       "isGeneric": true,
       "sourceFile": "packages/ui-kit/src/components/Typography/TypographyWithAutoTooltip.tsx",
       "type": "standalone",
@@ -66280,7 +66281,7 @@
     },
     "TypographyWithAutoTooltipProps": {
       "name": "TypographyWithAutoTooltipProps",
-      "definition": "export type TypographyWithAutoTooltipProps<T extends TypographyVariant> = {\n  tooltipText?: React.ReactNode;\n  tooltipProps?: Omit<TooltipProps, 'text' | 'target' | 'trigger' | 'opened'>;\n  lines?: number;\n  /** Укорачивает многоточием слова, которые шире строки. Для строкового текста. @default false */\n  truncateByWords?: boolean;\n} & Omit<TypographyProps<T>, 'frame'>;",
+      "definition": "export type TypographyWithAutoTooltipProps<T extends TypographyVariant> = {\n  tooltipText?: React.ReactNode;\n  tooltipProps?: Omit<TooltipProps, 'text' | 'target' | 'trigger' | 'opened'>;\n  /** Максимальное число строк текста. @default 1 */\n  lines?: number;\n  /** Укорачивает многоточием слова, которые шире строки. Для строкового текста. @default false */\n  truncateByWords?: boolean;\n} & Omit<TypographyProps<T>, 'frame'>;",
       "importPath": "@daisforge/ui",
       "importStatement": "import { TypographyWithAutoTooltipProps } from '@daisforge/ui';",
       "sourceFile": "packages/ui-kit/src/components/Typography/TypographyWithAutoTooltip.types.ts"
