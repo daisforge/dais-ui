@@ -1986,25 +1986,28 @@ interface ContainerProps extends CanvasInteractionProps, CanvasLayerProps, Omit<
 }
 
 // @public @deprecated (undocumented)
-export const ContainerStyled: StyledComponent<"div", DefaultTheme, {
-$activeView: ActiveViewModsType;
-$isHaveRowHeightAnimation: boolean | undefined;
-$columnsGroupingIsActive: boolean;
-$borderLeftTopRadiusRounded: boolean | undefined;
-$borderRightTopRadiusRounded: boolean | undefined;
-$borderLeftBottomRadiusRounded: boolean | undefined;
-$borderRightBottomRadiusRounded: boolean | undefined;
-$fullScreened: boolean;
-$rowHeight: SIZE;
-$containerCss?: string | CSSObject;
-$css?: string | CSSObject;
-$isCollapsed?: boolean;
-$isEnabledCollapse?: boolean;
-$highlightActiveType: HighlightActiveType;
-$activeTheme: ActiveTheme;
-$appearanceVariant: AppearanceVariant;
-$isCoverOverlayActive?: boolean;
-}, never>;
+export const ContainerStyled: StyledComponent<'div', DefaultTheme, ContainerStyledProps>;
+
+// @public (undocumented)
+type ContainerStyledProps = {
+    $activeView: ActiveViewModsType;
+    $isHaveRowHeightAnimation: boolean | undefined;
+    $columnsGroupingIsActive: boolean;
+    $borderLeftTopRadiusRounded: boolean | undefined;
+    $borderRightTopRadiusRounded: boolean | undefined;
+    $borderLeftBottomRadiusRounded: boolean | undefined;
+    $borderRightBottomRadiusRounded: boolean | undefined;
+    $fullScreened: boolean;
+    $rowHeight: SIZE;
+    $containerCss?: string | CSSObject;
+    $css?: string | CSSObject;
+    $isCollapsed?: boolean;
+    $isEnabledCollapse?: boolean;
+    $highlightActiveType: HighlightActiveType;
+    $activeTheme: ActiveTheme;
+    $appearanceVariant: AppearanceVariant;
+    $isCoverOverlayActive?: boolean;
+};
 
 // @public (undocumented)
 export type ContentFormat = 'number' | CustomFormat | NumberFormatOptions;

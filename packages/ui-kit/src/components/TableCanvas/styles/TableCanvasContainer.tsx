@@ -1,10 +1,6 @@
 import { mCls } from '@ui-kit/utils';
-import {
-  type ComponentPropsWithoutRef,
-  type CSSProperties,
-  forwardRef,
-} from 'react';
-import scStyled, { type CSSObject } from 'styled-components';
+import type { CSSProperties } from 'react';
+import styled, { css, type CSSObject } from 'styled-components';
 
 import type {
   ActiveTheme,
@@ -17,40 +13,9 @@ import styles from './TableCanvasContainer.module.css';
 
 type CssProp = string | CSSObject;
 
-const radius = (rounded: boolean | undefined) =>
-  `${rounded ? TABLE_BORDER_RADIUS : 0}px`;
-
 type CssVariables = Record<`--${string}`, string>;
 
-const ContainerBase = forwardRef<
-  HTMLDivElement,
-  ComponentPropsWithoutRef<'div'>
->(({ className, ...rest }, ref) => (
-  <div ref={ref} {...rest} className={mCls(styles.container, className)} />
-));
-
-ContainerBase.displayName = 'TableCanvasContainerBase';
-
-/*
- * $css и $containerCss — публичные пропсы TableCanvas с произвольным CSS.
- * Статически их не собрать, поэтому до удаления пропов их применяет обёртка на
- * styled-components поверх статических стилей. $css в sc-версии попадал внутрь
- * `& .rdg`, и место сохранено
- */
-const ContainerWithLegacyCss = scStyled(ContainerBase)<{
-  $css?: CssProp;
-  $containerCss?: CssProp;
-}>`
-  & .rdg {
-    ${({ $css }) => $css}
-  }
-
-  & {
-    ${({ $containerCss }) => $containerCss}
-  }
-`;
-
-export type TableCanvasContainerProps = ComponentPropsWithoutRef<'div'> & {
+export type TableCanvasContainerProps = {
   $activeView: ActiveViewModsType;
   $activeTheme: ActiveTheme;
   $appearanceVariant: AppearanceVariant;
@@ -66,58 +31,72 @@ export type TableCanvasContainerProps = ComponentPropsWithoutRef<'div'> & {
   $containerCss?: CssProp;
 };
 
-/** Корневой контейнер TableCanvas на статических стилях */
-export const TableCanvasContainer = forwardRef<
-  HTMLDivElement,
-  TableCanvasContainerProps
->(
-  (
-    {
-      $activeView,
-      $activeTheme,
-      $appearanceVariant,
-      $borderLeftTopRadiusRounded,
-      $borderRightTopRadiusRounded,
-      $borderLeftBottomRadiusRounded,
-      $borderRightBottomRadiusRounded,
-      $fullScreened,
-      $isCollapsed,
-      $isEnabledCollapse,
-      $isCoverOverlayActive,
-      className,
-      style,
-      ...rest
-    },
-    ref,
-  ) => {
-    const isRowsView = $activeView !== 'cards';
-    // Скругление собирается из четырёх флагов: классом не заготовить, поэтому
-    // значение уходит в CSS-переменную, а border-radius читает её в модуле
-    const radiusVariable: CssVariables = {
-      '--table-canvas-border-radius': `${radius(
-        $borderLeftTopRadiusRounded,
-      )} ${radius($borderRightTopRadiusRounded)} ${radius(
-        $borderRightBottomRadiusRounded,
-      )} ${radius($borderLeftBottomRadiusRounded)}`,
-    };
-    const containerStyle: CSSProperties = { ...style, ...radiusVariable };
+const radius = (rounded: boolean | undefined) =>
+  `${rounded ? TABLE_BORDER_RADIUS : 0}px`;
 
-    return (
-      <ContainerWithLegacyCss
-        ref={ref}
-        {...rest}
-        // Цвета темы в sc-версии задавались только в виде таблицы
-        className={mCls(isRowsView && themeStyles[$activeTheme], className)}
-        style={containerStyle}
-        data-view={isRowsView ? 'rows' : 'cards'}
-        data-appearance={$appearanceVariant}
-        data-collapse-enabled={$isEnabledCollapse || undefined}
-        data-collapsed={$isCollapsed || undefined}
-        data-cover-overlay={$isCoverOverlayActive || undefined}
-        data-full-screened={$fullScreened || undefined}
-      />
-    );
-  },
-);
+/** Класс, data-атрибуты и переменная скругления контейнера по его пропсам */
+export const containerAttrs = ({
+  $activeView,
+  $activeTheme,
+  $appearanceVariant,
+  $borderLeftTopRadiusRounded,
+  $borderRightTopRadiusRounded,
+  $borderLeftBottomRadiusRounded,
+  $borderRightBottomRadiusRounded,
+  $fullScreened,
+  $isCollapsed,
+  $isEnabledCollapse,
+  $isCoverOverlayActive,
+  style,
+}: TableCanvasContainerProps & { style?: CSSProperties }) => {
+  const isRowsView = $activeView !== 'cards';
+  // Скругление собирается из четырёх флагов: классом не заготовить, поэтому
+  // значение уходит в CSS-переменную, а border-radius читает её в модуле
+  const radiusVariable: CssVariables = {
+    '--table-canvas-border-radius': `${radius(
+      $borderLeftTopRadiusRounded,
+    )} ${radius($borderRightTopRadiusRounded)} ${radius(
+      $borderRightBottomRadiusRounded,
+    )} ${radius($borderLeftBottomRadiusRounded)}`,
+  };
+  const containerStyle: CSSProperties = { ...style, ...radiusVariable };
+
+  return {
+    // Цвета темы в sc-версии задавались только в виде таблицы
+    className: mCls(styles.container, isRowsView && themeStyles[$activeTheme]),
+    style: containerStyle,
+    'data-view': isRowsView ? 'rows' : 'cards',
+    'data-appearance': $appearanceVariant,
+    'data-collapse-enabled': $isEnabledCollapse || undefined,
+    'data-collapsed': $isCollapsed || undefined,
+    'data-cover-overlay': $isCoverOverlayActive || undefined,
+    'data-full-screened': $fullScreened || undefined,
+  };
+};
+
+/*
+ * $css и $containerCss — публичные пропсы TableCanvas с произвольным CSS.
+ * Статически их не собрать, поэтому до удаления пропов их применяет
+ * styled-components поверх статических стилей. $css в sc-версии попадал внутрь
+ * `& .rdg`, и место сохранено
+ */
+export const containerLegacyCss = css<
+  Pick<TableCanvasContainerProps, '$css' | '$containerCss'>
+>`
+  & .rdg {
+    ${({ $css }) => $css}
+  }
+
+  & {
+    ${({ $containerCss }) => $containerCss}
+  }
+`;
+
+/** Корневой контейнер TableCanvas на статических стилях */
+export const TableCanvasContainer = styled.div.attrs(
+  containerAttrs,
+)<TableCanvasContainerProps>`
+  ${containerLegacyCss}
+`;
 
 TableCanvasContainer.displayName = 'TableCanvasContainer';
