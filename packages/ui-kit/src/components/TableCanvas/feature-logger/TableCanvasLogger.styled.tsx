@@ -42,12 +42,18 @@ const createPart = <T extends PartTag>(
 /*
  * $css — публичный проп с произвольным CSS от потребителя. Статически его не
  * собрать, поэтому до удаления пропа его применяет тонкая обёртка на
- * styled-components поверх статических стилей
+ * styled-components поверх статических стилей.
+ *
+ * `&&` удваивает класс: порядок, в котором подключаются статический CSS чанка
+ * и стили styled-components, не гарантирован (в Storybook CSS чанка идёт
+ * позже), а $css должен перекрывать стили модуля, как в sc-версии
  */
 const withLegacyCss = <P extends object>(
   Component: ComponentType<P>,
 ) => scStyled(Component)<{ $css?: TableCanvasLoggerCssProp }>`
-  ${({ $css }) => $css}
+  && {
+    ${({ $css }) => $css}
+  }
 `;
 
 export const StyledTableCanvasLoggerRoot = withLegacyCss(

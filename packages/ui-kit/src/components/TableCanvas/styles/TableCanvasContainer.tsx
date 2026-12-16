@@ -78,7 +78,9 @@ export const containerAttrs = ({
  * $css и $containerCss — публичные пропсы TableCanvas с произвольным CSS.
  * Статически их не собрать, поэтому до удаления пропов их применяет
  * styled-components поверх статических стилей. $css в sc-версии попадал внутрь
- * `& .rdg`, и место сохранено
+ * `& .rdg`, и место сохранено. $containerCss применяется через `&&`: порядок,
+ * в котором подключаются статический CSS чанка и стили styled-components, не
+ * гарантирован, а проп должен перекрывать стили модуля, как в sc-версии
  */
 export const containerLegacyCss = css<
   Pick<TableCanvasContainerProps, '$css' | '$containerCss'>
@@ -87,7 +89,7 @@ export const containerLegacyCss = css<
     ${({ $css }) => $css}
   }
 
-  & {
+  && {
     ${({ $containerCss }) => $containerCss}
   }
 `;
