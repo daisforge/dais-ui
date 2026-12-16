@@ -124,6 +124,12 @@ Squash-merge через GitHub заменяет тело коммита опис
   обёртка получает `<Name>.tsx`, заведи папке чанк в `MANUAL_UIKIT_COMP_CHUNKS`
   — её код импортируют минимум две точки входа (`components/<Name>/index` и
   корневой `index`), и без ручного чанка он уходит в общий или чужой чанк.
+  Stories атомов в разделе `Atoms` берут компонент из ui-kit, если он там
+  экспортируется (реэкспорт или обёртка с именем атома). Добавил экспорт или
+  обёртку — выполни `npm run sdds-stories:sync`, иначе CI упадёт на
+  `sdds-stories:check`. Если библиотека заменяет атом своим компонентом с
+  другим API, добавь шаблон в `EXCLUDED_STORIES`
+  (`scripts/sdds-stories/sync.mjs`).
 - **Собственный компонент** (см. `ModalDF`, `DrawerDF`):
   - `<Name>.tsx` — компонент, `forwardRef`, compound-части через
     `Object.assign(Comp, { Header, Footer })`;
@@ -204,6 +210,7 @@ Codex — `.codex/hooks.json`, работает после доверия про
 | сборка ui-kit, чанки  | `npm run vite-project:browser-check`                |
 | meta-config, MDX, MCP | `npm run mcp:check`                                 |
 | Markdown              | `npm run format:md`                                 |
+| sdds-finai, sync.mjs  | `npm run sdds-stories:sync`, diff stories           |
 
 Упавшую или не запущенную проверку называй прямо. Не выдавай частичный прогон
 за полный.
@@ -226,7 +233,9 @@ Codex — `.codex/hooks.json`, работает после доверия про
 
 - Не правь сгенерированное: `dist/`, `_docs/meta/`,
   `packages/storybook/src/*.string.json`, `CHANGELOG.md`, токены из
-  `ui-kit:generate-tokens`.
+  `ui-kit:generate-tokens`, stories sdds-finai в `packages/storybook/sdds-finai`
+  (их пишет `npm run sdds-stories:sync`; правила переноса меняй в
+  `scripts/sdds-stories/sync.mjs`).
 - Не обновляй и не добавляй зависимости без просьбы.
 - Не повышай допуски скриншотов и не добавляй skip ради зелёного прогона.
 - Не ослабляй правила ESLint, `tsconfig` и проверки CI, чтобы прошёл код. В том

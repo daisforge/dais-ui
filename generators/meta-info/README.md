@@ -178,8 +178,8 @@ generate-storybook-func-as-string-json.js   →  functions.string.json
   "api": {
     "dir": "TableCanvas/API",
     "argTypesMapping": {
-      "TableCanvas": {
-        "filePath": "packages/ui-kit/src/components/TableCanvas/TableCanvas.tsx",
+      "StoryTableCanvasComp": {
+        "filePath": "packages/ui-kit/src/components/TableCanvas/types/table.type.ts",
         "typeName": "TableProps"
       }
     }
@@ -256,25 +256,27 @@ MDX — это Markdown с JSX-компонентами. В Storybook-е MDX и�
 В MDX-файле встречается:
 
 ```jsx
-<CustomArgTypes of={TableCanvas} />
+<CustomArgTypes of={StoryTableCanvasComp} />
 ```
 
 Это Storybook-компонент, который показывает таблицу пропсов компонента. Наш парсер подставляет вместо него реальный TypeScript-тип.
 
+В `of` передают компонент-заглушку из `packages/storybook/src/utils/StoriesUtils`, а не компонент из ui-kit: docgen Storybook разбирает только файлы проекта Storybook, и у компонентов ui-kit таблица пропсов пустая. Ключ в `argTypesMapping` — имя этой заглушки.
+
 Цепочка резолвинга:
 
 ````
-MDX: <CustomArgTypes of={TableCanvas} />
+MDX: <CustomArgTypes of={StoryTableCanvasComp} />
          │
          ▼
 meta-config.json → api.argTypesMapping:
-  "TableCanvas": {
-    "filePath": ".../TableCanvas.tsx",
+  "StoryTableCanvasComp": {
+    "filePath": ".../TableCanvas/types/table.type.ts",
     "typeName": "TableProps"
   }
          │
          ▼
-Ключ: ".../TableCanvas.tsx$$$TableProps"
+Ключ: ".../TableCanvas/types/table.type.ts$$$TableProps"
          │
          ▼
 typesMap[ключ] → текст типа из types.string.json
@@ -289,10 +291,10 @@ typesMap[ключ] → текст типа из types.string.json
 ```
 
 **Если маппинг не задан** (компонента нет в `argTypesMapping`):
-→ `<!-- CustomArgTypes: TableCanvas (нет маппинга в конфиге) -->`
+→ `<!-- CustomArgTypes: StoryTableCanvasComp (нет маппинга в конфиге) -->`
 
 **Если маппинг есть, но типа нет в typesMap**:
-→ `<!-- CustomArgTypes: TableCanvas -> TableProps (не найден в types.string.json) -->`
+→ `<!-- CustomArgTypes: StoryTableCanvasComp -> TableProps (не найден в types.string.json) -->`
 
 ### Фолбек для типов (copyTypeAsStringSync)
 

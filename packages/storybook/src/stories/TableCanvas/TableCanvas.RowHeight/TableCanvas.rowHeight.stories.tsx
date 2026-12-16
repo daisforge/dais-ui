@@ -1,9 +1,9 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import { createRows, Row } from '@df-storybook/data/tableData';
 import DocStoryTemplate from '@df-storybook/templates/DocStoryTemplate.mdx';
+import { StoryTableCanvasConfigComp } from '@df-storybook/utils/StoriesUtils/storiesUtils.TableCanvas';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { StoryTableConfigComp } from '@ui-kit/components/StoriesUtils';
 import {
   Canvas,
   ColumnConfig,
@@ -11,7 +11,7 @@ import {
   SIZES,
   TableCanvas,
 } from '@ui-kit/components/TableCanvas';
-import React, { ComponentType, useCallback, useMemo, useState } from 'react';
+import { ComponentType, useCallback, useMemo, useState } from 'react';
 
 const meta: Meta = {
   title: 'Локальные компоненты/TableCanvas/RowHeight',
@@ -21,7 +21,7 @@ const meta: Meta = {
       page: DocStoryTemplate,
     },
   },
-  component: StoryTableConfigComp as ComponentType<unknown>,
+  component: StoryTableCanvasConfigComp as ComponentType<unknown>,
 };
 
 export default meta;

@@ -190,3 +190,45 @@ export const Named: Story = {
     assert.equal(code, `${IMPORTS}\n\n${X_EXAMPLE}`);
   });
 });
+
+describe('parseStories: meta', () => {
+  function parseMeta(content) {
+    fileIndex += 1;
+    const file = join(dir, `${fileIndex}.stories.tsx`);
+    writeFileSync(file, content);
+    return parseStories(file, typesMap, funcsMap).meta;
+  }
+
+  it('берёт явный id из meta', () => {
+    const meta = parseMeta(`
+const meta: Meta<XProps> = {
+  title: 'Atoms/Data Entry/X',
+  id: 'atoms-data-entry-x-df',
+  args: { id: 'field' },
+};
+export default meta;
+`);
+
+    assert.deepEqual(meta, {
+      title: 'Atoms/Data Entry/X',
+      category: 'Atoms/Data Entry',
+      id: 'atoms-data-entry-x-df',
+    });
+  });
+
+  it('не принимает id из вложенных объектов meta за id stories', () => {
+    const meta = parseMeta(`
+const meta: Meta<XProps> = {
+  title: 'Локальные компоненты/X',
+  args: {
+    id: 'field',
+  },
+};
+export default meta;
+
+export const Default: Story = { args: { id: 'story' } };
+`);
+
+    assert.equal(meta.id, null);
+  });
+});

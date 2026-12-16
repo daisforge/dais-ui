@@ -1,0 +1,87 @@
+// Сгенерировано из репозитория Plasma, вручную не править: npm run sdds-stories:sync
+import { sddsDecorators, sddsParameters } from '../../../../src/utils/sddsFinaiStories';
+import React, { ComponentProps } from 'react';
+import type { StoryObj, Meta } from '@storybook/react-vite';
+import { IconChevronRight } from '@salutejs/plasma-icons';
+import styled from 'styled-components';
+import { action } from 'storybook/actions';
+import { disableProps, getConfigVariations } from '@salutejs/plasma-sb-utils';
+
+import { config } from '@sdds-finai-dist/components/List/List.config';
+
+import { List, ListItem } from '@ui-kit/components/List';
+
+type StoryPropsDefault = ComponentProps<typeof List>;
+
+const onKeyDown = action('onKeyDown');
+const onKeyListDown = action('onKeyListDown');
+
+const { views, sizes } = getConfigVariations(config);
+
+const ChevronRight = styled(IconChevronRight)`
+    transform: rotate(0deg);
+`;
+
+const meta: Meta<typeof List> = {
+    title: 'Data Display/List',
+    component: List,
+    argTypes: {
+        size: {
+            options: sizes,
+            control: {
+                type: 'select',
+            },
+        },
+        view: {
+            options: views,
+            control: {
+                type: 'select',
+            },
+        },
+        variant: {
+            options: ['normal', 'tight'],
+            control: {
+                type: 'select',
+            },
+        },
+        hasDivider: {
+            control: {
+                type: 'boolean',
+            },
+        },
+        ...disableProps(['view']),
+    },
+    tags: ['!autodocs', '!test'],
+    parameters: sddsParameters(),
+    decorators: sddsDecorators(),
+};
+
+export default meta;
+
+export const Default: StoryObj<StoryPropsDefault> = {
+    args: {
+        view: 'default',
+        size: 'm',
+        variant: 'normal',
+        disabled: false,
+        hasDivider: false,
+    },
+    render: ({ view, size, ...rest }) => {
+        return (
+            <List view={view} size={size} onKeyDown={onKeyListDown} {...rest}>
+                <ListItem contentRight={<ChevronRight color="inherit" size="xs" />} onKeyDown={onKeyDown}>
+                    Test Item 1
+                </ListItem>
+                <ListItem contentRight={<ChevronRight color="inherit" size="xs" />} onKeyDown={onKeyDown}>
+                    Test Item 2
+                </ListItem>
+                <ListItem contentRight={<ChevronRight color="inherit" size="xs" />} disabled>
+                    Test Item 3
+                </ListItem>
+                <ListItem contentRight={<ChevronRight color="inherit" size="xs" />} onKeyDown={onKeyDown}>
+                    Test Item 4
+                </ListItem>
+            </List>
+        );
+    },
+};

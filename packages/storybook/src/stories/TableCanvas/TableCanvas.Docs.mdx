@@ -4,9 +4,9 @@ import { IconSvgSprite } from '@ui-kit/components/IconSvgSprite';
 import { CustomArgTypes } from '@df-storybook/utils/CustomArgTypes';
 import {
   StoryColumnConfigTableCanvasComp,
+  StoryTableCanvasComp,
   StoryTableCanvasConfigComp,
-} from '@ui-kit/components/StoriesUtils/storiesUtils.TableCanvas.tsx';
-import { TableCanvas } from '@ui-kit/components/TableCanvas';
+} from '@df-storybook/utils/StoriesUtils/storiesUtils.TableCanvas';
 
 <Meta
   parameters={{ layout: 'centered' }}
@@ -79,7 +79,7 @@ import { IconSber, IconPlus } from '@daisforge/ui/icons';
 
 #### TableProps
 
-<CustomArgTypes hideColumnDefault hideHeader boxShadowNone of={TableCanvas} />
+<CustomArgTypes hideColumnDefault hideHeader boxShadowNone of={StoryTableCanvasComp} />
 <br />
 
 #### TableProps.tableConfig

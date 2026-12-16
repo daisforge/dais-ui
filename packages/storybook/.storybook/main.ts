@@ -1,10 +1,11 @@
 import type { StorybookConfig } from '@storybook/react-vite';
 
 import { createRequire } from 'module';
-import { dirname, join, resolve } from 'path';
+import { basename, dirname, join, resolve } from 'path';
 import https from 'https';
 import { readFileSync, utimesSync } from 'fs';
 import { normalizePath } from 'vite';
+import type { AliasOptions } from 'vite';
 import { existsSync } from 'fs';
 import { transformSync } from 'esbuild';
 
@@ -13,6 +14,19 @@ const require = createRequire(import.meta.url);
 
 function getAbsolutePath(value: string): any {
   return dirname(require.resolve(join(value, 'package.json')));
+}
+
+// Vite принимает alias и объектом, и массивом — приводим к массиву, чтобы
+// добавить правило с регулярным выражением и не потерять уже заданные.
+function toAliasArray(
+  alias: AliasOptions | undefined,
+): Array<{ find: string | RegExp; replacement: string }> {
+  if (!alias) return [];
+  if (Array.isArray(alias)) return alias;
+  return Object.entries(alias).map(([find, replacement]) => ({
+    find,
+    replacement,
+  }));
 }
 
 function isSyntaxValid(code: string, filePath: string): boolean {
@@ -49,8 +63,31 @@ const isScreenshotBuild = process.env.STORYBOOK_SCREENSHOT_TEST === '1';
 const isProductionBuild =
   process.env.NODE_ENV === 'production' && !isScreenshotBuild;
 
+// Каталог dist пакета sdds-finai. Перенесённые stories (packages/storybook/sdds-finai,
+// их пишет scripts/sdds-stories/sync.mjs) берут из него конфиги компонентов:
+// в пакете они есть, но закрыты картой exports, поэтому нужен алиас на файлы.
+// package.json пакета тоже закрыт картой exports, поэтому путь считаем от его
+// CJS-входа: dist/styled-components/cjs/index.js → dist/styled-components/es.
+const sddsFinaiDist = join(
+  dirname(require.resolve('@salutejs/sdds-finai')),
+  '../es',
+);
+
 const config: StorybookConfig = {
   stories: [
+    // Дерево Storybook sdds-finai той версии, что установлена у нас. В сборку
+    // для скриншотов не идёт: чужие компоненты мы не снимаем. Подключается
+    // первым: наши stories, перенесённые в его разделы (Atoms/Data Entry/
+    // TextField и др.), встают на место атома, а не в начало раздела.
+    ...(isScreenshotBuild
+      ? []
+      : [
+          {
+            directory: '../sdds-finai',
+            titlePrefix: 'Atoms',
+            files: '**/*.stories.tsx',
+          },
+        ]),
     '../src/**/*.mdx',
     isProductionBuild
       ? '../src/**/!(*.visual).stories.@(js|jsx|mjs|ts|tsx)'
@@ -72,7 +109,13 @@ const config: StorybookConfig = {
             to: '/pl/static-res/finportal_icons/images',
           },
         ]
-      : []),
+      : [
+          // Картинки, на которые stories sdds-finai ссылаются как ./images/…
+          {
+            from: '../sdds-finai/.storybook/public/images',
+            to: '/images',
+          },
+        ]),
   ],
   // В тестовом стенде заменяем CDN-шрифты локальными файлами из закреплённой версии Plasma.
   previewHead: (head) =>
@@ -100,6 +143,20 @@ const config: StorybookConfig = {
 
   typescript: {
     reactDocgen: 'react-docgen-typescript',
+    reactDocgenTypescriptOptions: {
+      // tsconfig.json пакета — только ссылки на другие конфиги, без своих
+      // файлов. С ним плагин docgen не находит ни одного компонента, и
+      // ArgTypes пусты. Путь — от корня Vite (packages/storybook). Docgen
+      // разбирает только файлы этого проекта, поэтому компоненты-заглушки для
+      // ArgTypes лежат в src/utils/StoriesUtils, а не в ui-kit.
+      tsconfigPath: './tsconfig.lib.json',
+      // Без include плагин берёт каждый .tsx, включая ui-kit, и на каждый
+      // файл вне проекта пишет в лог предупреждение. Шаблоны сверяют дважды:
+      // glob от корня Vite (первый шаблон) и фильтр Vite от рабочей папки
+      // процесса (второй: шаблон с ** в начале фильтр не привязывает к папке).
+      // Абсолютный путь не подходит: опции попадают в project.json статики.
+      include: ['src/**/*.tsx', '**/packages/storybook/src/**/*.tsx'],
+    },
   },
   async viteFinal(config, { configType }) {
     const { mergeConfig } = await import('vite');
@@ -109,6 +166,41 @@ const config: StorybookConfig = {
         isScreenshotBuild ? '1' : '0',
       ),
     };
+    config.resolve = {
+      ...config.resolve,
+      alias: [
+        ...toAliasArray(config.resolve?.alias),
+        {
+          find: /^@sdds-finai-dist\//,
+          replacement: `${normalizePath(sddsFinaiDist)}/`,
+        },
+      ],
+    };
+
+    // Docgen пишет в __docgenInfo пути файлов: filePath — абсолютный, а
+    // fileName в parent и declarations — от папки над общим с рабочей папкой
+    // предком, то есть у node_modules в начале имя папки репозитория. В
+    // статику попадали путь сборочной машины и имя папки репозитория, и на них
+    // падала проверка white-label. Storybook эти пути не использует —
+    // приводим их к путям от корня репозитория.
+    const repoRoot = normalizePath(resolve(import.meta.dirname, '../../..'));
+    const repoDirFileName = `"fileName":"${basename(repoRoot)}/`;
+    config.plugins = [
+      ...(config.plugins ?? []),
+      {
+        name: 'df-docgen-relative-paths',
+        enforce: 'post',
+        transform(code) {
+          if (!code.includes('__docgenInfo')) return null;
+          const relativeCode = code
+            .replaceAll(`${repoRoot}/`, '')
+            .replaceAll(repoDirFileName, '"fileName":"');
+          return relativeCode === code
+            ? null
+            : { code: relativeCode, map: null };
+        },
+      },
+    ];
 
     if (configType === 'DEVELOPMENT') {
       // 🔁 Хранилище состояния: нормализованный путь → был ли в ошибке
