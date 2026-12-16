@@ -347,6 +347,7 @@ export const fullScreenStyles = css`
   }
 `;
 
+/** @deprecated Контейнер TableCanvas больше не использует этот компонент: стили контейнера статические. Будет удалён в следующей major-версии. */
 export const ContainerStyled = styled.div<{
   $activeView: ActiveViewModsType;
   $isHaveRowHeightAnimation: boolean | undefined;

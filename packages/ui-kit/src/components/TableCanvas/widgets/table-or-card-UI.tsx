@@ -24,7 +24,8 @@ import { TablePagination } from '../feature-pagination';
 import type { PaginationProps } from '../feature-pagination/types';
 import { BottomSheet } from '../feature-sidebar/ui/BottomSheet';
 import { CanvasTooltipOverlay } from '../feature-tooltip';
-import { ContainerStyled, SIZES, tableClassNames as cls } from '../styles';
+import { SIZES, tableClassNames as cls } from '../styles';
+import { TableCanvasContainer } from '../styles/TableCanvasContainer';
 import {
   type AppearanceVariant,
   type ColumnOrColumnGroupGlideInstance,
@@ -76,7 +77,6 @@ export const TableOrCardsUI = <
     $borderLeftBottomRadiusRounded,
     $borderRightBottomRadiusRounded,
     $containerStyle,
-    $columnsGroupingIsActive,
     $containerCss,
     $css,
     $fullScreened,
@@ -211,25 +211,21 @@ export const TableOrCardsUI = <
     enableHeaderContextMenu || enableCellContextMenu;
 
   const JSX = (
-    <ContainerStyled
+    <TableCanvasContainer
       ref={refTableGlobalContainer}
       id={containerId}
       className={`${cls.tableContainer} ${fullScreenedCls} ${activeView}-view-container-all`}
       $activeView={activeView}
-      $isHaveRowHeightAnimation
       $borderRightTopRadiusRounded={$borderRightTopRadiusRounded}
       $borderLeftTopRadiusRounded={$borderLeftTopRadiusRounded}
       $borderLeftBottomRadiusRounded={$borderLeftBottomRadiusRounded}
       $borderRightBottomRadiusRounded={$borderRightBottomRadiusRounded}
-      $rowHeight={rowSize}
       // container css, style
       $fullScreened={$fullScreened}
-      $columnsGroupingIsActive={$columnsGroupingIsActive}
       $containerCss={$containerCss}
       style={$containerStyle}
       // table css ( table style передается напрямую в DataGrid)
       $css={$css}
-      $highlightActiveType={$highlightActiveType}
       $appearanceVariant={$appearanceVariant}
       $isCollapsed={isCollapsed}
       $isEnabledCollapse={enableCollapse}
@@ -467,7 +463,7 @@ export const TableOrCardsUI = <
       {isCoverOverlay && (
         <TableCoverOverlay loadingOverlayConfig={loadingOverlayConfig} />
       )}
-    </ContainerStyled>
+    </TableCanvasContainer>
   );
 
   if ($fullScreened && fullScreenPortal) {

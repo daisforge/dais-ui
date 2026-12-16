@@ -1985,7 +1985,7 @@ interface ContainerProps extends CanvasInteractionProps, CanvasLayerProps, Omit<
     top?: PositionValue;
 }
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const ContainerStyled: StyledComponent<"div", DefaultTheme, {
 $activeView: ActiveViewModsType;
 $isHaveRowHeightAnimation: boolean | undefined;

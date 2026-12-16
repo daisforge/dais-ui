@@ -169,6 +169,30 @@ describe('checkColorLiterals', () => {
     const css = '.a { color: var(--local-color, #ff0000); }';
     expect(checkColorLiterals(css, HINTS)).toHaveLength(1);
   });
+
+  it('пропускает цвета после allow-color с причиной до пустой строки', () => {
+    const css = `.a {
+      /* allow-color: значения старой библиотеки
+       * для CSS потребителя */
+      --legacy-color: #ccc;
+      --legacy-shadow: 0 0 1px rgba(0, 0, 0, 0.04);
+
+      color: #fff;
+    }
+    .b { background: #000; }`;
+    expect(checkColorLiterals(css, HINTS)).toEqual([
+      'строка 7: color — литерал цвета #fff, используйте токен из @ui-kit/tokens',
+      'строка 9: background — литерал цвета #000, используйте токен из @ui-kit/tokens',
+    ]);
+  });
+
+  it('не пропускает цвета после allow-color без причины', () => {
+    const css = `.a {
+      /* allow-color: */
+      color: #fff;
+    }`;
+    expect(checkColorLiterals(css, HINTS)).toHaveLength(1);
+  });
 });
 
 describe('run', () => {

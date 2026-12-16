@@ -14,7 +14,8 @@
  *    с токеном. Переменная, которой нет среди токенов, — своя переменная
  *    компонента, её не проверяем.
  * 3. Цвета. Литералов цветов (`#fff`, `rgb()` и т. п.) в значениях нет — цвет
- *    берётся из токена.
+ *    берётся из токена. Исключение — объявления после комментария
+ *    `allow-color: <причина>` до пустой строки или конца блока.
  *
  * Файлы `*.generated.module.css` пишут генераторы — их вывод и типы проверяют
  * они сами.
@@ -248,12 +249,33 @@ const COLOR_RES = [
   /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/gi,
 ];
 
+const ALLOW_COLOR_RE = /\/\*\s*allow-color:\s*([\s\S]*?)\*\//g;
+
+/**
+ * Где литералы цветов разрешены: после комментария `allow-color: <причина>`
+ * до пустой строки или конца блока. Исключение для значений, которые нельзя
+ * взять из токенов (наследие сторонних библиотек), — причина обязательна.
+ * @returns {[number, number][]} диапазоны индексов в CSS
+ */
+function allowedColorRanges(css) {
+  const ranges = [];
+  for (const match of css.matchAll(ALLOW_COLOR_RE)) {
+    if (!match[1].replace(/\*/g, '').trim()) continue;
+    const from = match.index + match[0].length;
+    const rest = css.slice(from);
+    const end = rest.search(/\n[ \t]*\n|}/);
+    ranges.push([from, end === -1 ? css.length : from + end]);
+  }
+  return ranges;
+}
+
 /**
  * Литералы цветов в значениях свойств. Вызовы `var()` токенов вырезаются:
  * о них уже сообщает checkTokens. Селекторы не смотрим — `#id` в них не цвет.
  * @returns {string[]} сообщения вида `строка N: …`
  */
 export function checkColorLiterals(css, hints) {
+  const allowed = allowedColorRanges(css);
   let text = stripComments(css);
   // Вызов заменяется пробелами той же длины: позиции остальных не сдвигаются
   const tokenCalls = varCalls(text).filter((call) => hints.has(call.name));
@@ -272,8 +294,10 @@ export function checkColorLiterals(css, hints) {
       re.lastIndex = 0;
       let color;
       while ((color = re.exec(declaration[2]))) {
+        const index = valueStart + color.index;
+        if (allowed.some(([from, to]) => index >= from && index < to)) continue;
         errors.push(
-          `строка ${lineOf(text, valueStart + color.index)}: ${declaration[1]} — ` +
+          `строка ${lineOf(text, index)}: ${declaration[1]} — ` +
             `литерал цвета ${color[0]}, используйте токен из @ui-kit/tokens`,
         );
       }
