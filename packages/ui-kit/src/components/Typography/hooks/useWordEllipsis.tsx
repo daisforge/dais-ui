@@ -8,7 +8,7 @@ import {
   useState,
 } from 'react';
 
-import { EllipsisWord } from '../TypographyWithAutoTooltip.styled';
+import styles from '../TypographyWithAutoTooltip.module.css';
 
 const useIsomorphicLayoutEffect =
   typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -53,7 +53,7 @@ export function useWordEllipsis(
 
     const update = () => {
       const words = Array.from(
-        element.querySelectorAll<HTMLElement>(String(EllipsisWord)),
+        element.querySelectorAll<HTMLElement>(`.${styles.ellipsisWord}`),
       );
       const wordOverflow = wrapWords
         ? words.some((word) => word.scrollWidth > word.clientWidth)
@@ -95,7 +95,13 @@ export function useWordEllipsis(
     clamp: wrapWords && layout === 'words' ? undefined : lines,
     content: wrapWords
       ? Array.from(text.matchAll(wordGroups), ({ 0: part, index }) =>
-          part.trim() ? <EllipsisWord key={index}>{part}</EllipsisWord> : part,
+          part.trim() ? (
+            <span key={index} className={styles.ellipsisWord}>
+              {part}
+            </span>
+          ) : (
+            part
+          ),
         )
       : text,
   };

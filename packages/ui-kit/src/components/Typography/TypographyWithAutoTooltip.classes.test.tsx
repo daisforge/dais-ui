@@ -8,7 +8,10 @@ import {
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { TypographyWithAutoTooltip } from './TypographyWithAutoTooltip';
+import {
+  TypographyWithAutoTooltip,
+  TypographyWithWordTooltip,
+} from './TypographyWithAutoTooltip';
 import styles from './TypographyWithAutoTooltip.module.css';
 import { isTextOverflowed } from './utils/isTextOverflowed';
 
@@ -29,6 +32,7 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   vi.mocked(isTextOverflowed).mockReset().mockReturnValue(false);
+  vi.restoreAllMocks();
 });
 
 // Ждём таймер показа (mouseEnterDelay: 0) и асинхронный пересчёт popper,
@@ -85,5 +89,79 @@ describe('TypographyWithAutoTooltip', () => {
     expect(target?.classList.contains('custom-tooltip')).toBe(true);
     expect(root.querySelector('.popover-wrapper')).toBeTruthy();
     expect(root.classList.contains('custom-root')).toBe(true);
+  });
+});
+
+describe('TypographyWithAutoTooltip, truncateByWords', () => {
+  it('ставит классы модуля и число строк в CSS-переменной на элемент текста с тегом из as', () => {
+    render(
+      <TypographyWithAutoTooltip
+        variant="BodyM"
+        as="h3"
+        lines={2}
+        truncateByWords
+        className="custom-text"
+        style={{ color: 'red' }}
+      >
+        {TEXT}
+      </TypographyWithAutoTooltip>,
+    );
+
+    const text = screen.getByText(TEXT);
+    expect(text.tagName).toBe('H3');
+    expect(text.classList.contains(styles.wordClamp)).toBe(true);
+    expect(text.classList.contains(styles.lineClamp)).toBe(true);
+    expect(text.classList.contains('custom-text')).toBe(true);
+    expect(text.style.getPropertyValue('--typography-word-lines')).toBe('2');
+    expect(text.style.color).toBe('red');
+    // Служебные пропсы не уходят в DOM
+    expect(text.getAttribute('lineclamp')).toBeNull();
+    expect(text.getAttribute('$lineclamp')).toBeNull();
+  });
+
+  it('с textComponent рендерит его элемент с теми же классами и переменной', () => {
+    render(
+      <TypographyWithWordTooltip
+        textComponent="h4"
+        id="title"
+        lines={3}
+        className="custom-title"
+      >
+        {TEXT}
+      </TypographyWithWordTooltip>,
+    );
+
+    const text = screen.getByText(TEXT);
+    expect(text.tagName).toBe('H4');
+    expect(text.id).toBe('title');
+    expect(text.classList.contains(styles.wordClamp)).toBe(true);
+    expect(text.classList.contains(styles.lineClamp)).toBe(true);
+    expect(text.classList.contains('custom-title')).toBe(true);
+    expect(text.style.getPropertyValue('--typography-word-lines')).toBe('3');
+  });
+
+  it('когда слова помещаются в lines, не задаёт line-clamp и сохраняет style потребителя', () => {
+    // Строка шире контейнера, слова переносятся целиком и занимают одну строку
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(100);
+    vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(150);
+    render(
+      <TypographyWithAutoTooltip
+        variant="BodyM"
+        lines={2}
+        truncateByWords
+        style={{ color: 'red' }}
+      >
+        {TEXT}
+      </TypographyWithAutoTooltip>,
+    );
+
+    const word = screen.getByText('Длинный');
+    expect(word.classList.contains(styles.ellipsisWord)).toBe(true);
+    const text = word.parentElement;
+    if (!text) throw new Error('Не найден элемент текста');
+    expect(text.classList.contains(styles.wordClamp)).toBe(true);
+    expect(text.classList.contains(styles.lineClamp)).toBe(false);
+    expect(text.style.getPropertyValue('--typography-word-lines')).toBe('');
+    expect(text.style.color).toBe('red');
   });
 });

@@ -32,3 +32,41 @@
 .tooltip:global(.popover-target) {
   width: 100%;
 }
+
+/*
+ * Режим truncateByWords. .wordClamp ложится на атом типографики sdds-finai
+ * или на элемент из textComponent (заголовки карточек графиков).
+ *
+ * Класс не удваиваем. Атом одним классом задаёт только overflow-wrap: normal —
+ * то же значение, что и здесь; display, overflow и position не задают ни атом,
+ * ни заголовки графиков. white-space и overflow-wrap атом меняет правилами из
+ * двух классов (noWrap, breakWord) и, как в sc-версии, должен выигрывать — `.x.x`
+ * сравнялся бы с ними по специфичности и отдал бы спор порядку подключения CSS.
+ */
+.wordClamp {
+  position: relative;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: normal;
+  white-space: normal;
+}
+
+/*
+ * Число строк приходит из useWordEllipsis в переменной --typography-word-lines.
+ * Класс ставится, только когда число задано: без него -webkit-line-clamp не
+ * объявляется совсем, как в sc-версии
+ */
+.lineClamp {
+  -webkit-line-clamp: var(--typography-word-lines);
+}
+
+/* Слово шире строки заканчивается многоточием */
+.ellipsisWord {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  white-space: nowrap;
+}
