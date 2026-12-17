@@ -1,0 +1,181 @@
+# Перевод стилей на CSS Modules: заметки
+
+Рабочие заметки к переводу ui-kit со styled-components на CSS Modules
+([ADR-0001](../adr/0001-styles-engine-css-modules.md), правила — раздел
+«Стили» в [AGENTS.md](../../AGENTS.md)). Здесь то, чего нет в правилах: на что
+наткнулись по ходу, найденные и не исправленные баги, принятые решения и
+открытые вопросы. Пополняется после каждой партии компонентов.
+
+## Подводные камни
+
+### Специфичность и порядок CSS
+
+- Порядок CSS чанка и стилей styled-components не гарантирован (в Storybook CSS
+  чанка подключается после sc). Спор за одно свойство решает только
+  специфичность.
+- `Box` применяет `$css` одним sc-классом без `&&`. В sc-версии правила
+  `styled(Box)` его перекрывали; удвоенный класс `.x.x` в модуле
+  воспроизводит это.
+- `$css` и другой CSS из пропсов в тонкой sc-обёртке пишется в `&& { … }`,
+  чтобы перекрывать стили модуля. У TourWidget для корня понадобилось `&&&`,
+  чтобы порядок перекрытий частей совпал с sc-версией.
+- Если атом отдаёт нужному элементу только `className` (form-атомы, Popover,
+  Popup, Drawer, Radiobox, Modal), `data-*` уходят на другой элемент —
+  варианты делаются классами-модификаторами под `:where()`.
+- **`className` — не полная замена `$css`.** У частей поверх `Box` и атомов в
+  модулях стоит удвоенный класс, поэтому один класс потребителя ему
+  проигрывает. Надёжная замена — `style` или селектор сильнее (например,
+  `.list-of-filters__chip.my-chip`). Это нужно писать в JSDoc и MDX у
+  `@deprecated`-пропсов и в миграции к major.
+- В sc v5 значения из `.attrs` перекрывали переданные пропсы (у бейджа Widget
+  `view` всегда `default`). При переходе на атом без обёртки такой проп
+  ставится после спреда.
+- `styled()` отбрасывал `$`-пропсы и `as`/`forwardedAs`. Без обёртки они
+  дойдут до атома и DOM — служебные пропсы вынимать деструктуризацией.
+
+### CSS и сборка
+
+- lightningcss сам добавляет `-webkit-mask*`, в том числе со значениями через
+  `var()`, и переводит `mask-composite: exclude` в `xor`. Ручные `-webkit-`
+  объявления дают дубли — их не пишем.
+- Комментарий `/* allow-color: … */` действует до пустой строки или `}`. При
+  удалении соседних деклараций легко удалить и его — `css-modules:check`
+  упадёт.
+- `breakP()` и `token()` внутри `@media` проверка понимает (исправлено в
+  `scripts/css-modules/css-modules.mjs`).
+- `media.*` → `breakP()`: `media.up(x)` = `(min-width: range[x].max + 1)`,
+  `media.down(x)` = `(max-width: range[x].min - 1)`; например `down('l')` —
+  960px, `down('xl')` — 1280px. Пишется как `calc(breakP(l) + 1px)`, сборка
+  считает его в пиксели. После перевода сверять значения в собранном CSS
+  (`dist/packages/ui-kit/assets/<Chunk>-*.css`).
+- Относительный `url()` в CSS-модуле разрешается от CSS-чанка, а не от
+  страницы. Адрес картинки из пропса — CSS-переменная с абсолютным адресом
+  (так сделано в Stories).
+- Имена grid-областей (`grid-template-areas`) Vite не переименовывает —
+  можно оставлять публичные имена (`Widget__*`).
+- `createGlobalStyle`, включаемый компонентом, заменяется атрибутом на
+  `<html>`, пока компонент смонтирован, и правилами по этому атрибуту (View
+  Transitions у Stories).
+- Удаление внутренней папки с `index.ts` убирает точку входа сборки. Если она
+  была в `packages/vite-project/browser-check.snapshot.json`, CI упадёт с
+  «пропало» — строку из снимка удалить (если точка не достижима из
+  `index.ts`).
+
+### Проверки
+
+- **Локальный `vite-project:browser-check` проверяет пакет, установленный в
+  `packages/vite-project/node_modules`.** Без `npm run vite-project:install`
+  перед ним проверяется старая сборка и пропавшие точки входа не видны.
+- Отчёт API (`api:update`) после перевода может поменять только порядок полей
+  в развёрнутых типах. Это не изменение API — сверять нормализацией и
+  коммитить отдельно.
+- `@deprecated` api-extractor показывает у экспортов и полей `interface`, но
+  не у пропсов внутри `type X = { … }` — проверять по исходникам.
+- В vitest CSS-модули не применяются, а sc-стили в jsdom вставляются:
+  `getComputedStyle` годится для проверки, что `$css` работает, но не для
+  стилей модуля — для них проверяются классы и атрибуты. Совпадение CSS с
+  TS-константами и миксинами проверяется чтением CSS-исходника через
+  `readFileSync` (PageLayout, TourWidget, GridDND).
+- Индексные свойства — `dataset['x']`, не `dataset.x` (TS4111).
+- Первый импорт ленивого модуля с трансформацией может не уложиться в таймаут
+  теста в полном прогоне — прогревать в `beforeAll` (тест вьюера Stories).
+
+### Скриншоты
+
+- Все stories по умолчанию с тегом `test` — снимаются все. Новая story без
+  PNG валит CI: «Missing baseline … Use screenshot:update explicitly».
+- Эталон снимается до перевода, на старом коде. Если код уже изменён — в
+  отдельном worktree от `HEAD`: скопировать туда новые stories, выполнить
+  `node scripts/screenshots/docker.js update '<regex путей>'`, перенести PNG.
+- Существующие stories часто не показывают нужное состояние (у
+  ModalDFConfirmation все три рендерили закрытое окно, у GridDND нет
+  перетаскивания). Перед переводом — проверить, что эталоны видят компонент,
+  и добавить `*.visual.stories.tsx` с сеткой состояний на одном снимке.
+- Перетаскивание в `play`: между `mouseDown` и каждым `mouseMove` ждать кадр
+  (`requestAnimationFrame`) — иначе react-grid-layout получает `onDrag` до
+  `onDragStart`. Состояние сохраняет `screenshot.keepState`.
+- Хуки в `render` story: именованная функция с заглавной буквы
+  (`render: function TextInputsRender() { … }`) — иначе
+  `react-hooks/rules-of-hooks`.
+- Docker забирает контекст сборки в начале (`load build context`), `dist`
+  исключён — после этого рабочую копию можно менять.
+
+### Параллельная работа агентов
+
+- `npm run css-modules:types` переписывает все `.d.css.ts` — у соседей тоже.
+- Prettier — только по явным путям файлов. `prettier --write .` дважды
+  переформатировал 123 чужих файла, включая `CHANGELOG.md` и отчёты API.
+- Хук проверок в конце хода видит незаконченные правки работающих агентов —
+  итоговые проверки запускать после всех.
+
+### Окружение
+
+- В оболочке агента по умолчанию Node 20; nx на нём завершается с кодом 0 без
+  работы. Нужны `PATH` на Node 24 и `NX_DAEMON=false`, в worktree — снять
+  `NX_WORKSPACE_ROOT_PATH`.
+
+## Найденные баги и странности (не исправлены)
+
+Ни одна из находок не менялась при переводе: вид и поведение остались
+прежними. Исправление — отдельными задачами.
+
+- **AiAgentPopup.** `border-radius: 2px` девайдера проигрывает атому `Divider` (и в sc-версии). Геометрия окна продублирована в CSS и TS — кандидат на генератор.
+- **AutocompleteSearch.** При первом открытии списка выводится `0` из `countRef.current && …`.
+- **Container.** Проп `gap` в `ISplitContainerProps` никогда не применялся. В JSDoc `fixedWidth` — 288px вместо фактических 360px.
+- **ApprovalCenter, AnalyticalWidget.** В TSX остались инлайн-стили.
+- **AnalyticalWidget.** `white-space`/`overflow` метки в sc-версии были строками в кавычках и не работали.
+- **PageTitle.** `$css` есть только в типе и никогда не применялся.
+- **SplitView.** Скругления правого сайдбара от 1921px не применялись: в CSS уходил текст функции (`() => s.x4`).
+- **FormRadiobox.** Рамка ошибки — литерал `red`; замена токеном изменит вид.
+- **FormRadioGroup.** Распознавание `FormRadiobox` по `child.type.target.displayName` никогда не срабатывает. В `FormRadioGroupProps` нет `className`/`style`, хотя они работают. `name`, `disabled`, `onBlur`, `hintSize`, `ref` уходят на `div` группы (предупреждение React про `hintSize`).
+- **FormSegments.** `formGroupSegmentClassNames` не используется и не совпадает с реальным классом `form-segment__hidden-input`.
+- **FormTextField.** У кнопки очистки нет `aria-label`.
+- **FormDatePickerRange.** `DefaultRightIconButton` — `<button>` внутри `<button>` атома (предупреждение React).
+- **IconSvgSprite.** Цвет по умолчанию — `var(--plasma-colors-primary)` в атрибуте SVG: такой переменной в проекте нет, а `var()` в презентационном атрибуте браузеры обычно не применяют — цвет фактически наследуется.
+- **Combobox.** Текст поля с чипами скрыт правилом удвоенного класса: у атома правило с `[readonly]` той же специфичности, раньше исход решал порядок CSS. Побочный эффект — CSS потребителя по `.textfield-input-text-ellipsis` перебить сложнее.
+- **GridDND.** CSS `react-resizable` закомментирован в `GridDND.MeasuredContainer.tsx` — ручки ресайза не видны.
+- **TableCanvas.** `tableConfig.className` объявлен, но в грид не передаётся; `tableConfig.style` не используется (`styleMemo` закомментирован). `tableConfig.css` срабатывает только при наличии `.rdg` внутри контейнера, которого в canvas-таблице нет.
+- **Stories.** `TableCanvasLogger.stories.tsx` («Стилизация: classes и $css») и примеры TourWidget показывают устаревший `$css` — перевести на `style`.
+
+## Решения
+
+- **Движок** — CSS Modules ([ADR-0001](../adr/0001-styles-engine-css-modules.md),
+  статус «предложено»). Атомы — из `@salutejs/sdds-finai/css`.
+- **План:** A — атомы на `/css` (сделано); B — выбор движка (сделано); C —
+  перевод компонентов по одному в minor, публичное sc-API остаётся тонкими
+  обёртками и получает замены с `@deprecated`; D — одна major-версия удаляет
+  sc-API и peer-зависимость `styled-components`.
+- **Регрессии sdds-finai** — через issue в plasma, а не styled-обёртками в
+  ui-kit.
+- **`ContainerStyled`** (TableCanvas) попал в экспорт случайно; остаётся с
+  `@deprecated` до major.
+- **Волна 5 (sc-API перед major):**
+  - `Box` сохраняет имя. В minor устаревает только `$css` (замена —
+    `className`/`style`). В major Box — обычный forwardRef-div с теми же
+    CSS-пропсами; ломается только «styled-сущность» (`styled(Box)`, `${Box}`,
+    `as`/`attrs`) — описывается в `BREAKING CHANGE`.
+  - Экспортируемые styled-компоненты (`ModalDFLeft`/`Main`/`Content`,
+    `WidgetContent`, `FiltersActions*`, `TableFilterSelect*`,
+    `ResetAllFiltersButton` и др.) сохраняют имена; устаревает их `$css`.
+    Случайные внутренние экспорты устаревают целиком.
+  - Миксины и css-константы получают замену — публичные CSS-классы; параметры
+    — CSS-переменные на классе. `MediaProvider`/`media` устаревают, замена —
+    `useBreakpoint` + `BreakpointProvider` и `breakP()`.
+  - Где у части не было `className`/`style`, добавлены опциональные
+    `<часть>ClassName`/`<часть>Style` (Collapse, TableTabs, TableCanvas
+    `containerClassName`, `chipClassName` у ListOfFilters и фильтров
+    TableCanvas).
+
+## Открытые вопросы
+
+- **Старая `Table` (react-data-grid):** удалить в major или оставить на sc и
+  отложить отказ от зависимости. Её `$css`, `css`, `containerCss`, `chipStyle`
+  в волне 5 не помечались.
+- **Статус ADR-0001** — перевести в «принято».
+- **Новые пропсы волны 5 на согласование:** `style` у EmptyState,
+  AnalyticalWidget, ApprovalCenter и Container (у них уже был `className`);
+  `chipClassName` без варианта со `style`; атрибут `data-opened` внутреннего
+  контейнера Collapse описан как замена `intContainerCss.onOpen` и становится
+  публичным контрактом.
+- **Публичные классы утилит** (замены миксинов): имена и место модуля — на
+  ревью.
