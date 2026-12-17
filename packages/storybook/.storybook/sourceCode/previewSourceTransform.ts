@@ -1,12 +1,16 @@
 import * as prettier from 'prettier/standalone';
-import * as prettierParserTypescript from 'prettier/parser-typescript';
+import * as prettierPluginEstree from 'prettier/plugins/estree';
+import * as prettierPluginTypescript from 'prettier/plugins/typescript';
 import { getRenderFuncFuncDecl } from './getRenderFuncFuncDecl';
 
-export function previewSourceTransform(source: string, options: any) {
+// Prettier 3 форматирует асинхронно, Storybook ждёт Promise из transform.
+export async function previewSourceTransform(source: string, options: any) {
   try {
-    const isTransformableStory =
-      !options.originalStoryFn?.toString()?.startWith?.('args') &&
-      source?.startsWith?.('{'); // если есть args, то не трансформируемый. Storybook сам красиво код отобразит.
+    // Трансформируем только исходник объекта стори (type: 'code'). JSX-сниппет
+    // (dynamic) Storybook формирует сам. Проверять render на `args =>` нельзя:
+    // так начинается render у многих стори с type: 'code', и они снова
+    // показали бы весь объект стори.
+    const isTransformableStory = source?.startsWith?.('{');
 
     if (!isTransformableStory) return source; // Storybook сам красиво код отобразит.
 
@@ -21,12 +25,12 @@ export function previewSourceTransform(source: string, options: any) {
     const getPrettierFormatted = (str: string) =>
       prettier.format(str, {
         parser: 'typescript',
-        plugins: [prettierParserTypescript],
+        plugins: [prettierPluginTypescript, prettierPluginEstree],
       });
 
     // нужно для корректной работы parser-ов
     const preStr = 'const ExampleStory = ';
-    const formattedStr = getPrettierFormatted(preStr + source) as string;
+    const formattedStr = await getPrettierFormatted(preStr + source);
 
     const startSearchStr = 'render: ';
     const endSearchStr = `>`;
@@ -40,10 +44,10 @@ export function previewSourceTransform(source: string, options: any) {
         'Example'
       );
       if (!renderFuncInFuncDecl) {
-        return getPrettierFormatted(preCode + formattedStr);
+        return await getPrettierFormatted(preCode + formattedStr);
       }
 
-      return getPrettierFormatted(preCode + renderFuncInFuncDecl);
+      return await getPrettierFormatted(preCode + renderFuncInFuncDecl);
     }
 
     const correctSlicedSource = formattedStr.slice(
@@ -66,7 +70,7 @@ export function previewSourceTransform(source: string, options: any) {
     }
     const res = preCode + startStr + correctSlicedSource + endStr;
 
-    return getPrettierFormatted(res);
+    return await getPrettierFormatted(res);
   } catch (error) {
     console.error('Ошибка во время трансформации source-кода', error);
     return source;
