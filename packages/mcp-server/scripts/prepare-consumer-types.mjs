@@ -142,6 +142,25 @@ exampleImports.push(
   ),
 );
 
+// Каждая короткая карточка должна компилироваться со своим импортом.
+for (const name of [
+  'Segment',
+  'SegmentGroup',
+  'SegmentItem',
+  'SegmentProvider',
+]) {
+  const card = getComponent(index, { name });
+  assert.equal(card.error, undefined);
+  assert.ok(card.importStatement && card.minimalUsage, name);
+  exampleImports.push(
+    writeExample(
+      `${name}-minimal`,
+      { code: `${card.importStatement}\nvoid (${card.minimalUsage});\n` },
+      name,
+    ),
+  );
+}
+
 // Проверяем ровно тот ответ, который получает потребитель. Бюджетирование не должно
 // скрывать пример и превращать ответ в raw.
 const { cards } = JSON.parse(

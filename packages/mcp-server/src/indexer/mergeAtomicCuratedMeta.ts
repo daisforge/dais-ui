@@ -13,6 +13,9 @@ const ATOMIC_CURATED_META_PATH = path.join(
   'packages/mcp-server/vendor/atomic-curated-meta.json',
 );
 
+const segmentComponents = ['SegmentProvider', 'SegmentGroup', 'SegmentItem'];
+const segmentImport = `import { ${segmentComponents.join(', ')} } from '@daisforge/ui';`;
+
 // Оба примера используют один и тот же контракт выбора. Различается только фон группы.
 function segmentExample(background: boolean): ExampleRecord {
   return {
@@ -24,7 +27,7 @@ function segmentExample(background: boolean): ExampleRecord {
       ? 'Белый выбор на общей подложке'
       : 'Белый выбор без общей подложки',
     code: `import { useState } from 'react';
-import { SegmentProvider, SegmentGroup, SegmentItem } from '@daisforge/ui';
+${segmentImport}
 
 export function TaskSegments() {
   const [section, setSection] = useState('all');
@@ -97,8 +100,9 @@ export function mergeAtomicCuratedMeta(
     ...(entry.chooseWhen ? { chooseWhen: entry.chooseWhen } : {}),
     ...(entry.gotchas?.length ? { gotchas: entry.gotchas } : {}),
     ...(entry.minimalUsage ? { minimalUsage: entry.minimalUsage } : {}),
-    ...(['SegmentGroup', 'SegmentItem', 'SegmentProvider'].includes(record.name)
+    ...(segmentComponents.includes(record.name)
       ? {
+          importStatement: segmentImport,
           curatedStories: [
             segmentExample(false),
             segmentExample(true),
