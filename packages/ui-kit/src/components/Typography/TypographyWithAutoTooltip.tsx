@@ -138,6 +138,16 @@ const DefaultTooltip: TypographyWithAutoTooltipComp = ({
 };
 
 /** Общий режим переноса по словам. Внутренние заголовки могут сохранить свой элемент и шрифт. */
+type WordTooltipProps<T extends TypographyVariant> = {
+  children: string;
+} & (
+  | (TypographyWithAutoTooltipProps<T> & { textComponent?: never })
+  | (Omit<TypographyWithAutoTooltipProps<T>, 'variant'> & {
+      textComponent: React.ElementType;
+      variant?: never;
+    })
+);
+
 export function TypographyWithWordTooltip<T extends TypographyVariant>({
   textComponent,
   truncateByWords: _truncateByWords,
@@ -151,10 +161,7 @@ export function TypographyWithWordTooltip<T extends TypographyVariant>({
   onMouseEnter,
   onMouseLeave,
   ...rest
-}: TypographyWithAutoTooltipProps<T> & {
-  children: string;
-  textComponent?: React.ElementType;
-}) {
+}: WordTooltipProps<T>) {
   const popup = useAutoTooltip<HTMLDivElement>(tooltipText, {
     lines,
     lineClamped: true,
@@ -166,7 +173,7 @@ export function TypographyWithWordTooltip<T extends TypographyVariant>({
     text,
     lines,
     textComponent ?? as,
-    textComponent ? undefined : variant,
+    textComponent ? undefined : [variant, rest.bold, rest.size].join('|'),
   );
   const target = textComponent
     ? { ref: popup.ref }

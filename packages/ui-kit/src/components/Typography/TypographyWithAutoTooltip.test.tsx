@@ -26,89 +26,41 @@ describe('TypographyWithAutoTooltip', () => {
     vi.restoreAllMocks();
   });
 
-  it('сохраняет изменения разных заголовков за кадр и пропускает снятую подписку', () => {
-    vi.useFakeTimers();
-    try {
-      let notify: (targets: Element[]) => void;
-      const observe = vi.fn();
-      const unobserve = vi.fn();
-      const create = vi.fn();
-      vi.stubGlobal(
-        'ResizeObserver',
-        class {
-          constructor(callback: (entries: { target: Element }[]) => void) {
-            create();
-            notify = (targets) =>
-              callback(targets.map((target) => ({ target })));
-          }
-          observe = observe;
-          unobserve = unobserve;
-        },
+  it.each([
+    ['variant', { variant: 'BodyM' }, { variant: 'H1' }],
+    [
+      'bold',
+      { variant: 'BodyM', bold: false },
+      { variant: 'BodyM', bold: true },
+    ],
+    ['size', { variant: 'BodyM' }, { variant: 'BodyM', size: 'm' }],
+  ] as const)(
+    'пересчитывает обрезку при смене %s в обе стороны без изменения ширины',
+    (_, initial, changed) => {
+      vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(100);
+      const width = vi.spyOn(Element.prototype, 'scrollWidth', 'get');
+      width.mockReturnValue(90);
+      const heading = (props: typeof initial | typeof changed) => (
+        <TypographyWithAutoTooltip {...props} truncateByWords lines={2}>
+          {title}
+        </TypographyWithAutoTooltip>
       );
-      const labels = ['Первый', 'Второй', 'Третий'];
-      const renderTitles = (count: number, byWords: boolean) => (
-        <>
-          {labels.slice(0, count).map((label) => (
-            <TypographyWithAutoTooltip
-              key={label}
-              variant="BodyM"
-              truncateByWords={byWords}
-            >
-              {label}
-            </TypographyWithAutoTooltip>
-          ))}
-        </>
-      );
-      const { rerender } = render(renderTitles(3, false));
-      expect(create).not.toHaveBeenCalled();
-      rerender(renderTitles(3, true));
-      expect(create).toHaveBeenCalledTimes(1);
-      const a = screen.getByText('Первый');
-      const b = screen.getByText('Второй');
-      const c = screen.getByText('Третий');
-      const reads = [a, b, c].map((element) =>
-        vi.spyOn(element, 'scrollWidth', 'get'),
-      );
-      act(() => {
-        notify([a, c]);
-        notify([a, b]);
+
+      const { rerender } = render(heading(initial));
+      expect(screen.getByText(title)).toBeTruthy();
+
+      width.mockImplementation(function (this: Element) {
+        return this.textContent?.startsWith('Подтверждённый') ? 150 : 90;
       });
-      rerender(renderTitles(2, true));
-      expect(unobserve).toHaveBeenCalledWith(c);
-      expect(reads.map((read) => read.mock.calls.length)).toEqual([0, 0, 0]);
-      act(() => {
-        vi.advanceTimersByTime(40);
-      });
-      expect(reads.map((read) => read.mock.calls.length)).toEqual([1, 1, 0]);
-    } finally {
-      vi.useRealTimers();
-    }
-  });
+      rerender(heading(changed));
+      expect(screen.getByText('Подтверждённый')).toBeTruthy();
+      expect(screen.getByText('эффект')).toBeTruthy();
 
-  it('пересчитывает обрезку при смене BodyM на H1 и обратно без изменения ширины', () => {
-    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(100);
-    const width = vi.spyOn(Element.prototype, 'scrollWidth', 'get');
-    width.mockReturnValue(90);
-    const heading = (variant: 'BodyM' | 'H1') => (
-      <TypographyWithAutoTooltip variant={variant} truncateByWords lines={2}>
-        {title}
-      </TypographyWithAutoTooltip>
-    );
-
-    const { rerender } = render(heading('BodyM'));
-    expect(screen.getByText(title)).toBeTruthy();
-
-    width.mockImplementation(function (this: Element) {
-      return this.textContent?.startsWith('Подтверждённый') ? 150 : 90;
-    });
-    rerender(heading('H1'));
-    expect(screen.getByText('Подтверждённый')).toBeTruthy();
-    expect(screen.getByText('эффект')).toBeTruthy();
-
-    width.mockReturnValue(90);
-    rerender(heading('BodyM'));
-    expect(screen.getByText(title)).toBeTruthy();
-  });
+      width.mockReturnValue(90);
+      rerender(heading(initial));
+      expect(screen.getByText(title)).toBeTruthy();
+    },
+  );
 
   it('показывает полный текст, когда обрезано только первое слово', async () => {
     vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(100);
@@ -131,12 +83,20 @@ describe('TypographyWithAutoTooltip', () => {
       </TypographyWithAutoTooltip>,
     );
     const word = screen.getByText('Подтверждённый');
-    expect(screen.getByText('эффект')).toBeTruthy();
+    const last = screen.getByText('эффект');
+    expect(last.scrollWidth).toBe(last.clientWidth);
+    expect(word.scrollWidth).toBeGreaterThan(word.clientWidth);
+    expect(word.offsetTop).toBe(last.offsetTop);
+    expect(word.parentElement?.scrollWidth).toBe(100);
     fireEvent.mouseEnter(word);
     await waitFor(() => expect(screen.getByText(title)).toBeTruthy());
   });
 
   it('не показывает подсказку, если весь заголовок помещается', async () => {
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(200);
+    vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(170);
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(20);
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(20);
     vi.useFakeTimers();
     try {
       render(

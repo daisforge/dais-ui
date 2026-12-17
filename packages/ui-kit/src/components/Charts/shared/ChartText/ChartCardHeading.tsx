@@ -48,7 +48,6 @@ export function ChartCardTitle({
   return (
     <TypographyWithWordTooltip
       textComponent={as}
-      variant="BodyM"
       id={id}
       className={className}
       tooltipText={tooltip}
