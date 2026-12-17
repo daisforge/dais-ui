@@ -8,7 +8,7 @@ import { ColumnConfig, TableCanvas } from '@ui-kit/components/TableCanvas';
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/Collapsing',
+  title: 'Organisms/TableCanvas/Collapsing',
   tags: ['!autodocs'],
   parameters: {
     docs: {

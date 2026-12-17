@@ -10,7 +10,7 @@ import type { CSSProperties } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 const meta: Meta<TypographyWithCollapseProps> = {
-  title: 'Локальные компоненты/TypographyWithCollapse',
+  title: 'Organisms/TypographyWithCollapse',
   component: TypographyWithCollapse,
   parameters: { layout: 'fullscreen' },
   tags: ['!autodocs'],

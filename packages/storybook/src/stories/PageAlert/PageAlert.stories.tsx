@@ -23,7 +23,7 @@ import { PageFrame } from './PageFrame';
 type PageAlertStoryArgs = PageAlertProps & { hasClose: boolean };
 
 const meta: Meta<PageAlertStoryArgs> = {
-  title: 'Локальные компоненты/PageAlert',
+  title: 'Organisms/PageAlert',
   tags: ['!autodocs'],
   component: PageAlert,
 };

@@ -13,7 +13,7 @@ import { textInfo } from '@ui-kit/tokens';
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/ControlBlock/SplitIconButton',
+  title: 'Organisms/TableCanvas/ControlBlock/SplitIconButton',
   tags: ['!autodocs'],
 };
 

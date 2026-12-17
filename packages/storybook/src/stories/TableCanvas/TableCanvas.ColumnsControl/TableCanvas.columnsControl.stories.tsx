@@ -25,7 +25,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/ColumnsControl',
+  title: 'Organisms/TableCanvas/ColumnsControl',
   tags: ['!autodocs'],
   parameters: {
     docs: {

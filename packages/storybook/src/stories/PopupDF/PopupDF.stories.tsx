@@ -243,7 +243,7 @@ function Example() {
 }`;
 
 const meta: Meta<PopupDFStoryArgs> = {
-  title: 'Локальные компоненты/PopupDF',
+  title: 'Organisms/PopupDF',
   component: PopupDF,
   tags: ['!autodocs'],
   parameters: {

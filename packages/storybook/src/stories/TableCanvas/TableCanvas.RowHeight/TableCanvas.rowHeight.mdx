@@ -27,7 +27,7 @@ import * as TableRowHeightStories from './TableCanvas.rowHeight.stories';
 
 ## rowHeight: 'auto'
 
-Ячейка сообщает высоту своего дерева Canvas, когда таблица её рисует (`Canvas.Text wordWrap` переносит слова и растит строку). Отдельного замера нет: рисуются и меряются только видимые ячейки. Вертикальные отступы ячейки (`cellVerticalPadding` темы) ui-kit добавляет к высоте строки, в дереве ячейки их задавать не нужно. Содержимое центрируйте по вертикали (`alignItems="center"`): у выровненного по верху весь запас окажется снизу. Подсветку фрагментов текста с переносом по строкам делает [`Canvas.Mark`](?path=/docs/локальные-компоненты-tablecanvas-canvaselements-canvasmark--docs) внутри `Canvas.Text`.
+Ячейка сообщает высоту своего дерева Canvas, когда таблица её рисует (`Canvas.Text wordWrap` переносит слова и растит строку). Отдельного замера нет: рисуются и меряются только видимые ячейки. Вертикальные отступы ячейки (`cellVerticalPadding` темы) ui-kit добавляет к высоте строки, в дереве ячейки их задавать не нужно. Содержимое центрируйте по вертикали (`alignItems="center"`): у выровненного по верху весь запас окажется снизу. Подсветку фрагментов текста с переносом по строкам делает [`Canvas.Mark`](?path=/docs/organisms-tablecanvas-canvaselements-canvasmark--docs) внутри `Canvas.Text`.
 
 - Высота не ниже высоты по `rowSize` и не выше `tableConfig.maxAutoRowHeight` (по умолчанию **480px**, не больше 65534): более длинный текст обрезается. Новое значение сразу применяется ко всем измеренным строкам
 
@@ -55,6 +55,6 @@ import * as TableRowHeightStories from './TableCanvas.rowHeight.stories';
 - При использовании `rowHeight` как функции, рекомендуется мемоизировать её для производительности
 - `RowHeightFunc` не знает ширину колонок: если высота зависит от ширины, храните её в state, обновляйте в `tableConfig.onColumnResize` и передавайте новую функцию с этой шириной в зависимостях (пример «Row height»). С ref таблица заново спросит высоты видимых строк, но высоту прокрутки оставит прежней. Высоту по переносу текста без своего расчёта даёт `'auto'`
 
-> Подробнее о типах и пропсах — [RowHeight API](?path=/docs/локальные-компоненты-tablecanvas-rowheight-api--docs)
+> Подробнее о типах и пропсах — [RowHeight API](?path=/docs/organisms-tablecanvas-rowheight-api--docs)
 
 <Stories />

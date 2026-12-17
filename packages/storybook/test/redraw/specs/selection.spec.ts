@@ -1,7 +1,7 @@
 import { test } from '../fixtures';
 import type { FrameExpectation } from '../grid';
 
-const STAND = 'локальные-компоненты-tablecanvas-redraw--basic';
+const STAND = 'organisms-tablecanvas-redraw--basic';
 
 /**
  * Смена выделения: glide рисует только области выделения (selection), обёртка

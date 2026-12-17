@@ -18,7 +18,7 @@ import { PageTitle, pageTitleClassNames } from '@ui-kit/components/PageTitle';
 import { expect, within } from 'storybook/test';
 
 const meta: Meta<PageTitleProps> = {
-  title: 'Композиции/PageTitle',
+  title: 'Layout Organisms/PageTitle',
   tags: ['!autodocs'],
   component: PageTitle,
 };

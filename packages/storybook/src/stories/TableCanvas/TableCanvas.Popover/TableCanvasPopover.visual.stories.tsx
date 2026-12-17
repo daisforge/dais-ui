@@ -17,7 +17,7 @@ import React, { useMemo } from 'react';
 import { fireEvent, waitFor } from 'storybook/test';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/Popover/Визуальные тесты',
+  title: 'Organisms/TableCanvas/Popover/Визуальные тесты',
   tags: ['!autodocs'],
 };
 

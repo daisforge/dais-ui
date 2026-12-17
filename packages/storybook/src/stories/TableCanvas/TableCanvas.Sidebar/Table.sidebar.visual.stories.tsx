@@ -12,7 +12,7 @@ import {
 } from './Table.sidebar.examples';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/Sidebar/Проверки взаимодействий',
+  title: 'Organisms/TableCanvas/Sidebar/Проверки взаимодействий',
   parameters: { layout: 'fullscreen' },
   tags: ['!autodocs'],
 };

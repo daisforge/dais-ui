@@ -33,7 +33,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
  * не рассыпаются. Сортировка самих колонок иерархии (блоками) пока не реализована.
  */
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/CellsMerging',
+  title: 'Organisms/TableCanvas/CellsMerging',
   tags: ['!autodocs'],
 };
 

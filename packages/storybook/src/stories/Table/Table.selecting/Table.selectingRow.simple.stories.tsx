@@ -7,7 +7,7 @@ import { ColumnConfig, Table } from '@ui-kit/components/Table';
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/Table/SelectingRow/Простой пример',
+  title: 'Organisms/Table/SelectingRow/Простой пример',
   tags: ['!autodocs'],
   parameters: {
     docs: {

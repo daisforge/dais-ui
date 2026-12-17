@@ -10,7 +10,7 @@ import { IconSber } from '@ui-kit/icons';
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/Table/SimpleTable',
+  title: 'Organisms/Table/SimpleTable',
   tags: ['!autodocs'],
   parameters: {
     docs: {

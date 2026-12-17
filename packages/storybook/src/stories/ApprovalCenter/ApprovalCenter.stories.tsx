@@ -23,7 +23,7 @@ import type { ReactElement } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 
 const meta: Meta<ApprovalCenterProps> = {
-  title: 'Локальные компоненты/ApprovalCenter',
+  title: 'Organisms/ApprovalCenter',
   component: ApprovalCenter,
   tags: ['!autodocs'],
 };

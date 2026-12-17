@@ -6,9 +6,7 @@ test('активная запись при серверной сортировк
   context,
 }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await grid.open(
-    'локальные-компоненты-tablecanvas-cellsselection--server-sort',
-  );
+  await grid.open('organisms-tablecanvas-cellsselection--server-sort');
   const status = page.locator('output');
   await grid.click([1, 1]);
   await grid.press('Shift+ArrowDown');
@@ -36,7 +34,7 @@ for (const replaceOnLoad of [false, true]) {
     context,
   }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    const id = 'локальные-компоненты-tablecanvas-cellsselection--server-sort';
+    const id = 'organisms-tablecanvas-cellsselection--server-sort';
     await grid.open(id, {
       args: `extraRows:100;replaceOnLoad:${replaceOnLoad}`,
     });
