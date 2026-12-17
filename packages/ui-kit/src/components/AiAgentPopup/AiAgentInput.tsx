@@ -1,13 +1,13 @@
 import { TextArea } from '@ui-kit/components/TextArea';
+import { mCls } from '@ui-kit/utils';
 import type { ComponentProps } from 'react';
 import { forwardRef } from 'react';
 
-import { DEFAULT_INPUT_MAX_HEIGHT } from './AiAgentPopup.constants';
 import {
-  StyledInputBackplate,
-  StyledInputGlow,
-  StyledInputRoot,
-} from './AiAgentPopup.styled';
+  DEFAULT_INPUT_MAX_HEIGHT,
+  INPUT_VERTICAL_CHROME,
+} from './AiAgentPopup.constants';
+import styles from './AiAgentPopup.module.css';
 import type { AiAgentInputProps } from './AiAgentPopup.types';
 import { useIsDarkTheme } from './hooks/useIsDarkTheme';
 
@@ -55,13 +55,28 @@ export const AiAgentInput = forwardRef<HTMLDivElement, AiAgentInputProps>(
       contentRight: rightSlot,
     } as unknown as ComponentProps<typeof TextArea>;
 
+    // maxHeight означает высоту рамки поля целиком, а предел ставится
+    // на textarea, поэтому из него вычитается обвязка вокруг textarea
+    const backplateVars: Record<`--${string}`, string> = {
+      '--ai-agent-input-textarea-max-height': `${maxHeight - INPUT_VERTICAL_CHROME}px`,
+    };
+
     return (
-      <StyledInputRoot ref={ref} className={className} style={style}>
-        <StyledInputGlow $visible={glow} $isDark={isDarkTheme} aria-hidden />
-        <StyledInputBackplate $maxHeight={maxHeight}>
+      <div
+        ref={ref}
+        className={mCls(styles.inputRoot, className)}
+        style={style}
+      >
+        <div
+          className={styles.inputGlow}
+          data-visible={glow || undefined}
+          data-dark={isDarkTheme || undefined}
+          aria-hidden
+        />
+        <div className={styles.inputBackplate} style={backplateVars}>
           <TextArea {...textAreaProps} />
-        </StyledInputBackplate>
-      </StyledInputRoot>
+        </div>
+      </div>
     );
   },
 );

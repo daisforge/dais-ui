@@ -1,57 +1,43 @@
-import { Popup, popupClasses } from '@ui-kit/components/Popup';
-import { br } from '@ui-kit/constants';
-import { outlineAccentGradient, surfaceSolidCard } from '@ui-kit/tokens';
-import styled, { css } from 'styled-components';
+/*
+ * Статические стили AiAgentPopup: окно, оболочка (рамка, тень, карточка),
+ * поле ввода со свечением и левая панель.
+ *
+ * Геометрия в пикселях повторяет константы из AiAgentPopup.constants.ts
+ * (CARD_PADDING, GLOW_*, LEFT_PANEL_*): константу TS в CSS не подставить,
+ * поэтому при правке макета меняйте оба места. Предел высоты поля ввода
+ * считается в TS и приходит CSS-переменной.
+ *
+ * Тёмная тема и состояния — data-атрибуты под :where(), специфичность
+ * остаётся равной одному классу.
+ */
 
-import {
-  CARD_PADDING,
-  DRAGGING_CLASS,
-  GLOW_HEIGHT,
-  GLOW_TOP_OVERHANG,
-  GLOW_WIDTH_RATIO,
-  INPUT_VERTICAL_CHROME,
-  LEFT_PANEL_CONTENT_GAP,
-  LEFT_PANEL_DIVIDER_RADIUS,
-  LEFT_PANEL_DIVIDER_WIDTH,
-  LEFT_PANEL_HEADER_GAP,
-  LEFT_PANEL_HEADER_HEIGHT,
-  LEFT_PANEL_INNER_GAP,
-  LEFT_PANEL_RAIL_WIDTH,
-  LEFT_PANEL_SECTION_WIDTH,
-} from './AiAgentPopup.constants';
+/*
+ * Корень — атом Popup. className попадает на обёртку над PopupRoot (класс
+ * popup-base-root), у правил поверх атома удвоенный класс.
+ */
+.popup.popup :global(.popup-base-root) {
+  padding: 0;
+}
 
-const C = {
-  bg: () => surfaceSolidCard,
-  outline: () => outlineAccentGradient,
-  radius: () => br.m,
-  padding: () => `${CARD_PADDING}px`,
-};
+/* Курсор-кулак только во время самого перетаскивания, в покое курсор
+   обычный (решение дизайнера) */
+.popup:global(.ai-agent-popup-dragging) {
+  cursor: grabbing;
+  user-select: none;
+}
 
-export const StyledPopup = styled(Popup)`
-  && .${popupClasses.root} {
-    padding: 0;
-  }
-
-  /* Курсор-кулак только во время самого перетаскивания, в покое курсор
-     обычный (решение дизайнера) */
-  &.${DRAGGING_CLASS} {
-    cursor: grabbing;
-    user-select: none;
-  }
-`;
-
-/**
+/*
  * Плавающий вариант оболочки, для окна. Рамка как в макете: обводка снаружи
  * (Figma stroke outside), в размеры контейнера не входит, паддинги
  * и ресайз-иконка считаются от белого края.
  */
-export const StyledSurfaceFloating = styled.div<{ $shadow: string }>`
+.surfaceFloating {
   position: relative;
   width: 100%;
   height: 100%;
   min-width: 0;
   min-height: 0;
-  border-radius: ${C.radius};
+  border-radius: token(borderRadiusM);
   /* Иначе на тач-устройствах перетаскивание окна конкурирует со скроллом
      страницы (touchmove пассивный, preventDefault не поможет). Скроллу
      ленты сообщений не мешает: у неё свой скролл-контейнер, и жесты
@@ -64,9 +50,13 @@ export const StyledSurfaceFloating = styled.div<{ $shadow: string }>`
     content: '';
     position: absolute;
     inset: -4px;
-    border-radius: calc(${C.radius} + 4px);
-    box-shadow: ${({ $shadow }) => $shadow};
+    border-radius: calc(token(borderRadiusM) + 4px);
+    box-shadow: token(shadowGradientLight);
     pointer-events: none;
+  }
+
+  &:where([data-dark])::after {
+    box-shadow: token(shadowGradientDark);
   }
 
   /* Рамка: сплошной градиентный слой на 4px больше контейнера. Середину
@@ -77,35 +67,39 @@ export const StyledSurfaceFloating = styled.div<{ $shadow: string }>`
     content: '';
     position: absolute;
     inset: -4px;
-    border-radius: calc(${C.radius} + 4px);
-    background: ${C.outline};
+    border-radius: calc(token(borderRadiusM) + 4px);
+    background: token(outlineAccentGradient);
     pointer-events: none;
   }
-`;
+}
 
-/**
+/*
  * Встроенный вариант оболочки, для лэйаута. Рамка здесь обычный padding
  * с градиентным фоном, то есть часть блочной модели: отступы и гэпы
  * лэйаута считаются от светящегося края, а не от белой карточки.
  */
-export const StyledSurfaceEmbedded = styled.div<{ $shadow: string }>`
+.surfaceEmbedded {
   position: relative;
   min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
   padding: 4px;
-  border-radius: calc(${C.radius} + 4px);
-  background: ${C.outline};
-  box-shadow: ${({ $shadow }) => $shadow};
-`;
+  border-radius: calc(token(borderRadiusM) + 4px);
+  background: token(outlineAccentGradient);
+  box-shadow: token(shadowGradientLight);
+
+  &:where([data-dark]) {
+    box-shadow: token(shadowGradientDark);
+  }
+}
 
 /* Белая карточка отдельно от рамки: overflow здесь обрезает контент
    и свечение по скруглению, не задевая рамку. position нужен, чтобы
    в плавающем варианте карточка рисовалась поверх кольца и прятала
    его заход под свой край. Направление row: слева левая панель (если
-   есть), справа контент чата */
-export const StyledCard = styled.div`
+   есть), справа контент чата. padding — CARD_PADDING */
+.card {
   position: relative;
   display: flex;
   flex-direction: row;
@@ -113,13 +107,13 @@ export const StyledCard = styled.div`
   height: 100%;
   min-width: 0;
   min-height: 0;
-  padding: ${C.padding};
-  border-radius: ${C.radius};
-  background: ${C.bg};
+  padding: 16px;
+  border-radius: token(borderRadiusM);
+  background: token(surfaceSolidCard);
   overflow: hidden;
-`;
+}
 
-export const StyledCardContent = styled.div`
+.cardContent {
   position: relative;
   z-index: 1;
   flex: 1 1 auto;
@@ -127,191 +121,209 @@ export const StyledCardContent = styled.div`
   min-height: 0;
   display: flex;
   flex-direction: column;
-`;
+}
 
-export const StyledInputRoot = styled.div`
+.inputRoot {
   position: relative;
-`;
+}
 
 /* Овальное свечение поля ввода, по макету (линейный градиент цветов,
-   непрозрачность 0.56). Высота овала фиксированная, он выступает над
-   верхним краем поля и при росте поля поднимается вместе с этим краем.
+   непрозрачность 0.56). Высота овала фиксированная (GLOW_HEIGHT), он
+   выступает над верхним краем поля (GLOW_TOP_OVERHANG) и при росте поля
+   поднимается вместе с этим краем. Ширина — GLOW_WIDTH_RATIO от поля.
    По решению дизайнера свечение лежит ПОВЕРХ контента чата, включая
    сообщения с фоном; кликам не мешает, это только подсветка. Размытие
    меньше макетных 92: в Фигме и в CSS одно и то же число размывает
    по-разному, с 92 цвет расплывается почти до прозрачности, значение
    подобрано глазами по скриншоту макета */
-/* Цвета из макетов, токена у атомарки под них нет. У тёмной темы
-   прозрачность зашита в сами цвета градиента, поэтому непрозрачность
-   слоя там полная, а у светлой 0.56 из макета */
-const glowLightBackground = `linear-gradient(
-  268.89deg,
-  rgba(157, 179, 255, 1) 6.881%,
-  rgba(0, 224, 255, 1) 50.076%,
-  rgba(157, 179, 255, 1) 99.883%
-)`;
-
-const glowDarkBackground = `linear-gradient(
-  268.89deg,
-  rgba(111, 144, 255, 0.7) 6.881%,
-  rgba(11, 226, 255, 0.8) 50.076%,
-  rgba(111, 144, 255, 0.7) 99.883%
-)`;
-
-export const StyledInputGlow = styled.div<{
-  $visible: boolean;
-  $isDark: boolean;
-}>`
+.inputGlow {
   position: absolute;
-  top: ${-GLOW_TOP_OVERHANG}px;
-  height: ${GLOW_HEIGHT}px;
+  top: -25px;
+  height: 79px;
   left: 50%;
   transform: translateX(-50%);
-  width: ${GLOW_WIDTH_RATIO * 100}%;
+  width: 93%;
   z-index: 1;
   border-radius: 50%;
-  background: ${({ $isDark }) =>
-    $isDark ? glowDarkBackground : glowLightBackground};
   filter: blur(40px);
-  opacity: ${({ $visible, $isDark }) => {
-    if (!$visible) return 0;
-    return $isDark ? 1 : 0.56;
-  }};
+  opacity: 0;
   transition: opacity 0.3s ease;
   pointer-events: none;
-`;
+
+  /* allow-color: цвета свечения из макета, токена у атомарки под них нет */
+  background: linear-gradient(
+    268.89deg,
+    rgba(157, 179, 255, 1) 6.881%,
+    rgba(0, 224, 255, 1) 50.076%,
+    rgba(157, 179, 255, 1) 99.883%
+  );
+
+  /* У тёмной темы прозрачность зашита в сами цвета градиента, поэтому
+     непрозрачность слоя там полная, а у светлой 0.56 из макета */
+  &:where([data-dark]) {
+    /* allow-color: цвета свечения из макета, токена у атомарки под них нет */
+    background: linear-gradient(
+      268.89deg,
+      rgba(111, 144, 255, 0.7) 6.881%,
+      rgba(11, 226, 255, 0.8) 50.076%,
+      rgba(111, 144, 255, 0.7) 99.883%
+    );
+  }
+
+  &:where([data-visible]) {
+    opacity: 0.56;
+  }
+
+  &:where([data-visible][data-dark]) {
+    opacity: 1;
+  }
+}
 
 /* Фон у поля атомарки полупрозрачный, и свечение просвечивало бы сквозь
    него. Непрозрачная подложка цвета карточки глушит свечение, поле поверх
    неё выглядит как обычно. Радиус равен радиусу поля размера s.
    Пиксельный предел высоты при авторосте задаётся здесь: у атомарного
    поля ограничение только в строках, а на разных размерах окна это
-   некорректно. maxHeight означает высоту рамки поля целиком, поэтому
-   из него вычитается обвязка вокруг textarea */
-export const StyledInputBackplate = styled.div<{ $maxHeight: number }>`
-  background: ${C.bg};
+   некорректно. Предел textarea (maxHeight без обвязки поля) приходит
+   переменной --ai-agent-input-textarea-max-height */
+.inputBackplate {
+  background: token(surfaceSolidCard);
   border-radius: 0.625rem;
   /* Само поле лежит над свечением: подсвечивается контент вокруг,
      а не текст, который набирает пользователь */
   position: relative;
   z-index: 2;
 
-  textarea {
-    max-height: ${({ $maxHeight }) => $maxHeight - INPUT_VERTICAL_CHROME}px;
+  & textarea {
+    max-height: var(--ai-agent-input-textarea-max-height);
   }
-`;
+}
 
 /* ===== Левая панель ===== */
 
 /* Обёртка левой панели: зона (полоса или раздел) и вертикальный девайдер.
    Встаёт слева от контента чата, тянется на всю высоту карточки */
-export const StyledLeftPanel = styled.div`
+.leftPanel {
   display: flex;
   align-items: stretch;
   flex: none;
   height: 100%;
-`;
+}
 
-/* Зона панели меняет ширину между полосой иконок и раскрытым разделом;
-   ширину анимируем, за ней тянется и ширина окна. overflow прячет раздел,
-   пока зона сужена до полосы */
-export const StyledLeftPanelZone = styled.div<{ $open: boolean }>`
+/* Зона панели меняет ширину между полосой иконок (LEFT_PANEL_RAIL_WIDTH)
+   и раскрытым разделом (LEFT_PANEL_SECTION_WIDTH); ширину анимируем,
+   за ней тянется и ширина окна. overflow прячет раздел, пока зона сужена
+   до полосы */
+.leftPanelZone {
   position: relative;
   flex: none;
   height: 100%;
   overflow: hidden;
-  width: ${({ $open }) =>
-    $open ? LEFT_PANEL_SECTION_WIDTH : LEFT_PANEL_RAIL_WIDTH}px;
+  width: 48px;
   transition: width 0.3s ease;
-`;
+
+  &:where([data-open]) {
+    width: 300px;
+  }
+}
 
 /* Полоса иконок и раздел наложены друг на друга и показываются по очереди
    через прозрачность (кросс-фейд): из раздела к другим иконкам можно
-   вернуться только закрытием крестиком. Внутренний отступ справа входит
-   в ширину слоя, девайдер стоит сразу за ним */
-const panelLayer = css<{ $active: boolean }>`
+   вернуться только закрытием крестиком. Внутренний отступ справа
+   (LEFT_PANEL_INNER_GAP) входит в ширину слоя, девайдер стоит сразу за ним */
+.panelLayer {
   position: absolute;
   top: 0;
   left: 0;
   box-sizing: border-box;
   height: 100%;
-  padding-right: ${LEFT_PANEL_INNER_GAP}px;
-  opacity: ${({ $active }) => ($active ? 1 : 0)};
-  pointer-events: ${({ $active }) => ($active ? 'auto' : 'none')};
+  padding-right: 8px;
+  opacity: 0;
+  pointer-events: none;
   transition: opacity 0.3s ease;
-`;
 
-export const StyledRail = styled.div<{ $active: boolean }>`
-  ${panelLayer};
-  width: ${LEFT_PANEL_RAIL_WIDTH}px;
+  &:where([data-active]) {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.rail {
+  width: 48px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
-`;
+}
 
 /* Группа кнопок полосы. Нижняя группа прижата к нижнему краю панели */
-export const StyledRailGroup = styled.div<{ $bottom?: boolean }>`
+.railGroup {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
-  ${({ $bottom }) => $bottom && 'margin-top: auto;'}
-`;
 
-export const StyledSection = styled.div<{ $active: boolean }>`
-  ${panelLayer};
-  width: ${LEFT_PANEL_SECTION_WIDTH}px;
+  &:where([data-bottom]) {
+    margin-top: auto;
+  }
+}
+
+.section {
+  width: 300px;
   display: flex;
   flex-direction: column;
-`;
+}
 
-/* Шапка раздела фиксированной высоты: иконка раздела, заголовок и крестик */
-export const StyledSectionHeader = styled.div`
+/* Шапка раздела фиксированной высоты (LEFT_PANEL_HEADER_HEIGHT): иконка
+   раздела, заголовок и крестик */
+.sectionHeader {
   flex: none;
-  height: ${LEFT_PANEL_HEADER_HEIGHT}px;
+  height: 40px;
   display: flex;
   align-items: center;
-  gap: ${LEFT_PANEL_HEADER_GAP}px;
-`;
+  gap: 2px;
+}
 
 /* На макете иконка раздела выглядит как кнопка 40x40, но не кликается.
    Таких размеров у иконок нет (бывают 16, 24 и 36), поэтому иконка стоит
    по центру квадрата 40x40, без ховера и фокуса кнопки */
-export const StyledSectionTitleIcon = styled.div`
+.sectionTitleIcon {
   flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: ${LEFT_PANEL_HEADER_HEIGHT}px;
-  height: ${LEFT_PANEL_HEADER_HEIGHT}px;
-`;
+  width: 40px;
+  height: 40px;
+}
 
-export const StyledSectionTitle = styled.div`
+.sectionTitle {
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-`;
+}
 
 /* Контент раздела под шапкой. Отступы, скролл и наполнение задаёт
    потребитель, поэтому здесь только растяжка и min-height для его скролла */
-export const StyledSectionContent = styled.div`
+.sectionContent {
   flex: 1 1 auto;
   min-height: 0;
-`;
+}
 
-/* Вертикальный девайдер стоит сразу за панелью, от него отступ до чата.
-   Атомарный Divider в вертикальном режиме рисует линию псевдоэлементом,
-   а сам занимает 0px, поэтому ширину линии задаём обёртке, иначе линия
-   ложится на отступ до чата. Скругления у этой линии нет, добавляем
-   по макету */
-export const StyledLeftPanelDivider = styled.div`
+/* Вертикальный девайдер стоит сразу за панелью, от него отступ до чата
+   (LEFT_PANEL_CONTENT_GAP). Атомарный Divider в вертикальном режиме рисует
+   линию псевдоэлементом, ширину линии задаём обёртке, иначе линия ложится
+   на отступ до чата. Скругление линии — по макету.
+
+   Правила на потомка — с одним классом, как в sc-версии. Атом задаёт
+   ширину и скругление линии правилами из двух классов, и они сейчас
+   выигрывают: усиливать селектор нельзя, это поменяет вид */
+.leftPanelDivider {
   flex: none;
   display: flex;
-  width: ${LEFT_PANEL_DIVIDER_WIDTH}px;
-  margin-right: ${LEFT_PANEL_CONTENT_GAP}px;
+  width: 1px;
+  margin-right: 12px;
 
   & > * {
     width: 100%;
@@ -319,6 +331,6 @@ export const StyledLeftPanelDivider = styled.div`
   }
 
   & > *::before {
-    border-radius: ${LEFT_PANEL_DIVIDER_RADIUS}px;
+    border-radius: 2px;
   }
-`;
+}
