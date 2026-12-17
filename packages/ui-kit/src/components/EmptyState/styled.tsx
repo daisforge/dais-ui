@@ -4,7 +4,7 @@ import {
   bodyS,
   bodySBold,
   h2Bold,
-  h4Bold,
+  h3Bold,
   spacing2x,
   spacing4x,
   spacing6x,
@@ -42,7 +42,7 @@ const titleStylesMapper = {
     color: textSecondary,
   }),
   m: () => ({
-    ...h4Bold,
+    ...h3Bold,
     margin: 0,
     padding: 0,
     marginBottom: spacing2x,
