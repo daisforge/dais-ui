@@ -56,6 +56,28 @@ export const Default: Story = {
   ),
 };
 
+export const WordEllipsis: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 24 }}>
+      {[1, 2].map((lines) => (
+        <div key={lines} style={{ display: 'flex', gap: 24 }}>
+          {[110, 160, 320].map((width) => (
+            <div key={width} style={{ width }}>
+              <TypographyWithAutoTooltip
+                variant="BodyM"
+                truncateByWords
+                lines={lines}
+              >
+                Подтверждённый эффект
+              </TypographyWithAutoTooltip>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
+};
+
 export const InteractiveDemo: Story = {
   render: (args) => {
     const [width, setWidth] = useState(200);
