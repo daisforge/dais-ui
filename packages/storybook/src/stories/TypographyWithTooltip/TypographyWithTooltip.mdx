@@ -27,6 +27,8 @@ import * as TypographyWithAutoTooltipStories from './TypographyWithAutoTooltip.s
 
 В этом режиме `className` применяется к самому тексту. Отдельной обёртки нет. Если стили зависят от вложенности элементов, проверьте селекторы.
 
+При смене `variant`, `size`, `bold`, `medium`, `extraBold`, `isItalic` или `isNumeric` компонент заново измеряет текст. Если шрифт меняется через `className`, `style` или тему, а размеры контейнера остаются прежними, обрезка может обновиться только при следующем изменении размеров.
+
 Без `tooltipText` подсказка показывает полный текст. По умолчанию отступ равен `[3, 8]`. Подсказка появляется сверху, а если там мало места, то снизу. Изменить отступ и положение можно через `tooltipProps.offset` и `tooltipProps.placement`.
 
 > Подробнее о типах и пропсах — [TypographyWithAutoTooltip API](?path=/docs/локальные-компоненты-typographywithautotooltip-api--docs)

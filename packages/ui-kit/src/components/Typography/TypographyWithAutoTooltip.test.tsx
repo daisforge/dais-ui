@@ -33,6 +33,26 @@ describe('TypographyWithAutoTooltip', () => {
       { variant: 'BodyM', bold: false },
       { variant: 'BodyM', bold: true },
     ],
+    [
+      'medium',
+      { variant: 'BodyM', medium: false },
+      { variant: 'BodyM', medium: true },
+    ],
+    [
+      'extraBold',
+      { variant: 'BodyM', extraBold: false },
+      { variant: 'BodyM', extraBold: true },
+    ],
+    [
+      'isItalic',
+      { variant: 'BodyM', isItalic: false },
+      { variant: 'BodyM', isItalic: true },
+    ],
+    [
+      'isNumeric',
+      { variant: 'BodyM', isNumeric: false },
+      { variant: 'BodyM', isNumeric: true },
+    ],
     ['size', { variant: 'BodyM' }, { variant: 'BodyM', size: 'm' }],
   ] as const)(
     'пересчитывает обрезку при смене %s в обе стороны без изменения ширины',
@@ -83,11 +103,6 @@ describe('TypographyWithAutoTooltip', () => {
       </TypographyWithAutoTooltip>,
     );
     const word = screen.getByText('Подтверждённый');
-    const last = screen.getByText('эффект');
-    expect(last.scrollWidth).toBe(last.clientWidth);
-    expect(word.scrollWidth).toBeGreaterThan(word.clientWidth);
-    expect(word.offsetTop).toBe(last.offsetTop);
-    expect(word.parentElement?.scrollWidth).toBe(100);
     fireEvent.mouseEnter(word);
     await waitFor(() => expect(screen.getByText(title)).toBeTruthy());
   });

@@ -173,7 +173,17 @@ export function TypographyWithWordTooltip<T extends TypographyVariant>({
     text,
     lines,
     textComponent ?? as,
-    textComponent ? undefined : [variant, rest.bold, rest.size].join('|'),
+    textComponent
+      ? undefined
+      : [
+          variant,
+          rest.size,
+          rest.bold,
+          rest.medium,
+          rest.extraBold,
+          rest.isItalic,
+          rest.isNumeric,
+        ].join('|'),
   );
   const target = textComponent
     ? { ref: popup.ref }
