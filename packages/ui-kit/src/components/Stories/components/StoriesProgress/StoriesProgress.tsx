@@ -1,9 +1,4 @@
-import {
-  onDarkSurfaceTransparentDeep,
-  onDarkSurfaceTransparentTertiary,
-  onLightSurfaceTransparentDeep,
-  onLightSurfaceTransparentTertiary,
-} from '@ui-kit/tokens/color';
+import { mCls } from '@ui-kit/utils';
 import { useActiveTheme } from '@ui-kit/utils/hooks';
 import { ReactElement, useRef } from 'react';
 
@@ -11,11 +6,7 @@ import { useTimeline } from '../../hooks/useTimeline';
 import { useStoriesContext } from '../../store/StoriesContext';
 import { useStoriesSnapshot } from '../../store/useStoriesSnapshot';
 import { storiesClassNames } from '../../Stories.constants';
-import {
-  StyledFill,
-  StyledItem,
-  StyledProgress,
-} from './StoriesProgress.styled';
+import styles from './StoriesProgress.module.css';
 
 export interface StoriesProgressProps {
   /** Ассет текущего сегмента загружен — иначе таймер стоит (крутится спиннер). */
@@ -33,13 +24,7 @@ export const StoriesProgress = ({
 
   // onDark*/onLight* не флипаются сами — выбираем пару по активной теме.
   const resolvedMode = mode ?? activeTheme;
-  const useOnLight = resolvedMode === 'dark';
-  const trackColor = useOnLight
-    ? onLightSurfaceTransparentTertiary
-    : onDarkSurfaceTransparentTertiary;
-  const fillColor = useOnLight
-    ? onLightSurfaceTransparentDeep
-    : onDarkSurfaceTransparentDeep;
+  const onLight = resolvedMode === 'dark' || undefined;
 
   const group = groups[groupIndex];
   const slides = group?.slides ?? [];
@@ -59,22 +44,29 @@ export const StoriesProgress = ({
   });
 
   return (
-    <StyledProgress className={storiesClassNames.progress}>
+    <div className={mCls(storiesClassNames.progress, styles.progress)}>
       {slides.map((slide, index) => {
         const key = slide.id ?? `${groupIndex}-${index}`;
         const isPast = index < slideIndex;
         const isCurrent = index === slideIndex;
 
         return (
-          <StyledItem
+          <div
             key={key}
-            className={storiesClassNames.progressItem}
-            $bg={isPast ? fillColor : trackColor}
+            className={mCls(storiesClassNames.progressItem, styles.item)}
+            data-on-light={onLight}
+            data-past={isPast || undefined}
           >
-            {isCurrent ? <StyledFill ref={fillRef} $color={fillColor} /> : null}
-          </StyledItem>
+            {isCurrent ? (
+              <span
+                ref={fillRef}
+                className={styles.fill}
+                data-on-light={onLight}
+              />
+            ) : null}
+          </div>
         );
       })}
-    </StyledProgress>
+    </div>
   );
 };

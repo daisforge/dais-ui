@@ -1,0 +1,9 @@
+/*
+ * Корень Stories — обычный div, поэтому специфичность — один класс, как в
+ * sc-версии.
+ */
+.root {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
