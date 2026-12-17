@@ -1,4 +1,4 @@
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 
 import { Tooltip } from '../Tooltip';
 
@@ -22,4 +22,28 @@ export const StyleTooltipWrapper = styled.div`
     width: 100%;
     display: flex;
   }
+`;
+
+export const WordClampedText = styled.span<{ $lineClamp?: number }>`
+  position: relative;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: normal;
+  white-space: normal;
+
+  ${({ $lineClamp }) =>
+    $lineClamp !== undefined &&
+    css`
+      -webkit-line-clamp: ${$lineClamp};
+    `}
+`;
+
+export const EllipsisWord = styled.span`
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  white-space: nowrap;
 `;
