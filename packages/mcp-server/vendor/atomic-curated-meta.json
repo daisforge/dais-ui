@@ -421,26 +421,32 @@
     },
     "SegmentGroup": {
       "description": "Контейнер сегментированного переключателя (segmented control) из кнопок-вкладок",
-      "minimalUsage": "<SegmentProvider defaultSelected={['day']}>\n  <SegmentGroup>\n    <SegmentItem value=\"day\" label=\"День\" />\n    <SegmentItem value=\"week\" label=\"Неделя\" />\n  </SegmentGroup>\n</SegmentProvider>",
+      "minimalUsage": "<SegmentProvider defaultSelected={['all']} singleSelectedRequired>\n  <SegmentGroup selectionMode=\"single\">\n    <SegmentItem value=\"all\" label=\"Все\" view=\"secondary\" />\n    <SegmentItem value=\"archive\" label=\"Архив\" view=\"secondary\" />\n  </SegmentGroup>\n</SegmentProvider>",
       "category": "Локальные компоненты",
-      "chooseWhen": "Вне react-hook-form — сегментированный переключатель с value/onChange напрямую.",
+      "chooseWhen": "Переключение вида одних данных. Выбор задаёт SegmentProvider через selected и onChangeSelected, каждый SegmentItem получает value.",
       "keywords": [
         "сегментированный контрол",
         "segmented control",
         "переключатель вкладок"
+      ],
+      "gotchas": [
+        "hasBackground добавляет общую подложку. Для белого выбора без общей подложки в светлой теме опустите hasBackground и задайте view=\"secondary\" каждому SegmentItem."
       ]
     },
     "SegmentIconItem": {
       "description": "Элемент сегментированного контрола SegmentGroup с иконкой без текста",
-      "minimalUsage": "<SegmentProvider defaultSelected={['day']}>\n  <SegmentGroup>\n    <SegmentIconItem value=\"day\" icon={<IconDone />} />\n    <SegmentIconItem value=\"week\" icon={<IconDone />} />\n  </SegmentGroup>\n</SegmentProvider>",
+      "minimalUsage": "<SegmentProvider defaultSelected={['day']}>\n  <SegmentGroup>\n    <SegmentIconItem view=\"secondary\" value=\"day\" icon={<IconDone />} />\n    <SegmentIconItem view=\"secondary\" value=\"week\" icon={<IconDone />} />\n  </SegmentGroup>\n</SegmentProvider>",
       "category": "Локальные компоненты",
       "keywords": ["сегмент с иконкой", "icon segment", "кнопка переключателя"]
     },
     "SegmentItem": {
       "description": "Элемент сегментированного контрола SegmentGroup с текстовой меткой",
-      "minimalUsage": "<SegmentProvider defaultSelected={['day']}>\n  <SegmentGroup>\n    <SegmentItem value=\"day\" label=\"День\" />\n    <SegmentItem value=\"week\" label=\"Неделя\" />\n  </SegmentGroup>\n</SegmentProvider>",
+      "minimalUsage": "<SegmentProvider defaultSelected={['all']} singleSelectedRequired>\n  <SegmentGroup selectionMode=\"single\">\n    <SegmentItem value=\"all\" label=\"Все\" view=\"secondary\" />\n    <SegmentItem value=\"archive\" label=\"Архив\" view=\"secondary\" />\n  </SegmentGroup>\n</SegmentProvider>",
       "category": "Локальные компоненты",
-      "keywords": ["сегмент с текстом", "segment tab", "вкладка-кнопка"]
+      "keywords": ["сегмент с текстом", "segment tab", "вкладка-кнопка"],
+      "gotchas": [
+        "В светлой теме secondary даёт белый фон выбора, primary — почти чёрный, none — без заливки. У SegmentItem нет view=\"transparent\". Выбор задайте в SegmentProvider."
+      ]
     },
     "SegmentProvider": {
       "description": "Провайдер состояния выбора для группы элементов SegmentGroup/SegmentItem",
@@ -449,6 +455,10 @@
         "контекст сегментов",
         "controlled selection",
         "состояние выбора вкладки"
+      ],
+      "minimalUsage": "<SegmentProvider defaultSelected={['all']} singleSelectedRequired>\n  <SegmentGroup selectionMode=\"single\">\n    <SegmentItem value=\"all\" label=\"Все\" view=\"secondary\" />\n    <SegmentItem value=\"archive\" label=\"Архив\" view=\"secondary\" />\n  </SegmentGroup>\n</SegmentProvider>",
+      "gotchas": [
+        "selected принимает массив строк, onChangeSelected получает одну строку value. Для начального неуправляемого выбора есть defaultSelected."
       ]
     },
     "Select": {
