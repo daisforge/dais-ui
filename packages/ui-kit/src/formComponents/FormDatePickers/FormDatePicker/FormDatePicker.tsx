@@ -1,4 +1,5 @@
-import { DatePickerCompProps } from '@ui-kit/components/DatePicker';
+import { DatePicker, DatePickerCompProps } from '@ui-kit/components/DatePicker';
+import { mCls } from '@ui-kit/utils';
 import React, { useState } from 'react';
 import type { FieldValues } from 'react-hook-form';
 import { Controller } from 'react-hook-form';
@@ -13,8 +14,8 @@ import {
 // import { convertToISO } from '../lib/utils/convertToISO';
 import type { TValidateDateProps } from '../lib/utils/types';
 import { validateDate } from '../lib/utils/validateDate';
+import styles from './FormDatePicker.module.css';
 import type { FormDatePickerProps } from './types';
-import { DatePickerStyled } from './ui/DatePickerStyled';
 
 type DatePickerEvent = {
   target: {
@@ -64,6 +65,7 @@ export const FormDatePicker = <TFieldValues extends FieldValues>({
   max: propsMax,
   opened: propsOpened,
   required: propsRequired,
+  className,
   ...rest
 }: FormDatePickerProps<TFieldValues>) => {
   const [opened, setOpened] = useState(propsOpened ?? false);
@@ -162,7 +164,7 @@ export const FormDatePicker = <TFieldValues extends FieldValues>({
             ? fieldValue
             : '';
         return (
-          <DatePickerStyled
+          <DatePicker
             {...fieldRest}
             label={label}
             ref={rhfRef}
@@ -211,6 +213,7 @@ export const FormDatePicker = <TFieldValues extends FieldValues>({
             onToggle={(value) => setOpened(value)}
             leftHelper={getErrorHelper(error, textHint) || undefined}
             {...(rest as DatePickerCompProps)}
+            className={mCls(styles.datePicker, className)}
           />
         );
       }}

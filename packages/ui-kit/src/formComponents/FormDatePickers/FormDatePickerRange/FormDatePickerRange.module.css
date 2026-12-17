@@ -1,0 +1,21 @@
+/*
+ * Стили FormDatePickerRange поверх атома DatePickerRange из sdds-finai.
+ *
+ * className атома попадает на его корень. Класс удвоен: порядок CSS чанка
+ * относительно CSS атома (в том числе Popover) не гарантирован, а sc-версия
+ * выигрывала только за счёт того, что styled-components вставлял стили позже.
+ * Классы Popover — внутри :where(), как в sc-версии: специфичность правила
+ * для них остаётся равной классам корня.
+ */
+.datePickerRange.datePickerRange {
+  width: 100%;
+}
+
+.datePickerRange.datePickerRange
+  :where(
+    :global(.popover-target) > :first-child,
+    :global(.popover-target),
+    :global(.popover-wrapper)
+  ) {
+  width: 100%;
+}
