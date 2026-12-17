@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-12T17:15:55.580Z",
-  "libVersion": "1.31.0",
+  "generatedAt": "2026-12-17T09:33:32.160Z",
+  "libVersion": "1.32.0",
   "components": {
     "Accordion": {
       "name": "Accordion",
@@ -84,11 +84,18 @@
       "minimalUsage": "<Accordion />",
       "examples": [
         {
-          "exportName": "Usage",
-          "displayName": "Использование в LeftPanel.stories.tsx",
+          "exportName": "Usage1",
+          "displayName": "Использование в Typography.stories.tsx",
           "type": "usage",
-          "code": "<Accordion size=\"s\" view=\"clear\" stretching=\"filled\">\n                          <AccordionItem\n                            type=\"arrow\"\n                            title=\"Короткий текст тут\"\n                          >\n                            <List view=\"default\" size=\"s\" variant=\"tight\">\n                              <ListItem>\n                                Aaa +{' '}\n                                {index % 2 === 0\n                                  ? 'aaaaa aaaaaaaaa aaaaaaa aaaaaaaaa'.repeat(\n                                      10,\n                                    )\n                                  : ''}\n                              </ListItem>\n                            </List>\n                          </AccordionItem>\n                        </Accordion>",
-          "sourceFile": "packages/storybook/src/stories/LeftPanel/LeftPanel.stories.tsx"
+          "code": "<Accordion view=\"clear\" size=\"s\" stretching=\"filled\" defaultActiveEventKey={[0]}>\n                {Object.entries(groupedTokens[fontWeight][breakpoint]).map(([token, { fontFamily, sizes }], index) => {\n                    const title = token === 'dspl' ? 'display' : token;\n\n                    return (\n                        <StyledAccordionItem\n                            key={title + fontFamily}\n                            eventKey={index}\n                            type=\"arrow\"\n                            title={\n                                <AccordionTypographyTitle>\n                                    {upperFirstLetter(title)} <FontFamily>{fontFamily}</FontFamily>\n                                </AccordionTypographyTitle>\n                            }\n                        >\n                            <TokenInfoWrapper>\n                                {Object.entries(sizes).map(([size, data]) => (\n                                    <TokenData\n                                        key={size + title}\n                                        title={title}\n                                        fontWeight={fontWeight}\n                                        fontFamily={fontFamily}\n                                        token={token}\n                                        size={size}\n                                        data={data}\n                                        copyToClipboard={copyToClipboard}\n                                    />\n                                ))}\n                            </TokenInfoWrapper>\n                        </StyledAccordionItem>\n                    );\n                })}\n            </Accordion>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Tokens/Typography/Typography.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в Colors.stories.tsx",
+          "type": "usage",
+          "code": "<Accordion view=\"clear\" size=\"s\" stretching=\"filled\" defaultActiveEventKey={[0]}>\n                {Object.entries(subcategories).map(([subcategory, subcategoryTokens], index) => (\n                    <StyledAccordionItem\n                        key={subcategory}\n                        eventKey={index}\n                        type=\"arrow\"\n                        title={\n                            <AccordionInfo>\n                                <Subcategory>{subcategory}/</Subcategory>\n                                <ColumnTitle className=\"color\">\n                                    <ColorCircle disableShadow />\n                                    Color\n                                </ColumnTitle>\n                                <ColumnTitle>Tone</ColumnTitle>\n                                <ColumnTitle>Opacity</ColumnTitle>\n                                <ColumnTitle className=\"hex\">Hex</ColumnTitle>\n                            </AccordionInfo>\n                        }\n                    >\n                        <TokenInfoWrapper>\n                            {Object.entries(subcategoryTokens).map(([_, { states, ...tokenData }]) => {\n                                return (\n                                    tokenData.value !== 'undefined' && (\n                                        <ColorTokenDataWrapper>\n                                            <ColorTokenData\n                                                key={tokenData.fullTokenName}\n                                                token={tokenData.fullTokenName}\n                                                tokenData={tokenData}\n                                                copyToClipboard={copyToClipboard}\n                                            />\n                                            {states && Object.keys(states).length > 0 && (\n                                                <StateDataWrapper>\n                                                    {Object.entries(states).map(([state, stateTokenData]) => (\n                                                        <ColorTokenData\n                                                            key={state}\n                                                            token={state}\n                                                            tokenData={stateTokenData}\n                                                            copyToClipb\n// … (обрезано)",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Tokens/Colors/Colors.stories.tsx"
         },
         {
           "exportName": "Vendor1",
@@ -1190,7 +1197,7 @@
             },
             {
               "name": "dropdownProps",
-              "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; placement?: DropdownPlacement | undefined; children?: Reac…",
+              "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; longPressDelay?: number | undefined; placement?: DropdownP…",
               "required": false,
               "description": ""
             },
@@ -1325,7 +1332,7 @@
             },
             {
               "name": "dropdownProps",
-              "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; placement?: DropdownPlacement | undefined; children?: Reac…",
+              "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; longPressDelay?: number | undefined; placement?: DropdownP…",
               "required": false,
               "description": ""
             },
@@ -2239,6 +2246,13 @@
       "minimalUsage": "<Attach />",
       "examples": [
         {
+          "exportName": "Usage",
+          "displayName": "Использование в Attach.stories.tsx",
+          "type": "usage",
+          "code": "<Attach\n                    id={wrapperId}\n                    style={{ width }}\n                    size={size}\n                    buttonType={buttonType}\n                    acceptedFileFormats={accepted}\n                    text={buttonText}\n                    value={buttonValue}\n                    {...rest}\n                    dropdownOptions={dropdownOptions}\n                />",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Attach/Attach.stories.tsx"
+        },
+        {
           "exportName": "Vendor1",
           "displayName": "Быстрый старт",
           "type": "vendor",
@@ -2308,12 +2322,12 @@
         "выбор из списка при вводе",
         "автокомплит"
       ],
-      "docs": "# Autocomplete\n\nКомпонент Autocomplete - обертка над `Autocomplete` из `@salutejs/sdds-finai` с добавлением логики отображения иконки замка при `disabled` или `readOnly`.\n\n## Ключевые особенности\n\n- Поле ввода с автодополнением на основе SDDS Autocomplete\n- Автоматическое отображение иконки замка при `disabled` или `readOnly`\n- Поддержка `onClear` с крестиком очистки\n- Доступные размеры: `s`, `xs`\n\n> Подробнее о типах и пропсах — [Autocomplete API](?path=/docs/локальные-компоненты-autocomplete-api--docs)",
+      "docs": "# Autocomplete\n\nКомпонент Autocomplete - обертка над `Autocomplete` из `@salutejs/sdds-finai` с добавлением логики отображения иконки замка при `disabled` или `readOnly`.\n\n## Ключевые особенности\n\n- Поле ввода с автодополнением на основе SDDS Autocomplete\n- Автоматическое отображение иконки замка при `disabled` или `readOnly`\n- Поддержка `onClear` с крестиком очистки\n- Доступные размеры: `s`, `xs`\n\n> Подробнее о типах и пропсах — [Autocomplete API](?path=/docs/atoms-data-entry-autocomplete-api--docs)",
       "apiDocs": "# Autocomplete API\n\nОбёртка над `Autocomplete` из `@salutejs/sdds-finai`. Добавляет `onClear`.\n\n## Кастомные пропсы (добавлены в обёртке)\n\n```typescript\ntype AutocompleteProps = AutocompleteBaseProps & {\n  /**\n   * Callback при нажатии на кнопку очистки поля ввода.\n   */\n  onClear?: () => void;\n};\n```\n\n## Пропсы из @salutejs/sdds-finai\n\nКомпонент принимает все пропсы атомарного `Autocomplete` из `@salutejs/sdds-finai` (включая пропсы `TextField`).\n\nПолное описание — в документации: [Autocomplete](https://plasma.sberdevices.ru/sdds-finai/components/autocomplete/)",
       "curatedStories": [
         {
           "exportName": "Default",
-          "displayName": "Default",
+          "displayName": "С подсказками",
           "type": "full-code",
           "code": "import { Autocomplete } from '@daisforge/ui';\n\n(args: AutocompleteProps) => {\n    const [value, setValue] = useState('');\n\n    return (\n      <div style={{ width: '400px', minHeight: '300px' }}>\n        <Autocomplete\n          {...args}\n          value={value}\n          onChange={(e: ChangeEvent<HTMLInputElement>) =>\n            setValue(e.target.value)\n          }\n          onSuggestionSelect={(item) => setValue(item.label)}\n          suggestions={mockData}\n        />\n      </div>\n    );\n  }"
         },
@@ -2325,7 +2339,7 @@
         },
         {
           "exportName": "WithClear",
-          "displayName": "Различные варианты",
+          "displayName": "Кнопка очистки и замок",
           "type": "full-code",
           "code": "import { Autocomplete } from '@daisforge/ui';\n\n(args: AutocompleteProps) => {\n    const [value1, setValue1] = useState('Алексей');\n    const [value2, setValue2] = useState('Екатерина');\n    const [value3, setValue3] = useState('');\n    const [value4, setValue4] = useState('Дмитрий');\n\n    return (\n      <div\n        style={{\n          display: 'flex',\n          flexDirection: 'column',\n          gap: '1rem',\n          width: '400px',\n          minHeight: '300px',\n        }}\n      >\n        {/* Сценарий 3: onClear + value → только крестик */}\n        <Autocomplete\n          {...args}\n          label=\"onClear + value → крестик\"\n          value={value1}\n          onChange={(e: ChangeEvent<HTMLInputElement>) =>\n            setValue1(e.target.value)\n          }\n          onSuggestionSelect={(item) => setValue1(item.label)}\n          onClear={() => setValue1('')}\n          suggestions={mockData}\n        />\n\n        {/* Сценарий 2: onClear + value + contentRight → [крестик | иконка] рядом */}\n        <Autocomplete\n          {...args}\n          label=\"onClear + value + contentRight → рядом\"\n          value={value2}\n          contentRight={<IconCalendarOutline size=\"s\" />}\n          onChange={(e: ChangeEvent<HTMLInputElement>) =>\n            setValue2(e.target.value)\n          }\n          onSuggestionSelect={(item) => setValue2(item.label)}\n          onClear={() => setValue2('')}\n          suggestions={mockData}\n        />\n\n        {/* Сценарий 4: onClear без value → крестик скрыт, contentRight как есть */}\n        <Autocomplete\n          {...args}\n          label=\"Пустое значение — крестик скрыт\"\n          value={value3}\n          contentRight={<IconCalendarOutline size=\"s\" />}\n          onChange={(e: ChangeEvent<HTMLInputElement>) =>\n            setValue3(e.target.value)\n          }\n          onSuggestionSelect={(item) => setValue3(item.label)}\n          onClear={() => setValue3('')}\n          suggestions={mockData}\n        />\n\n        {/* Сценарий 1: readOnly → замок (заменяет всё) */}\n        <Autocomplete\n          {...args}\n          label=\"ReadOnly — замок вместо крестика и contentRight\"\n          value=\"Только для чтения\"\n          readOnly\n          contentRight={<IconCalendarOutline size=\"s\" />}\n          onClear={() => {}}\n          suggestions={mockData}\n        />\n\n        {/* Сценарий 1: disabled → замок (заменяет всё) */}\n        <Autocomplete\n          {...args}\n          label=\"Disabled — замок вместо крестика и contentRight\"\n          value=\"Заблокировано\"\n          disabled\n          contentRight={<IconCalendarOutline size=\"s\" />}\n          onClear={() => {}}\n          suggestions={mockData}\n        />\n\n        {/* Сценарий 4: только contentRight, без onClear */}\n        <Autocomplete\n          {...args}\n          label=\"Только contentRight, без onClear\"\n          value={value4}\n          contentRight={<IconCalendarOutline size=\"s\" />}\n          onChange={(e: ChangeEvent<HTMLInputElement>) =>\n            setValue4(e.target.value)\n          }\n          onSuggestionSelect={(item) => setValue4(item.label)}\n          suggestions={mockData}\n        />\n      </div>\n    );\n  }"
         }
@@ -2782,7 +2796,7 @@
       "examples": [
         {
           "exportName": "Default",
-          "displayName": "Default",
+          "displayName": "С подсказками",
           "type": "full-code",
           "code": "import { Autocomplete } from '@daisforge/ui';\n\n(args: AutocompleteProps) => {\n    const [value, setValue] = useState('');\n\n    return (\n      <div style={{ width: '400px', minHeight: '300px' }}>\n        <Autocomplete\n          {...args}\n          value={value}\n          onChange={(e: ChangeEvent<HTMLInputElement>) =>\n            setValue(e.target.value)\n          }\n          onSuggestionSelect={(item) => setValue(item.label)}\n          suggestions={mockData}\n        />\n      </div>\n    );\n  }"
         },
@@ -2794,7 +2808,7 @@
         },
         {
           "exportName": "WithClear",
-          "displayName": "Различные варианты",
+          "displayName": "Кнопка очистки и замок",
           "type": "full-code",
           "code": "import { Autocomplete } from '@daisforge/ui';\n\n(args: AutocompleteProps) => {\n    const [value1, setValue1] = useState('Алексей');\n    const [value2, setValue2] = useState('Екатерина');\n    const [value3, setValue3] = useState('');\n    const [value4, setValue4] = useState('Дмитрий');\n\n    return (\n      <div\n        style={{\n          display: 'flex',\n          flexDirection: 'column',\n          gap: '1rem',\n          width: '400px',\n          minHeight: '300px',\n        }}\n      >\n        {/* Сценарий 3: onClear + value → только крестик */}\n        <Autocomplete\n          {...args}\n          label=\"onClear + value → крестик\"\n          value={value1}\n          onChange={(e: ChangeEvent<HTMLInputElement>) =>\n            setValue1(e.target.value)\n          }\n          onSuggestionSelect={(item) => setValue1(item.label)}\n          onClear={() => setValue1('')}\n          suggestions={mockData}\n        />\n\n        {/* Сценарий 2: onClear + value + contentRight → [крестик | иконка] рядом */}\n        <Autocomplete\n          {...args}\n          label=\"onClear + value + contentRight → рядом\"\n          value={value2}\n          contentRight={<IconCalendarOutline size=\"s\" />}\n          onChange={(e: ChangeEvent<HTMLInputElement>) =>\n            setValue2(e.target.value)\n          }\n          onSuggestionSelect={(item) => setValue2(item.label)}\n          onClear={() => setValue2('')}\n          suggestions={mockData}\n        />\n\n        {/* Сценарий 4: onClear без value → крестик скрыт, contentRight как есть */}\n        <Autocomplete\n          {...args}\n          label=\"Пустое значение — крестик скрыт\"\n          value={value3}\n          contentRight={<IconCalendarOutline size=\"s\" />}\n          onChange={(e: ChangeEvent<HTMLInputElement>) =>\n            setValue3(e.target.value)\n          }\n          onSuggestionSelect={(item) => setValue3(item.label)}\n          onClear={() => setValue3('')}\n          suggestions={mockData}\n        />\n\n        {/* Сценарий 1: readOnly → замок (заменяет всё) */}\n        <Autocomplete\n          {...args}\n          label=\"ReadOnly — замок вместо крестика и contentRight\"\n          value=\"Только для чтения\"\n          readOnly\n          contentRight={<IconCalendarOutline size=\"s\" />}\n          onClear={() => {}}\n          suggestions={mockData}\n        />\n\n        {/* Сценарий 1: disabled → замок (заменяет всё) */}\n        <Autocomplete\n          {...args}\n          label=\"Disabled — замок вместо крестика и contentRight\"\n          value=\"Заблокировано\"\n          disabled\n          contentRight={<IconCalendarOutline size=\"s\" />}\n          onClear={() => {}}\n          suggestions={mockData}\n        />\n\n        {/* Сценарий 4: только contentRight, без onClear */}\n        <Autocomplete\n          {...args}\n          label=\"Только contentRight, без onClear\"\n          value={value4}\n          contentRight={<IconCalendarOutline size=\"s\" />}\n          onChange={(e: ChangeEvent<HTMLInputElement>) =>\n            setValue4(e.target.value)\n          }\n          onSuggestionSelect={(item) => setValue4(item.label)}\n          suggestions={mockData}\n        />\n      </div>\n    );\n  }"
         },
@@ -3499,17 +3513,17 @@
       "examples": [
         {
           "exportName": "Usage1",
-          "displayName": "Использование в Widget.stories.tsx",
+          "displayName": "Использование в AvatarGroup.stories.tsx",
           "type": "usage",
-          "code": "<Avatar size=\"l\" name=\"Задача №2\" />",
-          "sourceFile": "packages/storybook/src/stories/Widget/Widget.stories.tsx"
+          "code": "<Avatar\n                            role=\"button\"\n                            tabIndex={0}\n                            focused\n                            size=\"xxl\"\n                            url=\"https://avatars.githubusercontent.com/u/1813468?v=4\"\n                        />",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/AvatarGroup/AvatarGroup.stories.tsx"
         },
         {
           "exportName": "Usage2",
-          "displayName": "Использование в TableCanvas.highlightActiveTypeSplitView.stories.tsx",
+          "displayName": "Использование в Avatar.stories.tsx",
           "type": "usage",
-          "code": "<Avatar size={avatarSize} name={title} />",
-          "sourceFile": "packages/storybook/src/stories/TableCanvas/TableCanvas.HighlightActiveType/TableCanvas.highlightActiveTypeSplitView.stories.tsx"
+          "code": "<Avatar\n                    contentLeft={enableContentLeft ? <BellIcon width={iconSize()} height={iconSize()} /> : undefined}\n                    contentRight={\n                        !enableContentLeft && enableContentRight ? (\n                            <BellIcon width={iconSize()} height={iconSize()} />\n                        ) : undefined\n                    }\n                    size={size}\n                    {...rest}\n                />",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Avatar/Avatar.stories.tsx"
         },
         {
           "exportName": "Vendor1",
@@ -3557,6 +3571,20 @@
       "importStatement": "import { AvatarGroup } from '@daisforge/ui';",
       "minimalUsage": "<AvatarGroup children={'Контент'} />",
       "examples": [
+        {
+          "exportName": "Usage1",
+          "displayName": "Использование в AvatarGroup.stories.tsx (1)",
+          "type": "usage",
+          "code": "<AvatarGroup {...args}>\n                {Array(5)\n                    .fill(true)\n                    .map(() => (\n                        <Avatar size=\"xxl\" url=\"https://avatars.githubusercontent.com/u/1813468?v=4\" />\n                    ))}\n            </AvatarGroup>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/AvatarGroup/AvatarGroup.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в AvatarGroup.stories.tsx (2)",
+          "type": "usage",
+          "code": "<AvatarGroup {...args}>\n                {Array(args.visibleCount)\n                    .fill(true)\n                    .map((_, index) => (\n                        <Avatar size=\"xxl\" customText={index + 1} />\n                    ))}\n\n                {itemLength > args.visibleCount && (\n                    <Avatar size=\"xxl\" customText={`+${itemLength - args.visibleCount}`} />\n                )}\n            </AvatarGroup>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/AvatarGroup/AvatarGroup.stories.tsx"
+        },
         {
           "exportName": "Vendor",
           "displayName": "Example 1",
@@ -4498,9 +4526,9 @@
       "props": [
         {
           "name": "as",
-          "type": "(\"button\" & (React.ComponentType<any> | keyof JSX.IntrinsicElements)) | undefined",
+          "type": "\"button\" | undefined",
           "required": false,
-          "description": "Сменить рендер на другой тип компонента."
+          "description": ""
         },
         {
           "name": "children",
@@ -4836,6 +4864,20 @@
       "importStatement": "import { ButtonGroup } from '@daisforge/ui';",
       "minimalUsage": "<ButtonGroup />",
       "examples": [
+        {
+          "exportName": "Usage1",
+          "displayName": "Использование в Popover.stories.tsx",
+          "type": "usage",
+          "code": "<ButtonGroup style={{ marginTop: '10px' }} isCommonButtonStyles={false}>\n                                <Button view={args.view === 'action' ? 'accent' : 'default'}>Label</Button>\n                                <Button view=\"secondary\">Label</Button>\n                            </ButtonGroup>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/_beta/Popover/Popover.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в ButtonGroup.stories.tsx",
+          "type": "usage",
+          "code": "<ButtonGroup {...args}>\n                    <Button text=\"Primary\" view=\"default\" />\n                    <Button text=\"Negative\" view=\"negative\" />\n                    <Button text=\"Positive\" view=\"positive\" />\n                </ButtonGroup>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/ButtonGroup/ButtonGroup.stories.tsx"
+        },
         {
           "exportName": "Vendor1",
           "displayName": "Использование Использование Компонент  ButtonGroup  - это обертка для Button. Принимает в себя группу кнопок.",
@@ -6000,6 +6042,13 @@
       "minimalUsage": "<Card />",
       "examples": [
         {
+          "exportName": "Usage",
+          "displayName": "Использование в Card.stories.tsx",
+          "type": "usage",
+          "code": "<Card {...rest} orientation={orientation} style={{ width }}>\n            {hasText && textPosition === 'outer' && cardTitleNode}\n            {hasContent && contentPosition === 'outer' && cardContentNode}\n            <CardContent orientation={orientation} aspectRatio={aspectRatio}>\n                <CardInnerContent orientation={orientation}>\n                    {hasText && textPosition === 'inner' && cardTitleNode}\n                    {hasContent && contentPosition === 'inner' && cardContentNode}\n                </CardInnerContent>\n                {hasImage && <SvgBackground width=\"100%\" height=\"100%\" style={{ width: '100%', height: '100%' }} />}\n            </CardContent>\n        </Card>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Card/Card.stories.tsx"
+        },
+        {
           "exportName": "Vendor1",
           "displayName": "Пример выбранной карточки с backgroundType=\"solid\"",
           "type": "vendor",
@@ -6062,6 +6111,13 @@
       "minimalUsage": "<CardContent />",
       "examples": [
         {
+          "exportName": "Usage",
+          "displayName": "Использование в Card.stories.tsx",
+          "type": "usage",
+          "code": "<CardContent orientation={orientation} aspectRatio={aspectRatio}>\n                <CardInnerContent orientation={orientation}>\n                    {hasText && textPosition === 'inner' && cardTitleNode}\n                    {hasContent && contentPosition === 'inner' && cardContentNode}\n                </CardInnerContent>\n                {hasImage && <SvgBackground width=\"100%\" height=\"100%\" style={{ width: '100%', height: '100%' }} />}\n            </CardContent>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Card/Card.stories.tsx"
+        },
+        {
           "exportName": "Vendor1",
           "displayName": "Пример выбранной карточки с backgroundType=\"solid\"",
           "type": "vendor",
@@ -6119,6 +6175,13 @@
       "importStatement": "import { CardInnerContent } from '@daisforge/ui';",
       "minimalUsage": "<CardInnerContent />",
       "examples": [
+        {
+          "exportName": "Usage",
+          "displayName": "Использование в Card.stories.tsx",
+          "type": "usage",
+          "code": "<CardInnerContent orientation={orientation}>\n                    {hasText && textPosition === 'inner' && cardTitleNode}\n                    {hasContent && contentPosition === 'inner' && cardContentNode}\n                </CardInnerContent>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Card/Card.stories.tsx"
+        },
         {
           "exportName": "Vendor",
           "displayName": "Пример с вложенным контентом",
@@ -6378,6 +6441,20 @@
       "minimalUsage": "<CellTextbox />",
       "examples": [
         {
+          "exportName": "Usage1",
+          "displayName": "Использование в Cell.stories.tsx",
+          "type": "usage",
+          "code": "<CellTextbox>\n                    <CellTextboxTitle>Title</CellTextboxTitle>\n                    <MyStyledText>My styled Text</MyStyledText>\n                </CellTextbox>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Cell/Cell.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в Popover.stories.tsx",
+          "type": "usage",
+          "code": "<CellTextbox>\n                            <CellTextboxTitle>Title</CellTextboxTitle>\n                            <CellTextboxSubtitle>Description</CellTextboxSubtitle>\n                            <ButtonGroup style={{ marginTop: '10px' }} isCommonButtonStyles={false}>\n                                <Button view={args.view === 'action' ? 'accent' : 'default'}>Label</Button>\n                                <Button view=\"secondary\">Label</Button>\n                            </ButtonGroup>\n                        </CellTextbox>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/_beta/Popover/Popover.stories.tsx"
+        },
+        {
           "exportName": "Vendor",
           "displayName": "С использованием своих стилей или встроенных компонентов",
           "type": "vendor",
@@ -6452,6 +6529,13 @@
       "minimalUsage": "<CellTextboxSubtitle />",
       "examples": [
         {
+          "exportName": "Usage",
+          "displayName": "Использование в Popover.stories.tsx",
+          "type": "usage",
+          "code": "<CellTextboxSubtitle>Description</CellTextboxSubtitle>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/_beta/Popover/Popover.stories.tsx"
+        },
+        {
           "exportName": "Vendor",
           "displayName": "С использованием своих стилей или встроенных компонентов",
           "type": "vendor",
@@ -6488,6 +6572,13 @@
       "importStatement": "import { CellTextboxTitle } from '@daisforge/ui';",
       "minimalUsage": "<CellTextboxTitle />",
       "examples": [
+        {
+          "exportName": "Usage",
+          "displayName": "Использование в Popover.stories.tsx",
+          "type": "usage",
+          "code": "<CellTextboxTitle>Title</CellTextboxTitle>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/_beta/Popover/Popover.stories.tsx"
+        },
         {
           "exportName": "Vendor",
           "displayName": "С использованием своих стилей или встроенных компонентов",
@@ -6623,11 +6714,18 @@
       "minimalUsage": "<Cell />",
       "examples": [
         {
-          "exportName": "Usage",
+          "exportName": "Usage1",
           "displayName": "Использование в ApprovalCenter.stories.tsx",
           "type": "usage",
           "code": "<Cell\n          key={file.title}\n          size=\"s\"\n          title={file.title}\n          subtitle={file.size}\n          contentLeft={<IconFileTextOutline size=\"xs\" color={textPrimary} />}\n        />",
           "sourceFile": "packages/storybook/src/stories/ApprovalCenter/ApprovalCenter.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в Cell.stories.tsx",
+          "type": "usage",
+          "code": "<Cell\n                contentLeft={getSideContent({ option: contentLeft, size, side: 'left' })}\n                contentRight={getSideContent({ option: contentRight, size, side: 'right' })}\n                view=\"default\"\n                size={size}\n                stretching={args.stretching}\n            >\n                <CellTextbox>\n                    <CellTextboxTitle>Title</CellTextboxTitle>\n                    <MyStyledText>My styled Text</MyStyledText>\n                </CellTextbox>\n            </Cell>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Cell/Cell.stories.tsx"
         },
         {
           "exportName": "Vendor1",
@@ -6864,17 +6962,17 @@
       "examples": [
         {
           "exportName": "Usage1",
+          "displayName": "Использование в Checkbox.stories.tsx",
+          "type": "usage",
+          "code": "<Checkbox\n                value={value}\n                checked={checked}\n                onChange={(event) => {\n                    event.persist();\n\n                    setChecked(event.target.checked);\n                    onChange(event);\n                }}\n                onFocus={onFocus}\n                onBlur={onBlur}\n                {...args}\n            />",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Checkbox/Checkbox.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
           "displayName": "Использование в TableCanvas.stickyRowsCols.stories.tsx",
           "type": "usage",
           "code": "<Checkbox\n              key={key}\n              size=\"s\"\n              label={typeof name === 'string' ? name : key}\n              checked={stickyColumns.includes(key)}\n              onChange={(event) => toggleColumn(key, event.target.checked)}\n            />",
           "sourceFile": "packages/storybook/src/stories/TableCanvas/TableCanvas.StickyRowsCols/TableCanvas.stickyRowsCols.stories.tsx"
-        },
-        {
-          "exportName": "Usage2",
-          "displayName": "Использование в Table.customRenderWithContext.stories.tsx",
-          "type": "usage",
-          "code": "<Checkbox\n      tabIndex={tabIndex}\n      checked={checked}\n      label={`${checked ? 'Выключить' : 'Включить'} чекбокс`}\n      onChange={(e) => setChecked(e.target.checked)}\n    />",
-          "sourceFile": "packages/storybook/src/stories/Table/Table.customRender/Table.customRenderWithContext.stories.tsx"
         },
         {
           "exportName": "Vendor1",
@@ -7176,6 +7274,20 @@
       "importStatement": "import { ChipGroup } from '@daisforge/ui';",
       "minimalUsage": "<ChipGroup />",
       "examples": [
+        {
+          "exportName": "Usage1",
+          "displayName": "Использование в ChipGroup.stories.tsx (1)",
+          "type": "usage",
+          "code": "<ChipGroup {...args}>\n                {Array(itemsCount)\n                    .fill(true)\n                    .map((_, i) => (\n                        <Chip text={`Chip ${i}`} key={`chip_${i}`} hasClear={false} />\n                    ))}\n            </ChipGroup>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/ChipGroup/ChipGroup.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в ChipGroup.stories.tsx (2)",
+          "type": "usage",
+          "code": "<ChipGroup {...args}>\n                    <Chip text=\"Default\" view=\"default\" hasClear={false} />\n                    <Chip text=\"Clear\" view=\"clear\" hasClear={false} />\n                    <Chip text=\"Accent\" view=\"accent\" hasClear={false} />\n                </ChipGroup>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/ChipGroup/ChipGroup.stories.tsx"
+        },
         {
           "exportName": "Vendor1",
           "displayName": "Быстрый старт",
@@ -8458,11 +8570,18 @@
       "minimalUsage": "<Counter count={0} />",
       "examples": [
         {
-          "exportName": "Usage",
+          "exportName": "Usage1",
           "displayName": "Использование в Widget.stories.tsx",
           "type": "usage",
           "code": "<Counter count={5} view=\"accent\" size=\"xs\" />",
           "sourceFile": "packages/storybook/src/stories/Widget/Widget.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в Segment.stories.tsx",
+          "type": "usage",
+          "code": "<Counter size={contentSize} count={1} view=\"accent\" />",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Segment/Segment.stories.tsx"
         },
         {
           "exportName": "Vendor1",
@@ -9025,9 +9144,9 @@
         },
         {
           "name": "stretched",
-          "type": "boolean | undefined",
+          "type": "boolean | undefined | { field?: boolean | undefined; dropdown?: boolean | undefined; }",
           "required": false,
-          "description": "Растянуть поле ввода на всю доступную ширину, а календарь — на всю доступную ширину и высоту",
+          "description": "Растянуть поле ввода на всю доступную ширину, а календарь — на всю доступную ширину и высоту.\nЗначение `true` растягивает оба элемента. Объект позволяет управлять ими независимо через `field` и `dropdown`.",
           "inheritedFrom": "DatePicker",
           "inheritedPackage": "@salutejs/sdds-finai"
         },
@@ -9404,9 +9523,9 @@
         },
         {
           "name": "stretched",
-          "type": "boolean | undefined",
+          "type": "boolean | undefined | { field?: boolean | undefined; dropdown?: boolean | undefined; }",
           "required": false,
-          "description": "Растянуть поле ввода на всю доступную ширину, а календарь — на всю доступную ширину и высоту"
+          "description": "Растянуть поле ввода на всю доступную ширину, а календарь — на всю доступную ширину и высоту.\nЗначение `true` растягивает оба элемента. Объект позволяет управлять ими независимо через `field` и `dropdown`."
         },
         {
           "name": "type",
@@ -9474,6 +9593,13 @@
           "type": "Date | undefined",
           "required": false,
           "description": "Значение по умолчанию для второго поля."
+        },
+        {
+          "name": "disableMinMaxValidation",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Отключить валидацию значений полей ввода по диапазону min/max.\nОграничения выбора дат в календаре сохраняются.",
+          "default": "false"
         },
         {
           "name": "dividerIcon",
@@ -9569,7 +9695,7 @@
         },
         {
           "name": "hintPlacement",
-          "type": "Placement | any[] | undefined",
+          "type": "ComputedPlacement[] | Placement | undefined",
           "required": false,
           "description": "Направление раскрытия тултипа."
         },
@@ -10223,9 +10349,9 @@
         },
         {
           "name": "stretched",
-          "type": "boolean | undefined",
+          "type": "boolean | undefined | { field?: boolean | undefined; dropdown?: boolean | undefined; }",
           "required": false,
-          "description": "Растянуть поле ввода на всю доступную ширину, а календарь — на всю доступную ширину и высоту",
+          "description": "Растянуть поле ввода на всю доступную ширину, а календарь — на всю доступную ширину и высоту.\nЗначение `true` растягивает оба элемента. Объект позволяет управлять ими независимо через `field` и `dropdown`.",
           "inheritedFrom": "DateTimePicker",
           "inheritedPackage": "@salutejs/sdds-finai"
         },
@@ -12211,7 +12337,7 @@
             },
             {
               "name": "dropdownProps",
-              "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; placement?: DropdownPlacement | undefined; children?: Reac…",
+              "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; longPressDelay?: number | undefined; placement?: DropdownP…",
               "required": false,
               "description": ""
             },
@@ -13663,7 +13789,22 @@
       "folderName": "Dropdown",
       "role": "primary",
       "description": "Выпадающее меню с многоуровневым списком пунктов",
-      "props": [],
+      "props": [
+        {
+          "name": "flip",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Коррекция placement, если выпадающий список находится за пределами экрана.",
+          "default": "true"
+        },
+        {
+          "name": "longPressDelay",
+          "type": "number | undefined",
+          "required": false,
+          "description": "Время удержания (мс) для срабатывания trigger=\"longPress\".",
+          "default": "500"
+        }
+      ],
       "propsTypeName": "DropdownProps",
       "rawType": "export type DropdownProps<T extends DropdownItemOption = DropdownItemOption> =\n  SDDSDropdownProps<T> & RefAttributes<HTMLButtonElement>;",
       "isGeneric": true,
@@ -13841,7 +13982,7 @@
           "name": "trigger",
           "type": "DropdownTrigger | undefined",
           "required": false,
-          "description": "Способ открытия Dropdown окна - наведение или клик мышью.",
+          "description": "Способ открытия Dropdown окна - наведение, клик или долгое нажатие.",
           "default": "click",
           "inheritedFrom": "Dropdown",
           "inheritedPackage": "@salutejs/sdds-finai"
@@ -14160,7 +14301,15 @@
       "importPath": "@daisforge/ui",
       "importStatement": "import { EmbeddedButtonBeta } from '@daisforge/ui';",
       "minimalUsage": "<EmbeddedButtonBeta />",
-      "examples": []
+      "examples": [
+        {
+          "exportName": "Usage",
+          "displayName": "Использование в EmbeddedButton.stories.tsx",
+          "type": "usage",
+          "code": "<EmbeddedButton size={size} {...rest}>\n                <IconPlasma color=\"inherit\" style={{ width: iconSizeMap[size], height: iconSizeMap[size] }} />\n            </EmbeddedButton>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/_beta/EmbeddedButton/EmbeddedButton.stories.tsx"
+        }
+      ]
     },
     "EmbedIconButton": {
       "name": "EmbedIconButton",
@@ -14620,17 +14769,17 @@
       "examples": [
         {
           "exportName": "Usage1",
+          "displayName": "Использование в Card.stories.tsx",
+          "type": "usage",
+          "code": "<Flow\n                itemsPerLine={itemsPerLineMap[quantity]}\n                itemsCount={quantity}\n                orientation={orientation}\n                arrangement={orientation === 'vertical' ? 'center' : 'spaceAround'}\n                alignment={orientation === 'vertical' ? 'center' : 'center'}\n                style={{\n                    height: orientation === 'vertical' ? '10rem' : '100%',\n                }}\n            >\n                {new Array(quantity).fill(null).map((_, i) => (\n                    <GridDot key={i}>{i + 1}</GridDot>\n                ))}\n            </Flow>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Card/Card.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
           "displayName": "Использование в Layout.stories.tsx",
           "type": "usage",
           "code": "<Flow crossAxisGap={10} mainAxisGap={10} orientation=\"horizontal\">\n        <Box $css={{ minWidth: '150px', background: '#ffffdf' }}>Текст 1</Box>\n        <Box $css={{ minWidth: '150px', background: '#ffffdf' }}>Текст 2</Box>\n        <Box $css={{ minWidth: '150px', background: '#ffffdf' }}>Текст 3</Box>\n      </Flow>",
           "sourceFile": "packages/storybook/src/stories/Layout/Layout.stories.tsx"
-        },
-        {
-          "exportName": "Usage2",
-          "displayName": "Использование в UsefulKnowledgeButton.stories.tsx",
-          "type": "usage",
-          "code": "<Flow key={size} orientation=\"vertical\" mainAxisGap={8}>\n          <BodyXS color={textSecondary}>Размер: {size}</BodyXS>\n          <Flow mainAxisGap={16} alignment=\"center\">\n            <UsefulKnowledgeButton {...args} size={size} compact={false} />\n            <Divider\n              orientation=\"vertical\"\n              aria-hidden\n              style={{ height: 24 }}\n            />\n            <UsefulKnowledgeButton {...args} size={size} compact />\n          </Flow>\n        </Flow>",
-          "sourceFile": "packages/storybook/src/stories/UsefulKnowledgeButton/UsefulKnowledgeButton.stories.tsx"
         },
         {
           "exportName": "Vendor1",
@@ -14878,6 +15027,20 @@
       "minimalUsage": "<Col />",
       "examples": [
         {
+          "exportName": "Usage1",
+          "displayName": "Использование в Grid.stories.tsx (1)",
+          "type": "usage",
+          "code": "<Col\n                    smallM={{\n                        size: 1,\n                    }}\n                    mediumS={{\n                        size: 2,\n                    }}\n                    mediumM={{\n                        size: 3,\n                        offset: 1,\n                    }}\n                    largeS={{\n                        size: 4,\n                        offset: 1,\n                    }}\n                    largeM={{\n                        size: 5,\n                        offset: 2,\n                    }}\n                >\n                    <StyledContent>1</StyledContent>\n                </Col>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Grid/Grid.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в Grid.stories.tsx (2)",
+          "type": "usage",
+          "code": "<Col\n                    smallM={{\n                        size: 1,\n                        offset: 1,\n                    }}\n                    mediumS={{\n                        size: 2,\n                        offset: 1,\n                    }}\n                    mediumM={{\n                        size: 4,\n                    }}\n                    largeS={{\n                        size: 4,\n                        offset: 3,\n                    }}\n                    largeM={{\n                        size: 5,\n                        offset: 1,\n                    }}\n                >\n                    <StyledContent>2</StyledContent>\n                </Col>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Grid/Grid.stories.tsx"
+        },
+        {
           "exportName": "Vendor1",
           "displayName": "Адаптивные размеры и отступы колонок",
           "type": "vendor",
@@ -14939,6 +15102,20 @@
       "minimalUsage": "<Grid />",
       "examples": [
         {
+          "exportName": "Usage1",
+          "displayName": "Использование в Grid.stories.tsx (1)",
+          "type": "usage",
+          "code": "<Grid view=\"default\">\n            <Row>\n                <Col\n                    smallM={{\n                        size: 1,\n                    }}\n                    mediumS={{\n                        size: 2,\n                    }}\n                    mediumM={{\n                        size: 3,\n                        offset: 1,\n                    }}\n                    largeS={{\n                        size: 4,\n                        offset: 1,\n                    }}\n                    largeM={{\n                        size: 5,\n                        offset: 2,\n                    }}\n                >\n                    <StyledContent>1</StyledContent>\n                </Col>\n                <Col\n                    smallM={{\n                        size: 1,\n                        offset: 1,\n                    }}\n                    mediumS={{\n                        size: 2,\n                        offset: 1,\n                    }}\n                    mediumM={{\n                        size: 4,\n                    }}\n                    largeS={{\n                        size: 4,\n                        offset: 3,\n                    }}\n                    largeM={{\n                        size: 5,\n                        offset: 1,\n                    }}\n                >\n                    <StyledContent>2</StyledContent>\n                </Col>\n                <Col\n                    smallM={{\n                        size: 1,\n                    }}\n                    mediumS={{\n                        size: 2,\n                        offset: 1,\n                    }}\n                    mediumM={{\n                        size: 2,\n                        offset: 2,\n                    }}\n                    largeS={{\n                        size: 3,\n                        offset: 4,\n                    }}\n                    largeM={{\n                        size: 6,\n                        offset: 3,\n                    }}\n                >\n                    <StyledContent>3</StyledContent>\n                </Col>\n            </Row>\n        </Grid>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Grid/Grid.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в Grid.stories.tsx (2)",
+          "type": "usage",
+          "code": "<Grid>\n            <Row>\n                {Array(colsCount)\n                    .fill(true)\n                    .map((_, i) => (\n                        <Col size={1} key={colsCount + i}>\n                            <StyledContent>{i + 1}</StyledContent>\n                        </Col>\n                    ))}\n            </Row>\n        </Grid>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Grid/Grid.stories.tsx"
+        },
+        {
           "exportName": "Vendor1",
           "displayName": "Адаптивные размеры и отступы колонок",
           "type": "vendor",
@@ -14981,6 +15158,20 @@
       "importStatement": "import { Row } from '@daisforge/ui';",
       "minimalUsage": "<Row />",
       "examples": [
+        {
+          "exportName": "Usage1",
+          "displayName": "Использование в Grid.stories.tsx (1)",
+          "type": "usage",
+          "code": "<Row>\n                {Array(colsCount)\n                    .fill(true)\n                    .map((_, i) => (\n                        <Col size={1} key={colsCount + i}>\n                            <StyledContent>{i + 1}</StyledContent>\n                        </Col>\n                    ))}\n            </Row>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Grid/Grid.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в Grid.stories.tsx (2)",
+          "type": "usage",
+          "code": "<Row>\n                <Col\n                    smallM={{\n                        size: 1,\n                    }}\n                    mediumS={{\n                        size: 2,\n                    }}\n                    mediumM={{\n                        size: 3,\n                        offset: 1,\n                    }}\n                    largeS={{\n                        size: 4,\n                        offset: 1,\n                    }}\n                    largeM={{\n                        size: 5,\n                        offset: 2,\n                    }}\n                >\n                    <StyledContent>1</StyledContent>\n                </Col>\n                <Col\n                    smallM={{\n                        size: 1,\n                        offset: 1,\n                    }}\n                    mediumS={{\n                        size: 2,\n                        offset: 1,\n                    }}\n                    mediumM={{\n                        size: 4,\n                    }}\n                    largeS={{\n                        size: 4,\n                        offset: 3,\n                    }}\n                    largeM={{\n                        size: 5,\n                        offset: 1,\n                    }}\n                >\n                    <StyledContent>2</StyledContent>\n                </Col>\n                <Col\n                    smallM={{\n                        size: 1,\n                    }}\n                    mediumS={{\n                        size: 2,\n                        offset: 1,\n                    }}\n                    mediumM={{\n                        size: 2,\n                        offset: 2,\n                    }}\n                    largeS={{\n                        size: 3,\n                        offset: 4,\n                    }}\n                    largeM={{\n                        size: 6,\n                        offset: 3,\n                    }}\n                >\n                    <StyledContent>3</StyledContent>\n                </Col>\n            </Row>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Grid/Grid.stories.tsx"
+        },
         {
           "exportName": "Vendor1",
           "displayName": "Адаптивные размеры и отступы колонок",
@@ -15562,7 +15753,7 @@
         },
         {
           "name": "dropdownProps",
-          "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; placement?: DropdownPlacement | undefined; children?: Reac…",
+          "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; longPressDelay?: number | undefined; placement?: DropdownP…",
           "required": false,
           "description": ""
         },
@@ -15737,7 +15928,7 @@
         },
         {
           "name": "dropdownProps",
-          "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; placement?: DropdownPlacement | undefined; children?: Reac…",
+          "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; longPressDelay?: number | undefined; placement?: DropdownP…",
           "required": false,
           "description": ""
         },
@@ -16014,6 +16205,13 @@
       "minimalUsage": "<Image />",
       "examples": [
         {
+          "exportName": "Usage",
+          "displayName": "Использование в Image.stories.tsx",
+          "type": "usage",
+          "code": "<Image {...args} />",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Image/Image.stories.tsx"
+        },
+        {
           "exportName": "Vendor",
           "displayName": "Example 1",
           "type": "vendor",
@@ -16049,7 +16247,7 @@
       "inheritedProps": [
         {
           "name": "size",
-          "type": "\"l\" | \"m\" | \"s\"",
+          "type": "\"l\" | \"m\" | \"s\" | \"xs\"",
           "required": true,
           "description": "Размер индикатора",
           "default": "m",
@@ -16287,6 +16485,13 @@
       "importStatement": "import { InformationWrapper } from '@daisforge/ui';",
       "minimalUsage": "<InformationWrapper />",
       "examples": [
+        {
+          "exportName": "Usage",
+          "displayName": "Использование в Attach.stories.tsx",
+          "type": "usage",
+          "code": "<InformationWrapper labelHtmlFor={wrapperId} label={label} titleCaption={titleCaption} hintText={hintText}>\n                <Attach\n                    id={wrapperId}\n                    style={{ width }}\n                    size={size}\n                    buttonType={buttonType}\n                    acceptedFileFormats={accepted}\n                    text={buttonText}\n                    value={buttonValue}\n                    {...rest}\n                    dropdownOptions={dropdownOptions}\n                />\n            </InformationWrapper>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Attach/Attach.stories.tsx"
+        },
         {
           "exportName": "Vendor1",
           "displayName": "Размер компонента",
@@ -17423,17 +17628,17 @@
       "examples": [
         {
           "exportName": "Usage1",
+          "displayName": "Использование в LinkButton.stories.tsx",
+          "type": "usage",
+          "code": "<LinkButton\n            additionalContent={enableCounter ? <Counter count={0} /> : undefined}\n            contentLeft={\n                enableContentLeft ? (\n                    <BellIcon width={sizeMap[iconSize]} height={sizeMap[iconSize]} color=\"inherit\" />\n                ) : undefined\n            }\n            contentRight={\n                enableContentRight ? (\n                    <BellIcon width={sizeMap[iconSize]} height={sizeMap[iconSize]} color=\"inherit\" />\n                ) : undefined\n            }\n            size={size}\n            {...rest}\n        />",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/LinkButton/LinkButton.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
           "displayName": "Использование в Table.tsx",
           "type": "usage",
           "code": "<LinkButton\n                    contentLeft={<IconResetOutline size=\"xs\" />}\n                    view=\"secondary\"\n                    onClick={() => alert('Вид по умолчанию')}\n                    size=\"xs\"\n                  >\n                    Вид по умолчанию\n                  </LinkButton>",
           "sourceFile": "packages/vite-project/src/pages/Table.tsx"
-        },
-        {
-          "exportName": "Usage2",
-          "displayName": "Использование в Table.multipleFeatures.stories.tsx",
-          "type": "usage",
-          "code": "<LinkButton\n                      contentLeft={<IconResetOutline size=\"xs\" />}\n                      view=\"secondary\"\n                      onClick={() => alert('Вид по умолчанию')}\n                      size=\"xs\"\n                    >\n                      Вид по умолчанию\n                    </LinkButton>",
-          "sourceFile": "packages/storybook/src/stories/Table/Table.multipleFeatures.stories.tsx"
         },
         {
           "exportName": "Vendor1",
@@ -17538,17 +17743,17 @@
       "examples": [
         {
           "exportName": "Usage1",
+          "displayName": "Использование в List.stories.tsx",
+          "type": "usage",
+          "code": "<List view={view} size={size} onKeyDown={onKeyListDown} {...rest}>\n                <ListItem contentRight={<ChevronRight color=\"inherit\" size=\"xs\" />} onKeyDown={onKeyDown}>\n                    Test Item 1\n                </ListItem>\n                <ListItem contentRight={<ChevronRight color=\"inherit\" size=\"xs\" />} onKeyDown={onKeyDown}>\n                    Test Item 2\n                </ListItem>\n                <ListItem contentRight={<ChevronRight color=\"inherit\" size=\"xs\" />} disabled>\n                    Test Item 3\n                </ListItem>\n                <ListItem contentRight={<ChevronRight color=\"inherit\" size=\"xs\" />} onKeyDown={onKeyDown}>\n                    Test Item 4\n                </ListItem>\n            </List>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/List/List.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
           "displayName": "Использование в LeftPanel.stories.tsx",
           "type": "usage",
           "code": "<List view=\"default\" size=\"s\" variant=\"tight\">\n                              <ListItem>\n                                Aaa +{' '}\n                                {index % 2 === 0\n                                  ? 'aaaaa aaaaaaaaa aaaaaaa aaaaaaaaa'.repeat(\n                                      10,\n                                    )\n                                  : ''}\n                              </ListItem>\n                            </List>",
           "sourceFile": "packages/storybook/src/stories/LeftPanel/LeftPanel.stories.tsx"
-        },
-        {
-          "exportName": "Usage2",
-          "displayName": "Использование в PageLayout.stories.tsx",
-          "type": "usage",
-          "code": "<List>\n        {navItems.map((item) => (\n          <ListItem key={item.value}>{item.label}</ListItem>\n        ))}\n      </List>",
-          "sourceFile": "packages/storybook/src/stories/PageLayout/PageLayout.stories.tsx"
         },
         {
           "exportName": "Vendor1",
@@ -17614,10 +17819,10 @@
         },
         {
           "exportName": "Usage2",
-          "displayName": "Использование в PageLayout.stories.tsx",
+          "displayName": "Использование в List.stories.tsx",
           "type": "usage",
-          "code": "<ListItem key={item.value}>{item.label}</ListItem>",
-          "sourceFile": "packages/storybook/src/stories/PageLayout/PageLayout.stories.tsx"
+          "code": "<ListItem contentRight={<ChevronRight color=\"inherit\" size=\"xs\" />} disabled>\n                    Test Item 3\n                </ListItem>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/List/List.stories.tsx"
         },
         {
           "exportName": "Vendor1",
@@ -18275,6 +18480,20 @@
       "minimalUsage": "<Mask />",
       "examples": [
         {
+          "exportName": "Usage1",
+          "displayName": "Использование в Mask.stories.tsx (1)",
+          "type": "usage",
+          "code": "<Mask\n                label=\"Маска времени\"\n                mask=\"00:00\"\n                maskChar=\"_\"\n                alwaysShowMask\n                view={view}\n                onChange={onChange}\n                onKeyDown={onKeyDown}\n                {...rest}\n            />",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Mask/Mask.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в Mask.stories.tsx (2)",
+          "type": "usage",
+          "code": "<Mask\n                label=\"Маска даты\"\n                mask=\"00/00/0000\"\n                maskString=\"DD/MM/YYYY\"\n                alwaysShowMask\n                view={view}\n                onChange={onChange}\n                onKeyDown={onKeyDown}\n                {...rest}\n            />",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Mask/Mask.stories.tsx"
+        },
+        {
           "exportName": "Vendor1",
           "displayName": "Маска Маска Маска задается с помощью свойства  mask .",
           "type": "vendor",
@@ -18526,14 +18745,8 @@
           "default": "false"
         },
         {
-          "name": "as",
-          "type": "(\"button\" & (React.ComponentType<any> | keyof JSX.IntrinsicElements)) | undefined",
-          "required": false,
-          "description": "Сменить рендер на другой тип компонента."
-        },
-        {
           "name": "dropdown",
-          "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; placement?: DropdownPlacement | undefined; children?: Reac…",
+          "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; longPressDelay?: number | undefined; placement?: DropdownP…",
           "required": false,
           "description": "Dropdown для кнопки.\nИспользуется универсальный DropdownProps, который работает и с обычным Dropdown, и с TableDropdown"
         },
@@ -18552,6 +18765,12 @@
         {
           "name": "additionalContent",
           "type": "React.ReactNode",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "as",
+          "type": "\"button\" | undefined",
           "required": false,
           "description": ""
         },
@@ -19083,6 +19302,20 @@
       "minimalUsage": "<Modal />",
       "examples": [
         {
+          "exportName": "Usage1",
+          "displayName": "Использование в Modal.stories.tsx",
+          "type": "usage",
+          "code": "<Modal\n                        frame=\"theme-root\"\n                        onClose={() => setIsOpen(false)}\n                        opened={isOpen}\n                        placement={placement}\n                        offset={[offsetX, offsetY]}\n                        hasBody\n                        draggable={!draggableDisabled}\n                        resizable={{\n                            disabled: resizableDisabled,\n                            directions: resizableDirections,\n                            hiddenIcons: resizableHiddenIcons,\n                            defaultSize: resizableDefaultSize,\n                            minWidth: resizableMinWidth,\n                            minHeight: resizableMinHeight,\n                            maxWidth: resizableMaxWidth,\n                            maxHeight: resizableMaxHeight,\n                            iconSize: resizableIconSize,\n                        }}\n                        {...rest}\n                    >\n                        Content\n                        <br />\n                        <Button stretching=\"filled\" onClick={() => setIsOpen(false)}>\n                            Close\n                        </Button>\n                    </Modal>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Modal/Modal.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в Notification.stories.tsx",
+          "type": "usage",
+          "code": "<Modal opened={isModalOpen} onClose={() => setIsModalOpen(false)}>\n                    <div>Hello!</div>\n                    <Button view=\"default\" text=\"Add notification\" onClick={handleClick} />\n                </Modal>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Notification/Notification.stories.tsx"
+        },
+        {
           "exportName": "Vendor1",
           "displayName": "FocusTrapped FocusTrapped Свойство  isFocusTrapped  захватывает фокус внутри одного DOM элемента. Когда свойство имеет значение  true , при нажатии  Tab  или  Shift + Tab  фокус будет перемещаться только внутри модального окна.",
           "type": "vendor",
@@ -19588,7 +19821,7 @@
         },
         {
           "name": "dropdownProps",
-          "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; placement?: DropdownPlacement | undefined; children?: Reac…",
+          "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; longPressDelay?: number | undefined; placement?: DropdownP…",
           "required": false,
           "description": ""
         },
@@ -21084,7 +21317,7 @@
             },
             {
               "name": "dropdownProps",
-              "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; placement?: DropdownPlacement | undefined; children?: Reac…",
+              "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; longPressDelay?: number | undefined; placement?: DropdownP…",
               "required": false,
               "description": ""
             },
@@ -23113,7 +23346,7 @@
         "всплывающее уведомление",
         "статус операции"
       ],
-      "docs": "# Notification\n\nКомпонент `Notification` с обновленным визуальным видом для каждого view. С документацией можно ознакомиться [по ссылке](https://plasma.sberdevices.ru/sdds-finai/components/notification/).\n\n## Ключевые особенности\n\n- Обновленный визуальный вид для каждого `view`\n- Поддержка градиента для значений `view`: `\"positive\"`, `\"warning\"`, `\"negative\"`, `\"info\"`\n\n## Особенности\n\n- Градиент будет применяться, если параметр `view` указан с одним из значений: `\"positive\"` | `\"warning\"` | `\"negative\"` | `\"info\"`\n\n> Подробнее о типах и пропсах — [Notification API](?path=/docs/локальные-компоненты-notification-api--docs)",
+      "docs": "# Notification\n\nКомпонент `Notification` с обновленным визуальным видом для каждого view. С документацией можно ознакомиться [по ссылке](https://plasma.sberdevices.ru/sdds-finai/components/notification/).\n\n## Ключевые особенности\n\n- Обновленный визуальный вид для каждого `view`\n- Поддержка градиента для значений `view`: `\"positive\"`, `\"warning\"`, `\"negative\"`, `\"info\"`\n\n## Особенности\n\n- Градиент будет применяться, если параметр `view` указан с одним из значений: `\"positive\"` | `\"warning\"` | `\"negative\"` | `\"info\"`\n\n> Подробнее о типах и пропсах — [Notification API](?path=/docs/atoms-overlay-notification-api--docs)",
       "apiDocs": "# Notification API\n\nКомпонент-обёртка над `Notification` из `@salutejs/sdds-finai`. Принимает все пропсы оригинального компонента.\n\n## Использование\n\nДля показа уведомлений используется `addNotification` из `NotificationsProvider`:\n\n```tsx\nimport { addNotification } from '@salutejs/sdds-finai';\n\naddNotification({\n  title: 'Заголовок',\n  children: 'Текст уведомления',\n  view: 'positive',\n  timeout: 3000,\n});\n```\n\n## Пропсы addNotification\n\n- `id` (`string`) — уникальный идентификатор уведомления\n- `title` (`string`) — заголовок\n- `children` (`ReactNode`) — содержимое / текст уведомления\n- `view` (`'default' | 'positive' | 'negative' | 'warning' | 'info'`) — вид уведомления\n- `icon` (`ReactNode`) — иконка слева\n- `timeout` (`number`) — время автоскрытия (мс). `0` или `null` — не скрывать\n- `onTimeoutClose` (`() => void`) — колбэк при автоматическом закрытии\n- `titleColor` (`string`) — переопределение цвета заголовка\n- `textColor` (`string`) — переопределение цвета текста\n- `width` (`string`) — ширина компонента\n- `maxWidth` (`string`) — максимальная ширина\n\n## Пропсы NotificationsProvider\n\n- `placement` (`'center' | 'top' | 'bottom' | 'right' | 'left' | 'bottom-left' | 'top-right' | ...`) — позиция уведомлений\n- `frame` (`string | ref`) — контейнер для позиционирования (по умолчанию document)\n- `children` (`ReactNode`) — дочерние компоненты\n\nПолное описание — в документации `@salutejs/sdds-finai`: [Notification](https://plasma.sberdevices.ru/sdds-finai/components/notification/)",
       "curatedStories": [
         {
@@ -23314,6 +23547,13 @@
           "code": "import { Button, Notification, NotificationsProvider, addNotification } from '@daisforge/ui';\nimport { Typography } from '@daisforge/ui';\nimport { s } from '@daisforge/ui/constants';\nimport { IconPlasma } from '@daisforge/ui/icons';\nimport { textPrimary } from '@daisforge/ui/tokens';\nimport React from 'react';\n\nfunction VariantsExampleRender() {\n  return (\n    <div style={{ display: 'flex', gap: s.x2 }}>\n      <NotificationsProvider>\n        <Button\n          view=\"positive\"\n          onClick={() =>\n            addNotification(\n              {\n                id: 'positive-notification',\n                view: 'positive',\n                title: 'Title',\n                icon: <IconPlasma />,\n                children: (\n                  <Typography variant=\"TextS\" color={textPrimary}>\n                    Text\n                  </Typography>\n                ),\n                closeIconType: 'thin',\n                actions: (\n                  <>\n                    <Button\n                      size=\"xxs\"\n                      view=\"secondary\"\n                      style={{ marginRight: '4px' }}\n                    >\n                      Label\n                    </Button>\n                    <Button size=\"xxs\" view=\"secondary\">\n                      Label\n                    </Button>\n                  </>\n                ),\n                layout: 'horizontal',\n                width: '459px',\n              },\n              null,\n            )\n          }\n        >\n          Уведомление: positive\n        </Button>\n        <Button\n          view=\"warning\"\n          onClick={() =>\n            addNotification(\n              {\n                id: 'warning-notification',\n                view: 'warning',\n                title: 'Title',\n                icon: <IconPlasma />,\n                children: (\n                  <Typography variant=\"TextS\" color={textPrimary}>\n                    Text\n                  </Typography>\n                ),\n                closeIconType: 'thin',\n                actions: (\n                  <>\n                    <Button\n                      size=\"xxs\"\n                      view=\"secondary\"\n                      style={{ marginRight: '4px' }}\n                    >\n                      Label\n                    </Button>\n                    <Button size=\"xxs\" view=\"secondary\">\n                      Label\n                    </Button>\n                  </>\n                ),\n                layout: 'horizontal',\n                width: '459px',\n              },\n              null,\n            )\n          }\n        >\n          Уведомление: warning\n        </Button>\n        <Button\n          view=\"accent\"\n          onClick={() =>\n            addNotification(\n              {\n                id: 'info-notification',\n                view: 'info',\n                title: 'Title',\n                icon: <IconPlasma />,\n                children: (\n                  <Typography variant=\"TextS\" color={textPrimary}>\n                    Text\n                  </Typography>\n                ),\n                closeIconType: 'thin',\n                actions: (\n                  <>\n                    <Button\n                      size=\"xxs\"\n                      view=\"secondary\"\n                      style={{ marginRight: '4px' }}\n                    >\n                      Label\n                    </Button>\n                    <Button size=\"xxs\" view=\"secondary\">\n                      Label\n                    </Button>\n                  </>\n                ),\n                layout: 'horizontal',\n                width: '459px',\n              },\n              null,\n            )\n          }\n        >\n          Уведомление: info\n        </Button>\n        <Button\n          view=\"negative\"\n          onClick={() =>\n            addNotification(\n              {\n                id: 'negative-notification',\n                view: 'negative',\n                title: 'Title',\n                icon: <IconPlasma />,\n                children: (\n                  <Typography variant=\"TextS\" color={textPrimary}>\n                    Text\n                  </Typography>\n                ),\n                closeIconType: 'thin',\n                actions: (\n                  <>\n                    <Button\n                      size=\"xxs\"\n                      view=\"secondary\"\n                      style={{ marginRight: '4px' }}\n                    >\n                      Label\n                    </Button>\n                    <Button size=\"xxs\" view=\"secondary\">\n                      Label\n                    </Button>\n                  </>\n                ),\n                layout: 'horizontal',\n                width: '459px',\n              },\n              null,\n            )\n          }\n        >\n          Уведомление: negative\n        </Button>\n      </NotificationsProvider>\n    </div>\n  );\n};"
         },
         {
+          "exportName": "Usage",
+          "displayName": "Использование в Notification.stories.tsx",
+          "type": "usage",
+          "code": "<Notification\n            title={title}\n            icon={showLeftIcon ? <IconDisclosureRight color={iconColor || 'inherit'} /> : ''}\n            iconPlacement={iconPlacement}\n            actions={\n                <Button\n                    text=\"text\"\n                    size={layout === 'horizontal' ? 'xs' : size}\n                    stretch={layout === 'vertical' && size === 'xs'}\n                />\n            }\n            size={size}\n            layout={layout}\n            {...(enableCustomCloseIcon && { customCloseIcon: <IconTrash color={iconColor || 'inherit'} /> })}\n            {...rest}\n        >\n            {children}\n        </Notification>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Notification/Notification.stories.tsx"
+        },
+        {
           "exportName": "Vendor1",
           "displayName": "Позиционирование Позиционирование С помощью свойства  placement  у компонента  NotificationsProvider  можно задать позиционирование для Notification.",
           "type": "vendor",
@@ -23382,8 +23622,15 @@
       "minimalUsage": "<NotificationsProvider children={'Контент'} />",
       "examples": [
         {
-          "exportName": "Usage",
-          "displayName": "Использование в Notification.stories.tsx",
+          "exportName": "Usage1",
+          "displayName": "Использование в Notification.stories.tsx (1)",
+          "type": "usage",
+          "code": "<NotificationsProvider placement={placement}>\n            <Button text=\"Добавить уведомление\" onClick={handleClick} />\n        </NotificationsProvider>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Notification/Notification.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в Notification.stories.tsx (2)",
           "type": "usage",
           "code": "<NotificationsProvider>\n        <Button\n          view=\"positive\"\n          onClick={() =>\n            addNotification(\n              {\n                id: 'positive-notification',\n                view: 'positive',\n                title: 'Title',\n                icon: <IconPlasma />,\n                children: (\n                  <Typography variant=\"TextS\" color={textPrimary}>\n                    Text\n                  </Typography>\n                ),\n                closeIconType: 'thin',\n                actions: (\n                  <>\n                    <Button\n                      size=\"xxs\"\n                      view=\"secondary\"\n                      style={{ marginRight: '4px' }}\n                    >\n                      Label\n                    </Button>\n                    <Button size=\"xxs\" view=\"secondary\">\n                      Label\n                    </Button>\n                  </>\n                ),\n                layout: 'horizontal',\n                width: '459px',\n              },\n              null,\n            )\n          }\n        >\n          Уведомление: positive\n        </Button>\n        <Button\n          view=\"warning\"\n          onClick={() =>\n            addNotification(\n              {\n                id: 'warning-notification',\n                view: 'warning',\n                title: 'Title',\n                icon: <IconPlasma />,\n                children: (\n                  <Typography variant=\"TextS\" color={textPrimary}>\n                    Text\n                  </Typography>\n                ),\n                closeIconType: 'thin',\n                actions: (\n                  <>\n                    <Button\n                      size=\"xxs\"\n                      view=\"secondary\"\n                      style={{ marginRight: '4px' }}\n                    >\n                      Label\n                    </Button>\n                    <Button size=\"xxs\" view=\"secondary\">\n                      Label\n                    </Button>\n                  </>\n                ),\n                layout: 'horizontal',\n                width: '459px',\n              },\n              null,\n            )\n          }\n        >\n          Уведомление: warning\n        </Button>\n        <Button\n          view=\"accent\"\n          onClick={() =>\n            addNotification(\n              {\n                id: 'info-notification',\n                view: 'info\n// … (обрезано)",
           "sourceFile": "packages/storybook/src/stories/Notification/Notification.stories.tsx"
@@ -24611,7 +24858,15 @@
       "importPath": "@daisforge/ui",
       "importStatement": "import { Overlay } from '@daisforge/ui';",
       "minimalUsage": "<Overlay backgroundColorProperty={'значение'} zIndex={'значение'} />",
-      "examples": []
+      "examples": [
+        {
+          "exportName": "Usage",
+          "displayName": "Использование в Overlay.stories.tsx",
+          "type": "usage",
+          "code": "<Overlay {...props} />",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Overlay/Overlay.stories.tsx"
+        }
+      ]
     },
     "PageAlert": {
       "name": "PageAlert",
@@ -24674,7 +24929,7 @@
         "уведомление под хедером",
         "новогодний баннер"
       ],
-      "docs": "# PageAlert\n\nИнформационный баннер платформы. Размещается под хедером на всю ширину страницы и сообщает о статусе сервиса: сбое, плановых работах, успешном событии.\n\n## Ключевые особенности\n\n- Шесть видов `view`: `info`, `positive`, `negative`, `warning`, `custom` и `newYear`. Вид задаёт фон и иконку, отдельно их не настроить\n- `title` и `description` — текст в одну строку; при обрезке показывается тултип. Нужен хотя бы один из них\n- Кнопка закрытия показывается, если передан `onClose`\n- `custom` — без иконки, фон — изображение из `image`: URL, массив картинок по медиа-запросам или свой элемент\n- `newYear` — готовый новогодний баннер: иллюстрация встроена, ничего настраивать не нужно\n\n## Особенности\n\n- Алерт сам не скрывается и не хранит состояние: показом управляет приложение. По `onClose` уберите алерт из разметки\n- Позицию задаёт приложение: алерт ставится сразу под хедером, без отступа сверху, и игнорирует боковые отступы страницы 32px\n- Длина `title` и `description` вместе — до 190 символов на экране 1920px и до 118 символов на 1280px. Длиннее текст обрезается многоточием, полный текст — в тултипе\n- `negative` и `warning` получают `role=\"alert\"` — скринридер зачитывает их сразу. Остальные виды — `role=\"status\"`. Роль можно переопределить пропом `role`\n- `custom` используется только по согласованию с дизайн-системой и командой уведомлений. Изображения экспортируются в ×2: на ретина-экранах ×1 выглядит размыто. Для веба экспорт лучше сконвертировать в WebP\n\n## NewYear\n\n`view=\"newYear\"` — новогодний баннер из коробки: достаточно `onClose`.\n\n```tsx\n<PageAlert view=\"newYear\" onClose={() => setOpened(false)} />\n```\n\n- Заголовок по умолчанию — «Команда FinAI поздравляет вас с Новым годом!». Переданный `title` его заменяет, `description` можно добавить\n\n- Высота 48px, как у остальных видов. Иллюстрация показана в своём размере и не шире PageLayout (1920px). Всё, что шире, — заливка цветом неба иллюстрации\n- Картинку выбирает браузер через `<picture>` и медиа-запрос, без JS: до 1599px — иллюстрация под 1280, с 1600px — под 1920. Загружается только одна\n- Между этими ширинами края иллюстрации обрезаются или открывают заливку — не больше 160px с каждой стороны. Края растворяются в заливке через `mask-image`, поэтому обрезанный декор не обрывается и не ложится под крестик\n- Иллюстрации встроены в пакет, CDN не нужен\n\n## Фон в Custom\n\n`custom` — свой баннер. `image` принимает строку, массив источников или React-элемент:\n\n- **Строка** — URL картинки. Баннер заполняется библиотечным `Image`: картинка сохраняет пропорции, обрезается по краям и центрируется\n- **Массив** `PageAlertImageSource[]` — картинки под разные ширины экрана. Рисуется как `<picture>`: браузер берёт первый источник, чей `media` совпал. Источник без `media` — запасной, ставьте его последним. Для экспорта ×2 укажите дескриптор: `banner.webp 2x`\n- **Элемент** — отрисовывается в слое фона как есть, со своими пропсами и стилями\n\n```tsx\nimport { PageAlert } from '@daisforge/ui';\n\n<PageAlert\n  view=\"custom\"\n  title=\"Плановые работы\"\n  image={[\n    { media: '(min-width: 1600px)', srcSet: `${banner1920} 2x` },\n    { srcSet: `${banner1280} 2x` },\n  ]}\n/>;\n```\n\nОтдельных пропов для подгонки и позиции картинки нет: стили задаются через `className` или `imageClassName`. Класс слоя фона — `pageAlertClassNames.image`, картинка внутри — `img`. Так настраивают заливку, `object-fit`, `object-position`, `mask-image`. Цвета и размеры берите из токенов:\n\n```tsx\nimport { PageAlert, pageAlertClassNames } from '@daisforge/ui';\nimport { breakPoints, s } from '@daisforge/ui/constants';\nimport { onLightSurfaceInfoMinor } from '@daisforge/ui/tokens';\nimport styled from 'styled-components';\n\nconst Banner = styled(PageAlert)`\n  background-color: ${onLightSurfaceInfoMinor}; /* заливка по бокам */\n\n  .${pageAlertClassNames.image} img {\n    max-width: ${breakPoints.xl}px; /* ширина PageLayout */\n    margin-inline: auto;\n    object-fit: none; /* картинка в своём размере */\n    mask-image: linear-gradient(\n      to right,\n      transparent ${s.x32},\n      #000 ${s.x60},\n      #000 calc(100% - ${s.x60}),\n      transparent calc(100% - ${s.x32})\n    );\n  }\n`;\n```\n\nСлой занимает всю площадь баннера под текстом и кнопкой. Он скрыт от скринридеров (`aria-hidden`) и предназначен только для декора, поэтому `alt` картинке не нужен: для своего `<img>` оставьте `alt=\"\"`. Если в картинке есть смысл, передайте его текстом в `title` или `description`.\n\n## Базовый пример\n\n```tsx\nimport { PageAlert } from '@daisforge/ui';\nimport { useState } from 'react';\n\nconst [opened, setOpened] = useState(true);\n\nreturn opened ? (\n  <PageAlert\n    view=\"warning\"\n    title=\"Плановые работы\"\n    description=\"Сервис будет недоступен 10 августа с 9:00 до 10:00 мск\"\n    onClose={() => setOpened(false)}\n  />\n) : null;\n```\n\n> Подробнее о типах и пропсах — [PageAlert API](?path=/docs/локальные-компоненты-pagealert-api--docs)",
+      "docs": "# PageAlert\n\nИнформационный баннер платформы. Размещается под хедером на всю ширину страницы и сообщает о статусе сервиса: сбое, плановых работах, успешном событии.\n\n## Ключевые особенности\n\n- Шесть видов `view`: `info`, `positive`, `negative`, `warning`, `custom` и `newYear`. Вид задаёт фон и иконку, отдельно их не настроить\n- Заголовок (`title`) и описание (`description`) выводятся в одну строку стилем `BodyM`. Заголовок выделен полужирным. Нужен хотя бы один из двух текстов\n- Кнопка закрытия показывается, если передан `onClose`\n- `custom` — без иконки, фон — изображение из `image`: URL, массив картинок по медиа-запросам или свой элемент\n- `newYear` — готовый новогодний баннер: иллюстрация встроена, ничего настраивать не нужно\n\n## Особенности\n\n- Алерт сам не скрывается и не хранит состояние: показом управляет приложение. По `onClose` уберите алерт из разметки\n- Позицию задаёт приложение: алерт ставится сразу под хедером, без отступа сверху, и игнорирует боковые отступы страницы 32px\n- Для `title` и `description` вместе ориентируйтесь на 118 символов при ширине 1280px и 190 при 1920px. Сколько текста поместится, зависит от ширины символов и места, которое занимают иконка и кнопка закрытия. Если текст не помещается, он обрезается многоточием. Полный текст доступен в подсказке\n- `negative` и `warning` получают `role=\"alert\"` — скринридер зачитывает их сразу. Остальные виды — `role=\"status\"`. Роль можно переопределить пропом `role`\n- `custom` используется только по согласованию с дизайн-системой и командой уведомлений. Изображения экспортируются в ×2: на ретина-экранах ×1 выглядит размыто. Для веба экспорт лучше сконвертировать в WebP\n\n## NewYear\n\n`view=\"newYear\"` — новогодний баннер из коробки: достаточно `onClose`.\n\n```tsx\n<PageAlert view=\"newYear\" onClose={() => setOpened(false)} />\n```\n\n- Заголовок по умолчанию — «Команда FinAI поздравляет вас с Новым годом!». Переданный `title` его заменяет\n- На экранах уже 1600px между элементами иллюстрации для текста остаётся около 410px. Для своего `title` без описания ориентируйтесь на 45 символов и проверяйте, не перекрывает ли текст снеговика. Если добавляете `description`, сократите заголовок — даже со стандартным поздравлением описание может попасть на иллюстрацию\n- Высота 48px, как у остальных видов. Иллюстрация показана в своём размере и не шире PageLayout (1920px). Всё, что шире, — заливка цветом неба иллюстрации\n- Картинку выбирает браузер через `<picture>` и медиа-запрос, без JS: до 1599px — иллюстрация под 1280, с 1600px — под 1920. Загружается только одна\n- Между этими ширинами края иллюстрации обрезаются или открывают заливку — не больше 160px с каждой стороны. Края растворяются в заливке через `mask-image`, поэтому обрезанный декор не обрывается и не ложится под крестик\n- Иллюстрации встроены в пакет, CDN не нужен\n\n## Фон в Custom\n\n`custom` — свой баннер. `image` принимает строку, массив источников или React-элемент:\n\n- **Строка** — URL картинки. Баннер заполняется библиотечным `Image`: картинка сохраняет пропорции, обрезается по краям и центрируется\n- **Массив** `PageAlertImageSource[]` — картинки под разные ширины экрана. Рисуется как `<picture>`: браузер берёт первый источник, чей `media` совпал. Источник без `media` — запасной, ставьте его последним. Для экспорта ×2 укажите дескриптор: `banner.webp 2x`\n- **Элемент** — отрисовывается в слое фона как есть, со своими пропсами и стилями\n\n```tsx\nimport { PageAlert } from '@daisforge/ui';\n\n<PageAlert\n  view=\"custom\"\n  title=\"Плановые работы\"\n  image={[\n    { media: '(min-width: 1600px)', srcSet: `${banner1920} 2x` },\n    { srcSet: `${banner1280} 2x` },\n  ]}\n/>;\n```\n\nОтдельных пропов для подгонки и позиции картинки нет: стили задаются через `className` или `imageClassName`. Класс слоя фона — `pageAlertClassNames.image`, картинка внутри — `img`. Так настраивают заливку, `object-fit`, `object-position`, `mask-image`. Цвета и размеры берите из токенов:\n\n```tsx\nimport { PageAlert, pageAlertClassNames } from '@daisforge/ui';\nimport { breakPoints, s } from '@daisforge/ui/constants';\nimport { onLightSurfaceInfoMinor } from '@daisforge/ui/tokens';\nimport styled from 'styled-components';\n\nconst Banner = styled(PageAlert)`\n  background-color: ${onLightSurfaceInfoMinor}; /* заливка по бокам */\n\n  .${pageAlertClassNames.image} img {\n    max-width: ${breakPoints.xl}px; /* ширина PageLayout */\n    margin-inline: auto;\n    object-fit: none; /* картинка в своём размере */\n    mask-image: linear-gradient(\n      to right,\n      transparent ${s.x32},\n      #000 ${s.x60},\n      #000 calc(100% - ${s.x60}),\n      transparent calc(100% - ${s.x32})\n    );\n  }\n`;\n```\n\nСлой занимает всю площадь баннера под текстом и кнопкой. Он скрыт от скринридеров (`aria-hidden`) и предназначен только для декора, поэтому `alt` картинке не нужен: для своего `<img>` оставьте `alt=\"\"`. Если в картинке есть смысл, передайте его текстом в `title` или `description`.\n\n## Базовый пример\n\n```tsx\nimport { PageAlert } from '@daisforge/ui';\nimport { useState } from 'react';\n\nconst [opened, setOpened] = useState(true);\n\nreturn opened ? (\n  <PageAlert\n    view=\"warning\"\n    title=\"Плановые работы\"\n    description=\"Сервис будет недоступен 10 августа с 9:00 до 10:00 мск\"\n    onClose={() => setOpened(false)}\n  />\n) : null;\n```\n\n> Подробнее о типах и пропсах — [PageAlert API](?path=/docs/локальные-компоненты-pagealert-api--docs)",
       "apiDocs": "# PageAlert API\n\n## PageAlertProps\n\n```typescript\ntype PageAlertProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {\n  /**\n   * Вид алерта: задаёт фон и иконку.\n   * @default 'info'\n   */\n  view?: PageAlertView;\n  /**\n   * Обработчик клика по кнопке закрытия. Если передан — кнопка показывается.\n   * Алерт сам не скрывается: показом управляет приложение.\n   */\n  onClose?: (event: MouseEvent<HTMLButtonElement>) => void;\n  /**\n   * Декоративный фон для `view=\"custom\"`. URL заполняет баннер через Image\n   * с центрированной обрезкой. Массив источников выбирает картинку по\n   * медиа-запросам через `<picture>` и заполняет баннер так же.\n   * React-элемент отображается со своими пропсами.\n   */\n  image?: string | PageAlertImageSource[] | ReactElement;\n  /** Дополнительный CSS-класс слоя фона рядом с `pageAlertClassNames.image`. */\n  imageClassName?: string;\n} & (\n    | {\n        /** Заголовок. Нужен заголовок, описание или оба. */\n        title: ReactNode;\n        /** Описание. Нужен заголовок, описание или оба. */\n        description?: ReactNode;\n      }\n    | {\n        /** Заголовок. Нужен заголовок, описание или оба. */\n        title?: ReactNode;\n        /** Описание. Нужен заголовок, описание или оба. */\n        description: ReactNode;\n      }\n    | {\n        view: 'newYear';\n        /**\n         * Заголовок. У `newYear` по умолчанию — поздравление команды FinAI,\n         * переданный заголовок его заменяет.\n         */\n        title?: ReactNode;\n        /** Описание. */\n        description?: ReactNode;\n      }\n  );\n```\n\n## PageAlertView\n\n```typescript\ntype PageAlertView =\n  'info' | 'positive' | 'negative' | 'warning' | 'custom' | 'newYear';\n```\n\n## PageAlertImageSource\n\n```typescript\ntype PageAlertImageSource = {\n  /** Медиа-запрос, например `(min-width: 1281px)`. */\n  media?: string;\n  /** Значение `srcset`: URL или URL с дескриптором, например `banner.webp 2x`. */\n  srcSet: string;\n};\n```",
       "minimalUsage": "<PageAlert title=\"Плановые работы\" />",
       "curatedStories": [
@@ -24688,7 +24943,7 @@
           "exportName": "Views",
           "displayName": "Все view",
           "type": "full-code",
-          "code": "import { PageAlert } from '@daisforge/ui';\n\n() => (\n    <Flow orientation=\"vertical\" mainAxisGap={16}>\n      <PageAlert\n        view=\"info\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />\n      <PageAlert\n        view=\"positive\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />\n      <PageAlert\n        view=\"negative\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />\n      <PageAlert\n        view=\"warning\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />\n      <PageAlert\n        view=\"newYear\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />\n      <PageAlert\n        view=\"custom\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />\n    </Flow>\n  )"
+          "code": "import { PageAlert } from '@daisforge/ui';\n\n() => (\n    <Flow orientation=\"vertical\" mainAxisGap={16}>\n      <PageAlert\n        view=\"info\"\n        aria-label=\"Информационный баннер\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />\n      <PageAlert\n        view=\"positive\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />\n      <PageAlert\n        view=\"negative\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />\n      <PageAlert\n        view=\"warning\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />\n      <PageAlert\n        view=\"newYear\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />\n      <PageAlert\n        view=\"custom\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />\n    </Flow>\n  )"
         },
         {
           "exportName": "NewYear",
@@ -24712,7 +24967,7 @@
           "exportName": "Views",
           "displayName": "Все view",
           "type": "full-code",
-          "code": "import { PageAlert } from '@daisforge/ui';\n\n() => (\n    <Flow orientation=\"vertical\" mainAxisGap={16}>\n      <PageAlert\n        view=\"info\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />\n      <PageAlert\n        view=\"positive\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />\n      <PageAlert\n        view=\"negative\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />\n      <PageAlert\n        view=\"warning\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />\n      <PageAlert\n        view=\"newYear\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />\n      <PageAlert\n        view=\"custom\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />\n    </Flow>\n  )"
+          "code": "import { PageAlert } from '@daisforge/ui';\n\n() => (\n    <Flow orientation=\"vertical\" mainAxisGap={16}>\n      <PageAlert\n        view=\"info\"\n        aria-label=\"Информационный баннер\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />\n      <PageAlert\n        view=\"positive\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />\n      <PageAlert\n        view=\"negative\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />\n      <PageAlert\n        view=\"warning\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />\n      <PageAlert\n        view=\"newYear\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />\n      <PageAlert\n        view=\"custom\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />\n    </Flow>\n  )"
         },
         {
           "exportName": "NewYear",
@@ -24724,7 +24979,7 @@
           "exportName": "Usage1",
           "displayName": "Использование в PageAlert.stories.tsx (1)",
           "type": "usage",
-          "code": "<PageAlert\n        view=\"info\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />",
+          "code": "<PageAlert\n        view=\"info\"\n        aria-label=\"Информационный баннер\"\n        title=\"Alert Title\"\n        description=\"Alert Description\"\n        onClose={() => {}}\n      />",
           "sourceFile": "packages/storybook/src/stories/PageAlert/PageAlert.stories.tsx"
         }
       ]
@@ -25952,7 +26207,7 @@
         }
       ],
       "propsTypeName": "PopoverBetaCompProps",
-      "sourceFile": "packages/ui-kit/src/components/PopoverBeta/PopoverBeta.tsx",
+      "sourceFile": "node_modules/@salutejs/sdds-finai/dist/beta/types/Popover/Popover.d.ts",
       "type": "wrapper",
       "atomicBase": "Popover",
       "atomicSubpath": "beta",
@@ -25979,10 +26234,10 @@
         },
         {
           "exportName": "Usage2",
-          "displayName": "Использование в PopoverBeta.tsx",
+          "displayName": "Использование в Popover.stories.tsx",
           "type": "usage",
-          "code": "<PopoverBeta target={<Button view=\"accent\">PopoverBetaExample</Button>}>\n      <div> kek</div>\n    </PopoverBeta>",
-          "sourceFile": "packages/vite-project/src/pages/PopoverBeta.tsx"
+          "code": "<Popover\n                {...popoverProps}\n                resizable={{\n                    directions: resizableDirections,\n                    hiddenIcons: resizableHiddenIcons,\n                    defaultSize: resizableDefaultSize,\n                    minWidth: resizableMinWidth,\n                    minHeight: resizableMinHeight,\n                    maxWidth: resizableMaxWidth,\n                    maxHeight: resizableMaxHeight,\n                    iconSize: resizableIconSize,\n                }}\n                target={<Button>Target</Button>}\n            >\n                <div\n                    style={{\n                        width: '100%',\n                        height: '100%',\n                        display: 'grid',\n                        gridTemplateColumns: '1fr 1fr',\n                        gridTemplateRows: '1fr 1fr',\n                    }}\n                >\n                    {cells.map(({ num, color }) => (\n                        <div\n                            key={num}\n                            style={{\n                                background: color,\n                                color: 'white',\n                                fontSize: '4vw',\n                                display: 'flex',\n                                justifyContent: 'center',\n                                alignItems: 'center',\n                            }}\n                        >\n                            {num}\n                        </div>\n                    ))}\n                </div>\n            </Popover>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/_beta/Popover/Popover.stories.tsx"
         }
       ]
     },
@@ -27691,6 +27946,13 @@
       "minimalUsage": "<Popup />",
       "examples": [
         {
+          "exportName": "Usage",
+          "displayName": "Использование в Popup.stories.tsx",
+          "type": "usage",
+          "code": "<Popup\n                        id=\"popup\"\n                        opened={isOpen}\n                        placement={placement}\n                        offset={[offsetX, offsetY]}\n                        draggable={!draggableDisabled}\n                        resizable={{\n                            disabled: resizableDisabled,\n                            directions: resizableDirections,\n                            hiddenIcons: resizableHiddenIcons,\n                            defaultSize: resizableDefaultSize,\n                            minWidth: resizableMinWidth,\n                            minHeight: resizableMinHeight,\n                            maxWidth: resizableMaxWidth,\n                            maxHeight: resizableMaxHeight,\n                            iconSize: resizableIconSize,\n                        }}\n                    >\n                        <Block>\n                            <>Content</>\n                            <br />\n                            <Button stretching=\"filled\" onClick={() => setIsOpen(false)}>\n                                Close\n                            </Button>\n                        </Block>\n                    </Popup>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Popup/Popup.stories.tsx"
+        },
+        {
           "exportName": "Vendor1",
           "displayName": "Провайдер контекста",
           "type": "vendor",
@@ -29221,7 +29483,15 @@
       "importPath": "@daisforge/ui",
       "importStatement": "import { Portal } from '@daisforge/ui';",
       "minimalUsage": "<Portal />",
-      "examples": []
+      "examples": [
+        {
+          "exportName": "Usage",
+          "displayName": "Использование в Portal.stories.tsx",
+          "type": "usage",
+          "code": "<Portal disabled={disabled} container={containerRef.current}>\n                        <BodyM bold>Содержимое портала</BodyM>\n                    </Portal>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Portal/Portal.stories.tsx"
+        }
+      ]
     },
     "Price": {
       "name": "Price",
@@ -29323,6 +29593,13 @@
       "importStatement": "import { Price } from '@daisforge/ui';",
       "minimalUsage": "<Price children={0} />",
       "examples": [
+        {
+          "exportName": "Usage",
+          "displayName": "Использование в Price.stories.tsx",
+          "type": "usage",
+          "code": "<Price {...rest}>{priceLabel}</Price>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Price/Price.stories.tsx"
+        },
         {
           "exportName": "Vendor",
           "displayName": "Example 1",
@@ -29588,6 +29865,13 @@
       "minimalUsage": "<ProgressBarCircular />",
       "examples": [
         {
+          "exportName": "Usage",
+          "displayName": "Использование в ProgressBarCircular.stories.tsx",
+          "type": "usage",
+          "code": "<ProgressBarCircular {...args}>{getContent(args.value, args.size)}</ProgressBarCircular>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/ProgressBarCircular/ProgressBarCircular.stories.tsx"
+        },
+        {
           "exportName": "Vendor1",
           "displayName": "Трек Трек С помощью свойства  hasTrack  можно управлять отображением фоновой дуги",
           "type": "vendor",
@@ -29812,6 +30096,13 @@
       "importStatement": "import { Radiobox } from '@daisforge/ui';",
       "minimalUsage": "<Radiobox />",
       "examples": [
+        {
+          "exportName": "Usage",
+          "displayName": "Использование в Radiobox.stories.tsx",
+          "type": "usage",
+          "code": "<Radiobox\n            name={name}\n            value={value}\n            label={label}\n            description={description}\n            disabled={disabled}\n            checked={checked}\n            singleLine={singleLine}\n            size={size}\n            view={view}\n            onChange={(event) => {\n                event.persist();\n\n                setChecked(event.target.checked);\n                onChange(event);\n            }}\n            onFocus={onFocus}\n            onBlur={onBlur}\n        />",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Radiobox/Radiobox.stories.tsx"
+        },
         {
           "exportName": "Vendor1",
           "displayName": "Использование Использование Компонент  Radiobox  может содержать лейбл и описание. По умолчанию, контент внутри лейбла и описания многострочный. Для того чтобы стал однострочным, необходимо использовать свойство  singleLine (по умолчанию  false ).",
@@ -30603,17 +30894,17 @@
       "examples": [
         {
           "exportName": "Usage1",
-          "displayName": "Использование в LeftPanel.stories.tsx",
+          "displayName": "Использование в Colors.stories.tsx",
           "type": "usage",
-          "code": "<SegmentGroup\n                        style={{ marginBottom: s.x8 }}\n                        hasBackground\n                        size={buttonSize}\n                        stretch\n                      >\n                        {items.map((_, i) => (\n                          <SegmentItem\n                            view=\"secondary\"\n                            // eslint-disable-next-line @eslint-react/no-array-index-key\n                            key={`item:${i}`}\n                            value={`item_${i}`}\n                            label={`Label ${i + 1}`}\n                            size={buttonSize}\n                          />\n                        ))}\n                      </SegmentGroup>",
-          "sourceFile": "packages/storybook/src/stories/LeftPanel/LeftPanel.stories.tsx"
+          "code": "<SegmentGroup view=\"clear\" size=\"xs\" hasBackground pilled>\n                    {Object.entries(groupedTokens).map(([category]) => (\n                        <StyledSegmentItem key={`label_${category}`} value={category} view=\"primary\" pilled>\n                            {category}\n                        </StyledSegmentItem>\n                    ))}\n                </SegmentGroup>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Tokens/Colors/Colors.stories.tsx"
         },
         {
           "exportName": "Usage2",
-          "displayName": "Использование в FiltersActions.stories.tsx",
+          "displayName": "Использование в Typography.stories.tsx",
           "type": "usage",
-          "code": "<SegmentGroup\n              hasBackground\n              size=\"xs\"\n              style={{ marginRight: '8px' }}\n            >\n              {Array(3)\n                .fill(0)\n                .map((_, i) => (\n                  <FiltersActions.SegmentItem\n                    key={`item:${i}`}\n                    value={`item_${i}`}\n                    label={`Сегмент${i + 1}`}\n                  />\n                ))}\n            </SegmentGroup>",
-          "sourceFile": "packages/storybook/src/stories/FiltersActions/FiltersActions.stories.tsx"
+          "code": "<SegmentGroup view=\"clear\" size=\"xs\" hasBackground pilled>\n            {controlledParams.map((param) => (\n                <StyledSegmentItem\n                    key={`label_${param}`}\n                    value={param}\n                    label={upperFirstLetter(param)}\n                    view=\"primary\"\n                    pilled\n                />\n            ))}\n        </SegmentGroup>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Tokens/Typography/Typography.stories.tsx"
         },
         {
           "exportName": "Vendor1",
@@ -30884,17 +31175,17 @@
       "examples": [
         {
           "exportName": "Usage1",
-          "displayName": "Использование в LeftPanelBlock.tsx",
+          "displayName": "Использование в Colors.stories.tsx",
           "type": "usage",
-          "code": "<SegmentProvider defaultSelected={['item_0']}>\n                <SegmentGroup hasBackground size=\"xs\" stretch>\n                  {items.map((_, i) => (\n                    <SegmentItem\n                      view=\"secondary\"\n                      // eslint-disable-next-line @eslint-react/no-array-index-key\n                      key={`item:${i}`}\n                      value={`item_${i}`}\n                      label={`Label ${i + 1}`}\n                      size=\"s\"\n                    />\n                  ))}\n                </SegmentGroup>\n              </SegmentProvider>",
-          "sourceFile": "packages/storybook/src/stories/BlockTitle/components/LeftPanelBlock.tsx"
+          "code": "<SegmentProvider defaultSelected={['Default']} singleSelectedRequired>\n                <StoryDemoColor context={context} />\n            </SegmentProvider>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Tokens/Colors/Colors.stories.tsx"
         },
         {
           "exportName": "Usage2",
-          "displayName": "Использование в LeftPanel.stories.tsx",
+          "displayName": "Использование в Typography.stories.tsx",
           "type": "usage",
-          "code": "<SegmentProvider defaultSelected={['item_0']}>\n                      <SegmentGroup\n                        style={{ marginBottom: s.x8 }}\n                        hasBackground\n                        size={buttonSize}\n                        stretch\n                      >\n                        {items.map((_, i) => (\n                          <SegmentItem\n                            view=\"secondary\"\n                            // eslint-disable-next-line @eslint-react/no-array-index-key\n                            key={`item:${i}`}\n                            value={`item_${i}`}\n                            label={`Label ${i + 1}`}\n                            size={buttonSize}\n                          />\n                        ))}\n                      </SegmentGroup>\n                    </SegmentProvider>",
-          "sourceFile": "packages/storybook/src/stories/LeftPanel/LeftPanel.stories.tsx"
+          "code": "<SegmentProvider defaultSelected={[fontWeights[0]]} singleSelectedRequired>\n                <FontWeightSwitcher>\n                    <FontController controlledParams={fontWeights} setCurrentParam={setFontWeight} />\n                </FontWeightSwitcher>\n            </SegmentProvider>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Tokens/Typography/Typography.stories.tsx"
         },
         {
           "exportName": "Vendor1",
@@ -32010,6 +32301,20 @@
       "minimalUsage": "<Sheet onClose={() => {}} />",
       "examples": [
         {
+          "exportName": "Usage1",
+          "displayName": "Использование в Sheet.stories.tsx (1)",
+          "type": "usage",
+          "code": "<Sheet\n                opened={opened}\n                handlePlacement={handlePlacement}\n                withOverlay={withOverlay}\n                withTransition={withTransition}\n                onClose={() => setOpened(false)}\n                hasHandle={hasHandle}\n                withBlur={withBlur}\n                contentHeader={\n                    storyHasHeader ? (\n                        <div>\n                            <h4>header</h4>\n                        </div>\n                    ) : undefined\n                }\n                isHeaderFixed={isHeaderFixed}\n                contentFooter={\n                    storyHasFooter ? (\n                        <div>\n                            <p>footer</p>\n                        </div>\n                    ) : undefined\n                }\n                isFooterFixed={isFooterFixed}\n            >\n                {fullScreen ? <StyledBodyFullScreen>body</StyledBodyFullScreen> : <StyledBody>body</StyledBody>}\n            </Sheet>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Sheet/Sheet.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в Sheet.stories.tsx (2)",
+          "type": "usage",
+          "code": "<Sheet\n                opened={opened}\n                withOverlay={withOverlay}\n                withTransition={withTransition}\n                onClose={() => setOpened(false)}\n                hasHandle={hasHandle}\n                withBlur={withBlur}\n                contentHeader={\n                    storyHasHeader ? (\n                        <div>\n                            <h4>header</h4>\n                        </div>\n                    ) : undefined\n                }\n                isHeaderFixed={isHeaderFixed}\n                contentFooter={\n                    storyHasFooter ? (\n                        <div>\n                            <p>footer</p>\n                        </div>\n                    ) : undefined\n                }\n                isFooterFixed={isFooterFixed}\n            >\n                <p>Вложенные кнопки</p>\n                <div\n                    style={{\n                        height: '150px',\n                        overflowY: 'scroll',\n                        display: 'flex',\n                        flexDirection: 'column',\n                        gap: '1rem',\n                    }}\n                >\n                    <Button>Кнопка 1</Button>\n                    <Button>Кнопка 2</Button>\n                    <Button>Кнопка 3</Button>\n                    <Button>Кнопка 4</Button>\n                    <Button>Кнопка 5</Button>\n                    <Button>Кнопка 6</Button>\n                    <Button>Кнопка 7</Button>\n                    <Button>Кнопка 8</Button>\n                </div>\n                <BodyM>Lorem ipsum dolor sit amet consectetur adipisicing elit.</BodyM>\n            </Sheet>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Sheet/Sheet.stories.tsx"
+        },
+        {
           "exportName": "Vendor1",
           "displayName": "Подложка Подложка Наличие или отсутствие подложки задается с помощью свойства  withOverlay . В случае, когда подложка отсутствует, у пользователя появляется возможность взаимодействовать с контентом вне шторки.",
           "type": "vendor",
@@ -32480,7 +32785,7 @@
         },
         {
           "name": "labelPlacement",
-          "type": "\"inner\" | \"outer\" | undefined",
+          "type": "\"inner\" | \"left\" | \"none\" | \"outer\" | \"top\" | undefined",
           "required": false,
           "description": "Расположение подписи.",
           "default": "`top`",
@@ -32994,10 +33299,10 @@
         },
         {
           "exportName": "Usage2",
-          "displayName": "Использование в AiAgentPopup.stories.tsx",
+          "displayName": "Использование в Modal.stories.tsx",
           "type": "usage",
-          "code": "<SSRProvider>\n        <PopupProvider>\n          <div\n            ref={frameRef}\n            style={{\n              position: 'relative',\n              display: 'flex',\n              height: '100vh',\n              minHeight: 640,\n              overflow: 'hidden',\n              backgroundColor: backgroundPrimary,\n            }}\n          >\n            <Sidebar\n              sidebarRef={sidebarRef}\n              targetRef={targetRef}\n              onToggle={() => setOpened(!opened)}\n            />\n            <AiAgentPopup\n              {...popupArgs}\n              opened={opened}\n              targetRef={targetRef}\n              frame={frameRef}\n              // left в dragBoundary отсчитывается от правого края сайдбара\n              dragBoundary={{\n                ...dragBoundary,\n                left: sidebarWidth + (dragBoundary?.left ?? 0),\n              }}\n              leftPanel={{\n                items: getLeftPanelItems(chat.clear),\n                activeKey: activeSection,\n                onActiveKeyChange: setActiveSection,\n              }}\n            >\n              <ChatContent\n                glow={glow}\n                messages={chat.messages}\n                draft={chat.draft}\n                onDraftChange={chat.setDraft}\n                onSend={chat.send}\n                onClose={() => setOpened(false)}\n              />\n            </AiAgentPopup>\n          </div>\n        </PopupProvider>\n      </SSRProvider>",
-          "sourceFile": "packages/storybook/src/stories/AiAgentPopup/AiAgentPopup.stories.tsx"
+          "code": "<SSRProvider>\n            <PopupProvider>\n                <Button view=\"default\" text=\"Открыть новое модальное окно\" onClick={() => setIsOpen(!isOpen)} />\n                <StyledModalAnimation\n                    id=\"modal\"\n                    frame=\"theme-root\"\n                    withAnimation\n                    onClose={() => setIsOpen(false)}\n                    opened={isOpen}\n                    placement={placement}\n                    offset={[offsetX, offsetY]}\n                    initialFocusRef={ref}\n                    {...rest}\n                >\n                    <Content>\n                        <TextField value=\"Text\" onChange={() => {}} />\n                        <TextField ref={ref} value=\"Text2\" onChange={() => {}} />\n                        <Button text=\"Закрыть\" onClick={close} />\n                    </Content>\n                </StyledModalAnimation>\n            </PopupProvider>\n        </SSRProvider>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Modal/Modal.stories.tsx"
         }
       ]
     },
@@ -33705,12 +34010,12 @@
         "переключатель настройки",
         "вкл выкл"
       ],
-      "docs": "# Switch\n\nКомпонент Switch - обертка компонента Switch c добавлением подложки.\n\n## Ключевые особенности\n\n- При наличии `hasBackground`, `size` фиксированно будет равен `m`\n\n## Особенности\n\n- Размер `size` игнорируется и принудительно устанавливается в `m`, если передан проп `hasBackground`\n\n> Подробнее о типах и пропсах — [Switch API](?path=/docs/локальные-компоненты-switch-api--docs)",
+      "docs": "# Switch\n\nКомпонент Switch - обертка компонента Switch c добавлением подложки.\n\n## Ключевые особенности\n\n- При наличии `hasBackground`, `size` фиксированно будет равен `m`\n\n## Особенности\n\n- Размер `size` игнорируется и принудительно устанавливается в `m`, если передан проп `hasBackground`\n\n> Подробнее о типах и пропсах — [Switch API](?path=/docs/atoms-data-entry-switch-api--docs)",
       "apiDocs": "# Switch API\n\n## BaseSwitchProps\n\n```typescript\ntype BaseSwitchProps = ComponentProps<typeof Switch> & {\n  /**\n   * Отображение подложки у switch\n   */\n  hasBackground?: boolean;\n};\n```\n\n> Остальные пропсы наследуются от `Switch` из `@salutejs/sdds-finai`",
       "curatedStories": [
         {
           "exportName": "SwitchStory",
-          "displayName": "Example",
+          "displayName": "С подложкой",
           "type": "full-code",
           "code": "import { Switch } from '@daisforge/ui';\n\n() => (\n    <div\n      style={{\n        minHeight: '500px',\n        padding: '20px',\n        display: 'flex',\n      }}\n    >\n      <Switch label=\"Label\" hasBackground />\n    </div>\n  )"
         }
@@ -33724,23 +34029,23 @@
       "examples": [
         {
           "exportName": "SwitchStory",
-          "displayName": "Example",
+          "displayName": "С подложкой",
           "type": "full-code",
           "code": "import { Switch } from '@daisforge/ui';\n\n() => (\n    <div\n      style={{\n        minHeight: '500px',\n        padding: '20px',\n        display: 'flex',\n      }}\n    >\n      <Switch label=\"Label\" hasBackground />\n    </div>\n  )"
         },
         {
           "exportName": "Usage1",
+          "displayName": "Использование в Switch.stories.tsx",
+          "type": "usage",
+          "code": "<Switch\n                value={value}\n                checked={checked}\n                onChange={(event) => {\n                    setChecked(event.target.checked);\n                    onChange(event);\n                }}\n                onFocus={onFocus}\n                onBlur={onBlur}\n                {...args}\n            />",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Switch/Switch.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
           "displayName": "Использование в TableCanvas.editing.stories.tsx",
           "type": "usage",
           "code": "<Switch\n            size=\"s\"\n            label=\"Подсвечивать новые правки\"\n            disabled={!editModeEnabled}\n            checked={highlightNewEdits}\n            onChange={(event) => setHighlightNewEdits(event.target.checked)}\n          />",
           "sourceFile": "packages/storybook/src/stories/TableCanvas/TableCanvas.Editing/TableCanvas.editing.stories.tsx"
-        },
-        {
-          "exportName": "Usage2",
-          "displayName": "Использование в Table.tsx",
-          "type": "usage",
-          "code": "<Switch\n        style={{ width: 'fit-content' }}\n        label=\"Включить колонки Title и Priority\"\n        checked={bool}\n        onChange={() => setBool((prev) => !prev)}\n      />",
-          "sourceFile": "packages/vite-project/src/pages/Table.tsx"
         },
         {
           "exportName": "Vendor",
@@ -36492,7 +36797,7 @@
         "canvas grid",
         "редактируемая таблица"
       ],
-      "docs": "# TableCanvas\n\n### Компонент для отрисовки табличных данных\n\nЕдиный инструмент для отображения данных, имеющий набор фичей. Любой продукт сможет использовать таблицу для достижения своих целей.\n\n---\n\n#### В основе HTML-canvas\n\nВ основе `TableCanvas` используется html `canvas` для обеспечения плавной непрерывной отрисовки контента.\nВ связи с этим, необходимо учитывать особенности во время отрисовки canvas-ячеек. К canvas-ячейкам относятся ячейки шапки, основных данных, итоговых данных.\n\n---\n\n#### Миграция с Table\n\nОснова API TableCanvas унаследована от API Table для легкой миграции и переиспользования протестированных решений на основе Table.\n\n- `TableProps` и `TableProps.tableConfig` обратно совместимы на 95+% c API Table (на основе имеющихся в TableCanvas фичей)\n- `TableProps.columnConfig` - претерпел изменения в связи с особенностями рендера на `canvas`.\n\nВ `TableProps.columnConfig` обновлены свойства `renderHeaderCell, renderCell, renderSummaryCell`, теперь:\n\n- они должны быть функциями, которые возвращают Canvas-элементы (импортировать из директории TableCanvas. Примеры: Canvas.Button,Canvas.Badge и тд.).\n- в них нельзя использовать компоненты, только Canvas-элементы.\n- В них нельзя вызывать хуки, это функции рендера - не компоненты.\n- если нужны данные для ячеек, то передаем данные либо в `headerContextValue`, либо в `rowContextValue`. И получаем через `args` функции.\n\n---\n\n_\\*С более подробной документацией по фичам можно ознакомиться точечно в разделе каждой фичи (в боковом меню)_\n\n---\n\n#### Импорт\n\nТипы, хуки и компоненты, связанные с `TableCanvas`, необходимо импортировать из папки компонента:\n\n```ts\nimport {\n  ColumnConfig,\n  TableCanvas,\n  useHeaderContext,\n  SIZES,\n} from '@daisforge/ui/components/TableCanvas';\n```\n\nОстальные компоненты (`Badge`, `Button`, `Switch` и т.д.) импортируются как обычно — из корня пакета:\n\n```ts\nimport { Badge, Button, Switch } from '@daisforge/ui';\n```\n\nИконки — из `/icons`:\n\n```ts\nimport { IconSber, IconPlus } from '@daisforge/ui/icons';\n```\n\n---\n\n### API\n\n#### TableProps\n\n<!-- CustomArgTypes: TableCanvas -> TableProps (не найден в types.string.json) -->\n\n<br />\n\n#### TableProps.tableConfig\n\n<!-- CustomArgTypes: StoryTableCanvasConfigComp -> TableConfig (не найден в types.string.json) -->\n\n<br />\n\n#### TableProps.columnConfig\n\n<!-- CustomArgTypes: StoryColumnConfigTableCanvasComp -> ColumnConfig (не найден в types.string.json) -->",
+      "docs": "# TableCanvas\n\n### Компонент для отрисовки табличных данных\n\nЕдиный инструмент для отображения данных, имеющий набор фичей. Любой продукт сможет использовать таблицу для достижения своих целей.\n\n---\n\n#### В основе HTML-canvas\n\nВ основе `TableCanvas` используется html `canvas` для обеспечения плавной непрерывной отрисовки контента.\nВ связи с этим, необходимо учитывать особенности во время отрисовки canvas-ячеек. К canvas-ячейкам относятся ячейки шапки, основных данных, итоговых данных.\n\n---\n\n#### Миграция с Table\n\nОснова API TableCanvas унаследована от API Table для легкой миграции и переиспользования протестированных решений на основе Table.\n\n- `TableProps` и `TableProps.tableConfig` обратно совместимы на 95+% c API Table (на основе имеющихся в TableCanvas фичей)\n- `TableProps.columnConfig` - претерпел изменения в связи с особенностями рендера на `canvas`.\n\nВ `TableProps.columnConfig` обновлены свойства `renderHeaderCell, renderCell, renderSummaryCell`, теперь:\n\n- они должны быть функциями, которые возвращают Canvas-элементы (импортировать из директории TableCanvas. Примеры: Canvas.Button,Canvas.Badge и тд.).\n- в них нельзя использовать компоненты, только Canvas-элементы.\n- В них нельзя вызывать хуки, это функции рендера - не компоненты.\n- если нужны данные для ячеек, то передаем данные либо в `headerContextValue`, либо в `rowContextValue`. И получаем через `args` функции.\n\n---\n\n_\\*С более подробной документацией по фичам можно ознакомиться точечно в разделе каждой фичи (в боковом меню)_\n\n---\n\n#### Импорт\n\nТипы, хуки и компоненты, связанные с `TableCanvas`, необходимо импортировать из папки компонента:\n\n```ts\nimport {\n  ColumnConfig,\n  TableCanvas,\n  useHeaderContext,\n  SIZES,\n} from '@daisforge/ui/components/TableCanvas';\n```\n\nОстальные компоненты (`Badge`, `Button`, `Switch` и т.д.) импортируются как обычно — из корня пакета:\n\n```ts\nimport { Badge, Button, Switch } from '@daisforge/ui';\n```\n\nИконки — из `/icons`:\n\n```ts\nimport { IconSber, IconPlus } from '@daisforge/ui/icons';\n```\n\n---\n\n### API\n\n#### TableProps\n\n<!-- CustomArgTypes: StoryTableCanvasComp -> TableProps (не найден в types.string.json) -->\n\n<br />\n\n#### TableProps.tableConfig\n\n<!-- CustomArgTypes: StoryTableCanvasConfigComp -> TableConfig (не найден в types.string.json) -->\n\n<br />\n\n#### TableProps.columnConfig\n\n<!-- CustomArgTypes: StoryColumnConfigTableCanvasComp -> ColumnConfig (не найден в types.string.json) -->",
       "chooseWhen": "Таблица по умолчанию для нового кода: нужны сортировка/фильтры/группировка/массовые действия/редактирование ячеек из коробки, без ручной сборки.",
       "hasCuratedMeta": true,
       "relatedExports": [
@@ -41716,12 +42021,12 @@
         "поле для комментария",
         "длинный текст"
       ],
-      "docs": "# TextArea\n\nМногострочное текстовое поле ввода. Расширяет атомарный `TextArea` из `@salutejs/sdds-finai`, добавляя кнопку очистки.\n\n## Ключевые особенности\n\n- Размеры: `s`\n- Варианты отображения: `default`, `positive`, `warning`, `negative`\n- Размещение лейбла: `outer` (над полем) и `inner` (внутри)\n- Автоматическое изменение высоты (`autoResize`)\n- Кнопка очистки через проп `onClear`\n- Поддержка `leftHelper` для подсказок под полем\n- Состояния: `disabled`, `readOnly`, `required`, `optional`\n\nОписание типов — в разделе [API](/docs/локальные-компоненты-textarea-api--docs).",
+      "docs": "# TextArea\n\nМногострочное текстовое поле ввода. Расширяет атомарный `TextArea` из `@salutejs/sdds-finai`, добавляя кнопку очистки.\n\n## Ключевые особенности\n\n- Размеры: `s`\n- Варианты отображения: `default`, `positive`, `warning`, `negative`\n- Размещение лейбла: `outer` (над полем) и `inner` (внутри)\n- Автоматическое изменение высоты (`autoResize`)\n- Кнопка очистки через проп `onClear`\n- Поддержка `leftHelper` для подсказок под полем\n- Состояния: `disabled`, `readOnly`, `required`, `optional`\n\nОписание типов — в разделе [API](/docs/atoms-data-entry-textarea-api--docs).",
       "apiDocs": "# TextArea API\n\nОбёртка над `TextArea` из `@salutejs/sdds-finai`. Добавляет `onClear`.\n\n## Кастомные пропсы (добавлены в обёртке)\n\n```typescript\ntype TextAreaProps = TextAreaBaseProps & {\n  /**\n   * Callback при нажатии на кнопку очистки поля ввода.\n   */\n  onClear?: () => void;\n};\n```\n\n## Пропсы из @salutejs/sdds-finai\n\nКомпонент принимает все пропсы атомарного `TextArea` из `@salutejs/sdds-finai`.\n\nПолное описание — в документации: [TextArea](https://plasma.sberdevices.ru/sdds-finai/components/textarea/)",
       "curatedStories": [
         {
           "exportName": "Default",
-          "displayName": "Default",
+          "displayName": "Управляемое значение",
           "type": "full-code",
           "code": "import { TextArea } from '@daisforge/ui';\n\n(args: TextAreaProps) => {\n    const [value, setValue] = useState('Значение поля');\n\n    return (\n      <div style={{ width: '400px' }}>\n        <TextArea\n          {...args}\n          value={value}\n          onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>\n            setValue(e.target.value)\n          }\n        />\n      </div>\n    );\n  }"
         },
@@ -41733,7 +42038,7 @@
         },
         {
           "exportName": "WithClear",
-          "displayName": "Различные варианты",
+          "displayName": "Кнопка очистки и замок",
           "type": "full-code",
           "code": "import { TextArea } from '@daisforge/ui';\n\n(args: TextAreaProps) => {\n    const [value1, setValue1] = useState('Текст для очистки');\n    const [value2, setValue2] = useState('Текст с иконкой');\n    const [value3, setValue3] = useState('');\n    const [value4, setValue4] = useState('Текст');\n\n    return (\n      <div\n        style={{\n          display: 'flex',\n          flexDirection: 'column',\n          gap: '1rem',\n          width: '400px',\n        }}\n      >\n        <TextArea\n          {...args}\n          label=\"onClear + value → крестик\"\n          value={value1}\n          onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>\n            setValue1(e.target.value)\n          }\n          onClear={() => setValue1('')}\n        />\n\n        <TextArea\n          {...args}\n          label=\"onClear + value + contentRight → рядом\"\n          value={value2}\n          contentRight={<IconSb size=\"s\" />}\n          onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>\n            setValue2(e.target.value)\n          }\n          onClear={() => setValue2('')}\n        />\n\n        <TextArea\n          {...args}\n          label=\"Пустое значение — крестик скрыт\"\n          value={value3}\n          contentRight={<IconSb size=\"s\" />}\n          onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>\n            setValue3(e.target.value)\n          }\n          onClear={() => setValue3('')}\n        />\n\n        <TextArea\n          {...args}\n          label=\"ReadOnly — замок вместо крестика и contentRight\"\n          value=\"Только для чтения\"\n          readOnly\n          contentRight={<IconSb size=\"s\" />}\n          onClear={() => {}}\n        />\n\n        <TextArea\n          {...args}\n          label=\"Disabled — замок вместо крестика и contentRight\"\n          value=\"Заблокировано\"\n          disabled\n          contentRight={<IconSb size=\"s\" />}\n          onClear={() => {}}\n        />\n\n        <TextArea\n          {...args}\n          label=\"Только contentRight, без onClear\"\n          value={value4}\n          contentRight={<IconSb size=\"s\" />}\n          onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>\n            setValue4(e.target.value)\n          }\n        />\n      </div>\n    );\n  }"
         }
@@ -41747,7 +42052,7 @@
       "examples": [
         {
           "exportName": "Default",
-          "displayName": "Default",
+          "displayName": "Управляемое значение",
           "type": "full-code",
           "code": "import { TextArea } from '@daisforge/ui';\n\n(args: TextAreaProps) => {\n    const [value, setValue] = useState('Значение поля');\n\n    return (\n      <div style={{ width: '400px' }}>\n        <TextArea\n          {...args}\n          value={value}\n          onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>\n            setValue(e.target.value)\n          }\n        />\n      </div>\n    );\n  }"
         },
@@ -41759,7 +42064,7 @@
         },
         {
           "exportName": "WithClear",
-          "displayName": "Различные варианты",
+          "displayName": "Кнопка очистки и замок",
           "type": "full-code",
           "code": "import { TextArea } from '@daisforge/ui';\n\n(args: TextAreaProps) => {\n    const [value1, setValue1] = useState('Текст для очистки');\n    const [value2, setValue2] = useState('Текст с иконкой');\n    const [value3, setValue3] = useState('');\n    const [value4, setValue4] = useState('Текст');\n\n    return (\n      <div\n        style={{\n          display: 'flex',\n          flexDirection: 'column',\n          gap: '1rem',\n          width: '400px',\n        }}\n      >\n        <TextArea\n          {...args}\n          label=\"onClear + value → крестик\"\n          value={value1}\n          onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>\n            setValue1(e.target.value)\n          }\n          onClear={() => setValue1('')}\n        />\n\n        <TextArea\n          {...args}\n          label=\"onClear + value + contentRight → рядом\"\n          value={value2}\n          contentRight={<IconSb size=\"s\" />}\n          onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>\n            setValue2(e.target.value)\n          }\n          onClear={() => setValue2('')}\n        />\n\n        <TextArea\n          {...args}\n          label=\"Пустое значение — крестик скрыт\"\n          value={value3}\n          contentRight={<IconSb size=\"s\" />}\n          onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>\n            setValue3(e.target.value)\n          }\n          onClear={() => setValue3('')}\n        />\n\n        <TextArea\n          {...args}\n          label=\"ReadOnly — замок вместо крестика и contentRight\"\n          value=\"Только для чтения\"\n          readOnly\n          contentRight={<IconSb size=\"s\" />}\n          onClear={() => {}}\n        />\n\n        <TextArea\n          {...args}\n          label=\"Disabled — замок вместо крестика и contentRight\"\n          value=\"Заблокировано\"\n          disabled\n          contentRight={<IconSb size=\"s\" />}\n          onClear={() => {}}\n        />\n\n        <TextArea\n          {...args}\n          label=\"Только contentRight, без onClear\"\n          value={value4}\n          contentRight={<IconSb size=\"s\" />}\n          onChange={(e: ChangeEvent<HTMLTextAreaElement>) =>\n            setValue4(e.target.value)\n          }\n        />\n      </div>\n    );\n  }"
         },
@@ -41815,12 +42120,12 @@
         "input поле",
         "форма ввода"
       ],
-      "docs": "# TextField\n\nОднострочное текстовое поле ввода. Расширяет атомарный `TextField` из `@salutejs/sdds-finai`, добавляя кнопку очистки.\n\n## Ключевые особенности\n\n- Размеры: `s`, `xs`\n- Варианты отображения: `default`, `positive`, `warning`, `negative`\n- Размещение лейбла: `outer` (над полем) и `inner` (внутри)\n- Кнопка очистки через проп `onClear`\n- Поддержка слотов `contentLeft` и `contentRight` для иконок\n- Поддержка `leftHelper` для подсказок под полем\n- Состояния: `disabled`, `readOnly`, `required`, `optional`\n\nОписание типов — в разделе [API](/docs/локальные-компоненты-textfield-api--docs).",
+      "docs": "# TextField\n\nОднострочное текстовое поле ввода. Расширяет атомарный `TextField` из `@salutejs/sdds-finai`, добавляя кнопку очистки.\n\n## Ключевые особенности\n\n- Размеры: `s`, `xs`\n- Варианты отображения: `default`, `positive`, `warning`, `negative`\n- Размещение лейбла: `outer` (над полем) и `inner` (внутри)\n- Кнопка очистки через проп `onClear`\n- Поддержка слотов `contentLeft` и `contentRight` для иконок\n- Поддержка `leftHelper` для подсказок под полем\n- Состояния: `disabled`, `readOnly`, `required`, `optional`\n\nОписание типов — в разделе [API](/docs/atoms-data-entry-textfield-api--docs).",
       "apiDocs": "# TextField API\n\nОбёртка над `TextField` из `@salutejs/sdds-finai`. Добавляет `onClear`.\n\n## Кастомные пропсы (добавлены в обёртке)\n\n```typescript\ntype TextFieldProps = TextFieldBaseProps & {\n  /**\n   * Callback при нажатии на кнопку очистки поля ввода.\n   * При наличии value и onClear справа отображается крестик.\n   */\n  onClear?: () => void;\n};\n```\n\n## Пропсы из @salutejs/sdds-finai\n\nКомпонент принимает все пропсы атомарного `TextField` из `@salutejs/sdds-finai`.\n\nПолное описание — в документации: [TextField](https://plasma.sberdevices.ru/sdds-finai/components/TextField/)",
       "curatedStories": [
         {
           "exportName": "Default",
-          "displayName": "Default",
+          "displayName": "Управляемое значение",
           "type": "full-code",
           "code": "import { TextField } from '@daisforge/ui';\n\n(args: TextFieldProps) => {\n    const [value, setValue] = useState('Значение поля');\n\n    return (\n      <div style={{ width: '400px' }}>\n        <TextField\n          {...args}\n          value={value}\n          onChange={(e: ChangeEvent<HTMLInputElement>) =>\n            setValue(e.target.value)\n          }\n        />\n      </div>\n    );\n  }"
         },
@@ -41832,7 +42137,7 @@
         },
         {
           "exportName": "WithClear",
-          "displayName": "Различные варианты",
+          "displayName": "Кнопка очистки и замок",
           "type": "full-code",
           "code": "import { TextField } from '@daisforge/ui';\n\n(args: TextFieldProps) => {\n    const [value1, setValue1] = useState('Текст для очистки');\n    const [value2, setValue2] = useState('Текст с иконкой');\n    const [value3, setValue3] = useState('');\n    const [value4, setValue4] = useState('Текст');\n\n    return (\n      <div\n        style={{\n          display: 'flex',\n          flexDirection: 'column',\n          gap: '1rem',\n          width: '400px',\n        }}\n      >\n        {/* Сценарий 3: onClear + value → только крестик */}\n        <TextField\n          {...args}\n          label=\"onClear + value → крестик\"\n          value={value1}\n          onChange={(e: ChangeEvent<HTMLInputElement>) =>\n            setValue1(e.target.value)\n          }\n          onClear={() => setValue1('')}\n        />\n\n        {/* Сценарий 2: onClear + value + contentRight → [крестик | иконка] рядом */}\n        <TextField\n          {...args}\n          label=\"onClear + value + contentRight → рядом\"\n          value={value2}\n          contentRight={<IconCalendarOutline size=\"s\" />}\n          onChange={(e: ChangeEvent<HTMLInputElement>) =>\n            setValue2(e.target.value)\n          }\n          onClear={() => setValue2('')}\n        />\n\n        {/* Сценарий 4: onClear без value → крестик скрыт, contentRight как есть */}\n        <TextField\n          {...args}\n          label=\"Пустое значение — крестик скрыт\"\n          value={value3}\n          contentRight={<IconCalendarOutline size=\"s\" />}\n          onChange={(e: ChangeEvent<HTMLInputElement>) =>\n            setValue3(e.target.value)\n          }\n          onClear={() => setValue3('')}\n        />\n\n        {/* Сценарий 1: readOnly → замок (заменяет всё) */}\n        <TextField\n          {...args}\n          label=\"ReadOnly — замок вместо крестика и contentRight\"\n          value=\"Только для чтения\"\n          readOnly\n          contentRight={<IconCalendarOutline size=\"s\" />}\n          onClear={() => {}}\n        />\n\n        {/* Сценарий 1: disabled → замок (заменяет всё) */}\n        <TextField\n          {...args}\n          label=\"Disabled — замок вместо крестика и contentRight\"\n          value=\"Заблокировано\"\n          disabled\n          contentRight={<IconCalendarOutline size=\"s\" />}\n          onClear={() => {}}\n        />\n\n        {/* Сценарий 4: только contentRight, без onClear */}\n        <TextField\n          {...args}\n          label=\"Только contentRight, без onClear\"\n          value={value4}\n          contentRight={<IconCalendarOutline size=\"s\" />}\n          onChange={(e: ChangeEvent<HTMLInputElement>) =>\n            setValue4(e.target.value)\n          }\n        />\n      </div>\n    );\n  }"
         }
@@ -42228,7 +42533,7 @@
       "examples": [
         {
           "exportName": "Default",
-          "displayName": "Default",
+          "displayName": "Управляемое значение",
           "type": "full-code",
           "code": "import { TextField } from '@daisforge/ui';\n\n(args: TextFieldProps) => {\n    const [value, setValue] = useState('Значение поля');\n\n    return (\n      <div style={{ width: '400px' }}>\n        <TextField\n          {...args}\n          value={value}\n          onChange={(e: ChangeEvent<HTMLInputElement>) =>\n            setValue(e.target.value)\n          }\n        />\n      </div>\n    );\n  }"
         },
@@ -42240,7 +42545,7 @@
         },
         {
           "exportName": "WithClear",
-          "displayName": "Различные варианты",
+          "displayName": "Кнопка очистки и замок",
           "type": "full-code",
           "code": "import { TextField } from '@daisforge/ui';\n\n(args: TextFieldProps) => {\n    const [value1, setValue1] = useState('Текст для очистки');\n    const [value2, setValue2] = useState('Текст с иконкой');\n    const [value3, setValue3] = useState('');\n    const [value4, setValue4] = useState('Текст');\n\n    return (\n      <div\n        style={{\n          display: 'flex',\n          flexDirection: 'column',\n          gap: '1rem',\n          width: '400px',\n        }}\n      >\n        {/* Сценарий 3: onClear + value → только крестик */}\n        <TextField\n          {...args}\n          label=\"onClear + value → крестик\"\n          value={value1}\n          onChange={(e: ChangeEvent<HTMLInputElement>) =>\n            setValue1(e.target.value)\n          }\n          onClear={() => setValue1('')}\n        />\n\n        {/* Сценарий 2: onClear + value + contentRight → [крестик | иконка] рядом */}\n        <TextField\n          {...args}\n          label=\"onClear + value + contentRight → рядом\"\n          value={value2}\n          contentRight={<IconCalendarOutline size=\"s\" />}\n          onChange={(e: ChangeEvent<HTMLInputElement>) =>\n            setValue2(e.target.value)\n          }\n          onClear={() => setValue2('')}\n        />\n\n        {/* Сценарий 4: onClear без value → крестик скрыт, contentRight как есть */}\n        <TextField\n          {...args}\n          label=\"Пустое значение — крестик скрыт\"\n          value={value3}\n          contentRight={<IconCalendarOutline size=\"s\" />}\n          onChange={(e: ChangeEvent<HTMLInputElement>) =>\n            setValue3(e.target.value)\n          }\n          onClear={() => setValue3('')}\n        />\n\n        {/* Сценарий 1: readOnly → замок (заменяет всё) */}\n        <TextField\n          {...args}\n          label=\"ReadOnly — замок вместо крестика и contentRight\"\n          value=\"Только для чтения\"\n          readOnly\n          contentRight={<IconCalendarOutline size=\"s\" />}\n          onClear={() => {}}\n        />\n\n        {/* Сценарий 1: disabled → замок (заменяет всё) */}\n        <TextField\n          {...args}\n          label=\"Disabled — замок вместо крестика и contentRight\"\n          value=\"Заблокировано\"\n          disabled\n          contentRight={<IconCalendarOutline size=\"s\" />}\n          onClear={() => {}}\n        />\n\n        {/* Сценарий 4: только contentRight, без onClear */}\n        <TextField\n          {...args}\n          label=\"Только contentRight, без onClear\"\n          value={value4}\n          contentRight={<IconCalendarOutline size=\"s\" />}\n          onChange={(e: ChangeEvent<HTMLInputElement>) =>\n            setValue4(e.target.value)\n          }\n        />\n      </div>\n    );\n  }"
         },
@@ -42661,6 +42966,20 @@
       "importStatement": "import { TextFieldGroup } from '@daisforge/ui';",
       "minimalUsage": "<TextFieldGroup />",
       "examples": [
+        {
+          "exportName": "Usage1",
+          "displayName": "Использование в TextFieldGroup.stories.tsx (1)",
+          "type": "usage",
+          "code": "<TextFieldGroup {...args} gap={(gapDefaultShape || gapSegmentedShape) as any}>\n                    <TextField placeholder=\"Размер s\" size=\"s\" />\n                    <TextField placeholder=\"Размер xs\" size=\"xs\" />\n                </TextFieldGroup>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/TextFieldGroup/TextFieldGroup.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в TextFieldGroup.stories.tsx (2)",
+          "type": "usage",
+          "code": "<TextFieldGroup {...args} gap={(gapDefaultShape || gapSegmentedShape) as any}>\n                {Array(itemsCount)\n                    .fill(true)\n                    .map((_, i) => (\n                        <TextField placeholder={`input #${i}`} />\n                    ))}\n            </TextFieldGroup>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/TextFieldGroup/TextFieldGroup.stories.tsx"
+        },
         {
           "exportName": "Vendor1",
           "displayName": "Использование Использование Компонент  TextFieldGroup  - это обертка для TextField. Принимает в себя группу TextField.",
@@ -43268,6 +43587,13 @@
       "minimalUsage": "<Toast />",
       "examples": [
         {
+          "exportName": "Usage",
+          "displayName": "Использование в Toast.stories.tsx",
+          "type": "usage",
+          "code": "<Toast contentLeft={enableContentLeft && <BellIcon width=\"1rem\" height=\"1rem\" />} {...args} />",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Toast/Toast.stories.tsx"
+        },
+        {
           "exportName": "Vendor1",
           "displayName": "Система подсказок",
           "type": "vendor",
@@ -43317,6 +43643,20 @@
       "importStatement": "import { ToastProvider } from '@daisforge/ui';",
       "minimalUsage": "<ToastProvider children={'Контент'} />",
       "examples": [
+        {
+          "exportName": "Usage1",
+          "displayName": "Использование в Toast.stories.tsx",
+          "type": "usage",
+          "code": "<ToastProvider>\n            <StoryLiveDemo {...args} />\n        </ToastProvider>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Toast/Toast.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в CornerRadius.stories.tsx",
+          "type": "usage",
+          "code": "<ToastProvider>\n            <StoryDemo context={context} />\n        </ToastProvider>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Tokens/NumberTokens/CornerRadius.stories.tsx"
+        },
         {
           "exportName": "Vendor1",
           "displayName": "Система подсказок",
@@ -43402,6 +43742,13 @@
       "minimalUsage": "<Toolbar children={'Контент'} />",
       "examples": [
         {
+          "exportName": "Usage",
+          "displayName": "Использование в Toolbar.stories.tsx",
+          "type": "usage",
+          "code": "<Toolbar {...props}>\n            <Button square size={props.size} view=\"clear\" contentLeft={<IconEdit />} />\n            <Button square size={props.size} view=\"clear\" contentLeft={<IconEdit />} />\n            <Button square size={props.size} view=\"clear\" contentLeft={<IconEdit />} />\n            <ToolbarDivider />\n            <Button square size={props.size} view=\"clear\" contentLeft={<IconEdit />} />\n            <Button square size={props.size} view=\"clear\" contentLeft={<IconEdit />} />\n        </Toolbar>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Toolbar/Toolbar.stories.tsx"
+        },
+        {
           "exportName": "Vendor1",
           "displayName": "Использование Использование Компонент  Toolbar  должен содержать контент передаваемый в  children .",
           "type": "vendor",
@@ -43476,6 +43823,13 @@
       "minimalUsage": "<ToolbarDivider />",
       "examples": [
         {
+          "exportName": "Usage",
+          "displayName": "Использование в Toolbar.stories.tsx",
+          "type": "usage",
+          "code": "<ToolbarDivider />",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Toolbar/Toolbar.stories.tsx"
+        },
+        {
           "exportName": "Vendor1",
           "displayName": "Использование Использование Компонент  Toolbar  должен содержать контент передаваемый в  children .",
           "type": "vendor",
@@ -43507,6 +43861,20 @@
           "type": "boolean | undefined",
           "required": false,
           "description": "Растягивает внутренние обёртки Tooltip (popover-target, popover-wrapper) на 100% ширины родителя.\nИспользуйте при размещении TooltipList внутри Popover-контента (например, FiltersActions.FiltersButtonWithPopover),\nчтобы дочерний элемент (Combobox и т.д.) занимал всю доступную ширину."
+        },
+        {
+          "name": "closeOnScroll",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Закрывать тултип при прокрутке: если target-элемент сдвинулся\nс момента открытия больше чем на closeOnScrollThreshold пикселей.",
+          "default": "false"
+        },
+        {
+          "name": "closeOnScrollThreshold",
+          "type": "number | undefined",
+          "required": false,
+          "description": "Порог сдвига target-элемента при прокрутке, в px,\nпосле превышения которого тултип закроется.",
+          "default": "5"
         },
         {
           "name": "groupLabel",
@@ -43655,9 +44023,9 @@
         },
         {
           "name": "onDismiss",
-          "type": "(() => void) | undefined",
+          "type": "((reason: \"esc\" | \"scroll\") => void) | undefined",
           "required": false,
-          "description": "Событие закрытия тултипа по кнопке Esc.",
+          "description": "Событие закрытия тултипа по кнопке Esc или при прокрутке (closeOnScroll).",
           "inheritedFrom": "Tooltip",
           "inheritedPackage": "@salutejs/sdds-finai"
         },
@@ -43766,7 +44134,22 @@
       "folderName": "Tooltip",
       "role": "primary",
       "description": "Всплывающая подсказка у элемента при наведении или фокусе.",
-      "props": [],
+      "props": [
+        {
+          "name": "closeOnScroll",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Закрывать тултип при прокрутке: если target-элемент сдвинулся\nс момента открытия больше чем на closeOnScrollThreshold пикселей.",
+          "default": "false"
+        },
+        {
+          "name": "closeOnScrollThreshold",
+          "type": "number | undefined",
+          "required": false,
+          "description": "Порог сдвига target-элемента при прокрутке, в px,\nпосле превышения которого тултип закроется.",
+          "default": "5"
+        }
+      ],
       "propsTypeName": "TooltipProps",
       "sourceFile": "node_modules/@salutejs/sdds-finai/types/components/Tooltip/Tooltip.d.ts",
       "type": "wrapper",
@@ -43907,9 +44290,9 @@
         },
         {
           "name": "onDismiss",
-          "type": "(() => void) | undefined",
+          "type": "((reason: \"esc\" | \"scroll\") => void) | undefined",
           "required": false,
-          "description": "Событие закрытия тултипа по кнопке Esc.",
+          "description": "Событие закрытия тултипа по кнопке Esc или при прокрутке (closeOnScroll).",
           "inheritedFrom": "Tooltip",
           "inheritedPackage": "@salutejs/sdds-finai"
         },
@@ -43987,17 +44370,17 @@
       "examples": [
         {
           "exportName": "Usage1",
+          "displayName": "Использование в Tooltip.stories.tsx",
+          "type": "usage",
+          "code": "<Tooltip\n                target={\n                    <Tooltip\n                        contentLeft={props.enableContentLeft && <IconScribbleDiagonal size=\"xs\" />}\n                        target={<Button>Btn</Button>}\n                        placement=\"left\"\n                        opened\n                        text=\"left\"\n                        {...props}\n                    />\n                }\n                placement=\"top-start\"\n                opened\n                text=\"top-start\"\n                view=\"default\"\n                contentLeft={props.enableContentLeft && <IconScribbleDiagonal size=\"xs\" />}\n                {...props}\n            />",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Tooltip/Tooltip.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
           "displayName": "Использование в Table.multipleFeatures.stories.tsx",
           "type": "usage",
           "code": "<Tooltip\n      text=\"Кастомная фича обновить\"\n      trigger=\"hover\"\n      mouseEnterDelay={750}\n      usePortal\n      animated\n      target={\n        <EmbedIconButton\n          size=\"m\"\n          onClick={() => {\n            alert('Click on customFeatureRefresh in ControlBlock');\n          }}\n          style={{\n            width: '40px',\n            height: '40px',\n            display: 'flex',\n            alignItems: 'center',\n            justifyContent: 'center',\n          }}\n        >\n          <IconRefresh size=\"s\" />\n        </EmbedIconButton>\n      }\n    />",
           "sourceFile": "packages/storybook/src/stories/Table/Table.multipleFeatures.stories.tsx"
-        },
-        {
-          "exportName": "Usage2",
-          "displayName": "Использование в Table.tsx",
-          "type": "usage",
-          "code": "<Tooltip\n                    text=\"Кастомная фича обновить\"\n                    trigger=\"hover\"\n                    mouseEnterDelay={750}\n                    usePortal\n                    animated\n                    target={\n                      <EmbedIconButton\n                        size=\"m\"\n                        onClick={() => {\n                          // eslint-disable-next-line no-alert\n                          alert(\n                            'Click on customFeatureRefresh in ControlBlock',\n                          );\n                        }}\n                      >\n                        <IconRefresh size=\"s\" />\n                      </EmbedIconButton>\n                    }\n                  />",
-          "sourceFile": "packages/vite-project/src/pages/Table.tsx"
         },
         {
           "exportName": "Vendor1",
@@ -44031,6 +44414,20 @@
           "type": "React.ReactElement<any, React.JSXElementConstructor<any> | string>",
           "required": true,
           "description": "Целевой элемент взаимодействия с всплывающим окном."
+        },
+        {
+          "name": "closeOnScroll",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Закрывать окно при прокрутке: если target-элемент сдвинулся\nс момента открытия больше чем на closeOnScrollThreshold пикселей,",
+          "default": "false"
+        },
+        {
+          "name": "closeOnScrollThreshold",
+          "type": "number | undefined",
+          "required": false,
+          "description": "Порог сдвига target-элемента при прокрутке, в px,\nпосле превышения которого окно закроется.",
+          "default": "5"
         },
         {
           "name": "delayClose",
@@ -44140,7 +44537,15 @@
       "importPath": "@daisforge/ui",
       "importStatement": "import { TooltipBeta } from '@daisforge/ui';",
       "minimalUsage": "<TooltipBeta children={'значение'} target={<span>Контент</span>} />",
-      "examples": []
+      "examples": [
+        {
+          "exportName": "Usage",
+          "displayName": "Использование в Tooltip.stories.tsx",
+          "type": "usage",
+          "code": "<Tooltip\n                {...tooltipProps}\n                iconSlot={hasIcon ? <IconPlasma size=\"xs\" color=\"inherit\" /> : undefined}\n                target={<Button>Target</Button>}\n            >\n                Контент выпадающего окна\n            </Tooltip>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/_beta/Tooltip/Tooltip.stories.tsx"
+        }
+      ]
     },
     "Tour": {
       "name": "Tour",
@@ -46829,10 +47234,10 @@
         },
         {
           "exportName": "Usage2",
-          "displayName": "Использование в Container.stories.tsx",
+          "displayName": "Использование в Typography.stories.tsx",
           "type": "usage",
-          "code": "<BodyL>Some content in container</BodyL>",
-          "sourceFile": "packages/storybook/src/stories/Container/Container.stories.tsx"
+          "code": "<BodyL bold {...props}>\n                BodyL Bold\n            </BodyL>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Typography/Typography.stories.tsx"
         },
         {
           "exportName": "Vendor",
@@ -47011,7 +47416,14 @@
       "minimalUsage": "<BodyM />",
       "examples": [
         {
-          "exportName": "Usage",
+          "exportName": "Usage1",
+          "displayName": "Использование в Typography.stories.tsx",
+          "type": "usage",
+          "code": "<BodyM bold {...props}>\n                BodyM Bold\n            </BodyM>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Typography/Typography.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
           "displayName": "Использование в AnalyticalWidgetInfoAboutAdaptive.tsx",
           "type": "usage",
           "code": "<BodyM as=\"h3\" style={{ marginBottom: '16px' }}>\n      Адаптивность и размеры виджета\n    </BodyM>",
@@ -47208,10 +47620,10 @@
         },
         {
           "exportName": "Usage2",
-          "displayName": "Использование в TableCanvas.bottomSheet.basic.tsx",
+          "displayName": "Использование в Typography.stories.tsx",
           "type": "usage",
-          "code": "<BodyS key={message} style={{ padding: '12px 0' }}>\n                      {message}\n                    </BodyS>",
-          "sourceFile": "packages/storybook/src/stories/TableCanvas/TableCanvas.BottomSheet/TableCanvas.bottomSheet.basic.tsx"
+          "code": "<BodyS bold {...props}>\n                BodyS Bold\n            </BodyS>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Typography/Typography.stories.tsx"
         },
         {
           "exportName": "Vendor1",
@@ -47397,17 +47809,17 @@
       "examples": [
         {
           "exportName": "Usage1",
+          "displayName": "Использование в Typography.stories.tsx",
+          "type": "usage",
+          "code": "<BodyXS bold {...props}>\n                BodyXS Bold\n            </BodyXS>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Typography/Typography.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
           "displayName": "Использование в UsefulKnowledgeButton.stories.tsx",
           "type": "usage",
           "code": "<BodyXS color={textSecondary}>Размер: {size}</BodyXS>",
           "sourceFile": "packages/storybook/src/stories/UsefulKnowledgeButton/UsefulKnowledgeButton.stories.tsx"
-        },
-        {
-          "exportName": "Usage2",
-          "displayName": "Использование в TableCanvas.cellPreview.stories.tsx",
-          "type": "usage",
-          "code": "<BodyXS style={{ opacity: 0.6 }}>Задача: {row.task}</BodyXS>",
-          "sourceFile": "packages/storybook/src/stories/TableCanvas/TableCanvas.CellPreview/TableCanvas.cellPreview.stories.tsx"
         },
         {
           "exportName": "Vendor1",
@@ -47592,6 +48004,20 @@
       "minimalUsage": "<BodyXXS />",
       "examples": [
         {
+          "exportName": "Usage1",
+          "displayName": "Использование в Typography.stories.tsx (1)",
+          "type": "usage",
+          "code": "<BodyXXS bold {...props}>\n                BodyXXS Bold\n            </BodyXXS>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Typography/Typography.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в Typography.stories.tsx (2)",
+          "type": "usage",
+          "code": "<BodyXXS isNumeric {...props}>\n                1234567890\n            </BodyXXS>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Typography/Typography.stories.tsx"
+        },
+        {
           "exportName": "Vendor",
           "displayName": "Интерфейсы Интерфейсы Типографика для таких частей интерфейса, как button, label, подписи, и т.п.",
           "type": "vendor",
@@ -47767,6 +48193,20 @@
       "importStatement": "import { DsplL } from '@daisforge/ui';",
       "minimalUsage": "<DsplL />",
       "examples": [
+        {
+          "exportName": "Usage1",
+          "displayName": "Использование в Typography.stories.tsx (1)",
+          "type": "usage",
+          "code": "<DsplL bold={false} isNumeric {...props}>\n                1234567890\n            </DsplL>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Typography/Typography.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в Typography.stories.tsx (2)",
+          "type": "usage",
+          "code": "<DsplL bold={false} {...props}>\n                DsplL\n            </DsplL>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Typography/Typography.stories.tsx"
+        },
         {
           "exportName": "Vendor1",
           "displayName": "Курсивное начертание текста",
@@ -47950,6 +48390,20 @@
       "minimalUsage": "<DsplM />",
       "examples": [
         {
+          "exportName": "Usage1",
+          "displayName": "Использование в Typography.stories.tsx (1)",
+          "type": "usage",
+          "code": "<DsplM bold={false} isNumeric {...props}>\n                1234567890\n            </DsplM>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Typography/Typography.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в Typography.stories.tsx (2)",
+          "type": "usage",
+          "code": "<DsplM bold={false} {...props}>\n                DsplM\n            </DsplM>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Typography/Typography.stories.tsx"
+        },
+        {
           "exportName": "Vendor",
           "displayName": "Hero unit",
           "type": "vendor",
@@ -48125,6 +48579,20 @@
       "importStatement": "import { DsplS } from '@daisforge/ui';",
       "minimalUsage": "<DsplS />",
       "examples": [
+        {
+          "exportName": "Usage1",
+          "displayName": "Использование в Typography.stories.tsx (1)",
+          "type": "usage",
+          "code": "<DsplS bold={false} isNumeric {...props}>\n                1234567890\n            </DsplS>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Typography/Typography.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в Typography.stories.tsx (2)",
+          "type": "usage",
+          "code": "<DsplS bold={false} {...props}>\n                DsplS\n            </DsplS>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Typography/Typography.stories.tsx"
+        },
         {
           "exportName": "Vendor",
           "displayName": "Hero unit",
@@ -48302,6 +48770,20 @@
       "minimalUsage": "<TextL />",
       "examples": [
         {
+          "exportName": "Usage1",
+          "displayName": "Использование в Typography.stories.tsx (1)",
+          "type": "usage",
+          "code": "<TextL bold {...props}>\n                TextL Bold\n            </TextL>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Typography/Typography.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в Typography.stories.tsx (2)",
+          "type": "usage",
+          "code": "<TextL medium {...props}>\n                TextL Medium\n            </TextL>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Typography/Typography.stories.tsx"
+        },
+        {
           "exportName": "Vendor",
           "displayName": "Текст Текст Типографические элементы для описаний к статьям, дополнительной информации и т.д.",
           "type": "vendor",
@@ -48478,7 +48960,14 @@
       "minimalUsage": "<TextM />",
       "examples": [
         {
-          "exportName": "Usage",
+          "exportName": "Usage1",
+          "displayName": "Использование в Typography.stories.tsx",
+          "type": "usage",
+          "code": "<TextM bold {...props}>\n                TextM Bold\n            </TextM>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Typography/Typography.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
           "displayName": "Использование в Table.rowInstruments.stories.tsx",
           "type": "usage",
           "code": "<TextM>\n            Счетчик, который меняется в инструментах(последняя иконка) первой\n            строки\n          </TextM>",
@@ -48661,7 +49150,14 @@
       "minimalUsage": "<TextS />",
       "examples": [
         {
-          "exportName": "Usage",
+          "exportName": "Usage1",
+          "displayName": "Использование в Typography.stories.tsx",
+          "type": "usage",
+          "code": "<TextS bold {...props}>\n                TextS Bold\n            </TextS>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Typography/Typography.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
           "displayName": "Использование в ModalDF.stories.tsx",
           "type": "usage",
           "code": "<TextS>\n                    <Link href={window.location.href} view=\"accent\">\n                      ссылка\n                    </Link>\n                  </TextS>",
@@ -48850,7 +49346,14 @@
       "minimalUsage": "<TextXS />",
       "examples": [
         {
-          "exportName": "Usage",
+          "exportName": "Usage1",
+          "displayName": "Использование в Typography.stories.tsx",
+          "type": "usage",
+          "code": "<TextXS bold {...props}>\n                TextXS Bold\n            </TextXS>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/Typography/Typography.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
           "displayName": "Использование в TableCanvasLogger.stories.tsx",
           "type": "usage",
           "code": "<TextXS>Источник: {String(item.meta?.source)}</TextXS>",
@@ -49272,7 +49775,14 @@
       "minimalUsage": "<ViewContainer />",
       "examples": [
         {
-          "exportName": "Usage",
+          "exportName": "Usage1",
+          "displayName": "Использование в ViewContainer.stories.tsx",
+          "type": "usage",
+          "code": "<ViewContainer\n                    view={view}\n                    style={{\n                        ...style,\n                        padding: '1rem',\n                        borderRadius: '1rem',\n                        display: 'flex',\n                        flexDirection: 'column',\n                        gap: '1rem',\n                    }}\n                >\n                    <h3 style={{ margin: 0 }}>Inside ViewContainer</h3>\n                    <Button text=\"default Button\" />\n                    <Checkbox checked label=\"Label\" />\n                    <TextField value=\"Example Value\" label=\"Label\" labelPlacement=\"inner\" />\n                </ViewContainer>",
+          "sourceFile": "packages/storybook/sdds-finai/src/components/ViewContainer/ViewContainer.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
           "displayName": "Использование в CopyCodeAbsoluteButton.tsx",
           "type": "usage",
           "code": "<ViewContainer\n      view=\"onDark\"\n      style={{\n        position: 'absolute',\n        bottom: '8px',\n        right: '8px',\n      }}\n    >\n      <IconButton\n        size=\"xxs\"\n        view=\"clear\"\n        onClick={handleCopy}\n        title={copied ? 'Скопировано' : 'Скопировать код'}\n        onMouseEnter={(e) => {\n          (e.currentTarget as HTMLButtonElement).style.opacity = '1';\n        }}\n        onMouseLeave={(e) => {\n          (e.currentTarget as HTMLButtonElement).style.opacity = '0.6';\n        }}\n      >\n        {copied ? (\n          <IconDone size=\"xs\" color=\"inherit\" />\n        ) : (\n          <IconCopyFill size=\"xs\" color=\"inherit\" />\n        )}\n      </IconButton>\n    </ViewContainer>",
@@ -50265,7 +50775,7 @@
         },
         {
           "name": "dropdownProps",
-          "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; placement?: DropdownPlacement | undefined; children?: Reac…",
+          "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; longPressDelay?: number | undefined; placement?: DropdownP…",
           "required": false,
           "description": ""
         },
@@ -52132,7 +52642,7 @@
             },
             {
               "name": "dropdownProps",
-              "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; placement?: DropdownPlacement | undefined; children?: Reac…",
+              "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; longPressDelay?: number | undefined; placement?: DropdownP…",
               "required": false,
               "description": ""
             },
@@ -53725,9 +54235,9 @@
         },
         {
           "name": "stretched",
-          "type": "boolean | undefined",
+          "type": "boolean | undefined | { field?: boolean | undefined; dropdown?: boolean | undefined; }",
           "required": false,
-          "description": "Растянуть поле ввода на всю доступную ширину, а календарь — на всю доступную ширину и высоту"
+          "description": "Растянуть поле ввода на всю доступную ширину, а календарь — на всю доступную ширину и высоту.\nЗначение `true` растягивает оба элемента. Объект позволяет управлять ими независимо через `field` и `dropdown`."
         },
         {
           "name": "type",
@@ -54230,9 +54740,9 @@
         },
         {
           "name": "stretched",
-          "type": "boolean | undefined",
+          "type": "boolean | undefined | { field?: boolean | undefined; dropdown?: boolean | undefined; }",
           "required": false,
-          "description": "Растянуть поле ввода на всю доступную ширину, а календарь — на всю доступную ширину и высоту"
+          "description": "Растянуть поле ввода на всю доступную ширину, а календарь — на всю доступную ширину и высоту.\nЗначение `true` растягивает оба элемента. Объект позволяет управлять ими независимо через `field` и `dropdown`."
         },
         {
           "name": "type",
@@ -54298,6 +54808,12 @@
         {
           "name": "defaultSecondDate",
           "type": "Date | undefined",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "disableMinMaxValidation",
+          "type": "boolean | undefined",
           "required": false,
           "description": ""
         },
@@ -54400,7 +54916,7 @@
         },
         {
           "name": "hintPlacement",
-          "type": "Placement | any[] | undefined",
+          "type": "ComputedPlacement[] | Placement | undefined",
           "required": false,
           "description": ""
         },
@@ -57382,7 +57898,7 @@
       "props": [
         {
           "name": "dropdownProps",
-          "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; placement?: DropdownPlacement | undefined; children?: Reac…",
+          "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; longPressDelay?: number | undefined; placement?: DropdownP…",
           "required": false,
           "description": "Пропсы выпадающего меню"
         },
@@ -57604,7 +58120,7 @@
           "name": "as",
           "type": "React.ElementType | undefined",
           "required": false,
-          "description": "Сменить рендер на другой тип компонента."
+          "description": ""
         },
         {
           "name": "hideLabel",
@@ -58315,7 +58831,7 @@
               "name": "as",
               "type": "React.ElementType | undefined",
               "required": false,
-              "description": "Сменить рендер на другой тип компонента."
+              "description": ""
             },
             {
               "name": "hideLabel",
@@ -58512,7 +59028,7 @@
             },
             {
               "name": "dropdownProps",
-              "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; placement?: DropdownPlacement | undefined; children?: Reac…",
+              "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; longPressDelay?: number | undefined; placement?: DropdownP…",
               "required": false,
               "description": "Пропсы выпадающего меню"
             },
@@ -59324,6 +59840,20 @@
               "description": "Анимированное появление/сокрытие."
             },
             {
+              "name": "closeOnScroll",
+              "type": "boolean | undefined",
+              "required": false,
+              "description": "Закрывать тултип при прокрутке: если target-элемент сдвинулся\nс момента открытия больше чем на closeOnScrollThreshold пикселей.",
+              "default": "false"
+            },
+            {
+              "name": "closeOnScrollThreshold",
+              "type": "number | undefined",
+              "required": false,
+              "description": "Порог сдвига target-элемента при прокрутке, в px,\nпосле превышения которого тултип закроется.",
+              "default": "5"
+            },
+            {
               "name": "contentLeft",
               "type": "React.ReactNode",
               "required": false,
@@ -59382,9 +59912,9 @@
             },
             {
               "name": "onDismiss",
-              "type": "(() => void) | undefined",
+              "type": "((reason: \"esc\" | \"scroll\") => void) | undefined",
               "required": false,
-              "description": "Событие закрытия тултипа по кнопке Esc."
+              "description": "Событие закрытия тултипа по кнопке Esc или при прокрутке (closeOnScroll)."
             },
             {
               "name": "opened",
@@ -59496,6 +60026,20 @@
               "description": "Анимированное появление/сокрытие."
             },
             {
+              "name": "closeOnScroll",
+              "type": "boolean | undefined",
+              "required": false,
+              "description": "Закрывать тултип при прокрутке: если target-элемент сдвинулся\nс момента открытия больше чем на closeOnScrollThreshold пикселей.",
+              "default": "false"
+            },
+            {
+              "name": "closeOnScrollThreshold",
+              "type": "number | undefined",
+              "required": false,
+              "description": "Порог сдвига target-элемента при прокрутке, в px,\nпосле превышения которого тултип закроется.",
+              "default": "5"
+            },
+            {
               "name": "contentLeft",
               "type": "React.ReactNode",
               "required": false,
@@ -59554,9 +60098,9 @@
             },
             {
               "name": "onDismiss",
-              "type": "(() => void) | undefined",
+              "type": "((reason: \"esc\" | \"scroll\") => void) | undefined",
               "required": false,
-              "description": "Событие закрытия тултипа по кнопке Esc."
+              "description": "Событие закрытия тултипа по кнопке Esc или при прокрутке (closeOnScroll)."
             },
             {
               "name": "opened",
@@ -65125,7 +65669,7 @@
     },
     "TooltipProps": {
       "name": "TooltipProps",
-      "definition": "export interface TooltipProps extends React.HTMLAttributes<HTMLDivElement> {\n    /**\n     * Текст тултипа.\n     */\n    text: ReactNode;\n    /**\n     * Видимость тултипа.\n     */\n    opened?: boolean;\n    /**\n     * Элемент, рядом с которым произойдет вызов всплывающего окна.\n     */\n    target?: ReactNode | Ref<HTMLElement>;\n    /**\n     * Направление раскрытия тултипа.\n     */\n    placement?: PopoverPlacement | Array<PopoverPlacementBasic>;\n    /**\n     * Видимость стрелки (хвоста).\n     */\n    hasArrow?: boolean;\n    /**\n     * Анимированное появление/сокрытие.\n     */\n    animated?: boolean;\n    /**\n     * Отступ окна относительно элемента, у которого оно вызвано.\n     * @default\n     * [0, 8]\n     */\n    offset?: [number, number];\n    /**\n     * В каком контейнере позиционируется(по умолчанию document), можно также указать id элемента или ref для него.\n     */\n    frame?: 'document' | string | React.RefObject<HTMLElement>;\n    /**\n     * Находится ли в портале.\n     * @default\n     * true\n     */\n    usePortal?: boolean;\n    /**\n     * Минимальная ширина окна (в rem).\n     */\n    minWidth?: number | string;\n    /**\n     * Максимальная ширина окна (в rem).\n     */\n    maxWidth?: number | string;\n    /**\n     * Событие закрытия тултипа по кнопке Esc.\n     */\n    onDismiss?: () => void;\n    /**\n     * Слот для контента слева, например `Icon`.\n     */\n    contentLeft?: ReactNode;\n    /**\n     * Значение z-index для Tooltip.\n     * @default\n     * 9200\n     */\n    zIndex?: string;\n    /**\n     * Размер тултипа.\n     */\n    size?: string;\n    /**\n     * Вид тултипа.\n     */\n    view?: string;\n    /**\n     * Действие по target для отображения тултипа\n     */\n    trigger?: 'click' | 'hover' | 'none';\n    /**\n     * Задержка открытия тултипа в ms.\n     * @default 0\n     */\n    mouseEnterDelay?: number;\n    /**\n     * Задержка скрытия тултипа в ms.\n     * @default 300\n     */\n    mouseLeaveDelay?: number;\n    /**\n     * Время автоматического скрытия тултипа по ховеру в ms\n     * @default 300\n     * @deprecated использовать mouseLeaveDelay\n     */\n    hoverTimeout?: number;\n    /**\n     * Свойство устарело, вместо этого нужно использовать target\n     * @deprecated\n     */\n    children?: ReactNode;\n    /**\n     * Видимость стрелки (хвоста).\n     * @deprecated\n     */\n    arrow?: boolean;\n    /**\n     * Видимость тултипа.\n     * @deprecated\n     */\n    isVisible?: boolean;\n    /**\n     * Видимость тултипа.\n     * @deprecated\n     */\n    isOpen?: boolean;\n}",
+      "definition": "export interface TooltipProps extends React.HTMLAttributes<HTMLDivElement> {\n    /**\n     * Текст тултипа.\n     */\n    text: ReactNode;\n    /**\n     * Видимость тултипа.\n     */\n    opened?: boolean;\n    /**\n     * Элемент, рядом с которым произойдет вызов всплывающего окна.\n     */\n    target?: ReactNode | Ref<HTMLElement>;\n    /**\n     * Направление раскрытия тултипа.\n     */\n    placement?: PopoverPlacement | Array<PopoverPlacementBasic>;\n    /**\n     * Видимость стрелки (хвоста).\n     */\n    hasArrow?: boolean;\n    /**\n     * Анимированное появление/сокрытие.\n     */\n    animated?: boolean;\n    /**\n     * Отступ окна относительно элемента, у которого оно вызвано.\n     * @default\n     * [0, 8]\n     */\n    offset?: [number, number];\n    /**\n     * В каком контейнере позиционируется(по умолчанию document), можно также указать id элемента или ref для него.\n     */\n    frame?: 'document' | string | React.RefObject<HTMLElement>;\n    /**\n     * Находится ли в портале.\n     * @default\n     * true\n     */\n    usePortal?: boolean;\n    /**\n     * Минимальная ширина окна (в rem).\n     */\n    minWidth?: number | string;\n    /**\n     * Максимальная ширина окна (в rem).\n     */\n    maxWidth?: number | string;\n    /**\n     * Событие закрытия тултипа по кнопке Esc или при прокрутке (closeOnScroll).\n     */\n    onDismiss?: (reason: 'esc' | 'scroll') => void;\n    /**\n     * Закрывать тултип при прокрутке: если target-элемент сдвинулся\n     * с момента открытия больше чем на closeOnScrollThreshold пикселей.\n     * @default false\n     */\n    closeOnScroll?: boolean;\n    /**\n     * Порог сдвига target-элемента при прокрутке, в px,\n     * после превышения которого тултип закроется.\n     * @default 5\n     */\n    closeOnScrollThreshold?: number;\n    /**\n     * Слот для контента слева, например `Icon`.\n     */\n    contentLeft?: ReactNode;\n    /**\n     * Значение z-index для Tooltip.\n     * @default\n     * 9200\n     */\n    zIndex?: string;\n    /**\n     * Размер тултипа.\n     */\n    size?: string;\n    /**\n     * Вид тултипа.\n     */\n    view?: string;\n    /**\n     * Действие по target для отображения тултипа\n     */\n    trigger?: 'click' | 'hover' | 'none';\n    /**\n     * Задержка открытия тултипа в ms.\n     * @default 0\n     */\n    mouseEnterDelay?: number;\n    /**\n     * Задержка скрытия тултипа в ms.\n     * @default 300\n     */\n    mouseLeaveDelay?: number;\n    /**\n     * Время автоматического скрытия тултипа по ховеру в ms\n     * @default 300\n     * @deprecated использовать mouseLeaveDelay\n     */\n    hoverTimeout?: number;\n    /**\n     * Свойство устарело, вместо этого нужно использовать target\n     * @deprecated\n     */\n    children?: ReactNode;\n    /**\n     * Видимость стрелки (хвоста).\n     * @deprecated\n     */\n    arrow?: boolean;\n    /**\n     * Видимость тултипа.\n     * @deprecated\n     */\n    isVisible?: boolean;\n    /**\n     * Видимость тултипа.\n     * @deprecated\n     */\n    isOpen?: boolean;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { TooltipProps } from '@daisforge/ui';",
       "sourceFile": "node_modules/@salutejs/plasma-new-hope/types/components/Tooltip/Tooltip.types.d.ts"

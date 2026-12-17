@@ -27,11 +27,10 @@ export interface ClassifyResult {
  */
 function findAtomicImportNames(
   sourceFile: ReturnType<ReturnType<typeof getProject>['getSourceFileOrThrow']>,
-  moduleSpecifier = '@salutejs/sdds-finai',
 ): string[] {
   return sourceFile
     .getImportDeclarations()
-    .filter((imp) => imp.getModuleSpecifierValue() === moduleSpecifier)
+    .filter((imp) => imp.getModuleSpecifierValue() === '@salutejs/sdds-finai')
     .flatMap((imp) => imp.getNamedImports().map((named) => named.getName()));
 }
 
@@ -93,20 +92,6 @@ export function classify(
       return {
         type: 'wrapper',
         atomicBase: pickAtomicBase(atomicNames, entry.name),
-      };
-    }
-
-    // Обёртка со своим кодом над атомом из подпути beta (PopoverBeta): без
-    // этой ветки она считалась бы standalone и теряла документацию атома.
-    const betaAtomicNames = findAtomicImportNames(
-      sourceFile,
-      '@salutejs/sdds-finai/beta',
-    );
-    if (betaAtomicNames.length > 0) {
-      return {
-        type: 'wrapper',
-        atomicBase: pickAtomicBase(betaAtomicNames, entry.name),
-        atomicSubpath: 'beta',
       };
     }
 

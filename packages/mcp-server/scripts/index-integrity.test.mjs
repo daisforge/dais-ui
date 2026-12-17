@@ -684,15 +684,6 @@ test('minimalUsage рендерится без родителя: даты, ко�
   assert.match(usage('TooltipBeta'), /target=\{<span>Контент<\/span>\}/);
 });
 
-test('обёртка со своим кодом над beta-атомом остаётся связанной с атомом', () => {
-  // PopoverBeta объявлен в ui-kit (адаптер стилей), а не реэкспортирован.
-  const popover = index.components.PopoverBeta;
-  assert.equal(popover.type, 'wrapper');
-  assert.equal(popover.atomicBase, 'Popover');
-  assert.equal(popover.atomicSubpath, 'beta');
-  assert.ok(popover.props.some((prop) => prop.name === 'placement'));
-});
-
 test('индекс не принимает реэкспорт типа за компонент', () => {
   // export type { TextCellEntry as TextCellEntryType }
   assert.equal(index.components.TextCellEntryType, undefined);

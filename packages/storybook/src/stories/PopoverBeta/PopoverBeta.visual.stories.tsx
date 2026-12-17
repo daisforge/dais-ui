@@ -1,6 +1,7 @@
 /**
- * Скриншотные тесты PopoverBeta: содержимое окна не обрезается и не
- * ограничивается свободным местом, как до plasma-new-hope 0.392.
+ * Скриншотные тесты PopoverBeta. Это реэкспорт Popover из sdds-finai/beta:
+ * в plasma-new-hope 0.392–0.397 окно обрезало содержимое (исправлено в 0.398),
+ * stories ловят повторение при обновлении.
  */
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
@@ -81,7 +82,7 @@ export const NestedSelect: Story = {
   },
 };
 
-/** Окно у правого края не сжимается до свободного места и уходит за край. */
+/** Окно у правого края не становится уже содержимого фиксированной ширины. */
 export const WideContentAtEdge: Story = {
   name: 'Широкое содержимое у края',
   render: () => (
