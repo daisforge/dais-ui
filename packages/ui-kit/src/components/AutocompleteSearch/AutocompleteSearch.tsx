@@ -1,16 +1,16 @@
+import { Autocomplete } from '@ui-kit/components/Autocomplete';
 import { EmptyState } from '@ui-kit/components/EmptyState';
+import { Typography } from '@ui-kit/components/Typography';
 import { IconSearch } from '@ui-kit/icons';
 import {
   shadowDownSoftS,
   surfaceSolidCard,
   textSecondary,
 } from '@ui-kit/tokens';
+import { mCls } from '@ui-kit/utils';
 import { useRef } from 'react';
 
-import {
-  StyledAutocomplete,
-  StyledBeforeList,
-} from './AutocompleteSearch.styled';
+import styles from './AutocompleteSearch.module.css';
 import { AutocompleteSearchProps } from './AutocompleteSearch.types';
 
 export const AutocompleteSearch = ({
@@ -24,12 +24,13 @@ export const AutocompleteSearch = ({
   readOnly,
   beforeListTotal,
   beforeListTotalEntity,
+  className,
   ...restProps
 }: AutocompleteSearchProps) => {
   const countRef = useRef(0);
 
   return (
-    <StyledAutocomplete
+    <Autocomplete
       value={value}
       placeholder={placeholder}
       size={size}
@@ -40,12 +41,12 @@ export const AutocompleteSearch = ({
       beforeList={
         (typeof beforeListTotal === 'number' || beforeListTotal) &&
         countRef.current && (
-          <StyledBeforeList variant="BodyS">
+          <Typography variant="BodyS" className={styles.beforeList}>
             Найдено{beforeListTotalEntity ? ` ${beforeListTotalEntity}` : ''}:{' '}
             {typeof beforeListTotal === 'number'
               ? beforeListTotal
               : countRef.current}
-          </StyledBeforeList>
+          </Typography>
         )
       }
       renderList={(list) => {
@@ -67,6 +68,7 @@ export const AutocompleteSearch = ({
       contentLeft={<IconSearch color={textSecondary} size={size} />}
       onClear={onClear ?? handlerClear}
       {...restProps}
+      className={mCls(styles.root, className)}
     />
   );
 };
