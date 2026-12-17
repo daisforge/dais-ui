@@ -9,7 +9,10 @@ import React, { ChangeEvent, useState } from 'react';
 type TextAreaProps = ComponentProps<typeof TextArea>;
 
 const meta: Meta<TextAreaProps> = {
-  title: 'Локальные компоненты/TextArea',
+  title: 'Atoms/Data Entry/TextArea',
+  // Раздел перенесён из «Локальные компоненты» к stories атома sdds-finai;
+  // id прежний — ссылки на stories и скриншотные эталоны не меняются
+  id: 'локальные-компоненты-textarea',
   component: TextArea,
   tags: ['!autodocs'],
   args: {
@@ -60,7 +63,7 @@ import { TextArea } from '@daisforge/ui';
  * При `disabled` или `readOnly` автоматически отображается иконка замка справа.
  */
 export const Default: Story = {
-  name: 'Default',
+  name: 'Управляемое значение',
   ...storySourceDoc({
     preCode,
   }),
@@ -137,7 +140,7 @@ export const Sizes: Story = {
  * 4. иначе → `contentRight` как есть
  */
 export const WithClear: Story = {
-  name: 'Различные варианты',
+  name: 'Кнопка очистки и замок',
   ...storySourceDoc({
     preCode,
   }),

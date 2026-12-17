@@ -14,7 +14,10 @@ import { textPrimary } from '@ui-kit/tokens';
 import React from 'react';
 
 const meta: Meta<typeof Notification> = {
-  title: 'Локальные компоненты/Notification',
+  title: 'Atoms/Overlay/Notification',
+  // Раздел перенесён из «Локальные компоненты» к stories атома sdds-finai;
+  // id прежний — ссылки на stories и скриншотные эталоны не меняются
+  id: 'локальные-компоненты-notification',
   component: Notification,
   tags: ['!autodocs'],
 };
