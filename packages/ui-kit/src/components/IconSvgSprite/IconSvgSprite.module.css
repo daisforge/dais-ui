@@ -1,0 +1,11 @@
+/*
+ * Размер приходит CSS-переменной --icon-size из style: её задаёт компонент
+ * по size, а style потребителя может перекрыть. Корень — обычный div, поэтому
+ * хватает одного класса.
+ */
+.root {
+  display: inline-flex;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  flex: 0 0 var(--icon-size);
+}
