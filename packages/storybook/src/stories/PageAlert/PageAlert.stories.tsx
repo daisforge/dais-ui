@@ -315,6 +315,10 @@ function LayoutExample() {
 
 const ROOT_FONT_SIZE = '20px';
 
+const resetRootFontSize = () => {
+  document.documentElement.style.removeProperty('font-size');
+};
+
 export const WithLayout: Story = {
   name: 'Отступы PageLayout и SplitView',
   parameters: {
@@ -322,15 +326,13 @@ export const WithLayout: Story = {
     docs: {
       description: {
         story:
-          'Шапка и алерт стоят поверх страницы, как fixed в приложении. `PageLayout` с отступом по умолчанию и sticky-сайдбар `SplitView` начинаются сразу под алертом: к высоте шапки прибавляется `--global-page-alert-height`. Высота алерта — 48px при любом шрифте браузера, play-сценарий проверяет стыки при шрифте 20px.',
+          'Шапка и алерт стоят поверх страницы, как fixed в приложении. `PageLayout` с отступом по умолчанию и sticky-сайдбар `SplitView` начинаются сразу под алертом: к высоте шапки прибавляется `--global-page-alert-height`. Высота алерта — 48px при любом шрифте браузера: play-сценарий проверяет стыки при шрифте 20px и возвращает обычный шрифт.',
       },
     },
   },
-  // Шрифт меняет только play: в Docs он не запускается. Сброс — перед
-  // следующей story в том же окне.
-  beforeEach: () => () => {
-    document.documentElement.style.removeProperty('font-size');
-  },
+  // Шрифт меняет только play: в Docs он не запускается. Если play упал до
+  // возврата шрифта, сброс — перед следующей story в том же окне.
+  beforeEach: () => resetRootFontSize,
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     document.documentElement.style.fontSize = ROOT_FONT_SIZE;
     const canvas = within(canvasElement);
@@ -359,6 +361,9 @@ export const WithLayout: Story = {
     await expect(top(splitView)).toBe(offset);
     // Sticky-сайдбар прилипает под алертом.
     await expect(px(getComputedStyle(sidebar).top)).toBe(offset);
+
+    // Проверка прошла: story и скриншот — с обычным шрифтом.
+    resetRootFontSize();
   },
   render: () => <LayoutExample />,
 };
