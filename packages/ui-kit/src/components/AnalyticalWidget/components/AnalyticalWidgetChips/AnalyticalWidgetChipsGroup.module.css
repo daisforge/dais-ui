@@ -1,0 +1,17 @@
+/*
+ * ChipGroup и Chip — атомы sdds-finai: правило поверх атома — удвоенный класс,
+ * чтобы выигрывать у его стилей при любом порядке подключения CSS, как раньше
+ * styled(ChipGroup) и styled(Chip).
+ */
+.chipGroup.chipGroup {
+  --analytical-widget-chips-gap: 4px;
+  gap: var(--analytical-widget-chips-gap);
+  padding-top: 8px;
+}
+
+.chip.chip {
+  max-height: 20px;
+  max-width: 180px;
+  border-radius: 12px;
+  padding-inline: 8px;
+}
