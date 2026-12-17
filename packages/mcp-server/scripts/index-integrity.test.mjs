@@ -688,3 +688,37 @@ test('индекс не принимает реэкспорт типа за ко
   assert.ok(index.components.TextCellEntry);
   assert.equal(index.components.TableGlideInstance.role, 'internal');
 });
+
+test('Segment открывает группу и объясняет выбор через провайдер', () => {
+  const group = getComponent(index, { name: 'Segment' });
+  assert.equal(group.name, 'SegmentGroup');
+  assert.match(group.chooseWhen, /SegmentProvider/);
+  assert.doesNotMatch(group.chooseWhen, /value\/onChange/);
+  assert.deepEqual(props('segment'), props('SegmentGroup'));
+  for (const name of [
+    'Segment',
+    'SegmentGroup',
+    'SegmentItem',
+    'SegmentProvider',
+  ]) {
+    const card = getComponent(index, { name });
+    assert.match(card.minimalUsage, /<SegmentItem [^>]*view="secondary"/);
+    const { example, titles } = getComponentExamples(index, { name });
+    assert.match(example.code, /selected=\{\[section\]\}/);
+    assert.match(example.code, /onChangeSelected=\{setSection\}/);
+    assert.equal(example.code.match(/view="secondary"/g)?.length, 2);
+    assert.doesNotMatch(example.code, /hasBackground/);
+    const withBackground = getComponentExamples(index, {
+      name,
+      title: titles[1],
+    });
+    assert.match(withBackground.example.code, /<SegmentGroup hasBackground/);
+  }
+});
+
+test('SegmentItem указывает значение view по умолчанию из темы SDDS', () => {
+  const view = props('SegmentItem').find((p) => p.name === 'view');
+  assert.match(view.type, /"secondary"/);
+  assert.match(view.type, /"none"/);
+  assert.equal(view.default, "'none'");
+});
