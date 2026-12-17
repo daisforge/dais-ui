@@ -81,6 +81,17 @@ describe('exportedNames', () => {
     }`;
     expect(exportedNames(css)).toEqual(['root']);
   });
+
+  it('разбирает breakP() и token() в параметрах @media и @container', () => {
+    const css = `
+      @media (max-width: breakP(m)) { .narrow { margin: 0; } }
+      @media (min-width: calc(breakP(l) + 1px)) and (width < breakP(xl)) {
+        .wide { margin: 0; }
+      }
+      @container (min-width: token(spacing8x)) { .inner { margin: 0; } }
+    `;
+    expect(exportedNames(css)).toEqual(['inner', 'narrow', 'wide']);
+  });
 });
 
 describe('renderTypes', () => {

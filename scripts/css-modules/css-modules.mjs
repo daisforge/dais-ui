@@ -77,11 +77,28 @@ export function findModules(dir) {
 /** Путь файла типов для CSS-модуля: `X.module.css` → `X.module.d.css.ts`. */
 export const typesFileOf = (cssFile) => cssFile.replace(/\.css$/, '.d.css.ts');
 
+/**
+ * Параметры `@media` и `@container`. Вызов функции в них lightningcss не
+ * разбирает: `@media (max-width: breakP(m))` для него ошибка синтаксиса.
+ */
+const AT_RULE_PRELUDE_RE = /@(?:media|container)\b[^{;]*/g;
+const PRELUDE_CALL_RE = /\b(?:token|breakP)\([^)]*\)/g;
+
+/**
+ * Имена классов от значений не зависят, поэтому для разбора вызовы в
+ * параметрах at-правил заменяются заглушкой. Имена в них проверяет
+ * checkTokens, а значения подставляет плагин сборки.
+ */
+const stubAtRuleCalls = (css) =>
+  css.replace(AT_RULE_PRELUDE_RE, (prelude) =>
+    prelude.replace(PRELUDE_CALL_RE, '0px'),
+  );
+
 /** Имена, которые CSS-модуль экспортирует, по алфавиту. */
 export function exportedNames(css, filename = 'file.module.css') {
   const { exports } = transform({
     filename,
-    code: Buffer.from(css),
+    code: Buffer.from(stubAtRuleCalls(css)),
     cssModules: CSS_MODULES_CONFIG,
   });
   return Object.keys(exports ?? {}).sort();
