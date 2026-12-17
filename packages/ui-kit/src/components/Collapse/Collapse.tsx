@@ -1,8 +1,20 @@
-import { Box } from '@ui-kit/components/Box';
-import { useDebouncedValue } from '@ui-kit/utils';
+import { mCls, useDebouncedValue } from '@ui-kit/utils';
 import type { Property } from 'csstype';
-import React, { PropsWithChildren, useRef } from 'react';
+import React, {
+  type CSSProperties as ReactCSSProperties,
+  PropsWithChildren,
+  useRef,
+} from 'react';
 import { CSSObject, CSSProperties } from 'styled-components';
+
+import styles from './Collapse.module.css';
+import { StyledCollapseContainer } from './styled';
+
+type CssVariables = Record<`--${string}`, string>;
+
+/** Число — пиксели, как у styled-components для width и height */
+const toCssSize = (value: string | number) =>
+  typeof value === 'number' ? `${value}px` : value;
 
 export type CollapseProps = PropsWithChildren & {
   /**
@@ -81,51 +93,41 @@ export const Collapse = ({
     ] ??
     '200px';
 
-  const size =
-    orientation === 'vertical'
-      ? ({ reactCssKey: 'height', cssKey: 'height' } as const)
-      : ({ reactCssKey: 'width', cssKey: 'width' } as const);
-  const maxSize =
-    orientation === 'vertical'
-      ? ({ reactCssKey: 'maxHeight', cssKey: 'max-height' } as const)
-      : ({ reactCssKey: 'maxWidth', cssKey: 'max-width' } as const);
+  const isAnimationObject = animation !== null && typeof animation === 'object';
+
+  // Размеры, длительность и функции перехода непрерывные, классы под них не
+  // заготовить: они уходят в CSS-переменные, а правила читают их в модуле
+  const cssVariables: CssVariables = {
+    '--collapse-size-on-open': toCssSize(maxSizeOnOpen),
+    '--collapse-size-on-close': toCssSize(sizeOnClose),
+    '--collapse-duration': `${duration}s`,
+    '--collapse-timing-open': isAnimationObject ? animation.open : animation,
+    '--collapse-timing-close': isAnimationObject ? animation.close : animation,
+  };
+  const extContainerStyle: ReactCSSProperties = cssVariables;
+
+  const opened = isOpenDebouncedForOpening || undefined;
 
   return (
-    <Box
-      className="ext-container"
-      $css={{
-        [size.reactCssKey]: maxSizeOnOpen,
-        [maxSize.reactCssKey]: sizeOnClose,
-        transition: `${maxSize.cssKey} ${duration}s ${
-          animation !== null && typeof animation === 'object'
-            ? animation.close
-            : animation
-        }`,
-        overflow: 'hidden',
-
-        ...(isOpenDebouncedForOpening && {
-          [maxSize.reactCssKey]: maxSizeOnOpen,
-          transition: `${maxSize.cssKey} ${duration}s ${
-            animation !== null && typeof animation === 'object'
-              ? animation.open
-              : animation
-          }`,
-        }),
-        ...extContainerCss,
-      }}
+    <StyledCollapseContainer
+      className={mCls('ext-container', styles.extContainer)}
+      data-orientation={orientation}
+      data-opened={opened}
+      style={extContainerStyle}
+      $css={extContainerCss}
     >
-      <Box
+      <StyledCollapseContainer
         ref={refInnerContainer}
-        className="int-container"
+        className={mCls('int-container', styles.intContainer)}
+        data-orientation={orientation}
+        data-opened={opened}
         $css={{
-          [size.reactCssKey]: 'fit-content',
-
           ...intContainerCss?.always,
           ...(isOpenDebouncedForOpening && intContainerCss?.onOpen),
         }}
       >
         {children}
-      </Box>
-    </Box>
+      </StyledCollapseContainer>
+    </StyledCollapseContainer>
   );
 };

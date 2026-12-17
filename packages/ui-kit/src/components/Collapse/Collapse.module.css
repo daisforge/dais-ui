@@ -1,0 +1,49 @@
+/*
+ * Размеры, длительность и функции перехода приходят из пропсов в
+ * CSS-переменных, которые Collapse задаёт на внешнем контейнере:
+ * --collapse-size-on-open, --collapse-size-on-close, --collapse-duration,
+ * --collapse-timing-open, --collapse-timing-close.
+ *
+ * Элемент всегда держит размер открытого состояния, а видимую часть
+ * ограничивает max-height (max-width) — переход анимирует именно её.
+ * extContainerCss и intContainerCss потребителя применяет тонкая обёртка на
+ * styled-components с удвоенным классом, поэтому здесь хватает одного класса
+ */
+.extContainer {
+  box-sizing: border-box;
+  overflow: hidden;
+
+  &:where([data-orientation='vertical']) {
+    height: var(--collapse-size-on-open);
+    max-height: var(--collapse-size-on-close);
+    transition: max-height var(--collapse-duration) var(--collapse-timing-close);
+  }
+
+  &:where([data-orientation='vertical'][data-opened]) {
+    max-height: var(--collapse-size-on-open);
+    transition: max-height var(--collapse-duration) var(--collapse-timing-open);
+  }
+
+  &:where([data-orientation='horizontal']) {
+    width: var(--collapse-size-on-open);
+    max-width: var(--collapse-size-on-close);
+    transition: max-width var(--collapse-duration) var(--collapse-timing-close);
+  }
+
+  &:where([data-orientation='horizontal'][data-opened]) {
+    max-width: var(--collapse-size-on-open);
+    transition: max-width var(--collapse-duration) var(--collapse-timing-open);
+  }
+}
+
+.intContainer {
+  box-sizing: border-box;
+
+  &:where([data-orientation='vertical']) {
+    height: fit-content;
+  }
+
+  &:where([data-orientation='horizontal']) {
+    width: fit-content;
+  }
+}
