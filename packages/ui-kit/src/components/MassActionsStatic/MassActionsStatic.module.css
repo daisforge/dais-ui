@@ -1,0 +1,43 @@
+/*
+ * Контейнер — обычный div, поэтому хватает одного класса: CSS потребителя
+ * по className перекрывает его, как и sc-версию. Варианты — data-атрибуты под
+ * :where(), чтобы специфичность не росла.
+ *
+ * Видимость меняется переходом, а не анимацией: итоговую opacity задаёт
+ * стиль состояния, и без перехода элемент сразу получает конечное значение.
+ */
+.root {
+  padding: 12px;
+  border-radius: 14px;
+  background: token(surfaceSolidCard);
+  border: 2px solid token(outlineSolidPrimary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  opacity: 0;
+
+  &:where([data-position='absolute']) {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+  }
+
+  &:where([data-position='relative']) {
+    position: relative;
+  }
+
+  &:where([data-position='static']) {
+    position: static;
+  }
+
+  &:where([data-visible]) {
+    opacity: 1;
+  }
+
+  &:where([data-animate]) {
+    transition: opacity 0.2s ease-in-out;
+  }
+}
