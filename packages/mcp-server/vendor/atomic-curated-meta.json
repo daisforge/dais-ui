@@ -2,7 +2,7 @@
   "components": {
     "Accordion": {
       "description": "Список сворачиваемых секций с заголовками — для скрытия объёмного контента до клика",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": [
         "сворачиваемые блоки",
         "expand collapse",
@@ -11,7 +11,7 @@
     },
     "AccordionItem": {
       "description": "Одна секция аккордеона с заголовком и телом — используется внутри Accordion",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": [
         "секция аккордеона",
         "collapsible panel",
@@ -20,17 +20,17 @@
     },
     "Attach": {
       "description": "Поле для прикрепления локального файла к форме",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["загрузка файла", "file upload", "прикрепить документ"]
     },
     "Avatar": {
       "description": "Изображение или инициалы пользователя с индикатором статуса и формой отображения",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["аватар пользователя", "user photo", "иконка профиля"]
     },
     "AvatarGroup": {
       "description": "Группа перекрывающихся аватаров для отображения нескольких участников компактно",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": [
         "список участников",
         "stacked avatars",
@@ -39,82 +39,82 @@
     },
     "Badge": {
       "description": "Небольшая цветная метка со счётчиком или статусом рядом с элементом интерфейса",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["метка статуса", "counter label", "индикатор количества"]
     },
     "Breadcrumbs": {
       "description": "Цепочка навигационных ссылок, показывающая путь пользователя по разделам",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["хлебные крошки", "navigation trail", "путь по разделам"]
     },
     "Button": {
       "description": "Стандартная кнопка действия с вариантами размера, цвета, иконкой и состоянием загрузки",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["кнопка действия", "primary action", "call to action"]
     },
     "ButtonBase": {
       "description": "Базовый примитив кнопки без готовых стилей — основа для кастомных кликабельных элементов",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["базовый примитив", "unstyled button", "кастомная кнопка"]
     },
     "ButtonGroup": {
       "description": "Группа связанных кнопок с общим отступом, формой и ориентацией расположения",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["группа кнопок", "toolbar buttons", "набор действий"]
     },
     "Calendar": {
       "description": "Календарь для выбора одной даты или диапазона дат с отметкой событий",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["выбор даты", "date picker", "диапазон дат"]
     },
     "CalendarBase": {
       "description": "Базовый календарь для выбора одной даты без встроенного поля ввода",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["выбор одной даты", "date grid", "сетка календаря"]
     },
     "CalendarBaseRange": {
       "description": "Базовый календарь для выбора диапазона дат без встроенного поля ввода",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["выбор периода", "date range picker", "диапазон дат"]
     },
     "CalendarDouble": {
       "description": "Календарь с двумя месяцами одновременно для выбора одной даты",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["два месяца", "double month calendar", "выбор даты"]
     },
     "CalendarDoubleRange": {
       "description": "Календарь с двумя месяцами одновременно для выбора диапазона дат",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["два месяца", "выбор периода", "date range picker"]
     },
     "Card": {
       "description": "Визуальный контейнер-карточка, объединяющий изображение, текст и действия в один блок",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["карточка контента", "content card", "блок с превью"]
     },
     "CardInnerContent": {
       "description": "Внутренний контентный контейнер карточки Card для компоновки содержимого",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["содержимое карточки", "card body", "внутренний блок"]
     },
     "Carousel": {
       "description": "Слайдер для показа набора карточек с пагинацией, автопрокруткой и свайпом",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["слайдер", "галерея баннеров", "autoplay", "свайп"]
     },
     "CarouselItem": {
       "description": "Отдельный слайд внутри Carousel со scroll-snap выравниванием",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["слайд", "элемент слайдера", "scroll snap"]
     },
     "Cell": {
       "description": "Строка списка со слотами слева/справа, заголовком и подписью",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["строка списка", "list item", "пункт меню"]
     },
     "CellTextbox": {
       "description": "Текстовый блок ячейки Cell: сочетание заголовка и подзаголовка",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": [
         "текст в ячейке",
         "title subtitle",
@@ -123,64 +123,64 @@
     },
     "CellTextboxLabel": {
       "description": "Надпись-лейбл внутри текстового блока ячейки Cell",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["лейбл ячейки", "label", "подпись поля списка"]
     },
     "CellTextboxSubtitle": {
       "description": "Подзаголовок внутри текстового блока ячейки Cell",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["подзаголовок строки", "subtitle", "вторичный текст ячейки"]
     },
     "CellTextboxTitle": {
       "description": "Заголовок внутри текстового блока ячейки Cell",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["заголовок строки", "title", "основной текст ячейки"]
     },
     "Checkbox": {
       "description": "Флажок для переключения параметра между включено и выключено",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "chooseWhen": "Вне react-hook-form — одиночный флажок с value/onChange напрямую.",
       "keywords": ["флажок", "чекбокс", "toggle параметра"]
     },
     "Chip": {
       "description": "Компактный тег для фильтров, категорий или выбираемых значений",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["тег", "метка выбора", "фильтр-плашка"]
     },
     "ChipGroup": {
       "description": "Контейнер для группы тегов с общим отступом и переносом строк",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["группа тегов", "список фильтров", "обёртка меток"]
     },
     "CodeField": {
       "description": "Поле ввода одноразового OTP-кода с подписью и обработкой ошибок",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["ввод кода подтверждения", "OTP поле", "смс-код"]
     },
     "CodeInput": {
       "description": "Посимвольный ввод одноразового OTP-кода без обёртки поля",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["ввод кода подтверждения", "OTP ячейки", "смс-код"]
     },
     "Counter": {
       "description": "Числовой бейдж для отображения количества (например, уведомлений)",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["бейдж числа", "счётчик уведомлений", "badge"]
     },
     "DatePickerRange": {
       "description": "Выбор диапазона дат (от-до) с ярлыками-шорткатами и двойным календарём",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "chooseWhen": "Вне react-hook-form — самостоятельный выбор диапазона дат с value/onChange.",
       "keywords": ["диапазон дат", "date range", "период от и до"]
     },
     "DateTimePicker": {
       "description": "Поле для ввода даты и времени одновременно в одном контроле",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["выбор даты и времени", "datetime input", "дата время"]
     },
     "Divider": {
       "description": "Разделительная линия между блоками контента, гориз. или верт.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": [
         "разделитель блоков",
         "линия-сепаратор",
@@ -189,12 +189,12 @@
     },
     "Drawer": {
       "description": "Базовая выезжающая боковая панель поверх контента страницы",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["боковая панель", "side panel", "выезжающая шторка"]
     },
     "Dropdown": {
       "description": "Выпадающее меню с многоуровневым списком пунктов",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": [
         "выпадающее меню",
         "контекстное меню",
@@ -203,22 +203,22 @@
     },
     "Dropzone": {
       "description": "Зона перетаскивания (drag-and-drop) файлов для загрузки",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["загрузка файлов", "drag and drop", "перетаскивание файла"]
     },
     "EmbeddedButtonBeta": {
       "description": "Кнопка-иконка для встраивания в поле ввода, карточку или контейнер (beta)",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["кнопка внутри поля", "icon button", "встроенная кнопка"]
     },
     "EmbedIconButton": {
       "description": "Компактная кнопка только с иконкой — для встраивания в текст, таблицы и плотные блоки UI",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["иконка-кнопка", "inline button", "компактное действие"]
     },
     "Flow": {
       "description": "Гибкий контейнер для упорядоченного размещения карточек, медиа и блоков контента",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": [
         "flex layout",
         "автоматическая раскладка",
@@ -227,27 +227,27 @@
     },
     "Col": {
       "description": "Колонка адаптивной сетки: ширина и отступ настраиваются по брейкпоинтам",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["grid column", "адаптивная колонка", "responsive layout"]
     },
     "Grid": {
       "description": "Контейнер сетки (Row/Col) для построения адаптивных раскладок страницы",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["grid system", "сетка страницы", "layout grid"]
     },
     "Row": {
       "description": "Строка сетки для горизонтального размещения колонок внутри Grid",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["grid row", "строка сетки", "horizontal layout"]
     },
     "IconButton": {
       "description": "Кнопка только с иконкой без текста, разных размеров и цветовых вариантов",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["icon-only button", "кнопка-иконка", "compact action button"]
     },
     "Image": {
       "description": "Изображение с управлением соотношением сторон и ленивой загрузкой",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": [
         "картинка",
         "aspect ratio",
@@ -257,12 +257,12 @@
     },
     "Indicator": {
       "description": "Маленький цветной индикатор статуса разных размеров и цветов",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["индикатор статуса", "status dot", "точка-бейдж"]
     },
     "InformationWrapper": {
       "description": "Обёртка для поля формы: лейбл, подсказка, признак обязательности",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": [
         "лейбл поля",
         "field label wrapper",
@@ -272,43 +272,43 @@
     },
     "Link": {
       "description": "Гиперссылка с вариантами подчёркивания, размеров и состояний",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["ссылка", "hyperlink", "переход по ссылке"]
     },
     "LinkButton": {
       "description": "Кнопка в виде ссылки для второстепенных действий с иконкой и текстом",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["кнопка-ссылка", "второстепенное действие", "text button"]
     },
     "List": {
       "description": "Список элементов с фоном, разделителями и вариантами отображения",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["список", "перечень элементов", "list view"]
     },
     "ListItem": {
       "description": "Элемент списка с иконками или контентом слева и справа",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["пункт списка", "строка списка", "list row"]
     },
     "Mask": {
       "description": "Текстовое поле с маской ввода (телефон, паспорт и т.п.)",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "chooseWhen": "Вне react-hook-form — поле с маской ввода на value/onChange напрямую.",
       "keywords": ["маска ввода", "input mask", "форматированное поле"]
     },
     "Modal": {
       "description": "Базовое модальное окно поверх контента без готовых layout-слотов",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["модальное окно", "overlay dialog", "попап"]
     },
     "Note": {
       "description": "Блок с информационным, предупреждающим или обычным текстовым примечанием",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["информационный блок", "callout", "предупреждение в тексте"]
     },
     "NotificationsProvider": {
       "description": "Провайдер контейнера для показа toast-уведомлений на странице",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": [
         "контейнер уведомлений",
         "toast provider",
@@ -317,17 +317,17 @@
     },
     "NumberInput": {
       "description": "Числовое поле со стрелками инкремента/декремента и ограничением min/max",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["степпер", "increment decrement", "числовой степпер"]
     },
     "Overlay": {
       "description": "Затемняющая подложка позади Modal, Toast и других всплывающих элементов",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["затемнение фона", "backdrop", "оверлей под модалкой"]
     },
     "Pagination": {
       "description": "Постраничная навигация по спискам и таблицам с быстрым переходом и perPage",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": [
         "постраничная навигация",
         "page navigation",
@@ -337,7 +337,7 @@
     },
     "Popover": {
       "description": "Всплывающая панель у элемента-триггера для доп. контента, меню или подсказок",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "chooseWhen": "Стабильная версия на текуший момент — без ресайза и явного выбора триггера hover/click/focus. Нужен ресайз или гибкие триггеры — PopoverBeta. В новых проектах - PopoverBeta. Если не устроил Popover, то PopoverBeta",
       "keywords": [
         "контекстное меню",
@@ -347,7 +347,7 @@
     },
     "PopoverBeta": {
       "description": "Бета-версия Popover с ресайзом, порталом и триггерами hover/click/focus",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "chooseWhen": "Новая проработанная версия — нужен изменяемый размер попапа, явный выбор триггера (hover/click/focus) или рендер в портал — иначе берите стабильный Popover.",
       "keywords": [
         "изменяемый размер попапа",
@@ -357,12 +357,12 @@
     },
     "Popup": {
       "description": "Базовое всплывающее окно с оверлеем, перетаскиванием и изменением размера",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["модальное окно", "draggable окно", "окно с оверлеем"]
     },
     "PopupProvider": {
       "description": "Провайдер контекста для Popup — задаёт frame позиционирования и SSR-режим",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": [
         "контекст попапа",
         "SSR всплывающего окна",
@@ -371,22 +371,22 @@
     },
     "Portal": {
       "description": "Рендерит контент в другой DOM-узел через createPortal (для Popup, Popover)",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["портал DOM", "createPortal", "рендер вне дерева"]
     },
     "Price": {
       "description": "Форматированное отображение суммы с валютой, локалью и периодичностью",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["денежная сумма", "currency display", "форматирование цены"]
     },
     "Progress": {
       "description": "Линейный индикатор прогресса выполнения задачи или загрузки данных",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["индикатор загрузки", "progress bar", "шкала выполнения"]
     },
     "ProgressBarCircular": {
       "description": "Круговой индикатор прогресса выполнения задачи или загрузки данных",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": [
         "круговой индикатор",
         "circular progress",
@@ -395,7 +395,7 @@
     },
     "Radiobox": {
       "description": "Радиокнопка для выбора одного варианта из группы взаимоисключающих опций",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "chooseWhen": "Одиночная радиокнопка вне react-hook-form — обычно используется внутри RadioGroup, а не сама по себе.",
       "keywords": [
         "переключатель выбора",
@@ -405,66 +405,76 @@
     },
     "RadioGroup": {
       "description": "Группировка Radiobox с общим управлением выбранным значением",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "chooseWhen": "Вне react-hook-form — группа радиокнопок с value/onChange напрямую.",
       "keywords": ["группа переключателей", "radio group", "набор радиокнопок"]
     },
     "Range": {
       "description": "Поле ввода диапазона значений «от—до» с двумя связанными текстовыми полями",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["диапазон значений", "range input", "интервал от и до"]
     },
     "Rating": {
       "description": "Виджет оценки звёздами или иконками с настраиваемой точностью деления",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["рейтинг звёзды", "star rating", "оценка пользователем"]
     },
     "SegmentGroup": {
       "description": "Контейнер сегментированного переключателя (segmented control) из кнопок-вкладок",
-      "minimalUsage": "<SegmentProvider defaultSelected={['day']}>\n  <SegmentGroup>\n    <SegmentItem value=\"day\" label=\"День\" />\n    <SegmentItem value=\"week\" label=\"Неделя\" />\n  </SegmentGroup>\n</SegmentProvider>",
-      "category": "Локальные компоненты",
-      "chooseWhen": "Вне react-hook-form — сегментированный переключатель с value/onChange напрямую.",
+      "minimalUsage": "<SegmentProvider defaultSelected={['all']} singleSelectedRequired>\n  <SegmentGroup selectionMode=\"single\">\n    <SegmentItem value=\"all\" label=\"Все\" view=\"secondary\" />\n    <SegmentItem value=\"archive\" label=\"Архив\" view=\"secondary\" />\n  </SegmentGroup>\n</SegmentProvider>",
+      "category": "Atoms",
+      "chooseWhen": "Переключение вида одних данных. Выбор задаёт SegmentProvider через selected и onChangeSelected, каждый SegmentItem получает value.",
       "keywords": [
         "сегментированный контрол",
         "segmented control",
         "переключатель вкладок"
+      ],
+      "gotchas": [
+        "hasBackground добавляет общую подложку. Для белого выбора без общей подложки в светлой теме опустите hasBackground и задайте view=\"secondary\" каждому SegmentItem."
       ]
     },
     "SegmentIconItem": {
       "description": "Элемент сегментированного контрола SegmentGroup с иконкой без текста",
-      "minimalUsage": "<SegmentProvider defaultSelected={['day']}>\n  <SegmentGroup>\n    <SegmentIconItem value=\"day\" icon={<IconDone />} />\n    <SegmentIconItem value=\"week\" icon={<IconDone />} />\n  </SegmentGroup>\n</SegmentProvider>",
-      "category": "Локальные компоненты",
+      "minimalUsage": "<SegmentProvider defaultSelected={['day']}>\n  <SegmentGroup>\n    <SegmentIconItem view=\"secondary\" value=\"day\" icon={<IconDone />} />\n    <SegmentIconItem view=\"secondary\" value=\"week\" icon={<IconDone />} />\n  </SegmentGroup>\n</SegmentProvider>",
+      "category": "Atoms",
       "keywords": ["сегмент с иконкой", "icon segment", "кнопка переключателя"]
     },
     "SegmentItem": {
       "description": "Элемент сегментированного контрола SegmentGroup с текстовой меткой",
-      "minimalUsage": "<SegmentProvider defaultSelected={['day']}>\n  <SegmentGroup>\n    <SegmentItem value=\"day\" label=\"День\" />\n    <SegmentItem value=\"week\" label=\"Неделя\" />\n  </SegmentGroup>\n</SegmentProvider>",
-      "category": "Локальные компоненты",
-      "keywords": ["сегмент с текстом", "segment tab", "вкладка-кнопка"]
+      "minimalUsage": "<SegmentProvider defaultSelected={['all']} singleSelectedRequired>\n  <SegmentGroup selectionMode=\"single\">\n    <SegmentItem value=\"all\" label=\"Все\" view=\"secondary\" />\n    <SegmentItem value=\"archive\" label=\"Архив\" view=\"secondary\" />\n  </SegmentGroup>\n</SegmentProvider>",
+      "category": "Atoms",
+      "keywords": ["сегмент с текстом", "segment tab", "вкладка-кнопка"],
+      "gotchas": [
+        "В светлой теме secondary даёт белый фон выбора, primary — почти чёрный, none — без заливки. У SegmentItem нет view=\"transparent\". Выбор задайте в SegmentProvider."
+      ]
     },
     "SegmentProvider": {
       "description": "Провайдер состояния выбора для группы элементов SegmentGroup/SegmentItem",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": [
         "контекст сегментов",
         "controlled selection",
         "состояние выбора вкладки"
+      ],
+      "minimalUsage": "<SegmentProvider defaultSelected={['all']} singleSelectedRequired>\n  <SegmentGroup selectionMode=\"single\">\n    <SegmentItem value=\"all\" label=\"Все\" view=\"secondary\" />\n    <SegmentItem value=\"archive\" label=\"Архив\" view=\"secondary\" />\n  </SegmentGroup>\n</SegmentProvider>",
+      "gotchas": [
+        "selected принимает массив строк, onChangeSelected получает одну строку value. Для начального неуправляемого выбора есть defaultSelected."
       ]
     },
     "Select": {
       "description": "Выпадающий список для выбора одного или нескольких значений из перечня",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "chooseWhen": "Вне react-hook-form — самостоятельный выпадающий список с value/onChange напрямую.",
       "keywords": ["выпадающий список", "dropdown select", "выбор из списка"]
     },
     "Sheet": {
       "description": "Шторка (bottom sheet), выезжающая поверх экрана снизу с шапкой и футером",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["боттом шит", "bottom sheet", "выезжающая панель снизу"]
     },
     "LineSkeleton": {
       "description": "Плейсхолдер-линия для имитации загрузки текстовой строки",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": [
         "скелетон загрузки",
         "loading placeholder",
@@ -473,7 +483,7 @@
     },
     "RectSkeleton": {
       "description": "Прямоугольный плейсхолдер для блоков и изображений на время загрузки",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": [
         "скелетон блока",
         "loading placeholder",
@@ -482,77 +492,77 @@
     },
     "TextSkeleton": {
       "description": "Многострочный текстовый плейсхолдер для имитации абзацев во время загрузки",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["скелетон текста", "text placeholder", "заглушка абзаца"]
     },
     "Slider": {
       "description": "Ползунок для выбора числа или диапазона чисел в заданных границах (min/max).",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["диапазон значений", "range slider", "числовой ползунок"]
     },
     "Spinner": {
       "description": "Анимированный индикатор загрузки контента или ожидания ответа сервера.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["индикатор загрузки", "loading spinner", "прелоадер"]
     },
     "SSRProvider": {
       "description": "Оборачивает приложение для SSR и корректной озвучки Checkbox/Radiobox скринридерами.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["server-side rendering", "accessibility", "скринридер"]
     },
     "Steps": {
       "description": "Пошаговый индикатор прогресса (степпер) для многошаговых процессов и визардов.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["степпер", "wizard", "прогресс по шагам", "шаги"]
     },
     "DataEditor": {
       "description": "Низкоуровневый canvas-движок Glide Data Grid — база для кастомных табличных решений.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["glide data grid", "canvas-грид", "кастомная таблица"]
     },
     "TableSDDS": {
       "description": "Базовая таблица дизайн-системы: сортировка, фильтры, выбор строк без логики ui-kit.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["sdds таблица", "простая таблица", "атомарная таблица"]
     },
     "IconTabItem": {
       "description": "Элемент вкладки с иконкой без текста — для компактных панелей табов.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["иконка вкладки", "compact tabs", "tab с иконкой"]
     },
     "TabItem": {
       "description": "Одна вкладка внутри компонента Tabs — используется только как его дочерний элемент.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["элемент вкладки", "tab item", "пункт табов"]
     },
     "Tabs": {
       "description": "Контейнер для сборки собственного набора вкладок из TabItem и связанных частей.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["переключение контента", "tab navigation", "панель вкладок"]
     },
     "TabsController": {
       "description": "Готовый набор вкладок с клавиатурной навигацией (стрелки, Home/End) из списка items.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["клавиатурная навигация", "готовые табы", "accessible tabs"]
     },
     "TextFieldGroup": {
       "description": "Группировка нескольких TextField в единый визуальный блок (например, код и телефон).",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["группа полей ввода", "составное поле", "input group"]
     },
     "TimePicker": {
       "description": "Поле ввода времени с масками часов/минут/секунд и ограничением диапазона.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["выбор времени", "ввод часов и минут", "time input"]
     },
     "Toast": {
       "description": "Всплывающее короткое уведомление с текстом и кнопкой закрытия.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["snackbar", "всплывающее уведомление", "временное сообщение"]
     },
     "ToastProvider": {
       "description": "Провайдер контекста для показа Toast-уведомлений в любом месте приложения.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": [
         "контекст уведомлений",
         "toast context",
@@ -561,119 +571,119 @@
     },
     "Toolbar": {
       "description": "Панель инструментов с набором действий, горизонтальная или вертикальная.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["панель действий", "action bar", "группа кнопок"]
     },
     "Tooltip": {
       "description": "Всплывающая подсказка у элемента при наведении или фокусе.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "chooseWhen": "Стабильная версия на текущий момент — показ по наведению/фокусу. Нужен явный выбор триггера, включая клик — TooltipBeta. Новый проект - TooltipBeta.",
       "keywords": ["подсказка", "hint", "hover", "тултип"]
     },
     "TooltipBeta": {
       "description": "Лёгкая всплывающая подсказка (beta) с триггерами клик / hover / фокус.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "chooseWhen": "Новая версия с лучшей логикой работы слоев. Точно в новых проектах использовать его. Или в старых проектах, если не устроил обычный Tooltip. И точно если Нужен явный выбор триггера (клик/hover/фокус)",
       "keywords": ["подсказка", "beta-компонент", "hover click focus", "тултип"]
     },
     "Tour": {
       "description": "Пошаговый онбординг-тур с подсветкой целевых элементов интерфейса.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["онбординг", "walkthrough", "подсветка элемента"]
     },
     "Tree": {
       "description": "Иерархический список с раскрытием узлов, выбором и чекбоксами.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["древовидный список", "иерархия", "чекбоксы узлов"]
     },
     "BodyL": {
       "description": "Крупный текст абзаца — для основного контента с увеличенным размером.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["текст абзаца", "typography", "крупный шрифт"]
     },
     "BodyM": {
       "description": "Базовый текст абзаца — стандартный размер для основного контента.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["текст абзаца", "typography", "базовый шрифт"]
     },
     "BodyS": {
       "description": "Компактный текст абзаца — для второстепенного или уплотнённого контента.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["текст абзаца", "typography", "мелкий шрифт"]
     },
     "BodyXS": {
       "description": "Мелкий текст абзаца — для подписей и второстепенной информации.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["подписи", "typography", "мелкий текст"]
     },
     "BodyXXS": {
       "description": "Самый мелкий текст абзаца — для меток и служебных подсказок.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["метки", "typography", "минимальный шрифт"]
     },
     "DsplL": {
       "description": "Крупный заголовок-дисплей — для акцентных, витринных заголовков.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["заголовок", "display heading", "крупный текст"]
     },
     "DsplM": {
       "description": "Средний заголовок-дисплей — для акцентных заголовков разделов.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["заголовок", "display heading", "hero-текст"]
     },
     "DsplS": {
       "description": "Компактный заголовок-дисплей — для акцентных заголовков блоков.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["заголовок", "display heading", "секция"]
     },
     "TextL": {
       "description": "Крупный текст интерфейса — для акцентных элементов UI (кнопки, лейблы).",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["текст интерфейса", "typography", "крупный шрифт"]
     },
     "TextM": {
       "description": "Базовый текст интерфейса — стандартный размер для UI-элементов.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["текст интерфейса", "typography", "базовый шрифт"]
     },
     "TextS": {
       "description": "Компактный текст интерфейса — для второстепенных UI-элементов.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["текст интерфейса", "typography", "мелкий шрифт"]
     },
     "TextXS": {
       "description": "Мелкий текст интерфейса — для меток, тегов и служебных элементов.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["текст интерфейса", "typography", "мелкая метка"]
     },
     "ViewContainer": {
       "description": "Контейнер, задающий тему оформления (onDark/onLight) вложенному контенту.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["тема оформления", "onDark onLight", "фон блока"]
     },
     "CardContent": {
       "description": "Область содержимого карточки Card — слот compound-структуры.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["содержимое карточки", "card slot", "внутренний блок"]
     },
     "DrawerContent": {
       "description": "Прокручиваемая область основного контента шторки Drawer.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["контент шторки", "drawer slot", "тело панели"]
     },
     "DrawerFooter": {
       "description": "Нижняя панель шторки Drawer — для кнопок действий и итогов.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["футер шторки", "панель действий", "итоговая панель"]
     },
     "DrawerHeader": {
       "description": "Шапка шторки Drawer с заголовком, действиями и кнопкой закрытия.",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["заголовок шторки", "drawer header", "кнопка закрытия"]
     },
     "ToolbarDivider": {
       "description": "Вертикальный или горизонтальный разделитель между группами кнопок внутри Toolbar",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": [
         "разделитель тулбара",
         "группировка кнопок",
@@ -682,7 +692,7 @@
     },
     "TextCellEntry": {
       "description": "Базовое автоувеличивающееся текстовое поле Glide Data Grid для редактирования ячейки",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": [
         "автоувеличивающееся поле",
         "редактор текста ячейки",
@@ -691,7 +701,7 @@
     },
     "TextCellEntryType": {
       "description": "TypeScript-тип пропсов текстового поля-редактора ячейки Glide Data Grid",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "keywords": ["тип пропсов", "typescript тип", "growing entry type"]
     }
   }

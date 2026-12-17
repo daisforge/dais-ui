@@ -1,6 +1,7 @@
 export const cls = {
   root: 'pageAlert_root',
   image: 'pageAlert_image',
+  snow: 'pageAlert_snow',
   content: 'pageAlert_content',
   icon: 'pageAlert_icon',
   texts: 'pageAlert_texts',

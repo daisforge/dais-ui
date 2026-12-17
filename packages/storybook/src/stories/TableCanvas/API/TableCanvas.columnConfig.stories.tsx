@@ -1,6 +1,6 @@
 import DocArgsTemplate from '@df-storybook/templates/DocArgsTemplate.mdx';
+import { StoryColumnConfigTableCanvasComp } from '@df-storybook/utils/StoriesUtils/storiesUtils.TableCanvas';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { StoryColumnConfigTableCanvasComp } from '@ui-kit/components/StoriesUtils/storiesUtils.TableCanvas';
 import type { ComponentType } from 'react';
 import React from 'react';
 
@@ -8,7 +8,7 @@ import React from 'react';
  * ### API columnConfig:
  */
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/API/columnConfig',
+  title: 'Organisms/TableCanvas/API/columnConfig',
   parameters: {
     docs: {
       page: DocArgsTemplate,

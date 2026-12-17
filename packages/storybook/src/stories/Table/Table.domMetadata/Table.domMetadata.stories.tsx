@@ -12,7 +12,7 @@ import {
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/Table/DomMetadata',
+  title: 'Organisms/Table/DomMetadata',
   tags: ['!autodocs'],
   parameters: {
     docs: {

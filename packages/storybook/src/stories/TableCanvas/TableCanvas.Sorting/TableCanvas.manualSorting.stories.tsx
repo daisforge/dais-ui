@@ -11,7 +11,7 @@ import {
 import React, { useEffect, useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/Sorting/Manual',
+  title: 'Organisms/TableCanvas/Sorting/Manual',
   tags: ['!autodocs'],
   parameters: {
     docs: {

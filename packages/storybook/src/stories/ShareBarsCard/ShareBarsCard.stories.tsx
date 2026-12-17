@@ -130,7 +130,7 @@ const variants: readonly Example[] = [
 ];
 
 const meta: Meta<StoryArgs> = {
-  title: 'Графики/ShareBarsCard',
+  title: 'Charts/ShareBarsCard',
   component: ShareBarsCard,
   tags: ['!autodocs'],
   parameters: { controls: { disable: true } },

@@ -9,7 +9,10 @@ import React, { ChangeEvent, useState } from 'react';
 type TextFieldProps = ComponentProps<typeof TextField>;
 
 const meta: Meta<TextFieldProps> = {
-  title: 'Локальные компоненты/TextField',
+  title: 'Atoms/Data Entry/TextField',
+  // Свой id: без него он совпал бы с id одноимённых stories атома sdds-finai,
+  // у которых тот же title
+  id: 'atoms-textfield',
   component: TextField,
   tags: ['!autodocs'],
   args: {
@@ -68,7 +71,7 @@ import { TextField } from '@daisforge/ui';
  * При `disabled` или `readOnly` автоматически отображается иконка замка справа.
  */
 export const Default: Story = {
-  name: 'Default',
+  name: 'Управляемое значение',
   ...storySourceDoc({
     preCode,
   }),
@@ -140,7 +143,7 @@ export const Sizes: Story = {
  * 4. иначе → `contentRight` как есть
  */
 export const WithClear: Story = {
-  name: 'Различные варианты',
+  name: 'Кнопка очистки и замок',
   ...storySourceDoc({
     preCode,
   }),

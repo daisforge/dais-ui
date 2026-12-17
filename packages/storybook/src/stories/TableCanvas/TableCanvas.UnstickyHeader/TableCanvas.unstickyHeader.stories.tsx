@@ -11,7 +11,7 @@ import {
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/UnstickyHeader',
+  title: 'Organisms/TableCanvas/UnstickyHeader',
   tags: ['!autodocs'],
   parameters: {
     docs: {

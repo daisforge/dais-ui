@@ -9,7 +9,7 @@ import { ColumnConfig, TableCanvas } from '@ui-kit/components/TableCanvas';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/ContextMenu',
+  title: 'Organisms/TableCanvas/ContextMenu',
   component: TableCanvas,
   parameters: {
     docs: {

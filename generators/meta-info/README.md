@@ -169,7 +169,7 @@ generate-storybook-func-as-string-json.js   →  functions.string.json
 ```json
 {
   "name": "TableCanvas",
-  "category": "Локальные компоненты",
+  "category": "Organisms",
   "description": "Канвасная таблица на базе HTML Canvas.",
   "hint": "Основная таблица. Если спрашивают 'таблицу' — скорее всего это.",
 
@@ -178,8 +178,8 @@ generate-storybook-func-as-string-json.js   →  functions.string.json
   "api": {
     "dir": "TableCanvas/API",
     "argTypesMapping": {
-      "TableCanvas": {
-        "filePath": "packages/ui-kit/src/components/TableCanvas/TableCanvas.tsx",
+      "StoryTableCanvasComp": {
+        "filePath": "packages/ui-kit/src/components/TableCanvas/types/table.type.ts",
         "typeName": "TableProps"
       }
     }
@@ -198,7 +198,7 @@ generate-storybook-func-as-string-json.js   →  functions.string.json
 | `features[]`          | Подпапки-фичи, каждая обрабатывается как мини-компонент со своими docs/api/stories      |
 | `exclude[]`           | Подпапки, которые нужно пропустить                                                      |
 | `hint`                | Подсказка AI-агенту для разрешения неоднозначностей (TableCanvas vs Table vs TableTabs) |
-| `category`            | Категория: "Локальные компоненты", "Композиции", "Формы", "Графики"                     |
+| `category`            | Категория: "Atoms", "Organisms", "Layout Organisms", "Forms", "Charts"                  |
 | `scope`               | `"internal"` — компонент для конкретной команды; `"general"` — для всех                 |
 | `extraExamples[]`     | `{ file, title }` — файлы примеров, которые добавляются перед примерами из stories      |
 
@@ -210,7 +210,7 @@ generate-storybook-func-as-string-json.js   →  functions.string.json
 2. `<Meta title="Категория/Компонент" />` из MDX-файла
 3. `title: 'Категория/Компонент'` из meta в stories-файле
 
-Пример: `<Meta title="Композиции/EmptyState" />` → category = `"Композиции"`
+Пример: `<Meta title="Layout Organisms/EmptyState" />` → category = `"Layout Organisms"`
 
 ---
 
@@ -256,25 +256,27 @@ MDX — это Markdown с JSX-компонентами. В Storybook-е MDX и�
 В MDX-файле встречается:
 
 ```jsx
-<CustomArgTypes of={TableCanvas} />
+<CustomArgTypes of={StoryTableCanvasComp} />
 ```
 
 Это Storybook-компонент, который показывает таблицу пропсов компонента. Наш парсер подставляет вместо него реальный TypeScript-тип.
 
+В `of` передают компонент-заглушку из `packages/storybook/src/utils/StoriesUtils`, а не компонент из ui-kit: docgen Storybook разбирает только файлы проекта Storybook, и у компонентов ui-kit таблица пропсов пустая. Ключ в `argTypesMapping` — имя этой заглушки.
+
 Цепочка резолвинга:
 
 ````
-MDX: <CustomArgTypes of={TableCanvas} />
+MDX: <CustomArgTypes of={StoryTableCanvasComp} />
          │
          ▼
 meta-config.json → api.argTypesMapping:
-  "TableCanvas": {
-    "filePath": ".../TableCanvas.tsx",
+  "StoryTableCanvasComp": {
+    "filePath": ".../TableCanvas/types/table.type.ts",
     "typeName": "TableProps"
   }
          │
          ▼
-Ключ: ".../TableCanvas.tsx$$$TableProps"
+Ключ: ".../TableCanvas/types/table.type.ts$$$TableProps"
          │
          ▼
 typesMap[ключ] → текст типа из types.string.json
@@ -289,10 +291,10 @@ typesMap[ключ] → текст типа из types.string.json
 ```
 
 **Если маппинг не задан** (компонента нет в `argTypesMapping`):
-→ `<!-- CustomArgTypes: TableCanvas (нет маппинга в конфиге) -->`
+→ `<!-- CustomArgTypes: StoryTableCanvasComp (нет маппинга в конфиге) -->`
 
 **Если маппинг есть, но типа нет в typesMap**:
-→ `<!-- CustomArgTypes: TableCanvas -> TableProps (не найден в types.string.json) -->`
+→ `<!-- CustomArgTypes: StoryTableCanvasComp -> TableProps (не найден в types.string.json) -->`
 
 ### Фолбек для типов (copyTypeAsStringSync)
 
@@ -590,7 +592,7 @@ render: function Name() { ... }            — обычная функция
 {
   "EmptyState": {
     "title": "EmptyState",
-    "category": "Композиции",
+    "category": "Layout Organisms",
     "docs": "# EmptyState\n\nОписание из MDX...",
     "apiDocs": "### EmptyStateProps\n\n```typescript\nexport type...\n```",
     "api": [
@@ -623,7 +625,7 @@ render: function Name() { ... }            — обычная функция
 {
   "TableCanvas": {
     "title": "TableCanvas",
-    "category": "Локальные компоненты",
+    "category": "Organisms",
     "hint": "Основная канвасная таблица...",
     "docs": "Описание из rootDocs MDX...",
     "apiDocs": "...",
@@ -726,7 +728,7 @@ generators/meta-info/
 ```json
 {
   "name": "MyComponent",
-  "category": "Локальные компоненты",
+  "category": "Organisms",
   "rootDocs": "MyComponent/MyComponent.Docs.mdx",
   "api": {
     "dir": "MyComponent/API",

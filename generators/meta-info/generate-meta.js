@@ -127,6 +127,10 @@ const funcsMap = JSON.parse(
   )
 );
 
+// title → явный id из meta stories. Docs-страница stories с таким id живёт
+// по адресу из id, а не из title
+const storyIdByTitle = new Map();
+
 const storiesBase = join(ROOT, config.storiesBase);
 const storybookBaseUrl = config.storybookBaseUrl || '';
 
@@ -346,9 +350,18 @@ function writeSplitFiles(output, cfg) {
 
 // --- Storybook URL из title ---
 
+function readStories(storyPath) {
+  const parsed = parseStories(storyPath, typesMap, funcsMap);
+  if (parsed.meta.title && parsed.meta.id) {
+    storyIdByTitle.set(parsed.meta.title, parsed.meta.id);
+  }
+  return parsed;
+}
+
 function buildStorybookUrl(title) {
   if (!storybookBaseUrl || !title) return null;
-  return `${storybookBaseUrl}/?path=/docs/${toId(title, 'docs')}`;
+  const id = storyIdByTitle.get(title) ?? title;
+  return `${storybookBaseUrl}/?path=/docs/${toId(id, 'docs')}`;
 }
 
 function readConsumerExamples(dir, examples) {
@@ -413,7 +426,7 @@ function processSimpleComponent(resolved, entry) {
   }
 
   for (const storyPath of resolved.storyFiles) {
-    const { meta, stories } = parseStories(storyPath, typesMap, funcsMap);
+    const { meta, stories } = readStories(storyPath);
     result.stories.push(...stories);
 
     if (meta.title) {
@@ -503,7 +516,7 @@ function processComplexComponent(resolved, entry) {
 
   // Stories на корневом уровне (обычно пустые заглушки для API)
   for (const storyPath of resolved.storyFiles) {
-    const { meta, stories } = parseStories(storyPath, typesMap, funcsMap);
+    const { meta, stories } = readStories(storyPath);
     result.stories.push(...stories);
     if (meta.title) {
       pickBestTitle(meta.title, resolved.name);
@@ -552,7 +565,7 @@ function processComplexComponent(resolved, entry) {
     }
 
     for (const storyPath of feature.storyFiles) {
-      const { meta, stories } = parseStories(storyPath, typesMap, funcsMap);
+      const { meta, stories } = readStories(storyPath);
       featureResult.stories.push(...stories);
       if (meta.title) {
         const lastSegment = meta.title.split('/').pop().toLowerCase();

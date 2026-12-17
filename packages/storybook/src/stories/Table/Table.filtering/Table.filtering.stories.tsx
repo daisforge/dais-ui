@@ -21,7 +21,7 @@ import React, { useMemo, useState } from 'react';
 import { expect, within } from 'storybook/test';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/Table/Filtering/Simple',
+  title: 'Organisms/Table/Filtering/Simple',
   tags: ['!autodocs'],
   parameters: {
     docs: {

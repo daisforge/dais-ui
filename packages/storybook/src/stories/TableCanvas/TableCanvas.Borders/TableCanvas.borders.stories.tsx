@@ -11,7 +11,7 @@ import {
 import { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/Borders',
+  title: 'Organisms/TableCanvas/Borders',
   tags: ['!autodocs'],
   parameters: {
     docs: {

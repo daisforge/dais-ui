@@ -14,6 +14,9 @@
     // у test/screenshots и test/redraw свои tsconfig (lib ES2022), их проверяют
     // screenshot:typecheck и redraw:typecheck
     "test/**",
+    // stories sdds-finai перенесены из Plasma как есть (scripts/sdds-stories/sync.mjs)
+    // и написаны под её tsconfig: наш strict с noUncheckedIndexedAccess они не проходят
+    "sdds-finai/**",
     "jest.config.ts",
     "**/*.spec.ts",
     "**/*.test.ts",

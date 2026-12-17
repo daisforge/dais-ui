@@ -14,7 +14,10 @@ import { textPrimary } from '@ui-kit/tokens';
 import React from 'react';
 
 const meta: Meta<typeof Notification> = {
-  title: 'Локальные компоненты/Notification',
+  title: 'Atoms/Overlay/Notification',
+  // Свой id: без него он совпал бы с id одноимённых stories атома sdds-finai,
+  // у которых тот же title
+  id: 'atoms-notification',
   component: Notification,
   tags: ['!autodocs'],
 };

@@ -3,7 +3,7 @@ import type { FrameExpectation } from '../grid';
 
 // Выделение хранит потребитель: каждый клик перерисовывает компонент. Таблица
 // при этом не должна рисовать весь экран, пока данные и колонки прежние.
-const STAND = 'локальные-компоненты-tablecanvas-redraw--controlled';
+const STAND = 'organisms-tablecanvas-redraw--controlled';
 
 const partial: FrameExpectation = { kinds: ['selection', 'damage'] };
 

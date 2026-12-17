@@ -294,7 +294,8 @@ function buildComponentRecords(): WorkingComponentRecord[] {
     return {
       ...r,
       importPath,
-      importStatement,
+      // Короткий пример может требовать сразу несколько публичных компонентов.
+      importStatement: r.importStatement ?? importStatement,
       minimalUsage:
         r.minimalUsage ??
         synthesizeMinimalUsage(r, (names) =>

@@ -29,8 +29,7 @@ import { createRef, useState } from 'react';
 import { fireEvent, waitFor } from 'storybook/test';
 
 const meta: Meta = {
-  title:
-    'Локальные компоненты/TableCanvas/Copy-Paste-Fill/Визуальные тесты действий',
+  title: 'Organisms/TableCanvas/Copy-Paste-Fill/Визуальные тесты действий',
   tags: ['!autodocs'],
 };
 export default meta;

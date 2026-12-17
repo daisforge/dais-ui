@@ -28,10 +28,11 @@ export type ComponentScope = 'general' | 'internal';
  * но может быть задана явно в конфиге.
  */
 export type ComponentCategory =
-  | 'Локальные компоненты'
-  | 'Композиции'
-  | 'Формы'
-  | 'Графики';
+  | 'Atoms'
+  | 'Organisms'
+  | 'Layout Organisms'
+  | 'Forms'
+  | 'Charts';
 
 /**
  * Маппинг Story-компонента на реальный тип из исходников.
@@ -189,7 +190,7 @@ interface ChartTextRulesConfig {
 }
 
 /**
- * Раздел «Графики»: тексты гайдов для инструмента get_chart_guide.
+ * Раздел «Charts»: тексты гайдов для инструмента get_chart_guide.
  * Попадает в выходной JSON полем верхнего уровня `charts` с текстами файлов.
  */
 export interface ChartsConfig {

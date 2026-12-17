@@ -23,7 +23,7 @@ import { IconStar } from '@ui-kit/icons';
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/Filtering',
+  title: 'Organisms/TableCanvas/Filtering',
   tags: ['!autodocs'],
   parameters: {
     docs: {

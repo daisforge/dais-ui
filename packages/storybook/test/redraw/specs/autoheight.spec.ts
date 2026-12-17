@@ -2,7 +2,7 @@ import { test } from '../fixtures';
 import type { FrameExpectation } from '../grid';
 
 // Высота строк по содержимому: строки разной высоты, стрелки и прокрутка у края экрана.
-const STAND = 'локальные-компоненты-tablecanvas-redraw--auto-height';
+const STAND = 'organisms-tablecanvas-redraw--auto-height';
 
 const rowsOnly: FrameExpectation = {
   kinds: ['damage'],

@@ -7,7 +7,7 @@ import { ColumnConfig, TableCanvas } from '@ui-kit/components/TableCanvas';
 import React, { useEffect, useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/Pagination',
+  title: 'Organisms/TableCanvas/Pagination',
   tags: ['!autodocs'],
   parameters: {
     docs: {

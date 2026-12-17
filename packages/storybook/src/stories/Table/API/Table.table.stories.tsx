@@ -5,7 +5,7 @@ import { Table } from '@ui-kit/components/Table';
 import React from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/Table/API/Table',
+  title: 'Organisms/Table/API/Table',
   tags: ['!autodocs'],
   parameters: {
     docs: {

@@ -21,7 +21,7 @@ const StoryRender: FC<CollapseProps> = (args) => {
 };
 
 const meta: Meta<CollapseProps> = {
-  title: 'Локальные компоненты/Collapse',
+  title: 'Organisms/Collapse',
   component: Collapse,
   tags: ['!autodocs'],
 };

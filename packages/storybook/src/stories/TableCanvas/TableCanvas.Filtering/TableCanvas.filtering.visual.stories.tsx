@@ -24,7 +24,7 @@ import {
 } from '../visual-helpers';
 
 export default {
-  title: 'Локальные компоненты/TableCanvas/Filtering/Визуальные тесты',
+  title: 'Organisms/TableCanvas/Filtering/Визуальные тесты',
   tags: ['!autodocs'],
   parameters: { screenshot: { keepState: true, capture: 'page' } },
 } satisfies Meta;
