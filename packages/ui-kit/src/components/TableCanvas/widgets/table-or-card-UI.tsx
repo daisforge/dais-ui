@@ -1,7 +1,7 @@
 import { Box } from '@ui-kit/components/Box';
 import type { MassActionsSize } from '@ui-kit/components/MassActions';
 import type { InternalSelectionViewProps } from '@ui-kit/components/TableGlide/hooks/selection/selectionViewTypes';
-import { useActiveTheme } from '@ui-kit/utils';
+import { mCls, useActiveTheme } from '@ui-kit/utils';
 import React, { ReactNode, Ref, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { CSSObject, CSSProperties } from 'styled-components';
@@ -79,6 +79,7 @@ export const TableOrCardsUI = <
     $borderRightBottomRadiusRounded,
     $containerStyle,
     $containerCss,
+    containerClassName,
     $css,
     $fullScreened,
     fullScreenPortal,
@@ -132,6 +133,7 @@ export const TableOrCardsUI = <
     $columnsGroupingIsActive: boolean;
     $containerStyle: CSSProperties | undefined;
     $containerCss: string | CSSObject | undefined;
+    containerClassName?: string;
     $css: string | CSSObject | undefined;
     $fullScreened: boolean;
     fullScreenPortal: Element | DocumentFragment | false;
@@ -216,7 +218,12 @@ export const TableOrCardsUI = <
     <TableCanvasContainer
       ref={refTableGlobalContainer}
       id={containerId}
-      className={`${cls.tableContainer} ${fullScreenedCls} ${activeView}-view-container-all`}
+      className={mCls(
+        cls.tableContainer,
+        fullScreenedCls,
+        `${activeView}-view-container-all`,
+        containerClassName,
+      )}
       $activeView={activeView}
       $borderRightTopRadiusRounded={$borderRightTopRadiusRounded}
       $borderLeftTopRadiusRounded={$borderLeftTopRadiusRounded}

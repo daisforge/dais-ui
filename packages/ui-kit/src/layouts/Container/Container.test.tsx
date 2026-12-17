@@ -80,6 +80,16 @@ describe('Container', () => {
 
       expect(getComputedStyle(getRoot('Контент')).padding).toBe('13px');
     });
+
+    it('передаёт style корню', () => {
+      render(
+        <Container style={{ paddingTop: '13px' }}>
+          <span>Контент</span>
+        </Container>,
+      );
+
+      expect(getRoot('Контент').style.paddingTop).toBe('13px');
+    });
   });
 
   describe('split-режим', () => {
@@ -202,6 +212,21 @@ describe('Container', () => {
       if (!root) throw new Error('Колонка должна лежать внутри Container');
 
       expect(getComputedStyle(root).padding).toBe('13px');
+    });
+
+    it('передаёт style корню вместе с CSS-переменными из пропсов', () => {
+      render(
+        <Container split minColWidth="200px" style={{ paddingTop: '13px' }}>
+          <span>Слева</span>
+          <span>Справа</span>
+        </Container>,
+      );
+      const root = getColumn('Слева').parentElement;
+
+      expect(root?.style.paddingTop).toBe('13px');
+      expect(root?.style.getPropertyValue('--container-min-col-width')).toBe(
+        '200px',
+      );
     });
 
     it('ничего не рендерит, если колонок меньше, чем требует view', () => {

@@ -14,8 +14,16 @@ import { APPROVAL_CENTER_TAB, tabNameByType } from './constants';
 import { ApprovalCenterContainer } from './styled';
 
 export const ApprovalCenter = (props: ApprovalCenterProps) => {
-  const { className, $css, preview, tabs, customTabs, lifeCycle, history } =
-    props;
+  const {
+    className,
+    style,
+    $css,
+    preview,
+    tabs,
+    customTabs,
+    lifeCycle,
+    history,
+  } = props;
 
   const [activeTab, setActiveTab] = useState<string>(tabs.active);
 
@@ -75,6 +83,7 @@ export const ApprovalCenter = (props: ApprovalCenterProps) => {
     return (
       <ApprovalCenterContainer
         className={mCls(styles.root, className)}
+        style={style}
         $css={$css}
       >
         {isTherePreview ? (
@@ -107,6 +116,7 @@ export const ApprovalCenter = (props: ApprovalCenterProps) => {
   return (
     <ApprovalCenterContainer
       className={mCls(styles.root, className)}
+      style={style}
       $css={$css}
     >
       {isTherePreview ? (

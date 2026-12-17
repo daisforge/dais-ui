@@ -1,3 +1,4 @@
+import { mCls } from '@ui-kit/utils';
 import React, { ReactElement, RefObject, useRef } from 'react';
 import { CSSObject } from 'styled-components';
 
@@ -21,6 +22,7 @@ export function FilterChip({
   renderPopover,
   onClear,
   chipStyle,
+  chipClassName,
   select,
   menuPortal,
   restoreFocus,
@@ -35,6 +37,7 @@ export function FilterChip({
   ) => ReactElement;
   onClear: () => void;
   chipStyle?: CSSObject;
+  chipClassName?: string;
   select?: FilterChipSelectOptions;
   menuPortal: RefObject<HTMLElement>;
   restoreFocus: (trigger: HTMLElement) => void;
@@ -92,7 +95,7 @@ export function FilterChip({
 
   return (
     <Pill
-      className={hasCount ? `${cls.chip} ${cls.chipsGroup}` : cls.chip}
+      className={mCls(cls.chip, hasCount && cls.chipsGroup, chipClassName)}
       $chipStyle={chipStyle}
       $hidden={hidden}
       aria-hidden={hidden || undefined}

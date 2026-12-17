@@ -1,5 +1,5 @@
 import type { ButtonCompProps } from '@ui-kit/components/Button';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { CSSObject, FlattenSimpleInterpolation } from 'styled-components';
 
 /** Статус сообщения. Определяет иконку, цвет и фильтр */
@@ -175,7 +175,11 @@ export type TableCanvasLoggerListProps = TableCanvasLoggerRenderProps & {
   emptyContent?: ReactNode;
   /** Максимальная высота списка. По умолчанию не ограничена: логгер занимает высоту родителя, а список прокручивается */
   maxHeight?: number | string;
+  /** Класс корня: панели у `TableCanvasLogger`, списка у `TableCanvasLoggerList` */
   className?: string;
+  /** Инлайн-стили того же элемента, что и `className` */
+  style?: CSSProperties;
+  /** @deprecated Используйте `className` или `style`. Будет удалён в следующей major-версии. */
   $css?: TableCanvasLoggerCssProp;
 };
 

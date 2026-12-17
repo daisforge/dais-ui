@@ -1,5 +1,5 @@
 import { BoxProps } from '@ui-kit/components/Box';
-import { ReactElement, ReactNode } from 'react';
+import type { CSSProperties, ReactElement, ReactNode } from 'react';
 
 /**
  * Варианты разметки контейнера
@@ -29,6 +29,11 @@ export interface IContainerBaseProps {
    * @default false
    */
   stretch?: boolean;
+  /**
+   * Инлайн-стили корневого элемента
+   */
+  style?: CSSProperties;
+  /** @deprecated Используйте `className` или `style`. Будет удалён в следующей major-версии. */
   css?: BoxProps['$css'];
 }
 

@@ -527,6 +527,78 @@ describe('Список применённых фильтров', () => {
     expect(removeValue).not.toHaveBeenCalled();
   });
 
+  it('chipClassName получает аргументы chipStyle и добавляет класс тому же элементу', () => {
+    const chipStyle = vi.fn(() => ({ color: 'rgb(255, 0, 0)' }));
+    const chipClassName = vi.fn((_: unknown, item: unknown) =>
+      item ? 'my-group-chip' : 'my-chip',
+    );
+    const group: Group = {
+      groupId: 'group',
+      groupLabel: 'Группа',
+      items: [{ id: 'one', label: 'Пункт', onClick: vi.fn() }],
+      chip: { onClear: vi.fn() },
+    };
+    const props = {
+      opened: true,
+      clearAll: vi.fn(),
+      chipStyle,
+      chipClassName,
+    };
+    const { rerender } = render(
+      <ListOfFilters
+        {...props}
+        chipPresentation="compact"
+        items={[{ id: 'manual', label: 'Ручной', onClick: vi.fn() }, group]}
+      />,
+    );
+    const chipOf = (element: HTMLElement) =>
+      element.closest<HTMLElement>('.list-of-filters__chip');
+
+    // Чип без метаданных рисует Chip: chipStyle уходит в его style
+    const manualChip = chipOf(screen.getByText('Ручной'));
+    expect(manualChip?.classList).toContain('my-chip');
+    expect(manualChip?.style.color).toBe('rgb(255, 0, 0)');
+    // Чип поля в compact — Pill, на который chipStyle ложится через styled-components
+    const fieldChip = chipOf(
+      screen.getByRole('button', { name: 'Сбросить фильтр «Пункт»' }),
+    );
+    expect(fieldChip?.classList).toContain('my-group-chip');
+    expect(chipClassName.mock.calls).toEqual(chipStyle.mock.calls);
+
+    chipStyle.mockClear();
+    chipClassName.mockClear();
+    rerender(
+      <ListOfFilters
+        {...props}
+        chipPresentation="legacy"
+        items={[{ ...group, chip: undefined }]}
+      />,
+    );
+    const valueChip = chipOf(screen.getByText('Пункт'));
+    expect(valueChip?.classList).toContain('my-group-chip');
+    expect(valueChip?.style.color).toBe('rgb(255, 0, 0)');
+    expect(chipClassName.mock.calls).toEqual(chipStyle.mock.calls);
+  });
+
+  it('без chipClassName оставляет чипу только его класс', () => {
+    render(
+      <ListOfFilters
+        chipPresentation="legacy"
+        opened
+        clearAll={vi.fn()}
+        items={[{ id: 'manual', label: 'Ручной', onClick: vi.fn() }]}
+      />,
+    );
+
+    expect(
+      screen
+        .getByText('Ручной')
+        .closest('.list-of-filters__chip')
+        ?.className.split(' ')
+        .filter((name) => name.startsWith('list-of-filters')),
+    ).toEqual(['list-of-filters__chip']);
+  });
+
   it('не применяет черновик при закрытии редактора и принимает действия из вложенного портала', async () => {
     const updateFilters = vi.fn();
     function Draft({ value, onChange, onClose }: FilterChipEditorProps) {

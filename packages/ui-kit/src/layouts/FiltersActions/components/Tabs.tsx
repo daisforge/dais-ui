@@ -8,12 +8,18 @@ import type { ReactElement } from 'react';
 import styled, { CSSObject } from 'styled-components';
 
 export type FiltersActionsTabsProps = TabsProps & {
-  /** Кастомные стили */
+  /**
+   * Кастомные стили
+   * @deprecated Используйте `className` или `style`. Будет удалён в следующей major-версии.
+   */
   $css?: CSSObject | TemplateStringsArray;
 };
 
 export type FiltersActionsTabItemProps = TabItemProps & {
-  /** Кастомные стили */
+  /**
+   * Кастомные стили
+   * @deprecated Используйте `className` или `style`. Будет удалён в следующей major-версии.
+   */
   $css?: CSSObject | TemplateStringsArray;
 };
 
@@ -29,7 +35,10 @@ export const FiltersActionsTabs = styled(TabsBase).attrs((props) => ({
   size: 'xs' as typeof props.size,
   view: 'filled' as typeof props.view,
   ...props,
-}))<{ $css?: CSSObject | TemplateStringsArray }>`
+}))<{
+  /** @deprecated Используйте `className` или `style`. Будет удалён в следующей major-версии. */
+  $css?: CSSObject | TemplateStringsArray;
+}>`
   & {
     margin: -2px;
     ${({ $css }) => $css}
@@ -39,7 +48,10 @@ export const FiltersActionsTabItem = styled(TabItem).attrs((props) => ({
   size: 's' as typeof props.size,
   view: 'default' as typeof props.view,
   ...props,
-}))<{ $css?: CSSObject | TemplateStringsArray }>`
+}))<{
+  /** @deprecated Используйте `className` или `style`. Будет удалён в следующей major-версии. */
+  $css?: CSSObject | TemplateStringsArray;
+}>`
   & {
     ${({ $css }) => $css}
   }

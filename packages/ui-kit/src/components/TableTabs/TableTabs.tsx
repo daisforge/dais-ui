@@ -2,7 +2,14 @@ import { BoxProps } from '@ui-kit/components/Box';
 import { LinkButton } from '@ui-kit/components/LinkButton';
 import { TabItem, Tabs } from '@ui-kit/components/Tabs';
 import { IconChevronRight } from '@ui-kit/icons';
-import React, { Fragment, PropsWithChildren, ReactNode, useState } from 'react';
+import { mCls } from '@ui-kit/utils';
+import React, {
+  CSSProperties,
+  Fragment,
+  PropsWithChildren,
+  ReactNode,
+  useState,
+} from 'react';
 import { CSSObject } from 'styled-components';
 
 import { useComputedMaxWidth } from './hooks/useComputedMaxWidth';
@@ -91,6 +98,8 @@ export const TableTabs = <T extends TabId>({
   tabs,
   tabsProps,
   tabsAndPanelsContainerCss,
+  tabsAndPanelsContainerClassName,
+  tabsAndPanelsContainerStyle,
   tabsContainerOptions,
   rightSlot,
   size,
@@ -99,7 +108,10 @@ export const TableTabs = <T extends TabId>({
   tabs: TCustomOrNotTab<T>[];
   activeTabIdState?: [T, ((newV: T) => void) | ((oldV: T) => T)];
   tabsProps?: TTabsProps;
+  /** @deprecated Используйте `tabsAndPanelsContainerClassName` или `tabsAndPanelsContainerStyle`. Будет удалён в следующей major-версии. */
   tabsAndPanelsContainerCss?: string | CSSObject;
+  tabsAndPanelsContainerClassName?: string;
+  tabsAndPanelsContainerStyle?: CSSProperties;
   tabsContainerOptions?: TTabsContainerOptions;
   rightSlot?: ReactNode;
   size?: TableTabsSize;
@@ -142,7 +154,11 @@ export const TableTabs = <T extends TabId>({
     <TableTabsContext.Provider value={activeTabId}>
       <StyledTabsAndPanelsContainer
         ref={parentContainerRef}
-        className={cls.tabsAndPanelsContainer}
+        className={mCls(
+          cls.tabsAndPanelsContainer,
+          tabsAndPanelsContainerClassName,
+        )}
+        style={tabsAndPanelsContainerStyle}
         $css={tabsAndPanelsContainerCss}
         $isCollapsed={isCollapsingEnabled && isCollapsed}
       >

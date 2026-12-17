@@ -427,6 +427,37 @@ describe('расширяемость', () => {
   });
 });
 
+describe('TableCanvasLogger: style', () => {
+  it('ложится на тот же элемент, что и className', () => {
+    const { container, rerender } = render(
+      <TableCanvasLogger
+        items={items}
+        className="my-logger"
+        style={{ padding: '16px' }}
+        $css={{ cursor: 'wait' }}
+      />,
+    );
+    const root = container.querySelector<HTMLElement>('.my-logger');
+    expect(root?.style.padding).toBe('16px');
+    expect(root && getComputedStyle(root).cursor).toBe('wait');
+
+    rerender(
+      <TableCanvasLoggerList
+        items={items}
+        className="my-list"
+        style={{ padding: '8px' }}
+        maxHeight={200}
+      />,
+    );
+    const list = container.querySelector<HTMLElement>('.my-list');
+    expect(list?.style.padding).toBe('8px');
+    // Свой style не затирает переменную высоты списка
+    expect(
+      list?.style.getPropertyValue('--table-canvas-logger-max-height'),
+    ).toBe('200px');
+  });
+});
+
 describe('useTableCanvasLogger', () => {
   it('закрытие сбрасывает фильтр на «Все», открытие сохраняет текущий', () => {
     const { result } = renderHook(() =>

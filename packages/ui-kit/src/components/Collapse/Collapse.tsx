@@ -51,12 +51,33 @@ export type CollapseProps = PropsWithChildren & {
    */
   orientation?: 'vertical' | 'horizontal';
   /**
+   * Дополнительный класс внешнего контейнера (`.ext-container`) — элемента,
+   * размер которого анимируется
+   */
+  containerClassName?: string;
+  /**
+   * Инлайн-стили внешнего контейнера (`.ext-container`)
+   */
+  containerStyle?: ReactCSSProperties;
+  /**
+   * Дополнительный класс внутреннего контейнера (`.int-container`), в котором
+   * лежит контент. В открытом состоянии у элемента есть атрибут `data-opened`:
+   * стили открытого состояния — селектор `.your-class[data-opened]`
+   */
+  contentClassName?: string;
+  /**
+   * Инлайн-стили внутреннего контейнера (`.int-container`)
+   */
+  contentStyle?: ReactCSSProperties;
+  /**
    * CSS стили внешнего контейнера
+   * @deprecated Используйте `containerClassName` или `containerStyle`. Будет удалён в следующей major-версии.
    */
   extContainerCss?: CSSObject;
   /**
    * CSS стили внутреннего контейнера. `always` - применение стилей в любом состоянии.
    * `onOpen` - применение стилей в открытом состоянии.
+   * @deprecated Используйте `contentClassName` или `contentStyle`; стили открытого состояния — селектор `[data-opened]` на классе из `contentClassName`. Будет удалён в следующей major-версии.
    */
   intContainerCss?: { always?: CSSObject; onOpen?: CSSObject };
 };
@@ -70,6 +91,10 @@ export const Collapse = ({
   sizeOnClose = '0px',
   sizeOnOpen,
   unMountOnClose,
+  containerClassName,
+  containerStyle,
+  contentClassName,
+  contentStyle,
   intContainerCss,
   extContainerCss,
 }: CollapseProps) => {
@@ -104,13 +129,18 @@ export const Collapse = ({
     '--collapse-timing-open': isAnimationObject ? animation.open : animation,
     '--collapse-timing-close': isAnimationObject ? animation.close : animation,
   };
-  const extContainerStyle: ReactCSSProperties = cssVariables;
+  // Стиль потребителя идёт после переменных: инлайн-стиль сильнее значений
+  // из пропсов, как у style в SplitView и Container
+  const extContainerStyle: ReactCSSProperties = {
+    ...cssVariables,
+    ...containerStyle,
+  };
 
   const opened = isOpenDebouncedForOpening || undefined;
 
   return (
     <StyledCollapseContainer
-      className={mCls('ext-container', styles.extContainer)}
+      className={mCls('ext-container', styles.extContainer, containerClassName)}
       data-orientation={orientation}
       data-opened={opened}
       style={extContainerStyle}
@@ -118,7 +148,8 @@ export const Collapse = ({
     >
       <StyledCollapseContainer
         ref={refInnerContainer}
-        className={mCls('int-container', styles.intContainer)}
+        className={mCls('int-container', styles.intContainer, contentClassName)}
+        style={contentStyle}
         data-orientation={orientation}
         data-opened={opened}
         $css={{

@@ -40,6 +40,7 @@ export type BlockGradientScrollProps = Omit<
    * 4. `style` (inline стили) — наивысший приоритет
    *
    * Padding из `style` автоматически подхватывается для градиента.
+   * @deprecated Используйте `className` или `style`. Будет удалён в следующей major-версии.
    */
   $css?: string | CSSObject | FlattenSimpleInterpolation;
   /**

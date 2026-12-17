@@ -143,6 +143,41 @@ describe('Collapse', () => {
     expect(getComputedStyle(int).opacity).toBe('1');
   });
 
+  it('containerClassName и containerStyle попадают на внешний контейнер, content* — на внутренний', () => {
+    const { container } = render(
+      <Collapse
+        isOpen
+        duration={0.3}
+        containerClassName="custom-container"
+        containerStyle={{ paddingTop: '13px' }}
+        contentClassName="custom-content"
+        contentStyle={{ opacity: 0.5 }}
+      >
+        Контент
+      </Collapse>,
+    );
+    const { ext, int } = getContainers(container);
+
+    expect(ext.classList.contains('custom-container')).toBe(true);
+    expect(ext.classList.contains(styles.extContainer)).toBe(true);
+    expect(ext.style.paddingTop).toBe('13px');
+    // Стиль потребителя не вытесняет CSS-переменные из пропсов
+    expect(ext.style.getPropertyValue('--collapse-duration')).toBe('0.3s');
+    expect(ext.classList.contains('custom-content')).toBe(false);
+
+    expect(int.classList.contains('custom-content')).toBe(true);
+    expect(int.classList.contains(styles.intContainer)).toBe(true);
+    expect(int.style.opacity).toBe('0.5');
+    expect(int.classList.contains('custom-container')).toBe(false);
+  });
+
+  it('без новых пропсов у внутреннего контейнера нет инлайн-стилей', () => {
+    const { container } = render(<Collapse>Контент</Collapse>);
+    const { int } = getContainers(container);
+
+    expect(int.getAttribute('style')).toBeNull();
+  });
+
   it('CSS потребителя оборачивается в удвоенный класс', () => {
     render(
       <Collapse extContainerCss={{ overflow: 'visible' }}>Контент</Collapse>,

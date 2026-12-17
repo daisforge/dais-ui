@@ -121,6 +121,18 @@ describe('AnalyticalWidget', () => {
     expect(root.classList.contains(cls.hasRightSlot)).toBe(false);
   });
 
+  it('передаёт style корню', () => {
+    const { container } = render(
+      <AnalyticalWidget
+        size="m"
+        contentSlot="Контент"
+        style={{ paddingTop: '13px' }}
+      />,
+    );
+
+    expect(getByClass(container, cls.root).style.paddingTop).toBe('13px');
+  });
+
   it('применяет $css к корню поверх стилей модуля', () => {
     const { container } = render(
       <AnalyticalWidget

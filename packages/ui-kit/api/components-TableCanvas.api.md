@@ -1665,6 +1665,12 @@ type ChildrenInfo<RowType, RowIdType> = {
 };
 
 // @public (undocumented)
+const cls: {
+    readonly scrollbar: "df-table-canvas-scrollbar";
+    readonly fullScreen: "df-table-canvas-full-screen";
+};
+
+// @public (undocumented)
 export const COLLAPSE_DECOR_DELAY = 0.5;
 
 // @public (undocumented)
@@ -2485,6 +2491,7 @@ type EmptyStateProps = {
     className?: string;
     classes?: EmptyStateClasses;
     centered?: boolean;
+    style?: CSSProperties_2;
     $css?: string | CSSObject | FlattenSimpleInterpolation;
 };
 
@@ -2669,6 +2676,7 @@ export type FilteringConfig<T> = {
         }>>;
     };
     chipStyle?: (itemOrGroup: ItemOrGroup, item: Item | undefined) => CSSObject;
+    chipClassName?: (itemOrGroup: ItemOrGroup, item: Item | undefined) => string | undefined;
     renderGroupLabel?: (group: Group) => string;
     renderChipLabel?: (group: Group | null, item: Item) => string;
 };
@@ -2814,7 +2822,7 @@ type FullScreenObj = {
     domMetadata?: DomMetadata;
 };
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const fullScreenStyles: FlattenInterpolation<ThemeProps<DefaultTheme>>;
 
 // @public
@@ -3856,7 +3864,7 @@ type RowHeightProp<R> = ((row: R, currentRowSize: {
     rowSizeValue: number;
 }, rowIndex: number) => number) | number | 'auto' | undefined | null;
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const rowIColumnStyles: FlattenSimpleInterpolation;
 
 // @public (undocumented)
@@ -4013,7 +4021,7 @@ export type RowWithDetailPanel<TRow extends ObjectForExtending> = {
     [ROW_WITH_DETAIL_DETAIL_KEYS.EXPAND_ICON_BUTTON_PROPS]: unknown;
 } & TRow;
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const scrollbarStyles: FlattenInterpolation<ThemeProps<DefaultTheme>>;
 
 // @public
@@ -4408,7 +4416,7 @@ export const TABLE_GLIDE_SIZES: {
     };
 };
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const tableBorderRadius: (borderTopLeftRadiusRounded: boolean | undefined, borderTopRightRadiusRounded: boolean | undefined, borderBottomLeftRadiusRounded: boolean | undefined, borderBottomRightRadiusRounded: boolean | undefined) => FlattenSimpleInterpolation;
 
 // @public (undocumented)
@@ -4586,6 +4594,7 @@ export type TableCanvasLoggerListProps = TableCanvasLoggerRenderProps & {
     emptyContent?: ReactNode;
     maxHeight?: number | string;
     className?: string;
+    style?: CSSProperties_2;
     $css?: TableCanvasLoggerCssProp;
 };
 
@@ -4706,6 +4715,9 @@ export type TableCanvasSidebarTab = {
 
 // @public
 export const tableCanvasTheme: Theme;
+
+// @public
+export const tableCanvasUtilityClassNames: typeof cls;
 
 // @public (undocumented)
 export const tableClassNames: {
@@ -4849,6 +4861,7 @@ export type TableConfig<RowType extends ObjectForExtending, SummaryRowType, RowI
     controlBlock?: ControlBlockConfig;
     containerStyle?: CSSProperties_2 | undefined;
     containerCss?: string | CSSObject | undefined;
+    containerClassName?: string;
     containerId?: string | undefined;
     unstickyHeader?: boolean;
     stickyColumns?: StickyColumnsConfig<ColumnConfig<RowType, SummaryRowType>>;

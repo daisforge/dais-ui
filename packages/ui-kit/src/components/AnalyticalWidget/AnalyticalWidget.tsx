@@ -24,6 +24,7 @@ export const AnalyticalWidget = ({
   middleSlot,
   contentSlot,
   classes,
+  style,
   $css,
 }: AnalyticalWidgetProps) => {
   const slotVisibility = SLOT_VISIBILITY[size];
@@ -35,6 +36,7 @@ export const AnalyticalWidget = ({
   return (
     <StyledWidget
       $css={$css}
+      style={style}
       data-size={size}
       className={mergeClasses(
         cls.root,

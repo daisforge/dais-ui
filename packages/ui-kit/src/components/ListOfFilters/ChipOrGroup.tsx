@@ -7,6 +7,7 @@ import {
   onLightTextSecondary,
   textPrimary,
 } from '@ui-kit/tokens';
+import { mCls } from '@ui-kit/utils';
 import React from 'react';
 import styled, { css, CSSObject } from 'styled-components';
 
@@ -53,6 +54,7 @@ export const ChipOrGroup = ({
   maxLengthInGroup = 2,
   ellipsisLabel = false,
   chipStyle,
+  chipClassName,
   renderGroupLabel,
   renderChipLabel,
 }: {
@@ -60,6 +62,10 @@ export const ChipOrGroup = ({
   maxLengthInGroup?: number;
   ellipsisLabel?: boolean;
   chipStyle?: (itemOrGroup: ItemOrGroup, item: Item | undefined) => CSSObject;
+  chipClassName?: (
+    itemOrGroup: ItemOrGroup,
+    item: Item | undefined,
+  ) => string | undefined;
   renderGroupLabel?: (group: Group) => string;
   renderChipLabel?: (group: Group | null, item: Item) => string;
 }) => {
@@ -89,7 +95,7 @@ export const ChipOrGroup = ({
         {visibleArr.map((currItem) => (
           <Chip
             key={currItem.id}
-            className={cls.chip}
+            className={mCls(cls.chip, chipClassName?.(group, currItem))}
             title="Удалить фильтр"
             view="default"
             text={
@@ -126,7 +132,7 @@ export const ChipOrGroup = ({
 
   return (
     <Chip
-      className={cls.chip}
+      className={mCls(cls.chip, chipClassName?.(itemOrGroup, undefined))}
       title="Удалить фильтр"
       view="default"
       text={

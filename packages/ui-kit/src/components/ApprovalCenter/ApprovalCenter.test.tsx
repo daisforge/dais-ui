@@ -442,6 +442,25 @@ describe('ApprovalCenter', () => {
         .map((style) => style.textContent)
         .join('\n');
 
+    // У корня две ветки рендера: с шапкой вкладок и без неё
+    const styleCases: [string, ApprovalCenterTabs['available']][] = [
+      ['с шапкой вкладок', ['LIFE_CYCLE', 'HISTORY']],
+      ['без шапки вкладок', ['LIFE_CYCLE']],
+    ];
+
+    it.each(styleCases)('передаёт style корню %s', (_, available) => {
+      const { container } = renderApprovalCenter({
+        tabs: { active: 'LIFE_CYCLE', available },
+        style: { paddingTop: '13px' },
+      });
+
+      const root = container.firstElementChild;
+      if (!(root instanceof HTMLElement)) throw new Error('Нет корня');
+
+      expect(root.classList.contains(styles.root)).toBe(true);
+      expect(root.style.paddingTop).toBe('13px');
+    });
+
     it('ставит класс модуля на корень рядом с className и применяет $css удвоенным классом', () => {
       const { container } = renderApprovalCenter({
         className: 'custom-approval-center',

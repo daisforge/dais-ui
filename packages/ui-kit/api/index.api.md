@@ -2434,6 +2434,7 @@ export type AnalyticalWidgetProps = {
     middleSlot?: ReactNode;
     contentSlot: ReactNode;
     classes?: AnalyticalWidgetClasses;
+    style?: CSSProperties;
     $css?: string | CSSObject | FlattenSimpleInterpolation;
 };
 
@@ -2480,6 +2481,7 @@ type ApprovalCenterPreview = {
 // @public (undocumented)
 export type ApprovalCenterProps = {
     className?: string;
+    style?: CSSProperties;
     $css?: string | CSSObject | FlattenSimpleInterpolation;
     preview?: ApprovalCenterPreview;
     tabs: ApprovalCenterTabs;
@@ -2630,10 +2632,10 @@ export const BlockGradientScroll: default_2.ForwardRefExoticComponent<Omit<defau
     variant?: BlockGradientScrollVariant;
 } & default_2.RefAttributes<HTMLDivElement>>;
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const BlockGradientScrollMixin: (options: BlockGradientScrollOptions) => FlattenInterpolation<ThemeProps<DefaultTheme>>;
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export type BlockGradientScrollOptions = {
     padding?: BlockGradientScrollPadding;
     variant?: BlockGradientScrollVariant;
@@ -3597,6 +3599,18 @@ export { closeNotification }
 
 export { ClosePlacementType }
 
+// @public (undocumented)
+const cls: {
+    readonly scrollbar: "df-scrollbar";
+    readonly scrollbarDark: "df-scrollbar--dark";
+    readonly blockGradientScroll: "df-block-gradient-scroll";
+    readonly blockGradientScrollGray: "df-block-gradient-scroll--gray";
+    readonly tourPulse: "df-tour-pulse";
+    readonly truncateText: "df-truncate-text";
+    readonly truncateTextLines: "df-truncate-text-lines";
+    readonly visuallyHidden: "df-visually-hidden";
+};
+
 export { CodeField }
 
 export { CodeInput }
@@ -3623,6 +3637,10 @@ export type CollapseProps = PropsWithChildren & {
     sizeOnOpen?: CSSProperties_2['width'];
     unMountOnClose?: boolean;
     orientation?: 'vertical' | 'horizontal';
+    containerClassName?: string;
+    containerStyle?: CSSProperties;
+    contentClassName?: string;
+    contentStyle?: CSSProperties;
     extContainerCss?: CSSObject;
     intContainerCss?: {
         always?: CSSObject;
@@ -5584,6 +5602,7 @@ export type EmptyStateProps = {
     className?: string;
     classes?: EmptyStateClasses;
     centered?: boolean;
+    style?: CSSProperties;
     $css?: string | CSSObject | FlattenSimpleInterpolation;
 };
 
@@ -5962,6 +5981,7 @@ type FilteringConfig_2<T> = {
         }>>;
     };
     chipStyle?: (itemOrGroup: ItemOrGroup, item: Item | undefined) => CSSObject;
+    chipClassName?: (itemOrGroup: ItemOrGroup, item: Item | undefined) => string | undefined;
     renderGroupLabel?: (group: Group) => string;
     renderChipLabel?: (group: Group | null, item: Item) => string;
 };
@@ -7120,7 +7140,7 @@ type FullScreenObj_2 = {
     domMetadata?: DomMetadata_2;
 };
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const fullScreenStyles: FlattenInterpolation<ThemeProps<DefaultTheme>>;
 
 // @public (undocumented)
@@ -7150,7 +7170,7 @@ export const generateB3Headers: () => {
 // @public
 export const getActiveTheme: () => ActiveThemeGlobal;
 
-// @public
+// @public @deprecated
 export const getCssProp: (cssProp?: string | CSSObject | FlattenSimpleInterpolation) => FlattenSimpleInterpolation | undefined;
 
 // @public
@@ -7212,10 +7232,10 @@ const getCustomColors: (activeTheme: ActiveTheme_2) => {
     fadeGray: string;
 };
 
-// @public
+// @public @deprecated
 export const getCustomScrollbar: (input?: ScrollbarStylesProps) => FlattenInterpolation<ThemeProps<DefaultTheme>>;
 
-// @public
+// @public @deprecated
 export const getDefaultScrollbar: () => FlattenInterpolation<ThemeProps<DefaultTheme>>;
 
 // @public
@@ -7272,7 +7292,7 @@ type GlideSizeConfig = GlideSizes[SIZE_2];
 // @public (undocumented)
 type GlideSizes = typeof SIZES_2;
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const GlobalPopoverStyles: GlobalStyleComponent<    {}, DefaultTheme>;
 
 // @public (undocumented)
@@ -7296,6 +7316,7 @@ export const GridDNDClassNames: {
     readonly gridItem: "grid-dnd__item";
     readonly dragHandle: "grid-dnd__drag-handle";
     readonly noDrag: "grid-dnd__no-drag";
+    readonly placeholder: "grid-dnd__placeholder";
 };
 
 // @public (undocumented)
@@ -7398,7 +7419,7 @@ export type GridDNDRef = {
     };
 };
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const gridItemPlaceholderMixin: FlattenInterpolation<ThemeProps<DefaultTheme>>;
 
 export { GridProps }
@@ -7704,7 +7725,7 @@ type IconButtonFilterProps = IconButtonProps & {
 // @public (undocumented)
 export type IconButtonProps = ComponentProps<typeof IconButton>;
 
-// @public (undocumented)
+// @public
 const iconColors: {
     positive: string;
     warning: string;
@@ -7735,10 +7756,11 @@ export { IconTabItemProps }
 interface IContainerBaseProps {
     // (undocumented)
     className?: string;
-    // (undocumented)
+    // @deprecated (undocumented)
     css?: BoxProps['$css'];
     roundedInner?: boolean;
     stretch?: boolean;
+    style?: CSSProperties;
 }
 
 // @public (undocumented)
@@ -9057,6 +9079,7 @@ export type ListOfFiltersProps = {
     maxHeight?: number;
     extraCss?: default_2.CSSProperties;
     chipStyle?: (itemOrGroup: ItemOrGroup, item: Item | undefined) => CSSObject;
+    chipClassName?: (itemOrGroup: ItemOrGroup, item: Item | undefined) => string | undefined;
     renderGroupLabel?: (group: Group) => string;
     renderChipLabel?: (group: Group | null, item: Item) => string;
     showResetAllFiltersButton?: boolean;
@@ -9211,7 +9234,7 @@ type Maybe_2<T> = T | undefined | null;
 // @public
 export const mCls: typeof mergeClasses;
 
-// @public (undocumented)
+// @public @deprecated
 export const media: {
     up: (token: Breakpoint) => MediaQuery;
     down: (token: Breakpoint) => MediaQuery;
@@ -9221,11 +9244,11 @@ export const media: {
     exact: (min: number, max: number) => MediaQuery;
 };
 
-// @public (undocumented)
+// @public @deprecated
 const MediaProvider_2: FC<MediaProviderProps>;
 export { MediaProvider_2 as MediaProvider }
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export interface MediaProviderProps extends PropsWithChildren {
     // (undocumented)
     breakpointConfig?: BreakpointConfig;
@@ -12153,7 +12176,7 @@ type RowHeightProp<R> = ((row: R, currentRowSize: {
     rowSizeValue: number;
 }, rowIndex: number) => number) | number | 'auto' | undefined | null;
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const rowIColumnStyles: FlattenSimpleInterpolation;
 
 // @public (undocumented)
@@ -12399,10 +12422,10 @@ export { ScreenMap }
 
 export { ScreenVariant }
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const scrollbarStyles: FlattenInterpolation<ThemeProps<DefaultTheme>>;
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export interface ScrollbarStylesProps {
     borderRadius?: string;
     height?: string;
@@ -13641,13 +13664,13 @@ className: string;
 hasBackground?: boolean;
 }, "defaultChecked" | "defaultValue" | "suppressContentEditableWarning" | "suppressHydrationWarning" | "accessKey" | "autoFocus" | "className" | "contentEditable" | "contextMenu" | "dir" | "draggable" | "hidden" | "id" | "lang" | "nonce" | "slot" | "spellCheck" | "style" | "tabIndex" | "title" | "translate" | "radioGroup" | "role" | "about" | "content" | "datatype" | "inlist" | "prefix" | "property" | "rel" | "resource" | "rev" | "typeof" | "vocab" | "autoCapitalize" | "autoCorrect" | "autoSave" | "color" | "itemProp" | "itemScope" | "itemType" | "itemID" | "itemRef" | "results" | "security" | "unselectable" | "inputMode" | "is" | "aria-activedescendant" | "aria-atomic" | "aria-autocomplete" | "aria-braillelabel" | "aria-brailleroledescription" | "aria-busy" | "aria-checked" | "aria-colcount" | "aria-colindex" | "aria-colindextext" | "aria-colspan" | "aria-controls" | "aria-current" | "aria-describedby" | "aria-description" | "aria-details" | "aria-disabled" | "aria-dropeffect" | "aria-errormessage" | "aria-expanded" | "aria-flowto" | "aria-grabbed" | "aria-haspopup" | "aria-hidden" | "aria-invalid" | "aria-keyshortcuts" | "aria-label" | "aria-labelledby" | "aria-level" | "aria-live" | "aria-modal" | "aria-multiline" | "aria-multiselectable" | "aria-orientation" | "aria-owns" | "aria-placeholder" | "aria-posinset" | "aria-pressed" | "aria-readonly" | "aria-relevant" | "aria-required" | "aria-roledescription" | "aria-rowcount" | "aria-rowindex" | "aria-rowindextext" | "aria-rowspan" | "aria-selected" | "aria-setsize" | "aria-sort" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "children" | "dangerouslySetInnerHTML" | "onCopy" | "onCopyCapture" | "onCut" | "onCutCapture" | "onPaste" | "onPasteCapture" | "onCompositionEnd" | "onCompositionEndCapture" | "onCompositionStart" | "onCompositionStartCapture" | "onCompositionUpdate" | "onCompositionUpdateCapture" | "onFocus" | "onFocusCapture" | "onBlur" | "onBlurCapture" | "onChange" | "onChangeCapture" | "onBeforeInput" | "onBeforeInputCapture" | "onInput" | "onInputCapture" | "onReset" | "onResetCapture" | "onSubmit" | "onSubmitCapture" | "onInvalid" | "onInvalidCapture" | "onLoad" | "onLoadCapture" | "onError" | "onErrorCapture" | "onKeyDown" | "onKeyDownCapture" | "onKeyPress" | "onKeyPressCapture" | "onKeyUp" | "onKeyUpCapture" | "onAbort" | "onAbortCapture" | "onCanPlay" | "onCanPlayCapture" | "onCanPlayThrough" | "onCanPlayThroughCapture" | "onDurationChange" | "onDurationChangeCapture" | "onEmptied" | "onEmptiedCapture" | "onEncrypted" | "onEncryptedCapture" | "onEnded" | "onEndedCapture" | "onLoadedData" | "onLoadedDataCapture" | "onLoadedMetadata" | "onLoadedMetadataCapture" | "onLoadStart" | "onLoadStartCapture" | "onPause" | "onPauseCapture" | "onPlay" | "onPlayCapture" | "onPlaying" | "onPlayingCapture" | "onProgress" | "onProgressCapture" | "onRateChange" | "onRateChangeCapture" | "onResize" | "onResizeCapture" | "onSeeked" | "onSeekedCapture" | "onSeeking" | "onSeekingCapture" | "onStalled" | "onStalledCapture" | "onSuspend" | "onSuspendCapture" | "onTimeUpdate" | "onTimeUpdateCapture" | "onVolumeChange" | "onVolumeChangeCapture" | "onWaiting" | "onWaitingCapture" | "onAuxClick" | "onAuxClickCapture" | "onClick" | "onClickCapture" | "onContextMenu" | "onContextMenuCapture" | "onDoubleClick" | "onDoubleClickCapture" | "onDrag" | "onDragCapture" | "onDragEnd" | "onDragEndCapture" | "onDragEnter" | "onDragEnterCapture" | "onDragExit" | "onDragExitCapture" | "onDragLeave" | "onDragLeaveCapture" | "onDragOver" | "onDragOverCapture" | "onDragStart" | "onDragStartCapture" | "onDrop" | "onDropCapture" | "onMouseDown" | "onMouseDownCapture" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseMoveCapture" | "onMouseOut" | "onMouseOutCapture" | "onMouseOver" | "onMouseOverCapture" | "onMouseUp" | "onMouseUpCapture" | "onSelect" | "onSelectCapture" | "onTouchCancel" | "onTouchCancelCapture" | "onTouchEnd" | "onTouchEndCapture" | "onTouchMove" | "onTouchMoveCapture" | "onTouchStart" | "onTouchStartCapture" | "onPointerDown" | "onPointerDownCapture" | "onPointerMove" | "onPointerMoveCapture" | "onPointerUp" | "onPointerUpCapture" | "onPointerCancel" | "onPointerCancelCapture" | "onPointerEnter" | "onPointerLeave" | "onPointerOver" | "onPointerOverCapture" | "onPointerOut" | "onPointerOutCapture" | "onGotPointerCapture" | "onGotPointerCaptureCapture" | "onLostPointerCapture" | "onLostPointerCaptureCapture" | "onScroll" | "onScrollCapture" | "onWheel" | "onWheelCapture" | "onAnimationStart" | "onAnimationStartCapture" | "onAnimationEnd" | "onAnimationEndCapture" | "onAnimationIteration" | "onAnimationIterationCapture" | "onTransitionEnd" | "onTransitionEndCapture" | "ref" | "key" | "theme">;
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const StyledTestRootIsolatedThemeProviderLayout: StyledComponent<"div", DefaultTheme, {
 isLightBase: boolean;
 activeTheme: GlobalStyleTheme;
 }, never>;
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const styledTestRootIsolatedThemeProviderLayoutMixin: (input: {
     isLightBase: boolean;
     theme: keyof typeof sddsThemeMap;
@@ -13973,7 +13996,7 @@ export const TABLE_BORDER_RADIUS = 8;
 // @public
 const TABLE_COLOR_THEMES: readonly ["light", "dark", "betaCoreLight", "betaCoreDark", "highContrastLight", "highContrastDark"];
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const tableBorderRadius: (borderTopLeftRadiusRounded: boolean | undefined, borderTopRightRadiusRounded: boolean | undefined, borderBottomLeftRadiusRounded: boolean | undefined, borderBottomRightRadiusRounded: boolean | undefined) => FlattenSimpleInterpolation;
 
 // @public (undocumented)
@@ -14259,6 +14282,7 @@ type TableConfig_2<RowType extends ObjectForExtending_2, SummaryRowType, RowIdTy
     controlBlock?: ControlBlockConfig_2;
     containerStyle?: CSSProperties | undefined;
     containerCss?: string | CSSObject | undefined;
+    containerClassName?: string;
     containerId?: string | undefined;
     unstickyHeader?: boolean;
     stickyColumns?: StickyColumnsConfig<ColumnConfig_2<RowType, SummaryRowType>>;
@@ -14841,6 +14865,8 @@ export const TableTabs: {
         activeTabIdState?: [T, ((newV: T) => void) | ((oldV: T) => T)];
         tabsProps?: TTabsProps;
         tabsAndPanelsContainerCss?: string | CSSObject;
+        tabsAndPanelsContainerClassName?: string;
+        tabsAndPanelsContainerStyle?: CSSProperties;
         tabsContainerOptions?: TTabsContainerOptions;
         rightSlot?: ReactNode;
         size?: TableTabsSize;
@@ -14875,6 +14901,8 @@ export type TableTabsProps<T extends TabId = TabId> = PropsWithChildren & {
     activeTabIdState?: [T, ((newV: T) => void) | ((oldV: T) => T)];
     tabsProps?: TTabsProps;
     tabsAndPanelsContainerCss?: string | CSSObject;
+    tabsAndPanelsContainerClassName?: string;
+    tabsAndPanelsContainerStyle?: CSSProperties;
     tabsContainerOptions?: TTabsContainerOptions;
     rightSlot?: ReactNode;
     size?: TableTabsSize;
@@ -14948,10 +14976,10 @@ export const TestGlobalIsolatedStyleWithReplace: (input: {
     scopeSelector: string;
 }) => JSX_2.Element;
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const testGlobalPopoverStylesMixin: FlattenSimpleInterpolation;
 
-// @public (undocumented)
+// @public @deprecated
 export const TestRootIsolatedThemeProviderLayout: (input: {
     theme?: GlobalStyleTheme;
 } & ComponentProps<"div">) => JSX_2.Element;
@@ -15408,10 +15436,10 @@ export { Tour }
 
 export { TourProps }
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const tourPulseMixin: (input?: TourPulseMixinOptions) => FlattenSimpleInterpolation;
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export type TourPulseMixinOptions = {
     backgroundColor?: string;
     borderColor?: string;
@@ -15513,7 +15541,7 @@ export type TourWidgetContentProps = ComponentPropsWithoutRef<'div'> & {
     $css?: TourWidgetCss;
 };
 
-// @public (undocumented)
+// @public @deprecated
 export type TourWidgetCss = string | CSSObject | FlattenSimpleInterpolation;
 
 // @public (undocumented)
@@ -15931,7 +15959,7 @@ type TRules = {
 // @public
 export const truncateText: (options?: TruncateTextOptions) => CSSObject;
 
-// @public
+// @public @deprecated
 export const truncateTextCss: (options?: TruncateTextOptions) => FlattenSimpleInterpolation;
 
 // @public (undocumented)
@@ -16760,6 +16788,9 @@ export const useTableTabsContext: <T extends TabId | void = undefined>(component
 
 export { useToast }
 
+// @public
+export const utilityClassNames: typeof cls;
+
 // @public (undocumented)
 type ValidationDetail = {
     field: string;
@@ -16820,7 +16851,7 @@ type ViewMods_2 = {
     };
 };
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const visuallyHiddenCss: FlattenSimpleInterpolation;
 
 // @public (undocumented)

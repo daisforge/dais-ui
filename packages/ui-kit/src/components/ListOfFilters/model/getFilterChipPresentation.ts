@@ -5,11 +5,12 @@ export function getFilterChipPresentation(
   entry: ItemOrGroup,
   {
     chipStyle,
+    chipClassName,
     renderGroupLabel,
     renderChipLabel,
   }: Pick<
     ListOfFiltersProps,
-    'chipStyle' | 'renderGroupLabel' | 'renderChipLabel'
+    'chipStyle' | 'chipClassName' | 'renderGroupLabel' | 'renderChipLabel'
   >,
 ) {
   const { chip } = entry;
@@ -29,5 +30,6 @@ export function getFilterChipPresentation(
     label,
     count,
     style: chipStyle?.(entry, group ? item : undefined),
+    className: chipClassName?.(entry, group ? item : undefined),
   };
 }

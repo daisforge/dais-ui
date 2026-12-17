@@ -98,6 +98,14 @@ describe('EmptyState', () => {
     ).toBe(true);
   });
 
+  it('передаёт style корню', () => {
+    const { container } = render(
+      <EmptyState size="s" style={{ paddingTop: '13px' }} />,
+    );
+
+    expect(getRoot(container)?.style.paddingTop).toBe('13px');
+  });
+
   it('применяет $css к корню поверх стилей модуля', () => {
     const { container } = render(
       <EmptyState size="s" $css={{ paddingTop: '13px' }} />,

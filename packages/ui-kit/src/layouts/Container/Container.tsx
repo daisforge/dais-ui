@@ -18,6 +18,7 @@ export const Container: FC<ContainerProps> = (props) => {
     stretch = false,
     className = '',
     roundedInner = true,
+    style: styleProp,
     css,
     ...rest
   } = props;
@@ -32,6 +33,7 @@ export const Container: FC<ContainerProps> = (props) => {
         className={mCls(styles.root, CONTAINER_CLASSES.wrapper, className)}
         data-stretch={stretch || undefined}
         data-rounded={roundedInner || undefined}
+        style={styleProp}
         $css={cssProp}
       >
         {children}
@@ -63,8 +65,12 @@ export const Container: FC<ContainerProps> = (props) => {
   if (fixedWidth !== undefined) {
     variables['--container-fixed-width'] = fixedWidth;
   }
+  // style потребителя идёт после переменных, как в SplitView: инлайн-стиль
+  // потребителя сильнее значений из пропсов
   const style: CSSProperties | undefined =
-    Object.keys(variables).length > 0 ? { ...variables } : undefined;
+    Object.keys(variables).length > 0 || styleProp
+      ? { ...variables, ...styleProp }
+      : undefined;
 
   return (
     <Box

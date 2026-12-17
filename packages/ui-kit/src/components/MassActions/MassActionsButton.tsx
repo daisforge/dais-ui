@@ -46,6 +46,7 @@ export const MassActionsButton = ({
   ...buttonProps
 }: MassActionsButtonProps & {
   showLabel?: boolean;
+  /** @deprecated Используйте `className` или `style`. Будет удалён в следующей major-версии. */
   buttonStyles?: string | CSSObject | FlattenSimpleInterpolation;
   /** Использовать TableDropdown внутри Table; вне Table — обычный Dropdown */
   useTableDropdown?: boolean;

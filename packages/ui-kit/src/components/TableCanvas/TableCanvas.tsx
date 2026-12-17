@@ -1272,6 +1272,7 @@ export function TableCanvas<
                             $columnsGroupingIsActive: columnsGroupingIsActive,
                             $containerStyle: containerStyleResult,
                             $containerCss: containerCss,
+                            containerClassName: tableConfig.containerClassName,
                             $fullScreened: fullScreened,
                             fullScreenPortal,
                             $css: tableConfig.css,

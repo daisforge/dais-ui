@@ -24,6 +24,7 @@ export const EmptyState: FC<EmptyStateProps> = ({
   className = '',
   classes = {},
   centered = false,
+  style,
   $css,
 }) => {
   // Получаем CDN URL для изображения
@@ -42,6 +43,7 @@ export const EmptyState: FC<EmptyStateProps> = ({
     <EmptyStateContainer
       className={mergeClasses(cls.root, className, classes.root)}
       centered={centered}
+      style={style}
       $css={$css}
     >
       <div className={styles.content} data-size={size}>

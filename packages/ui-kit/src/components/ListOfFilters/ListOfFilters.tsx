@@ -76,7 +76,22 @@ export type ListOfFiltersProps = {
   paddingInline?: number;
   maxHeight?: number;
   extraCss?: React.CSSProperties;
+  /**
+   * Стили чипа фильтра. В `compact` — стили чипа всего поля, в `legacy` —
+   * инлайн-стили чипа значения.
+   * @deprecated Используйте `chipClassName`. Будет удалён в следующей major-версии.
+   */
   chipStyle?: (itemOrGroup: ItemOrGroup, item: Item | undefined) => CSSObject;
+  /**
+   * Класс чипа фильтра. Аргументы — как у `chipStyle`, класс добавляется к
+   * тому же элементу вместе с `listOfFiltersClassNames.chip`. Собственные
+   * стили чипа перекрывайте селектором специфичнее одного класса, например
+   * `.list-of-filters__chip.my-chip`.
+   */
+  chipClassName?: (
+    itemOrGroup: ItemOrGroup,
+    item: Item | undefined,
+  ) => string | undefined;
   renderGroupLabel?: (group: Group) => string;
   renderChipLabel?: (group: Group | null, item: Item) => string;
   /**
@@ -100,6 +115,7 @@ const ListOfFiltersNotMemo = ({
   paddingInline,
   maxHeight,
   chipStyle,
+  chipClassName,
   renderGroupLabel,
   renderChipLabel,
   showResetAllFiltersButton = true,
@@ -157,6 +173,7 @@ const ListOfFiltersNotMemo = ({
     const presentation = compact
       ? getFilterChipPresentation(itemOrGroup, {
           chipStyle,
+          chipClassName,
           renderGroupLabel,
           renderChipLabel,
         })
@@ -181,6 +198,7 @@ const ListOfFiltersNotMemo = ({
         ellipsisLabel={ellipsisLabel}
         itemOrGroup={itemOrGroup}
         chipStyle={chipStyle}
+        chipClassName={chipClassName}
         renderGroupLabel={renderGroupLabel}
         renderChipLabel={renderChipLabel}
       />
