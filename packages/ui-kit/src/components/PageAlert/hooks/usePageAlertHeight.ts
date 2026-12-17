@@ -42,7 +42,14 @@ const registerHeightProperty = () => {
   }
 };
 
+/**
+ * Без регистрации переменная меняется скачком посередине: алерт исчезал бы
+ * на 150 мс раньше конца анимации, а крестик оставался доступен с клавиатуры.
+ * Такую смену показываем сразу, как при reduced motion.
+ */
 const canAnimate = (element: HTMLElement) =>
+  typeof CSS !== 'undefined' &&
+  typeof CSS.registerProperty === 'function' &&
   typeof element.animate === 'function' &&
   !(
     typeof window.matchMedia === 'function' &&

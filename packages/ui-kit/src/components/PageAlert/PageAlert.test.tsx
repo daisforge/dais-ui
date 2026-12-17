@@ -302,6 +302,12 @@ describe('PageAlert', () => {
     expect(screen.getByRole(role)).toBeTruthy();
   });
 
+  it('не сжимается во flex-колонке: высота совпадает с отступом под алерт', () => {
+    render(<PageAlert title="Заголовок" />);
+
+    expect(getComputedStyle(screen.getByRole('status')).flexShrink).toBe('0');
+  });
+
   it('передаёт ref и HTML-атрибуты корню, role можно переопределить', () => {
     const ref = createRef<HTMLDivElement>();
     render(
@@ -345,6 +351,8 @@ describe('PageAlert с opened', () => {
       configurable: true,
       value: animate,
     });
+    // Без регистрации переменной алерт не анимируется, в jsdom её нет.
+    vi.stubGlobal('CSS', { ...globalThis.CSS, registerProperty: vi.fn() });
     return { animate, animations };
   };
 
@@ -449,6 +457,20 @@ describe('PageAlert с opened', () => {
 
     expect(animate).not.toHaveBeenCalled();
     expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('без CSS.registerProperty закрывает и открывает сразу', () => {
+    const { animate } = mockAnimate();
+    vi.stubGlobal('CSS', undefined);
+    const { rerender } = render(<PageAlert opened title="Заголовок" />);
+
+    rerender(<PageAlert opened={false} title="Заголовок" />);
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(bodyHeight()).toBe('0px');
+
+    rerender(<PageAlert opened title="Заголовок" />);
+    expect(animate).not.toHaveBeenCalled();
+    expect(bodyHeight()).toBe('48px');
   });
 
   it('во время закрытия крестик не вызывает onClose повторно', () => {

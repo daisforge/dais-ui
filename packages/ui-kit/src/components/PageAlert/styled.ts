@@ -46,6 +46,9 @@ export const StyledRoot = styled.div.attrs({
      --global-page-alert-height, и отступы страницы совпадают с алертом.
      Текст в одну строку, по вертикали его центрирует align-items. */
   height: ${PAGE_ALERT_OPENED_HEIGHT};
+  /* С overflow: hidden flex-контейнер может ужать алерт ниже 48px, а отступ
+     под него останется 48px. */
+  flex-shrink: 0;
   padding-inline: ${() => s.x16};
 
   ${({ $view }) => {
