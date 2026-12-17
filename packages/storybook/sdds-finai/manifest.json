@@ -2,9 +2,9 @@
   "notice": "Сгенерировано из репозитория Plasma, вручную не править: npm run sdds-stories:sync",
   "source": "https://github.com/salute-developers/plasma",
   "package": "@salutejs/sdds-finai",
-  "version": "0.369.0",
-  "commit": "8ea18ebafab7eba60337c39ed7552f7c94b8a774",
-  "sbUtils": "0.253.0",
+  "version": "0.377.0",
+  "commit": "f66035ead79a314e08485da837cc5d1ec145a2fd",
+  "sbUtils": "0.258.0",
   "stories": 137,
   "titles": [
     "Data Display/Accordion",
