@@ -28,7 +28,7 @@ import { UIEvent, useCallback, useMemo, useRef, useState } from 'react';
 import useSWRInfinite from 'swr/infinite';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/Editing',
+  title: 'Organisms/TableCanvas/Editing',
   tags: ['!autodocs'],
   parameters: {
     docs: {

@@ -9,7 +9,7 @@ import React, { useState } from 'react';
 type NumberFormatAmountProps = ComponentProps<typeof NumberFormatAmount>;
 
 const meta: Meta<NumberFormatAmountProps> = {
-  title: 'Локальные компоненты/NumberFormatAmount',
+  title: 'Organisms/NumberFormatAmount',
   component: NumberFormatAmount,
   parameters: {
     docs: {

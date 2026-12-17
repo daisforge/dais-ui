@@ -25,8 +25,7 @@ vi.mock('../../contexts', async (importOriginal) => ({
   }),
 }));
 
-vi.mock('../../TableGlideInstance', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../TableGlideInstance')>()),
+vi.mock('../../TableGlideInstance/TableGlideInstance', () => ({
   // Не создаём grid и не вызываем renderOverlayFeatures: slot должен работать без готовности Glide.
   TableGlideInstance: ({
     containerProps,

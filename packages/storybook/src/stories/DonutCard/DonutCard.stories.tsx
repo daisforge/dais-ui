@@ -124,7 +124,7 @@ const variants: readonly Example[] = [
 ];
 
 const meta: Meta<StoryArgs> = {
-  title: 'Графики/DonutCard',
+  title: 'Charts/DonutCard',
   component: DonutCard,
   tags: ['!autodocs'],
   parameters: { controls: { disable: true } },

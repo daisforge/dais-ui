@@ -20,7 +20,7 @@ import { SortColumn } from 'react-data-grid'; // TODO: спросить у Ра�
 import styled from 'styled-components';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/Table/MultipleFeatures',
+  title: 'Organisms/Table/MultipleFeatures',
   tags: ['!autodocs'],
   parameters: {
     docs: {

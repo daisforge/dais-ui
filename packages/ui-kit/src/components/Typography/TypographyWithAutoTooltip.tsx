@@ -2,13 +2,37 @@ import { Tooltip } from '@ui-kit/components/Tooltip';
 import { mCls, truncateText } from '@ui-kit/utils';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
+import { useAutoTooltip } from './hooks/useAutoTooltip';
 import { usePopoverCleanup } from './hooks/usePopoverCleanup';
-import { Typography, TypographyProps } from './Typography';
+import { useWordEllipsis } from './hooks/useWordEllipsis';
+import {
+  Typography,
+  TypographyProps,
+  type TypographyVariant,
+} from './Typography';
 import styles from './TypographyWithAutoTooltip.module.css';
-import type { TypographyWithAutoTooltipComp } from './TypographyWithAutoTooltip.types';
+import { WordClampedText } from './TypographyWithAutoTooltip.styled';
+import type {
+  TypographyWithAutoTooltipComp,
+  TypographyWithAutoTooltipProps,
+} from './TypographyWithAutoTooltip.types';
 import { isTextOverflowed } from './utils/isTextOverflowed';
 
-export const TypographyWithAutoTooltip: TypographyWithAutoTooltipComp = ({
+export const TypographyWithAutoTooltip: TypographyWithAutoTooltipComp = (
+  props,
+) => {
+  if (props.truncateByWords && typeof props.children === 'string') {
+    return (
+      <TypographyWithWordTooltip {...props}>
+        {props.children}
+      </TypographyWithWordTooltip>
+    );
+  }
+  return <DefaultTooltip {...props} />;
+};
+
+const DefaultTooltip: TypographyWithAutoTooltipComp = ({
+  truncateByWords: _truncateByWords,
   tooltipText,
   tooltipProps,
   lines = 1,
@@ -112,3 +136,76 @@ export const TypographyWithAutoTooltip: TypographyWithAutoTooltipComp = ({
     </div>
   );
 };
+
+/** Общий режим переноса по словам. Внутренние заголовки могут сохранить свой элемент и шрифт. */
+type WordTooltipProps<T extends TypographyVariant> = {
+  children: string;
+} & (
+  | (TypographyWithAutoTooltipProps<T> & { textComponent?: never })
+  | (Omit<TypographyWithAutoTooltipProps<T>, 'variant'> & {
+      textComponent: React.ElementType;
+      variant?: never;
+    })
+);
+
+export function TypographyWithWordTooltip<T extends TypographyVariant>({
+  textComponent,
+  truncateByWords: _truncateByWords,
+  children: text,
+  tooltipText = text,
+  tooltipProps,
+  lines = 1,
+  as,
+  className,
+  variant,
+  onMouseEnter,
+  onMouseLeave,
+  ...rest
+}: WordTooltipProps<T>) {
+  const popup = useAutoTooltip<HTMLDivElement>(tooltipText, {
+    lines,
+    lineClamped: true,
+    checkChildOverflow: true,
+    tooltipProps,
+  });
+  const { clamp, content } = useWordEllipsis(
+    popup.ref,
+    text,
+    lines,
+    textComponent ?? as,
+    textComponent
+      ? undefined
+      : [
+          variant,
+          rest.size,
+          rest.bold,
+          rest.medium,
+          rest.extraBold,
+          rest.isItalic,
+          rest.isNumeric,
+        ].join('|'),
+  );
+  const target = textComponent
+    ? { ref: popup.ref }
+    : { refTypography: popup.ref, variant, forwardedAs: as };
+  return (
+    <WordClampedText
+      {...rest}
+      {...target}
+      as={textComponent ?? Typography}
+      className={className}
+      $lineClamp={clamp}
+      onMouseEnter={(event: React.MouseEvent<HTMLDivElement>) => {
+        onMouseEnter?.(event);
+        popup.onMouseEnter();
+      }}
+      onMouseLeave={(event: React.MouseEvent<HTMLDivElement>) => {
+        onMouseLeave?.(event);
+        popup.onMouseLeave();
+      }}
+    >
+      {content}
+      {popup.tooltip}
+    </WordClampedText>
+  );
+}

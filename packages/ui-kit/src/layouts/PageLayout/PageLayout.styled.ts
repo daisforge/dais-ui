@@ -1,3 +1,4 @@
+import { PAGE_ALERT_HEIGHT_VAR } from '@ui-kit/constants/pageAlert';
 import { media } from '@ui-kit/utils/breakpoint';
 import styled, { css } from 'styled-components';
 
@@ -14,7 +15,7 @@ export const StyledPageLayout = styled.div<{
   --page-layout-padding-top: ${({ $paddingTop }) =>
     $paddingTop !== undefined
       ? toCss($paddingTop)
-      : 'var(--global-header-height, 72px)'};
+      : `calc(var(--global-header-height, 72px) + var(${PAGE_ALERT_HEIGHT_VAR}, 0px))`};
   --page-layout-padding-inline: 24px;
   --page-layout-padding-bottom: ${({ $paddingBottom }) =>
     $paddingBottom !== undefined ? toCss($paddingBottom) : '24px'};

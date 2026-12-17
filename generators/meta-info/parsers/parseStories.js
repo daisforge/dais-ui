@@ -128,7 +128,7 @@ export function parseStories(filePath, typesMap, funcsMap) {
 // =====================================================================
 
 // Из title: 'Категория/Компонент' достаём { title, category }
-// Пример: 'Локальные компоненты/TextField' → category = 'Локальные компоненты'
+// Пример: 'Organisms/TextField' → category = 'Organisms'
 // id — явный id из meta, если он задан: тогда адреса stories строятся по нему,
 // а не по title
 function extractMeta(content) {

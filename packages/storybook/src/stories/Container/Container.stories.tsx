@@ -5,7 +5,7 @@ import { Container, ContainerProps } from '@ui-kit/layouts/Container';
 import React from 'react';
 
 const meta: Meta<ContainerProps> = {
-  title: 'Композиции/Container',
+  title: 'Layout Organisms/Container',
   component: Container,
   tags: ['!autodocs'],
   decorators: [

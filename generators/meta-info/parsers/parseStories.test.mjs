@@ -219,7 +219,7 @@ export default meta;
   it('не принимает id из вложенных объектов meta за id stories', () => {
     const meta = parseMeta(`
 const meta: Meta<XProps> = {
-  title: 'Локальные компоненты/X',
+  title: 'Organisms/X',
   args: {
     id: 'field',
   },

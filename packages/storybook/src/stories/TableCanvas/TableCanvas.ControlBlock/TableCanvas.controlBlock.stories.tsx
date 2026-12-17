@@ -19,7 +19,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { useStarFeature } from './_lib/starFeature';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/ControlBlock',
+  title: 'Organisms/TableCanvas/ControlBlock',
   tags: ['!autodocs'],
 };
 

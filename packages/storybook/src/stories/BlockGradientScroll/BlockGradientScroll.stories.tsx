@@ -62,7 +62,7 @@ const BoxWithMixinGray = styled.div`
 `;
 
 const meta: Meta<typeof BlockGradientScroll> = {
-  title: 'Локальные компоненты/BlockGradientScroll',
+  title: 'Organisms/BlockGradientScroll',
   component: BlockGradientScroll,
   tags: ['!autodocs'],
   argTypes: {

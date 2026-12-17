@@ -37,7 +37,7 @@ import { useRef, useState } from 'react';
 import styled from 'styled-components';
 
 const meta: Meta<LeftPanelProps> = {
-  title: 'Композиции/LeftPanel',
+  title: 'Layout Organisms/LeftPanel',
   tags: ['!autodocs'],
   parameters: {
     docs: {

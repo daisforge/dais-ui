@@ -9,7 +9,7 @@ import { IconInfo, IconSettings } from '@ui-kit/icons';
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/Table/Sidebar',
+  title: 'Organisms/Table/Sidebar',
   parameters: {
     docs: {
       page: DocStoryTemplate,

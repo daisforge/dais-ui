@@ -32,8 +32,7 @@ import { createRef } from 'react';
 import { fireEvent, userEvent, waitFor, within } from 'storybook/test';
 
 const meta: Meta = {
-  title:
-    'Локальные компоненты/TableCanvas/ColumnsControl/Визуальные тесты закрепления',
+  title: 'Organisms/TableCanvas/ColumnsControl/Визуальные тесты закрепления',
   tags: ['!autodocs'],
 };
 export default meta;

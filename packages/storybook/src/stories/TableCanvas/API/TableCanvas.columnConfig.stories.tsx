@@ -8,7 +8,7 @@ import React from 'react';
  * ### API columnConfig:
  */
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/API/columnConfig',
+  title: 'Organisms/TableCanvas/API/columnConfig',
   parameters: {
     docs: {
       page: DocArgsTemplate,

@@ -11,7 +11,7 @@ import {
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/HeaderRowHeight',
+  title: 'Organisms/TableCanvas/HeaderRowHeight',
   tags: ['!autodocs'],
   parameters: {
     docs: {

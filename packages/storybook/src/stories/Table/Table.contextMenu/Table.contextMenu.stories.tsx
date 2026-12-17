@@ -11,7 +11,7 @@ import { ColumnConfig, Table } from '@ui-kit/components/Table';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/Table/ContextMenu',
+  title: 'Organisms/Table/ContextMenu',
   tags: ['!autodocs'],
   parameters: {
     docs: {

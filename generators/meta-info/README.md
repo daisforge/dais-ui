@@ -169,7 +169,7 @@ generate-storybook-func-as-string-json.js   →  functions.string.json
 ```json
 {
   "name": "TableCanvas",
-  "category": "Локальные компоненты",
+  "category": "Organisms",
   "description": "Канвасная таблица на базе HTML Canvas.",
   "hint": "Основная таблица. Если спрашивают 'таблицу' — скорее всего это.",
 
@@ -198,7 +198,7 @@ generate-storybook-func-as-string-json.js   →  functions.string.json
 | `features[]`          | Подпапки-фичи, каждая обрабатывается как мини-компонент со своими docs/api/stories      |
 | `exclude[]`           | Подпапки, которые нужно пропустить                                                      |
 | `hint`                | Подсказка AI-агенту для разрешения неоднозначностей (TableCanvas vs Table vs TableTabs) |
-| `category`            | Категория: "Локальные компоненты", "Композиции", "Формы", "Графики"                     |
+| `category`            | Категория: "Atoms", "Organisms", "Layout Organisms", "Forms", "Charts"                  |
 | `scope`               | `"internal"` — компонент для конкретной команды; `"general"` — для всех                 |
 | `extraExamples[]`     | `{ file, title }` — файлы примеров, которые добавляются перед примерами из stories      |
 
@@ -210,7 +210,7 @@ generate-storybook-func-as-string-json.js   →  functions.string.json
 2. `<Meta title="Категория/Компонент" />` из MDX-файла
 3. `title: 'Категория/Компонент'` из meta в stories-файле
 
-Пример: `<Meta title="Композиции/EmptyState" />` → category = `"Композиции"`
+Пример: `<Meta title="Layout Organisms/EmptyState" />` → category = `"Layout Organisms"`
 
 ---
 
@@ -592,7 +592,7 @@ render: function Name() { ... }            — обычная функция
 {
   "EmptyState": {
     "title": "EmptyState",
-    "category": "Композиции",
+    "category": "Layout Organisms",
     "docs": "# EmptyState\n\nОписание из MDX...",
     "apiDocs": "### EmptyStateProps\n\n```typescript\nexport type...\n```",
     "api": [
@@ -625,7 +625,7 @@ render: function Name() { ... }            — обычная функция
 {
   "TableCanvas": {
     "title": "TableCanvas",
-    "category": "Локальные компоненты",
+    "category": "Organisms",
     "hint": "Основная канвасная таблица...",
     "docs": "Описание из rootDocs MDX...",
     "apiDocs": "...",
@@ -728,7 +728,7 @@ generators/meta-info/
 ```json
 {
   "name": "MyComponent",
-  "category": "Локальные компоненты",
+  "category": "Organisms",
   "rootDocs": "MyComponent/MyComponent.Docs.mdx",
   "api": {
     "dir": "MyComponent/API",

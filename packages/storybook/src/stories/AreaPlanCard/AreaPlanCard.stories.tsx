@@ -32,7 +32,7 @@ import {
 import loadStatesCode from './examples/LoadStates.tsx?raw';
 
 const meta: Meta<typeof AreaPlanCard> = {
-  title: 'Графики/AreaPlanCard',
+  title: 'Charts/AreaPlanCard',
   component: AreaPlanCard,
   tags: ['!autodocs'],
 };

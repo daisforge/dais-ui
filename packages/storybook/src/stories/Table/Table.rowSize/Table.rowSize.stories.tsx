@@ -7,7 +7,7 @@ import { ColumnConfig, Table } from '@ui-kit/components/Table';
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/Table/RowSize',
+  title: 'Organisms/Table/RowSize',
   tags: ['!autodocs'],
   parameters: {
     docs: {

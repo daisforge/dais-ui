@@ -8,7 +8,7 @@ import { BottomSheetExample } from './TableCanvas.bottomSheet.basic';
 import { AllFeaturesExample } from './TableCanvas.bottomSheet.example';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/BottomSheet',
+  title: 'Organisms/TableCanvas/BottomSheet',
   component: TableCanvas,
   tags: ['!autodocs'],
   parameters: { layout: 'fullscreen' },

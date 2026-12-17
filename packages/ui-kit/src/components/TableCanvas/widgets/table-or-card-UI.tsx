@@ -1,5 +1,6 @@
 import { Box } from '@ui-kit/components/Box';
 import type { MassActionsSize } from '@ui-kit/components/MassActions';
+import type { InternalSelectionViewProps } from '@ui-kit/components/TableGlide/hooks/selection/selectionViewTypes';
 import { useActiveTheme } from '@ui-kit/utils';
 import React, { ReactNode, Ref, useMemo } from 'react';
 import { createPortal } from 'react-dom';
@@ -31,9 +32,9 @@ import {
   type ColumnOrColumnGroupGlideInstance,
   type DataEditorRef,
   type HighlightActiveType,
-  TableGlideInstance,
   type TableGlideInstanceProps,
 } from '../TableGlideInstance';
+import { TableGlideInstance } from '../TableGlideInstance/TableGlideInstance';
 import type {
   ActiveViewModsType,
   BottomSheetConfig,
@@ -146,7 +147,8 @@ export const TableOrCardsUI = <
   dataGridProps: {
     rowSize: keyof typeof SIZES;
     refTable: Ref<DataEditorRef> | undefined;
-  } & Omit<TableGlideInstanceProps<RowType, SummRowType>, 'columns'> & {
+  } & Omit<TableGlideInstanceProps<RowType, SummRowType>, 'columns'> &
+    InternalSelectionViewProps<RowType> & {
       columns: readonly ColumnOrColumnGroupGlideInstance<
         RowType,
         SummRowType
@@ -344,6 +346,8 @@ export const TableOrCardsUI = <
                     restDataGridProps.onGridSelectionChange
                   }
                   onSelectionEmit={restDataGridProps.onSelectionEmit}
+                  onSelectionSync={restDataGridProps.onSelectionSync}
+                  selectionView={restDataGridProps.selectionView}
                   onColumnSelectionChange={
                     restDataGridProps.onColumnSelectionChange
                   }

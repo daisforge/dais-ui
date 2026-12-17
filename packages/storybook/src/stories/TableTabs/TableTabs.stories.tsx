@@ -13,7 +13,7 @@ import { surfaceInfo, surfaceSolidCard } from '@ui-kit/tokens';
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableTabs',
+  title: 'Organisms/TableTabs',
   tags: ['!autodocs'],
   parameters: {
     docs: {

@@ -7,8 +7,7 @@ import { ColumnConfig, TableCanvas } from '@ui-kit/components/TableCanvas';
 import { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title:
-    'Локальные компоненты/TableCanvas/SelectingRow/Ручная настройка выбор строк',
+  title: 'Organisms/TableCanvas/SelectingRow/Ручная настройка выбор строк',
   tags: ['!autodocs'],
   parameters: {
     docs: {

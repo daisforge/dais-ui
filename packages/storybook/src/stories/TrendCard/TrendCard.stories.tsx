@@ -123,7 +123,7 @@ const datasetArgs = Object.keys(datasetControls);
 const appearanceArgs = ['accent', 'better', 'valueDigits'];
 
 const meta: Meta<TrendStoryArgs & TrendCardProps> = {
-  title: 'Графики/TrendCard',
+  title: 'Charts/TrendCard',
   component: TrendCard,
   tags: ['!autodocs'],
   args: {

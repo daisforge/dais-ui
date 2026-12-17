@@ -6,7 +6,7 @@ import { Typography } from '@ui-kit/components/Typography';
 import { useState } from 'react';
 
 const meta: Meta<typeof TooltipList> = {
-  title: 'Локальные компоненты/TooltipList',
+  title: 'Organisms/TooltipList',
   tags: ['!autodocs'],
 };
 
