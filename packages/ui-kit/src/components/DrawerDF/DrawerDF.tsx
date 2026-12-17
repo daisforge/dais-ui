@@ -6,7 +6,7 @@ import { DrawerDFBackIconButton } from './components/BackIconButton';
 import { CloseButton } from './components/CloseButton';
 import { DrawerDFDotsIconButton } from './components/DotsIconButton';
 import { DrawerX } from './components/DrawerX';
-import { drawerOffsetCloseBtn } from './components/styled';
+import { drawerOffsetCloseBtn } from './constants';
 import {
   DrawerDFContent,
   DrawerDFFooter,
