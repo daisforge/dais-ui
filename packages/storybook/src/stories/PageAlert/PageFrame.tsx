@@ -6,6 +6,8 @@ import styled from 'styled-components';
 
 /** Имитация страницы: хедер, алерт на всю ширину и контент в PageLayout. */
 const Page = styled.div`
+  /* Во Flow ширина иначе по содержимому: с алертом шире, без него — уже. */
+  width: 100%;
   background: ${backgroundPrimary};
 `;
 
