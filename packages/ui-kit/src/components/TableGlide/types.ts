@@ -455,9 +455,11 @@ export type TableGlideCustomProps<
   /** Канал для copy/paste (selectionRef потребителя), отдельно от controlled gridSelection. */
   onSelectionEmit?: (selection: GridSelection) => void;
   /**
-   * Выделение сменили из кода (controlled gridSelection), а не действием
-   * пользователя. В `onSelectionEmit` такая смена не идёт, а копирование,
-   * вставка и протяжка заполнения должны о ней знать.
+   * Начальное и последующие значения `gridSelection`, заданные приложением.
+   * При первом монтировании без `gridSelection` вызова нет. При восстановлении
+   * грида в TableCanvas без внешнего состояния пустой выбор очищает прежний
+   * адрес вставки и протяжки, если выбор по шапке не сохранён.
+   * Синхронизация не вызывает `onSelectionEmit`.
    */
   onSelectionSync?: (selection: GridSelection) => void;
   /**
