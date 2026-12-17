@@ -67,6 +67,7 @@ import {
   buildCanvasTree,
   Canvas,
   CellCanvasRoot,
+  createCanvasCell,
   createNormalCanvasInteraction,
   isCanvasCell,
   performCanvasClick,
@@ -1109,6 +1110,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
           glideCellRenderer({
             jsxElement,
             canvasCellCache,
+            isSummaryRow: true,
             cellInfo: cellInfo as Omit<typeof cellInfo, 'row'> & { row: R },
             options: {
               ...options,
@@ -1499,6 +1501,26 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
       restProps.horizontalBorder,
       restProps.getCellBorder,
     ],
+  );
+
+  // Измерение не вызывает renderCell и его побочные эффекты.
+  const getCellContentForAutoSize = useCallback(
+    ([colInd, rowInd]: readonly [number, number]): GridCell => {
+      const column = columnsForRender[colInd];
+      const row = rows[rowInd];
+      if (!column?.getAutoSizeCellText || row === undefined) {
+        return getCellContentGlide([colInd, rowInd], {
+          applyCanvasEditorActivation: false,
+        });
+      }
+      const cell = createCanvasCell(() => ({}));
+      cell.data.getAutoSizeText = () => column.getAutoSizeCellText!(row);
+      if (column.getAutoSizeCellExtraWidth) {
+        cell.data.getAutoSizeExtraWidth = () => column.getAutoSizeCellExtraWidth!(row);
+      }
+      return cell;
+    },
+    [columnsForRender, rows, getCellContentGlide],
   );
 
   // Помещается ли ячейка целиком в прокручиваемую часть таблицы: без
@@ -2528,6 +2550,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
           drawGroupHeader={drawGroupHeader}
           getGroupDetails={getGroupDetails}
           getCellContent={getCellContentGlide as GlideProps['getCellContent']}
+          getCellContentForAutoSize={getCellContentForAutoSize}
           columns={columnsForRender}
           rows={rows.length + summaryRowsLength}
           freezeTrailingRows={summaryRowsLength}
@@ -2540,6 +2563,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
           // Пока открыт редактор, рамку рисует он сам (styled.ts), canvas нет.
           drawFocusRing={drawFocusRing ? 'no-editor' : false}
           gridSelection={selection}
+          autoSizeColumnSelection={selectedColumnIndexes}
           onGridSelectionChange={interactionHandlers.onGridSelectionChange}
           onSelectionCleared={interactionHandlers.onSelectionCleared}
           width={width ?? '100%'}

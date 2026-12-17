@@ -423,6 +423,19 @@ describe('TableGlide при смене представления', () => {
     expect(screen.getByTestId('editor').textContent).toBe('[0,1]');
   });
 
+  it('передаёт столбцы, выбранные с Command, для массового автоподбора', () => {
+    render(<TableGlide rows={rows} columns={columns} />);
+    for (const index of [0, 1]) {
+      act(() => captured.editor!.onHeaderClicked!(index, {
+        shiftKey: false,
+        ctrlKey: false,
+        metaKey: true,
+      } as never));
+    }
+    expect(captured.editor!.gridSelection?.columns.length).toBe(0);
+    expect(captured.editor!.autoSizeColumnSelection).toEqual([0, 1]);
+  });
+
   it('скрывает выбранные колонки у потребителя на время загрузки и возвращает их после ответа', () => {
     const notify = vi.fn();
     const show = (loading: boolean) => (

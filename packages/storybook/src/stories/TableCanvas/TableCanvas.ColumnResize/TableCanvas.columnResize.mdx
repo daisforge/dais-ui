@@ -1,4 +1,4 @@
-import { Meta, Stories } from '@storybook/addon-docs/blocks';
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
 import * as ColumnResizeStories from './TableCanvas.columnResize.stories';
 
 <Meta of={ColumnResizeStories} name="Docs" />
@@ -6,6 +6,12 @@ import * as ColumnResizeStories from './TableCanvas.columnResize.stories';
 # Column Resize (minWidth / maxWidth / maxAutoWidth)
 
 Ограничения ширины колонок. Задаются на уровне колонки (`columnConfig`) или глобально в `tableConfig`.
+
+В истории «Автоподбор по видимым или всем строкам» можно переключить область
+автоподбора и проверить результат двойным кликом по границе колонки. Параметр
+`tableConfig.autoSizeColumnScope` принимает `visible` (значение по умолчанию) или
+`all`. Режим `all` проверяет значения во всех строках и может быть затратнее на
+больших таблицах. Параметр применяется и при вызове `remeasureColumns`.
 
 При наведении на границу изменяемой колонки в шапке сразу появляется линия
 толщиной 2 px на высоту шапки (включая групповые строки). Зона наведения
@@ -112,4 +118,32 @@ const columnConfig: ColumnConfig<Row>[] = [
 
 Полная типизация колонок: [columnConfig API](?path=/docs/organisms-tablecanvas-api-columnconfig--docs).
 
-<Stories />
+### minWidth / maxWidth
+
+<Canvas of={ColumnResizeStories.MinMaxWidth} />
+
+### Автоподбор по видимым или всем строкам
+
+<Canvas of={ColumnResizeStories.AutoSizeColumnScope} />
+
+#### Итоговые строки
+
+Для итоговых Canvas-ячеек колбэки измерения обычных строк не вызываются,
+поскольку итоговая строка может иметь другой тип данных. Их текст через эти
+колбэки при автоподборе не учитывается.
+
+### maxAutoWidth — базовый
+
+<Canvas of={ColumnResizeStories.MaxAutoWidthBasic} />
+
+### maxAutoWidth + maxWidth (комбинация)
+
+<Canvas of={ColumnResizeStories.MaxAutoWidthVsMaxWidth} />
+
+### maxColumnAutoWidth (глобальный)
+
+<Canvas of={ColumnResizeStories.MaxAutoWidthGlobal} />
+
+### maxAutoWidth не ограничивает ручной ресайз
+
+<Canvas of={ColumnResizeStories.ManualResizeBypassesMaxAutoWidth} />
