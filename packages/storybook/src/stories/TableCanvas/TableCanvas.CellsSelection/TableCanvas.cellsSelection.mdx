@@ -54,9 +54,9 @@ import * as CellsSelectionStories from './TableCanvas.cellsSelection.stories';
 
 ### Где посмотреть примеры и код
 
-- [Серверная сортировка](#anchor--локальные-компоненты-tablecanvas-cellsselection--server-sort) позволяет переключить автоматический сброс и выбрать запись кнопкой через внешний state.
-- [Смена страницы и обновление данных](#anchor--локальные-компоненты-tablecanvas-cellsselection--projection-reset-demo) показывает, когда менять `dataRevision` и как сохранить выбор при фоновом обновлении.
-- [Скрытие и перестановка колонок](#anchor--локальные-компоненты-tablecanvas-cellsselection--column-break-diagnostic) показывает, что происходит с рамкой при изменении видимых колонок.
+- [Серверная сортировка](#anchor--organisms-tablecanvas-cellsselection--server-sort) позволяет переключить автоматический сброс и выбрать запись кнопкой через внешний state.
+- [Смена страницы и обновление данных](#anchor--organisms-tablecanvas-cellsselection--projection-reset-demo) показывает, когда менять `dataRevision` и как сохранить выбор при фоновом обновлении.
+- [Скрытие и перестановка колонок](#anchor--organisms-tablecanvas-cellsselection--column-break-diagnostic) показывает, что происходит с рамкой при изменении видимых колонок.
 
 ## Что происходит при смене режима
 
@@ -91,7 +91,7 @@ import * as CellsSelectionStories from './TableCanvas.cellsSelection.stories';
 
 Разброс сразу **по строкам и колонкам** (2D) не переносится — copy/paste для него
 не срабатывают. Об этом таблица сообщает через модуль
-[Notifications](?path=/docs/локальные-компоненты-tablecanvas-notifications--docs)
+[Notifications](?path=/docs/organisms-tablecanvas-notifications--docs)
 (`copy` / `paste`, code `multi-range-scattered`). Сама таблица тост не рисует:
 подключите `notifications.onNotification` и покажите ошибку пользователю — иначе
 отказ копирования выглядит как молчаливая поломка.
@@ -202,6 +202,6 @@ const gridSelectionState = useState<GridSelection>(EMPTY_SELECTION);
 `cellsSelection.onChange` и храните в `useRef`: так ваш компонент не будет
 перерисовываться на каждый клик.
 
-> Подробнее о типах — [CellsSelection API](?path=/docs/локальные-компоненты-tablecanvas-cellsselection-api--docs)
+> Подробнее о типах — [CellsSelection API](?path=/docs/organisms-tablecanvas-cellsselection-api--docs)
 
 <Stories />

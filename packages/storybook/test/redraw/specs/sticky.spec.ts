@@ -3,7 +3,7 @@ import type { FrameExpectation } from '../grid';
 
 // Закреплены колонки id и name (после нумерации), прилипшие строки 4 и 11,
 // итоговая строка внизу.
-const STAND = 'локальные-компоненты-tablecanvas-redraw--sticky';
+const STAND = 'organisms-tablecanvas-redraw--sticky';
 const ROWS = 60;
 
 const rowsOnly: FrameExpectation = {

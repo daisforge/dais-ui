@@ -33,7 +33,7 @@ import { expect, within } from 'storybook/test';
 import { LeftPanelBlock } from './components';
 
 const meta: Meta<BlockTitleProps> = {
-  title: 'Композиции/BlockTitle',
+  title: 'Layout Organisms/BlockTitle',
   tags: ['!autodocs'],
   parameters: {
     docs: {

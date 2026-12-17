@@ -7,7 +7,7 @@ import { ColumnConfig, SortColumn, Table } from '@ui-kit/components/Table';
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/Table/ColumnResizing',
+  title: 'Organisms/Table/ColumnResizing',
   tags: ['!autodocs'],
   parameters: {
     docs: {

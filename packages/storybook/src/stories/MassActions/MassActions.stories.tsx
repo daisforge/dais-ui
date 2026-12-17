@@ -14,7 +14,7 @@ import React, { useRef, useState } from 'react';
 import styled from 'styled-components';
 
 const meta: Meta<MassActionsProps> = {
-  title: 'Локальные компоненты/MassActions',
+  title: 'Organisms/MassActions',
   component: MassActions,
   parameters: {
     docs: {

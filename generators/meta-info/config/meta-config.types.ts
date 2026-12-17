@@ -28,8 +28,9 @@ export type ComponentScope = 'general' | 'internal';
  * но может быть задана явно в конфиге.
  */
 export type ComponentCategory =
-  | 'Локальные компоненты'
-  | 'Композиции'
+  | 'Atoms'
+  | 'Organisms'
+  | 'Layout Organisms'
   | 'Формы'
   | 'Графики';
 

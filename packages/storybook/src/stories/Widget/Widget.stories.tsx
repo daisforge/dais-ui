@@ -16,7 +16,7 @@ import { backgroundPrimary } from '@ui-kit/tokens';
 import { longText } from '../AnalyticalWidget/lib/utils';
 
 const meta: Meta<typeof Widget> = {
-  title: 'Композиции/Widget',
+  title: 'Layout Organisms/Widget',
   parameters: {
     docs: {
       toc: true, // 👈 Enables the table of contents

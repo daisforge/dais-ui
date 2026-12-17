@@ -10,9 +10,9 @@ type TextAreaProps = ComponentProps<typeof TextArea>;
 
 const meta: Meta<TextAreaProps> = {
   title: 'Atoms/Data Entry/TextArea',
-  // Раздел перенесён из «Локальные компоненты» к stories атома sdds-finai;
-  // id прежний — ссылки на stories и скриншотные эталоны не меняются
-  id: 'локальные-компоненты-textarea',
+  // Свой id: без него он совпал бы с id одноимённых stories атома sdds-finai,
+  // у которых тот же title
+  id: 'atoms-textarea',
   component: TextArea,
   tags: ['!autodocs'],
   args: {

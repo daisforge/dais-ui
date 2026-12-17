@@ -46,7 +46,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import styled from 'styled-components';
 
 const meta: Meta<FiltersActionsProps> = {
-  title: 'Композиции/FiltersActions',
+  title: 'Layout Organisms/FiltersActions',
   component: FiltersActions,
   parameters: {
     docs: {
