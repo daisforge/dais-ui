@@ -3,14 +3,16 @@ import {
   SegmentItem,
   useSegment,
 } from '@salutejs/sdds-finai/css';
+import { TextField } from '@ui-kit/components/TextField';
 import { BodyXS } from '@ui-kit/components/Typography';
 import { getIsRequired } from '@ui-kit/formComponents/utils';
-import { getViewColor } from '@ui-kit/utils';
+import { getViewColor, mCls } from '@ui-kit/utils';
 import isEqual from 'lodash.isequal';
 import React, { useEffect } from 'react';
 import type { FieldValues } from 'react-hook-form';
 
-import { cls, HiddenTextField, SegmentGroupContainer } from './styled';
+import { cls } from './classNames';
+import styles from './FormSegments.module.css';
 import type { SegmentControlledProps } from './types';
 import { fromArray, removeItemsIfFindCopy, toArray } from './utils';
 
@@ -55,6 +57,8 @@ export function SegmentControlled<TFieldValues extends FieldValues>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSegmentItems, singleSelectedRequired]);
 
+  // $mode отбрасываем, чтобы он не ушёл в SegmentGroup и DOM: на вид
+  // контейнера он не влияет (так было и в sc-версии)
   const {
     $mode,
     className,
@@ -73,16 +77,16 @@ export function SegmentControlled<TFieldValues extends FieldValues>({
   const inputSize = nativeGroupProps.size ?? 's';
 
   return (
-    <SegmentGroupContainer $mode={$mode} className={className} style={style}>
+    <div className={mCls(styles.container, className)} style={style}>
       {(label || titleCaption) && (
-        <HiddenTextField
+        <TextField
           required={getIsRequired(optionsRequired)}
           label={label}
           value={inputValue}
           hintHasArrow={hintHasArrow}
           hintText={hintText ?? ''}
           hintTrigger={hintTrigger}
-          className={cls.hiddenInput}
+          className={mCls(styles.hiddenField, cls.hiddenInput)}
           titleCaption={titleCaption}
           size={inputSize}
         />
@@ -114,6 +118,6 @@ export function SegmentControlled<TFieldValues extends FieldValues>({
       {showError && errorMessage && (
         <BodyXS color={getViewColor('negative')}>{errorMessage}</BodyXS>
       )}
-    </SegmentGroupContainer>
+    </div>
   );
 }
