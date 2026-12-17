@@ -1,0 +1,103 @@
+/*
+ * Статические стили PopoverDF.
+ *
+ * Специфичность — как в sc-версии:
+ * - .popover ложится на обёртку атома PopoverBeta (элемент с классом
+ *   popover-root), его стили — CSS Modules sdds-finai. В sc-версии правило было
+ *   `.sc.popover-root`, то есть два класса, поэтому здесь удвоенный класс;
+ * - Header, Body и Footer — Box на styled-components: его стили (в том числе
+ *   CSS-пропсы и $css потребителя) вставляются во время рендера, а порядок
+ *   относительно CSS чанка не гарантирован. В sc-версии правила частей шли в
+ *   листе после правил Box и при равной специфичности побеждали их — удвоенный
+ *   класс сохраняет это при любом порядке подключения;
+ * - контейнер и части шапки — обычные div, им хватает одного класса.
+ *
+ * Размер — data-атрибут на каждой части, которая от него зависит, чтобы правило
+ * не превращалось в `.container .description` с двумя классами.
+ */
+
+.popover.popover {
+  padding: 0;
+  border-radius: 10px;
+  box-shadow: token(shadowDownHardS);
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: token(surfaceSolidCard);
+  border-radius: token(borderRadiusL);
+  overflow: hidden;
+
+  &:where([data-size='m']) {
+    gap: token(spacing6x);
+    padding: token(spacing6x) 14px;
+  }
+
+  &:where([data-size='s']) {
+    gap: token(spacing4x);
+    padding: token(spacing4x) 10px;
+  }
+}
+
+.header.header {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'content actions'
+    'bottom bottom';
+  align-items: start;
+  column-gap: token(spacing4x);
+}
+
+.headerContent {
+  grid-area: content;
+  min-width: 0;
+}
+
+.headerTitle {
+  color: token(textPrimary);
+  min-width: 0;
+}
+
+.headerDescription {
+  color: token(textSecondary);
+  min-width: 0;
+
+  &:where([data-size='m']) {
+    margin-top: token(spacing2x);
+  }
+
+  &:where([data-size='s']) {
+    margin-top: token(spacing1x);
+  }
+}
+
+.headerActions {
+  grid-area: actions;
+  display: inline-flex;
+  align-items: center;
+  column-gap: token(spacing4x);
+}
+
+.headerBottom {
+  grid-area: bottom;
+  margin-top: token(spacing4x);
+}
+
+.body.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+}
+
+.footer.footer {
+  flex-shrink: 0;
+  min-width: 0;
+}
