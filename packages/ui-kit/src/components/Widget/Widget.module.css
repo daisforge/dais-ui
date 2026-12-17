@@ -1,0 +1,186 @@
+/*
+ * Статические стили Widget.
+ *
+ * Глобальные классы Widget__* — публичное API (widgetClassNames), поэтому они
+ * остаются в DOM, а вложенные части и тип контейнера выбираются через
+ * :global(). Имена областей grid совпадают с публичными классами, как в
+ * sc-версии.
+ *
+ * Header, Content, Footer и ServiceButtons — Box на styled-components, Badge и
+ * Divider — атомы sdds-finai. Порядок их стилей относительно CSS чанка не
+ * гарантирован, поэтому у правил поверх них удвоенный класс. Корень — обычный
+ * div, ему хватает одного класса.
+ */
+
+.container {
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
+  margin-block: token(spacing8x);
+
+  /* отступы сверху и снизу (margin-block) */
+  max-height: calc(100% - token(spacing8x) - token(spacing8x));
+
+  &:not(:has(:global(.Widget__content))) {
+    overflow-y: scroll;
+
+    & :global(.Widget__header) {
+      position: sticky;
+      background-color: token(surfaceSolidCard);
+      top: 0px;
+    }
+  }
+
+  &:global(.Widget__split-view) {
+    & :global(.Widget__header),
+    & :global(.Widget__footer) {
+      padding-right: token(spacing16x);
+    }
+
+    & :global(.Widget__content) {
+      margin-right: token(spacing16x);
+    }
+  }
+}
+
+.header.header {
+  flex-shrink: 0;
+  height: fit-content;
+  padding-inline: token(spacing8x);
+  padding-bottom: token(spacing8x);
+  margin-bottom: token(spacing4x);
+
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'Widget__header-title-container Widget__header-right-block'
+    'Widget__header-bottom-block Widget__header-bottom-block';
+  column-gap: token(spacing12x);
+
+  &:where([data-divider-bottom]) {
+    border-bottom: 1px solid token(outlineSolidPrimary);
+  }
+
+  & :global(.Widget__header-title-container) {
+    grid-area: Widget__header-title-container;
+    display: flex;
+    gap: token(spacing8x);
+    align-content: flex-start;
+  }
+
+  & :global(.Widget__header-titles-box) {
+    display: flex;
+    flex-direction: column;
+    row-gap: token(spacing2x);
+
+    & :global(.Widget__header-title) {
+      padding: 0px;
+      margin: 0px;
+      color: token(textPrimary);
+      typography: token(h4Bold);
+      display: flex;
+      align-items: center;
+      gap: token(spacing4x);
+    }
+
+    & :global(.Widget__header-subTitle) {
+      padding: 0px;
+      margin: 0px;
+      color: token(textSecondary);
+      typography: token(bodyS);
+    }
+  }
+
+  & :global(.Widget__back-icon-button) {
+    flex-shrink: 0;
+  }
+
+  & :global(.Widget__header-right-block) {
+    grid-area: Widget__header-right-block;
+    display: flex;
+    height: fit-content;
+    align-items: center;
+
+    margin-bottom: auto;
+  }
+
+  & :global(.Widget__header-bottom-block) {
+    grid-area: Widget__header-bottom-block;
+    margin-top: token(spacing8x);
+  }
+}
+
+/* TODO ресерч переезда на getCustomScrollbar */
+.content.content {
+  flex-grow: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-radius: token(borderRadiusXs);
+
+  padding-left: token(spacing8x);
+  margin-right: token(spacing8x);
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.footer.footer {
+  flex-shrink: 0;
+  height: fit-content;
+  padding-inline: token(spacing8x);
+  padding-top: token(spacing8x);
+  margin-top: token(spacing4x);
+
+  display: grid;
+  grid-template-columns: auto auto;
+
+  grid-template-areas:
+    'Widget__footer-top-block Widget__footer-top-block'
+    'Widget__footer-left Widget__footer-right';
+  column-gap: token(spacing12x);
+
+  &:where([data-divider-top]) {
+    border-top: 1px solid token(outlineSolidPrimary);
+  }
+
+  & :global(.Widget__footer-slot) {
+    grid-area: Widget__footer-top-block;
+  }
+
+  & :global(.Widget__footer-top-block) {
+    grid-area: Widget__footer-top-block;
+    margin-bottom: token(spacing8x);
+  }
+
+  & :global(.Widget__footer-left) {
+    justify-self: start;
+    align-self: center;
+    grid-area: Widget__footer-left;
+  }
+
+  & :global(.Widget__footer-right) {
+    justify-self: end;
+    grid-area: Widget__footer-right;
+  }
+}
+
+/* --widget-badge-margin-top — из пропа badgeMarginTop, ставится в style */
+.badge.badge {
+  align-self: flex-start;
+  margin-top: var(--widget-badge-margin-top, 0);
+}
+
+.divider.divider {
+  margin-left: token(spacing2x);
+  margin-right: calc(token(spacing2x) + 1px);
+}
+
+.serviceButtons.serviceButtons {
+  display: inline-flex;
+  column-gap: token(spacing2x);
+}
