@@ -290,6 +290,8 @@ export const TableOrCardsUI = <
                   rows={restDataGridProps.rows}
                   rowSize={rowSize}
                   onColumnResize={restDataGridProps.onColumnResize}
+                  onColumnResizeStart={restDataGridProps.onColumnResizeStart}
+                  onColumnResizeEnd={restDataGridProps.onColumnResizeEnd}
                   onVisibleRegionChanged={
                     restDataGridProps.onVisibleRegionChanged
                   }
@@ -346,6 +348,7 @@ export const TableOrCardsUI = <
                   isCellEdited={restDataGridProps.isCellEdited}
                   collectRowErrors={restDataGridProps.collectRowErrors}
                   getCellsForSelection={restDataGridProps.getCellsForSelection}
+                  autoSizeColumnScope={restDataGridProps.autoSizeColumnScope}
                   onGridSelectionChange={
                     restDataGridProps.onGridSelectionChange
                   }

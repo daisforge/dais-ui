@@ -655,6 +655,8 @@ export function TableCanvas<
     // onCellKeyDown,
     // onSelectedCellChange,
     onColumnResize,
+    onColumnResizeStart,
+    onColumnResizeEnd,
     // enableVirtualization,
     //
     // onScroll: onScrollExternal,
@@ -1407,6 +1409,8 @@ export function TableCanvas<
                               // onCellKeyDown,
                               // onSelectedCellChange,
                               onColumnResize, // Для TableGlideInstance
+                              onColumnResizeStart,
+                              onColumnResizeEnd,
                               onVisibleRegionChanged: handleVisibleRegionChange, // Для TableGlideInstance
                               // enableVirtualization,
                               onCellClicked: tableConfig.onCellClicked,
@@ -1420,6 +1424,8 @@ export function TableCanvas<
                               maxColumnWidth: tableConfig.maxColumnWidth,
                               maxColumnAutoWidth:
                                 tableConfig.maxColumnAutoWidth,
+                              autoSizeColumnScope:
+                                tableConfig.autoSizeColumnScope,
                               resizableColumn: tableConfig.resizableColumn,
                               spanGroupHeader:
                                 tableConfig.columnsGrouping?.squashEmptyCells ??

@@ -77,6 +77,11 @@ export interface CanvasCellRendererConfig {
   isMatch: (cell: { data?: { kind?: string } }) => cell is CanvasCell;
   needsHover: boolean;
   needsHoverPosition: boolean;
+  measure?: (
+    ctx: CanvasRenderingContext2D,
+    cell: CanvasCell,
+    theme: GlideThemeForRender
+  ) => number;
   onSelect?: (args: RendererSelectArgs) => void;
   onClick: (args: RendererClickArgs) => CanvasCell | undefined;
   draw: (args: RendererDrawArgs, cell: CanvasCell) => void;

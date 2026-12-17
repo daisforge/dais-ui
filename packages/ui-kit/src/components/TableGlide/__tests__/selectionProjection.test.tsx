@@ -423,6 +423,42 @@ describe('TableGlide при смене представления', () => {
     expect(screen.getByTestId('editor').textContent).toBe('[0,1]');
   });
 
+  it.each(['Command', 'Ctrl', 'Shift'] as const)(
+    'передаёт столбцы, выбранные с %s, для массового автоподбора',
+    (modifier) => {
+      render(<TableGlide rows={rows} columns={columns} />);
+      for (const index of [0, 1]) {
+        act(() =>
+          captured.editor?.onHeaderClicked?.(index, {
+            shiftKey: modifier === 'Shift' && index === 1,
+            ctrlKey: modifier === 'Ctrl',
+            metaKey: modifier === 'Command',
+          } as never),
+        );
+      }
+      expect(captured.editor?.gridSelection?.columns.length).toBe(0);
+      expect(captured.editor?.autoSizeColumnSelection).toEqual([0, 1]);
+    },
+  );
+
+  it('выделение ячеек на всю высоту не включает массовый автоподбор', () => {
+    render(
+      <TableGlide
+        rows={rows}
+        columns={columns}
+        gridSelection={{
+          ...EMPTY_SELECTION,
+          current: {
+            cell: [0, 0],
+            range: { x: 0, y: 0, width: 2, height: rows.length },
+            rangeStack: [],
+          },
+        }}
+      />,
+    );
+    expect(captured.editor?.autoSizeColumnSelection).toEqual([]);
+  });
+
   it('скрывает выбранные колонки у потребителя на время загрузки и возвращает их после ответа', () => {
     const notify = vi.fn();
     const show = (loading: boolean) => (

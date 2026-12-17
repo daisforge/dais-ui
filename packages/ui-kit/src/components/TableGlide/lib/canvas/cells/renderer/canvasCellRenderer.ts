@@ -59,7 +59,7 @@ interface CanvasCellRendererOptions {
  */
 export function createCanvasCellRenderer(
   options: CanvasCellRendererOptions = {},
-): CanvasCellRendererConfig {
+): CanvasCellRendererConfig & Required<Pick<CanvasCellRendererConfig, 'measure'>> {
   return {
     kind: GridCellKind.Custom,
 
@@ -68,6 +68,23 @@ export function createCanvasCellRenderer(
 
     needsHover: true,
     needsHoverPosition: true,
+
+    measure: (ctx, cell, theme) => {
+      // Без текста для измерения сохраняем стандартную ширину Glide.
+      if (!cell.data.getAutoSizeText) return 150;
+      const font = ctx.font;
+      try {
+        ctx.font = theme.baseFontFull;
+        const lines = cell.data.getAutoSizeText().split('\n');
+        let width = 0;
+        for (const line of lines) {
+          width = Math.max(width, ctx.measureText(line).width);
+        }
+        return width + (theme.cellHorizontalPadding ?? 0) * 2 + (cell.data.getAutoSizeExtraWidth?.() ?? 0);
+      } finally {
+        ctx.font = font;
+      }
+    },
 
     onSelect: (args: RendererSelectArgs): void => {
       const cell = args.cell as CanvasCell;

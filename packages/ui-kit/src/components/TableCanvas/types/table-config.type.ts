@@ -1507,6 +1507,13 @@ export type TableConfig<
    */
   resizableColumn?: boolean;
   /**
+   * Строки, учитываемые при автоматическом подборе ширины колонки: двойным
+   * нажатием на её границу или при вызове `remeasureColumns` через ref таблицы.
+   * `visible` (по умолчанию) — видимая область; `all` — все строки таблицы.
+   * В режиме `all` данные запрашиваются и за пределами видимой области.
+   */
+  autoSizeColumnScope?: 'visible' | 'all';
+  /**
    * style - inline-стили. Для стилей самой таблицы (без вложенности).
    *
    * Исключены свойства 'width' | 'height' | 'minWidth' | 'minHeight' | 'maxWidth' | 'maxHeight'. Их следует стилизовать через свойства containerStyle.
@@ -1779,6 +1786,8 @@ type GlideInstanceOmitted<
   | 'onItemHovered'
   | 'trapFocus'
   | 'onColumnResize'
+  | 'onColumnResizeStart'
+  | 'onColumnResizeEnd'
 >;
 export type CellReadOnlyEditorProps<
   RowType extends ObjectForExtending,

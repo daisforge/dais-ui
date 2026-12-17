@@ -19,6 +19,10 @@ const meta: Meta = {
 export default meta;
 
 type Story = StoryObj;
+type AutoSizeScopeStory = StoryObj<{
+  autoSizeColumnScope: 'visible' | 'all';
+}>;
+type AutoSizeRow = { id: number; task: string };
 
 export const MinMaxWidth: Story = {
   name: 'minWidth / maxWidth',
@@ -68,6 +72,68 @@ export const MinMaxWidth: Story = {
       <TableCanvas
         tableConfig={{
           containerStyle: { height: '60vh' },
+        }}
+        columnConfig={columnConfig}
+        rows={rows}
+      />
+    );
+  },
+};
+
+export const AutoSizeColumnScope: AutoSizeScopeStory = {
+  name: 'Автоподбор по видимым или всем строкам',
+  args: {
+    autoSizeColumnScope: 'visible',
+  },
+  argTypes: {
+    autoSizeColumnScope: {
+      description: 'Какие строки учитывать при автоподборе ширины',
+      control: { type: 'radio' },
+      options: ['visible', 'all'],
+    },
+  },
+  ...storySourceDoc({
+    previewSource: 'shown',
+    type: 'code',
+  }),
+  render: ({ autoSizeColumnScope }) => {
+    const rows = useMemo(
+      () =>
+        Array.from({ length: 12 }, (_, index) => ({
+          id: index + 1,
+          task:
+            index === 11
+              ? 'Длинная строка за пределами видимой области таблицы'
+              : `Короткая строка ${index + 1}`,
+        })),
+      [],
+    );
+
+    const columnConfig = useMemo<readonly ColumnConfig<AutoSizeRow>[]>(
+      () => [
+        {
+          key: 'id',
+          name: 'ID',
+          width: 90,
+        },
+        {
+          key: 'task',
+          name: 'Текст (двойной клик по границе)',
+          width: 190,
+          minWidth: 100,
+          maxWidth: 900,
+        },
+      ],
+      [],
+    );
+
+    return (
+      <TableCanvas
+        tableConfig={{
+          autoSizeColumnScope,
+          containerStyle: { height: 200 },
+          maxColumnWidth: 900,
+          resizableColumn: true,
         }}
         columnConfig={columnConfig}
         rows={rows}

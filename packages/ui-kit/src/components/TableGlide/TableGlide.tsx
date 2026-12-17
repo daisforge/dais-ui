@@ -67,6 +67,7 @@ import {
   buildCanvasTree,
   Canvas,
   CellCanvasRoot,
+  createCanvasCell,
   createNormalCanvasInteraction,
   isCanvasCell,
   performCanvasClick,
@@ -395,9 +396,10 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
       [columns, resizedColsMap],
     );
 
-  // Сбрасываем устаревшие временные ширины после commit, не обновляя состояние во время render.
+  // Очищаем кеш в том же commit: при управляемых ширинах синхронные обновления
+  // грида могут запустить следующий рендер до применения обновления из useEffect.
   // Проверка текущей карты защищает resize, который мог произойти после вычисления результата.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (reconciledResizedWidths === resizedColsMap) return;
     setResizedColsMap((prev) =>
       prev === resizedColsMap ? reconciledResizedWidths : prev,
@@ -1118,6 +1120,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
           glideCellRenderer({
             jsxElement,
             canvasCellCache,
+            isSummaryRow: true,
             cellInfo: cellInfo as Omit<typeof cellInfo, 'row'> & { row: R },
             options: {
               ...options,
@@ -1508,6 +1511,26 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
       restProps.horizontalBorder,
       restProps.getCellBorder,
     ],
+  );
+
+  // Измерение не вызывает renderCell и его побочные эффекты.
+  const getCellContentForAutoSize = useCallback(
+    ([colInd, rowInd]: readonly [number, number]): GridCell => {
+      const column = columnsForRender[colInd];
+      const row = rows[rowInd];
+      if (!column?.getAutoSizeCellText || row === undefined) {
+        return getCellContentGlide([colInd, rowInd], {
+          applyCanvasEditorActivation: false,
+        });
+      }
+      const cell = createCanvasCell(() => ({}));
+      cell.data.getAutoSizeText = () => column.getAutoSizeCellText!(row);
+      if (column.getAutoSizeCellExtraWidth) {
+        cell.data.getAutoSizeExtraWidth = () => column.getAutoSizeCellExtraWidth!(row);
+      }
+      return cell;
+    },
+    [columnsForRender, rows, getCellContentGlide],
   );
 
   // Помещается ли ячейка целиком в прокручиваемую часть таблицы: без
@@ -2460,6 +2483,14 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     dataEditorRef,
   );
 
+  const autoSizeColumnSelection = useMemo(() => {
+    // Включает и диапазон Shift, и отдельное выделение Command/Ctrl.
+    const selectedKeys = new Set(selectionSystem.selectedColumnKeysAll);
+    return columnsForRender.flatMap((column, index) =>
+      selectedKeys.has(column.id) ? [index] : [],
+    );
+  }, [columnsForRender, selectionSystem.selectedColumnKeysAll]);
+
   // Все прямоугольники подсветки собирает один модуль, там же описан порядок
   // слоёв целиком (см. карту в useColoringLayers).
   const highlightRegionsFinal = useColoringLayers({
@@ -2541,6 +2572,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
           drawGroupHeader={drawGroupHeader}
           getGroupDetails={getGroupDetails}
           getCellContent={getCellContentGlide as GlideProps['getCellContent']}
+          getCellContentForAutoSize={getCellContentForAutoSize}
           columns={columnsForRender}
           rows={rows.length + summaryRowsLength}
           freezeTrailingRows={summaryRowsLength}
@@ -2553,6 +2585,9 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
           // Пока открыт редактор, рамку рисует он сам (styled.ts), canvas нет.
           drawFocusRing={drawFocusRing ? 'no-editor' : false}
           gridSelection={selection}
+          autoSizeColumnSelection={
+            selectionForView === EMPTY_SELECTION ? undefined : autoSizeColumnSelection
+          }
           onGridSelectionChange={interactionHandlers.onGridSelectionChange}
           onSelectionCleared={interactionHandlers.onSelectionCleared}
           width={width ?? '100%'}

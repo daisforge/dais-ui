@@ -304,6 +304,10 @@ export type ColumnGlideGetSummaryCellContent<
 
 export type ColumnGlideCustoms<R extends ObjectForExtending, SR = unknown> = {
   id: string;
+  /** Текст ячейки для автоподбора ширины при кастомной отрисовке. */
+  getAutoSizeCellText?: (row: R) => string;
+  /** Дополнительная ширина содержимого ячейки без боковых отступов. */
+  getAutoSizeCellExtraWidth?: (row: R) => number;
   /** Служебные колонки (marker / checkbox / row instruments) живут по отдельным правилам подсветки. */
   isServiceColumn?: boolean;
   /** Внутренний helper для cell-level error outline, совпадающий по семантике с Table editing error. */
@@ -424,6 +428,8 @@ export type TableGlideCustomProps<
   unstickyHeader?: boolean;
   // отключает resize колонок (по умолчанию true)
   resizableColumn?: boolean;
+  /** Область строк для автоподбора ширины при двойном клике; прокидывается в Glide. */
+  autoSizeColumnScope?: 'visible' | 'all';
   /** Внешний ref на wrapper-div (для TableCanvas - refTableContainer) */
   containerRef?: Ref<HTMLDivElement>;
   /** className для wrapper-div */
