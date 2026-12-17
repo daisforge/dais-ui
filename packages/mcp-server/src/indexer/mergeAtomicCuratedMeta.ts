@@ -1,13 +1,44 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import type { AtomicCuratedMeta, WorkingComponentRecord } from '../types.js';
+import type {
+  AtomicCuratedMeta,
+  ExampleRecord,
+  WorkingComponentRecord,
+} from '../types.js';
 import { REPO_ROOT } from './tsProject.js';
 
 const ATOMIC_CURATED_META_PATH = path.join(
   REPO_ROOT,
   'packages/mcp-server/vendor/atomic-curated-meta.json',
 );
+
+// Оба примера используют один и тот же контракт выбора. Различается только фон группы.
+function segmentExample(background: boolean): ExampleRecord {
+  return {
+    type: 'full-code',
+    exportName: background
+      ? 'SegmentWithBackground'
+      : 'SegmentWithoutBackground',
+    displayName: background
+      ? 'Белый выбор на общей подложке'
+      : 'Белый выбор без общей подложки',
+    code: `import { useState } from 'react';
+import { SegmentProvider, SegmentGroup, SegmentItem } from '@daisforge/ui';
+
+export function TaskSegments() {
+  const [section, setSection] = useState('all');
+  return (
+    <SegmentProvider selected={[section]} onChangeSelected={setSection} singleSelectedRequired>
+      <SegmentGroup${background ? ' hasBackground' : ''} selectionMode="single">
+        <SegmentItem value="all" label="Все" view="secondary" />
+        <SegmentItem value="archive" label="Архив" view="secondary" />
+      </SegmentGroup>
+    </SegmentProvider>
+  );
+}`,
+  };
+}
 
 let cachedMeta: AtomicCuratedMeta | null | undefined;
 
@@ -43,6 +74,19 @@ export function mergeAtomicCuratedMeta(
   const entry = meta?.components?.[record.name];
   if (!entry) return record;
 
+  // В JSDoc базового атома указан 'default', но тема не принимает такой view.
+  if (record.name === 'SegmentItem') {
+    for (const prop of record.props ?? []) {
+      if (
+        prop.name === 'view' &&
+        prop.default === "'default'" &&
+        !prop.type.includes('"default"')
+      ) {
+        delete prop.default;
+      }
+    }
+  }
+
   return {
     ...record,
     ...(entry.category ? { category: entry.category } : {}),
@@ -52,6 +96,15 @@ export function mergeAtomicCuratedMeta(
     ...(entry.chooseWhen ? { chooseWhen: entry.chooseWhen } : {}),
     ...(entry.gotchas?.length ? { gotchas: entry.gotchas } : {}),
     ...(entry.minimalUsage ? { minimalUsage: entry.minimalUsage } : {}),
+    ...(['SegmentGroup', 'SegmentItem', 'SegmentProvider'].includes(record.name)
+      ? {
+          curatedStories: [
+            segmentExample(false),
+            segmentExample(true),
+            ...(record.curatedStories ?? []),
+          ],
+        }
+      : {}),
     hasCuratedMeta: true as const,
   };
 }

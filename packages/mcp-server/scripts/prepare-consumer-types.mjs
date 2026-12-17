@@ -108,6 +108,7 @@ function writeExamples(name, entries, getExamples, { exact = true } = {}) {
   });
 }
 
+const segmentTitles = getComponentExamples(index, { name: 'Segment' }).titles;
 const exampleImports = componentConfig.flatMap(
   ({ name, examples, extraExamples, features }) => [
     ...(examples
@@ -131,6 +132,14 @@ const exampleImports = componentConfig.flatMap(
       );
     }),
   ],
+);
+exampleImports.push(
+  ...writeExamples(
+    'SegmentGroup',
+    segmentTitles.slice(0, 2).map((title) => ({ title })),
+    (title) => getComponentExamples(index, { name: 'Segment', title }),
+    { exact: false },
+  ),
 );
 
 // Проверяем ровно тот ответ, который получает потребитель. Бюджетирование не должно

@@ -114,6 +114,27 @@ export function resolveIndex(): ResolvedIndex {
   if (installedIndexPath) {
     const index = readJson<ComponentIndex>(installedIndexPath);
     if (index && !isDegradedIndex(index)) {
+      // Установленная UI 1.32.0 уже содержит старые подсказки Segment.
+      // Дополним только это семейство из исправленного индекса той же версии.
+      if (
+        index.libVersion === '1.32.0' &&
+        installedLibVersion === index.libVersion
+      ) {
+        const bundled = readJson<ComponentIndex>(BUNDLED_INDEX_PATH);
+        if (bundled?.libVersion === index.libVersion) {
+          for (const key of [
+            'SegmentGroup',
+            'SegmentItem',
+            'SegmentProvider',
+            'SegmentIconItem',
+          ]) {
+            const fixed = bundled.components[key];
+            if (index.components[key] && fixed) {
+              index.components[key] = fixed;
+            }
+          }
+        }
+      }
       return { index, source: 'installed', installedLibVersion };
     }
 

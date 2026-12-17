@@ -29,6 +29,8 @@ const IGNORED_DIR_NAMES = new Set([
   'coverage',
   '__snapshots__',
   'storybook-static',
+  // Истории исходных атомов используют API SDDS, а не публичный API DAIS.
+  'sdds-finai',
 ]);
 
 /**
