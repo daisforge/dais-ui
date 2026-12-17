@@ -2,6 +2,7 @@ import * as prettier from 'prettier/standalone';
 import * as prettierPluginEstree from 'prettier/plugins/estree';
 import * as prettierPluginTypescript from 'prettier/plugins/typescript';
 import { getRenderFuncFuncDecl } from './getRenderFuncFuncDecl';
+import { getRenderPropertySource } from './getRenderPropertySource';
 
 // Prettier 3 форматирует асинхронно, Storybook ждёт Promise из transform.
 export async function previewSourceTransform(source: string, options: any) {
@@ -32,13 +33,9 @@ export async function previewSourceTransform(source: string, options: any) {
     const preStr = 'const ExampleStory = ';
     const formattedStr = await getPrettierFormatted(preStr + source);
 
-    const startSearchStr = 'render: ';
-    const endSearchStr = `>`;
+    const renderSource = await getRenderPropertySource(formattedStr);
 
-    const startIndex = formattedStr.indexOf(startSearchStr);
-    const endIndex = formattedStr.lastIndexOf(endSearchStr);
-
-    if (startIndex === -1 || endIndex === -1) {
+    if (renderSource === null) {
       const renderFuncInFuncDecl = getRenderFuncFuncDecl(
         formattedStr,
         'Example'
@@ -50,27 +47,9 @@ export async function previewSourceTransform(source: string, options: any) {
       return await getPrettierFormatted(preCode + renderFuncInFuncDecl);
     }
 
-    const correctSlicedSource = formattedStr.slice(
-      startIndex + startSearchStr.length,
-      endIndex + endSearchStr.length
+    return await getPrettierFormatted(
+      `${preCode}const ExampleStory = ${renderSource};`
     );
-    const isHaveReturnAndBody = correctSlicedSource.includes('return');
-    const startStr = 'const ExampleStory = ';
-    let endStr = '';
-
-    if (isHaveReturnAndBody) {
-      endStr = ');\n};';
-    } else {
-      const isHaveOpeningRoundBrackets = correctSlicedSource.includes('=> (');
-      if (isHaveOpeningRoundBrackets) {
-        endStr = '\n);';
-      } else {
-        endStr = ';';
-      }
-    }
-    const res = preCode + startStr + correctSlicedSource + endStr;
-
-    return await getPrettierFormatted(res);
   } catch (error) {
     console.error('Ошибка во время трансформации source-кода', error);
     return source;
