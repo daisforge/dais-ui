@@ -12,7 +12,7 @@ type GridProps = TableGlideProps<Row, unknown>;
 
 const grid = vi.hoisted(() => vi.fn((_props: GridProps) => null));
 
-vi.mock('@ui-kit/components/TableGlide', async (importOriginal) => ({
+vi.mock('@ui-kit/components/TableGlide/TableGlide', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   TableGlide: grid,
 }));
