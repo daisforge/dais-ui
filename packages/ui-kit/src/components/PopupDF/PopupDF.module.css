@@ -1,0 +1,127 @@
+/*
+ * Статические стили PopupDF.
+ *
+ * Корень — атом Popup из sdds-finai, а Header, Body и Footer — Box на
+ * styled-components. Их стили вставляются в <head> во время рендера, и порядок
+ * относительно CSS чанка не гарантирован, поэтому у правил поверх них
+ * удвоенный класс. Остальные части — обычные div, им хватает одного класса.
+ *
+ * Размер приходит data-атрибутом на те части, которые от него зависят, а не
+ * только на контейнер: так правило не превращается в `.container .x` с двумя
+ * классами и не начинает спорить с CSS потребителя.
+ */
+
+/* className Popup попадает на обёртку над PopupRoot (класс popup-base-root) */
+.popup.popup :global(.popup-base-root) {
+  padding: 0;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 16px;
+  background: token(surfaceSolidCard);
+  border-radius: token(borderRadiusM);
+  box-shadow: token(shadowDownHardS);
+  overflow: hidden;
+
+  &:where([data-size='s']) {
+    gap: 12px;
+    padding: 12px;
+  }
+}
+
+.header.header {
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.headerTop {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+
+  &:where([data-align-title-to-close]) {
+    align-items: center;
+  }
+}
+
+.headerContent {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+
+  &:where([data-align-title-to-close]) {
+    justify-content: center;
+  }
+}
+
+.headerTitle {
+  color: token(textPrimary);
+  min-width: 0;
+}
+
+.headerDescription {
+  margin-top: token(spacing1x);
+  color: token(textSecondary);
+  min-width: 0;
+}
+
+.headerActions {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  /*
+   * Нет rightBlock — базовый отступ, для ранней обрезки длинного title; есть
+   * rightBlock — зазор до крестика 12px (l, m) и 8px (s)
+   */
+  margin-left: token(spacing4x);
+  column-gap: token(spacing4x);
+
+  &:where([data-has-right-block]:not([data-size='s'])) {
+    margin-left: token(spacing6x);
+  }
+}
+
+.headerRightBlock {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  margin-left: token(spacing8x);
+  max-height: 32px;
+  overflow: hidden;
+
+  &:where([data-size='s']) {
+    max-height: 24px;
+  }
+}
+
+.headerSubHeader {
+  margin-top: 8px;
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+.headerBackButton {
+  flex-shrink: 0;
+  margin-right: 12px;
+}
+
+.body.body {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.footer.footer {
+  flex-shrink: 0;
+  min-width: 0;
+}
