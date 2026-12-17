@@ -91,6 +91,8 @@ function mockChartBounds(width = 640, height = 240) {
     class {
       observe = vi.fn();
 
+      unobserve = vi.fn();
+
       disconnect = vi.fn();
     },
   );

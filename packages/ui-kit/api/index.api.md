@@ -16901,6 +16901,7 @@ export type TypographyWithAutoTooltipProps<T extends TypographyVariant> = {
     tooltipText?: React.ReactNode;
     tooltipProps?: Omit<TooltipProps, 'text' | 'target' | 'trigger' | 'opened'>;
     lines?: number;
+    truncateByWords?: boolean;
 } & Omit<TypographyProps<T>, 'frame'>;
 
 // @public (undocumented)
