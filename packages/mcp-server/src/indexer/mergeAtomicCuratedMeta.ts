@@ -74,15 +74,16 @@ export function mergeAtomicCuratedMeta(
   const entry = meta?.components?.[record.name];
   if (!entry) return record;
 
-  // В JSDoc базового атома указан 'default', но тема не принимает такой view.
+  // В JSDoc базового атома указан 'default'. В SegmentItem.config темы SDDS задан 'none'.
   if (record.name === 'SegmentItem') {
     for (const prop of record.props ?? []) {
       if (
         prop.name === 'view' &&
         prop.default === "'default'" &&
-        !prop.type.includes('"default"')
+        !prop.type.includes('"default"') &&
+        prop.type.includes('"none"')
       ) {
-        delete prop.default;
+        prop.default = "'none'";
       }
     }
   }

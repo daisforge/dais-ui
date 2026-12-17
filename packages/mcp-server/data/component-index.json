@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T08:33:39.096Z",
+  "generatedAt": "2026-12-17T10:33:59.998Z",
   "libVersion": "1.32.0",
   "components": {
     "Accordion": {
@@ -30753,7 +30753,8 @@
           "name": "view",
           "type": "\"none\" | \"primary\" | \"secondary\" | undefined",
           "required": false,
-          "description": "Вид сегмента"
+          "description": "Вид сегмента",
+          "default": "'none'"
         },
         {
           "name": "children",

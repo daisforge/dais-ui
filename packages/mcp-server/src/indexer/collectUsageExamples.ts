@@ -29,9 +29,11 @@ const IGNORED_DIR_NAMES = new Set([
   'coverage',
   '__snapshots__',
   'storybook-static',
-  // Истории исходных атомов используют API SDDS, а не публичный API DAIS.
-  'sdds-finai',
 ]);
+
+// В синхронизированных историях атомов plasma-sb-utils строит разметку по
+// конфигам. Вспомогательный JSX из них не показывает использование компонента.
+const SDDS_STORIES_DIR = path.join(REPO_ROOT, 'packages/storybook/sdds-finai');
 
 /**
  * "Разумный размер" примера — усечение длинного JSX-блока, не поиск валидного
@@ -87,6 +89,7 @@ function collectCodeFiles(root: string): string[] {
 
   while (stack.length) {
     const dir = stack.pop() as string;
+    if (dir === SDDS_STORIES_DIR) continue;
     let entries: fs.Dirent[];
     try {
       entries = fs.readdirSync(dir, { withFileTypes: true });

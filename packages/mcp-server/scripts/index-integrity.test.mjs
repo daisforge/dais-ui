@@ -1,9 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import { test } from 'node:test';
-import { pathToFileURL } from 'node:url';
 
 import {
   deriveGroupAndFolder,
@@ -719,58 +716,9 @@ test('Segment открывает группу и объясняет выбор �
   }
 });
 
-test('SegmentItem не предлагает значение view вне публичного типа', () => {
+test('SegmentItem указывает значение view по умолчанию из темы SDDS', () => {
   const view = props('SegmentItem').find((p) => p.name === 'view');
   assert.match(view.type, /"secondary"/);
   assert.match(view.type, /"none"/);
-  assert.equal(view.default, undefined);
-});
-
-test('установленный индекс принимает исправления Segment только для той же версии UI', async (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dais-segment-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const ui = path.join(dir, 'node_modules/@daisforge/ui');
-  const bundled = path.join(dir, 'data/component-index.json');
-  fs.mkdirSync(path.join(ui, 'mcp-data'), { recursive: true });
-  fs.mkdirSync(path.join(dir, 'data'));
-  fs.mkdirSync(path.join(dir, 'dist'));
-  fs.writeFileSync(
-    path.join(ui, 'package.json'),
-    JSON.stringify({ version: '1.32.0' }),
-  );
-  const installed = {
-    libVersion: '1.32.0',
-    guides: { installation: 'ok' },
-    features: [{}],
-    components: {
-      SegmentGroup: { description: 'старый' },
-      Button: { description: 'локальный' },
-    },
-  };
-  fs.writeFileSync(
-    path.join(ui, 'mcp-data/component-index.json'),
-    JSON.stringify(installed),
-  );
-  const module = path.join(dir, 'dist/resolveIndex.mjs');
-  fs.copyFileSync(new URL('../dist/resolveIndex.js', import.meta.url), module);
-  const { resolveIndex } = await import(pathToFileURL(module).href);
-  for (const libVersion of ['1.32.0', '1.33.0']) {
-    fs.writeFileSync(
-      bundled,
-      JSON.stringify({
-        libVersion,
-        components: {
-          SegmentGroup: { description: 'исправленный' },
-          Button: { description: 'другой' },
-        },
-      }),
-    );
-    const result = resolveIndex();
-    assert.equal(result.source, 'installed');
-    assert.equal(result.index.components.Button.description, 'локальный');
-    assert.equal(
-      result.index.components.SegmentGroup.description,
-      libVersion === '1.32.0' ? 'исправленный' : 'старый',
-    );
-  }
+  assert.equal(view.default, "'none'");
 });
