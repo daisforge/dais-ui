@@ -1,4 +1,5 @@
 import { Accordion, AccordionItem } from '@ui-kit/components/Accordion';
+import { Button } from '@ui-kit/components/Button';
 import { LinkButton } from '@ui-kit/components/LinkButton';
 import { Steps } from '@ui-kit/components/Steps';
 import { Tooltip } from '@ui-kit/components/Tooltip';
@@ -6,6 +7,7 @@ import { Typography } from '@ui-kit/components/Typography';
 import { ViewContainer } from '@ui-kit/components/ViewContainer';
 import { textPrimary, textSecondary } from '@ui-kit/tokens';
 
+import styles from '../ApprovalCenter.module.css';
 import { LifeCycleProps } from '../ApprovalCenter.types';
 import { isNonEmptyArray, isNotNullOrUndefined } from '../ApprovalCenter.utils';
 import {
@@ -13,15 +15,6 @@ import {
   itemViewByLifeCycleStatus,
   stepStatusByLifeCycleStatus,
 } from '../constants';
-import {
-  LifeCycleAccordionTitle,
-  LifeCycleAssignees,
-  LifeCycleButtonsWrapper,
-  LifeCycleContainer,
-  LifeCycleStageButtonsWrapper,
-  LifeCycleStageContent,
-  LifeCycleStyledButton,
-} from '../styled';
 
 const LifeCycle = (props: LifeCycleProps) => {
   const { lifeCycle } = props;
@@ -66,7 +59,7 @@ const LifeCycle = (props: LifeCycleProps) => {
                 )
               }
               title={
-                <LifeCycleAccordionTitle>
+                <div className={styles.lifeCycleAccordionTitle}>
                   <Typography variant="TextS">{stage.title}</Typography>
 
                   {isNotNullOrUndefined(stage.mark) &&
@@ -84,13 +77,13 @@ const LifeCycle = (props: LifeCycleProps) => {
                     ) : (
                       stage.mark.icon
                     ))}
-                </LifeCycleAccordionTitle>
+                </div>
               }
               eventKey={stageIndex}
             >
-              <LifeCycleStageContent>
+              <div className={styles.lifeCycleStageContent}>
                 {isNonEmptyArray(stage.assignee) && (
-                  <LifeCycleAssignees>
+                  <div className={styles.lifeCycleAssignees}>
                     {stage.assignee.map((assignee) => (
                       <Typography
                         key={assignee}
@@ -101,7 +94,7 @@ const LifeCycle = (props: LifeCycleProps) => {
                         {assignee}
                       </Typography>
                     ))}
-                  </LifeCycleAssignees>
+                  </div>
                 )}
 
                 {isNotNullOrUndefined(stage.comment) && (
@@ -111,7 +104,7 @@ const LifeCycle = (props: LifeCycleProps) => {
                 )}
 
                 {isNonEmptyArray(stage.buttons) && (
-                  <LifeCycleStageButtonsWrapper>
+                  <div className={styles.lifeCycleStageButtons}>
                     {stage.buttons.map((button) => (
                       <LinkButton
                         key={button.text}
@@ -121,7 +114,7 @@ const LifeCycle = (props: LifeCycleProps) => {
                         onClick={button.onClick}
                       />
                     ))}
-                  </LifeCycleStageButtonsWrapper>
+                  </div>
                 )}
 
                 {isNotNullOrUndefined(stage.actionTitle) && (
@@ -129,15 +122,15 @@ const LifeCycle = (props: LifeCycleProps) => {
                     {stage.actionTitle}
                   </Typography>
                 )}
-              </LifeCycleStageContent>
+              </div>
             </AccordionItem>
           ))}
         </Accordion>
 
         {isNonEmptyArray(item.buttons) && (
-          <LifeCycleButtonsWrapper>
+          <div className={styles.lifeCycleButtons}>
             {item.buttons.map((button, index) => (
-              <LifeCycleStyledButton
+              <Button
                 // Список задаёт приложение и не переставляет, а text может
                 // повторяться или быть пустым у кнопки-иконки
                 // eslint-disable-next-line @eslint-react/no-array-index-key
@@ -147,21 +140,22 @@ const LifeCycle = (props: LifeCycleProps) => {
                 view="secondary"
                 size="xs"
                 onClick={button.onClick}
+                className={styles.lifeCycleButton}
               />
             ))}
-          </LifeCycleButtonsWrapper>
+          </div>
         )}
       </>
     ) : (
-      <LifeCycleStageContent>
+      <div className={styles.lifeCycleStageContent}>
         <Typography variant="BodyXS" color={textSecondary}>
           {item.actionTitle}
         </Typography>
 
         {isNonEmptyArray(item.buttons) && (
-          <LifeCycleButtonsWrapper>
+          <div className={styles.lifeCycleButtons}>
             {item.buttons.map((button, index) => (
-              <LifeCycleStyledButton
+              <Button
                 // Список задаёт приложение и не переставляет, а text может
                 // повторяться или быть пустым у кнопки-иконки
                 // eslint-disable-next-line @eslint-react/no-array-index-key
@@ -171,16 +165,17 @@ const LifeCycle = (props: LifeCycleProps) => {
                 view="secondary"
                 size="xs"
                 onClick={button.onClick}
+                className={styles.lifeCycleButton}
               />
             ))}
-          </LifeCycleButtonsWrapper>
+          </div>
         )}
-      </LifeCycleStageContent>
+      </div>
     ),
   }));
 
   return (
-    <LifeCycleContainer>
+    <div className={styles.lifeCycle}>
       <Steps
         style={{
           paddingTop: '1px',
@@ -190,7 +185,7 @@ const LifeCycle = (props: LifeCycleProps) => {
         orientation="vertical"
         size="m"
       />
-    </LifeCycleContainer>
+    </div>
   );
 };
 

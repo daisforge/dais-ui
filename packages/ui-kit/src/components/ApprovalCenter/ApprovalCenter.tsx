@@ -1,6 +1,8 @@
 import { TabItem, Tabs } from '@ui-kit/components/Tabs';
+import { mCls } from '@ui-kit/utils';
 import { useState } from 'react';
 
+import styles from './ApprovalCenter.module.css';
 import { ApprovalCenterProps } from './ApprovalCenter.types';
 import {
   groupByDay,
@@ -9,11 +11,7 @@ import {
 } from './ApprovalCenter.utils';
 import { History, LifeCycle, Preview } from './components';
 import { APPROVAL_CENTER_TAB, tabNameByType } from './constants';
-import {
-  ApprovalCenterContainer,
-  ApprovalCenterContentWrapper,
-  CustomTabContainer,
-} from './styled';
+import { ApprovalCenterContainer } from './styled';
 
 export const ApprovalCenter = (props: ApprovalCenterProps) => {
   const { className, $css, preview, tabs, customTabs, lifeCycle, history } =
@@ -66,16 +64,19 @@ export const ApprovalCenter = (props: ApprovalCenterProps) => {
       isNotNullOrUndefined(customTab) && (
         // Без key React переиспользует дерево соседней вкладки с тем же компонентом,
         // и её состояние (ввод, прокрутка) переходит в эту вкладку
-        <CustomTabContainer key={customTab.key}>
+        <div key={customTab.key} className={styles.customTab}>
           {customTab.content}
-        </CustomTabContainer>
+        </div>
       )
     );
   };
 
   if (shouldShowTabs) {
     return (
-      <ApprovalCenterContainer className={className} $css={$css}>
+      <ApprovalCenterContainer
+        className={mCls(styles.root, className)}
+        $css={$css}
+      >
         {isTherePreview ? (
           <Preview preview={preview} />
         ) : (
@@ -94,9 +95,9 @@ export const ApprovalCenter = (props: ApprovalCenterProps) => {
               ))}
             </Tabs>
 
-            <ApprovalCenterContentWrapper>
+            <div className={styles.contentWrapper}>
               {renderTabContent(currentTab)}
-            </ApprovalCenterContentWrapper>
+            </div>
           </>
         )}
       </ApprovalCenterContainer>
@@ -104,7 +105,10 @@ export const ApprovalCenter = (props: ApprovalCenterProps) => {
   }
 
   return (
-    <ApprovalCenterContainer className={className} $css={$css}>
+    <ApprovalCenterContainer
+      className={mCls(styles.root, className)}
+      $css={$css}
+    >
       {isTherePreview ? (
         <Preview preview={preview} />
       ) : (
