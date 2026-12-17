@@ -60,6 +60,14 @@
   была в `packages/vite-project/browser-check.snapshot.json`, CI упадёт с
   «пропало» — строку из снимка удалить (если точка не достижима из
   `index.ts`).
+- Vite помечает CSS-модули как модули без побочных эффектов и выбрасывает
+  импорт, значения которого не используются, — вместе со стилями. Модулю
+  только с `:global()`-классами нужна ссылка на объект модуля:
+  `export const utilityClassNames: typeof cls = styles && cls`. После сборки
+  проверять, что JS-чанк импортирует свой CSS.
+- Глобальный скроллбар `GlobalStyle` — `*[class]::-webkit-scrollbar` и
+  вставляется позже статического CSS. Класс утилиты для полосы прокрутки
+  перебивает его только с `[class]`, как это делал миксин.
 
 ### Проверки
 
@@ -71,6 +79,10 @@
   коммитить отдельно.
 - `@deprecated` api-extractor показывает у экспортов и полей `interface`, но
   не у пропсов внутри `type X = { … }` — проверять по исходникам.
+- `scrollbarStyles`, `fullScreenStyles` и другие хелперы с теми же именами
+  есть и в TableCanvas, и в старой `Table/styles/styles.ts`. В
+  `index.api.md` попадают имена из старой `Table`, а TableCanvas-версии —
+  в `components-TableCanvas.api.md`; помечать `@deprecated` нужно обе.
 - В vitest CSS-модули не применяются, а sc-стили в jsdom вставляются:
   `getComputedStyle` годится для проверки, что `$css` работает, но не для
   стилей модуля — для них проверяются классы и атрибуты. Совпадение CSS с
@@ -99,6 +111,10 @@
   `react-hooks/rules-of-hooks`.
 - Docker забирает контекст сборки в начале (`load build context`), `dist`
   исключён — после этого рабочую копию можно менять.
+- Полный прогон (705 stories) параллельно со сборкой, browser-check и
+  `mcp:check` даёт таймауты «Screenshot did not stabilize» на тяжёлых
+  stories (графики, TableCanvas). Это не отличие в пикселях: такие файлы
+  перезапускать отдельно, без фоновой нагрузки.
 
 ### Параллельная работа агентов
 
@@ -179,3 +195,9 @@
   публичным контрактом.
 - **Публичные классы утилит** (замены миксинов): имена и место модуля — на
   ревью.
+  Нужна страница MDX для `utilityClassNames` в
+  `packages/storybook/src/stories/Utils/`.
+- **Не помечены в волне 5:** тип `MediaQuery`, реэкспорты sdds-finai
+  `addFocus`/`mediaQuery`, `TestGlobalIsolatedStyleWithReplace`. Внутренние
+  `buttonStyles` у MassActions и TableCanvas не экспортируются наружу и не
+  помечались.
