@@ -165,6 +165,12 @@ export type ColumnGlideInstance<
   name: string | CanvasEl;
   nameAsString?: string;
   readonly width?: number;
+  /** Внутреннее: ширина элементов шапки без текста и отступов ячейки для автоподбора. */
+  autoSizeHeaderExtraWidth?: number;
+  /** Текст ячейки для автоподбора ширины при кастомной отрисовке. */
+  getAutoSizeCellText?: (row: R) => string;
+  /** Дополнительная ширина содержимого ячейки без боковых отступов. */
+  getAutoSizeCellExtraWidth?: (row: R) => number;
   isServiceColumn?: boolean;
   isErrorCell?: (row: R) => boolean;
   /** Тултип ячейки с ошибкой (вызывается при наведении, если isErrorCell вернул true). */

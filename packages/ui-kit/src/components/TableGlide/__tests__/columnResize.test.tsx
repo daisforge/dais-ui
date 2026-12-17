@@ -27,6 +27,7 @@ type EditorProps = {
     columnIndex: number,
     newSizeWithGrow: number,
   ) => void;
+  autoSizeColumnScope?: 'visible' | 'all';
 };
 
 vi.mock('../styled', async (importOriginal) => {
@@ -34,6 +35,9 @@ vi.mock('../styled', async (importOriginal) => {
   const MockDataEditor = forwardRef<HTMLDivElement, EditorProps>(
     (props, _ref) => (
       <div className={props.className} data-testid="data-editor">
+        <output data-testid="auto-size-column-scope">
+          {props.autoSizeColumnScope}
+        </output>
         <output data-testid="column-widths">
           {props.columns
             ?.map((column) => ('width' in column ? column.width : undefined))
@@ -161,6 +165,25 @@ function ControlledTableWithWidthLimit() {
   );
 }
 
+function ControlledTableWithAutoSize() {
+  const [columns, setColumns] = useState(createColumns);
+  return (
+    <TableGlide
+      columns={columns}
+      rows={[]}
+      autoSizeColumnScope="all"
+      onColumnResize={(resized, width) =>
+        setColumns((current) =>
+          current.map((column) =>
+            column.id === resized.id ? { ...column, width } : column,
+          ),
+        )
+      }
+      resizableColumn
+    />
+  );
+}
+
 describe('TableGlide — обновление ширины выбранных колонок', () => {
   beforeEach(() => {
     // jsdom не рисует canvas; тест проверяет связь callback и обновлённых props.
@@ -170,6 +193,28 @@ describe('TableGlide — обновление ширины выбранных к
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
+  });
+
+  it('сохраняет обе ширины при обновлении props между результатами автоподбора', () => {
+    render(<ControlledTableWithAutoSize />);
+    fireEvent.click(screen.getByRole('button', { name: 'изменить колонку a на 150px' }));
+    expect(screen.getByTestId('column-widths').textContent).toBe('150,100,100');
+    fireEvent.click(screen.getByRole('button', { name: 'изменить колонку b на 160px' }));
+    expect(screen.getByTestId('column-widths').textContent).toBe('150,160,100');
+  });
+
+  it('передаёт область автоподбора в Glide DataEditor', () => {
+    render(
+      <TableGlide
+        columns={createColumns()}
+        rows={[]}
+        autoSizeColumnScope="all"
+      />,
+    );
+
+    expect(screen.getByTestId('auto-size-column-scope').textContent).toBe(
+      'all',
+    );
   });
 
   it('после повторного resize отображает последние ширины всего выбранного набора', () => {

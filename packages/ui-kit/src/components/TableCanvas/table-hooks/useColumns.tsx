@@ -55,7 +55,10 @@ import { ColumnConfig, ObjectForExtending } from '../types';
 import { ColumnConfigInternal } from '../types/column-config-internal.type';
 import type { MergedCellsAlign } from '../types/merged-cells.type';
 import { TableConfig } from '../types/table-config.type';
-import { calculateMinColumnWidth } from '../utils';
+import {
+  calculateHeaderDecorationWidth,
+  calculateMinColumnWidth,
+} from '../utils/calculateMinColumnWidth';
 import { renderFilterSortHeader } from '../widgets/filter-sort-header';
 import { createLazyRowSpan } from './createLazyRowSpan';
 import { createMergeByValueRowSpan } from './createMergeByValueRowSpan';
@@ -657,6 +660,23 @@ export const useColumns = <
         contentAlign: singleRowHorizontal ?? getAlignment(el.contentFormat),
         renderHeaderCell,
         columnThemeOverride,
+        // Glide измеряет текст заголовка; передаём ему место под кнопки нашей шапки.
+        // Произвольный renderHeaderCell может иметь собственную раскладку.
+        ...(!getColumnIsService(el) &&
+          !el.renderHeaderCell &&
+          (typeof el.name === 'string' ||
+            typeof el.nameAsString === 'string') && {
+            autoSizeHeaderExtraWidth:
+              (el.autoSizeHeaderExtraWidth ?? 0) +
+              calculateHeaderDecorationWidth({
+                rowSize,
+                isHaveFiltering: tableConfigFiltering && isHaveFiltering,
+                isHaveSorting: tableConfigSorting && isHaveSorting,
+                columnIsPinned,
+                subRowIsActiveAndColumnWithArrow,
+                reorderForColIsActive,
+              }),
+          }),
         // Минимальная ширина колонки: чтобы в шапке всегда помещались иконки,
         // буква названия с многоточием и кнопки.
         //

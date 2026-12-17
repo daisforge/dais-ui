@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  calculateHeaderDecorationWidth,
   calculateMinColumnWidth,
   getHeaderButtonsBlockWidth,
   HEADER_ICONS_GAP,
@@ -40,6 +41,20 @@ describe('getHeaderButtonsBlockWidth', () => {
 });
 
 describe('calculateMinColumnWidth', () => {
+  it('передаёт для автоподбора только место под элементы шапки', () => {
+    expect(calculateHeaderDecorationWidth({ rowSize: 'big', ...noIcons })).toBe(
+      0,
+    );
+    expect(
+      calculateHeaderDecorationWidth({
+        rowSize: 'big',
+        ...noIcons,
+        isHaveSorting: true,
+        isHaveFiltering: true,
+      }),
+    ).toBe(getHeaderButtonsBlockWidth(2));
+  });
+
   it.each(['small', 'medium', 'big'] as const)(
     'без иконок и кнопок: отступы размера строки %s и место под текст',
     (rowSize) => {
@@ -72,6 +87,25 @@ describe('calculateMinColumnWidth', () => {
 
     // big: квадрат 24, отступ до текста 8.
     expect(withLeftIcons - base).toBe(2 * 24 + 8);
+  });
+
+  it('учитывает ширину иконок слева и справа в заголовке', () => {
+    const left = calculateHeaderDecorationWidth({
+      rowSize: 'big',
+      ...noIcons,
+      columnIsPinned: true,
+      reorderForColIsActive: true,
+    });
+    const combined = calculateHeaderDecorationWidth({
+      rowSize: 'big',
+      ...noIcons,
+      columnIsPinned: true,
+      reorderForColIsActive: true,
+      isHaveSorting: true,
+      isHaveFiltering: true,
+    });
+
+    expect(combined).toBe(left + getHeaderButtonsBlockWidth(2));
   });
 
   it('минимум растёт от малой строки к большой', () => {

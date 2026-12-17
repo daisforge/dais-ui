@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { glideCellRenderer } from '../cellRenderer';
 import { Canvas, CellCanvasRoot } from '../lib/canvas';
+import { createCanvasCellRenderer } from '../lib/canvas/cells/renderer/canvasCellRenderer';
 import type { CanvasCell, CanvasCellData } from '../lib/canvas/cells/types';
 import type {
   CellInfo,
@@ -51,6 +52,130 @@ const renderCell = (
     undefined,
   );
 };
+
+describe('автоподбор ширины canvas-ячейки', () => {
+  it('не передаёт итоговую строку в функции измерения обычной строки', () => {
+    const getAutoSizeCellText = vi.fn((row: { name: string }) => row.name.toUpperCase());
+    const getAutoSizeCellExtraWidth = vi.fn((row: { indent: number }) => row.indent);
+    const cell = glideCellRenderer({
+      jsxElement: <Canvas.Container backgroundColor="gray" />,
+      canvasCellCache: new WeakMap(),
+      cellInfo: {
+        row: { total: 42 },
+        column: { id: 'col', getAutoSizeCellText, getAutoSizeCellExtraWidth },
+        colInd: 0,
+        rowInd: 10,
+        ctxs: {},
+      } as unknown as CellInfo<ObjectForExtending, unknown>,
+      isSummaryRow: true,
+      options: { data: '' },
+    }) as CanvasCell;
+    const ctx = { font: 'original' } as CanvasRenderingContext2D;
+    expect(createCanvasCellRenderer().measure(ctx, cell, {} as GlideThemeForRender)).toBe(150);
+    expect(getAutoSizeCellText).not.toHaveBeenCalled();
+    expect(getAutoSizeCellExtraWidth).not.toHaveBeenCalled();
+  });
+
+  it('без дополнительной ширины учитывает только текст и боковые отступы', () => {
+    const ctx = {
+      font: 'original',
+      measureText: (text: string) => ({ width: text.length * 8 }),
+    } as unknown as CanvasRenderingContext2D;
+    const theme = {
+      baseFontFull: '14px sans-serif',
+      cellHorizontalPadding: 8,
+    } as GlideThemeForRender;
+    const cell = { data: { getAutoSizeText: () => 'Текст' } } as CanvasCell;
+
+    expect(createCanvasCellRenderer().measure(ctx, cell, theme)).toBe(5 * 8 + 16);
+    expect(ctx.font).toBe('original');
+  });
+
+  it('измеряет полный текст независимо от текущей ширины колонки', () => {
+    const row = { id: 1, text: '123 456 789,00' };
+    const getAutoSizeCellText = vi.fn((value: typeof row) => value.text);
+    const cell = glideCellRenderer({
+      jsxElement: <Canvas.Container backgroundColor="gray" />,
+      canvasCellCache: new WeakMap(),
+      cellInfo: {
+        row,
+        column: { id: 'col', getAutoSizeCellText, getAutoSizeCellExtraWidth: () => 36 },
+        colInd: 0,
+        rowInd: 0,
+        ctxs: {},
+      } as unknown as CellInfo<ObjectForExtending, unknown>,
+      options: { data: undefined },
+    }) as CanvasCell;
+    const ctx = {
+      font: 'original',
+      measureText: (text: string) => ({ width: text.length * 8 }),
+    } as unknown as CanvasRenderingContext2D;
+    const theme = {
+      baseFontFull: '14px sans-serif',
+      cellHorizontalPadding: 8,
+    } as GlideThemeForRender;
+
+    expect(getAutoSizeCellText).not.toHaveBeenCalled();
+    expect(createCanvasCellRenderer().measure(ctx, cell, theme)).toBe(
+      row.text.length * 8 + 16 + 36,
+    );
+    expect(getAutoSizeCellText).toHaveBeenCalledWith(row);
+    expect(ctx.font).toBe('original');
+  });
+
+  it('измеряет длинное значение строки за пределами видимой области', () => {
+    const rows = [
+      { text: 'Коротко' },
+      { text: 'Длинное значение за пределами видимой области' },
+    ];
+    const ctx = {
+      font: 'original',
+      measureText: (text: string) => ({ width: text.length * 8 }),
+    } as unknown as CanvasRenderingContext2D;
+    const theme = {
+      baseFontFull: '14px sans-serif',
+      cellHorizontalPadding: 8,
+    } as GlideThemeForRender;
+    const { measure } = createCanvasCellRenderer();
+    const widths = rows.map((row) => {
+      const cell = glideCellRenderer({
+        jsxElement: <Canvas.Container backgroundColor="gray" />,
+        canvasCellCache: new WeakMap(),
+        cellInfo: {
+          row,
+          column: {
+            id: 'col',
+            getAutoSizeCellText: (value: typeof row) => value.text,
+          },
+          colInd: 0,
+          rowInd: 0,
+          ctxs: {},
+        } as unknown as CellInfo<ObjectForExtending, unknown>,
+        options: { data: undefined },
+      }) as CanvasCell;
+      return measure(ctx, cell, theme);
+    });
+
+    expect(widths).toEqual(rows.map((row) => row.text.length * 8 + 16));
+    expect(widths[1]).toBeGreaterThan(widths[0]!);
+  });
+
+  it('учитывает самую широкую строку и сохраняет запасную ширину без текста', () => {
+    const ctx = {
+      font: 'original',
+      measureText: (text: string) => ({ width: text.length * 8 }),
+    } as unknown as CanvasRenderingContext2D;
+    const theme = {
+      baseFontFull: '14px sans-serif',
+      cellHorizontalPadding: 8,
+    } as GlideThemeForRender;
+    const cell = { data: {} } as CanvasCell;
+    const { measure } = createCanvasCellRenderer();
+    expect(measure(ctx, cell, theme)).toBe(150);
+    cell.data.getAutoSizeText = () => 'a\nlong';
+    expect(measure(ctx, cell, theme)).toBe(48);
+  });
+});
 
 describe('glideCellRenderer: обрезка по ячейке', () => {
   it('не заходит на левый и верхний пиксель — там линии сетки и рамка выделения соседа', () => {
