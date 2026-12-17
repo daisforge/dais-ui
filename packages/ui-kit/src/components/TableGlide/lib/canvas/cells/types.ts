@@ -1,6 +1,7 @@
 import { GridCellKind } from '@daisforge/glide-data-grid';
 
 import { GlideThemeForRender } from '../../../theming/types';
+import type { IconDrawFrame } from '../core/iconDrawFrame';
 import type { CanvasImageResources } from '../core/CanvasImageResources';
 import type { CellCanvasRoot } from './CellCanvasRoot';
 
@@ -34,6 +35,7 @@ export type CanvasRenderResult = {
 export interface CanvasRenderArgs {
   /** Загрузчик и сохранённые координаты текущей ячейки для canvas-изображений. */
   imageResources?: CanvasImageResources;
+  iconFrame?: IconDrawFrame;
   canvasRoot?: CellCanvasRoot;
   /** Индекс строки из draw Glide, а не объект данных. Контракт row у обработчиков клика остаётся отдельным. */
   row?: number;

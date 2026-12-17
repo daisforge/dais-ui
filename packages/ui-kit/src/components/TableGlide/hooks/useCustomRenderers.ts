@@ -1,3 +1,4 @@
+import type { IconTrace } from '../lib/canvas/cells/iconSprites/IconTrace';
 import type {
   CustomCell,
   CustomRenderer,
@@ -18,6 +19,7 @@ import type {
 type GenericCustomRenderer = CustomRenderer<CustomCell>;
 
 interface UseCustomRenderersOptions {
+  trace?: IconTrace;
   /**
    * Renderer получает session API из `TableGlide`, чтобы не принимать
    * interaction-решения самостоятельно и не вызывать canvas `onClick` повторно.
@@ -45,6 +47,7 @@ export function useCustomRenderers(
     if (hasCanvasColumns) {
       renderers.push(
         createCanvasCellRenderer({
+          trace: options.trace,
           beginOrGetInteractionSession: options.beginOrGetInteractionSession,
           consumeCanvasClickResult: options.consumeCanvasClickResult,
         }) as unknown as GenericCustomRenderer
@@ -54,6 +57,7 @@ export function useCustomRenderers(
     return renderers.length > 0 ? renderers : undefined;
   }, [
     hasCanvasColumns,
+    options.trace,
     options.beginOrGetInteractionSession,
     options.consumeCanvasClickResult,
   ]);

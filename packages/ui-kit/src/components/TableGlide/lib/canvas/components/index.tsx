@@ -1,3 +1,4 @@
+import type { IconDrawOptions } from '../core/iconDrawFrame';
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/no-use-before-define */
 import React, {
@@ -603,10 +604,12 @@ type IconToPreload = { icon: ButtonIcon; size: number };
  */
 
 export function buildCanvasTree({
+  imageResources,
   element,
   idPrefix = 'root',
   theme,
 }: {
+  imageResources?: IconDrawOptions;
   element: ReactElement;
   idPrefix?: string;
   theme: GlideThemeForRender;
@@ -626,7 +629,11 @@ export function buildCanvasTree({
     }
 
     bySize.forEach((icons, size) => {
-      preloadIconSprites(icons, { size });
+      if (imageResources?.trace || imageResources?.iconRendering === 'decoded-svg') {
+        preloadIconSprites(icons, { size }, imageResources);
+      } else {
+        preloadIconSprites(icons, { size });
+      }
     });
   }
 

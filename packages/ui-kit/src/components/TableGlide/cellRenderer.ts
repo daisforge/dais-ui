@@ -77,9 +77,10 @@ interface CanvasCellCacheEntry {
 const buildCellNode = (
   element: Parameters<typeof buildCanvasTree>[0]['element'],
   idPrefix: string,
-  theme: GlideThemeForRender
+  theme: GlideThemeForRender,
+  imageResources?: Parameters<typeof buildCanvasTree>[0]['imageResources']
 ) => {
-  const node = buildCanvasTree({ element, idPrefix, theme });
+  const node = buildCanvasTree({ element, idPrefix, theme, imageResources });
   if (
     node instanceof CanvasImage ||
     node instanceof CanvasAvatar ||
@@ -235,7 +236,7 @@ export const glideCellRenderer = <R extends ObjectForExtending, SR>({
         return {};
       }
 
-      const cellNode = buildCellNode(jsxElement, nodeIdPrefix, theme);
+      const cellNode = buildCellNode(jsxElement, nodeIdPrefix, theme, renderArgs?.iconFrame);
       if (
         stickyContent?.isCut(rect.height) &&
         stickyContent.report(measureNodeHeight(ctx, cellNode, rect.width))
@@ -313,13 +314,18 @@ export const glideCellRenderer = <R extends ObjectForExtending, SR>({
     const inset = options.edgeInset ?? DEFAULT_EDGE_INSET;
     ctx.save();
     ctx.beginPath();
-    ctx.rect(
-      rect.x + inset.left,
-      rect.y + inset.top,
-      rect.width - inset.left - inset.right,
-      rect.height - inset.top - inset.bottom,
-    );
+    const x = rect.x + inset.left;
+    const y = rect.y + inset.top;
+    const width = rect.width - inset.left - inset.right;
+    const height = rect.height - inset.top - inset.bottom;
+    ctx.rect(x, y, width, height);
     ctx.clip();
+    renderArgs?.iconFrame?.trace?.event('cell-clip', 0, {
+      cell: [cellInfo.colInd, cellInfo.rowInd],
+      frame: renderArgs.frameTime,
+      clip: [x, y, width, height],
+      rebuilt,
+    });
 
     try {
       canvasRootInstance.render(
@@ -331,7 +337,8 @@ export const glideCellRenderer = <R extends ObjectForExtending, SR>({
           frameTime: renderArgs?.frameTime,
           requestAnimationFrame: renderArgs?.requestAnimationFrame,
         },
-        renderArgs?.imageResources
+        renderArgs?.imageResources,
+        renderArgs?.iconFrame
       );
     } finally {
       ctx.restore();

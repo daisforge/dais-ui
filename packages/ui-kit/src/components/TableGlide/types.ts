@@ -1,3 +1,4 @@
+import type { TableIconDebugConfig } from '../TableCanvas/types/table-icon-debug.type';
 import type {
   DataEditor,
   DataEditorRef,
@@ -518,6 +519,12 @@ export type TableGlideCustomProps<
   appearance?: AppearanceConfig;
   /** Включает компенсацию тонких canvas-линий при browser zoom ниже 100% / DPR < 1. */
   enableLowDprHairline?: boolean;
+  /**
+   * Диагностика SVG-иконок ячеек через window.tableCanvasDebug.
+   * @default undefined
+   */
+  debug?: TableIconDebugConfig;
+
   /**
    * Ошибка всей строки: одна красная рамка по всей ширине данных вместо
    * поячеечных рамок этой строки. Проверяется только для строк в окне

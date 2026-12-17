@@ -74,6 +74,7 @@ import type {
 } from './column-config.type';
 import { ColumnsGroupingConfig } from './columns-grouping.type';
 import { MergedCellsAlign } from './merged-cells.type';
+import type { TableIconDebugConfig } from './table-icon-debug.type';
 import { Maybe, ObjectForExtending, Prettify } from './utils.type';
 
 export type {
@@ -1208,6 +1209,12 @@ export type TableConfig<
    * @default false
    */
   enableLowDprHairline?: boolean;
+  /**
+   * Диагностика SVG-иконок ячеек через window.tableCanvasDebug.
+   * @default undefined
+   */
+  debug?: TableIconDebugConfig;
+
   /**
    * Управление рамками (линиями) таблицы: включение и выключение.
    *

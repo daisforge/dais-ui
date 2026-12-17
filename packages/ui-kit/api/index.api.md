@@ -14196,6 +14196,7 @@ type TableConfig_2<RowType extends ObjectForExtending_2, SummaryRowType, RowIdTy
     };
     hoverEffects?: HoverEffectsConfig;
     enableLowDprHairline?: boolean;
+    debug?: TableIconDebugConfig;
     borders?: BordersConfig<RowType>;
     appearance?: AppearanceConfig;
     rowSize?: Prettify_2<RowSize_2>;
@@ -14719,6 +14720,7 @@ type TableGlideCustomProps<R extends ObjectForExtending_3, SR = unknown> = {
     hoverEffects?: HoverEffectsConfig;
     appearance?: AppearanceConfig;
     enableLowDprHairline?: boolean;
+    debug?: TableIconDebugConfig;
     isErrorRow?: (row: R) => boolean;
     isCellEdited?: (row: R, columnKey: string) => boolean;
     collectRowErrors?: boolean;
@@ -14762,6 +14764,12 @@ type TableGlideInstanceProps<R extends ObjectForExtending_2, SR = unknown, Custo
 
 // @public (undocumented)
 type TableGlideProps<R extends ObjectForExtending_3, SR> = Omit<GlideProps, keyof TableGlideCustomProps<R, SR> | 'getCellContent' | 'drawGroupHeader' | 'ref' | 'groupHeaderHeight'> & TableGlideCustomProps<R, SR>;
+
+// @public
+export interface TableIconDebugConfig {
+    icons: boolean;
+    label?: string;
+}
 
 // @public
 type TableInfoBase<R extends ObjectForExtending_2, SR = unknown, CustomCtxs extends ObjectForExtending_2 = {}> = {

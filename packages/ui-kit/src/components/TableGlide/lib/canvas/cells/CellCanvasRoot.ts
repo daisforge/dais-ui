@@ -1,5 +1,6 @@
 import { CanvasContainer } from '../core/CanvasContainer';
 import { CanvasHoverController } from '../core/CanvasHoverController';
+import { iconDrawFrames, type IconDrawFrame } from '../core/iconDrawFrame';
 import type { CanvasImageResources } from '../core/CanvasImageResources';
 import type { ResolvedCanvasInteractionConfig } from '../core/canvasInteraction';
 import { type CanvasEvent, CanvasNode, type Rect } from '../core/CanvasNode';
@@ -95,6 +96,7 @@ export class CellCanvasRoot {
     absoluteBounds?: Rect,
     animationCtx?: { frameTime?: number; requestAnimationFrame?: () => void },
     imageResources?: CanvasImageResources,
+    iconFrame?: IconDrawFrame,
   ): void {
     this.bounds = { ...(absoluteBounds ?? rect) };
     this.hoverController.setAbsoluteBounds(this.bounds);
@@ -114,10 +116,12 @@ export class CellCanvasRoot {
     this.batcher.setAnimationContext(animationCtx);
     this.batcher.imageResources = imageResources;
     this.batcher.imageTransitions.beginFrame(imageResources);
+    if (iconFrame) iconDrawFrames.set(this.batcher, iconFrame);
     try {
       this.rootNode.paint(this.batcher, ctx);
       this.batcher.flush(ctx);
     } finally {
+      if (iconFrame) iconDrawFrames.delete(this.batcher);
       this.batcher.imageTransitions.endFrame();
     }
 
