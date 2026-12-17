@@ -241,6 +241,8 @@ it.each(['pace', 'gap'] as const)(
       class {
         observe = vi.fn();
 
+        unobserve = vi.fn();
+
         disconnect = vi.fn();
       },
     );
@@ -323,6 +325,8 @@ it('у темпа не красит начало линии цветом дру�
     'ResizeObserver',
     class {
       observe = vi.fn();
+
+      unobserve = vi.fn();
 
       disconnect = vi.fn();
     },
@@ -473,6 +477,8 @@ describe('график', () => {
       'ResizeObserver',
       class {
         observe = vi.fn();
+
+        unobserve = vi.fn();
 
         disconnect = vi.fn();
       },

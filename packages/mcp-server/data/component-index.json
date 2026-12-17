@@ -46377,10 +46377,24 @@
           "description": "Жирное начертание."
         },
         {
+          "name": "lines",
+          "type": "number | undefined",
+          "required": false,
+          "description": "Максимальное число строк текста.",
+          "default": "1"
+        },
+        {
           "name": "medium",
           "type": "boolean | undefined",
           "required": false,
           "description": "Среднее начертание."
+        },
+        {
+          "name": "truncateByWords",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Укорачивает многоточием слова, которые шире строки. Для строкового текста.",
+          "default": "false"
         },
         {
           "name": "as",
@@ -46405,13 +46419,6 @@
           "type": "boolean | undefined",
           "required": false,
           "description": ""
-        },
-        {
-          "name": "lines",
-          "type": "number | undefined",
-          "required": false,
-          "description": "",
-          "default": "1"
         },
         {
           "name": "m",
@@ -46529,7 +46536,7 @@
         }
       ],
       "propsTypeName": "TypographyWithAutoTooltipProps",
-      "rawType": "export type TypographyWithAutoTooltipProps<T extends TypographyVariant> = {\n  tooltipText?: React.ReactNode;\n  tooltipProps?: Omit<TooltipProps, 'text' | 'target' | 'trigger' | 'opened'>;\n  lines?: number;\n} & Omit<TypographyProps<T>, 'frame'>;",
+      "rawType": "export type TypographyWithAutoTooltipProps<T extends TypographyVariant> = {\n  tooltipText?: React.ReactNode;\n  tooltipProps?: Omit<TooltipProps, 'text' | 'target' | 'trigger' | 'opened'>;\n  /** Максимальное число строк текста. @default 1 */\n  lines?: number;\n  /** Укорачивает многоточием слова, которые шире строки. Для строкового текста. @default false */\n  truncateByWords?: boolean;\n} & Omit<TypographyProps<T>, 'frame'>;",
       "isGeneric": true,
       "sourceFile": "packages/ui-kit/src/components/Typography/TypographyWithAutoTooltip.tsx",
       "type": "standalone",
@@ -46549,7 +46556,7 @@
           "exportName": "Usage1",
           "displayName": "Использование в TypographyWithAutoTooltip.stories.tsx (1)",
           "type": "usage",
-          "code": "<TypographyWithAutoTooltip {...args} lines={lines}>\n            Этот текст будет обрезаться в зависимости от выбранной ширины\n            контейнера и количества строк. Наведите курсор на текст, чтобы\n            увидеть подсказку, если текст обрезан\n          </TypographyWithAutoTooltip>",
+          "code": "<TypographyWithAutoTooltip\n            {...args}\n            tooltipText={args.truncateByWords ? undefined : args.tooltipText}\n            lines={lines}\n          >\n            {args.truncateByWords\n              ? 'Подтверждённый эффект'\n              : 'Этот текст будет обрезаться в зависимости от выбранной ширины контейнера и количества строк. Наведите курсор на текст, чтобы увидеть подсказку, если текст обрезан'}\n          </TypographyWithAutoTooltip>",
           "sourceFile": "packages/storybook/src/stories/TypographyWithTooltip/TypographyWithAutoTooltip.stories.tsx"
         },
         {
@@ -66268,7 +66275,7 @@
     },
     "TypographyWithAutoTooltipProps": {
       "name": "TypographyWithAutoTooltipProps",
-      "definition": "export type TypographyWithAutoTooltipProps<T extends TypographyVariant> = {\n  tooltipText?: React.ReactNode;\n  tooltipProps?: Omit<TooltipProps, 'text' | 'target' | 'trigger' | 'opened'>;\n  lines?: number;\n} & Omit<TypographyProps<T>, 'frame'>;",
+      "definition": "export type TypographyWithAutoTooltipProps<T extends TypographyVariant> = {\n  tooltipText?: React.ReactNode;\n  tooltipProps?: Omit<TooltipProps, 'text' | 'target' | 'trigger' | 'opened'>;\n  /** Максимальное число строк текста. @default 1 */\n  lines?: number;\n  /** Укорачивает многоточием слова, которые шире строки. Для строкового текста. @default false */\n  truncateByWords?: boolean;\n} & Omit<TypographyProps<T>, 'frame'>;",
       "importPath": "@daisforge/ui",
       "importStatement": "import { TypographyWithAutoTooltipProps } from '@daisforge/ui';",
       "sourceFile": "packages/ui-kit/src/components/Typography/TypographyWithAutoTooltip.types.ts"
