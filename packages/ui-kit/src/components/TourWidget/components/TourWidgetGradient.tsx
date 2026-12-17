@@ -1,11 +1,9 @@
+import { mCls } from '@ui-kit/utils';
 import { useId } from 'react';
 
+import { tourWidgetClassNames as cls } from '../TourWidget.classNames';
+import styles from '../TourWidget.module.css';
 import { tourWidgetThemePalettes } from '../TourWidget.palette';
-import {
-  StyledGradient,
-  StyledOvalGradient,
-  StyledShapeGradient,
-} from '../TourWidget.styled';
 import { tourWidgetTokens as tokens } from '../TourWidget.tokens';
 import type { TourWidgetOrientation } from '../types';
 
@@ -71,7 +69,13 @@ export const TourWidgetGradient = ({
 
   return (
     <>
-      <StyledShapeGradient aria-hidden viewBox={tailConfig.viewBox}>
+      <svg
+        className={mCls(cls.shapeGradient, styles.shapeGradient)}
+        focusable="false"
+        preserveAspectRatio="none"
+        aria-hidden
+        viewBox={tailConfig.viewBox}
+      >
         <defs>
           <linearGradient
             id={gradientId}
@@ -118,9 +122,14 @@ export const TourWidgetGradient = ({
           fill={`url(#${gradientId})`}
           filter={`url(#${blurId})`}
         />
-      </StyledShapeGradient>
-      <StyledGradient aria-hidden />
-      <StyledOvalGradient aria-hidden />
+      </svg>
+      <div className={mCls(cls.gradient, styles.gradient)} aria-hidden />
+      {/* Овал несёт и публичный класс gradient, как прежний
+          styled(StyledGradient): корень исключает его из слоя контента */}
+      <div
+        className={mCls(cls.gradient, styles.gradient, styles.ovalGradient)}
+        aria-hidden
+      />
     </>
   );
 };

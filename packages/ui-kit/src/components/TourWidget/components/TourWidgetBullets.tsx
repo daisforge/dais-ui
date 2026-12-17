@@ -1,9 +1,11 @@
+import { mCls } from '@ui-kit/utils';
 import type { CSSProperties } from 'react';
 import { forwardRef } from 'react';
 
 import { tourWidgetClassNames as cls } from '../TourWidget.classNames';
 import { useTourWidgetContext } from '../TourWidget.context';
-import { StyledBullets, StyledBulletsTrack } from '../TourWidget.styled';
+import styles from '../TourWidget.module.css';
+import { StyledPart } from '../TourWidget.styled';
 import { tourWidgetTokens as tokens } from '../TourWidget.tokens';
 import type { TourWidgetBulletsProps } from '../types';
 import { TourWidgetBullet } from './TourWidgetBullet';
@@ -30,7 +32,7 @@ type BulletsStyle = CSSProperties & {
 export const TourWidgetBullets = forwardRef<
   HTMLDivElement,
   TourWidgetBulletsProps
->(({ count, style, 'aria-label': ariaLabel, ...rest }, ref) => {
+>(({ count, style, className, 'aria-label': ariaLabel, ...rest }, ref) => {
   const { activeStepIndex = 0 } = useTourWidgetContext();
   const bulletsCount = getBulletsCount(count);
   const safeActiveStepIndex = Number.isFinite(activeStepIndex)
@@ -58,8 +60,9 @@ export const TourWidgetBullets = forwardRef<
   };
 
   return (
-    <StyledBullets
+    <StyledPart
       ref={ref}
+      className={mCls(cls.bullets, styles.bullets, className)}
       aria-label={
         ariaLabel ??
         (bulletsCount > 0
@@ -69,7 +72,7 @@ export const TourWidgetBullets = forwardRef<
       style={bulletsStyle}
       {...rest}
     >
-      <StyledBulletsTrack>
+      <div className={mCls(cls.bulletsTrack, styles.bulletsTrack)}>
         {Array.from({ length: bulletsCount }, (_, index) => {
           const isEdgeBullet =
             bulletsCount > MAX_VISIBLE_BULLETS &&
@@ -85,8 +88,8 @@ export const TourWidgetBullets = forwardRef<
             />
           );
         })}
-      </StyledBulletsTrack>
-    </StyledBullets>
+      </div>
+    </StyledPart>
   );
 });
 
