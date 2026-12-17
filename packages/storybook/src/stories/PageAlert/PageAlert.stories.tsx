@@ -8,9 +8,14 @@ import {
   pageAlertClassNames,
   type PageAlertProps,
 } from '@ui-kit/components/PageAlert';
+import { SplitView, splitViewClassNames } from '@ui-kit/components/SplitView';
+import { br, s } from '@ui-kit/constants';
 import { PAGE_ALERT_HEIGHT_VAR } from '@ui-kit/constants/pageAlert';
+import { PageLayout } from '@ui-kit/layouts/PageLayout';
+import { backgroundPrimary, surfaceSolidCard } from '@ui-kit/tokens';
 import { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import styled from 'styled-components';
 
 import { PageFrame } from './PageFrame';
 
@@ -252,4 +257,108 @@ ${getFuncAsString(
     await waitFor(() => expect(document.body.getAnimations()).toHaveLength(0));
   },
   render: () => <OpenedExample />,
+};
+
+/* В приложении шапка и алерт fixed. В story — absolute внутри страницы,
+   чтобы не перекрывать Docs. */
+const LayoutPage = styled.div`
+  --global-header-height: 72px;
+  position: relative;
+  background: ${backgroundPrimary};
+`;
+
+const LayoutHeader = styled.div`
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--global-header-height);
+  background: ${surfaceSolidCard};
+`;
+
+const LayoutAlert = styled.div`
+  position: absolute;
+  top: var(--global-header-height);
+  right: 0;
+  left: 0;
+  z-index: 1;
+`;
+
+const LayoutBlock = styled.div`
+  height: ${s.x60};
+  border-radius: ${br.m};
+  background: ${surfaceSolidCard};
+`;
+
+function LayoutExample() {
+  return (
+    <LayoutPage>
+      <LayoutHeader />
+      <LayoutAlert>
+        <PageAlert
+          opened
+          view="warning"
+          title="Плановые работы"
+          description="Сервис будет недоступен 10 августа с 9:00 до 10:00 мск"
+        />
+      </LayoutAlert>
+      <PageLayout minHeight="auto">
+        <SplitView
+          data-testid="split-view"
+          mainContent={<LayoutBlock />}
+          sidebar={{ isOpened: true, content: <LayoutBlock /> }}
+        />
+      </PageLayout>
+    </LayoutPage>
+  );
+}
+
+const ROOT_FONT_SIZE = '20px';
+
+export const WithLayout: Story = {
+  name: 'Отступы PageLayout и SplitView',
+  parameters: {
+    ...fullscreen,
+    docs: {
+      description: {
+        story:
+          'Шапка и алерт стоят поверх страницы, как fixed в приложении. `PageLayout` с отступом по умолчанию и sticky-сайдбар `SplitView` начинаются сразу под алертом: к высоте шапки прибавляется `--global-page-alert-height`. Высота алерта — 48px при любом шрифте браузера, play-сценарий проверяет стыки при шрифте 20px.',
+      },
+    },
+  },
+  // Шрифт меняет только play: в Docs он не запускается. Сброс — перед
+  // следующей story в том же окне.
+  beforeEach: () => () => {
+    document.documentElement.style.removeProperty('font-size');
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    document.documentElement.style.fontSize = ROOT_FONT_SIZE;
+    const canvas = within(canvasElement);
+    const alert = canvas.getByRole('alert');
+    const splitView = canvas.getByTestId('split-view');
+    const pageLayout = splitView.parentElement;
+    const sidebar = splitView.querySelector(
+      `.${splitViewClassNames.sidebarBlock}`,
+    );
+    if (!pageLayout || !sidebar) throw new Error('Нет PageLayout или сайдбара');
+    const top = (element: Element) =>
+      element.getBoundingClientRect().top -
+      canvasElement.getBoundingClientRect().top;
+    const px = (value: string) => Number.parseFloat(value);
+
+    // Крупный шрифт не растягивает алерт: высота совпадает с переменной.
+    await expect(alert.getBoundingClientRect().height).toBe(48);
+    await expect(
+      document.body.style.getPropertyValue(PAGE_ALERT_HEIGHT_VAR),
+    ).toBe('48px');
+
+    const offset = top(alert) + alert.getBoundingClientRect().height;
+    await expect(offset).toBe(72 + 48);
+    // Контент PageLayout начинается сразу под алертом, без нахлёста.
+    await expect(px(getComputedStyle(pageLayout).paddingTop)).toBe(offset);
+    await expect(top(splitView)).toBe(offset);
+    // Sticky-сайдбар прилипает под алертом.
+    await expect(px(getComputedStyle(sidebar).top)).toBe(offset);
+  },
+  render: () => <LayoutExample />,
 };

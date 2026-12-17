@@ -8,6 +8,7 @@ import {
   PAGE_ALERT_BACKGROUNDS,
   PAGE_ALERT_NEW_YEAR_MAX_WIDTH,
   PAGE_ALERT_NEW_YEAR_SKY,
+  PAGE_ALERT_OPENED_HEIGHT,
   PAGE_ALERT_SNOW_TILE_HEIGHT,
   PAGE_ALERT_SNOW_TIME,
   type PageAlertSnowLayer,
@@ -41,8 +42,11 @@ export const StyledRoot = styled.div.attrs({
   column-gap: ${() => s.x6};
   align-items: center;
   width: 100%;
-  min-height: ${() => s.x24};
-  padding: ${() => `${s.x6} ${s.x16}`};
+  /* Высота по макету — 48px при любом шрифте браузера: она же значение
+     --global-page-alert-height, и отступы страницы совпадают с алертом.
+     Текст в одну строку, по вертикали его центрирует align-items. */
+  height: ${PAGE_ALERT_OPENED_HEIGHT};
+  padding-inline: ${() => s.x16};
 
   ${({ $view }) => {
     if ($view === 'custom') return '';
@@ -61,10 +65,7 @@ export const StyledRoot = styled.div.attrs({
   ${({ $animating }) =>
     $animating &&
     css`
-      box-sizing: border-box;
       height: var(${PAGE_ALERT_HEIGHT_VAR});
-      min-height: 0;
-      padding-block: 0;
     `}
 `;
 
