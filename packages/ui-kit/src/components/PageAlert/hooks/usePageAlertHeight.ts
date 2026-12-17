@@ -1,5 +1,11 @@
 import { PAGE_ALERT_HEIGHT_VAR } from '@ui-kit/constants/pageAlert';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  type MutableRefObject,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import {
   PAGE_ALERT_ANIMATION,
@@ -44,9 +50,25 @@ const canAnimate = (element: HTMLElement) =>
   );
 
 /**
+ * Отменяет анимацию и снимает переменную с `body`. Следующий показ с `opened`
+ * снова будет первым, без анимации.
+ */
+const releaseHeight = (
+  animationRef: MutableRefObject<Animation | undefined>,
+  initializedRef: MutableRefObject<boolean>,
+) => {
+  animationRef.current?.cancel();
+  animationRef.current = undefined;
+  if (!initializedRef.current) return;
+  initializedRef.current = false;
+  document.body.style.removeProperty(PAGE_ALERT_HEIGHT_VAR);
+};
+
+/**
  * Управляет переменной `--global-page-alert-height` на `body` по `opened`:
  * 48px у открытого алерта, 0px у закрытого. Смена анимируется, после
- * закрытия алерт перестаёт рендериться. Без `opened` переменную не трогает.
+ * закрытия алерт перестаёт рендериться. Без `opened` переменную не задаёт,
+ * а заданную раньше снимает.
  *
  * - `rendered` — рендерить ли алерт;
  * - `animating` — идёт анимация: высота алерта берётся из переменной.
@@ -61,7 +83,13 @@ export const usePageAlertHeight = (opened: boolean | undefined) => {
   if (opened && !rendered) setRendered(true);
 
   useLayout(() => {
-    if (opened === undefined) return;
+    if (opened === undefined) {
+      // Без opened показом управляет приложение: переменную от прежнего
+      // opened убираем, иначе отступ страницы останется.
+      releaseHeight(animationRef, initializedRef);
+      setAnimating(false);
+      return;
+    }
     registerHeightProperty();
 
     const { body } = document;
@@ -96,17 +124,9 @@ export const usePageAlertHeight = (opened: boolean | undefined) => {
     };
   }, [opened]);
 
-  useLayout(
-    () => () => {
-      animationRef.current?.cancel();
-      animationRef.current = undefined;
-      if (!initializedRef.current) return;
-      // StrictMode монтирует повторно: первый показ снова будет без анимации.
-      initializedRef.current = false;
-      document.body.style.removeProperty(PAGE_ALERT_HEIGHT_VAR);
-    },
-    [],
-  );
+  // StrictMode монтирует повторно: первый показ снова будет без анимации.
+  useLayout(() => () => releaseHeight(animationRef, initializedRef), []);
 
-  return { rendered, animating };
+  // Без opened алерт рендерится всегда, даже если раньше был закрыт.
+  return { rendered: opened === undefined || rendered, animating };
 };

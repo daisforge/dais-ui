@@ -344,6 +344,8 @@ describe('PageAlert с opened', () => {
   };
 
   afterEach(() => {
+    // Упавший тест не должен оставлять заглушки следующим.
+    vi.unstubAllGlobals();
     Reflect.deleteProperty(document.body, 'animate');
     document.body.style.removeProperty(VAR);
   });
@@ -442,6 +444,27 @@ describe('PageAlert с opened', () => {
 
     expect(animate).not.toHaveBeenCalled();
     expect(screen.queryByRole('status')).toBeNull();
-    vi.unstubAllGlobals();
+  });
+
+  it('после закрытия без opened алерт снова рендерится, переменная снята', () => {
+    const { rerender } = render(<PageAlert opened={false} title="Заголовок" />);
+    expect(screen.queryByRole('status')).toBeNull();
+
+    rerender(<PageAlert title="Заголовок" />);
+
+    expect(screen.getByRole('status')).toBeTruthy();
+    expect(bodyHeight()).toBe('');
+  });
+
+  it('открытый без opened снимает переменную и анимацию', () => {
+    const { animations } = mockAnimate();
+    const { rerender } = render(<PageAlert opened title="Заголовок" />);
+    rerender(<PageAlert opened={false} title="Заголовок" />);
+
+    rerender(<PageAlert title="Заголовок" />);
+
+    expect(animations[0]?.cancel).toHaveBeenCalled();
+    expect(bodyHeight()).toBe('');
+    expect(screen.getByRole('status')).toBeTruthy();
   });
 });
