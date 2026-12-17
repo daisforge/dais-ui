@@ -1,1 +1,0 @@
-import{t as e}from"./iframe-ZatB7-Q_.js";e();
