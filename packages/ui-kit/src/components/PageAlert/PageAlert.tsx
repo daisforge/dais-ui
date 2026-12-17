@@ -3,7 +3,7 @@ import { Image } from '@ui-kit/components/Image';
 import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
 import { IconClose } from '@ui-kit/icons';
 import { textPrimary } from '@ui-kit/tokens';
-import { forwardRef, type ReactNode } from 'react';
+import { forwardRef, type MouseEvent, type ReactNode } from 'react';
 
 import {
   PAGE_ALERT_DEFAULT_VIEW,
@@ -105,6 +105,12 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
   ) => {
     const { rendered, animating } = usePageAlertHeight(opened);
     const hasClose = Boolean(onClose);
+    // Закрывающийся алерт ещё 300 мс в DOM: повторный клик или Enter по
+    // крестику не должен снова вызвать onClose.
+    const handleClose = (event: MouseEvent<HTMLButtonElement>) => {
+      if (opened === false) return;
+      onClose?.(event);
+    };
     const title =
       titleProp ?? (view === 'newYear' ? PAGE_ALERT_NEW_YEAR_TITLE : undefined);
     const background = getBackground(view, image);
@@ -173,7 +179,7 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
               size="m"
               view="secondary"
               aria-label="Закрыть"
-              onClick={onClose}
+              onClick={handleClose}
             >
               <IconClose size="s" color="inherit" />
             </EmbedIconButton>

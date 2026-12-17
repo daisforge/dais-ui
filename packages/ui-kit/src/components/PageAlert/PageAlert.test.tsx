@@ -327,12 +327,17 @@ describe('PageAlert с opened', () => {
 
   type FakeAnimation = Pick<Animation, 'cancel'> & {
     onfinish: (() => void) | null;
+    oncancel: (() => void) | null;
   };
 
   const mockAnimate = () => {
     const animations: FakeAnimation[] = [];
     const animate = vi.fn(() => {
-      const animation: FakeAnimation = { onfinish: null, cancel: vi.fn() };
+      const animation: FakeAnimation = {
+        onfinish: null,
+        oncancel: null,
+        cancel: vi.fn(),
+      };
       animations.push(animation);
       return animation;
     });
@@ -444,6 +449,58 @@ describe('PageAlert с opened', () => {
 
     expect(animate).not.toHaveBeenCalled();
     expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('во время закрытия крестик не вызывает onClose повторно', () => {
+    mockAnimate();
+    const onClose = vi.fn();
+    function Controlled() {
+      const [opened, setOpened] = React.useState(true);
+      return (
+        <PageAlert
+          opened={opened}
+          title="Заголовок"
+          onClose={() => {
+            onClose();
+            setOpened(false);
+          }}
+        />
+      );
+    }
+    render(<Controlled />);
+    const close = screen.getByRole('button', { name: 'Закрыть' });
+
+    fireEvent.click(close);
+    fireEvent.click(close);
+
+    // Анимация закрытия ещё идёт: алерт в DOM, но обработчик был один раз.
+    expect(screen.getByRole('status')).toBeTruthy();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('внешняя отмена анимации закрытия убирает алерт', () => {
+    const { animations } = mockAnimate();
+    const { rerender } = render(<PageAlert opened title="Заголовок" />);
+    rerender(<PageAlert opened={false} title="Заголовок" />);
+
+    act(() => animations[0]?.oncancel?.());
+
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(bodyHeight()).toBe('0px');
+  });
+
+  it('отмена старой анимации при повторном открытии не скрывает алерт', () => {
+    const { animations } = mockAnimate();
+    const { rerender } = render(<PageAlert opened title="Заголовок" />);
+    rerender(<PageAlert opened={false} title="Заголовок" />);
+    rerender(<PageAlert opened title="Заголовок" />);
+
+    // Событие cancel отменённой нами анимации приходит позже.
+    act(() => animations[0]?.oncancel?.());
+    act(() => animations[0]?.onfinish?.());
+
+    expect(screen.getByRole('status')).toBeTruthy();
+    expect(bodyHeight()).toBe('48px');
   });
 
   it('после закрытия без opened алерт снова рендерится, переменная снята', () => {

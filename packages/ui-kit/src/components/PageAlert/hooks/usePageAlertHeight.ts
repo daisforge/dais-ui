@@ -50,6 +50,18 @@ const canAnimate = (element: HTMLElement) =>
   );
 
 /**
+ * Отменяет анимацию. Ссылку очищаем до отмены: обработчики отменённой
+ * анимации проверяют её и ничего не делают.
+ */
+const stopAnimation = (
+  animationRef: MutableRefObject<Animation | undefined>,
+) => {
+  const animation = animationRef.current;
+  animationRef.current = undefined;
+  animation?.cancel();
+};
+
+/**
  * Отменяет анимацию и снимает переменную с `body`. Следующий показ с `opened`
  * снова будет первым, без анимации.
  */
@@ -57,8 +69,7 @@ const releaseHeight = (
   animationRef: MutableRefObject<Animation | undefined>,
   initializedRef: MutableRefObject<boolean>,
 ) => {
-  animationRef.current?.cancel();
-  animationRef.current = undefined;
+  stopAnimation(animationRef);
   if (!initializedRef.current) return;
   initializedRef.current = false;
   document.body.style.removeProperty(PAGE_ALERT_HEIGHT_VAR);
@@ -66,9 +77,10 @@ const releaseHeight = (
 
 /**
  * Управляет переменной `--global-page-alert-height` на `body` по `opened`:
- * 48px у открытого алерта, 0px у закрытого. Смена анимируется, после
- * закрытия алерт перестаёт рендериться. Без `opened` переменную не задаёт,
- * а заданную раньше снимает.
+ * 48px у открытого алерта, 0px у закрытого. Высота алерта фиксирована
+ * стилем, поэтому переменная с ней совпадает при любом шрифте. Смена
+ * анимируется, после закрытия алерт перестаёт рендериться. Без `opened`
+ * переменную не задаёт, а заданную раньше снимает.
  *
  * - `rendered` — рендерить ли алерт;
  * - `animating` — идёт анимация: высота алерта берётся из переменной.
@@ -98,8 +110,7 @@ export const usePageAlertHeight = (opened: boolean | undefined) => {
     const from = getComputedStyle(body)
       .getPropertyValue(PAGE_ALERT_HEIGHT_VAR)
       .trim();
-    animationRef.current?.cancel();
-    animationRef.current = undefined;
+    stopAnimation(animationRef);
     // Итоговое значение задаёт стиль: анимация идёт без fill поверх него.
     body.style.setProperty(PAGE_ALERT_HEIGHT_VAR, to);
 
@@ -117,11 +128,17 @@ export const usePageAlertHeight = (opened: boolean | undefined) => {
       PAGE_ALERT_ANIMATION,
     );
     animationRef.current = animation;
-    animation.onfinish = () => {
+    const complete = () => {
+      // Анимацию отменили мы сами: итог задаёт следующая или её уже нет.
+      if (animationRef.current !== animation) return;
       animationRef.current = undefined;
       setAnimating(false);
       if (!opened) setRendered(false);
     };
+    animation.onfinish = complete;
+    // Приложение может отменить анимации на body: закрытие всё равно
+    // завершается, иначе алерт останется в DOM с нулевой высотой.
+    animation.oncancel = complete;
   }, [opened]);
 
   // StrictMode монтирует повторно: первый показ снова будет без анимации.
