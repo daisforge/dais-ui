@@ -3,7 +3,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Switch, SwitchProps } from '@ui-kit/components/Switch';
 
 const meta: Meta<SwitchProps> = {
-  title: 'Локальные компоненты/Switch',
+  title: 'Atoms/Data Entry/Switch',
+  // Раздел перенесён из «Локальные компоненты» к stories атома sdds-finai;
+  // id прежний — ссылки на stories и скриншотные эталоны не меняются
+  id: 'локальные-компоненты-switch',
   tags: ['!autodocs'],
   parameters: {
     docs: {
@@ -24,7 +27,7 @@ const preCodeSlots = `
 `;
 
 export const SwitchStory: Story = {
-  name: 'Example',
+  name: 'С подложкой',
   ...storySourceDoc({
     preCode: preCodeSlots,
   }),
