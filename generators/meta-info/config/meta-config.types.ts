@@ -31,8 +31,8 @@ export type ComponentCategory =
   | 'Atoms'
   | 'Organisms'
   | 'Layout Organisms'
-  | 'Формы'
-  | 'Графики';
+  | 'Forms'
+  | 'Charts';
 
 /**
  * Маппинг Story-компонента на реальный тип из исходников.
@@ -190,7 +190,7 @@ interface ChartTextRulesConfig {
 }
 
 /**
- * Раздел «Графики»: тексты гайдов для инструмента get_chart_guide.
+ * Раздел «Charts»: тексты гайдов для инструмента get_chart_guide.
  * Попадает в выходной JSON полем верхнего уровня `charts` с текстами файлов.
  */
 export interface ChartsConfig {

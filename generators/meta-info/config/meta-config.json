@@ -74,7 +74,7 @@
         }
       ],
       "type": "composition",
-      "category": "Графики",
+      "category": "Charts",
       "description": "Сравнение накопленного факта с темпом годового плана или разрыва с планом по месяцам",
       "keywords": [
         "области",
@@ -202,7 +202,7 @@
         }
       ],
       "type": "composition",
-      "category": "Графики",
+      "category": "Charts",
       "description": "Динамика показателя, сопоставление рядов, прогноз и изменение от начала года",
       "minimalUsage": "<TrendCard variant=\"pair\" data={{ title: 'Обращения', unit: 'шт.', series: [{ name: 'Чат' }, { name: 'Телефон' }], points: [{ id: 'mon', label: 'Пн', values: [12, 8] }, { id: 'tue', label: 'Вт', values: [16, 10] }] }} />",
       "keywords": [
@@ -243,7 +243,7 @@
         }
       ],
       "type": "composition",
-      "category": "Графики",
+      "category": "Charts",
       "description": "Распределение целого по категориям в виде кольца",
       "keywords": [
         "кольцо",
@@ -273,7 +273,7 @@
         }
       ],
       "type": "composition",
-      "category": "Графики",
+      "category": "Charts",
       "description": "Распределение целого по категориям в виде мозаики",
       "keywords": [
         "мозаика",
@@ -307,7 +307,7 @@
         }
       ],
       "type": "composition",
-      "category": "Графики",
+      "category": "Charts",
       "description": "Сравнение долей категорий горизонтальными полосами",
       "keywords": [
         "полосы долей",
@@ -342,7 +342,7 @@
         }
       ],
       "type": "composition",
-      "category": "Графики",
+      "category": "Charts",
       "description": "Компактный числовой показатель, его изменение, мини-график и выполнение плана",
       "keywords": [
         "KPI",
@@ -379,7 +379,7 @@
         }
       ],
       "type": "composition",
-      "category": "Графики",
+      "category": "Charts",
       "description": "Карточка показателя с диаграммой, сравнением факта и плана, выбором периода и действием",
       "keywords": [
         "факт по дням",
@@ -634,7 +634,7 @@
     {
       "name": "FormComponents",
       "type": "wrapper",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Обёртки атомарных компонентов для react-hook-form (FormTextField, FormSelect и др.)."
     },
     {
@@ -1068,7 +1068,7 @@
     {
       "name": "FormAutocomplete",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Поле автодополнения с поиском по вариантам для форм на react-hook-form",
       "chooseWhen": "Внутри формы на react-hook-form — принимает name/control/rules вместо value/onChange.",
       "keywords": [
@@ -1080,7 +1080,7 @@
     {
       "name": "FormCheckbox",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Чекбокс (одиночный или группа) для react-hook-form, без встроенной валидации",
       "chooseWhen": "Внутри формы на react-hook-form — одиночный чекбокс или группа через name/control, правила — через rules.",
       "keywords": [
@@ -1092,7 +1092,7 @@
     {
       "name": "FormCombobox",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Комбобокс с поиском и мультивыбором опций, интегрированный с react-hook-form",
       "chooseWhen": "Внутри формы на react-hook-form — тот же мультивыбор с поиском через name/control/rules.",
       "keywords": [
@@ -1104,7 +1104,7 @@
     {
       "name": "FormDatePicker",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Выбор одной даты с валидацией формата и диапазона min/max для форм",
       "chooseWhen": "Внутри формы на react-hook-form — добавляет валидацию формата и диапазона min/max через rules.",
       "keywords": [
@@ -1116,7 +1116,7 @@
     {
       "name": "FormDatePickerRange",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Выбор диапазона дат (от-до) с валидацией периода для react-hook-form",
       "chooseWhen": "Внутри формы на react-hook-form — тот же диапазон дат с валидацией периода через rules.",
       "keywords": [
@@ -1128,7 +1128,7 @@
     {
       "name": "FormMask",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Поле ввода по маске (телефон, карта и т.п.) с поддержкой чипов для форм",
       "chooseWhen": "Внутри формы на react-hook-form — то же поле с маской, плюс поддержка чипов, через name/control.",
       "keywords": [
@@ -1140,7 +1140,7 @@
     {
       "name": "FormNumberFormat",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Поле ввода чисел с форматированием (разряды, валюта) для react-hook-form",
       "chooseWhen": "Внутри формы на react-hook-form — то же форматирование чисел через name/control/rules.",
       "keywords": [
@@ -1152,7 +1152,7 @@
     {
       "name": "FormRadiobox",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Одна радио-кнопка — элемент внутри группы FormRadioGroup для форм",
       "chooseWhen": "Только как элемент внутри FormRadioGroup для форм на react-hook-form — не используется отдельно от группы.",
       "keywords": [
@@ -1164,7 +1164,7 @@
     {
       "name": "FormRadioGroup",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Группа радио-кнопок с валидацией и подсказкой для форм react-hook-form",
       "chooseWhen": "Внутри формы на react-hook-form — та же группа радиокнопок с валидацией и подсказкой через name/control/rules.",
       "keywords": [
@@ -1176,7 +1176,7 @@
     {
       "name": "FormSegmentGroup",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Сегментированный переключатель с одиночным или множественным выбором для форм",
       "chooseWhen": "Внутри формы на react-hook-form — тот же переключатель через name/control.",
       "keywords": [
@@ -1188,7 +1188,7 @@
     {
       "name": "FormSelect",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Выпадающий список с одиночным или множественным выбором для react-hook-form",
       "chooseWhen": "Внутри формы на react-hook-form — тот же список через name/control/rules.",
       "keywords": [
@@ -1200,7 +1200,7 @@
     {
       "name": "FormSwitch",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Переключатель вкл/выкл для форм на react-hook-form, без встроенной валидации",
       "chooseWhen": "Внутри формы на react-hook-form — тот же тумблер через name/control.",
       "keywords": [
@@ -1212,7 +1212,7 @@
     {
       "name": "FormTextArea",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Многострочное текстовое поле со счётчиком символов и кнопкой очистки",
       "chooseWhen": "Внутри формы на react-hook-form — то же поле со счётчиком символов через name/control/rules.",
       "keywords": [
@@ -1224,7 +1224,7 @@
     {
       "name": "FormTextField",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Однострочное текстовое поле с кнопкой очистки и выводом ошибки валидации",
       "chooseWhen": "Внутри формы на react-hook-form — то же поле с выводом ошибки валидации через name/control/rules.",
       "keywords": [

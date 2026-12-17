@@ -189,7 +189,7 @@ const gridImport = writeExample('Guide-GridDND', grid.example, 'GridDND');
 
 // Используем тип, который подсказал get_component_props, и его публичный импорт.
 const pendingExamples = componentConfig
-  .filter(({ category }) => category === 'Графики')
+  .filter(({ category }) => category === 'Charts')
   .flatMap(({ name }) => {
     const { propsTypeName } = getComponentProps(index, { name });
     const type = getType(index, { name: propsTypeName });

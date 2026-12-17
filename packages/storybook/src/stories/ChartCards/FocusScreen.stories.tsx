@@ -280,7 +280,7 @@ function FocusScreen() {
 }
 
 const meta = {
-  title: 'Графики/Сетка дашборда',
+  title: 'Charts/Сетка дашборда',
   tags: ['!autodocs'],
   parameters: { layout: 'fullscreen' },
 } satisfies Meta;

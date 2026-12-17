@@ -198,7 +198,7 @@ generate-storybook-func-as-string-json.js   →  functions.string.json
 | `features[]`          | Подпапки-фичи, каждая обрабатывается как мини-компонент со своими docs/api/stories      |
 | `exclude[]`           | Подпапки, которые нужно пропустить                                                      |
 | `hint`                | Подсказка AI-агенту для разрешения неоднозначностей (TableCanvas vs Table vs TableTabs) |
-| `category`            | Категория: "Atoms", "Organisms", "Layout Organisms", "Формы", "Графики"                 |
+| `category`            | Категория: "Atoms", "Organisms", "Layout Organisms", "Forms", "Charts"                  |
 | `scope`               | `"internal"` — компонент для конкретной команды; `"general"` — для всех                 |
 | `extraExamples[]`     | `{ file, title }` — файлы примеров, которые добавляются перед примерами из stories      |
 

@@ -31,7 +31,7 @@ import { z } from 'zod';
 import { items, mockData } from './data';
 
 const meta: Meta = {
-  title: 'Формы/Компоненты формы',
+  title: 'Forms/Компоненты формы',
   tags: ['!autodocs'],
   component: () => null,
 };
