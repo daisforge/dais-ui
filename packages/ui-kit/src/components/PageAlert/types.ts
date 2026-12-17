@@ -36,8 +36,17 @@ export type PageAlertProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
    */
   view?: PageAlertView;
   /**
+   * Показ алерта. Если передан, алерт сам задаёт на `body` переменную
+   * `--global-page-alert-height`: 48px у открытого, 0px у закрытого — по ней
+   * приложение сдвигает контент. Смена анимируется, после закрытия алерт
+   * не рендерится. Без `opened` переменная не задаётся, а показом
+   * управляет приложение.
+   */
+  opened?: boolean;
+  /**
    * Обработчик клика по кнопке закрытия. Если передан — кнопка показывается.
-   * Алерт сам не скрывается: показом управляет приложение.
+   * Алерт сам не скрывается: показом управляет приложение — через `opened`
+   * или удалением из разметки.
    */
   onClose?: (event: MouseEvent<HTMLButtonElement>) => void;
   /**
@@ -49,6 +58,13 @@ export type PageAlertProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
   image?: string | PageAlertImageSource[] | ReactElement;
   /** Дополнительный CSS-класс слоя фона рядом с `pageAlertClassNames.image`. */
   imageClassName?: string;
+  /**
+   * Падающий снег поверх иллюстрации. Только для `view="newYear"`, у
+   * остальных видов игнорируется. Падает около минуты после показа и
+   * останавливается. При `prefers-reduced-motion: reduce` снег неподвижен.
+   * @default true
+   */
+  snow?: boolean;
 } & (
     | {
         /** Заголовок. Нужен заголовок, описание или оба. */

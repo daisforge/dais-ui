@@ -87,6 +87,7 @@ export type SplitViewProps = Omit<ComponentProps<'div'>, 'ref' | 'onResize'> & {
   /**
    * Высота шапки в пикселях. Если передан — используется как приоритет для sticky top и расчёта высоты.
    * Если не передан — берётся из CSS-переменной --global-header-height (fallback 72px).
+   * К ней прибавляется высота PageAlert из --global-page-alert-height (fallback 0px).
    */
   headerHeight?: number;
   /**

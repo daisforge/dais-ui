@@ -11660,6 +11660,7 @@ export const PageAlert: ForwardRefExoticComponent<PageAlertProps & RefAttributes
 export const pageAlertClassNames: {
     readonly root: "pageAlert_root";
     readonly image: "pageAlert_image";
+    readonly snow: "pageAlert_snow";
     readonly content: "pageAlert_content";
     readonly icon: "pageAlert_icon";
     readonly texts: "pageAlert_texts";
@@ -11677,9 +11678,11 @@ export type PageAlertImageSource = {
 // @public
 export type PageAlertProps = Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
     view?: PageAlertView;
+    opened?: boolean;
     onClose?: (event: MouseEvent_2<HTMLButtonElement>) => void;
     image?: string | PageAlertImageSource[] | ReactElement;
     imageClassName?: string;
+    snow?: boolean;
 } & ({
     title: ReactNode;
     description?: ReactNode;
