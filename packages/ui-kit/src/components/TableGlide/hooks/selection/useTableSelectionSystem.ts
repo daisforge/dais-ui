@@ -152,6 +152,8 @@ export function useTableSelectionSystem<
     headerSelectedRowIndexes,
     ctrlGestureRef,
     ctrlBaseRowsRef,
+    shiftGestureRef,
+    shiftBaseRowsRef,
     pointerGestureRef,
     rightClickGestureRef,
     selectedRowsRef,
@@ -274,13 +276,16 @@ export function useTableSelectionSystem<
         // range для разрозненных строк не существует → рисуем СВОИМ оверлеем
         // (без fill-handle), а current.range glide схлопываем в ноль. Базовый
         // набор снят на pointerdown — поэтому сужение протяжки корректно.
-        if (ctrlGestureRef.current) {
+        const shiftBase = shiftGestureRef.current
+          ? shiftBaseRowsRef.current
+          : undefined;
+        if (ctrlGestureRef.current || shiftBase) {
           const isSingleRow = endRow - startRow <= 1;
           // Перенос одиночной НАТИВНОЙ строки в overlay-набор при входе в Ctrl-
           // мультивыбор: если строка была выбрана обычным кликом, она живёт в
           // current.range, а не в selectedRows, и без переноса потеряется. Сеем
           // ОДИН раз и фиксируем в ctrlBaseRowsRef, чтобы драг не пере-сеивал.
-          let base = ctrlBaseRowsRef.current;
+          let base = shiftBase ?? ctrlBaseRowsRef.current;
           if (
             base.length === 0 &&
             selection.current &&
@@ -294,7 +299,7 @@ export function useTableSelectionSystem<
             ctrlBaseRowsRef.current = base;
           }
           let rows: CompactSelection;
-          if (isSingleRow) {
+          if (isSingleRow && !shiftBase) {
             rows = base.hasIndex(startRow)
               ? base.remove(startRow)
               : base.add(startRow);
@@ -417,6 +422,8 @@ export function useTableSelectionSystem<
       commitActiveRow,
       ctrlGestureRef,
       ctrlBaseRowsRef,
+      shiftGestureRef,
+      shiftBaseRowsRef,
       pointerGestureRef,
       rightClickGestureRef,
       selectedRowsRef,

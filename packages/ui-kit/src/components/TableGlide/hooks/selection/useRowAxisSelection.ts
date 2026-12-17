@@ -13,8 +13,8 @@ const MODIFIER_KEYS = new Set(['Control', 'Meta', 'Shift', 'Alt']);
  * `useTableSelectionSystem`.
  */
 export function useRowAxisSelection() {
-  const [selectedRows, setSelectedRows] = useState<CompactSelection>(() =>
-    CompactSelection.empty()
+  const [selectedRows, setSelectedRowsState] = useState<CompactSelection>(() =>
+    CompactSelection.empty(),
   );
 
   const headerSelectedRowIndexes = useMemo(
@@ -32,6 +32,8 @@ export function useRowAxisSelection() {
   // нативного изменения выделения glide, поэтому при драге сужение корректно
   // убирает лишние строки (всегда считаем от базового снимка, а не от стейта).
   const ctrlGestureRef = useRef(false);
+  const shiftGestureRef = useRef(false);
+  const shiftBaseRowsRef = useRef<CompactSelection>();
   const ctrlBaseRowsRef = useRef<CompactSelection>(CompactSelection.empty());
   // Признак «изменение выделения вызвано кликом мыши» (а не стрелками) — нужен
   // для sticky-подсветки строки: true между pointerdown и pointerup.
@@ -45,15 +47,27 @@ export function useRowAxisSelection() {
   // считались бы правым кликом.
   const rightClickGestureRef = useRef(false);
 
+  const setSelectedRows = useCallback((rows: CompactSelection) => {
+    if (rows.length === 0) {
+      shiftBaseRowsRef.current = undefined;
+    } else if (!shiftGestureRef.current) {
+      shiftBaseRowsRef.current = rows;
+    }
+    setSelectedRowsState(rows);
+  }, []);
+
   useEffect(() => {
     const onPointerDown = (event: PointerEvent) => {
       ctrlGestureRef.current = event.ctrlKey || event.metaKey;
       ctrlBaseRowsRef.current = selectedRowsRef.current;
+      shiftGestureRef.current =
+        event.button === 0 && event.shiftKey && !ctrlGestureRef.current;
       pointerGestureRef.current = true;
       rightClickGestureRef.current = event.button === 2;
     };
     const onPointerUp = () => {
       pointerGestureRef.current = false;
+      shiftGestureRef.current = false;
     };
     // Клавиатура это не жест мышью: признаки правой кнопки и Ctrl с прошлого
     // клика не должны менять смысл стрелок. Сами модификаторы не считаются,
@@ -62,6 +76,7 @@ export function useRowAxisSelection() {
       if (MODIFIER_KEYS.has(event.key)) return;
       rightClickGestureRef.current = false;
       ctrlGestureRef.current = false;
+      shiftGestureRef.current = false;
     };
     // Признак правого клика снимается сразу после contextmenu. Слушаем в фазе
     // захвата: stopPropagation на элементе слушателю не мешает.
@@ -87,7 +102,7 @@ export function useRowAxisSelection() {
 
   const clearRowSelection = useCallback(() => {
     setSelectedRows(CompactSelection.empty());
-  }, []);
+  }, [setSelectedRows]);
 
   return {
     selectedRows,
@@ -96,6 +111,8 @@ export function useRowAxisSelection() {
     selectedRowsRef,
     ctrlGestureRef,
     ctrlBaseRowsRef,
+    shiftGestureRef,
+    shiftBaseRowsRef,
     pointerGestureRef,
     rightClickGestureRef,
     clearRowSelection,
