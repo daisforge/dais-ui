@@ -1,13 +1,12 @@
-import { getCssProp } from '@ui-kit/utils';
-import React, { FC } from 'react';
+import { Box } from '@ui-kit/components/Box';
+import { getCssProp, mCls } from '@ui-kit/utils';
+import React, { type CSSProperties, FC } from 'react';
 
 import { CONTAINER_CLASSES } from './Container.constants';
-import {
-  StyledContainerWrapper,
-  StyledSplitContainerInnerWrapper,
-  StyledSplitContainerWrapper,
-} from './Container.styles';
+import styles from './Container.module.css';
 import { ContainerProps, ISplitContainerProps } from './Container.types';
+
+type CssVariables = Record<`--${string}`, string>;
 
 /**
  * Компонент Container с поддержкой разделенного и обычного режима
@@ -23,21 +22,20 @@ export const Container: FC<ContainerProps> = (props) => {
     ...rest
   } = props;
 
-  const containerClasses = `${CONTAINER_CLASSES.wrapper} ${className}`.trim();
+  // getCssProp оборачивает css в `&& { … }`: два класса перекрывают правила
+  // модуля с одним классом при любом порядке подключения CSS, как в sc-версии
   const cssProp = getCssProp(css);
-
-  const commonProps = {
-    className: containerClasses,
-    $stretch: stretch,
-    $css: cssProp,
-    $roundedInner: roundedInner,
-  };
 
   if (!split) {
     return (
-      <StyledContainerWrapper {...commonProps}>
+      <Box
+        className={mCls(styles.root, CONTAINER_CLASSES.wrapper, className)}
+        data-stretch={stretch || undefined}
+        data-rounded={roundedInner || undefined}
+        $css={cssProp}
+      >
         {children}
-      </StyledContainerWrapper>
+      </Box>
     );
   }
 
@@ -55,40 +53,54 @@ export const Container: FC<ContainerProps> = (props) => {
     return null;
   }
 
+  // Пропсы перекрывают значения по умолчанию из модуля только на этом
+  // элементе. Проп gap в sc-версии до стилей не доходил, и он по-прежнему не
+  // применяется, чтобы не менять вид у потребителей
+  const variables: CssVariables = {};
+  if (minColWidth !== undefined) {
+    variables['--container-min-col-width'] = minColWidth;
+  }
+  if (fixedWidth !== undefined) {
+    variables['--container-fixed-width'] = fixedWidth;
+  }
+  const style: CSSProperties | undefined =
+    Object.keys(variables).length > 0 ? { ...variables } : undefined;
+
   return (
-    <StyledSplitContainerWrapper
-      {...commonProps}
-      $fixedWidth={fixedWidth}
-      $minColWidth={minColWidth}
-      $view={view}
+    <Box
+      className={mCls(styles.split, CONTAINER_CLASSES.wrapper, className)}
+      style={style}
+      data-view={view}
+      data-stretch={stretch || undefined}
+      $css={cssProp}
       position={isFluidText ? 'relative' : 'static'}
     >
       {childrenArray[0] && (
-        <StyledSplitContainerInnerWrapper
-          $rounded={roundedInner}
-          className={CONTAINER_CLASSES.left}
+        <div
+          className={mCls(styles.column, CONTAINER_CLASSES.left)}
+          data-rounded={roundedInner || undefined}
         >
           {childrenArray[0]}
-        </StyledSplitContainerInnerWrapper>
+        </div>
       )}
 
       {hasMiddleColumn && childrenArray[1] && (
-        <StyledSplitContainerInnerWrapper
-          $rounded={roundedInner}
-          className={CONTAINER_CLASSES.middle}
+        <div
+          className={mCls(styles.column, CONTAINER_CLASSES.middle)}
+          data-rounded={roundedInner || undefined}
         >
           {childrenArray[1]}
-        </StyledSplitContainerInnerWrapper>
+        </div>
       )}
 
       {childrenArray[hasMiddleColumn ? 2 : 1] && (
-        <StyledSplitContainerInnerWrapper
-          $rounded={roundedInner}
-          className={CONTAINER_CLASSES.right}
+        <div
+          className={mCls(styles.column, CONTAINER_CLASSES.right)}
+          data-rounded={roundedInner || undefined}
         >
           {childrenArray[hasMiddleColumn ? 2 : 1]}
-        </StyledSplitContainerInnerWrapper>
+        </div>
       )}
-    </StyledSplitContainerWrapper>
+    </Box>
   );
 };

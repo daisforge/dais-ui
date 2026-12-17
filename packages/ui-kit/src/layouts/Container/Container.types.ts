@@ -1,19 +1,5 @@
 import { BoxProps } from '@ui-kit/components/Box';
 import { ReactElement, ReactNode } from 'react';
-import { FlattenSimpleInterpolation } from 'styled-components';
-
-export interface IStyledContainerWrapperProps {
-  $stretch: boolean;
-  $css?: FlattenSimpleInterpolation;
-  $roundedInner?: boolean;
-}
-
-export interface IStyledSplitContainerWrapperProps extends IStyledContainerWrapperProps {
-  $view: TContainerView;
-  $minColWidth?: string;
-  $gap?: string;
-  $fixedWidth?: string;
-}
 
 /**
  * Варианты разметки контейнера
