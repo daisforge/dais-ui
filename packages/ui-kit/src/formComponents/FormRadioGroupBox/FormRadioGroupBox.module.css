@@ -1,0 +1,63 @@
+/*
+ * Стили FormRadioGroup и FormRadiobox.
+ *
+ * Корень группы — атом RadioGroup: это голый div без своих стилей, поэтому
+ * одного класса хватает. Контейнер радиокнопок — наш div; правило для него
+ * адресовано через корень (`.group .groupBoxContainer`), как `& .cls` в
+ * sc-версии, — специфичность прежняя. Режим приходит атрибутом data-mode на
+ * контейнер, :where() не меняет специфичность.
+ *
+ * Скрытый TextField рисует только лейбл, подсказку и звёздочку required.
+ * Правило поверх атома sdds-finai, поэтому специфичность как у
+ * `&&.form-group-box-hidden-text-field` в sc-версии: класс модуля удвоен и
+ * дополнен публичным классом, который всегда стоит рядом с ним.
+ */
+
+.group {
+  --form-group-box-container-gap: token(spacing8x);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: token(spacing8x);
+}
+
+.group .groupBoxContainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--form-group-box-container-gap);
+
+  &:where([data-mode]) {
+    --form-group-box-container-gap: token(spacing12x);
+  }
+
+  &:where([data-mode='row']) {
+    flex-direction: row;
+  }
+}
+
+/*
+ * Класс-модификатор, а не data-атрибут: атом Radiobox отдаёт корню только
+ * className, остальные пропсы уходят на input. Два класса, как у
+ * `.sc .radiobox-trigger` в sc-версии: рамку атома (один класс) перекрывает,
+ * а выбранному и сфокусированному состоянию атома по-прежнему уступает.
+ */
+.radioboxError :global(.radiobox-trigger) {
+  /* allow-color: литерал из sc-версии, вид не меняем. Кандидат на замену
+     токеном ошибки (например, outlineNegative) отдельной задачей. */
+  border: 1px solid red;
+}
+
+.hiddenField.hiddenField:global(.form-group-box-hidden-text-field) {
+  & :global(.input-wrapper),
+  & :global(.input-wrapper *) {
+    pointer-events: none;
+    max-height: 0;
+    overflow: hidden;
+    padding: 0;
+    margin: 0;
+  }
+}
+
+.hiddenField.hiddenField > div {
+  margin-bottom: 0;
+}
