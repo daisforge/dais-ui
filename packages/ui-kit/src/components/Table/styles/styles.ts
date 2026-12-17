@@ -70,6 +70,11 @@ const transitions = ({ maxHeight }: { maxHeight?: number } = {}) => css`
     border-color ${DURATION + 0.2}s ease;
 `;
 
+/**
+ * @deprecated Стили старой Table (react-data-grid). Задайте `border-radius`
+ * через `className` или `style` — значение скругления в
+ * `TABLE_BORDER_RADIUS`. Будет удалён в следующей major-версии.
+ */
 export const tableBorderRadius = (
   borderTopLeftRadiusRounded: boolean | undefined,
   borderTopRightRadiusRounded: boolean | undefined,
@@ -148,6 +153,12 @@ const globalColorAndStyles = (theme: ActiveTheme) => css`
   --rdg-cell-frozen-box-shadow: ${FROZEN_BOX_SHADOW()};
 `;
 
+/**
+ * @deprecated Стили старой Table (react-data-grid). Ближайшая замена — класс
+ * `tableCanvasUtilityClassNames.scrollbar` из
+ * `@daisforge/ui/components/TableCanvas` (полоса прокрутки TableCanvas,
+ * отличается оформлением угла). Будет удалён в следующей major-версии.
+ */
 export const scrollbarStyles = css`
   &::-webkit-scrollbar {
     width: 16px;
@@ -259,6 +270,10 @@ const checkboxColumnStyles = css`
   }
 `;
 
+/**
+ * @deprecated Внутренние стили колонки инструментов строки старой Table
+ * (react-data-grid), замены нет. Будет удалён в следующей major-версии.
+ */
 export const rowIColumnStyles = css`
   & .${ROW_I_HEADER_COL_CLASS} {
     border-inline-end: 0px solid ${COLORS.border} !important;
@@ -308,6 +323,12 @@ const pinnedRightCellStyles = {
   `,
 };
 
+/**
+ * @deprecated Стили старой Table (react-data-grid). Используйте класс
+ * `tableCanvasUtilityClassNames.fullScreen` из
+ * `@daisforge/ui/components/TableCanvas` — оформление то же. Будет удалён в
+ * следующей major-версии.
+ */
 export const fullScreenStyles = css`
   position: fixed;
   z-index: 9000; // как у модальных окон sdds

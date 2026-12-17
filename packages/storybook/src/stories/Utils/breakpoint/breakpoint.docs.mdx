@@ -8,11 +8,12 @@ import { Meta, Source } from '@storybook/addon-docs/blocks';
 
 Используйте:
 
-- `media` — когда хотите написать адаптивные стили прямо внутри `styled-components`. Например: на маленьком экране уменьшить `padding`, а на мобильном поменять `display`.
-- `MediaProvider` — когда хотите получать те же медиазапросы не из прямого импорта `media`, а через `theme` внутри styled-компонентов. Это удобно, если в проекте принято брать такие утилиты из `theme`, например `theme.media.down('m')`.
+- `breakP` — границы брейкпоинтов в пикселях для своих `@media`. Например: `@media (max-width: ${breakP.m}px)` в CSS-in-JS или значение в CSS-переменной.
 - `BreakpointProvider` + `useBreakpoint` — когда адаптивность нужна не только в CSS, но и в логике React-компонента. Например: если экран маленький, не рендерить боковую панель; если `m` и выше, показать другую кнопку; если mobile, упростить JSX.
 
-Если нужен свой набор брейкпоинтов, можно передать кастомный `breakpointConfig` в `MediaProvider` или `BreakpointProvider`.
+Если нужен свой набор брейкпоинтов, можно передать кастомный `breakpointConfig` в `BreakpointProvider`.
+
+**Устарели:** `media`, `MediaProvider`, `MediaProviderProps` и `theme.media` — медиазапросы для шаблонов styled-components. Для стилей используйте `breakP` в своём `@media`, для логики — `BreakpointProvider` и `useBreakpoint`. Будут удалены в следующей major-версии.
 
 Экран шире границы `xxl` относится к `xxl`: `useBreakpoint` возвращает `'xxl'`, а `media.only('xxl')` не ограничен сверху.
 
@@ -23,15 +24,16 @@ import { Meta, Source } from '@storybook/addon-docs/blocks';
   format="dedent"
   code={`
     import {
-      media,
-      MediaProvider,
       BreakpointProvider,
       useBreakpoint,
     } from '@daisforge/ui/utils';
+    import { breakP } from '@daisforge/ui';
   `}
 />
 
-## Пример 1. media
+## Пример 1. media (устарел)
+
+Вместо `media` используйте `breakP` в своём `@media`: `@media (max-width: ${breakP.m}px)`.
 
 <Source
   language="tsx"
@@ -55,7 +57,9 @@ import { Meta, Source } from '@storybook/addon-docs/blocks';
 `}
 />
 
-## Пример 2. MediaProvider
+## Пример 2. MediaProvider (устарел)
+
+Вместо `MediaProvider` используйте `BreakpointProvider` и `useBreakpoint` (пример 3).
 
 <Source
   language="tsx"

@@ -461,6 +461,13 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
     chunkName: 'utils',
     modulePaths: ['packages/ui-kit/src/utils/'],
   },
+  // Утилитарные классы: свой чанк, чтобы их CSS не загружали точки входа,
+  // которым нужен только чанк styles (Notification). Стоит ДО styles: чанк
+  // выбирается по первому совпадению пути
+  {
+    chunkName: 'styleUtilities',
+    modulePaths: ['packages/ui-kit/src/styles/utilities/'],
+  },
   // styles chunk
   {
     chunkName: 'styles',

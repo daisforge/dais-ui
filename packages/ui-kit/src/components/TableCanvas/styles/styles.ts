@@ -41,6 +41,11 @@ const transitions = ({ maxHeight }: { maxHeight?: number } = {}) => css`
     border-color ${DURATION + 0.2}s ease;
 `;
 
+/**
+ * @deprecated Задайте `border-radius` через `className` или `style` —
+ * значение скругления в `TABLE_BORDER_RADIUS`. Будет удалён в следующей
+ * major-версии.
+ */
 export const tableBorderRadius = (
   borderTopLeftRadiusRounded: boolean | undefined,
   borderTopRightRadiusRounded: boolean | undefined,
@@ -64,6 +69,9 @@ export const tableBorderRadius = (
 
 // Линии-разделители треков скролла идут той же переменной, что внешние рамки:
 // в «чистом» виде они тоже гаснут.
+/**
+ * @deprecated Используйте класс `tableCanvasUtilityClassNames.scrollbar`. Будет удалён в следующей major-версии.
+ */
 export const scrollbarStyles = css`
   &::-webkit-scrollbar {
     width: 16px;
@@ -129,6 +137,12 @@ export const scrollbarStyles = css`
   }
 `;
 
+/**
+ * @deprecated Стили колонки инструментов строки в DOM react-data-grid
+ * (`.rdg-*`): TableCanvas рисует таблицу на canvas, и в нём эти селекторы
+ * ничего не находят. Внутренний экспорт, будет удалён в следующей
+ * major-версии.
+ */
 export const rowIColumnStyles = css`
   & .${ROW_I_HEADER_COL_CLASS} {
     border-inline-end: 0px solid ${COLORS.border} !important;
@@ -157,6 +171,9 @@ export const rowIColumnStyles = css`
     }
   }
 `;
+/**
+ * @deprecated Используйте класс `tableCanvasUtilityClassNames.fullScreen`. Будет удалён в следующей major-версии.
+ */
 export const fullScreenStyles = css`
   position: fixed;
   z-index: 9000; // как у модальных окон sdds

@@ -83,6 +83,12 @@ export const blockGradientScrollKeyframes = css`
   }
 `;
 
+/**
+ * @deprecated Используйте класс `utilityClassNames.blockGradientScroll`
+ * (`variant: 'gray'` — модификатор `utilityClassNames.blockGradientScrollGray`,
+ * отступы — переменные `BLOCK_GRADIENT_VAR_*`) или компонент
+ * `BlockGradientScroll`. Будет удалён в следующей major-версии.
+ */
 export const BlockGradientScrollMixin = (
   options: BlockGradientScrollOptions,
 ) => {

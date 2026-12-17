@@ -35,6 +35,10 @@ const getTourPulseAnimation = ({
   animation-iteration-count: ${iterationCount};
 `;
 
+/**
+ * @deprecated Используйте класс `utilityClassNames.tourPulse`: параметры —
+ * CSS-переменные `--df-tour-pulse-*`. Будет удалён в следующей major-версии.
+ */
 export const tourPulseMixin = ({
   backgroundColor = 'transparent',
   borderColor = 'var(--on-light-outline-accent-minor, rgb(82, 186, 255))',
