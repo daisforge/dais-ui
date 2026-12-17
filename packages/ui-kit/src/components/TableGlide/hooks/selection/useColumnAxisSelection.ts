@@ -28,13 +28,16 @@ export function useColumnAxisSelection<
     restoredHeader?.columns ?? CompactSelection.empty()
   );
 
-  // Источник для подсветки и copy; без сервисных колонок.
+  // При смене колонок исходные индексы ещё относятся к прежней сетке.
+  // Фильтрация по новой сетке до пересчёта потеряла бы первую колонку данных.
+  const storedColumnIndexes = useMemo(
+    () => selectedColumns.toArray(),
+    [selectedColumns]
+  );
   const selectedColumnIndexes = useMemo(
     () =>
-      selectedColumns
-        .toArray()
-        .filter((columnIndex) => !columns[columnIndex]?.isServiceColumn),
-    [selectedColumns, columns]
+      storedColumnIndexes.filter((index) => !columns[index]?.isServiceColumn),
+    [storedColumnIndexes, columns]
   );
 
   const selectedColumnSet = useMemo(
@@ -59,6 +62,7 @@ export function useColumnAxisSelection<
   return {
     selectedColumns,
     setSelectedColumns,
+    storedColumnIndexes,
     selectedColumnIndexes,
     selectedColumnSet,
     lastSelectedColumnRef,

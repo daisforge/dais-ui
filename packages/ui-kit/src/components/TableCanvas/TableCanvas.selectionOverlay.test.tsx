@@ -74,20 +74,25 @@ vi.mock('../TableGlide/styled', async (importOriginal) => {
       <output aria-label="Высота рамки">
         {props.gridSelection?.current?.range.height ?? 0}
       </output>
-      {[0, 2].map((index) => (
+      {[
+        'Выделить колонку',
+        'Выделить вторую колонку',
+        'Выделить третью колонку',
+        'Выделить четвёртую колонку',
+      ].map((title, index) => (
         <button
-          key={index}
+          key={title}
           type="button"
           onClick={(event) => {
             // У тестового редактора нет canvas. Для выбора по шапке нужны только модификаторы.
             props.onHeaderClicked?.(index, {
               ctrlKey: event.ctrlKey,
-              shiftKey: false,
+              shiftKey: event.shiftKey,
               metaKey: false,
             } as Parameters<NonNullable<GlideProps['onHeaderClicked']>>[1]);
           }}
         >
-          {index === 0 ? 'Выделить колонку' : 'Выделить третью колонку'}
+          {title}
         </button>
       ))}
       {[0, 3].map((y) => (
@@ -161,6 +166,7 @@ const columns: ColumnConfig<Row>[] = [
 function Table({
   records = rows,
   visibleColumns = columns,
+  editing,
   numbered = false,
   infinityScroll,
   rowKeyGetter,
@@ -178,6 +184,7 @@ function Table({
 }: {
   records?: Row[];
   visibleColumns?: ColumnConfig<Row>[];
+  editing?: Config['editing'];
   numbered?: boolean;
   infinityScroll?: Config['infinityScroll'];
   rowKeyGetter?: (row: Row) => string;
@@ -211,6 +218,7 @@ function Table({
         columnConfig={visibleColumns}
         tableConfig={{
           rowMarkers: numbered ? { startIndex: 1 } : undefined,
+          editing,
           loadingOverlay: { mode: 'replace', active: overlay },
           infinityScroll,
           pagination: pagination
@@ -259,6 +267,74 @@ afterEach(() => {
 });
 
 describe('Совместимость cellsSelection без resetOnViewChange', () => {
+  it.each([true, false])(
+    'сдвигает Ctrl-выбор вслед за столбцом ошибок до обрезки, controlled=%s',
+    (controlled) => {
+      const onChange = vi.fn();
+      const all: ColumnConfig<Row>[] = ['a', 'b', 'c'].map((key) => ({
+        key,
+        name: key,
+        width: 120,
+      }));
+      const show = (enabled: boolean, visibleColumns = all) => (
+        <Table
+          controlled={controlled}
+          visibleColumns={visibleColumns}
+          editing={{
+            enabled,
+            rowErrors: true,
+            rowKeyGetter: (row) => row.name,
+            onRowsChange: vi.fn(),
+          }}
+          onChange={onChange}
+          onSet={vi.fn()}
+        />
+      );
+      const { rerender } = render(show(true));
+      const click = (name: string) =>
+        fireEvent.click(screen.getByRole('button', { name }), {
+          ctrlKey: true,
+        });
+      click('Выделить вторую колонку');
+      click('Выделить четвёртую колонку');
+      expect(onChange.mock.lastCall?.[0].columns.toArray()).toEqual([1, 3]);
+      onChange.mockClear();
+      rerender(show(false));
+      rerender(show(false));
+      expect(
+        onChange.mock.calls.map(([value]) => value.columns.toArray()),
+      ).toEqual([[0, 2]]);
+      rerender(show(true));
+      expect(
+        onChange.mock.calls.map(([value]) => value.columns.toArray()),
+      ).toEqual([
+        [0, 2],
+        [1, 3],
+      ]);
+      rerender(show(false, all.slice(0, 2)));
+      expect(
+        onChange.mock.calls.map(([value]) => value.columns.toArray()),
+      ).toEqual([[0, 2], [1, 3], [0]]);
+      click('Выделить колонку');
+      expect(onChange).toHaveBeenLastCalledWith(EMPTY_SELECTION);
+
+      // Shift продолжает выбор от последней нажатой шапки, даже если
+      // это левая из двух выбранных колонок.
+      rerender(show(true));
+      click('Выделить четвёртую колонку');
+      click('Выделить вторую колонку');
+      rerender(show(false));
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Выделить вторую колонку' }),
+        { shiftKey: true },
+      );
+      expect(onChange.mock.lastCall?.[0].current.range).toMatchObject({
+        x: 0,
+        width: 2,
+      });
+    },
+  );
+
   it.each([true, false])(
     'оставляет доступные Ctrl-колонки после скрытия, controlled=%s',
     (controlled) => {

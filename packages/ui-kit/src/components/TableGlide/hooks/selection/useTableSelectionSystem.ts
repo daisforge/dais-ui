@@ -139,6 +139,7 @@ export function useTableSelectionSystem<
   const {
     selectedColumns,
     setSelectedColumns,
+    storedColumnIndexes,
     selectedColumnIndexes,
     selectedColumnSet,
     lastSelectedColumnRef,
@@ -467,12 +468,15 @@ export function useTableSelectionSystem<
   }, [lastSelectedColumnRef, setSelectedColumns, setSelectedRows, setIsNativeColumnSelection]);
 
   const applyClippedAxes = useCallback(
-    (native: GridSelection, { rows, columns }: GridSelection) => {
+    (native: GridSelection, { rows, columns }: GridSelection, columnDelta: number) => {
       setSelectedRows(rows);
       setSelectedColumns(columns);
       ctrlBaseRowsRef.current = rows;
-      if (!columns.hasIndex(lastSelectedColumnRef.current ?? -1))
-        lastSelectedColumnRef.current = columns.last();
+      const anchor = lastSelectedColumnRef.current;
+      lastSelectedColumnRef.current =
+        anchor !== undefined && columns.hasIndex(anchor + columnDelta)
+          ? anchor + columnDelta
+          : columns.last();
       handleGridSelectionChange(native, axisSelection({ rows, columns }));
     },
     [setSelectedRows, setSelectedColumns, ctrlBaseRowsRef, lastSelectedColumnRef, handleGridSelectionChange]
@@ -714,6 +718,7 @@ export function useTableSelectionSystem<
     isNativeColumnSelection,
     hasAxisSelection: selectedColumns.length > 0 || headerSelectedRowIndexes.length > 0,
     applyClippedAxes,
+    storedColumnIndexes,
     selectedColumnIndexes,
     selectedColumnKeysAll,
     selectColumnsByKeys,

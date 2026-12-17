@@ -738,7 +738,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     controlled: gridSelectionExternal,
     hasAxes: hasAxisSelection,
     selectedRows: selectionSystem.headerSelectedRowIndexes,
-    selectedColumns: selectionSystem.selectedColumnIndexes,
+    selectedColumns: selectionSystem.storedColumnIndexes,
     columnsSelected: isNativeColumnSelection,
     mode: cellsSelectionMode,
     activeRow,

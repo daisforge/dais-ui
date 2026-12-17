@@ -318,20 +318,40 @@ export function resolveSelectionForView<R>(
     if (!columnOnly || !isUnpagedSort(prev, next) || !sameRecords(prev, next))
       return EMPTY_SELECTION;
   }
+  const delta =
+    findFirstDataColumnIndex(next.columns) -
+    findFirstDataColumnIndex(prev.columns);
+  // Индексы Ctrl-выбора хранятся отдельно от нативной рамки Glide.
+  // Сначала переводим их в новую сетку, затем убираем исчезнувшие колонки.
+  const shiftCtrlColumns =
+    delta !== 0 &&
+    hasAxes &&
+    selectedColumns.length > 0 &&
+    !selectedRows.length;
   let mapped = selection;
   if (resetOnViewChange && !sameColumns(prev.columns, next.columns)) {
-    // Сдвиг ведущих служебных колонок обрабатывает useGridSelectionState.
-    if (hasAxes) return EMPTY_SELECTION;
+    // Для Ctrl-колонок допускаем только сдвиг служебной части таблицы.
+    if (hasAxes && !shiftCtrlColumns) return EMPTY_SELECTION;
     if (
       !sameColumns(
         prev.columns.filter((c) => !c.isServiceColumn),
         next.columns.filter((c) => !c.isServiceColumn),
       )
     ) {
+      if (hasAxes) return EMPTY_SELECTION;
       const moved = current && moveColumns(current, prev, next);
       if (!moved) return EMPTY_SELECTION;
       mapped = { ...selection, current: moved };
     }
+  }
+  if (shiftCtrlColumns) {
+    const shifted = clipAxis(
+      selectedColumns.map((index) => index + delta),
+      next.columns.length,
+    );
+    return shifted.length
+      ? { ...EMPTY_SELECTION, columns: shifted }
+      : EMPTY_SELECTION;
   }
   if (
     resetOnViewChange &&
@@ -356,9 +376,6 @@ export function resolveSelectionForView<R>(
       : mapped;
   if (!resetOnViewChange || wholeColumn) {
     // Проверяем координаты после сдвига ведущих служебных колонок.
-    const delta =
-      findFirstDataColumnIndex(next.columns) -
-      findFirstDataColumnIndex(prev.columns);
     const shifted =
       mapped === selection ? shiftSelectionColumns(resized, delta) : resized;
     if (!resetOnViewChange) {

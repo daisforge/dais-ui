@@ -58,7 +58,11 @@ export function useSelectionOnViewChange<R>({
   hasAxes: boolean;
   getBlock: (x: number, y: number) => Rectangle;
   apply: (next: GridSelection, preserveColumnSelection?: boolean) => void;
-  applyAxes?: (native: GridSelection, axes: GridSelection) => void;
+  applyAxes?: (
+    native: GridSelection,
+    axes: GridSelection,
+    columnDelta: number,
+  ) => void;
   acceptExternalCoordinates?: () => void;
 }) {
   const localHistory = useRef<SelectionSnapshot<R>>();
@@ -271,9 +275,13 @@ export function useSelectionOnViewChange<R>({
       if (index !== activeRowToCheck || (hidden && !activeRowControlled))
         commitActiveRow?.(index);
     }
-    if (clippedAxes && nativeChange && applyAxes)
-      applyAxes(nativeChange, clippedAxes);
-    else if (changed)
+    if (clippedAxes && nativeChange && applyAxes) {
+      const delta = last
+        ? findFirstDataColumnIndex(next.columns) -
+          findFirstDataColumnIndex(last.view.columns)
+        : 0;
+      applyAxes(nativeChange, clippedAxes, delta);
+    } else if (changed)
       apply(
         changed,
         columnsSelected &&

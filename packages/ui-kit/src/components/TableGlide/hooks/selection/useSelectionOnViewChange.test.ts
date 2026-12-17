@@ -326,6 +326,42 @@ describe('выделение после изменения таблицы', () =
     expect(rowKey).not.toHaveBeenCalled();
   });
 
+  it.each([true, false])(
+    'сдвигает Ctrl-колонки между разными наборами служебных столбцов, resetOnViewChange=%s',
+    (resetOnViewChange) => {
+      const marker = { id: 'marker', isServiceColumn: true };
+      const errors = { id: 'errors', isServiceColumn: true };
+      const before = {
+        ...view,
+        resetOnViewChange,
+        columns: [marker, ...columns],
+      };
+      const after = { ...before, columns: [marker, errors, ...columns] };
+      expect(
+        resolveSelectionForView(
+          before,
+          after,
+          EMPTY_SELECTION,
+          true,
+          [],
+          false,
+          [1, 2],
+        )?.columns.toArray(),
+      ).toEqual([2, 3]);
+      expect(
+        resolveSelectionForView(
+          after,
+          before,
+          EMPTY_SELECTION,
+          true,
+          [],
+          false,
+          [2, 3],
+        )?.columns.toArray(),
+      ).toEqual([1, 2]);
+    },
+  );
+
   it('при отключённом сбросе сохраняет выбор осей при подходящих координатах', () => {
     const next = {
       ...view,
