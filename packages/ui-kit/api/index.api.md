@@ -192,6 +192,9 @@ import { dataFuchsiaMinorHover } from '@sddsjs/sdds_finai/theme/tokens/index.js'
 import { dataFuchsiaOnLight } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dataFuchsiaOnLightActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dataFuchsiaOnLightHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { dataGoldMild } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { dataGoldMildActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { dataGoldMildHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dataGray } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dataGrayActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dataGrayHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -268,6 +271,9 @@ import { dataPinkHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dataPinkLight } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dataPinkLightActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dataPinkLightHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { dataPinkMinor } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { dataPinkMinorActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { dataPinkMinorHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dataPositiveGradient } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dataPositiveGradientActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dataPositiveGradientHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -294,6 +300,9 @@ import { dataSpringHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dataSpringLight } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dataSpringLightActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dataSpringLightHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { dataSpringMinor } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { dataSpringMinorActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { dataSpringMinorHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dataWarningGradient } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dataWarningGradientActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dataWarningGradientHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -482,6 +491,9 @@ import { inverseDataFuchsiaMinorHover } from '@sddsjs/sdds_finai/theme/tokens/in
 import { inverseDataFuchsiaOnLight } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseDataFuchsiaOnLightActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseDataFuchsiaOnLightHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseDataGoldMild } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseDataGoldMildActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseDataGoldMildHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseDataGray } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseDataGrayActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseDataGrayHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -557,6 +569,9 @@ import { inverseDataPinkHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseDataPinkLight } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseDataPinkLightActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseDataPinkLightHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseDataPinkMinor } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseDataPinkMinorActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseDataPinkMinorHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseDataPositiveGradient } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseDataPositiveGradientActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseDataPositiveGradientHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -586,6 +601,9 @@ import { inverseDataSpringHover } from '@sddsjs/sdds_finai/theme/tokens/index.js
 import { inverseDataSpringLight } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseDataSpringLightActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseDataSpringLightHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseDataSpringMinor } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseDataSpringMinorActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseDataSpringMinorHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseDataWarningGradient } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseDataWarningGradientActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseDataWarningGradientHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -793,6 +811,24 @@ import { inverseSurfaceWarningHover } from '@sddsjs/sdds_finai/theme/tokens/inde
 import { inverseSurfaceWarningMinor } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseSurfaceWarningMinorActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseSurfaceWarningMinorHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseSyntaxOrange } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseSyntaxOrangeActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseSyntaxOrangeHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseSyntaxPink } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseSyntaxPinkActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseSyntaxPinkHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseSyntaxRed } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseSyntaxRedActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseSyntaxRedHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseSyntaxSkyBlue } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseSyntaxSkyBlueActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseSyntaxSkyBlueHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseSyntaxSpring } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseSyntaxSpringActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseSyntaxSpringHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseSyntaxYellow } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseSyntaxYellowActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { inverseSyntaxYellowHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseTextAccent } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseTextAccentActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseTextAccentGradient } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -945,6 +981,9 @@ import { onDarkDataFuchsiaMinorHover } from '@sddsjs/sdds_finai/theme/tokens/ind
 import { onDarkDataFuchsiaOnLight } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onDarkDataFuchsiaOnLightActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onDarkDataFuchsiaOnLightHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkDataGoldMild } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkDataGoldMildActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkDataGoldMildHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onDarkDataGray } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onDarkDataGrayActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onDarkDataGrayHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -1020,6 +1059,9 @@ import { onDarkDataPinkHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onDarkDataPinkLight } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onDarkDataPinkLightActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onDarkDataPinkLightHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkDataPinkMinor } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkDataPinkMinorActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkDataPinkMinorHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onDarkDataPositiveGradient } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onDarkDataPositiveGradientActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onDarkDataPositiveGradientHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -1046,6 +1088,9 @@ import { onDarkDataSpringHover } from '@sddsjs/sdds_finai/theme/tokens/index.js'
 import { onDarkDataSpringLight } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onDarkDataSpringLightActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onDarkDataSpringLightHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkDataSpringMinor } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkDataSpringMinorActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkDataSpringMinorHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onDarkDataWarningGradient } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onDarkDataWarningGradientActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onDarkDataWarningGradientHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -1247,6 +1292,24 @@ import { onDarkSurfaceWarningHover } from '@sddsjs/sdds_finai/theme/tokens/index
 import { onDarkSurfaceWarningMinor } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onDarkSurfaceWarningMinorActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onDarkSurfaceWarningMinorHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkSyntaxOrange } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkSyntaxOrangeActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkSyntaxOrangeHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkSyntaxPink } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkSyntaxPinkActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkSyntaxPinkHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkSyntaxRed } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkSyntaxRedActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkSyntaxRedHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkSyntaxSkyBlue } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkSyntaxSkyBlueActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkSyntaxSkyBlueHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkSyntaxSpring } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkSyntaxSpringActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkSyntaxSpringHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkSyntaxYellow } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkSyntaxYellowActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onDarkSyntaxYellowHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onDarkTextAccent } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onDarkTextAccentActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onDarkTextAccentGradient } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -1357,6 +1420,9 @@ import { onLightDataFuchsiaMinorHover } from '@sddsjs/sdds_finai/theme/tokens/in
 import { onLightDataFuchsiaOnLight } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onLightDataFuchsiaOnLightActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onLightDataFuchsiaOnLightHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightDataGoldMild } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightDataGoldMildActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightDataGoldMildHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onLightDataGray } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onLightDataGrayActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onLightDataGrayHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -1432,6 +1498,9 @@ import { onLightDataPinkHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onLightDataPinkLight } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onLightDataPinkLightActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onLightDataPinkLightHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightDataPinkMinor } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightDataPinkMinorActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightDataPinkMinorHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onLightDataPositiveGradient } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onLightDataPositiveGradientActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onLightDataPositiveGradientHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -1458,6 +1527,9 @@ import { onLightDataSpringHover } from '@sddsjs/sdds_finai/theme/tokens/index.js
 import { onLightDataSpringLight } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onLightDataSpringLightActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onLightDataSpringLightHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightDataSpringMinor } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightDataSpringMinorActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightDataSpringMinorHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onLightDataWarningGradient } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onLightDataWarningGradientActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onLightDataWarningGradientHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -1662,6 +1734,24 @@ import { onLightSurfaceWarningHover } from '@sddsjs/sdds_finai/theme/tokens/inde
 import { onLightSurfaceWarningMinor } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onLightSurfaceWarningMinorActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onLightSurfaceWarningMinorHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightSyntaxOrange } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightSyntaxOrangeActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightSyntaxOrangeHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightSyntaxPink } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightSyntaxPinkActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightSyntaxPinkHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightSyntaxRed } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightSyntaxRedActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightSyntaxRedHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightSyntaxSkyBlue } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightSyntaxSkyBlueActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightSyntaxSkyBlueHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightSyntaxSpring } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightSyntaxSpringActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightSyntaxSpringHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightSyntaxYellow } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightSyntaxYellowActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { onLightSyntaxYellowHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onLightTextAccent } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onLightTextAccentActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onLightTextAccentGradient } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -2018,6 +2108,24 @@ import { surfaceWarningMinor } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { surfaceWarningMinorActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { surfaceWarningMinorHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { Switch as Switch_2 } from '@salutejs/sdds-finai';
+import { syntaxOrange } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { syntaxOrangeActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { syntaxOrangeHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { syntaxPink } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { syntaxPinkActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { syntaxPinkHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { syntaxRed } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { syntaxRedActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { syntaxRedHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { syntaxSkyBlue } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { syntaxSkyBlueActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { syntaxSkyBlueHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { syntaxSpring } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { syntaxSpringActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { syntaxSpringHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { syntaxYellow } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { syntaxYellowActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
+import { syntaxYellowHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { SyntheticEvent } from 'react';
 import { TabItem } from '@salutejs/sdds-finai';
 import { TabItemProps } from '@salutejs/sdds-finai';
@@ -4725,6 +4833,12 @@ export { dataFuchsiaOnLightActive }
 
 export { dataFuchsiaOnLightHover }
 
+export { dataGoldMild }
+
+export { dataGoldMildActive }
+
+export { dataGoldMildHover }
+
 export { dataGray }
 
 export { dataGrayActive }
@@ -4918,6 +5032,12 @@ export { dataPinkLightActive }
 
 export { dataPinkLightHover }
 
+export { dataPinkMinor }
+
+export { dataPinkMinorActive }
+
+export { dataPinkMinorHover }
+
 export { dataPositiveGradient }
 
 export { dataPositiveGradientActive }
@@ -4969,6 +5089,12 @@ export { dataSpringLight }
 export { dataSpringLightActive }
 
 export { dataSpringLightHover }
+
+export { dataSpringMinor }
+
+export { dataSpringMinorActive }
+
+export { dataSpringMinorHover }
 
 // @public (undocumented)
 type DataType = (typeof DATA_TYPES)[number];
@@ -6183,7 +6309,7 @@ blur?: Blur;
 } & {
 value?: never;
 contentRight?: ReactNode;
-} & default_2.RefAttributes<HTMLButtonElement>, "ref">> & Omit<PropsType<    {
+} & default_2.RefAttributes<HTMLButtonElement>, "ref">> & Omit<Omit<PropsType<    {
 view: {
 default: PolymorphicClassName;
 accent: PolymorphicClassName;
@@ -6235,7 +6361,7 @@ blur?: Blur;
 } & {
 value?: never;
 contentRight?: ReactNode;
-} & default_2.RefAttributes<HTMLButtonElement>, "ref"> & {
+} & default_2.RefAttributes<HTMLButtonElement>, "ref">, "as"> & {
 redSquare?: boolean;
 hideLabel?: boolean;
 iconSize?: ComponentProps<typeof Icon>["size"];
@@ -7924,6 +8050,12 @@ export { inverseDataFuchsiaOnLightActive }
 
 export { inverseDataFuchsiaOnLightHover }
 
+export { inverseDataGoldMild }
+
+export { inverseDataGoldMildActive }
+
+export { inverseDataGoldMildHover }
+
 export { inverseDataGray }
 
 export { inverseDataGrayActive }
@@ -8074,6 +8206,12 @@ export { inverseDataPinkLightActive }
 
 export { inverseDataPinkLightHover }
 
+export { inverseDataPinkMinor }
+
+export { inverseDataPinkMinorActive }
+
+export { inverseDataPinkMinorHover }
+
 export { inverseDataPositiveGradient }
 
 export { inverseDataPositiveGradientActive }
@@ -8131,6 +8269,12 @@ export { inverseDataSpringLight }
 export { inverseDataSpringLightActive }
 
 export { inverseDataSpringLightHover }
+
+export { inverseDataSpringMinor }
+
+export { inverseDataSpringMinorActive }
+
+export { inverseDataSpringMinorHover }
 
 export { inverseDataWarningGradient }
 
@@ -8545,6 +8689,42 @@ export { inverseSurfaceWarningMinor }
 export { inverseSurfaceWarningMinorActive }
 
 export { inverseSurfaceWarningMinorHover }
+
+export { inverseSyntaxOrange }
+
+export { inverseSyntaxOrangeActive }
+
+export { inverseSyntaxOrangeHover }
+
+export { inverseSyntaxPink }
+
+export { inverseSyntaxPinkActive }
+
+export { inverseSyntaxPinkHover }
+
+export { inverseSyntaxRed }
+
+export { inverseSyntaxRedActive }
+
+export { inverseSyntaxRedHover }
+
+export { inverseSyntaxSkyBlue }
+
+export { inverseSyntaxSkyBlueActive }
+
+export { inverseSyntaxSkyBlueHover }
+
+export { inverseSyntaxSpring }
+
+export { inverseSyntaxSpringActive }
+
+export { inverseSyntaxSpringHover }
+
+export { inverseSyntaxYellow }
+
+export { inverseSyntaxYellowActive }
+
+export { inverseSyntaxYellowHover }
 
 export { inverseTextAccent }
 
@@ -9650,6 +9830,12 @@ export { onDarkDataFuchsiaOnLightActive }
 
 export { onDarkDataFuchsiaOnLightHover }
 
+export { onDarkDataGoldMild }
+
+export { onDarkDataGoldMildActive }
+
+export { onDarkDataGoldMildHover }
+
 export { onDarkDataGray }
 
 export { onDarkDataGrayActive }
@@ -9800,6 +9986,12 @@ export { onDarkDataPinkLightActive }
 
 export { onDarkDataPinkLightHover }
 
+export { onDarkDataPinkMinor }
+
+export { onDarkDataPinkMinorActive }
+
+export { onDarkDataPinkMinorHover }
+
 export { onDarkDataPositiveGradient }
 
 export { onDarkDataPositiveGradientActive }
@@ -9851,6 +10043,12 @@ export { onDarkDataSpringLight }
 export { onDarkDataSpringLightActive }
 
 export { onDarkDataSpringLightHover }
+
+export { onDarkDataSpringMinor }
+
+export { onDarkDataSpringMinorActive }
+
+export { onDarkDataSpringMinorHover }
 
 export { onDarkDataWarningGradient }
 
@@ -10254,6 +10452,42 @@ export { onDarkSurfaceWarningMinorActive }
 
 export { onDarkSurfaceWarningMinorHover }
 
+export { onDarkSyntaxOrange }
+
+export { onDarkSyntaxOrangeActive }
+
+export { onDarkSyntaxOrangeHover }
+
+export { onDarkSyntaxPink }
+
+export { onDarkSyntaxPinkActive }
+
+export { onDarkSyntaxPinkHover }
+
+export { onDarkSyntaxRed }
+
+export { onDarkSyntaxRedActive }
+
+export { onDarkSyntaxRedHover }
+
+export { onDarkSyntaxSkyBlue }
+
+export { onDarkSyntaxSkyBlueActive }
+
+export { onDarkSyntaxSkyBlueHover }
+
+export { onDarkSyntaxSpring }
+
+export { onDarkSyntaxSpringActive }
+
+export { onDarkSyntaxSpringHover }
+
+export { onDarkSyntaxYellow }
+
+export { onDarkSyntaxYellowActive }
+
+export { onDarkSyntaxYellowHover }
+
 export { onDarkTextAccent }
 
 export { onDarkTextAccentActive }
@@ -10474,6 +10708,12 @@ export { onLightDataFuchsiaOnLightActive }
 
 export { onLightDataFuchsiaOnLightHover }
 
+export { onLightDataGoldMild }
+
+export { onLightDataGoldMildActive }
+
+export { onLightDataGoldMildHover }
+
 export { onLightDataGray }
 
 export { onLightDataGrayActive }
@@ -10624,6 +10864,12 @@ export { onLightDataPinkLightActive }
 
 export { onLightDataPinkLightHover }
 
+export { onLightDataPinkMinor }
+
+export { onLightDataPinkMinorActive }
+
+export { onLightDataPinkMinorHover }
+
 export { onLightDataPositiveGradient }
 
 export { onLightDataPositiveGradientActive }
@@ -10675,6 +10921,12 @@ export { onLightDataSpringLight }
 export { onLightDataSpringLightActive }
 
 export { onLightDataSpringLightHover }
+
+export { onLightDataSpringMinor }
+
+export { onLightDataSpringMinorActive }
+
+export { onLightDataSpringMinorHover }
 
 export { onLightDataWarningGradient }
 
@@ -11083,6 +11335,42 @@ export { onLightSurfaceWarningMinor }
 export { onLightSurfaceWarningMinorActive }
 
 export { onLightSurfaceWarningMinorHover }
+
+export { onLightSyntaxOrange }
+
+export { onLightSyntaxOrangeActive }
+
+export { onLightSyntaxOrangeHover }
+
+export { onLightSyntaxPink }
+
+export { onLightSyntaxPinkActive }
+
+export { onLightSyntaxPinkHover }
+
+export { onLightSyntaxRed }
+
+export { onLightSyntaxRedActive }
+
+export { onLightSyntaxRedHover }
+
+export { onLightSyntaxSkyBlue }
+
+export { onLightSyntaxSkyBlueActive }
+
+export { onLightSyntaxSkyBlueHover }
+
+export { onLightSyntaxSpring }
+
+export { onLightSyntaxSpringActive }
+
+export { onLightSyntaxSpringHover }
+
+export { onLightSyntaxYellow }
+
+export { onLightSyntaxYellowActive }
+
+export { onLightSyntaxYellowHover }
 
 export { onLightTextAccent }
 
@@ -13953,6 +14241,42 @@ type SwitcherFilterProps = SwitchProps;
 
 // @public (undocumented)
 export type SwitchProps = BaseSwitchProps;
+
+export { syntaxOrange }
+
+export { syntaxOrangeActive }
+
+export { syntaxOrangeHover }
+
+export { syntaxPink }
+
+export { syntaxPinkActive }
+
+export { syntaxPinkHover }
+
+export { syntaxRed }
+
+export { syntaxRedActive }
+
+export { syntaxRedHover }
+
+export { syntaxSkyBlue }
+
+export { syntaxSkyBlueActive }
+
+export { syntaxSkyBlueHover }
+
+export { syntaxSpring }
+
+export { syntaxSpringActive }
+
+export { syntaxSpringHover }
+
+export { syntaxYellow }
+
+export { syntaxYellowActive }
+
+export { syntaxYellowHover }
 
 // @public (undocumented)
 export type TabId = string | number;

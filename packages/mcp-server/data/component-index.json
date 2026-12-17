@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T12:38:09.620Z",
+  "generatedAt": "2026-12-17T13:17:09.363Z",
   "libVersion": "1.32.0",
   "components": {
     "Accordion": {
@@ -661,6 +661,12 @@
           "description": ""
         },
         {
+          "name": "hintTargetPlacement",
+          "type": "\"inner\" | \"outer\" | undefined",
+          "required": false,
+          "description": ""
+        },
+        {
           "name": "hintText",
           "type": "string | undefined",
           "required": false,
@@ -1184,7 +1190,7 @@
             },
             {
               "name": "dropdownProps",
-              "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; placement?: DropdownPlacement | undefined; children?: Reac…",
+              "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; longPressDelay?: number | undefined; placement?: DropdownP…",
               "required": false,
               "description": ""
             },
@@ -1319,7 +1325,7 @@
             },
             {
               "name": "dropdownProps",
-              "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; placement?: DropdownPlacement | undefined; children?: Reac…",
+              "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; longPressDelay?: number | undefined; placement?: DropdownP…",
               "required": false,
               "description": ""
             },
@@ -4492,9 +4498,9 @@
       "props": [
         {
           "name": "as",
-          "type": "(\"button\" & (React.ComponentType<any> | keyof JSX.IntrinsicElements)) | undefined",
+          "type": "\"button\" | undefined",
           "required": false,
-          "description": "Сменить рендер на другой тип компонента."
+          "description": ""
         },
         {
           "name": "children",
@@ -6143,6 +6149,13 @@
           "default": "false"
         },
         {
+          "name": "controlArrowsPlacement",
+          "type": "\"inner\" | \"outer\" | undefined",
+          "required": false,
+          "description": "Положение стрелок управления.",
+          "default": "inner"
+        },
+        {
           "name": "defaultIndex",
           "type": "number | undefined",
           "required": false,
@@ -7719,6 +7732,19 @@
       "description": "Выпадающий список с поиском и мультивыбором значений в виде чипов",
       "props": [
         {
+          "name": "keepSearchOnSelect",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Сохранять строку поиска при изменении выбранных значений в multiple-режиме.",
+          "default": "false"
+        },
+        {
+          "name": "renderTarget",
+          "type": "((value: ItemOption | null, opened?: boolean | undefined, textProps?: TextValueProps | undefined) => React.ReactNode) | ((value: ItemOption[], opened?: boolean | undefined, textProps?: TextValueProps | undefined) => React.ReactNode) | undefined",
+          "required": false,
+          "description": "Callback для кастомной настройки значения в поле.\nТретьим аргументом приходит `textProps` с текущим текстом поля и его обработчиком."
+        },
+        {
           "name": "autoComplete",
           "type": "React.HTMLInputAutoCompleteAttribute | undefined",
           "required": false,
@@ -8999,9 +9025,9 @@
         },
         {
           "name": "stretched",
-          "type": "boolean | undefined",
+          "type": "boolean | undefined | { field?: boolean | undefined; dropdown?: boolean | undefined; }",
           "required": false,
-          "description": "Растянуть поле ввода на всю доступную ширину, а календарь — на всю доступную ширину и высоту",
+          "description": "Растянуть поле ввода на всю доступную ширину, а календарь — на всю доступную ширину и высоту.\nЗначение `true` растягивает оба элемента. Объект позволяет управлять ими независимо через `field` и `dropdown`.",
           "inheritedFrom": "DatePicker",
           "inheritedPackage": "@salutejs/sdds-finai"
         },
@@ -9378,9 +9404,9 @@
         },
         {
           "name": "stretched",
-          "type": "boolean | undefined",
+          "type": "boolean | undefined | { field?: boolean | undefined; dropdown?: boolean | undefined; }",
           "required": false,
-          "description": "Растянуть поле ввода на всю доступную ширину, а календарь — на всю доступную ширину и высоту"
+          "description": "Растянуть поле ввода на всю доступную ширину, а календарь — на всю доступную ширину и высоту.\nЗначение `true` растягивает оба элемента. Объект позволяет управлять ими независимо через `field` и `dropdown`."
         },
         {
           "name": "type",
@@ -9448,6 +9474,13 @@
           "type": "Date | undefined",
           "required": false,
           "description": "Значение по умолчанию для второго поля."
+        },
+        {
+          "name": "disableMinMaxValidation",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Отключить валидацию значений полей ввода по диапазону min/max.\nОграничения выбора дат в календаре сохраняются.",
+          "default": "false"
         },
         {
           "name": "dividerIcon",
@@ -9543,7 +9576,7 @@
         },
         {
           "name": "hintPlacement",
-          "type": "Placement | any[] | undefined",
+          "type": "ComputedPlacement[] | Placement | undefined",
           "required": false,
           "description": "Направление раскрытия тултипа."
         },
@@ -10197,9 +10230,9 @@
         },
         {
           "name": "stretched",
-          "type": "boolean | undefined",
+          "type": "boolean | undefined | { field?: boolean | undefined; dropdown?: boolean | undefined; }",
           "required": false,
-          "description": "Растянуть поле ввода на всю доступную ширину, а календарь — на всю доступную ширину и высоту",
+          "description": "Растянуть поле ввода на всю доступную ширину, а календарь — на всю доступную ширину и высоту.\nЗначение `true` растягивает оба элемента. Объект позволяет управлять ими независимо через `field` и `dropdown`.",
           "inheritedFrom": "DateTimePicker",
           "inheritedPackage": "@salutejs/sdds-finai"
         },
@@ -12185,7 +12218,7 @@
             },
             {
               "name": "dropdownProps",
-              "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; placement?: DropdownPlacement | undefined; children?: Reac…",
+              "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; longPressDelay?: number | undefined; placement?: DropdownP…",
               "required": false,
               "description": ""
             },
@@ -13637,7 +13670,22 @@
       "folderName": "Dropdown",
       "role": "primary",
       "description": "Выпадающее меню с многоуровневым списком пунктов",
-      "props": [],
+      "props": [
+        {
+          "name": "flip",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Коррекция placement, если выпадающий список находится за пределами экрана.",
+          "default": "true"
+        },
+        {
+          "name": "longPressDelay",
+          "type": "number | undefined",
+          "required": false,
+          "description": "Время удержания (мс) для срабатывания trigger=\"longPress\".",
+          "default": "500"
+        }
+      ],
       "propsTypeName": "DropdownProps",
       "rawType": "export type DropdownProps<T extends DropdownItemOption = DropdownItemOption> =\n  SDDSDropdownProps<T> & RefAttributes<HTMLButtonElement>;",
       "isGeneric": true,
@@ -13815,7 +13863,7 @@
           "name": "trigger",
           "type": "DropdownTrigger | undefined",
           "required": false,
-          "description": "Способ открытия Dropdown окна - наведение или клик мышью.",
+          "description": "Способ открытия Dropdown окна - наведение, клик или долгое нажатие.",
           "default": "click",
           "inheritedFrom": "Dropdown",
           "inheritedPackage": "@salutejs/sdds-finai"
@@ -15536,7 +15584,7 @@
         },
         {
           "name": "dropdownProps",
-          "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; placement?: DropdownPlacement | undefined; children?: Reac…",
+          "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; longPressDelay?: number | undefined; placement?: DropdownP…",
           "required": false,
           "description": ""
         },
@@ -15711,7 +15759,7 @@
         },
         {
           "name": "dropdownProps",
-          "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; placement?: DropdownPlacement | undefined; children?: Reac…",
+          "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; longPressDelay?: number | undefined; placement?: DropdownP…",
           "required": false,
           "description": ""
         },
@@ -16023,7 +16071,7 @@
       "inheritedProps": [
         {
           "name": "size",
-          "type": "\"l\" | \"m\" | \"s\"",
+          "type": "\"l\" | \"m\" | \"s\" | \"xs\"",
           "required": true,
           "description": "Размер индикатора",
           "default": "m",
@@ -18500,14 +18548,8 @@
           "default": "false"
         },
         {
-          "name": "as",
-          "type": "(\"button\" & (React.ComponentType<any> | keyof JSX.IntrinsicElements)) | undefined",
-          "required": false,
-          "description": "Сменить рендер на другой тип компонента."
-        },
-        {
           "name": "dropdown",
-          "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; placement?: DropdownPlacement | undefined; children?: Reac…",
+          "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; longPressDelay?: number | undefined; placement?: DropdownP…",
           "required": false,
           "description": "Dropdown для кнопки.\nИспользуется универсальный DropdownProps, который работает и с обычным Dropdown, и с TableDropdown"
         },
@@ -18526,6 +18568,12 @@
         {
           "name": "additionalContent",
           "type": "React.ReactNode",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "as",
+          "type": "\"button\" | undefined",
           "required": false,
           "description": ""
         },
@@ -19562,7 +19610,7 @@
         },
         {
           "name": "dropdownProps",
-          "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; placement?: DropdownPlacement | undefined; children?: Reac…",
+          "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; longPressDelay?: number | undefined; placement?: DropdownP…",
           "required": false,
           "description": ""
         },
@@ -21058,7 +21106,7 @@
             },
             {
               "name": "dropdownProps",
-              "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; placement?: DropdownPlacement | undefined; children?: Reac…",
+              "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; longPressDelay?: number | undefined; placement?: DropdownP…",
               "required": false,
               "description": ""
             },
@@ -25942,10 +25990,17 @@
       "atomicMcpVersion": "0.369.0",
       "importPath": "@daisforge/ui",
       "importStatement": "import { PopoverBeta } from '@daisforge/ui';",
-      "minimalUsage": "<PopoverBeta children={'Контент'} target={'Контент'} />",
+      "minimalUsage": "<PopoverBeta children={'Контент'} target={<span>Контент</span>} />",
       "examples": [
         {
-          "exportName": "Usage",
+          "exportName": "Usage1",
+          "displayName": "Использование в PopoverBeta.visual.stories.tsx",
+          "type": "usage",
+          "code": "<PopoverBeta\n          opened\n          placement=\"bottom-start\"\n          target={<Button text=\"Открыть\" />}\n        >\n          <div data-testid=\"popover-content\" style={{ width: 600 }}>\n            <Button text=\"Содержимое шириной 600px\" stretching=\"filled\" />\n          </div>\n        </PopoverBeta>",
+          "sourceFile": "packages/storybook/src/stories/PopoverBeta/PopoverBeta.visual.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
           "displayName": "Использование в PopoverBeta.tsx",
           "type": "usage",
           "code": "<PopoverBeta target={<Button view=\"accent\">PopoverBetaExample</Button>}>\n      <div> kek</div>\n    </PopoverBeta>",
@@ -27430,7 +27485,7 @@
       "atomicMcpVersion": "0.369.0",
       "importPath": "@daisforge/ui",
       "importStatement": "import { PopoverDF } from '@daisforge/ui';",
-      "minimalUsage": "<PopoverDF target={'Контент'}>\n  {/* части: PopoverDF.Header, PopoverDF.Body, PopoverDF.Footer */}\n</PopoverDF>",
+      "minimalUsage": "<PopoverDF target={<span>Контент</span>}>\n  {/* части: PopoverDF.Header, PopoverDF.Body, PopoverDF.Footer */}\n</PopoverDF>",
       "examples": [
         {
           "exportName": "Simple",
@@ -32383,6 +32438,12 @@
       "description": "Ползунок для выбора числа или диапазона чисел в заданных границах (min/max).",
       "props": [
         {
+          "name": "roundingMode",
+          "type": "\"ceil\" | \"floor\" | undefined",
+          "required": false,
+          "description": "Направление округления значения к шагу относительно min.\nceil — в большую сторону, floor — в меньшую.\nБез roundingMode одиночный слайдер вычисляет ближайший шаг;\nдля контролируемого value сообщает его через onChange и ждёт обновления value родителем.\nДвойной слайдер без roundingMode не округляет значения текстовых полей к шагу."
+        },
+        {
           "name": "children",
           "type": "React.ReactNode",
           "required": false,
@@ -32492,7 +32553,7 @@
         },
         {
           "name": "labelPlacement",
-          "type": "\"inner\" | \"outer\" | undefined",
+          "type": "\"inner\" | \"left\" | \"none\" | \"outer\" | \"top\" | undefined",
           "required": false,
           "description": "Расположение подписи.",
           "default": "`top`",
@@ -35168,6 +35229,13 @@
           "description": ""
         },
         {
+          "name": "keepSearchOnSelect",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Сохранять строку поиска при изменении выбранных значений в multiple-режиме.",
+          "default": "false"
+        },
+        {
           "name": "paddingBlock",
           "type": "number | undefined",
           "required": false,
@@ -35178,6 +35246,12 @@
           "type": "number | undefined",
           "required": false,
           "description": "Горизонтальный отступ ячейки из темы. Без него берётся токен размера строки."
+        },
+        {
+          "name": "renderTarget",
+          "type": "((value: ItemOption | null, opened?: boolean | undefined, textProps?: TextValueProps | undefined) => React.ReactNode) | ((value: ItemOption[], opened?: boolean | undefined, textProps?: TextValueProps | undefined) => React.ReactNode) | undefined",
+          "required": false,
+          "description": "Callback для кастомной настройки значения в поле.\nТретьим аргументом приходит `textProps` с текущим текстом поля и его обработчиком."
         },
         {
           "name": "autoComplete",
@@ -41571,6 +41645,12 @@
           "description": ""
         },
         {
+          "name": "hintTargetPlacement",
+          "type": "\"inner\" | \"outer\" | undefined",
+          "required": false,
+          "description": ""
+        },
+        {
           "name": "hintTrigger",
           "type": "\"click\" | \"hover\" | undefined",
           "required": false,
@@ -43501,6 +43581,20 @@
           "description": "Растягивает внутренние обёртки Tooltip (popover-target, popover-wrapper) на 100% ширины родителя.\nИспользуйте при размещении TooltipList внутри Popover-контента (например, FiltersActions.FiltersButtonWithPopover),\nчтобы дочерний элемент (Combobox и т.д.) занимал всю доступную ширину."
         },
         {
+          "name": "closeOnScroll",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Закрывать тултип при прокрутке: если target-элемент сдвинулся\nс момента открытия больше чем на closeOnScrollThreshold пикселей.",
+          "default": "false"
+        },
+        {
+          "name": "closeOnScrollThreshold",
+          "type": "number | undefined",
+          "required": false,
+          "description": "Порог сдвига target-элемента при прокрутке, в px,\nпосле превышения которого тултип закроется.",
+          "default": "5"
+        },
+        {
           "name": "groupLabel",
           "type": "string | undefined",
           "required": false,
@@ -43647,9 +43741,9 @@
         },
         {
           "name": "onDismiss",
-          "type": "(() => void) | undefined",
+          "type": "((reason: \"esc\" | \"scroll\") => void) | undefined",
           "required": false,
-          "description": "Событие закрытия тултипа по кнопке Esc.",
+          "description": "Событие закрытия тултипа по кнопке Esc или при прокрутке (closeOnScroll).",
           "inheritedFrom": "Tooltip",
           "inheritedPackage": "@salutejs/sdds-finai"
         },
@@ -43758,7 +43852,22 @@
       "folderName": "Tooltip",
       "role": "primary",
       "description": "Всплывающая подсказка у элемента при наведении или фокусе.",
-      "props": [],
+      "props": [
+        {
+          "name": "closeOnScroll",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Закрывать тултип при прокрутке: если target-элемент сдвинулся\nс момента открытия больше чем на closeOnScrollThreshold пикселей.",
+          "default": "false"
+        },
+        {
+          "name": "closeOnScrollThreshold",
+          "type": "number | undefined",
+          "required": false,
+          "description": "Порог сдвига target-элемента при прокрутке, в px,\nпосле превышения которого тултип закроется.",
+          "default": "5"
+        }
+      ],
       "propsTypeName": "TooltipProps",
       "sourceFile": "node_modules/@salutejs/sdds-finai/types/components/Tooltip/Tooltip.d.ts",
       "type": "wrapper",
@@ -43899,9 +44008,9 @@
         },
         {
           "name": "onDismiss",
-          "type": "(() => void) | undefined",
+          "type": "((reason: \"esc\" | \"scroll\") => void) | undefined",
           "required": false,
-          "description": "Событие закрытия тултипа по кнопке Esc.",
+          "description": "Событие закрытия тултипа по кнопке Esc или при прокрутке (closeOnScroll).",
           "inheritedFrom": "Tooltip",
           "inheritedPackage": "@salutejs/sdds-finai"
         },
@@ -44025,6 +44134,20 @@
           "description": "Целевой элемент взаимодействия с всплывающим окном."
         },
         {
+          "name": "closeOnScroll",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Закрывать окно при прокрутке: если target-элемент сдвинулся\nс момента открытия больше чем на closeOnScrollThreshold пикселей,",
+          "default": "false"
+        },
+        {
+          "name": "closeOnScrollThreshold",
+          "type": "number | undefined",
+          "required": false,
+          "description": "Порог сдвига target-элемента при прокрутке, в px,\nпосле превышения которого окно закроется.",
+          "default": "5"
+        },
+        {
           "name": "delayClose",
           "type": "number | undefined",
           "required": false,
@@ -44060,9 +44183,9 @@
         },
         {
           "name": "offset",
-          "type": "number | undefined",
+          "type": "[number, number] | number | undefined",
           "required": false,
-          "description": "Отступ всплывающего окна относительно target.",
+          "description": "Отступ всплывающего окна относительно target: число или [поперечный, основной].",
           "default": "0"
         },
         {
@@ -44131,7 +44254,7 @@
       "atomicMcpVersion": "0.369.0",
       "importPath": "@daisforge/ui",
       "importStatement": "import { TooltipBeta } from '@daisforge/ui';",
-      "minimalUsage": "<TooltipBeta children={'значение'} target={'Контент'} />",
+      "minimalUsage": "<TooltipBeta children={'значение'} target={<span>Контент</span>} />",
       "examples": []
     },
     "Tour": {
@@ -50264,7 +50387,7 @@
         },
         {
           "name": "dropdownProps",
-          "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; placement?: DropdownPlacement | undefined; children?: Reac…",
+          "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; longPressDelay?: number | undefined; placement?: DropdownP…",
           "required": false,
           "description": ""
         },
@@ -52131,7 +52254,7 @@
             },
             {
               "name": "dropdownProps",
-              "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; placement?: DropdownPlacement | undefined; children?: Reac…",
+              "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; longPressDelay?: number | undefined; placement?: DropdownP…",
               "required": false,
               "description": ""
             },
@@ -53175,6 +53298,13 @@
           "description": "Одновременно отображает label и placeholder (при пустом вводе)"
         },
         {
+          "name": "keepSearchOnSelect",
+          "type": "boolean | undefined",
+          "required": false,
+          "description": "Сохранять строку поиска при изменении выбранных значений в multiple-режиме.",
+          "default": "false"
+        },
+        {
           "name": "labelPlacement",
           "type": "\"inner\" | \"outer\" | undefined",
           "required": false,
@@ -53253,6 +53383,12 @@
           "type": "((selected: \"indeterminate\" | boolean) => React.ReactNode) | undefined",
           "required": false,
           "description": "Callback для кастомной настройки иконки выбранного элемента."
+        },
+        {
+          "name": "renderTarget",
+          "type": "((value: ItemOption | null, opened?: boolean | undefined, textProps?: TextValueProps | undefined) => React.ReactNode) | ((value: ItemOption[], opened?: boolean | undefined, textProps?: TextValueProps | undefined) => React.ReactNode) | undefined",
+          "required": false,
+          "description": "Callback для кастомной настройки значения в поле.\nТретьим аргументом приходит `textProps` с текущим текстом поля и его обработчиком."
         },
         {
           "name": "requiredPlacement",
@@ -53711,9 +53847,9 @@
         },
         {
           "name": "stretched",
-          "type": "boolean | undefined",
+          "type": "boolean | undefined | { field?: boolean | undefined; dropdown?: boolean | undefined; }",
           "required": false,
-          "description": "Растянуть поле ввода на всю доступную ширину, а календарь — на всю доступную ширину и высоту"
+          "description": "Растянуть поле ввода на всю доступную ширину, а календарь — на всю доступную ширину и высоту.\nЗначение `true` растягивает оба элемента. Объект позволяет управлять ими независимо через `field` и `dropdown`."
         },
         {
           "name": "type",
@@ -54216,9 +54352,9 @@
         },
         {
           "name": "stretched",
-          "type": "boolean | undefined",
+          "type": "boolean | undefined | { field?: boolean | undefined; dropdown?: boolean | undefined; }",
           "required": false,
-          "description": "Растянуть поле ввода на всю доступную ширину, а календарь — на всю доступную ширину и высоту"
+          "description": "Растянуть поле ввода на всю доступную ширину, а календарь — на всю доступную ширину и высоту.\nЗначение `true` растягивает оба элемента. Объект позволяет управлять ими независимо через `field` и `dropdown`."
         },
         {
           "name": "type",
@@ -54284,6 +54420,12 @@
         {
           "name": "defaultSecondDate",
           "type": "Date | undefined",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "disableMinMaxValidation",
+          "type": "boolean | undefined",
           "required": false,
           "description": ""
         },
@@ -54386,7 +54528,7 @@
         },
         {
           "name": "hintPlacement",
-          "type": "Placement | any[] | undefined",
+          "type": "ComputedPlacement[] | Placement | undefined",
           "required": false,
           "description": ""
         },
@@ -56514,6 +56656,12 @@
           "description": ""
         },
         {
+          "name": "hintTargetPlacement",
+          "type": "\"inner\" | \"outer\" | undefined",
+          "required": false,
+          "description": ""
+        },
+        {
           "name": "hintText",
           "type": "string | undefined",
           "required": false,
@@ -57362,7 +57510,7 @@
       "props": [
         {
           "name": "dropdownProps",
-          "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; placement?: DropdownPlacement | undefined; children?: Reac…",
+          "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; longPressDelay?: number | undefined; placement?: DropdownP…",
           "required": false,
           "description": "Пропсы выпадающего меню"
         },
@@ -57584,7 +57732,7 @@
           "name": "as",
           "type": "React.ElementType | undefined",
           "required": false,
-          "description": "Сменить рендер на другой тип компонента."
+          "description": ""
         },
         {
           "name": "hideLabel",
@@ -58295,7 +58443,7 @@
               "name": "as",
               "type": "React.ElementType | undefined",
               "required": false,
-              "description": "Сменить рендер на другой тип компонента."
+              "description": ""
             },
             {
               "name": "hideLabel",
@@ -58492,7 +58640,7 @@
             },
             {
               "name": "dropdownProps",
-              "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; placement?: DropdownPlacement | undefined; children?: Reac…",
+              "type": "(Omit<DropdownProps<ItemOption>, \"size\" | \"view\"> & Pick<PropsType<{ size: { m: PolymorphicClassName; s: PolymorphicClassName; xs: PolymorphicClassName; }; view: { default: PolymorphicClassName; }; }> & React.HTMLAttributes<HTMLDivElement> & React.RefAttributes<HTMLDivElement> & { items: ItemOption[]; trigger?: DropdownTrigger | undefined; longPressDelay?: number | undefined; placement?: DropdownP…",
               "required": false,
               "description": "Пропсы выпадающего меню"
             },
@@ -59304,6 +59452,20 @@
               "description": "Анимированное появление/сокрытие."
             },
             {
+              "name": "closeOnScroll",
+              "type": "boolean | undefined",
+              "required": false,
+              "description": "Закрывать тултип при прокрутке: если target-элемент сдвинулся\nс момента открытия больше чем на closeOnScrollThreshold пикселей.",
+              "default": "false"
+            },
+            {
+              "name": "closeOnScrollThreshold",
+              "type": "number | undefined",
+              "required": false,
+              "description": "Порог сдвига target-элемента при прокрутке, в px,\nпосле превышения которого тултип закроется.",
+              "default": "5"
+            },
+            {
               "name": "contentLeft",
               "type": "React.ReactNode",
               "required": false,
@@ -59362,9 +59524,9 @@
             },
             {
               "name": "onDismiss",
-              "type": "(() => void) | undefined",
+              "type": "((reason: \"esc\" | \"scroll\") => void) | undefined",
               "required": false,
-              "description": "Событие закрытия тултипа по кнопке Esc."
+              "description": "Событие закрытия тултипа по кнопке Esc или при прокрутке (closeOnScroll)."
             },
             {
               "name": "opened",
@@ -59476,6 +59638,20 @@
               "description": "Анимированное появление/сокрытие."
             },
             {
+              "name": "closeOnScroll",
+              "type": "boolean | undefined",
+              "required": false,
+              "description": "Закрывать тултип при прокрутке: если target-элемент сдвинулся\nс момента открытия больше чем на closeOnScrollThreshold пикселей.",
+              "default": "false"
+            },
+            {
+              "name": "closeOnScrollThreshold",
+              "type": "number | undefined",
+              "required": false,
+              "description": "Порог сдвига target-элемента при прокрутке, в px,\nпосле превышения которого тултип закроется.",
+              "default": "5"
+            },
+            {
               "name": "contentLeft",
               "type": "React.ReactNode",
               "required": false,
@@ -59534,9 +59710,9 @@
             },
             {
               "name": "onDismiss",
-              "type": "(() => void) | undefined",
+              "type": "((reason: \"esc\" | \"scroll\") => void) | undefined",
               "required": false,
-              "description": "Событие закрытия тултипа по кнопке Esc."
+              "description": "Событие закрытия тултипа по кнопке Esc или при прокрутке (closeOnScroll)."
             },
             {
               "name": "opened",
@@ -65123,7 +65299,7 @@
     },
     "TooltipProps": {
       "name": "TooltipProps",
-      "definition": "export interface TooltipProps extends React.HTMLAttributes<HTMLDivElement> {\n    /**\n     * Текст тултипа.\n     */\n    text: ReactNode;\n    /**\n     * Видимость тултипа.\n     */\n    opened?: boolean;\n    /**\n     * Элемент, рядом с которым произойдет вызов всплывающего окна.\n     */\n    target?: ReactNode | Ref<HTMLElement>;\n    /**\n     * Направление раскрытия тултипа.\n     */\n    placement?: PopoverPlacement | Array<PopoverPlacementBasic>;\n    /**\n     * Видимость стрелки (хвоста).\n     */\n    hasArrow?: boolean;\n    /**\n     * Анимированное появление/сокрытие.\n     */\n    animated?: boolean;\n    /**\n     * Отступ окна относительно элемента, у которого оно вызвано.\n     * @default\n     * [0, 8]\n     */\n    offset?: [number, number];\n    /**\n     * В каком контейнере позиционируется(по умолчанию document), можно также указать id элемента или ref для него.\n     */\n    frame?: 'document' | string | React.RefObject<HTMLElement>;\n    /**\n     * Находится ли в портале.\n     * @default\n     * true\n     */\n    usePortal?: boolean;\n    /**\n     * Минимальная ширина окна (в rem).\n     */\n    minWidth?: number | string;\n    /**\n     * Максимальная ширина окна (в rem).\n     */\n    maxWidth?: number | string;\n    /**\n     * Событие закрытия тултипа по кнопке Esc.\n     */\n    onDismiss?: () => void;\n    /**\n     * Слот для контента слева, например `Icon`.\n     */\n    contentLeft?: ReactNode;\n    /**\n     * Значение z-index для Tooltip.\n     * @default\n     * 9200\n     */\n    zIndex?: string;\n    /**\n     * Размер тултипа.\n     */\n    size?: string;\n    /**\n     * Вид тултипа.\n     */\n    view?: string;\n    /**\n     * Действие по target для отображения тултипа\n     */\n    trigger?: 'click' | 'hover' | 'none';\n    /**\n     * Задержка открытия тултипа в ms.\n     * @default 0\n     */\n    mouseEnterDelay?: number;\n    /**\n     * Задержка скрытия тултипа в ms.\n     * @default 300\n     */\n    mouseLeaveDelay?: number;\n    /**\n     * Время автоматического скрытия тултипа по ховеру в ms\n     * @default 300\n     * @deprecated использовать mouseLeaveDelay\n     */\n    hoverTimeout?: number;\n    /**\n     * Свойство устарело, вместо этого нужно использовать target\n     * @deprecated\n     */\n    children?: ReactNode;\n    /**\n     * Видимость стрелки (хвоста).\n     * @deprecated\n     */\n    arrow?: boolean;\n    /**\n     * Видимость тултипа.\n     * @deprecated\n     */\n    isVisible?: boolean;\n    /**\n     * Видимость тултипа.\n     * @deprecated\n     */\n    isOpen?: boolean;\n}",
+      "definition": "export interface TooltipProps extends React.HTMLAttributes<HTMLDivElement> {\n    /**\n     * Текст тултипа.\n     */\n    text: ReactNode;\n    /**\n     * Видимость тултипа.\n     */\n    opened?: boolean;\n    /**\n     * Элемент, рядом с которым произойдет вызов всплывающего окна.\n     */\n    target?: ReactNode | Ref<HTMLElement>;\n    /**\n     * Направление раскрытия тултипа.\n     */\n    placement?: PopoverPlacement | Array<PopoverPlacementBasic>;\n    /**\n     * Видимость стрелки (хвоста).\n     */\n    hasArrow?: boolean;\n    /**\n     * Анимированное появление/сокрытие.\n     */\n    animated?: boolean;\n    /**\n     * Отступ окна относительно элемента, у которого оно вызвано.\n     * @default\n     * [0, 8]\n     */\n    offset?: [number, number];\n    /**\n     * В каком контейнере позиционируется(по умолчанию document), можно также указать id элемента или ref для него.\n     */\n    frame?: 'document' | string | React.RefObject<HTMLElement>;\n    /**\n     * Находится ли в портале.\n     * @default\n     * true\n     */\n    usePortal?: boolean;\n    /**\n     * Минимальная ширина окна (в rem).\n     */\n    minWidth?: number | string;\n    /**\n     * Максимальная ширина окна (в rem).\n     */\n    maxWidth?: number | string;\n    /**\n     * Событие закрытия тултипа по кнопке Esc или при прокрутке (closeOnScroll).\n     */\n    onDismiss?: (reason: 'esc' | 'scroll') => void;\n    /**\n     * Закрывать тултип при прокрутке: если target-элемент сдвинулся\n     * с момента открытия больше чем на closeOnScrollThreshold пикселей.\n     * @default false\n     */\n    closeOnScroll?: boolean;\n    /**\n     * Порог сдвига target-элемента при прокрутке, в px,\n     * после превышения которого тултип закроется.\n     * @default 5\n     */\n    closeOnScrollThreshold?: number;\n    /**\n     * Слот для контента слева, например `Icon`.\n     */\n    contentLeft?: ReactNode;\n    /**\n     * Значение z-index для Tooltip.\n     * @default\n     * 9200\n     */\n    zIndex?: string;\n    /**\n     * Размер тултипа.\n     */\n    size?: string;\n    /**\n     * Вид тултипа.\n     */\n    view?: string;\n    /**\n     * Действие по target для отображения тултипа\n     */\n    trigger?: 'click' | 'hover' | 'none';\n    /**\n     * Задержка открытия тултипа в ms.\n     * @default 0\n     */\n    mouseEnterDelay?: number;\n    /**\n     * Задержка скрытия тултипа в ms.\n     * @default 300\n     */\n    mouseLeaveDelay?: number;\n    /**\n     * Время автоматического скрытия тултипа по ховеру в ms\n     * @default 300\n     * @deprecated использовать mouseLeaveDelay\n     */\n    hoverTimeout?: number;\n    /**\n     * Свойство устарело, вместо этого нужно использовать target\n     * @deprecated\n     */\n    children?: ReactNode;\n    /**\n     * Видимость стрелки (хвоста).\n     * @deprecated\n     */\n    arrow?: boolean;\n    /**\n     * Видимость тултипа.\n     * @deprecated\n     */\n    isVisible?: boolean;\n    /**\n     * Видимость тултипа.\n     * @deprecated\n     */\n    isOpen?: boolean;\n}",
       "importPath": "@daisforge/ui",
       "importStatement": "import { TooltipProps } from '@daisforge/ui';",
       "sourceFile": "node_modules/@salutejs/plasma-new-hope/types/components/Tooltip/Tooltip.types.d.ts"
