@@ -108,6 +108,7 @@ function writeExamples(name, entries, getExamples, { exact = true } = {}) {
   });
 }
 
+const segmentTitles = getComponentExamples(index, { name: 'Segment' }).titles;
 const exampleImports = componentConfig.flatMap(
   ({ name, examples, extraExamples, features }) => [
     ...(examples
@@ -132,6 +133,33 @@ const exampleImports = componentConfig.flatMap(
     }),
   ],
 );
+exampleImports.push(
+  ...writeExamples(
+    'SegmentGroup',
+    segmentTitles.slice(0, 2).map((title) => ({ title })),
+    (title) => getComponentExamples(index, { name: 'Segment', title }),
+    { exact: false },
+  ),
+);
+
+// Каждая короткая карточка должна компилироваться со своим импортом.
+for (const name of [
+  'Segment',
+  'SegmentGroup',
+  'SegmentItem',
+  'SegmentProvider',
+]) {
+  const card = getComponent(index, { name });
+  assert.equal(card.error, undefined);
+  assert.ok(card.importStatement && card.minimalUsage, name);
+  exampleImports.push(
+    writeExample(
+      `${name}-minimal`,
+      { code: `${card.importStatement}\nvoid (${card.minimalUsage});\n` },
+      name,
+    ),
+  );
+}
 
 // Проверяем ровно тот ответ, который получает потребитель. Бюджетирование не должно
 // скрывать пример и превращать ответ в raw.

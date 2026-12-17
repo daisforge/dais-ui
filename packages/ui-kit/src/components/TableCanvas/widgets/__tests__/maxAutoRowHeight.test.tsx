@@ -5,7 +5,7 @@ import { TableCanvas } from '../../TableCanvas';
 
 const glideProps = vi.hoisted(() => [] as Record<string, unknown>[]);
 
-vi.mock('@ui-kit/components/TableGlide', async (importOriginal) => ({
+vi.mock('@ui-kit/components/TableGlide/TableGlide', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   TableGlide: (props: Record<string, unknown>) => {
     glideProps.push(props);

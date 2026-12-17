@@ -26,6 +26,7 @@ interface UseTableSelectionSystemParams<
 > {
   columns: readonly ColumnGlideLast<R, SR>[];
   selection: GridSelection;
+  restoredHeader?: GridSelection;
   cellsSelectionMode: CellsSelectionMode;
   /** Визуальная подсветка строки: 'row' включает sticky-подсветку по клику. */
   highlightActiveType: HighlightActiveType;
@@ -39,14 +40,14 @@ interface UseTableSelectionSystemParams<
   /** Всего строк (данные + summary) — высота нативного range при column-select. */
   dataRowCount: number;
   /**
-   * Базовый обработчик glide-выделения (из useNativeGridSelection). `emitted` — что отдать
+   * Базовый обработчик glide-выделения (из useGridSelectionState). `emitted` — что отдать
    * потребителю, если итог не совпадает с нативным (несмежные колонки/строки — оверлей).
    */
   handleGridSelectionChange: (
     next: GridSelection,
     emitted?: GridSelection
   ) => void;
-  /** Базовый обработчик сброса выделения (из useNativeGridSelection). */
+  /** Базовый обработчик сброса выделения (из useGridSelectionState). */
   handleSelectionCleared: () => void;
   /** Controlled-значение подсвеченной строки (highlightActiveType='row'). */
   highlightActiveRow?: number;
@@ -121,6 +122,7 @@ export function useTableSelectionSystem<
 >({
   columns,
   selection,
+  restoredHeader,
   cellsSelectionMode,
   highlightActiveType,
   enableColumnSelection,
@@ -137,12 +139,13 @@ export function useTableSelectionSystem<
   const {
     selectedColumns,
     setSelectedColumns,
+    storedColumnIndexes,
     selectedColumnIndexes,
     selectedColumnSet,
     lastSelectedColumnRef,
     isNativeColumnSelection,
     setIsNativeColumnSelection,
-  } = useColumnAxisSelection<R, SR>({ columns });
+  } = useColumnAxisSelection<R, SR>({ columns, restoredHeader });
 
   const {
     setSelectedRows,
@@ -386,6 +389,9 @@ export function useTableSelectionSystem<
         setSelectedRows(CompactSelection.empty());
       }
       // Обычное выделение ячеек/диапазона — это не column-select.
+      if (isEmptySelection(next) && selectedColumnSet.size === 0) {
+        lastSelectedColumnRef.current = undefined;
+      }
       setIsNativeColumnSelection(false);
       // Sticky-подсветка строки (highlightActiveType='row'): обновляем строку
       // ТОЛЬКО на клик мышью (pointerGestureRef), чтобы навигация стрелками её
@@ -414,6 +420,7 @@ export function useTableSelectionSystem<
       pointerGestureRef,
       rightClickGestureRef,
       selectedRowsRef,
+      lastSelectedColumnRef,
       selectedColumnSet,
       setSelectedColumns,
       setSelectedRows,
@@ -428,6 +435,7 @@ export function useTableSelectionSystem<
     // или onChange без выделения.
     const alreadyEmitted = emptyEmittedRef.current;
     emptyEmittedRef.current = false;
+    lastSelectedColumnRef.current = undefined;
     const nothingSelected =
       isEmptySelection(selection) &&
       selectedColumns.length === 0 &&
@@ -441,6 +449,7 @@ export function useTableSelectionSystem<
     selection,
     selectedColumns,
     selectedRowsRef,
+    lastSelectedColumnRef,
     handleSelectionCleared,
     commitActiveRow,
     setSelectedColumns,
@@ -452,10 +461,26 @@ export function useTableSelectionSystem<
   // сменили из кода (controlled state): Ctrl-выбор к новому выделению не
   // относится.
   const resetAxes = useCallback(() => {
+    lastSelectedColumnRef.current = undefined;
     setSelectedColumns(CompactSelection.empty());
     setSelectedRows(CompactSelection.empty());
     setIsNativeColumnSelection(false);
-  }, [setSelectedColumns, setSelectedRows, setIsNativeColumnSelection]);
+  }, [lastSelectedColumnRef, setSelectedColumns, setSelectedRows, setIsNativeColumnSelection]);
+
+  const applyClippedAxes = useCallback(
+    (native: GridSelection, { rows, columns }: GridSelection, columnDelta: number) => {
+      setSelectedRows(rows);
+      setSelectedColumns(columns);
+      ctrlBaseRowsRef.current = rows;
+      const anchor = lastSelectedColumnRef.current;
+      lastSelectedColumnRef.current =
+        anchor !== undefined && columns.hasIndex(anchor + columnDelta)
+          ? anchor + columnDelta
+          : columns.last();
+      handleGridSelectionChange(native, axisSelection({ rows, columns }));
+    },
+    [setSelectedRows, setSelectedColumns, ctrlBaseRowsRef, lastSelectedColumnRef, handleGridSelectionChange]
+  );
 
   // Объединённое множество выделенных КОЛОНОК (ключи) для внешних потребителей
   // (например «Закрепить столбцы» в контрл-блоке). Два канала выделения колонок:
@@ -572,7 +597,7 @@ export function useTableSelectionSystem<
         const nextColumns = baseColumns.hasIndex(columnIndex)
           ? baseColumns.remove(columnIndex)
           : baseColumns.add(columnIndex);
-        lastSelectedColumnRef.current = columnIndex;
+        lastSelectedColumnRef.current = nextColumns.length ? columnIndex : undefined;
         setSelectedColumns(nextColumns);
         setSelectedRows(CompactSelection.empty());
         commitActiveRow(undefined);
@@ -690,12 +715,17 @@ export function useTableSelectionSystem<
   );
 
   return {
+    isNativeColumnSelection,
+    hasAxisSelection: selectedColumns.length > 0 || headerSelectedRowIndexes.length > 0,
+    applyClippedAxes,
+    storedColumnIndexes,
     selectedColumnIndexes,
     selectedColumnKeysAll,
     selectColumnsByKeys,
     selectedColumnSet,
     headerSelectedRowIndexes,
     activeRow,
+    commitActiveRow,
     numberingColumnIndex,
     drawFocusRing,
     selectColumnFromHeader,
