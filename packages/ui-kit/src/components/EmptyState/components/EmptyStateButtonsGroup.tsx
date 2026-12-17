@@ -1,7 +1,8 @@
+import { mCls } from '@ui-kit/utils';
 import React, { FC } from 'react';
 
+import styles from '../EmptyState.module.css';
 import { EmptyStateButtonProps, EmptyStateProps } from '../EmptyState.types';
-import { EmptyStateButtons } from '../styled';
 import { EmptyStateButtonVariant } from './EmptyStateButtonVariant';
 
 /**
@@ -17,7 +18,7 @@ export const EmptyStateButtonsGroup: FC<{
     size === 'l' ? buttons.slice(0, 2) : buttons.slice(0, 1);
 
   return (
-    <EmptyStateButtons className={className}>
+    <div className={mCls(styles.buttons, className)}>
       {buttonsToRender.map((variant, index) => (
         <EmptyStateButtonVariant
           // Индекс различает кнопки без key с одинаковым text
@@ -27,6 +28,6 @@ export const EmptyStateButtonsGroup: FC<{
           componentSize={size}
         />
       ))}
-    </EmptyStateButtons>
+    </div>
   );
 };

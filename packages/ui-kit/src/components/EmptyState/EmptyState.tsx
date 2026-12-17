@@ -7,15 +7,10 @@ import {
   EmptyStateImageRenderer,
 } from './components';
 import { emptyStateClassNames as cls } from './EmptyState.constants';
+import styles from './EmptyState.module.css';
 import { EmptyStateProps } from './EmptyState.types';
 import { getImage } from './EmptyState.utils';
-import {
-  EmptyStateContainer,
-  EmptyStateContentInner,
-  EmptyStateIcon,
-  EmptyStateSubtitle,
-  EmptyStateTitle,
-} from './styled';
+import { EmptyStateContainer } from './styled';
 
 export const EmptyState: FC<EmptyStateProps> = ({
   size,
@@ -45,12 +40,11 @@ export const EmptyState: FC<EmptyStateProps> = ({
 
   return (
     <EmptyStateContainer
-      size={size}
       className={mergeClasses(cls.root, className, classes.root)}
       centered={centered}
       $css={$css}
     >
-      <EmptyStateContentInner size={size}>
+      <div className={styles.content} data-size={size}>
         {/* Отображение изображения по variant (приоритет над icon) */}
         {variant ? (
           <EmptyStateImageRenderer
@@ -64,9 +58,11 @@ export const EmptyState: FC<EmptyStateProps> = ({
           <>
             {/* Режим M и S может быть с иконкой (deprecated, для обратной совместимости) */}
             {(size === 'm' || size === 's') && Icon && (
-              <EmptyStateIcon className={mergeClasses(cls.icon, classes.icon)}>
+              <div
+                className={mergeClasses(styles.icon, cls.icon, classes.icon)}
+              >
                 <Icon {...iconProps} size={size} />
-              </EmptyStateIcon>
+              </div>
             )}
             {/* Дефолтное изображение, если нет ни variant, ни icon */}
             {!Icon && (
@@ -81,20 +77,24 @@ export const EmptyState: FC<EmptyStateProps> = ({
           </>
         )}
         {title && (
-          <EmptyStateTitle
-            size={size}
-            className={mergeClasses(cls.title, classes.title)}
+          <h2
+            className={mergeClasses(styles.title, cls.title, classes.title)}
+            data-size={size}
           >
             {title}
-          </EmptyStateTitle>
+          </h2>
         )}
         {subtitle && (
-          <EmptyStateSubtitle
-            size={size}
-            className={mergeClasses(cls.subtitle, classes.subtitle)}
+          <p
+            className={mergeClasses(
+              styles.subtitle,
+              cls.subtitle,
+              classes.subtitle,
+            )}
+            data-size={size}
           >
             {subtitle}
-          </EmptyStateSubtitle>
+          </p>
         )}
         <EmptyStateButtonsGroup
           buttons={buttons}
@@ -108,7 +108,7 @@ export const EmptyState: FC<EmptyStateProps> = ({
             className={mergeClasses(cls.extraButton, classes.extraButton)}
           />
         )}
-      </EmptyStateContentInner>
+      </div>
     </EmptyStateContainer>
   );
 };
