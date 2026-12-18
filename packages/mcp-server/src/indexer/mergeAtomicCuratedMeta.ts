@@ -55,6 +55,27 @@ function loadAtomicCuratedMeta(): AtomicCuratedMeta | null {
   return cachedMeta;
 }
 
+// В JSDoc атома указан несуществующий 'default'. Тема SDDS задаёт 'none',
+// а FiltersActions.SegmentItem переопределяет его через styled.attrs.
+function clarifySegmentView(record: WorkingComponentRecord) {
+  const wrapped = record.name === 'FiltersActions';
+  const props = wrapped
+    ? record.compoundParts?.find((part) => part.name === 'SegmentItem')?.props
+    : record.props;
+  const view = props?.find((prop) => prop.name === 'view');
+  const fallback = wrapped ? 'primary' : 'none';
+  if (
+    view?.default === "'default'" &&
+    !view.type.includes('"default"') &&
+    view.type.includes(`"${fallback}"`) &&
+    view.type.includes('"secondary"')
+  ) {
+    view.default = `'${fallback}'`;
+    view.description =
+      'Вид сегмента. Для белого выбора в светлой теме задайте каждому элементу view="secondary".';
+  }
+}
+
 /**
  * Курированные description/category/keywords для компонентов, у которых нет
  * собственного кода в ui-kit — чистых реэкспортов атомов @salutejs/sdds-finai
@@ -73,23 +94,12 @@ function loadAtomicCuratedMeta(): AtomicCuratedMeta | null {
 export function mergeAtomicCuratedMeta(
   record: WorkingComponentRecord,
 ): WorkingComponentRecord {
+  if (record.name === 'SegmentItem' || record.name === 'FiltersActions') {
+    clarifySegmentView(record);
+  }
   const meta = loadAtomicCuratedMeta();
   const entry = meta?.components?.[record.name];
   if (!entry) return record;
-
-  // В JSDoc базового атома указан 'default'. В SegmentItem.config темы SDDS задан 'none'.
-  if (record.name === 'SegmentItem') {
-    for (const prop of record.props ?? []) {
-      if (
-        prop.name === 'view' &&
-        prop.default === "'default'" &&
-        !prop.type.includes('"default"') &&
-        prop.type.includes('"none"')
-      ) {
-        prop.default = "'none'";
-      }
-    }
-  }
 
   return {
     ...record,
