@@ -1,5 +1,6 @@
 import { Popup, popupClasses } from '@ui-kit/components/Popup';
 import { br } from '@ui-kit/constants';
+import { IconArrowBarDown } from '@ui-kit/icons';
 import { outlineAccentGradient, surfaceSolidCard } from '@ui-kit/tokens';
 import styled, { css } from 'styled-components';
 
@@ -227,7 +228,7 @@ export const StyledLeftPanelZone = styled.div<{ $open: boolean }>`
 
 /* Полоса иконок и раздел наложены друг на друга и показываются по очереди
    через прозрачность (кросс-фейд): из раздела к другим иконкам можно
-   вернуться только закрытием крестиком. Внутренний отступ справа входит
+   вернуться только закрытием раздела. Внутренний отступ справа входит
    в ширину слоя, девайдер стоит сразу за ним */
 const panelLayer = css<{ $active: boolean }>`
   position: absolute;
@@ -266,13 +267,18 @@ export const StyledSection = styled.div<{ $active: boolean }>`
   flex-direction: column;
 `;
 
-/* Шапка раздела фиксированной высоты: иконка раздела, заголовок и крестик */
+/* Шапка раздела фиксированной высоты: иконка раздела, заголовок и стрелка */
 export const StyledSectionHeader = styled.div`
   flex: none;
   height: ${LEFT_PANEL_HEADER_HEIGHT}px;
   display: flex;
   align-items: center;
   gap: ${LEFT_PANEL_HEADER_GAP}px;
+`;
+
+/* IconArrowBarRight в plasma-icons нет: поворачиваем вниз-стрелку вправо */
+export const StyledSectionCloseIcon = styled(IconArrowBarDown)`
+  transform: rotate(-90deg);
 `;
 
 /* На макете иконка раздела выглядит как кнопка 40x40, но не кликается.
