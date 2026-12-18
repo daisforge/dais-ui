@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T18:37:05.845Z",
+  "generatedAt": "2026-12-18T07:43:21.335Z",
   "libVersion": "1.33.0",
   "components": {
     "Accordion": {
@@ -17990,7 +17990,14 @@
       "minimalUsage": "<ListOfFilters clearAll={() => {}} items={[]} opened={true} />",
       "examples": [
         {
-          "exportName": "Usage",
+          "exportName": "Usage1",
+          "displayName": "Использование в ListOfFilters.visual.stories.tsx",
+          "type": "usage",
+          "code": "<ListOfFilters\n          opened\n          clearAll={noop}\n          items={compactItems.slice(0, 3)}\n          leftSlot={<BodyXS>Фильтры:</BodyXS>}\n          paddingInline={12}\n          paddingTop={8}\n          maxHeight={40}\n          showResetAllFiltersButton={false}\n          extraCss={{\n            alignItems: 'center',\n            border: `1px solid ${outlineSolidPrimary}`,\n            borderRadius: 12,\n            backgroundColor: surfaceSolidCard,\n          }}\n        />",
+          "sourceFile": "packages/storybook/src/stories/ListOfFilters/ListOfFilters.visual.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
           "displayName": "Использование в SplitViewAndListOfFilters.tsx",
           "type": "usage",
           "code": "<ListOfFilters\n                opened={filterListOpened}\n                items={filterList}\n                clearAll={clearAll}\n              />",
@@ -18935,7 +18942,22 @@
       "importPath": "@daisforge/ui",
       "importStatement": "import { MassActionsButton } from '@daisforge/ui';",
       "minimalUsage": "<MassActionsButton />",
-      "examples": []
+      "examples": [
+        {
+          "exportName": "Usage1",
+          "displayName": "Использование в MassActions.visual.stories.tsx (1)",
+          "type": "usage",
+          "code": "<MassActionsButton\n            type=\"button\"\n            view=\"secondary\"\n            text=\"buttonStyles у Button\"\n            showLabel\n            buttonStyles={{ minWidth: '260px', textTransform: 'uppercase' }}\n          />",
+          "sourceFile": "packages/storybook/src/stories/MassActions/MassActions.visual.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в MassActions.visual.stories.tsx (2)",
+          "type": "usage",
+          "code": "<MassActionsButton\n            type=\"button\"\n            view=\"secondary\"\n            text=\"Скрыта без showLabel\"\n            contentLeft={<IconPlasma size=\"xs\" />}\n          />",
+          "sourceFile": "packages/storybook/src/stories/MassActions/MassActions.visual.stories.tsx"
+        }
+      ]
     },
     "MassActionsCounter": {
       "name": "MassActionsCounter",
@@ -18997,17 +19019,17 @@
       "examples": [
         {
           "exportName": "Usage1",
-          "displayName": "Использование в MassActions.stories.tsx (1)",
+          "displayName": "Использование в MassActions.stories.tsx",
           "type": "usage",
           "code": "<MassActions.Counter\n                selectedCount={selectedItems.size}\n                maxCount={99}\n                showCheckbox\n                checked={allSelected}\n                indeterminate={someSelected}\n                onCheckboxChange={(e: React.ChangeEvent<HTMLInputElement>) =>\n                  handleCheckboxChange(e.target.checked)\n                }\n              />",
           "sourceFile": "packages/storybook/src/stories/MassActions/MassActions.stories.tsx"
         },
         {
           "exportName": "Usage2",
-          "displayName": "Использование в MassActions.stories.tsx (2)",
+          "displayName": "Использование в MassActions.visual.stories.tsx",
           "type": "usage",
-          "code": "<MassActions.Counter\n              selectedCount={selectedItems.size}\n              showCheckbox\n              checked={checked}\n              indeterminate={indeterminate}\n              onCheckboxChange={(e: React.ChangeEvent<HTMLInputElement>) =>\n                handleCheckboxChange(e.target.checked)\n              }\n            />",
-          "sourceFile": "packages/storybook/src/stories/MassActions/MassActions.stories.tsx"
+          "code": "<MassActions.Counter\n    selectedCount={3}\n    showCheckbox\n    checked={false}\n    indeterminate\n  />",
+          "sourceFile": "packages/storybook/src/stories/MassActions/MassActions.visual.stories.tsx"
         }
       ]
     },
@@ -31363,10 +31385,10 @@
         },
         {
           "exportName": "Usage2",
-          "displayName": "Использование в LeftPanel.stories.tsx",
+          "displayName": "Использование в FiltersActions.visual.stories.tsx",
           "type": "usage",
-          "code": "<SegmentProvider defaultSelected={['item_0']}>\n                      <SegmentGroup\n                        style={{ marginBottom: s.x8 }}\n                        hasBackground\n                        size={buttonSize}\n                        stretch\n                      >\n                        {items.map((_, i) => (\n                          <SegmentItem\n                            view=\"secondary\"\n                            // eslint-disable-next-line @eslint-react/no-array-index-key\n                            key={`item:${i}`}\n                            value={`item_${i}`}\n                            label={`Label ${i + 1}`}\n                            size={buttonSize}\n                          />\n                        ))}\n                      </SegmentGroup>\n                    </SegmentProvider>",
-          "sourceFile": "packages/storybook/src/stories/LeftPanel/LeftPanel.stories.tsx"
+          "code": "<SegmentProvider defaultSelected={['s1']}>\n          <FiltersActions\n            mainBlock={\n              <>\n                <SegmentGroup hasBackground size=\"xs\">\n                  <FiltersActions.SegmentItem value=\"s1\" label=\"Выбранный\" />\n                  <FiltersActions.SegmentItem value=\"s2\" label=\"Обычный\" />\n                  <FiltersActions.SegmentItem\n                    value=\"s3\"\n                    label=\"Disabled\"\n                    disabled\n                  />\n                </SegmentGroup>\n                <FiltersActions.FiltersButton redSquare />\n                <FiltersActions.ResetAllFiltersButton isVisible />\n              </>\n            }\n          />\n        </SegmentProvider>",
+          "sourceFile": "packages/storybook/src/stories/FiltersActions/FiltersActions.visual.stories.tsx"
         }
       ]
     },
@@ -58673,6 +58695,20 @@
       "minimalUsage": "<FiltersActionsFiltersButton />",
       "examples": [
         {
+          "exportName": "Usage1",
+          "displayName": "Использование в FiltersActions.visual.stories.tsx (1)",
+          "type": "usage",
+          "code": "<FiltersActions.FiltersButton hideLabel redSquare />",
+          "sourceFile": "packages/storybook/src/stories/FiltersActions/FiltersActions.visual.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в FiltersActions.visual.stories.tsx (2)",
+          "type": "usage",
+          "code": "<FiltersActions.FiltersButton size=\"xs\" iconSize=\"xs\" />",
+          "sourceFile": "packages/storybook/src/stories/FiltersActions/FiltersActions.visual.stories.tsx"
+        },
+        {
           "exportName": "Vendor1",
           "displayName": "Гиперссылка Гиперссылка Компонент поддерживает вывод в виде тега  <a> , для этого необходимо указать свойство  as",
           "type": "vendor",
@@ -58829,16 +58865,16 @@
       "examples": [
         {
           "exportName": "Usage1",
-          "displayName": "Использование в FiltersActions.stories.tsx (1)",
+          "displayName": "Использование в FiltersActions.visual.stories.tsx",
           "type": "usage",
-          "code": "<FiltersActions.ListOfFilters\n              chipPresentation=\"compact\"\n              clearAll={clearAll}\n              opened={filterListOpened}\n              items={filterList}\n            />",
-          "sourceFile": "packages/storybook/src/stories/FiltersActions/FiltersActions.stories.tsx"
+          "code": "<FiltersActions.ListOfFilters\n                chipPresentation=\"legacy\"\n                opened\n                items={groupedFilters}\n                clearAll={noop}\n              />",
+          "sourceFile": "packages/storybook/src/stories/FiltersActions/FiltersActions.visual.stories.tsx"
         },
         {
           "exportName": "Usage2",
-          "displayName": "Использование в FiltersActions.stories.tsx (2)",
+          "displayName": "Использование в FiltersActions.stories.tsx",
           "type": "usage",
-          "code": "<FiltersActions.ListOfFilters\n              chipPresentation={chipPresentation}\n              clearAll={clearAll}\n              opened={filterListOpened}\n              items={filterList}\n            />",
+          "code": "<FiltersActions.ListOfFilters\n              chipPresentation=\"compact\"\n              clearAll={clearAll}\n              opened={filterListOpened}\n              items={filterList}\n            />",
           "sourceFile": "packages/storybook/src/stories/FiltersActions/FiltersActions.stories.tsx"
         }
       ]
@@ -59027,7 +59063,22 @@
       "importPath": "@daisforge/ui",
       "importStatement": "import { FiltersActionsTabItem } from '@daisforge/ui';",
       "minimalUsage": "<FiltersActionsTabItem />",
-      "examples": []
+      "examples": [
+        {
+          "exportName": "Usage1",
+          "displayName": "Использование в FiltersActions.visual.stories.tsx (1)",
+          "type": "usage",
+          "code": "<FiltersActions.TabItem selected>Таб 1</FiltersActions.TabItem>",
+          "sourceFile": "packages/storybook/src/stories/FiltersActions/FiltersActions.visual.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в FiltersActions.visual.stories.tsx (2)",
+          "type": "usage",
+          "code": "<FiltersActions.TabItem disabled>Disabled</FiltersActions.TabItem>",
+          "sourceFile": "packages/storybook/src/stories/FiltersActions/FiltersActions.visual.stories.tsx"
+        }
+      ]
     },
     "FiltersActionsTabs": {
       "name": "FiltersActionsTabs",
@@ -59147,6 +59198,20 @@
       "importStatement": "import { FiltersActionsTabs } from '@daisforge/ui';",
       "minimalUsage": "<FiltersActionsTabs />",
       "examples": [
+        {
+          "exportName": "Usage1",
+          "displayName": "Использование в FiltersActions.visual.stories.tsx (1)",
+          "type": "usage",
+          "code": "<FiltersActions.Tabs $css={{ margin: 0 }}>\n                <FiltersActions.TabItem selected>Таб 1</FiltersActions.TabItem>\n                <FiltersActions.TabItem>Таб 2</FiltersActions.TabItem>\n              </FiltersActions.Tabs>",
+          "sourceFile": "packages/storybook/src/stories/FiltersActions/FiltersActions.visual.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в FiltersActions.visual.stories.tsx (2)",
+          "type": "usage",
+          "code": "<FiltersActions.Tabs>\n                <FiltersActions.TabItem selected>\n                  {LONG_LABEL}\n                </FiltersActions.TabItem>\n                <FiltersActions.TabItem>Таб</FiltersActions.TabItem>\n              </FiltersActions.Tabs>",
+          "sourceFile": "packages/storybook/src/stories/FiltersActions/FiltersActions.visual.stories.tsx"
+        },
         {
           "exportName": "Vendor1",
           "displayName": "Стандартное подключение, без клавиатурной навигации",
