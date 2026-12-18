@@ -7,6 +7,8 @@ import {
 import type { ReactElement } from 'react';
 import styled, { CSSObject } from 'styled-components';
 
+import styles from './Tabs.module.css';
+
 export type FiltersActionsTabsProps = TabsProps & {
   /**
    * Кастомные стили
@@ -31,16 +33,21 @@ export type FiltersActionsTabItemProps = TabItemProps & {
 // HTML-атрибутов из @types/react сборки.
 const TabsBase: (props: Parameters<typeof Tabs>[0]) => ReactElement = Tabs;
 
+// Стили — в Tabs.module.css. Обёртка на styled-components остаётся ради
+// публичного типа StyledComponent и устаревшего $css до major-версии. $css —
+// в `&&&`: он должен перекрывать удвоенный класс модуля
 export const FiltersActionsTabs = styled(TabsBase).attrs((props) => ({
   size: 'xs' as typeof props.size,
   view: 'filled' as typeof props.view,
   ...props,
+  // Класс модуля — после спреда, иначе его перезапишет className из props.
+  // className потребителя styled-components добавит к итоговому сам
+  className: styles.tabs,
 }))<{
   /** @deprecated Используйте `className` или `style`. Будет удалён в следующей major-версии. */
   $css?: CSSObject | TemplateStringsArray;
 }>`
-  & {
-    margin: -2px;
+  &&& {
     ${({ $css }) => $css}
   }
 `;
