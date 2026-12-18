@@ -220,9 +220,29 @@ describe('useTableSelectionSystem — выделение строк по нум�
         window.dispatchEvent(new Event('pointerup'));
       });
     };
+    // Shift+клавиша: glide держит якорь и меняет высоту диапазона нулевой
+    // ширины, который получил от нас после Ctrl-клика
+    const press = (init: KeyboardEventInit, anchor: number, row: number) => {
+      act(() => {
+        window.dispatchEvent(new KeyboardEvent('keydown', init));
+        view.result.current.handleGridSelectionWithColumnReset({
+          ...EMPTY_SELECTION,
+          ...gridSel([0, anchor], {
+            x: 1,
+            y: Math.min(anchor, row),
+            width: 0,
+            height: Math.abs(row - anchor) + 1,
+          }),
+        });
+        window.dispatchEvent(new KeyboardEvent('keyup', init));
+      });
+    };
     const selected = () => onSelectionEmit.mock.lastCall?.[0].rows.toArray();
-    return { click, selected, onSelectionEmit };
+    return { view, click, press, selected, onSelectionEmit };
   }
+
+  const SHIFT_DOWN = { key: 'ArrowDown', shiftKey: true };
+  const SHIFT_UP = { key: 'ArrowUp', shiftKey: true };
 
   it('Shift после Ctrl сохраняет выбранные строки и пересчитывает только активный диапазон', () => {
     const { click, selected, onSelectionEmit } = setupRowClicks();
@@ -288,6 +308,92 @@ describe('useTableSelectionSystem — выделение строк по нум�
       expect(selected()).toEqual([0, 2, 3, 4]);
     },
   );
+
+  it('Shift+стрелка после Ctrl сохраняет выбранные строки и меняет только активный диапазон', () => {
+    const { press, click, selected, onSelectionEmit } = setupRowClicks();
+    click(0, 0, {});
+    click(2, 2, { ctrlKey: true });
+
+    press(SHIFT_DOWN, 2, 3);
+    expect(selected()).toEqual([0, 2, 3]);
+    press(SHIFT_DOWN, 2, 4);
+    expect(selected()).toEqual([0, 2, 3, 4]);
+    press(SHIFT_UP, 2, 3);
+    expect(selected()).toEqual([0, 2, 3]);
+    press(SHIFT_UP, 2, 2);
+    expect(selected()).toEqual([0, 2]);
+    press(SHIFT_UP, 2, 1);
+    expect(selected()).toEqual([0, 1, 2]);
+    expect(onSelectionEmit).toHaveBeenCalledTimes(7);
+  });
+
+  it('Shift+стрелка после Shift-клика растит его диапазон и сохраняет Ctrl-строки', () => {
+    const { press, click, selected } = setupRowClicks();
+    click(0, 0, {});
+    click(2, 2, { ctrlKey: true });
+    click(2, 3, { shiftKey: true });
+    expect(selected()).toEqual([0, 2, 3]);
+
+    press(SHIFT_DOWN, 2, 4);
+    expect(selected()).toEqual([0, 2, 3, 4]);
+  });
+
+  it.each(['ctrlKey', 'metaKey'] as const)(
+    '%s+Shift+стрелка тянет диапазон до края и сохраняет выбранные строки',
+    (modifier) => {
+      const { press, click, selected } = setupRowClicks();
+      click(1, 1, {});
+      click(3, 3, { ctrlKey: true });
+
+      press({ ...SHIFT_DOWN, [modifier]: true }, 3, 4);
+      expect(selected()).toEqual([1, 3, 4]);
+      press({ ...SHIFT_UP, [modifier]: true }, 3, 0);
+      expect(selected()).toEqual([0, 1, 2, 3]);
+    },
+  );
+
+  it('стрелка без Shift сбрасывает Ctrl-набор и выделяет следующую строку', () => {
+    const { view, click, selected, onSelectionEmit } = setupRowClicks();
+    click(0, 0, {});
+    click(2, 2, { ctrlKey: true });
+
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+      view.result.current.handleGridSelectionWithColumnReset({
+        ...EMPTY_SELECTION,
+        ...gridSel([0, 3], { x: 0, y: 3, width: 1, height: 1 }),
+      });
+    });
+
+    expect(selected()).toEqual([]);
+    expect(onSelectionEmit.mock.lastCall?.[0].current.range).toEqual({
+      x: 1,
+      y: 3,
+      width: 3,
+      height: 1,
+    });
+  });
+
+  it('после Shift+стрелки обрезка строк задаёт новую основу для Shift-клика', () => {
+    const { view, press, click, selected } = setupRowClicks();
+    click(0, 0, {});
+    click(2, 2, { ctrlKey: true });
+    press(SHIFT_DOWN, 2, 3);
+    expect(selected()).toEqual([0, 2, 3]);
+
+    // Строки сдвинулись без мыши и клавиатуры (например, удалили строку)
+    const rows = CompactSelection.empty().add(1).add(3);
+    act(() => {
+      view.result.current.applyClippedAxes(
+        EMPTY_SELECTION,
+        { ...EMPTY_SELECTION, rows },
+        0,
+      );
+    });
+    click(3, 4, { shiftKey: true });
+
+    expect(selected()).toEqual([1, 3, 4]);
+  });
 
   it('правый клик по строке из Ctrl-набора не сбрасывает выделенные строки', () => {
     const { view, handleGridSelectionChange } = setup();
