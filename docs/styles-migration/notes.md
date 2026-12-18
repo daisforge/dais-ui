@@ -115,6 +115,14 @@
   `mcp:check` даёт таймауты «Screenshot did not stabilize» на тяжёлых
   stories (графики, TableCanvas). Это не отличие в пикселях: такие файлы
   перезапускать отдельно, без фоновой нагрузки.
+- Story с `play`, которая работает на dev-сервере, может не работать в
+  статической сборке в Docker. Проверка без эталона — `screenshot:test` на
+  новом коде: если падает только «Missing baseline», `play` прошёл.
+- Редактор ячейки Glide не открывается двумя синтетическими кликами подряд:
+  второй клик опережает обновление выделения. Надёжно — фокус в таблицу,
+  одиночный клик по ячейке и `Enter` (`TableCanvas.editing.visual.stories`).
+- Перед снимками проверить, что Docker Desktop запущен (`open -a Docker`):
+  иначе `docker.js` падает с ошибкой подключения к сокету.
 
 ### Параллельная работа агентов
 
@@ -129,6 +137,10 @@
 - В оболочке агента по умолчанию Node 20; nx на нём завершается с кодом 0 без
   работы. Нужны `PATH` на Node 24 и `NX_DAEMON=false`, в worktree — снять
   `NX_WORKSPACE_ROOT_PATH`.
+- Хук `commit-msg` не знает типа `chore`; обновлённый сборкой
+  `packages/mcp-server/data/component-index.json` коммитится как `nfp-docs`.
+  Visual-stories попадают в индекс как примеры использования — так было и
+  раньше.
 
 ## Найденные баги и странности (не исправлены)
 
@@ -151,6 +163,26 @@
 - **Combobox.** Текст поля с чипами скрыт правилом удвоенного класса: у атома правило с `[readonly]` той же специфичности, раньше исход решал порядок CSS. Побочный эффект — CSS потребителя по `.textfield-input-text-ellipsis` перебить сложнее.
 - **GridDND.** CSS `react-resizable` закомментирован в `GridDND.MeasuredContainer.tsx` — ручки ресайза не видны.
 - **TableCanvas.** `tableConfig.className` объявлен, но в грид не передаётся; `tableConfig.style` не используется (`styleMemo` закомментирован). `tableConfig.css` срабатывает только при наличии `.rdg` внутри контейнера, которого в canvas-таблице нет.
+- **Stories.** `TableCanvasLogger.stories.tsx`- **MassActions.** У свёрнутой панели `max-width: 350` без единиц — браузер
+  отбрасывал объявление, в модуле записано фактическое `none`. Варианты
+  `view: 'link*'` не проходят typecheck в `MassActionsButtonPropsLinkButton`
+  (пересечение `Partial<LinkButtonProps>` сужает `view`). Стандартный
+  `Dropdown` молча отбрасывает `dropdown.$css` — работает только с
+  `TableDropdown`. `$showLabel` в публичном `StyledButtonProps` ни на что не
+  влиял.
+- **FiltersActions.** `FiltersActions.ListOfFilters` всегда ставит
+  `paddingTop: 8` (в sc v5 `.attrs` перекрывал пропсы) и раньше передавал
+  `className`, которого у ListOfFilters нет. `FiltersActionsFiltersButton`
+  пробрасывает `redSquare`, `hideLabel`, `iconSize` в `Button`. Точка `Circle`
+  продублирована в IconButtonFilter (6px и `ease` против 8px и `ease-out`).
+  Ширины `mainBlockElementsWidth` уходят в `$css` Box — в major нужна новая
+  реализация.
+- **ListOfFilters.** `ChipOrGroup` импортирует `FiltersActionsTooltip` из
+  `layouts/FiltersActions` — чанк ListOfFilters тянет код FiltersActions.
+  Статичные инлайн-стили у Chip и Tabs — кандидаты в CSS в major.
+- **TableTabs.** У скрытой панели `currCls` дописывается к самому себе —
+  классы дублируются. `tabsContainerOptions.maxWidth` используется только как
+  `key`, ширину не ограничивает, хотя JSDoc обещает.
 - **Stories.** `TableCanvasLogger.stories.tsx` («Стилизация: classes и $css») и примеры TourWidget показывают устаревший `$css` — перевести на `style`.
 
 ## Решения
@@ -197,6 +229,9 @@
   ревью.
   Нужна страница MDX для `utilityClassNames` в
   `packages/storybook/src/stories/Utils/`.
+- **`TableGlide/styled.ts`** оставлен как `StyledGlideDataEditor = DataEditor`:
+  семь тестов, два из них в TableCanvas, мокают этот модуль. Убрать — вместе
+  с тестами.
 - **Не помечены в волне 5:** тип `MediaQuery`, реэкспорты sdds-finai
   `addFocus`/`mediaQuery`, `TestGlobalIsolatedStyleWithReplace`. Внутренние
   `buttonStyles` у MassActions и TableCanvas не экспортируются наружу и не
