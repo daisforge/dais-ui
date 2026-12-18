@@ -3827,6 +3827,8 @@ type ColumnDefaultOmitted_2<Row extends ObjectForExtending, SummRow = unknown> =
 // @public (undocumented)
 type ColumnGlideCustoms<R extends ObjectForExtending_3, SR = unknown> = {
     id: string;
+    getAutoSizeCellText?: (row: R) => string;
+    getAutoSizeCellExtraWidth?: (row: R) => number;
     isServiceColumn?: boolean;
     isErrorCell?: (row: R) => boolean;
     errorCellTooltip?: (row: R) => CanvasNodeTooltipConfig | null | undefined;
@@ -3872,6 +3874,9 @@ type ColumnGlideInstance<R extends ObjectForExtending_2, SR, CustomCtxs extends 
     name: string | CanvasEl;
     nameAsString?: string;
     readonly width?: number;
+    autoSizeHeaderExtraWidth?: number;
+    getAutoSizeCellText?: (row: R) => string;
+    getAutoSizeCellExtraWidth?: (row: R) => number;
     isServiceColumn?: boolean;
     isErrorCell?: (row: R) => boolean;
     errorCellTooltip?: (row: R) => CanvasNodeTooltipConfig | null | undefined;
@@ -14252,6 +14257,7 @@ type TableConfig_2<RowType extends ObjectForExtending_2, SummaryRowType, RowIdTy
     rowMarkers?: RowMarkersTableConfig<RowType>;
     rowsGrouping?: RowsGrouping<RowType, SummaryRowType>;
     resizableColumn?: boolean;
+    autoSizeColumnScope?: 'visible' | 'all';
     style?: Omit<CSSProperties, 'width' | 'height' | 'minWidth' | 'minHeight' | 'maxWidth' | 'maxHeight'>;
     css?: string | CSSObject;
     summaryRows?: SummaryRowsConfig_2;
@@ -14692,6 +14698,7 @@ type TableGlideCustomProps<R extends ObjectForExtending_3, SR = unknown> = {
     portalEventTargetRef?: RefObject<HTMLElement | null>;
     unstickyHeader?: boolean;
     resizableColumn?: boolean;
+    autoSizeColumnScope?: 'visible' | 'all';
     containerRef?: Ref<HTMLDivElement>;
     containerClassName?: string;
     containerStyle?: CSSProperties;

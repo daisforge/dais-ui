@@ -38,23 +38,19 @@ export function getHeaderButtonsBlockWidth(buttonsCount: number): number {
   );
 }
 
-/**
- * Минимальная ширина колонки, при которой её шапка остаётся читаемой.
- * Уже этой ширины колонку не сжать: иначе кнопки съедают правый отступ.
- *
- * Подробнее: считается для состояния с наведением, когда показаны все
- * кнопки. Складывается из отступов ячейки по размеру строки, квадратов левых
- * иконок с отступом до названия, места под букву с многоточием и блока кнопок
- * справа. Результат идёт в minWidth колонки, см. useColumns.
- */
-export function calculateMinColumnWidth(options: {
+type HeaderWidthOptions = {
   rowSize: RowSize;
   isHaveFiltering: boolean;
   isHaveSorting: boolean;
   columnIsPinned: boolean;
   subRowIsActiveAndColumnWithArrow: boolean;
   reorderForColIsActive?: boolean;
-}): number {
+};
+
+/** Место для элементов шапки помимо названия и боковых отступов ячейки. */
+export function calculateHeaderDecorationWidth(
+  options: HeaderWidthOptions,
+): number {
   const {
     rowSize,
     isHaveFiltering,
@@ -64,7 +60,6 @@ export function calculateMinColumnWidth(options: {
     reorderForColIsActive = false,
   } = options;
 
-  const paddingSides = ROW_SIZE_TOKENS[rowSize].cellHorizontalPadding * 2;
   const leftIconsCfg = HEADER_LEFT_ICONS_CONFIG[rowSize];
 
   // Левые иконки стоят вплотную друг к другу, после них отступ до текста.
@@ -80,5 +75,24 @@ export function calculateMinColumnWidth(options: {
     [isHaveFiltering, isHaveSorting].filter(Boolean).length,
   );
 
-  return paddingSides + leftWidth + HEADER_TEXT_MIN_WIDTH + rightWidth;
+  return leftWidth + rightWidth;
+}
+
+/**
+ * Минимальная ширина колонки, при которой её шапка остаётся читаемой.
+ * Уже этой ширины колонку не сжать: иначе кнопки съедают правый отступ.
+ *
+ * Подробнее: считается для состояния с наведением, когда показаны все
+ * кнопки. Складывается из отступов ячейки по размеру строки, квадратов левых
+ * иконок с отступом до названия, места под букву с многоточием и блока кнопок
+ * справа. Результат идёт в minWidth колонки, см. useColumns.
+ */
+export function calculateMinColumnWidth(options: HeaderWidthOptions): number {
+  const paddingSides =
+    ROW_SIZE_TOKENS[options.rowSize].cellHorizontalPadding * 2;
+  return (
+    paddingSides +
+    calculateHeaderDecorationWidth(options) +
+    HEADER_TEXT_MIN_WIDTH
+  );
 }

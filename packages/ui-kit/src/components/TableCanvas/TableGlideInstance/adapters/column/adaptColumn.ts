@@ -5,6 +5,7 @@ import type { ColumnGlideLast } from '@ui-kit/components/TableGlide';
 import { COLUMN_GROUPS_SYMBOL } from '../../../feature-columns-grouping/columnGroupSymbol';
 import { getSymbolFromObj } from '../../../utils/getSymbolFromObj';
 import type { CellInfoGlideInstance, ColumnGlideInstance } from '../../type';
+import { getColumnName } from '../../utils/column';
 import { adaptRenderHeaderCell } from './adaptRenderHeaderCell';
 import { adaptCellTooltip, adaptHeaderCellTooltip } from './adaptTooltipConfig';
 
@@ -73,7 +74,11 @@ export const adaptColumn = <R extends ObjectForExtending, SR = unknown>({
   const {
     key,
     name,
+    nameAsString,
     width,
+    autoSizeHeaderExtraWidth,
+    getAutoSizeCellText,
+    getAutoSizeCellExtraWidth,
     renderCell,
     renderHeaderCell,
     renderSummaryCell,
@@ -161,7 +166,11 @@ export const adaptColumn = <R extends ObjectForExtending, SR = unknown>({
   // Формируем объект колонки для Glide
   const glideColumn: ColumnGlideLast<R, SR> = {
     id: key,
-    title: typeof name === 'string' ? name : key,
+    // Canvas-элемент не содержит строкового title для измерения в Glide.
+    title: getColumnName({ name, nameAsString, fallback: key }),
+    ...(autoSizeHeaderExtraWidth !== undefined && { autoSizeHeaderExtraWidth }),
+    ...(getAutoSizeCellText && { getAutoSizeCellText }),
+    ...(getAutoSizeCellExtraWidth && { getAutoSizeCellExtraWidth }),
     editable,
     copyData,
     contentAlign,
