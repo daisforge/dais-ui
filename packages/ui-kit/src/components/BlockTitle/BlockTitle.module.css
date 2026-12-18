@@ -1,0 +1,67 @@
+/*
+ * Статические стили BlockTitle.
+ *
+ * Корень — Box (styled-components), его стили не трогаем: BlockTitle задаёт
+ * ему только публичный класс. Остальные части — обычные div, специфичность —
+ * один класс, как в sc-версии. Исключение — описание: оно лежит на атоме
+ * типографики sdds-finai, поэтому класс удвоен (см. .description).
+ */
+
+.topBlock {
+  width: 100%;
+  margin-bottom: token(spacing2x);
+}
+
+.container {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  gap: token(spacing12x);
+}
+
+.contentLeft {
+  display: flex;
+  align-items: flex-start;
+  gap: token(spacing8x);
+  flex: 1;
+  min-width: 0;
+}
+
+.backButton {
+  margin-top: 3px;
+}
+
+.leftBlock {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  justify-content: end;
+}
+
+.titleBlock {
+  display: flex;
+  align-items: center;
+  gap: token(spacing2x);
+  margin-bottom: token(spacing2x);
+}
+
+/*
+ * Описание — атом BodyS из sdds-finai. Порядок подключения CSS чанка и стилей
+ * атома не гарантирован, поэтому класс удвоен: цвет и отступ должны
+ * перекрывать стили атома, как в sc-версии. Отступ под левый слот заголовка —
+ * вариант через data-атрибут под :where(), специфичность не растёт.
+ */
+.description.description {
+  color: token(textSecondary);
+  padding-left: 0;
+
+  &:where([data-has-left-slot]) {
+    padding-left: 28px;
+  }
+}
+
+.rightBlock {
+  display: flex;
+  min-height: 100%;
+  align-items: end;
+}

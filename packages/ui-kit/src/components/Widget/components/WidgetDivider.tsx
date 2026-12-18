@@ -1,16 +1,23 @@
 import { Divider } from '@ui-kit/components/Divider';
-import { s } from '@ui-kit/constants';
-import styled from 'styled-components';
+import { mCls } from '@ui-kit/utils';
+import { type ComponentProps, forwardRef } from 'react';
 
-const C = {
-  spaceX2: () => s.x2,
-};
+import styles from '../Widget.module.css';
 
-// type WidgetDividerProps = ComponenProps<typeof Divider>;
-export const WidgetDivider: typeof Divider = styled(Divider).attrs({
-  length: '16px',
-  orientation: 'vertical',
-})`
-  margin-left: ${C.spaceX2};
-  margin-right: calc(${C.spaceX2} + 1px);
-`;
+type DividerProps = ComponentProps<typeof Divider>;
+
+// length и orientation фиксированы, как раньше в .attrs: перекрывают пропсы.
+// forwardRef — прежний styled(Divider) передавал ref атому
+export const WidgetDivider: typeof Divider = forwardRef<
+  HTMLDivElement,
+  DividerProps
+>(({ className, ...rest }, ref) => (
+  <Divider
+    {...rest}
+    ref={ref}
+    length="16px"
+    orientation="vertical"
+    className={mCls(styles.divider, className)}
+  />
+));
+WidgetDivider.displayName = 'Widget.Divider';

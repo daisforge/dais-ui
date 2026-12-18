@@ -1,1 +1,1 @@
-export { TextFieldGroup } from '@salutejs/sdds-finai';
+export { TextFieldGroup } from '@salutejs/sdds-finai/css';

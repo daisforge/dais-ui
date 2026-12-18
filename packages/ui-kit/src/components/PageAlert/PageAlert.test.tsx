@@ -1,5 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Image } from '@ui-kit/components/Image';
+import { PAGE_ALERT_HEIGHT_VAR } from '@ui-kit/constants/pageAlert';
 import {
   IconAttentionTriangleFill,
   IconCloseCircleFill,
@@ -16,10 +20,25 @@ import React, { act, createRef, ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { cls } from './classNames';
+import { PAGE_ALERT_OPENED_HEIGHT } from './constants';
 import { PageAlert } from './PageAlert';
+import styles from './PageAlert.module.css';
 import type { PageAlertView } from './types';
 
 afterEach(cleanup);
+
+// Импорт CSS-модуля в тестах подменён и стили в jsdom не попадают, поэтому
+// объявления корня читаются из исходника
+const readRootRule = () => {
+  const css = readFileSync(
+    join(import.meta.dirname, 'PageAlert.module.css'),
+    'utf8',
+  );
+  return css.slice(
+    css.indexOf('.root {'),
+    css.indexOf('\n}', css.indexOf('.root {')),
+  );
+};
 
 const renderMarkup = (element: ReactElement) => {
   const { container, unmount } = render(element);
@@ -303,9 +322,121 @@ describe('PageAlert', () => {
   });
 
   it('не сжимается во flex-колонке: высота совпадает с отступом под алерт', () => {
-    render(<PageAlert title="Заголовок" />);
+    const rootRule = readRootRule();
 
-    expect(getComputedStyle(screen.getByRole('status')).flexShrink).toBe('0');
+    expect(rootRule).toContain('flex-shrink: 0;');
+    expect(rootRule).toContain(`height: ${PAGE_ALERT_OPENED_HEIGHT};`);
+    // Во время анимации высоту задаёт переменная, которую ставит хук.
+    expect(rootRule).toContain(`height: var(${PAGE_ALERT_HEIGHT_VAR});`);
+  });
+
+  it('части получают классы модуля и публичные классы', () => {
+    const { container } = render(
+      <PageAlert
+        title="Заголовок"
+        description="Описание"
+        onClose={vi.fn()}
+        className="custom-alert"
+      />,
+    );
+
+    const parts = [
+      'root',
+      'content',
+      'icon',
+      'texts',
+      'title',
+      'description',
+      'close',
+    ] as const;
+    parts.forEach((part) => {
+      const element = container.querySelector(`.${cls[part]}`);
+      expect(element?.classList.contains(styles[part])).toBe(true);
+    });
+    expect(screen.getByRole('status').classList.contains('custom-alert')).toBe(
+      true,
+    );
+  });
+
+  it('view и кнопка закрытия задают data-атрибуты корня и контента', () => {
+    const { container, rerender } = render(
+      <PageAlert view="warning" title="Заголовок" />,
+    );
+    const root = screen.getByRole('alert');
+    const content = container.querySelector<HTMLElement>(`.${cls.content}`);
+
+    expect(root.dataset['view']).toBe('warning');
+    expect(root.hasAttribute('data-has-close')).toBe(false);
+    expect(content?.hasAttribute('data-has-close')).toBe(false);
+    expect(root.hasAttribute('data-animating')).toBe(false);
+
+    rerender(<PageAlert view="warning" title="Заголовок" onClose={vi.fn()} />);
+
+    expect(root.hasAttribute('data-has-close')).toBe(true);
+    expect(content?.hasAttribute('data-has-close')).toBe(true);
+  });
+
+  it('служебные пропсы не попадают в DOM', () => {
+    render(
+      <PageAlert
+        view="newYear"
+        opened
+        snow
+        image="/bg.webp"
+        imageClassName="winter-layer"
+        onClose={vi.fn()}
+      />,
+    );
+
+    const names = screen.getByRole('status').getAttributeNames();
+    expect(names.filter((name) => !name.startsWith('data-')).sort()).toEqual([
+      'class',
+      'role',
+    ]);
+    ['opened', 'snow', 'image', 'imageclassname', 'view'].forEach((name) =>
+      expect(names).not.toContain(name),
+    );
+  });
+
+  it('слои фона, иллюстрации и снега получают классы модуля', () => {
+    const { container } = render(<PageAlert view="newYear" />);
+
+    expect(
+      container
+        .querySelector(`.${cls.image}`)
+        ?.classList.contains(styles.image),
+    ).toBe(true);
+    const picture = container.querySelector<HTMLElement>(
+      `.${cls.image} picture`,
+    );
+    expect(picture?.classList.contains(styles.picture)).toBe(true);
+    expect(picture?.dataset['view']).toBe('newYear');
+    const snow = container.querySelector(`.${cls.snow}`);
+    expect(snow?.classList.contains(styles.snow)).toBe(true);
+    const layers = Array.from(snow?.children ?? []) as HTMLElement[];
+    expect(layers.map((layer) => layer.dataset['layer'])).toEqual([
+      'far',
+      'middle',
+      'near',
+    ]);
+    layers.forEach((layer) =>
+      expect(layer.classList.contains(styles.snowLayer)).toBe(true),
+    );
+  });
+
+  it('иллюстрация custom из массива помечена своим view', () => {
+    const { container } = render(
+      <PageAlert
+        view="custom"
+        title="Баннер"
+        image={[{ srcSet: '/bg.webp' }]}
+      />,
+    );
+
+    const picture = container.querySelector<HTMLElement>(
+      `.${cls.image} picture`,
+    );
+    expect(picture?.dataset['view']).toBe('custom');
   });
 
   it('передаёт ref и HTML-атрибуты корню, role можно переопределить', () => {
@@ -416,6 +547,25 @@ describe('PageAlert с opened', () => {
 
     act(() => animations[0]?.onfinish?.());
     expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('во время анимации корень помечен data-animating', () => {
+    const { animations } = mockAnimate();
+    const { rerender } = render(<PageAlert opened title="Заголовок" />);
+    expect(screen.getByRole('status').hasAttribute('data-animating')).toBe(
+      false,
+    );
+
+    rerender(<PageAlert opened={false} title="Заголовок" />);
+    expect(screen.getByRole('status').hasAttribute('data-animating')).toBe(
+      true,
+    );
+
+    rerender(<PageAlert opened title="Заголовок" />);
+    act(() => animations[1]?.onfinish?.());
+    expect(screen.getByRole('status').hasAttribute('data-animating')).toBe(
+      false,
+    );
   });
 
   it('открытие анимирует переменную от 0px до 48px', () => {

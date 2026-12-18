@@ -2,7 +2,6 @@ import {
   onDarkSurfaceSolidCardBrightness,
   onLightSurfaceSolidPrimary,
 } from '@ui-kit/tokens';
-import type { CSSObject } from 'styled-components';
 
 import { tourWidgetTokens as tokens } from './TourWidget.tokens';
 
@@ -19,8 +18,9 @@ const ovalGradient = `linear-gradient(
   rgba(86, 255, 113, 0) 100%
 )`;
 
-// Палитра задаётся на карточке отдельно от геометрии и пользовательских
-// --tour-widget-* overrides.
+// Палитра задаётся на карточке в TourWidget.module.css отдельно от геометрии
+// и пользовательских --tour-widget-* overrides. Здесь она нужна для fallback
+// цветов SVG-хвоста; совпадение с CSS проверяет TourWidget.test.tsx.
 export const tourWidgetThemePalettes = {
   light: {
     [tokens.themeBackground]: onLightSurfaceSolidPrimary,
@@ -68,4 +68,4 @@ export const tourWidgetThemePalettes = {
     [tokens.themeShapeMiddle]: '#00e0ff',
     [tokens.themeShapeEnd]: '#56ff88',
   },
-} satisfies Record<'light' | 'dark', CSSObject>;
+} satisfies Record<'light' | 'dark', Record<string, string>>;

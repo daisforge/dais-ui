@@ -1,0 +1,91 @@
+/*
+ * Баннер вьюера: обычные элементы, специфичность — один класс, как в
+ * sc-версии.
+ *
+ * Размеры — STORIES_SIZES: bannerMaxWidth 430, bannerMaxHeight 900,
+ * stageWidth 558 (128px = 558 - 430 — просветы под стрелки), bannerRadius 16px,
+ * bannerPadding 28px. view-transition-name — STORIES_VIEW_TRANSITION_NAME:
+ * по нему потребитель переопределяет анимацию смены групп, модуль это имя не
+ * хеширует.
+ */
+.banner {
+  position: relative;
+  /* Высота ведущая (ограничена вьюпортом в .stage вьюера), ширина следует за
+     ней по фиксированной пропорции — компонент ужимается пропорционально при
+     уменьшении высоты вьюпорта. */
+  height: 100%;
+  width: auto;
+  aspect-ratio: 430 / 900;
+  max-width: calc(100vw - 128px);
+  border-radius: 16px;
+  overflow: hidden;
+  view-transition-name: df-stories-banner;
+  /* Итоговое состояние появления задаёт стиль, анимация — без fill-mode. Те же
+     значения, что в конце popIn, держала sc-версия через forwards. */
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  animation: popIn 0.24s ease;
+
+  /* Закрытие: конечные значения popOut — в стиле закрывающего состояния, чтобы
+     до размонтирования по animationend баннер не мигнул обратно. */
+  &:where([data-closing]) {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+    animation: popOut 0.2s ease;
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes popOut {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+}
+
+.tapLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  touch-action: none;
+}
+
+.top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  padding: 28px;
+  pointer-events: none;
+}
+
+.bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  padding: 28px;
+  pointer-events: none;
+}
+
+.actionSlot {
+  pointer-events: auto;
+}

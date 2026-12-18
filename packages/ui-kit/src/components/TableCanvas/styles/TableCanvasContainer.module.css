@@ -1,0 +1,413 @@
+/*
+ * Статические стили корневого контейнера TableCanvas.
+ *
+ * Варианты — data-атрибуты под :where(): он не добавляет специфичности, и
+ * правило весит столько же, сколько в sc-версии (один класс). Иначе CSS
+ * потребителя, который раньше перекрывал стили контейнера, перестанет это
+ * делать.
+ *
+ * Токены — token(<имя из @ui-kit/tokens>), значение подставляет сборка
+ * (plugins/postcss-ui-kit-tokens.ts). Числа повторяют константы:
+ * DURATION = 0.5, TABLE_BORDER_RADIUS = 8, SIDEBAR_TABS_WIDTH = 44 (88px —
+ * две панели вкладок), FULL_SCREEN (отступ 16px).
+ * Скругление таблицы приходит переменной --table-canvas-border-radius.
+ * Цвета тем — в canvas-theme-colors.generated.module.css.
+ */
+
+.container {
+  /* Внешние рамки: в «чистом» виде прозрачные (см. OUTER_BORDER_COLOR_VAR) */
+  --table-outer-border-color: token(outlineSolidPrimary);
+  overflow: unset;
+  box-sizing: border-box;
+  position: relative;
+
+  &:where([data-appearance='clean']) {
+    --table-outer-border-color: transparent;
+  }
+
+  /* Для collapse таблицы плавное изменение высот */
+  &:where([data-collapse-enabled]) {
+    transition:
+      height 0.5s ease,
+      max-height 0.5s ease;
+  }
+
+  /* Свёрнутая таблица прячет пагинацию и другие блоки */
+  &:where([data-collapsed]) {
+    overflow: hidden;
+  }
+
+  /* Рабочая область с боковыми панелями и нижним слотом */
+  & :global(.rdg-table-sidebar-layout) {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+
+    & > :global(.rdg-table-center-column) {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+
+      &[data-has-bottom-sheet='true'] {
+        /* На узком контейнере сжимаем контент сайдбаров, сохраняя область canvas */
+        min-width: max(0px, min(120px, calc(100% - 88px)));
+
+        & > :global(.rdg-table-sidebar-layout-table-container) {
+          /* Canvas занимает оставшуюся высоту над нижней панелью */
+          flex: 1 1 0;
+          height: 0;
+        }
+      }
+    }
+
+    & :global(.rdg-table-sidebar-layout-table-container) {
+      position: relative;
+      transition:
+        grid-template-rows 0.5s ease,
+        max-height 0.5s linear,
+        border-radius 0.7s ease,
+        border-color 0.7s ease;
+      flex-grow: 1;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+    }
+  }
+
+  &:where([data-collapse-enabled]) :global(.rdg-table-sidebar-layout) {
+    transition:
+      height 0.5s ease,
+      max-height 0.5s ease;
+  }
+
+  /* Вид карточек */
+  &:where([data-view='cards']) {
+    &::-webkit-scrollbar {
+      width: 16px;
+      height: 16px;
+      background-color: token(surfaceSolidCard);
+    }
+    &::-webkit-scrollbar-track {
+      margin: 0px;
+    }
+    &::-webkit-scrollbar-track:hover {
+      margin: 0px;
+    }
+    &::-webkit-scrollbar-track:vertical {
+      border-top-left-radius: 0px;
+      border-bottom-left-radius: 0px;
+      border-top-right-radius: inherit;
+      border-bottom-right-radius: inherit;
+      border-left: 1px solid
+        var(--table-outer-border-color, token(outlineSolidPrimary));
+    }
+    &::-webkit-scrollbar-track:horizontal {
+      border-top-right-radius: 0px;
+      border-top-left-radius: 0px;
+      border-bottom-left-radius: inherit;
+      border-bottom-right-radius: inherit;
+      border-top: 1px solid
+        var(--table-outer-border-color, token(outlineSolidPrimary));
+    }
+    &::-webkit-scrollbar-thumb {
+      background-color: token(textTertiary);
+      background-clip: content-box;
+      cursor: pointer;
+    }
+    &::-webkit-scrollbar-thumb:hover {
+      background-color: token(textSecondary);
+    }
+    &::-webkit-scrollbar-thumb:vertical {
+      border-left: 4px solid transparent;
+      border-right: 3px solid transparent;
+      border-top-left-radius: 7px;
+      border-bottom-left-radius: 7px;
+      border-top-right-radius: 6.25px;
+      border-bottom-right-radius: 6.25px;
+    }
+    &::-webkit-scrollbar-thumb:horizontal {
+      border-top: 4px solid transparent;
+      border-bottom: 3px solid transparent;
+      border-top-left-radius: 7px;
+      border-top-right-radius: 7px;
+      border-bottom-left-radius: 6.25px;
+      border-bottom-right-radius: 6.25px;
+    }
+    &::-webkit-scrollbar-corner {
+      border-left: 1px solid
+        var(--table-outer-border-color, token(outlineSolidPrimary));
+      background-color: token(surfaceSolidCard);
+    }
+
+    & :global(.rdg-cards-view-container) {
+      transition:
+        opacity 2s ease,
+        max-height 0.3s ease;
+      border: 1px solid transparent;
+    }
+  }
+
+  /* Вид таблицы */
+  &.container:where([data-view='rows']) :global(.popover-root) > * {
+    --plasma-tooltip-background-color: token(inverseSurfaceSolidCard);
+    --plasma-popover-arrow-background: token(inverseSurfaceSolidCard);
+    --plasma-tooltip-color: token(inverseSurfaceSolidDefault);
+  }
+
+  &:where([data-view='rows']) {
+    /* data-grid tokens */
+    --rdg-color: token(textPrimary);
+    --rdg-border-color: token(outlineSolidPrimary);
+    --rdg-summary-border-color: token(outlineSolidPrimary);
+    --rdg-background-color: token(surfaceSolidCard);
+    /* задаём через :before element, так как нужен border-radius, поэтому здесь зануляем */
+    --rdg-selection-color: transparent;
+    --rdg-header-background-color: var(--headerColor);
+    --rdg-header-draggable-background-color: var(--headerColor);
+    --rdg-row-hover-background-color: token(surfaceSolidPrimary);
+    --rdg-row-selected-background-color: token(surfaceSolidCard);
+    --rdg-row-selected-hover-background-color: var(--headerColor);
+
+    /* allow-color: значения react-data-grid из старой Table, в TableCanvas их
+     * никто не читает. Переменные наследуются вниз по DOM, и их может читать
+     * CSS потребителя, поэтому они остаются до major-версии */
+    --rdg-checkbox-color: hsl(207deg 100% 29%);
+    --rdg-checkbox-focus-color: hsl(207deg 100% 69%);
+    --rdg-checkbox-disabled-border-color: #ccc;
+    --rdg-checkbox-disabled-background-color: #ddd;
+    --rdg-cell-frozen-box-shadow: 48px 24px 48px -8px rgba(0, 0, 0, 0.04);
+
+    & :global(.gdg-table:not(.dvn-scroller)) {
+      border: 1px solid
+        var(--table-outer-border-color, token(outlineSolidPrimary));
+    }
+
+    & :global(.gdg-table) {
+      border-radius: var(--table-canvas-border-radius);
+
+      &::-webkit-scrollbar {
+        width: 16px;
+        height: 16px;
+        background-color: token(surfaceSolidCard);
+      }
+      &::-webkit-scrollbar-track {
+        margin: 0px;
+      }
+      &::-webkit-scrollbar-track:hover {
+        margin: 0px;
+      }
+      &::-webkit-scrollbar-track:vertical {
+        border-top-left-radius: 0px;
+        border-bottom-left-radius: 0px;
+        border-top-right-radius: inherit;
+        border-bottom-right-radius: inherit;
+        border-left: 1px solid
+          var(--table-outer-border-color, token(outlineSolidPrimary));
+      }
+      &::-webkit-scrollbar-track:horizontal {
+        border-top-right-radius: 0px;
+        border-top-left-radius: 0px;
+        border-bottom-left-radius: inherit;
+        border-bottom-right-radius: inherit;
+        border-top: 1px solid
+          var(--table-outer-border-color, token(outlineSolidPrimary));
+      }
+      &::-webkit-scrollbar-thumb {
+        background-color: token(textTertiary);
+        background-clip: content-box;
+        cursor: pointer;
+      }
+      &::-webkit-scrollbar-thumb:hover {
+        background-color: token(textSecondary);
+      }
+      &::-webkit-scrollbar-thumb:vertical {
+        border-left: 4px solid transparent;
+        border-right: 3px solid transparent;
+        border-top-left-radius: 7px;
+        border-bottom-left-radius: 7px;
+        border-top-right-radius: 6.25px;
+        border-bottom-right-radius: 6.25px;
+      }
+      &::-webkit-scrollbar-thumb:horizontal {
+        border-top: 4px solid transparent;
+        border-bottom: 3px solid transparent;
+        border-top-left-radius: 7px;
+        border-top-right-radius: 7px;
+        border-bottom-left-radius: 6.25px;
+        border-bottom-right-radius: 6.25px;
+      }
+      &::-webkit-scrollbar-corner {
+        border-left: 1px solid
+          var(--table-outer-border-color, token(outlineSolidPrimary));
+        background-color: token(surfaceSolidCard);
+      }
+    }
+  }
+
+  /* Оверлей loadingOverlay mode: 'cover' растягивается на корневой контейнер,
+   * а его слои не выходят за пределы таблицы. В fullscreen position задаёт правило ниже */
+  &:where([data-cover-overlay]) {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* Без :where(): в sc-версии полноэкранные стили шли после $containerCss и
+   * перекрывали его, а теперь $containerCss применяет sc-обёртка */
+  &[data-full-screened] {
+    position: fixed;
+    z-index: 9000; /* как у модальных окон sdds */
+    top: 0;
+    left: 0;
+    margin: 16px;
+    width: calc(100vw - 32px);
+    max-width: calc(100vw - 32px);
+    min-width: calc(100vw - 32px);
+    height: calc(100dvh - 32px);
+    max-height: calc(100dvh - 32px);
+    min-height: calc(100dvh - 32px);
+    padding: 8px;
+    background-color: token(surfaceSolidCard);
+    border-radius: 16px;
+    box-shadow: 0px 0px 0px 64px token(onDarkOverlayBlur);
+
+    /* ::before - используется как overlay */
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      top: -16px;
+      left: -16px;
+      width: 100dvw;
+      height: 100dvh;
+    }
+  }
+}
+
+/*
+ * Публичные классы tableCanvasUtilityClassNames — замена sc-констант
+ * scrollbarStyles и fullScreenStyles из styles.ts. Константы остаются до
+ * major-версии, поэтому значения повторяют их вывод: 16px — FULL_SCREEN.MARGIN,
+ * 8px — FULL_SCREEN.PADDING, 64px — FULL_SCREEN.BOX_SHADOW, 0.5s и 0.7s —
+ * DURATION и DURATION + 0.2. Совпадение сверяет utilities.test.tsx.
+ *
+ * Классы лежат в модуле контейнера, а не в отдельном: в модуле без локальных
+ * классов файл типов пустой, и его форму не принимает Prettier. CSS у чанка
+ * TableCanvas всё равно один. Имена стабильные (:global), их перечисляет
+ * utilityClassNames.ts.
+ */
+
+/* --- scrollbarStyles ------------------------------------------------------- */
+
+/*
+ * Линии-разделители треков идут той же переменной, что внешние рамки таблицы
+ * (OUTER_BORDER_COLOR_VAR): в «чистом» виде они тоже гаснут.
+ */
+:global(.df-table-canvas-scrollbar)::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+  background-color: token(surfaceSolidCard);
+}
+
+:global(.df-table-canvas-scrollbar)::-webkit-scrollbar-track {
+  margin: 0px;
+}
+
+:global(.df-table-canvas-scrollbar)::-webkit-scrollbar-track:hover {
+  margin: 0px;
+}
+
+:global(.df-table-canvas-scrollbar)::-webkit-scrollbar-track:vertical {
+  border-top-left-radius: 0px;
+  border-bottom-left-radius: 0px;
+  border-top-right-radius: inherit;
+  border-bottom-right-radius: inherit;
+  border-left: 1px solid
+    var(--table-outer-border-color, token(outlineSolidPrimary));
+}
+
+:global(.df-table-canvas-scrollbar)::-webkit-scrollbar-track:horizontal {
+  border-top-right-radius: 0px;
+  border-top-left-radius: 0px;
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+  border-top: 1px solid
+    var(--table-outer-border-color, token(outlineSolidPrimary));
+}
+
+:global(.df-table-canvas-scrollbar)::-webkit-scrollbar-thumb {
+  background-color: token(textTertiary);
+  background-clip: content-box;
+  cursor: pointer;
+}
+
+:global(.df-table-canvas-scrollbar)::-webkit-scrollbar-thumb:hover {
+  background-color: token(textSecondary);
+}
+
+:global(.df-table-canvas-scrollbar)::-webkit-scrollbar-thumb:vertical {
+  border-left: 4px solid transparent;
+  border-right: 3px solid transparent;
+  border-top-left-radius: 7px;
+  border-bottom-left-radius: 7px;
+  border-top-right-radius: 6.25px;
+  border-bottom-right-radius: 6.25px;
+}
+
+:global(.df-table-canvas-scrollbar)::-webkit-scrollbar-thumb:horizontal {
+  border-top: 4px solid transparent;
+  border-bottom: 3px solid transparent;
+  border-top-left-radius: 7px;
+  border-top-right-radius: 7px;
+  border-bottom-left-radius: 6.25px;
+  border-bottom-right-radius: 6.25px;
+}
+
+:global(.df-table-canvas-scrollbar)::-webkit-scrollbar-corner {
+  border-left: 1px solid
+    var(--table-outer-border-color, token(outlineSolidPrimary));
+  background-color: token(surfaceSolidCard);
+}
+
+/* --- fullScreenStyles ------------------------------------------------------ */
+
+:global(.df-table-canvas-full-screen) {
+  position: fixed;
+  /* как у модальных окон sdds */
+  z-index: 9000;
+  top: 0;
+  left: 0;
+  margin: 16px;
+  width: calc(100vw - 32px);
+  max-width: calc(100vw - 32px);
+  min-width: calc(100vw - 32px);
+  height: calc(100dvh - 32px);
+  max-height: calc(100dvh - 32px);
+  min-height: calc(100dvh - 32px);
+  padding: 8px;
+  background-color: token(surfaceSolidCard);
+  border-radius: 16px;
+  box-shadow: 0px 0px 0px 64px token(onDarkOverlayBlur);
+}
+
+/* ::before — подложка-оверлей на весь экран */
+:global(.df-table-canvas-full-screen)::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -16px;
+  left: -16px;
+  width: 100dvw;
+  height: 100dvh;
+}
+
+:global(.df-table-canvas-full-screen) > :global(.rdg) {
+  transition:
+    grid-template-rows 0.5s ease,
+    max-height 0s linear,
+    border-radius 0.7s ease,
+    border-color 0.7s ease;
+}

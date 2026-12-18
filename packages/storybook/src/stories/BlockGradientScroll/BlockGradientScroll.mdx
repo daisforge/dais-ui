@@ -20,7 +20,8 @@ import * as BlockGradientScrollStories from './BlockGradientScroll.stories';
 - Компонент автоматически получает padding через `getComputedStyle` — prop не нужен
 - Миксин принимает padding и сам применяет его к контейнеру — дублирование не требуется
 - Variant `white` (default) — белый/тёмный фон; `gray` — серый фон
-- `$css` позволяет передать дополнительные стили через styled-components
+- Проп `$css` устарел — используйте `className` или `style`; `$css` будет удалён в следующей major-версии
+- Миксин `BlockGradientScrollMixin` и тип `BlockGradientScrollOptions` устарели — используйте компонент или класс `utilityClassNames.blockGradientScroll`; миксин будет удалён в следующей major-версии
 
 ## Экспорты
 
@@ -29,9 +30,14 @@ import * as BlockGradientScrollStories from './BlockGradientScroll.stories';
 - `BlockGradientScroll` — React-компонент (`@daisforge/ui`)
 - `BlockGradientScrollProps` — Тип пропсов (`@daisforge/ui`)
 
-### Миксин
+### CSS-класс
 
-- `BlockGradientScrollMixin` — Основной миксин (`@daisforge/ui/mixins`)
+- `utilityClassNames.blockGradientScroll` — класс `df-block-gradient-scroll` (`@daisforge/ui`): тема берётся из `data-theme` на `<html>`, отступы — переменные `--block-gradient-top`, `--block-gradient-right`, `--block-gradient-bottom`, `--block-gradient-left` (константы `BLOCK_GRADIENT_VAR_*`)
+- `utilityClassNames.blockGradientScrollGray` — модификатор `df-block-gradient-scroll--gray`, как `variant: 'gray'`
+
+### Миксин (устарел)
+
+- `BlockGradientScrollMixin` — Основной миксин (`@daisforge/ui/mixins`). **Устарел**: используйте компонент или класс `utilityClassNames.blockGradientScroll`, будет удалён в следующей major-версии
 - `BlockGradientScrollPadding` — Тип для padding (`@daisforge/ui/mixins`)
 - `BlockGradientScrollVariant` — Тип для variant (`@daisforge/ui/mixins`)
 - `BlockGradientScrollOptions` — Тип опций миксина (`@daisforge/ui/mixins`)
@@ -48,7 +54,7 @@ import * as BlockGradientScrollStories from './BlockGradientScroll.stories';
 
 ### Компонент
 
-Компонент **автоматически** получает padding'и из ваших стилей — просто укажите их в `style`, `className` или `$css`:
+Компонент **автоматически** получает padding'и из ваших стилей — просто укажите их в `style` или `className`:
 
 <Source
   language="tsx"
@@ -68,7 +74,32 @@ import * as BlockGradientScrollStories from './BlockGradientScroll.stories';
 `}
 />
 
-### Миксин
+### CSS-класс
+
+Класс задаёт padding контейнера из переменных `--block-gradient-*`, они же растягивают градиент:
+
+<Source
+  language="tsx"
+  code={`
+import { utilityClassNames } from '@daisforge/ui';
+
+<div
+  className={utilityClassNames.blockGradientScroll}
+  style={{
+    maxHeight: 300,
+    overflowY: 'auto',
+    '--block-gradient-top': '24px',
+    '--block-gradient-right': '24px',
+    '--block-gradient-bottom': '24px',
+    '--block-gradient-left': '24px',
+  } as React.CSSProperties}
+>
+  {children}
+</div>
+`}
+/>
+
+### Миксин (устарел)
 
 Миксин **сам применяет padding** к контейнеру — не нужно дублировать:
 
@@ -148,7 +179,7 @@ background: #ffffff;
 
 ### 5. Способы стилизации
 
-Компонент поддерживает три способа кастомизации: `style`, `className`, `$css`.
+Компонент поддерживает три способа кастомизации: `style`, `className` и устаревший `$css` (будет удалён в следующей major-версии).
 
 <Canvas of={BlockGradientScrollStories.StylingMethods} />
 

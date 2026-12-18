@@ -1,44 +1,14 @@
-import type { TooltipProps } from '@salutejs/sdds-finai';
-import { Tooltip } from '@salutejs/sdds-finai';
-import { bodyXS, inverseTextPrimary } from '@ui-kit/tokens';
+import type { TooltipProps } from '@salutejs/sdds-finai/css';
+import { Tooltip } from '@salutejs/sdds-finai/css';
 import React, { FC } from 'react';
-import styled, { css } from 'styled-components';
 
-const StyledTooltipContent = styled.div`
-  color: ${() => inverseTextPrimary};
-  ${() => css(bodyXS)};
-  max-height: 130px;
-  overflow-y: auto;
-  padding-block: 2px;
-  padding-right: 2px;
-
-  & > ul {
-    padding-top: 1px;
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  & li {
-    padding-left: 12px;
-    position: relative;
-
-    &::before {
-      content: '•';
-      position: absolute;
-      left: 2px;
-    }
-  }
-`;
+import styles from './TooltipList.module.css';
 
 const TooltipContent: FC<{ groupLabel?: string; items: string[] }> = ({
   groupLabel,
   items,
 }) => (
-  <StyledTooltipContent>
+  <div className={styles.content}>
     <span>{groupLabel}</span>
     <ul>
       {items.map((item, index) => (
@@ -46,17 +16,8 @@ const TooltipContent: FC<{ groupLabel?: string; items: string[] }> = ({
         <li key={`${item}-${index}`}>{item}</li>
       ))}
     </ul>
-  </StyledTooltipContent>
+  </div>
 );
-
-const FullWidthWrapper = styled.div`
-  width: 100%;
-
-  & .popover-target,
-  & .popover-wrapper {
-    width: 100%;
-  }
-`;
 
 export type TooltipListProps = Omit<TooltipProps, 'text' | 'children'> & {
   groupLabel?: string;
@@ -100,7 +61,7 @@ export const TooltipList: FC<TooltipListProps> = ({
   );
 
   if (fullWidth) {
-    return <FullWidthWrapper>{tooltip}</FullWidthWrapper>;
+    return <div className={styles.fullWidth}>{tooltip}</div>;
   }
 
   return tooltip;

@@ -4,6 +4,7 @@ import { ModalDF, type ModalDFProps } from '@ui-kit/components/ModalDF';
 import type { ModalDFFooterProps } from '@ui-kit/components/ModalDF/types';
 import { s } from '@ui-kit/constants';
 import { IconProps } from '@ui-kit/icons';
+import { mCls } from '@ui-kit/utils';
 import React, {
   Children,
   cloneElement,
@@ -12,12 +13,8 @@ import React, {
   ReactNode,
 } from 'react';
 
-import {
-  iconColors,
-  StyledIconBlock,
-  StyledModalDF,
-  StyledServiceButtons,
-} from './ModalDFConfirmation.styled';
+import { iconColors } from './constants';
+import styles from './ModalDFConfirmation.module.css';
 
 export type ModalDFConfirmationContent = {
   /**
@@ -97,7 +94,16 @@ const ModalDFConfirmationWithRef = forwardRef<
     });
 
     return (
-      <StyledModalDF ref={ref} $view={view} {...restProps}>
+      <ModalDF
+        ref={ref}
+        {...restProps}
+        className={mCls(
+          styles.root,
+          view && styles.withView,
+          view && styles[view],
+          restProps.className,
+        )}
+      >
         <ModalDF.Main>
           <ModalDF.Header title={header} showServiceButtons={!(view && icon)} />
           <ModalDF.Content $css={{ marginBlock: bodyMbl }}>
@@ -121,11 +127,14 @@ const ModalDFConfirmationWithRef = forwardRef<
         </ModalDF.Main>
         {view && icon && (
           <>
-            <StyledServiceButtons hasBackground={false} />
-            <StyledIconBlock>{iconWidthDefults}</StyledIconBlock>
+            <ModalDF.ServiceButtons
+              hasBackground={false}
+              className={styles.serviceButtons}
+            />
+            <div className={styles.iconBlock}>{iconWidthDefults}</div>
           </>
         )}
-      </StyledModalDF>
+      </ModalDF>
     );
   },
 );

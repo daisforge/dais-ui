@@ -1,0 +1,133 @@
+/*
+ * Статические стили Container.
+ *
+ * Обёртки — Box на styled-components, но удвоенный класс им не нужен: свойства
+ * модуля не пересекаются с собственными стилями Box (box-sizing и CSS-проп
+ * position), а проп css Container передаёт в Box через getCssProp — блоком
+ * `&& { … }` с двумя классами, который перекрывает правила модуля с одним
+ * классом при любом порядке подключения CSS, как в sc-версии. Один класс
+ * сохраняет и прежнюю специфичность для CSS потребителей: ModalDF перекрывает
+ * корень правилами `.container.container`.
+ *
+ * Значения по умолчанию переменных — CONTAINER_DEFAULTS (Container.constants.ts),
+ * совпадение проверяет Container.test.tsx. Пропсы minColWidth и fixedWidth
+ * перекрывают их инлайн-переменными в style.
+ *
+ * Брейкпоинты из sc-версии: media.down('xl') — (max-width: breakP(l)),
+ * media.only('xl') — (min-width: breakP(l) + 1px) and (max-width: breakP(xl)).
+ */
+
+.root {
+  overflow: auto;
+
+  &:where([data-stretch]) {
+    height: 100%;
+    width: 100%;
+  }
+
+  &:where([data-rounded]) {
+    border-radius: token(borderRadiusM);
+  }
+}
+
+.split {
+  --container-min-col-width: 360px;
+  /* проп gap в sc-версии сюда не доходил — значение всегда по умолчанию */
+  --container-gap: 24px;
+  --container-fixed-width: 360px;
+  --container-min-fixed-width: 240px;
+
+  display: grid;
+  gap: var(--container-gap);
+  /* view '30/70', а также неизвестное значение — как default в sc-версии */
+  grid-template-columns:
+    minmax(var(--container-min-col-width), 30%)
+    minmax(0, 1fr);
+
+  &:where([data-view='20/80']) {
+    grid-template-columns:
+      minmax(var(--container-min-col-width), 20%)
+      minmax(0, 1fr);
+  }
+
+  &:where([data-view='70/30']) {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(var(--container-min-col-width), 30%);
+  }
+
+  &:where([data-view='80/20']) {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(var(--container-min-col-width), 20%);
+  }
+
+  &:where([data-view='1/1']) {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 1fr);
+  }
+
+  &:where([data-view='1/1/1']) {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 1fr)
+      minmax(0, 1fr);
+  }
+
+  &:where([data-view='1/1'], [data-view='1/1/1']) {
+    @media (max-width: breakP(l)) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &:where([data-view='1/3/1']) {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 3fr)
+      minmax(0, 1fr);
+  }
+
+  &:where([data-view='fixed-fluid']) {
+    grid-template-columns:
+      minmax(var(--container-min-fixed-width), var(--container-fixed-width))
+      1fr;
+  }
+
+  &:where([data-stretch]) {
+    height: 100%;
+    width: 100%;
+  }
+}
+
+/*
+ * Правая колонка fixed-fluid. Селектор потомка, а не дочернего элемента, и
+ * специфичность два класса — как `& .container__wrapper_right` в sc-версии.
+ * media.up('xxl') из sc-версии повторял max-width: 840px и ничего не менял —
+ * он опущен. media.down('xl') и media.only('xl') задавали одно и то же —
+ * объединены в список запросов с теми же границами.
+ */
+.split:where([data-view='fixed-fluid']) :global(.container__wrapper_right) {
+  position: absolute;
+  max-width: 840px;
+  left: 50%;
+  transform: translateX(-50%);
+
+  @media (max-width: breakP(l)),
+    (min-width: calc(breakP(l) + 1px)) and (max-width: breakP(xl)) {
+    position: static;
+    left: 0;
+    transform: translateX(0);
+    max-width: unset;
+  }
+}
+
+.column {
+  height: 100%;
+  width: 100%;
+  overflow: auto;
+
+  &:where([data-rounded]) {
+    border-radius: token(borderRadiusM);
+  }
+}

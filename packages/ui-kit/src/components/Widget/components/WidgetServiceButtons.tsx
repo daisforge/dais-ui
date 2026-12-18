@@ -1,20 +1,21 @@
 import { Box, BoxProps } from '@ui-kit/components/Box';
 import { IconButton } from '@ui-kit/components/IconButton';
-import { s } from '@ui-kit/constants';
 import { IconClose, IconFullscreenOff, IconFullscreenOn } from '@ui-kit/icons';
+import { mCls } from '@ui-kit/utils';
 import React, { ComponentProps } from 'react';
 import styled from 'styled-components';
 
 import { widgetClassNames as cls } from '../Widget.classNames';
 import { useWidgetContainerTypeContext } from '../Widget.ctx';
+import styles from '../Widget.module.css';
 
-/** компонент скрывается, если компонент вставлен внутрь [`StyledLeft`](../styled.ts) */
+/**
+ * Стили — в Widget.module.css; styled(Box) с пустым шаблоном остаётся ради
+ * прежнего типа typeof Box, как у ModalDF.ServiceButtons
+ */
 export const StyledServiceButtons: typeof Box = styled(Box).attrs({
-  className: cls.serviceButtons,
-})`
-  display: inline-flex;
-  column-gap: ${() => s.x2};
-`;
+  className: mCls(cls.serviceButtons, styles.serviceButtons),
+})``;
 
 export const WidgetServiceButtons = ({
   fullScreened,

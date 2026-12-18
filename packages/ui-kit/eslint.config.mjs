@@ -13,6 +13,26 @@ export default [
   { files: ['**/*.{ts,tsx,mts,cts}'], rules: packageTypescriptRuleOptions },
   { ignores: ['**/TableGlide/*'] },
   {
+    // Атомы берутся из css-сборки sdds-finai, без рантайма styled-components.
+    // Блок стоит до запрета @salutejs/* для компонентов: в flat config
+    // побеждает последний блок с тем же правилом, а там запрет строже
+    files: ['**/src/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@salutejs/sdds-finai',
+              message:
+                'Используйте @salutejs/sdds-finai/css: корневой экспорт — сборка на styled-components, а смешивание сборок дублирует контексты (PopupProvider, ToastProvider) и код атомов',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['**/src/components/**/*.{ts,tsx}', '**/src/shared/**/*.{ts,tsx}'],
     ignores: [
       '**/index.{ts,tsx}',

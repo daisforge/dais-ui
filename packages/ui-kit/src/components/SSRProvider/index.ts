@@ -1,1 +1,1 @@
-export { SSRProvider } from '@salutejs/sdds-finai';
+export { SSRProvider } from '@salutejs/sdds-finai/css';

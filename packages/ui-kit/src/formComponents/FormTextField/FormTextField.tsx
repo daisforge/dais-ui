@@ -1,3 +1,4 @@
+import { IconButton } from '@ui-kit/components/IconButton';
 import { TextField } from '@ui-kit/components/TextField';
 import { IconClose } from '@ui-kit/icons';
 import React, { useState } from 'react';
@@ -9,8 +10,8 @@ import {
   getPriorityRequired,
   useChangedFormContext,
 } from '../utils';
+import styles from './FormTextField.module.css';
 import type { FormTextFieldProps } from './types';
-import { IconButtonStyled } from './ui/IconButtonStyled';
 /**
  *  FormTextField относится к группе form элементов. Он расширяет возможности
  *  компонента [TextField] для использования в формах
@@ -53,11 +54,12 @@ export const FormTextField = <TFieldValues extends FieldValues>({
         <TextField
           {...fieldRest}
           contentRight={
-            <IconButtonStyled
-              $visibility={
+            <IconButton
+              className={styles.clearButton}
+              data-hidden={
                 !rest.readOnly && focusTextField && value.length > 0
-                  ? 'visible'
-                  : 'hidden'
+                  ? undefined
+                  : true
               }
               view="clear"
               onClick={(e) => {
@@ -70,7 +72,7 @@ export const FormTextField = <TFieldValues extends FieldValues>({
               }}
             >
               <IconClose color="inherit" size="xs" />
-            </IconButtonStyled>
+            </IconButton>
           }
           label={label}
           leftHelper={getErrorHelper(error, leftHelper)}

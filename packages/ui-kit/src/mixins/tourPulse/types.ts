@@ -1,3 +1,8 @@
+/**
+ * @deprecated Параметры устаревшего `tourPulseMixin`. Используйте класс
+ * `utilityClassNames.tourPulse` и переменные `--df-tour-pulse-*`. Будет удалён
+ * в следующей major-версии.
+ */
 export type TourPulseMixinOptions = {
   /**
    * Цвет заливки подсвеченной области.

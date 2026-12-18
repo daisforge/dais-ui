@@ -35,6 +35,9 @@ const GlobalNotificationStyles = createGlobalStyle`
     ${() => generateNotificationViewStyles()}
   }
 `;
+/**
+ * @deprecated Внутренний экспорт, будет удалён в следующей major-версии.
+ */
 export const testGlobalPopoverStylesMixin = css`
   .popover-wrapper:has(> .${TOOLTIP_FULL_WIDTH_CLASS}) {
     width: 100%;
@@ -43,6 +46,11 @@ export const testGlobalPopoverStylesMixin = css`
 
 // FIXME: ожидаем переработки компонента Tooltip от атомарной библиотеки
 // Нет никакой возможности добраться до popover-wrapper, пока такой fix
+/**
+ * @deprecated Эти стили уже подключают `GlobalStyle`, `DarkGlobalStyle` и
+ * `TestGlobalIsolatedStyleWithReplace` — отдельно не нужен. Будет удалён в
+ * следующей major-версии.
+ */
 export const GlobalPopoverStyles = createGlobalStyle`
   ${testGlobalPopoverStylesMixin}
 `;
@@ -185,6 +193,9 @@ export const TestGlobalIsolatedStyleWithReplace = ({
   );
 };
 
+/**
+ * @deprecated Внутренний экспорт, будет удалён в следующей major-версии.
+ */
 export const styledTestRootIsolatedThemeProviderLayoutMixin = ({
   isLightBase,
   theme,
@@ -198,6 +209,9 @@ export const styledTestRootIsolatedThemeProviderLayoutMixin = ({
   ${generateNotificationViewStyles()}
 `;
 
+/**
+ * @deprecated Внутренний экспорт, будет удалён в следующей major-версии.
+ */
 export const StyledTestRootIsolatedThemeProviderLayout = styled.div<{
   isLightBase: boolean;
   activeTheme: GlobalStyleTheme;
@@ -209,6 +223,14 @@ export const StyledTestRootIsolatedThemeProviderLayout = styled.div<{
     })}
 `;
 
+/**
+ * Экспериментальная обёртка: тема, скроллбар и стили поповеров и уведомлений
+ * действуют только внутри её div.
+ *
+ * @deprecated Для темы в части страницы используйте
+ * `TestGlobalIsolatedStyleWithReplace` со `scopeSelector` своего корня. Будет
+ * удалён в следующей major-версии.
+ */
 export const TestRootIsolatedThemeProviderLayout = ({
   theme = 'light',
   className,

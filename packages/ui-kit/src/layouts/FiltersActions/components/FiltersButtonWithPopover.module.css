@@ -1,0 +1,90 @@
+/*
+ * Статические стили FiltersButtonWithPopover.
+ *
+ * className Popover из sdds-finai попадает на обёртку таргета и на корень
+ * портала, внутри которого лежит .popover-root. Правило по .popover-root —
+ * два класса, как в sc-версии: у атома тень задана одним классом. Остальные
+ * части — обычные div, им хватает одного класса.
+ */
+
+.popover :global(.popover-root) {
+  box-shadow: none;
+}
+
+/*
+ * С ресайзом размер ограничивает resizable-конфиг, своих границ у карточки
+ * нет: иначе она упрётся в них раньше, чем слой ресайза, и уголок ресайза
+ * уедет от карточки. Границы без ресайза — FILTERS_POPOVER_SIZE (minWidth,
+ * maxWidth, maxHeightViewportRatio); совпадение проверяет тест.
+ */
+.contentContainer {
+  background-color: token(surfaceSolidCard);
+  border-radius: token(borderRadiusM);
+  box-shadow: token(shadowDownHardS);
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  &:where([data-resizable='false']) {
+    min-width: 360px;
+    max-width: 700px;
+    max-height: 80dvh;
+  }
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 16px 12px 16px;
+  flex-shrink: 0;
+}
+
+.headerTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-shrink: 0;
+}
+
+.headerText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 0;
+
+  /* Зазор до строки поиска нужен только когда поиск включён */
+  &:where([data-searchable]) {
+    margin-bottom: 8px;
+  }
+}
+
+/*
+ * Кнопка закрытия — атом IconButton. В sc-версии отступ задавался инлайн-
+ * стилем, поэтому здесь удвоенный класс: порядок CSS чанка и атома не
+ * гарантирован
+ */
+.closeButtonSearchable.closeButtonSearchable {
+  margin-bottom: 8px;
+}
+
+.mainContent {
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 40px;
+  margin: 12px 16px 16px 16px;
+}
+
+.footer {
+  box-sizing: border-box;
+  min-height: 60px;
+  padding: 12px 16px 16px 16px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}

@@ -413,8 +413,27 @@ export type FilteringConfig<T> = {
    *   // Стиль для одиночного чипа
    *   return { maxWidth: 150 };
    * }
+   *
+   * @deprecated Используйте `chipClassName`. Будет удалён в следующей major-версии.
    */
   chipStyle?: (itemOrGroup: ItemOrGroup, item: Item | undefined) => CSSObject;
+  /**
+   * Класс чипа фильтра в списке применённых фильтров. Аргументы — как у
+   * `chipStyle`. Класс добавляется к тому же элементу, к которому `chipStyle`
+   * применяет стили, вместе с `listOfFiltersClassNames.chip`.
+   *
+   * Чтобы перекрыть собственные стили чипа, используйте селектор
+   * специфичнее одного класса, например
+   * `.list-of-filters__chip.my-chip`.
+   *
+   * @example
+   * chipClassName: (itemOrGroup, item) =>
+   *   item?.label === 'Высокий приоритет' ? 'chip-high-priority' : undefined
+   */
+  chipClassName?: (
+    itemOrGroup: ItemOrGroup,
+    item: Item | undefined,
+  ) => string | undefined;
   /**
    * Пользовательский форматтер заголовка группы чипсов.
    *
@@ -1520,6 +1539,11 @@ export type TableConfig<
    * }
    * ```
    *
+   * Стили применяются к элементам с классом `rdg` внутри контейнера таблицы.
+   *
+   * @deprecated Используйте `containerClassName` и CSS приложения: правило
+   * `.my-table .rdg { … }` равносильно `css`. Будет удалён в следующей
+   * major-версии.
    */
   css?: string | CSSObject;
 
@@ -1540,8 +1564,19 @@ export type TableConfig<
   /**
    * containerCss - стили для контейнера таблицы и контролблока.
    * Через этот пропс можно дополнительно кастомизировать контейнер и все его дочерние элементы.
+   *
+   * @deprecated Используйте `containerClassName` или `containerStyle`. Будет удалён в следующей major-версии.
    */
   containerCss?: string | CSSObject | undefined;
+  /**
+   * containerClassName - класс контейнера таблицы и контролблока (корневой
+   * элемент с `tableClassNames.tableContainer`). Через него можно стилизовать
+   * контейнер и его дочерние элементы в CSS приложения.
+   *
+   * Собственные стили контейнера перекрывайте селектором специфичнее одного
+   * класса, например `.rdg-container-all.my-table`.
+   */
+  containerClassName?: string;
   /**
    * containerId - html-атрибут id контейнера таблицы.
    */

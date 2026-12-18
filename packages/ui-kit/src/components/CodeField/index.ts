@@ -1,1 +1,1 @@
-export { CodeField } from '@salutejs/sdds-finai';
+export { CodeField } from '@salutejs/sdds-finai/css';

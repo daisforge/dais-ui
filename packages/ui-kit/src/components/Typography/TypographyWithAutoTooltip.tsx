@@ -1,5 +1,12 @@
-import { truncateText } from '@ui-kit/utils';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Tooltip } from '@ui-kit/components/Tooltip';
+import { mCls, truncateText } from '@ui-kit/utils';
+import React, {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { useAutoTooltip } from './hooks/useAutoTooltip';
 import { usePopoverCleanup } from './hooks/usePopoverCleanup';
@@ -9,11 +16,7 @@ import {
   TypographyProps,
   type TypographyVariant,
 } from './Typography';
-import {
-  StyledTooltip,
-  StyleTooltipWrapper,
-  WordClampedText,
-} from './TypographyWithAutoTooltip.styled';
+import styles from './TypographyWithAutoTooltip.module.css';
 import type {
   TypographyWithAutoTooltipComp,
   TypographyWithAutoTooltipProps,
@@ -45,6 +48,7 @@ const DefaultTooltip: TypographyWithAutoTooltipComp = ({
   const {
     mouseEnterDelay = 500,
     mouseLeaveDelay = 0,
+    className: tooltipClassName,
     ...otherTooltipProps
   } = tooltipProps || {};
 
@@ -117,25 +121,28 @@ const DefaultTooltip: TypographyWithAutoTooltipComp = ({
   );
 
   return (
-    <StyleTooltipWrapper
-      className={className}
+    <div
+      className={mCls(styles.root, className)}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
       {showTooltip ? (
-        <StyledTooltip
+        <Tooltip
           opened={showTooltip}
           text={tooltipText ?? ''}
           target={textElement}
           frame={getContainerId()}
           {...otherTooltipProps}
+          className={mCls(styles.tooltip, tooltipClassName)}
         />
       ) : (
         textElement
       )}
-    </StyleTooltipWrapper>
+    </div>
   );
 };
+
+type CssVariables = Record<`--${string}`, string>;
 
 /** Общий режим переноса по словам. Внутренние заголовки могут сохранить свой элемент и шрифт. */
 type WordTooltipProps<T extends TypographyVariant> = {
@@ -185,27 +192,56 @@ export function TypographyWithWordTooltip<T extends TypographyVariant>({
           rest.isNumeric,
         ].join('|'),
   );
-  const target = textComponent
-    ? { ref: popup.ref }
-    : { refTypography: popup.ref, variant, forwardedAs: as };
+  // Число строк меняется вместе с раскладкой слов, класс под него не
+  // заготовить: оно уходит в CSS-переменную, а line-clamp читает её в модуле
+  const linesVariable: CssVariables | undefined =
+    clamp === undefined
+      ? undefined
+      : { '--typography-word-lines': String(clamp) };
+  const style: CSSProperties | undefined = linesVariable
+    ? { ...rest.style, ...linesVariable }
+    : rest.style;
+  const textProps = {
+    ...rest,
+    className: mCls(
+      styles.wordClamp,
+      clamp !== undefined && styles.lineClamp,
+      className,
+    ),
+    style,
+    onMouseEnter: (event: React.MouseEvent<HTMLDivElement>) => {
+      onMouseEnter?.(event);
+      popup.onMouseEnter();
+    },
+    onMouseLeave: (event: React.MouseEvent<HTMLDivElement>) => {
+      onMouseLeave?.(event);
+      popup.onMouseLeave();
+    },
+  };
+
+  if (textComponent) {
+    const TextComponent = textComponent;
+    return (
+      <TextComponent {...textProps} ref={popup.ref}>
+        {content}
+        {popup.tooltip}
+      </TextComponent>
+    );
+  }
+
+  // Без textComponent variant обязателен по WordTooltipProps, но после
+  // деструктуризации TypeScript не сужает объединение пропсов, а пропсы атома
+  // для обобщённого T не вычисляет — приводим, как в DefaultTooltip
+  const typographyProps = {
+    ...textProps,
+    variant,
+    as,
+    refTypography: popup.ref,
+  } as TypographyProps<T>;
   return (
-    <WordClampedText
-      {...rest}
-      {...target}
-      as={textComponent ?? Typography}
-      className={className}
-      $lineClamp={clamp}
-      onMouseEnter={(event: React.MouseEvent<HTMLDivElement>) => {
-        onMouseEnter?.(event);
-        popup.onMouseEnter();
-      }}
-      onMouseLeave={(event: React.MouseEvent<HTMLDivElement>) => {
-        onMouseLeave?.(event);
-        popup.onMouseLeave();
-      }}
-    >
+    <Typography {...typographyProps}>
       {content}
       {popup.tooltip}
-    </WordClampedText>
+    </Typography>
   );
 }

@@ -2,10 +2,9 @@ import {
   BLOCK_GRADIENT_VAR_BOTTOM,
   BLOCK_GRADIENT_VAR_LEFT,
   BLOCK_GRADIENT_VAR_RIGHT,
-  BlockGradientScrollMixin,
   type BlockGradientScrollVariant,
 } from '@ui-kit/mixins/blockGradientScroll';
-import { mergeClasses } from '@ui-kit/utils';
+import { mCls } from '@ui-kit/utils';
 import React, {
   type ComponentProps,
   forwardRef,
@@ -18,6 +17,7 @@ import styled, {
   type FlattenSimpleInterpolation,
 } from 'styled-components';
 
+import styles from './BlockGradientScroll.module.css';
 import { cls } from './constans';
 import { useCombinedRef } from './hooks';
 
@@ -40,6 +40,7 @@ export type BlockGradientScrollProps = Omit<
    * 4. `style` (inline стили) — наивысший приоритет
    *
    * Padding из `style` автоматически подхватывается для градиента.
+   * @deprecated Используйте `className` или `style`. Будет удалён в следующей major-версии.
    */
   $css?: string | CSSObject | FlattenSimpleInterpolation;
   /**
@@ -48,15 +49,22 @@ export type BlockGradientScrollProps = Omit<
   variant?: BlockGradientScrollVariant;
 };
 
+/*
+ * Статические стили — в BlockGradientScroll.module.css. $css — публичный проп
+ * с произвольным CSS от потребителя: статически его не собрать, поэтому до
+ * удаления пропа его применяет тонкая обёртка на styled-components.
+ *
+ * В отличие от других компонентов $css здесь без `&&`: в sc-версии миксин
+ * шёл после $css в том же правиле, и его padding: 0 перекрывал padding из
+ * $css, а padding из className и style работал. Это поведение видно в
+ * stories (StylingMethods), поэтому сброс padding остался здесь, сразу после
+ * $css, в правиле с одним классом — как раньше.
+ */
 const Container = styled.div<{
   $css?: string | CSSObject | FlattenSimpleInterpolation;
-  $variant: BlockGradientScrollVariant;
 }>`
   ${({ $css }) => $css}
-  ${({ $variant }) =>
-    BlockGradientScrollMixin({
-      variant: $variant,
-    })}
+  padding: 0;
 `;
 
 export const BlockGradientScroll = forwardRef<
@@ -97,10 +105,10 @@ export const BlockGradientScroll = forwardRef<
       <Container
         ref={combinedRef}
         $css={$css}
-        className={mergeClasses(cls.container, className)}
+        className={mCls(cls.container, styles.root, className)}
         style={style}
-        $variant={variant}
         {...restProps}
+        data-variant={variant}
       >
         {children}
       </Container>

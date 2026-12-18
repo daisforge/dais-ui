@@ -1,9 +1,10 @@
+import { Button } from '@ui-kit/components/Button';
 import { Flow } from '@ui-kit/components/Flow';
 import { BodyXS } from '@ui-kit/components/Typography';
 import { textNegative, textSecondary } from '@ui-kit/tokens';
 import React from 'react';
 
-import { ButtonStyled } from '../ui';
+import styles from '../FormTextArea.module.css';
 import type { TRightContentProps } from './types';
 
 export const RightContent = ({
@@ -20,9 +21,9 @@ export const RightContent = ({
   return (
     <Flow mainAxisGap="8px" crossAxisGap="8px">
       {currentCount > 0 && showClearButton && (
-        <ButtonStyled view="clear" onClick={onClear}>
+        <Button className={styles.clearButton} view="clear" onClick={onClear}>
           <BodyXS>Очистить</BodyXS>
-        </ButtonStyled>
+        </Button>
       )}
       {maxCount && (
         <Flow>

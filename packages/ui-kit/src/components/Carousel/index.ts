@@ -1,4 +1,4 @@
-import { Carousel, CarouselItem } from '@salutejs/sdds-finai';
+import { Carousel, CarouselItem } from '@salutejs/sdds-finai/css';
 import { ComponentProps } from 'react';
 
 type CarouselCompProps = ComponentProps<typeof Carousel>;

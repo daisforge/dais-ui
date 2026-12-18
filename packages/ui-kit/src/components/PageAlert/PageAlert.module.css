@@ -1,0 +1,243 @@
+/*
+ * Статические стили PageAlert.
+ *
+ * Все части — обычные элементы, не атомы sdds-finai и не sc-компоненты,
+ * поэтому специфичность — один класс, как в sc-версии. Варианты — data-атрибуты
+ * под :where(). Признак кнопки закрытия стоит и на корне, и на контенте, чтобы
+ * правило контента не превращалось в `.root .content` с двумя классами.
+ *
+ * 48px — PAGE_ALERT_OPENED_HEIGHT, --global-page-alert-height —
+ * PAGE_ALERT_HEIGHT_VAR; совпадение с константами проверяет PageAlert.test.tsx.
+ * Ширина колонки под кнопку закрытия — EmbedIconButton size="m".
+ */
+
+.root {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: token(spacing6x);
+  align-items: center;
+  width: 100%;
+  /* Высота по макету — 48px при любом шрифте браузера: она же значение
+     --global-page-alert-height, и отступы страницы совпадают с алертом.
+     Текст в одну строку, по вертикали его центрирует align-items. */
+  height: 48px;
+  /* С overflow: hidden flex-контейнер может ужать алерт ниже 48px, а отступ
+     под него останется 48px. */
+  flex-shrink: 0;
+  padding-inline: token(spacing16x);
+
+  /* Пустая колонка слева равна кнопке закрытия: контент центрирован по всей
+     ширине алерта одинаково — с кнопкой и без неё. */
+  &:where([data-has-close]) {
+    grid-template-columns: token(spacing12x) minmax(0, 1fr) token(spacing12x);
+  }
+
+  &:where([data-view='info']) {
+    background: token(surfaceTransparentInfo);
+  }
+
+  &:where([data-view='positive']) {
+    background: token(surfaceTransparentPositive);
+  }
+
+  &:where([data-view='negative']) {
+    background: token(surfaceTransparentNegative);
+  }
+
+  &:where([data-view='warning']) {
+    background: token(surfaceTransparentWarning);
+  }
+
+  &:where([data-view='newYear']) {
+    /* allow-color: цвет неба новогодней иллюстрации — заливка за пределами
+       картинки совпадает с её краем пиксель в пиксель. Это цвет рисунка, а
+       не темы, подходящего токена нет. */
+    background: #d2edff;
+  }
+
+  /* Пока меняется opened, высоту задаёт анимируемая переменная на body:
+     алерт и зависящий от неё контент страницы движутся вместе. */
+  &:where([data-animating]) {
+    height: var(--global-page-alert-height);
+  }
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.picture {
+  display: block;
+  height: 100%;
+
+  & > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Иллюстрация в своём размере в сетке PageLayout: дальше — заливка.
+     Края растворяются в заливке: обрезанный декор не обрывается и не ложится
+     под кнопку закрытия. Префикс -webkit- для mask-* добавляет сборка
+     (lightningcss по целям chrome87, safari14), как раньше styled-components. */
+  &:where([data-view='newYear']) > img {
+    max-width: breakP(xl);
+    margin-inline: auto;
+    object-fit: none;
+    /* allow-color: в маске важна только прозрачность, цвет не виден. */
+    mask-image: linear-gradient(
+      to right,
+      transparent token(spacing32x),
+      #000 token(spacing60x),
+      #000 calc(100% - token(spacing60x)),
+      transparent calc(100% - token(spacing32x))
+    );
+  }
+}
+
+.snow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  /* Снег растворяется у краёв так же, как иллюстрация, и не идёт под крестик. */
+  /* allow-color: в маске важна только прозрачность, цвет не виден. */
+  mask-image: linear-gradient(
+    to right,
+    transparent token(spacing32x),
+    #000 token(spacing60x),
+    #000 calc(100% - token(spacing60x)),
+    transparent calc(100% - token(spacing32x))
+  );
+}
+
+/*
+ * Три слоя снега от дальнего к ближнему: размер, скорость и яркость дают
+ * глубину. Плитка-маска — SVG с кругами-снежинками высотой 48px (как алерт),
+ * виден только цвет слоя под кругами. Ширина плитки у слоёв разная, чтобы
+ * узор не совпадал; снежинки не выходят за края плитки:
+ * - far: 96px, r=1.5 — (12,8) (40,30) (66,14) (84,40) (28,44);
+ * - middle: 150px, r=2.2 — (20,12) (70,36) (110,6) (135,26);
+ * - near: 230px, r=3 — (30,20) (120,40) (190,8).
+ *
+ * Слой выше алерта на высоту плитки и за проход сдвигается ровно на неё,
+ * поэтому повтор незаметен. Снег падает около 60 секунд — целое число
+ * проходов, ближайшее к 60 / длительность, — и останавливается: постоянная
+ * анимация нагружает CPU без аппаратного ускорения и трафик удалённых рабочих
+ * столов. Последний кадр совпадает с базовым стилем, поэтому снег
+ * останавливается без скачка, а с отключёнными анимациями (скриншоты,
+ * reduced motion) стоит на месте.
+ */
+.snowLayer {
+  position: absolute;
+  top: -48px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: token(onDarkSurfaceSolidDefault);
+
+  &:where([data-layer='far']) {
+    opacity: 0.7;
+    mask-image: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2296%22%20height%3D%2248%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%228%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2230%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2266%22%20cy%3D%2214%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2284%22%20cy%3D%2240%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2244%22%20r%3D%221.5%22%2F%3E%3C%2Fsvg%3E');
+    mask-size: 96px 48px;
+    animation: snowFallFar 8s linear 8;
+  }
+
+  &:where([data-layer='middle']) {
+    opacity: 0.85;
+    mask-image: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22150%22%20height%3D%2248%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2212%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2236%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%226%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%22135%22%20cy%3D%2226%22%20r%3D%222.2%22%2F%3E%3C%2Fsvg%3E');
+    mask-size: 150px 48px;
+    animation: snowFallMiddle 6s linear 10;
+  }
+
+  &:where([data-layer='near']) {
+    opacity: 1;
+    mask-image: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22230%22%20height%3D%2248%22%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2220%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2240%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%22190%22%20cy%3D%228%22%20r%3D%223%22%2F%3E%3C%2Fsvg%3E');
+    mask-size: 230px 48px;
+    animation: snowFallNear 4.5s linear 13;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Покачивание по горизонтали растёт от дальнего слоя к ближнему: 2, 4, 6px. */
+@keyframes snowFallFar {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(2px, 24px, 0);
+  }
+  to {
+    transform: translate3d(0, 48px, 0);
+  }
+}
+
+@keyframes snowFallMiddle {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(4px, 24px, 0);
+  }
+  to {
+    transform: translate3d(0, 48px, 0);
+  }
+}
+
+@keyframes snowFallNear {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(6px, 24px, 0);
+  }
+  to {
+    transform: translate3d(0, 48px, 0);
+  }
+}
+
+.content {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: token(spacing4x);
+  min-width: 0;
+
+  &:where([data-has-close]) {
+    grid-column: 2;
+  }
+}
+
+.icon {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.texts {
+  display: flex;
+  align-items: center;
+  gap: token(spacing6x);
+  min-width: 0;
+}
+
+.title,
+.description {
+  min-width: 0;
+}
+
+.close {
+  display: flex;
+  grid-column: 3;
+}

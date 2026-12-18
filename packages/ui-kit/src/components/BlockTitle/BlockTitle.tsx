@@ -1,22 +1,16 @@
 import { Box } from '@ui-kit/components/Box';
 import { IconButton } from '@ui-kit/components/IconButton';
-import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
+import {
+  Typography,
+  TypographyWithAutoTooltip,
+} from '@ui-kit/components/Typography';
 import { UsefulKnowledgeButton } from '@ui-kit/components/UsefulKnowledgeButton';
 import { IconChevronLeft } from '@ui-kit/icons';
-import { useBreakpoint } from '@ui-kit/utils';
+import { mCls, useBreakpoint } from '@ui-kit/utils';
 
 import { blockTitleClassNames as cls } from './BlockTitle.classname';
+import styles from './BlockTitle.module.css';
 import type { BlockTitleProps } from './BlockTitle.types';
-import {
-  BlockTitleBackButtonContainer,
-  BlockTitleBlock,
-  BlockTitleContainer,
-  BlockTitleContentLeft,
-  BlockTitleCustomBlock,
-  BlockTitleDescription,
-  BlockTitleLeftBlock,
-  BlockTitleRightBlock,
-} from './styled';
 import {
   getBlockTitleBackButtonSize,
   getBlockTitleSlotSizes,
@@ -45,13 +39,13 @@ const BlockTitleRoot = ({
       {...containerProps}
       className={`${cls.container} ${containerProps?.['className'] ?? ''}`}
     >
-      <BlockTitleCustomBlock className={cls.topBlock}>
+      <div className={mCls(styles.topBlock, cls.topBlock)}>
         {renderBlockTitleSlot(topSlot, slotSizes)}
-      </BlockTitleCustomBlock>
-      <BlockTitleContainer>
-        <BlockTitleContentLeft className={cls.contentLeft}>
+      </div>
+      <div className={styles.container}>
+        <div className={mCls(styles.contentLeft, cls.contentLeft)}>
           {onBackButtonClick && (
-            <BlockTitleBackButtonContainer className={cls.backButton}>
+            <div className={mCls(styles.backButton, cls.backButton)}>
               <IconButton
                 size={getBlockTitleBackButtonSize(isAdaptive1280)}
                 view="secondary"
@@ -60,10 +54,10 @@ const BlockTitleRoot = ({
               >
                 <IconChevronLeft size="xs" color="inherit" />
               </IconButton>
-            </BlockTitleBackButtonContainer>
+            </div>
           )}
-          <BlockTitleLeftBlock>
-            <BlockTitleBlock className={cls.titleBlock}>
+          <div className={styles.leftBlock}>
+            <div className={mCls(styles.titleBlock, cls.titleBlock)}>
               {renderBlockTitleSlot(titleLeftSlot, slotSizes)}
               <TypographyWithAutoTooltip
                 tooltipText={typeof title === 'string' ? title : undefined}
@@ -75,22 +69,22 @@ const BlockTitleRoot = ({
                 {title}
               </TypographyWithAutoTooltip>
               {renderBlockTitleSlot(titleRightSlot, slotSizes)}
-            </BlockTitleBlock>
+            </div>
             {description && (
-              <BlockTitleDescription
+              <Typography
                 variant="BodyS"
-                className={cls.description}
-                $hasLeftSlot={!!titleLeftSlot}
+                className={mCls(styles.description, cls.description)}
+                data-has-left-slot={titleLeftSlot ? '' : undefined}
               >
                 {description}
-              </BlockTitleDescription>
+              </Typography>
             )}
-          </BlockTitleLeftBlock>
-        </BlockTitleContentLeft>
-        <BlockTitleRightBlock className={cls.rightBlock}>
+          </div>
+        </div>
+        <div className={mCls(styles.rightBlock, cls.rightBlock)}>
           {renderBlockTitleSlot(rightSlot, slotSizes)}
-        </BlockTitleRightBlock>
-      </BlockTitleContainer>
+        </div>
+      </div>
     </Box>
   );
 };

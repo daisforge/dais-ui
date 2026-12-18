@@ -25,6 +25,7 @@ import * as PageTitleStories from './PageTitle.stories';
 - Если `tooltipText` не передан, текстом тултипа используется сам `title` или `subtitle`
 - Слоты `titleSlot` и `rightSlot` принимают `ReactNode` или callback с размерами для адаптива
 - По умолчанию адаптив на viewport `<= 1280px` включен; временно отключить его можно через deprecated-проп `disableMediaAdaptive`
+- Проп `$css` устарел и стили к корню не применяет — используйте `className` или `style`; `$css` будет удалён в следующей major-версии
 - Код примеров отображается через `storySourceDoc`, вкладка `Show code` синхронизирована с реализацией
 
 ## Использование адаптивных слотов

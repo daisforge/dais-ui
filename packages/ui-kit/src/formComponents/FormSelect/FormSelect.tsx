@@ -1,4 +1,5 @@
-import type { Select } from '@ui-kit/components/Select';
+import { Select } from '@ui-kit/components/Select';
+import { mCls } from '@ui-kit/utils';
 import React from 'react';
 import type { FieldValues } from 'react-hook-form';
 import { Controller } from 'react-hook-form';
@@ -9,8 +10,8 @@ import {
   getPriorityRequired,
   useChangedFormContext,
 } from '../utils';
+import styles from './FormSelect.module.css';
 import type { FormSelectProps } from './types';
-import { SelectStyled } from './ui/SelectStyled';
 
 /**
  *  MutationSelect относится к группе mutation-form элементов. Он расширяет возможности
@@ -28,6 +29,7 @@ export const FormSelect = <TFieldValues extends FieldValues>({
   view,
   required: propsRequired,
   multiselect = false,
+  className,
   ...rest
 }: FormSelectProps<TFieldValues>): ReturnType<typeof Select> => {
   const newOptions = {
@@ -54,7 +56,7 @@ export const FormSelect = <TFieldValues extends FieldValues>({
           : Array.isArray(fieldRest.value)) as unknown as false;
 
         return (
-          <SelectStyled
+          <Select
             {...fieldRest}
             multiselect={calcMultiselect}
             helperText={getErrorHelper(error, helperText)}
@@ -88,6 +90,7 @@ export const FormSelect = <TFieldValues extends FieldValues>({
             // типы конфликтуют из-за Omit<> и тп., хотя идентичны
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             {...(rest as any)}
+            className={mCls(styles.select, className)}
           />
         );
       }}

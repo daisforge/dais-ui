@@ -1,4 +1,6 @@
+import { TextArea as TextAreaBase } from '@salutejs/sdds-finai/css';
 import { getContentRight } from '@ui-kit/shared/utils/inputs';
+import { mCls } from '@ui-kit/utils';
 import type {
   ForwardRefExoticComponent,
   PropsWithoutRef,
@@ -6,17 +8,26 @@ import type {
 } from 'react';
 import React, { forwardRef } from 'react';
 
-import { StyledTextArea } from './TextArea.styled';
+import styles from './TextArea.module.css';
 import { TextAreaProps } from './TextArea.types';
 
 export const TextArea: ForwardRefExoticComponent<
   PropsWithoutRef<TextAreaProps> & RefAttributes<HTMLTextAreaElement>
 > = forwardRef<HTMLTextAreaElement, TextAreaProps>(
   (
-    { disabled, readOnly, contentRight, size = 's', value, onClear, ...rest },
+    {
+      disabled,
+      readOnly,
+      contentRight,
+      size = 's',
+      value,
+      onClear,
+      className,
+      ...rest
+    },
     ref,
   ) => (
-    <StyledTextArea
+    <TextAreaBase
       {...rest}
       ref={ref}
       size={size}
@@ -31,7 +42,10 @@ export const TextArea: ForwardRefExoticComponent<
         size,
         contentRight,
       })}
-      hasManyIcons={Boolean(contentRight && onClear)}
+      className={mCls(
+        Boolean(contentRight && onClear) && styles.hasManyIcons,
+        className,
+      )}
     />
   ),
 );

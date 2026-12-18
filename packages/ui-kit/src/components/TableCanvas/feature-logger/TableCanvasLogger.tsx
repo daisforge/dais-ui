@@ -43,6 +43,7 @@ export const TableCanvasLogger: FC<TableCanvasLoggerProps> = ({
   emptyContent,
   maxHeight,
   className,
+  style,
   $css,
   ...providerProps
 }) => {
@@ -72,6 +73,7 @@ export const TableCanvasLogger: FC<TableCanvasLoggerProps> = ({
     >
       <StyledTableCanvasLoggerRoot
         className={mergeClasses(cls.root, classes?.root, className)}
+        style={style}
         $css={$css}
       >
         {!hideHeader && (

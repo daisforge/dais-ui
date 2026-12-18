@@ -1,18 +1,13 @@
+import { IconClose } from '@ui-kit/icons';
+import { mCls } from '@ui-kit/utils';
 import React, { ReactElement, RefObject, useRef } from 'react';
 import { CSSObject } from 'styled-components';
 
 import { listOfFiltersClassNames as cls } from '../classNames';
+import styles from '../ListOfFilters.module.css';
 import type { FilterChipSelectOptions } from '../types';
 import { FilterChipDropdown } from './FilterChipDropdown';
-import {
-  ChipBody,
-  ChipCount,
-  ChipLabel,
-  Clear,
-  ClearIcon,
-  PassiveBody,
-  Pill,
-} from './styled';
+import { Pill } from './styled';
 
 export function FilterChip({
   label,
@@ -21,6 +16,7 @@ export function FilterChip({
   renderPopover,
   onClear,
   chipStyle,
+  chipClassName,
   select,
   menuPortal,
   restoreFocus,
@@ -35,6 +31,7 @@ export function FilterChip({
   ) => ReactElement;
   onClear: () => void;
   chipStyle?: CSSObject;
+  chipClassName?: string;
   select?: FilterChipSelectOptions;
   menuPortal: RefObject<HTMLElement>;
   restoreFocus: (trigger: HTMLElement) => void;
@@ -44,30 +41,33 @@ export function FilterChip({
   const hasCount = count > 1;
   const content = (
     <>
-      <ChipLabel
-        className={hasCount ? cls.chipsGroupLabel : undefined}
+      <span
+        className={mCls(styles.chipLabel, hasCount && cls.chipsGroupLabel)}
         title={label}
       >
         {label}
-      </ChipLabel>
+      </span>
       {hasCount && (
-        <ChipCount className={cls.chipsGroupCount}>{count}</ChipCount>
+        <span className={mCls(styles.chipCount, cls.chipsGroupCount)}>
+          {count}
+        </span>
       )}
     </>
   );
 
-  let body = <PassiveBody>{content}</PassiveBody>;
+  let body = <span className={styles.passiveBody}>{content}</span>;
   if (renderPopover) {
     body = renderPopover(
-      <ChipBody
+      <button
         ref={customTrigger}
+        className={styles.chipBody}
         type="button"
         aria-haspopup="dialog"
         aria-expanded={opened}
         tabIndex={hidden ? -1 : undefined}
       >
         {content}
-      </ChipBody>,
+      </button>,
       customTrigger,
     );
   } else if (select) {
@@ -77,14 +77,15 @@ export function FilterChip({
         menuPortal={menuPortal}
         restoreFocus={restoreFocus}
         renderTarget={(ref) => (
-          <ChipBody
+          <button
             ref={ref}
+            className={styles.chipBody}
             type="button"
             aria-label={hasCount ? `${label} ${count}` : label}
             aria-haspopup="tree"
           >
             {content}
-          </ChipBody>
+          </button>
         )}
       />
     );
@@ -92,13 +93,19 @@ export function FilterChip({
 
   return (
     <Pill
-      className={hasCount ? `${cls.chip} ${cls.chipsGroup}` : cls.chip}
+      className={mCls(
+        styles.pill,
+        cls.chip,
+        hasCount && cls.chipsGroup,
+        chipClassName,
+      )}
       $chipStyle={chipStyle}
-      $hidden={hidden}
+      data-hidden={hidden || undefined}
       aria-hidden={hidden || undefined}
     >
       {body}
-      <Clear
+      <button
+        className={styles.clear}
         type="button"
         aria-label={`Сбросить фильтр «${label}»`}
         onClick={(event) => {
@@ -107,8 +114,8 @@ export function FilterChip({
           restoreFocus(trigger);
         }}
       >
-        <ClearIcon size="xs" color="inherit" />
-      </Clear>
+        <IconClose className={styles.clearIcon} size="xs" color="inherit" />
+      </button>
     </Pill>
   );
 }

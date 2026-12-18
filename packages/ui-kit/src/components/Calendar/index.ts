@@ -3,11 +3,11 @@ export type {
   CalendarDoubleProps,
   CalendarProps,
   CalendarStateType,
-} from '@salutejs/sdds-finai';
+} from '@salutejs/sdds-finai/css';
 export {
   Calendar,
   CalendarBase,
   CalendarBaseRange,
   CalendarDouble,
   CalendarDoubleRange,
-} from '@salutejs/sdds-finai';
+} from '@salutejs/sdds-finai/css';

@@ -1,0 +1,10 @@
+/*
+ * Стили FormDatePicker поверх атома DatePicker из sdds-finai.
+ *
+ * className атома попадает на его корень. Класс удвоен: порядок CSS чанка
+ * относительно CSS атома не гарантирован, а sc-версия выигрывала только за
+ * счёт того, что styled-components вставлял стили позже.
+ */
+.datePicker.datePicker {
+  width: 100%;
+}

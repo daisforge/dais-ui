@@ -1,4 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { DatePickerRange } from '@ui-kit/components/DatePicker';
+import { mCls } from '@ui-kit/utils';
 import React, { useState } from 'react';
 import type { FieldValues } from 'react-hook-form';
 import { Controller } from 'react-hook-form';
@@ -12,10 +14,10 @@ import {
 } from '../../utils';
 import { DefaultRightIconButton } from '../lib/ui/RightIconButton';
 import { convertToISO } from '../lib/utils/convertToISO';
+import styles from './FormDatePickerRange.module.css';
 import { validateRequiredHoс } from './lib/utils';
 import { validateRangeDate } from './lib/utils/validateRangeDate';
 import type { TMutationDatePickerRangeProps } from './types';
-import { DatePickerRangeStyled } from './ui/FormDatePickerRangeStyled';
 
 /**
  * [FormDatePickerRange](url) относится к группе mutation-form элементов. Он расширяет возможности
@@ -104,6 +106,7 @@ export const FormDatePickerRange = <TFieldValues extends FieldValues>({
   defaultFirstDate,
   defaultSecondDate,
   required: propsRequired,
+  className,
   ...rest
 }: TMutationDatePickerRangeProps<TFieldValues>) => {
   const [opened, setOpened] = useState(false);
@@ -245,7 +248,7 @@ export const FormDatePickerRange = <TFieldValues extends FieldValues>({
           (error as any)?.dateTo?.message;
 
         return (
-          <DatePickerRangeStyled
+          <DatePickerRange
             {...fieldRest}
             ref={rhfRef}
             isDoubleCalendar
@@ -312,6 +315,7 @@ export const FormDatePickerRange = <TFieldValues extends FieldValues>({
               undefined
             }
             {...rest}
+            className={mCls(styles.datePickerRange, className)}
           />
         );
       }}

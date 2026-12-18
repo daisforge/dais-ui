@@ -2,21 +2,11 @@ import { Divider } from '@ui-kit/components/Divider';
 import { IconButton } from '@ui-kit/components/IconButton';
 import { Typography } from '@ui-kit/components/Typography';
 import { IconClose } from '@ui-kit/icons';
+import { mCls } from '@ui-kit/utils';
 import type { MouseEvent } from 'react';
 import { useRef, useState } from 'react';
 
-import {
-  StyledLeftPanel,
-  StyledLeftPanelDivider,
-  StyledLeftPanelZone,
-  StyledRail,
-  StyledRailGroup,
-  StyledSection,
-  StyledSectionContent,
-  StyledSectionHeader,
-  StyledSectionTitle,
-  StyledSectionTitleIcon,
-} from './AiAgentPopup.styled';
+import styles from './AiAgentPopup.module.css';
 import type {
   AiAgentLeftPanelItem,
   AiAgentLeftPanelProps,
@@ -91,28 +81,38 @@ export const AiAgentLeftPanel = ({
   const shownItem = shownItemRef.current;
 
   return (
-    <StyledLeftPanel>
-      <StyledLeftPanelZone $open={isOpen}>
-        <StyledRail $active={!isOpen} aria-hidden={isOpen}>
-          <StyledRailGroup>{topItems.map(renderRailButton)}</StyledRailGroup>
+    <div className={styles.leftPanel}>
+      <div className={styles.leftPanelZone} data-open={isOpen || undefined}>
+        <div
+          className={mCls(styles.panelLayer, styles.rail)}
+          data-active={!isOpen || undefined}
+          aria-hidden={isOpen}
+        >
+          <div className={styles.railGroup}>
+            {topItems.map(renderRailButton)}
+          </div>
           {bottomItems.length > 0 && (
-            <StyledRailGroup $bottom>
+            <div className={styles.railGroup} data-bottom>
               {bottomItems.map(renderRailButton)}
-            </StyledRailGroup>
+            </div>
           )}
-        </StyledRail>
-        <StyledSection $active={isOpen} aria-hidden={!isOpen}>
+        </div>
+        <div
+          className={mCls(styles.panelLayer, styles.section)}
+          data-active={isOpen || undefined}
+          aria-hidden={!isOpen}
+        >
           {shownItem && (
             <>
-              <StyledSectionHeader>
-                <StyledSectionTitleIcon>
+              <div className={styles.sectionHeader}>
+                <div className={styles.sectionTitleIcon}>
                   {shownItem.titleIcon ?? shownItem.icon}
-                </StyledSectionTitleIcon>
-                <StyledSectionTitle>
+                </div>
+                <div className={styles.sectionTitle}>
                   <Typography variant="BodyM" bold>
                     {shownItem.title}
                   </Typography>
-                </StyledSectionTitle>
+                </div>
                 <IconButton
                   size="s"
                   view="clear"
@@ -120,16 +120,16 @@ export const AiAgentLeftPanel = ({
                 >
                   <IconClose size="s" />
                 </IconButton>
-              </StyledSectionHeader>
-              <StyledSectionContent>{shownItem.content}</StyledSectionContent>
+              </div>
+              <div className={styles.sectionContent}>{shownItem.content}</div>
             </>
           )}
-        </StyledSection>
-      </StyledLeftPanelZone>
-      <StyledLeftPanelDivider>
+        </div>
+      </div>
+      <div className={styles.leftPanelDivider}>
         <Divider orientation="vertical" />
-      </StyledLeftPanelDivider>
-    </StyledLeftPanel>
+      </div>
+    </div>
   );
 };
 

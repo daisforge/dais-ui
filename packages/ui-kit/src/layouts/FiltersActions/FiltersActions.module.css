@@ -1,0 +1,47 @@
+/*
+ * Статические стили каркаса FiltersActions.
+ *
+ * Контейнер и mainBlock — Box на styled-components: его стили (CSS-пропсы и
+ * $css из containerProps и mainBlockProps) вставляются во время рендера, а
+ * порядок относительно CSS чанка не гарантирован. В sc-версии правила
+ * styled(Box) шли в листе после правил Box и при равной специфичности
+ * побеждали их — удвоенный класс сохраняет это при любом порядке. Карточка и
+ * блок кнопок — обычные div, им хватает одного класса.
+ */
+
+.container.container {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+/* Специфичность как в sc-версии (`.sc > div:first-child`): спорить не с кем */
+.container > div:first-child {
+  width: 100%;
+}
+
+.card {
+  padding-block: 8px;
+  border-radius: token(borderRadiusL);
+}
+
+/* Применяется вместе с .card, как styled(StyledCard) в sc-версии */
+.buttonsBlock {
+  display: flex;
+  column-gap: 8px;
+  flex-shrink: 0;
+  margin-left: auto;
+  padding-left: 24px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.mainBlock.mainBlock {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  max-height: 40px;
+}

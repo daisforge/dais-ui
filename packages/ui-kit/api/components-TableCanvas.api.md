@@ -6,15 +6,15 @@
 
 import { AnimationEventHandler } from 'react';
 import { AriaRole } from 'react';
-import { Autocomplete } from '@salutejs/sdds-finai';
+import { Autocomplete } from '@salutejs/sdds-finai/css';
 import { bodyXXS } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { Button } from '@salutejs/sdds-finai';
+import { Button } from '@salutejs/sdds-finai/css';
 import { CellActivatedEventArgs } from '@daisforge/glide-data-grid';
 import { CellClickedEventArgs } from '@daisforge/glide-data-grid';
 import { ChangeEvent } from 'react';
 import { ClipboardEventHandler } from 'react';
-import { Combobox } from '@salutejs/sdds-finai';
-import { ComboboxItemOption } from '@salutejs/sdds-finai';
+import { Combobox } from '@salutejs/sdds-finai/css';
+import { ComboboxItemOption } from '@salutejs/sdds-finai/css';
 import { CompactSelection } from '@daisforge/glide-data-grid';
 import { ComponentProps } from 'react';
 import { CompositionEventHandler } from 'react';
@@ -27,9 +27,9 @@ import { default as default_2 } from 'react';
 import { DefaultTheme } from 'styled-components';
 import { DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES } from 'react';
 import { DragEventHandler } from 'react';
-import { DropdownItemOption } from '@salutejs/sdds-finai';
-import { DropdownProps as DropdownProps_2 } from '@salutejs/sdds-finai';
-import { EmbedIconButton } from '@salutejs/sdds-finai';
+import { DropdownItemOption } from '@salutejs/sdds-finai/css';
+import { DropdownProps as DropdownProps_2 } from '@salutejs/sdds-finai/css';
+import { EmbedIconButton } from '@salutejs/sdds-finai/css';
 import { FC } from 'react';
 import { FlattenInterpolation } from 'styled-components';
 import { FlattenSimpleInterpolation } from 'styled-components';
@@ -39,17 +39,17 @@ import { ForwardRefExoticComponent } from 'react';
 import { GridCell } from '@daisforge/glide-data-grid';
 import { GridSelection } from '@daisforge/glide-data-grid';
 import { GroupHeaderClickedEventArgs } from '@daisforge/glide-data-grid';
-import { IconButton } from '@salutejs/sdds-finai';
+import { IconButton } from '@salutejs/sdds-finai/css';
 import { IconProps } from '@salutejs/plasma-icons';
 import { ImageWindowLoader } from '@daisforge/glide-data-grid';
 import { JSX as JSX_2 } from 'react/jsx-runtime';
 import { Key as Key_2 } from 'react';
 import { KeyboardEventHandler } from 'react';
-import { Link } from '@salutejs/sdds-finai';
-import { LinkButton } from '@salutejs/sdds-finai';
+import { Link } from '@salutejs/sdds-finai/css';
+import { LinkButton } from '@salutejs/sdds-finai/css';
 import { MouseEventHandler } from 'react';
-import { NumberFormat } from '@salutejs/sdds-finai';
-import { Pagination } from '@salutejs/sdds-finai';
+import { NumberFormat } from '@salutejs/sdds-finai/css';
+import { Pagination } from '@salutejs/sdds-finai/css';
 import { PointerEventHandler } from 'react';
 import { Popover } from '@salutejs/sdds-finai/beta';
 import { PropsWithoutRef } from 'react';
@@ -69,10 +69,10 @@ import { StyledComponent } from 'styled-components';
 import { SyntheticEvent } from 'react';
 import { TextCell } from '@daisforge/glide-data-grid';
 import { TextCellEntry } from '@daisforge/glide-data-grid';
-import { TextField as TextField_2 } from '@salutejs/sdds-finai';
+import { TextField as TextField_2 } from '@salutejs/sdds-finai/css';
 import { Theme as Theme_2 } from '@daisforge/glide-data-grid';
 import { ThemeProps } from 'styled-components';
-import { TooltipProps } from '@salutejs/sdds-finai';
+import { TooltipProps } from '@salutejs/sdds-finai/css';
 import { TouchEventHandler } from 'react';
 import { TransitionEventHandler } from 'react';
 import { UIEventHandler } from 'react';
@@ -226,15 +226,13 @@ export type BottomSheetConfig = {
 
 // @public (undocumented)
 const Box: StyledComponent<"div", DefaultTheme, {
-color?: string | undefined | undefined;
-children?: ReactNode;
 defaultChecked?: boolean | undefined | undefined;
 defaultValue?: string | number | readonly string[] | undefined;
 suppressContentEditableWarning?: boolean | undefined | undefined;
 suppressHydrationWarning?: boolean | undefined | undefined;
 accessKey?: string | undefined | undefined;
 autoFocus?: boolean | undefined | undefined;
-contentEditable?: "inherit" | (boolean | "true" | "false") | "plaintext-only" | undefined;
+contentEditable?: (boolean | "true" | "false") | "inherit" | "plaintext-only" | undefined;
 contextMenu?: string | undefined | undefined;
 dir?: string | undefined | undefined;
 draggable?: (boolean | "true" | "false") | undefined;
@@ -264,6 +262,7 @@ vocab?: string | undefined | undefined;
 autoCapitalize?: string | undefined | undefined;
 autoCorrect?: string | undefined | undefined;
 autoSave?: string | undefined | undefined;
+color?: string | undefined | undefined;
 itemProp?: string | undefined | undefined;
 itemScope?: boolean | undefined | undefined;
 itemType?: string | undefined | undefined;
@@ -327,6 +326,7 @@ is?: string | undefined | undefined;
 "aria-valuemin"?: number | undefined | undefined;
 "aria-valuenow"?: number | undefined | undefined;
 "aria-valuetext"?: string | undefined | undefined;
+children?: ReactNode;
 dangerouslySetInnerHTML?: {
 __html: string | TrustedHTML;
 } | undefined | undefined;
@@ -498,7 +498,7 @@ className: string | undefined;
 $css?: string | CSSObject | FlattenSimpleInterpolation;
 hidden?: boolean;
 as?: React.ElementType;
-}, "color" | "children" | "ref" | "theme" | "defaultChecked" | "defaultValue" | "suppressContentEditableWarning" | "suppressHydrationWarning" | "accessKey" | "autoFocus" | "className" | "contentEditable" | "contextMenu" | "dir" | "draggable" | "hidden" | "id" | "lang" | "nonce" | "slot" | "spellCheck" | "style" | "tabIndex" | "title" | "translate" | "radioGroup" | "role" | "about" | "content" | "datatype" | "inlist" | "prefix" | "property" | "rel" | "resource" | "rev" | "typeof" | "vocab" | "autoCapitalize" | "autoCorrect" | "autoSave" | "itemProp" | "itemScope" | "itemType" | "itemID" | "itemRef" | "results" | "security" | "unselectable" | "inputMode" | "is" | "aria-activedescendant" | "aria-atomic" | "aria-autocomplete" | "aria-braillelabel" | "aria-brailleroledescription" | "aria-busy" | "aria-checked" | "aria-colcount" | "aria-colindex" | "aria-colindextext" | "aria-colspan" | "aria-controls" | "aria-current" | "aria-describedby" | "aria-description" | "aria-details" | "aria-disabled" | "aria-dropeffect" | "aria-errormessage" | "aria-expanded" | "aria-flowto" | "aria-grabbed" | "aria-haspopup" | "aria-hidden" | "aria-invalid" | "aria-keyshortcuts" | "aria-label" | "aria-labelledby" | "aria-level" | "aria-live" | "aria-modal" | "aria-multiline" | "aria-multiselectable" | "aria-orientation" | "aria-owns" | "aria-placeholder" | "aria-posinset" | "aria-pressed" | "aria-readonly" | "aria-relevant" | "aria-required" | "aria-roledescription" | "aria-rowcount" | "aria-rowindex" | "aria-rowindextext" | "aria-rowspan" | "aria-selected" | "aria-setsize" | "aria-sort" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "dangerouslySetInnerHTML" | "onCopy" | "onCopyCapture" | "onCut" | "onCutCapture" | "onPaste" | "onPasteCapture" | "onCompositionEnd" | "onCompositionEndCapture" | "onCompositionStart" | "onCompositionStartCapture" | "onCompositionUpdate" | "onCompositionUpdateCapture" | "onFocus" | "onFocusCapture" | "onBlur" | "onBlurCapture" | "onChange" | "onChangeCapture" | "onBeforeInput" | "onBeforeInputCapture" | "onInput" | "onInputCapture" | "onReset" | "onResetCapture" | "onSubmit" | "onSubmitCapture" | "onInvalid" | "onInvalidCapture" | "onLoad" | "onLoadCapture" | "onError" | "onErrorCapture" | "onKeyDown" | "onKeyDownCapture" | "onKeyPress" | "onKeyPressCapture" | "onKeyUp" | "onKeyUpCapture" | "onAbort" | "onAbortCapture" | "onCanPlay" | "onCanPlayCapture" | "onCanPlayThrough" | "onCanPlayThroughCapture" | "onDurationChange" | "onDurationChangeCapture" | "onEmptied" | "onEmptiedCapture" | "onEncrypted" | "onEncryptedCapture" | "onEnded" | "onEndedCapture" | "onLoadedData" | "onLoadedDataCapture" | "onLoadedMetadata" | "onLoadedMetadataCapture" | "onLoadStart" | "onLoadStartCapture" | "onPause" | "onPauseCapture" | "onPlay" | "onPlayCapture" | "onPlaying" | "onPlayingCapture" | "onProgress" | "onProgressCapture" | "onRateChange" | "onRateChangeCapture" | "onResize" | "onResizeCapture" | "onSeeked" | "onSeekedCapture" | "onSeeking" | "onSeekingCapture" | "onStalled" | "onStalledCapture" | "onSuspend" | "onSuspendCapture" | "onTimeUpdate" | "onTimeUpdateCapture" | "onVolumeChange" | "onVolumeChangeCapture" | "onWaiting" | "onWaitingCapture" | "onAuxClick" | "onAuxClickCapture" | "onClick" | "onClickCapture" | "onContextMenu" | "onContextMenuCapture" | "onDoubleClick" | "onDoubleClickCapture" | "onDrag" | "onDragCapture" | "onDragEnd" | "onDragEndCapture" | "onDragEnter" | "onDragEnterCapture" | "onDragExit" | "onDragExitCapture" | "onDragLeave" | "onDragLeaveCapture" | "onDragOver" | "onDragOverCapture" | "onDragStart" | "onDragStartCapture" | "onDrop" | "onDropCapture" | "onMouseDown" | "onMouseDownCapture" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseMoveCapture" | "onMouseOut" | "onMouseOutCapture" | "onMouseOver" | "onMouseOverCapture" | "onMouseUp" | "onMouseUpCapture" | "onSelect" | "onSelectCapture" | "onTouchCancel" | "onTouchCancelCapture" | "onTouchEnd" | "onTouchEndCapture" | "onTouchMove" | "onTouchMoveCapture" | "onTouchStart" | "onTouchStartCapture" | "onPointerDown" | "onPointerDownCapture" | "onPointerMove" | "onPointerMoveCapture" | "onPointerUp" | "onPointerUpCapture" | "onPointerCancel" | "onPointerCancelCapture" | "onPointerEnter" | "onPointerLeave" | "onPointerOver" | "onPointerOverCapture" | "onPointerOut" | "onPointerOutCapture" | "onGotPointerCapture" | "onGotPointerCaptureCapture" | "onLostPointerCapture" | "onLostPointerCaptureCapture" | "onScroll" | "onScrollCapture" | "onWheel" | "onWheelCapture" | "onAnimationStart" | "onAnimationStartCapture" | "onAnimationEnd" | "onAnimationEndCapture" | "onAnimationIteration" | "onAnimationIterationCapture" | "onTransitionEnd" | "onTransitionEndCapture" | "key">;
+}, "defaultChecked" | "defaultValue" | "suppressContentEditableWarning" | "suppressHydrationWarning" | "accessKey" | "autoFocus" | "className" | "contentEditable" | "contextMenu" | "dir" | "draggable" | "hidden" | "id" | "lang" | "nonce" | "slot" | "spellCheck" | "style" | "tabIndex" | "title" | "translate" | "radioGroup" | "role" | "about" | "content" | "datatype" | "inlist" | "prefix" | "property" | "rel" | "resource" | "rev" | "typeof" | "vocab" | "autoCapitalize" | "autoCorrect" | "autoSave" | "color" | "itemProp" | "itemScope" | "itemType" | "itemID" | "itemRef" | "results" | "security" | "unselectable" | "inputMode" | "is" | "aria-activedescendant" | "aria-atomic" | "aria-autocomplete" | "aria-braillelabel" | "aria-brailleroledescription" | "aria-busy" | "aria-checked" | "aria-colcount" | "aria-colindex" | "aria-colindextext" | "aria-colspan" | "aria-controls" | "aria-current" | "aria-describedby" | "aria-description" | "aria-details" | "aria-disabled" | "aria-dropeffect" | "aria-errormessage" | "aria-expanded" | "aria-flowto" | "aria-grabbed" | "aria-haspopup" | "aria-hidden" | "aria-invalid" | "aria-keyshortcuts" | "aria-label" | "aria-labelledby" | "aria-level" | "aria-live" | "aria-modal" | "aria-multiline" | "aria-multiselectable" | "aria-orientation" | "aria-owns" | "aria-placeholder" | "aria-posinset" | "aria-pressed" | "aria-readonly" | "aria-relevant" | "aria-required" | "aria-roledescription" | "aria-rowcount" | "aria-rowindex" | "aria-rowindextext" | "aria-rowspan" | "aria-selected" | "aria-setsize" | "aria-sort" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "children" | "dangerouslySetInnerHTML" | "onCopy" | "onCopyCapture" | "onCut" | "onCutCapture" | "onPaste" | "onPasteCapture" | "onCompositionEnd" | "onCompositionEndCapture" | "onCompositionStart" | "onCompositionStartCapture" | "onCompositionUpdate" | "onCompositionUpdateCapture" | "onFocus" | "onFocusCapture" | "onBlur" | "onBlurCapture" | "onChange" | "onChangeCapture" | "onBeforeInput" | "onBeforeInputCapture" | "onInput" | "onInputCapture" | "onReset" | "onResetCapture" | "onSubmit" | "onSubmitCapture" | "onInvalid" | "onInvalidCapture" | "onLoad" | "onLoadCapture" | "onError" | "onErrorCapture" | "onKeyDown" | "onKeyDownCapture" | "onKeyPress" | "onKeyPressCapture" | "onKeyUp" | "onKeyUpCapture" | "onAbort" | "onAbortCapture" | "onCanPlay" | "onCanPlayCapture" | "onCanPlayThrough" | "onCanPlayThroughCapture" | "onDurationChange" | "onDurationChangeCapture" | "onEmptied" | "onEmptiedCapture" | "onEncrypted" | "onEncryptedCapture" | "onEnded" | "onEndedCapture" | "onLoadedData" | "onLoadedDataCapture" | "onLoadedMetadata" | "onLoadedMetadataCapture" | "onLoadStart" | "onLoadStartCapture" | "onPause" | "onPauseCapture" | "onPlay" | "onPlayCapture" | "onPlaying" | "onPlayingCapture" | "onProgress" | "onProgressCapture" | "onRateChange" | "onRateChangeCapture" | "onResize" | "onResizeCapture" | "onSeeked" | "onSeekedCapture" | "onSeeking" | "onSeekingCapture" | "onStalled" | "onStalledCapture" | "onSuspend" | "onSuspendCapture" | "onTimeUpdate" | "onTimeUpdateCapture" | "onVolumeChange" | "onVolumeChangeCapture" | "onWaiting" | "onWaitingCapture" | "onAuxClick" | "onAuxClickCapture" | "onClick" | "onClickCapture" | "onContextMenu" | "onContextMenuCapture" | "onDoubleClick" | "onDoubleClickCapture" | "onDrag" | "onDragCapture" | "onDragEnd" | "onDragEndCapture" | "onDragEnter" | "onDragEnterCapture" | "onDragExit" | "onDragExitCapture" | "onDragLeave" | "onDragLeaveCapture" | "onDragOver" | "onDragOverCapture" | "onDragStart" | "onDragStartCapture" | "onDrop" | "onDropCapture" | "onMouseDown" | "onMouseDownCapture" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseMoveCapture" | "onMouseOut" | "onMouseOutCapture" | "onMouseOver" | "onMouseOverCapture" | "onMouseUp" | "onMouseUpCapture" | "onSelect" | "onSelectCapture" | "onTouchCancel" | "onTouchCancelCapture" | "onTouchEnd" | "onTouchEndCapture" | "onTouchMove" | "onTouchMoveCapture" | "onTouchStart" | "onTouchStartCapture" | "onPointerDown" | "onPointerDownCapture" | "onPointerMove" | "onPointerMoveCapture" | "onPointerUp" | "onPointerUpCapture" | "onPointerCancel" | "onPointerCancelCapture" | "onPointerEnter" | "onPointerLeave" | "onPointerOver" | "onPointerOverCapture" | "onPointerOut" | "onPointerOutCapture" | "onGotPointerCapture" | "onGotPointerCaptureCapture" | "onLostPointerCapture" | "onLostPointerCaptureCapture" | "onScroll" | "onScrollCapture" | "onWheel" | "onWheelCapture" | "onAnimationStart" | "onAnimationStartCapture" | "onAnimationEnd" | "onAnimationEndCapture" | "onAnimationIteration" | "onAnimationIterationCapture" | "onTransitionEnd" | "onTransitionEndCapture" | "ref" | "key" | "theme">;
 
 // @public (undocumented)
 type BoxBaseProps = BoxCSSProperties & {
@@ -1665,6 +1665,12 @@ type ChildrenInfo<RowType, RowIdType> = {
 };
 
 // @public (undocumented)
+const cls: {
+    readonly scrollbar: "df-table-canvas-scrollbar";
+    readonly fullScreen: "df-table-canvas-full-screen";
+};
+
+// @public (undocumented)
 export const COLLAPSE_DECOR_DELAY = 0.5;
 
 // @public (undocumented)
@@ -1988,26 +1994,29 @@ interface ContainerProps extends CanvasInteractionProps, CanvasLayerProps, Omit<
     top?: PositionValue;
 }
 
+// @public @deprecated (undocumented)
+export const ContainerStyled: StyledComponent<'div', DefaultTheme, ContainerStyledProps>;
+
 // @public (undocumented)
-export const ContainerStyled: StyledComponent<"div", DefaultTheme, {
-$activeView: ActiveViewModsType;
-$isHaveRowHeightAnimation: boolean | undefined;
-$columnsGroupingIsActive: boolean;
-$borderLeftTopRadiusRounded: boolean | undefined;
-$borderRightTopRadiusRounded: boolean | undefined;
-$borderLeftBottomRadiusRounded: boolean | undefined;
-$borderRightBottomRadiusRounded: boolean | undefined;
-$fullScreened: boolean;
-$rowHeight: SIZE;
-$containerCss?: string | CSSObject;
-$css?: string | CSSObject;
-$isCollapsed?: boolean;
-$isEnabledCollapse?: boolean;
-$highlightActiveType: HighlightActiveType;
-$activeTheme: ActiveTheme;
-$appearanceVariant: AppearanceVariant;
-$isCoverOverlayActive?: boolean;
-}, never>;
+type ContainerStyledProps = {
+    $activeView: ActiveViewModsType;
+    $isHaveRowHeightAnimation: boolean | undefined;
+    $columnsGroupingIsActive: boolean;
+    $borderLeftTopRadiusRounded: boolean | undefined;
+    $borderRightTopRadiusRounded: boolean | undefined;
+    $borderLeftBottomRadiusRounded: boolean | undefined;
+    $borderRightBottomRadiusRounded: boolean | undefined;
+    $fullScreened: boolean;
+    $rowHeight: SIZE;
+    $containerCss?: string | CSSObject;
+    $css?: string | CSSObject;
+    $isCollapsed?: boolean;
+    $isEnabledCollapse?: boolean;
+    $highlightActiveType: HighlightActiveType;
+    $activeTheme: ActiveTheme;
+    $appearanceVariant: AppearanceVariant;
+    $isCoverOverlayActive?: boolean;
+};
 
 // @public (undocumented)
 export type ContentFormat = 'number' | CustomFormat | NumberFormatOptions;
@@ -2482,6 +2491,7 @@ type EmptyStateProps = {
     className?: string;
     classes?: EmptyStateClasses;
     centered?: boolean;
+    style?: CSSProperties_2;
     $css?: string | CSSObject | FlattenSimpleInterpolation;
 };
 
@@ -2666,6 +2676,7 @@ export type FilteringConfig<T> = {
         }>>;
     };
     chipStyle?: (itemOrGroup: ItemOrGroup, item: Item | undefined) => CSSObject;
+    chipClassName?: (itemOrGroup: ItemOrGroup, item: Item | undefined) => string | undefined;
     renderGroupLabel?: (group: Group) => string;
     renderChipLabel?: (group: Group | null, item: Item) => string;
 };
@@ -2811,7 +2822,7 @@ type FullScreenObj = {
     domMetadata?: DomMetadata;
 };
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const fullScreenStyles: FlattenInterpolation<ThemeProps<DefaultTheme>>;
 
 // @public
@@ -3853,7 +3864,7 @@ type RowHeightProp<R> = ((row: R, currentRowSize: {
     rowSizeValue: number;
 }, rowIndex: number) => number) | number | 'auto' | undefined | null;
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const rowIColumnStyles: FlattenSimpleInterpolation;
 
 // @public (undocumented)
@@ -4010,7 +4021,7 @@ export type RowWithDetailPanel<TRow extends ObjectForExtending> = {
     [ROW_WITH_DETAIL_DETAIL_KEYS.EXPAND_ICON_BUTTON_PROPS]: unknown;
 } & TRow;
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const scrollbarStyles: FlattenInterpolation<ThemeProps<DefaultTheme>>;
 
 // @public
@@ -4405,7 +4416,7 @@ export const TABLE_GLIDE_SIZES: {
     };
 };
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const tableBorderRadius: (borderTopLeftRadiusRounded: boolean | undefined, borderTopRightRadiusRounded: boolean | undefined, borderBottomLeftRadiusRounded: boolean | undefined, borderBottomRightRadiusRounded: boolean | undefined) => FlattenSimpleInterpolation;
 
 // @public (undocumented)
@@ -4583,6 +4594,7 @@ export type TableCanvasLoggerListProps = TableCanvasLoggerRenderProps & {
     emptyContent?: ReactNode;
     maxHeight?: number | string;
     className?: string;
+    style?: CSSProperties_2;
     $css?: TableCanvasLoggerCssProp;
 };
 
@@ -4703,6 +4715,9 @@ export type TableCanvasSidebarTab = {
 
 // @public
 export const tableCanvasTheme: Theme;
+
+// @public
+export const tableCanvasUtilityClassNames: typeof cls;
 
 // @public (undocumented)
 export const tableClassNames: {
@@ -4846,6 +4861,7 @@ export type TableConfig<RowType extends ObjectForExtending, SummaryRowType, RowI
     controlBlock?: ControlBlockConfig;
     containerStyle?: CSSProperties_2 | undefined;
     containerCss?: string | CSSObject | undefined;
+    containerClassName?: string;
     containerId?: string | undefined;
     unstickyHeader?: boolean;
     stickyColumns?: StickyColumnsConfig<ColumnConfig<RowType, SummaryRowType>>;
@@ -4971,15 +4987,13 @@ export const TableFilterSelectSearchTextfield: StyledComponent<ForwardRefExoticC
 
 // @public (undocumented)
 export const TableFilterSelectTotalListItemContainer: StyledComponent<"div", DefaultTheme, {
-color?: string | undefined | undefined;
-children?: ReactNode;
 defaultChecked?: boolean | undefined | undefined;
 defaultValue?: string | number | readonly string[] | undefined;
 suppressContentEditableWarning?: boolean | undefined | undefined;
 suppressHydrationWarning?: boolean | undefined | undefined;
 accessKey?: string | undefined | undefined;
 autoFocus?: boolean | undefined | undefined;
-contentEditable?: "inherit" | (boolean | "true" | "false") | "plaintext-only" | undefined;
+contentEditable?: (boolean | "true" | "false") | "inherit" | "plaintext-only" | undefined;
 contextMenu?: string | undefined | undefined;
 dir?: string | undefined | undefined;
 draggable?: (boolean | "true" | "false") | undefined;
@@ -5009,6 +5023,7 @@ vocab?: string | undefined | undefined;
 autoCapitalize?: string | undefined | undefined;
 autoCorrect?: string | undefined | undefined;
 autoSave?: string | undefined | undefined;
+color?: string | undefined | undefined;
 itemProp?: string | undefined | undefined;
 itemScope?: boolean | undefined | undefined;
 itemType?: string | undefined | undefined;
@@ -5072,6 +5087,7 @@ is?: string | undefined | undefined;
 "aria-valuemin"?: number | undefined | undefined;
 "aria-valuenow"?: number | undefined | undefined;
 "aria-valuetext"?: string | undefined | undefined;
+children?: ReactNode;
 dangerouslySetInnerHTML?: {
 __html: string | TrustedHTML;
 } | undefined | undefined;
@@ -5246,7 +5262,7 @@ as?: React.ElementType;
 } & {
 $listIsNonEmpty: boolean;
 $beforeList: boolean;
-}, "color" | "children" | "ref" | "theme" | "defaultChecked" | "defaultValue" | "suppressContentEditableWarning" | "suppressHydrationWarning" | "accessKey" | "autoFocus" | "className" | "contentEditable" | "contextMenu" | "dir" | "draggable" | "hidden" | "id" | "lang" | "nonce" | "slot" | "spellCheck" | "style" | "tabIndex" | "title" | "translate" | "radioGroup" | "role" | "about" | "content" | "datatype" | "inlist" | "prefix" | "property" | "rel" | "resource" | "rev" | "typeof" | "vocab" | "autoCapitalize" | "autoCorrect" | "autoSave" | "itemProp" | "itemScope" | "itemType" | "itemID" | "itemRef" | "results" | "security" | "unselectable" | "inputMode" | "is" | "aria-activedescendant" | "aria-atomic" | "aria-autocomplete" | "aria-braillelabel" | "aria-brailleroledescription" | "aria-busy" | "aria-checked" | "aria-colcount" | "aria-colindex" | "aria-colindextext" | "aria-colspan" | "aria-controls" | "aria-current" | "aria-describedby" | "aria-description" | "aria-details" | "aria-disabled" | "aria-dropeffect" | "aria-errormessage" | "aria-expanded" | "aria-flowto" | "aria-grabbed" | "aria-haspopup" | "aria-hidden" | "aria-invalid" | "aria-keyshortcuts" | "aria-label" | "aria-labelledby" | "aria-level" | "aria-live" | "aria-modal" | "aria-multiline" | "aria-multiselectable" | "aria-orientation" | "aria-owns" | "aria-placeholder" | "aria-posinset" | "aria-pressed" | "aria-readonly" | "aria-relevant" | "aria-required" | "aria-roledescription" | "aria-rowcount" | "aria-rowindex" | "aria-rowindextext" | "aria-rowspan" | "aria-selected" | "aria-setsize" | "aria-sort" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "dangerouslySetInnerHTML" | "onCopy" | "onCopyCapture" | "onCut" | "onCutCapture" | "onPaste" | "onPasteCapture" | "onCompositionEnd" | "onCompositionEndCapture" | "onCompositionStart" | "onCompositionStartCapture" | "onCompositionUpdate" | "onCompositionUpdateCapture" | "onFocus" | "onFocusCapture" | "onBlur" | "onBlurCapture" | "onChange" | "onChangeCapture" | "onBeforeInput" | "onBeforeInputCapture" | "onInput" | "onInputCapture" | "onReset" | "onResetCapture" | "onSubmit" | "onSubmitCapture" | "onInvalid" | "onInvalidCapture" | "onLoad" | "onLoadCapture" | "onError" | "onErrorCapture" | "onKeyDown" | "onKeyDownCapture" | "onKeyPress" | "onKeyPressCapture" | "onKeyUp" | "onKeyUpCapture" | "onAbort" | "onAbortCapture" | "onCanPlay" | "onCanPlayCapture" | "onCanPlayThrough" | "onCanPlayThroughCapture" | "onDurationChange" | "onDurationChangeCapture" | "onEmptied" | "onEmptiedCapture" | "onEncrypted" | "onEncryptedCapture" | "onEnded" | "onEndedCapture" | "onLoadedData" | "onLoadedDataCapture" | "onLoadedMetadata" | "onLoadedMetadataCapture" | "onLoadStart" | "onLoadStartCapture" | "onPause" | "onPauseCapture" | "onPlay" | "onPlayCapture" | "onPlaying" | "onPlayingCapture" | "onProgress" | "onProgressCapture" | "onRateChange" | "onRateChangeCapture" | "onResize" | "onResizeCapture" | "onSeeked" | "onSeekedCapture" | "onSeeking" | "onSeekingCapture" | "onStalled" | "onStalledCapture" | "onSuspend" | "onSuspendCapture" | "onTimeUpdate" | "onTimeUpdateCapture" | "onVolumeChange" | "onVolumeChangeCapture" | "onWaiting" | "onWaitingCapture" | "onAuxClick" | "onAuxClickCapture" | "onClick" | "onClickCapture" | "onContextMenu" | "onContextMenuCapture" | "onDoubleClick" | "onDoubleClickCapture" | "onDrag" | "onDragCapture" | "onDragEnd" | "onDragEndCapture" | "onDragEnter" | "onDragEnterCapture" | "onDragExit" | "onDragExitCapture" | "onDragLeave" | "onDragLeaveCapture" | "onDragOver" | "onDragOverCapture" | "onDragStart" | "onDragStartCapture" | "onDrop" | "onDropCapture" | "onMouseDown" | "onMouseDownCapture" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseMoveCapture" | "onMouseOut" | "onMouseOutCapture" | "onMouseOver" | "onMouseOverCapture" | "onMouseUp" | "onMouseUpCapture" | "onSelect" | "onSelectCapture" | "onTouchCancel" | "onTouchCancelCapture" | "onTouchEnd" | "onTouchEndCapture" | "onTouchMove" | "onTouchMoveCapture" | "onTouchStart" | "onTouchStartCapture" | "onPointerDown" | "onPointerDownCapture" | "onPointerMove" | "onPointerMoveCapture" | "onPointerUp" | "onPointerUpCapture" | "onPointerCancel" | "onPointerCancelCapture" | "onPointerEnter" | "onPointerLeave" | "onPointerOver" | "onPointerOverCapture" | "onPointerOut" | "onPointerOutCapture" | "onGotPointerCapture" | "onGotPointerCaptureCapture" | "onLostPointerCapture" | "onLostPointerCaptureCapture" | "onScroll" | "onScrollCapture" | "onWheel" | "onWheelCapture" | "onAnimationStart" | "onAnimationStartCapture" | "onAnimationEnd" | "onAnimationEndCapture" | "onAnimationIteration" | "onAnimationIterationCapture" | "onTransitionEnd" | "onTransitionEndCapture" | "key">;
+}, "defaultChecked" | "defaultValue" | "suppressContentEditableWarning" | "suppressHydrationWarning" | "accessKey" | "autoFocus" | "className" | "contentEditable" | "contextMenu" | "dir" | "draggable" | "hidden" | "id" | "lang" | "nonce" | "slot" | "spellCheck" | "style" | "tabIndex" | "title" | "translate" | "radioGroup" | "role" | "about" | "content" | "datatype" | "inlist" | "prefix" | "property" | "rel" | "resource" | "rev" | "typeof" | "vocab" | "autoCapitalize" | "autoCorrect" | "autoSave" | "color" | "itemProp" | "itemScope" | "itemType" | "itemID" | "itemRef" | "results" | "security" | "unselectable" | "inputMode" | "is" | "aria-activedescendant" | "aria-atomic" | "aria-autocomplete" | "aria-braillelabel" | "aria-brailleroledescription" | "aria-busy" | "aria-checked" | "aria-colcount" | "aria-colindex" | "aria-colindextext" | "aria-colspan" | "aria-controls" | "aria-current" | "aria-describedby" | "aria-description" | "aria-details" | "aria-disabled" | "aria-dropeffect" | "aria-errormessage" | "aria-expanded" | "aria-flowto" | "aria-grabbed" | "aria-haspopup" | "aria-hidden" | "aria-invalid" | "aria-keyshortcuts" | "aria-label" | "aria-labelledby" | "aria-level" | "aria-live" | "aria-modal" | "aria-multiline" | "aria-multiselectable" | "aria-orientation" | "aria-owns" | "aria-placeholder" | "aria-posinset" | "aria-pressed" | "aria-readonly" | "aria-relevant" | "aria-required" | "aria-roledescription" | "aria-rowcount" | "aria-rowindex" | "aria-rowindextext" | "aria-rowspan" | "aria-selected" | "aria-setsize" | "aria-sort" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "children" | "dangerouslySetInnerHTML" | "onCopy" | "onCopyCapture" | "onCut" | "onCutCapture" | "onPaste" | "onPasteCapture" | "onCompositionEnd" | "onCompositionEndCapture" | "onCompositionStart" | "onCompositionStartCapture" | "onCompositionUpdate" | "onCompositionUpdateCapture" | "onFocus" | "onFocusCapture" | "onBlur" | "onBlurCapture" | "onChange" | "onChangeCapture" | "onBeforeInput" | "onBeforeInputCapture" | "onInput" | "onInputCapture" | "onReset" | "onResetCapture" | "onSubmit" | "onSubmitCapture" | "onInvalid" | "onInvalidCapture" | "onLoad" | "onLoadCapture" | "onError" | "onErrorCapture" | "onKeyDown" | "onKeyDownCapture" | "onKeyPress" | "onKeyPressCapture" | "onKeyUp" | "onKeyUpCapture" | "onAbort" | "onAbortCapture" | "onCanPlay" | "onCanPlayCapture" | "onCanPlayThrough" | "onCanPlayThroughCapture" | "onDurationChange" | "onDurationChangeCapture" | "onEmptied" | "onEmptiedCapture" | "onEncrypted" | "onEncryptedCapture" | "onEnded" | "onEndedCapture" | "onLoadedData" | "onLoadedDataCapture" | "onLoadedMetadata" | "onLoadedMetadataCapture" | "onLoadStart" | "onLoadStartCapture" | "onPause" | "onPauseCapture" | "onPlay" | "onPlayCapture" | "onPlaying" | "onPlayingCapture" | "onProgress" | "onProgressCapture" | "onRateChange" | "onRateChangeCapture" | "onResize" | "onResizeCapture" | "onSeeked" | "onSeekedCapture" | "onSeeking" | "onSeekingCapture" | "onStalled" | "onStalledCapture" | "onSuspend" | "onSuspendCapture" | "onTimeUpdate" | "onTimeUpdateCapture" | "onVolumeChange" | "onVolumeChangeCapture" | "onWaiting" | "onWaitingCapture" | "onAuxClick" | "onAuxClickCapture" | "onClick" | "onClickCapture" | "onContextMenu" | "onContextMenuCapture" | "onDoubleClick" | "onDoubleClickCapture" | "onDrag" | "onDragCapture" | "onDragEnd" | "onDragEndCapture" | "onDragEnter" | "onDragEnterCapture" | "onDragExit" | "onDragExitCapture" | "onDragLeave" | "onDragLeaveCapture" | "onDragOver" | "onDragOverCapture" | "onDragStart" | "onDragStartCapture" | "onDrop" | "onDropCapture" | "onMouseDown" | "onMouseDownCapture" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseMoveCapture" | "onMouseOut" | "onMouseOutCapture" | "onMouseOver" | "onMouseOverCapture" | "onMouseUp" | "onMouseUpCapture" | "onSelect" | "onSelectCapture" | "onTouchCancel" | "onTouchCancelCapture" | "onTouchEnd" | "onTouchEndCapture" | "onTouchMove" | "onTouchMoveCapture" | "onTouchStart" | "onTouchStartCapture" | "onPointerDown" | "onPointerDownCapture" | "onPointerMove" | "onPointerMoveCapture" | "onPointerUp" | "onPointerUpCapture" | "onPointerCancel" | "onPointerCancelCapture" | "onPointerEnter" | "onPointerLeave" | "onPointerOver" | "onPointerOverCapture" | "onPointerOut" | "onPointerOutCapture" | "onGotPointerCapture" | "onGotPointerCaptureCapture" | "onLostPointerCapture" | "onLostPointerCaptureCapture" | "onScroll" | "onScrollCapture" | "onWheel" | "onWheelCapture" | "onAnimationStart" | "onAnimationStartCapture" | "onAnimationEnd" | "onAnimationEndCapture" | "onAnimationIteration" | "onAnimationIterationCapture" | "onTransitionEnd" | "onTransitionEndCapture" | "ref" | "key" | "theme">;
 
 // @public (undocumented)
 export type TableGlideCustomProps<R extends ObjectForExtending_2, SR = unknown> = {
@@ -5649,8 +5665,8 @@ export const useSidebar: () => SidebarContextValue;
 // @public (undocumented)
 export const useTableCanvasLogger: (options?: UseTableCanvasLoggerOptions) => {
     counts: {
-        info: number;
         warning: number;
+        info: number;
         error: number;
         success: number;
     };

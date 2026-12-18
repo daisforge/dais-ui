@@ -135,6 +135,7 @@ export const StyledList = styled.ul<{ $maxHeight?: string }>`
   overflow-x: hidden;
 `;
 export const StyledListItem = styled.li<{
+  /** @deprecated Используйте `className` или `style`. Будет удалён в следующей major-версии. */
   $css?: FlattenSimpleInterpolation;
   $size?: SIZE;
   $selected?: boolean;

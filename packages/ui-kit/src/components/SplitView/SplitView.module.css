@@ -1,0 +1,148 @@
+/*
+ * Статические стили SplitView.
+ *
+ * Части внутри корня выбираются по публичным классам splitViewClassNames
+ * (SplitView__*) — так же, как в sc-версии: специфичность селекторов не
+ * изменилась, и CSS потребителя по этим классам перекрывает наш как раньше.
+ * $css потребителя применяет тонкая обёртка на styled-components
+ * (SplitView.styled.ts) с удвоенным классом.
+ *
+ * Ширины колонок (--main-width, --separator-width, --sidebar-width,
+ * --sidebar-width-in-px — splitViewConstants) и высоту шапки из headerHeight
+ * компонент задаёт CSS-переменными в style.
+ *
+ * --global-page-alert-height — значение PAGE_ALERT_HEIGHT_VAR
+ * (@ui-kit/constants/pageAlert), совпадение проверяет SplitView.test.tsx.
+ * --page-layout-padding-* — публичные переменные PageLayout.
+ *
+ * Брейкпоинт — media.down('l') из sc-версии: (max-width: breakP(m)).
+ */
+
+.root {
+  /*
+   * headerHeight из пропса. initial — гарантированно невалидное значение:
+   * без пропса var() ниже берёт запасное, а вложенный SplitView не наследует
+   * высоту шапки внешнего.
+   */
+  --split-view-header-height-prop: initial;
+
+  display: grid;
+  position: relative;
+  z-index: 0;
+  grid-template-columns:
+    var(--main-width) var(--separator-width)
+    var(--sidebar-width);
+  transition:
+    grid-template-columns 0.2s ease-in-out,
+    margin-right 0.2s ease-in-out;
+  flex-grow: 1;
+}
+
+.root * {
+  box-sizing: border-box;
+}
+
+.root :global(.SplitView__main-block) {
+  overflow-x: hidden;
+}
+
+.root :global(.SplitView__separator),
+.root :global(.SplitView__sidebar-block) {
+  /* Под шапкой может стоять PageAlert: его высоту прибавляем и к явной
+     headerHeight — алерт не часть шапки. */
+  --split-view-header-height: calc(
+    var(--split-view-header-height-prop, var(--global-header-height, 72px)) +
+      var(--global-page-alert-height, 0px)
+  );
+  --split-view-bottom-gap: var(--page-layout-padding-bottom, 32px);
+
+  position: sticky;
+  top: var(--split-view-header-height);
+  height: calc(
+    100vh - var(--split-view-header-height) - var(--split-view-bottom-gap)
+  );
+  overflow-x: hidden;
+
+  @media (max-width: breakP(m)) {
+    --split-view-bottom-gap: var(--page-layout-padding-bottom, 24px);
+  }
+}
+
+.root :global(.SplitView__separator) {
+  align-self: start;
+  z-index: 1;
+}
+
+/* 32px и 12px — gapBetweenBlocksDefaultWidth и separatorButtonDefaultWidth
+   из splitViewConstants. */
+.root :global(.SplitView__separator) :global(.SplitView__separator-button) {
+  margin-left: 32px;
+  position: relative;
+  border: none;
+  padding: 0;
+  width: 12px;
+  height: 100%;
+  background-color: token(surfaceSolidSecondary);
+  border-radius: token(spacing4x) 0 0 token(spacing4x);
+  cursor: col-resize;
+
+  /* Скрываем текст кнопки, он нужен только для доступности */
+  text-indent: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 4px;
+    height: token(spacing16x);
+    border-radius: 95px;
+    background-color: token(outlineSolidSecondary);
+  }
+
+  &:hover::before {
+    background-color: token(outlineSolidSecondaryHover);
+  }
+}
+
+/* Класс ставит useResize на корень на время перетаскивания разделителя */
+.root:global(.SplitView__sidebar-block-is-resizing)
+  :global(.SplitView__separator-button)::before {
+  background-color: token(outlineSolidSecondaryHover);
+}
+
+/*
+ * В sc-версии для xl+ здесь были скругления справа, но значение
+ * интерполировалось в обычную строку как текст функции и браузер
+ * отбрасывал объявление. Вид сохранён: скруглений нет.
+ */
+.root :global(.SplitView__sidebar-block) {
+  z-index: 0;
+  align-self: start;
+  background-color: token(surfaceSolidCard);
+  box-shadow: token(shadowDownSoftS);
+}
+
+/* Не даёт контенту sidebar сжиматься при открытии и закрытии */
+.root :global(.SplitView__sidebar-is-closing-closed-opening) > * {
+  width: var(--sidebar-width-in-px);
+}
+
+/*
+ * insidePageLayout: прижимаем sidebar к правому краю viewport, компенсируя
+ * padding-inline PageLayout. С закрытым sidebar компенсации нет.
+ */
+.root:where([data-inside-page-layout]) {
+  margin-right: calc(-1 * var(--page-layout-padding-inline, 32px));
+
+  @media (max-width: breakP(m)) {
+    margin-right: calc(-1 * var(--page-layout-padding-inline, 24px));
+  }
+}
+
+.root:where([data-inside-page-layout][data-sidebar-closed]) {
+  margin-right: 0;
+}

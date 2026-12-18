@@ -1,11 +1,12 @@
-import { BoxProps } from '@ui-kit/components/Box';
+import { Box, BoxProps } from '@ui-kit/components/Box';
 import { ButtonCompProps } from '@ui-kit/components/Button';
 import { EmptyState, ErrorPageVariant } from '@ui-kit/components/EmptyState';
+import { mCls } from '@ui-kit/utils';
 import React, { ReactNode, useCallback } from 'react';
 
 import { classNames } from './classNames';
 import { STATUSES, UNKNOWN_STATUS_OBJ } from './constants';
-import { StyledContainer, StyledErrorId } from './styled';
+import styles from './ErrorPage.module.css';
 
 export type StatusButton = {
   label: ReactNode;
@@ -71,7 +72,7 @@ export const ErrorPage = (props: ErrorPageProps) => {
     buttonHandler,
     unknownStatus,
     customStatuses,
-    containerProps,
+    containerProps = {},
     showStatusCode = false,
     errorId,
     size = 'l',
@@ -118,9 +119,15 @@ export const ErrorPage = (props: ErrorPageProps) => {
 
   const imageVariant = getVariantFromStatusCode();
 
+  const { className: containerClassName, ...restContainerProps } =
+    containerProps;
+
   return (
-    <StyledContainer {...containerProps}>
-      <div className={classNames.contentContainer}>
+    <Box
+      {...restContainerProps}
+      className={mCls(styles.root, containerClassName)}
+    >
+      <div className={mCls(styles.content, classNames.contentContainer)}>
         {/*
         Старая реализация (может понадобится)
         <H2 className={classNames.title}>
@@ -168,14 +175,14 @@ export const ErrorPage = (props: ErrorPageProps) => {
           }}
         />
         {errorId && (
-          <StyledErrorId
-            className={classNames['error-id']}
-            $hasButtons={allButtons.length > 0}
+          <p
+            className={mCls(styles.errorId, classNames['error-id'])}
+            data-has-buttons={allButtons.length > 0 || undefined}
           >
             Идентификатор ошибки: {errorId}
-          </StyledErrorId>
+          </p>
         )}
       </div>
-    </StyledContainer>
+    </Box>
   );
 };

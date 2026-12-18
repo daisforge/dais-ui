@@ -1,7 +1,7 @@
 import { Box } from '@ui-kit/components/Box';
 import type { MassActionsSize } from '@ui-kit/components/MassActions';
 import type { InternalSelectionViewProps } from '@ui-kit/components/TableGlide/hooks/selection/selectionViewTypes';
-import { useActiveTheme } from '@ui-kit/utils';
+import { mCls, useActiveTheme } from '@ui-kit/utils';
 import React, { ReactNode, Ref, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { CSSObject, CSSProperties } from 'styled-components';
@@ -25,7 +25,8 @@ import { TablePagination } from '../feature-pagination';
 import type { PaginationProps } from '../feature-pagination/types';
 import { BottomSheet } from '../feature-sidebar/ui/BottomSheet';
 import { CanvasTooltipOverlay } from '../feature-tooltip';
-import { ContainerStyled, SIZES, tableClassNames as cls } from '../styles';
+import { SIZES, tableClassNames as cls } from '../styles';
+import { TableCanvasContainer } from '../styles/TableCanvasContainer';
 import {
   type AppearanceVariant,
   type ColumnOrColumnGroupGlideInstance,
@@ -77,8 +78,8 @@ export const TableOrCardsUI = <
     $borderLeftBottomRadiusRounded,
     $borderRightBottomRadiusRounded,
     $containerStyle,
-    $columnsGroupingIsActive,
     $containerCss,
+    containerClassName,
     $css,
     $fullScreened,
     fullScreenPortal,
@@ -132,6 +133,7 @@ export const TableOrCardsUI = <
     $columnsGroupingIsActive: boolean;
     $containerStyle: CSSProperties | undefined;
     $containerCss: string | CSSObject | undefined;
+    containerClassName?: string;
     $css: string | CSSObject | undefined;
     $fullScreened: boolean;
     fullScreenPortal: Element | DocumentFragment | false;
@@ -213,25 +215,26 @@ export const TableOrCardsUI = <
     enableHeaderContextMenu || enableCellContextMenu;
 
   const JSX = (
-    <ContainerStyled
+    <TableCanvasContainer
       ref={refTableGlobalContainer}
       id={containerId}
-      className={`${cls.tableContainer} ${fullScreenedCls} ${activeView}-view-container-all`}
+      className={mCls(
+        cls.tableContainer,
+        fullScreenedCls,
+        `${activeView}-view-container-all`,
+        containerClassName,
+      )}
       $activeView={activeView}
-      $isHaveRowHeightAnimation
       $borderRightTopRadiusRounded={$borderRightTopRadiusRounded}
       $borderLeftTopRadiusRounded={$borderLeftTopRadiusRounded}
       $borderLeftBottomRadiusRounded={$borderLeftBottomRadiusRounded}
       $borderRightBottomRadiusRounded={$borderRightBottomRadiusRounded}
-      $rowHeight={rowSize}
       // container css, style
       $fullScreened={$fullScreened}
-      $columnsGroupingIsActive={$columnsGroupingIsActive}
       $containerCss={$containerCss}
       style={$containerStyle}
       // table css ( table style передается напрямую в DataGrid)
       $css={$css}
-      $highlightActiveType={$highlightActiveType}
       $appearanceVariant={$appearanceVariant}
       $isCollapsed={isCollapsed}
       $isEnabledCollapse={enableCollapse}
@@ -471,7 +474,7 @@ export const TableOrCardsUI = <
       {isCoverOverlay && (
         <TableCoverOverlay loadingOverlayConfig={loadingOverlayConfig} />
       )}
-    </ContainerStyled>
+    </TableCanvasContainer>
   );
 
   if ($fullScreened && fullScreenPortal) {

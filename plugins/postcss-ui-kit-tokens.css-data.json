@@ -1,0 +1,10 @@
+{
+  "version": 1.1,
+  "properties": [
+    {
+      "name": "typography",
+      "description": "Токен типографики ui-kit: typography: token(bodyS). Сборка разворачивает его в свойства шрифта (font-family, font-size, font-style, font-weight, letter-spacing, line-height) — plugins/postcss-ui-kit-tokens.ts.",
+      "syntax": "token( <custom-ident> )"
+    }
+  ]
+}

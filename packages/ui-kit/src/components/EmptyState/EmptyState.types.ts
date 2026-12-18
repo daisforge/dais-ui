@@ -1,5 +1,5 @@
 import { IconProps } from '@ui-kit/icons';
-import { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { CSSObject, FlattenSimpleInterpolation } from 'styled-components';
 
 import { ButtonCompProps } from '../Button';
@@ -118,7 +118,12 @@ export type EmptyStateProps = {
    */
   centered?: boolean;
   /**
+   * Инлайн-стили корневого элемента
+   */
+  style?: CSSProperties;
+  /**
    * Кастомные CSS-стили для контейнера
+   * @deprecated Используйте `className` или `style`. Будет удалён в следующей major-версии.
    */
   $css?: string | CSSObject | FlattenSimpleInterpolation;
 };

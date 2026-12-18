@@ -1,0 +1,32 @@
+/*
+ * Содержимое тултипа группы фильтров (ListOfFilters): подпись группы и список.
+ * Обычный div внутри атома Tooltip — хватает одного класса.
+ */
+.content {
+  color: token(inverseTextPrimary);
+  typography: token(bodyXS);
+
+  /*
+   * В sc-версии здесь стояло padding-top: 1px, но следующее за ним padding: 0
+   * его перекрывало — итоговый отступ списка нулевой.
+   */
+  & > ul {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  & li {
+    padding-left: 12px;
+    position: relative;
+
+    &::before {
+      content: '•';
+      position: absolute;
+      left: 2px;
+    }
+  }
+}
