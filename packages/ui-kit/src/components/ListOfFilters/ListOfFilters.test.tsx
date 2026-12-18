@@ -10,6 +10,7 @@ import { createPortal } from 'react-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ListOfFilters } from './ListOfFilters';
+import styles from './ListOfFilters.module.css';
 import type { FilterChipEditorProps, Group } from './types';
 import { useFiltersList } from './useFiltersList';
 
@@ -747,4 +748,232 @@ describe('Список применённых фильтров', () => {
       if (next) expect(screen.getByText(next)).toBeDefined();
     },
   );
+});
+
+describe('ListOfFilters: стили на CSS Modules', () => {
+  const group: Group = {
+    groupId: 'status',
+    groupLabel: 'Статус',
+    items: [
+      { id: 'one', label: 'Первый', onClick: vi.fn() },
+      { id: 'two', label: 'Второй', onClick: vi.fn() },
+      { id: 'three', label: 'Третий', onClick: vi.fn() },
+    ],
+  };
+  const has = (element: Element | null | undefined, className: string) =>
+    !!element?.classList.contains(className);
+
+  it('compact: классы модуля рядом с публичными, переменные и extraCss контейнера', () => {
+    const { container } = render(
+      <ListOfFilters
+        opened
+        clearAll={vi.fn()}
+        paddingInline={12}
+        maxHeight={40}
+        paddingTop={6}
+        extraCss={{ backgroundColor: 'rgb(0, 0, 255)', marginTop: 0 }}
+        items={[
+          { id: 'city', label: 'Москва', onClick: vi.fn() },
+          {
+            ...group,
+            chip: { onClear: vi.fn(), count: 3, label: 'Статус' },
+          },
+        ]}
+      />,
+    );
+
+    const root = container.firstElementChild;
+    expect(has(root, styles.compactRoot)).toBe(true);
+
+    const box = container.querySelector<HTMLElement>(
+      '.list-of-filters__container',
+    );
+    expect(has(box, styles.container)).toBe(true);
+    // Контейнер остаётся Box
+    expect(has(box, 'Box-root')).toBe(true);
+    expect(box?.dataset['compact']).toBe('true');
+    expect(
+      box?.style.getPropertyValue('--list-of-filters-padding-inline'),
+    ).toBe('12px');
+    expect(box?.style.getPropertyValue('--list-of-filters-max-height')).toBe(
+      '40px',
+    );
+    expect(box?.style.getPropertyValue('--list-of-filters-margin-top')).toBe(
+      '6px',
+    );
+    // extraCss применяет sc-обёртка: значения видны в вычисленном стиле
+    expect(getComputedStyle(box as HTMLElement).backgroundColor).toBe(
+      'rgb(0, 0, 255)',
+    );
+    expect(getComputedStyle(box as HTMLElement).marginTop).toBe('0px');
+    expect(box?.hasAttribute('$extraCss')).toBe(false);
+    expect(box?.outerHTML).not.toContain('extracss');
+
+    const tabs = container.querySelector('.list-of-filters__chips-container');
+    expect(has(tabs, styles.tabs)).toBe(true);
+    const clearBlock = container.querySelector<HTMLElement>(
+      '.list-of-filters__clear-button-block',
+    );
+    expect(has(clearBlock, styles.clearButtonBlock)).toBe(true);
+    expect(clearBlock?.dataset['compact']).toBe('true');
+
+    // Каждый чип compact — в своём слоте Tabs
+    expect(container.querySelectorAll(`.${styles.slot}`)).toHaveLength(2);
+  });
+
+  it('compact: части чипа поля и служебные пропсы не в DOM', () => {
+    const chipStyle = vi.fn(() => ({ color: 'rgb(255, 0, 0)' }));
+    render(
+      <ListOfFilters
+        opened
+        clearAll={vi.fn()}
+        chipStyle={chipStyle}
+        chipClassName={() => 'my-chip'}
+        items={[
+          {
+            ...group,
+            chip: { onClear: vi.fn(), count: 3, renderEditor: () => null },
+          },
+        ]}
+      />,
+    );
+
+    const clear = screen.getByRole('button', {
+      name: 'Сбросить фильтр «Статус»',
+    });
+    const pill = clear.closest<HTMLElement>('.list-of-filters__chip');
+    expect(has(pill, styles.pill)).toBe(true);
+    expect(has(pill, 'list-of-filters__chip-group')).toBe(true);
+    expect(has(pill, 'my-chip')).toBe(true);
+    // chipStyle перекрывает цвет модуля через `&&` sc-обёртки
+    expect(getComputedStyle(pill as HTMLElement).color).toBe('rgb(255, 0, 0)');
+    // $chipStyle и data-hidden не доходят до DOM
+    expect(pill?.getAttributeNames()).toEqual(['class']);
+
+    expect(has(clear, styles.clear)).toBe(true);
+    expect(
+      has(clear.querySelector('.icon-root-container'), styles.clearIcon),
+    ).toBe(true);
+
+    const body = screen.getByRole('button', {
+      name: /Статус/,
+      expanded: false,
+    });
+    expect(has(body, styles.chipBody)).toBe(true);
+    const label = within(body).getByTitle('Статус');
+    expect(has(label, styles.chipLabel)).toBe(true);
+    expect(has(label, 'list-of-filters__chip-group__label')).toBe(true);
+    const count = within(body).getByText('3');
+    expect(has(count, styles.chipCount)).toBe(true);
+    expect(has(count, 'list-of-filters__chip-group__count')).toBe(true);
+  });
+
+  it('compact: чип без действий — пассивное тело, открытый редактор — поповер с классом модуля', async () => {
+    render(
+      <ListOfFilters
+        opened
+        clearAll={vi.fn()}
+        items={[
+          {
+            id: 'passive',
+            label: 'Без редактора',
+            onClick: vi.fn(),
+            chip: { onClear: vi.fn() },
+          },
+          {
+            id: 'editor',
+            label: 'С редактором',
+            onClick: vi.fn(),
+            chip: {
+              onClear: vi.fn(),
+              renderEditor: () => <span>Содержимое редактора</span>,
+            },
+          },
+        ]}
+      />,
+    );
+
+    expect(
+      has(screen.getByText('Без редактора').parentElement, styles.passiveBody),
+    ).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'С редактором' }));
+    const content = await screen.findByText('Содержимое редактора');
+    expect(content.closest(`.${styles.popover}`)).not.toBeNull();
+  });
+
+  it('скрытый на время редактирования чип помечен data-hidden', async () => {
+    function Example() {
+      const [filters, setFilters] = useState<Record<string, unknown>>({
+        text: 'Применено',
+      });
+      const { filterList, filterListOpened, clearAll } = useFiltersList<string>(
+        {
+          filters,
+          filtersInfo: { text: { label: 'Текст', clearedValue: '' } },
+          options: {},
+          chipOptions: {
+            text: { keepEditorOnEmpty: true, editor: renderLiveEditor },
+          },
+          updateFilters: (key, next) => setFilters({ [key]: next }),
+        },
+      );
+      return (
+        <ListOfFilters
+          items={filterList}
+          opened={filterListOpened}
+          clearAll={clearAll}
+        />
+      );
+    }
+    const { container } = render(<Example />);
+    const chip = screen
+      .getByRole('button', { name: 'Применено' })
+      .closest<HTMLElement>('.list-of-filters__chip');
+    expect(chip?.dataset['hidden']).toBeUndefined();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Применено' }));
+    const input = await screen.findByRole('textbox', { name: 'Текст' });
+    fireEvent.change(input, { target: { value: '' } });
+
+    const hidden = container.querySelector<HTMLElement>('[data-hidden]');
+    expect(has(hidden, styles.pill)).toBe(true);
+    expect(hidden?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('legacy: группа, контейнер без data-compact, chipStyle в инлайн-стиле', () => {
+    const { container } = render(
+      <ListOfFilters
+        chipPresentation="legacy"
+        opened
+        clearAll={vi.fn()}
+        chipStyle={() => ({ color: 'rgb(255, 0, 0)' })}
+        chipClassName={() => 'my-chip'}
+        // Все значения видимы: подсказка «+N» требует matchMedia, которого нет в jsdom
+        maxLengthInGroup={3}
+        items={[group]}
+      />,
+    );
+
+    const chipGroup = container.querySelector('.list-of-filters__chip-group');
+    expect(has(chipGroup, styles.chipGroup)).toBe(true);
+    const chip = screen
+      .getByText('Первый')
+      .closest<HTMLElement>('.list-of-filters__chip');
+    expect(has(chip, 'my-chip')).toBe(true);
+    expect(chip?.style.color).toBe('rgb(255, 0, 0)');
+    expect(chip?.style.maxWidth).toBe('180px');
+
+    const box = container.querySelector<HTMLElement>(
+      '.list-of-filters__container',
+    );
+    expect(has(box, styles.container)).toBe(true);
+    expect(box?.dataset['compact']).toBeUndefined();
+    const clearBlock = container.querySelector<HTMLElement>(
+      '.list-of-filters__clear-button-block',
+    );
+    expect(clearBlock?.dataset['compact']).toBeUndefined();
+    // Обычного div-корня compact в legacy нет
+    expect(container.querySelector(`.${styles.compactRoot}`)).toBeNull();
+  });
 });

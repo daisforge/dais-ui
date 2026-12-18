@@ -1,53 +1,14 @@
 import { Chip } from '@ui-kit/components/Chip';
 import { ChipGroup } from '@ui-kit/components/ChipGroup';
 import { overflowDotsStyle } from '@ui-kit/constants/tableVisuals';
-import {
-  bodyS,
-  borderRadiusS,
-  onLightTextSecondary,
-  textPrimary,
-} from '@ui-kit/tokens';
 import { mCls } from '@ui-kit/utils';
 import React from 'react';
-import styled, { css, CSSObject } from 'styled-components';
+import { CSSObject } from 'styled-components';
 
 import { FiltersActionsTooltip } from '../../layouts/FiltersActions/components/Tooltip';
 import { listOfFiltersClassNames as cls } from './classNames';
+import styles from './ListOfFilters.module.css';
 import { Group, isGroup, Item, ItemOrGroup } from './types';
-
-const chipGroupFontStyles = () => css(bodyS);
-const GROUP_LABEL_MAX_WIDTH = 250;
-
-const StyledChipGroup = styled(ChipGroup)`
-  & {
-    border-radius: ${() => borderRadiusS};
-    padding: 4px 2px;
-    ${() => chipGroupFontStyles()}
-    align-items: center;
-    &.${cls.chipsGroup} {
-      gap: 4px;
-      & .${cls.chip}:first-child, & .${cls.chipsGroupLabel} + .${cls.chip} {
-        margin-left: 4px;
-      }
-      & .${cls.chipsGroupLabel} {
-        display: inline-block;
-        min-width: 0;
-        max-width: ${GROUP_LABEL_MAX_WIDTH}px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      & .${cls.chipsGroupCount} {
-        color: ${() => textPrimary};
-        margin-left: 4px;
-      }
-
-      & .${cls.chip} svg {
-        color: ${() => onLightTextSecondary} !important;
-      }
-    }
-  }
-`;
 
 export const ChipOrGroup = ({
   itemOrGroup,
@@ -78,8 +39,8 @@ export const ChipOrGroup = ({
       : group.groupLabel;
 
     return (
-      <StyledChipGroup
-        className={cls.chipsGroup}
+      <ChipGroup
+        className={mCls(styles.chipGroup, cls.chipsGroup)}
         size="xs"
         gap="wide"
         view="default"
@@ -126,7 +87,7 @@ export const ChipOrGroup = ({
             <span className={cls.chipsGroupCount}>+{restLength}</span>
           </FiltersActionsTooltip>
         )}
-      </StyledChipGroup>
+      </ChipGroup>
     );
   }
 

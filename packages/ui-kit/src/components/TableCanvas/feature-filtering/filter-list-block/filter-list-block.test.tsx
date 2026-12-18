@@ -407,9 +407,13 @@ describe('Редакторы фильтров TableCanvas', () => {
     });
 
     expect(reset.querySelector('svg')).not.toBeNull();
-    expect(
-      getComputedStyle(filterList.parentElement ?? filterList).flexDirection,
-    ).toBe('row-reverse');
+    // Порядок задаёт CSS-модуль ListOfFilters (row-reverse без data-compact);
+    // в jsdom модули не применяются, поэтому проверяется вариант контейнера
+    const container = filterList.closest<HTMLElement>(
+      '.list-of-filters__container',
+    );
+    expect(container).not.toBeNull();
+    expect(container?.dataset['compact']).toBeUndefined();
 
     fireEvent.click(reset);
 

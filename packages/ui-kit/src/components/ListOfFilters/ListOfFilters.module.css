@@ -1,0 +1,204 @@
+/*
+ * Статические стили ListOfFilters.
+ *
+ * Публичные классы list-of-filters__* (listOfFiltersClassNames) остаются в
+ * DOM на тех же элементах, вложенные части выбираются по ним через :global().
+ *
+ * Tabs, ChipGroup и PopoverBeta — атомы sdds-finai, их CSS подключается в
+ * порядке, который относительно CSS чанка не гарантирован, поэтому у правил
+ * поверх них удвоенный класс. Контейнер и блок сброса — Box на
+ * styled-components, но Box задаёт только box-sizing, спора за свойства нет —
+ * им, как и обычным div и button, хватает одного класса: CSS потребителя по
+ * публичному классу спорит с ними так же, как раньше со стилями $css.
+ */
+
+/* Непрерывные значения из пропсов приходят CSS-переменными в style */
+.container {
+  display: flex;
+  flex-direction: row-reverse;
+  padding-inline: var(--list-of-filters-padding-inline);
+  max-height: var(--list-of-filters-max-height);
+  margin-top: var(--list-of-filters-margin-top);
+
+  &:where([data-compact]) {
+    flex-direction: row;
+  }
+}
+
+/* Обёртка leftSlot, нужна useUpdateSize */
+.leftSlot {
+  display: inline;
+}
+
+.tabs.tabs {
+  & :global(.tabs-clip-scroll) {
+    overflow-y: hidden;
+  }
+
+  & button:global(.tab-item-animated) {
+    margin-left: 8px;
+
+    &:first-of-type {
+      margin-left: 0px;
+    }
+  }
+}
+
+.clearButtonBlock {
+  display: inline-flex;
+
+  &:where([data-compact]) {
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  &:where(:not([data-compact])) {
+    margin-left: auto;
+  }
+}
+
+.compactRoot:empty {
+  display: none;
+}
+
+.slot {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+/*
+ * Группа значений в legacy. Вложенные правила — с той же специфичностью, что
+ * и в sc-версии (`.sc.list-of-filters__chip-group …`): удвоенный класс модуля
+ * заменяет пару «класс styled-компонента + публичный класс».
+ */
+.chipGroup.chipGroup {
+  border-radius: token(borderRadiusS);
+  padding: 4px 2px;
+  typography: token(bodyS);
+  align-items: center;
+  gap: 4px;
+
+  & :global(.list-of-filters__chip):first-child,
+  &
+    :global(.list-of-filters__chip-group__label)
+    + :global(.list-of-filters__chip) {
+    margin-left: 4px;
+  }
+
+  & :global(.list-of-filters__chip-group__label) {
+    display: inline-block;
+    min-width: 0;
+    max-width: 250px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  & :global(.list-of-filters__chip-group__count) {
+    color: token(textPrimary);
+    margin-left: 4px;
+  }
+
+  & :global(.list-of-filters__chip) svg {
+    color: token(onLightTextSecondary) !important;
+  }
+}
+
+/* Чип поля в compact */
+.pill {
+  typography: token(bodyXS);
+  max-width: 16rem;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  margin-inline-end: token(spacing4x);
+  min-height: token(spacing12x);
+  border-radius: token(borderRadiusS);
+  color: token(textAccent);
+  background: token(surfaceTransparentAccent);
+
+  & > div {
+    min-width: 0;
+  }
+}
+
+/*
+ * В sc-версии visibility шло в том же правиле после chipStyle и перекрывало
+ * его. chipStyle теперь в `&&` sc-обёртки (два класса), поэтому здесь три
+ */
+.pill.pill[data-hidden] {
+  visibility: hidden;
+}
+
+.chipBody,
+.clear {
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  min-width: 0;
+  gap: token(spacing2x);
+  border: 0;
+  border-radius: inherit;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: -2px;
+  }
+}
+
+.chipBody {
+  max-width: 100%;
+  min-height: token(spacing12x);
+  padding: 0;
+  padding-inline-start: calc(token(spacing4x) + token(spacing1x));
+}
+
+.passiveBody {
+  display: inline-flex;
+  align-items: center;
+  gap: token(spacing2x);
+  min-width: 0;
+  padding-inline-start: calc(token(spacing4x) + token(spacing1x));
+}
+
+.chipLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chipCount {
+  flex: 0 0 auto;
+  min-width: token(spacing8x);
+  padding-inline: token(spacing2x);
+  box-sizing: border-box;
+  text-align: center;
+  border-radius: token(borderRadiusS);
+  color: token(onDarkTextPrimary);
+  background: token(surfaceAccent);
+}
+
+.clear {
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  width: token(spacing12x);
+  padding: 0;
+  padding-inline-end: token(spacing4x);
+}
+
+/* Иконка plasma-icons — div с инлайн-размерами, своего CSS у неё нет */
+.clearIcon {
+  max-width: token(spacing6x);
+  max-height: token(spacing6x);
+}
+
+/* className PopoverBeta уходит на обёртку содержимого с её border-radius */
+.popover.popover {
+  border-radius: token(borderRadiusXs);
+}

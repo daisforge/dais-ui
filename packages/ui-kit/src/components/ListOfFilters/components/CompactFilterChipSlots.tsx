@@ -5,13 +5,8 @@ import React, {
   useLayoutEffect,
   useMemo,
 } from 'react';
-import styled from 'styled-components';
 
-const Slot = styled.div`
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-`;
+import styles from '../ListOfFilters.module.css';
 
 export function CompactFilterChipSlots({
   children,
@@ -36,8 +31,8 @@ export function CompactFilterChipSlots({
   }, [refs, tabs]);
 
   return children.map((child, index) => (
-    <Slot key={child.key} ref={refs[index]}>
+    <div key={child.key} className={styles.slot} ref={refs[index]}>
       {child}
-    </Slot>
+    </div>
   ));
 }
