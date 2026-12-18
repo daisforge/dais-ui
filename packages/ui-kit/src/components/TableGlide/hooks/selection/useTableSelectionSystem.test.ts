@@ -374,15 +374,37 @@ describe('useTableSelectionSystem — выделение строк по нум�
     });
   });
 
-  it('после Shift+стрелки обрезка строк задаёт новую основу для Shift-клика', () => {
-    const { view, press, click, selected } = setupRowClicks();
-    click(0, 0, {});
-    click(2, 2, { ctrlKey: true });
-    press(SHIFT_DOWN, 2, 3);
-    expect(selected()).toEqual([0, 2, 3]);
+  it.each(['ArrowRight', 'ArrowLeft'])(
+    'Shift+%s не меняет Ctrl-набор строк',
+    (key) => {
+      const { view, click, selected } = setupRowClicks();
+      click(0, 0, {});
+      click(2, 2, { ctrlKey: true });
 
-    // Строки сдвинулись без мыши и клавиатуры (например, удалили строку)
-    const rows = CompactSelection.empty().add(1).add(3);
+      // glide меняет только ширину диапазона, якорь остаётся в нумерации
+      act(() => {
+        window.dispatchEvent(
+          new KeyboardEvent('keydown', { key, shiftKey: true }),
+        );
+        view.result.current.handleGridSelectionWithColumnReset({
+          ...EMPTY_SELECTION,
+          ...gridSel([0, 2], { x: 1, y: 2, width: 1, height: 1 }),
+        });
+      });
+
+      expect(selected()).toEqual([0, 2]);
+    },
+  );
+
+  it('после Shift+стрелки строка, исчезнувшая из таблицы, не возвращается при Shift-клике', () => {
+    const { view, press, click, selected } = setupRowClicks();
+    click(4, 4, {});
+    click(1, 1, { ctrlKey: true });
+    press(SHIFT_DOWN, 1, 2);
+    expect(selected()).toEqual([1, 2, 4]);
+
+    // Таблица сократилась: обрезка только отбрасывает строки за её пределами
+    const rows = CompactSelection.empty().add(1).add(2);
     act(() => {
       view.result.current.applyClippedAxes(
         EMPTY_SELECTION,
@@ -390,9 +412,9 @@ describe('useTableSelectionSystem — выделение строк по нум�
         0,
       );
     });
-    click(3, 4, { shiftKey: true });
+    click(1, 3, { shiftKey: true });
 
-    expect(selected()).toEqual([1, 3, 4]);
+    expect(selected()).toEqual([1, 2, 3]);
   });
 
   it('правый клик по строке из Ctrl-набора не сбрасывает выделенные строки', () => {
