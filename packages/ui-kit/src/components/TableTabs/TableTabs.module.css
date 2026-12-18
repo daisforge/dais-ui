@@ -1,0 +1,123 @@
+/*
+ * Статические стили TableTabs.
+ *
+ * Числа повторяют константы (сверяет TableTabs.test.tsx):
+ * TABS_CONTAINER_PADDING = 16, TABLE_BORDER_RADIUS = 8, TABS_HEIGHT_XS = 32
+ * (TableTabs.constants.ts); DURATION = COLLAPSE_DECOR_DELAY = 0.5
+ * (TableCanvasSharedConstants).
+ *
+ * Контейнер табов и панелей и панель — Box на styled-components. Его стили (и
+ * устаревший tabsAndPanelsContainerCss, который применяет сам Box) вставляются
+ * в <head> во время рендера, порядок относительно CSS чанка не гарантирован.
+ * В sc-версии правила styled(Box) шли после правил Box и перекрывали $css,
+ * поэтому у контейнера удвоенный класс. У панели правило и так весит три
+ * класса, как в sc-версии. Остальные части — обычные div, им хватает одного
+ * класса.
+ *
+ * Варианты — data-атрибуты под :where(): специфичность остаётся равной sc.
+ */
+
+.tabsAndPanelsContainer.tabsAndPanelsContainer {
+  background-color: token(surfaceSolidCard);
+  border-radius: 8px;
+  transition:
+    height 0.5s ease,
+    max-height 0.5s ease;
+
+  &:where([data-collapsed]) {
+    overflow: hidden;
+  }
+}
+
+/* Высоту блоков табов в xs фиксируем ровно под высоту контрл-блока xs. Без
+   этого высота плавает от контента и border, получается 32.9 вместо 32.
+   box-sizing border-box, чтобы 1px border входил внутрь, а не сверху. */
+.collapseBlock {
+  display: flex;
+  align-items: center;
+  padding-inline: 10px 16px;
+  border: 1px solid token(outlineSolidPrimary);
+  /* Нижний бордер держим шириной 0 (нет лишней высоты и нет линии на стыке
+     с табами). Включается в 1px только когда бар стал нижней кромкой — и
+     с задержкой, уже ПОСЛЕ схлопывания, поэтому переходной двойной тёмной
+     линии не возникает. */
+  border-bottom-width: 0;
+  border-radius: 8px 8px 0px 0px;
+  /* Декор кромки при разворачивании переключаем мгновенно */
+  transition:
+    border-radius 0s linear 0s,
+    border-bottom-width 0s linear 0s;
+
+  /* При сворачивании ждём, пока контент табов схлопнется и бар станет нижней
+     кромкой свёрнутой карточки */
+  &:where([data-collapsed]) {
+    border-bottom-width: 1px;
+    border-radius: 8px;
+    transition:
+      border-radius 0s linear 0.5s,
+      border-bottom-width 0s linear 0.5s;
+  }
+
+  &:where([data-size='xs']) {
+    box-sizing: border-box;
+    height: 32px;
+    max-height: 32px;
+  }
+}
+
+.tabsRow {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+/* Обёртка для rightSlot (в ряду табов и над табами в коллапсинге).
+   align-self stretch растягивает обёртку на всю высоту строки, а сама
+   строка центрирует контент. Так кастомный слот может занять полную высоту. */
+.rightSlot {
+  margin-left: auto;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+}
+
+.tabsContainer {
+  border: 1px solid token(outlineSolidPrimary);
+  border-bottom: none;
+  border-radius: 8px 8px 0px 0px;
+  padding-inline: 16px;
+
+  /* Скругление верхних углов при коллапсинге переходит на блок коллапсинга */
+  &:where([data-collapsing]) {
+    border-radius: 0px;
+  }
+
+  &:where([data-size='xs']) {
+    box-sizing: border-box;
+    height: 32px;
+    max-height: 32px;
+  }
+
+  /* Тот же вес, что в sc-версии (класс, атрибут, тег): правила атома Tabs
+     весят один класс */
+  & [role='tablist'] > div {
+    margin-block: 0;
+    padding-block: 0;
+  }
+}
+
+.collapsibleContent {
+  transition: max-height 0.5s ease;
+  max-height: 200vh;
+  overflow: hidden;
+
+  &:where([data-collapsed]) {
+    max-height: 0px;
+  }
+}
+
+/* Рамка панели, если внутри не старая Table (у неё своя рамка) */
+.tabPanel:global(.rdg__tab-panel):not(:has(> :global(.rdg-container-all))) {
+  border: 1px solid token(outlineSolidPrimary);
+  border-radius: 0px 0px 8px 8px;
+}
