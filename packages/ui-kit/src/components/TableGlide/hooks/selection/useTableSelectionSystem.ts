@@ -149,11 +149,14 @@ export function useTableSelectionSystem<
 
   const {
     setSelectedRows,
+    applyClippedRows,
     headerSelectedRowIndexes,
     ctrlGestureRef,
     ctrlBaseRowsRef,
     shiftGestureRef,
     shiftBaseRowsRef,
+    clearedRangeStackRef,
+    pendingRowClickRef,
     pointerGestureRef,
     rightClickGestureRef,
     selectedRowsRef,
@@ -221,6 +224,7 @@ export function useTableSelectionSystem<
   const handleGridSelectionWithColumnReset = useCallback(
     (raw: GridSelection) => {
       const current = raw.current;
+      pendingRowClickRef.current = false;
       emptyEmittedRef.current = false;
       if (isEmptySelection(raw)) {
         // Пустое поверх пустого: нечего отдавать, Ctrl-выбор сбросит onSelectionCleared.
@@ -272,10 +276,9 @@ export function useTableSelectionSystem<
           }
         }
 
-        // Ctrl/Meta → НЕсмежный накопительный выбор строк. Одного нативного
-        // range для разрозненных строк не существует → рисуем СВОИМ оверлеем
-        // (без fill-handle), а current.range glide схлопываем в ноль. Базовый
-        // набор снят на pointerdown — поэтому сужение протяжки корректно.
+        // Ctrl/Meta накапливает строки, Shift меняет диапазон поверх этого набора.
+        // Один range не описывает разрозненные строки, поэтому рисуем их
+        // оверлеем без маркера заполнения и обнуляем ширину range у Glide.
         const shiftBase = shiftGestureRef.current
           ? shiftBaseRowsRef.current
           : undefined;
@@ -308,6 +311,9 @@ export function useTableSelectionSystem<
           }
           setSelectedColumns(CompactSelection.empty());
           setSelectedRows(rows);
+          if (shiftBase && current.rangeStack.length > 0) {
+            clearedRangeStackRef.current = true;
+          }
           commitActiveRow(undefined);
           setIsNativeColumnSelection(false);
           handleGridSelectionChange(
@@ -315,6 +321,9 @@ export function useTableSelectionSystem<
               ...raw,
               current: {
                 ...current,
+                // Shift уже учёл строки в rows. После обрезки Ctrl-набора
+                // Glide иначе вернёт снятые строки из прежнего rangeStack.
+                rangeStack: shiftBase ? [] : current.rangeStack,
                 range: {
                   x: firstDataCol,
                   y: current.range.y,
@@ -328,11 +337,8 @@ export function useTableSelectionSystem<
           return;
         }
 
-        // Без Ctrl — смежный диапазон строк: задаём РЕАЛЬНЫЙ current.range на всю
-        // ширину данных. glide рисует нативно (заливка + рамка + fill-handle),
-        // copy идёт по current.range. Якорь current.cell (в колонке нумерации) НЕ
-        // трогаем — нативный drag продолжает работать; focus-ring на нём выключен
-        // (drawFocusRing). Сервисные колонки в range не входят (x = firstDataCol).
+        // Смежный диапазон занимает всю ширину данных без служебных колонок.
+        // Для протяжки оставляем якорь current.cell в колонке нумерации.
         const dataWidth = Math.max(columns.length - firstDataCol, 0);
         setSelectedColumns(CompactSelection.empty());
         setSelectedRows(CompactSelection.empty());
@@ -424,6 +430,8 @@ export function useTableSelectionSystem<
       ctrlBaseRowsRef,
       shiftGestureRef,
       shiftBaseRowsRef,
+      clearedRangeStackRef,
+      pendingRowClickRef,
       pointerGestureRef,
       rightClickGestureRef,
       selectedRowsRef,
@@ -433,6 +441,36 @@ export function useTableSelectionSystem<
       setSelectedRows,
       setIsNativeColumnSelection,
     ]
+  );
+
+  // После Shift у оверлея пустой rangeStack. При диапазоне 0 × 1 Glide
+  // считает повторный клик по якорю пустым действием. Если изменения ещё
+  // не было, проводим этот клик через обычный обработчик выбора строки.
+  const handleRowAnchorClick = useCallback(
+    ([col, row]: readonly [number, number]) => {
+      const { current } = selection;
+      if (
+        pendingRowClickRef.current &&
+        cellsSelectionMode === 'multi-range-cell' &&
+        enableRowSelection &&
+        col === numberingColumnIndex &&
+        current?.cell[0] === col &&
+        current.cell[1] === row &&
+        current.range.width === 0 &&
+        current.range.height === 1 &&
+        current.rangeStack.length === 0
+      ) {
+        handleGridSelectionWithColumnReset(selection);
+      }
+    },
+    [
+      selection,
+      pendingRowClickRef,
+      cellsSelectionMode,
+      enableRowSelection,
+      numberingColumnIndex,
+      handleGridSelectionWithColumnReset,
+    ],
   );
 
   const handleSelectionClearedWithColumns = useCallback(() => {
@@ -476,9 +514,8 @@ export function useTableSelectionSystem<
 
   const applyClippedAxes = useCallback(
     (native: GridSelection, { rows, columns }: GridSelection, columnDelta: number) => {
-      setSelectedRows(rows);
+      applyClippedRows(rows);
       setSelectedColumns(columns);
-      ctrlBaseRowsRef.current = rows;
       const anchor = lastSelectedColumnRef.current;
       lastSelectedColumnRef.current =
         anchor !== undefined && columns.hasIndex(anchor + columnDelta)
@@ -486,7 +523,12 @@ export function useTableSelectionSystem<
           : columns.last();
       handleGridSelectionChange(native, axisSelection({ rows, columns }));
     },
-    [setSelectedRows, setSelectedColumns, ctrlBaseRowsRef, lastSelectedColumnRef, handleGridSelectionChange]
+    [
+      applyClippedRows,
+      setSelectedColumns,
+      lastSelectedColumnRef,
+      handleGridSelectionChange,
+    ],
   );
 
   // Объединённое множество выделенных КОЛОНОК (ключи) для внешних потребителей
@@ -737,6 +779,7 @@ export function useTableSelectionSystem<
     drawFocusRing,
     selectColumnFromHeader,
     handleGridSelectionWithColumnReset,
+    handleRowAnchorClick,
     handleSelectionClearedWithColumns,
     resetAxes,
   };

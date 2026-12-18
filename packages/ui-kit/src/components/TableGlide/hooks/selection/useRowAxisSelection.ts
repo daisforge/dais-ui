@@ -32,9 +32,14 @@ export function useRowAxisSelection() {
   // нативного изменения выделения glide, поэтому при драге сужение корректно
   // убирает лишние строки (всегда считаем от базового снимка, а не от стейта).
   const ctrlGestureRef = useRef(false);
+  const ctrlBaseRowsRef = useRef<CompactSelection>(CompactSelection.empty());
+
+  // Повторные Shift-клики меняют один диапазон поверх исходного набора строк.
   const shiftGestureRef = useRef(false);
   const shiftBaseRowsRef = useRef<CompactSelection>();
-  const ctrlBaseRowsRef = useRef<CompactSelection>(CompactSelection.empty());
+  const clearedRangeStackRef = useRef(false);
+  const pendingRowClickRef = useRef(false);
+
   // Признак «изменение выделения вызвано кликом мыши» (а не стрелками) — нужен
   // для sticky-подсветки строки: true между pointerdown и pointerup.
   const pointerGestureRef = useRef(false);
@@ -47,12 +52,34 @@ export function useRowAxisSelection() {
   // считались бы правым кликом.
   const rightClickGestureRef = useRef(false);
 
+  // Снимок хранит строки до начала Shift-диапазона. Ctrl/Meta обновляет
+  // его даже в сочетании с Shift, а пустое выделение всегда сбрасывает.
   const setSelectedRows = useCallback((rows: CompactSelection) => {
     if (rows.length === 0) {
       shiftBaseRowsRef.current = undefined;
+      clearedRangeStackRef.current = false;
     } else if (!shiftGestureRef.current) {
       shiftBaseRowsRef.current = rows;
     }
+    setSelectedRowsState(rows);
+  }, []);
+
+  const applyClippedRows = useCallback((rows: CompactSelection) => {
+    const base = shiftBaseRowsRef.current;
+    if (base) {
+      // Исходный набор входит в выделение, а при обрезке исчезает только хвост.
+      // Достаточно ограничить его последней оставшейся строкой, не добавляя
+      // в снимок активный Shift-диапазон.
+      const limit = (rows.last() ?? -1) + 1;
+      const clipped = CompactSelection.create(
+        base.items
+          .filter(([start]) => start < limit)
+          .map(([start, end]) => [start, Math.min(end, limit)]),
+      );
+      shiftBaseRowsRef.current = clipped.length ? clipped : undefined;
+    }
+    if (rows.length === 0) clearedRangeStackRef.current = false;
+    ctrlBaseRowsRef.current = rows;
     setSelectedRowsState(rows);
   }, []);
 
@@ -62,6 +89,13 @@ export function useRowAxisSelection() {
       ctrlBaseRowsRef.current = selectedRowsRef.current;
       shiftGestureRef.current =
         event.button === 0 && event.shiftKey && !ctrlGestureRef.current;
+      // Повторный клик нужен только после очистки стека диапазонов.
+      // К pointerup пользователь уже может отпустить модификаторы.
+      pendingRowClickRef.current =
+        clearedRangeStackRef.current &&
+        event.button === 0 &&
+        !ctrlGestureRef.current &&
+        !event.shiftKey;
       pointerGestureRef.current = true;
       rightClickGestureRef.current = event.button === 2;
     };
@@ -107,12 +141,15 @@ export function useRowAxisSelection() {
   return {
     selectedRows,
     setSelectedRows,
+    applyClippedRows,
     headerSelectedRowIndexes,
     selectedRowsRef,
     ctrlGestureRef,
     ctrlBaseRowsRef,
     shiftGestureRef,
     shiftBaseRowsRef,
+    clearedRangeStackRef,
+    pendingRowClickRef,
     pointerGestureRef,
     rightClickGestureRef,
     clearRowSelection,

@@ -1,12 +1,18 @@
 import {
   CompactSelection,
   type GridSelection,
+  type Rectangle,
 } from '@daisforge/glide-data-grid';
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { ColumnGlideLast, ObjectForExtending } from '../../types';
+import type {
+  CellsSelectionMode,
+  ColumnGlideLast,
+  ObjectForExtending,
+} from '../../types';
 import { useGridSelectionState } from './useGridSelectionState';
+import { useSelectionOnViewChange } from './useSelectionOnViewChange';
 import { useTableSelectionSystem } from './useTableSelectionSystem';
 
 // Колонки: [нумерация(service), a, b, c] → firstDataCol = 1, numberingColumnIndex = 0.
@@ -65,21 +71,43 @@ function setup(overrides: Record<string, unknown> = {}) {
 }
 
 /** Система выделения поверх настоящего useGridSelectionState: `onSelectionEmit` — то, что получит потребитель */
-function setupWithNative() {
+function setupWithNative(
+  rowCount = BASE_PROPS.dataRowCount,
+  cellsSelectionMode: CellsSelectionMode = BASE_PROPS.cellsSelectionMode,
+) {
   const onSelectionEmit = vi.fn();
-  const view = renderHook(() => {
-    const native = useGridSelectionState({
-      cellsSelectionMode: 'range-cell',
-      columns: COLUMNS,
-      onSelectionEmit,
-    });
-    return useTableSelectionSystem({
-      ...BASE_PROPS,
-      selection: native.selection,
-      handleGridSelectionChange: native.handleGridSelectionChange,
-      handleSelectionCleared: native.handleSelectionCleared,
-    });
-  });
+  const criteria = {};
+  const view = renderHook(
+    (rows: number[]) => {
+      const native = useGridSelectionState({
+        cellsSelectionMode,
+        columns: COLUMNS,
+        onSelectionEmit,
+      });
+      const system = useTableSelectionSystem({
+        ...BASE_PROPS,
+        cellsSelectionMode,
+        dataRowCount: rows.length,
+        selection: native.selection,
+        handleGridSelectionChange: native.handleGridSelectionChange,
+        handleSelectionCleared: native.handleSelectionCleared,
+      });
+      useSelectionOnViewChange({
+        view: { rows, criteria, loading: false, resetOnViewChange: false },
+        columns: COLUMNS,
+        mode: cellsSelectionMode,
+        selection: native.selection,
+        hasAxes: system.hasAxisSelection,
+        selectedRows: system.headerSelectedRowIndexes,
+        selectedColumns: system.storedColumnIndexes,
+        getBlock: (x, y) => ({ x, y, width: 1, height: 1 }),
+        apply: native.applyViewSelection,
+        applyAxes: system.applyClippedAxes,
+      });
+      return { ...system, nativeSelection: native.selection };
+    },
+    { initialProps: Array.from({ length: rowCount }, (_, i) => i) },
+  );
   return { view, onSelectionEmit };
 }
 
@@ -203,25 +231,68 @@ describe('useTableSelectionSystem — выделение строк по нум�
     expect(emitted.rows.toArray()).toEqual([1, 3]);
   });
 
-  function setupRowClicks() {
-    const { view, onSelectionEmit } = setupWithNative();
-    const click = (anchor: number, row: number, modifiers: MouseEventInit) => {
+  function setupRowClicks(mode: CellsSelectionMode = 'range-cell') {
+    const { view, onSelectionEmit } = setupWithNative(8, mode);
+    const resize = (length: number) =>
+      view.rerender(Array.from({ length }, (_, i) => i));
+    const press = (anchor: number, row: number, modifiers: MouseEventInit) => {
       act(() => {
         window.dispatchEvent(new MouseEvent('pointerdown', modifiers));
+        const previous = view.result.current.nativeSelection.current;
+        let rangeStack: readonly Rectangle[] = [];
+        if (mode === 'multi-range-cell' && previous) {
+          if (modifiers.ctrlKey || modifiers.metaKey) {
+            // Glide не добавляет прежний диапазон, если новый его поглотил.
+            const { x, y, width, height } = previous.range;
+            const contained =
+              x + width <= 1 &&
+              y >= Math.min(anchor, row) &&
+              y + height <= Math.max(anchor, row) + 1;
+            rangeStack = contained
+              ? previous.rangeStack
+              : [...previous.rangeStack, previous.range];
+          } else if (modifiers.shiftKey) {
+            rangeStack = previous.rangeStack;
+          }
+        }
         view.result.current.handleGridSelectionWithColumnReset({
           ...EMPTY_SELECTION,
-          ...gridSel([0, anchor], {
-            x: 0,
-            y: Math.min(anchor, row),
-            width: 1,
-            height: Math.abs(row - anchor) + 1,
-          }),
+          current: {
+            cell: [0, anchor],
+            range: {
+              x: 0,
+              y: Math.min(anchor, row),
+              width: 1,
+              height: Math.abs(row - anchor) + 1,
+            },
+            rangeStack,
+          },
         });
-        window.dispatchEvent(new Event('pointerup'));
       });
     };
+    const release = () => window.dispatchEvent(new Event('pointerup'));
+    const click = (anchor: number, row: number, modifiers: MouseEventInit) => {
+      press(anchor, row, modifiers);
+      release();
+    };
     const selected = () => onSelectionEmit.mock.lastCall?.[0].rows.toArray();
-    return { click, selected, onSelectionEmit };
+    const clickAnchor = (row: number) => {
+      act(() => {
+        window.dispatchEvent(new MouseEvent('pointerdown'));
+        release();
+        view.result.current.handleRowAnchorClick([0, row]);
+      });
+    };
+    return {
+      view,
+      click,
+      clickAnchor,
+      press,
+      release,
+      resize,
+      selected,
+      onSelectionEmit,
+    };
   }
 
   it('Shift после Ctrl сохраняет выбранные строки и пересчитывает только активный диапазон', () => {
@@ -246,6 +317,135 @@ describe('useTableSelectionSystem — выделение строк по нум�
       height: 2,
     });
     expect(onSelectionEmit).toHaveBeenCalledTimes(7);
+  });
+
+  it('после сокращения таблицы Shift сужает диапазон и сохраняет исходный Ctrl-выбор', () => {
+    const { click, resize, selected, onSelectionEmit } = setupRowClicks();
+    click(1, 1, {});
+    click(4, 4, { ctrlKey: true });
+    click(4, 7, { shiftKey: true });
+
+    resize(7);
+    expect(selected()).toEqual([1, 4, 5, 6]);
+    click(4, 5, { shiftKey: true });
+    expect(selected()).toEqual([1, 4, 5]);
+    expect(onSelectionEmit).toHaveBeenCalledTimes(5);
+  });
+
+  it('при сокращении таблицы до pointerup следующий Shift-клик не возвращает удалённую строку', () => {
+    const { click, press, release, resize, selected } = setupRowClicks();
+    click(7, 7, {});
+    click(1, 1, { ctrlKey: true });
+    press(1, 2, { shiftKey: true });
+    resize(5);
+    release();
+    expect(selected()).toEqual([1, 2]);
+
+    click(1, 3, { shiftKey: true });
+    expect(selected()).toEqual([1, 2, 3]);
+  });
+
+  it('после обрезки всего Ctrl-набора Shift не возвращает снятую строку из rangeStack', () => {
+    const { click, resize, selected, onSelectionEmit } =
+      setupRowClicks('multi-range-cell');
+    click(0, 0, {});
+    click(7, 7, { ctrlKey: true });
+    click(2, 2, { ctrlKey: true });
+    click(0, 0, { ctrlKey: true });
+    click(2, 2, { ctrlKey: true });
+    expect(selected()).toEqual([7]);
+
+    click(2, 5, { shiftKey: true });
+    expect(selected()).toEqual([2, 3, 4, 5, 7]);
+    resize(5);
+    expect(selected()).toEqual([2, 3, 4]);
+
+    click(2, 3, { shiftKey: true });
+    expect(onSelectionEmit.mock.lastCall?.[0].current).toEqual({
+      cell: [0, 2],
+      range: { x: 1, y: 2, width: 3, height: 2 },
+      rangeStack: [],
+    });
+  });
+
+  it.each([false, true])(
+    'обычный клик по якорю после Shift оставляет одну строку (обрезка: %s)',
+    (clip) => {
+      const { view, click, clickAnchor, resize, onSelectionEmit } =
+        setupRowClicks('multi-range-cell');
+      click(1, 1, {});
+      click(4, 4, { ctrlKey: true });
+      click(4, 7, { shiftKey: true });
+      if (clip) resize(5);
+      else click(4, 4, { shiftKey: true });
+
+      // Glide не вызывает onGridSelectionChange для повторного клика
+      // по якорю с пустым стеком и диапазоном 0 × 1.
+      expect(view.result.current.nativeSelection.current).toMatchObject({
+        range: { width: 0, height: 1 },
+        rangeStack: [],
+      });
+      const calls = onSelectionEmit.mock.calls.length;
+      clickAnchor(4);
+      expect(onSelectionEmit).toHaveBeenCalledTimes(calls + 1);
+      expect(onSelectionEmit.mock.lastCall?.[0].current).toEqual({
+        cell: [0, 4],
+        range: { x: 1, y: 4, width: 3, height: 1 },
+        rangeStack: [],
+      });
+    },
+  );
+
+  it('после Shift и снятия якоря через Ctrl+Shift обычный клик выбирает якорь', () => {
+    const { click, clickAnchor, selected, onSelectionEmit } =
+      setupRowClicks('multi-range-cell');
+    click(1, 1, {});
+    click(4, 4, { ctrlKey: true });
+    click(4, 4, { shiftKey: true });
+    click(4, 4, { ctrlKey: true, shiftKey: true });
+    expect(selected()).toEqual([1]);
+
+    clickAnchor(4);
+    expect(onSelectionEmit).toHaveBeenCalledTimes(5);
+    expect(onSelectionEmit.mock.lastCall?.[0].current.range).toEqual({
+      x: 1,
+      y: 4,
+      width: 3,
+      height: 1,
+    });
+  });
+
+  it('без Shift клик по якорю не добавляет onChange за Glide', () => {
+    const { click, clickAnchor, selected, onSelectionEmit } =
+      setupRowClicks('multi-range-cell');
+    click(4, 4, { ctrlKey: true });
+    clickAnchor(4);
+    expect(onSelectionEmit).toHaveBeenCalledTimes(1);
+    expect(selected()).toEqual([4]);
+  });
+
+  it('при обрезке сохраняется доступная часть исходного диапазона Ctrl', () => {
+    const { click, resize, selected } = setupRowClicks();
+    click(4, 7, { ctrlKey: true });
+    click(1, 1, { ctrlKey: true });
+    click(1, 3, { shiftKey: true });
+
+    resize(6);
+    expect(selected()).toEqual([1, 2, 3, 4, 5]);
+    click(1, 2, { shiftKey: true });
+    expect(selected()).toEqual([1, 2, 4, 5]);
+  });
+
+  it('Shift включает в диапазон строку, с которой Ctrl снял выделение, если она осталась якорем', () => {
+    const { click, selected } = setupRowClicks();
+    click(0, 0, {});
+    click(2, 2, { ctrlKey: true });
+    click(4, 4, { ctrlKey: true });
+    click(2, 2, { ctrlKey: true });
+    expect(selected()).toEqual([0, 4]);
+
+    click(2, 5, { shiftKey: true });
+    expect(selected()).toEqual([0, 2, 3, 4, 5]);
   });
 
   it.each(['копирования', 'правого клика внутри выделения'])(

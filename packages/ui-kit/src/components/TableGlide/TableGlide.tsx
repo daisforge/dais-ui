@@ -564,6 +564,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     drawFocusRing,
     selectColumnFromHeader,
     handleGridSelectionWithColumnReset,
+    handleRowAnchorClick,
     handleSelectionClearedWithColumns,
     resetAxes,
   } = selectionSystem;
@@ -1528,6 +1529,8 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     NonNullable<GlideProps['onCellClicked']>
   >(
     (cell, event) => {
+      if (isGestureCurrent()) handleRowAnchorClick(cell);
+
       // Получаем текущее содержимое ячейки в формате Glide. Внутреннее чтение
       // для click bridge не должно consume-ить `editor: "open-on-click"`:
       // этот request должен увидеть сам Glide, когда будет открывать overlay.
@@ -1667,7 +1670,9 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     [
       fitsScrollArea,
       getCellContentGlide,
+      handleRowAnchorClick,
       interactionSessionStore,
+      isGestureCurrent,
       onCellClickedExternal,
       rows,
     ],
