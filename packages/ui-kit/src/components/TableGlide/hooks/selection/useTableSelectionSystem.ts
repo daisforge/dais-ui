@@ -276,6 +276,8 @@ export function useTableSelectionSystem<
         // range для разрозненных строк не существует → рисуем СВОИМ оверлеем
         // (без fill-handle), а current.range glide схлопываем в ноль. Базовый
         // набор снят на pointerdown — поэтому сужение протяжки корректно.
+        // Shift (клик или клавиша) при уже выбранном наборе пересчитывает
+        // только активный диапазон поверх снимка набора.
         const shiftBase = shiftGestureRef.current
           ? shiftBaseRowsRef.current
           : undefined;
