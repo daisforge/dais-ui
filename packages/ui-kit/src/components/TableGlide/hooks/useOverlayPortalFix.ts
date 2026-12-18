@@ -9,7 +9,7 @@ import { throttleWithLastCall } from '@ui-kit/utils';
  *
  * Измеряет offset через `getFixedPositionOffset` (probe-элемент)
  * и выставляет CSS-переменные `--gdg-portal-offset-x/y` на portal-div.
- * Стили `StyledOverlayPortal` компенсируют сдвиг через `margin`.
+ * Стили портала (`overlayPortal` в TableGlide.module.css) компенсируют сдвиг через `margin`.
  */
 export function useOverlayPortalFix(
   portalRef: RefObject<HTMLDivElement | null>,
