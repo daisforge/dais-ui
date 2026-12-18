@@ -716,9 +716,26 @@ test('Segment открывает группу и объясняет выбор �
   }
 });
 
+test('FiltersActions рекомендует белый выбор в подсказке и примерах с сегментами', () => {
+  const name = 'FiltersActions';
+  const { gotchas } = getComponent(index, { name });
+  assert.match(gotchas.join(' '), /view="secondary"/);
+  const view = props(name, 'SegmentItem').find((p) => p.name === 'view');
+  assert.equal(view.default, "'primary'");
+  assert.match(view.description, /view="secondary"/);
+  const { titles } = getComponentExamples(index, { name });
+  const segments = titles.flatMap((title) => {
+    const { example } = getComponentExamples(index, { name, title });
+    return example.code.match(/<FiltersActions\.SegmentItem\b[^>]*>/g) ?? [];
+  });
+  assert.ok(segments.length >= 2);
+  for (const segment of segments) assert.match(segment, /view="secondary"/);
+});
+
 test('SegmentItem указывает значение view по умолчанию из темы SDDS', () => {
   const view = props('SegmentItem').find((p) => p.name === 'view');
   assert.match(view.type, /"secondary"/);
   assert.match(view.type, /"none"/);
   assert.equal(view.default, "'none'");
+  assert.match(view.description, /view="secondary"/);
 });

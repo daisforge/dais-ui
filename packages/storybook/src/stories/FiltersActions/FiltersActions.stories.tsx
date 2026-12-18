@@ -416,6 +416,7 @@ export const FilterActionsStory: Story = {
                 .fill(0)
                 .map((_, i) => (
                   <FiltersActions.SegmentItem
+                    view="secondary"
                     key={`item:${i}`}
                     value={`item_${i}`}
                     label={`Сегмент${i + 1}`}
@@ -1094,6 +1095,7 @@ export const SimpleFiltersActionsStory: Story = {
                 .fill(0)
                 .map((_, i) => (
                   <FiltersActions.SegmentItem
+                    view="secondary"
                     key={`item:${i}`}
                     value={`item_${i}`}
                     label={`Сегмент ${i + 1}`}

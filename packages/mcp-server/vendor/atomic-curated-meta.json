@@ -430,7 +430,7 @@
         "переключатель вкладок"
       ],
       "gotchas": [
-        "hasBackground добавляет общую подложку. Для белого выбора без общей подложки в светлой теме опустите hasBackground и задайте view=\"secondary\" каждому SegmentItem."
+        "По умолчанию задавайте каждому SegmentItem view=\"secondary\" для белого фона выбора в светлой теме. hasBackground управляет общей подложкой группы."
       ]
     },
     "SegmentIconItem": {
@@ -445,7 +445,7 @@
       "category": "Atoms",
       "keywords": ["сегмент с текстом", "segment tab", "вкладка-кнопка"],
       "gotchas": [
-        "В светлой теме secondary даёт белый фон выбора, primary — почти чёрный, none — без заливки. У SegmentItem нет view=\"transparent\". Выбор задайте в SegmentProvider."
+        "Рекомендуем явно задавать view=\"secondary\" каждому SegmentItem. В светлой теме выбранный сегмент будет белым. Используйте primary для тёмной заливки или none для выбора без заливки, только если этого требует макет. У SegmentItem нет view=\"transparent\". Выбор задайте в SegmentProvider."
       ]
     },
     "SegmentProvider": {
