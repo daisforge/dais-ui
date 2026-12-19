@@ -4,13 +4,23 @@ import {
   type Rectangle,
 } from '@daisforge/glide-data-grid';
 import { act, renderHook } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { type PointerEvent, useState } from 'react';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
+import { useCopy } from '../../../TableCanvas/feature-cell-transfer/hooks/useCopy';
+import { usePaste } from '../../../TableCanvas/feature-cell-transfer/hooks/usePaste';
+import type {
+  CellTransferConfig,
+  TransferColumnConfig,
+} from '../../../TableCanvas/feature-cell-transfer/types';
+import { resolveTransferTargets } from '../../../TableCanvas/feature-cell-transfer/utils/resolveTransferTargets';
 import type {
   CellsSelectionMode,
   ColumnGlideLast,
   ObjectForExtending,
 } from '../../types';
+import type { SelectionSnapshot } from './selectionViewTypes';
+import { useGridInteractionGuard } from './useGridInteractionGuard';
 import { useGridSelectionState } from './useGridSelectionState';
 import { useSelectionOnViewChange } from './useSelectionOnViewChange';
 import { useTableSelectionSystem } from './useTableSelectionSystem';
@@ -70,43 +80,117 @@ function setup(overrides: Record<string, unknown> = {}) {
   return { view, handleGridSelectionChange };
 }
 
+const INITIAL_ROWS = Array.from({ length: 8 }, (_, i) => i);
+const WITH_CHECKBOXES = [
+  COLUMNS[0],
+  { id: 'checkbox', isServiceColumn: true },
+  ...COLUMNS.slice(1),
+] as typeof COLUMNS;
+
+function copyGridSelection({ current, ...axes }: GridSelection): GridSelection {
+  return {
+    ...axes,
+    current: current && {
+      ...current,
+      range: { ...current.range },
+      rangeStack: current.rangeStack.map((rect) => ({ ...rect })),
+    },
+  };
+}
+
+interface SelectionOptions {
+  resetOnViewChange?: boolean;
+  dataColumns?: typeof COLUMNS;
+  copyOnChange?: boolean;
+}
+
 /** Система выделения поверх настоящего useGridSelectionState: `onSelectionEmit` — то, что получит потребитель */
 function setupWithNative(
   rowCount = BASE_PROPS.dataRowCount,
-  cellsSelectionMode: CellsSelectionMode = BASE_PROPS.cellsSelectionMode,
+  initialMode: CellsSelectionMode = BASE_PROPS.cellsSelectionMode,
+  {
+    resetOnViewChange = false,
+    dataColumns = COLUMNS,
+    copyOnChange = false,
+  }: SelectionOptions = {},
 ) {
   const onSelectionEmit = vi.fn();
+  const history: { current: SelectionSnapshot<number> | undefined } = {
+    current: undefined,
+  };
   const criteria = {};
+  const rowKey = (row: number) => row;
+  const checkboxColumns = WITH_CHECKBOXES.slice(0, dataColumns.length + 1);
+  const initialProps: {
+    rows: number[];
+    checkboxes: boolean;
+    visibleColumns?: typeof dataColumns;
+    cellsSelectionMode?: CellsSelectionMode;
+  } = {
+    rows: Array.from({ length: rowCount }, (_, i) => i),
+    checkboxes: false,
+  };
   const view = renderHook(
-    (rows: number[]) => {
+    ({
+      rows,
+      checkboxes,
+      visibleColumns = dataColumns,
+      cellsSelectionMode = initialMode,
+    }) => {
+      const columns = checkboxes ? checkboxColumns : visibleColumns;
+      const [external, setExternal] = useState(EMPTY_SELECTION);
+      const controlled = copyOnChange ? external : undefined;
       const native = useGridSelectionState({
         cellsSelectionMode,
-        columns: COLUMNS,
+        columns,
+        gridSelection: controlled,
+        onExternalSelectionChange: (_, initial) => {
+          if (!initial) system.resetAxes();
+        },
+        onGridSelectionChange: (next) => setExternal(copyGridSelection(next)),
         onSelectionEmit,
       });
       const system = useTableSelectionSystem({
         ...BASE_PROPS,
         cellsSelectionMode,
+        columns,
+        leadingServiceColumnsCount: checkboxes ? 2 : 1,
         dataRowCount: rows.length,
         selection: native.selection,
         handleGridSelectionChange: native.handleGridSelectionChange,
         handleSelectionCleared: native.handleSelectionCleared,
       });
       useSelectionOnViewChange({
-        view: { rows, criteria, loading: false, resetOnViewChange: false },
-        columns: COLUMNS,
+        view: { rows, rowKey, criteria, loading: false, resetOnViewChange },
+        history,
+        columns,
+        acceptExternalCoordinates: native.acceptExternalCoordinates,
+        controlled,
         mode: cellsSelectionMode,
         selection: native.selection,
         hasAxes: system.hasAxisSelection,
         selectedRows: system.headerSelectedRowIndexes,
+        shiftSelection: system.shiftSelection,
         selectedColumns: system.storedColumnIndexes,
         getBlock: (x, y) => ({ x, y, width: 1, height: 1 }),
         apply: native.applyViewSelection,
         applyAxes: system.applyClippedAxes,
       });
-      return { ...system, nativeSelection: native.selection };
+      const guard = useGridInteractionGuard(
+        { rows, columns },
+        { current: undefined },
+        { onGridSelectionChange: system.handleGridSelectionWithColumnReset },
+      );
+      return {
+        ...system,
+        guard,
+        nativeSelection: native.selection,
+        history,
+        external,
+        echo: () => setExternal(copyGridSelection),
+      };
     },
-    { initialProps: Array.from({ length: rowCount }, (_, i) => i) },
+    { initialProps },
   );
   return { view, onSelectionEmit };
 }
@@ -231,17 +315,35 @@ describe('useTableSelectionSystem — выделение строк по нум�
     expect(emitted.rows.toArray()).toEqual([1, 3]);
   });
 
-  function setupRowClicks(mode: CellsSelectionMode = 'range-cell') {
-    const { view, onSelectionEmit } = setupWithNative(8, mode);
+  function setupRowClicks(
+    mode: CellsSelectionMode = 'range-cell',
+    options: SelectionOptions = {},
+  ) {
+    const { view, onSelectionEmit } = setupWithNative(8, mode, options);
     const resize = (length: number) =>
-      view.rerender(Array.from({ length }, (_, i) => i));
+      view.rerender({ rows: INITIAL_ROWS.slice(0, length), checkboxes: false });
     const press = (anchor: number, row: number, modifiers: MouseEventInit) => {
+      window.dispatchEvent(new MouseEvent('pointerdown', modifiers));
+      const target = document.createElement('div');
+      target.className = 'gdg-table';
+      view.result.current.guard.beginGesture({
+        target,
+        button: modifiers.button ?? 0,
+        pointerId: 1,
+      } as unknown as PointerEvent<HTMLDivElement>);
+      updateRange(anchor, row, modifiers);
+    };
+    const updateRange = (
+      anchor: number,
+      row: number,
+      modifiers?: MouseEventInit,
+      onChange = view.result.current.guard.handlers.onGridSelectionChange,
+    ) => {
       act(() => {
-        window.dispatchEvent(new MouseEvent('pointerdown', modifiers));
         const previous = view.result.current.nativeSelection.current;
         let rangeStack: readonly Rectangle[] = [];
         if (mode === 'multi-range-cell' && previous) {
-          if (modifiers.ctrlKey || modifiers.metaKey) {
+          if (modifiers?.ctrlKey || modifiers?.metaKey) {
             // Glide не добавляет прежний диапазон, если новый его поглотил.
             const { x, y, width, height } = previous.range;
             const contained =
@@ -251,11 +353,11 @@ describe('useTableSelectionSystem — выделение строк по нум�
             rangeStack = contained
               ? previous.rangeStack
               : [...previous.rangeStack, previous.range];
-          } else if (modifiers.shiftKey) {
+          } else if (!modifiers || modifiers.shiftKey) {
             rangeStack = previous.rangeStack;
           }
         }
-        view.result.current.handleGridSelectionWithColumnReset({
+        onChange({
           ...EMPTY_SELECTION,
           current: {
             cell: [0, anchor],
@@ -270,12 +372,65 @@ describe('useTableSelectionSystem — выделение строк по нум�
         });
       });
     };
-    const release = () => window.dispatchEvent(new Event('pointerup'));
+    const shiftRange = (anchor: number, row: number) => {
+      const key = 'ArrowDown';
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', { key, shiftKey: true }),
+      );
+      updateRange(anchor, row);
+      window.dispatchEvent(new KeyboardEvent('keyup', { key }));
+    };
+    const release = () =>
+      window.dispatchEvent(
+        Object.assign(new Event('pointerup'), { pointerId: 1 }),
+      );
     const click = (anchor: number, row: number, modifiers: MouseEventInit) => {
       press(anchor, row, modifiers);
       release();
     };
+    const drag = (anchor: number, row: number, modifiers: MouseEventInit) => {
+      press(anchor, anchor, modifiers);
+      updateRange(anchor, row);
+      release();
+    };
     const selected = () => onSelectionEmit.mock.lastCall?.[0].rows.toArray();
+    const clickCell = (col: number, row: number, modifiers: MouseEventInit) => {
+      const previous = view.result.current.nativeSelection.current;
+      const rangeStack =
+        mode === 'multi-range-cell' &&
+        (modifiers.ctrlKey || modifiers.metaKey) &&
+        previous
+          ? [...previous.rangeStack, previous.range]
+          : [];
+      act(() => {
+        window.dispatchEvent(new MouseEvent('pointerdown', modifiers));
+        view.result.current.handleGridSelectionWithColumnReset({
+          ...EMPTY_SELECTION,
+          current: {
+            cell: [col, row],
+            range: { x: col, y: row, width: 1, height: 1 },
+            rangeStack,
+          },
+        });
+        release();
+      });
+    };
+    const altArrow = (key: string, x: number, y: number) => {
+      const previous = view.result.current.nativeSelection.current;
+      if (!previous) throw new Error('Нет якоря');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key, altKey: true }));
+      act(() => {
+        view.result.current.handleGridSelectionWithColumnReset({
+          ...EMPTY_SELECTION,
+          current: {
+            cell: [x, y],
+            range: { x, y, width: 1, height: 1 },
+            rangeStack: [...previous.rangeStack, previous.range],
+          },
+        });
+      });
+      window.dispatchEvent(new KeyboardEvent('keyup', { key }));
+    };
     const clickAnchor = (row: number) => {
       act(() => {
         window.dispatchEvent(new MouseEvent('pointerdown'));
@@ -286,8 +441,13 @@ describe('useTableSelectionSystem — выделение строк по нум�
     return {
       view,
       click,
+      clickCell,
       clickAnchor,
+      altArrow,
+      drag,
       press,
+      updateRange,
+      shiftRange,
       release,
       resize,
       selected,
@@ -319,6 +479,874 @@ describe('useTableSelectionSystem — выделение строк по нум�
     expect(onSelectionEmit).toHaveBeenCalledTimes(7);
   });
 
+  it.each(['range-cell', 'multi-range-cell'] as const)(
+    '%s: Shift сужает Ctrl-протяжку и сохраняет строки до начала жеста',
+    (mode) => {
+      const { click, drag, selected } = setupRowClicks(mode);
+      click(1, 1, {});
+      drag(4, 6, { ctrlKey: true });
+      expect(selected()).toEqual([1, 4, 5, 6]);
+
+      click(4, 5, { shiftKey: true });
+      expect(selected()).toEqual([1, 4, 5]);
+      click(4, 3, { shiftKey: true });
+      expect(selected()).toEqual([1, 3, 4]);
+    },
+  );
+
+  it('Ctrl-протяжка с пустого выбора и возвратом к началу снова оставляет пустой выбор', () => {
+    const { press, updateRange, release, selected } = setupRowClicks();
+    press(4, 4, { ctrlKey: true });
+    updateRange(4, 7);
+    expect(selected()).toEqual([4, 5, 6, 7]);
+    updateRange(4, 4);
+    release();
+    expect(selected()).toEqual([]);
+  });
+
+  it('в режиме cell после Shift обычный клик по якорю выбирает одну строку', () => {
+    const { click, clickAnchor, onSelectionEmit, selected } =
+      setupRowClicks('cell');
+    click(1, 1, {});
+    click(4, 4, { ctrlKey: true });
+    click(4, 4, { shiftKey: true });
+    expect(selected()).toEqual([1, 4]);
+    clickAnchor(4);
+    expect(onSelectionEmit.mock.lastCall?.[0].current.range.y).toBe(4);
+    expect(selected()).toEqual([]);
+  });
+
+  it.each([
+    ['ArrowRight', 1, 4],
+    ['ArrowUp', 0, 3],
+    ['ArrowDown', 0, 5],
+  ] as const)(
+    'Alt+%s сохраняет полные строки Shift при переходе к новой позиции',
+    (key, x, y) => {
+      const { click, altArrow, onSelectionEmit, updateRange } =
+        setupRowClicks('multi-range-cell');
+      click(7, 7, {});
+      click(4, 4, { ctrlKey: true });
+      click(4, 5, { shiftKey: true });
+      altArrow(key, x, y);
+      const emitted = onSelectionEmit.mock.lastCall?.[0];
+      expect(emitted.current.cell).toEqual([x, y]);
+      expect(emitted.current.rangeStack).toEqual([
+        { x: 1, y: 4, width: 3, height: 2 },
+        { x: 1, y: 7, width: 3, height: 1 },
+      ]);
+      if (x === 0) {
+        updateRange(2, 2, {});
+        expect(onSelectionEmit.mock.lastCall?.[0].current.rangeStack).toEqual(
+          [],
+        );
+      }
+    },
+  );
+
+  it('Ctrl-выбор ячеек в multi-range-cell сохраняет только актуальные строки Shift', () => {
+    const { click, clickCell, onSelectionEmit } =
+      setupRowClicks('multi-range-cell');
+    click(1, 1, {});
+    click(4, 4, { ctrlKey: true });
+    click(4, 7, { shiftKey: true });
+    click(4, 5, { shiftKey: true });
+    clickCell(1, 6, { ctrlKey: true });
+    const emitted = onSelectionEmit.mock.lastCall?.[0];
+    expect(emitted.rows.length).toBe(0);
+    expect(emitted.current.rangeStack).toEqual([
+      { x: 1, y: 1, width: 3, height: 1 },
+      { x: 1, y: 4, width: 3, height: 2 },
+    ]);
+  });
+
+  it.each([
+    ['Ctrl', [2, 4, 5, 6, 7]],
+    ['Cmd', [2, 4, 5, 6, 7]],
+    ['Ctrl+Shift', [2, 3, 4, 5, 6, 7]],
+    ['Ctrl-протяжка', [1, 2, 4, 5, 6, 7]],
+    ['снятие строки', [4, 5, 7]],
+  ] as const)(
+    'выбор ячейки с Ctrl сохраняет строки после Shift и следующего действия (%s)',
+    (gesture, rows) => {
+      const { view, click, clickCell, drag, onSelectionEmit, selected } =
+        setupRowClicks('multi-range-cell');
+      view.rerender({ rows: [...INITIAL_ROWS, 8], checkboxes: false });
+      click(4, 4, { ctrlKey: true });
+      click(4, 7, { shiftKey: true });
+      const modifier =
+        gesture === 'Cmd' ? { metaKey: true } : { ctrlKey: true };
+      if (gesture === 'Ctrl-протяжка') drag(2, 1, modifier);
+      else if (gesture === 'Ctrl+Shift') {
+        click(4, 2, { ctrlKey: true, shiftKey: true });
+      } else if (gesture === 'снятие строки') click(6, 6, { ctrlKey: true });
+      else click(2, 2, modifier);
+
+      expect(selected()).toEqual(rows);
+      clickCell(1, 8, modifier);
+      const emitted: GridSelection = onSelectionEmit.mock.lastCall?.[0];
+      expect(emitted.current?.cell).toEqual([1, 8]);
+      expect(emitted.rows.length).toBe(0);
+      expect(
+        emitted.current?.rangeStack.flatMap(({ x, y, width, height }) => {
+          expect({ x, width }).toEqual({ x: 1, width: 3 });
+          return Array.from({ length: height }, (_, i) => y + i);
+        }),
+      ).toEqual(rows);
+    },
+  );
+
+  it.each([false, true])(
+    'чекбокс не меняет выбор строк и якорь Shift (resetOnViewChange: %s)',
+    (resetOnViewChange) => {
+      const { click, clickCell, view, onSelectionEmit, selected } =
+        setupRowClicks('range-cell', { resetOnViewChange });
+      view.rerender({ rows: INITIAL_ROWS, checkboxes: true });
+      click(1, 1, {});
+      click(4, 4, { ctrlKey: true });
+      click(4, 7, { shiftKey: true });
+      const calls = onSelectionEmit.mock.calls.length;
+      clickCell(1, 2, {});
+      expect(onSelectionEmit).toHaveBeenCalledTimes(calls);
+      expect(selected()).toEqual([1, 4, 5, 6, 7]);
+      expect(view.result.current.nativeSelection.current?.cell).toEqual([0, 4]);
+
+      view.rerender({ rows: INITIAL_ROWS, checkboxes: false });
+      expect(selected()).toEqual([1, 4, 5, 6, 7]);
+      expect(view.result.current.nativeSelection.current?.cell).toEqual([0, 4]);
+      click(4, 5, { shiftKey: true });
+      expect(selected()).toEqual([1, 4, 5]);
+    },
+  );
+
+  it.each(['клик', 'Ctrl-клик и Shift-клик'] as const)(
+    'обычный клик возвращает строку после снятия через Ctrl+Shift (исходный выбор — %s)',
+    (initial) => {
+      const { click, clickAnchor, selected, onSelectionEmit } =
+        setupRowClicks('multi-range-cell');
+      if (initial === 'клик') {
+        click(4, 4, {});
+      } else {
+        click(4, 4, { ctrlKey: true });
+        click(4, 4, { shiftKey: true });
+      }
+      click(4, 4, { ctrlKey: true, shiftKey: true });
+      expect(selected()).toEqual([]);
+      clickAnchor(4);
+      expect(onSelectionEmit).toHaveBeenCalledTimes(initial === 'клик' ? 3 : 4);
+      expect(onSelectionEmit.mock.lastCall?.[0].current.range).toEqual({
+        x: 1,
+        y: 4,
+        width: 3,
+        height: 1,
+      });
+    },
+  );
+
+  const transferColumns = (columns: typeof COLUMNS) =>
+    columns.map(({ id, isServiceColumn }) => ({
+      key: String(id),
+      name: String(id),
+      isServiceColumn,
+    }));
+
+  function setupCopy(
+    columns: readonly TransferColumnConfig[],
+    flattenedRows: readonly ObjectForExtending[],
+  ) {
+    const writeText = vi.fn(async (_text: string) => {});
+    const onBeforeCopy = vi.fn<NonNullable<CellTransferConfig['onBeforeCopy']>>(
+      () => false,
+    );
+    const selectionRef = { current: EMPTY_SELECTION };
+    const { result } = renderHook(() =>
+      useCopy({
+        cellTransferConfig: { onBeforeCopy },
+        columns,
+        flattenedRows,
+        selectionRef,
+      }),
+    );
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    const copy = (selection: GridSelection) => {
+      selectionRef.current = selection;
+      result.current.handleCopy();
+    };
+    return { copy, writeText, onBeforeCopy };
+  }
+
+  const transferTargets = (selection: GridSelection) =>
+    resolveTransferTargets(selection, transferColumns(COLUMNS), 8);
+
+  it('Ctrl-клик внутри выбранной строки сохраняет копирование и вставку несмежных строк после Shift', () => {
+    const { click, clickCell, onSelectionEmit } =
+      setupRowClicks('multi-range-cell');
+    click(1, 1, {});
+    click(4, 4, { ctrlKey: true });
+    click(4, 6, { shiftKey: true });
+    clickCell(2, 5, { ctrlKey: true });
+
+    expect(transferTargets(onSelectionEmit.mock.lastCall?.[0])).toMatchObject({
+      status: 'ok',
+      targets: {
+        kind: 'rows',
+        rowTargets: [1, 4, 5, 6],
+        colTargets: [1, 2, 3],
+      },
+      exactPasteRows: true,
+    });
+
+    clickCell(2, 2, { ctrlKey: true });
+    expect(transferTargets(onSelectionEmit.mock.lastCall?.[0])).toEqual({
+      status: 'unsupported',
+      reason: 'scattered-2d',
+    });
+  });
+
+  it.each(['range-cell', 'multi-range-cell'] as const)(
+    '%s: Alt+↓ внутри Shift-диапазона сохраняет несмежные строки для буфера',
+    (mode) => {
+      const { click, altArrow, onSelectionEmit } = setupRowClicks(mode);
+      click(0, 0, {});
+      click(4, 4, { ctrlKey: true });
+      click(4, 6, { shiftKey: true });
+      altArrow('ArrowDown', 0, 5);
+      const selection = onSelectionEmit.mock.lastCall?.[0];
+      expect(transferTargets(selection)).toMatchObject({
+        status: 'ok',
+        targets: { rowTargets: [0, 4, 5, 6], colTargets: [1, 2, 3] },
+        copyRange: { y: 0, height: 7 },
+      });
+    },
+  );
+
+  it.each(['Shift+↓', 'Ctrl+ячейка'] as const)(
+    'после Alt+↓ и Ctrl-клика %s сохраняет предыдущий активный диапазон',
+    (action) => {
+      const { click, clickCell, altArrow, shiftRange, onSelectionEmit } =
+        setupRowClicks('multi-range-cell');
+      click(1, 1, {});
+      altArrow('ArrowDown', 0, 2);
+      click(3, 3, { ctrlKey: true });
+      if (action === 'Shift+↓') {
+        shiftRange(3, 4);
+      } else {
+        clickCell(1, 2, { ctrlKey: true });
+      }
+      const selection = onSelectionEmit.mock.lastCall?.[0];
+      expect(transferTargets(selection)).toMatchObject({
+        status: 'ok',
+        targets: {
+          rowTargets: action === 'Shift+↓' ? [1, 2, 3, 4] : [1, 2],
+          colTargets: [1, 2, 3],
+        },
+      });
+    },
+  );
+
+  it.each(['Alt+↓', 'обрезка строк', 'скрытие колонок'] as const)(
+    'после Alt+↓ выбор строк остаётся доступным для onBeforeCopy (%s)',
+    (action) => {
+      const { click, altArrow, resize, view, onSelectionEmit } =
+        setupRowClicks('range-cell');
+      click(0, 0, {});
+      click(4, 4, { ctrlKey: true });
+      click(4, 6, { shiftKey: true });
+      altArrow('ArrowDown', 0, 5);
+      const columns =
+        action === 'скрытие колонок' ? COLUMNS.slice(0, 2) : COLUMNS;
+      if (action === 'Alt+↓') altArrow('ArrowDown', 0, 6);
+      if (action === 'обрезка строк') resize(6);
+      if (action === 'скрытие колонок') {
+        view.rerender({
+          rows: INITIAL_ROWS,
+          checkboxes: false,
+          visibleColumns: columns,
+        });
+      }
+      const clipped = action === 'обрезка строк';
+      const result = resolveTransferTargets(
+        onSelectionEmit.mock.lastCall?.[0],
+        transferColumns(columns),
+        clipped ? 6 : 8,
+      );
+      expect(result).toMatchObject({
+        status: 'ok',
+        targets: { rowTargets: clipped ? [0, 4, 5] : [0, 4, 5, 6] },
+        copyRange: { y: 0, height: clipped ? 6 : 7, width: columns.length - 1 },
+      });
+    },
+  );
+
+  it('в range-cell Alt+↓ сохраняет для копирования весь Shift-диапазон', () => {
+    const { click, altArrow, onSelectionEmit } = setupRowClicks('range-cell');
+    click(4, 4, { ctrlKey: true });
+    click(4, 6, { shiftKey: true });
+    altArrow('ArrowDown', 0, 5);
+    const selection = onSelectionEmit.mock.lastCall?.[0];
+    expect(transferTargets(selection)).toMatchObject({
+      status: 'ok',
+      targets: { rowTargets: [4, 5, 6], colTargets: [1, 2, 3] },
+    });
+  });
+
+  it('после Alt+↓ новый Ctrl и Shift сохраняют в буфере предыдущую строку', () => {
+    const { click, altArrow, onSelectionEmit } =
+      setupRowClicks('multi-range-cell');
+    click(1, 1, {});
+    altArrow('ArrowDown', 0, 2);
+    click(3, 3, { ctrlKey: true });
+    click(3, 4, { shiftKey: true });
+    const selection = onSelectionEmit.mock.lastCall?.[0];
+    expect(transferTargets(selection)).toMatchObject({
+      status: 'ok',
+      targets: { rowTargets: [1, 2, 3, 4], colTargets: [1, 2, 3] },
+    });
+  });
+
+  it('после Shift+↓ новый Ctrl и Shift сохраняют ячейку из предыдущего диапазона', () => {
+    const { click, clickCell, shiftRange, onSelectionEmit } =
+      setupRowClicks('multi-range-cell');
+    clickCell(1, 1, {});
+    click(4, 4, { ctrlKey: true });
+    shiftRange(4, 5);
+    click(6, 6, { ctrlKey: true });
+    click(6, 7, { shiftKey: true });
+    const selection = onSelectionEmit.mock.lastCall?.[0];
+    expect(selection.current?.rangeStack ?? []).toContainEqual({
+      x: 1,
+      y: 1,
+      width: 1,
+      height: 1,
+    });
+    expect(transferTargets(selection)).toMatchObject({
+      status: 'unsupported',
+      reason: 'scattered-2d',
+    });
+  });
+
+  it('после Alt+↓ новый Ctrl и Shift сохраняют ячейку и ранее выбранные строки', () => {
+    const { click, clickCell, altArrow, onSelectionEmit } =
+      setupRowClicks('multi-range-cell');
+    clickCell(1, 1, {});
+    click(3, 3, { ctrlKey: true });
+    click(3, 5, { shiftKey: true });
+    altArrow('ArrowDown', 0, 4);
+    click(6, 6, { ctrlKey: true });
+    click(6, 7, { shiftKey: true });
+    const selection = onSelectionEmit.mock.lastCall?.[0];
+    expect(selection.current?.rangeStack).toEqual(
+      expect.arrayContaining([
+        { x: 1, y: 1, width: 1, height: 1 },
+        { x: 1, y: 3, width: 3, height: 3 },
+      ]),
+    );
+    expect(transferTargets(selection)).toMatchObject({
+      status: 'unsupported',
+      reason: 'scattered-2d',
+    });
+  });
+
+  it.each([
+    [1, 4, true, [2, 5, 6, 7]],
+    [2, 4, true, [2, 5, 6, 7]],
+    [1, 2, true, [2, 3, 5, 6, 7]],
+    [1, 5, false, [2, 5, 6, 7]],
+    [2, 5, false, [2, 5, 6, 7]],
+  ] as const)(
+    'смешанный выбор учитывает отмену копирования (колонок %i, индекс строки %i, ячейка первой — %s)',
+    (width, cellRow, cellFirst, selectedRows) => {
+      const dataColumns = COLUMNS.slice(0, width + 1);
+      const { click, clickCell, onSelectionEmit } = setupRowClicks(
+        'multi-range-cell',
+        { dataColumns },
+      );
+      if (cellFirst) clickCell(1, cellRow, {});
+      click(1, 1, { ctrlKey: cellFirst });
+      click(4, 4, { ctrlKey: true });
+      click(4, 6, { shiftKey: true });
+      if (!cellFirst) clickCell(width, cellRow, { ctrlKey: true });
+
+      const columns = transferColumns(dataColumns);
+      const selection = onSelectionEmit.mock.lastCall?.[0];
+      const { copy, writeText, onBeforeCopy } = setupCopy(
+        columns,
+        INITIAL_ROWS.map((i) => ({ a: i + 1, b: i + 1 })),
+      );
+      copy(selection);
+      expect(onBeforeCopy).toHaveBeenCalledExactlyOnceWith(
+        selectedRows.map((n) => Array(width).fill(String(n))),
+        expect.objectContaining({ range: { x: 1, y: 1, width, height: 6 } }),
+      );
+      expect(writeText).not.toHaveBeenCalled();
+      expect(resolveTransferTargets(selection, columns, 8)).toMatchObject({
+        status: 'ok',
+        exactPasteRows: true,
+        targets: {
+          rowTargets: selectedRows.map((n) => n - 1),
+          range: { height: selectedRows.length, width },
+        },
+      });
+    },
+  );
+
+  it('скрытие и возврат колонок обновляют ширину смешанного выбора для буфера', () => {
+    const { click, clickCell, view, onSelectionEmit } = setupRowClicks(
+      'multi-range-cell',
+      { copyOnChange: true },
+    );
+    clickCell(1, 1, {});
+    click(4, 4, { ctrlKey: true });
+    click(4, 6, { shiftKey: true });
+    const narrow = COLUMNS.slice(0, 2);
+    const show = (visibleColumns: typeof COLUMNS) =>
+      view.rerender({ rows: INITIAL_ROWS, checkboxes: false, visibleColumns });
+    onSelectionEmit.mockClear();
+    show(narrow);
+    expect(onSelectionEmit).toHaveBeenCalledOnce();
+    const selection = onSelectionEmit.mock.lastCall?.[0];
+    expect(selection.current.range.width).toBe(1);
+    const result = resolveTransferTargets(
+      selection,
+      transferColumns(narrow),
+      8,
+    );
+    expect(result).toMatchObject({
+      status: 'ok',
+      exactPasteRows: true,
+      targets: { rowTargets: [1, 4, 5, 6], colTargets: [1] },
+    });
+    show(narrow);
+    expect(onSelectionEmit).toHaveBeenCalledOnce();
+    show(COLUMNS);
+    expect(onSelectionEmit).toHaveBeenCalledTimes(2);
+    expect(onSelectionEmit.mock.lastCall?.[0].current.range.width).toBe(3);
+  });
+
+  it('выбор ячейки перед строками сохраняется при Shift и блокирует разрозненную вставку', async () => {
+    const { click, clickCell, view, onSelectionEmit } =
+      setupRowClicks('multi-range-cell');
+    clickCell(1, 1, {});
+    click(4, 4, { ctrlKey: true });
+    click(4, 7, { shiftKey: true });
+    const firstCell = { x: 1, y: 1, width: 1, height: 1 };
+    expect(view.result.current.nativeSelection.current?.rangeStack).toEqual([
+      firstCell,
+    ]);
+
+    const onRowsChange = vi.fn();
+    const onBeforePaste = vi.fn((data: string[][]) => data);
+    const onNotification = vi.fn();
+    const { result } = renderHook(() =>
+      usePaste({
+        editModeEnabled: true,
+        cellTransferConfig: { onBeforePaste },
+        columns: COLUMNS.map(({ id, isServiceColumn }) => ({
+          key: String(id),
+          name: String(id),
+          isServiceColumn,
+          editable: true,
+          editingCell: { component: 'inputString' as const },
+        })),
+        flattenedRows: INITIAL_ROWS.map((i) => ({ a: String(i + 1) })),
+        selectionRef: { current: onSelectionEmit.mock.lastCall?.[0] },
+        onRowsChange,
+        onNotification,
+      }),
+    );
+    await result.current.handlePaste('новое');
+    expect(onNotification).toHaveBeenCalledWith(
+      expect.objectContaining({ code: 'multi-range-scattered' }),
+    );
+    expect(onBeforePaste).not.toHaveBeenCalled();
+    expect(onRowsChange).not.toHaveBeenCalled();
+    click(4, 5, { shiftKey: true });
+    clickCell(2, 7, { ctrlKey: true });
+    expect(onSelectionEmit.mock.lastCall?.[0].current.rangeStack).toEqual([
+      firstCell,
+      { x: 1, y: 4, width: 3, height: 2 },
+    ]);
+  });
+
+  it('снятие всех строк и новый Ctrl не теряют ранее выбранную ячейку', () => {
+    const { click, clickCell, onSelectionEmit } =
+      setupRowClicks('multi-range-cell');
+    clickCell(1, 1, {});
+    click(4, 4, { ctrlKey: true });
+    click(4, 4, { shiftKey: true });
+    click(4, 4, { ctrlKey: true, shiftKey: true });
+    click(6, 6, { ctrlKey: true });
+    click(6, 7, { shiftKey: true });
+    expect(
+      onSelectionEmit.mock.lastCall?.[0].current?.rangeStack,
+    ).toContainEqual({ x: 1, y: 1, width: 1, height: 1 });
+  });
+
+  it.each([false, true])(
+    'замена записи из стека сбрасывает смешанный выбор (чекбоксы: %s)',
+    (checkboxes) => {
+      const { click, clickCell, view, onSelectionEmit } = setupRowClicks(
+        'multi-range-cell',
+        { resetOnViewChange: true },
+      );
+      clickCell(1, 0, {});
+      click(4, 4, { ctrlKey: true });
+      click(4, 7, { shiftKey: true });
+      view.rerender({ rows: [999, ...INITIAL_ROWS.slice(1)], checkboxes });
+      expect(onSelectionEmit.mock.lastCall?.[0]).toEqual(EMPTY_SELECTION);
+    },
+  );
+
+  it.each(['range-cell', 'multi-range-cell'] as const)(
+    '%s: повторная копия state сохраняет выбор перед следующим Shift',
+    (mode) => {
+      const { click, view, selected } = setupRowClicks(mode, {
+        copyOnChange: true,
+      });
+      click(1, 1, {});
+      click(4, 4, { ctrlKey: true });
+      click(4, 5, { shiftKey: true });
+      act(() => view.result.current.echo());
+      expect(selected()).toEqual([1, 4, 5]);
+      click(4, 6, { shiftKey: true });
+      expect(selected()).toEqual([1, 4, 5, 6]);
+    },
+  );
+
+  it.each(['range-cell', 'multi-range-cell'] as const)(
+    '%s: после снятия последней строки Ctrl и Shift не возвращают её в выбор',
+    (mode) => {
+      const { click, selected, view } = setupRowClicks(mode);
+      click(4, 4, {});
+      click(4, 4, { ctrlKey: true, shiftKey: true });
+      expect(selected()).toEqual([]);
+      expect(view.result.current.nativeSelection.current?.rangeStack).toEqual(
+        [],
+      );
+      click(6, 6, { ctrlKey: true });
+      expect(selected()).toEqual([6]);
+      click(6, 7, { shiftKey: true });
+      expect(selected()).toEqual([6, 7]);
+    },
+  );
+
+  it('после Ctrl-протяжки Shift не возвращает снятый якорь', () => {
+    const { click, drag, selected } = setupRowClicks();
+    click(4, 4, {});
+    click(4, 4, { ctrlKey: true, shiftKey: true });
+    drag(6, 8, { ctrlKey: true });
+    click(6, 7, { shiftKey: true });
+    expect(selected()).toEqual([6, 7]);
+  });
+
+  it('после нескольких Ctrl-кликов Shift отличает снятый якорь от повторного выбора', () => {
+    const { click, selected } = setupRowClicks();
+    click(4, 4, {});
+    click(4, 4, { ctrlKey: true, shiftKey: true });
+    click(1, 1, { ctrlKey: true });
+    click(6, 6, { ctrlKey: true });
+    expect(selected()).toEqual([1, 6]);
+    click(6, 7, { shiftKey: true });
+    expect(selected()).toEqual([1, 6, 7]);
+    click(4, 4, { ctrlKey: true });
+    click(4, 3, { shiftKey: true });
+    expect(selected()).toEqual([1, 3, 4, 6, 7]);
+  });
+
+  it('переход в range-cell оставляет активный диапазон смешанного выбора', () => {
+    const { click, clickCell, view, onSelectionEmit } =
+      setupRowClicks('multi-range-cell');
+    clickCell(1, 0, {});
+    click(4, 4, { ctrlKey: true });
+    click(4, 7, { shiftKey: true });
+    view.rerender({
+      rows: INITIAL_ROWS,
+      checkboxes: false,
+      cellsSelectionMode: 'range-cell',
+    });
+    expect(onSelectionEmit.mock.lastCall?.[0].current).toMatchObject({
+      range: { x: 1, y: 4, width: 3, height: 4 },
+      rangeStack: [],
+    });
+  });
+
+  it.each([
+    [4, true, 5, 3],
+    [6, false, 4, 2],
+  ] as const)(
+    'смена режима не возвращает снятую строку с индексом %s',
+    (row, shiftKey, y, height) => {
+      const { click, clickCell, view, onSelectionEmit } =
+        setupRowClicks('multi-range-cell');
+      clickCell(1, 1, {});
+      click(4, 4, { ctrlKey: true });
+      click(4, 7, { shiftKey: true });
+      click(row, row, { ctrlKey: true, shiftKey });
+      view.rerender({
+        rows: INITIAL_ROWS,
+        checkboxes: false,
+        cellsSelectionMode: 'range-cell',
+      });
+      const current = onSelectionEmit.mock.lastCall?.[0].current;
+      expect(current.range).toEqual({ x: 1, y, width: 3, height });
+      expect(current.cell[1]).toBe(y);
+      expect(current.rangeStack).toEqual([]);
+    },
+  );
+
+  it.each([
+    ['range-cell', 'rows', false],
+    ['multi-range-cell', 'rows', false],
+    ['multi-range-cell', 'cell', false],
+    ['multi-range-cell', 'clip', false],
+    ['multi-range-cell', 'checkboxes', false],
+    ['multi-range-cell', 'clip', true],
+    ['multi-range-cell', 'checkboxes', true],
+    ['multi-range-cell', 'extraCell', true],
+    ['multi-range-cell', 'remount', true],
+  ] as const)(
+    '%s: onBeforePaste проверяет фактические строки после Shift (%s, копия из state: %s)',
+    async (mode, step, copyOnChange) => {
+      const { click, clickCell, onSelectionEmit, view, resize } =
+        setupRowClicks(mode, {
+          dataColumns: COLUMNS.slice(0, 2),
+          copyOnChange,
+        });
+      if (step === 'rows') click(1, 1, {});
+      click(4, 4, { ctrlKey: true });
+      click(4, step === 'clip' ? 7 : 5, { shiftKey: true });
+      if (step !== 'rows') {
+        click(1, 1, { ctrlKey: true });
+        clickCell(1, 5, { ctrlKey: true });
+      }
+      if (step === 'extraCell') clickCell(1, 7, { ctrlKey: true });
+      if (step === 'clip') resize(6);
+      if (step === 'checkboxes') {
+        view.rerender({ rows: INITIAL_ROWS, checkboxes: true });
+        view.rerender({ rows: INITIAL_ROWS, checkboxes: false });
+      }
+      const selectionRef = { current: onSelectionEmit.mock.lastCall?.[0] };
+      if (step === 'remount') {
+        const { external, history } = view.result.current;
+        view.unmount();
+        renderHook(() =>
+          useGridSelectionState({
+            cellsSelectionMode: mode,
+            columns: COLUMNS.slice(0, 2),
+            gridSelection: external,
+            restoringView: true,
+            previousControlled: history.current?.controlled,
+            onExternalSelectionChange: (next) => {
+              selectionRef.current = next;
+            },
+          }),
+        );
+      }
+      const onRowsChange = vi.fn();
+      const onBeforePaste = vi.fn<
+        NonNullable<CellTransferConfig['onBeforePaste']>
+      >((data, meta) =>
+        meta.targetCells.some((row) => row[0]?.rowIndex === 4) ? false : data,
+      );
+      const { result } = renderHook(() =>
+        usePaste({
+          editModeEnabled: true,
+          cellTransferConfig: { onBeforePaste },
+          flattenedRows: INITIAL_ROWS.map((i) => ({ a: String(i + 1) })),
+          columns: [
+            { key: 'id', name: '№', isServiceColumn: true },
+            {
+              key: 'a',
+              name: 'A',
+              editable: true,
+              editingCell: { component: 'inputString' },
+            },
+          ],
+          selectionRef,
+          onRowsChange,
+        }),
+      );
+      const targets = () =>
+        onBeforePaste.mock.lastCall?.[1].targetCells.map((row) => [
+          row[0]?.rowIndex,
+          row[0]?.colIndex,
+        ]);
+      await result.current.handlePaste('111\n222\n333');
+      const indexes = step === 'extraCell' ? [1, 4, 5, 7] : [1, 4, 5];
+      expect(targets()).toEqual(indexes.map((row) => [row, 1]));
+      expect(onRowsChange).not.toHaveBeenCalled();
+
+      onBeforePaste.mockImplementationOnce((data) => data);
+      await result.current.handlePaste('новое');
+      expect(onRowsChange).toHaveBeenCalledOnce();
+      expect(onRowsChange.mock.lastCall?.[1].indexes).toEqual(indexes);
+      expect(targets()?.map(([row]) => row)).toEqual(indexes);
+    },
+  );
+
+  it.each([false, true])(
+    'чекбоксы не сбрасывают Shift поверх Ctrl (resetOnViewChange: %s)',
+    (resetOnViewChange) => {
+      const { click, view, selected, onSelectionEmit } = setupRowClicks(
+        'range-cell',
+        { resetOnViewChange },
+      );
+      click(1, 1, {});
+      click(4, 4, { ctrlKey: true });
+      click(4, 7, { shiftKey: true });
+      view.rerender({ rows: INITIAL_ROWS, checkboxes: true });
+      expect(onSelectionEmit).toHaveBeenCalledTimes(4);
+      expect(selected()).toEqual([1, 4, 5, 6, 7]);
+      expect(view.result.current.nativeSelection.current).toMatchObject({
+        cell: [0, 4],
+        range: { x: 2, y: 4, width: 0, height: 4 },
+      });
+      click(4, 5, { shiftKey: true });
+      view.rerender({ rows: INITIAL_ROWS, checkboxes: false });
+      expect(onSelectionEmit).toHaveBeenCalledTimes(6);
+      expect(selected()).toEqual([1, 4, 5]);
+      expect(view.result.current.nativeSelection.current?.range.x).toBe(1);
+    },
+  );
+
+  it('после Cmd-протяжки вверх Shift сохраняет выбранную ранее строку внутри диапазона', () => {
+    const { click, drag, selected } = setupRowClicks();
+    click(2, 2, {});
+    drag(6, 1, { metaKey: true });
+    expect(selected()).toEqual([1, 2, 3, 4, 5, 6]);
+
+    click(6, 5, { shiftKey: true });
+    expect(selected()).toEqual([2, 5, 6]);
+  });
+
+  it('после обрезки Ctrl-протяжки Shift сужает оставшийся диапазон', () => {
+    const { click, drag, resize, selected } = setupRowClicks();
+    click(1, 1, {});
+    drag(4, 7, { ctrlKey: true });
+    resize(7);
+    expect(selected()).toEqual([1, 4, 5, 6]);
+
+    click(4, 5, { shiftKey: true });
+    expect(selected()).toEqual([1, 4, 5]);
+  });
+
+  it.each(['range-cell', 'multi-range-cell'] as const)(
+    '%s: onBeforeCopy отменяет и преобразует копирование Shift-диапазона поверх Ctrl',
+    (mode) => {
+      const { click, resize, onSelectionEmit } = setupRowClicks(mode);
+      const { copy, writeText, onBeforeCopy } = setupCopy(
+        [
+          { key: 'id', name: '№', isServiceColumn: true },
+          { key: 'a', name: 'A', isServiceColumn: false },
+        ],
+        INITIAL_ROWS.map((i) => ({ a: String(i + 1) })),
+      );
+      click(1, 1, {});
+      click(4, 4, { ctrlKey: true });
+      copy(onSelectionEmit.mock.lastCall?.[0]);
+      expect(onBeforeCopy).not.toHaveBeenCalled();
+      expect(writeText).toHaveBeenCalledWith('2\n5');
+      writeText.mockClear();
+
+      click(4, 1, { shiftKey: true });
+      copy(onSelectionEmit.mock.lastCall?.[0]);
+      expect(onBeforeCopy).toHaveBeenCalledWith(
+        [['2'], ['3'], ['4'], ['5']],
+        expect.objectContaining({
+          range: { x: 1, y: 1, width: 1, height: 4 },
+        }),
+      );
+      expect(writeText).not.toHaveBeenCalled();
+
+      click(4, 7, { shiftKey: true });
+      resize(6);
+      onBeforeCopy.mockReturnValueOnce([['замена']]);
+      copy(onSelectionEmit.mock.lastCall?.[0]);
+      expect(onBeforeCopy).toHaveBeenCalledTimes(2);
+      expect(onBeforeCopy).toHaveBeenLastCalledWith(
+        [['2'], ['5'], ['6']],
+        expect.objectContaining({
+          range: { x: 1, y: 1, width: 1, height: 5 },
+          cells: [1, 4, 5].map((rowIndex) => [
+            expect.objectContaining({ rowIndex, colIndex: 1 }),
+          ]),
+        }),
+      );
+      expect(writeText).toHaveBeenCalledExactlyOnceWith('замена');
+
+      click(2, 2, { ctrlKey: true });
+      copy(onSelectionEmit.mock.lastCall?.[0]);
+      expect(onBeforeCopy).toHaveBeenCalledTimes(2);
+      expect(writeText).toHaveBeenLastCalledWith('2\n3\n5\n6');
+    },
+  );
+
+  it('при сокращении таблицы протяжка прерывается до следующего жеста', () => {
+    const rows = setupRowClicks();
+    rows.click(7, 7, {});
+    rows.press(4, 4, { ctrlKey: true });
+    rows.updateRange(4, 5);
+    rows.resize(7);
+    expect(rows.selected()).toEqual([4, 5]);
+    expect(rows.view.result.current.guard.isGestureCurrent()).toBe(false);
+    const calls = rows.onSelectionEmit.mock.calls.length;
+    rows.updateRange(4, 3);
+    rows.release();
+    expect(rows.onSelectionEmit).toHaveBeenCalledTimes(calls);
+
+    rows.click(4, 4, { shiftKey: true });
+    expect(rows.onSelectionEmit.mock.lastCall?.[0].current.range).toEqual({
+      x: 1,
+      y: 4,
+      width: 3,
+      height: 1,
+    });
+  });
+
+  it.each([true, false])(
+    'если обработчик получил ещё один диапазон после обрезки, он не закрепляется в снимке (сохранилась база: %s)',
+    (keepBase) => {
+      const { click, press, updateRange, release, resize, selected, view } =
+        setupRowClicks();
+      if (keepBase) {
+        click(1, 1, {});
+        click(7, 7, { ctrlKey: true });
+      } else {
+        click(7, 7, {});
+      }
+      press(4, 4, { ctrlKey: true });
+      updateRange(4, 5);
+      resize(7);
+      updateRange(
+        4,
+        3,
+        undefined,
+        view.result.current.handleGridSelectionWithColumnReset,
+      );
+      release();
+      click(4, 4, { shiftKey: true });
+
+      expect(selected()).toEqual(keepBase ? [1, 4] : [4]);
+    },
+  );
+
+  it.each(['ctrlKey', 'metaKey'] as const)(
+    'Shift сужает последний диапазон после %s + Shift',
+    (modifier) => {
+      const { click, selected } = setupRowClicks();
+      click(1, 1, {});
+      click(4, 4, { [modifier]: true });
+      click(4, 6, { [modifier]: true, shiftKey: true });
+      expect(selected()).toEqual([1, 4, 5, 6]);
+
+      click(4, 5, { shiftKey: true });
+      expect(selected()).toEqual([1, 4, 5]);
+    },
+  );
+
   it('после сокращения таблицы Shift сужает диапазон и сохраняет исходный Ctrl-выбор', () => {
     const { click, resize, selected, onSelectionEmit } = setupRowClicks();
     click(1, 1, {});
@@ -345,34 +1373,47 @@ describe('useTableSelectionSystem — выделение строк по нум�
     expect(selected()).toEqual([1, 2, 3]);
   });
 
-  it('после обрезки всего Ctrl-набора Shift не возвращает снятую строку из rangeStack', () => {
-    const { click, resize, selected, onSelectionEmit } =
-      setupRowClicks('multi-range-cell');
-    click(0, 0, {});
-    click(7, 7, { ctrlKey: true });
-    click(2, 2, { ctrlKey: true });
-    click(0, 0, { ctrlKey: true });
-    click(2, 2, { ctrlKey: true });
-    expect(selected()).toEqual([7]);
-
-    click(2, 5, { shiftKey: true });
-    expect(selected()).toEqual([2, 3, 4, 5, 7]);
-    resize(5);
-    expect(selected()).toEqual([2, 3, 4]);
-
-    click(2, 3, { shiftKey: true });
-    expect(onSelectionEmit.mock.lastCall?.[0].current).toEqual({
-      cell: [0, 2],
-      range: { x: 1, y: 2, width: 3, height: 2 },
-      rangeStack: [],
-    });
-  });
-
-  it.each([false, true])(
-    'обычный клик по якорю после Shift оставляет одну строку (обрезка: %s)',
-    (clip) => {
-      const { view, click, clickAnchor, resize, onSelectionEmit } =
+  it.each(['Shift', 'Ctrl+Shift', 'Ctrl-протяжка'] as const)(
+    '%s: после обрезки всего Ctrl-набора Shift не возвращает снятую строку из rangeStack',
+    (gesture) => {
+      const { click, drag, resize, selected, onSelectionEmit } =
         setupRowClicks('multi-range-cell');
+      click(0, 0, {});
+      click(7, 7, { ctrlKey: true });
+      if (gesture === 'Ctrl-протяжка') {
+        click(0, 0, { ctrlKey: true });
+        expect(selected()).toEqual([7]);
+        drag(2, 5, { ctrlKey: true });
+      } else {
+        click(2, 2, { ctrlKey: true });
+        click(0, 0, { ctrlKey: true });
+        click(2, 2, { ctrlKey: true });
+        expect(selected()).toEqual([7]);
+        click(2, 5, { shiftKey: true, ctrlKey: gesture === 'Ctrl+Shift' });
+      }
+      expect(selected()).toEqual([2, 3, 4, 5, 7]);
+      resize(5);
+      expect(selected()).toEqual([2, 3, 4]);
+
+      click(2, 3, { shiftKey: true });
+      expect(onSelectionEmit.mock.lastCall?.[0].current).toEqual({
+        cell: [0, 2],
+        range: { x: 1, y: 2, width: 3, height: 2 },
+        rangeStack: [],
+      });
+    },
+  );
+
+  it.each([
+    ['range-cell', false],
+    ['range-cell', true],
+    ['multi-range-cell', false],
+    ['multi-range-cell', true],
+  ] as const)(
+    '%s: обычный клик по якорю после Shift оставляет одну строку (обрезка: %s)',
+    (mode, clip) => {
+      const { view, click, clickAnchor, resize, onSelectionEmit } =
+        setupRowClicks(mode);
       click(1, 1, {});
       click(4, 4, { ctrlKey: true });
       click(4, 7, { shiftKey: true });
@@ -385,8 +1426,10 @@ describe('useTableSelectionSystem — выделение строк по нум�
         range: { width: 0, height: 1 },
         rangeStack: [],
       });
+      expect(view.result.current.headerSelectedRowIndexes).toEqual([1, 4]);
       const calls = onSelectionEmit.mock.calls.length;
       clickAnchor(4);
+      expect(view.result.current.headerSelectedRowIndexes).toEqual([]);
       expect(onSelectionEmit).toHaveBeenCalledTimes(calls + 1);
       expect(onSelectionEmit.mock.lastCall?.[0].current).toEqual({
         cell: [0, 4],
@@ -415,13 +1458,28 @@ describe('useTableSelectionSystem — выделение строк по нум�
     });
   });
 
-  it('без Shift клик по якорю не добавляет onChange за Glide', () => {
-    const { click, clickAnchor, selected, onSelectionEmit } =
-      setupRowClicks('multi-range-cell');
+  it.each(['range-cell', 'multi-range-cell'] as const)(
+    '%s: без Shift клик по якорю не добавляет onChange за Glide',
+    (mode) => {
+      const { click, clickAnchor, selected, onSelectionEmit } =
+        setupRowClicks(mode);
+      click(4, 4, { ctrlKey: true });
+      clickAnchor(4);
+      expect(onSelectionEmit).toHaveBeenCalledTimes(1);
+      expect(selected()).toEqual([4]);
+    },
+  );
+
+  it('после нового Ctrl-клика предыдущий Shift не влияет на другой якорь', () => {
+    const { click, clickAnchor, selected, onSelectionEmit } = setupRowClicks();
+    click(1, 1, {});
     click(4, 4, { ctrlKey: true });
-    clickAnchor(4);
-    expect(onSelectionEmit).toHaveBeenCalledTimes(1);
-    expect(selected()).toEqual([4]);
+    click(4, 7, { shiftKey: true });
+    click(4, 4, { shiftKey: true });
+    click(3, 3, { ctrlKey: true });
+    clickAnchor(3);
+    expect(onSelectionEmit).toHaveBeenCalledTimes(5);
+    expect(selected()).toEqual([1, 3, 4]);
   });
 
   it('при обрезке сохраняется доступная часть исходного диапазона Ctrl', () => {
