@@ -1,5 +1,9 @@
 import type { GridSelection } from '@daisforge/glide-data-grid';
 
+import {
+  coveredShiftRows,
+  getShiftRowSource,
+} from '../../../TableGlide/hooks/selection/gridSelection';
 import type { Rectangle, TransferColumnConfig } from '../types';
 import { buildActiveDataRange } from './buildActiveDataRange';
 import { findFirstDataCol } from './findFirstDataCol';
@@ -221,15 +225,16 @@ export interface TransferTargets {
  *   multi-range 2D-разброс) → повод для нотификации об ошибке.
  */
 export type ResolveTransferResult =
-  | { status: 'ok'; targets: TransferTargets }
+  | {
+      status: 'ok';
+      targets: TransferTargets;
+      copyRange?: Rectangle;
+      exactPasteRows: boolean;
+    }
   | { status: 'empty' }
   | { status: 'unsupported'; reason: 'scattered-2d' };
 
 const EMPTY: ResolveTransferResult = { status: 'empty' };
-const ok = (targets: TransferTargets): ResolveTransferResult => ({
-  status: 'ok',
-  targets,
-});
 
 /**
  * Классифицирует выделение. Приоритет осей: ячейки (`current`) → колонки → строки.
@@ -242,9 +247,33 @@ export function resolveTransferTargets(
   if (!selection) return EMPTY;
 
   const firstDataCol = findFirstDataCol(columns);
+  const source = getShiftRowSource(selection);
+  const coveredRows =
+    selection.current && (source === 'active' || source === 'extended')
+      ? coveredShiftRows(selection.current, firstDataCol, columns.length)
+      : undefined;
+
+  function ok(targets: TransferTargets): ResolveTransferResult {
+    const { kind, range, rowTargets, contiguousRows } = targets;
+    let copyRange = kind === 'cells' ? range : undefined;
+    if (source === 'active' || source === 'retained') {
+      // Для копирования нужны границы диапазона, для повтора вставки — число строк.
+      const last = rowTargets.at(-1);
+      copyRange =
+        !contiguousRows && last !== undefined
+          ? { ...range, height: last - range.y + 1 }
+          : range;
+    }
+    return {
+      status: 'ok',
+      targets,
+      copyRange,
+      exactPasteRows: !contiguousRows && source !== undefined,
+    };
+  }
 
   // 1) Ячейки — нативный current.range (+ rangeStack при multi-range-cell).
-  if (selection.current) {
+  if (selection.current && !coveredRows) {
     const stack = selection.current.rangeStack ?? [];
 
     // Multi-rect (Ctrl копит несколько диапазонов). Переносим ТОЛЬКО если все
@@ -324,6 +353,15 @@ export function resolveTransferTargets(
           });
         }
 
+        if (source === 'retained') {
+          const rows = coveredShiftRows(
+            selection.current,
+            firstDataCol,
+            columns.length,
+          );
+          if (rows) return fromRows(rows.toArray());
+        }
+
         // Иначе разрозненный 2D-выбор с дырами — перенос не поддержан.
         return { status: 'unsupported', reason: 'scattered-2d' };
       }
@@ -359,8 +397,7 @@ export function resolveTransferTargets(
 
   // 3) Строки — выбор по нумерации (selection.rows). По всем колонкам данных, по
   //    выбранным строкам.
-  if (hasRowsOnlySelection(selection)) {
-    const rowIndexes = getSelectedRowIndexes(selection);
+  function fromRows(rowIndexes: number[]): ResolveTransferResult {
     const firstRow = rowIndexes[0];
     const dataWidth = columns.length - firstDataCol;
     if (firstRow === undefined || dataWidth <= 0) return EMPTY;
@@ -379,5 +416,9 @@ export function resolveTransferTargets(
     });
   }
 
+  if (coveredRows) return fromRows(coveredRows.toArray());
+  if (hasRowsOnlySelection(selection)) {
+    return fromRows(getSelectedRowIndexes(selection));
+  }
   return EMPTY;
 }

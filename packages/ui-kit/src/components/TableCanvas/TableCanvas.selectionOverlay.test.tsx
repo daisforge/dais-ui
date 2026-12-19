@@ -41,13 +41,18 @@ const firstSelection: GridSelection = {
     rangeStack: [],
   },
 };
-function rangeSelection(y: number, height: number): GridSelection {
+function rangeSelection(
+  y: number,
+  height: number,
+  x = 0,
+  rangeStack: NonNullable<GridSelection['current']>['rangeStack'] = [],
+): GridSelection {
   return {
     ...EMPTY_SELECTION,
     current: {
-      cell: [0, y],
-      range: { x: 0, y, width: 1, height },
-      rangeStack: [],
+      cell: [x, y],
+      range: { x, y, width: 1, height },
+      rangeStack,
     },
   };
 }
@@ -71,6 +76,17 @@ vi.mock('../TableGlide/styled', async (importOriginal) => {
       <output aria-label="Активная ячейка">
         {JSON.stringify(props.gridSelection?.current?.cell ?? null)}
       </output>
+      <output aria-label="Маркер заполнения">
+        {String(!!props.fillHandle)}
+      </output>
+      <button
+        type="button"
+        onPointerDown={() =>
+          props.onGridSelectionChange?.(rangeSelection(1, 1, 1))
+        }
+      >
+        Выбрать ячейку A2
+      </button>
       <output aria-label="Высота рамки">
         {props.gridSelection?.current?.range.height ?? 0}
       </output>
@@ -95,13 +111,36 @@ vi.mock('../TableGlide/styled', async (importOriginal) => {
           {title}
         </button>
       ))}
+      {[2, 3].map((height) => (
+        <button
+          key={height}
+          type="button"
+          onPointerDown={() =>
+            props.onGridSelectionChange?.(
+              rangeSelection(
+                3,
+                height,
+                0,
+                props.gridSelection?.current?.rangeStack,
+              ),
+            )
+          }
+        >
+          Расширить выбор от строки 4 до {height + 3}
+        </button>
+      ))}
       {[0, 3].map((y) => (
         <button
           key={y}
           type="button"
-          onPointerDown={() =>
-            props.onGridSelectionChange?.(rangeSelection(y, 1))
-          }
+          onPointerDown={(event) => {
+            const previous = props.gridSelection?.current;
+            const stack =
+              event.ctrlKey && props.rangeSelect === 'multi-rect' && previous
+                ? [...previous.rangeStack, previous.range]
+                : [];
+            props.onGridSelectionChange?.(rangeSelection(y, 1, 0, stack));
+          }}
         >
           Выбрать строку {y + 1}
         </button>
@@ -213,6 +252,12 @@ function Table({
       <button type="button" onClick={() => setSelection(explicitSelection)}>
         Выделить вторую ячейку извне
       </button>
+      <button
+        type="button"
+        onClick={() => setSelection({ ...EMPTY_SELECTION })}
+      >
+        Снять выделение извне
+      </button>
       <TableCanvas
         rows={records}
         columnConfig={visibleColumns}
@@ -267,6 +312,125 @@ afterEach(() => {
 });
 
 describe('Совместимость cellsSelection без resetOnViewChange', () => {
+  const select = (name: string, modifiers: MouseEventInit) => {
+    const button = screen.getByRole('button', { name });
+    fireEvent(
+      button,
+      new MouseEvent('pointerdown', { bubbles: true, ...modifiers }),
+    );
+    fireEvent.pointerUp(button);
+  };
+
+  it('при смешанном выборе строк маркер заполнения не перехватывает нумерацию', () => {
+    const onChange = vi.fn();
+    render(
+      <TableCanvas
+        rows={Array.from({ length: 6 }, (_, i) => ({ name: String(i) }))}
+        columnConfig={[
+          {
+            key: 'name',
+            name: 'Название',
+            width: 120,
+            editingCell: { component: 'inputString' },
+          },
+        ]}
+        tableConfig={{
+          rowMarkers: { startIndex: 1 },
+          cellsSelection: { mode: 'multi-range-cell', onChange },
+          cellTransfer: { fillHandle: true },
+          editing: {
+            defaultEnabled: true,
+            rowKeyGetter: (row) => row.name,
+            onRowsChange: vi.fn(),
+          },
+        }}
+      />,
+    );
+
+    const marker = screen.getByLabelText('Маркер заполнения');
+    select('Выбрать ячейку A2', {});
+    expect(marker.textContent).toBe('true');
+    select('Выбрать строку 4', { ctrlKey: true });
+    select('Расширить выбор от строки 4 до 6', { shiftKey: true });
+    expect(onChange.mock.lastCall?.[0].current).toMatchObject({
+      range: { x: 1, y: 3, width: 1, height: 3 },
+      rangeStack: [{ x: 1, y: 1, width: 1, height: 1 }],
+    });
+    expect(marker.textContent).toBe('false');
+    select('Выбрать ячейку A2', {});
+    expect(marker.textContent).toBe('true');
+  });
+
+  it.each(['во время', 'после', 'без сброса'] as const)(
+    'Shift без якоря после загрузки и внешний сброс (%s)',
+    (when) => {
+      const onChange = vi.fn();
+      const onSet = vi.fn();
+      const records = Array.from({ length: 6 }, (_, i) => ({
+        name: String(i),
+      }));
+      const show = (visible: Row[], overlay = false) => (
+        <Table
+          numbered
+          records={visible}
+          overlay={overlay}
+          resetOnViewChange={false}
+          onChange={onChange}
+          onSet={onSet}
+        />
+      );
+      const { rerender } = render(show(records));
+      select('Выбрать строку 1', {});
+      select('Выбрать строку 4', { ctrlKey: true });
+      select('Расширить выбор от строки 4 до 6', { shiftKey: true });
+      const clipped = records.slice(0, 3);
+      rerender(show(clipped));
+      expect(onChange.mock.lastCall?.[0].rows.toArray()).toEqual([0]);
+      onChange.mockClear();
+      rerender(show(clipped, true));
+      const reset = () =>
+        fireEvent.click(
+          screen.getByRole('button', { name: 'Снять выделение извне' }),
+        );
+      if (when === 'во время') reset();
+      rerender(show(clipped));
+      if (when === 'после') reset();
+      expect(onChange).not.toHaveBeenCalled();
+      select('Выбрать строку 1', { ctrlKey: true });
+      expect(onChange.mock.lastCall?.[0].rows.toArray()).toEqual(
+        when === 'без сброса' ? [] : [0],
+      );
+    },
+  );
+
+  it('после экрана загрузки Shift сужает диапазон поверх прежнего Ctrl-выбора', () => {
+    const onChange = vi.fn();
+    const onSet = vi.fn();
+    const records = Array.from({ length: 6 }, (_, i) => ({ name: String(i) }));
+    const show = (overlay: boolean) => (
+      <Table
+        numbered
+        overlay={overlay}
+        records={records}
+        resetOnViewChange={false}
+        onChange={onChange}
+        onSet={onSet}
+      />
+    );
+    const { rerender } = render(show(false));
+    select('Выбрать строку 1', {});
+    select('Выбрать строку 4', { ctrlKey: true });
+    select('Расширить выбор от строки 4 до 6', { shiftKey: true });
+    expect(onChange.mock.lastCall?.[0].rows.toArray()).toEqual([0, 3, 4, 5]);
+    const calls = onChange.mock.calls.length;
+    rerender(show(true));
+    expect(screen.queryByLabelText(label)).toBeNull();
+    rerender(show(false));
+    expect(onChange).toHaveBeenCalledTimes(calls);
+    select('Расширить выбор от строки 4 до 5', { shiftKey: true });
+    expect(onChange.mock.lastCall?.[0].rows.toArray()).toEqual([0, 3, 4]);
+  });
+
   it.each([true, false])(
     'сдвигает Ctrl-выбор вслед за столбцом ошибок до обрезки, controlled=%s',
     (controlled) => {
