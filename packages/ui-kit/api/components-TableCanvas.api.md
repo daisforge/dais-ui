@@ -3926,7 +3926,7 @@ export type RowInstrumentContentProps = {
     portalRef: RefObject<HTMLDivElement>;
 };
 
-// @public (undocumented)
+// @public
 export type RowInstrumentDropdownProps = Pick<DropdownProps<RowInstrumentMenuItem>, 'placement' | 'offset' | 'listWidth' | 'listMaxHeight' | 'closeOnSelect' | 'renderItem' | 'beforeList' | 'afterList' | 'onItemSelect'>;
 
 // @public (undocumented)
@@ -3942,7 +3942,7 @@ export type RowInstrumentMenuItem = Pick<DropdownItemOption, 'value' | 'label' |
     onItemSelect?: (item: RowInstrumentMenuItem, event: SyntheticEvent) => void;
 };
 
-// @public (undocumented)
+// @public
 export type RowInstrumentPopoverProps = Pick<PopoverBetaCompProps, 'placement' | 'offset' | 'hasTail' | 'flip' | 'shift' | 'resizable'>;
 
 // @public
