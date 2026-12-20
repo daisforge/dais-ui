@@ -1633,8 +1633,8 @@ export type TableConfig<
   // FIXME:
   // rowDetailPanel?: RowDetailConfig<RowType>;
   /**
-   * Действия у правого края строки. Передайте renderActions для своих кнопок
-   * или mode: 'hover' с getRowDropdownConfig для готового меню.
+   * Действия у правого края строки. getRowInstrument возвращает меню,
+   * кнопку, содержимое окна или null для записи без действий.
    */
   rowInstruments?: RowInstrumentsConfig<RowType>;
   fullScreenEnabled?: FullScreen;

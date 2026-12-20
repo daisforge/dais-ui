@@ -847,6 +847,7 @@ import { inverseTextWarningMinor } from '@sddsjs/sdds_finai/theme/tokens/index.j
 import { inverseTextWarningMinorActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseTextWarningMinorHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { JSX as JSX_2 } from 'react/jsx-runtime';
+import { JSXElementConstructor } from 'react';
 import { Key as Key_3 } from 'react';
 import { KeyboardEventHandler } from 'react';
 import { Layout as Layout_2 } from 'react-grid-layout';
@@ -8937,14 +8938,6 @@ type LeftSidebarContextValue = Omit<SidebarContextValue, 'width' | 'setWidth'> &
 };
 
 // @public (undocumented)
-type LegacyRowInstrumentsMenuConfig = {
-    items: RowInstrumentsDropdownItemOption_2[];
-    dropdownProps?: Partial<DropdownProps> & {
-        useItemContentAsButtonContent?: boolean;
-    };
-};
-
-// @public (undocumented)
 export type LifeCycleButton = {
     contentLeft: ReactNode;
     onClick: () => void;
@@ -12170,42 +12163,94 @@ export const rowIColumnStyles: FlattenSimpleInterpolation;
 type RowIdTypeInstance = string | number;
 
 // @public
-export type RowInstrumentsConfig<RowType extends ObjectForExtending_2> = {
-    rowKeyGetter?: (row: RowType) => Key_2;
+export type RowInstrument = RowInstrumentButton & ({
+    label: string;
+    onClick: MouseEventHandler<HTMLButtonElement>;
+    items?: never;
+    dropdownProps?: never;
+    renderContent?: never;
+    popoverProps?: never;
+    onOpen?: never;
+    onClose?: never;
+} | (WindowEvents & {
+    items: RowInstrumentMenuItem[];
+    dropdownProps?: RowInstrumentDropdownProps;
+    onClick?: never;
+    renderContent?: never;
+    popoverProps?: never;
+}) | (WindowEvents & {
+    renderContent: (props: RowInstrumentContentProps) => ReactNode;
+    popoverProps?: RowInstrumentPopoverProps;
+    onClick?: never;
+    items?: never;
+    dropdownProps?: never;
+}));
+
+// @public (undocumented)
+type RowInstrumentButton = {
+    disabled?: boolean;
+    label?: string;
 } & ({
-    mode?: 'hover';
-    renderActions: (props: RowInstrumentsRenderProps<RowType>) => ReactNode;
-    getRowDropdownConfig?: never;
+    icon?: JSXElementConstructor<RowInstrumentIconProps>;
+    renderIcon?: never;
+    renderButton?: never;
 } | {
-    mode: 'hover';
-    renderActions?: never;
-    getRowDropdownConfig: (props: RowInstrumentsRow<RowType>) => RowInstrumentsMenuConfig;
+    icon?: never;
+    renderIcon: (props: RowInstrumentIconProps) => ReactNode;
+    renderButton?: never;
+} | {
+    icon?: never;
+    renderIcon?: never;
+    renderButton: (props: RowInstrumentButtonProps) => ReactElement;
 });
+
+// @public
+export type RowInstrumentButtonProps = {
+    buttonProps: Pick<ButtonHTMLAttributes<HTMLButtonElement>, 'type' | 'aria-label' | 'aria-haspopup' | 'aria-expanded' | 'disabled' | 'onClick'> & {
+        ref: RefObject<HTMLButtonElement>;
+    };
+    opened: boolean;
+    size: 's' | 'm';
+};
+
+// @public
+export type RowInstrumentContentProps = {
+    close: () => void;
+    portalRef: RefObject<HTMLDivElement>;
+};
+
+// @public (undocumented)
+export type RowInstrumentDropdownProps = Pick<DropdownProps<RowInstrumentMenuItem>, 'placement' | 'offset' | 'listWidth' | 'listMaxHeight' | 'closeOnSelect' | 'renderItem' | 'beforeList' | 'afterList' | 'onItemSelect'>;
+
+// @public (undocumented)
+type RowInstrumentIconProps = {
+    size: 'xs' | 's';
+    color: string;
+};
+
+// @public
+export type RowInstrumentMenuItem = Pick<DropdownItemOption, 'value' | 'label' | 'disabled' | 'hidden' | 'contentLeft' | 'contentRight' | 'dividerBefore' | 'dividerAfter' | 'placement' | 'beforeList' | 'className' | 'trigger' | 'listMaxHeight'> & {
+    items?: RowInstrumentMenuItem[];
+    view?: 'negative';
+    onItemSelect?: (item: RowInstrumentMenuItem, event: SyntheticEvent) => void;
+};
+
+// @public (undocumented)
+export type RowInstrumentPopoverProps = Pick<PopoverBetaCompProps, 'placement' | 'offset' | 'hasTail' | 'flip' | 'shift' | 'resizable'>;
+
+// @public
+export type RowInstrumentsConfig<RowType extends ObjectForExtending_2> = {
+    defaultEnabled?: boolean;
+    enabled?: boolean | [boolean, React.Dispatch<React.SetStateAction<boolean>>];
+    showInControl?: boolean;
+    rowKeyGetter?: (row: RowType) => Key_2;
+    getRowInstrument: (props: RowInstrumentsRow<RowType>) => RowInstrument | null;
+};
 
 // @public (undocumented)
 export type RowInstrumentsDropdownItemOption = Prettify<DropdownItemOption_3 & {
     onItemSelect?: (item: DropdownItemOption_3, event: SyntheticEvent) => void;
 }>;
-
-// @public (undocumented)
-type RowInstrumentsDropdownItemOption_2 = Prettify_2<DropdownItemOption_2 & {
-    onItemSelect?: (item: DropdownItemOption_2, event: SyntheticEvent) => void;
-}>;
-
-// @public (undocumented)
-export type RowInstrumentsMenuConfig = {
-    items: (RowInstrumentsDropdownItemOption_2 & {
-        hidden?: boolean;
-    })[];
-    dropdownProps?: Omit<NonNullable<LegacyRowInstrumentsMenuConfig['dropdownProps']>, 'alwaysOpened' | 'children' | 'items' | 'portal'>;
-};
-
-// @public (undocumented)
-export type RowInstrumentsRenderProps<RowType extends ObjectForExtending_2> = RowInstrumentsRow<RowType> & {
-    portalRef: RefObject<HTMLDivElement>;
-    opened: boolean;
-    onOpenChange: (opened: boolean) => void;
-};
 
 // @public
 export type RowInstrumentsRow<RowType extends ObjectForExtending_2> = {
@@ -12255,6 +12300,10 @@ type RowMarkersTableConfig<RowType extends ObjectForExtending_2 = ObjectForExten
 
 // @public (undocumented)
 type RowOverlayContext = {
+    background: string;
+    clearForRowAction: () => void;
+    holdRowHover: (row: number | undefined, pointerCell?: readonly [number, number]) => void;
+    returnFocus: () => void;
     scroller: HTMLDivElement;
     gridRef: RefObject<DataEditorRef>;
     selection: GridSelection;
@@ -16989,6 +17038,12 @@ export const WidgetServiceButtons: (input: BoxProps & {
 
 // @public (undocumented)
 const WidgetWithRef: ForwardRefExoticComponent<PropsWithoutRef<WidgetProps> & RefAttributes<HTMLDivElement>>;
+
+// @public (undocumented)
+type WindowEvents = {
+    onOpen?: () => void;
+    onClose?: () => void;
+};
 
 export { withSkeleton }
 

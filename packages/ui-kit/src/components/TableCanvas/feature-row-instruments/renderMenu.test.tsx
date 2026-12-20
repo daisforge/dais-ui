@@ -4,10 +4,6 @@ import { expect, it, vi } from 'vitest';
 
 import { RowInstrumentsMenu } from './renderMenu';
 
-vi.mock('@ui-kit/icons', () => ({
-  IconDotsVerticalCenteredOutline: () => null,
-}));
-
 vi.mock('../contexts', () => ({
   useHeaderContext: () => ({ rowSize: 'small' }),
 }));
@@ -30,13 +26,17 @@ it('скрывает вложенные пункты и передаёт исх�
         dropdownProps={{ onItemSelect, listWidth: 280 }}
         portalRef={portalRef}
         onOpenChange={vi.fn()}
-      />
+      >
+        <button type="button">Действия строки</button>
+      </RowInstrumentsMenu>
     </>,
   );
   fireEvent.click(screen.getByRole('combobox'));
   const menu = await screen.findByRole('tree');
   expect(portalRef.current?.contains(menu)).toBe(true);
-  expect(getComputedStyle(menu.parentElement!).width).toBe('280px');
+  const list = menu.parentElement;
+  if (!list) throw new Error('Не найдена обёртка списка');
+  expect(getComputedStyle(list).width).toBe('280px');
   fireEvent.click(await screen.findByRole('option', { name: 'Действия' }));
   const child = await screen.findByRole('option', { name: 'Изменить' });
   expect(screen.queryByText('Удалить')).toBeNull();

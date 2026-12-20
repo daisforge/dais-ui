@@ -1,8 +1,14 @@
-import type { ReactNode, SyntheticEvent } from 'react';
-import { useLayoutEffect } from 'react';
+import { EmbedIconButton } from '@ui-kit/components/EmbedIconButton';
+import { PopoverBeta } from '@ui-kit/components/PopoverBeta';
+import { Tooltip } from '@ui-kit/components/Tooltip';
+import { IconDotsVerticalCenteredOutline } from '@ui-kit/icons';
+import { type SyntheticEvent, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
+import { useHeaderContext } from '../contexts';
 import { hideRowServiceKeysHandler } from '../data/hideServiceKeysHanlder';
+import { POPOVER_Z_INDEX } from '../feature-overlays/constants';
+import { getCheckboxMetricsByRowSize } from '../feature-select-row/checkbox-metrics';
 import type { ObjectForExtending } from '../types';
 import type { InteractionProps } from './anchor';
 import { focusPanel } from './focus';
@@ -10,17 +16,16 @@ import { RowInstrumentsMenu } from './renderMenu';
 import {
   RowInstrumentsActions,
   RowInstrumentsPanel,
-  RowInstrumentsPopupHost,
+  RowWindowPortal,
 } from './styled';
-import type { RowInstrumentsConfig } from './types';
+import type {
+  RowInstrument,
+  RowInstrumentButtonProps,
+  RowInstrumentsConfig,
+} from './types';
 import { useRowInstrumentsInteraction } from './useRowInstrumentsInteraction';
 
 const stopPropagation = (event: SyntheticEvent) => event.stopPropagation();
-
-function hasActionContent(node: ReactNode): boolean {
-  if (Array.isArray(node)) return node.some(hasActionContent);
-  return node != null && typeof node !== 'boolean' && node !== '';
-}
 
 export function RowInstrumentsOverlay<RowType extends ObjectForExtending>({
   config,
@@ -31,43 +36,39 @@ export function RowInstrumentsOverlay<RowType extends ObjectForExtending>({
       ...props,
       rowKeyGetter: config.rowKeyGetter ?? props.rowKeyGetter,
     });
-
-  let actions: ReactNode;
-  if (anchor) {
-    const { activation, row, rowIdx, rowKey } = anchor;
-    const rowProps = { row: hideRowServiceKeysHandler(row), rowIdx, rowKey };
-    const onOpenChange = (isOpen: boolean) =>
-      interaction.current?.requestOpen(activation, isOpen);
-
-    if (config.renderActions) {
-      actions = config.renderActions({
-        ...rowProps,
-        portalRef,
-        opened,
-        onOpenChange,
-      });
-    } else {
-      const menu = config.getRowDropdownConfig(rowProps);
-      const items = menu.items.filter((item) => !item.hidden);
-      if (items.length > 0) {
-        actions = (
-          <RowInstrumentsMenu
-            {...menu}
-            items={items}
-            portalRef={portalRef}
-            onOpenChange={onOpenChange}
-          />
-        );
-      }
+  const { rowSize } = useHeaderContext();
+  const { cellWidth } = getCheckboxMetricsByRowSize(rowSize);
+  const instrument =
+    anchor &&
+    config.getRowInstrument({
+      row: hideRowServiceKeysHandler(anchor.row),
+      rowIdx: anchor.rowIdx,
+      rowKey: anchor.rowKey,
+    });
+  const items = instrument?.items?.filter((item) => !item.hidden);
+  const hasActions = !!instrument && (!items || items.length > 0);
+  const windowType = items ? 'menu' : instrument?.renderContent && 'popover';
+  const previousWindow = useRef(windowType);
+  useLayoutEffect(() => {
+    if (
+      opened &&
+      (instrument?.disabled || previousWindow.current !== windowType)
+    ) {
+      interaction.current?.windowReplaced();
     }
-  }
+    previousWindow.current = windowType;
+  }, [opened, instrument?.disabled, interaction, windowType]);
 
-  const hasActions = hasActionContent(actions);
-  const validateAction = (event: SyntheticEvent) => {
-    if (anchor && interaction.current?.canInteract(anchor.activation)) return;
-    event.preventDefault();
-    event.stopPropagation();
-  };
+  const events = useRef<RowInstrument | null>(null);
+  useLayoutEffect(() => {
+    events.current = instrument ?? null;
+  });
+  useLayoutEffect(() => {
+    if (!opened) return undefined;
+    const owner = events.current;
+    owner?.onOpen?.();
+    return () => owner?.onClose?.();
+  }, [opened]);
 
   useLayoutEffect(() => {
     if (!hasActions && anchor) interaction.current?.panelMissing();
@@ -78,40 +79,167 @@ export function RowInstrumentsOverlay<RowType extends ObjectForExtending>({
     }
   }, [anchor, hasActions, interaction, keyboardFocus, opened, panelRef]);
 
+  if (!anchor || !instrument || !hasActions) return null;
+  const { activation, placement } = anchor;
+  const validateAction = (event: SyntheticEvent) => {
+    if (interaction.current?.canInteract(activation)) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  const onOpenChange = (next: boolean) =>
+    interaction.current?.requestOpen(activation, next);
   return (
     <>
-      <RowInstrumentsPopupHost ref={portalRef} />
-      {anchor &&
-        hasActions &&
-        createPortal(
-          <RowInstrumentsPanel
-            key={anchor.activation}
-            ref={panelRef}
-            role="group"
-            aria-label="Инструменты строки"
-            aria-keyshortcuts="Alt+F10"
-            data-row-instruments=""
-            tabIndex={-1}
-            style={{
-              left: anchor.placement.x,
-              top: anchor.placement.y,
-              height: anchor.placement.height,
-              maxWidth: anchor.placement.maxWidth,
-            }}
-            onPointerDownCapture={validateAction}
-            onPointerDown={stopPropagation}
-            onPointerUp={stopPropagation}
-            onKeyDownCapture={validateAction}
-            onKeyDown={(event) => {
-              // Сначала Escape обрабатывает вложенный список, затем останавливаем всплытие.
-              if (opened && event.key === 'Escape') event.stopPropagation();
-            }}
-            onClickCapture={validateAction}
+      <RowWindowPortal ref={portalRef} />
+      {createPortal(
+        <RowInstrumentsPanel
+          key={activation}
+          ref={panelRef}
+          role="group"
+          aria-label="Инструменты строки"
+          aria-keyshortcuts="Alt+F10"
+          data-row-instruments=""
+          tabIndex={-1}
+          style={{
+            left: placement.x,
+            top: placement.y,
+            height: placement.height,
+            width: Math.min(cellWidth, placement.maxWidth),
+            backgroundColor: props.background,
+          }}
+          onPointerDownCapture={validateAction}
+          onPointerDown={stopPropagation}
+          onPointerUp={stopPropagation}
+          onKeyDownCapture={validateAction}
+          onKeyDown={(event) => {
+            if (opened && event.key === 'Escape') event.stopPropagation();
+          }}
+          onClickCapture={validateAction}
+        >
+          <RowInstrumentsActions
+            style={{ top: placement.rowTop, height: placement.rowHeight }}
           >
-            <RowInstrumentsActions>{actions}</RowInstrumentsActions>
-          </RowInstrumentsPanel>,
-          props.scroller,
-        )}
+            <InstrumentControl
+              instrument={instrument}
+              items={items}
+              opened={opened}
+              onOpenChange={onOpenChange}
+              portalRef={portalRef}
+              rowSize={rowSize}
+              clearForRowAction={props.clearForRowAction}
+            />
+          </RowInstrumentsActions>
+        </RowInstrumentsPanel>,
+        props.scroller,
+      )}
     </>
+  );
+}
+function InstrumentControl({
+  instrument,
+  items,
+  opened,
+  onOpenChange,
+  portalRef,
+  rowSize,
+  clearForRowAction,
+}: {
+  instrument: RowInstrument;
+  items: RowInstrument['items'];
+  opened: boolean;
+  onOpenChange: (opened: boolean) => void;
+  portalRef: React.RefObject<HTMLDivElement>;
+  rowSize: 'small' | 'medium' | 'big';
+  clearForRowAction: () => void;
+}) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const close = () => onOpenChange(false);
+  const {
+    disabled,
+    label = 'Действия строки',
+    icon: Icon = IconDotsVerticalCenteredOutline,
+  } = instrument;
+  const size = rowSize === 'big' ? 'm' : 's';
+  const iconSize: 's' | 'xs' = rowSize === 'big' ? 's' : 'xs';
+  const iconProps = {
+    size: iconSize,
+    color: 'inherit',
+  };
+  const menuRole = items ? 'tree' : undefined;
+  const buttonProps: RowInstrumentButtonProps['buttonProps'] = {
+    ref: buttonRef,
+    type: 'button',
+    disabled,
+    'aria-label': label,
+    'aria-haspopup': instrument.renderContent ? 'dialog' : menuRole,
+    'aria-expanded': instrument.onClick ? undefined : opened,
+    onClick: instrument.onClick
+      ? (event) => {
+          if (disabled) return;
+          clearForRowAction();
+          instrument.onClick(event);
+        }
+      : undefined,
+  };
+  const button = instrument.renderButton ? (
+    instrument.renderButton({ buttonProps, opened, size })
+  ) : (
+    <EmbedIconButton
+      {...buttonProps}
+      size={size}
+      stretching="filled"
+      view="secondary"
+    >
+      {instrument.renderIcon ? (
+        instrument.renderIcon(iconProps)
+      ) : (
+        <Icon {...iconProps} />
+      )}
+    </EmbedIconButton>
+  );
+
+  if (disabled) return button;
+  if (items) {
+    return (
+      <RowInstrumentsMenu
+        items={items}
+        dropdownProps={instrument.dropdownProps}
+        portalRef={portalRef}
+        onOpenChange={onOpenChange}
+      >
+        {button}
+      </RowInstrumentsMenu>
+    );
+  }
+  if (instrument.renderContent) {
+    const popover = instrument.popoverProps;
+    return (
+      <PopoverBeta
+        portal={portalRef}
+        opened={opened}
+        onToggle={onOpenChange}
+        target={button}
+        trigger="click"
+        outsideClick
+        zIndex={POPOVER_Z_INDEX}
+        placement={popover?.placement ?? 'bottom-end'}
+        offset={popover?.offset ?? 4}
+        hasTail={popover?.hasTail ?? false}
+        flip={popover?.flip ?? true}
+        shift={popover?.shift ?? true}
+        resizable={popover?.resizable}
+      >
+        {opened && instrument.renderContent({ close, portalRef })}
+      </PopoverBeta>
+    );
+  }
+  return (
+    <Tooltip
+      usePortal
+      frame={portalRef}
+      trigger="hover"
+      text={label}
+      target={button}
+    />
   );
 }

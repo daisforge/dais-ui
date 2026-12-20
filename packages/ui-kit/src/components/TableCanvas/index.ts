@@ -45,10 +45,14 @@ export {
   type RowWithDetailPanel,
 } from './feature-row-detail/typeGuards';
 export type {
+  RowInstrument,
+  RowInstrumentButtonProps,
+  RowInstrumentContentProps,
+  RowInstrumentDropdownProps,
+  RowInstrumentMenuItem,
+  RowInstrumentPopoverProps,
   RowInstrumentsConfig,
   RowInstrumentsDropdownItemOption,
-  RowInstrumentsMenuConfig,
-  RowInstrumentsRenderProps,
   RowInstrumentsRow,
   RowInstrumentsType,
 } from './feature-row-instruments/types';

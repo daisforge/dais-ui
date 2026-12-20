@@ -416,11 +416,11 @@ export const TableOrCardsUI = <
                       {renderInContainer(
                         <PopoverInTable containerEl={containerElement} />,
                       )}
+                      {/* Меню остаётся рядом с сеткой: .gdg-table обрезает окна по границе грида. */}
                       {rowInstruments &&
                         rowOverlay &&
                         !isCollapsed &&
-                        !isCoverOverlayActive &&
-                        renderInContainer(
+                        !isCoverOverlayActive && (
                           <RowInstrumentsOverlay
                             {...rowOverlay}
                             container={containerElement}
@@ -431,7 +431,7 @@ export const TableOrCardsUI = <
                               restDataGridProps.bottomSummaryRows?.length ?? 0
                             }
                             rowKeyGetter={rowKeyGetter}
-                          />,
+                          />
                         )}
                       {renderInContainer(
                         <CanvasOverlayListener

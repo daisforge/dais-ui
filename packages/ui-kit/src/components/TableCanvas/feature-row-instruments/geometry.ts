@@ -5,6 +5,9 @@ export type RowInstrumentsPlacement = {
   y: number;
   height: number;
   maxWidth: number;
+  /** Верх и высота полной строки внутри обрезанной подложки. */
+  rowTop: number;
+  rowHeight: number;
 };
 
 export function getRowInstrumentsPlacement(
@@ -63,6 +66,8 @@ export function getRowInstrumentsPlacement(
     x: maxWidth + scroller.scrollLeft,
     y: (visibleTop - top) / scale + scroller.scrollTop,
     height: (visibleBottom - visibleTop) / scale,
+    rowTop: (row.y - visibleTop) / scale,
+    rowHeight: row.height / scale - 1,
     maxWidth,
   };
 }

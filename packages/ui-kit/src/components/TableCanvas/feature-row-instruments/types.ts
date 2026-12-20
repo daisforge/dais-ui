@@ -1,5 +1,17 @@
-import { DropdownProps } from '@ui-kit/components/Dropdown';
-import type { ReactNode, RefObject, SyntheticEvent } from 'react';
+import type {
+  DropdownItemOption as MenuItem,
+  DropdownProps,
+} from '@ui-kit/components/Dropdown';
+import type { PopoverBetaCompProps } from '@ui-kit/components/PopoverBeta';
+import type {
+  ButtonHTMLAttributes,
+  JSXElementConstructor,
+  MouseEventHandler,
+  ReactElement,
+  ReactNode,
+  RefObject,
+  SyntheticEvent,
+} from 'react';
 
 import { HeaderContextValueTypeInstance } from '../contexts';
 import { DropdownItemOption } from '../types/additional.type';
@@ -29,14 +41,6 @@ export type RowInstrumentsType<RowType extends ObjectForExtending> =
     additional: HeaderContextValueTypeInstance<RowType>;
   }) => LegacyRowInstrumentsMenuConfig;
 
-export type RowInstrumentsMenuConfig = {
-  items: (RowInstrumentsDropdownItemOption & { hidden?: boolean })[];
-  dropdownProps?: Omit<
-    NonNullable<LegacyRowInstrumentsMenuConfig['dropdownProps']>,
-    'alwaysOpened' | 'children' | 'items' | 'portal'
-  >;
-};
-
 /** Строка, которой принадлежат действия. */
 export type RowInstrumentsRow<RowType extends ObjectForExtending> = {
   row: RowType;
@@ -46,39 +50,141 @@ export type RowInstrumentsRow<RowType extends ObjectForExtending> = {
   rowKey: Key;
 };
 
-export type RowInstrumentsRenderProps<RowType extends ObjectForExtending> =
-  RowInstrumentsRow<RowType> & {
-    /** Локальный портал для Dropdown, PopoverBeta, Tooltip или createPortal. */
-    portalRef: RefObject<HTMLDivElement>;
-    /** Открыт ли попап действий. Таблица сбрасывает открытое состояние при прокрутке. */
-    opened: boolean;
-    /** Сообщает панели об открытии попапа, чтобы панель оставалась на строке. */
-    onOpenChange: (opened: boolean) => void;
-  };
+/** Пункт табличного меню, включая вложенные действия. */
+export type RowInstrumentMenuItem = Pick<
+  MenuItem,
+  | 'value'
+  | 'label'
+  | 'disabled'
+  | 'hidden'
+  | 'contentLeft'
+  | 'contentRight'
+  | 'dividerBefore'
+  | 'dividerAfter'
+  | 'placement'
+  | 'beforeList'
+  | 'className'
+  | 'trigger'
+  | 'listMaxHeight'
+> & {
+  items?: RowInstrumentMenuItem[];
+  /** Выделяет опасное действие цветом темы. */
+  view?: 'negative';
+  onItemSelect?: (item: RowInstrumentMenuItem, event: SyntheticEvent) => void;
+};
 
-/** Компактная панель строки. С клавиатуры открывается через Alt+F10. */
-export type RowInstrumentsConfig<RowType extends ObjectForExtending> = {
-  /** Функция стабильного ключа строки. По умолчанию используется ключ таблицы. */
-  rowKeyGetter?: (row: RowType) => Key;
+export type RowInstrumentDropdownProps = Pick<
+  DropdownProps<RowInstrumentMenuItem>,
+  | 'placement'
+  | 'offset'
+  | 'listWidth'
+  | 'listMaxHeight'
+  | 'closeOnSelect'
+  | 'renderItem'
+  | 'beforeList'
+  | 'afterList'
+  | 'onItemSelect'
+>;
+
+export type RowInstrumentPopoverProps = Pick<
+  PopoverBetaCompProps,
+  'placement' | 'offset' | 'hasTail' | 'flip' | 'shift' | 'resizable'
+>;
+
+/** Передайте buttonProps на кнопку, чтобы сохранить доступность и обработку клика. */
+export type RowInstrumentButtonProps = {
+  buttonProps: Pick<
+    ButtonHTMLAttributes<HTMLButtonElement>,
+    | 'type'
+    | 'aria-label'
+    | 'aria-haspopup'
+    | 'aria-expanded'
+    | 'disabled'
+    | 'onClick'
+  > & { ref: RefObject<HTMLButtonElement> };
+  opened: boolean;
+  size: 's' | 'm';
+};
+
+type RowInstrumentIconProps = { size: 'xs' | 's'; color: string };
+type RowInstrumentButton = {
+  disabled?: boolean;
+  label?: string;
 } & (
   | {
-      mode?: 'hover';
-      renderActions: (props: RowInstrumentsRenderProps<RowType>) => ReactNode;
-      getRowDropdownConfig?: never;
+      icon?: JSXElementConstructor<RowInstrumentIconProps>;
+      renderIcon?: never;
+      renderButton?: never;
     }
   | {
-      mode: 'hover';
-      renderActions?: never;
-      getRowDropdownConfig: (
-        props: RowInstrumentsRow<RowType>,
-      ) => RowInstrumentsMenuConfig;
+      icon?: never;
+      renderIcon: (props: RowInstrumentIconProps) => ReactNode;
+      renderButton?: never;
+    }
+  | {
+      icon?: never;
+      renderIcon?: never;
+      renderButton: (props: RowInstrumentButtonProps) => ReactElement;
     }
 );
+
+type WindowEvents = {
+  onOpen?: () => void;
+  onClose?: () => void;
+};
+
+/** Закройте окно через close. Для вложенных списков доступен локальный портал. */
+export type RowInstrumentContentProps = {
+  close: () => void;
+  portalRef: RefObject<HTMLDivElement>;
+};
+
+/** По строке можно выполнить действие, открыть список или показать свой Popover. */
+export type RowInstrument = RowInstrumentButton &
+  (
+    | {
+        label: string;
+        onClick: MouseEventHandler<HTMLButtonElement>;
+        items?: never;
+        dropdownProps?: never;
+        renderContent?: never;
+        popoverProps?: never;
+        onOpen?: never;
+        onClose?: never;
+      }
+    | (WindowEvents & {
+        items: RowInstrumentMenuItem[];
+        dropdownProps?: RowInstrumentDropdownProps;
+        onClick?: never;
+        renderContent?: never;
+        popoverProps?: never;
+      })
+    | (WindowEvents & {
+        renderContent: (props: RowInstrumentContentProps) => ReactNode;
+        popoverProps?: RowInstrumentPopoverProps;
+        onClick?: never;
+        items?: never;
+        dropdownProps?: never;
+      })
+  );
+
+/** Настройки действий для всей таблицы. */
+export type RowInstrumentsConfig<RowType extends ObjectForExtending> = {
+  /** Начальная доступность действий. @default true */
+  defaultEnabled?: boolean;
+  /** Фиксированное значение или состояние, которым можно управлять из сайдбара. */
+  enabled?: boolean | [boolean, React.Dispatch<React.SetStateAction<boolean>>];
+  /** Переключатель «Инструменты в строках» в общих настройках. @default true */
+  showInControl?: boolean;
+  rowKeyGetter?: (row: RowType) => Key;
+  /** Верните null для строки без действий. */
+  getRowInstrument: (props: RowInstrumentsRow<RowType>) => RowInstrument | null;
+};
 
 // Старые конфигурации могли передавать колонку в обход типов TableCanvas.
 export type RowInstrumentsColumnConfig<RowType extends ObjectForExtending> = {
   mode?: 'column';
-  renderActions?: never;
+  getRowInstrument?: never;
   getRowDropdownConfig: RowInstrumentsType<RowType>;
   /** @default false */
   defaultOpened?: boolean;

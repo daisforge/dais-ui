@@ -215,8 +215,9 @@ export function TableCanvas<
   // ------------------------------------------------ rowInstruments -----------------------------------------
   const {
     overlay: rowInstrumentsOverlay,
+    enabled: instrumentsEnabled,
+    setEnabled: setInstrumentsEnabled,
     showRowInstruments,
-    setShowRowInstruments,
     getRowDropdownConfig,
   } = useRowInstruments(tableConfig.rowInstruments);
   // ------------------------------------------------ selecting rows -----------------------------------------
@@ -895,8 +896,8 @@ export function TableCanvas<
     columnsControlEnable,
     fullScreened,
     setFullScreened,
-    showRowInstruments,
-    setShowRowInstruments,
+    showRowInstruments: instrumentsEnabled,
+    setShowRowInstruments: setInstrumentsEnabled,
     keyText,
     setKeyText,
     rowsGroupingIsActiveInConfig,

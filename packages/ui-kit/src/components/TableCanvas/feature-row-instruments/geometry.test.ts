@@ -27,7 +27,14 @@ describe('Геометрия панели действий строки', () => 
       undefined,
     );
 
-    expect(placement).toEqual({ x: 440, y: 240, height: 26, maxWidth: 300 });
+    expect(placement).toEqual({
+      x: 440,
+      y: 240,
+      height: 26,
+      maxWidth: 300,
+      rowTop: -25,
+      rowHeight: 76,
+    });
   });
 
   it('у короткой таблицы привязывает панель к краю последней колонки', () => {
@@ -39,7 +46,14 @@ describe('Геометрия панели действий строки', () => 
       { x: 235, y: 90, width: 85, height: 41 },
     );
 
-    expect(placement).toEqual({ x: 360, y: 250, height: 40, maxWidth: 220 });
+    expect(placement).toEqual({
+      x: 360,
+      y: 250,
+      height: 40,
+      maxWidth: 220,
+      rowTop: 0,
+      rowHeight: 40,
+    });
   });
 
   it('обрезает обычную строку под закреплённой и сохраняет панель самой закреплённой строки', () => {
@@ -66,7 +80,14 @@ describe('Геометрия панели действий строки', () => 
 
     expect(regular?.y).toBeGreaterThanOrEqual(266);
     expect(regular?.y).toBeLessThan(266.25);
-    expect(sticky).toEqual({ x: 440, y: 240, height: 26, maxWidth: 300 });
+    expect(sticky).toEqual({
+      x: 440,
+      y: 240,
+      height: 26,
+      maxWidth: 300,
+      rowTop: 0,
+      rowHeight: 26,
+    });
   });
 
   it('скрывает панель полностью перекрытой строки', () => {

@@ -1,6 +1,7 @@
 import type { GridMouseEventArgs } from '@daisforge/glide-data-grid';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 
+import { useTablePopover } from '../feature-overlays/context';
 import type { ObjectForExtending } from '../types';
 import {
   type Anchor,
@@ -33,9 +34,13 @@ export function useRowInstrumentsInteraction<
   const portalRef = useRef<HTMLDivElement>(null);
   const keyboardFocus = useRef<HTMLElement | true>();
   const [anchor, setAnchor] = useState<Anchor<RowType>>();
-  const [opened, setOpened] = useState(false);
+  const sourceId = useId();
+  const { state, open, close: closeWindow } = useTablePopover();
+  const opened =
+    state.contentType === 'row-instrument' && state.sourceKey === sourceId;
   const interaction = useRef<{
     syncLayout: (layoutChanged: boolean) => void;
+    windowReplaced: () => void;
     panelMissing: () => void;
     requestOpen: (activation: number, opened: boolean) => void;
     canInteract: (activation: number) => boolean;
@@ -74,7 +79,28 @@ export function useRowInstrumentsInteraction<
     const setPopup = (next: boolean) => {
       if (popupOpened === next) return;
       popupOpened = next;
-      setOpened(next);
+      if (next && current) {
+        inputs.current.clearForRowAction();
+        inputs.current.holdRowHover(current.rowIdx);
+        open({ contentType: 'row-instrument', sourceKey: sourceId });
+      } else {
+        // Меню может закрыться под неподвижной мышью. Glide не пришлёт новое наведение.
+        const target = pointer && doc.elementFromPoint(pointer.x, pointer.y);
+        const overButton = target && panelRef.current?.contains(target);
+        const hovered =
+          pointer && target && inGrid(target)
+            ? gridRef.current?.getMouseArgsForPosition(pointer.x, pointer.y)
+            : undefined;
+        const cell =
+          hovered?.kind === 'cell'
+            ? (hovered.rawLocation ?? hovered.location)
+            : undefined;
+        inputs.current.holdRowHover(
+          undefined,
+          overButton && current ? [current.col, current.rowIdx] : cell,
+        );
+        closeWindow({ sourceKey: sourceId });
+      }
     };
 
     const hasActionFocus = () =>
@@ -83,7 +109,7 @@ export function useRowInstrumentsInteraction<
 
     const releaseActions = (restoreFocus: boolean) => {
       if (restoreFocus && hasActionFocus() && !editing) {
-        gridRef.current?.focus();
+        inputs.current.returnFocus();
       }
       usingKeyboard = false;
       actionHadFocus = false;
@@ -294,6 +320,9 @@ export function useRowInstrumentsInteraction<
 
     interaction.current = {
       canInteract,
+      windowReplaced: () => {
+        if (popupOpened) close();
+      },
       panelMissing: () => releaseActions(usingKeyboard),
       requestOpen: (activation, next) => {
         if (!canInteract(activation) || popupOpened === next) return;
@@ -365,7 +394,12 @@ export function useRowInstrumentsInteraction<
       unsubscribe();
       listeners.abort();
     };
-  }, [container, gridRef, scroller, subscribe]);
+  }, [container, gridRef, scroller, subscribe, open, closeWindow, sourceId]);
+
+  // Фильтр или другое окно заняло общий слот. Закрываем только свой источник.
+  useLayoutEffect(() => {
+    if (!opened) interaction.current?.windowReplaced();
+  }, [opened]);
 
   useLayoutEffect(() => {
     const layoutChanged =

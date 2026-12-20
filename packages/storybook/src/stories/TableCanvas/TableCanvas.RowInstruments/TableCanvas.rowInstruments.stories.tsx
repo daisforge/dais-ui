@@ -2,17 +2,13 @@ import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
-import { IconButton } from '@ui-kit/components/IconButton';
-import { Popover } from '@ui-kit/components/Popover';
 import {
   type ColumnConfig,
   type GridSelection,
   type RowInstrumentsConfig,
-  type RowInstrumentsRenderProps,
   TableCanvas,
 } from '@ui-kit/components/TableCanvas';
-import { Tooltip } from '@ui-kit/components/Tooltip';
-import { IconDotsVerticalCenteredOutline, IconPlus } from '@ui-kit/icons';
+import { IconPlus, IconTrashOutline } from '@ui-kit/icons';
 import { surfaceSolidCard, textPrimary } from '@ui-kit/tokens';
 import React, { useCallback, useId, useMemo, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
@@ -20,15 +16,21 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { getGridTarget, hover } from '../visual-helpers';
 
 type RowInstrumentsStoryArgs = {
+  rowSize?: 'small' | 'medium' | 'big';
   rowGeometry?: boolean;
   showSecondTable?: boolean;
 };
 
 const meta: Meta<RowInstrumentsStoryArgs> = {
-  title: 'Локальные компоненты/TableCanvas/RowInstruments',
+  title: 'Organisms/TableCanvas/RowInstruments',
   id: 'tablecanvas-row-instruments',
-  args: { rowGeometry: false, showSecondTable: true },
+  args: { rowSize: 'medium', rowGeometry: false, showSecondTable: true },
   argTypes: {
+    rowSize: {
+      name: 'Размер строки',
+      options: ['small', 'medium', 'big'],
+      control: 'radio',
+    },
     rowGeometry: { name: 'Закрепление, разная высота и объединение строк' },
     showSecondTable: { control: false, table: { disable: true } },
   },
@@ -41,6 +43,8 @@ function RowInstrumentsTable({
   prefix,
   hoverPaint,
   instruments,
+  rowSize,
+  setInstruments,
   readyMenu = false,
   rowGeometry = false,
   fullscreenPortal,
@@ -48,6 +52,8 @@ function RowInstrumentsTable({
   prefix: 'A' | 'B';
   hoverPaint: boolean;
   instruments: boolean;
+  rowSize: 'small' | 'medium' | 'big';
+  setInstruments: React.Dispatch<React.SetStateAction<boolean>>;
   readyMenu?: boolean;
   rowGeometry?: boolean;
   fullscreenPortal?: HTMLElement | null;
@@ -154,55 +160,59 @@ function RowInstrumentsTable({
     setSelection(range ? `${range.width} × ${range.height}` : '—');
   }, []);
 
-  const renderActions = ({
-    row,
-    portalRef,
-    opened,
-    onOpenChange,
-  }: RowInstrumentsRenderProps<Row>) => {
-    if (row.readOnly) return null;
-
-    return (
-      <>
-        <Tooltip
-          trigger="hover"
-          text="Увеличить счётчик"
-          usePortal
-          frame={portalRef}
-          target={
-            <IconButton
-              size="xs"
-              view="secondary"
-              aria-label={`Увеличить счётчик ${row.id}`}
-              onClick={() => increment(row)}
-            >
-              <IconPlus size="xs" />
-            </IconButton>
-          }
-        />
-        <Popover
-          usePortal
-          frame={portalRef}
-          opened={opened}
-          onToggle={onOpenChange}
-          closeOnEsc={false}
-          closeOnOverlayClick
-          placement="bottom-end"
-          offset={[0, 6]}
-          target={
-            <IconButton
-              size="xs"
-              view="secondary"
-              aria-label={`Открыть действия ${row.id}`}
-              aria-haspopup="dialog"
-              aria-expanded={opened}
-            >
-              <IconDotsVerticalCenteredOutline size="xs" />
-            </IconButton>
-          }
-        >
+  const rowInstruments: RowInstrumentsConfig<Row> = {
+    enabled: [instruments, setInstruments],
+    rowKeyGetter: getRowKey,
+    getRowInstrument: ({ row }) => {
+      if (row.readOnly) return null;
+      if (readyMenu || row.id.endsWith('-07')) {
+        return {
+          items: [
+            {
+              value: 'increment',
+              label: `Увеличить счётчик ${row.id}`,
+              contentLeft: <IconPlus size="xs" />,
+              onItemSelect: () => increment(row),
+            },
+            {
+              value: 'checked',
+              label: row.checked ? 'Снять отметку' : 'Отметить проверенным',
+              onItemSelect: () => markChecked(row),
+            },
+            {
+              value: 'remove',
+              label: 'Убрать строку',
+              view: 'negative',
+              dividerBefore: true,
+              contentLeft: <IconTrashOutline size="xs" color="inherit" />,
+              onItemSelect: () => removeRow(row.id),
+            },
+          ],
+        };
+      }
+      if (row.id.endsWith('-06')) {
+        return {
+          icon: IconPlus,
+          label: `Увеличить счётчик ${row.id}`,
+          onClick: () => increment(row),
+        };
+      }
+      if (row.id.endsWith('-08')) {
+        return {
+          label: 'Поставить отметку',
+          renderButton: ({ buttonProps }) => (
+            <button {...buttonProps} type="button">
+              ✓
+            </button>
+          ),
+          onClick: () => markChecked(row),
+        };
+      }
+      return {
+        label: `Открыть действия ${row.id}`,
+        renderContent: ({ close }) => (
           <div
-            role="dialog"
+            role="group"
             aria-label={`Действия для ${row.id}`}
             style={{
               display: 'grid',
@@ -219,6 +229,9 @@ function RowInstrumentsTable({
             <strong>
               {row.id} · {row.task}
             </strong>
+            <Button size="xs" view="secondary" onClick={() => increment(row)}>
+              Увеличить счётчик {row.id}
+            </Button>
             <Button size="xs" view="secondary" onClick={() => markChecked(row)}>
               {row.checked ? 'Снять отметку' : 'Отметить проверенным'}
             </Button>
@@ -232,44 +245,14 @@ function RowInstrumentsTable({
             >
               Убрать текущую строку
             </Button>
-            <Button
-              size="xs"
-              view="secondary"
-              onClick={() => onOpenChange(false)}
-            >
+            <Button size="xs" view="secondary" onClick={close}>
               Закрыть действия
             </Button>
           </div>
-        </Popover>
-      </>
-    );
+        ),
+      };
+    },
   };
-
-  const rowInstruments = ((): RowInstrumentsConfig<Row> | undefined => {
-    if (!instruments) return undefined;
-    if (!readyMenu) return { rowKeyGetter: getRowKey, renderActions };
-
-    return {
-      mode: 'hover',
-      rowKeyGetter: getRowKey,
-      getRowDropdownConfig: ({ row }) => ({
-        items: row.readOnly
-          ? []
-          : [
-              {
-                value: 'increment',
-                label: `Увеличить счётчик ${row.id}`,
-                onItemSelect: () => increment(row),
-              },
-              {
-                value: 'checked',
-                label: row.checked ? 'Снять отметку' : 'Отметить проверенным',
-                onItemSelect: () => markChecked(row),
-              },
-            ],
-      }),
-    };
-  })();
 
   return (
     <section
@@ -304,13 +287,14 @@ function RowInstrumentsTable({
         <span>Выделение: {selection}</span>
       </div>
       <TableCanvas
+        key={rowSize}
         columnConfig={columns}
         rows={rows}
         bottomSummaryRows={[{ total: rows.length }]}
         tableConfig={{
           containerStyle: { height: prefix === 'A' ? 330 : 200 },
           headerRowHeight: 34,
-          rowHeight: 42,
+          rowSize: { default: rowSize, showInControl: false },
           ...geometry,
           summaryRows: { showDefault: true, showInControl: false },
           hoverEffects: { row: hoverPaint },
@@ -330,6 +314,7 @@ function RowInstrumentsTable({
 }
 
 function RowInstrumentsDemo({
+  rowSize = 'medium',
   rowGeometry = false,
   showSecondTable: initialShowSecondTable = true,
 }: RowInstrumentsStoryArgs) {
@@ -410,6 +395,8 @@ function RowInstrumentsDemo({
         prefix="A"
         hoverPaint={hoverPaint}
         instruments={mainInstruments}
+        setInstruments={setMainInstruments}
+        rowSize={rowSize}
         rowGeometry={rowGeometry}
         fullscreenPortal={fullscreenPortal}
       />
@@ -418,6 +405,8 @@ function RowInstrumentsDemo({
           prefix="B"
           hoverPaint={hoverPaint}
           instruments={secondInstruments}
+          setInstruments={setSecondInstruments}
+          rowSize={rowSize}
           readyMenu={readyMenu}
         />
       )}
@@ -434,12 +423,13 @@ export const Demo: StoryObj<RowInstrumentsStoryArgs> = {
   name: 'Действия по наведению',
   ...storySourceDoc({
     code: `import React, { useCallback, useId, useMemo, useState } from 'react';
-import { Button, IconButton, Popover, Tooltip } from '@daisforge/ui';
-import { IconDotsVerticalCenteredOutline, IconPlus } from '@daisforge/ui/icons';
+import { Button } from '@daisforge/ui';
+import { IconPlus, IconTrashOutline } from '@daisforge/ui/icons';
 import { surfaceSolidCard, textPrimary } from '@daisforge/ui/tokens';
-import { type ColumnConfig, type GridSelection, type RowInstrumentsConfig, type RowInstrumentsRenderProps, TableCanvas } from '@daisforge/ui/components/TableCanvas';
+import { type ColumnConfig, type GridSelection, type RowInstrumentsConfig, TableCanvas } from '@daisforge/ui/components/TableCanvas';
 
 type RowInstrumentsStoryArgs = {
+  rowSize?: 'small' | 'medium' | 'big';
   rowGeometry?: boolean;
   showSecondTable?: boolean;
 };
@@ -479,7 +469,7 @@ export const Interactions: StoryObj<RowInstrumentsStoryArgs> = {
 
     const hoverRow = (index: number, target = grid) => {
       const { left, top } = target.getBoundingClientRect();
-      hover(target, { x: left + 42, y: top + 34 + 42 * index + 21 });
+      hover(target, { x: left + 42, y: top + 34 + 32 * index + 16 });
     };
     const menuButton = (rowId: string) =>
       withinMain.findByRole('button', { name: `Открыть действия ${rowId}` });
@@ -495,15 +485,15 @@ export const Interactions: StoryObj<RowInstrumentsStoryArgs> = {
 
     await step('Кнопка меняет счётчик только выбранной строки', async () => {
       const increase = await waitFor(() => {
-        hoverRow(0);
+        hoverRow(5);
         return withinMain.getByRole('button', {
-          name: 'Увеличить счётчик A-01',
+          name: 'Увеличить счётчик A-06',
         });
       });
       await clickAction(increase);
       await waitFor(() =>
         expect(withinMain.getByRole('status')).toHaveTextContent(
-          'Действие: A-01 · счётчик 1',
+          'Действие: A-06 · счётчик 1',
         ),
       );
     });
@@ -513,9 +503,10 @@ export const Interactions: StoryObj<RowInstrumentsStoryArgs> = {
       async () => {
         hoverRow(1);
         await clickAction(await menuButton('A-02'));
-        const dialog = await withinMain.findByRole('dialog', dialogName);
+        const dialog = await withinMain.findByRole('group', dialogName);
         hoverRow(0);
         await expect(dialog).toBeVisible();
+        await expect(withinMain.getByRole('dialog')).toContainElement(dialog);
         await expect(
           withinMain.queryByRole('button', { name: 'Открыть действия A-01' }),
         ).not.toBeInTheDocument();
@@ -525,14 +516,14 @@ export const Interactions: StoryObj<RowInstrumentsStoryArgs> = {
     await step(
       'Escape закрывает окно, а архивная строка остаётся без действий',
       async () => {
-        const dialog = withinMain.getByRole('dialog', dialogName);
+        const dialog = withinMain.getByRole('group', dialogName);
         within(dialog)
           .getByRole('button', { name: 'Закрыть действия' })
           .focus();
         await userEvent.keyboard('{Escape}');
         await waitFor(() =>
           expect(
-            withinMain.queryByRole('dialog', dialogName),
+            withinMain.queryByRole('group', dialogName),
           ).not.toBeInTheDocument(),
         );
         await expect(await menuButton('A-02')).toHaveFocus();
@@ -569,14 +560,14 @@ export const Interactions: StoryObj<RowInstrumentsStoryArgs> = {
         ),
       );
       await expect(withinMain.getByRole('status')).toHaveTextContent(
-        'Действие: A-01 · счётчик 1',
+        'Действие: A-06 · счётчик 1',
       );
     });
 
     hoverRow(1);
     await clickAction(await menuButton('A-02'));
     await expect(
-      await withinMain.findByRole('dialog', dialogName),
+      await withinMain.findByRole('group', dialogName),
     ).toBeVisible();
   },
 };

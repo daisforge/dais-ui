@@ -24,7 +24,7 @@ const actions = (page: Page, id?: string) =>
     exact: true,
   });
 const popup = (page: Page, id: string) =>
-  page.getByRole('dialog', { name: `Действия для ${id}` });
+  page.getByRole('dialog').getByRole('group', { name: `Действия для ${id}` });
 
 async function center(locator: Locator): Promise<Point> {
   await expect(locator).toBeVisible();
@@ -110,7 +110,31 @@ test.describe('действия строки TableCanvas', () => {
     expect(withPanel).toEqual(withoutPanel);
   });
 
-  test('кнопка выполняет действие один раз и сохраняет выделение; шапка и итог скрывают панель', async ({
+  test('переключатель сайдбара управляет кнопкой без изменения выделения и ширины колонок', async ({
+    grid,
+    page,
+  }) => {
+    const main = page.getByRole('region', { name: 'Основная таблица' });
+    const enabled = page.getByRole('checkbox', {
+      name: 'Инструменты в основной таблице',
+    });
+    await grid.click([1, 1]);
+    const cell = await grid.bounds([1, 1]);
+    await main.getByRole('tab', { name: 'Настройки' }).click();
+    const label = main.getByText('Инструменты в строках', { exact: true });
+    await label.click();
+    await expect(enabled).not.toBeChecked();
+    await main.getByTitle('Закрыть', { exact: true }).click();
+    await expect(page.getByText('Выделение: 1 × 1')).toBeVisible();
+    await grid.hover([1, 0]);
+    await expect(actions(page)).toHaveCount(0);
+    await enabled.check();
+    await grid.hover([1, 1]);
+    await expect(actions(page, 'A-02')).toBeVisible();
+    expect(await grid.bounds([1, 1])).toEqual(cell);
+  });
+
+  test('кнопка выполняет действие один раз и снимает выделение; шапка и итог скрывают панель', async ({
     grid,
     page,
   }) => {
@@ -118,14 +142,18 @@ test.describe('действия строки TableCanvas', () => {
     const selected = page.locator('td[role="gridcell"][aria-selected="true"]');
     await grid.click([1, 1]);
     await expect(selected).toHaveText(['Проверка лимитов']);
-    await grid.hover([1, 0]);
-    await clickAction(
-      page.getByRole('button', { name: increaseName('A-01'), exact: true }),
-    );
-    await expect(page.getByText('Действие: A-01 · счётчик 1')).toBeVisible();
+    await grid.hover([1, 5]);
+    const increase = page.getByRole('button', {
+      name: increaseName('A-06'),
+      exact: true,
+    });
+    await expect(increase).toBeVisible();
     await expect(selected).toHaveText(['Проверка лимитов']);
-    await expect(page.getByText('Выделение: 1 × 1')).toBeVisible();
-    await expect(actions(page, 'A-01')).toBeVisible();
+    await clickAction(increase);
+    await expect(page.getByText('Действие: A-06 · счётчик 1')).toBeVisible();
+    await expect(selected).toHaveCount(0);
+    await expect(page.getByText('Выделение: —')).toBeVisible();
+    await expect(increase).toBeVisible();
 
     await grid.hover([1, -1]);
     await expect(actions(page)).toHaveCount(0);
@@ -218,19 +246,10 @@ test.describe('действия строки TableCanvas', () => {
     await grid.leave();
     await expect(actions(page)).toHaveCount(0);
 
-    const increase = page.getByRole('button', {
-      name: increaseName('A-02'),
-      exact: true,
-    });
     const open = actions(page, 'A-02');
     await grid.press('Alt+F10');
-    await expect(increase).toBeFocused();
-    await grid.press('Tab');
     await expect(open).toBeFocused();
-    await grid.press('Shift+Tab');
-    await expect(increase).toBeFocused();
-    await grid.press('Tab');
-    await expect(open).toBeFocused();
+    await expect(page.getByText('Выделение: 1 × 1')).toBeVisible();
     await grid.press('Enter');
     await expect(popup(page, 'A-02')).toBeVisible();
     await popup(page, 'A-02')
@@ -255,10 +274,10 @@ test.describe('действия строки TableCanvas', () => {
         canvas.evaluate((element) => element.contains(document.activeElement)),
       )
       .toBe(true);
-    await grid.press('ArrowDown');
     await expect(
       page.locator('td[role="gridcell"][aria-selected="true"]'),
-    ).toHaveText(['Архивный отчёт']);
+    ).toHaveCount(0);
+    await expect(page.getByText('Выделение: —')).toBeVisible();
   });
 
   test('Escape во вложенном меню оставляет окно строки открытым', async ({
@@ -308,8 +327,10 @@ test.describe('действия строки TableCanvas', () => {
     grid,
     page,
   }) => {
+    await grid.click([1, 1]);
     await grid.hover([1, 0]);
     await clickAction(actions(page, 'A-01'));
+    await expect(page.getByText('Выделение: —')).toBeVisible();
     const first = popup(page, 'A-01');
     await expect(first).toBeVisible();
 
@@ -348,7 +369,7 @@ test.describe('действия строки TableCanvas', () => {
     await expect(fullscreen.getByTestId('data-grid-canvas')).toBeVisible();
     await grid.hover([1, 0]);
     await clickAction(actions(page, 'A-01'));
-    const dialog = fullscreen.getByRole('dialog', {
+    const dialog = fullscreen.getByRole('dialog').getByRole('group', {
       name: 'Действия для A-01',
     });
     await expect(dialog).toBeVisible();
@@ -375,9 +396,13 @@ test('объединение сохраняет действия физичес�
     await expect
       .poll(async () => (await panel.boundingBox())?.height)
       .toBe(height);
-    await clickAction(
-      page.getByRole('button', { name: increaseName(id), exact: true }),
-    );
+    await clickAction(actions(page, id));
+    await popup(page, id)
+      .getByRole('button', { name: increaseName(id), exact: true })
+      .click();
+    await popup(page, id)
+      .getByRole('button', { name: 'Закрыть действия' })
+      .click();
     await expect(page.getByRole('status')).toHaveText(
       `Действие: ${id} · счётчик 1`,
     );
@@ -406,9 +431,42 @@ test('объединение сохраняет действия физичес�
   await expect(actions(page, 'A-04')).toBeVisible();
   const clipped = await panel.boundingBox();
   if (!clipped) throw new Error('Не измерена панель обрезанной строки');
+  const glyph = await actions(page, 'A-04').locator('svg').boundingBox();
+  if (!glyph) throw new Error('Не измерен центр иконки строки');
+  expect(glyph.y + glyph.height / 2).toBeCloseTo((row.y + rowBottom) / 2, 0);
   expect(clipped.y).toBeCloseTo(stickyBottom, 0);
   expect(clipped.y + clipped.height).toBeCloseTo(rowBottom, 0);
 });
+
+for (const [size, width, height, icon] of [
+  ['small', 24, 20, 16],
+  ['medium', 32, 32, 16],
+  ['big', 48, 48, 24],
+] as const) {
+  test(`подложка ${size} кликабельна целиком, иконка по центру`, async ({
+    page,
+    grid,
+  }) => {
+    await page.goto(`${STAND_URL}&args=showSecondTable:false;rowSize:${size}`);
+    await page.waitForFunction(
+      () => (window.tableCanvasRedraw?.bounds(0, 0)?.width ?? 0) > 0,
+    );
+    await grid.settle();
+    await grid.hover([1, 0]);
+    const button = actions(page, 'A-01');
+    await expect(button).toBeVisible();
+    const box = await button.boundingBox();
+    const glyph = await button.locator('svg').boundingBox();
+    if (!box || !glyph) throw new Error('Не измерена кнопка строки');
+    expect(box.width).toBeCloseTo(width, 0);
+    expect(box.height).toBeCloseTo(height, 0);
+    expect(glyph.width).toBeCloseTo(icon, 0);
+    expect(glyph.x + glyph.width / 2).toBeCloseTo(box.x + width / 2, 0);
+    expect(glyph.y + glyph.height / 2).toBeCloseTo(box.y + height / 2, 0);
+    await page.mouse.click(box.x + width - 2, box.y + 2);
+    await expect(popup(page, 'A-01')).toBeVisible();
+  });
+}
 
 const hoverFirstRow = async (region: Locator) => {
   const body = region.getByTestId('data-grid-canvas');
@@ -466,7 +524,9 @@ test('переход мыши между таблицами показывает
   await expect(actions(page, 'B-01')).toBeVisible();
   await expect(actions(page, 'A-01')).toHaveCount(0);
   await clickAction(actions(page, 'B-01'));
-  const dialog = second.getByRole('dialog', { name: 'Действия для B-01' });
+  const dialog = second
+    .getByRole('dialog')
+    .getByRole('group', { name: 'Действия для B-01' });
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: 'Отметить проверенным' }).click();
   await expect(second.getByRole('status')).toHaveText(

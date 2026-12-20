@@ -21,24 +21,33 @@ describe('Колонка инструментов строки', () => {
     );
     expect(result.current.showRowInstruments).toBe(true);
 
-    const actions = { renderActions: () => null };
+    const actions = { getRowInstrument: () => null };
     rerender(actions);
     expect(result.current.overlay).toBe(actions);
     expect(result.current.showRowInstruments).toBe(false);
     expect(result.current.getRowDropdownConfig).toBeNull();
 
-    rerender({
-      mode: 'hover',
-      getRowDropdownConfig: column.getRowDropdownConfig,
-    });
-    expect(result.current.overlay?.getRowDropdownConfig).toBe(
-      column.getRowDropdownConfig,
-    );
+    const menu = { getRowInstrument: () => ({ items: [] }) };
+    rerender(menu);
+    expect(result.current.overlay).toBe(menu);
     expect(result.current.showRowInstruments).toBe(false);
 
     rerender(column);
     expect(result.current.overlay).toBeUndefined();
     expect(result.current.showRowInstruments).toBe(true);
+  });
+
+  it('выключает панель без добавления колонки и передаёт переключение приложению', () => {
+    const update = vi.fn();
+    const config: RowInstrumentsConfig<Row> = {
+      enabled: [false, update],
+      getRowInstrument: () => null,
+    };
+    const { result } = renderHook(() => useRowInstruments(config));
+    expect(result.current.overlay).toBeUndefined();
+    expect(result.current.showRowInstruments).toBe(false);
+    result.current.setEnabled?.(true);
+    expect(update).toHaveBeenCalledWith(true);
   });
 
   it('не показана без конфигурации и закрыта по умолчанию', () => {

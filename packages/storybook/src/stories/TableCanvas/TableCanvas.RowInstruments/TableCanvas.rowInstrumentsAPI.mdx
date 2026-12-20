@@ -1,7 +1,7 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
-<Meta title="Локальные компоненты/TableCanvas/RowInstruments/API" />
+<Meta title="Organisms/TableCanvas/RowInstruments/API" />
 
 # RowInstruments API
 
@@ -9,7 +9,7 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 ## RowInstrumentsConfig
 
-В `tableConfig.rowInstruments` передайте собственные кнопки через `renderActions` или готовое меню через `mode: 'hover'` и `getRowDropdownConfig`.
+Управление панелью и функция выбора действия.
 
 <TypeSourceViewer
   language="ts"
@@ -17,19 +17,9 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="RowInstrumentsConfig"
 />
 
-## RowInstrumentsRenderProps
-
-Аргумент `renderActions`. Передайте `portalRef` в компонент окна. Сообщайте об открытии и закрытии через `onOpenChange`, чтобы пользоваться управляемым состоянием `opened`.
-
-<TypeSourceViewer
-  language="ts"
-  filePath="packages/ui-kit/src/components/TableCanvas/feature-row-instruments/types.ts"
-  typeName="RowInstrumentsRenderProps"
-/>
-
 ## RowInstrumentsRow
 
-Запись, индекс и ключ, доступные обоим вариантам панели по наведению.
+Данные текущей строки.
 
 <TypeSourceViewer
   language="ts"
@@ -37,12 +27,62 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="RowInstrumentsRow"
 />
 
-## RowInstrumentsMenuConfig
+## RowInstrument
 
-Результат `getRowDropdownConfig`. Если все пункты скрыты или список пуст, кнопка меню скрывается.
+Один из трёх вариантов действий.
 
 <TypeSourceViewer
   language="ts"
   filePath="packages/ui-kit/src/components/TableCanvas/feature-row-instruments/types.ts"
-  typeName="RowInstrumentsMenuConfig"
+  typeName="RowInstrument"
+/>
+
+## RowInstrumentButtonProps
+
+Параметры пользовательской кнопки.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-row-instruments/types.ts"
+  typeName="RowInstrumentButtonProps"
+/>
+
+## RowInstrumentMenuItem
+
+Пункт меню с обработчиком и вложенными пунктами.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-row-instruments/types.ts"
+  typeName="RowInstrumentMenuItem"
+/>
+
+## RowInstrumentDropdownProps
+
+Разрешённые настройки табличного меню.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-row-instruments/types.ts"
+  typeName="RowInstrumentDropdownProps"
+/>
+
+## RowInstrumentContentProps
+
+Функция закрытия окна и портал для вложенных списков.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-row-instruments/types.ts"
+  typeName="RowInstrumentContentProps"
+/>
+
+## RowInstrumentPopoverProps
+
+Разрешённые настройки PopoverBeta.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-row-instruments/types.ts"
+  typeName="RowInstrumentPopoverProps"
 />

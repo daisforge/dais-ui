@@ -569,6 +569,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     selectColumnFromHeader,
     handleGridSelectionWithColumnReset,
     handleSelectionClearedWithColumns,
+    clearForRowAction,
     resetAxes,
   } = selectionSystem;
   resetAxesRef.current = resetAxes;
@@ -878,6 +879,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     hoveredCellRef,
     setHoveredCell,
     hoverRowsRef,
+    holdRowHover,
     onHoverRowChange,
     damageRows,
   } = useHoverState({
@@ -907,6 +909,16 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   });
 
   const overlayPortalRef = useRef<HTMLDivElement | null>(null);
+  // При возврате фокуса Glide пытается выбрать первую видимую ячейку.
+  const returningFocus = useRef(false);
+  const returnFocus = useCallback(() => {
+    returningFocus.current = true;
+    try {
+      dataEditorRef.current?.focus();
+    } finally {
+      returningFocus.current = false;
+    }
+  }, []);
   const rowOverlayListener = useRef<RowOverlayListener>();
   const subscribeRowOverlay = useCallback((listener: RowOverlayListener) => {
     rowOverlayListener.current = listener;
@@ -933,7 +945,9 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     { rows, columns: columnsLast, data: selectionView },
     editorCellRef,
     {
-      onGridSelectionChange: handleGridSelectionWithColumnReset,
+      onGridSelectionChange: (next) => {
+        if (!returningFocus.current) handleGridSelectionWithColumnReset(next);
+      },
       onSelectionCleared: handleSelectionClearedWithColumns,
       onCellsEdited: restProps.onCellsEdited,
       onFillPattern: restProps.onFillPattern,
@@ -2631,6 +2645,10 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
                 lastColumnIndex: columnsForRender.length - 1,
                 layout: rowOverlayLayout,
                 subscribe: subscribeRowOverlay,
+                background: theme.selectionCheckboxBg,
+                clearForRowAction,
+                holdRowHover,
+                returnFocus,
               }
             : undefined,
         })}

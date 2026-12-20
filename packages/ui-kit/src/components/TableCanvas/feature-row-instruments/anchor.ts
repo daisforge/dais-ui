@@ -91,6 +91,8 @@ export function resolveAnchor<RowType extends ObjectForExtending>(
     previousPlacement?.x !== placement.x ||
     previousPlacement.y !== placement.y ||
     previousPlacement.height !== placement.height ||
+    previousPlacement.rowTop !== placement.rowTop ||
+    previousPlacement.rowHeight !== placement.rowHeight ||
     previousPlacement.maxWidth !== placement.maxWidth
   ) {
     return {

@@ -413,6 +413,22 @@ describe('useTableSelectionSystem — клавиатура и правый кл�
 });
 
 describe('useTableSelectionSystem — сброс выделения и правый клик по Ctrl-набору', () => {
+  it('действие строки снимает Ctrl-выбор колонок один раз и сохраняет активную запись', () => {
+    const { view, onSelectionEmit } = setupWithNative();
+    act(() => view.result.current.selectColumnFromHeader(1, headerEvent({ ctrlKey: true })));
+    act(() => view.result.current.selectColumnFromHeader(3, headerEvent({ ctrlKey: true })));
+    act(() => view.result.current.commitActiveRow(2));
+    expect(view.result.current.selectedColumnIndexes).toEqual([1, 3]);
+    expect(view.result.current.activeRow).toBe(2);
+    onSelectionEmit.mockClear();
+    act(() => view.result.current.clearForRowAction());
+    act(() => view.result.current.clearForRowAction());
+    expect(view.result.current.activeRow).toBe(2);
+    expect(view.result.current.selectedColumnIndexes).toEqual([]);
+    expect(onSelectionEmit).toHaveBeenCalledTimes(1);
+    expect(onSelectionEmit).toHaveBeenCalledWith(EMPTY_SELECTION);
+  });
+
   it('Escape и клик по пустой области: пустое выделение и onSelectionCleared дают один onChange', () => {
     const { view, onSelectionEmit } = setupWithNative();
     act(() => {
