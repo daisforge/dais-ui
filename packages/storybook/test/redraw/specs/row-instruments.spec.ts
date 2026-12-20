@@ -7,7 +7,7 @@ import type { DrawnFrame } from '../page-api';
 test.use({ actionTimeout: 15_000 });
 
 const STAND_URL =
-  '/iframe.html?id=tablecanvas-row-instruments--demo&viewMode=story';
+  '/iframe.html?id=tablecanvas-row-instruments--variants&viewMode=story';
 const ROW_COUNT = 48;
 
 const hoverFrame: FrameExpectation = {
@@ -468,6 +468,64 @@ for (const [size, width, height, icon] of [
   });
 }
 
+test('меню внутри объединённой ячейки дублирует выбранную задачу и удаляет её копию', async ({
+  page,
+  grid,
+}) => {
+  await page.goto(
+    '/iframe.html?id=tablecanvas-row-instruments--merged-cells&viewMode=story',
+  );
+  await page.waitForFunction(
+    () => (window.tableCanvasRedraw?.bounds(2, 1)?.width ?? 0) > 0,
+  );
+  await grid.settle();
+  const task = (name: string) =>
+    page.getByRole('combobox', { name: `Действия: ${name}`, exact: true });
+  await grid.hover([2, 1]);
+  await clickAction(task('Согласовать бюджет'));
+  await page.getByRole('option', { name: 'Дублировать' }).click();
+  await grid.hover([2, 2]);
+  await clickAction(task('Согласовать бюджет (копия)'));
+  await page.getByRole('option', { name: 'Удалить строку' }).click();
+  await grid.hover([2, 2]);
+  await expect(task('Закрыть отчётный период')).toBeVisible();
+  await grid.hover([2, 1]);
+  await expect(task('Согласовать бюджет')).toBeVisible();
+});
+
+test('меню высокой строки открывается у троеточия даже при клике у края подложки', async ({
+  page,
+  grid,
+}) => {
+  await page.goto(
+    '/iframe.html?id=tablecanvas-row-instruments--tall-rows&viewMode=story',
+  );
+  await page.waitForFunction(
+    () => (window.tableCanvasRedraw?.bounds(2, 1)?.height ?? 0) > 100,
+  );
+  await grid.settle();
+  await grid.hover([2, 1]);
+  const panel = page.getByRole('group', { name: 'Инструменты строки' });
+  const button = panel.getByRole('combobox', {
+    name: 'Действия: Согласовать бюджет',
+  });
+  await expect(button).toBeVisible();
+  const box = await panel.boundingBox();
+  if (!box) throw new Error('Не измерена подложка высокой строки');
+  const icon = await center(button.locator('svg'));
+  expect(icon.y).toBeCloseTo(box.y + box.height / 2, 0);
+  await page.mouse.click(icon.x, box.y + 3);
+  const menu = page.getByRole('tree');
+  await expect(menu).toBeVisible();
+  // Для medium кнопка занимает 32 px, ещё 12 px до списка дают отступы меню.
+  await expect
+    .poll(async () => {
+      const list = await menu.boundingBox();
+      return list && list.y - icon.y;
+    })
+    .toBeCloseTo(28, 0);
+});
+
 const hoverFirstRow = async (region: Locator) => {
   const body = region.getByTestId('data-grid-canvas');
   await expect(body).toBeVisible();
@@ -488,7 +546,7 @@ const hoverFirstRow = async (region: Locator) => {
 test('Escape закрывает готовое меню и не доходит до внешнего окна', async ({
   page,
 }) => {
-  await page.goto(STAND_URL);
+  await page.goto(`${STAND_URL}&args=showSecondTable:true`);
   await page
     .getByRole('checkbox', { name: 'Готовое меню во второй таблице' })
     .check();
@@ -513,7 +571,7 @@ test('Escape закрывает готовое меню и не доходит �
 test('переход мыши между таблицами показывает действия только нужного экземпляра', async ({
   page,
 }) => {
-  await page.goto(STAND_URL);
+  await page.goto(`${STAND_URL}&args=showSecondTable:true`);
   const first = page.getByRole('region', { name: 'Основная таблица' });
   const second = page.getByRole('region', { name: 'Вторая таблица' });
 

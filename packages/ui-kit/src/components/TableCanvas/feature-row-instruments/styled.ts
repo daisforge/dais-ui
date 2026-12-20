@@ -11,7 +11,7 @@ export const RowInstrumentsPanel = styled.div`
 export const RowInstrumentsActions = styled.div`
   position: absolute;
   width: 100%;
-  /* Две обёртки триггера Dropdown должны покрывать всю подложку. */
+  /* Обе обёртки Dropdown должны совпадать с кнопкой. */
   & > div,
   & > div > div,
   & button {
@@ -19,10 +19,17 @@ export const RowInstrumentsActions = styled.div`
     height: 100%;
   }
   & button {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 0;
+  }
+  /* Расширяем область клика до краёв строки, сохраняя размеры якоря окна. */
+  & button::after {
+    content: '';
+    position: absolute;
+    inset: var(--row-instrument-hit-inset) 0;
   }
 `;
 

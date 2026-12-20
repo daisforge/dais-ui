@@ -37,7 +37,7 @@ export function RowInstrumentsOverlay<RowType extends ObjectForExtending>({
       rowKeyGetter: config.rowKeyGetter ?? props.rowKeyGetter,
     });
   const { rowSize } = useHeaderContext();
-  const { cellWidth } = getCheckboxMetricsByRowSize(rowSize);
+  const { cellWidth, cellHeight } = getCheckboxMetricsByRowSize(rowSize);
   const instrument =
     anchor &&
     config.getRowInstrument({
@@ -81,6 +81,14 @@ export function RowInstrumentsOverlay<RowType extends ObjectForExtending>({
 
   if (!anchor || !instrument || !hasActions) return null;
   const { activation, placement } = anchor;
+  // Позиционирование окна опирается на размеры кнопки, а не всей строки.
+  const buttonHeight = Math.min(placement.rowHeight, cellHeight);
+  const inset = (placement.rowHeight - buttonHeight) / 2;
+  const actionsStyle = {
+    top: placement.rowTop + inset,
+    height: buttonHeight,
+    '--row-instrument-hit-inset': `${-inset}px`,
+  };
   const validateAction = (event: SyntheticEvent) => {
     if (interaction.current?.canInteract(activation)) return;
     event.preventDefault();
@@ -116,9 +124,7 @@ export function RowInstrumentsOverlay<RowType extends ObjectForExtending>({
           }}
           onClickCapture={validateAction}
         >
-          <RowInstrumentsActions
-            style={{ top: placement.rowTop, height: placement.rowHeight }}
-          >
+          <RowInstrumentsActions style={actionsStyle}>
             <InstrumentControl
               instrument={instrument}
               items={items}

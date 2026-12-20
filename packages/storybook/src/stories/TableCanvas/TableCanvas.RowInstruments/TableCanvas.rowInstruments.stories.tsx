@@ -2,15 +2,22 @@ import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
+import { ModalDF } from '@ui-kit/components/ModalDF';
 import {
   type ColumnConfig,
   type GridSelection,
   type RowInstrumentsConfig,
   TableCanvas,
 } from '@ui-kit/components/TableCanvas';
-import { IconPlus, IconTrashOutline } from '@ui-kit/icons';
+import { TextField } from '@ui-kit/components/TextField';
+import {
+  IconCopyOutline,
+  IconEditOutline,
+  IconPlus,
+  IconTrashOutline,
+} from '@ui-kit/icons';
 import { surfaceSolidCard, textPrimary } from '@ui-kit/tokens';
-import React, { useCallback, useId, useMemo, useState } from 'react';
+import React, { useCallback, useId, useMemo, useRef, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { getGridTarget, hover } from '../visual-helpers';
@@ -24,20 +31,269 @@ type RowInstrumentsStoryArgs = {
 const meta: Meta<RowInstrumentsStoryArgs> = {
   title: 'Organisms/TableCanvas/RowInstruments',
   id: 'tablecanvas-row-instruments',
-  args: { rowSize: 'medium', rowGeometry: false, showSecondTable: true },
+  args: { rowSize: 'medium' },
   argTypes: {
     rowSize: {
       name: 'Размер строки',
       options: ['small', 'medium', 'big'],
       control: 'radio',
     },
-    rowGeometry: { name: 'Закрепление, разная высота и объединение строк' },
+    rowGeometry: { control: false, table: { disable: true } },
     showSecondTable: { control: false, table: { disable: true } },
   },
   tags: ['!autodocs'],
 };
 
 export default meta;
+
+function RowMenuExample({
+  rowSize = 'medium',
+  variant = 'default',
+}: {
+  rowSize?: 'small' | 'medium' | 'big';
+  variant?: 'default' | 'merged' | 'tall';
+}) {
+  type Task = {
+    id: number;
+    department: string;
+    task: string;
+    owner: string;
+    status: string;
+  };
+
+  const [rows, setRows] = useState<Task[]>(() => [
+    {
+      id: 1,
+      department: 'Финансы',
+      task: 'Сверить платежи за месяц',
+      owner: 'Анна Волкова',
+      status: 'В работе',
+    },
+    {
+      id: 2,
+      department: 'Финансы',
+      task: 'Согласовать бюджет',
+      owner: 'Анна Волкова',
+      status: 'На согласовании',
+    },
+    {
+      id: 3,
+      department: 'Финансы',
+      task: 'Закрыть отчётный период',
+      owner: 'Иван Соколов',
+      status: 'В очереди',
+    },
+    {
+      id: 4,
+      department: 'Закупки',
+      task: 'Сравнить предложения',
+      owner: 'Мария Лебедева',
+      status: 'Готово',
+    },
+    {
+      id: 5,
+      department: 'Закупки',
+      task: 'Составить перечень поставщиков',
+      owner: 'Мария Лебедева',
+      status: 'В работе',
+    },
+    {
+      id: 6,
+      department: 'Закупки',
+      task: 'Обновить условия поставки',
+      owner: 'Павел Орлов',
+      status: 'На согласовании',
+    },
+    {
+      id: 7,
+      department: 'Аудит',
+      task: 'Проверить договоры',
+      owner: 'Софья Белова',
+      status: 'В работе',
+    },
+    {
+      id: 8,
+      department: 'Аудит',
+      task: 'Подготовить заключение',
+      owner: 'Софья Белова',
+      status: 'В очереди',
+    },
+    {
+      id: 9,
+      department: 'Аудит',
+      task: 'Передать отчёт заказчику',
+      owner: 'Алексей Попов',
+      status: 'В очереди',
+    },
+  ]);
+  const nextId = useRef(10);
+  const [draft, setDraft] = useState<Task | null>(null);
+  const [selectedRows, setSelectedRows] = useState<
+    ReadonlySet<string | number>
+  >(() => new Set<string | number>());
+  const getRowKey = useCallback((row: Task) => row.id, []);
+  const columns = useMemo<readonly ColumnConfig<Task>[]>(
+    () => [
+      { key: 'department', name: 'Подразделение', width: 160 },
+      { key: 'owner', name: 'Ответственный', width: 180 },
+      { key: 'task', name: 'Задача', width: 310 },
+      { key: 'status', name: 'Статус', width: 200 },
+    ],
+    [],
+  );
+
+  const duplicate = (row: Task) => {
+    const copy = { ...row, id: nextId.current++, task: `${row.task} (копия)` };
+    setRows((current) =>
+      current.flatMap((item) => (item.id === row.id ? [item, copy] : [item])),
+    );
+  };
+
+  const remove = (id: number) => {
+    setRows((current) => current.filter((item) => item.id !== id));
+    setSelectedRows((selected) => {
+      const remaining = new Set(selected);
+      remaining.delete(id);
+      return remaining;
+    });
+  };
+
+  const save = () => {
+    if (!draft?.task.trim()) return;
+    setRows((current) =>
+      current.map((item) =>
+        item.id === draft.id ? { ...draft, task: draft.task.trim() } : item,
+      ),
+    );
+    setDraft(null);
+  };
+
+  const rowInstruments: RowInstrumentsConfig<Task> = {
+    rowKeyGetter: getRowKey,
+    getRowInstrument: ({ row }) => ({
+      label: `Действия: ${row.task}`,
+      items: [
+        {
+          value: 'edit',
+          label: 'Редактировать',
+          contentLeft: <IconEditOutline size="xs" color="inherit" />,
+          onItemSelect: () => setDraft(row),
+        },
+        {
+          value: 'duplicate',
+          label: 'Дублировать',
+          contentLeft: <IconCopyOutline size="xs" color="inherit" />,
+          onItemSelect: () => duplicate(row),
+        },
+        {
+          value: 'delete',
+          label: 'Удалить строку',
+          dividerBefore: true,
+          view: 'negative',
+          contentLeft: <IconTrashOutline size="xs" color="inherit" />,
+          onItemSelect: () => remove(row.id),
+        },
+      ],
+    }),
+  };
+
+  return (
+    <>
+      <TableCanvas
+        key={rowSize}
+        columnConfig={columns}
+        rows={rows}
+        tableConfig={{
+          containerStyle: { height: 500, maxWidth: 980 },
+          rowSize: { default: rowSize, showInControl: true },
+          rowMarkers: { startIndex: 1 },
+          selecting: {
+            state: [selectedRows, setSelectedRows],
+            rowKeyGetter: getRowKey,
+          },
+          cellsSelection: { mode: 'range-cell' },
+          hoverEffects: { row: true },
+          mergeCells:
+            variant === 'merged'
+              ? { mergeByCellValues: ['department', 'owner'] }
+              : undefined,
+          rowHeight:
+            variant === 'tall'
+              ? (_row, _size, index) => [80, 144, 240][index % 3] ?? 80
+              : undefined,
+          rowInstruments,
+        }}
+      />
+      {draft && (
+        <ModalDF opened onClose={() => setDraft(null)}>
+          <ModalDF.Main>
+            <ModalDF.Header title="Редактировать задачу" />
+            <ModalDF.Content>
+              <TextField
+                autoFocus
+                label="Название задачи"
+                value={draft.task}
+                onChange={(event) =>
+                  setDraft({ ...draft, task: event.target.value })
+                }
+              />
+            </ModalDF.Content>
+            <ModalDF.Footer
+              rightBlock={
+                <>
+                  <Button view="secondary" onClick={() => setDraft(null)}>
+                    Отмена
+                  </Button>
+                  <Button disabled={!draft.task.trim()} onClick={save}>
+                    Сохранить
+                  </Button>
+                </>
+              }
+            />
+          </ModalDF.Main>
+        </ModalDF>
+      )}
+    </>
+  );
+}
+
+const menuSource = (variant: 'default' | 'merged' | 'tall') =>
+  storySourceDoc({
+    code: `import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { Button, ModalDF, TextField } from '@daisforge/ui';
+import { IconCopyOutline, IconEditOutline, IconTrashOutline } from '@daisforge/ui/icons';
+import { type ColumnConfig, type RowInstrumentsConfig, TableCanvas } from '@daisforge/ui/components/TableCanvas';
+
+${getFuncAsString(
+  'packages/storybook/src/stories/TableCanvas/TableCanvas.RowInstruments/TableCanvas.rowInstruments.stories.tsx',
+  'RowMenuExample',
+)}
+
+export const Example = () => <RowMenuExample variant="${variant}" />;
+`,
+    previewSource: 'hidden',
+    type: 'code',
+  });
+
+export const Demo: StoryObj<RowInstrumentsStoryArgs> = {
+  ...menuSource('default'),
+  name: 'Меню действий строки',
+  render: ({ rowSize }) => <RowMenuExample rowSize={rowSize} />,
+};
+
+export const MergedCells: StoryObj<RowInstrumentsStoryArgs> = {
+  ...menuSource('merged'),
+  name: 'Объединённые ячейки',
+  render: ({ rowSize }) => (
+    <RowMenuExample rowSize={rowSize} variant="merged" />
+  ),
+};
+
+export const TallRows: StoryObj<RowInstrumentsStoryArgs> = {
+  ...menuSource('tall'),
+  name: 'Высокие строки',
+  render: ({ rowSize }) => <RowMenuExample rowSize={rowSize} variant="tall" />,
+};
 
 function RowInstrumentsTable({
   prefix,
@@ -316,7 +572,7 @@ function RowInstrumentsTable({
 function RowInstrumentsDemo({
   rowSize = 'medium',
   rowGeometry = false,
-  showSecondTable: initialShowSecondTable = true,
+  showSecondTable: initialShowSecondTable = false,
 }: RowInstrumentsStoryArgs) {
   const controlsId = useId();
   const [hoverPaint, setHoverPaint] = useState(true);
@@ -419,8 +675,16 @@ function RowInstrumentsDemo({
   );
 }
 
-export const Demo: StoryObj<RowInstrumentsStoryArgs> = {
-  name: 'Действия по наведению',
+export const Variants: StoryObj<RowInstrumentsStoryArgs> = {
+  name: 'Одиночное действие и Popover',
+  args: { rowGeometry: false, showSecondTable: false },
+  argTypes: {
+    rowGeometry: {
+      name: 'Закрепление, разная высота и объединение строк',
+      control: 'boolean',
+      table: { disable: false },
+    },
+  },
   ...storySourceDoc({
     code: `import React, { useCallback, useId, useMemo, useState } from 'react';
 import { Button } from '@daisforge/ui';
@@ -452,12 +716,12 @@ ${getFuncAsString(
 
 // Отдельная история оставляет открытое окно для проверки его положения и слоёв.
 export const Interactions: StoryObj<RowInstrumentsStoryArgs> = {
-  name: 'Действия и окно строки',
+  name: 'Проверка двух таблиц',
   parameters: {
-    ...Demo.parameters,
+    ...Variants.parameters,
     screenshot: { keepState: true },
   },
-  render: () => <RowInstrumentsDemo />,
+  render: () => <RowInstrumentsDemo showSecondTable />,
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
     const main = canvas.getByRole('region', { name: 'Основная таблица' });
