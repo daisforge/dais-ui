@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";var t;function n(){return(n=e((()=>{t=(e,t)=>t===`lastLevel`?e:{parameters:{docs:{source:e,...e?.previewSource&&{canvas:{sourceState:e.previewSource}}}}}})))()}export{t as n,n as t};
