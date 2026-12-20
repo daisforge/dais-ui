@@ -29,7 +29,11 @@ export function ownsEscape(
   opened: boolean,
 ) {
   // У Dropdown своё управление клавиатурой, в том числе для подменю.
-  if (opened && target.closest('[role="tree"], [role="combobox"]')) return true;
+  if (
+    opened &&
+    target.closest('[role="tree"], [role="combobox"][aria-expanded="true"]')
+  )
+    return true;
   const dialog = host.querySelector('[role="dialog"]');
   return hasOwnEscape(target, dialog?.contains(target) ? dialog : host);
 }

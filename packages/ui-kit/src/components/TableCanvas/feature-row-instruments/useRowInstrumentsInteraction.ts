@@ -1,6 +1,10 @@
 import type { GridMouseEventArgs } from '@daisforge/glide-data-grid';
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useReducer, useRef, useState } from 'react';
 
+import {
+  isEscapeInProgress,
+  trackEscape,
+} from '../feature-overlays/canvas/core/hooks/useEscapeClose';
 import { useTablePopover } from '../feature-overlays/context';
 import type { ObjectForExtending } from '../types';
 import {
@@ -34,6 +38,10 @@ export function useRowInstrumentsInteraction<
   const portalRef = useRef<HTMLDivElement>(null);
   const keyboardFocus = useRef<HTMLElement | true>();
   const [anchor, setAnchor] = useState<Anchor<RowType>>();
+  const [menuRevision, resetMenu] = useReducer(
+    (revision: number) => revision + 1,
+    0,
+  );
   const sourceId = useId();
   const { state, open, close: closeWindow } = useTablePopover();
   const opened =
@@ -261,6 +269,7 @@ export function useRowInstrumentsInteraction<
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
+      if (popupOpened && event.key === 'Escape') trackEscape(event);
       const panel = panelRef.current;
       if (!popupOpened && panel && movePanelFocus(event, panel)) return;
 
@@ -278,6 +287,9 @@ export function useRowInstrumentsInteraction<
         if (!inCanvas && host && ownsEscape(event.target, host, popupOpened))
           return;
         if (popupOpened) {
+          // Escape из beforeList/afterList не доходит до триггера Dropdown.
+          // Сбрасываем и внутреннее состояние списка при закрытии со стороны таблицы.
+          resetMenu();
           restorePanelFocus();
           setPopup(false);
         } else {
@@ -326,7 +338,11 @@ export function useRowInstrumentsInteraction<
       panelMissing: () => releaseActions(usingKeyboard),
       requestOpen: (activation, next) => {
         if (!canInteract(activation) || popupOpened === next) return;
-        if (!next && usingKeyboard && hasActionFocus()) {
+        // Escape из Dropdown возвращает фокус к его кнопке и при открытии мышью.
+        if (
+          !next &&
+          (isEscapeInProgress() || (usingKeyboard && hasActionFocus()))
+        ) {
           restorePanelFocus();
         }
         setPopup(next);
@@ -420,6 +436,7 @@ export function useRowInstrumentsInteraction<
 
   return {
     anchor: liveAnchor,
+    menuRevision,
     opened,
     interaction,
     keyboardFocus,

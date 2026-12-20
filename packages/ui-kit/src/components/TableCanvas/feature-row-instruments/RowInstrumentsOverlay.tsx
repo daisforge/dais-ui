@@ -7,12 +7,14 @@ import { createPortal } from 'react-dom';
 
 import { useHeaderContext } from '../contexts';
 import { hideRowServiceKeysHandler } from '../data/hideServiceKeysHanlder';
+import { isEscapeInProgress } from '../feature-overlays/canvas/core/hooks/useEscapeClose';
 import { POPOVER_Z_INDEX } from '../feature-overlays/constants';
 import { getCheckboxMetricsByRowSize } from '../feature-select-row/checkbox-metrics';
 import type { ObjectForExtending } from '../types';
 import type { InteractionProps } from './anchor';
 import { focusPanel } from './focus';
 import { RowInstrumentsMenu } from './renderMenu';
+import { RowInstrumentContent } from './RowInstrumentContent';
 import {
   RowInstrumentsActions,
   RowInstrumentsPanel,
@@ -25,17 +27,37 @@ import type {
 } from './types';
 import { useRowInstrumentsInteraction } from './useRowInstrumentsInteraction';
 
+const menuNavigationKeys = new Set([
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
+  'PageUp',
+  'PageDown',
+  'Home',
+  'End',
+]);
+
 const stopPropagation = (event: SyntheticEvent) => event.stopPropagation();
 
 export function RowInstrumentsOverlay<RowType extends ObjectForExtending>({
   config,
   ...props
-}: InteractionProps<RowType> & { config: RowInstrumentsConfig<RowType> }) {
-  const { anchor, interaction, keyboardFocus, opened, panelRef, portalRef } =
-    useRowInstrumentsInteraction({
-      ...props,
-      rowKeyGetter: config.rowKeyGetter ?? props.rowKeyGetter,
-    });
+}: Omit<InteractionProps<RowType>, 'rowKeyGetter'> & {
+  config: RowInstrumentsConfig<RowType>;
+}) {
+  const {
+    anchor,
+    interaction,
+    keyboardFocus,
+    menuRevision,
+    opened,
+    panelRef,
+    portalRef,
+  } = useRowInstrumentsInteraction({
+    ...props,
+    rowKeyGetter: config.rowKeyGetter,
+  });
   const { rowSize } = useHeaderContext();
   const { cellWidth, cellHeight } = getCheckboxMetricsByRowSize(rowSize);
   const instrument =
@@ -121,11 +143,22 @@ export function RowInstrumentsOverlay<RowType extends ObjectForExtending>({
           onKeyDownCapture={validateAction}
           onKeyDown={(event) => {
             if (opened && event.key === 'Escape') event.stopPropagation();
+            // Dropdown уже обработал клавишу. Не даём браузеру прокрутить
+            // скроллер таблицы, но не мешаем элементам в портале списка.
+            if (
+              items &&
+              event.target instanceof Node &&
+              event.currentTarget.contains(event.target) &&
+              menuNavigationKeys.has(event.key)
+            ) {
+              event.preventDefault();
+            }
           }}
           onClickCapture={validateAction}
         >
           <RowInstrumentsActions style={actionsStyle}>
             <InstrumentControl
+              key={items ? menuRevision : undefined}
               instrument={instrument}
               items={items}
               opened={opened}
@@ -223,7 +256,11 @@ function InstrumentControl({
       <PopoverBeta
         portal={portalRef}
         opened={opened}
-        onToggle={onOpenChange}
+        onToggle={(next) => {
+          // PopoverBeta слушает Escape и во вложенных окнах. Закрытием по
+          // Escape управляет обработчик таблицы с учётом текущего фокуса.
+          if (next || !isEscapeInProgress()) onOpenChange(next);
+        }}
         target={button}
         trigger="click"
         outsideClick
@@ -235,7 +272,13 @@ function InstrumentControl({
         shift={popover?.shift ?? true}
         resizable={popover?.resizable}
       >
-        {opened && instrument.renderContent({ close, portalRef })}
+        {opened && (
+          <RowInstrumentContent
+            close={close}
+            portalRef={portalRef}
+            renderContent={instrument.renderContent}
+          />
+        )}
       </PopoverBeta>
     );
   }

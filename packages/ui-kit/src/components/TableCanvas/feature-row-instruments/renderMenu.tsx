@@ -19,19 +19,33 @@ function isMenuItem(item: DropdownItemOption): item is DropdownMenuItem {
   return originalItem in item;
 }
 
-function toDropdownItem(item: MenuItem): DropdownMenuItem {
-  const { onItemSelect: _onItemSelect, view, items, ...props } = item;
-  // Dropdown пробрасывает остальные строковые свойства пункта в DOM.
-  // Храним исходный пункт под символом и достаём его при выборе.
-  return {
-    ...props,
-    className:
-      view === 'negative'
-        ? [props.className, NEGATIVE_ITEM_CLASS].filter(Boolean).join(' ')
-        : props.className,
-    [originalItem]: item,
-    items: items?.map(toDropdownItem),
-  };
+function toDropdownItems(
+  items: MenuItem[],
+  parent = 'row',
+): DropdownMenuItem[] {
+  return items.map((item, index) => {
+    // Dropdown хранит путь подменю строками и резервирует "root".
+    // Для навигации нужен уникальный ключ даже у пунктов с числовым value.
+    const value = `${parent}-${index}`;
+    const {
+      onItemSelect: _onItemSelect,
+      view,
+      items: children,
+      ...props
+    } = item;
+    // Dropdown пробрасывает остальные строковые свойства пункта в DOM.
+    // Храним исходный пункт под символом и достаём его при выборе.
+    return {
+      ...props,
+      value,
+      className:
+        view === 'negative'
+          ? [props.className, NEGATIVE_ITEM_CLASS].filter(Boolean).join(' ')
+          : props.className,
+      [originalItem]: item,
+      items: children && toDropdownItems(children, value),
+    };
+  });
 }
 
 export function RowInstrumentsMenu({
@@ -59,7 +73,7 @@ export function RowInstrumentsMenu({
       afterList={props.afterList}
       closeOnOverlayClick
       zIndex={POPOVER_Z_INDEX}
-      items={items.map(toDropdownItem)}
+      items={toDropdownItems(items)}
       portal={portalRef}
       onToggle={onOpenChange}
       renderItem={

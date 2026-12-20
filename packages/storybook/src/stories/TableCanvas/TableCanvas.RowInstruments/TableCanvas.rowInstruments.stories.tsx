@@ -2,6 +2,7 @@ import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
+import { Dropdown } from '@ui-kit/components/Dropdown';
 import { ModalDF } from '@ui-kit/components/ModalDF';
 import {
   type ColumnConfig,
@@ -25,6 +26,7 @@ import { getGridTarget, hover } from '../visual-helpers';
 type RowInstrumentsStoryArgs = {
   rowSize?: 'small' | 'medium' | 'big';
   rowGeometry?: boolean;
+  rowSelection?: boolean;
   showSecondTable?: boolean;
 };
 
@@ -38,6 +40,7 @@ const meta: Meta<RowInstrumentsStoryArgs> = {
       options: ['small', 'medium', 'big'],
       control: 'radio',
     },
+    rowSelection: { control: false, table: { disable: true } },
     rowGeometry: { control: false, table: { disable: true } },
     showSecondTable: { control: false, table: { disable: true } },
   },
@@ -257,9 +260,8 @@ function RowMenuExample({
   );
 }
 
-const menuSource = (variant: 'default' | 'merged' | 'tall') =>
-  storySourceDoc({
-    code: `import React, { useCallback, useMemo, useRef, useState } from 'react';
+// Статические ссылки на исходники читают и Storybook, и генератор метаданных.
+const menuSource = `import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Button, ModalDF, TextField } from '@daisforge/ui';
 import { IconCopyOutline, IconEditOutline, IconTrashOutline } from '@daisforge/ui/icons';
 import { type ColumnConfig, type RowInstrumentsConfig, TableCanvas } from '@daisforge/ui/components/TableCanvas';
@@ -267,22 +269,29 @@ import { type ColumnConfig, type RowInstrumentsConfig, TableCanvas } from '@dais
 ${getFuncAsString(
   'packages/storybook/src/stories/TableCanvas/TableCanvas.RowInstruments/TableCanvas.rowInstruments.stories.tsx',
   'RowMenuExample',
-)}
+)}`;
+const demoCode = `${menuSource}
 
-export const Example = () => <RowMenuExample variant="${variant}" />;
-`,
-    previewSource: 'hidden',
-    type: 'code',
-  });
+export const Example = () => <RowMenuExample />;`;
+const mergedCode = `${menuSource}
+
+export const Example = () => <RowMenuExample variant="merged" />;`;
+const tallCode = `${menuSource}
+
+export const Example = () => <RowMenuExample variant="tall" />;`;
 
 export const Demo: StoryObj<RowInstrumentsStoryArgs> = {
-  ...menuSource('default'),
+  ...storySourceDoc({ code: demoCode, previewSource: 'hidden', type: 'code' }),
   name: 'Меню действий строки',
   render: ({ rowSize }) => <RowMenuExample rowSize={rowSize} />,
 };
 
 export const MergedCells: StoryObj<RowInstrumentsStoryArgs> = {
-  ...menuSource('merged'),
+  ...storySourceDoc({
+    code: mergedCode,
+    previewSource: 'hidden',
+    type: 'code',
+  }),
   name: 'Объединённые ячейки',
   render: ({ rowSize }) => (
     <RowMenuExample rowSize={rowSize} variant="merged" />
@@ -290,7 +299,7 @@ export const MergedCells: StoryObj<RowInstrumentsStoryArgs> = {
 };
 
 export const TallRows: StoryObj<RowInstrumentsStoryArgs> = {
-  ...menuSource('tall'),
+  ...storySourceDoc({ code: tallCode, previewSource: 'hidden', type: 'code' }),
   name: 'Высокие строки',
   render: ({ rowSize }) => <RowMenuExample rowSize={rowSize} variant="tall" />,
 };
@@ -303,6 +312,7 @@ function RowInstrumentsTable({
   setInstruments,
   readyMenu = false,
   rowGeometry = false,
+  rowSelection = false,
   fullscreenPortal,
 }: {
   prefix: 'A' | 'B';
@@ -312,6 +322,7 @@ function RowInstrumentsTable({
   setInstruments: React.Dispatch<React.SetStateAction<boolean>>;
   readyMenu?: boolean;
   rowGeometry?: boolean;
+  rowSelection?: boolean;
   fullscreenPortal?: HTMLElement | null;
 }) {
   type Row = {
@@ -376,6 +387,10 @@ function RowInstrumentsTable({
 
   const [rows, setRows] = useState(() => createRows(prefix));
   const [lastAction, setLastAction] = useState('ожидается');
+  const [closeCount, setCloseCount] = useState(0);
+  const selected = useState<ReadonlySet<string | number>>(
+    () => new Set<string | number>(),
+  );
   const [selection, setSelection] = useState('—');
   const [fullScreened, setFullScreened] = useState(false);
 
@@ -418,11 +433,31 @@ function RowInstrumentsTable({
 
   const rowInstruments: RowInstrumentsConfig<Row> = {
     enabled: [instruments, setInstruments],
-    rowKeyGetter: getRowKey,
-    getRowInstrument: ({ row }) => {
+    getRowInstrument: ({ row, rowKey }) => {
       if (row.readOnly) return null;
       if (readyMenu || row.id.endsWith('-07')) {
         return {
+          onClose:
+            prefix === 'A'
+              ? () => setCloseCount((count) => count + 1)
+              : undefined,
+          dropdownProps: {
+            beforeList: (
+              <Button
+                size="xs"
+                view="secondary"
+                onClick={() =>
+                  setRows((current) =>
+                    current.map((item) =>
+                      item.id === row.id ? { ...item, count: 0 } : item,
+                    ),
+                  )
+                }
+              >
+                Сбросить счётчик
+              </Button>
+            ),
+          },
           items: [
             {
               value: 'increment',
@@ -465,8 +500,8 @@ function RowInstrumentsTable({
         };
       }
       return {
-        label: `Открыть действия ${row.id}`,
-        renderContent: ({ close }) => (
+        label: `Открыть действия ${rowKey}`,
+        renderContent: ({ close, portalRef }) => (
           <div
             role="group"
             aria-label={`Действия для ${row.id}`}
@@ -491,6 +526,17 @@ function RowInstrumentsTable({
             <Button size="xs" view="secondary" onClick={() => markChecked(row)}>
               {row.checked ? 'Снять отметку' : 'Отметить проверенным'}
             </Button>
+            {row.id.endsWith('-01') && (
+              <Dropdown
+                portal={portalRef}
+                items={[{ value: 'check', label: 'Изменить отметку' }]}
+                onItemSelect={() => markChecked(row)}
+              >
+                <Button size="xs" view="secondary" aria-label="Другие действия">
+                  Другие действия
+                </Button>
+              </Dropdown>
+            )}
             <Button size="xs" view="secondary" onClick={swapFirstRows}>
               Поменять первые две строки
             </Button>
@@ -541,6 +587,10 @@ function RowInstrumentsTable({
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
         <span role="status">Действие: {lastAction}</span>
         <span>Выделение: {selection}</span>
+        {rowSelection && (
+          <span>Отмечены: {[...selected[0]].join(', ') || '—'}</span>
+        )}
+        {closeCount > 0 && <span>Закрытий меню: {closeCount}</span>}
       </div>
       <TableCanvas
         key={rowSize}
@@ -552,6 +602,9 @@ function RowInstrumentsTable({
           headerRowHeight: 34,
           rowSize: { default: rowSize, showInControl: false },
           ...geometry,
+          selecting: rowSelection
+            ? { state: selected, rowKeyGetter: getRowKey }
+            : undefined,
           summaryRows: { showDefault: true, showInControl: false },
           hoverEffects: { row: hoverPaint },
           cellsSelection: { mode: 'range-cell', onChange: onSelectionChange },
@@ -572,6 +625,7 @@ function RowInstrumentsTable({
 function RowInstrumentsDemo({
   rowSize = 'medium',
   rowGeometry = false,
+  rowSelection = false,
   showSecondTable: initialShowSecondTable = false,
 }: RowInstrumentsStoryArgs) {
   const controlsId = useId();
@@ -654,6 +708,7 @@ function RowInstrumentsDemo({
         setInstruments={setMainInstruments}
         rowSize={rowSize}
         rowGeometry={rowGeometry}
+        rowSelection={rowSelection}
         fullscreenPortal={fullscreenPortal}
       />
       {showSecondTable && (
@@ -675,19 +730,8 @@ function RowInstrumentsDemo({
   );
 }
 
-export const Variants: StoryObj<RowInstrumentsStoryArgs> = {
-  name: 'Одиночное действие и Popover',
-  args: { rowGeometry: false, showSecondTable: false },
-  argTypes: {
-    rowGeometry: {
-      name: 'Закрепление, разная высота и объединение строк',
-      control: 'boolean',
-      table: { disable: false },
-    },
-  },
-  ...storySourceDoc({
-    code: `import React, { useCallback, useId, useMemo, useState } from 'react';
-import { Button } from '@daisforge/ui';
+const variantsSource = `import React, { useCallback, useId, useMemo, useState } from 'react';
+import { Button, Dropdown } from '@daisforge/ui';
 import { IconPlus, IconTrashOutline } from '@daisforge/ui/icons';
 import { surfaceSolidCard, textPrimary } from '@daisforge/ui/tokens';
 import { type ColumnConfig, type GridSelection, type RowInstrumentsConfig, TableCanvas } from '@daisforge/ui/components/TableCanvas';
@@ -695,6 +739,7 @@ import { type ColumnConfig, type GridSelection, type RowInstrumentsConfig, Table
 type RowInstrumentsStoryArgs = {
   rowSize?: 'small' | 'medium' | 'big';
   rowGeometry?: boolean;
+  rowSelection?: boolean;
   showSecondTable?: boolean;
 };
 
@@ -706,8 +751,31 @@ ${getFuncAsString(
 ${getFuncAsString(
   'packages/storybook/src/stories/TableCanvas/TableCanvas.RowInstruments/TableCanvas.rowInstruments.stories.tsx',
   'RowInstrumentsDemo',
-)}
-`,
+)}`;
+const variantsCode = `${variantsSource}
+
+export const Example = () => <RowInstrumentsDemo />;`;
+const interactionsCode = `${variantsSource}
+
+export const Example = () => <RowInstrumentsDemo showSecondTable />;`;
+
+export const Variants: StoryObj<RowInstrumentsStoryArgs> = {
+  name: 'Одиночное действие и Popover',
+  args: { rowGeometry: false, rowSelection: false, showSecondTable: false },
+  argTypes: {
+    rowSelection: {
+      name: 'Чекбоксы строк',
+      control: 'boolean',
+      table: { disable: false },
+    },
+    rowGeometry: {
+      name: 'Закрепление, разная высота и объединение строк',
+      control: 'boolean',
+      table: { disable: false },
+    },
+  },
+  ...storySourceDoc({
+    code: variantsCode,
     previewSource: 'hidden',
     type: 'code',
   }),
@@ -718,7 +786,13 @@ ${getFuncAsString(
 export const Interactions: StoryObj<RowInstrumentsStoryArgs> = {
   name: 'Проверка двух таблиц',
   parameters: {
-    ...Variants.parameters,
+    docs: {
+      canvas: { sourceState: 'hidden' },
+      source: storySourceDoc(
+        { code: interactionsCode, type: 'code' },
+        'lastLevel',
+      ),
+    },
     screenshot: { keepState: true },
   },
   render: () => <RowInstrumentsDemo showSecondTable />,

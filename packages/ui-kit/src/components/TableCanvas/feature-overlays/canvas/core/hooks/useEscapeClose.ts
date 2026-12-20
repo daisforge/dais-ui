@@ -15,6 +15,19 @@ const openWindows: object[] = [];
 /** Esc, который сейчас идёт по документу. После прохода ссылку отпускаем. */
 let currentEscape: KeyboardEvent | null = null;
 
+/** Обработчики окон таблицы регистрируют Escape до обработчиков атомарных компонентов. */
+export function trackEscape(event: KeyboardEvent) {
+  if (currentEscape !== event) {
+    currentEscape = event;
+    // Сбрасывает переменную модуля, а не состояние компонента: после
+    // размонтирования таймер безвреден
+    // eslint-disable-next-line @eslint-react/web-api-no-leaked-timeout
+    window.setTimeout(() => {
+      if (currentEscape === event) currentEscape = null;
+    }, 0);
+  }
+}
+
 /**
  * Идёт ли сейчас обработка нажатия Esc. Атомарные окна сами слушают Esc и
  * зовут `onToggle(false)`, а отключить это нельзя. Такое закрытие переходник
@@ -87,15 +100,7 @@ export function useEscapeClose({
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
-      if (currentEscape !== event) {
-        currentEscape = event;
-        // Сбрасывает переменную модуля, а не состояние компонента: после
-        // размонтирования таймер безвреден
-        // eslint-disable-next-line @eslint-react/web-api-no-leaked-timeout
-        window.setTimeout(() => {
-          if (currentEscape === event) currentEscape = null;
-        }, 0);
-      }
+      trackEscape(event);
       if (!enabled) return;
       const target = event.target instanceof Element ? event.target : null;
 

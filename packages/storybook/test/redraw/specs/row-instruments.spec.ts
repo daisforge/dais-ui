@@ -288,23 +288,15 @@ test.describe('действия строки TableCanvas', () => {
     await clickAction(actions(page, 'A-01'));
     const dialog = popup(page, 'A-01');
     await expect(dialog).toBeVisible();
-    // Меню потребителя само обрабатывает Escape внутри портала действий.
-    await dialog.evaluate((host) => {
-      const menu = document.createElement('div');
-      menu.setAttribute('role', 'menu');
-      menu.tabIndex = -1;
-      menu.addEventListener('keydown', (event) => {
-        if (event.key !== 'Escape') return;
-        event.stopPropagation();
-        menu.remove();
-      });
-      host.append(menu);
-      menu.focus();
-    });
+    const nested = dialog.getByRole('combobox', { name: 'Другие действия' });
+    await nested.click();
+    const menu = page.getByRole('tree');
+    await expect(menu).toBeVisible();
+    await nested.focus();
     await grid.press('Escape');
-    await expect(dialog.getByRole('menu')).toHaveCount(0);
+    await expect(menu).toHaveCount(0);
     await expect(dialog).toBeVisible();
-    await dialog.getByRole('button', { name: 'Закрыть действия' }).focus();
+    await expect(nested).toBeFocused();
     await grid.press('Escape');
     await expect(dialog).toHaveCount(0);
     await expect(actions(page, 'A-01')).toBeFocused();
@@ -468,6 +460,92 @@ for (const [size, width, height, icon] of [
   });
 }
 
+test('ключ записи и отметки чекбоксов сохраняются при сбросе диапазона', async ({
+  grid,
+  page,
+}) => {
+  await grid.open('tablecanvas-row-instruments--variants', {
+    args: 'rowSelection:true',
+    serviceColumns: 1,
+  });
+  await grid.click([-1, 1]);
+  const marked = page.getByText('Отмечены: A-02', { exact: true });
+  await expect(marked).toBeVisible();
+  await grid.settle();
+  await grid.drag([1, 0], [1, 1]);
+  await expect(page.getByText('Выделение: 1 × 2')).toBeVisible();
+  await grid.hover([1, 1]);
+  await clickAction(actions(page, 'A-02'));
+  await expect(popup(page, 'A-02')).toBeVisible();
+  await expect(page.getByText('Выделение: —')).toBeVisible();
+  await expect(marked).toBeVisible();
+});
+
+test('Escape в beforeList закрывает меню один раз и возвращает фокус', async ({
+  grid,
+  page,
+}) => {
+  await openSingleTable(grid);
+  await grid.hover([1, 6]);
+  const trigger = page.getByRole('combobox', { name: 'Действия строки' });
+  await clickAction(trigger);
+  const tree = page.getByRole('tree');
+  await expect(tree).toBeVisible();
+  await page.getByRole('button', { name: 'Сбросить счётчик' }).focus();
+  await grid.press('Escape');
+  await expect(tree).toHaveCount(0);
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(trigger).toBeFocused();
+  await expect(page.getByText('Закрытий меню: 1')).toBeVisible();
+  await grid.press('Enter');
+  await expect(tree).toBeVisible();
+  await grid.press('Escape');
+  await expect(tree).toHaveCount(0);
+  await expect(page.getByText('Закрытий меню: 2')).toBeVisible();
+});
+
+test('навигация в меню высокой строки не прокручивает таблицу', async ({
+  grid,
+  page,
+}) => {
+  await grid.open('tablecanvas-row-instruments--tall-rows');
+  await grid.click([2, 0]);
+  await grid.press('Alt+F10');
+  const trigger = page.getByRole('combobox', {
+    name: 'Действия: Сверить платежи за месяц',
+  });
+  await expect(trigger).toBeFocused();
+  await grid.press('Enter');
+  const menu = page.getByRole('tree');
+  await expect(menu).toBeVisible();
+  for (const key of [
+    'ArrowDown',
+    'PageDown',
+    'Home',
+    'End',
+    'PageUp',
+    'ArrowUp',
+  ]) {
+    await grid.press(key);
+    await grid.settle();
+    expect(
+      await page.locator('.dvn-scroller').evaluate((node) => node.scrollTop),
+    ).toBe(0);
+    await expect(menu).toBeVisible();
+  }
+  await grid.press('Home');
+  await grid.press('ArrowDown');
+  await grid.press('Enter');
+  await expect(menu).toHaveCount(0);
+  await grid.press('Escape');
+  await grid.hover([2, 1]);
+  await expect(
+    page.getByRole('combobox', {
+      name: 'Действия: Сверить платежи за месяц (копия)',
+    }),
+  ).toBeVisible();
+});
+
 test('меню внутри объединённой ячейки дублирует выбранную задачу и удаляет её копию', async ({
   page,
   grid,
@@ -542,6 +620,32 @@ const hoverFirstRow = async (region: Locator) => {
   });
   await region.page().mouse.move(point.x, point.y);
 };
+
+test('Escape после наведения на пункт меню возвращает фокус к исходной строке', async ({
+  grid,
+  page,
+}) => {
+  await grid.open('tablecanvas-row-instruments--demo');
+  await grid.hover([2, 0]);
+  const trigger = page.getByRole('combobox', {
+    name: 'Действия: Сверить платежи за месяц',
+  });
+  await clickAction(trigger);
+  await page.getByRole('option', { name: 'Дублировать' }).hover();
+  await grid.press('Escape');
+  await expect(page.getByRole('tree')).toHaveCount(0);
+  await grid.settle();
+  await expect(trigger).toBeFocused();
+  await grid.press('Escape');
+  await expect(trigger).toHaveCount(0);
+  await expect
+    .poll(() =>
+      page
+        .getByTestId('data-grid-canvas')
+        .evaluate((element) => element.contains(document.activeElement)),
+    )
+    .toBe(true);
+});
 
 test('Escape закрывает готовое меню и не доходит до внешнего окна', async ({
   page,

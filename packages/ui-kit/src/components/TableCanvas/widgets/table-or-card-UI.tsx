@@ -430,7 +430,6 @@ export const TableOrCardsUI = <
                             summaryRowCount={
                               restDataGridProps.bottomSummaryRows?.length ?? 0
                             }
-                            rowKeyGetter={rowKeyGetter}
                           />
                         )}
                       {renderInContainer(
