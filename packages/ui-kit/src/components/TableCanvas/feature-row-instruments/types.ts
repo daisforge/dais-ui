@@ -43,6 +43,7 @@ export type RowInstrumentsType<RowType extends ObjectForExtending> =
 
 /** Строка, которой принадлежат действия. */
 export type RowInstrumentsRow<RowType extends ObjectForExtending> = {
+  /** Запись без служебных полей таблицы. */
   row: RowType;
   /** Индекс строки в текущем представлении таблицы, начиная с нуля. */
   rowIdx: number;
@@ -67,12 +68,15 @@ export type RowInstrumentMenuItem = Pick<
   | 'trigger'
   | 'listMaxHeight'
 > & {
+  /** Дочерние пункты подменю. */
   items?: RowInstrumentMenuItem[];
   /** Выделяет опасное действие цветом темы. */
   view?: 'negative';
+  /** Вызывается при выборе, если не задан общий dropdownProps.onItemSelect. */
   onItemSelect?: (item: RowInstrumentMenuItem, event: SyntheticEvent) => void;
 };
 
+/** Настройки меню. Размер, портал и состояние открытия задаёт таблица. */
 export type RowInstrumentDropdownProps = Pick<
   DropdownProps<RowInstrumentMenuItem>,
   | 'placement'
@@ -86,6 +90,7 @@ export type RowInstrumentDropdownProps = Pick<
   | 'onItemSelect'
 >;
 
+/** Настройки положения и размера окна с пользовательским содержимым. */
 export type RowInstrumentPopoverProps = Pick<
   PopoverBetaCompProps,
   'placement' | 'offset' | 'hasTail' | 'flip' | 'shift' | 'resizable'
@@ -93,6 +98,7 @@ export type RowInstrumentPopoverProps = Pick<
 
 /** Передайте buttonProps на кнопку, чтобы сохранить доступность и обработку клика. */
 export type RowInstrumentButtonProps = {
+  /** Передайте все свойства, включая ref, на кнопку, к которой привязано окно. */
   buttonProps: Pick<
     ButtonHTMLAttributes<HTMLButtonElement>,
     | 'type'
@@ -102,40 +108,51 @@ export type RowInstrumentButtonProps = {
     | 'disabled'
     | 'onClick'
   > & { ref: RefObject<HTMLButtonElement> };
+  /** Открыто ли меню или окно этой строки. */
   opened: boolean;
+  /** Для small и medium используется s, для big — m. */
   size: 's' | 'm';
 };
 
 type RowInstrumentIconProps = { size: 'xs' | 's'; color: string };
 type RowInstrumentButton = {
+  /** Оставляет кнопку видимой и запрещает активацию. */
   disabled?: boolean;
+  /** Доступное имя кнопки. Для прямого действия обязательно. */
   label?: string;
 } & (
   | {
+      /** Заменяет стандартное троеточие. */
       icon?: JSXElementConstructor<RowInstrumentIconProps>;
       renderIcon?: never;
       renderButton?: never;
     }
   | {
       icon?: never;
+      /** Отрисовывает содержимое стандартной кнопки. */
       renderIcon: (props: RowInstrumentIconProps) => ReactNode;
       renderButton?: never;
     }
   | {
       icon?: never;
       renderIcon?: never;
+      /** Заменяет всю кнопку, включая её содержимое. */
       renderButton: (props: RowInstrumentButtonProps) => ReactElement;
     }
 );
 
 type WindowEvents = {
+  /** Уведомляет об открытии меню или окна строки. */
   onOpen?: () => void;
+  /** Уведомляет о закрытии меню или окна строки. */
   onClose?: () => void;
 };
 
 /** Закройте окно через close. Для вложенных списков доступен локальный портал. */
 export type RowInstrumentContentProps = {
+  /** Закрывает окно строки, например после сохранения. */
   close: () => void;
+  /** Передайте в portal вложенного списка, чтобы он оставался в слое таблицы. */
   portalRef: RefObject<HTMLDivElement>;
 };
 
@@ -144,6 +161,7 @@ export type RowInstrument = RowInstrumentButton &
   (
     | {
         label: string;
+        /** Выполняет команду сразу при активации кнопки. */
         onClick: MouseEventHandler<HTMLButtonElement>;
         items?: never;
         dropdownProps?: never;
@@ -153,14 +171,18 @@ export type RowInstrument = RowInstrumentButton &
         onClose?: never;
       }
     | (WindowEvents & {
+        /** Открывает табличный Dropdown. Если все пункты скрыты, кнопка не появится. */
         items: RowInstrumentMenuItem[];
+        /** Оформление списка и общий обработчик выбора пункта. */
         dropdownProps?: RowInstrumentDropdownProps;
         onClick?: never;
         renderContent?: never;
         popoverProps?: never;
       })
     | (WindowEvents & {
+        /** Возвращает содержимое PopoverBeta для этой строки. */
         renderContent: (props: RowInstrumentContentProps) => ReactNode;
+        /** По умолчанию окно открывается у нижнего правого края кнопки. */
         popoverProps?: RowInstrumentPopoverProps;
         onClick?: never;
         items?: never;
@@ -176,8 +198,9 @@ export type RowInstrumentsConfig<RowType extends ObjectForExtending> = {
   enabled?: boolean | [boolean, React.Dispatch<React.SetStateAction<boolean>>];
   /** Переключатель «Инструменты в строках» в общих настройках. @default true */
   showInControl?: boolean;
+  /** Стабильный ключ записи для сортировки, фильтрации и обновления данных. */
   rowKeyGetter?: (row: RowType) => Key;
-  /** Верните null для строки без действий. */
+  /** Возвращает меню, прямое действие, своё окно или null для строки без действий. */
   getRowInstrument: (props: RowInstrumentsRow<RowType>) => RowInstrument | null;
 };
 
