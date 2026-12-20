@@ -15,8 +15,12 @@ export function findComponent(
   if (direct) return direct;
 
   const lower = name.toLowerCase();
-  return Object.values(index.components).find(
+  const match = Object.values(index.components).find(
     (c) => c.name.toLowerCase() === lower,
+  );
+  // В Storybook семейство называется Segment. Публичный контейнер — SegmentGroup.
+  return (
+    match ?? (lower === 'segment' ? index.components.SegmentGroup : undefined)
   );
 }
 

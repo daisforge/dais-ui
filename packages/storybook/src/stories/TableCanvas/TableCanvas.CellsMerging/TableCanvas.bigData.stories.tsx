@@ -39,7 +39,7 @@ import React, {
  * самой странице стори).
  */
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/CellsMerging',
+  title: 'Organisms/TableCanvas/CellsMerging',
   tags: ['!autodocs'],
 };
 export default meta;

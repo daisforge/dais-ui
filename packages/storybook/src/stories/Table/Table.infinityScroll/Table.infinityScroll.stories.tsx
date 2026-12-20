@@ -7,7 +7,7 @@ import { ColumnConfig, Table } from '@ui-kit/components/Table';
 import React, { useCallback, useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/Table/InfinityScroll',
+  title: 'Organisms/Table/InfinityScroll',
   tags: ['!autodocs'],
   parameters: {
     docs: {

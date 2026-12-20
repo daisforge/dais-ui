@@ -26,7 +26,7 @@ const ICONS_PROP = {
 };
 
 const meta: Meta = {
-  title: 'Локальные компоненты/Table/RowDetailPanel/Simple',
+  title: 'Organisms/Table/RowDetailPanel/Simple',
   tags: ['!autodocs'],
   parameters: {
     docs: {

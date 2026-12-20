@@ -13,7 +13,7 @@ import {
 } from './Table.sidebar.examples';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/Sidebar',
+  title: 'Organisms/TableCanvas/Sidebar',
   component: TableCanvas,
   tags: ['!autodocs'],
 };

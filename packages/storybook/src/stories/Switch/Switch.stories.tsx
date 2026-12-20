@@ -4,9 +4,9 @@ import { Switch, SwitchProps } from '@ui-kit/components/Switch';
 
 const meta: Meta<SwitchProps> = {
   title: 'Atoms/Data Entry/Switch',
-  // Раздел перенесён из «Локальные компоненты» к stories атома sdds-finai;
-  // id прежний — ссылки на stories и скриншотные эталоны не меняются
-  id: 'локальные-компоненты-switch',
+  // Свой id: без него он совпал бы с id одноимённых stories атома sdds-finai,
+  // у которых тот же title
+  id: 'atoms-switch',
   tags: ['!autodocs'],
   parameters: {
     docs: {

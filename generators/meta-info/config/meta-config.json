@@ -74,7 +74,7 @@
         }
       ],
       "type": "composition",
-      "category": "Графики",
+      "category": "Charts",
       "description": "Сравнение накопленного факта с темпом годового плана или разрыва с планом по месяцам",
       "keywords": [
         "области",
@@ -202,7 +202,7 @@
         }
       ],
       "type": "composition",
-      "category": "Графики",
+      "category": "Charts",
       "description": "Динамика показателя, сопоставление рядов, прогноз и изменение от начала года",
       "minimalUsage": "<TrendCard variant=\"pair\" data={{ title: 'Обращения', unit: 'шт.', series: [{ name: 'Чат' }, { name: 'Телефон' }], points: [{ id: 'mon', label: 'Пн', values: [12, 8] }, { id: 'tue', label: 'Вт', values: [16, 10] }] }} />",
       "keywords": [
@@ -243,7 +243,7 @@
         }
       ],
       "type": "composition",
-      "category": "Графики",
+      "category": "Charts",
       "description": "Распределение целого по категориям в виде кольца",
       "keywords": [
         "кольцо",
@@ -273,7 +273,7 @@
         }
       ],
       "type": "composition",
-      "category": "Графики",
+      "category": "Charts",
       "description": "Распределение целого по категориям в виде мозаики",
       "keywords": [
         "мозаика",
@@ -307,7 +307,7 @@
         }
       ],
       "type": "composition",
-      "category": "Графики",
+      "category": "Charts",
       "description": "Сравнение долей категорий горизонтальными полосами",
       "keywords": [
         "полосы долей",
@@ -342,7 +342,7 @@
         }
       ],
       "type": "composition",
-      "category": "Графики",
+      "category": "Charts",
       "description": "Компактный числовой показатель, его изменение, мини-график и выполнение плана",
       "keywords": [
         "KPI",
@@ -379,7 +379,7 @@
         }
       ],
       "type": "composition",
-      "category": "Графики",
+      "category": "Charts",
       "description": "Карточка показателя с диаграммой, сравнением факта и плана, выбором периода и действием",
       "keywords": [
         "факт по дням",
@@ -391,7 +391,7 @@
     {
       "name": "DrawerDF",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Боковая панель с готовыми слотами шапки, контента, футера и кнопкой назад",
       "keywords": [
         "боковая панель с разметкой",
@@ -402,7 +402,7 @@
     {
       "name": "ModalDF",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Расширенное модальное окно с compound-слотами: шапка, контент, футер, Left/Main",
       "keywords": [
         "составное модальное окно",
@@ -413,7 +413,7 @@
     {
       "name": "ModalDFConfirmation",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Модалка подтверждения действия с иконкой и кнопками подтвердить/отменить",
       "keywords": [
         "подтверждение действия",
@@ -424,7 +424,7 @@
     {
       "name": "EmptyState",
       "type": "composition",
-      "category": "Композиции",
+      "category": "Layout Organisms",
       "description": "Экран-заглушка с иллюстрацией, заголовком и кнопками для пустых или ошибочных состояний",
       "keywords": [
         "пустое состояние",
@@ -435,7 +435,7 @@
     {
       "name": "ApprovalCenter",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Панель согласования с превью, историей действий и жизненным циклом стадий по вкладкам",
       "minimalUsage": "<ApprovalCenter tabs={{ active: 'LIFE_CYCLE', available: ['LIFE_CYCLE', 'HISTORY'] }} lifeCycle={[]} history={[]} />",
       "keywords": [
@@ -447,7 +447,7 @@
     {
       "name": "ErrorPage",
       "type": "composition",
-      "category": "Композиции",
+      "category": "Layout Organisms",
       "description": "Готовая страница ошибки (400-503): иллюстрация, текст и кнопки по коду статуса",
       "keywords": [
         "error page",
@@ -458,7 +458,7 @@
     {
       "name": "Collapse",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Сворачиваемый блок с анимацией высоты/ширины для скрытия контента",
       "keywords": [
         "сворачиваемый блок",
@@ -469,7 +469,7 @@
     {
       "name": "Container",
       "type": "composition",
-      "category": "Композиции",
+      "category": "Layout Organisms",
       "description": "Контейнер страницы с режимами разделения на колонки и адаптивностью",
       "keywords": [
         "сетка страницы",
@@ -480,7 +480,7 @@
     {
       "name": "BlockTitle",
       "type": "composition",
-      "category": "Композиции",
+      "category": "Layout Organisms",
       "description": "Заголовок раздела страницы с подзаголовком, кнопкой назад и слотами для действий",
       "gotchas": [
         "BlockTitle.UsefulKnowledgeButton работает только внутри EventBusProvider в корне микрофронта, без него кнопка не рендерится. Подробности — get_component(\"UsefulKnowledgeButton\")."
@@ -495,7 +495,7 @@
     {
       "name": "UsefulKnowledgeButton",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Кнопка открытия материалов сервиса «Полезно знать» для текущей страницы.",
       "hint": "Ставится среди действий в правом блоке PageTitle и BlockTitle или в activeButtonsBlock у FiltersActions. Та же кнопка доступна как PageTitle.UsefulKnowledgeButton, BlockTitle.UsefulKnowledgeButton и FiltersActions.UsefulKnowledgeButton.",
       "gotchas": [
@@ -511,7 +511,7 @@
     {
       "name": "BlockGradientScroll",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Прокручиваемый блок с градиентной тенью у краёв, сигнализирующей о скрытом контенте",
       "keywords": [
         "скролл с тенью",
@@ -522,7 +522,7 @@
     {
       "name": "PageLayout",
       "type": "composition",
-      "category": "Композиции",
+      "category": "Layout Organisms",
       "description": "Обёртка страницы: отступ под fixed-шапку, центрирование, адаптивные паддинги",
       "keywords": [
         "макет страницы",
@@ -533,7 +533,7 @@
     {
       "name": "PageAlert",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Layout Organisms",
       "description": "Информационный баннер под хедером страницы: статус info, positive, negative, warning, готовый новогодний newYear или custom со своим фоновым изображением",
       "keywords": [
         "баннер на странице",
@@ -546,7 +546,7 @@
     {
       "name": "PageLoader",
       "type": "composition",
-      "category": "Композиции",
+      "category": "Layout Organisms",
       "description": "Индикатор первоначальной загрузки, который занимает область контента страницы",
       "keywords": [
         "загрузка страницы",
@@ -557,7 +557,7 @@
     {
       "name": "TypographyWithCollapse",
       "type": "composition",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Сворачиваемый текст с многоточием, настраиваемым числом видимых строк и кнопкой раскрытия при переполнении.",
       "keywords": [
         "сворачиваемый текст",
@@ -569,7 +569,7 @@
     {
       "name": "PageTitle",
       "type": "composition",
-      "category": "Композиции",
+      "category": "Layout Organisms",
       "description": "Заголовок страницы с хлебными крошками, кнопкой назад и блоком действий справа",
       "gotchas": [
         "PageTitle.UsefulKnowledgeButton работает только внутри EventBusProvider в корне микрофронта, без него кнопка не рендерится. Подробности — get_component(\"UsefulKnowledgeButton\")."
@@ -584,7 +584,7 @@
     {
       "name": "Layout",
       "type": "composition",
-      "category": "Композиции",
+      "category": "Layout Organisms",
       "description": "Готовый layout страницы с шапкой и вариантами колоночной сетки",
       "keywords": [
         "сетка страницы",
@@ -596,7 +596,7 @@
     {
       "name": "LeftPanel",
       "type": "composition",
-      "category": "Композиции",
+      "category": "Layout Organisms",
       "description": "Сворачиваемая и растягиваемая боковая панель навигации с ресайзом",
       "keywords": [
         "боковая панель",
@@ -608,7 +608,7 @@
     {
       "name": "MassActions",
       "type": "composition",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Панель массовых действий с чекбоксом, счётчиком и кнопками",
       "keywords": [
         "массовые действия",
@@ -619,7 +619,7 @@
     {
       "name": "FiltersActions",
       "type": "composition",
-      "category": "Композиции",
+      "category": "Layout Organisms",
       "description": "Панель фильтров и действий над списком: табы, кнопки, поиск, применённые фильтры",
       "gotchas": [
         "FiltersActions.UsefulKnowledgeButton работает только внутри EventBusProvider в корне микрофронта, без него кнопка не рендерится. Подробности — get_component(\"UsefulKnowledgeButton\")."
@@ -634,13 +634,13 @@
     {
       "name": "FormComponents",
       "type": "wrapper",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Обёртки атомарных компонентов для react-hook-form (FormTextField, FormSelect и др.)."
     },
     {
       "name": "GridDND",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "scope": "internal",
       "scopeNote": "Создан для конкретной команды. Специализированный grid с drag-and-drop.",
       "description": "Адаптивная сетка карточек-виджетов с drag-and-drop и изменением порядка/размера",
@@ -660,7 +660,7 @@
     {
       "name": "PopoverDF",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Popover с готовыми Header/Body/Footer и управлением состоянием открытия",
       "hint": "Универсальный Popover. Не путать с AiAgentPopover (для конкретной команды).",
       "keywords": [
@@ -672,7 +672,7 @@
     {
       "name": "PopupDF",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Popup с готовыми Header/Body/Footer, управлением открытием и ресайзом",
       "keywords": [
         "составной popup",
@@ -683,7 +683,7 @@
     {
       "name": "Box",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Базовый div-контейнер с пропсами отступов, размеров и рамки вместо инлайн-стилей",
       "keywords": [
         "контейнер-обёртка",
@@ -694,7 +694,7 @@
     {
       "name": "AiAgentPopover",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "scope": "internal",
       "scopeNote": "Создан для команды AI-агента. Не является универсальным Popover.",
       "description": "Плавающий перетаскиваемый и изменяемый по размеру popover для AI-ассистента поверх экрана",
@@ -708,7 +708,7 @@
     {
       "name": "AiAgentPopup",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "scope": "internal",
       "scopeNote": "Создан для команды AI-агента под новый дизайн окна помощника. Существующий AiAgentPopover остаётся как есть.",
       "description": "Окно AI-помощника с градиентной рамкой: перетаскивание, ресайз с адаптивным углом, сохранение позиции и размера в localStorage, опциональная левая панель с иконками-разделами. В комплекте AiAgentInput (поле ввода чата со свечением)",
@@ -725,7 +725,7 @@
     {
       "name": "Autocomplete",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "description": "Поле ввода с подсказками из выпадающего списка и кнопкой очистки значения",
       "chooseWhen": "Вне react-hook-form — самостоятельное поле с value/onChange, без встроенной интеграции с формой.",
       "keywords": [
@@ -738,7 +738,7 @@
     {
       "name": "TextField",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "description": "Однострочное поле ввода текста с кнопкой очистки значения.",
       "chooseWhen": "Вне react-hook-form — однострочное поле с value/onChange напрямую.",
       "keywords": [
@@ -750,7 +750,7 @@
     {
       "name": "TextFieldSearch",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Поле поиска на основе TextField: иконка лупы, плейсхолдер и кнопка очистки.",
       "keywords": [
         "поиск по списку",
@@ -761,7 +761,7 @@
     {
       "name": "TextArea",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "description": "Многострочное текстовое поле с кнопкой очистки содержимого.",
       "chooseWhen": "Вне react-hook-form — многострочное поле с value/onChange напрямую.",
       "keywords": [
@@ -773,7 +773,7 @@
     {
       "name": "Switch",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "description": "Тумблер для мгновенного переключения состояния вкл/выкл в интерфейсе.",
       "chooseWhen": "Вне react-hook-form — тумблер вкл/выкл с value/onChange напрямую.",
       "keywords": [
@@ -785,7 +785,7 @@
     {
       "name": "Notification",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "description": "Всплывающее toast-уведомление со статусами и действиями",
       "keywords": [
         "toast",
@@ -796,7 +796,7 @@
     {
       "name": "TooltipList",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Тултип-подсказка со списком значений — для фильтров, тегов, мультивыбора.",
       "keywords": [
         "список значений",
@@ -808,7 +808,7 @@
     {
       "name": "Stories",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Полноэкранные истории (как в Instagram) с превью-триггерами и автопрогрессом слайдов.",
       "hint": "Переиспользуемый компонент сторей для разных команд. Триггеры — Stories.Preview, слайды передаются данными.",
       "keywords": [
@@ -820,7 +820,7 @@
     {
       "name": "TableCanvas",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Основная канвасная таблица: сортировка, фильтры, группировка, редактирование ячеек.",
       "hint": "Основная таблица. Если пользователь спрашивает про 'таблицу' — скорее всего TableCanvas. Для табличных вкладок — TableTabs.",
       "chooseWhen": "Таблица по умолчанию для нового кода: нужны сортировка/фильтры/группировка/массовые действия/редактирование ячеек из коробки, без ручной сборки.",
@@ -917,7 +917,7 @@
       "type": "composition",
       "scope": "internal",
       "scopeNote": "Создан для команды рабочих столов.",
-      "category": "Композиции",
+      "category": "Layout Organisms",
       "description": "Карточка-виджет фиксированного размера со слотами шапки, фильтров, табов и контента",
       "minimalUsage": "<AnalyticalWidget size=\"m\" headerSlot={<AnalyticalWidget.Header title=\"Продажи\" />} contentSlot=\"Контент\" />",
       "hint": "Это layout, не фильтрация. Compound-компоненты (Header, Chips, FilterIconButton) — это примеры наполнения, а не обязательная часть. Widget — универсальный аналог.",
@@ -930,7 +930,7 @@
     {
       "name": "Widget",
       "type": "composition",
-      "category": "Композиции",
+      "category": "Layout Organisms",
       "description": "Карточка-виджет с шапкой, контентом и футером — для панелей дашборда.",
       "hint": "Универсальный виджет. Для специализированного layout рабочих столов — AnalyticalWidget.",
       "keywords": [
@@ -942,7 +942,7 @@
     {
       "name": "SplitView",
       "type": "composition",
-      "category": "Композиции",
+      "category": "Layout Organisms",
       "description": "Двухпанельный layout с изменяемой шириной боковой панели и её fullscreen-режимом.",
       "keywords": [
         "split screen",
@@ -953,7 +953,7 @@
     {
       "name": "Table",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Устаревшая HTML-таблица (react-data-grid); для новых проектов используйте TableCanvas.",
       "hint": "Устаревшая таблица. Если пользователь не уточняет — скорее всего ему нужна TableCanvas. Table — для legacy-проектов.",
       "supersededBy": "TableCanvas",
@@ -1022,7 +1022,7 @@
     {
       "name": "TableTabs",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Вкладки над таблицей для переключения между разными наборами табличных данных.",
       "hint": "Не путать с TableCanvas — это вкладки для переключения между таблицами.",
       "keywords": [
@@ -1034,7 +1034,7 @@
     {
       "name": "AutocompleteSearch",
       "type": "composition",
-      "category": "Композиции",
+      "category": "Organisms",
       "description": "Поле поиска на основе Autocomplete с иконкой лупы, счётчиком найденного и пустым состоянием",
       "keywords": [
         "строка поиска",
@@ -1045,7 +1045,7 @@
     {
       "name": "Combobox",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "description": "Выпадающий список с поиском и мультивыбором значений в виде чипов",
       "chooseWhen": "Вне react-hook-form — самостоятельный компонент с value/onChange для мультивыбора с поиском.",
       "keywords": [
@@ -1057,7 +1057,7 @@
     {
       "name": "DatePicker",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "description": "Поле выбора одной даты со встроенным календарём и иконкой",
       "chooseWhen": "Вне react-hook-form — самостоятельный выбор даты с value/onChange.",
       "keywords": [
@@ -1069,7 +1069,7 @@
     {
       "name": "FormAutocomplete",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Поле автодополнения с поиском по вариантам для форм на react-hook-form",
       "chooseWhen": "Внутри формы на react-hook-form — принимает name/control/rules вместо value/onChange.",
       "keywords": [
@@ -1081,7 +1081,7 @@
     {
       "name": "FormCheckbox",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Чекбокс (одиночный или группа) для react-hook-form, без встроенной валидации",
       "chooseWhen": "Внутри формы на react-hook-form — одиночный чекбокс или группа через name/control, правила — через rules.",
       "keywords": [
@@ -1093,7 +1093,7 @@
     {
       "name": "FormCombobox",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Комбобокс с поиском и мультивыбором опций, интегрированный с react-hook-form",
       "chooseWhen": "Внутри формы на react-hook-form — тот же мультивыбор с поиском через name/control/rules.",
       "keywords": [
@@ -1105,7 +1105,7 @@
     {
       "name": "FormDatePicker",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Выбор одной даты с валидацией формата и диапазона min/max для форм",
       "chooseWhen": "Внутри формы на react-hook-form — добавляет валидацию формата и диапазона min/max через rules.",
       "keywords": [
@@ -1117,7 +1117,7 @@
     {
       "name": "FormDatePickerRange",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Выбор диапазона дат (от-до) с валидацией периода для react-hook-form",
       "chooseWhen": "Внутри формы на react-hook-form — тот же диапазон дат с валидацией периода через rules.",
       "keywords": [
@@ -1129,7 +1129,7 @@
     {
       "name": "FormMask",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Поле ввода по маске (телефон, карта и т.п.) с поддержкой чипов для форм",
       "chooseWhen": "Внутри формы на react-hook-form — то же поле с маской, плюс поддержка чипов, через name/control.",
       "keywords": [
@@ -1141,7 +1141,7 @@
     {
       "name": "FormNumberFormat",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Поле ввода чисел с форматированием (разряды, валюта) для react-hook-form",
       "chooseWhen": "Внутри формы на react-hook-form — то же форматирование чисел через name/control/rules.",
       "keywords": [
@@ -1153,7 +1153,7 @@
     {
       "name": "FormRadiobox",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Одна радио-кнопка — элемент внутри группы FormRadioGroup для форм",
       "chooseWhen": "Только как элемент внутри FormRadioGroup для форм на react-hook-form — не используется отдельно от группы.",
       "keywords": [
@@ -1165,7 +1165,7 @@
     {
       "name": "FormRadioGroup",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Группа радио-кнопок с валидацией и подсказкой для форм react-hook-form",
       "chooseWhen": "Внутри формы на react-hook-form — та же группа радиокнопок с валидацией и подсказкой через name/control/rules.",
       "keywords": [
@@ -1177,7 +1177,7 @@
     {
       "name": "FormSegmentGroup",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Сегментированный переключатель с одиночным или множественным выбором для форм",
       "chooseWhen": "Внутри формы на react-hook-form — тот же переключатель через name/control.",
       "keywords": [
@@ -1189,7 +1189,7 @@
     {
       "name": "FormSelect",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Выпадающий список с одиночным или множественным выбором для react-hook-form",
       "chooseWhen": "Внутри формы на react-hook-form — тот же список через name/control/rules.",
       "keywords": [
@@ -1201,7 +1201,7 @@
     {
       "name": "FormSwitch",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Переключатель вкл/выкл для форм на react-hook-form, без встроенной валидации",
       "chooseWhen": "Внутри формы на react-hook-form — тот же тумблер через name/control.",
       "keywords": [
@@ -1213,7 +1213,7 @@
     {
       "name": "FormTextArea",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Многострочное текстовое поле со счётчиком символов и кнопкой очистки",
       "chooseWhen": "Внутри формы на react-hook-form — то же поле со счётчиком символов через name/control/rules.",
       "keywords": [
@@ -1225,7 +1225,7 @@
     {
       "name": "FormTextField",
       "type": "form",
-      "category": "Формы",
+      "category": "Forms",
       "description": "Однострочное текстовое поле с кнопкой очистки и выводом ошибки валидации",
       "chooseWhen": "Внутри формы на react-hook-form — то же поле с выводом ошибки валидации через name/control/rules.",
       "keywords": [
@@ -1237,7 +1237,7 @@
     {
       "name": "IconButtonDots",
       "type": "composition",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Кнопка с троеточием, открывающая выпадающее меню действий (Dropdown)",
       "keywords": [
         "меню действий",
@@ -1248,7 +1248,7 @@
     {
       "name": "IconButtonFilter",
       "type": "composition",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Кнопка-иконка фильтра с индикатором активности и выпадающим меню фильтров",
       "keywords": [
         "filter button",
@@ -1259,7 +1259,7 @@
     {
       "name": "IconSvgSprite",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Иконка из SVG-спрайта по URL с поддержкой размеров xs/s/m",
       "keywords": [
         "иконка из спрайта",
@@ -1270,7 +1270,7 @@
     {
       "name": "ListOfFilters",
       "type": "composition",
-      "category": "Композиции",
+      "category": "Layout Organisms",
       "description": "Панель применённых фильтров в виде чипов с сворачиванием и сбросом",
       "keywords": [
         "применённые фильтры",
@@ -1281,7 +1281,7 @@
     {
       "name": "MassActionsButton",
       "type": "composition",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Кнопка действия для панели MassActions с поддержкой выпадающего меню",
       "keywords": [
         "кнопка массового действия",
@@ -1291,7 +1291,7 @@
     {
       "name": "MassActionsCounter",
       "type": "composition",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Счётчик выбранных строк с чекбоксом для панели MassActions",
       "keywords": [
         "счётчик выбранных",
@@ -1302,7 +1302,7 @@
     {
       "name": "MassActionsStatic",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Фиксированный контейнер для закрепления MassActions при скролле",
       "keywords": [
         "закрепление панели",
@@ -1313,7 +1313,7 @@
     {
       "name": "NumberFormat",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Atoms",
       "description": "Поле ввода с форматированием чисел (разделители, десятичные) и кнопкой очистки",
       "chooseWhen": "Вне react-hook-form — форматированное числовое поле с value/onChange напрямую.",
       "keywords": [
@@ -1325,7 +1325,7 @@
     {
       "name": "NumberFormatAmount",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Поле ввода денежной суммы с крупным стилизованным шрифтом",
       "keywords": [
         "ввод суммы",
@@ -1336,7 +1336,7 @@
     {
       "name": "TableGlideInstance",
       "type": "composition",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Внутренний адаптер TableGlide под контексты Table/TableCanvas: колонки, меню, оверлеи.",
       "keywords": [
         "интеграция таблицы",
@@ -1347,7 +1347,7 @@
     {
       "name": "TableContract",
       "type": "composition",
-      "category": "Композиции",
+      "category": "Organisms",
       "description": "Таблица с автозагрузкой данных с бэкенда, поиском, фильтрами и редактированием строк.",
       "keywords": [
         "серверные данные",
@@ -1358,7 +1358,7 @@
     {
       "name": "TableGlide",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Кастомный canvas-грид на Glide Data Grid: выделение, контекстное меню, редактирование.",
       "keywords": [
         "canvas-таблица",
@@ -1369,7 +1369,7 @@
     {
       "name": "TourWidget",
       "type": "composition",
-      "category": "Композиции",
+      "category": "Organisms",
       "description": "Карточка шага тура: шапка, контент, буллеты — без логики сценария.",
       "keywords": [
         "карточка тура",
@@ -1380,7 +1380,7 @@
     {
       "name": "Typography",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Универсальная обёртка над всеми размерами шрифтов SDDS через проп variant.",
       "keywords": [
         "типографика",
@@ -1391,7 +1391,7 @@
     {
       "name": "TypographyWithAutoTooltip",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Текст с автопоказом тултипа при обрезке — удобно для длинных значений.",
       "keywords": [
         "обрезанный текст",
@@ -1402,7 +1402,7 @@
     {
       "name": "DrawerDFContent",
       "type": "composition",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Прокручиваемая область содержимого DrawerDF с отступами и фиксированной шириной блока",
       "keywords": [
         "контент шторки",
@@ -1413,7 +1413,7 @@
     {
       "name": "DrawerDFFooter",
       "type": "composition",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Нижний блок DrawerDF для кнопок и действий, закреплённый под содержимым",
       "keywords": [
         "футер шторки",
@@ -1424,7 +1424,7 @@
     {
       "name": "DrawerDFHeader",
       "type": "composition",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Шапка DrawerDF: заголовок, подзаголовок, бейдж и дополнительный блок справа",
       "keywords": [
         "шапка шторки",
@@ -1435,7 +1435,7 @@
     {
       "name": "FiltersActionsDotsIconButton",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Кнопка с иконкой троеточия и выпадающим меню доп. действий в панели фильтров",
       "keywords": [
         "доп действия",
@@ -1446,7 +1446,7 @@
     {
       "name": "FiltersActionsFiltersButton",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Кнопка «Ещё фильтры» с индикатором активных условий для панели фильтров и действий",
       "keywords": [
         "ещё фильтры",
@@ -1457,7 +1457,7 @@
     {
       "name": "FiltersActionsListOfFilters",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Список выбранных фильтров в виде чипов с группировкой, подгружается лениво",
       "keywords": [
         "чипы фильтров",
@@ -1468,7 +1468,7 @@
     {
       "name": "FiltersActionsTabItem",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Пункт вкладки для переключения наборов фильтров в панели фильтров и действий",
       "keywords": [
         "пункт вкладки",
@@ -1480,7 +1480,7 @@
     {
       "name": "FiltersActionsTabs",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Контейнер вкладок для переключения между наборами фильтров и действий",
       "keywords": [
         "вкладки фильтров",
@@ -1492,7 +1492,7 @@
     {
       "name": "LeftPanelToggleButton",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Кнопка сворачивания и разворачивания бокового меню LeftPanel",
       "keywords": [
         "свернуть меню",
@@ -1503,7 +1503,7 @@
     {
       "name": "ModalDFBackIconButton",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Круглая кнопка «Назад» в шапке ModalDF для возврата на предыдущий шаг",
       "keywords": [
         "кнопка назад",
@@ -1514,7 +1514,7 @@
     {
       "name": "ModalDFContent",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Прокручиваемая область основного содержимого ModalDF",
       "keywords": [
         "тело модалки",
@@ -1525,7 +1525,7 @@
     {
       "name": "ModalDFDivider",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Вертикальный разделитель между дополнительным блоком и служебными кнопками шапки ModalDF",
       "keywords": [
         "разделитель шапки",
@@ -1536,7 +1536,7 @@
     {
       "name": "ModalDFDotsIconButton",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Кнопка с иконкой троеточия и выпадающим меню доп. действий в шапке ModalDF",
       "keywords": [
         "доп меню модалки",
@@ -1547,7 +1547,7 @@
     {
       "name": "ModalDFFooter",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Нижняя панель ModalDF с раздельными зонами для левой и правой групп кнопок",
       "keywords": [
         "футер модалки",
@@ -1558,7 +1558,7 @@
     {
       "name": "ModalDFHeader",
       "type": "composition",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Шапка ModalDF: заголовок, бейдж, кнопка назад и кнопки закрытия/полноэкрана",
       "keywords": [
         "шапка модалки",
@@ -1569,7 +1569,7 @@
     {
       "name": "ModalDFLeft",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Левая боковая колонка двухпанельного макета ModalDF, например для меню шагов",
       "keywords": [
         "боковая панель модалки",
@@ -1580,7 +1580,7 @@
     {
       "name": "ModalDFMain",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Основная колонка ModalDF со своим скроллом, вмещает шапку, контент и футер",
       "keywords": [
         "основная область модалки",
@@ -1591,7 +1591,7 @@
     {
       "name": "ModalDFServiceButtons",
       "type": "composition",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Группа служебных кнопок ModalDF: переключение полноэкранного режима и закрытие",
       "keywords": [
         "полноэкранный режим",
@@ -1602,7 +1602,7 @@
     {
       "name": "ModalDFConfirmationFooter",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Нижняя панель кнопок подтверждающего модального окна ModalDFConfirmation",
       "keywords": [
         "кнопки подтверждения",
@@ -1613,7 +1613,7 @@
     {
       "name": "PopoverDFBody",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Область содержимого всплывающего окна PopoverDF с настройкой размеров и отступов",
       "keywords": [
         "тело поповера",
@@ -1624,7 +1624,7 @@
     {
       "name": "PopoverDFFooter",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Нижний блок всплывающего окна PopoverDF для кнопок и действий",
       "keywords": [
         "футер поповера",
@@ -1635,7 +1635,7 @@
     {
       "name": "PopoverDFHeader",
       "type": "composition",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Шапка PopoverDF: заголовок, описание, кнопка закрытия и нижний доп. блок",
       "keywords": [
         "шапка поповера",
@@ -1646,7 +1646,7 @@
     {
       "name": "PopupDFBody",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Область содержимого всплывающего окна PopupDF с настройкой размеров и отступов",
       "keywords": [
         "тело попапа",
@@ -1657,7 +1657,7 @@
     {
       "name": "PopupDFFooter",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Нижний блок всплывающего окна PopupDF для кнопок и действий",
       "keywords": [
         "футер попапа",
@@ -1668,7 +1668,7 @@
     {
       "name": "PopupDFHeader",
       "type": "composition",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Шапка PopupDF: заголовок, описание, кнопка назад, доп. блок и кнопка закрытия",
       "keywords": [
         "шапка попапа",
@@ -1679,7 +1679,7 @@
     {
       "name": "StoriesPreview",
       "type": "composition",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Превью-аватар одной истории с кольцом непрочитанного и подписью, открывает просмотр",
       "minimalUsage": "<Stories>\n  <StoriesPreview title=\"Новости\" slides={[{ src: '/stories/news.png' }]} />\n</Stories>",
       "keywords": [
@@ -1692,7 +1692,7 @@
     {
       "name": "TourWidgetBullet",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Одна точка-индикатор шага степпера TourWidget, подсвечивается при активном шаге",
       "keywords": [
         "точка степпера",
@@ -1703,7 +1703,7 @@
     {
       "name": "TourWidgetBullets",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Ряд точек-пагинации шагов TourWidget с прокруткой окна вокруг активного шага",
       "keywords": [
         "пагинация шагов",
@@ -1714,7 +1714,7 @@
     {
       "name": "TourWidgetContent",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Слот основного контента карточки-подсказки TourWidget (текст, медиа)",
       "keywords": [
         "контент подсказки",
@@ -1725,7 +1725,7 @@
     {
       "name": "TourWidgetFooter",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Слот футера карточки TourWidget, обычно с кнопками навигации по туру",
       "keywords": [
         "кнопки навигации",
@@ -1736,7 +1736,7 @@
     {
       "name": "TourWidgetHeader",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Заголовок и описание карточки-подсказки TourWidget",
       "keywords": [
         "заголовок подсказки",
@@ -1747,7 +1747,7 @@
     {
       "name": "WidgetContent",
       "type": "composition",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Прокручиваемая центральная область контента внутри карточки Widget",
       "keywords": [
         "скролл контента",
@@ -1758,7 +1758,7 @@
     {
       "name": "WidgetDivider",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Вертикальный разделитель 16px между блоками в шапке карточки Widget",
       "keywords": [
         "разделитель шапки",
@@ -1769,7 +1769,7 @@
     {
       "name": "WidgetFooter",
       "type": "composition",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Футер карточки Widget со слотами left/right/top блоков и верхним разделителем",
       "keywords": [
         "футер карточки",
@@ -1780,7 +1780,7 @@
     {
       "name": "WidgetHeader",
       "type": "composition",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Шапка Widget: заголовок, бейдж, кнопка назад, разворот на весь экран, закрытие",
       "keywords": [
         "шапка карточки",
@@ -1791,7 +1791,7 @@
     {
       "name": "WidgetIconButtonBack",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Кнопка «назад» (стрелка) в шапке Widget для возврата к предыдущему экрану",
       "keywords": [
         "кнопка назад",
@@ -1802,7 +1802,7 @@
     {
       "name": "WidgetIconButtonDots",
       "type": "composition",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Кнопка-«три точки» для вызова контекстного меню в шапке Widget",
       "keywords": [
         "контекстное меню",
@@ -1813,7 +1813,7 @@
     {
       "name": "WidgetServiceButtons",
       "type": "composition",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Группа сервисных кнопок Widget: разворот на весь экран и закрытие окна",
       "keywords": [
         "сервисные кнопки",
@@ -1824,7 +1824,7 @@
     {
       "name": "RedDot",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Красная точка-индикатор активных фильтров, позиционируется в углу кнопки",
       "keywords": [
         "индикатор фильтров",
@@ -1835,7 +1835,7 @@
     {
       "name": "ControlBlockSwitch",
       "type": "composition",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Неактивный переключатель-индикатор состояния в управляющем блоке строки Table",
       "keywords": [
         "индикатор переключателя",
@@ -1846,7 +1846,7 @@
     {
       "name": "NoRowsFallback",
       "type": "composition",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Заглушка «нет данных» с картинкой и текстом для пустой таблицы Table",
       "keywords": [
         "пустое состояние",
@@ -1857,7 +1857,7 @@
     {
       "name": "CellEditorCombobox",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Редактор ячейки TableCanvas на основе Combobox — выбор значения из списка",
       "keywords": [
         "редактирование ячейки",
@@ -1868,7 +1868,7 @@
     {
       "name": "CellEditorNumberFormat",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Редактор ячейки TableCanvas для чисел с маской формата и разделителями",
       "keywords": [
         "ввод чисел",
@@ -1879,7 +1879,7 @@
     {
       "name": "CellEditorTextArea",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Редактор ячейки TableCanvas на основе автоувеличивающегося текстового поля",
       "keywords": [
         "текстовый редактор ячейки",
@@ -1890,7 +1890,7 @@
     {
       "name": "ContainerStyled",
       "type": "composition",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Корневой контейнер TableCanvas: полноэкранный режим, сворачивание, скругления углов",
       "keywords": [
         "контейнер таблицы",
@@ -1901,7 +1901,7 @@
     {
       "name": "SplitIconButton",
       "type": "composition",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Сплит-кнопка: иконка основного действия и шеврон с дропдауном для слотов TableCanvas",
       "keywords": [
         "сплит-кнопка",
@@ -1912,7 +1912,7 @@
     {
       "name": "TableFilterSelectListItem",
       "type": "composition",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Пункт списка выпадающего фильтра колонки TableCanvas для выбора значения",
       "keywords": [
         "пункт фильтра",
@@ -1923,7 +1923,7 @@
     {
       "name": "Canvas",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "JSX-набор примитивов (Container, Text, Icon, Button…) для кастомного контента ячеек TableGlide",
       "keywords": [
         "кастомная ячейка",
@@ -1934,7 +1934,7 @@
     {
       "name": "CanvasBadge",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Значок-бейдж (текст+иконки) для отрисовки в canvas-ячейках TableGlide",
       "keywords": [
         "метка статуса",
@@ -1945,7 +1945,7 @@
     {
       "name": "CanvasButton",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Кнопка с текстом и иконками для canvas-ячеек TableGlide (аналог Button)",
       "keywords": [
         "кнопка в ячейке",
@@ -1956,7 +1956,7 @@
     {
       "name": "CanvasContainer",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Flex-контейнер сцены canvas TableGlide: layout, отступы, фон, клики по ячейке",
       "keywords": [
         "флекс-layout",
@@ -1967,7 +1967,7 @@
     {
       "name": "CanvasEmbedIconButton",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Квадратная icon-кнопка (embed-стиль) для canvas-ячеек TableGlide с кастомными цветами",
       "keywords": [
         "встроенная кнопка",
@@ -1978,7 +1978,7 @@
     {
       "name": "CanvasIcon",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Отрисовка иконки заданного размера и цвета в canvas-ячейке TableGlide",
       "keywords": [
         "иконка в ячейке",
@@ -1989,7 +1989,7 @@
     {
       "name": "CanvasIconButton",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Icon-кнопка с hover/click для canvas-ячеек TableGlide (аналог IconButton)",
       "keywords": [
         "кнопка-иконка",
@@ -1999,7 +1999,7 @@
     {
       "name": "CanvasLink",
       "type": "wrapper",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Ссылка с подчёркиванием и переходом по href внутри canvas-ячейки TableGlide",
       "keywords": [
         "гиперссылка",
@@ -2010,7 +2010,7 @@
     {
       "name": "CanvasMark",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Подсветка фрагмента текста внутри Canvas.Text и Canvas.Link: пластина на каждой строке переноса",
       "keywords": [
         "подсветка фрагмента",
@@ -2021,7 +2021,7 @@
     {
       "name": "CanvasNode",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Базовый класс узла canvas-сцены TableGlide: layout, hit-test, отрисовка, события",
       "keywords": [
         "сцена рендеринга",
@@ -2032,7 +2032,7 @@
     {
       "name": "CanvasRect",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Прямоугольник с заливкой и рамкой — примитив фона/разделителя в canvas-ячейке",
       "keywords": [
         "фон ячейки",
@@ -2043,7 +2043,7 @@
     {
       "name": "CanvasText",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Текстовый узел canvas TableGlide: перенос строк, ellipsis, авто-тултип при обрезке",
       "keywords": [
         "перенос текста",
@@ -2068,7 +2068,7 @@
     {
       "name": "RootBridge",
       "type": "standalone",
-      "category": "Локальные компоненты",
+      "category": "Organisms",
       "description": "Служебный мост React→registry контента ячеек для canvas-рендерера TableGlide",
       "keywords": [
         "реестр контента ячеек",

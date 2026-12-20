@@ -355,12 +355,12 @@ test('общие инструменты ведут от карточек и ре
   assert.deepEqual(examples.chartGuide, component.chartGuide);
   const { categories } = await callJson('list_categories');
   assert.deepEqual(
-    categories.find(({ category }) => category === 'Графики')?.chartGuide,
+    categories.find(({ category }) => category === 'Charts')?.chartGuide,
     chartGuide(),
   );
 
   const overview = await callJson('get_chart_guide');
-  const catalog = await callJson('list_components', { category: 'Графики' });
+  const catalog = await callJson('list_components', { category: 'Charts' });
   assert.deepEqual(
     catalog.items.map((card) => card.name).sort(),
     overview.cards.map((card) => card.name).sort(),
@@ -384,7 +384,7 @@ test('общие инструменты ведут от карточек и ре
   const chart = byName.results.find(
     (result) => result.kind === 'component' && result.name === name,
   );
-  assert.equal(chart?.category, 'Графики');
+  assert.equal(chart?.category, 'Charts');
   assert.ok(chart.chooseWhen);
   assert.equal(chart.chartGuide, undefined);
 });

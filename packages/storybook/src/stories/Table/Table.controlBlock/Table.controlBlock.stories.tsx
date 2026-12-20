@@ -25,7 +25,7 @@ import {
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/Table/ControlBlock',
+  title: 'Organisms/Table/ControlBlock',
   tags: ['!autodocs'],
   parameters: {
     docs: {

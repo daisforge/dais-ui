@@ -29,7 +29,7 @@ import {
 import loadStatesCode from './examples/LoadStates.tsx?raw';
 
 const meta: Meta<typeof PeriodPlanCard> = {
-  title: 'Графики/PeriodPlanCard',
+  title: 'Charts/PeriodPlanCard',
   component: PeriodPlanCard,
   tags: ['!autodocs'],
 };
