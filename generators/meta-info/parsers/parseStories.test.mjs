@@ -234,6 +234,18 @@ export const Default: Story = { args: { id: 'story' } };
 });
 
 describe('parseStories: параметры из отдельного storySourceDoc', () => {
+  it('для MCP выбирает короткий пример вместо полного кода демо', () => {
+    const code = parseCode(`
+const full = \`<FullDemo />\`;
+const compact = \`<CompactExample />\`;
+export const Default: Story = {
+  ...storySourceDoc({ code: full, mcpCode: compact }),
+  render: () => <FullDemo />,
+};`);
+
+    assert.equal(code, '<CompactExample />');
+  });
+
   it('предпочитает код из переданных параметров чужому render', () => {
     const code = parseCode(`
 const other = storySourceDoc({ code: wrongCode });

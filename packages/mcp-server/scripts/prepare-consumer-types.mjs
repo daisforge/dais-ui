@@ -146,6 +146,7 @@ for (const title of [
   'FilterActionsStory',
   'SimpleFiltersActionsStory',
   'WithUsefulKnowledge',
+  'WithUnavailableKnowledge',
 ]) {
   const { example } = getComponentExamples(index, {
     name: 'FiltersActions',
@@ -156,6 +157,7 @@ for (const title of [
 
 // Каждая короткая карточка должна компилироваться со своим импортом.
 for (const name of [
+  'FiltersActions',
   'Segment',
   'SegmentGroup',
   'SegmentItem',

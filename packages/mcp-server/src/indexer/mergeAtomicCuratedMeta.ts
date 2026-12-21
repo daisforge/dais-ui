@@ -29,7 +29,7 @@ function segmentExample(background: boolean): ExampleRecord {
     code: `import { useState } from 'react';
 ${segmentImport}
 
-export function TaskSegments() {
+${background ? '' : '// Без подложки нужен контрастный фон, на котором виден белый выбор.\n'}export function TaskSegments() {
   const [section, setSection] = useState('all');
   return (
     <SegmentProvider selected={[section]} onChangeSelected={setSection} singleSelectedRequired>
@@ -55,27 +55,6 @@ function loadAtomicCuratedMeta(): AtomicCuratedMeta | null {
   return cachedMeta;
 }
 
-// В JSDoc атома указан несуществующий 'default'. Тема SDDS задаёт 'none',
-// а FiltersActions.SegmentItem переопределяет его через styled.attrs.
-function clarifySegmentView(record: WorkingComponentRecord) {
-  const wrapped = record.name === 'FiltersActions';
-  const props = wrapped
-    ? record.compoundParts?.find((part) => part.name === 'SegmentItem')?.props
-    : record.props;
-  const view = props?.find((prop) => prop.name === 'view');
-  const fallback = wrapped ? 'primary' : 'none';
-  if (
-    view?.default === "'default'" &&
-    !view.type.includes('"default"') &&
-    view.type.includes(`"${fallback}"`) &&
-    view.type.includes('"secondary"')
-  ) {
-    view.default = `'${fallback}'`;
-    view.description =
-      'Вид сегмента. Для белого выбора в светлой теме задайте каждому элементу view="secondary".';
-  }
-}
-
 /**
  * Курированные description/category/keywords для компонентов, у которых нет
  * собственного кода в ui-kit — чистых реэкспортов атомов @salutejs/sdds-finai
@@ -94,9 +73,6 @@ function clarifySegmentView(record: WorkingComponentRecord) {
 export function mergeAtomicCuratedMeta(
   record: WorkingComponentRecord,
 ): WorkingComponentRecord {
-  if (record.name === 'SegmentItem' || record.name === 'FiltersActions') {
-    clarifySegmentView(record);
-  }
   const meta = loadAtomicCuratedMeta();
   const entry = meta?.components?.[record.name];
   if (!entry) return record;
@@ -114,8 +90,8 @@ export function mergeAtomicCuratedMeta(
       ? {
           importStatement: segmentImport,
           curatedStories: [
-            segmentExample(false),
             segmentExample(true),
+            segmentExample(false),
             ...(record.curatedStories ?? []),
           ],
         }

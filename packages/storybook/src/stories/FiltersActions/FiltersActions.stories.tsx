@@ -17,13 +17,9 @@ import {
   listOfFiltersClassNames,
   useFiltersList,
 } from '@ui-kit/components/ListOfFilters';
-import {
-  SegmentGroup,
-  SegmentProvider,
-  useSegment,
-} from '@ui-kit/components/Segment';
+import { SegmentGroup, SegmentProvider } from '@ui-kit/components/Segment';
 import { TextFieldSearch } from '@ui-kit/components/TextField';
-import { BodyS, H3 } from '@ui-kit/components/Typography';
+import { BodyS } from '@ui-kit/components/Typography';
 import { IconSettingsFilter } from '@ui-kit/icons';
 import {
   type AdaptiveFiltersBreakpointConfig,
@@ -33,7 +29,6 @@ import {
   type FiltersActionsResizeDimensions,
   useAdaptiveFilters,
 } from '@ui-kit/layouts/FiltersActions';
-import { borderRadiusS } from '@ui-kit/tokens';
 import { useDebouncedValue } from '@ui-kit/utils';
 import React, {
   useCallback,
@@ -43,7 +38,17 @@ import React, {
   useState,
 } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import styled from 'styled-components';
+
+import {
+  COMBOBOX_MODIFICATION,
+  DEFAULT_FILTERS,
+  type Filters,
+  filtersReducer,
+  SEARCH_MODIFICATION,
+  SegmentContentWrapper,
+  useFetch,
+} from './filterDemo';
+import demoSource from './filterDemo.tsx?raw';
 
 const meta: Meta<FiltersActionsProps> = {
   title: 'Layout Organisms/FiltersActions',
@@ -59,80 +64,6 @@ const meta: Meta<FiltersActionsProps> = {
 export default meta;
 
 type Story = StoryObj<FiltersActionsProps>;
-
-type Filters = {
-  searchedV: string;
-  switcher: boolean;
-  blocks: string[];
-  tribes: string[];
-  allocation: string;
-  brics: string[];
-};
-
-const filtersReducer = (
-  state: Filters,
-  newState: Partial<Filters>,
-): Filters => ({
-  ...state,
-  ...newState,
-});
-
-const DEFAULT_FILTERS: Filters = {
-  searchedV: '',
-  switcher: true,
-  blocks: ['0', '1'],
-  tribes: [],
-  allocation: '0',
-  brics: [],
-};
-
-const LABELS: { [key in keyof Filters]: string } = {
-  searchedV: 'Поиск',
-  blocks: 'Блок',
-  tribes: 'Трайб',
-  allocation: 'Аллокация',
-  switcher: 'Switcher filter',
-  brics: 'Брикс',
-};
-
-const useFetch = (
-  key: 'blocks' | 'tribes' | 'allocation' | 'brics',
-  num = 10,
-) =>
-  useMemo(
-    () =>
-      Array(num)
-        .fill(0)
-        .map((_, i) => ({
-          label: `${LABELS[key]} ${i + 1}`,
-          value: i.toString(),
-        })),
-    [key, num],
-  );
-
-const COMBOBOX_MODIFICATION = {
-  width: '168px',
-  style: {
-    flexShrink: 0, // Чтобы блок combobox не сжимался
-  },
-};
-
-const SEARCH_MODIFICATION = {
-  width: 'auto',
-  style: {
-    minWidth: '168px',
-    maxWidth: '700px',
-    flex: 1,
-  },
-};
-
-const SegmentContentStyled = styled.div({
-  backgroundColor: 'pink',
-  borderRadius: borderRadiusS,
-  minHeight: 400,
-  padding: 16,
-  marginTop: 16,
-});
 
 // Пример кастомного таргета Popover через renderTarget: вместо дефолтной кнопки
 // «Ещё фильтры» рисуем свою IconButton, сохраняя открытие Popover и красную точку.
@@ -220,31 +151,22 @@ function CustomTargetFiltersExample() {
   );
 }
 
-function SegmentContentWrapper() {
-  const segment = useSegment();
-  const activeTabId = segment?.selectedSegmentItems[0];
-  const tabs = [
-    { id: 'item_0', bg: 'pink', content: 'Контент сегмента 1' },
-    { id: 'item_1', bg: 'brown', content: 'Контент сегмента 2' },
-    { id: 'item_2', bg: 'darkgrey', content: 'Контент сегмента 3' },
-  ];
+// В Show code добавляем к render те же функции и данные, что использует демо.
+// Потребитель копирует их вместе с публичными импортами.
+const panelPreCode = `import { useCallback, useReducer, useRef, useState } from 'react';
+import {
+  BodyS, Button, Combobox, FiltersActions, SegmentGroup, SegmentProvider, useFiltersList,
+} from '@daisforge/ui';
+${demoSource.replace(/from '@ui-kit\/[^']+'/g, "from '@daisforge/ui'")}
+`;
 
-  const activeTab = tabs.find((tab) => tab.id === activeTabId) || tabs[0];
+const adaptivePreCode = `import {
+  type AdaptiveFiltersBreakpointConfig, type FilterItem, type FiltersActionsProps,
+  type FiltersActionsResizeDimensions, TextFieldSearch, useAdaptiveFilters, useDebouncedValue,
+} from '@daisforge/ui';
+${panelPreCode}`;
 
-  return (
-    <SegmentContentStyled
-      style={{
-        backgroundColor: activeTab ? activeTab.bg : 'white',
-      }}
-    >
-      <H3>Segment {activeTab?.id?.split('_')[1]} </H3>
-      <p>{activeTab?.content}</p>
-    </SegmentContentStyled>
-  );
-}
-
-// Для Show code и MCP оставляем короткие рабочие примеры. Полный код демостенда
-// превышает лимит MCP, и до обёртки SegmentProvider агент не доходит.
+// Оба демо длиннее лимита MCP. В коротких примерах сохраняем весь контекст выбора.
 const segmentsCode = `<SegmentGroup hasBackground size="xs" selectionMode="single">
               <FiltersActions.SegmentItem value="all" label="Все" view="secondary" />
               <FiltersActions.SegmentItem value="mine" label="Мои" view="secondary" />
@@ -254,7 +176,8 @@ const segmentsCode = `<SegmentGroup hasBackground size="xs" selectionMode="singl
 const adaptiveFiltersCode = `import { useState } from 'react';
 import { FiltersActions, SegmentGroup, SegmentProvider, useAdaptiveFilters } from '@daisforge/ui';
 
-// Полная панель с поиском и списком фильтров — FilterActionsStory в FiltersActions.stories.tsx.
+// Полный пример с поиском и чипами в Storybook → FiltersActions → Docs →
+// «FiltersActions с адаптивностью» → Show code.
 export function AdaptiveFilters() {
   const [section, setSection] = useState('all');
   const [active, setActive] = useState(false);
@@ -301,9 +224,28 @@ export function AdaptiveFilters() {
 
 export const FilterActionsStory: Story = {
   name: 'FiltersActions с адаптивностью',
-  ...storySourceDoc({ code: adaptiveFiltersCode, previewSource: 'shown' }),
-  render: ({ activeButtonsBlock }, { parameters }) => {
-    const showDemoExtras = parameters.showAdaptiveDemoExtras !== false;
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Измените ширину панели. Фильтры, которым не хватает места, перейдут в «Ещё фильтры».',
+      },
+      source: storySourceDoc(
+        {
+          type: 'code',
+          preCode: adaptivePreCode,
+          mcpCode: adaptiveFiltersCode,
+        },
+        'lastLevel',
+      ),
+    },
+  },
+  render: (
+    { activeButtonsBlock }: FiltersActionsProps,
+    context?: { parameters: Record<string, unknown> },
+  ) => {
+    const showDemoExtras =
+      context?.parameters?.showAdaptiveDemoExtras !== false;
     const [filters, updateFilters] = useReducer(
       filtersReducer,
       DEFAULT_FILTERS,
@@ -914,12 +856,20 @@ export const FilterActionsStory: Story = {
 };
 
 const simpleFiltersCode = `import { useState } from 'react';
-import { FiltersActions, SegmentGroup, SegmentProvider } from '@daisforge/ui';
+import { FiltersActions, SegmentGroup, SegmentProvider, useFiltersList } from '@daisforge/ui';
 
-// Полная панель с чипами и Popover — SimpleFiltersActionsStory в FiltersActions.stories.tsx.
+// Полный пример с режимами чипов и Popover в Storybook → FiltersActions → Docs →
+// «FiltersActions без адаптивности» → Show code.
 export function SimpleFilters() {
   const [section, setSection] = useState('all');
   const [query, setQuery] = useState('');
+  const { filterList, filterListOpened, clearAll } = useFiltersList({
+    filters: { query },
+    filtersInfo: { query: { label: 'Поиск', clearedValue: '' } },
+    options: { query: [] },
+    chipOptions: { query: { editor: false } },
+    updateFilters: (_, value) => setQuery(String(value)),
+  });
 
   return (
     <SegmentProvider selected={[section]} onChangeSelected={setSection} singleSelectedRequired>
@@ -933,6 +883,14 @@ export function SimpleFilters() {
             />
           </>
         }
+        listOfFilters={
+          <FiltersActions.ListOfFilters
+            chipPresentation="compact"
+            items={filterList}
+            opened={filterListOpened}
+            clearAll={clearAll}
+          />
+        }
       />
     </SegmentProvider>
   );
@@ -940,7 +898,18 @@ export function SimpleFilters() {
 
 export const SimpleFiltersActionsStory: Story = {
   name: 'FiltersActions без адаптивности',
-  ...storySourceDoc({ code: simpleFiltersCode, previewSource: 'shown' }),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Основные фильтры всегда видны, а три фильтра с множественным выбором открываются в Popover. Переключите режим чипов, чтобы сравнить compact и legacy.',
+      },
+      source: storySourceDoc(
+        { type: 'code', preCode: panelPreCode, mcpCode: simpleFiltersCode },
+        'lastLevel',
+      ),
+    },
+  },
   render: () => {
     const [filters, updateFilters] = useReducer(
       filtersReducer,
@@ -1398,29 +1367,49 @@ export const WithUsefulKnowledge: Story = {
     checkKnowledgeActionOrder({ canvasElement }, 'Создать'),
 };
 
+function UnavailableKnowledgeExample() {
+  const [buttonsBlockWidth, setButtonsBlockWidth] = useState<number>();
+  return (
+    <>
+      <FiltersActions
+        mainBlock={<span>Панель фильтров</span>}
+        activeButtonsBlock={
+          <FiltersActions.UsefulKnowledgeButton
+            contentId="unavailable-content"
+            compact
+            marginRight={8}
+          />
+        }
+        onResize={(dimensions) =>
+          setButtonsBlockWidth(dimensions.buttonsBlockWidth)
+        }
+      />
+      <output aria-label="Ширина блока действий">{buttonsBlockWidth}</output>
+    </>
+  );
+}
+
+const unavailableKnowledgeCode = `import { useState } from 'react';
+import { FiltersActions } from '@daisforge/ui';
+
+// Если EventBusProvider не подключён или сервис вернул exists: false,
+// кнопка скрыта и блок действий не занимает места.
+export ${getFuncAsString(
+  'packages/storybook/src/stories/FiltersActions/FiltersActions.stories.tsx',
+  'UnavailableKnowledgeExample',
+)}`;
+
 export const WithUnavailableKnowledge: Story = {
   name: 'FiltersActions без доступного контента',
-  render: function WithUnavailableKnowledge() {
-    const [buttonsBlockWidth, setButtonsBlockWidth] = useState<number>();
-    return (
+  ...storySourceDoc({ code: unavailableKnowledgeCode }),
+  decorators: [
+    (Story) => (
       <DemoKnowledgeProvider>
-        <FiltersActions
-          mainBlock={<span>Панель фильтров</span>}
-          activeButtonsBlock={
-            <FiltersActions.UsefulKnowledgeButton
-              contentId="unavailable-content"
-              compact
-              marginRight={8}
-            />
-          }
-          onResize={(dimensions) =>
-            setButtonsBlockWidth(dimensions.buttonsBlockWidth)
-          }
-        />
-        <output aria-label="Ширина блока действий">{buttonsBlockWidth}</output>
+        <Story />
       </DemoKnowledgeProvider>
-    );
-  },
+    ),
+  ],
+  render: UnavailableKnowledgeExample,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await waitFor(() =>
