@@ -1,92 +1,16 @@
 import { Box } from '@ui-kit/components/Box';
-import { bodySBold, bodyXSBold } from '@ui-kit/tokens';
-import React, { FC, ReactNode } from 'react';
-import styled, { css, CSSObject } from 'styled-components';
+import React, { CSSProperties, FC, ReactNode } from 'react';
 
 import { useTableCollapse } from '../contexts';
-import {
-  COLLAPSE_DECOR_DELAY,
-  COLLAPSE_DECOR_FADE,
-  COLORS,
-  DURATION,
-  outerBorderColor,
-  TABLE_BORDER_RADIUS,
-} from '../styles';
 import { ActiveViewModsType, ControlBlockSize } from '../types';
 import {
   getControlBlockHeight,
   getControlBlockSizeMap,
 } from '../widgets/control-block/control-block.constants';
+import styles from './CollapseBlockAbove.module.css';
 import { CollapseTableButton } from './CollapseTableButton';
 
-const CollapseBlockAboveStyled = styled(Box)<{
-  $activeView: ActiveViewModsType;
-  $borderTopRounded: boolean;
-  $collapsedTable: boolean;
-  $height: number;
-}>`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  padding-inline: 8px;
-
-  height: ${({ $height }) => $height}px;
-  max-height: ${({ $height }) => $height}px;
-
-  /* Бордер всегда 1px (стабильная геометрия, без дёрганья). Видимость нижнего
-     бордера решаем цветом ниже, с задержкой. */
-  border: 1px solid;
-
-  border-radius: ${({ $borderTopRounded, $collapsedTable }) => {
-    const top = $borderTopRounded ? TABLE_BORDER_RADIUS : 0;
-    const bottom = $collapsedTable ? TABLE_BORDER_RADIUS : 0;
-
-    return css`
-      ${top}px ${top}px ${bottom}px ${bottom}px
-    `;
-  }};
-
-  /* Декор кромки переключаем с задержкой при сворачивании (ждём, пока тело и
-     контрл-блок схлопнутся, и блок станет нижней кромкой) и мгновенно при
-     разворачивании. */
-  transition: ${({ $collapsedTable }) => {
-    const delay = $collapsedTable ? COLLAPSE_DECOR_DELAY : 0;
-    return css`
-      all ${DURATION}s ease,
-      border-radius 0s linear ${delay}s,
-      border-bottom-color ${COLLAPSE_DECOR_FADE}s ease ${delay}s
-    `;
-  }};
-
-  ${({ $activeView }) =>
-    css({
-      ...($activeView === 'rows' && {
-        backgroundColor: COLORS.white,
-        borderColor: outerBorderColor,
-      }),
-      ...($activeView === 'cards' && {
-        borderColor: 'transparent',
-      }),
-    })}
-  border-bottom-color: ${({ $collapsedTable, $activeView }) =>
-    $collapsedTable && $activeView === 'rows'
-      ? outerBorderColor
-      : 'transparent'};
-
-  overflow-y: hidden;
-`;
-
-const TITLE_TYPOGRAPHY: Record<ControlBlockSize, CSSObject> = {
-  m: bodySBold as unknown as CSSObject,
-  s: bodySBold as unknown as CSSObject,
-  xs: bodyXSBold as unknown as CSSObject,
-};
-
-const TitleText = styled.div<{ $size: ControlBlockSize }>`
-  display: inline-block;
-  ${({ $size }) => css(TITLE_TYPOGRAPHY[$size])}
-`;
+type CssVariables = Record<`--${string}`, string>;
 
 export type CollapseBlockAboveProps = {
   activeView: ActiveViewModsType;
@@ -114,12 +38,20 @@ export const CollapseBlockAbove: FC<CollapseBlockAboveProps> = ({
 
   if (!enableCollapse && !hasTitle) return null;
 
+  // Высота зависит от размера контрол-блока и задана в его константах: правило
+  // модуля читает её из переменной, чтобы не дублировать таблицу размеров в CSS
+  const heightVariable: CssVariables = {
+    '--table-collapse-block-height': `${height}px`,
+  };
+  const style: CSSProperties = { ...heightVariable };
+
   return (
-    <CollapseBlockAboveStyled
-      $activeView={activeView}
-      $borderTopRounded={$borderTopRounded}
-      $collapsedTable={isCollapsed}
-      $height={height}
+    <Box
+      className={styles.root}
+      data-view={activeView}
+      data-border-top-rounded={$borderTopRounded || undefined}
+      data-collapsed={isCollapsed || undefined}
+      style={style}
     >
       {enableCollapse ? (
         <CollapseTableButton
@@ -127,9 +59,13 @@ export const CollapseBlockAbove: FC<CollapseBlockAboveProps> = ({
           iconSize={sizeMap.collapsingIcon}
         />
       ) : (
-        titleRender || <TitleText $size={size}>{titleText}</TitleText>
+        titleRender || (
+          <div className={styles.title} data-size={size}>
+            {titleText}
+          </div>
+        )
       )}
       {rightSlot && rightSlot}
-    </CollapseBlockAboveStyled>
+    </Box>
   );
 };

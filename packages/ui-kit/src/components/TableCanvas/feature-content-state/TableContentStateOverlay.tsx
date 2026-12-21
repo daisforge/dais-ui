@@ -1,8 +1,8 @@
 import { EmptyState } from '@ui-kit/components/EmptyState';
 import { ErrorPage } from '@ui-kit/layouts/ErrorPage';
-import { ReactNode } from 'react';
+import { CSSProperties, ReactNode } from 'react';
 
-import { OverlayContainer, OverlayContent } from './styled';
+import styles from './TableContentStateOverlay.module.css';
 import type { TableContentStateOverlay as TableContentStateOverlayType } from './types';
 
 const DEFAULTS = {
@@ -12,6 +12,8 @@ const DEFAULTS = {
     variant: 'not-result',
   },
 } as const;
+
+type CssVariables = Record<`--${string}`, string>;
 
 type TableContentStateOverlayProps = {
   overlay: TableContentStateOverlayType;
@@ -59,22 +61,27 @@ export const TableContentStateOverlay = ({
       );
     })();
 
+  // Высота шапки колонок непрерывна: правило модуля читает её из переменной
+  const topOffsetVariable: CssVariables = {
+    '--table-content-state-top-offset': `${topOffset}px`,
+  };
+  const style: CSSProperties = { ...topOffsetVariable };
+
   return (
-    <OverlayContainer
-      $topOffset={topOffset}
-      $displayMode={displayMode}
-      $borderLeftTopRadiusRounded={overlay.borderLeftTopRadiusRounded ?? false}
-      $borderRightTopRadiusRounded={
-        overlay.borderRightTopRadiusRounded ?? false
+    <div
+      className={styles.container}
+      style={style}
+      data-display-mode={displayMode}
+      data-rounded-left-top={overlay.borderLeftTopRadiusRounded || undefined}
+      data-rounded-right-top={overlay.borderRightTopRadiusRounded || undefined}
+      data-rounded-left-bottom={
+        overlay.borderLeftBottomRadiusRounded || undefined
       }
-      $borderLeftBottomRadiusRounded={
-        overlay.borderLeftBottomRadiusRounded ?? false
-      }
-      $borderRightBottomRadiusRounded={
-        overlay.borderRightBottomRadiusRounded ?? false
+      data-rounded-right-bottom={
+        overlay.borderRightBottomRadiusRounded || undefined
       }
     >
-      <OverlayContent>{content}</OverlayContent>
-    </OverlayContainer>
+      <div className={styles.content}>{content}</div>
+    </div>
   );
 };

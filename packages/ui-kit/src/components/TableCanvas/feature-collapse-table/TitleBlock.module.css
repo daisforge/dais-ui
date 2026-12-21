@@ -1,0 +1,48 @@
+/*
+ * Блок заголовка над таблицей.
+ *
+ * Блок — Box (styled-components), поэтому класс удвоен: правило должно
+ * перекрывать стили Box при любом порядке подключения CSS.
+ *
+ * Числа повторяют константы (сверяет CollapseBlockAbove.test.tsx):
+ * HEIGHT_CONTROL_BLOCK = 40, TABLE_BORDER_RADIUS = 8.
+ */
+
+.root.root {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding-inline: 16px;
+
+  height: 40px;
+  max-height: 40px;
+
+  border: 1px solid;
+  border-bottom: none;
+  border-radius: 0;
+
+  overflow-y: hidden;
+
+  &:where([data-border-top-rounded]) {
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+  }
+
+  &:where([data-view='rows']) {
+    background-color: token(surfaceSolidCard);
+    border-color: token(outlineSolidPrimary);
+  }
+
+  &:where([data-view='cards']) {
+    border-color: transparent;
+  }
+}
+
+.text {
+  typography: token(bodySBold);
+
+  &:where([data-size='xs']) {
+    typography: token(bodyXSBold);
+  }
+}

@@ -4,7 +4,7 @@ import {
   IconDisclosureLeftOutline,
   IconDisclosureRightOutline,
 } from '@ui-kit/icons';
-import { createSafeResizeObserver } from '@ui-kit/utils';
+import { createSafeResizeObserver, mCls } from '@ui-kit/utils';
 import React, {
   useCallback,
   useEffect,
@@ -12,10 +12,8 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import styled, { css } from 'styled-components';
 
 import { useRefTableContext } from '../contexts';
-import { COLORS, outerBorderColor, TABLE_BORDER_RADIUS } from '../styles';
 import { DURATION } from '../styles/styles.constants';
 import {
   DEFAULT_PAGINATION_SIZE,
@@ -23,26 +21,8 @@ import {
   PAGINATION_TEXTS,
 } from './constants';
 import { getPaginationHeight } from './handlers';
+import styles from './TablePagination.module.css';
 import { PaginationProps, PaginationSlots } from './types';
-
-const StyledDiv = styled.div(() => ({
-  border: `1px solid ${outerBorderColor}`,
-  borderTop: 'none',
-  borderBottomLeftRadius: `${TABLE_BORDER_RADIUS}px`,
-  borderBottomRightRadius: `${TABLE_BORDER_RADIUS}px`,
-  backgroundColor: COLORS.white,
-  padding: '4px',
-}));
-
-const StyledPagination = styled(Pagination)<{ $hideQuickJump?: boolean }>`
-  ${({ $hideQuickJump }) =>
-    $hideQuickJump &&
-    css`
-      .pagination-actions.pagination-type-default.pagination-has-perpage-select {
-        flex-direction: row;
-      }
-    `}
-`;
 
 export const TablePagination = (
   props: PaginationProps & {
@@ -216,8 +196,8 @@ export const TablePagination = (
           : undefined
       }
     >
-      <StyledDiv ref={paginationRef}>
-        <StyledPagination
+      <div ref={paginationRef} className={styles.root}>
+        <Pagination
           {...PAGINATION_TEXTS}
           size={size}
           value={value}
@@ -230,10 +210,17 @@ export const TablePagination = (
           onChangePageValue={
             onChangePageValue ? handlePageValueChange : undefined
           }
-          $hideQuickJump={responsiveSlots ? !showQuickJump : false}
           {...rest}
+          // Класс и атрибут — после спреда, как раньше sc склеивал className
+          // потребителя со своим. Класс передаётся всегда: Pagination ставит
+          // переданный className вместо своих классов корня, как и при
+          // sc-обёртке
+          className={mCls(styles.pagination, rest.className)}
+          data-hide-quick-jump={
+            (responsiveSlots && !showQuickJump) || undefined
+          }
         />
-      </StyledDiv>
+      </div>
     </div>
   );
 };

@@ -1,29 +1,9 @@
-import { overlaySoft } from '@ui-kit/tokens';
-import { fadeIn } from '@ui-kit/utils/styles/animations';
 import React, { FC, useLayoutEffect, useState } from 'react';
-import styled from 'styled-components';
 
+import styles from './LoadingOverlay.module.css';
 import { LoadingOverlayContent } from './LoadingOverlayContent';
 import { LoadingOverlayConfig } from './types';
 import { useLoadingOverlay } from './useLoadingOverlay';
-
-/** Выше всех слоёв внутри таблицы: поповеры, тултипы, панель массовых действий. */
-const COVER_OVERLAY_Z_INDEX = 10000;
-// В макете background blur 18: в Figma значение примерно вдвое больше радиуса CSS blur().
-const COVER_OVERLAY_BLUR = 9;
-
-const Overlay = styled.div`
-  position: absolute;
-  inset: 0;
-  z-index: ${COVER_OVERLAY_Z_INDEX};
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  border-radius: inherit;
-  background: ${() => overlaySoft};
-  backdrop-filter: blur(${COVER_OVERLAY_BLUR}px);
-  animation: ${fadeIn} 0.1s ease-out forwards;
-`;
 
 /**
  * Делает недоступными все блоки корневого контейнера таблицы, кроме самого оверлея:
@@ -95,7 +75,12 @@ export const TableCoverOverlay: FC<{
   if (!active || !showOverlay) return null;
 
   return (
-    <Overlay ref={setOverlayEl} role="status" aria-live="polite">
+    <div
+      ref={setOverlayEl}
+      className={styles.cover}
+      role="status"
+      aria-live="polite"
+    >
       <LoadingOverlayContent
         spinner={spinner}
         title={title}
@@ -103,6 +88,6 @@ export const TableCoverOverlay: FC<{
         showSubtitle={showSubtitle}
         mode="cover"
       />
-    </Overlay>
+    </div>
   );
 };

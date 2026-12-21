@@ -1,0 +1,24 @@
+/*
+ * Заглушка «нет строк».
+ *
+ * Классы img и text остаются в DOM, как в sc-версии; правила по ним весят два
+ * класса — столько же, сколько вложенные селекторы sc-версии.
+ */
+
+.container {
+  grid-column: 1/-1;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  & :global(.img) {
+    margin-bottom: -4.8px;
+    margin-left: -13.65px;
+  }
+
+  & :global(.text) {
+    margin-top: -2px;
+  }
+}

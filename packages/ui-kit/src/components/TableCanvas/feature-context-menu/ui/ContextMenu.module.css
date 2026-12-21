@@ -1,0 +1,35 @@
+/*
+ * Контекстное меню таблицы: якорь в точке клика и портал меню.
+ *
+ * Координаты якоря и высота скрытого триггера приходят переменными
+ * --table-context-menu-x, --table-context-menu-y и
+ * --table-context-menu-trigger-height.
+ */
+
+/* Невидимый триггер Dropdown высотой с ячейку: меню открывается под ней */
+.hiddenTrigger {
+  display: block;
+  width: 0;
+  height: var(--table-context-menu-trigger-height);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  visibility: hidden;
+}
+
+.menuContainer {
+  anchor-name: --table-context-menu;
+  anchor-scope: --table-context-menu;
+  position: absolute;
+  display: flex;
+  left: var(--table-context-menu-x);
+  top: var(--table-context-menu-y);
+}
+
+/* Меню следует за ячейкой при прокрутке и может выйти за край таблицы. */
+.menuPortal {
+  position: fixed;
+  position-anchor: --table-context-menu;
+  top: anchor(top, 0px);
+  left: anchor(left, 0px);
+}

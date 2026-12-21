@@ -1,13 +1,6 @@
-import {
-  borderRadiusXs,
-  onLightOutlineSolidPrimary,
-  surfaceSolidCard,
-} from '@ui-kit/tokens';
-import { fadeIn } from '@ui-kit/utils/styles/animations';
-import React, { FC } from 'react';
-import styled, { CSSProperties } from 'styled-components';
+import React, { CSSProperties, FC } from 'react';
 
-import { DEFAULT_TABLE_TRANSITION } from '../styles';
+import styles from './LoadingOverlay.module.css';
 import { LoadingOverlayContent } from './LoadingOverlayContent';
 import { LoadingOverlayConfig } from './types';
 import { useLoadingOverlay } from './useLoadingOverlay';
@@ -17,20 +10,6 @@ interface TableLoadingOverlayProps {
   containerStyle?: CSSProperties;
   borderTopRounded?: boolean;
 }
-
-const Container = styled.div<{ $borderTopRounded: boolean }>`
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  border: 1px solid ${() => onLightOutlineSolidPrimary};
-  border-radius: ${({ $borderTopRounded }) =>
-    $borderTopRounded
-      ? borderRadiusXs
-      : `0 0 ${borderRadiusXs} ${borderRadiusXs}`};
-  background: ${() => surfaceSolidCard};
-  transition: ${DEFAULT_TABLE_TRANSITION};
-  animation: ${fadeIn} 0.1s ease-out forwards;
-`;
 
 /** Оверлей вместо таблицы (mode: 'replace'). */
 export const TableLoadingOverlay: FC<TableLoadingOverlayProps> = ({
@@ -54,7 +33,11 @@ export const TableLoadingOverlay: FC<TableLoadingOverlayProps> = ({
   if (!showOverlay) return null;
 
   return (
-    <Container $borderTopRounded={borderTopRounded} style={containerStyle}>
+    <div
+      className={styles.replace}
+      data-border-top-rounded={borderTopRounded || undefined}
+      style={containerStyle}
+    >
       <LoadingOverlayContent
         spinner={spinner}
         title={title}
@@ -62,6 +45,6 @@ export const TableLoadingOverlay: FC<TableLoadingOverlayProps> = ({
         showSubtitle={showSubtitle}
         mode="replace"
       />
-    </Container>
+    </div>
   );
 };
