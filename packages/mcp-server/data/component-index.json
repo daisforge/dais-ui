@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T07:43:21.335Z",
+  "generatedAt": "2026-12-21T11:09:30.391Z",
   "libVersion": "1.33.0",
   "components": {
     "Accordion": {
@@ -8656,11 +8656,18 @@
       "minimalUsage": "<Counter count={0} />",
       "examples": [
         {
-          "exportName": "Usage",
+          "exportName": "Usage1",
           "displayName": "Использование в Widget.stories.tsx",
           "type": "usage",
           "code": "<Counter count={5} view=\"accent\" size=\"xs\" />",
           "sourceFile": "packages/storybook/src/stories/Widget/Widget.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в TableCanvas.controlBlockStates.visual.stories.tsx",
+          "type": "usage",
+          "code": "<Counter count={12} size=\"xs\" view=\"accent\" />",
+          "sourceFile": "packages/storybook/src/stories/TableCanvas/TableCanvas.ControlBlock/TableCanvas.controlBlockStates.visual.stories.tsx"
         },
         {
           "exportName": "Vendor1",
@@ -34445,7 +34452,14 @@
       "minimalUsage": "<TableFilterSelect onChange={() => {}} options={[]} value={[]} />",
       "examples": [
         {
-          "exportName": "Usage",
+          "exportName": "Usage1",
+          "displayName": "Использование в TableCanvas.filteringParts.visual.stories.tsx",
+          "type": "usage",
+          "code": "<TableFilterSelect\n          mode=\"single\"\n          value={single}\n          onChange={setSingle}\n          options={options}\n          size=\"small\"\n          width=\"240px\"\n          listControls=\"slots\"\n          beforeList={({ search }) => search}\n          afterList={<BodyXS style={{ padding: 8 }}>Нижний слот</BodyXS>}\n        />",
+          "sourceFile": "packages/storybook/src/stories/TableCanvas/TableCanvas.Filtering/TableCanvas.filteringParts.visual.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
           "displayName": "Использование в TableCanvas.filtering.stories.tsx",
           "type": "usage",
           "code": "<TableFilterSelect\n                  mode=\"multiple\"\n                  value={draftValue}\n                  onChange={setDraftValue}\n                  options={issueTypeOptions}\n                  size={rowSize}\n                  width=\"232px\"\n                  listControls=\"slots\"\n                  beforeList={({ search, selectAll }) => (\n                    <>\n                      {search}\n                      {selectAll}\n                    </>\n                  )}\n                  afterList={\n                    <Box $css=\"display: grid; gap: 4px; margin-top: 4px;\">\n                      <Divider />\n                      <Box $css=\"display: flex; gap: 4px;\">\n                        <Button\n                          size=\"xs\"\n                          stretch\n                          view=\"secondary\"\n                          onClick={() => setPopoverIsOpen(false)}\n                        >\n                          Отменить\n                        </Button>\n                        <Button size=\"xs\" stretch view=\"accent\" onClick={apply}>\n                          Применить\n                        </Button>\n                      </Box>\n                    </Box>\n                  }\n                />",
@@ -34497,7 +34511,22 @@
       "importPath": "@daisforge/ui/components/TableCanvas",
       "importStatement": "import { TableFilterSelectList } from '@daisforge/ui/components/TableCanvas';",
       "minimalUsage": "<TableFilterSelectList />",
-      "examples": []
+      "examples": [
+        {
+          "exportName": "Usage1",
+          "displayName": "Использование в TableCanvas.filteringParts.visual.stories.tsx (1)",
+          "type": "usage",
+          "code": "<TableFilterSelectList $maxHeight=\"140px\" aria-label={`Список ${size}`}>\n        <TableFilterSelectListItem $size={size}>\n          Обычный пункт\n        </TableFilterSelectListItem>\n        <TableFilterSelectListItem $size={size} $selected>\n          Выбранный пункт\n        </TableFilterSelectListItem>\n        <TableFilterSelectListItem $size={size} $css={deprecatedItemCss}>\n          Пункт с $css\n        </TableFilterSelectListItem>\n        <TableFilterSelectListItem $size={size}>\n          Длинный_текст_без_пробелов_переносится_по_символам_внутри_пункта\n        </TableFilterSelectListItem>\n        <TableFilterSelectListItem $size={size}>\n          Пункт ниже прокрутки\n        </TableFilterSelectListItem>\n      </TableFilterSelectList>",
+          "sourceFile": "packages/storybook/src/stories/TableCanvas/TableCanvas.Filtering/TableCanvas.filteringParts.visual.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в TableCanvas.filteringParts.visual.stories.tsx (2)",
+          "type": "usage",
+          "code": "<TableFilterSelectList>\n        <TableFilterSelectListItem>Пункт без $size</TableFilterSelectListItem>\n      </TableFilterSelectList>",
+          "sourceFile": "packages/storybook/src/stories/TableCanvas/TableCanvas.Filtering/TableCanvas.filteringParts.visual.stories.tsx"
+        }
+      ]
     },
     "TableFilterSelectListItem": {
       "name": "TableFilterSelectListItem",
@@ -34556,17 +34585,17 @@
       "examples": [
         {
           "exportName": "Usage1",
+          "displayName": "Использование в TableCanvas.filteringParts.visual.stories.tsx",
+          "type": "usage",
+          "code": "<TableFilterSelectListItem as=\"div\" $size={size} $selected>\n          Выбрать всё — выбранный пункт в контейнере «Всего»\n        </TableFilterSelectListItem>",
+          "sourceFile": "packages/storybook/src/stories/TableCanvas/TableCanvas.Filtering/TableCanvas.filteringParts.visual.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
           "displayName": "Использование в TableCanvas.multipleFeatures.stories.tsx",
           "type": "usage",
           "code": "<TableFilterSelectListItem\n                  as=\"div\"\n                  $size={props.headerContextState.rowSize}\n                >\n                  custom beforeList\n                </TableFilterSelectListItem>",
           "sourceFile": "packages/storybook/src/stories/TableCanvas/TableCanvas.MultipleFeatures/TableCanvas.multipleFeatures.stories.tsx"
-        },
-        {
-          "exportName": "Usage2",
-          "displayName": "Использование в TableCanvas.filtering.stories.tsx",
-          "type": "usage",
-          "code": "<TableFilterSelectListItem\n                    as=\"div\"\n                    $size={headerContextState.rowSize}\n                  >\n                    Произвольный вспомогательный элемент заголовка списка с\n                    подсказкой сверху списка\n                  </TableFilterSelectListItem>",
-          "sourceFile": "packages/storybook/src/stories/TableCanvas/TableCanvas.Filtering/TableCanvas.filtering.stories.tsx"
         }
       ]
     },
@@ -34863,7 +34892,15 @@
       "importPath": "@daisforge/ui/components/TableCanvas",
       "importStatement": "import { TableFilterSelectSearchTextfield } from '@daisforge/ui/components/TableCanvas';",
       "minimalUsage": "<TableFilterSelectSearchTextfield />",
-      "examples": []
+      "examples": [
+        {
+          "exportName": "Usage",
+          "displayName": "Использование в TableCanvas.filteringParts.visual.stories.tsx",
+          "type": "usage",
+          "code": "<TableFilterSelectSearchTextfield\n        size={size === 'small' ? 'xs' : 's'}\n        value=\"Поиск по значению\"\n        onChange={() => {}}\n      />",
+          "sourceFile": "packages/storybook/src/stories/TableCanvas/TableCanvas.Filtering/TableCanvas.filteringParts.visual.stories.tsx"
+        }
+      ]
     },
     "TableFilterSelectTotalListItemContainer": {
       "name": "TableFilterSelectTotalListItemContainer",
@@ -35174,7 +35211,22 @@
       "importPath": "@daisforge/ui/components/TableCanvas",
       "importStatement": "import { TableFilterSelectTotalListItemContainer } from '@daisforge/ui/components/TableCanvas';",
       "minimalUsage": "<TableFilterSelectTotalListItemContainer $beforeList={true} $listIsNonEmpty={true} />",
-      "examples": []
+      "examples": [
+        {
+          "exportName": "Usage1",
+          "displayName": "Использование в TableCanvas.filteringParts.visual.stories.tsx (1)",
+          "type": "usage",
+          "code": "<TableFilterSelectTotalListItemContainer $listIsNonEmpty $beforeList>\n        <TableFilterSelectListItem as=\"div\" $size={size} $selected>\n          Выбрать всё — выбранный пункт в контейнере «Всего»\n        </TableFilterSelectListItem>\n      </TableFilterSelectTotalListItemContainer>",
+          "sourceFile": "packages/storybook/src/stories/TableCanvas/TableCanvas.Filtering/TableCanvas.filteringParts.visual.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
+          "displayName": "Использование в TableCanvas.filteringParts.visual.stories.tsx (2)",
+          "type": "usage",
+          "code": "<TableFilterSelectTotalListItemContainer\n        $listIsNonEmpty={false}\n        $beforeList={false}\n      >\n        <TableFilterSelectListItem as=\"div\" $size={size}>\n          Контейнер без разделителей\n        </TableFilterSelectListItem>\n      </TableFilterSelectTotalListItemContainer>",
+          "sourceFile": "packages/storybook/src/stories/TableCanvas/TableCanvas.Filtering/TableCanvas.filteringParts.visual.stories.tsx"
+        }
+      ]
     },
     "Table": {
       "name": "Table",
@@ -48328,17 +48380,17 @@
       "examples": [
         {
           "exportName": "Usage1",
+          "displayName": "Использование в TableCanvas.filteringParts.visual.stories.tsx",
+          "type": "usage",
+          "code": "<BodyXS style={{ padding: 8 }}>Нижний слот</BodyXS>",
+          "sourceFile": "packages/storybook/src/stories/TableCanvas/TableCanvas.Filtering/TableCanvas.filteringParts.visual.stories.tsx"
+        },
+        {
+          "exportName": "Usage2",
           "displayName": "Использование в UsefulKnowledgeButton.stories.tsx",
           "type": "usage",
           "code": "<BodyXS color={textSecondary}>Размер: {size}</BodyXS>",
           "sourceFile": "packages/storybook/src/stories/UsefulKnowledgeButton/UsefulKnowledgeButton.stories.tsx"
-        },
-        {
-          "exportName": "Usage2",
-          "displayName": "Использование в TableCanvas.cellPreview.stories.tsx",
-          "type": "usage",
-          "code": "<BodyXS style={{ opacity: 0.6 }}>Задача: {row.task}</BodyXS>",
-          "sourceFile": "packages/storybook/src/stories/TableCanvas/TableCanvas.CellPreview/TableCanvas.cellPreview.stories.tsx"
         },
         {
           "exportName": "Vendor1",
