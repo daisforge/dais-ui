@@ -20,31 +20,6 @@ import * as RowInstrumentsStories from './TableCanvas.rowInstruments.stories';
 
 `enabled` управляет доступностью инструментов для всей таблицы. Меню открывает и закрывает сама таблица. Для уведомлений используйте `onOpen` и `onClose` в объекте, который возвращает `getRowInstrument`. Если действие временно недоступно, задайте `disabled: true`, чтобы сохранить кнопку в строке.
 
-## Пример
-
-Передайте объект `rowInstruments` в `tableConfig`. В этом примере для черновика кнопка сразу копирует ID. Для остальных записей та же команда доступна через меню.
-
-```tsx
-import { IconCopyOutline } from '@daisforge/ui/icons';
-import type { RowInstrumentsConfig } from '@daisforge/ui/components/TableCanvas';
-
-type Row = { id: string; draft: boolean };
-
-const rowInstruments: RowInstrumentsConfig<Row> = {
-  rowKeyGetter: (row) => row.id,
-  getRowInstrument: ({ row }) => {
-    const copy = () => navigator.clipboard.writeText(row.id);
-    if (row.draft) {
-      return { label: 'Копировать ID', icon: IconCopyOutline, onClick: copy };
-    }
-    return {
-      items: [{ value: 'copy', label: 'Копировать ID', onItemSelect: copy }],
-      dropdownProps: { placement: 'bottom-end' },
-    };
-  },
-};
-```
-
 ## Стандартное меню
 
 Для пункта доступны иконки, разделители, вложенные пункты и `view: 'negative'` для опасного действия. Общий `dropdownProps.onItemSelect` имеет приоритет над обработчиком пункта. Через `dropdownProps.renderItem` можно заменить содержимое пунктов.
@@ -53,7 +28,7 @@ const rowInstruments: RowInstrumentsConfig<Row> = {
 
 ## Своё окно и кнопка
 
-Для своего окна верните `renderContent: ({ close, portalRef }) => …`. Вызывайте `close()` после завершения действия. Для вложенного `Dropdown` укажите `portal={portalRef}`, чтобы список открылся в слое этой таблицы, в том числе в полноэкранном режиме. В `popoverProps` доступны `placement`, `offset`, `hasTail`, `flip`, `shift` и `resizable`.
+Для своего окна задайте `renderContent`. Функция получает `close` и `portalRef`. После завершения действия вызовите `close`. Передайте `portalRef` в свойство `portal` вложенного `Dropdown`, чтобы список открылся в слое этой таблицы, в том числе в полноэкранном режиме. В `popoverProps` доступны `placement`, `offset`, `hasTail`, `flip`, `shift` и `resizable`.
 
 Вместо стандартного троеточия выберите один способ оформления — компонент `icon`, функцию `renderIcon` или `renderButton`. В `renderIcon` приходят размер и цвет иконки. В `renderButton` доступны `size`, `opened` и `buttonProps`. Передайте все `buttonProps` вместе с `ref` на кнопку, чтобы работали фокус, клавиатура и позиционирование окна.
 
@@ -65,13 +40,13 @@ const rowInstruments: RowInstrumentsConfig<Row> = {
 
 ## Размеры
 
-| `rowSize` | Ширина подложки | EmbedIconButton | Dropdown |
-| --- | --- | --- | --- |
-| `small` | 24 px | `s` | `xs` |
-| `medium` | 32 px | `s` | `s` |
-| `big` | 48 px | `m` | `m` |
+От `rowSize` зависят ширина подложки, размер кнопки и размер меню.
 
-При заданном `rowHeight` ширина и размеры кнопки и меню по-прежнему зависят от `rowSize`. Подложка занимает всю высоту строки и целиком реагирует на клик. Меню открывается рядом с кнопкой в центре строки даже при увеличенной высоте. При частичной видимости строки центр кнопки остаётся в центре полной строки, как у чекбокса и номера.
+- `small` — подложка шириной 24 px, кнопка `s`, меню `xs`.
+- `medium` — подложка шириной 32 px, кнопка `s`, меню `s`.
+- `big` — подложка шириной 48 px, кнопка `m`, меню `m`.
+
+При изменении `rowHeight` подложка растягивается на всю высоту строки. Кликнуть можно в любой точке подложки. Меню открывается рядом с кнопкой в центре строки даже при увеличенной высоте. При частичной видимости строки центр кнопки остаётся в центре полной строки, как у чекбокса и номера.
 
 ## Примеры в Storybook
 
