@@ -4,7 +4,7 @@ import type { InternalSelectionViewProps } from '@ui-kit/components/TableGlide/h
 import { mCls, useActiveTheme } from '@ui-kit/utils';
 import React, { ReactNode, Ref, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { CSSObject, CSSProperties } from 'styled-components';
+import type { CSSObject, CSSProperties } from 'styled-components';
 
 import type { TableDropdownConfigProps } from '../components/TableDropdown/types';
 import {

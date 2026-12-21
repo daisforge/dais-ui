@@ -1,15 +1,9 @@
-import { Button } from '@ui-kit/components/Button';
 import { Divider } from '@ui-kit/components/Divider';
-import { LinkButton } from '@ui-kit/components/LinkButton';
 import { Tooltip } from '@ui-kit/components/Tooltip';
-import { s } from '@ui-kit/constants';
 import { IconChevronDown } from '@ui-kit/icons';
-import React, { useState } from 'react';
-import styled, {
-  css,
-  CSSObject,
-  FlattenSimpleInterpolation,
-} from 'styled-components';
+import { mCls } from '@ui-kit/utils';
+import React, { ComponentProps, useState } from 'react';
+import type { CSSObject, FlattenSimpleInterpolation } from 'styled-components';
 
 import { TableDropdown } from '../../components/TableDropdown/TableDropdown';
 import {
@@ -17,56 +11,15 @@ import {
   ControlBlockButtonProps,
   controlButtonDefaultProps,
 } from './control-block-button.types';
+import styles from './ControlBlock.module.css';
+import { StyledButton } from './styled';
 
-export const StyledLinkButton = styled(LinkButton)({
-  paddingInline: s.x8,
-}) as typeof LinkButton;
-
-export const StyledDivider = styled(Divider)({
-  paddingLeft: '1px',
-});
-
-interface StyledButtonProps {
-  $hasDropdown?: boolean;
-  $showLabel?: boolean;
-  $buttonStyles?: string | CSSObject | FlattenSimpleInterpolation;
-}
-
-const StyledButton: React.FC<ButtonProps & StyledButtonProps> = styled(
-  Button,
-)<StyledButtonProps>`
-  ${({ $hasDropdown }) =>
-    $hasDropdown &&
-    css`
-      & > div > span:last-child {
-        max-width: fit-content;
-        min-width: unset;
-      }
-    `}
-  ${({ $buttonStyles }) =>
-    $buttonStyles &&
-    css`
-      ${$buttonStyles};
-    `}
-`;
-
-// const StyledLinkButtonWithDropdown: React.FC<
-//   LinkButtonProps & StyledButtonProps
-// > = styled(StyledLinkButton)<StyledButtonProps>`
-//   ${({ $hasDropdown }) =>
-//     $hasDropdown &&
-//     css`
-//       & > div > span:last-child {
-//         max-width: fit-content;
-//         min-width: unset;
-//       }
-//     `}
-//   ${({ $buttonStyles }) =>
-//     $buttonStyles &&
-//     css`
-//       ${$buttonStyles}
-//     `}
-// `;
+export const StyledDivider = ({
+  className,
+  ...props
+}: ComponentProps<typeof Divider>) => (
+  <Divider {...props} className={mCls(styles.divider, className)} />
+);
 
 /**
  * Маппинг link-views в обычные button views.
@@ -182,8 +135,8 @@ export const ControlBlockButton = ({
       {...(resolvedProps as ButtonProps)}
       view={mappedView}
       text={buttonText}
-      $hasDropdown={hasDropdown}
-      $showLabel={showLabel}
+      className={mCls(styles.button, buttonProps['className'])}
+      data-has-dropdown={hasDropdown || undefined}
       $buttonStyles={buttonStyles}
     />
   );

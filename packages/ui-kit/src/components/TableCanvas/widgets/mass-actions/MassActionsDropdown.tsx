@@ -1,6 +1,6 @@
 import { DropdownItemOption } from '@ui-kit/components/Dropdown';
 import React, { ReactNode, useCallback, useMemo, useState } from 'react';
-import { CSSObject } from 'styled-components';
+import type { CSSObject } from 'styled-components';
 
 import { TableDropdown } from '../../components/TableDropdown';
 import { TableDropdownConfigProps } from '../../components/TableDropdown/types';

@@ -2,7 +2,7 @@ import { Button } from '@ui-kit/components/Button';
 import { LinkButton } from '@ui-kit/components/LinkButton';
 import { TooltipProps } from '@ui-kit/components/Tooltip';
 import { ComponentProps } from 'react';
-import { CSSObject, FlattenSimpleInterpolation } from 'styled-components';
+import type { CSSObject, FlattenSimpleInterpolation } from 'styled-components';
 
 import { TableDropdownProps } from '../../components/TableDropdown/types';
 import { DataAttributes } from '../../types/utils.type';
@@ -38,7 +38,5 @@ export type MassActionButtonProps =
   MassActionButtonPropsButton | MassActionButtonPropsLinkButton;
 
 export interface StyledButtonProps {
-  $hasDropdown?: boolean;
-  $showLabel?: boolean;
   $buttonStyles?: string | CSSObject | FlattenSimpleInterpolation;
 }

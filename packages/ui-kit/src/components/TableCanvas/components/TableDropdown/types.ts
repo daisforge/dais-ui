@@ -1,5 +1,5 @@
 import { DropdownProps } from '@ui-kit/components/Dropdown';
-import { CSSObject } from 'styled-components';
+import type { CSSObject } from 'styled-components';
 
 export type TableDropdownProps = DropdownProps & {
   /**

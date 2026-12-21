@@ -1,4 +1,3 @@
-import { Box } from '@ui-kit/components/Box';
 import { Collapse } from '@ui-kit/components/Collapse';
 import { Flow } from '@ui-kit/components/Flow';
 import { LinkButton } from '@ui-kit/components/LinkButton';
@@ -35,14 +34,15 @@ import {
 import { ControlBlockActions } from './control-block-actions';
 import { ControlBlockButton, StyledDivider } from './control-block-button';
 import { type ControlBlockButtonProps } from './control-block-button.types';
-import { RightSide } from './right-side';
 import {
   CenteredItem,
+  ControlBlockRightZone,
   ControlBlockStyled,
   InlineTitleText,
   LefSideStyled,
   RightButtonsContainer,
-} from './styled';
+} from './control-block-parts';
+import { RightSide } from './right-side';
 import { FeatureItem, ToolsMenuState } from './types';
 
 type ActivatedFeatures = {
@@ -517,10 +517,7 @@ export const ControlBlock = ({
           )}
         </div>
         {/* Правая часть */}
-        <Box
-          $css="display: flex; align-items: center;"
-          className={cls.rightControlBlock}
-        >
+        <ControlBlockRightZone>
           {hasVisibleRightButtons && (
             <RightButtonsContainer
               $gap={spacing.rightButtonsGap}
@@ -597,7 +594,7 @@ export const ControlBlock = ({
                 registerFeaturesRef(el, originalIndex, 'customFeatures');
             }}
           />
-        </Box>
+        </ControlBlockRightZone>
       </ControlBlockStyled>
     </Collapse>
   );

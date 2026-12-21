@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 
 import { TableDropdown } from '../TableDropdown/TableDropdown';
 import { TableTooltip } from '../TableTooltip';
-import { IconSlot, Root } from './SplitIconButton.styled';
+import styles from './SplitIconButton.module.css';
 import { SplitIconButtonProps } from './SplitIconButton.types';
 
 /**
@@ -38,7 +38,7 @@ export const SplitIconButton = ({
 
   const iconButton = (
     <EmbedIconButton size={size} onClick={onIconClick} {...iconDomMetadata}>
-      <IconSlot>{icon}</IconSlot>
+      <span className={styles.iconSlot}>{icon}</span>
     </EmbedIconButton>
   );
 
@@ -48,14 +48,18 @@ export const SplitIconButton = ({
       onClick={items ? undefined : onChevronClick}
       {...chevronDomMetadata}
     >
-      <IconSlot $flippable $open={isOpen}>
+      <span
+        className={styles.iconSlot}
+        data-flippable
+        data-open={isOpen || undefined}
+      >
         {chevronIcon ?? <IconChevronDown size={chevronSize} />}
-      </IconSlot>
+      </span>
     </EmbedIconButton>
   );
 
   return (
-    <Root {...domMetadata}>
+    <div {...domMetadata} className={styles.root}>
       {iconTooltip ? (
         <TableTooltip text={iconTooltip} animated target={iconButton} />
       ) : (
@@ -76,6 +80,6 @@ export const SplitIconButton = ({
       ) : (
         chevronButton
       )}
-    </Root>
+    </div>
   );
 };
