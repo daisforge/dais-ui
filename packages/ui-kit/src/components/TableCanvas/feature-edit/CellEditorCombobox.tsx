@@ -1,6 +1,6 @@
 import { Combobox, type ComboboxItemOption } from '@ui-kit/components/Combobox';
 import { SELECT_LIST_PORTAL_ID } from '@ui-kit/components/TableCanvasSharedConstants';
-import { mergeRefs } from '@ui-kit/utils';
+import { mCls, mergeRefs } from '@ui-kit/utils';
 import {
   ForwardedRef,
   forwardRef,
@@ -8,7 +8,6 @@ import {
   useEffect,
   useRef,
 } from 'react';
-import styled from 'styled-components';
 
 import { useRefTableContext, useRowContext } from '../contexts';
 import { SIZES } from '../styles';
@@ -16,10 +15,9 @@ import { EditingCellInfo, ObjectForExtending } from '../types';
 import { CellEditorTextArea } from './CellEditorTextArea';
 import {
   type CellFieldGeometry,
-  cellFieldStyles,
-  FieldBox,
-  selectArrowStyles,
+  getCellFieldClassName,
 } from './cellFieldStyles';
+import { FieldBox } from './FieldBox';
 import type { CellEditorComboboxProps, EmptyObj } from './types';
 import { useSelectListPlacement } from './useSelectListPlacement';
 
@@ -33,7 +31,7 @@ as <T extends ComboboxItemOption>(
 
 
 ПЕРЕОПРЕДЕЛЕНИЯ КАК НИЖЕ НУЖНЫ ИЗ-ЗА КРИВОЙ ТИПИЗАЦИИ АТОМАРНЫХ КОМПОНЕНТОВ
-И УСЛОЖНЕННЫХ ИЛИ ТЕРЯЮЩИХСЯ ТИПОВ styled-components.
+И УСЛОЖНЕННЫХ ИЛИ ТЕРЯЮЩИХСЯ ТИПОВ.
 И  именно EmptyObj вместо any или ObjectForExtending для того,
 чтобы при внутренней типизации типы нам помогали, а не молчали
 
@@ -43,14 +41,13 @@ as <T extends ComboboxItemOption>(
 /** Ширина списка не меньше этой: в узкой ячейке пункты иначе не прочитать. */
 const MIN_LIST_WIDTH = 200;
 
-const StyledCombobox = styled(Combobox)<{ $geometry: CellFieldGeometry }>`
-  ${({ $geometry }) => cellFieldStyles($geometry)}
-  ${({ $geometry }) => selectArrowStyles($geometry.rowSize)}
-` as <T extends ComboboxItemOption>(
+/* Combobox — дженерик по типу пункта, а пропсы редактора шире пропсов атома
+   (геометрия ячейки). Приведение сохраняет дженерик и типы пропсов поля. */
+const FieldCombobox = Combobox as <T extends ComboboxItemOption>(
   p: Omit<
     CellEditorComboboxProps<T>,
     keyof CellFieldGeometry | 'autoFocusType'
-  > & { $geometry: CellFieldGeometry },
+  >,
 ) => ReactElement;
 
 export const CellEditorCombobox = forwardRef(
@@ -112,13 +109,8 @@ export const CellEditorCombobox = forwardRef(
     }
 
     return (
-      <FieldBox
-        $cellWidth={cellWidth}
-        $cellHeight={cellHeight}
-        $verticalAlign={verticalAlign}
-      >
-        <StyledCombobox<T>
-          $geometry={geometry}
+      <FieldBox geometry={geometry} verticalAlign={verticalAlign}>
+        <FieldCombobox<T>
           name={name as string}
           multiple={multiple as true}
           items={items}
@@ -134,8 +126,18 @@ export const CellEditorCombobox = forwardRef(
           listMaxHeight="350px"
           zIndex={9001}
           size={SIZES[rowSize].input}
-          /* типы из-за styled или по др причине не встают один в один */
+          /* типы атома и пропсов редактора не встают один в один */
           {...(restProps as unknown as EmptyObj)}
+          /* После спреда: класс поля склеивается с className потребителя, как
+             это делал styled() в sc-версии */
+          className={mCls(
+            getCellFieldClassName({
+              rowSize,
+              disableLeftOffset,
+              selectArrow: true,
+            }),
+            restProps.className,
+          )}
         />
       </FieldBox>
     );

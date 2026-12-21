@@ -1,4 +1,6 @@
-import { type CSSProperties, useEffect } from 'react';
+import { Box } from '@ui-kit/components/Box';
+import { mCls } from '@ui-kit/utils';
+import { type CSSProperties, type ReactNode, useEffect } from 'react';
 
 import { useRowContext } from '../contexts';
 import { resolveSubRowKey } from '../feature-cell-transfer/utils/resolveSubRowKey';
@@ -17,6 +19,7 @@ import { ChevronTreeBtn } from '../feature-tree';
 import { SUBROWS_KEY } from '../feature-tree/constants';
 import { getHasArrow, getTreeIdAndLvlOfRow } from '../feature-tree/handlers';
 import { getTreeButtonBox } from '../feature-tree/tree-disclosure-icons';
+import { type SIZE, SIZES } from '../styles';
 import {
   ColumnConfig,
   EditingCellInfo,
@@ -26,8 +29,8 @@ import {
 } from '../types';
 import type { ColumnConfigInternal } from '../types/column-config-internal.type';
 import { CLASS, CSS_VARIABLES } from './constants';
-import { getPaddingLeftFinal } from './styleConstants';
-import { StyledCellContainer, SubRowContainer } from './styled';
+import styles from './RenderEditCell.module.css';
+import { getPaddingLeftFinal, getSubRowLvlIndent } from './styleConstants';
 
 /** Кнопка деталей строки: IconButton размера s (40px) и отступ слева 8px. */
 const DETAIL_BUTTON_WIDTH = 48;
@@ -84,6 +87,73 @@ function CustomEditCellSeed<
 
   return <>{render(info, lvl, disableLeftOffset)}</>;
 }
+
+/**
+ * Отступ уровня дерева в редакторе: тот же шаг, что и в canvas-рендере, чтобы
+ * редактор не смещал контент. В колонке с шевроном к нему добавляется
+ * горизонтальный отступ ячейки.
+ */
+const getSubRowPaddingLeft = (
+  lvl: number,
+  rowSize: SIZE,
+  columnHasArrow: boolean | undefined,
+) =>
+  `calc(${getSubRowLvlIndent(lvl, rowSize)}px + ${
+    columnHasArrow ? SIZES[rowSize].cell['padding-inline'] : '0px'
+  })`;
+
+/** Ячейка с кнопкой деталей строки: поле слева, кнопка справа. */
+const CellContainer = ({
+  style,
+  children,
+}: {
+  style: CSSProperties;
+  children: ReactNode;
+}) => (
+  <Box
+    className={mCls(
+      styles.container,
+      styles.withDetailButton,
+      CLASS.editableCellWithExpandButton,
+    )}
+    style={style}
+  >
+    {children}
+  </Box>
+);
+
+/** Ячейка дерева: отступ уровня, шеврон, поле и кнопка деталей. */
+const SubRowContainer = ({
+  style,
+  lvl,
+  rowSize,
+  columnHasArrow,
+  children,
+}: {
+  style: CSSProperties;
+  lvl: number;
+  rowSize: SIZE;
+  columnHasArrow: boolean | undefined;
+  children: ReactNode;
+}) => (
+  <div
+    className={mCls(
+      styles.container,
+      styles.subRow,
+      CLASS.editableCellWithExpandButton,
+    )}
+    style={{
+      ...style,
+      [CSS_VARIABLES.subrowContainerPaddingLeft]: getSubRowPaddingLeft(
+        lvl,
+        rowSize,
+        columnHasArrow,
+      ),
+    }}
+  >
+    {children}
+  </div>
+);
 
 // Ширина редактора с шевроном или кнопкой деталей задана явно (getEditorWidth).
 // Иначе оверлей Glide растёт по содержимому и выходит за колонку.
@@ -199,8 +269,7 @@ export const RenderEditCell = <
     }
 
     return (
-      <StyledCellContainer
-        className={CLASS.editableCellWithExpandButton}
+      <CellContainer
         style={getEditorBoxStyle(editingCellInfo, DETAIL_BUTTON_WIDTH)}
       >
         {defaultLvl0RenderElement()}
@@ -210,7 +279,7 @@ export const RenderEditCell = <
           row={row}
           handleExpandRowDetail={handleExpandRowDetail}
         />
-      </StyledCellContainer>
+      </CellContainer>
     );
   }
   // ----------------------------------------------------------------------------------------------------------------------------
@@ -251,8 +320,7 @@ export const RenderEditCell = <
 
     if (!columnHasArrow && hasExpandDetailButton) {
       return (
-        <StyledCellContainer
-          className={CLASS.editableCellWithExpandButton}
+        <CellContainer
           style={getEditorBoxStyle(editingCellInfo, DETAIL_BUTTON_WIDTH)}
         >
           {defaultLvl0RenderElement()}
@@ -262,7 +330,7 @@ export const RenderEditCell = <
             row={row}
             handleExpandRowDetail={handleExpandRowDetail}
           />
-        </StyledCellContainer>
+        </CellContainer>
       );
     }
     return (
@@ -271,12 +339,9 @@ export const RenderEditCell = <
           editingCellInfo,
           getTreeOccupiedWidth(hasChildrenAndArrow, hasExpandDetailButton),
         )}
-        className={CLASS.editableCellWithExpandButton}
-        $lvl={lvl}
-        $editingMode={{
-          $columnHasArrow: columnHasArrow,
-          $rowSize: rowSize,
-        }}
+        lvl={lvl}
+        rowSize={rowSize}
+        columnHasArrow={columnHasArrow}
       >
         {hasChildrenAndArrow && (
           <ChevronTreeBtn
@@ -383,8 +448,7 @@ export const RenderEditCell = <
 
   if (!columnHasArrow && columnHasExpandButton) {
     return (
-      <StyledCellContainer
-        className={CLASS.editableCellWithExpandButton}
+      <CellContainer
         style={getEditorBoxStyle(editingCellInfo, DETAIL_BUTTON_WIDTH)}
       >
         {defaultLvlNot0RenderElement()}
@@ -394,7 +458,7 @@ export const RenderEditCell = <
           row={row}
           handleExpandRowDetail={handleExpandRowDetail}
         />
-      </StyledCellContainer>
+      </CellContainer>
     );
   }
 
@@ -404,12 +468,9 @@ export const RenderEditCell = <
         editingCellInfo,
         getTreeOccupiedWidth(hasChildrenAndArrow, columnHasExpandButton),
       )}
-      className={CLASS.editableCellWithExpandButton}
-      $lvl={lvl}
-      $editingMode={{
-        $columnHasArrow: columnHasArrow,
-        $rowSize: rowSize,
-      }}
+      lvl={lvl}
+      rowSize={rowSize}
+      columnHasArrow={columnHasArrow}
     >
       {hasChildrenAndArrow && (
         <ChevronTreeBtn

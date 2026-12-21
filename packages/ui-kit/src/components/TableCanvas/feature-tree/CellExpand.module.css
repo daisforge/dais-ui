@@ -1,0 +1,34 @@
+/*
+ * Шеврон дерева в редакторе того же размера и на том же месте, что на canvas.
+ * Размеры приходят CSS-переменными в style из getTreeButtonBox: их же
+ * использует отрисовка на canvas, и дробную ширину не нужно дублировать.
+ * Кнопка SDDS растягивает svg на свою ширину и сжимается в flex, поэтому
+ * размеры кнопки и svg заданы жёстко (!important, как в sc-версии), а лишнюю
+ * пустоту справа обрезает обёртка.
+ */
+
+.cellExpand {
+  width: var(--tree-button-layout-width);
+  height: var(--tree-button-square-size);
+  margin-right: var(--tree-button-gap);
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+
+  & > button {
+    width: var(--tree-button-square-size) !important;
+    height: var(--tree-button-square-size) !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    justify-content: flex-start;
+    overflow: visible;
+    flex: 0 0 auto;
+  }
+
+  & svg {
+    width: var(--tree-button-square-size) !important;
+    height: var(--tree-button-square-size) !important;
+    flex-shrink: 0;
+  }
+}

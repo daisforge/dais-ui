@@ -12,6 +12,7 @@ import {
 } from '../../feature-overlays/context';
 import { useTablePopoverState } from '../../feature-overlays/hooks/useTablePopoverState';
 import { CanvasTooltipOverlay } from '../components/CanvasTooltipOverlay';
+import styles from '../components/CanvasTooltipOverlay.module.css';
 
 vi.mock('@ui-kit/components/Tooltip', () => ({
   Tooltip: ({ opened, text }: { opened: boolean; text: string }) =>
@@ -83,6 +84,16 @@ describe('CanvasTooltipOverlay: подсказка и окна на canvas', () 
       api?.close();
     });
     expect(queryByText('подсказка')).not.toBeNull();
+  });
+
+  it('обёртка подсказки размером с элемент получает класс модуля', () => {
+    const { getByTestId, getByText } = render(<Table />);
+    hover(getByTestId('table'));
+    const wrapper = getByText('подсказка').parentElement;
+
+    expect(wrapper?.classList.contains(styles.container)).toBe(true);
+    expect(wrapper?.style.width).toBe('20px');
+    expect(wrapper?.style.height).toBe('20px');
   });
 
   it('другое окно с contentType custom подсказку не прячет', () => {

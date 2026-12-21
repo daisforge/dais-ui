@@ -1,6 +1,6 @@
 import { IconButton, IconButtonProps } from '@ui-kit/components/IconButton';
 import { IconDotsVerticalCenteredOutline } from '@ui-kit/icons';
-import styled from 'styled-components';
+import { mCls } from '@ui-kit/utils';
 
 import { TableDropdown } from '../components/TableDropdown/TableDropdown';
 import { useHeaderContext } from '../contexts';
@@ -10,19 +10,27 @@ import { ObjectForExtending } from '../types';
 import { ColumnConfigInternal } from '../types/column-config-internal.type';
 import { ROW_I_COLUMN_KEY, ROW_I_COLUMN_WIDTH } from './constants';
 import { useRowInstrumentsCtx } from './ctx';
+import styles from './RowInstruments.module.css';
 import { RowInstrumentsDropdownItemOption } from './types';
-
-const StyledIconButton = styled(IconButton)({ flexShrink: 0 });
 
 const dotsButtonProps = {
   title: 'Инструменты строки',
   children: <IconDotsVerticalCenteredOutline size="xs" color="inherit" />,
 } satisfies IconButtonProps;
 
-const CustomIconButton = ({ children, ...props }: IconButtonProps) => (
-  <StyledIconButton view="secondary" size="xs" {...props}>
+const CustomIconButton = ({
+  children,
+  className,
+  ...props
+}: IconButtonProps) => (
+  <IconButton
+    view="secondary"
+    size="xs"
+    {...props}
+    className={mCls(styles.iconButton, className)}
+  >
     {children}
-  </StyledIconButton>
+  </IconButton>
 );
 
 export function RowIRenderCell({

@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import {
   act,
   cleanup,
@@ -14,6 +17,7 @@ import {
 } from '../../../../contexts';
 import type { CanvasNodeDropdownConfig } from '../../../../TableGlideInstance';
 import { CanvasDropdown } from '../components/CanvasDropdown';
+import styles from '../components/CanvasDropdown.module.css';
 import { normalizeDropdownConfig } from '../utils';
 
 const ITEMS = [
@@ -198,17 +202,27 @@ describe('CanvasDropdown на настоящем Dropdown', () => {
     await screen.findByText('Открыть');
     const anchor = screen.getByRole('combobox', { hidden: true });
     // Список считает положение от этих обёрток: без размеров он раскрылся бы
-    // от точки, а не от границ кнопки.
-    const wrappers = [
-      anchor.parentElement,
-      anchor.parentElement?.parentElement,
-    ];
-    wrappers.forEach((wrapper) => {
-      expect(wrapper).toBeTruthy();
-      const style = getComputedStyle(wrapper as HTMLElement);
-      expect(style.width).toBe('100%');
-      expect(style.height).toBe('100%');
-    });
+    // от точки, а не от границ кнопки. Стили модуля в jsdom не подключаются,
+    // поэтому проверяем, что обёртки попадают под правило модуля
+    // (.root > .portal + div и её дочерний div), а правило задаёт 100%.
+    const inner = anchor.parentElement;
+    const outer = inner?.parentElement;
+    expect(anchor.classList.contains(styles.anchor)).toBe(true);
+    expect(
+      outer?.previousElementSibling?.classList.contains(styles.portal),
+    ).toBe(true);
+    expect(outer?.parentElement?.classList.contains(styles.root)).toBe(true);
+
+    // Импорт модуля в тестах подменён, поэтому исходник читается с диска
+    const css = readFileSync(
+      join(import.meta.dirname, '../components/CanvasDropdown.module.css'),
+      'utf8',
+    ).replace(/\/\*[\s\S]*?\*\//g, '');
+    const rule = css.slice(css.indexOf('& > .portal + div,'));
+    expect(rule.startsWith('& > .portal + div,')).toBe(true);
+    expect(rule).toMatch(
+      /^& > \.portal \+ div,\s*& > \.portal \+ div > div \{\s*width: 100%;\s*height: 100%;/,
+    );
   });
 
   it('по наведению: курсор над вложенным списком не закрывает дропдаун', async () => {
