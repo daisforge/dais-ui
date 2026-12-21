@@ -123,6 +123,23 @@
   одиночный клик по ячейке и `Enter` (`TableCanvas.editing.visual.stories`).
 - Перед снимками проверить, что Docker Desktop запущен (`open -a Docker`):
   иначе `docker.js` падает с ошибкой подключения к сокету.
+- Если в прогоне `update` упала хотя бы одна story, раннер не пишет ни
+  одного эталона. Рабочие stories снимать отдельным прогоном, упавшую — после
+  исправления.
+- PNG с кириллицей в имени копировать через
+  `git ls-files -o -z … | xargs -0 -I{} cp {} …`: `git status --porcelain`
+  экранирует байты, и раскодированное имя не совпадает с файлом.
+- `screenshot:update` по файлу stories переписывает все его эталоны, в том
+  числе прошедшие сравнение. Прошедшие возвращать `git checkout`, чтобы в
+  diff остались только намеренные.
+- Отказ от `forwards` и постоянного `will-change` (раздел «Анимации»
+  AGENTS.md) меняет сглаживание и субпиксельное положение текста: элемент
+  больше не остаётся в композитном слое. Такие эталоны (TableCanvas:
+  emptystate/errorstate, оверлеи загрузки) обновлены намеренно — отличия
+  только в тексте, без сдвига вёрстки.
+- Адаптивный блок управления TableCanvas собирает два и больше элемента
+  `leftSideInner` в меню «Действия» при любой ширине — в `play` не искать их
+  по подписи.
 
 ### Параллельная работа агентов
 
@@ -163,7 +180,23 @@
 - **Combobox.** Текст поля с чипами скрыт правилом удвоенного класса: у атома правило с `[readonly]` той же специфичности, раньше исход решал порядок CSS. Побочный эффект — CSS потребителя по `.textfield-input-text-ellipsis` перебить сложнее.
 - **GridDND.** CSS `react-resizable` закомментирован в `GridDND.MeasuredContainer.tsx` — ручки ресайза не видны.
 - **TableCanvas.** `tableConfig.className` объявлен, но в грид не передаётся; `tableConfig.style` не используется (`styleMemo` закомментирован). `tableConfig.css` срабатывает только при наличии `.rdg` внутри контейнера, которого в canvas-таблице нет.
-- **Stories.** `TableCanvasLogger.stories.tsx`- **MassActions.** У свёрнутой панели `max-width: 350` без единиц — браузер
+- **Stories.** `TableCanvasLogger.stories.tsx`- **TableCanvas, мёртвый код.** `feature-collapse-table/TitleBlock.tsx` не
+  импортируется; `widgets/no-rows-fallback.tsx` не рендерится (вызов
+  закомментирован); `rowInstruments` и `rowDetailPanel` закомментированы в
+  типах; закомментированы целиком `CellEditorTextAreaOnSDDS.tsx` и
+  `ChildRowDeleteButton.tsx`. В старой `Table` — копии тех же мёртвых модулей.
+- **TableCanvas, стили.** У ручки перетаскивания колонки в `$css` было
+  `mr: '8px'` — не CSS-свойство, отступа не было. `ContextMenu`: `$isFixed` и
+  `$zIndex` никогда не передавались. Кнопка значения селекта в настройках —
+  без `type` (внутри формы потребителя станет submit). Постоянный
+  `will-change: width, min-width` у панели сайдбара. Классы
+  `tableSidebarToggleButton`/`tableSidebarToggleIcon` нигде не рендерятся.
+  `Pagination` sdds-finai заменяет свои классы корня переданным `className`.
+  `buttonStyles` у кнопки блока управления работает, но не описан в
+  `ControlBlockButtonProps` и не помечен `@deprecated`.
+- **AnimatedCounter** в `shared/ui` (общий MassActions, старая `Table`) — ещё
+  на sc и с `animation: … both`.
+- **MassActions.** У свёрнутой панели `max-width: 350` без единиц — браузер
   отбрасывал объявление, в модуле записано фактическое `none`. Варианты
   `view: 'link*'` не проходят typecheck в `MassActionsButtonPropsLinkButton`
   (пересечение `Partial<LinkButtonProps>` сужает `view`). Стандартный
@@ -229,7 +262,10 @@
   ревью.
   Нужна страница MDX для `utilityClassNames` в
   `packages/storybook/src/stories/Utils/`.
-- **`TableGlide/styled.ts`** оставлен как `StyledGlideDataEditor = DataEditor`:
+- **`TableGlide/styled.ts`** оставлен- **Шеврон дерева TableCanvas:** размеры идут CSS-переменными из
+  `getTreeButtonBox`, а не литералами с тестом — ширина у medium дробная
+  (17.1666…), дубль в CSS рискует разойтись с canvas. Принять или переделать.
+  как `StyledGlideDataEditor = DataEditor`:
   семь тестов, два из них в TableCanvas, мокают этот модуль. Убрать — вместе
   с тестами.
 - **Не помечены в волне 5:** тип `MediaQuery`, реэкспорты sdds-finai
