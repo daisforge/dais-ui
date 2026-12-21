@@ -726,10 +726,41 @@ test('FiltersActions рекомендует белый выбор в подск�
   const { titles } = getComponentExamples(index, { name });
   const segments = titles.flatMap((title) => {
     const { example } = getComponentExamples(index, { name, title });
+    assert.doesNotMatch(example.code, /\[meta-info\]/u, title);
     return example.code.match(/<FiltersActions\.SegmentItem\b[^>]*>/g) ?? [];
   });
   assert.ok(segments.length >= 2);
   for (const segment of segments) assert.match(segment, /view="secondary"/);
+});
+
+test('MCP отдаёт обе панели FiltersActions вместе с провайдером сегментов', () => {
+  for (const title of ['FilterActionsStory', 'SimpleFiltersActionsStory']) {
+    const { example } = getComponentExamples(index, {
+      name: 'FiltersActions',
+      title,
+    });
+    const { code } = example;
+    assert.doesNotMatch(code, /обрезано/u, title);
+    assert.match(
+      code,
+      /<SegmentProvider\b[\s\S]*<SegmentGroup\b[\s\S]*<FiltersActions\.SegmentItem\b[\s\S]*<\/SegmentGroup>[\s\S]*<\/SegmentProvider>/u,
+      title,
+    );
+    assert.ok(
+      code.match(/<FiltersActions\.SegmentItem\b/gu)?.length >= 2,
+      title,
+    );
+  }
+});
+
+test('MCP отдаёт код кнопки «Полезно знать» в FiltersActions', () => {
+  const { example } = getComponentExamples(index, {
+    name: 'FiltersActions',
+    title: 'WithUsefulKnowledge',
+  });
+  assert.match(example.code, /<FiltersActions\.UsefulKnowledgeButton\b/u);
+  assert.match(example.code, /contentId="my-tasks-list"/u);
+  assert.match(example.code, /EventBusProvider/u);
 });
 
 test('SegmentItem указывает значение view по умолчанию из темы SDDS', () => {

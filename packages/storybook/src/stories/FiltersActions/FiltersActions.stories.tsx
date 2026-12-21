@@ -243,102 +243,65 @@ function SegmentContentWrapper() {
   );
 }
 
-/**
- * Пример истории с адаптивным поведением на основе ширины mainBlock
- * #####ℹ️ Для просмотра примера нажми `Show code`.
- */
+// Для Show code и MCP оставляем короткие рабочие примеры. Полный код демостенда
+// превышает лимит MCP, и до обёртки SegmentProvider агент не доходит.
+const segmentsCode = `<SegmentGroup hasBackground size="xs" selectionMode="single">
+              <FiltersActions.SegmentItem value="all" label="Все" view="secondary" />
+              <FiltersActions.SegmentItem value="mine" label="Мои" view="secondary" />
+              <FiltersActions.SegmentItem value="archive" label="Архив" view="secondary" />
+            </SegmentGroup>`;
+
+const adaptiveFiltersCode = `import { useState } from 'react';
+import { FiltersActions, SegmentGroup, SegmentProvider, useAdaptiveFilters } from '@daisforge/ui';
+
+// Полная панель с поиском и списком фильтров — FilterActionsStory в FiltersActions.stories.tsx.
+export function AdaptiveFilters() {
+  const [section, setSection] = useState('all');
+  const [active, setActive] = useState(false);
+  const [width, setWidth] = useState(0);
+  const { visibleItems, overlayItems } = useAdaptiveFilters({
+    width,
+    items: [{
+      id: 'active',
+      element: (
+        <FiltersActions.SwitcherFilter
+          label="Активные"
+          checked={active}
+          onChange={(event) => setActive(event.target.checked)}
+        />
+      ),
+    }],
+    breakpoints: {
+      520: { visible: ['active'] },
+      0: { visible: [], inOverlay: ['active'] },
+    },
+  });
+
+  return (
+    <SegmentProvider selected={[section]} onChangeSelected={setSection} singleSelectedRequired>
+      <FiltersActions
+        onResize={({ availableMainBlockWidth }) => setWidth(availableMainBlockWidth)}
+        mainBlock={
+          <>
+            ${segmentsCode}
+            {visibleItems.map(({ id, element }) => <div key={id}>{element}</div>)}
+            {overlayItems.length > 0 && (
+              <FiltersActions.FiltersButtonWithPopover
+                title="Дополнительные фильтры"
+                redSquare={active}
+                content={overlayItems.map(({ id, element }) => <div key={id}>{element}</div>)}
+              />
+            )}
+          </>
+        }
+      />
+    </SegmentProvider>
+  );
+}`;
+
 export const FilterActionsStory: Story = {
   name: 'FiltersActions с адаптивностью',
-  ...storySourceDoc({
-    previewSource: 'shown',
-    preCode: `
-    import {
-      IconChevronLeft,
-      IconChevronRight,
-      Avatar,
-      SplitView,
-      backgroundPrimary,
-      Badge,
-      Button,
-      ColumnConfig,
-      Flow,
-      H2,
-      IconButton,
-      s,
-      Table,
-      Widget,
-      useDebouncedValue
-    } from '@daisforge/ui';
-    import React, { useMemo, useState } from 'react';
-
-    type Filters = {
-      searchedV: string;
-      switcher: boolean;
-      blocks: string[];
-      tribes: string[];
-      allocation: string;
-      brics: string[];
-    };
-
-    const filtersReducer = (
-      state: Filters,
-      newState: Partial<Filters>
-    ): Filters => ({
-      ...state,
-      ...newState,
-    });
-
-    const DEFAULT_FILTERS: Filters = {
-      searchedV: '',
-      switcher: true,
-      blocks: ['0', '1'],
-      tribes: [],
-      allocation: '0',
-      brics: [],
-    };
-
-    const LABELS: { [key in keyof Filters]: string } = {
-      searchedV: 'Поиск',
-      blocks: 'Блок',
-      tribes: 'Трайб',
-      allocation: 'Аллокация',
-      switcher: 'Switcher filter',
-      brics: 'Брикс',
-    };
-
-
-    const COMBOBOX_MODIFICATION = {
-      width: '168px',
-      style: {
-        flexShrink: 0, // Чтобы блок combobox не сжимался
-      },
-    };
-
-    const SEARCH_MODIFICATION = {
-      width: 'auto',
-      style: {
-        minWidth: '168px',
-        maxWidth: '700px',
-        flex: 1,
-      },
-    };
-
-    const SegmentContentStyled = styled.div({
-      backgroundColor: 'pink',
-      borderRadius: borderRadiusS,
-      minHeight: 400,
-      padding: 16,
-      marginTop: 16,
-    });
-
-    ${getFuncAsString(
-      'packages/storybook/src/stories/FiltersActions/FiltersActions.stories.tsx',
-      'SegmentContentWrapper',
-    )}
-
-
-        `,
-  }),
+  ...storySourceDoc({ code: adaptiveFiltersCode, previewSource: 'shown' }),
   render: ({ activeButtonsBlock }, { parameters }) => {
     const showDemoExtras = parameters.showAdaptiveDemoExtras !== false;
     const [filters, updateFilters] = useReducer(
@@ -950,92 +913,34 @@ export const FilterActionsStory: Story = {
   },
 };
 
-/**
- * Пример использования FiltersActions без адаптивности с частичными фильтрами в Popover.
- * Основные фильтры видны статически, а последние 3 чекбокса (blocks, tribes, brics) скрыты в Popover кнопке.
- * #####ℹ️ Для просмотра примера нажми `Show code`.
- */
+const simpleFiltersCode = `import { useState } from 'react';
+import { FiltersActions, SegmentGroup, SegmentProvider } from '@daisforge/ui';
+
+// Полная панель с чипами и Popover — SimpleFiltersActionsStory в FiltersActions.stories.tsx.
+export function SimpleFilters() {
+  const [section, setSection] = useState('all');
+  const [query, setQuery] = useState('');
+
+  return (
+    <SegmentProvider selected={[section]} onChangeSelected={setSection} singleSelectedRequired>
+      <FiltersActions
+        mainBlock={
+          <>
+            ${segmentsCode}
+            <FiltersActions.TextFieldSearch
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </>
+        }
+      />
+    </SegmentProvider>
+  );
+}`;
+
 export const SimpleFiltersActionsStory: Story = {
   name: 'FiltersActions без адаптивности',
-  ...storySourceDoc({
-    previewSource: 'shown',
-    preCode: `
-    import { createRows, type Row } from './tableData';
-    import {
-      IconChevronLeft,
-      IconChevronRight,
-      Avatar,
-      SplitView,
-      backgroundPrimary,
-      Badge,
-      BodyS,
-      Button,
-      ColumnConfig,
-      Flow,
-      H2,
-      IconButton,
-      s,
-      Table,
-      Widget,
-    } from '@daisforge/ui';
-    import React, { useCallback, useMemo, useReducer, useRef, useState } from 'react';
-
-    type Filters = {
-      searchedV: string;
-      switcher: boolean;
-      blocks: string[];
-      tribes: string[];
-      allocation: string;
-      brics: string[];
-    };
-
-    const filtersReducer = (
-      state: Filters,
-      newState: Partial<Filters>
-    ): Filters => ({
-      ...state,
-      ...newState,
-    });
-
-    const DEFAULT_FILTERS: Filters = {
-      searchedV: '',
-      switcher: true,
-      blocks: ['0', '1'],
-      tribes: [],
-      allocation: '0',
-      brics: [],
-    };
-
-    const LABELS: { [key in keyof Filters]: string } = {
-      searchedV: 'Поиск',
-      blocks: 'Блок',
-      tribes: 'Трайб',
-      allocation: 'Аллокация',
-      switcher: 'Switcher filter',
-      brics: 'Брикс',
-    };
-
-    const useFetch = (
-      key: 'blocks' | 'tribes' | 'allocation' | 'brics',
-      num = 10
-    ) =>
-      useMemo(
-        () =>
-          Array(num)
-            .fill(0)
-            .map((_, i) => ({
-              label: \`\${LABELS[key]} \${i + 1}\`,
-              value: i.toString(),
-            })),
-        [key, num]
-      );
-
-    ${getFuncAsString(
-      'packages/storybook/src/stories/FiltersActions/FiltersActions.stories.tsx',
-      'SegmentContentWrapper',
-    )}
-        `,
-  }),
+  ...storySourceDoc({ code: simpleFiltersCode, previewSource: 'shown' }),
   render: () => {
     const [filters, updateFilters] = useReducer(
       filtersReducer,
@@ -1420,6 +1325,8 @@ export const SimpleFiltersActionsStory: Story = {
 const usefulKnowledgeCode = `import { Button, FiltersActions } from '@daisforge/ui';
 import type { DropdownItemOption, FiltersActionsProps } from '@daisforge/ui';
 
+// Подключите EventBusProvider в корне приложения. Кнопка появится, когда
+// сервис вернёт exists: true для указанного contentId.
 export function Example({
   compact,
   dropdownItems,

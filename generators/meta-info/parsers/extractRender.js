@@ -184,13 +184,37 @@ export function extractNamedFunctionRef(objectText) {
   return null;
 }
 
-// storySourceDoc({ code: myVar }) → достаёт имя переменной ("myVar")
-export function extractStorySourceDocCodeVar(objectText) {
-  const match = objectText.match(
-    /storySourceDoc\(\s*\{[\s\S]*?\bcode\s*:\s*(\w+)/
-  );
-  if (match) return match[1];
+// Автор может передать storySourceDoc прямо в стори или вынести его
+// в константу и подмешать её параметры через ...docs.parameters.
+export function extractStorySourceDocCodeVar(objectText, fileContent) {
+  const direct = findOptions(objectText, /\bstorySourceDoc\s*\(\s*\{/);
+  const code = direct?.match(/\bcode\s*:\s*(\w+)/);
+  if (code) return code[1];
+
+  const parameters = findOptions(objectText, /\bparameters\s*:\s*\{/);
+  if (!parameters) return null;
+
+  // Встречаются и прямой spread, и проверка 'parameters' in docs
+  // перед обращением к полю результата storySourceDoc.
+  const refs = parameters.matchAll(/(?:\.\.\.|\?)\s*(\w+)\.parameters\b/g);
+  for (const [, name] of refs) {
+    const declaration = new RegExp(
+      String.raw`\bconst\s+${name}\s*=\s*storySourceDoc\s*\(\s*\{`,
+    );
+    const options = findOptions(fileContent, declaration);
+    const refCode = options?.match(/\bcode\s*:\s*(\w+)/);
+    if (refCode) return refCode[1];
+  }
   return null;
+}
+
+// Ограничиваем поиск текущим объектом, чтобы вызов с одним preCode
+// не перехватил поле code другой стори ниже по файлу.
+function findOptions(text, pattern) {
+  const start = text.match(pattern);
+  if (!start) return null;
+  const open = start.index + start[0].length - 1;
+  return extractBalancedBlock(text, open, '{', '}');
 }
 
 /**

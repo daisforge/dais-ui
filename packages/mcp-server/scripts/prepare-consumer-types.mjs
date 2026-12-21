@@ -142,6 +142,18 @@ exampleImports.push(
   ),
 );
 
+for (const title of [
+  'FilterActionsStory',
+  'SimpleFiltersActionsStory',
+  'WithUsefulKnowledge',
+]) {
+  const { example } = getComponentExamples(index, {
+    name: 'FiltersActions',
+    title,
+  });
+  exampleImports.push(writeExample(title, example, title));
+}
+
 // Каждая короткая карточка должна компилироваться со своим импортом.
 for (const name of [
   'Segment',
