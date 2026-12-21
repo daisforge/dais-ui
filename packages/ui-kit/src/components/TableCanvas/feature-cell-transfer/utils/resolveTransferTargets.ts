@@ -268,7 +268,8 @@ export function resolveTransferTargets(
       status: 'ok',
       targets,
       copyRange,
-      exactPasteRows: !contiguousRows && source !== undefined,
+      exactPasteRows:
+        !contiguousRows && (kind === 'rows' || source !== undefined),
     };
   }
 

@@ -1100,6 +1100,12 @@ describe('useTableSelectionSystem — выделение строк по нум�
   it.each([
     ['range-cell', 'rows', false],
     ['multi-range-cell', 'rows', false],
+    ['range-cell', 'Ctrl', false],
+    ['multi-range-cell', 'Ctrl', false],
+    ['range-cell', 'Ctrl+Shift', false],
+    ['multi-range-cell', 'Ctrl+Shift', false],
+    ['range-cell', 'Ctrl-протяжка', false],
+    ['multi-range-cell', 'Ctrl-протяжка', false],
     ['multi-range-cell', 'cell', false],
     ['multi-range-cell', 'clip', false],
     ['multi-range-cell', 'checkboxes', false],
@@ -1108,17 +1114,30 @@ describe('useTableSelectionSystem — выделение строк по нум�
     ['multi-range-cell', 'extraCell', true],
     ['multi-range-cell', 'remount', true],
   ] as const)(
-    '%s: onBeforePaste проверяет фактические строки после Shift (%s, копия из state: %s)',
+    '%s: onBeforePaste проверяет фактические строки (%s, копия из state: %s)',
     async (mode, step, copyOnChange) => {
-      const { click, clickCell, onSelectionEmit, view, resize } =
+      const { click, clickCell, drag, onSelectionEmit, view, resize } =
         setupRowClicks(mode, {
           dataColumns: COLUMNS.slice(0, 2),
           copyOnChange,
         });
-      if (step === 'rows') click(1, 1, {});
-      click(4, 4, { ctrlKey: true });
-      click(4, step === 'clip' ? 7 : 5, { shiftKey: true });
-      if (step !== 'rows') {
+      const rowsOnly = ['rows', 'Ctrl', 'Ctrl+Shift', 'Ctrl-протяжка'].includes(
+        step,
+      );
+      if (rowsOnly) click(1, 1, {});
+      if (step === 'Ctrl-протяжка') {
+        drag(4, 5, { ctrlKey: true });
+      } else {
+        click(4, 4, { ctrlKey: true });
+        if (step === 'Ctrl') click(5, 5, { ctrlKey: true });
+        else {
+          click(4, step === 'clip' ? 7 : 5, {
+            shiftKey: true,
+            ctrlKey: step === 'Ctrl+Shift',
+          });
+        }
+      }
+      if (!rowsOnly) {
         click(1, 1, { ctrlKey: true });
         clickCell(1, 5, { ctrlKey: true });
       }
