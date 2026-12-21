@@ -1,0 +1,164 @@
+/*
+ * Панель «Настройки столбцов» в правом сайдбаре TableCanvas.
+ *
+ * Части панели — Box на styled-components: его стили вставляются во время
+ * рендера, порядок относительно CSS чанка не гарантирован. В sc-версии
+ * правила styled(Box) и $css перекрывали Box при равной специфичности —
+ * удвоенный класс сохраняет это при любом порядке. Правила для вложенных
+ * элементов сохраняют специфичность sc-версии.
+ *
+ * Варианты — data-атрибуты под :where(). 0.3s — DEFAULT_TABLE_TRANSITION_DELAY
+ * (сверяет ColumnsControl.styles.test.tsx).
+ */
+
+.root.root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.search.search {
+  margin-bottom: 12px;
+}
+
+/* Кнопки «Открепить все», «Сбросить порядок» и общий свитч */
+.changeAllButtons.changeAllButtons {
+  height: 112px;
+  margin-inline: -16px;
+  padding-inline: 16px;
+  margin-bottom: 14px;
+
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.showAllSwitch.showAllSwitch {
+  width: 100%;
+  padding: 10px 12px;
+  background-color: token(surfaceTransparentPrimary);
+  border-radius: 8px;
+}
+
+/* Кнопки «Отменить» и «Применить» */
+.confirmBlock.confirmBlock {
+  height: 32px;
+  margin-top: auto;
+  display: flex;
+  justify-content: end;
+  gap: 8px;
+}
+
+/* Список столбцов */
+.dragContainer.dragContainer {
+  overflow-y: auto;
+  margin-bottom: 16px;
+  padding-right: 0;
+  flex-grow: 1;
+  min-height: 40px;
+  /* Виртуализация меняет отступы-спейсеры при сдвиге окна, а якорение скролла
+     в ответ подравнивает scrollTop, и получается петля дрожания. Выключаем. */
+  overflow-anchor: none;
+  transition: margin 0.3s ease-in-out;
+
+  &:where([data-has-scroll]) {
+    padding-right: 8px;
+  }
+
+  &:where([data-empty-search]) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+.dragContainer * {
+  transition: margin 0.3s ease-in-out;
+}
+
+.dragContainer :global(.drag-button) {
+  cursor: grabbing;
+}
+
+.dragContainer :global(.drag-item) {
+  margin-top: 8px;
+
+  &:first-of-type {
+    margin-top: 0px;
+  }
+}
+
+/* Строка столбца */
+.dragItem.dragItem {
+  display: flex;
+  align-items: center;
+  padding-inline: 12px;
+  padding-block: 8px;
+  height: 40px;
+  border-radius: 8px;
+  background-color: token(surfaceTransparentPrimary);
+
+  &:where([draggable='true']) {
+    cursor: grab;
+    position: relative;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  /* Линия-цель перетаскивания над или под столбцом */
+  &:where([data-over])::after {
+    content: '';
+    position: absolute;
+    left: 0px;
+    width: 100%;
+    background-color: token(outlineAccent);
+    height: 2px;
+    border-radius: 12px 12px 2px 2px;
+  }
+
+  &:where([data-over='top']) {
+    margin-top: 10px !important;
+
+    &::after {
+      top: -6px;
+    }
+  }
+
+  &:where([data-over='bottom']) {
+    margin-bottom: 6px;
+
+    &::after {
+      bottom: -4px;
+    }
+  }
+}
+
+.itemLabel.itemLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+.itemSwitch.itemSwitch {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* Ручка перетаскивания: ярче под указателем и у перетаскиваемого столбца */
+.dragButton.dragButton {
+  display: inline;
+  height: 24px;
+  color: token(textTertiary);
+
+  &:where([data-hovered]) {
+    color: token(textSecondary);
+  }
+
+  &:where([data-dragging]) {
+    color: token(textSecondary);
+    pointer-events: none;
+  }
+}

@@ -1,10 +1,11 @@
 /* eslint-disable no-nested-ternary */
+import { Box } from '@ui-kit/components/Box';
 import { TabItem, Tabs } from '@ui-kit/components/Tabs';
 import React, { FC, ReactNode, useEffect } from 'react';
 
 import { DomMetadata } from '../types/additional.type';
 import { FeatureItem } from '../widgets/control-block/types';
-import { TabContentWrapper, TabsContainer } from './styled';
+import styles from './TableSettings.module.css';
 import { TableSettingsBlock } from './TableSettingsBlock';
 
 export const DEFAULT_TABS_INFO = {
@@ -131,7 +132,7 @@ export const TableSettingsWithTabs: FC<{
 
   return (
     <>
-      <TabsContainer>
+      <Box className={styles.tabs}>
         <Tabs view="divider" orientation="horizontal" size="s" stretch>
           {tabs.map((tab) => (
             <TabItem
@@ -156,10 +157,10 @@ export const TableSettingsWithTabs: FC<{
             </TabItem>
           ))}
         </Tabs>
-      </TabsContainer>
-      <TabContentWrapper key={finalActiveTabId}>
+      </Box>
+      <div className={styles.tabContent} key={finalActiveTabId}>
         {activeTab?.content}
-      </TabContentWrapper>
+      </div>
     </>
   );
 };

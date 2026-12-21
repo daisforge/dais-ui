@@ -1,8 +1,9 @@
+import { Box } from '@ui-kit/components/Box';
 import React, { FC } from 'react';
 
 import { FeatureItem } from '../widgets/control-block/types';
-import { ButtonFeaturesGridContainer, SettingsContainer } from './styled';
 import { FeaturesSidebarBlock } from './TableFeatureBlock';
+import styles from './TableSettings.module.css';
 
 export const TableSettingsBlock: FC<{
   defaultSettings?: FeatureItem[];
@@ -35,11 +36,14 @@ export const TableSettingsBlock: FC<{
   // console.groupEnd();
 
   return (
-    <SettingsContainer>
+    <Box className={styles.settings}>
       {buttonFeatures.length > 0 && (
-        <ButtonFeaturesGridContainer $count={buttonFeatures.length}>
+        <div
+          className={styles.buttonsGrid}
+          data-odd={buttonFeatures.length % 2 !== 0 || undefined}
+        >
           <FeaturesSidebarBlock features={buttonFeatures} />
-        </ButtonFeaturesGridContainer>
+        </div>
       )}
       {switchFeatures.length > 0 && (
         <FeaturesSidebarBlock features={switchFeatures} />
@@ -48,6 +52,6 @@ export const TableSettingsBlock: FC<{
         <FeaturesSidebarBlock features={otherFeatures} />
       )}
       {customGeneralSettingsSlot}
-    </SettingsContainer>
+    </Box>
   );
 };

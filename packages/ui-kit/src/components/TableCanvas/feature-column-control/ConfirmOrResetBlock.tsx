@@ -2,6 +2,8 @@ import { Box } from '@ui-kit/components/Box';
 import { Button } from '@ui-kit/components/Button';
 import React from 'react';
 
+import styles from './ColumnsControl.module.css';
+
 export const ConfirmOrResetBlock = ({
   confirmAllLocalChanging,
   resetAllLocalChanging,
@@ -9,15 +11,7 @@ export const ConfirmOrResetBlock = ({
   confirmAllLocalChanging: () => void;
   resetAllLocalChanging: () => void;
 }) => (
-  <Box
-    $css={{
-      height: '32px',
-      marginTop: 'auto',
-      display: 'flex',
-      justifyContent: 'end',
-      gap: '8px',
-    }}
-  >
+  <Box className={styles.confirmBlock}>
     <Button size="xs" view="secondary" onClick={resetAllLocalChanging}>
       Отменить
     </Button>

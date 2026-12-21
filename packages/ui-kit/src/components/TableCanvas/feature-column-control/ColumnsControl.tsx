@@ -6,6 +6,7 @@ import {
 import React, { PropsWithChildren } from 'react';
 
 import { KeyText, KeyTextMap } from '../feature-key-text/types';
+import styles from './ColumnsControl.module.css';
 import { ColumnsControlInner } from './ColumnsControlInner';
 import { ColumnsControlConfig } from './types';
 
@@ -29,14 +30,7 @@ export const ColumnsControl = <Row extends ObjectForExtending, SummaryRow>({
   keyText: KeyText;
   tableConfigKeyTextBoolean: boolean;
 } & PropsWithChildren) => (
-  <Box
-    $css={{
-      display: 'flex',
-      flexDirection: 'column',
-      height: '100%',
-      overflow: 'hidden',
-    }}
-  >
+  <Box className={styles.root}>
     <ColumnsControlInner {...{ ...innerControlProps, onClose, opened }} />
   </Box>
 );

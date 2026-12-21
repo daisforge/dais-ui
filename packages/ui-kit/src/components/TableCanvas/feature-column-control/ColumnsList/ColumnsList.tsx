@@ -10,6 +10,7 @@ import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
 import { IconPinFill, IconPinListOutline, IconPinOutline } from '@ui-kit/icons';
 import { EmptySearchFallback } from '@ui-kit/shared/ui/Search';
 import { textSecondary } from '@ui-kit/tokens';
+import { mCls } from '@ui-kit/utils';
 import { useHasScroll } from '@ui-kit/utils/hooks/useHasScroll';
 import React, { useMemo, useRef } from 'react';
 
@@ -24,8 +25,8 @@ import { ROW_MARKER_COLUMN_KEY } from '../../feature-row-markers';
 import { KEY_GROUPED_COL } from '../../feature-rows-grouping';
 import { CHECKBOX_COLUMN_KEY } from '../../feature-select-row';
 import { DOM_METADATA_ACTIONS } from '../../types/dom-metadata-actions';
+import styles from '../ColumnsControl.module.css';
 import { DragButton } from '../dnd/DragButton';
-import { StyledDragContainer, StyledDragItem } from '../dnd/styled';
 import { useDragAndDrop } from '../dnd/useDragAndDrop';
 import { useHovering } from '../dnd/useHovering';
 import { ColumnsControlConfig } from '../types';
@@ -178,12 +179,13 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
     : 0;
 
   return (
-    <StyledDragContainer
+    <Box
+      className={styles.dragContainer}
       onDrop={handleDrop}
       onDragOver={handleDragOver}
       ref={containerRef}
-      $hasScroll={hasVerticalScroll}
-      $isEmptySearch={isEmptySearch}
+      data-has-scroll={hasVerticalScroll || undefined}
+      data-empty-search={isEmptySearch || undefined}
     >
       {isEmptySearch && (
         <EmptySearchFallback icon={<IconPinListOutline size="m" />} />
@@ -302,8 +304,8 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
           );
 
           return (
-            <StyledDragItem
-              className="drag-item"
+            <Box
+              className={mCls('drag-item', styles.dragItem)}
               key={key}
               id={key}
               // Отступ между строками задаётся явно: CSS-правила контейнера
@@ -319,8 +321,11 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
                 draggable: true,
                 onDragStart: handleDragStart,
                 onDragEnd: handleDragEnd,
-                $isOvered: correctedIsOvered ?? isOvered,
-                $borderPlacement: correctedBorderPlacement ?? borderPlacement,
+                // Линия-цель: над столбцом или под ним
+                'data-over':
+                  (correctedIsOvered ?? isOvered)
+                    ? (correctedBorderPlacement ?? borderPlacement)
+                    : undefined,
                 title: 'Перетащить колонку',
               })}
             >
@@ -360,7 +365,7 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
                   )}
                 </IconButton>
               )}
-              <Box $css={{ flex: 1, minWidth: 0 }}>
+              <Box className={styles.itemLabel}>
                 <TypographyWithAutoTooltip variant="BodyS" tooltipText={label}>
                   {label}
                 </TypographyWithAutoTooltip>
@@ -369,8 +374,10 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
               {hidingIsActive && (
                 <Box
                   title={isHiddenColumn ? 'Показать' : 'Скрыть'}
-                  $css={{ marginLeft: 'auto', flexShrink: 0 }}
-                  className={columnsControlConfig?.switchDomMetadata?.className}
+                  className={mCls(
+                    styles.itemSwitch,
+                    columnsControlConfig?.switchDomMetadata?.className,
+                  )}
                   {...columnsControlConfig?.switchDomMetadata?.dataAttributes}
                 >
                   <Switch
@@ -393,10 +400,10 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
                   />
                 </Box>
               )}
-            </StyledDragItem>
+            </Box>
           );
         })}
       </div>
-    </StyledDragContainer>
+    </Box>
   );
 };

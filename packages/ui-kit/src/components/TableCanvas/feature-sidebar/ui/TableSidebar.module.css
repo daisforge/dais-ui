@@ -1,0 +1,256 @@
+/*
+ * Статические стили боковых панелей TableCanvas (левой и правой).
+ *
+ * Панель, полоса вкладок, контент и заголовок — Box на styled-components:
+ * его стили вставляются во время рендера, порядок относительно CSS чанка не
+ * гарантирован. В sc-версии правила styled(Box) перекрывали Box при равной
+ * специфичности — удвоенный класс сохраняет это при любом порядке. Правила
+ * для вложенных элементов сохраняют специфичность sc-версии.
+ *
+ * Варианты — data-атрибуты под :where(). Ширина контента — переменная
+ * --table-sidebar-content-width в style. Числа повторяют константы
+ * (сверяет TableSidebar.styles.test.tsx): SIDEBAR_DURATION = 0.5,
+ * SIDEBAR_TABS_WIDTH = 44, TABLE_BORDER_RADIUS = 8.
+ */
+
+@keyframes contentAppear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.root.root {
+  --table-sidebar-toggle-panel-width: 44px;
+  display: flex;
+  flex-direction: row-reverse;
+  flex: 0 1 auto;
+  min-height: 0;
+  border: 1px solid var(--table-outer-border-color, token(outlineSolidPrimary));
+  border-left: none;
+  box-sizing: border-box;
+
+  overflow-x: hidden;
+  transition:
+    width 0.5s ease,
+    min-width 0.5s ease;
+  will-change: width, min-width;
+  background-color: token(surfaceSolidCard);
+  max-width: 100%;
+
+  width: var(--table-sidebar-toggle-panel-width);
+  min-width: var(--table-sidebar-toggle-panel-width);
+  border-radius: 0;
+
+  &:where([data-table-sidebar='left']) {
+    flex-direction: row;
+    border-left: 1px solid
+      var(--table-outer-border-color, token(outlineSolidPrimary));
+    border-right: none;
+  }
+
+  &:where([data-open]) {
+    width: calc(
+      var(--table-sidebar-content-width) +
+        var(--table-sidebar-toggle-panel-width)
+    );
+    min-width: var(--table-sidebar-toggle-panel-width);
+  }
+
+  /* Одну правую панель не сжимаем: сохраняем прежнюю геометрию. */
+  &:where([data-open][data-preserve-min-width]) {
+    min-width: calc(
+      var(--table-sidebar-content-width) +
+        var(--table-sidebar-toggle-panel-width)
+    );
+  }
+
+  /* Внешний угол панели скругляется, когда она стоит у края таблицы */
+  &:where([data-table-sidebar='right'][data-round-top]) {
+    border-top-right-radius: 8px;
+  }
+  &:where([data-table-sidebar='right'][data-round-bottom]) {
+    border-bottom-right-radius: 8px;
+  }
+  &:where([data-table-sidebar='left'][data-round-top]) {
+    border-top-left-radius: 8px;
+  }
+  &:where([data-table-sidebar='left'][data-round-bottom]) {
+    border-bottom-left-radius: 8px;
+  }
+}
+
+.root :global(.rdg-table-sidebar-layout__close-button) {
+  width: 32px;
+  aspect-ratio: 1 / 1;
+  margin-left: auto;
+}
+
+/* Полоса вкладок */
+.togglePanel.togglePanel {
+  width: var(--table-sidebar-toggle-panel-width);
+  min-width: var(--table-sidebar-toggle-panel-width);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: none;
+  border-left: 1px solid
+    var(--table-outer-border-color, token(outlineSolidPrimary));
+
+  background-color: token(surfaceSolidCard);
+  padding: 0;
+  margin-bottom: token(spacing8x);
+  margin-top: token(spacing8x);
+  gap: token(spacing4x);
+
+  &:where([data-side='left']) {
+    border-left: none;
+    border-right: 1px solid
+      var(--table-outer-border-color, token(outlineSolidPrimary));
+  }
+}
+
+.togglePanel :global(.rdg-table-sidebar-layout__toggle-button) {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  & :global(.rdg-table-sidebar-layout__toggle-icon) {
+    transition: transform 0.5s ease;
+  }
+}
+
+.togglePanel:where([data-open])
+  :global(.rdg-table-sidebar-layout__toggle-button)
+  :global(.rdg-table-sidebar-layout__toggle-icon) {
+  transform: scaleX(-1);
+}
+
+/* Контент активной вкладки */
+.content.content {
+  min-width: 0;
+  width: calc(100% - var(--table-sidebar-toggle-panel-width));
+  box-sizing: border-box;
+  flex: 1 1 0;
+  padding: token(spacing8x);
+  padding-inline: 0;
+
+  transition: padding-inline 0.5s ease;
+  /* ширину схлопываем только после анимации закрытия, чтобы контент не дёргался */
+  transition-delay: 0.5s;
+  overflow-y: auto;
+  pointer-events: none;
+
+  &:where([data-open]) {
+    padding-inline: token(spacing8x);
+    transition-delay: 0s;
+    pointer-events: auto;
+  }
+}
+
+.content :global(.rdg-table-sidebar-layout__sidebar-content) {
+  overflow: hidden;
+  height: 100%;
+  opacity: 1;
+}
+
+.content:where([data-open])
+  :global(.rdg-table-sidebar-layout__sidebar-content) {
+  visibility: visible;
+  /* Итоговая непрозрачность задана стилем, а не удерживается анимацией:
+     завершённая анимация с fill-mode: forwards оставляла контент
+     в отдельном композитном слое, и текст в нём растеризовался
+     по-разному от перерисовки к перерисовке. backwards держит
+     прозрачность только на время задержки. */
+  animation: contentAppear 0.3s ease 0.1s backwards;
+}
+
+/* Переход видимости только у закрытой панели: при открытии контент
+   показывается сразу, как в sc-версии */
+.content:where(:not([data-open]))
+  :global(.rdg-table-sidebar-layout__sidebar-content) {
+  /* контент прячем только ПОСЛЕ анимации закрытия,
+     иначе он исчезает раньше, чем сайдбар схлопнется */
+  visibility: hidden;
+  animation: none;
+  transition: visibility 0s linear 0.5s;
+}
+
+/* Каркас вкладки: заголовок и контент */
+.layout {
+  --table-sidebar-layout-header: 32px;
+  --table-sidebar-layout-header-margin-bottom: 16px;
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.layoutHeader {
+  height: var(--table-sidebar-layout-header);
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--table-sidebar-layout-header-margin-bottom);
+  flex-shrink: 0;
+}
+
+.layoutContent {
+  height: calc(
+    100% - var(--table-sidebar-layout-header) -
+      var(--table-sidebar-layout-header-margin-bottom)
+  );
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.title.title {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: 0px;
+  gap: 16px;
+  min-width: 0px;
+  margin-right: 16px;
+}
+
+/* Вертикальные вкладки поверх атома Tabs: класс удвоен, чтобы перекрывать
+   атом независимо от порядка CSS */
+.tabs.tabs {
+  width: 100%;
+  flex-direction: column;
+
+  &::after {
+    width: 0;
+  }
+}
+
+.tabs > button {
+  display: none;
+}
+
+.tabs :global(.tabs-clip-show-all) {
+  padding: 0;
+}
+
+.tabItem.tabItem {
+  width: var(--table-sidebar-toggle-panel-width, 44px);
+  height: 40px;
+}
+
+/* В sc-версии && (два класса) и порядок после атома; у выбранной вкладки атом
+   рисует полосу правилом из двух классов, поэтому здесь три */
+.tabItem.tabItem.tabItem::after {
+  left: -1px;
+}

@@ -1,11 +1,13 @@
+import { mCls } from '@ui-kit/utils';
 import React, { type CSSProperties } from 'react';
 
 import type { BottomSheetConfig } from '../../types';
-import { DEFAULT_BOTTOM_SHEET_HEIGHT, toCssSize } from '../constants';
 import {
   BOTTOM_SHEET_AVAILABLE_HEIGHT,
-  BottomSheetContainer,
-} from './BottomSheet.styled';
+  DEFAULT_BOTTOM_SHEET_HEIGHT,
+  toCssSize,
+} from '../constants';
+import styles from './BottomSheet.module.css';
 
 export const BottomSheet = ({
   height = DEFAULT_BOTTOM_SHEET_HEIGHT,
@@ -22,11 +24,11 @@ export const BottomSheet = ({
   const minimumHeight = `min(${toCssSize(minHeight)}, ${maximumHeight})`;
   const autoHeight = height === 'auto';
   return (
-    <BottomSheetContainer
-      $roundLeft={roundLeft}
-      $roundRight={roundRight}
-      $autoHeight={autoHeight}
-      className="rdg-table-bottom-sheet"
+    <div
+      className={mCls(styles.bottomSheet, 'rdg-table-bottom-sheet')}
+      data-round-left={roundLeft || undefined}
+      data-round-right={roundRight || undefined}
+      data-auto-height={autoHeight || undefined}
       style={
         {
           '--rdg-bottom-sheet-height': autoHeight
@@ -38,6 +40,6 @@ export const BottomSheet = ({
       }
     >
       {content}
-    </BottomSheetContainer>
+    </div>
   );
 };
