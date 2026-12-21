@@ -1,4 +1,3 @@
-import { s } from '@ui-kit/constants';
 import React, { ReactNode, RefObject } from 'react';
 
 import type { getFilterChipPresentation } from '../model/getFilterChipPresentation';
@@ -32,7 +31,7 @@ export function AppliedFilterChip({
       count={count}
       opened={!!editor?.opened}
       hidden={hidden}
-      chipStyle={standalone ? style : { marginInlineEnd: s.x2, ...style }}
+      chipStyle={style}
       select={standalone && !chip.disableEditor ? chip.select : undefined}
       menuPortal={portal}
       restoreFocus={restoreFocus}

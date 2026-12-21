@@ -15,7 +15,7 @@ export const Pill = styled.div<{ $chipStyle?: CSSObject; $hidden: boolean }>`
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
-  margin-inline-end: ${s.x4};
+  margin-inline-end: ${s.x2};
   min-height: ${s.x12};
   border-radius: ${br.s};
   color: ${C.textAccent};
