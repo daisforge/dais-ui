@@ -1,13 +1,29 @@
+import { Checkbox } from '@ui-kit/components/Checkbox';
 import { Combobox } from '@ui-kit/components/Combobox';
 import { TextField } from '@ui-kit/components/TextField';
+import { bodyM, bodyS, bodyXS } from '@ui-kit/tokens';
+import { mCls } from '@ui-kit/utils';
 import React from 'react';
 
-import { SIZES } from '../../styles';
+import { type SIZE, SIZES } from '../../styles';
 import { ColumnConfig, ObjectForExtending } from '../../types';
 import type { Option } from '../../types/additional.type';
 import { FilterComponentInPopoverProps } from '../header-filter-button/types';
 import { RenderSlot } from '../render-slot';
-import { CheckBoxAllSelected } from './styled';
+import styles from './use-filter-renderer.module.css';
+
+type CssVariables = Record<`--${string}`, string>;
+
+/**
+ * Размер шрифта подписи «Выбрать всё» по размеру строк. Остальные отступы —
+ * в use-filter-renderer.module.css; размер шрифта приходит переменной, потому
+ * что отдельного токена размера у типографики нет.
+ */
+export const SELECT_ALL_FONT_SIZE: Record<SIZE, string> = {
+  small: bodyXS.fontSize,
+  medium: bodyS.fontSize,
+  big: bodyM.fontSize,
+};
 
 export const useFilterRenderer = <
   FilterStateType extends ObjectForExtending,
@@ -111,8 +127,14 @@ export const useFilterRenderer = <
         const allSelected =
           Array.isArray(valueX) && valueX.length === comboboxItems.length;
 
+        const selectAllVariables: CssVariables = {
+          '--table-filter-select-all-font-size': SELECT_ALL_FONT_SIZE[rowSize],
+        };
+
         return (
-          <CheckBoxAllSelected
+          <Checkbox
+            className={mCls(styles.selectAll, styles[rowSize])}
+            style={{ ...selectAllVariables }}
             checked={allSelected}
             indeterminate={
               Array.isArray(valueX) &&
@@ -134,7 +156,6 @@ export const useFilterRenderer = <
             }}
             label="Выбрать всё"
             size={SIZES[rowSize].checkboxOfCombobox}
-            $rowSize={rowSize}
           />
         );
       };

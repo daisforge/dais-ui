@@ -1,0 +1,46 @@
+/*
+ * «Выбрать всё» над списком Combobox в фильтрах правой панели.
+ *
+ * Чекбокс — атом sdds-finai: удвоенный класс, как `&&` в sc-версии. data-*
+ * атом отдаёт input, поэтому размер строк — классы-модификаторы под :where().
+ * Размер шрифта подписи приходит переменной --table-filter-select-all-font-size:
+ * у токенов типографики нет отдельного токена размера, а typography: token()
+ * поменял бы и остальные свойства шрифта подписи атома.
+ */
+
+.selectAll.selectAll {
+  border-bottom: 1px solid token(outlineSolidPrimary);
+
+  & label {
+    width: 100%;
+  }
+
+  & label > div:last-child > span {
+    font-size: var(--table-filter-select-all-font-size);
+    flex-grow: 1;
+  }
+
+  &:where(.small) {
+    padding: 8px 8px;
+
+    & label > div:last-child {
+      margin-left: 4px;
+    }
+  }
+
+  &:where(.medium) {
+    padding: 8px 12px;
+
+    & label > div:last-child {
+      margin-left: 6px;
+    }
+  }
+
+  &:where(.big) {
+    padding: 12px 14px;
+
+    & label > div:last-child {
+      margin-left: 6px;
+    }
+  }
+}

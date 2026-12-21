@@ -1,13 +1,13 @@
 import { createDebugLogger } from '@ui-kit/shared/utils/debug';
-import React, { useState } from 'react';
-import styled from 'styled-components';
+import { mCls } from '@ui-kit/utils';
+import React, { CSSProperties, useState } from 'react';
 
-import { FILTER_POPOVER_PADDING } from '../../feature-overlays/constants';
 import { SIZE } from '../../styles';
 import { getTableDropdownConfig } from '../../styles/dropdown-sizes';
 import type { ColumnConfig, ObjectForExtending } from '../../types';
 import type { Option } from '../../types/additional.type';
 import { ComboboxX } from '../combobox';
+import styles from '../combobox/combobox.module.css';
 import { StyledSearchBlockFilter } from '../combobox/styled';
 import type { TableFilterListControls } from '../filtering.type';
 import { RenderSlot } from '../render-slot';
@@ -19,30 +19,23 @@ const PFX = '[FilterComponentInPopover]';
 // Диагностика: общий флаг фильтра window.__TABLE_CANVAS_FILTER_DEBUG__ = true.
 const filterDebug = createDebugLogger('TABLE_CANVAS_FILTER');
 
-const FilterListContainer = styled.div<{
-  $size: SIZE;
-  $searchWidth?: string;
-}>(({ $size, $searchWidth }) => {
-  const { minWidth, maxWidth } = getTableDropdownConfig($size);
-  const padding = 2 * FILTER_POPOVER_PADDING;
-  return {
-    width: $searchWidth ?? 'max-content',
-    minWidth: minWidth - padding,
-    maxWidth: maxWidth - padding,
-    // Размер списка задают подписи пунктов. Поле занимает доступную ширину.
-    [`${StyledSearchBlockFilter}`]: { contain: 'inline-size' },
-  };
-});
+type CssVariables = Record<`--${string}`, string>;
 
 function HeaderFilterList({
   size,
   children,
 }: React.PropsWithChildren<{ size: SIZE }>) {
   const [searchWidth, setSearchWidth] = useState<string>();
+  // Ширины по размеру — в модуле, измеренная ширина непрерывна — переменная
+  const cssVariables: CssVariables = searchWidth
+    ? { '--table-filter-search-width': searchWidth }
+    : {};
+  const style: CSSProperties = { ...cssVariables };
   return (
-    <FilterListContainer
-      $size={size}
-      $searchWidth={searchWidth}
+    <div
+      className={styles.filterList}
+      data-size={size}
+      style={style}
       onInputCapture={(event) => {
         if (
           searchWidth === undefined &&
@@ -55,13 +48,9 @@ function HeaderFilterList({
       }}
     >
       {children}
-    </FilterListContainer>
+    </div>
   );
 }
-
-const StyledFreeTextFilter = styled(StyledSearchBlockFilter)<{
-  $width: number;
-}>(({ $width }) => ({ width: $width }));
 
 /**
  * Инпут текстового фильтра. Вынесен в отдельный компонент, чтобы использовать
@@ -69,19 +58,21 @@ const StyledFreeTextFilter = styled(StyledSearchBlockFilter)<{
  */
 const FreeTextFilterInput = ({
   size,
-  width,
+  rowSize,
   value,
   onChange,
 }: {
   size: 'xs' | 's';
-  width: number;
+  /** Ширина поля — по размеру строк: textFilterPopoverWidth без отступов поповера. */
+  rowSize: SIZE;
   value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }) => {
   const searchInputRef = useFocusSearchInput();
   return (
-    <StyledFreeTextFilter
+    <StyledSearchBlockFilter
       ref={searchInputRef}
+      className={mCls(styles.freeTextFilter, styles[rowSize])}
       size={size}
       autoComplete="off"
       value={value}
@@ -90,7 +81,6 @@ const FreeTextFilterInput = ({
         e.stopPropagation();
       }}
       onKeyDown={inputStopPropagation}
-      $width={width}
     />
   );
 };
@@ -150,12 +140,11 @@ const FilterComponentInPopoverInner = <
       }));
     };
 
-    const { searchSize, textFilterPopoverWidth } =
-      getTableDropdownConfig(rowSize);
+    const { searchSize } = getTableDropdownConfig(rowSize);
     return (
       <FreeTextFilterInput
         size={searchSize}
-        width={textFilterPopoverWidth - 2 * FILTER_POPOVER_PADDING}
+        rowSize={rowSize}
         value={(filters?.[valueKeyInFilters] ?? '') as string}
         onChange={handleInputChange}
       />
