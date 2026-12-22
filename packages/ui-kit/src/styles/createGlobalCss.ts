@@ -70,7 +70,7 @@ export const createGlobalCss = <P extends object = Record<string, never>>(
       if (!css) return undefined;
       order ??= nextOrder++;
       const element = document.createElement('style');
-      element.setAttribute('data-dais-ui-global', displayName);
+      element.setAttribute('data-global-css', displayName);
       element.textContent = css;
       const slot = { order, element };
       insert(slot);

@@ -13,7 +13,7 @@ const Scoped = createGlobalCss<{ selector: string }>(
 
 const globalStyles = () =>
   Array.from(
-    document.head.querySelectorAll('style[data-dais-ui-global]'),
+    document.head.querySelectorAll('style[data-global-css]'),
     (element) => element.textContent,
   );
 
@@ -24,7 +24,7 @@ describe('createGlobalCss', () => {
     const { unmount } = render(<First />);
     expect(globalStyles()).toEqual(['.first { color: red; }']);
     expect(
-      document.head.querySelector('style[data-dais-ui-global="First"]'),
+      document.head.querySelector('style[data-global-css="First"]'),
     ).not.toBeNull();
 
     unmount();
