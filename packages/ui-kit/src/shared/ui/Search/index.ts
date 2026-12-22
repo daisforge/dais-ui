@@ -1,2 +1,2 @@
 export { EmptySearchFallback } from './EmptySearchFallback';
-export * from './styled';
+export { StyledClearBtn, StyledSearchBlock } from './Search';
