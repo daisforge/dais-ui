@@ -197,6 +197,17 @@ async function tabTo(target: Element) {
 
 export const States: Story = {
   name: 'Оценки и краевые данные в S и M',
+  parameters: {
+    screenshot: {
+      // В галерее несколько графиков Recharts запускают JS-анимации
+      // одновременно, и захват их не всегда завершает.
+      reducedMotion: true,
+      // Сглаживание верхнего края круглых кнопок-стрелок зависит от того, что
+      // общая страница рисовала до этой story: после других stories края
+      // расходятся на 22 px, на новой странице совпадают.
+      freshPage: true,
+    },
+  },
   render: () => <Gallery items={cards} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -211,6 +222,9 @@ export const States: Story = {
 
 export const LargeSizes: Story = {
   name: 'Размер L: пропуски и нет данных',
+  // В галерее несколько графиков Recharts запускают JS-анимации одновременно,
+  // и захват их не всегда завершает: снимаем в режиме уменьшенного движения.
+  parameters: { screenshot: { reducedMotion: true } },
   render: () => <Gallery items={largeCards} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
