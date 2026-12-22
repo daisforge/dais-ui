@@ -1,9 +1,0 @@
-import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4p.js";import{f as n,v as r}from"./blocks-Cbdoa_vV.js";import{vi as i,yi as a}from"./vendor-oMduCzsR.js";import{n as o,t as s}from"./TypeSourceViewer-4W2M_Zrr.js";function c(e){let t={blockquote:`blockquote`,code:`code`,h1:`h1`,h2:`h2`,p:`p`,...a(),...e.components};return(0,u.jsxs)(u.Fragment,{children:[(0,u.jsx)(n,{title:`Organisms/TypographyWithAutoTooltip/API`}),`
-`,(0,u.jsx)(t.h1,{id:`typographywithautotooltip-api`,children:`TypographyWithAutoTooltip API`}),`
-`,(0,u.jsx)(t.h2,{id:`typographywithautotooltipprops`,children:`TypographyWithAutoTooltipProps`}),`
-`,(0,u.jsx)(s,{language:`ts`,filePath:`packages/ui-kit/src/components/Typography/TypographyWithAutoTooltip.types.ts`,typeName:`TypographyWithAutoTooltipProps`}),`
-`,(0,u.jsxs)(t.blockquote,{children:[`
-`,(0,u.jsxs)(t.p,{children:[`Остальные пропсы наследуются от `,(0,u.jsx)(t.code,{children:`TypographyProps`}),` (кроме `,(0,u.jsx)(t.code,{children:`frame`}),`)`]}),`
-`]}),`
-`,(0,u.jsx)(t.h2,{id:`прокрутка`,children:`Прокрутка`}),`
-`,(0,u.jsxs)(t.p,{children:[`При прокрутке страницы или родительского контейнера подсказка закрывается без задержки, если текст сместился больше чем на 5 пикселей. Прокрутка соседнего блока на неё не влияет. Чтобы сохранить прежнее поведение, передайте `,(0,u.jsx)(t.code,{children:`tooltipProps={{ closeOnScroll: false }}`}),`. В `,(0,u.jsx)(t.code,{children:`Tooltip`}),` и `,(0,u.jsx)(t.code,{children:`TooltipBeta`}),` передайте `,(0,u.jsx)(t.code,{children:`closeOnScroll={false}`}),` напрямую.`]})]})}function l(e={}){let{wrapper:t}={...a(),...e.components};return t?(0,u.jsx)(t,{...e,children:(0,u.jsx)(c,{...e})}):c(e)}var u;function d(){return(d=e((()=>{u=t(),i(),r(),o()})))()}d();export{l as default};
