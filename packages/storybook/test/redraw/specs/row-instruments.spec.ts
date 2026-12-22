@@ -1,4 +1,5 @@
 import type { Locator, Page } from 'playwright/test';
+import { PNG } from 'pngjs';
 
 import { expect, test } from '../fixtures';
 import type { FrameExpectation, GridPage, Point } from '../grid';
@@ -620,6 +621,36 @@ const hoverFirstRow = async (region: Locator) => {
   });
   await region.page().mouse.move(point.x, point.y);
 };
+
+test('подложка сохраняет верхнюю границу при наведении и выделении ячейки', async ({
+  grid,
+  page,
+}) => {
+  await grid.open('tablecanvas-row-instruments--demo', { serviceColumns: 2 });
+  const panel = page.getByRole('group', { name: 'Инструменты строки' });
+  await grid.hover([3, 1]);
+  await expect(panel).toBeVisible();
+  const box = await panel.boundingBox();
+  if (!box) throw new Error('Не измерена подложка');
+
+  const checkBorder = async () => {
+    await grid.settle();
+    // Сравниваем линию в пределах одной ячейки слева от подложки и под ней.
+    const image = PNG.sync.read(
+      await page.screenshot({
+        clip: { x: box.x - 12, y: box.y, width: 24, height: 4 },
+        scale: 'css',
+      }),
+    );
+    expect(image.data.readUInt32BE(18 * 4)).toBe(
+      image.data.readUInt32BE(6 * 4),
+    );
+  };
+  await checkBorder();
+  await grid.click([3, 1]);
+  await expect(panel).toBeVisible();
+  await checkBorder();
+});
 
 test('Escape после наведения на пункт меню возвращает фокус к исходной строке', async ({
   grid,

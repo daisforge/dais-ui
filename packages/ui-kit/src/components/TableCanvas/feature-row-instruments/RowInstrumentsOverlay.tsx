@@ -124,6 +124,7 @@ export function RowInstrumentsOverlay<RowType extends ObjectForExtending>({
       {createPortal(
         <RowInstrumentsPanel
           key={activation}
+          $showTopBorder={placement.rowTop === 0}
           ref={panelRef}
           role="group"
           aria-label="Инструменты строки"

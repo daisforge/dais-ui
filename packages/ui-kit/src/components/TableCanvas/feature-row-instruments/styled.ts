@@ -1,11 +1,15 @@
 import { textNegative } from '@ui-kit/tokens';
 import styled from 'styled-components';
 
-export const RowInstrumentsPanel = styled.div`
+export const RowInstrumentsPanel = styled.div<{ $showTopBorder: boolean }>`
   position: absolute;
   z-index: 1;
   transform: translateX(-100%);
   overflow: hidden;
+  /* Оставляем видимой линию canvas, сохраняя центр кнопки и область клика. */
+  box-sizing: border-box;
+  padding-top: ${({ $showTopBorder }) => ($showTopBorder ? '1px' : '0')};
+  background-clip: content-box;
 `;
 
 export const RowInstrumentsActions = styled.div`
