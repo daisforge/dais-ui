@@ -73,6 +73,11 @@
   только с `:global()`-классами нужна ссылка на объект модуля:
   `export const utilityClassNames: typeof cls = styles && cls`. После сборки
   проверять, что JS-чанк импортирует свой CSS.
+- Строки для `createGlobalCss` браузер читает без stylis, поэтому они должны
+  быть плоскими. Типографика plasma-typo — `:root` с вложенными `@media`
+  (их поднимает `hoistNestedAtRules`); префиксы stylis (`-webkit-transition`,
+  странный `@supports` с `-moz-scrollbar-width`) не нужны. Эталон старого
+  вывода — `ServerStyleSheet` + `renderToString`.
 - Глобальный скроллбар `GlobalStyle` — `*[class]::-webkit-scrollbar` и
   вставляется позже статического CSS. Класс утилиты для полосы прокрутки
   перебивает его только с `[class]`, как это делал миксин.
@@ -306,12 +311,26 @@ ComposedChart,PieChart,ScatterChart}`, `shared/ChartFrame` и
     `<часть>ClassName`/`<часть>Style` (Collapse, TableTabs, TableCanvas
     `containerClassName`, `chipClassName` у ListOfFilters и фильтров
     TableCanvas).
+- **Старая `Table` и `TableContract`** на CSS Modules не переводятся —
+  остаются на sc. Внутренний `shared/ui/Search` переведён: им пользуется и
+  TableCanvas.
+- **Глобальные стили** (`GlobalStyle`, `DarkGlobalStyle`,
+  `TestGlobalIsolatedStyleWithReplace`) вставляет свой `createGlobalCss`
+  (`src/styles/createGlobalCss.ts`) — `<style>` в `<head>` через
+  `useInsertionEffect` (в React 17 — `useLayoutEffect`). Строки CSS — те же
+  правила, развёрнутые заранее; совпадение с выводом `createGlobalStyle`
+  сверяет `globalStyleCss.test.tsx`. Устаревшие sc-экспорты рядом
+  (`GlobalPopoverStyles`, миксины, `TestRootIsolatedThemeProviderLayout`)
+  живут до major.
 
 ## Открытые вопросы
 
-- **Старая `Table` (react-data-grid):** удалить в major или оставить на sc и
+- **Старая `Table` (react-data-grid) в major:** удалить или оставить на sc и
   отложить отказ от зависимости. Её `$css`, `css`, `containerCss`, `chipStyle`
   в волне 5 не помечались.
+- **SSR:** `createGlobalCss` на сервере ничего не вставляет, а
+  `createGlobalStyle` попадал в `ServerStyleSheet`. Если у потребителей есть
+  SSR, темы появятся только после гидратации.
 - **Статус ADR-0001** — перевести в «принято».
 - **Новые пропсы волны 5 на согласование:** `style` у EmptyState,
   AnalyticalWidget, ApprovalCenter и Container (у них уже был `className`);

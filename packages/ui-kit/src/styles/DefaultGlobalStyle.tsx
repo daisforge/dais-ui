@@ -4,37 +4,68 @@ import { ComponentProps, useEffect } from 'react';
 import styled, { createGlobalStyle, css } from 'styled-components';
 
 import {
-  compatible_typo_theme,
   sdds_finai__dark,
   sdds_finai__light,
   sdds_finai_beta_core__dark,
   sdds_finai_beta_core__light,
   sdds_finai_high_contrast__dark,
   sdds_finai_high_contrast__light,
-  standard_typo_theme,
 } from '../themes';
-import { generateNotificationViewStyles } from './notificationClassNames';
+import { createGlobalCss } from './createGlobalCss';
+import {
+  compatibleTypoCss,
+  globalScrollbarCss,
+  popoverCss,
+  standardTypoCss,
+} from './globalStyleCss';
+import {
+  generateNotificationViewStyles,
+  notificationViewCss,
+} from './notificationClassNames';
 import { TOOLTIP_FULL_WIDTH_CLASS } from './tooltipClassNames';
 
-const StandardTypoTheme = createGlobalStyle(standard_typo_theme);
-const CompatibleTypoTheme = createGlobalStyle(compatible_typo_theme);
+/*
+ * Глобальные стили вставляет createGlobalCss, а не createGlobalStyle:
+ * styled-components для них больше не нужен. На styled-components остались
+ * только устаревшие экспорты ниже — они живут до major-версии.
+ */
 
-const SDDSTheme = createGlobalStyle(sdds_finai__light);
-const GlobalScrollbarLightStyles = createGlobalStyle`
-  * {
-    ${() => getCustomScrollbar({ theme: 'light' })}
-  }
-`;
-const GlobalScrollbarDarkStyles = createGlobalStyle`
-  * {
-    ${() => getCustomScrollbar({ theme: 'dark' })}
-  }
-`;
-const GlobalNotificationStyles = createGlobalStyle`
-  * {
-    ${() => generateNotificationViewStyles()}
-  }
-`;
+/** Строит CSS при первом рендере и дальше отдаёт готовую строку */
+const once = (build: () => string) => {
+  let css: string | undefined;
+  return () => {
+    css ??= build();
+    return css;
+  };
+};
+
+const StandardTypoTheme = createGlobalCss(
+  once(standardTypoCss),
+  'StandardTypoTheme',
+);
+const CompatibleTypoTheme = createGlobalCss(
+  once(compatibleTypoCss),
+  'CompatibleTypoTheme',
+);
+
+const SDDSTheme = createGlobalCss(
+  once(() => sdds_finai__light.join('')),
+  'SDDSTheme',
+);
+const GlobalScrollbarLightStyles = createGlobalCss(
+  globalScrollbarCss('light'),
+  'GlobalScrollbarLightStyles',
+);
+const GlobalScrollbarDarkStyles = createGlobalCss(
+  globalScrollbarCss('dark'),
+  'GlobalScrollbarDarkStyles',
+);
+const GlobalNotificationStyles = createGlobalCss(
+  notificationViewCss('*'),
+  'GlobalNotificationStyles',
+);
+const GlobalPopoverCss = createGlobalCss(popoverCss, 'GlobalPopoverCss');
+
 /**
  * @deprecated Внутренний экспорт, будет удалён в следующей major-версии.
  */
@@ -44,8 +75,6 @@ export const testGlobalPopoverStylesMixin = css`
   }
 `;
 
-// FIXME: ожидаем переработки компонента Tooltip от атомарной библиотеки
-// Нет никакой возможности добраться до popover-wrapper, пока такой fix
 /**
  * @deprecated Эти стили уже подключают `GlobalStyle`, `DarkGlobalStyle` и
  * `TestGlobalIsolatedStyleWithReplace` — отдельно не нужен. Будет удалён в
@@ -55,11 +84,26 @@ export const GlobalPopoverStyles = createGlobalStyle`
   ${testGlobalPopoverStylesMixin}
 `;
 
-const DarkSDDSTheme = createGlobalStyle(sdds_finai__dark);
-const HCLightSDDSTheme = createGlobalStyle(sdds_finai_high_contrast__light);
-const HCDarkSDDSTheme = createGlobalStyle(sdds_finai_high_contrast__dark);
-const BetaCoreLightSDDSTheme = createGlobalStyle(sdds_finai_beta_core__light);
-const BetaCoreDarkSDDSTheme = createGlobalStyle(sdds_finai_beta_core__dark);
+const DarkSDDSTheme = createGlobalCss(
+  once(() => sdds_finai__dark.join('')),
+  'DarkSDDSTheme',
+);
+const HCLightSDDSTheme = createGlobalCss(
+  once(() => sdds_finai_high_contrast__light.join('')),
+  'HCLightSDDSTheme',
+);
+const HCDarkSDDSTheme = createGlobalCss(
+  once(() => sdds_finai_high_contrast__dark.join('')),
+  'HCDarkSDDSTheme',
+);
+const BetaCoreLightSDDSTheme = createGlobalCss(
+  once(() => sdds_finai_beta_core__light.join('')),
+  'BetaCoreLightSDDSTheme',
+);
+const BetaCoreDarkSDDSTheme = createGlobalCss(
+  once(() => sdds_finai_beta_core__dark.join('')),
+  'BetaCoreDarkSDDSTheme',
+);
 
 export const DarkGlobalStyle = () => {
   useEffect(() => {
@@ -74,7 +118,7 @@ export const DarkGlobalStyle = () => {
       <CompatibleTypoTheme />
       <DarkSDDSTheme />
       <GlobalScrollbarDarkStyles />
-      <GlobalPopoverStyles />
+      <GlobalPopoverCss />
     </>
   );
 };
@@ -138,30 +182,26 @@ export const GlobalStyle = ({
       ) : (
         <GlobalScrollbarDarkStyles />
       )}
-      <GlobalPopoverStyles />
+      <GlobalPopoverCss />
       <GlobalNotificationStyles />
     </>
   );
 };
 
 type ScopedThemeProps = {
-  $theme: GlobalStyleTheme;
-  $scopeSelector: string;
+  theme: GlobalStyleTheme;
+  scopeSelector: string;
 };
 
 /*
- * Тип компонента создаём один раз на уровне модуля, а не в рендере.
- * Раньше createGlobalStyle звался внутри useMemo во время рендера, а его
- * внутренняя dev-проверка в styled-components дёргает скрытый useRef. Когда
- * useMemo пропускал пересчёт (те же props), этот хук исчезал из
- * последовательности и React падал с "Rendered fewer hooks than expected".
- * Теперь динамические только значения стилей (через props), а тип компонента
- * стабильный.
+ * Компонент создаём один раз на уровне модуля, а не в рендере: от пропсов
+ * зависит только строка CSS, а место темы среди глобальных стилей постоянное.
  */
-const ScopedTheme = createGlobalStyle<ScopedThemeProps>`
-  ${({ $theme, $scopeSelector }) =>
-    $scopeSelector ? scopeTheme(sddsThemeMap[$theme], $scopeSelector) : ''}
-`;
+const ScopedTheme = createGlobalCss<ScopedThemeProps>(
+  ({ theme, scopeSelector }) =>
+    scopeSelector ? scopeTheme(sddsThemeMap[theme], scopeSelector) : '',
+  'ScopedTheme',
+);
 
 export const TestGlobalIsolatedStyleWithReplace = ({
   theme = 'light',
@@ -181,13 +221,13 @@ export const TestGlobalIsolatedStyleWithReplace = ({
 
   return (
     <>
-      <ScopedTheme $theme={theme} $scopeSelector={scopeSelector} />
+      <ScopedTheme theme={theme} scopeSelector={scopeSelector} />
       {isLightBase ? (
         <GlobalScrollbarLightStyles />
       ) : (
         <GlobalScrollbarDarkStyles />
       )}
-      <GlobalPopoverStyles />
+      <GlobalPopoverCss />
       <GlobalNotificationStyles />
     </>
   );
