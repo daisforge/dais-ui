@@ -177,6 +177,7 @@ export function useHoverState({
 
   // Строки под курсором (для фона строк и цвета служебных колонок).
   const hoverRowsRef = useRef<RowRange | undefined>(undefined);
+  const heldRow = useRef<number>();
 
   // Последнее наведение и свежий расчёт строк: при смене данных блок под
   // курсором может стать другим, строки пересчитываются без движения мыши.
@@ -189,7 +190,9 @@ export function useHoverState({
   const applyHoverRows = useCallback(() => {
     const last = lastHoverRef.current;
     const resolve = resolveHoverRowsRef.current;
-    const next: RowRange | undefined = !last
+    const next: RowRange | undefined = heldRow.current !== undefined
+      ? { from: heldRow.current, to: heldRow.current }
+      : !last
       ? undefined
       : resolve
       ? resolve(last[0], last[1])
@@ -200,6 +203,15 @@ export function useHoverState({
     damageRowRanges(prev, next);
     onHoverRowsChangeRef.current?.();
   }, [damageRowRanges]);
+
+  const holdRowHover = useCallback(
+    (row: number | undefined, pointerCell?: readonly [number, number]) => {
+      heldRow.current = row;
+      if (row === undefined) lastHoverRef.current = pointerCell;
+      applyHoverRows();
+    },
+    [applyHoverRows],
+  );
 
   const handleHoverRowChange = useCallback(
     (rawCell: readonly [number, number] | undefined) => {
@@ -217,6 +229,7 @@ export function useHoverState({
     hoveredCellRef,
     setHoveredCell,
     hoverRowsRef,
+    holdRowHover,
     // Та же склейка дорисовок для других причин перерисовать строки (смена
     // активной строки и выделенного диапазона), чтобы за одно событие уходил
     // один вызов updateCells.

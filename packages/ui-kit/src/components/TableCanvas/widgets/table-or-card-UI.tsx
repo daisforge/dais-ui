@@ -23,6 +23,8 @@ import type { LoadingOverlayConfig } from '../feature-loading-overlay/types';
 import { CanvasOverlayListener, PopoverInTable } from '../feature-overlays';
 import { TablePagination } from '../feature-pagination';
 import type { PaginationProps } from '../feature-pagination/types';
+import { RowInstrumentsOverlay } from '../feature-row-instruments/RowInstrumentsOverlay';
+import type { RowInstrumentsConfig } from '../feature-row-instruments/types';
 import { BottomSheet } from '../feature-sidebar/ui/BottomSheet';
 import { CanvasTooltipOverlay } from '../feature-tooltip';
 import { ContainerStyled, SIZES, tableClassNames as cls } from '../styles';
@@ -108,6 +110,7 @@ export const TableOrCardsUI = <
   tooltip,
   popover,
   dropdown,
+  rowInstruments,
   rowKeyGetter,
   fullScreened,
 }: {
@@ -176,8 +179,9 @@ export const TableOrCardsUI = <
   tooltip?: TableConfigTooltip;
   popover?: TableConfigPopover<RowType>;
   dropdown?: TableConfigDropdown<RowType>;
-  /** Ключ строки: по нему Popover понимает, что под якорем теперь другая строка. */
-  rowKeyGetter?: (row: RowType) => unknown;
+  rowInstruments?: RowInstrumentsConfig<RowType>;
+  /** По ключу строки поповеры проверяют, какая строка находится под якорем. */
+  rowKeyGetter?: (row: RowType) => Key;
   fullScreened?: boolean;
 }) => {
   const tooltipCustomEnabled = tooltip?.enabled ?? false;
@@ -406,11 +410,28 @@ export const TableOrCardsUI = <
                   renderOverlayFeatures={({
                     containerElement,
                     renderInContainer,
+                    rowOverlay,
                   }) => (
                     <>
                       {renderInContainer(
                         <PopoverInTable containerEl={containerElement} />,
                       )}
+                      {/* Меню остаётся рядом с сеткой: .gdg-table обрезает окна по границе грида. */}
+                      {rowInstruments &&
+                        rowOverlay &&
+                        !isCollapsed &&
+                        !isCoverOverlayActive && (
+                          <RowInstrumentsOverlay
+                            {...rowOverlay}
+                            container={containerElement}
+                            config={rowInstruments}
+                            rows={restDataGridProps.rows}
+                            hasStickyRows={!!restDataGridProps.stickyRowsConfig}
+                            summaryRowCount={
+                              restDataGridProps.bottomSummaryRows?.length ?? 0
+                            }
+                          />
+                        )}
                       {renderInContainer(
                         <CanvasOverlayListener
                           containerRef={refTableGlobalContainer}

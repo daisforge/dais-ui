@@ -1,36 +1,29 @@
 import { useState } from 'react';
 
-import { RowInstrumentsType } from '../feature-row-instruments/types';
-import { ObjectForExtending } from '../types';
+import { getEditingEnabledState } from '../feature-edit/getEditingEnabledState';
+import type {
+  RowInstrumentsColumnConfig,
+  RowInstrumentsConfig,
+} from '../feature-row-instruments/types';
+import type { ObjectForExtending } from '../types';
 
-export const useRowInstruments = <
-  RowType extends ObjectForExtending,
->(rowInstrumentsConfig?: {
-  getRowDropdownConfig?: RowInstrumentsType<RowType>;
-  defaultOpened?: boolean;
-  openedState?: [boolean, React.Dispatch<React.SetStateAction<boolean>>];
-}) => {
-  const [internalShowRowInstruments, setInternalShowRowInstruments] = useState(
-    rowInstrumentsConfig?.defaultOpened ?? false,
+export const useRowInstruments = <RowType extends ObjectForExtending>(
+  config?: RowInstrumentsConfig<RowType> | RowInstrumentsColumnConfig<RowType>,
+) => {
+  const panel = config?.getRowInstrument ? config : undefined;
+  const column = config?.getRowInstrument ? undefined : config;
+  const [enabled, setEnabled] = getEditingEnabledState(
+    panel?.enabled,
+    useState(panel?.defaultEnabled ?? true),
   );
-
-  const showRowInstruments =
-    rowInstrumentsConfig?.openedState?.[0] !== undefined
-      ? rowInstrumentsConfig.openedState[0]
-      : internalShowRowInstruments;
-
-  const setShowRowInstruments: React.Dispatch<React.SetStateAction<boolean>> = (
-    value,
-  ) => {
-    if (rowInstrumentsConfig?.openedState?.[1]) {
-      return rowInstrumentsConfig.openedState?.[1](value);
-    }
-    return setInternalShowRowInstruments(value);
-  };
+  const [opened, setOpened] = useState(column?.defaultOpened ?? false);
 
   return {
-    showRowInstruments,
-    setShowRowInstruments,
-    getRowDropdownConfig: rowInstrumentsConfig?.getRowDropdownConfig ?? null,
+    overlay: enabled ? panel : undefined,
+    enabled,
+    setEnabled,
+    showRowInstruments: !!column && (column.openedState?.[0] ?? opened),
+    setShowRowInstruments: column?.openedState?.[1] ?? setOpened,
+    getRowDropdownConfig: column?.getRowDropdownConfig ?? null,
   };
 };

@@ -137,7 +137,7 @@ export const useFeatureArray = <
   fullScreened: boolean;
   setFullScreened: NonNullable<FullScreenObj['state']>['1'];
   showRowInstruments: boolean;
-  setShowRowInstruments: React.Dispatch<React.SetStateAction<boolean>>;
+  setShowRowInstruments: React.Dispatch<React.SetStateAction<boolean>> | null;
   keyText: KeyText;
   setKeyText: React.Dispatch<React.SetStateAction<KeyText>>;
   rowsGroupingIsActiveInConfig: boolean;
@@ -201,10 +201,11 @@ export const useFeatureArray = <
       (typeof tableConfig.fullScreenEnabled === 'object'
         ? (tableConfig.fullScreenEnabled.showInControl ?? true)
         : true),
-    rowInstruments: activeViewIsRows && false,
-    // FIXME
-    // !!tableConfig.rowInstruments &&
-    // (tableConfig.rowInstruments.showInControl ?? true),
+    rowInstruments:
+      activeViewIsRows &&
+      !!tableConfig.rowInstruments?.getRowInstrument &&
+      !!setShowRowInstruments &&
+      (tableConfig.rowInstruments.showInControl ?? true),
     keyText: activeViewIsRows && showKeyText(tableConfig.keyText),
 
     rowsGrouping:
@@ -696,7 +697,7 @@ export const useFeatureArray = <
               label: 'Инструменты в строках',
               checked: showRowInstruments,
               onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
-                setShowRowInstruments(e.target.checked),
+                setShowRowInstruments?.(e.target.checked),
             },
           },
         ]

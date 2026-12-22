@@ -428,7 +428,7 @@ export function useTableSelectionSystem<
     ]
   );
 
-  const handleSelectionClearedWithColumns = useCallback(() => {
+  const clearGridSelection = useCallback((keepActiveRow: boolean) => {
     // Пустое выделение отдаём наружу, только если его ещё не отдали и было что
     // снимать.
     // Подробнее: иначе Escape давал два onChange (первый уже ушёл из onGridSelectionChange)
@@ -442,9 +442,9 @@ export function useTableSelectionSystem<
       selectedRowsRef.current.length === 0;
     setSelectedColumns(CompactSelection.empty());
     setSelectedRows(CompactSelection.empty());
-    commitActiveRow(undefined);
+    if (!keepActiveRow) commitActiveRow(undefined);
     setIsNativeColumnSelection(false);
-    if (!alreadyEmitted && !nothingSelected) handleSelectionCleared();
+    if ((!alreadyEmitted || keepActiveRow) && !nothingSelected) handleSelectionCleared();
   }, [
     selection,
     selectedColumns,
@@ -456,6 +456,9 @@ export function useTableSelectionSystem<
     setSelectedRows,
     setIsNativeColumnSelection,
   ]);
+
+  const handleSelectionClearedWithColumns = useCallback(() => clearGridSelection(false), [clearGridSelection]);
+  const clearForRowAction = useCallback(() => clearGridSelection(true), [clearGridSelection]);
 
   // Снять свой Ctrl-выбор колонок и строк без onChange. Нужно, когда выделение
   // сменили из кода (controlled state): Ctrl-выбор к новому выделению не
@@ -731,6 +734,7 @@ export function useTableSelectionSystem<
     selectColumnFromHeader,
     handleGridSelectionWithColumnReset,
     handleSelectionClearedWithColumns,
+    clearForRowAction,
     resetAxes,
   };
 }

@@ -43,6 +43,24 @@ export type { Theme, ActiveTheme };
 
 export type GlideProps = ComponentProps<typeof DataEditor>;
 
+export type RowOverlayListener = {
+  onMouseMove: NonNullable<GlideProps['onMouseMove']>;
+  onEditorChange: (opened: boolean) => void;
+};
+
+export type RowOverlayContext = {
+  background: string;
+  clearForRowAction: () => void;
+  holdRowHover: (row: number | undefined, pointerCell?: readonly [number, number]) => void;
+  returnFocus: () => void;
+  scroller: HTMLDivElement;
+  gridRef: RefObject<DataEditorRef>;
+  selection: GridSelection;
+  lastColumnIndex: number;
+  layout: object;
+  subscribe: (listener: RowOverlayListener) => () => void;
+};
+
 export type RowHeightGlide = GlideProps['rowHeight'];
 
 /** Высота строки: число, функция по строке или `'auto'` — по содержимому ячеек. */
@@ -434,6 +452,7 @@ export type TableGlideCustomProps<
   renderOverlayFeatures?: (ctx: {
     containerElement: HTMLDivElement;
     renderInContainer: (children: ReactNode) => ReactPortal | null;
+    rowOverlay?: RowOverlayContext;
   }) => ReactNode;
   /** Не рендерить canvas-grid, оставив только overlay-content внутри wrapper. */
   hideGrid?: boolean;

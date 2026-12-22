@@ -15,30 +15,15 @@ import {
  * Возвращает индекс начала или -1, если не найдено.
  */
 function findDeclarationStart(content, typeName) {
-  const typeIndex = content.indexOf(`type ${typeName}`);
-  const interfaceIndex = content.indexOf(`interface ${typeName}`);
-  const constIndex = content.indexOf(`const ${typeName}`);
-
-  // Для const находим начало строки (может быть export const)
-  let constStart = -1;
-  if (constIndex !== -1) {
-    // Проверяем, есть ли `export` перед `const`
-    const beforeConst = content
-      .substring(Math.max(0, constIndex - 20), constIndex)
-      .trimEnd();
-    if (beforeConst.endsWith('export')) {
-      constStart =
-        constIndex - (constIndex - content.lastIndexOf('export', constIndex));
-    } else {
-      constStart = constIndex;
-    }
+  // Сопоставляем идентификатор целиком. Например, RowInstrument и
+  // RowInstrumentsDropdownItemOption могут находиться в одном файле.
+  const declarations = /^[ \t]*(?:export )?(?:declare )?((?:type|interface|const) ([$_\p{ID_Start}][$\u200c\u200d\p{ID_Continue}]*))/gmu;
+  for (const match of content.matchAll(declarations)) {
+    if (match[2] !== typeName) continue;
+    const prefix = match[0].includes('export const ') ? 'export const ' : match[1];
+    return match.index + match[0].indexOf(prefix);
   }
-
-  const candidates = [typeIndex, interfaceIndex, constStart].filter(
-    (i) => i !== -1
-  );
-  if (candidates.length === 0) return -1;
-  return Math.min(...candidates);
+  return -1;
 }
 
 /**

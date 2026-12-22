@@ -15,6 +15,16 @@ const openWindows: object[] = [];
 /** Esc, который сейчас идёт по документу. После прохода ссылку отпускаем. */
 let currentEscape: KeyboardEvent | null = null;
 
+/** Обработчики окон таблицы регистрируют Escape до обработчиков атомарных компонентов. */
+export function trackEscape(event: KeyboardEvent) {
+  if (currentEscape !== event) {
+    currentEscape = event;
+    window.setTimeout(() => {
+      if (currentEscape === event) currentEscape = null;
+    }, 0);
+  }
+}
+
 /**
  * Идёт ли сейчас обработка нажатия Esc. Атомарные окна сами слушают Esc и
  * зовут `onToggle(false)`, а отключить это нельзя. Такое закрытие переходник
@@ -30,7 +40,7 @@ export function isEscapeInProgress(): boolean {
  * всплывающем элементе, лежащем внутри `boundary` (сам `boundary` не считается:
  * у контейнера Popover тоже роль dialog).
  */
-function hasOwnEscape(target: Element, boundary: Element): boolean {
+export function hasOwnEscape(target: Element, boundary: Element): boolean {
   if (isEditableElement(target)) return true;
   const own = target.closest(OWN_ESCAPE_SELECTOR);
   return !!own && own !== boundary && boundary.contains(own);
@@ -87,15 +97,7 @@ export function useEscapeClose({
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
-      if (currentEscape !== event) {
-        currentEscape = event;
-        // Сбрасывает переменную модуля, а не состояние компонента: после
-        // размонтирования таймер безвреден
-        // eslint-disable-next-line @eslint-react/web-api-no-leaked-timeout
-        window.setTimeout(() => {
-          if (currentEscape === event) currentEscape = null;
-        }, 0);
-      }
+      trackEscape(event);
       if (!enabled) return;
       const target = event.target instanceof Element ? event.target : null;
 
