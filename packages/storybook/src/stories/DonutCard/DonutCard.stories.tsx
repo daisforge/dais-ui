@@ -9,7 +9,7 @@ import {
   DonutCard,
   type DonutCardProps,
 } from '@ui-kit/components/Charts/ChartCards/DonutCard';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import {
   LoadStatePreviews,
@@ -271,11 +271,15 @@ export function Example() {
     await expect(defaultHeading).not.toHaveAttribute('title');
 
     await userEvent.hover(defaultHeading);
-    await expect(await page.findByText(titleData.title)).toBeVisible();
+    await waitFor(async () => {
+      await expect(page.getByText(titleData.title)).toBeVisible();
+    });
     await userEvent.unhover(getHeadings()[0]);
 
     await userEvent.hover(customHeading);
-    await expect(await page.findByText(titleTooltipProps.text)).toBeVisible();
+    await waitFor(async () => {
+      await expect(page.getByText(titleTooltipProps.text)).toBeVisible();
+    });
     await userEvent.unhover(getHeadings()[1]);
   },
 };
