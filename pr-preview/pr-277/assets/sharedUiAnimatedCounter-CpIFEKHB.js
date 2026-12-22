@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{a as t,o as n}from"./styled-components-Ld94tcEN.js";import{Ii as r,Li as i}from"./@salutejs/sdds-finai-bNyL-VdZ.js";var a;function o(){return(o=e((()=>{i(),t(),a=n(r)({"@keyframes scalex":{from:{scale:`1.15`},to:{scale:`1`}},animation:`scalex 0.5s ease both`})})))()}export{o as n,a as t};
