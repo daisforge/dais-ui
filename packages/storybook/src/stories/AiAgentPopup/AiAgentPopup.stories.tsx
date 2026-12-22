@@ -57,7 +57,7 @@ function useChat() {
       text: 'Окно не заезжает на серый сайдбар слева: левая граница перетаскивания (dragBoundary) равна его ширине.',
     },
     {
-      text: 'Иконки слева в окне открывают разделы: история, задачи, календарь. Из раздела назад к иконкам ведёт стрелка. Избранное выключено, внизу настройки и корзина: она очищает чат без открытия раздела.',
+      text: 'Иконки слева открывают разделы: история, задачи, календарь; из раздела назад ведёт стрелка. Корзина внизу очищает чат.',
     },
     {
       text: 'Поле ввода авторастёт: набери несколько строк через Shift+Enter, свечение поднимется вместе с верхним краем поля.',
@@ -65,9 +65,7 @@ function useChat() {
     {
       text: 'Закрытие окна размонтирует контент, поэтому в реальном чате состояние держат снаружи.',
     },
-    {
-      text: 'Поиск в полосе слева фокусирует поле ввода. Отправка показывает остановку ответа.',
-    },
+    { text: 'Можно задать вопрос', system: true },
   ]);
   const [draft, setDraft] = useState('');
   const [isResponding, setIsResponding] = useState(false);
@@ -574,7 +572,9 @@ export const Simple: Story = {
     const sidebarWidth = useSidebarWidth(sidebarRef);
     const [opened, setOpened] = useState(true);
     // Открытый раздел левой панели, null: видна полоса иконок
-    const [activeSection, setActiveSection] = useState<string | null>(null);
+    const [activeSection, setActiveSection] = useState<string | null>(
+      'history',
+    );
     const chat = useChat();
 
     // SSRProvider и PopupProvider обычно уже подключены на уровне приложения
