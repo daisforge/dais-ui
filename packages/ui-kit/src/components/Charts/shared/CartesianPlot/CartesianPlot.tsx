@@ -26,14 +26,7 @@ import type {
   CartesianChartSeries,
   CartesianChartSize,
 } from '../../model/cartesian/types';
-import {
-  StyledLegend,
-  StyledSeriesItem,
-  StyledTooltip,
-  StyledTooltipSeries,
-  StyledTooltipTitle,
-  StyledTooltipValue,
-} from './styled';
+import styles from './CartesianPlot.module.css';
 
 interface LegendSeries extends CartesianChartSeries {
   color: string;
@@ -120,14 +113,17 @@ function SeriesMark({ series }: { series: LegendSeries }) {
 
 function ChartLegend({ series }: { series: readonly LegendSeries[] }) {
   return (
-    <StyledLegend role="list" aria-label="Ряды данных">
+    // Явная роль сохранена из sc-версии: Safari убирает семантику списка у
+    // ul с list-style: none.
+    // eslint-disable-next-line jsx-a11y-x/no-redundant-roles
+    <ul className={styles.legend} role="list" aria-label="Ряды данных">
       {series.map((item) => (
-        <StyledSeriesItem key={item.key}>
+        <li key={item.key} className={styles.seriesItem}>
           <SeriesMark series={item} />
           {item.label}
-        </StyledSeriesItem>
+        </li>
       ))}
-    </StyledLegend>
+    </ul>
   );
 }
 
@@ -150,23 +146,29 @@ function ChartTooltip({
         return value === null
           ? []
           : [
-              <StyledSeriesItem key={item.key}>
+              <li key={item.key} className={styles.seriesItem}>
                 <SeriesMark series={item} />
                 <span>{item.label}</span>
-                <StyledTooltipValue>{formatValue(value)}</StyledTooltipValue>
-              </StyledSeriesItem>,
+                <span className={styles.tooltipValue}>
+                  {formatValue(value)}
+                </span>
+              </li>,
             ];
       })
     : [];
   return (
     <div role="status" aria-atomic="true">
       {datum && rows.length > 0 && (
-        <StyledTooltip>
-          <StyledTooltipTitle>
+        <div className={styles.tooltip}>
+          <div className={styles.tooltipTitle}>
             {datum.fullLabel ?? datum.label}
-          </StyledTooltipTitle>
-          <StyledTooltipSeries role="list">{rows}</StyledTooltipSeries>
-        </StyledTooltip>
+          </div>
+          {/* Явная роль — как у легенды: Safari убирает семантику списка у ul с list-style: none. */}
+          {/* eslint-disable-next-line jsx-a11y-x/no-redundant-roles */}
+          <ul className={styles.tooltipSeries} role="list">
+            {rows}
+          </ul>
+        </div>
       )}
     </div>
   );
