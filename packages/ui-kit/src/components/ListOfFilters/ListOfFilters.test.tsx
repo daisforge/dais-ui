@@ -9,6 +9,7 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { listOfFiltersClassNames as cls } from './classNames';
 import { ListOfFilters } from './ListOfFilters';
 import type { FilterChipEditorProps, Group } from './types';
 import { useFiltersList } from './useFiltersList';
@@ -525,6 +526,55 @@ describe('Список применённых фильтров', () => {
     expect(manual).toHaveBeenCalledTimes(1);
     expect(clearGroup).toHaveBeenCalledTimes(1);
     expect(removeValue).not.toHaveBeenCalled();
+  });
+
+  it('рендерит счётчик компактного чипа в span внутри кнопки или span', () => {
+    render(
+      <ListOfFilters
+        chipPresentation="compact"
+        opened
+        clearAll={vi.fn()}
+        items={[
+          {
+            groupId: 'passive',
+            groupLabel: 'Пассивная группа',
+            items: [
+              { id: 'one', label: 'Первый', onClick: vi.fn() },
+              { id: 'two', label: 'Второй', onClick: vi.fn() },
+            ],
+            chip: { onClear: vi.fn(), count: 2 },
+          },
+          {
+            groupId: 'select',
+            groupLabel: 'Группа со списком',
+            items: [
+              { id: 'three', label: 'Третий', onClick: vi.fn() },
+              { id: 'four', label: 'Четвёртый', onClick: vi.fn() },
+            ],
+            chip: {
+              onClear: vi.fn(),
+              count: 2,
+              select: {
+                options: [
+                  { label: 'Третий', value: 'three' },
+                  { label: 'Четвёртый', value: 'four' },
+                ],
+                value: ['three', 'four'],
+                onChange: vi.fn(),
+                clearedValue: [],
+              },
+            },
+          },
+        ]}
+      />,
+    );
+
+    const counters = document.querySelectorAll(`.${cls.chipsGroupCount}`);
+    expect(counters).toHaveLength(2);
+    counters.forEach((counter) => {
+      expect(counter.tagName).toBe('SPAN');
+      expect(['BUTTON', 'SPAN']).toContain(counter.parentElement?.tagName);
+    });
   });
 
   it('не применяет черновик при закрытии редактора и принимает действия из вложенного портала', async () => {
