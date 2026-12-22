@@ -960,7 +960,11 @@ export function readUiKitExports({
         }
       }
     } else if (isOwn(resolved)) {
-      const key = `${PACKAGE_NAME}:${symbol.name}`;
+      // У обёртки TooltipBeta своё имя и свой символ, отличный от атома.
+      const key =
+        symbol.name === 'TooltipBeta'
+          ? `${BETA_ENTRY}:Tooltip`
+          : `${PACKAGE_NAME}:${symbol.name}`;
       if (!result.has(key)) {
         result.set(key, { module, name: symbol.name, own: true });
       }

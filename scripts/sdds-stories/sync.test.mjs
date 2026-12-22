@@ -719,7 +719,10 @@ describe('readUiKitExports', () => {
         'export declare const Group: () => null;',
         'export declare const Editable: () => null;',
       ].join('\n'),
-      'atom/beta.d.ts': 'export declare const Popover: () => null;\n',
+      'atom/beta.d.ts':
+        'export declare const Popover: () => null;\nexport declare const Tooltip: () => null;\n',
+      'ui/src/components/TooltipBeta/index.ts':
+        'export const TooltipBeta = () => null;\n',
       'ui/src/components/Button/index.ts':
         "export { Button } from '../../../../atom';\n",
       'ui/src/components/PopoverBeta/index.ts':
@@ -732,6 +735,7 @@ describe('readUiKitExports', () => {
         "export * from './components/Button';",
         "export * from './components/ListOfFilters';",
         "export * from './components/PopoverBeta';",
+        "export * from './components/TooltipBeta';",
         "export * from './components/TextField';",
       ].join('\n'),
     });
@@ -756,6 +760,11 @@ describe('readUiKitExports', () => {
         module: '@ui-kit/components/PopoverBeta',
         name: 'PopoverBeta',
         own: false,
+      },
+      [`${PACKAGE_NAME}/beta:Tooltip`]: {
+        module: '@ui-kit/components/TooltipBeta',
+        name: 'TooltipBeta',
+        own: true,
       },
       [`${PACKAGE_NAME}:TextField`]: {
         module: '@ui-kit/components/TextField',

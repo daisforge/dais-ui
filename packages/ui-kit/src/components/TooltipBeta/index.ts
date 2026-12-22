@@ -1,7 +1,13 @@
-import { Tooltip as TooltipBeta } from '@salutejs/sdds-finai/beta';
-import { ComponentProps } from 'react';
+import { Tooltip as SddsTooltip } from '@salutejs/sdds-finai/beta';
+import { type ComponentProps, createElement, forwardRef } from 'react';
 
-type TooltipBetaCompProps = ComponentProps<typeof TooltipBeta>;
+export type TooltipBetaCompProps = ComponentProps<typeof SddsTooltip>;
 
-export { TooltipBeta };
-export type { TooltipBetaCompProps };
+export const TooltipBeta: typeof SddsTooltip = forwardRef<
+  HTMLDivElement,
+  TooltipBetaCompProps
+>(({ closeOnScroll = true, ...props }, ref) =>
+  createElement(SddsTooltip, { ...props, ref, closeOnScroll }),
+);
+
+TooltipBeta.displayName = 'TooltipBeta';

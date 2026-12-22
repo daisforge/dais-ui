@@ -2226,8 +2226,8 @@ import { Toolbar } from '@salutejs/sdds-finai';
 import { ToolbarDivider } from '@salutejs/sdds-finai';
 import { ToolbarProps } from '@salutejs/sdds-finai';
 import { toolbarTokens } from '@salutejs/sdds-finai';
-import { Tooltip } from '@salutejs/sdds-finai';
-import { Tooltip as TooltipBeta } from '@salutejs/sdds-finai/beta';
+import { Tooltip as Tooltip_2 } from '@salutejs/sdds-finai';
+import { Tooltip as Tooltip_3 } from '@salutejs/sdds-finai/beta';
 import { TooltipProps } from '@salutejs/sdds-finai';
 import { TouchEventHandler } from 'react';
 import { Tour } from '@salutejs/sdds-finai';
@@ -15699,15 +15699,17 @@ export { ToolbarProps }
 
 export { toolbarTokens }
 
-export { Tooltip }
+// @public (undocumented)
+export const Tooltip: typeof Tooltip_2;
 
 // @public
 export const TOOLTIP_FULL_WIDTH_CLASS = "tooltip--fullWidth";
 
-export { TooltipBeta }
+// @public (undocumented)
+export const TooltipBeta: typeof Tooltip_3;
 
 // @public (undocumented)
-export type TooltipBetaCompProps = ComponentProps<typeof TooltipBeta>;
+export type TooltipBetaCompProps = ComponentProps<typeof Tooltip_3>;
 
 // @public (undocumented)
 export const TooltipList: FC<TooltipListProps>;

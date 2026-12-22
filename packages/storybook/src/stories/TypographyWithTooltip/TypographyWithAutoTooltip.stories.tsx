@@ -1,5 +1,7 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Tooltip } from '@ui-kit/components/Tooltip';
+import { TooltipBeta } from '@ui-kit/components/TooltipBeta';
 import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
 import { TypographyVariant } from '@ui-kit/components/Typography/Typography';
 import { useState } from 'react';
@@ -134,6 +136,68 @@ export const InteractiveDemo: Story = {
           </TypographyWithAutoTooltip>
         </div>
       </div>
+    );
+  },
+};
+
+export const Scroll: Story = {
+  name: 'Закрытие при прокрутке',
+  render: () => {
+    const [close, setClose] = useState(true);
+    const props = close ? {} : { closeOnScroll: false };
+    return (
+      <>
+        <label>
+          <input
+            type="checkbox"
+            checked={close}
+            onChange={(event) => setClose(event.target.checked)}
+          />
+          Закрывать при прокрутке
+        </label>
+        <p>
+          Наведите на кнопку или текст. Когда появится подсказка, прокрутите
+          список.
+        </p>
+        <div style={{ maxHeight: 240, overflow: 'auto', maxWidth: 480 }}>
+          {Array.from({ length: 20 }, (_, i) => {
+            const title = `Отчёт за период №${i + 1} с подробной разбивкой по подразделениям`;
+            return (
+              <div
+                key={title}
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'auto minmax(0, 1fr) auto',
+                  alignItems: 'center',
+                  gap: 12,
+                  padding: 12,
+                }}
+              >
+                <Tooltip
+                  {...props}
+                  trigger="hover"
+                  text={title}
+                  target={<button type="button">Tooltip</button>}
+                />
+                <TypographyWithAutoTooltip
+                  variant="BodyM"
+                  tooltipText={title}
+                  tooltipProps={{ ...props, mouseLeaveDelay: 1000 }}
+                >
+                  {title}
+                </TypographyWithAutoTooltip>
+                <TooltipBeta
+                  {...props}
+                  trigger="hover"
+                  target={<button type="button">Beta</button>}
+                >
+                  {title}
+                </TooltipBeta>
+              </div>
+            );
+          })}
+        </div>
+      </>
     );
   },
 };

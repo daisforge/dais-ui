@@ -13,3 +13,7 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="TypographyWithAutoTooltipProps"
 />
 > Остальные пропсы наследуются от `TypographyProps` (кроме `frame`)
+
+## Прокрутка
+
+При прокрутке страницы или родительского контейнера подсказка закрывается без задержки, если текст сместился больше чем на 5 пикселей. Прокрутка соседнего блока на неё не влияет. Чтобы сохранить прежнее поведение, передайте `tooltipProps={{ closeOnScroll: false }}`. В `Tooltip` и `TooltipBeta` передайте `closeOnScroll={false}` напрямую.
