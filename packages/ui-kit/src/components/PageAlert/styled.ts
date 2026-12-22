@@ -153,7 +153,7 @@ export const StyledPicture = styled.picture<{ $view: PageAlertView }>`
     object-fit: cover;
   }
 
-  /* Иллюстрация в своём размере в сетке PageLayout: дальше — заливка. */
+  /* Сохраняем размер иллюстрации, свободное место по бокам занимает заливка. */
   ${({ $view }) =>
     $view === 'newYear' &&
     css`

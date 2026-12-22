@@ -194,9 +194,16 @@ describe('PageAlert', () => {
     expect(container.querySelector(`.${cls.icon}`)).toBeNull();
     const layer = container.querySelector(`.${cls.image}.winter-layer`);
     expect(layer?.getAttribute('aria-hidden')).toBe('true');
-    const source = layer?.querySelector('picture source');
-    expect(source?.getAttribute('media')).toBe('(min-width: 1600px)');
-    expect(source?.getAttribute('srcset')).toMatch(/new-year-1920.*\s2x$/);
+    const sources = layer?.querySelector('picture')?.querySelectorAll('source');
+    expect(sources).toHaveLength(2);
+    expect(sources?.[0]?.media).toBe('(min-width: 2240px)');
+    expect(sources?.[0]?.getAttribute('srcset')).toMatch(
+      /new-year-2560.*\s2x$/,
+    );
+    expect(sources?.[1]?.media).toBe('(min-width: 1600px)');
+    expect(sources?.[1]?.getAttribute('srcset')).toMatch(
+      /new-year-1920.*\s2x$/,
+    );
     expect(layer?.querySelector('picture img')?.getAttribute('srcset')).toMatch(
       /new-year-1280.*\s2x$/,
     );

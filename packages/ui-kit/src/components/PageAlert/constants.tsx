@@ -7,6 +7,7 @@ import {
 } from '@ui-kit/icons';
 import image1280 from '@ui-kit/images/page-alert/new-year-1280.webp';
 import image1920 from '@ui-kit/images/page-alert/new-year-1920.webp';
+import image2560 from '@ui-kit/images/page-alert/new-year-2560.webp';
 import {
   surfaceTransparentInfo,
   surfaceTransparentNegative,
@@ -61,15 +62,15 @@ export const PAGE_ALERT_NEW_YEAR_SKY = '#D2EDFF';
 export const PAGE_ALERT_NEW_YEAR_TITLE =
   'Команда FinAI поздравляет вас с Новым годом!';
 
-/** Ширина иллюстрации совпадает с максимальной шириной PageLayout. */
-export const PAGE_ALERT_NEW_YEAR_MAX_WIDTH = `${breakPoints.xl}px`;
+export const PAGE_ALERT_NEW_YEAR_MAX_WIDTH = `${breakPoints.xxl}px`;
 
 /**
- * Иллюстрации нарисованы под ширину 1280 и 1920 и экспортированы в ×2.
+ * Иллюстрации нарисованы под ширину 1280, 1920 и 2560 и экспортированы в ×2.
  * Переключение — посередине между ними: внутри диапазона края обрезаются
  * или открывают заливку не больше чем на 160px с каждой стороны.
  */
 export const PAGE_ALERT_NEW_YEAR_SOURCES: PageAlertImageSource[] = [
+  { media: '(min-width: 2240px)', srcSet: `${image2560} 2x` },
   { media: '(min-width: 1600px)', srcSet: `${image1920} 2x` },
   { srcSet: `${image1280} 2x` },
 ];
