@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{n as t}from"./react-Gwvb4P4p.js";import{i as n,r}from"./@salutejs/sdds-finai-DtjNvnZB.js";var i,a;function o(){return(o=e((()=>{n(),i=t(),a=(0,i.forwardRef)(({closeOnScroll:e=!0,...t},n)=>(0,i.createElement)(r,{...t,ref:n,closeOnScroll:e})),a.displayName=`TooltipBeta`})))()}export{o as n,a as t};
