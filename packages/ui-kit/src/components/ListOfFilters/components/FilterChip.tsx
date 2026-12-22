@@ -1,6 +1,13 @@
+import { Counter } from '@ui-kit/components/Counter';
 import { IconClose } from '@ui-kit/icons';
 import { mCls } from '@ui-kit/utils';
-import React, { ReactElement, RefObject, useRef } from 'react';
+import React, {
+  ComponentProps,
+  ComponentType,
+  ReactElement,
+  RefObject,
+  useRef,
+} from 'react';
 import { CSSObject } from 'styled-components';
 
 import { listOfFiltersClassNames as cls } from '../classNames';
@@ -8,6 +15,16 @@ import styles from '../ListOfFilters.module.css';
 import type { FilterChipSelectOptions } from '../types';
 import { FilterChipDropdown } from './FilterChipDropdown';
 import { Pill } from './styled';
+
+/*
+ * Счётчик стоит внутри <button>, поэтому корень атома — span (div внутри
+ * кнопки недопустим). Корень Counter полиморфный и `as` принимает, но в типах
+ * sdds-finai пропа нет; в sc-версии его пропускал forwardedAs styled-обёртки.
+ * Что счётчик рендерится как span, проверяет ListOfFilters.test.tsx.
+ */
+const SpanCounter = Counter as ComponentType<
+  ComponentProps<typeof Counter> & { as: 'span' }
+>;
 
 export function FilterChip({
   label,
@@ -48,9 +65,14 @@ export function FilterChip({
         {label}
       </span>
       {hasCount && (
-        <span className={mCls(styles.chipCount, cls.chipsGroupCount)}>
-          {count}
-        </span>
+        <SpanCounter
+          as="span"
+          className={mCls(styles.chipCount, cls.chipsGroupCount)}
+          count={count}
+          thousandSeparator={false}
+          size="xxs"
+          view="accent"
+        />
       )}
     </>
   );

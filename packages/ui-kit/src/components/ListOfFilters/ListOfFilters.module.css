@@ -112,7 +112,7 @@
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
-  margin-inline-end: token(spacing4x);
+  margin-inline-end: token(spacing2x);
   min-height: token(spacing12x);
   border-radius: token(borderRadiusS);
   color: token(textAccent);
@@ -172,15 +172,10 @@
   white-space: nowrap;
 }
 
-.chipCount {
+/* Счётчик — атом Counter: вид задаёт он, здесь только поведение во flex.
+   Удвоенный класс — правило поверх атома, как у остальных переопределений */
+.chipCount.chipCount {
   flex: 0 0 auto;
-  min-width: token(spacing8x);
-  padding-inline: token(spacing2x);
-  box-sizing: border-box;
-  text-align: center;
-  border-radius: token(borderRadiusS);
-  color: token(onDarkTextPrimary);
-  background: token(surfaceAccent);
 }
 
 .clear {
