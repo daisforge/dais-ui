@@ -98,6 +98,10 @@
 
 ### Проверки
 
+- **Новые строки в сборке не должны содержать «dais».** CI (`white-label:check`)
+  ищет бренд в `dist` и падает на любом служебном имени вроде
+  `data-dais-ui-global`. Локально: `npm run build`, затем
+  `npm run white-label:check -- dist/packages/ui-kit`.
 - **Локальный `vite-project:browser-check` проверяет пакет, установленный в
   `packages/vite-project/node_modules`.** Без `npm run vite-project:install`
   перед ним проверяется старая сборка и пропавшие точки входа не видны.
