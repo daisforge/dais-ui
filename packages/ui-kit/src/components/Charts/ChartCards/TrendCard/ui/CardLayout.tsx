@@ -1,35 +1,23 @@
 import type { ChartCardBaseProps } from '@ui-kit/components/Charts/model/cardBaseProps';
-import type { ChartCardAction } from '@ui-kit/components/Charts/shared/ChartCardArrow';
+import {
+  type ChartCardAction,
+  ChartCardArrow,
+} from '@ui-kit/components/Charts/shared/ChartCardArrow';
 import { CardSkeletonBlock } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
 import { ChartPeriodSelect } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/ChartPeriodSelect';
 import type { ChartPeriodSelectProps } from '@ui-kit/components/Charts/shared/ChartPeriodSelect/types';
 import {
   ChartCardTitle,
   ChartPeriodBadge,
+  chartTitleClassName,
 } from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
 import { useChartTextTooltip } from '@ui-kit/components/Charts/shared/ChartText/useChartTextTooltip';
 import { s } from '@ui-kit/constants';
+import { mCls } from '@ui-kit/utils';
 import { type ReactNode, useState } from 'react';
 
 import { getTrendTone, type TrendBetter } from '../model/tone';
-import {
-  CompactDetail,
-  CompactFooter,
-  CompactPlot,
-  CompactSpacer,
-  CompactSummary,
-  Corner,
-  Header,
-  LargeFooter,
-  LargePlot,
-  SideArea,
-  SideBySide,
-  SidePlot,
-  Summary,
-  Title,
-  ToneText,
-  Value,
-} from '../styled';
+import styles from '../TrendCard.module.css';
 import type { TrendCardSize } from '../types';
 import { formatNumber } from '../utils/format';
 
@@ -46,6 +34,8 @@ export const pairCardChartHeight: Record<TrendCardSize, number> = {
 };
 
 export const NB = '\u00a0';
+
+type CssVariables = Record<`--${string}`, string>;
 export const pctText = (value: number) => `${formatNumber(Math.round(value))}%`;
 
 export function Tone({
@@ -64,9 +54,9 @@ export function Tone({
 }) {
   const tone = getTrendTone(value, better, target, valueDigits);
   return (
-    <ToneText data-tone={tone} $positive={tone && tone === 'positive'}>
+    <span className={styles.tone} data-tone={tone}>
       {children}
-    </ToneText>
+    </span>
   );
 }
 
@@ -81,12 +71,13 @@ export function Big({
 }) {
   // Процент слитно и тем же кеглем, как в остальных карточках: «96,2%», а не «96,2 %»
   const percent = unit?.trim() === '%';
+  const valueStyle: CssVariables = { '--trend-value-size': `${size}px` };
   return (
-    <Value $size={size}>
+    <div className={styles.value} style={valueStyle}>
       {value}
       {percent && '%'}
       {unit && !percent && <span>{unit}</span>}
-    </Value>
+    </div>
   );
 }
 
@@ -109,10 +100,11 @@ export function CardHeading({
     return null;
 
   return (
-    <Header>
+    <header className={styles.header}>
       {title !== undefined && (
         <ChartCardTitle
-          as={Title}
+          as="h4"
+          className={mCls(chartTitleClassName, styles.title)}
           text={title}
           fullText={fullTitle}
           titleLines={titleLines}
@@ -133,7 +125,7 @@ export function CardHeading({
         period !== undefined &&
         period !== '' && <ChartPeriodBadge period={String(period)} />
       )}
-    </Header>
+    </header>
   );
 }
 
@@ -172,18 +164,47 @@ export function Layout({
   );
 }
 
+/** Подпись сводки под числом и над ним. */
+export function Caption({ children }: { children: ReactNode }) {
+  return <div className={styles.caption}>{children}</div>;
+}
+
+/** Мелкая строка пояснения в сводке; final — итог с отступом сверху. */
+export function Detail({
+  final,
+  children,
+}: {
+  final?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div className={mCls(styles.detail, final && styles.finalDetail)}>
+      {children}
+    </div>
+  );
+}
+
+/** Подпись выбранного ряда в одну строку, для TruncatedText as. */
+export const summaryLabelClassName = mCls(styles.caption, styles.ellipsis);
+
+/** Круглая кнопка действия цвета акцента. */
+export function Corner({ action }: { action?: ChartCardAction }) {
+  return <ChartCardArrow action={action} className={styles.corner} />;
+}
+
 /** Строка под числом в S. Если не поместилась и в две строки, раскрывается подсказкой ДС. */
 function CompactCaption({ cap }: { cap: ReactNode }) {
   const popup = useChartTextTooltip<HTMLDivElement>(cap, { lines: 2 });
   return (
-    <CompactDetail
+    <div
+      className={mCls(styles.detail, styles.compactDetail)}
       ref={popup.ref}
       onMouseEnter={popup.onMouseEnter}
       onMouseLeave={popup.onMouseLeave}
     >
       {cap}
       {popup.tooltip}
-    </CompactDetail>
+    </div>
   );
 }
 
@@ -204,30 +225,30 @@ export function CardLayoutBody({
     <>
       {size === 's' && (
         <>
-          <CompactPlot>{chart}</CompactPlot>
-          <CompactSpacer />
-          <CompactFooter>
-            <CompactSummary>{compactSummary}</CompactSummary>
+          <div className={styles.compactPlot}>{chart}</div>
+          <div className={styles.compactSpacer} />
+          <div className={styles.compactFooter}>
+            <div className={styles.compactSummary}>{compactSummary}</div>
             {corner}
-          </CompactFooter>
+          </div>
         </>
       )}
       {size === 'm' && (
-        <SideBySide>
-          <SidePlot>{chart}</SidePlot>
-          <SideArea>
-            <Summary>{side}</Summary>
+        <div className={styles.sideBySide}>
+          <div className={styles.sidePlot}>{chart}</div>
+          <div className={styles.sideArea}>
+            <div className={styles.summary}>{side}</div>
             {corner}
-          </SideArea>
-        </SideBySide>
+          </div>
+        </div>
       )}
       {size === 'l' && (
         <>
-          <LargePlot>{chart}</LargePlot>
-          <LargeFooter>
-            <Summary>{side}</Summary>
+          <div className={styles.largePlot}>{chart}</div>
+          <div className={styles.largeFooter}>
+            <div className={styles.summary}>{side}</div>
             {corner}
-          </LargeFooter>
+          </div>
         </>
       )}
     </>

@@ -7,16 +7,19 @@ import {
 import { dataBlue } from '@ui-kit/tokens';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { Caption, Detail, PlotFrame, SummaryLabel } from '../styled';
 import type { TrendCardProps } from '../types';
 import {
   Big,
+  Caption,
+  Detail,
   Layout,
   lineCardChartHeight,
   NB,
   pctText,
+  summaryLabelClassName,
   Tone,
 } from '../ui/CardLayout';
+import { PlotFrame } from '../ui/PlotFrame';
 import { type Row, TrendLineChart } from '../ui/TrendLineChart';
 import {
   capitalized,
@@ -180,7 +183,7 @@ export function EndLabelsCard({
             seriesLabels={size === 's' ? 'even' : 'spread'}
           />
         ) : (
-          <PlotFrame $height={lineCardChartHeight[size]} />
+          <PlotFrame height={lineCardChartHeight[size]} />
         )
       }
       num={num}
@@ -198,7 +201,11 @@ export function EndLabelsCard({
       side={
         <>
           {hasReadings && readoutLabel && (
-            <TruncatedText as={SummaryLabel} text={readoutLabel} />
+            <TruncatedText
+              as="div"
+              className={summaryLabelClassName}
+              text={readoutLabel}
+            />
           )}
           <Big value={num} unit={unit} size={40} />
           {hasReadings ? (

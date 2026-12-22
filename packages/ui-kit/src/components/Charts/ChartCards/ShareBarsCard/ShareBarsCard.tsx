@@ -17,16 +17,19 @@ import {
 } from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardFrame';
 import {
   CompositionArrow,
+  ellipsisClassName,
   Empty,
+  partButtonClassName,
   PartDot,
-} from '@ui-kit/components/Charts/shared/CompositionCard/styled';
+} from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardParts';
 import {
   Caption,
   Columns,
   Note,
+  Totals,
   Value,
-  widePlotWidth,
-} from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
+} from '@ui-kit/components/Charts/shared/CompositionCard/CompositionSummary';
+import { widePlotWidth } from '@ui-kit/components/Charts/shared/CompositionCard/constants';
 import { useCompositionParts } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionParts';
 import { useCompositionSelection } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionSelection';
 import {
@@ -36,28 +39,23 @@ import {
   withNonBreakingSpaces,
   withUnit,
 } from '@ui-kit/components/Charts/utils/numberFormat';
+import { mCls } from '@ui-kit/utils';
 import {
+  type CSSProperties,
   forwardRef,
   type NamedExoticComponent,
   type RefAttributes,
 } from 'react';
 
 import { cls } from './classNames';
-import {
-  ActiveNote,
-  Body,
-  ChartColumn,
-  Dot,
-  Dots,
-  legendColumns,
-  legendRowGap,
-  Name,
-  rowPitch,
-  WideTotals,
-} from './styled';
+import { legendColumns, legendRowGap, rowPitch } from './layout';
+import styles from './ShareBarsCard.module.css';
 import type { ShareBarsCardInputProps, ShareBarsCardProps } from './types';
 import { ShareBarsCardSkeleton } from './ui/ShareBarsCardSkeleton';
+import { ChartColumn, Dots } from './ui/ShareBarsLayout';
 import { ShareList, ShareStrip } from './ui/ShareBarsPlots';
+
+type CssVariables = Record<`--${string}`, string>;
 
 export const ShareBarsCard: NamedExoticComponent<
   ShareBarsCardInputProps & RefAttributes<HTMLElement>
@@ -145,11 +143,15 @@ function ReadyShareBarsCard({
         )
       : null;
   const value = (
-    <Value $wide={wide} $percent={Boolean(unit?.startsWith('%'))}>
+    <Value wide={wide} percent={Boolean(unit?.startsWith('%'))}>
       {formatNumber(wide ? total : (active?.value ?? total), valueDigits)}
       {unit && <small>{unit}</small>}
     </Value>
   );
+  const totalsVariables: CssVariables = {
+    '--share-totals-offset': `${totalsOffset}px`,
+  };
+  const totalsStyle: CSSProperties = totalsVariables;
   if (parts.length === 0) {
     // Без категорий нулевой итог ничего не сообщает: только текст, как у остальных карточек.
     return (
@@ -163,7 +165,7 @@ function ReadyShareBarsCard({
     <>
       {wide ? (
         <Columns>
-          <ChartColumn $width={plotWidth}>
+          <ChartColumn width={plotWidth}>
             <ShareList
               parts={parts}
               selection={selection}
@@ -173,60 +175,61 @@ function ReadyShareBarsCard({
               pitch={pitch}
             />
           </ChartColumn>
-          <WideTotals $offset={totalsOffset}>
+          <Totals className={styles.wideTotals} style={totalsStyle}>
             <Caption>Всего</Caption>
             {value}
             {comparison && <Caption>{comparison}</Caption>}
-          </WideTotals>
+          </Totals>
         </Columns>
       ) : (
-        <Body>
+        <div className={styles.body}>
           {value}
           {active && (
             <Note>
-              <ActiveNote>
+              <span className={styles.activeNote}>
                 <span>{withNonBreakingSpaces(active.name)}</span>
                 <b>{formatShare(active.share, digits)}</b>
-              </ActiveNote>
+              </span>
             </Note>
           )}
           {!active && comparison && <Note>{comparison}</Note>}
           <ShareStrip parts={parts} selection={selection} />
           <Dots
-            $arrow={Boolean(action)}
-            $columns={legendColumns(parts.length, bodyHeight)}
-            $rowGap={legendRowGap(parts.length, bodyHeight)}
+            arrow={Boolean(action)}
+            columns={legendColumns(parts.length, bodyHeight)}
+            rowGap={legendRowGap(parts.length, bodyHeight)}
           >
             {parts.map((part) => {
               const chosen = active?.key === part.key;
               return (
-                <Dot
+                <button
                   key={part.key}
                   type="button"
+                  className={mCls(partButtonClassName, styles.dot)}
                   aria-label={partLabel(part, digits, unit, valueDigits)}
                   aria-pressed={pinnedKey === part.key}
-                  $active={chosen}
+                  data-active={chosen || undefined}
                   {...partInteractions(selection, part.key)}
                 >
                   <PartDot
-                    $color={
+                    color={
                       active && !chosen
                         ? mutedPartColor(part.color)
                         : part.color
                     }
                   />
                   <TruncatedText
-                    as={Name}
+                    className={ellipsisClassName}
                     text={part.name}
                     tooltip={partTooltip(part)}
                     alwaysTooltip={Boolean(part.members)}
                   />
                   <b>{formatShare(part.share, digits)}</b>
-                </Dot>
+                </button>
               );
             })}
           </Dots>
-        </Body>
+        </div>
       )}
       <CompositionArrow action={action} />
     </>

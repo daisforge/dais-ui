@@ -1,4 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { fireEvent, render, screen } from '@testing-library/react';
+import { chartTitleClassName } from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
+import frameStyles from '@ui-kit/components/Charts/shared/styles/ChartCardRoot.module.css';
+import { chartPointerFocusClassName } from '@ui-kit/components/Charts/shared/styles/chartPointerFocus';
 import {
   dataBlue,
   dataBlueTransparentHover,
@@ -11,6 +17,8 @@ import {
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { AreaPlanCard } from './AreaPlanCard';
+import styles from './AreaPlanCard.module.css';
+import { areaCardFrame, chartHeight } from './constants';
 
 const style = () => getComputedStyle(screen.getByRole('article'));
 function expectAccent(token: string) {
@@ -20,11 +28,11 @@ function expectAccent(token: string) {
 /** Оценка статуса в M и L, атрибут data-tone у строки статуса. */
 const statusTone = (text: string) =>
   screen
-    .getByText(text, { selector: '.av-card-status' })
+    .getByText(text, { selector: `.${styles.status}` })
     .getAttribute('data-tone');
 /** Крупное число вместе с единицей. */
 const valueText = () =>
-  screen.getByRole('article').querySelector('.av-card-value')?.textContent;
+  screen.getByRole('article').querySelector(`.${styles.value}`)?.textContent;
 
 it('в pace оценивает траты ниже темпа как благоприятные и сохраняет знак отклонения', () => {
   const props = {
@@ -189,6 +197,8 @@ it.each([40, 0])(
   },
 );
 
+// CSS-модули в jsdom не применяются: размер и скругление рамки проверяются
+// классами и data-slot, значения — сверкой CSS ниже и ChartCardRoot.styles.test.
 it('использует синий акцент по умолчанию и сохраняет выбранный акцент при загрузке и ошибке', () => {
   const data = {
     title: 'Выпуск продукции',
@@ -199,19 +209,27 @@ it('использует синий акцент по умолчанию и со
   };
   const props = { variant: 'gap', data } as const;
   const { rerender } = render(<AreaPlanCard {...props} />);
+  const expectFrame = () => {
+    const root = screen.getByRole('article');
+    expect(root.classList.contains(frameStyles.root)).toBe(true);
+    expect(root.classList.contains(styles.card)).toBe(true);
+    expect(root.dataset['slot']).toBe('s');
+    expect(style().getPropertyValue('--chart-card-glow')).toBe('9%');
+    expect(root.style.getPropertyValue('--chart-card-accent')).toBe(
+      'var(--area-accent)',
+    );
+  };
 
   expectAccent(dataBlue);
-  expect(style().width).toBe('250px');
-  expect(style().getPropertyValue('--chart-card-glow')).toBe('9%');
+  expectFrame();
 
   const removedProps = { cardRadius: 0, cardGlow: 0 };
-  const radius = style().borderRadius;
   rerender(<AreaPlanCard {...props} {...removedProps} accent="orchid" />);
   expectAccent(dataOrchid);
+  expect(screen.getByRole('article').hasAttribute('cardradius')).toBe(false);
   rerender(<AreaPlanCard {...props} better="up" accent="orchid" />);
   expectAccent(dataRed);
-  expect(style().getPropertyValue('--chart-card-glow')).toBe('9%');
-  expect(style().borderRadius).toBe(radius);
+  expectFrame();
 
   for (const loadState of ['loading', 'error'] as const) {
     rerender(
@@ -223,8 +241,7 @@ it('использует синий акцент по умолчанию и со
       />,
     );
     expectAccent(dataOrchid);
-    expect(style().getPropertyValue('--chart-card-glow')).toBe('9%');
-    expect(style().borderRadius).toBe(radius);
+    expectFrame();
   }
 });
 
@@ -544,5 +561,121 @@ describe('график', () => {
         area.getAttribute('fill'),
       ),
     ).toEqual([dataGreenTransparentHover, dataRedTransparentHover]);
+  });
+});
+
+describe('стили карточки', () => {
+  const data = {
+    title: 'Выпуск продукции',
+    unit: 'шт.',
+    year: 2026,
+    currentMonth: 1,
+    periods: [{ month: 1, actual: 10, plan: 12 }],
+  };
+  const css = readFileSync(join(__dirname, 'AreaPlanCard.module.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ');
+  const rule = (selector: string) =>
+    css.match(
+      new RegExp(
+        `(?:^|\\}) ${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{([^}]*)\\}`,
+      ),
+    )?.[1] ?? '';
+
+  it('ставит классы рамки, карточки и фокуса рядом с классом потребителя', () => {
+    render(
+      <AreaPlanCard
+        variant="gap"
+        size="m"
+        data={data}
+        className="report-card"
+        action={{ label: 'Открыть', onClick: vi.fn() }}
+      />,
+    );
+    const root = screen.getByRole('article');
+    for (const name of [
+      frameStyles.root,
+      styles.card,
+      chartPointerFocusClassName,
+      'report-card',
+    ])
+      expect(root.classList.contains(name)).toBe(true);
+    expect(root.dataset['slot']).toBe('m');
+    expect(root.hasAttribute('data-period-select')).toBe(false);
+    expect(root.hasAttribute('data-stretch')).toBe(false);
+
+    const heading = screen.getByRole('heading', { level: 4 });
+    expect(heading.classList.contains(chartTitleClassName)).toBe(true);
+    expect(heading.classList.contains(styles.title)).toBe(true);
+    const open = screen.getByRole('button', { name: 'Открыть' });
+    expect(open.classList.contains(styles.open)).toBe(true);
+    // Служебные пропсы sc-версии не доходят до DOM
+    const attributes = Array.from(root.querySelectorAll('*'), (element) =>
+      Array.from(element.attributes, ({ name }) => name),
+    ).flat();
+    expect(attributes.filter((name) => name.startsWith('$'))).toEqual([]);
+  });
+
+  it('с селектом периода отмечает корень и растягивается по stretch', () => {
+    render(
+      <AreaPlanCard
+        variant="gap"
+        data={data}
+        stretch
+        headerSelect={{
+          label: 'Период',
+          value: '2026',
+          options: [{ value: '2026', label: '2026' }],
+          onChange: vi.fn(),
+        }}
+      />,
+    );
+    const root = screen.getByRole('article');
+    expect(root.hasAttribute('data-period-select')).toBe(true);
+    expect(root.hasAttribute('data-stretch')).toBe(true);
+  });
+
+  it('размеры и высота заполнителя в CSS совпадают с areaCardFrame и chartHeight', () => {
+    const { s, m, l } = areaCardFrame;
+    const base = rule('.card');
+    expect(base).toContain(`width: ${s.width}px;`);
+    expect(base).toContain(`height: ${s.height}px;`);
+    expect(base).toContain(`--chart-card-height: ${s.height}px;`);
+    expect(base).toContain('overflow: hidden;');
+    expect(rule('.card:where([data-period-select])')).toContain(
+      'overflow: visible;',
+    );
+    expect(m.height).toBe(s.height);
+    expect(l.width).toBe(m.width);
+    expect(rule(".card[data-slot='m'], .card[data-slot='l']")).toContain(
+      `width: ${m.width}px;`,
+    );
+    const large = rule(".card[data-slot='l']");
+    expect(large).toContain(`height: ${l.height}px;`);
+    expect(large).toContain(`--chart-card-height: ${l.height}px;`);
+
+    expect(rule('.card .empty')).toContain(`height: ${chartHeight.s}px;`);
+    expect(rule(".card[data-slot='m'] .empty")).toContain(
+      `height: ${chartHeight.m}px;`,
+    );
+    expect(rule(".card[data-slot='l'] .empty")).toContain(
+      `height: ${chartHeight.l}px;`,
+    );
+  });
+
+  it('размеры корня не сильнее двух классов: растяжение рамки их перекрывает', () => {
+    // Селекторы корня — без потомков; :where() специфичности не добавляет
+    const selectors = Array.from(
+      css.matchAll(/(?:^|\}) ([^{}@]+?) \{/g),
+      ([, list = '']) => list.split(', '),
+    )
+      .flat()
+      .filter(
+        (selector) => selector.startsWith('.card') && !/\s/.test(selector),
+      )
+      .map((selector) => selector.replace(/:where\([^)]*\)/g, ''));
+    expect(selectors.length).toBeGreaterThan(0);
+    for (const selector of selectors)
+      expect(selector.match(/[.[]/g)?.length).toBeLessThanOrEqual(2);
   });
 });

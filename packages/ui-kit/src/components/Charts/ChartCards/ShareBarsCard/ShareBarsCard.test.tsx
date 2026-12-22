@@ -1,9 +1,28 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { mutedPartColor } from '@ui-kit/components/Charts/model/composition/parts';
+import compositionStyles from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCard.module.css';
+import {
+  ellipsisClassName,
+  partButtonClassName,
+} from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardParts';
+import summaryStyles from '@ui-kit/components/Charts/shared/CompositionCard/CompositionSummary.module.css';
+import { wideCompositionPlotWidth } from '@ui-kit/components/Charts/shared/CompositionCard/constants';
+import { Rectangle } from 'recharts';
 import { describe, expect, it, vi } from 'vitest';
 
+import { cls } from './classNames';
+import {
+  amountWidth,
+  columnNameWidth,
+  legendColumns,
+  legendRow,
+  rowHeight,
+} from './layout';
 import { ShareBarsCard } from './ShareBarsCard';
-import { legendColumns } from './styled';
+import styles from './ShareBarsCard.module.css';
 
 const data = {
   title: 'Расходы по статьям',
@@ -125,12 +144,14 @@ describe('ShareBarsCard', () => {
     }).parentElement;
     if (!legend) throw new Error('нет легенды');
 
+    // CSS-модули в jsdom не применяются: колонки задаёт data-columns, правила
+    // сверяет тест «стили карточки» ниже.
     expect(within(legend).getAllByRole('button')).toHaveLength(3);
-    expect(
-      getComputedStyle(legend).gridTemplateColumns.replace(/\s/gu, ''),
-    ).toBe('repeat(1,minmax(0,1fr))');
+    expect(legend.classList.contains(styles.dots)).toBe(true);
+    expect(legend.dataset['columns']).toBe('1');
     const share = within(legend).getByText('60%');
-    expect(getComputedStyle(share).marginLeft).toBe('auto');
+    expect(share.tagName).toBe('B');
+    expect(share.parentElement?.classList.contains(styles.dot)).toBe(true);
     expect(container.textContent).toContain('Оплата труда60%');
   });
 
@@ -150,8 +171,11 @@ describe('ShareBarsCard', () => {
     if (!totals) throw new Error('нет итога');
 
     // Три строки по 28 px по центру графика высотой 186 px и подпись 18 px
-    // по центру первой строки.
-    expect(getComputedStyle(totals).paddingTop).toBe('56px');
+    // по центру первой строки. Отступ приходит переменной, padding-top из
+    // неё ставит класс модуля.
+    expect(totals.classList.contains(summaryStyles.totals)).toBe(true);
+    expect(totals.classList.contains(styles.wideTotals)).toBe(true);
+    expect(totals.style.getPropertyValue('--share-totals-offset')).toBe('56px');
   });
 
   it('приглушает невыбранные части так, что они остаются различимы', () => {
@@ -172,5 +196,135 @@ describe('ShareBarsCard', () => {
     rerender(<ShareBarsCard {...props} periodLabel="" />);
     expect(screen.queryByText('2026')).toBeNull();
     expect(screen.getByText('Всего')).toBeDefined();
+  });
+
+  describe('стили карточки', () => {
+    const css = readFileSync(
+      join(__dirname, 'ShareBarsCard.module.css'),
+      'utf8',
+    )
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    const rule = (selector: string) =>
+      css.match(
+        new RegExp(
+          `(?:^|\\}) ${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{([^}]*)\\}`,
+        ),
+      )?.[1] ?? '';
+
+    it('ставит публичный класс и класс потребителя на корень рамки состава', () => {
+      render(<ShareBarsCard data={data} className="report-card" />);
+      const root = screen.getByRole('article');
+      for (const name of [cls.root, compositionStyles.card, 'report-card'])
+        expect(root.classList.contains(name)).toBe(true);
+    });
+
+    it('легенда S: классы кнопок части, выбор — data-active, без служебных пропсов в DOM', () => {
+      const { container } = render(
+        <ShareBarsCard
+          data={data}
+          initialSelection="first"
+          action={{ label: 'Открыть', onClick: vi.fn() }}
+        />,
+      );
+      const payroll = screen.getByRole('button', { name: /^Оплата труда,/ });
+      const rent = screen.getByRole('button', { name: /^Аренда,/ });
+      for (const name of [partButtonClassName, styles.dot])
+        expect(payroll.classList.contains(name)).toBe(true);
+      expect(payroll.hasAttribute('data-active')).toBe(true);
+      expect(rent.hasAttribute('data-active')).toBe(false);
+      expect(
+        payroll.querySelector(`.${ellipsisClassName}`)?.textContent,
+      ).toContain('Оплата');
+
+      const legend = payroll.parentElement as HTMLElement;
+      expect(legend.hasAttribute('data-arrow')).toBe(true);
+      expect(legend.style.getPropertyValue('--share-legend-row-gap')).toBe(
+        '2px',
+      );
+      const strip = container.querySelector(`.${styles.strip}`);
+      expect(strip?.getAttribute('aria-hidden')).toBe('true');
+      const attributes = Array.from(
+        container.querySelectorAll('*'),
+        (element) => Array.from(element.attributes, ({ name }) => name),
+      ).flat();
+      expect(attributes.filter((name) => name.startsWith('$'))).toEqual([]);
+    });
+
+    it('строки M: высота и ширина доли переменными, колонка графика — шириной', () => {
+      const { container } = render(
+        <ShareBarsCard data={data} size="m" shareDigits={1} />,
+      );
+      const rent = screen.getByRole('button', { name: /^Аренда,/ });
+      for (const name of [partButtonClassName, styles.rowButton])
+        expect(rent.classList.contains(name)).toBe(true);
+      expect(rent.style.getPropertyValue('--share-row-height')).toBe(
+        `${rowHeight}px`,
+      );
+      expect(rent.style.getPropertyValue('--share-percent-width')).toBe('44px');
+      expect(rent.hasAttribute('data-active')).toBe(false);
+      fireEvent.click(rent);
+      expect(rent.hasAttribute('data-active')).toBe(true);
+
+      const column = container.querySelector(`.${styles.chartColumn}`);
+      expect(
+        (column as HTMLElement | null)?.style.getPropertyValue(
+          '--share-plot-width',
+        ),
+      ).toBe(`${wideCompositionPlotWidth}px`);
+    });
+
+    // jsdom не дожидается анимации полос recharts, поэтому фигура проверяется
+    // отдельно: класс модуля доходит до path, лишних атрибутов нет.
+    it('сегмент полосы — Rectangle recharts с классом перехода цвета', () => {
+      const { container } = render(
+        <svg>
+          <Rectangle
+            className={styles.shape}
+            x={0}
+            y={0}
+            width={40}
+            height={10}
+            radius={5}
+            fill="red"
+          />
+        </svg>,
+      );
+      const path = container.querySelector('path');
+      expect(path?.classList.contains(styles.shape)).toBe(true);
+      expect(path?.classList.contains('recharts-rectangle')).toBe(true);
+      expect(
+        Array.from(path?.attributes ?? [], ({ name }) => name).sort(),
+      ).toEqual(['class', 'd', 'fill', 'height', 'radius', 'width', 'x', 'y']);
+    });
+
+    it('литералы CSS совпадают с константами раскладки', () => {
+      expect(rule('.rowButton')).toContain(
+        `grid-template-columns: ${columnNameWidth}px minmax(0, 1fr) calc(var(--share-percent-width) + 8px) ${amountWidth}px;`,
+      );
+      expect(rule('.dot.dot')).toContain(`line-height: ${legendRow}px;`);
+      expect(rule('.skeletonRow')).toContain(`height: ${rowHeight}px;`);
+      expect(rule('.dots')).toContain(
+        'grid-template-columns: repeat(2, minmax(0, 1fr));',
+      );
+      expect(rule(".dots:where([data-columns='1'])")).toContain(
+        'grid-template-columns: repeat(1, minmax(0, 1fr));',
+      );
+      expect(rule('.dot b')).toContain('margin-left: auto;');
+    });
+
+    it('шрифт и цвет кнопок части перекрывают базу partButton двойным классом', () => {
+      for (const property of [
+        'font-size',
+        'line-height',
+        'color',
+        'font-weight',
+      ])
+        expect(rule('.dot.dot')).toContain(`${property}:`);
+      for (const property of ['typography', 'letter-spacing', 'line-height'])
+        expect(rule('.rowButton.rowButton')).toContain(`${property}:`);
+      for (const property of ['font', 'color', 'line-height'])
+        expect(rule('.dot')).not.toContain(` ${property}:`);
+    });
   });
 });

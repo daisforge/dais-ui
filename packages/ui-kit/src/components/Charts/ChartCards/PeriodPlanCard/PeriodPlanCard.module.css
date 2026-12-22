@@ -1,0 +1,299 @@
+/*
+ * Карточка показателя со столбчатым графиком факта и линией плана.
+ *
+ * Рамка — ChartCardRoot из общего чанка, порядок CSS не гарантирован. Свойств
+ * базы рамки (.root) карточка не перекрывает: здесь только размеры, отступы и
+ * цвет, поэтому корню хватает одного класса, а размерам — не больше двух
+ * (растяжение рамки — три класса — их перекрывает). Части — свои элементы с
+ * одним классом, как в sc-версии; правила поверх атомов sdds-finai (Button,
+ * типографика) — `.x.x`.
+ *
+ * Акцент приходит переменной --period-plan-accent из style корня: цвет оценки
+ * текущего периода или цвет семейства (chartCardAccents).
+ */
+
+.card {
+  width: 250px;
+  max-width: 100%;
+  --chart-card-height: 250px;
+  height: 250px;
+  padding: token(spacing8x);
+  color: token(textPrimary);
+  font-variant-numeric: tabular-nums;
+}
+
+.card[data-slot='m'],
+.card[data-slot='l'] {
+  width: 510px;
+}
+
+.card[data-slot='l'] {
+  --chart-card-height: 510px;
+  height: 510px;
+}
+
+/* Специфичность sc-версии (`& button${OpenButton}`) — выше :hover атома. */
+.card button.openButton {
+  background: var(--period-plan-accent);
+  box-shadow: 0 2px 12px
+    color-mix(in oklab, var(--period-plan-accent) 45%, transparent);
+}
+
+.openButton.openButton {
+  flex: none;
+}
+
+.header {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: token(spacing4x);
+}
+
+/* Шрифт заголовка; flex, min-width и margin — у chartTitleClassName. */
+.title {
+  typography: token(bodyMBold);
+  letter-spacing: normal;
+}
+
+.headerControl {
+  flex: none;
+  min-width: 0;
+  max-width: min(160px, 100%);
+  margin-left: auto;
+}
+
+.planLegend {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: token(spacing3x);
+  min-height: 17px;
+  margin-top: token(spacing1x);
+  color: token(textSecondary);
+}
+
+.planLegend::before {
+  content: '';
+  width: 16px;
+  height: 1px;
+  background: repeating-linear-gradient(
+    to right,
+    token(textPrimary) 0 4px,
+    transparent 4px 7px
+  );
+}
+
+.planLegendValue.planLegendValue {
+  color: token(textPrimary);
+}
+
+.chartSlot {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+}
+
+/*
+ * При двух строках заголовка график уступает место подвалу, а в растянутой
+ * карточке забирает добавку высоты.
+ */
+.chartSlot:where([data-size='l']) {
+  flex: 0 1 auto;
+  height: 172px;
+  margin-top: token(spacing2x);
+}
+
+.chartSlot:where([data-size='l'][data-stretch]) {
+  flex: 1 1 auto;
+}
+
+.sideBySide {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  gap: token(spacing8x);
+  margin-top: token(spacing4x);
+}
+
+.summaryRail {
+  display: flex;
+  flex: 0 0 min(140px, 42%);
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: token(spacing2x);
+  padding-top: token(spacing2x);
+}
+
+/*
+ * Под числом всегда место под две строки подписи: у выбранного не текущего
+ * периода «к текущему» переносит подпись на вторую строку, а число и график
+ * стоят на месте. Одна строка подписи стоит посередине своего места, вровень
+ * с кнопкой.
+ *
+ * Строка подписи — line-height токена textXS. Значение частью typography в
+ * свойство не подставить, поэтому оно записано литералом: во всех темах
+ * sdds-finai это 1rem (сверка — PeriodPlanCard.styles.test).
+ */
+.compactSummary {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(calc(2 * 1rem), auto);
+  align-items: center;
+  margin-top: token(spacing3x);
+}
+
+.compactSummary > .openButton {
+  grid-area: 1 / 2 / span 2;
+  place-self: end;
+  margin-inline-start: token(spacing4x);
+}
+
+.compactCaption {
+  display: flex;
+  grid-area: 2 / 1;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: token(spacing4x);
+}
+
+.detailedSummary {
+  flex: none;
+  margin-top: calc(token(spacing4x) + token(spacing1x));
+}
+
+.periodLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: token(spacing1x) token(spacing4x);
+  color: token(textSecondary);
+  overflow-wrap: break-word;
+}
+
+.returnButton {
+  typography: token(textXS);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: token(dataBlue);
+  cursor: pointer;
+}
+
+.valueLine {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 5px;
+  white-space: nowrap;
+  color: token(textSecondary);
+}
+
+.valueLine:where([data-has-actual]) {
+  color: token(textPrimary);
+}
+
+.unit.unit {
+  color: token(textSecondary);
+}
+
+/*
+ * Тон подписи и значения таблицы. Базовый цвет и тона — одной специфичности:
+ * правила тонов идут после базовых. Подпись без тона — нейтральная, значение
+ * таблицы без тона — основного цвета текста.
+ */
+.caption.caption {
+  color: token(textSecondary);
+}
+
+.detailValue.detailValue {
+  color: token(textPrimary);
+}
+
+.caption.caption:where([data-tone='neutral']),
+.detailValue.detailValue:where([data-tone='neutral']) {
+  color: token(textSecondary);
+}
+
+.caption.caption:where([data-tone='positive']),
+.detailValue.detailValue:where([data-tone='positive']) {
+  color: token(textPositive);
+}
+
+.caption.caption:where([data-tone='negative']),
+.detailValue.detailValue:where([data-tone='negative']) {
+  color: token(textNegative);
+}
+
+/* Пустой набор периодов: одна подпись вместо планового числа и пустого графика. */
+.empty {
+  typography: token(bodyM);
+  display: grid;
+  flex: 1 1 auto;
+  place-items: center;
+  color: token(textSecondary);
+  letter-spacing: normal;
+}
+
+.cardFooter {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  margin-top: auto;
+  align-self: stretch;
+}
+
+.detailTable {
+  flex: none;
+  /*
+   * Текст ячеек стоит по полям карточки, вровень с заголовком и бейджем,
+   * а фон строк заходит в поле карточки на отступ ячейки.
+   */
+  width: calc(100% + 2 * token(spacing3x));
+  border-collapse: collapse;
+  margin: token(spacing2x) calc(-1 * token(spacing3x)) 0;
+}
+
+.detailTable th,
+.detailTable td {
+  padding: 0 token(spacing3x);
+  text-align: left;
+}
+
+.detailTable thead th {
+  height: 33px;
+  color: token(textSecondary);
+}
+
+.detailTable tbody th,
+.detailTable tbody td {
+  height: 32px;
+}
+
+/*
+ * Зебра как у таблиц ДС: строки через одну с фоном, чтобы название
+ * и значение на разных краях читались одной строкой.
+ */
+.detailTable tbody tr:nth-child(odd) {
+  background-color: token(surfaceTransparentPrimary);
+}
+
+.detailTable tbody tr:hover {
+  background-color: token(surfaceTransparentSecondary);
+}
+
+.detailTable tr > :last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Строка скелетона таблицы в размере L. */
+.detailRow {
+  display: flex;
+  align-items: center;
+  height: token(spacing16x);
+  padding-inline: token(spacing3x);
+}

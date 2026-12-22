@@ -1,4 +1,6 @@
-import styled from 'styled-components';
+import { mCls } from '@ui-kit/utils';
+
+import styles from './styles/ChartCardArrow.module.css';
 
 export interface ChartCardAction {
   /** Доступное название действия. */
@@ -6,18 +8,6 @@ export interface ChartCardAction {
   /** Вызывается при активации кнопки. */
   onClick: () => void;
 }
-
-const ArrowRoot = styled.button`
-  appearance: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: -3px;
-  }
-`;
 
 export function ChartCardArrow({
   action,
@@ -28,8 +18,8 @@ export function ChartCardArrow({
 }) {
   if (!action) return null;
   return (
-    <ArrowRoot
-      className={className}
+    <button
+      className={mCls(styles.arrow, className)}
       type="button"
       aria-label={action.label}
       onClick={() => action.onClick()}
@@ -44,6 +34,6 @@ export function ChartCardArrow({
           strokeLinejoin="round"
         />
       </svg>
-    </ArrowRoot>
+    </button>
   );
 }

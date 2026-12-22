@@ -1,16 +1,12 @@
 import { withNonBreakingSpaces } from '@ui-kit/components/Charts/utils/numberFormat';
+import { mCls } from '@ui-kit/utils';
 import type { ElementType, HTMLAttributes, MouseEvent, ReactNode } from 'react';
-import styled from 'styled-components';
 
+import styles from './TruncatedText.module.css';
 import {
   type ChartTextTooltipOptions,
   useChartTextTooltip,
 } from './useChartTextTooltip';
-
-// Подсказка с ref-целью кладёт в элемент слой на всю его площадь.
-const Text = styled.span`
-  position: relative;
-`;
 
 export interface TruncatedTextProps extends HTMLAttributes<HTMLElement> {
   /** Текст из данных или собранный карточкой. Короткие слова держатся за соседние. */
@@ -26,7 +22,7 @@ export interface TruncatedTextProps extends HTMLAttributes<HTMLElement> {
   >;
   /** Показывать подсказку и без обрезки. */
   alwaysTooltip?: boolean;
-  /** Элемент или styled-компонент со стилями обрезки. @default 'span' */
+  /** Элемент или компонент со стилями обрезки, получает className и ref. @default 'span' */
   as?: ElementType;
 }
 
@@ -37,7 +33,8 @@ export function TruncatedText({
   lines = 1,
   tooltipProps,
   alwaysTooltip = false,
-  as,
+  as: Text = 'span',
+  className,
   onMouseEnter,
   onMouseLeave,
   ...rest
@@ -51,7 +48,7 @@ export function TruncatedText({
   return (
     <Text
       {...rest}
-      as={as}
+      className={mCls(styles.text, className)}
       ref={popup.ref}
       onMouseEnter={(event: MouseEvent<HTMLElement>) => {
         onMouseEnter?.(event);

@@ -1,9 +1,13 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { fireEvent, render, screen } from '@testing-library/react';
 import {
   AreaPlanCard,
   type AreaPlanCardInputProps,
   type GapAreaData,
 } from '@ui-kit/components/Charts/ChartCards/AreaPlanCard';
+import areaStyles from '@ui-kit/components/Charts/ChartCards/AreaPlanCard/AreaPlanCard.module.css';
 import {
   DonutCard,
   type DonutCardProps,
@@ -12,10 +16,12 @@ import {
   KpiCard,
   type KpiCardProps,
 } from '@ui-kit/components/Charts/ChartCards/KpiCard';
+import kpiStyles from '@ui-kit/components/Charts/ChartCards/KpiCard/KpiCard.module.css';
 import {
   PeriodPlanCard,
   type PeriodPlanCardInputProps,
 } from '@ui-kit/components/Charts/ChartCards/PeriodPlanCard';
+import periodStyles from '@ui-kit/components/Charts/ChartCards/PeriodPlanCard/PeriodPlanCard.module.css';
 import {
   ShareBarsCard,
   type ShareBarsCardProps,
@@ -26,7 +32,7 @@ import {
   type TrendCardInputProps,
   type TrendForecastData,
 } from '@ui-kit/components/Charts/ChartCards/TrendCard';
-import { br } from '@ui-kit/constants';
+import trendStyles from '@ui-kit/components/Charts/ChartCards/TrendCard/TrendCard.module.css';
 import {
   type ComponentRef,
   type ComponentType,
@@ -37,6 +43,11 @@ import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import type { ChartCardBaseProps } from '../../model/cardBaseProps';
 import type { ChartCardLoadState } from '../../model/cardLoadState';
+import {
+  compositionHeight,
+  compositionWidths,
+} from '../CompositionCard/constants';
+import frameStyles from '../styles/ChartCardRoot.module.css';
 
 // Пропсы, которые тест накладывает на готовую карточку поверх её собственных
 type ReadyProps = Pick<
@@ -64,6 +75,10 @@ const cases = [
     name: 'TrendCard',
     width: 510,
     height: 510,
+    card: {
+      css: 'TrendCard/TrendCard.module.css',
+      className: trendStyles.card,
+    },
     pending: (props: PendingProps) => (
       <TrendCard {...props} variant="pair" size="l" />
     ),
@@ -85,6 +100,10 @@ const cases = [
     name: 'AreaPlanCard',
     width: 510,
     height: 250,
+    card: {
+      css: 'AreaPlanCard/AreaPlanCard.module.css',
+      className: areaStyles.card,
+    },
     pending: (props: PendingProps) => (
       <AreaPlanCard {...props} variant="gap" size="m" />
     ),
@@ -101,6 +120,10 @@ const cases = [
     name: 'PeriodPlanCard',
     width: 510,
     height: 510,
+    card: {
+      css: 'PeriodPlanCard/PeriodPlanCard.module.css',
+      className: periodStyles.card,
+    },
     pending: (props: PendingProps) => <PeriodPlanCard {...props} size="l" />,
     ready: (props?: ReadyProps) => (
       <PeriodPlanCard data={periodData} size="l" {...props} />
@@ -137,6 +160,7 @@ const cases = [
     name: 'KpiCard XS',
     width: 250,
     height: 120,
+    card: { css: 'KpiCard/KpiCard.module.css', className: kpiStyles.card },
     pending: (props: PendingProps) => <KpiCard {...props} size="xs" />,
     ready: (props?: ReadyProps) => (
       <KpiCard title={title} value={null} size="xs" {...props} />
@@ -144,11 +168,68 @@ const cases = [
   },
 ];
 
-function expectFrame(width: number, height: number) {
-  const styles = getComputedStyle(screen.getByRole('article'));
-  expect(styles.width).toBe(`${width}px`);
-  expect(styles.height).toBe(`${height}px`);
-  expect(styles.borderRadius.replace(/\s/g, '')).toBe(br.l.replace(/\s/g, ''));
+const cardsDir = join(__dirname, '../../ChartCards');
+
+// Размер карточки по её CSS-модулю: правила `.card`, `.card[data-slot='x']`
+// и `.card:where([data-slot='x'], …)` в порядке файла
+function cssCardSize(file: string, slot: string | undefined) {
+  const css = readFileSync(join(cardsDir, file), 'utf8').replace(
+    /\/\*[\s\S]*?\*\//g,
+    '',
+  );
+  const size: Record<string, string> = {};
+  const slotOnly = (list: string) =>
+    list
+      .split(',')
+      .every((part) => /^\[data-slot='[a-z]+'\]$/.test(part.trim()));
+  const applies = (selector: string) => {
+    if (selector === '.card') return true;
+    const match = /^\.card(?::where\((.+)\)|(\[[^\]]+\]))$/.exec(selector);
+    const list = match?.[1] ?? match?.[2];
+    return (
+      list !== undefined &&
+      slotOnly(list) &&
+      list.includes(`[data-slot='${slot}']`)
+    );
+  };
+  for (const [, selectors = '', body = ''] of css.matchAll(
+    /([^{}]+)\{([^{}]*)\}/g,
+  )) {
+    // Запятые внутри :where() не разделяют селекторы
+    if (!selectors.split(/,(?![^()]*\))/).some((s) => applies(s.trim())))
+      continue;
+    for (const [, prop = '', value = ''] of body.matchAll(
+      /(?:^|;)\s*(width|height)\s*:\s*([^;]+)/g,
+    ))
+      size[prop] = value.trim();
+  }
+  return size;
+}
+
+// CSS-модули в jsdom не применяются: скругление рамки проверяется классом
+// модуля (значение — тестом ChartCardRoot.styles.test), размер карточек
+// состава — data-size, по которому CompositionCard.module.css ставит ширину
+// из compositionWidths (сверка — CompositionCard.styles.test), размер
+// остальных — классом карточки и data-slot по правилам её CSS-модуля.
+function expectFrame(
+  width: number,
+  height: number,
+  card?: { css: string; className: string | undefined },
+) {
+  const root = screen.getByRole('article');
+  expect(root.classList.contains(frameStyles.root)).toBe(true);
+  const size = root.dataset['size'];
+  if (size === 's' || size === 'm') {
+    expect(compositionWidths[size]).toBe(width);
+    expect(compositionHeight).toBe(height);
+    return;
+  }
+  if (!card?.className) throw new Error('Нет CSS-модуля карточки');
+  expect(root.classList.contains(card.className)).toBe(true);
+  expect(cssCardSize(card.css, root.dataset['slot'])).toEqual({
+    width: `${width}px`,
+    height: `${height}px`,
+  });
 }
 
 describe('Состояния аналитических карточек', () => {
@@ -173,7 +254,7 @@ describe('Состояния аналитических карточек', () =>
 
   it.each(cases)(
     '$name принимает загрузку и ошибку без данных и сохраняет габариты',
-    ({ width, height, pending, ready }) => {
+    ({ width, height, card, pending, ready }) => {
       const onRetry = vi.fn();
       const { rerender, container } = render(
         pending({ loadState: 'loading', onRetry }),
@@ -182,7 +263,7 @@ describe('Состояния аналитических карточек', () =>
       expect(screen.getByRole('status').textContent).toBe('Загрузка данных');
       expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
       expect(screen.queryByRole('button')).toBeNull();
-      expectFrame(width, height);
+      expectFrame(width, height, card);
 
       rerender(pending({ loadState: 'error' }));
       expect(screen.getByRole('alert').textContent).toBe(
@@ -202,14 +283,14 @@ describe('Состояния аналитических карточек', () =>
       fireEvent.click(retry);
       expect(onRetry).toHaveBeenCalledOnce();
       expect(onRetry).toHaveBeenCalledWith();
-      expectFrame(width, height);
+      expectFrame(width, height, card);
 
       rerender(ready());
       expect(screen.getByRole('heading', { name: title })).toBeDefined();
       expect(screen.queryByRole('alert')).toBeNull();
       expect(screen.queryByRole('button', { name: 'Обновить' })).toBeNull();
       expect(container.querySelector('[aria-busy="true"]')).toBeNull();
-      expectFrame(width, height);
+      expectFrame(width, height, card);
 
       rerender(pending({ loadState: 'loading' }));
       expect(screen.getByRole('status').textContent).toBe('Загрузка данных');

@@ -4,10 +4,11 @@ import { type ComponentProps, useMemo } from 'react';
 
 import { compareToJanuary } from '../model/calendar';
 import { getTrendColor } from '../model/tone';
-import { Caption, Detail, PlotFrame } from '../styled';
 import type { TrendCalendarMonth, TrendCardProps } from '../types';
 import {
   Big,
+  Caption,
+  Detail,
   Layout,
   lineCardChartHeight,
   NB,
@@ -15,6 +16,7 @@ import {
   Tone,
   usePick,
 } from '../ui/CardLayout';
+import { PlotFrame } from '../ui/PlotFrame';
 import { TrendLineChart } from '../ui/TrendLineChart';
 import {
   formatNumber,
@@ -137,7 +139,7 @@ export function BaselineChangeCard({
             }
           />
         ) : (
-          <PlotFrame $height={lineCardChartHeight[size]} />
+          <PlotFrame height={lineCardChartHeight[size]} />
         )
       }
       num={num}

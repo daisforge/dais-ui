@@ -1,0 +1,123 @@
+/*
+ * Мозаика состава: область графика, плитки и скелетон.
+ *
+ * Специфичность — один класс, как в sc-версии. Плитка дополняет
+ * partButtonClassName, а плитка скелетона — корень RectSkeleton; оба лежат в
+ * другом чанке, и свойства их базы перекрываются правилом `.x.x`.
+ */
+
+/*
+ * Ширина и высота графика — переменные --treemap-plot-width и
+ * --treemap-plot-height. Без них — wideCompositionPlotWidth и chartBodyHeight
+ * (сверяет TreemapCard.styles.test).
+ */
+.plot {
+  flex: 0 0 var(--treemap-plot-width, 298px);
+  height: var(--treemap-plot-height, 186px);
+}
+
+/*
+ * Плитка поверх partButtonClassName: padding, background, color и шрифт его
+ * базы перекрываются двойным классом. Цвет категории — переменная
+ * --treemap-tile-color.
+ */
+.tile.tile {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  height: 100%;
+  padding: token(spacing3x) token(spacing4x);
+  overflow: hidden;
+  border-radius: token(borderRadiusXs);
+  font-size: 12px;
+  line-height: 18px;
+  background-color: var(--treemap-tile-color);
+  /* Текст один на все плитки и берётся из темы: тёмный в светлой, светлый
+     в тёмной. Раньше цвет текста выбирала яркость плитки, и в тёмной теме на
+     части плиток он был чёрным, на остальных белым. */
+  color: token(textPrimary);
+  transition: background-color 160ms ease-out;
+}
+
+@supports (color: color(from red xyz-d65 x y z)) {
+  .tile.tile {
+    /* allow-color: относительный цвет от токена overlaySoft, литерала нет.
+       Светлая дымка overlaySoft поверх цвета категории держит контраст
+       тёмного текста. В тёмной теме overlaySoft тёмный, а плитке дымка не
+       нужна: прозрачность обнуляется по яркости самого токена (Y в XYZ D65),
+       так что тему узнавать не нужно. */
+    --treemap-veil: color(
+      from token(overlaySoft) xyz-d65 x y z /
+        calc(alpha * clamp(0, (y - 0.5) * 1000, 1))
+    );
+    background-image: linear-gradient(var(--treemap-veil), var(--treemap-veil));
+  }
+
+  /* Невыбранная категория без приглушения — непрозрачным цветом. */
+  .tile.tile:where(:not([data-muted])) {
+    /* allow-color: относительный цвет от переменной категории, литерала нет. */
+    background-color: color(from var(--treemap-tile-color) srgb r g b / 1);
+  }
+}
+
+.tile b {
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Подсказка ДС кладёт в название слой на всю его площадь. */
+.tileName {
+  position: relative;
+}
+
+/*
+ * Название по словам в несколько строк, число строк — переменная
+ * --treemap-tile-lines. В одну строку — ellipsisClassName.
+ */
+.tileName:where([data-clamp]) {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--treemap-tile-lines);
+}
+
+/* Название и доля в одну строку в невысокой плитке. */
+.tileRow {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  gap: token(spacing3x);
+}
+
+/* --- Скелетон ------------------------------------------------------------- */
+
+/* Вместе с .plot: ширина — переменная, высота — chartBodyHeight. */
+.mosaic {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  grid-template-rows: 1fr 1fr;
+  grid-template-areas: 'a b' 'a c';
+  gap: token(spacing2x);
+}
+
+/* Скругление корня RectSkeleton (один класс) перекрывается двойным. */
+.skeletonTile.skeletonTile {
+  border-radius: token(borderRadiusXs);
+}
+
+.skeletonTile:where([data-area='a']) {
+  grid-area: a;
+}
+
+.skeletonTile:where([data-area='b']) {
+  grid-area: b;
+}
+
+.skeletonTile:where([data-area='c']) {
+  grid-area: c;
+}

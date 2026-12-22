@@ -1,0 +1,38 @@
+/*
+ * Заголовок и бейдж периода в шапке карточки.
+ *
+ * Специфичность — один класс, как в sc-версии: база выигрывает у глобальных
+ * сбросов по тегу (`h3 { margin-bottom: … }`). Карточка лежит в другом чанке:
+ * свойства базы она перекрывает правилом `.x.x`, остальное — одиночным
+ * классом.
+ */
+
+.title {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+}
+
+/* Бейдж периода, один на все карточки: 24 px, обрезка с подсказкой ДС. */
+.badge {
+  typography: token(textXS);
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
+  max-width: 50%;
+  height: token(spacing12x);
+  padding: 0 calc(token(spacing4x) + token(spacing1x));
+  border-radius: 999px;
+  background: token(surfaceTransparentSecondary);
+  color: token(textPrimary);
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+
+.badgeText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

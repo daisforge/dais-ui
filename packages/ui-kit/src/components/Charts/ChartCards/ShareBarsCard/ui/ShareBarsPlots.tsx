@@ -10,26 +10,32 @@ import {
   partInteractions,
   useCompositionBodyWidth,
 } from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardFrame';
-import { widePlotWidth } from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
+import {
+  ellipsisClassName,
+  partButtonClassName,
+} from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardParts';
+import { widePlotWidth } from '@ui-kit/components/Charts/shared/CompositionCard/constants';
 import type { CompositionSelection } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionSelection';
 import {
   formatNumber,
   withNonBreakingSpaces,
   withUnit,
 } from '@ui-kit/components/Charts/utils/numberFormat';
-import { useMemo } from 'react';
-import { Bar, BarChart, type BarShapeProps, XAxis, YAxis } from 'recharts';
-
+import { mCls } from '@ui-kit/utils';
+import { type CSSProperties, useMemo } from 'react';
 import {
-  amountWidth,
-  columnNameWidth,
-  ListPlot,
-  Name,
-  RowButton,
-  RowButtons,
-  Shape,
-  Strip,
-} from '../styled';
+  Bar,
+  BarChart,
+  type BarShapeProps,
+  Rectangle,
+  XAxis,
+  YAxis,
+} from 'recharts';
+
+import { amountWidth, columnNameWidth } from '../layout';
+import styles from '../ShareBarsCard.module.css';
+
+type CssVariables = Record<`--${string}`, string>;
 
 const zeroMargin = { top: 0, right: 0, bottom: 0, left: 0 };
 const barHeight = 10;
@@ -90,7 +96,8 @@ function StripPartShape({
       cursor="pointer"
     >
       <rect x={x} y={y} width={width} height={height} fill="transparent" />
-      <Shape
+      <Rectangle
+        className={styles.shape}
         x={x}
         y={y + (stripHeight - barHeight) / 2}
         width={width}
@@ -113,7 +120,11 @@ export function ShareStrip({ parts, selection }: ShareBarsPlotProps) {
     return [row];
   }, [parts, stripWidth]);
   return (
-    <Strip onMouseLeave={selection.leave} aria-hidden="true">
+    <div
+      className={styles.strip}
+      onMouseLeave={selection.leave}
+      aria-hidden="true"
+    >
       <BarChart
         width={stripWidth}
         height={stripHeight}
@@ -149,7 +160,7 @@ export function ShareStrip({ parts, selection }: ShareBarsPlotProps) {
           ];
         })}
       </BarChart>
-    </Strip>
+    </div>
   );
 }
 
@@ -174,7 +185,8 @@ export function ShareList({
     const part = parts[index];
     if (!part) return null;
     return (
-      <Shape
+      <Rectangle
+        className={styles.shape}
         x={x}
         y={y}
         width={width}
@@ -185,7 +197,7 @@ export function ShareList({
     );
   };
   return (
-    <ListPlot>
+    <div className={styles.listPlot}>
       <BarChart
         width={plotWidth}
         height={pitch * parts.length}
@@ -210,7 +222,7 @@ export function ShareList({
           animationDuration={700}
         />
       </BarChart>
-      <RowButtons>
+      <div className={styles.rowButtons}>
         {parts.map((part) => (
           <ShareRow
             key={part.key}
@@ -223,8 +235,8 @@ export function ShareList({
             valueDigits={valueDigits}
           />
         ))}
-      </RowButtons>
-    </ListPlot>
+      </div>
+    </div>
   );
 }
 
@@ -260,26 +272,33 @@ function ShareRow({
     ].join(' · '),
     { always: true },
   );
+  const rowVariables: CssVariables = {
+    '--share-row-height': `${height}px`,
+    '--share-percent-width': `${shareWidth}px`,
+  };
+  const rowStyle: CSSProperties = rowVariables;
   return (
-    <RowButton
+    <button
       ref={popup.ref}
       type="button"
-      $active={selection.active?.key === part.key}
-      $shareWidth={shareWidth}
-      $height={height}
+      className={mCls(partButtonClassName, styles.rowButton)}
+      style={rowStyle}
+      data-active={selection.active?.key === part.key || undefined}
       aria-label={partLabel(part, digits, unit, valueDigits)}
       aria-pressed={selection.pinnedKey === part.key}
       onMouseEnter={popup.onMouseEnter}
       onMouseLeave={popup.onMouseLeave}
       {...partInteractions(selection, part.key)}
     >
-      <Name>{withNonBreakingSpaces(part.name)}</Name>
+      <span className={ellipsisClassName}>
+        {withNonBreakingSpaces(part.name)}
+      </span>
       <b>{share}</b>
       <span>
         {formatNumber(part.value, valueDigits)}
         {percentUnit}
       </span>
       {popup.tooltip}
-    </RowButton>
+    </button>
   );
 }
