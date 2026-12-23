@@ -11,8 +11,13 @@ import {
 /** Обычный клик по ручке не должен запускать выделение заголовка. */
 export function renderHeaderDragHandle(size: RowSize) {
   const { squareSize, iconSize } = HEADER_LEFT_ICONS_CONFIG[size];
+  // При прокрутке видимая часть группы может стать уже отступов и кнопки.
+  // Фиксируем и ширину области захвата, и её место в ряду до текста.
   return (
-    <Canvas.Container interaction={{ selection: 'keep', cellClick: 'stop' }}>
+    <Canvas.Container
+      interaction={{ selection: 'keep', cellClick: 'stop' }}
+      style={{ width: squareSize, flexShrink: 0 }}
+    >
       <Canvas.EmbedIconButton
         buttonSize="xs"
         view="secondary"
@@ -49,6 +54,7 @@ export function renderHeaderWithHandle(
           color={color}
           textOverflow="ellipsis"
           overflow="hidden"
+          autoTooltip={{ placement: 'top' }}
           style={{ flexGrow: 1, flexShrink: 1 }}
         >
           {content}

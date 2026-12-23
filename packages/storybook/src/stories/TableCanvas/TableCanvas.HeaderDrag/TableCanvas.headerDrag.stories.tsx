@@ -194,8 +194,16 @@ const customColumns: Column[] = [
           icon={<IconStar />}
           size={16}
           color={tableCanvasTheme.accentColor}
+          style={{ flexShrink: 0 }}
         />
-        <Canvas.Text font={tableCanvasFonts.bodyXSBold}>Аудитория</Canvas.Text>
+        <Canvas.Text
+          font={tableCanvasFonts.bodyXSBold}
+          overflow="hidden"
+          textOverflow="ellipsis"
+          autoTooltip={{ placement: 'top' }}
+        >
+          Аудитория
+        </Canvas.Text>
       </Canvas.Container>
     ),
     children: [
@@ -216,10 +224,14 @@ const customColumns: Column[] = [
                   icon={<IconStar />}
                   color={theme.accentColor}
                   size={16}
+                  style={{ flexShrink: 0 }}
                 />
                 <Canvas.Text
                   font={theme.headerFontStyle}
                   color={theme.accentColor}
+                  overflow="hidden"
+                  textOverflow="ellipsis"
+                  autoTooltip={{ placement: 'top' }}
                 >
                   Оценка
                 </Canvas.Text>
