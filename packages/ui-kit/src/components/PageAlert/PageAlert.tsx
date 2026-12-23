@@ -12,6 +12,7 @@ import {
   PAGE_ALERT_NEW_YEAR_TITLE,
   PAGE_ALERT_ROLES,
   PAGE_ALERT_SNOW_LAYERS,
+  PAGE_ALERT_TOOLTIP_PROPS,
 } from './constants';
 import { usePageAlertHeight } from './hooks/usePageAlertHeight';
 import {
@@ -154,6 +155,7 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
                   bold
                   color={textPrimary}
                   tooltipText={title}
+                  tooltipProps={PAGE_ALERT_TOOLTIP_PROPS}
                 >
                   {title}
                 </TypographyWithAutoTooltip>
@@ -165,6 +167,7 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
                   variant="BodyM"
                   color={textPrimary}
                   tooltipText={description}
+                  tooltipProps={PAGE_ALERT_TOOLTIP_PROPS}
                 >
                   {description}
                 </TypographyWithAutoTooltip>

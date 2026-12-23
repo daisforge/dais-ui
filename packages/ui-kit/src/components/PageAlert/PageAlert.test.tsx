@@ -314,6 +314,33 @@ describe('PageAlert', () => {
     expect(getComputedStyle(screen.getByRole('status')).flexShrink).toBe('0');
   });
 
+  it('рядом с описанием заголовок не сжимается и не шире половины строки', () => {
+    const { container } = render(
+      <PageAlert title="Заголовок" description="Описание" />,
+    );
+
+    const title = getComputedStyle(
+      container.querySelector(`.${cls.title}`) as Element,
+    );
+    expect(title.flexShrink).toBe('0');
+    expect(title.maxWidth).toBe('50cqw');
+    // Доля считается от строки, а не от блока текстов, ужатого по содержимому.
+    expect(
+      getComputedStyle(container.querySelector(`.${cls.content}`) as Element)
+        .containerType,
+    ).toBe('inline-size');
+  });
+
+  it('один заголовок занимает всю строку без предела ширины', () => {
+    const { container } = render(<PageAlert title="Заголовок" />);
+
+    const title = getComputedStyle(
+      container.querySelector(`.${cls.title}`) as Element,
+    );
+    expect(title.flexShrink).not.toBe('0');
+    expect(title.maxWidth).not.toBe('50cqw');
+  });
+
   it('передаёт ref и HTML-атрибуты корню, role можно переопределить', () => {
     const ref = createRef<HTMLDivElement>();
     render(
@@ -330,6 +357,50 @@ describe('PageAlert', () => {
     expect(ref.current?.id).toBe('page-alert');
     expect(ref.current?.classList.contains('custom-alert')).toBe(true);
     expect(ref.current?.classList.contains(cls.root)).toBe(true);
+  });
+
+  it('ограничивает ширину тултипа у обрезанного текста шириной окна', async () => {
+    const longText = 'Сервис будет недоступен '.repeat(12).trim();
+    // jsdom не считает ширины: текст «шире» контейнера — значит, обрезан.
+    vi.spyOn(document, 'createRange').mockReturnValue({
+      selectNodeContents: vi.fn(),
+      detach: vi.fn(),
+      getBoundingClientRect: () => ({ width: 2000 }),
+    } as unknown as Range);
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
+      width: 300,
+    } as DOMRect);
+    // Tooltip из sdds-finai читает медиа-запросы, в jsdom их нет.
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    vi.useFakeTimers();
+    try {
+      render(<PageAlert title="Заголовок" description={longText} />);
+      const target = screen
+        .getByText(longText)
+        .closest(`.${cls.description} > div`);
+      if (!target) throw new Error('Нет обёртки описания');
+      fireEvent.mouseEnter(target);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(600);
+      });
+
+      const tooltip = screen.getAllByText(longText).at(-1);
+      if (!tooltip) throw new Error('Тултип не открылся');
+      expect(tooltip.closest('[role="tooltip"]')).toBeTruthy();
+      // styled-components убирает пробел после запятой.
+      expect(getComputedStyle(tooltip).maxWidth).toMatch(
+        /^min\(320px,\s?calc\(100vw - 24px\)\)$/,
+      );
+    } finally {
+      cleanup();
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    }
   });
 });
 

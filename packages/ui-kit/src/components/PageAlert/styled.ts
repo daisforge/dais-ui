@@ -11,6 +11,7 @@ import {
   PAGE_ALERT_OPENED_HEIGHT,
   PAGE_ALERT_SNOW_TILE_HEIGHT,
   PAGE_ALERT_SNOW_TIME,
+  PAGE_ALERT_TITLE_MAX_WIDTH,
   type PageAlertSnowLayer,
 } from './constants';
 import type { PageAlertView } from './types';
@@ -175,6 +176,10 @@ export const StyledContent = styled.div.attrs({
   justify-content: center;
   gap: ${() => s.x4};
   min-width: 0;
+  /* Ширина заголовка считается от ширины строки, а не от блока текстов:
+     тот ужимается по содержимому, и процент от него обрезал бы заголовок,
+     даже когда всё помещается. */
+  container-type: inline-size;
 `;
 
 export const StyledIcon = styled.div.attrs({
@@ -197,6 +202,14 @@ export const StyledTitle = styled.div.attrs({
   className: cls.title as string,
 })`
   min-width: 0;
+
+  /* Рядом с описанием заголовок не сжимается, пока не шире своей доли
+     строки, а длиннее — обрезается по ней. Иначе длинное описание
+     сжимало его почти до нуля. Один заголовок занимает всю строку. */
+  &:not(:only-child) {
+    flex-shrink: 0;
+    max-width: ${PAGE_ALERT_TITLE_MAX_WIDTH};
+  }
 `;
 
 export const StyledDescription = styled.div.attrs({
