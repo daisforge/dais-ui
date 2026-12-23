@@ -4,6 +4,7 @@ import { ReactNode } from 'react';
 
 import { OverlayContainer, OverlayContent } from './styled';
 import type { TableContentStateOverlay as TableContentStateOverlayType } from './types';
+import { useEmptyStateScroll } from './useEmptyStateScroll';
 
 const DEFAULTS = {
   empty: {
@@ -23,6 +24,9 @@ export const TableContentStateOverlay = ({
   topOffset,
 }: TableContentStateOverlayProps) => {
   const displayMode = overlay.displayMode ?? 'body-overlay';
+  const { ref, inset } = useEmptyStateScroll(
+    overlay.kind === 'empty' && displayMode === 'body-overlay',
+  );
   const content: ReactNode =
     overlay.custom ??
     (() => {
@@ -61,6 +65,8 @@ export const TableContentStateOverlay = ({
 
   return (
     <OverlayContainer
+      ref={ref}
+      $scrollbarInset={inset}
       $topOffset={topOffset}
       $displayMode={displayMode}
       $borderLeftTopRadiusRounded={overlay.borderLeftTopRadiusRounded ?? false}

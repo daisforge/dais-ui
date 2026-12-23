@@ -6,6 +6,9 @@ import {
 import { fadeIn } from '@ui-kit/utils/styles/animations';
 import styled, { css, keyframes } from 'styled-components';
 
+const BODY_INSET = 1;
+const VERTICAL_PADDING = 24;
+
 const riseIn = keyframes`
   from {
     opacity: 0;
@@ -23,6 +26,7 @@ const getBorderRadiusValue = (rounded: boolean) =>
 
 export const OverlayContainer = styled.div<{
   $topOffset: number;
+  $scrollbarInset: number;
   $displayMode: 'body-overlay' | 'full-content';
   $borderLeftTopRadiusRounded: boolean;
   $borderRightTopRadiusRounded: boolean;
@@ -35,17 +39,22 @@ export const OverlayContainer = styled.div<{
   align-items: center;
   justify-content: center;
   min-height: 0;
-  padding: 24px 16px;
+  padding: ${VERTICAL_PADDING}px 16px;
   overflow: auto;
   background: ${() => surfaceSolidCard};
   pointer-events: auto;
 
-  ${({ $displayMode, $topOffset }) =>
+  ${({ $displayMode, $topOffset, $scrollbarInset }) =>
     $displayMode === 'body-overlay'
       ? css`
           top: ${$topOffset + 2}px;
           right: 1px;
-          bottom: 1px;
+          /* Освобождаем полосу за счёт отступа, сохраняя центр и высоту содержимого. */
+          bottom: ${Math.max(BODY_INSET, $scrollbarInset)}px;
+          padding-bottom: ${Math.max(
+            0,
+            VERTICAL_PADDING - Math.max(0, $scrollbarInset - BODY_INSET),
+          )}px;
           left: 1px;
           border: none;
         `
