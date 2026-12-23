@@ -104,3 +104,56 @@ export function resolveRoutes({ components, pages }, entries, config, root) {
   }
   return [...routes].sort();
 }
+
+// Независимая сверка по файлам Storybook замечает даже целиком пропущенное объявление.
+// Три интерактивных проверки группировки повторяют SimpleTable и не имеют своего примера.
+const groupingChecks = new Set([
+  'ConfirmWide',
+  'ConfirmNarrow',
+  'ConfirmNarrowStacked',
+]);
+export function missingStories(components, entries, config, root) {
+  const indexed = new Map();
+  for (const entry of entries) {
+    if (entry.type === 'story' && entry.exportName) {
+      const file = path.resolve(root, entry.importPath);
+      if (!indexed.has(file)) indexed.set(file, []);
+      indexed.get(file).push(entry.exportName);
+    }
+  }
+  const base = path.join(root, config.storiesBase);
+  const missing = [];
+  function compare(owner, files, stories) {
+    // Имена могут совпадать у историй из разных файлов одного раздела.
+    const names = stories.map((s) => s.exportName);
+    for (const file of files) {
+      for (const name of indexed.get(file) ?? []) {
+        const position = names.indexOf(name);
+        if (position >= 0) names.splice(position, 1);
+        else if (
+          owner !== 'TableCanvas/RowsGrouping' ||
+          !groupingChecks.has(name)
+        )
+          missing.push(`${owner}/${name}`);
+      }
+    }
+  }
+  for (const entry of config.components) {
+    const name = entry.name ?? entry;
+    const c = components[name];
+    if (c && fs.existsSync(path.join(base, name))) {
+      const resolved = resolveComponent(entry, base);
+      if (!entry.examples?.length)
+        compare(name, resolved.storyFiles, c.stories);
+      for (const feature of resolved.features ?? []) {
+        if (!feature.examples?.length)
+          compare(
+            `${name}/${feature.name}`,
+            feature.storyFiles,
+            c.features[feature.name]?.stories ?? [],
+          );
+      }
+    }
+  }
+  return missing;
+}

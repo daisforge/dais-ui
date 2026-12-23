@@ -167,3 +167,31 @@ test('берёт адреса MDX из индекса сборки и сохра
     /Table\/rowsGrouping/,
   );
 });
+
+test('обнаруживает пропущенное объявление по индексу в пределах нужной функции', async () => {
+  const { missingStories } = await import('./routes.mjs');
+  const root = path.resolve(import.meta.dirname, '../..');
+  const config = JSON.parse(
+    fs.readFileSync(
+      path.join(root, 'generators/meta-info/config/meta-config.json'),
+    ),
+  );
+  const file = `./${config.storiesBase}/TableCanvas/TableCanvas.RowsGrouping/TableCanvas.rowsGrouping.stories.tsx`;
+  const entries = ['SimpleTable', 'MultipleFeaturesTable', 'ConfirmWide'].map(
+    (exportName) => ({ type: 'story', importPath: file, exportName }),
+  );
+  const components = {
+    TableCanvas: {
+      stories: [{ exportName: 'SimpleTable' }],
+      features: {
+        RowsGrouping: { stories: [{ exportName: 'MultipleFeaturesTable' }] },
+      },
+    },
+  };
+  const check = () => missingStories(components, entries, config, root);
+  assert.deepEqual(check(), ['TableCanvas/RowsGrouping/SimpleTable']);
+  components.TableCanvas.features.RowsGrouping.stories.push({
+    exportName: 'SimpleTable',
+  });
+  assert.deepEqual(check(), []);
+});

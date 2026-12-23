@@ -12,7 +12,7 @@ import {
   readDocuments,
   relativeStories,
 } from './documents.mjs';
-import { resolveRoutes, storybookEntries } from './routes.mjs';
+import { missingStories, resolveRoutes, storybookEntries } from './routes.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -49,15 +49,19 @@ if (
   throw new Error('Генератор meta пропустил компоненты или страницы');
 }
 
+const entries = storybookEntries(root);
 const storybookRoutes = resolveRoutes(
   { components, pages },
-  storybookEntries(root),
+  entries,
   config,
   root,
 );
-const skippedStories = collectStoryWarnings(components);
+const skippedStories = [
+  ...missingStories(components, entries, config, root),
+  ...collectStoryWarnings(components),
+];
 if (skippedStories.length)
-  console.warn('Пропущены примеры без кода', skippedStories);
+  console.warn('Пропущены примеры Storybook', skippedStories);
 const files = {
   'atoms.json': atoms,
   'components.json': { components, pages, storybookRoutes },
