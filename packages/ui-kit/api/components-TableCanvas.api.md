@@ -3023,6 +3023,34 @@ type HeaderContextValueTypeInstance<FilterStateType extends Record<string | numb
 };
 
 // @public (undocumented)
+export interface HeaderDragConfig {
+    autoScroll?: boolean;
+    canDrop?: (move: HeaderMove) => boolean;
+    dimming?: number;
+    disabledKeys?: readonly string[];
+    enabled?: boolean;
+    indicator?: 'level' | 'branch' | 'header';
+    onMove?: (move: HeaderMove) => void;
+    preview?: 'branch' | 'header';
+    previewScale?: number;
+    rules?: Readonly<Record<string, {
+        before?: readonly string[];
+        after?: readonly string[];
+    }>>;
+    startDelayMs?: number;
+}
+
+// @public (undocumented)
+export interface HeaderMove {
+    // (undocumented)
+    readonly side: 'before' | 'after';
+    // (undocumented)
+    readonly sourceKey: string;
+    // (undocumented)
+    readonly targetKey: string;
+}
+
+// @public (undocumented)
 export const HEIGHT_CONTROL_BLOCK = 40;
 
 // @public (undocumented)
@@ -4862,6 +4890,7 @@ export type TableConfig<RowType extends ObjectForExtending, SummaryRowType, RowI
     emptyState?: TableCanvasEmptyStateConfig;
     errorState?: TableCanvasErrorStateConfig;
     columnsControl?: ColumnsControlConfig;
+    headerDrag?: HeaderDragConfig;
     fullScreenEnabled?: FullScreen;
     editorOverlayPortal?: 'inside';
     keyText?: boolean | KeyTextConfig;

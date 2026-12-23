@@ -32,6 +32,7 @@ import {
   TableCanvasErrorStateConfig,
 } from '../feature-content-state/types';
 import { FullScreen } from '../feature-full-screen/types';
+import type { HeaderDragConfig } from '../feature-header-drag/types';
 import { KeyTextConfig } from '../feature-key-text/types';
 import type { LoadingOverlayConfig } from '../feature-loading-overlay/types';
 import type { TableNotificationsConfig } from '../feature-notifications';
@@ -1631,6 +1632,8 @@ export type TableConfig<
   // FIXME:
   // noRowsFallback?: boolean | { custom: ReactNode };
   columnsControl?: ColumnsControlConfig;
+  /** Перенос соседних колонок и групп по удержанию. Таблица хранит порядок внутри. */
+  headerDrag?: HeaderDragConfig;
   // FIXME:
   // rowDetailPanel?: RowDetailConfig<RowType>;
   // FIXME: Временно комментирую использование, пока не адаптируем TableCanvas

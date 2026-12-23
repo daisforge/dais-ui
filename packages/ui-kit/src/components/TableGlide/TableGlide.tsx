@@ -10,7 +10,7 @@ import {
   Rectangle,
 } from '@daisforge/glide-data-grid';
 import type { CSSProperties } from 'react';
-import { SELECT_LIST_PORTAL_ID } from '@ui-kit/components/TableCanvasSharedConstants';
+import { HEADER_TOOLTIP_DRAG_ID, SELECT_LIST_PORTAL_ID } from '@ui-kit/components/TableCanvasSharedConstants';
 import { mergeRefs, useActiveTheme } from '@ui-kit/utils';
 import {
   useCallback,
@@ -63,6 +63,7 @@ import { useRowHeightGlide } from './hooks/useRowHeightGlide';
 import { useStickyContentHeights } from './hooks/useStickyContentHeights';
 import { useUnstickyHeader } from './hooks/useUnstickyHeader';
 import { useColumnPortalReset } from './hooks/useColumnPortalReset';
+import { lockPortalHover } from './lib/canvas/utils/portalHoverEvents';
 import {
   buildCanvasTree,
   Canvas,
@@ -2019,16 +2020,44 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
 
   // onFrameDrawn есть только в тестовой сборке Storybook (см. useSnapshotRepaint).
   const experimental = useMemo<GlideProps['experimental']>(() => {
-    if (enableLowDprHairline === undefined && onFrameDrawn === undefined) {
+    const headerDrag = mergedExperimental?.headerDrag;
+    if (
+      enableLowDprHairline === undefined &&
+      onFrameDrawn === undefined &&
+      !headerDrag
+    ) {
       return mergedExperimental;
     }
 
     return {
       ...mergedExperimental,
+      ...(headerDrag && {
+        headerDrag: {
+          ...headerDrag,
+          isHandle(key: string, col: number, row: number, x: number, y: number) {
+            const root = row === -1
+              ? columnsHeaderCanvasRootInstanceMap.get(key)
+              : groupHeaderParts.rootAt(key, col);
+            return root?.rootNode.hitTest(x, y).some(node => node.id === HEADER_TOOLTIP_DRAG_ID) ?? false;
+          },
+          onPress: () => {
+            const release = lockPortalHover(portalEventTargetRef?.current);
+            resetOnColumnMoved();
+            const releaseExternal = headerDrag.onPress?.();
+            return () => {
+              release();
+              releaseExternal?.();
+            };
+          },
+        },
+      }),
       ...(enableLowDprHairline !== undefined && { enableLowDprHairline }),
       ...(onFrameDrawn !== undefined && { onFrameDrawn }),
     };
-  }, [enableLowDprHairline, mergedExperimental, onFrameDrawn]);
+  }, [
+    enableLowDprHairline, mergedExperimental, onFrameDrawn, resetOnColumnMoved,
+    columnsHeaderCanvasRootInstanceMap, groupHeaderParts, portalEventTargetRef,
+  ]);
 
   const onMouseMove: NonNullable<GlideProps['onMouseMove']> = useCallback(
     (event) => {

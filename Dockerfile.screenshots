@@ -4,6 +4,7 @@ ENV CI=true NX_DAEMON=false NX_ISOLATE_PLUGINS=false PLAYWRIGHT_SKIP_BROWSER_DOW
 RUN npm install --global npm@11.21.3
 COPY package.json package-lock.json .npmrc ./
 COPY packages/ui-kit/package.json packages/ui-kit/package.json
+COPY preview/glide-header-drag.tar.gz preview/glide-header-drag.tar.gz
 RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY . .
 # tsc storybook занимает ~3,1 ГБ: в Docker с 8 ГБ памяти куча node по

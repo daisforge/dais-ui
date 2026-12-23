@@ -37,15 +37,13 @@ import {
   useColumnsControl,
   useHiddenColumnsIndicator,
 } from './feature-column-control';
-import {
-  adaptGroupHeaderHandler,
-  useLastLvlColumnConfig,
-} from './feature-columns-grouping';
+import { adaptGroupHeaderHandler } from './feature-columns-grouping';
 import { useContentStateOverlay } from './feature-content-state/useContentStateOverlay';
 import { useCloseContextMenuOnRegionChange } from './feature-context-menu';
 import { CellReadOnlyEditor, getEditingEnabledState } from './feature-edit';
 import { FilterListBlock } from './feature-filtering';
 import { useFullScreenState } from './feature-full-screen/useFullScreenState';
+import { useHeaderDrag } from './feature-header-drag/useHeaderDrag';
 import { useInfinityScroll } from './feature-infinity-scroll/use-infinity-scroll';
 import { useColsWithKeyTextMap, useKeyTextState } from './feature-key-text';
 import {
@@ -159,9 +157,11 @@ export function TableCanvas<
     flattenedRowsRef,
   });
   // ------------------------------------------------  get last lvl of columnConfig ------------------------------------------------
-  const columnConfigWithGroupsInfo = useLastLvlColumnConfig(
+  const headerDrag = useHeaderDrag<RowType, SummaryRowType>(
     colsOrGroupColsConfig,
+    tableConfig.headerDrag,
   );
+  const { columnConfigWithGroupsInfo } = headerDrag;
   const { columnConfig, columnsGroupingIsActive, allGroupsMap } =
     columnConfigWithGroupsInfo;
   const onGroupHeaderClicked = useMemo(
@@ -262,7 +262,14 @@ export function TableCanvas<
     onUnpinColumn,
     getColumnPinningDisabled,
   } = useColumnsControl({
-    tableConfigColumnsControl: tableConfig.columnsControl,
+    tableConfigColumnsControl:
+      tableConfig.headerDrag && tableConfig.columnsControl
+        ? {
+            ...tableConfig.columnsControl,
+            reorderingAside: false,
+            reorderingHeader: false,
+          }
+        : tableConfig.columnsControl,
     tableConfigKeyTextBoolean,
     colsWithKeyTextMap,
     columnsGroupingIsActive,
@@ -327,6 +334,7 @@ export function TableCanvas<
     hiddenCols,
     reorderIsActive,
     reorderInHeaderIsActive,
+    canDragHeader: headerDrag.experimental?.headerDrag.canDrag,
     showRowInstruments,
     keyText,
     tableConfigKeyTextBoolean,
@@ -1364,6 +1372,9 @@ export function TableCanvas<
 
                             // --------- columns
                             columns: reorderedColumns,
+                            experimental: isLoadingTable
+                              ? undefined
+                              : headerDrag.experimental,
 
                             ...(reorderInHeaderIsActive && {
                               onColumnsReorder,

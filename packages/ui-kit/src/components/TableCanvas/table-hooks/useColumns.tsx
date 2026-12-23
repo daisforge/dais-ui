@@ -57,6 +57,7 @@ import type { MergedCellsAlign } from '../types/merged-cells.type';
 import { TableConfig } from '../types/table-config.type';
 import { calculateMinColumnWidth } from '../utils';
 import { renderFilterSortHeader } from '../widgets/filter-sort-header';
+import { renderHeaderWithHandle } from '../widgets/header-drag-handle';
 import { createLazyRowSpan } from './createLazyRowSpan';
 import { createMergeByValueRowSpan } from './createMergeByValueRowSpan';
 import { createMergedRegionsResolver } from './createMergedRegionsResolver';
@@ -80,6 +81,7 @@ export const useColumns = <
   hiddenCols,
   reorderIsActive,
   reorderInHeaderIsActive,
+  canDragHeader,
   showRowInstruments,
   keyText,
   tableConfigKeyTextBoolean,
@@ -106,6 +108,7 @@ export const useColumns = <
   hiddenCols: string[];
   reorderIsActive: boolean;
   reorderInHeaderIsActive: boolean;
+  canDragHeader?: (key: string) => boolean;
   showRowInstruments: boolean;
   keyText: KeyText;
   tableConfigKeyTextBoolean: boolean;
@@ -334,11 +337,17 @@ export const useColumns = <
 
     return colsAfterKeyTextCheck.map((el, currIndex, arr) => {
       const columnIsPinned = pinnedColsSet.has(el.key);
+      const sticky = tableConfig.stickyColumns;
+      const showDragHandle =
+        !isLoadingTable &&
+        !columnIsPinned &&
+        canDragHeader?.(el.key) === true &&
+        !(typeof sticky === 'function' ? sticky(el) : sticky?.includes(el.key));
 
       const indexZeroColKey = arr[0]?.key;
 
       const reorderForColIsActive =
-        reorderInHeaderIsActive &&
+        (reorderInHeaderIsActive || showDragHandle) &&
         !getColumnIsService(el) &&
         !(el.key === KEY_GROUPED_COL) &&
         !(el.key === ROW_MARKER_COLUMN_KEY);
@@ -421,8 +430,18 @@ export const useColumns = <
           return;
         }
 
-        if (el.renderHeaderCell) {
-          renderHeaderCell = el.renderHeaderCell;
+        const customHeader = el.renderHeaderCell;
+        if (customHeader) {
+          renderHeaderCell =
+            showDragHandle && reorderForColIsActive
+              ? (props) =>
+                  renderHeaderWithHandle(
+                    customHeader(props),
+                    props.theme.rowSize,
+                    props.theme.cellHorizontalPadding,
+                    props.theme.textHeader,
+                  )
+              : customHeader;
           return;
         }
 
@@ -430,18 +449,16 @@ export const useColumns = <
           (!tableConfigFiltering &&
             !tableConfigSorting &&
             !reorderInHeaderIsActive &&
+            !showDragHandle &&
             !columnIsPinned &&
             !subRowIsActiveAndColumnWithArrow) ||
           (!el.filtering &&
             !elHeader.sortingType &&
             !reorderInHeaderIsActive &&
+            !showDragHandle &&
             !columnIsPinned &&
             !subRowIsActiveAndColumnWithArrow)
         ) {
-          if (el.renderHeaderCell) {
-            renderHeaderCell = el.renderHeaderCell;
-            return;
-          }
           if (typeof el.name === 'string') {
             // обработается glide-ом правильно
             return;
@@ -698,7 +715,7 @@ export const useColumns = <
         errorCellTooltip,
         renderEditCell,
         resizable,
-        draggable: reorderForColIsActive,
+        draggable: reorderInHeaderIsActive && reorderForColIsActive,
         // TODO
         // cellClass,
         ...(columnIsPinned && { frozen: true }),
@@ -737,6 +754,8 @@ export const useColumns = <
     anyMergedView,
     tableConfig.rowsGrouping?.disableGroupColumnsSort,
     reorderInHeaderIsActive,
+    canDragHeader,
+    tableConfig.stickyColumns,
     groupedCols,
     pinnedCols,
     showRowInstruments,

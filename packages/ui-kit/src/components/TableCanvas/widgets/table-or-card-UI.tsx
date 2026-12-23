@@ -303,6 +303,7 @@ export const TableOrCardsUI = <
                   refTable={refTable}
                   portalEventTargetRef={refTableGlobalContainer}
                   onColumnsReorder={restDataGridProps?.onColumnsReorder}
+                  experimental={restDataGridProps.experimental}
                   unstickyHeader={restDataGridProps?.unstickyHeader}
                   stickyColumnsConfig={restDataGridProps.stickyColumnsConfig}
                   stickyRowsConfig={restDataGridProps.stickyRowsConfig}
