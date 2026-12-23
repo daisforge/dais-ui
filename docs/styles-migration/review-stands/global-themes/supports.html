@@ -1,0 +1,6 @@
+<!doctype html><html><head><style>
+body{margin:0}
+#old,#new{width:100px;height:100px;background:red;float:left}
+@supports (-webkit-scrollbar-width:thin) and (not selector(::-webkit-scrollbar)) or (-moz-scrollbar-width:thin) and (not selector(::-webkit-scrollbar)) or (-ms-scrollbar-width:thin) and (not selector(::-webkit-scrollbar)) or (scrollbar-width:thin) and (not selector(::-webkit-scrollbar)){#old{background:lime}}
+@supports (scrollbar-width: thin) and (not selector(::-webkit-scrollbar)){#new{background:blue}}
+</style></head><body><div id="old"></div><div id="new"></div></body></html>

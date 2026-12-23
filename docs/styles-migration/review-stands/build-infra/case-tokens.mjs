@@ -1,0 +1,1 @@
+import { textPrimary } from '@daisforge/ui'; console.log(textPrimary);
