@@ -13,6 +13,7 @@ declare const styles: {
   readonly rail: string;
   readonly railGroup: string;
   readonly section: string;
+  readonly sectionCloseIcon: string;
   readonly sectionContent: string;
   readonly sectionHeader: string;
   readonly sectionTitle: string;
