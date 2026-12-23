@@ -15,7 +15,7 @@ import {
 import { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/HoverEffects',
+  title: 'Organisms/TableCanvas/HoverEffects',
   parameters: {
     docs: {
       page: DocStoryTemplate,

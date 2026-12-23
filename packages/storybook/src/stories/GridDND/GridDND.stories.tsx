@@ -20,7 +20,7 @@ import { WidgetL, WidgetM, WidgetS } from '../AnalyticalWidget/components';
 import { longText } from '../AnalyticalWidget/lib/utils';
 
 const meta: Meta<typeof GridDND> = {
-  title: 'Локальные компоненты/GridDND',
+  title: 'Organisms/GridDND',
   component: GridDND,
   tags: ['!autodocs'],
   parameters: {

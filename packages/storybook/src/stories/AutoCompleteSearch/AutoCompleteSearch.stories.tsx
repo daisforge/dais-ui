@@ -22,7 +22,7 @@ const mockData = [
 ];
 
 const meta: Meta<AutocompleteSearchProps> = {
-  title: 'Локальные компоненты/AutocompleteSearch',
+  title: 'Organisms/AutocompleteSearch',
   component: AutocompleteSearch,
   parameters: {
     docs: {

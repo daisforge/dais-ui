@@ -105,7 +105,7 @@ function useLoadingColumns(
 }
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/EmptyState',
+  title: 'Organisms/TableCanvas/EmptyState',
   tags: ['!autodocs'],
   parameters: {
     docs: {

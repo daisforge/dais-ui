@@ -33,7 +33,7 @@
 {
   "FormTextField": {
     "title": "FormTextField",
-    "category": "Формы",
+    "category": "Forms",
     "type": "wrapper",
     "description": "Обёртка TextField для интеграции с react-hook-form",
     "docs": "...",

@@ -10,7 +10,7 @@ import {
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/Tooltip',
+  title: 'Organisms/TableCanvas/Tooltip',
   component: TableCanvas,
   parameters: {
     docs: {},

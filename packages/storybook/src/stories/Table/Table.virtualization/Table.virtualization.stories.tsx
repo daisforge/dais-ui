@@ -7,7 +7,7 @@ import { ColumnConfig, Table } from '@ui-kit/components/Table';
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/Table/Virtualization',
+  title: 'Organisms/Table/Virtualization',
   tags: ['!autodocs'],
   parameters: {
     docs: {

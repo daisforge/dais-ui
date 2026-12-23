@@ -5,9 +5,9 @@ import type { Cell, GridPage } from '../grid';
 // через REDRAW_SEED=<зерно>. Виды кадров не ограничиваем, проверяется только
 // совпадение с полным кадром (после каждого шага или в конце серии).
 const STANDS = {
-  basic: 'локальные-компоненты-tablecanvas-redraw--basic',
-  sticky: 'локальные-компоненты-tablecanvas-redraw--sticky',
-  merged: 'локальные-компоненты-tablecanvas-redraw--merged',
+  basic: 'organisms-tablecanvas-redraw--basic',
+  sticky: 'organisms-tablecanvas-redraw--sticky',
+  merged: 'organisms-tablecanvas-redraw--merged',
 };
 const STEPS = Number(process.env.REDRAW_RANDOM_STEPS ?? 50);
 const SEED = Number(process.env.REDRAW_SEED ?? 20261116);

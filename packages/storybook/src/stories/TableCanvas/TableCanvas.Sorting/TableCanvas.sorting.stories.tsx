@@ -12,7 +12,7 @@ import React, { useMemo, useState } from 'react';
 import { sortingMock } from './mock/sorting.mock';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/Sorting/Simple',
+  title: 'Organisms/TableCanvas/Sorting/Simple',
   tags: ['!autodocs'],
 };
 

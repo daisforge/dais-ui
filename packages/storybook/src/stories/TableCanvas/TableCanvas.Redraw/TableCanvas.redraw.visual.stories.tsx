@@ -18,7 +18,7 @@ import {
 import { useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/Redraw',
+  title: 'Organisms/TableCanvas/Redraw',
   tags: ['!autodocs'],
   parameters: {
     screenshot: {

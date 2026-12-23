@@ -54,7 +54,12 @@ export async function serveStatic({ root, port, host = '127.0.0.1' }) {
       'Content-Type',
       mime[path.extname(file)] ?? 'application/octet-stream',
     );
-    fs.createReadStream(file).pipe(res);
+    // Файл отдаём целиком и с Content-Length. Без длины браузер узнаёт о конце
+    // файла отдельным сигналом: если первая отрисовка WebP успевает раньше,
+    // Chromium декодирует картинку в RGB, а не в YUV, и цвета на снимке другие.
+    const body = fs.readFileSync(file);
+    res.setHeader('Content-Length', body.length);
+    res.end(body);
   });
   await new Promise((resolve) => {
     server.listen(port, host, resolve);

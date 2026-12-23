@@ -8,7 +8,7 @@ import { MenuTable } from '../visual-fixtures/MenuTable';
 import { gridReady, settle } from '../visual-helpers';
 
 export default {
-  title: 'Локальные компоненты/TableCanvas/ControlBlock/Визуальные тесты',
+  title: 'Organisms/TableCanvas/ControlBlock/Визуальные тесты',
   tags: ['!autodocs'],
   parameters: { screenshot: { keepState: true, capture: 'page' } },
 } satisfies Meta;

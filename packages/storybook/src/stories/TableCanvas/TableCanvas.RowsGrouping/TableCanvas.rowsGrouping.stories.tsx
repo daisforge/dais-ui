@@ -15,7 +15,7 @@ import { settle } from '../visual-helpers';
 import { createRowsForGrouping, type RowForGrouping } from './dataRowGrouping';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/RowsGrouping',
+  title: 'Organisms/TableCanvas/RowsGrouping',
   tags: ['!autodocs'],
   parameters: {
     docs: {

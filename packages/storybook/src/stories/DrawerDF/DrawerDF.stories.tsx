@@ -11,7 +11,7 @@ import { longLorem, shortLorem } from './data';
 import { TabsComp } from './Tabs';
 
 const meta: Meta<typeof DrawerDF> = {
-  title: 'Локальные компоненты/DrawerDF',
+  title: 'Organisms/DrawerDF',
   parameters: {
     docs: {
       layout: 'fullscreen',

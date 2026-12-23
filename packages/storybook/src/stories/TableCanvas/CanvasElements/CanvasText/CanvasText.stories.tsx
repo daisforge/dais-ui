@@ -78,7 +78,7 @@ const rows: CanvasTextRow[] = [
 ];
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/CanvasElements/CanvasText',
+  title: 'Organisms/TableCanvas/CanvasElements/CanvasText',
   tags: ['!autodocs'],
 };
 

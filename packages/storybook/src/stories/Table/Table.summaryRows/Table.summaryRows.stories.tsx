@@ -13,7 +13,7 @@ import { RenderSummaryCellProps } from 'react-data-grid';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/Table/SummaryRows',
+  title: 'Organisms/Table/SummaryRows',
   tags: ['!autodocs'],
   parameters: {
     docs: {

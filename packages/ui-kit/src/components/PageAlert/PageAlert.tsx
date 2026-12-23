@@ -3,7 +3,7 @@ import { Image } from '@ui-kit/components/Image';
 import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
 import { IconClose } from '@ui-kit/icons';
 import { textPrimary } from '@ui-kit/tokens';
-import { forwardRef, type ReactNode } from 'react';
+import { forwardRef, type MouseEvent, type ReactNode } from 'react';
 
 import {
   PAGE_ALERT_DEFAULT_VIEW,
@@ -11,7 +11,9 @@ import {
   PAGE_ALERT_NEW_YEAR_SOURCES,
   PAGE_ALERT_NEW_YEAR_TITLE,
   PAGE_ALERT_ROLES,
+  PAGE_ALERT_SNOW_LAYERS,
 } from './constants';
+import { usePageAlertHeight } from './hooks/usePageAlertHeight';
 import {
   StyledClose,
   StyledContent,
@@ -20,6 +22,8 @@ import {
   StyledImageLayer,
   StyledPicture,
   StyledRoot,
+  StyledSnow,
+  StyledSnowLayer,
   StyledTexts,
   StyledTitle,
 } from './styled';
@@ -74,26 +78,39 @@ const renderImage = (
  *
  * - `view` задаёт фон и иконку: `info`, `positive`, `negative`, `warning`.
  *   У `custom` иконки нет, фон — изображение из `image`. `newYear` — готовый
- *   новогодний баннер со встроенной иллюстрацией и заголовком по умолчанию.
+ *   новогодний баннер со встроенной иллюстрацией и заголовком по умолчанию,
+ *   по умолчанию со снегом, `snow={false}` его выключает.
  * - `title` и `description` — текст в одну строку; при обрезке показывается
  *   тултип. Нужен хотя бы один из них.
  * - Кнопка закрытия показывается, если передан `onClose`. Алерт сам не
  *   скрывается — показом управляет приложение.
+ * - `opened` включает управление показом: алерт задаёт на `body` переменную
+ *   `--global-page-alert-height` (48px или 0px), анимирует её смену и после
+ *   закрытия не рендерится.
  */
 export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
   (
     {
       view = PAGE_ALERT_DEFAULT_VIEW,
+      opened,
       title: titleProp,
       description,
       onClose,
       image,
       imageClassName,
+      snow = true,
       ...rest
     },
     ref,
   ) => {
+    const { rendered, animating } = usePageAlertHeight(opened);
     const hasClose = Boolean(onClose);
+    // Закрывающийся алерт ещё 300 мс в DOM: повторный клик или Enter по
+    // крестику не должен снова вызвать onClose.
+    const handleClose = (event: MouseEvent<HTMLButtonElement>) => {
+      if (opened === false) return;
+      onClose?.(event);
+    };
     const title =
       titleProp ?? (view === 'newYear' ? PAGE_ALERT_NEW_YEAR_TITLE : undefined);
     const background = getBackground(view, image);
@@ -102,12 +119,15 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
       ? background.length > 0
       : Boolean(background);
 
+    if (!rendered) return null;
+
     return (
       <StyledRoot
         ref={ref}
         role={PAGE_ALERT_ROLES[view]}
         $view={view}
         $hasClose={hasClose}
+        $animating={animating}
         {...rest}
       >
         {background && hasBackground && (
@@ -116,13 +136,21 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
           </StyledImageLayer>
         )}
 
+        {snow && view === 'newYear' && (
+          <StyledSnow aria-hidden>
+            {PAGE_ALERT_SNOW_LAYERS.map((layer) => (
+              <StyledSnowLayer key={layer.width} $layer={layer} />
+            ))}
+          </StyledSnow>
+        )}
+
         <StyledContent $hasClose={hasClose}>
           {icon && <StyledIcon>{icon}</StyledIcon>}
           <StyledTexts>
             {hasContent(title) && (
               <StyledTitle>
                 <TypographyWithAutoTooltip
-                  variant="BodyS"
+                  variant="BodyM"
                   bold
                   color={textPrimary}
                   tooltipText={title}
@@ -134,7 +162,7 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
             {hasContent(description) && (
               <StyledDescription>
                 <TypographyWithAutoTooltip
-                  variant="BodyS"
+                  variant="BodyM"
                   color={textPrimary}
                   tooltipText={description}
                 >
@@ -151,7 +179,7 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
               size="m"
               view="secondary"
               aria-label="Закрыть"
-              onClick={onClose}
+              onClick={handleClose}
             >
               <IconClose size="s" color="inherit" />
             </EmbedIconButton>

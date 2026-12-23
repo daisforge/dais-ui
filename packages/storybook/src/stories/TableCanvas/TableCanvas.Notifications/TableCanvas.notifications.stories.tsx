@@ -13,7 +13,7 @@ import {
 import { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/Notifications',
+  title: 'Organisms/TableCanvas/Notifications',
   tags: ['!autodocs'],
   parameters: {
     docs: {

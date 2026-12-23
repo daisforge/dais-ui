@@ -12,7 +12,7 @@ import {
   textPositive,
   textWarning,
 } from '@ui-kit/tokens';
-import React, { createRef, ReactElement } from 'react';
+import React, { act, createRef, ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { cls } from './classNames';
@@ -216,6 +216,33 @@ describe('PageAlert', () => {
     ).toBeNull();
   });
 
+  it('newYear по умолчанию рисует скрытый слой снега поверх иллюстрации', () => {
+    const { container } = render(<PageAlert view="newYear" />);
+
+    const snow = container.querySelector(`.${cls.snow}`);
+    expect(snow?.getAttribute('aria-hidden')).toBe('true');
+    expect(snow?.children).toHaveLength(3);
+    // Снег идёт после фона: в одном слое z-index он ложится поверх иллюстрации.
+    expect(snow?.previousElementSibling?.classList.contains(cls.image)).toBe(
+      true,
+    );
+  });
+
+  it('snow={false} и другие view — без снега', () => {
+    const { container, rerender } = render(
+      <PageAlert view="newYear" snow={false} />,
+    );
+    expect(container.querySelector(`.${cls.snow}`)).toBeNull();
+
+    rerender(<PageAlert view="info" title="Заголовок" snow />);
+    expect(container.querySelector(`.${cls.snow}`)).toBeNull();
+
+    rerender(
+      <PageAlert view="custom" title="Заголовок" image="/bg.webp" snow />,
+    );
+    expect(container.querySelector(`.${cls.snow}`)).toBeNull();
+  });
+
   it('игнорирует image у статусных view', () => {
     const { container } = render(
       <PageAlert view="info" title="Заголовок" image="/bg.webp" />,
@@ -275,6 +302,12 @@ describe('PageAlert', () => {
     expect(screen.getByRole(role)).toBeTruthy();
   });
 
+  it('не сжимается во flex-колонке: высота совпадает с отступом под алерт', () => {
+    render(<PageAlert title="Заголовок" />);
+
+    expect(getComputedStyle(screen.getByRole('status')).flexShrink).toBe('0');
+  });
+
   it('передаёт ref и HTML-атрибуты корню, role можно переопределить', () => {
     const ref = createRef<HTMLDivElement>();
     render(
@@ -291,5 +324,226 @@ describe('PageAlert', () => {
     expect(ref.current?.id).toBe('page-alert');
     expect(ref.current?.classList.contains('custom-alert')).toBe(true);
     expect(ref.current?.classList.contains(cls.root)).toBe(true);
+  });
+});
+
+describe('PageAlert с opened', () => {
+  const VAR = '--global-page-alert-height';
+  const bodyHeight = () => document.body.style.getPropertyValue(VAR);
+
+  type FakeAnimation = Pick<Animation, 'cancel'> & {
+    onfinish: (() => void) | null;
+    oncancel: (() => void) | null;
+  };
+
+  const mockAnimate = () => {
+    const animations: FakeAnimation[] = [];
+    const animate = vi.fn(() => {
+      const animation: FakeAnimation = {
+        onfinish: null,
+        oncancel: null,
+        cancel: vi.fn(),
+      };
+      animations.push(animation);
+      return animation;
+    });
+    Object.defineProperty(document.body, 'animate', {
+      configurable: true,
+      value: animate,
+    });
+    // Без регистрации переменной алерт не анимируется, в jsdom её нет.
+    vi.stubGlobal('CSS', { ...globalThis.CSS, registerProperty: vi.fn() });
+    return { animate, animations };
+  };
+
+  afterEach(() => {
+    // Упавший тест не должен оставлять заглушки следующим.
+    vi.unstubAllGlobals();
+    Reflect.deleteProperty(document.body, 'animate');
+    document.body.style.removeProperty(VAR);
+  });
+
+  it('без opened не задаёт переменную на body', () => {
+    render(<PageAlert title="Заголовок" />);
+
+    expect(bodyHeight()).toBe('');
+  });
+
+  it('открытый задаёт 48px, закрытый — 0px и убирает алерт', () => {
+    const { rerender } = render(<PageAlert opened title="Заголовок" />);
+    expect(bodyHeight()).toBe('48px');
+    expect(screen.getByRole('status')).toBeTruthy();
+
+    rerender(<PageAlert opened={false} title="Заголовок" />);
+    expect(bodyHeight()).toBe('0px');
+    expect(screen.queryByRole('status')).toBeNull();
+
+    rerender(<PageAlert opened title="Заголовок" />);
+    expect(bodyHeight()).toBe('48px');
+    expect(screen.getByRole('status')).toBeTruthy();
+  });
+
+  it('opened={false} при монтировании ничего не рендерит', () => {
+    const { container } = render(
+      <PageAlert opened={false} title="Заголовок" />,
+    );
+
+    expect(container.innerHTML).toBe('');
+    expect(bodyHeight()).toBe('0px');
+  });
+
+  it('первый показ без анимации, при размонтировании убирает переменную', () => {
+    const { animate } = mockAnimate();
+    const { unmount } = render(<PageAlert opened title="Заголовок" />);
+
+    expect(animate).not.toHaveBeenCalled();
+    unmount();
+    expect(bodyHeight()).toBe('');
+  });
+
+  it('закрытие анимирует переменную и убирает алерт после анимации', () => {
+    const { animate, animations } = mockAnimate();
+    const { rerender } = render(<PageAlert opened title="Заголовок" />);
+
+    rerender(<PageAlert opened={false} title="Заголовок" />);
+
+    expect(animate).toHaveBeenCalledWith(
+      [{ [VAR]: '48px' }, { [VAR]: '0px' }],
+      expect.objectContaining({ duration: 300 }),
+    );
+    expect(bodyHeight()).toBe('0px');
+    expect(screen.getByRole('status')).toBeTruthy();
+
+    act(() => animations[0]?.onfinish?.());
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('открытие анимирует переменную от 0px до 48px', () => {
+    const { animate } = mockAnimate();
+    const { rerender } = render(<PageAlert opened={false} title="Заголовок" />);
+
+    rerender(<PageAlert opened title="Заголовок" />);
+
+    expect(screen.getByRole('status')).toBeTruthy();
+    expect(animate).toHaveBeenCalledWith(
+      [{ [VAR]: '0px' }, { [VAR]: '48px' }],
+      expect.objectContaining({ duration: 300 }),
+    );
+    expect(bodyHeight()).toBe('48px');
+  });
+
+  it('повторное открытие во время закрытия отменяет анимацию и оставляет алерт', () => {
+    const { animations } = mockAnimate();
+    const { rerender } = render(<PageAlert opened title="Заголовок" />);
+
+    rerender(<PageAlert opened={false} title="Заголовок" />);
+    rerender(<PageAlert opened title="Заголовок" />);
+
+    expect(animations[0]?.cancel).toHaveBeenCalled();
+    act(() => animations[1]?.onfinish?.());
+    expect(screen.getByRole('status')).toBeTruthy();
+    expect(bodyHeight()).toBe('48px');
+  });
+
+  it('при prefers-reduced-motion закрывает сразу', () => {
+    const { animate } = mockAnimate();
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches: true })),
+    );
+    const { rerender } = render(<PageAlert opened title="Заголовок" />);
+
+    rerender(<PageAlert opened={false} title="Заголовок" />);
+
+    expect(animate).not.toHaveBeenCalled();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('без CSS.registerProperty закрывает и открывает сразу', () => {
+    const { animate } = mockAnimate();
+    vi.stubGlobal('CSS', undefined);
+    const { rerender } = render(<PageAlert opened title="Заголовок" />);
+
+    rerender(<PageAlert opened={false} title="Заголовок" />);
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(bodyHeight()).toBe('0px');
+
+    rerender(<PageAlert opened title="Заголовок" />);
+    expect(animate).not.toHaveBeenCalled();
+    expect(bodyHeight()).toBe('48px');
+  });
+
+  it('во время закрытия крестик не вызывает onClose повторно', () => {
+    mockAnimate();
+    const onClose = vi.fn();
+    function Controlled() {
+      const [opened, setOpened] = React.useState(true);
+      return (
+        <PageAlert
+          opened={opened}
+          title="Заголовок"
+          onClose={() => {
+            onClose();
+            setOpened(false);
+          }}
+        />
+      );
+    }
+    render(<Controlled />);
+    const close = screen.getByRole('button', { name: 'Закрыть' });
+
+    fireEvent.click(close);
+    fireEvent.click(close);
+
+    // Анимация закрытия ещё идёт: алерт в DOM, но обработчик был один раз.
+    expect(screen.getByRole('status')).toBeTruthy();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('внешняя отмена анимации закрытия убирает алерт', () => {
+    const { animations } = mockAnimate();
+    const { rerender } = render(<PageAlert opened title="Заголовок" />);
+    rerender(<PageAlert opened={false} title="Заголовок" />);
+
+    act(() => animations[0]?.oncancel?.());
+
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(bodyHeight()).toBe('0px');
+  });
+
+  it('отмена старой анимации при повторном открытии не скрывает алерт', () => {
+    const { animations } = mockAnimate();
+    const { rerender } = render(<PageAlert opened title="Заголовок" />);
+    rerender(<PageAlert opened={false} title="Заголовок" />);
+    rerender(<PageAlert opened title="Заголовок" />);
+
+    // Событие cancel отменённой нами анимации приходит позже.
+    act(() => animations[0]?.oncancel?.());
+    act(() => animations[0]?.onfinish?.());
+
+    expect(screen.getByRole('status')).toBeTruthy();
+    expect(bodyHeight()).toBe('48px');
+  });
+
+  it('после закрытия без opened алерт снова рендерится, переменная снята', () => {
+    const { rerender } = render(<PageAlert opened={false} title="Заголовок" />);
+    expect(screen.queryByRole('status')).toBeNull();
+
+    rerender(<PageAlert title="Заголовок" />);
+
+    expect(screen.getByRole('status')).toBeTruthy();
+    expect(bodyHeight()).toBe('');
+  });
+
+  it('открытый без opened снимает переменную и анимацию', () => {
+    const { animations } = mockAnimate();
+    const { rerender } = render(<PageAlert opened title="Заголовок" />);
+    rerender(<PageAlert opened={false} title="Заголовок" />);
+
+    rerender(<PageAlert title="Заголовок" />);
+
+    expect(animations[0]?.cancel).toHaveBeenCalled();
+    expect(bodyHeight()).toBe('');
+    expect(screen.getByRole('status')).toBeTruthy();
   });
 });

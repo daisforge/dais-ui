@@ -1,13 +1,13 @@
 import DocArgsTemplate from '@df-storybook/templates/DocArgsTemplate.mdx';
+import { StoryTableCanvasConfigComp } from '@df-storybook/utils/StoriesUtils/storiesUtils.TableCanvas';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { StoryTableCanvasConfigComp } from '@ui-kit/components/StoriesUtils/storiesUtils.TableCanvas';
 import type { ComponentType } from 'react';
 import React from 'react';
 /**
  * ### API tableConfig:
  */
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/API/tableConfig',
+  title: 'Organisms/TableCanvas/API/tableConfig',
   parameters: {
     docs: {
       page: DocArgsTemplate,
