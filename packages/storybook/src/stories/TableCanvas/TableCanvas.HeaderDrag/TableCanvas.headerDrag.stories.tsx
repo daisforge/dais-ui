@@ -1,10 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
+import { ModalDF } from '@ui-kit/components/ModalDF';
 import {
+  Canvas,
   type ColumnOrColumnGroupConfig,
   type HeaderDragConfig,
   TableCanvas,
+  tableCanvasFonts,
+  tableCanvasTheme,
 } from '@ui-kit/components/TableCanvas';
+import { IconStar } from '@ui-kit/icons';
 import React, { useState } from 'react';
 
 const meta = {
@@ -178,4 +183,131 @@ export const Scroll: StoryObj = {
       hint="Возьмите «Город» за иконку и удерживайте указатель у правой границы внутри таблицы. Дождитесь «Оценки» и перенесите за неё. Слева можно прокрутить обратно."
     />
   ),
+};
+
+const customColumns: Column[] = [
+  {
+    key: 'audience',
+    name: (
+      <Canvas.Container direction="row" alignItems="center" gap={6}>
+        <Canvas.Icon
+          icon={<IconStar />}
+          size={16}
+          color={tableCanvasTheme.accentColor}
+        />
+        <Canvas.Text font={tableCanvasFonts.bodyXSBold}>Аудитория</Canvas.Text>
+      </Canvas.Container>
+    ),
+    children: [
+      { key: 'region', name: 'Команда', children: dimensions },
+      {
+        key: 'activity',
+        name: 'Активность',
+        children: [
+          { key: 'clients', name: 'Клиенты', width: 140 },
+          { key: 'visits', name: 'Визиты', width: 140 },
+          {
+            key: 'score',
+            name: 'Оценка',
+            width: 160,
+            renderHeaderCell: ({ theme }) => (
+              <Canvas.Container direction="row" alignItems="center" gap={4}>
+                <Canvas.Icon
+                  icon={<IconStar />}
+                  color={theme.accentColor}
+                  size={16}
+                />
+                <Canvas.Text
+                  font={theme.headerFontStyle}
+                  color={theme.accentColor}
+                >
+                  Оценка
+                </Canvas.Text>
+              </Canvas.Container>
+            ),
+          },
+        ],
+      },
+    ],
+  },
+  { key: 'sales', name: 'Продажи', children: sales },
+];
+
+function PreviewDemo({ modal = false }: { modal?: boolean }) {
+  const [opened, setOpened] = useState(false);
+  const [fullScreened, setFullScreened] = useState(false);
+  const table = (
+    <TableCanvas
+      rows={rows}
+      columnConfig={customColumns}
+      tableConfig={{
+        headerDrag: {},
+        fullScreenEnabled: {
+          state: [fullScreened, setFullScreened],
+          showInControl: fullScreened,
+        },
+        containerStyle: { height: 350 },
+      }}
+    />
+  );
+  return (
+    <div
+      style={{
+        maxWidth: 570,
+        margin: '16px auto',
+        fontFamily: 'Arial, sans-serif',
+        lineHeight: 1.5,
+      }}
+    >
+      <p>
+        Потяните «Аудиторию» за шесть точек. В превью видны обе подгруппы и
+        звезда рядом с «Оценкой» за правой границей таблицы.
+      </p>
+      {modal ? (
+        <>
+          <Button onClick={() => setOpened(true)}>
+            Открыть таблицу в модальном окне
+          </Button>
+          <ModalDF opened={opened} onClose={() => setOpened(false)}>
+            <ModalDF.Main>
+              <ModalDF.Header title="Показатели аудитории" />
+              <ModalDF.Content>
+                <div style={{ width: 'min(570px, 70vw)' }}>
+                  <Button
+                    size="xs"
+                    view="secondary"
+                    onClick={() => setFullScreened(true)}
+                  >
+                    На весь экран
+                  </Button>
+                  {table}
+                </div>
+              </ModalDF.Content>
+            </ModalDF.Main>
+          </ModalDF>
+        </>
+      ) : (
+        <>
+          <Button
+            size="xs"
+            view="secondary"
+            onClick={() => setFullScreened(true)}
+          >
+            На весь экран
+          </Button>
+          {table}
+        </>
+      )}
+    </div>
+  );
+}
+
+export const FullPreview: StoryObj = {
+  name: 'Широкая группа и свой заголовок',
+  render: () => <PreviewDemo />,
+};
+
+export const ModalPreview: StoryObj = {
+  name: 'Модальное окно и полный экран',
+  render: () => <PreviewDemo modal />,
 };

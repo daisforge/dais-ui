@@ -64,6 +64,7 @@ import { useStickyContentHeights } from './hooks/useStickyContentHeights';
 import { useUnstickyHeader } from './hooks/useUnstickyHeader';
 import { useColumnPortalReset } from './hooks/useColumnPortalReset';
 import { lockPortalHover } from './lib/canvas/utils/portalHoverEvents';
+import { onAnyIconLoad } from './lib/canvas/cells';
 import {
   buildCanvasTree,
   Canvas,
@@ -1795,6 +1796,13 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
         theme: theme as GlideThemeForRender,
       });
 
+      // Превью не должно менять дерево, по которому таблица ищет кнопки под мышью.
+      if (drawArgs.isPreview) {
+        const previewRoot = new CellCanvasRoot(node, nodeId);
+        previewRoot.rootNode.style = { width: rect.width, height: rect.height };
+        return previewRoot.render(ctx, rect);
+      }
+
       // TODO: ВРЕМЕННОЕ РЕШЕНИЕ. НЕ СПАМИМ CellCanvasRoot (в будущем механизм кеширования нужен ограниченный)
       let canvasRootInstance;
       if (columnsHeaderCanvasRootInstanceMap.has(column.id)) {
@@ -2034,6 +2042,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
       ...(headerDrag && {
         headerDrag: {
           ...headerDrag,
+          onPreviewInvalidate: onAnyIconLoad,
           isHandle(key: string, col: number, row: number, x: number, y: number) {
             const root = row === -1
               ? columnsHeaderCanvasRootInstanceMap.get(key)
@@ -2127,21 +2136,21 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
       const { groupName, rect, ctx, span } = args;
       const result = renderGroupHeader(args);
       if (result === 'default') {
-        groupHeaderParts.drop(groupName, span);
+        if (!args.isPreview) groupHeaderParts.drop(groupName, span);
         return drawContent();
       }
 
       const customGroupName = 'defaultWithCustomGroupName' in result;
 
       if (customGroupName) {
-        groupHeaderParts.drop(groupName, span);
+        if (!args.isPreview) groupHeaderParts.drop(groupName, span);
         return drawContent(result.defaultWithCustomGroupName);
       }
 
       let jsxElement = result;
 
       if (!isCanvasContent(jsxElement)) {
-        groupHeaderParts.drop(groupName, span);
+        if (!args.isPreview) groupHeaderParts.drop(groupName, span);
         return drawContent();
       }
 
@@ -2165,6 +2174,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
         width: rect.width,
         height: rect.height,
       };
+      if (args.isPreview) return canvasRootInstance.render(ctx, rect);
       canvasRootInstance.setPortalEventTarget(
         portalEventTargetRef?.current ?? null,
       );
