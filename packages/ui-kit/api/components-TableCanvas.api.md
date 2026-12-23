@@ -117,6 +117,14 @@ export type AppearanceConfig = {
 export type AppearanceVariant = 'default' | 'clean';
 
 // @public (undocumented)
+export interface AppliedHeaderMove extends HeaderMove {
+    // (undocumented)
+    readonly nextOrder: readonly string[];
+    // (undocumented)
+    readonly previousOrder: readonly string[];
+}
+
+// @public (undocumented)
 type AutocompleteBaseProps = ComponentProps<typeof Autocomplete>;
 
 // @public (undocumented)
@@ -3025,29 +3033,94 @@ type HeaderContextValueTypeInstance<FilterStateType extends Record<string | numb
 // @public (undocumented)
 export interface HeaderDragConfig {
     autoScroll?: boolean;
-    canDrop?: (move: HeaderMove) => boolean;
+    canDrag?: (key: string) => boolean;
+    canDrop?: (move: Omit<HeaderMove, 'side'> & {
+        side: HeaderTarget['side'];
+    }) => boolean;
     dimming?: number;
     disabledKeys?: readonly string[];
     enabled?: boolean;
     indicator?: 'level' | 'branch' | 'header';
-    onMove?: (move: HeaderMove) => void;
+    onDrop?: (event: HeaderDrop) => void;
+    onMove?: (move: AppliedHeaderMove) => void;
     preview?: 'branch' | 'header';
     previewScale?: number;
+    resolveDrag?: (source: HeaderLocation) => readonly string[] | 'header' | null;
+    resolveTarget?: (context: {
+        item: HeaderDragItem;
+        hover: HeaderLocation;
+        candidate: HeaderTarget | null;
+        pointer: {
+            xRatio: number;
+            yRatio: number;
+        };
+        bounds: {
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+        };
+    }) => HeaderTarget | null;
     rules?: Readonly<Record<string, {
         before?: readonly string[];
         after?: readonly string[];
+        inside?: readonly string[];
     }>>;
     startDelayMs?: number;
 }
 
 // @public (undocumented)
+export interface HeaderDragItem {
+    // (undocumented)
+    readonly headerOnly: boolean;
+    // (undocumented)
+    readonly leafKeys: readonly string[];
+    // (undocumented)
+    readonly source: HeaderLocation;
+}
+
+// @public (undocumented)
+export interface HeaderDrop {
+    // (undocumented)
+    readonly item: HeaderDragItem;
+    // (undocumented)
+    readonly target: HeaderTarget;
+}
+
+// @public
+export interface HeaderLocation {
+    // (undocumented)
+    readonly key: string;
+    // (undocumented)
+    readonly kind: 'leaf' | 'group';
+    // (undocumented)
+    readonly leafKeys: readonly string[];
+    // (undocumented)
+    readonly path: readonly string[];
+}
+
+// @public (undocumented)
 export interface HeaderMove {
+    // (undocumented)
+    readonly item: HeaderDragItem;
+    // (undocumented)
+    readonly origin: 'header' | 'sidebar';
     // (undocumented)
     readonly side: 'before' | 'after';
     // (undocumented)
     readonly sourceKey: string;
     // (undocumented)
     readonly targetKey: string;
+}
+
+// @public (undocumented)
+export interface HeaderTarget {
+    // (undocumented)
+    readonly header: HeaderLocation;
+    // (undocumented)
+    readonly indicator?: 'level' | 'branch' | 'header';
+    // (undocumented)
+    readonly side: 'before' | 'after' | 'inside';
 }
 
 // @public (undocumented)

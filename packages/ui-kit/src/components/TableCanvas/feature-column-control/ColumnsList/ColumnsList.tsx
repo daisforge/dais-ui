@@ -35,6 +35,8 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
   searchQuery = '',
   columnsOrder,
   onColumnsReorder,
+  canMove,
+  canDrag,
   setPinnedCols,
   setHiddenCols,
   columnConfig,
@@ -50,6 +52,8 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
   searchQuery: string;
   columnsOrder: string[];
   onColumnsReorder: (sourceKey: string, targetKey: string) => void;
+  canMove?: (sourceKey: string, targetKey: string) => boolean;
+  canDrag?: (key: string) => boolean;
 
   setPinnedCols: React.Dispatch<React.SetStateAction<string[]>>;
 
@@ -94,6 +98,7 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
     handleDrop,
   } = useDragAndDrop({
     columnsOrder: columnsOrderWithoutServiceColumns,
+    canMove,
     onColumnsReorder,
     setDroppedAsHovered,
   });
@@ -301,6 +306,7 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
             },
           );
 
+          const draggable = reorderingIsActive && (canDrag?.(key) ?? true);
           return (
             <StyledDragItem
               className="drag-item"
@@ -315,7 +321,7 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
                 marginTop: renderIndex === 0 ? 0 : 8,
                 ...(draggingId ? {} : { transition: 'margin 0s' }),
               }}
-              {...(reorderingIsActive && {
+              {...(draggable && {
                 draggable: true,
                 onDragStart: handleDragStart,
                 onDragEnd: handleDragEnd,
@@ -324,7 +330,7 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
                 title: 'Перетащить колонку',
               })}
             >
-              {reorderingIsActive && (
+              {draggable && (
                 <DragButton
                   itemIsDragging={draggingId === key}
                   itemIsHovered={hoveredId === key}

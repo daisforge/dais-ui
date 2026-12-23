@@ -23,6 +23,7 @@ export const useReorderDragable = <
   SummaryRowType,
 >({
   allColumns,
+  externalOrder = false,
   columns,
   reorderIsActive,
   tableConfigColumnsControl,
@@ -39,6 +40,7 @@ export const useReorderDragable = <
 }: {
   /** Все столбцы, включая скрытые. От них зависит порядок. */
   allColumns: readonly ColumnConfigInternal<RowType, SummaryRowType>[];
+  externalOrder?: boolean;
   /** Видимые столбцы, из них собирается reorderedColumns. */
   columns: readonly ColumnConfigInternal<RowType, SummaryRowType>[];
   reorderIsActive: boolean;
@@ -89,6 +91,7 @@ export const useReorderDragable = <
   );
 
   const getActualOrder = (prev: string[]) => {
+    if (externalOrder) return getDefaultColumnsOrder([]);
     const defaultOrder = getDefaultColumnsOrder();
 
     // Колонки, исчезнувшие из конфига, выбрасываем из порядка: иначе при
@@ -144,7 +147,7 @@ export const useReorderDragable = <
     // столбцов и keyText. getDefaultColumnsOrder берёт актуальные значения сам,
     // colsWithKeyTextMap отдельно рендер вызывать не должен.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allColumns]);
+  }, [allColumns, externalOrder]);
 
   const reorderedColumns = useMemo(() => {
     if (!reorderIsActive) {

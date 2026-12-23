@@ -37,13 +37,20 @@ import {
   useColumnsControl,
   useHiddenColumnsIndicator,
 } from './feature-column-control';
-import { adaptGroupHeaderHandler } from './feature-columns-grouping';
+import {
+  adaptGroupHeaderHandler,
+  useLastLvlColumnConfig,
+} from './feature-columns-grouping';
 import { useContentStateOverlay } from './feature-content-state/useContentStateOverlay';
 import { useCloseContextMenuOnRegionChange } from './feature-context-menu';
 import { CellReadOnlyEditor, getEditingEnabledState } from './feature-edit';
 import { FilterListBlock } from './feature-filtering';
 import { useFullScreenState } from './feature-full-screen/useFullScreenState';
-import { useHeaderDrag } from './feature-header-drag/useHeaderDrag';
+import { createHeaderModel } from './feature-header-drag/model';
+import {
+  HeaderPanelContext,
+  useHeaderDrag,
+} from './feature-header-drag/useHeaderDrag';
 import { useInfinityScroll } from './feature-infinity-scroll/use-infinity-scroll';
 import { useColsWithKeyTextMap, useKeyTextState } from './feature-key-text';
 import {
@@ -157,11 +164,12 @@ export function TableCanvas<
     flattenedRowsRef,
   });
   // ------------------------------------------------  get last lvl of columnConfig ------------------------------------------------
-  const headerDrag = useHeaderDrag<RowType, SummaryRowType>(
-    colsOrGroupColsConfig,
-    tableConfig.headerDrag,
-  );
-  const { columnConfigWithGroupsInfo } = headerDrag;
+  const columnConfigWithGroupsInfo = useLastLvlColumnConfig<
+    RowType,
+    SummaryRowType
+  >(colsOrGroupColsConfig);
+  const dragConfig = tableConfig.headerDrag;
+  const externalDrop = !!dragConfig?.onDrop;
   const { columnConfig, columnsGroupingIsActive, allGroupsMap } =
     columnConfigWithGroupsInfo;
   const onGroupHeaderClicked = useMemo(
@@ -266,7 +274,11 @@ export function TableCanvas<
       tableConfig.headerDrag && tableConfig.columnsControl
         ? {
             ...tableConfig.columnsControl,
-            reorderingAside: false,
+            ...(externalDrop ||
+            dragConfig?.resolveDrag ||
+            dragConfig?.resolveTarget
+              ? { reorderingAside: false }
+              : {}),
             reorderingHeader: false,
           }
         : tableConfig.columnsControl,
@@ -315,6 +327,14 @@ export function TableCanvas<
   const [rowSize, setRowSize] = tableConfig.rowSize?.state ?? innerRowSizeState;
 
   // ------------------------------------------------ columns reConfig -----------------------------------------
+  const canDragHeader = useMemo(
+    () =>
+      !dragConfig || dragConfig.enabled === false
+        ? undefined
+        : createHeaderModel(columnConfig, dragConfig, colsWithKeyTextMap)
+            .canDrag,
+    [columnConfig, dragConfig, colsWithKeyTextMap],
+  );
   const {
     columns,
     reorderedColumns,
@@ -332,9 +352,9 @@ export function TableCanvas<
     isLoadingTable,
     pinnedCols,
     hiddenCols,
-    reorderIsActive,
+    reorderIsActive: dragConfig ? !externalDrop : reorderIsActive,
     reorderInHeaderIsActive,
-    canDragHeader: headerDrag.experimental?.headerDrag.canDrag,
+    canDragHeader,
     showRowInstruments,
     keyText,
     tableConfigKeyTextBoolean,
@@ -348,6 +368,15 @@ export function TableCanvas<
     rowSize,
   });
 
+  const headerDrag = useHeaderDrag(
+    columnConfig,
+    dragConfig,
+    columnsOrder,
+    setColumnsOrder,
+    colsWithKeyTextMap,
+    pinnedCols,
+    isLoadingTable,
+  );
   // const { columnsWithParentGroups } = useGetAllLvlColumnsConfig(
   //   reorderedColumns,
   //   allColsFlattened,
@@ -897,7 +926,15 @@ export function TableCanvas<
     rowSize,
     setRowSize,
     clearedFiltersValue,
-    columnsControlEnable,
+    columnsControlEnable:
+      columnsControlEnable &&
+      !externalDrop &&
+      (!dragConfig ||
+        !!(
+          columnsControlConfig.hiding ||
+          columnsControlConfig.pinning ||
+          columnsControlConfig.reorderingAside
+        )),
     fullScreened,
     setFullScreened,
     showRowInstruments,
@@ -1234,34 +1271,39 @@ export function TableCanvas<
                             rightSidebarBlock:
                               (tableConfig.sidebarConfig?.enabled ?? true) &&
                               featuresObj.isHaveSomeFeatureInSidebar ? (
-                                <TableSidebar
-                                  sidebarState={{
-                                    ...rightSidebarContextVal,
-                                    width:
-                                      rightSidebarContextVal.effectiveWidth,
-                                  }}
-                                  preserveMinimumWidth={!hasLeftSidebar}
-                                  $borderRightBottomRadiusRounded={
-                                    !paginationActiveInConfig
-                                  }
-                                  $borderRightTopRadiusRounded={
-                                    !isTableInTabs &&
-                                    !isHaveControlBlock &&
-                                    !filtersAreVisible
-                                  }
-                                  activeTabId={featuresObj.activeSidebarTabId}
-                                  sidebarTabs={featuresObj.sidebarTabs}
-                                  defaultActiveTabId={
-                                    tableConfig.sidebarConfig
-                                      ?.defaultActiveTabId
-                                  }
-                                  activeTabState={
-                                    tableConfig.sidebarConfig?.activeTabState
-                                  }
-                                  onActiveTabChange={
-                                    tableConfig.sidebarConfig?.onActiveTabChange
-                                  }
-                                />
+                                <HeaderPanelContext.Provider
+                                  value={headerDrag.panel}
+                                >
+                                  <TableSidebar
+                                    sidebarState={{
+                                      ...rightSidebarContextVal,
+                                      width:
+                                        rightSidebarContextVal.effectiveWidth,
+                                    }}
+                                    preserveMinimumWidth={!hasLeftSidebar}
+                                    $borderRightBottomRadiusRounded={
+                                      !paginationActiveInConfig
+                                    }
+                                    $borderRightTopRadiusRounded={
+                                      !isTableInTabs &&
+                                      !isHaveControlBlock &&
+                                      !filtersAreVisible
+                                    }
+                                    activeTabId={featuresObj.activeSidebarTabId}
+                                    sidebarTabs={featuresObj.sidebarTabs}
+                                    defaultActiveTabId={
+                                      tableConfig.sidebarConfig
+                                        ?.defaultActiveTabId
+                                    }
+                                    activeTabState={
+                                      tableConfig.sidebarConfig?.activeTabState
+                                    }
+                                    onActiveTabChange={
+                                      tableConfig.sidebarConfig
+                                        ?.onActiveTabChange
+                                    }
+                                  />
+                                </HeaderPanelContext.Provider>
                               ) : null,
                             refTableGlobalContainer,
                             refTableContainer: refTableContainerCombined,

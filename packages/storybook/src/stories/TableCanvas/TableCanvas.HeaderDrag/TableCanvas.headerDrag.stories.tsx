@@ -323,3 +323,228 @@ export const ModalPreview: StoryObj = {
   name: 'Модальное окно и полный экран',
   render: () => <PreviewDemo modal />,
 };
+
+function SharedOrder({ confirm = false }: { confirm?: boolean }) {
+  const [last, setLast] = useState(
+    'Перенесите «План продаж» перед «Городом» и сравните порядок справа.',
+  );
+  const [version, setVersion] = useState(0);
+  return (
+    <div style={{ font: '14px Arial, sans-serif', margin: 16 }}>
+      <p>
+        Меняйте порядок в шапке или в списке справа. «Город» нельзя взять.
+        «Команда» может встать только после факта затрат или перед планом
+        продаж.
+      </p>
+      <Button
+        size="xs"
+        view="secondary"
+        onClick={() => {
+          setLast('Восстановлен исходный порядок');
+          setVersion((n) => n + 1);
+        }}
+      >
+        Исходный порядок
+      </Button>
+      <p aria-live="polite">{last}</p>
+      <TableCanvas
+        key={version}
+        rows={rows}
+        columnConfig={groups}
+        tableConfig={{
+          containerStyle: { height: 560 },
+          columnsControl: {
+            enable: true,
+            applyMode: confirm ? 'confirm' : 'instant',
+          },
+          sidebarConfig: {
+            defaultOpen: true,
+            defaultTabs: [{ id: 'tableSettings', showInSidebar: false }],
+          },
+          headerDrag: {
+            disabledKeys: ['city'],
+            rules: { team: { before: ['salesPlan'], after: ['costFact'] } },
+            onMove: ({ origin, nextOrder }) =>
+              setLast(
+                `${origin === 'header' ? 'Шапка' : 'Панель'} · ${nextOrder.join(
+                  ' → ',
+                )}`,
+              ),
+          },
+        }}
+      />
+    </div>
+  );
+}
+
+export const Sidebar: StoryObj<{ confirm: boolean }> = {
+  name: 'Общий порядок с правой панелью',
+  args: { confirm: false },
+  render: (args) => (
+    <SharedOrder key={String(args.confirm)} confirm={args.confirm} />
+  ),
+};
+
+export const PartialGroup: StoryObj<{ selection: 'plan' | 'both' | 'edges' }> =
+  {
+    name: 'Часть группы и условная вставка',
+    args: { selection: 'plan' },
+    argTypes: {
+      selection: { control: 'radio', options: ['plan', 'both', 'edges'] },
+    },
+    render: ({ selection }) => (
+      <Demo
+        key={selection}
+        columns={groups}
+        hint="Возьмите «Продажи» и перенесите за «Затраты». В режиме plan уедет только план, в both — оба столбца. В edges возьмите «Аудиторию» и перенесите перед «Финансами» только «Клиентов» и «Оценку»."
+        config={{
+          resolveDrag: (source) => {
+            if (source.key === 'sales' && selection === 'plan')
+              return ['salesPlan'];
+            if (source.key === 'audience' && selection === 'edges')
+              return ['clients', 'score'];
+            return source.leafKeys;
+          },
+          resolveTarget: ({ item, candidate }) => {
+            if (!candidate) return null;
+            if (item.source.key === 'sales' && candidate.header.key !== 'costs')
+              return null;
+            return {
+              ...candidate,
+              indicator: item.source.kind === 'group' ? 'branch' : 'level',
+            };
+          },
+        }}
+      />
+    ),
+  };
+
+const salesBranch: Column = { key: 'sales', name: 'Продажи', children: sales };
+const costBranch: Column = { key: 'costs', name: 'Затраты', children: costs };
+type Destination = 'money' | 'root' | 'activity';
+function reportColumns(place: Destination): Column[] {
+  return [
+    {
+      key: 'money',
+      name: 'Финансы',
+      children: place === 'money' ? [salesBranch, costBranch] : [costBranch],
+    },
+    ...(place === 'root' ? [salesBranch] : []),
+    {
+      key: 'audience',
+      name: 'Аудитория',
+      children: [
+        {
+          key: 'activity',
+          name: 'Активность',
+          children: [
+            ...audience,
+            ...(place === 'activity' ? [salesBranch] : []),
+          ],
+        },
+      ],
+    },
+  ];
+}
+
+function ReportDemo({ headerOnly }: { headerOnly: boolean }) {
+  const [place, setPlace] = useState<Destination>('money');
+  const [pending, setPending] = useState<Destination>();
+  const names = {
+    money: 'вернуть в «Финансы»',
+    root: 'поднять в корень перед «Аудиторией»',
+    activity: 'вложить в «Активность»',
+  };
+  const columns = React.useMemo(() => reportColumns(place), [place]);
+  return (
+    <div style={{ font: '14px Arial, sans-serif', margin: 16 }}>
+      <p>
+        Тяните «Продажи» на «Аудиторию», чтобы поднять группу в корень, или
+        внутрь «Активности», чтобы опустить на третий уровень. Для возврата
+        наведите на «Финансы».
+      </p>
+      <p>
+        {headerOnly
+          ? 'Берём только заголовок. После подтверждения приложение перенесёт уровень и заново привяжет его дочерние показатели.'
+          : 'Берём всю ветвь. Линия означает вставку перед группой, рамка — внутрь.'}
+      </p>
+      <TableCanvas
+        rows={rows}
+        columnConfig={columns}
+        tableConfig={{
+          containerStyle: { height: 410 },
+          columnsControl: { enable: true },
+          sidebarConfig: {
+            customTabs: [
+              {
+                id: 'report',
+                label: 'Отчёт',
+                title: 'Отчёт',
+                icon: <IconStar />,
+                showInSidebar: true,
+                content: (
+                  <p>
+                    Порядком управляет приложение. Вкладка «Столбцы» скрыта.
+                  </p>
+                ),
+              },
+            ],
+          },
+          headerDrag: {
+            enabled: !pending,
+            canDrag: (key) => key === 'sales',
+            resolveDrag: (source) => (headerOnly ? 'header' : source.leafKeys),
+            resolveTarget: ({ hover }) => {
+              if (hover.key === 'audience' && place !== 'root')
+                return { header: hover, side: 'before', indicator: 'branch' };
+              if (
+                (hover.key === 'activity' || hover.key === 'money') &&
+                hover.key !== place
+              )
+                return { header: hover, side: 'inside' };
+              return null;
+            },
+            onDrop: ({ target }) => {
+              const key = target.header.key;
+              if (key === 'audience') setPending('root');
+              else if (key === 'activity' || key === 'money') setPending(key);
+            },
+          },
+        }}
+      />
+      {pending && (
+        <div
+          style={{
+            display: 'flex',
+            gap: 12,
+            alignItems: 'center',
+            marginTop: 12,
+          }}
+        >
+          <span>«Продажи» — {names[pending]}?</span>
+          <Button
+            size="xs"
+            onClick={() => {
+              setPlace(pending);
+              setPending(undefined);
+            }}
+          >
+            Применить
+          </Button>
+          <Button
+            size="xs"
+            view="secondary"
+            onClick={() => setPending(undefined)}
+          >
+            Отмена
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+export const ExternalDrop: StoryObj<{ headerOnly: boolean }> = {
+  name: 'Смена уровня с подтверждением',
+  args: { headerOnly: false },
+  render: (args) => <ReportDemo headerOnly={args.headerOnly} />,
+};

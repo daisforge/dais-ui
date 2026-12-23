@@ -7,12 +7,15 @@ import { IconClose, IconSearch } from '@ui-kit/icons';
 import { StyledClearBtn, StyledSearchBlock } from '@ui-kit/shared/ui/Search';
 import React, {
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from 'react';
 
+import type { AppliedHeaderMove } from '../feature-header-drag/types';
+import { HeaderPanelContext } from '../feature-header-drag/useHeaderDrag';
 import { KeyText, KeyTextMap } from '../feature-key-text/types';
 import { sameOrder } from '../feature-reorder-columns/handlers';
 import { reorderHandler } from '../feature-reorder-columns/reorderHandler';
@@ -77,6 +80,9 @@ export const ColumnsControlInner = <
   tableConfigKeyTextBoolean: boolean;
 }) => {
   const isInstantApply = columnsControlConfig.applyMode === 'instant';
+  const panel = useContext(HeaderPanelContext);
+  const draft = useRef<AppliedHeaderMove[]>([]);
+  const resetInDraft = useRef(false);
 
   // В режиме confirm панель копит изменения в локальном состоянии, а в таблицу
   // они уходят по кнопке «Применить». В режиме instant локального состояния нет:
@@ -226,8 +232,40 @@ export const ColumnsControlInner = <
     [getResetColumnsOrder, localOrder],
   );
 
+  const pending = panel?.pending;
+  useEffect(() => {
+    if (!pending) return undefined;
+    pending.current = !isInstantApply && !sameOrder(localOrder, columnsOrder);
+    return () => {
+      pending.current = false;
+    };
+  }, [pending, isInstantApply, localOrder, columnsOrder]);
+
+  const panelPlan = useCallback(
+    (from: string, to: string) => {
+      if (
+        !columnsControlConfig.reorderingAside ||
+        localPinned.includes(from) ||
+        localPinned.includes(to)
+      )
+        return undefined;
+      const side =
+        localOrder.indexOf(from) < localOrder.indexOf(to) ? 'after' : 'before';
+      return panel?.plan(localOrder, from, to, side);
+    },
+    [panel, localOrder, localPinned, columnsControlConfig.reorderingAside],
+  );
+
   const onColumnsReorderLocal = useCallback(
-    (sourceKey: string, targetKey: string) =>
+    (sourceKey: string, targetKey: string) => {
+      if (panel) {
+        const change = panelPlan(sourceKey, targetKey);
+        if (!change) return;
+        setLocalOrder(change.next);
+        if (isInstantApply) panel.notify(change.event);
+        else draft.current.push(change.event);
+        return;
+      }
       reorderHandler({
         sourceKey,
         targetKey,
@@ -237,8 +275,12 @@ export const ColumnsControlInner = <
         tableConfigKeyTextBoolean,
         colsWithKeyTextMap,
         pinnedCols: localPinned,
-      }),
+      });
+    },
     [
+      panel,
+      panelPlan,
+      isInstantApply,
       colsWithKeyTextMap,
       keyText,
       tableConfigKeyTextBoolean,
@@ -249,6 +291,31 @@ export const ColumnsControlInner = <
 
   const confirmOrResetHandlers = {
     confirmAllLocalChanging() {
+      if (panel && !sameOrder(columnsOrder, localOrder)) {
+        if (
+          !columnsControlConfig.reorderingAside ||
+          (!draft.current.length && !panel.canReset)
+        )
+          return;
+        if (resetInDraft.current && !panel.canReset) return;
+        let next = resetInDraft.current ? getResetColumnsOrder() : columnsOrder;
+        for (const move of draft.current) {
+          const step = panel.plan(
+            next,
+            move.sourceKey,
+            move.targetKey,
+            move.side,
+          );
+          if (
+            !step ||
+            localPinned.includes(move.sourceKey) ||
+            localPinned.includes(move.targetKey)
+          )
+            return;
+          next = step.next;
+        }
+        if (draft.current.length && !sameOrder(next, localOrder)) return;
+      }
       setColumnsOrder(localOrder);
       setPinnedCols(localPinned);
       setHiddenCols(localHiddens);
@@ -269,9 +336,22 @@ export const ColumnsControlInner = <
           { setColumnsOrder, setHiddenCols, setPinnedCols },
         );
       }
+      // Применение черновика — одно изменение для подписчика, даже если
+      // до подтверждения пользователь переставил несколько столбцов.
+      const last = draft.current.at(-1);
+      if (panel && last && !sameOrder(columnsOrder, localOrder))
+        panel.notify({
+          ...last,
+          previousOrder: withoutServiceCols(columnsOrder),
+          nextOrder: withoutServiceCols(localOrder),
+        });
+      resetInDraft.current = false;
+      draft.current = [];
       onClose();
     },
     resetAllLocalChanging() {
+      resetInDraft.current = false;
+      draft.current = [];
       setLocalOrder(columnsOrder);
       setLocalPinned(pinnedCols);
       setLocalHiddens(hiddenCols);
@@ -351,6 +431,8 @@ export const ColumnsControlInner = <
   // Состояние таблицы поменялось снаружи панели (пин в шапке, перенос заголовка,
   // раскрытие скрытых столбцов) — подтягиваем его в локальные копии.
   useEffect(() => {
+    draft.current = [];
+    resetInDraft.current = false;
     setLocalOrderState(columnsOrder);
   }, [columnsOrder]);
 
@@ -393,8 +475,14 @@ export const ColumnsControlInner = <
         disabledClearPinnedButton={disabledUnpinAll}
         columnsControlConfig={columnsControlConfig}
         clearLocalPinned={clearLocalPinned}
-        resetToDefaultOrder={() => setLocalOrder(getResetColumnsOrder())}
-        disableResetToDefaultOrderButton={orderIsNotChanged}
+        resetToDefaultOrder={() => {
+          draft.current = [];
+          resetInDraft.current = !isInstantApply;
+          setLocalOrder(getResetColumnsOrder());
+        }}
+        disableResetToDefaultOrderButton={
+          orderIsNotChanged || panel?.canReset === false
+        }
         {...columnsVisibilityProps}
       />
 
@@ -402,6 +490,8 @@ export const ColumnsControlInner = <
         searchQuery={searchQuery}
         columnsOrder={localOrder}
         onColumnsReorder={onColumnsReorderLocal}
+        canDrag={panel?.canDrag}
+        canMove={panel ? (from, to) => !!panelPlan(from, to) : undefined}
         setPinnedCols={setLocalPinned}
         setHiddenCols={setLocalHiddens}
         columnConfig={columnConfig}

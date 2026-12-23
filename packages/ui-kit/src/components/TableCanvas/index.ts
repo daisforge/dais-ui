@@ -56,7 +56,15 @@ export { TableCanvas } from './TableCanvas';
 export type { SidebarTab as TableCanvasSidebarTab } from './widgets/control-block/types';
 // Реэкспорт для controlled-режима выделения (tableConfig.cellsSelection.state):
 // потребителю нужны CompactSelection (строить rows/columns) и тип GridSelection.
-export type { HeaderDragConfig, HeaderMove } from './feature-header-drag/types';
+export type {
+  AppliedHeaderMove,
+  HeaderDragConfig,
+  HeaderDragItem,
+  HeaderDrop,
+  HeaderLocation,
+  HeaderMove,
+  HeaderTarget,
+} from './feature-header-drag/types';
 export * from './TableGlideInstance/reexports-for-external';
 export * from './types';
 export type { GridSelection } from '@daisforge/glide-data-grid';

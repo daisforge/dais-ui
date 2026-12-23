@@ -783,6 +783,7 @@ export const useColumns = <
     getDefaultColumnsOrder,
     getResetColumnsOrder,
   } = useReorderDragable({
+    externalOrder: !!tableConfig.headerDrag?.onDrop,
     allColumns,
     columns,
     reorderIsActive,

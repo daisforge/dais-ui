@@ -1632,7 +1632,7 @@ export type TableConfig<
   // FIXME:
   // noRowsFallback?: boolean | { custom: ReactNode };
   columnsControl?: ColumnsControlConfig;
-  /** Перенос соседних колонок и групп по удержанию. Таблица хранит порядок внутри. */
+  /** Перенос за иконку. По умолчанию таблица управляет порядком, с onDrop решение принимает приложение. */
   headerDrag?: HeaderDragConfig;
   // FIXME:
   // rowDetailPanel?: RowDetailConfig<RowType>;

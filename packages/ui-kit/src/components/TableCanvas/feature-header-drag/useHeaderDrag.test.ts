@@ -1,7 +1,9 @@
 import { act, renderHook } from '@testing-library/react';
+import { useState } from 'react';
 import { expect, it, vi } from 'vitest';
 
-import { COLUMN_GROUPS_SYMBOL } from '../feature-columns-grouping/columnGroupSymbol';
+import { useLastLvlColumnConfig } from '../feature-columns-grouping/useLastLvlColumnConfig';
+import type { HeaderDragConfig } from './types';
 import { useHeaderDrag } from './useHeaderDrag';
 
 const columns = [
@@ -14,101 +16,217 @@ const columns = [
       { key: 'fact', name: 'Факт' },
     ],
   },
-  { key: 'team', name: 'Команда' },
+  {
+    key: 'audience',
+    name: 'Аудитория',
+    children: [
+      { key: 'visits', name: 'Визиты' },
+      { key: 'score', name: 'Оценка' },
+    ],
+  },
 ];
 
-it('сохраняет порядок внутри ветви при переносе родителя и обновлении данных', () => {
-  const onMove = vi.fn();
-  const { result, rerender } = renderHook(
-    ({ enabled, name }) =>
-      useHeaderDrag([{ key: 'city', name }, ...columns.slice(1)], {
-        enabled,
-        onMove,
-      }),
-    { initialProps: { enabled: true, name: 'Город' } },
-  );
-  const drag = () => result.current.experimental?.headerDrag;
-  expect(drag()?.canDrop('plan', 'team', 'after')).toBe(true);
-  expect(drag()?.canDrop('finance', 'city', 'before')).toBe(true);
-  expect(drag()?.canDrop('finance', 'plan', 'after')).toBe(false);
-  expect(drag()?.canDrop('plan', 'fact', 'before')).toBe(false);
-  expect(drag()?.canDrop('plan', 'fact', 'after')).toBe(true);
-  expect(onMove).not.toHaveBeenCalled();
-  act(() => drag()?.onDrop('plan', 'fact', 'after'));
-  act(() => drag()?.onDrop('finance', 'city', 'before'));
-  rerender({ enabled: false, name: 'Регион' });
-  expect(drag()).toBeUndefined();
-  const leaves = result.current.columnConfigWithGroupsInfo.columnConfig;
-  expect(leaves.map((c) => c.key)).toEqual(['fact', 'plan', 'city', 'team']);
-  expect(leaves[0]?.[COLUMN_GROUPS_SYMBOL]).toEqual(['finance']);
-  expect(leaves[2]?.name).toBe('Регион');
-  expect(columns[1]?.children?.[0]?.key).toBe('plan');
-  expect(onMove).toHaveBeenCalledTimes(2);
+const point = (key: string, leafKey = key, xRatio = 0.1) => ({
+  key,
+  leafKey,
+  row: key === leafKey ? -1 : -2,
+  x: 0,
+  y: 0,
+  width: 150,
+  height: 33,
+  xRatio,
+  yRatio: 0.5,
 });
 
-it('учитывает запреты потомка, список разрешённых сторон и дополнительное правило', () => {
-  const { result } = renderHook(() =>
-    useHeaderDrag(columns, {
-      disabledKeys: ['plan'],
-      rules: { team: { before: ['city'] } },
-      canDrop: (move) => move.sourceKey !== 'city',
-    }),
+function setup(initial?: HeaderDragConfig) {
+  const hook = renderHook(
+    ({ config }) => {
+      const { columnConfig } = useLastLvlColumnConfig(columns);
+      const [order, setOrder] = useState(() => columnConfig.map((c) => c.key));
+      const { experimental, panel } = useHeaderDrag(
+        columnConfig,
+        config,
+        order,
+        setOrder,
+        new Map(),
+        [],
+        false,
+      );
+      return { drag: experimental?.headerDrag, order, panel };
+    },
+    { initialProps: { config: initial } },
   );
-  const drag = result.current.experimental?.headerDrag;
+  function start(key: string, leaf = key) {
+    return hook.result.current.drag?.resolveDrag?.(point(key, leaf));
+  }
+  function move(
+    source: string,
+    target: string,
+    first = source,
+    last = target,
+    ratio = 0.1,
+  ) {
+    const location = point(target, last, ratio);
+    const action = start(source, first)?.resolve(location, location);
+    act(() => {
+      action?.drop();
+    });
+    return action;
+  }
+  return { ...hook, start, move };
+}
+
+it('сохраняет порядок внутри ветви после её переноса и отключения жеста', () => {
+  const onMove = vi.fn();
+  const { result, move, rerender } = setup({ onMove });
+  expect(move('plan', 'fact')).toBeNull();
+  move('plan', 'fact', 'plan', 'fact', 0.9);
+  expect(move('finance', 'city', 'plan')?.indicator).toBe('branch');
+  rerender({ config: { enabled: false } });
+  expect(result.current.drag).toBeUndefined();
+  expect(result.current.order).toEqual([
+    'fact',
+    'plan',
+    'city',
+    'visits',
+    'score',
+  ]);
+  expect(columns[1]?.children?.[0]?.key).toBe('plan');
+  expect(onMove).toHaveBeenCalledTimes(2);
+  expect(onMove.mock.lastCall?.[0].nextOrder).toEqual(result.current.order);
+});
+
+it('учитывает блокировку потомка и одинаковые правила мест в панели и шапке', () => {
+  const { result, move } = setup({
+    disabledKeys: ['plan'],
+    rules: { score: { before: ['city'] } },
+    canDrop: (m) => m.sourceKey !== 'city',
+  });
+  const { panel, drag, order } = result.current;
   expect(drag?.canDrag('finance')).toBe(false);
   expect(drag?.canDrag('plan')).toBe(false);
   expect(drag?.canDrag('unknown')).toBe(false);
-  expect(drag?.canDrop('team', 'city', 'after')).toBe(false);
-  expect(drag?.canDrop('team', 'city', 'before')).toBe(true);
-  expect(drag?.canDrop('city', 'team', 'after')).toBe(false);
+  expect(panel?.plan(order, 'score', 'city', 'after')).toBeUndefined();
+  expect(panel?.plan(order, 'city', 'visits', 'after')).toBeUndefined();
+  const next = panel?.plan(order, 'score', 'city', 'before');
+  expect(move('score', 'city', 'score', 'city', 0.9)).toBeNull();
+  move('score', 'city');
+  expect(result.current.order).toEqual(next?.next);
 });
 
-it('без конфигурации сохраняет порядок и не передаёт обработчики движку', () => {
-  const { result } = renderHook(() => useHeaderDrag(columns));
+it('передаёт обработчику отказ для вставки внутрь и не обходит canDrop', () => {
+  const onDrop = vi.fn();
+  const { start } = setup({
+    onDrop,
+    canDrop: ({ side }) => side !== 'inside',
+    resolveTarget: ({ hover }) => ({ header: hover, side: 'inside' }),
+  });
+  const drag = start('finance', 'plan');
+  expect(drag?.resolve(point('audience', 'visits'), undefined)).toBeNull();
+  expect(onDrop).not.toHaveBeenCalled();
+});
+
+it('не возвращает старую цель после смены правил или владельца переноса', () => {
+  const { start, rerender } = setup({});
+  const drag = start('city');
+  const hover = point('visits');
+  expect(drag?.resolve(hover, hover)?.side).toBe('before');
+  rerender({ config: { canDrop: () => false } });
+  expect(drag?.resolve(hover, hover)).toBeNull();
+  rerender({ config: { onDrop: vi.fn() } });
+  expect(drag?.resolve(hover, hover)).toBeNull();
+});
+
+it('без конфигурации не передаёт обработчики движку', () => {
+  const { result } = setup();
+  expect(result.current.drag).toBeUndefined();
+  expect(result.current.panel).toBeUndefined();
+});
+
+it('различает фрагменты разорванной группы по листу под мышью', () => {
+  const { result, move } = setup({});
+  move('score', 'fact');
+  expect(result.current.order).toEqual([
+    'city',
+    'plan',
+    'score',
+    'fact',
+    'visits',
+  ]);
+  move('audience', 'finance', 'score', 'plan');
+  expect(result.current.order).toEqual([
+    'city',
+    'score',
+    'plan',
+    'fact',
+    'visits',
+  ]);
+  move('score', 'visits', 'score', 'visits', 0.8);
+  expect(result.current.order).toEqual([
+    'city',
+    'plan',
+    'fact',
+    'visits',
+    'score',
+  ]);
+});
+
+it('вычисляет состав один раз, исключает чужие листья и не переносит оставшегося ребёнка', () => {
+  const resolveDrag = vi.fn(() => ['plan']);
+  const { start, result, rerender } = setup({ resolveDrag });
+  const item = start('finance', 'fact');
+  const hover = point('audience', 'score', 0.9);
+  item?.resolve(hover, hover);
+  const operation = item?.resolve(hover, hover);
+  expect(resolveDrag).toHaveBeenCalledTimes(1);
+  expect(item?.leafKeys).toEqual(['plan']);
+  act(() => {
+    operation?.drop();
+  });
+  expect(result.current.order).toEqual([
+    'city',
+    'fact',
+    'visits',
+    'score',
+    'plan',
+  ]);
+  rerender({ config: { resolveDrag: () => ['city'] } });
+  expect(start('finance', 'fact')).toBeNull();
+});
+
+it('разрешает вложение по реальной цели только приложению и не меняет порядок до подтверждения', () => {
+  const onDrop = vi.fn();
+  const { start, result } = setup({
+    onDrop,
+    resolveDrag: () => 'header',
+    resolveTarget: ({ hover }) => ({ header: hover, side: 'inside' }),
+  });
+  const plan = start('finance', 'fact');
+  expect(plan?.headerOnly).toBe(true);
+  expect(result.current.panel).toBeUndefined();
+  const action = plan?.resolve(point('audience', 'visits'), undefined);
+  expect(action?.side).toBe('inside');
+  expect(onDrop).not.toHaveBeenCalled();
+  action?.drop();
+  expect(onDrop).toHaveBeenCalledTimes(1);
+  expect(onDrop.mock.lastCall?.[0].item.source.key).toBe('finance');
+  expect(result.current.order).toEqual([
+    'city',
+    'plan',
+    'fact',
+    'visits',
+    'score',
+  ]);
+});
+
+it('отказ resolveTarget и вложение в собственное поддерево не дают цели', () => {
+  const { start } = setup({
+    onDrop: vi.fn(),
+    resolveTarget: ({ hover }) =>
+      hover.key === 'finance' ? { header: hover, side: 'inside' } : null,
+  });
   expect(
-    result.current.columnConfigWithGroupsInfo.columnConfig.map((c) => c.key),
-  ).toEqual(['city', 'plan', 'fact', 'team']);
-  expect(result.current.experimental).toBeUndefined();
-});
-
-it('переносит лист между чужими колонками с его исходным путём и различает повторяющиеся части группы', () => {
-  const data = [
-    { key: 'money', name: 'Финансы', children: columns.slice(1, 2) },
-    {
-      key: 'audience',
-      name: 'Аудитория',
-      children: [
-        { key: 'visits', name: 'Визиты' },
-        { key: 'score', name: 'Оценка' },
-      ],
-    },
-  ];
-  const { result } = renderHook(() => useHeaderDrag(data, {}));
-  const leaves = () => result.current.columnConfigWithGroupsInfo.columnConfig;
-  const drag = () => result.current.experimental?.headerDrag;
-  expect(drag()?.canDrop('score', 'fact', 'before')).toBe(true);
-  act(() => drag()?.onDrop('score', 'fact', 'before'));
-  expect(leaves().map((c) => [c.key, c[COLUMN_GROUPS_SYMBOL]])).toEqual([
-    ['plan', ['money', 'finance']],
-    ['score', ['audience']],
-    ['fact', ['money', 'finance']],
-    ['visits', ['audience']],
-  ]);
-  expect(drag()?.canDrop('audience', 'money', 'before', 'score', 'plan')).toBe(
-    true,
-  );
-  act(() => drag()?.onDrop('audience', 'money', 'before', 'score', 'plan'));
-  expect(leaves().map((c) => c.key)).toEqual([
-    'score',
-    'plan',
-    'fact',
-    'visits',
-  ]);
-  act(() => drag()?.onDrop('score', 'visits', 'after'));
-  expect(leaves().map((c) => c.key)).toEqual([
-    'plan',
-    'fact',
-    'visits',
-    'score',
-  ]);
+    start('finance', 'plan')?.resolve(point('finance', 'fact'), undefined),
+  ).toBeNull();
+  expect(start('city')?.resolve(point('score'), point('score'))).toBeNull();
 });
