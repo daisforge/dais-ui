@@ -314,31 +314,20 @@ describe('PageAlert', () => {
     expect(getComputedStyle(screen.getByRole('status')).flexShrink).toBe('0');
   });
 
-  it('рядом с описанием заголовок не сжимается и не шире половины строки', () => {
+  it('заголовок и описание делят строку поровну и отдают остаток соседу', () => {
     const { container } = render(
       <PageAlert title="Заголовок" description="Описание" />,
     );
 
-    const title = getComputedStyle(
-      container.querySelector(`.${cls.title}`) as Element,
+    // Колонки сетки растут от нуля поровну и не шире своего текста: длинное
+    // описание не сжимает заголовок, а короткий текст виден целиком.
+    const texts = getComputedStyle(
+      container.querySelector(`.${cls.texts}`) as Element,
     );
-    expect(title.flexShrink).toBe('0');
-    expect(title.maxWidth).toBe('50cqw');
-    // Доля считается от строки, а не от блока текстов, ужатого по содержимому.
-    expect(
-      getComputedStyle(container.querySelector(`.${cls.content}`) as Element)
-        .containerType,
-    ).toBe('inline-size');
-  });
-
-  it('один заголовок занимает всю строку без предела ширины', () => {
-    const { container } = render(<PageAlert title="Заголовок" />);
-
-    const title = getComputedStyle(
-      container.querySelector(`.${cls.title}`) as Element,
-    );
-    expect(title.flexShrink).not.toBe('0');
-    expect(title.maxWidth).not.toBe('50cqw');
+    expect(texts.display).toBe('grid');
+    expect(texts.gridAutoFlow).toBe('column');
+    // styled-components убирает пробел после запятой.
+    expect(texts.gridAutoColumns).toMatch(/^minmax\(0,\s?max-content\)$/);
   });
 
   it('передаёт ref и HTML-атрибуты корню, role можно переопределить', () => {
