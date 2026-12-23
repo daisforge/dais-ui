@@ -105,3 +105,65 @@ test('пропускает заглушки парсера и указывает
   assert.deepEqual(item.stories, [ok]);
   assert.deepEqual(item.features.Sorting.stories, []);
 });
+
+// У MDX с <Meta of={...} name="..."> адрес нельзя вывести из заголовка первой истории.
+test('берёт адреса MDX из индекса сборки и сохраняет действующие ссылки', async () => {
+  const { resolveRoutes } = await import('./routes.mjs');
+  const root = path.resolve(import.meta.dirname, '../..');
+  const config = JSON.parse(
+    fs.readFileSync(
+      path.join(root, 'generators/meta-info/config/meta-config.json'),
+    ),
+  );
+  const docs = (id, file) => ({
+    id,
+    type: 'docs',
+    importPath: `./${config.storiesBase}/${file}`,
+  });
+  const entries = [
+    docs('table--backend', 'TableContract/Docs.backend.mdx'),
+    docs('table--frontend', 'TableContract/Docs.frontend.mdx'),
+    docs(
+      'group--custom',
+      'Table/Table.rowsGrouping/Table.rowsGrouping.simple.mdx',
+    ),
+    docs(
+      'select--secondary',
+      'Table/Table.selecting/Table.selectingRow.rowsGrouping.mdx',
+    ),
+    docs('select--simple', 'Table/Table.selecting/Table.selectingRow.mdx'),
+    { type: 'story', id: 'group--demo', importPath: './demo.stories.tsx' },
+  ];
+  const bad = () => ({ storybookUrl: '/?path=/docs/wrong--docs' });
+  const features = { rowsGrouping: bad(), selecting: bad() };
+  const components = {
+    TableContract: { ...bad(), features: {} },
+    Table: { storybookUrl: null, features },
+  };
+  const pages = { intro: { storybookUrl: '/?path=/docs/table--backend' } };
+  const routes = resolveRoutes({ components, pages }, entries, config, root);
+  assert.ok(routes.includes('/story/group--demo'));
+  assert.equal(
+    components.TableContract.storybookUrl,
+    '/?path=/docs/table--frontend',
+  );
+  assert.equal(components.Table.storybookUrl, null);
+  assert.equal(
+    features.rowsGrouping.storybookUrl,
+    '/?path=/docs/group--custom',
+  );
+  assert.equal(features.selecting.storybookUrl, '/?path=/docs/select--simple');
+  assert.equal(pages.intro.storybookUrl, '/?path=/docs/table--backend');
+  // Совпадение ID с примером не делает его страницей документации.
+  features.rowsGrouping.storybookUrl = '/?path=/docs/group--demo';
+  assert.throws(
+    () =>
+      resolveRoutes(
+        { components, pages },
+        entries.filter((e) => e.id !== 'group--custom'),
+        config,
+        root,
+      ),
+    /Table\/rowsGrouping/,
+  );
+});
