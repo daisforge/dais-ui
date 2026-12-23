@@ -1,7 +1,6 @@
 import { Divider } from '@ui-kit/components/Divider';
 import { IconButton } from '@ui-kit/components/IconButton';
 import { Typography } from '@ui-kit/components/Typography';
-import { IconClose } from '@ui-kit/icons';
 import type { MouseEvent } from 'react';
 import { useRef, useState } from 'react';
 
@@ -12,6 +11,7 @@ import {
   StyledRail,
   StyledRailGroup,
   StyledSection,
+  StyledSectionCloseIcon,
   StyledSectionContent,
   StyledSectionHeader,
   StyledSectionTitle,
@@ -25,9 +25,9 @@ import { isLeftPanelSection } from './AiAgentPopup.utils';
 
 /**
  * Левая панель окна: полоса иконок, при клике по иконке раскрывается
- * раздел фиксированной ширины с зашитой шапкой (иконка, заголовок, крестик)
+ * раздел фиксированной ширины с зашитой шапкой (иконка, заголовок, стрелка)
  * и кастомным контентом. Полоса и раздел показываются по очереди, из раздела
- * к другим иконкам возвращаются только крестиком.
+ * к другим иконкам возвращаются только стрелкой.
  *
  * Пункт без content это кнопка-действие: клик вызывает его onClick,
  * раздел не открывается. Кнопки с placement bottom прижаты к низу полосы.
@@ -116,9 +116,10 @@ export const AiAgentLeftPanel = ({
                 <IconButton
                   size="s"
                   view="clear"
+                  aria-label="Закрыть раздел"
                   onClick={() => changeKey(null)}
                 >
-                  <IconClose size="s" />
+                  <StyledSectionCloseIcon size="s" />
                 </IconButton>
               </StyledSectionHeader>
               <StyledSectionContent>{shownItem.content}</StyledSectionContent>
