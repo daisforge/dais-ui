@@ -242,7 +242,14 @@ export const LargeSizes: Story = {
 
 export const Interaction: Story = {
   name: 'Фокус с клавиатуры и наведение',
-  parameters: { screenshot: { keepState: true } },
+  parameters: {
+    screenshot: {
+      keepState: true,
+      // Графики Recharts в галерее анимируются одновременно, и захват с
+      // наведением не всегда успевал стабилизироваться.
+      reducedMotion: true,
+    },
+  },
   render: () => <Gallery items={interactionCards} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
