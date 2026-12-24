@@ -13,12 +13,13 @@ import type {
   HeaderTarget,
 } from './types';
 
-type Leaf = { key: string; [COLUMN_GROUPS_SYMBOL]: readonly string[] };
+type Leaf = { key: string; [COLUMN_GROUPS_SYMBOL]?: readonly string[] };
 type Span = {
   first: number;
   last: number;
   path: readonly string[];
   group: boolean;
+  members?: string[];
 };
 
 function isList<T>(value: unknown): value is readonly T[] {
@@ -56,6 +57,14 @@ export function createHeaderModel(
 ) {
   const invisible = new Set(hidden);
   const blocked = new Set([...(config.disabledKeys ?? []), ...pinned]);
+  // Запрет распространяется на обе части пары даже в режиме показа одной из них.
+  for (const key of blocked) {
+    const pair = pairs.get(key);
+    if (pair) {
+      blocked.add(pair.keyKey);
+      blocked.add(pair.textKey);
+    }
+  }
   const keys = columns.map((column) => column.key);
   const links = linkedColumnsIndex(
     keys,
@@ -66,28 +75,33 @@ export function createHeaderModel(
   const fragments = new Set<string>();
   const byKey = new Map<string, Span>();
   const byLeaf = new Map<string, Map<string, Span>>();
-  // Разорванная группа может встречаться несколько раз на одном уровне.
+  // Непрерывность определяет видимая шапка. Скрытый чужой лист между
+  // двумя частями одной группы не разрывает её и не входит в перенос.
+  let previousVisible = -1;
   columns.forEach((column, index) => {
-    const path = column[COLUMN_GROUPS_SYMBOL];
+    const path = column[COLUMN_GROUPS_SYMBOL] ?? [];
     const parts = new Map<string, Span>();
     byLeaf.set(column.key, parts);
     byKey.set(column.key, { first: index, last: index, group: false, path });
     path.forEach((key, level) => {
       const previous = byKey.get(key);
-      const part =
-        previous && previous.last === index - 1
+      const part: Span =
+        previous && previous.last >= previousVisible
           ? previous
           : {
               first: index,
               last: index,
               group: true,
+              members: [],
               path: path.slice(0, level),
             };
       if (previous && previous !== part) fragments.add(key);
       part.last = index;
+      part.members?.push(column.key);
       parts.set(key, part);
       byKey.set(key, part);
     });
+    if (!invisible.has(column.key)) previousVisible = index;
     let locked = blocked.has(column.key);
     for (let i = path.length - 1; i >= 0; i--) {
       const key = path[i];
@@ -113,7 +127,7 @@ export function createHeaderModel(
       key,
       kind: part.group ? 'group' : 'leaf',
       path: part.path,
-      leafKeys: keys.slice(part.first, part.last + 1),
+      leafKeys: part.members ?? [key],
     };
   }
 

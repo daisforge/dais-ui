@@ -6,17 +6,22 @@ import { useCallback, useMemo, useRef } from 'react';
 import type { CellInfo } from '../../TableGlide';
 import { hideRowServiceKeysHandler } from '../data/hideServiceKeysHanlder';
 import { frozenFirst } from '../feature-column-control/columnsRenderOrder';
+import { COLUMN_GROUPS_SYMBOL } from '../feature-columns-grouping/columnGroupSymbol';
 import { isServiceEditableColumn } from '../feature-edit';
 import { isEditableCell } from '../feature-edit/typeGuards';
 import {
   getCompactFilterReset,
   getFilterColumnKey,
 } from '../feature-filtering/utils';
+import { useHeaderDrag } from '../feature-header-drag/useHeaderDrag';
 import { SKELETON_ROW_KEY } from '../feature-infinity-scroll';
 import { getColsWithKeyText } from '../feature-key-text';
 import type { KeyText, KeyTextMap } from '../feature-key-text/types';
 import { getFilterAnchor, TablePopoverContextValue } from '../feature-overlays';
-import { useReorderDragable } from '../feature-reorder-columns/useReorderDragable';
+import {
+  useColumnOrder,
+  useOrderedColumns,
+} from '../feature-reorder-columns/useReorderDragable';
 import {
   getDetailPanelColSpanFunc,
   isDetailPanelRow,
@@ -81,7 +86,6 @@ export const useColumns = <
   hiddenCols,
   reorderIsActive,
   reorderInHeaderIsActive,
-  canDragHeader,
   showRowInstruments,
   keyText,
   tableConfigKeyTextBoolean,
@@ -94,7 +98,9 @@ export const useColumns = <
   allRowsMapRef,
   rowSize,
 }: {
-  columnConfig: readonly ColumnConfig<RowType, SummaryRowType>[];
+  columnConfig: readonly (ColumnConfig<RowType, SummaryRowType> & {
+    [COLUMN_GROUPS_SYMBOL]?: readonly string[];
+  })[];
   tableConfig: TableConfig<
     RowType,
     SummaryRowType,
@@ -108,7 +114,6 @@ export const useColumns = <
   hiddenCols: string[];
   reorderIsActive: boolean;
   reorderInHeaderIsActive: boolean;
-  canDragHeader?: (key: string) => boolean;
   showRowInstruments: boolean;
   keyText: KeyText;
   tableConfigKeyTextBoolean: boolean;
@@ -195,6 +200,69 @@ export const useColumns = <
     rowErrorsConfig.indicatorColumn !== false;
   const rowErrorsTooltipExternal = rowErrorsConfig?.tooltip;
 
+  const {
+    onColumnsReorder,
+    setColumnsOrder,
+    columnsOrder,
+    getDefaultColumnsOrder,
+    getResetColumnsOrder,
+  } = useColumnOrder({
+    externalOrder: !!tableConfig.headerDrag?.onDrop,
+    allColumns: columnConfig,
+    reorderIsActive,
+    tableConfigColumnsControl: tableConfig.columnsControl,
+    columnConfig,
+    rowMarkersIsActive,
+    selectingRowsIsActive,
+    rowErrorsIsActive,
+    rowsGroupingIsActive: tableConfigRowsGroupingBoolean,
+    showRowInstruments,
+    tableConfigKeyTextBoolean,
+    keyText,
+    colsWithKeyTextMap,
+    pinnedCols,
+  });
+
+  const { keyNames, stickyHeaderKeys } = useMemo(() => {
+    const names = new Map<string, unknown>();
+    const sticky = tableConfig.stickyColumns;
+    const stickyKeys: string[] = [];
+    const isSticky = (col: ColumnConfig<RowType, SummaryRowType>) =>
+      typeof sticky === 'function' ? sticky(col) : sticky?.includes(col.key);
+    if (tableConfig.headerDrag) {
+      for (const col of columnConfig) {
+        if (isSticky(col)) stickyKeys.push(col.key);
+        if (!tableConfigKeyTextBoolean || !col.keyText) continue;
+        const keyCol =
+          typeof col.keyText === 'function'
+            ? col.keyText({ keyText })
+            : col.keyText;
+        names.set(keyCol.key, keyCol.name);
+        if (isSticky(keyCol)) stickyKeys.push(keyCol.key);
+      }
+    }
+    return { keyNames: names, stickyHeaderKeys: stickyKeys };
+  }, [
+    columnConfig,
+    tableConfig.headerDrag,
+    tableConfig.stickyColumns,
+    tableConfigKeyTextBoolean,
+    keyText,
+  ]);
+  const headerDrag = useHeaderDrag(
+    columnConfig,
+    tableConfig.headerDrag,
+    columnsOrder,
+    setColumnsOrder,
+    colsWithKeyTextMap,
+    pinnedCols,
+    isLoadingTable,
+    stickyHeaderKeys,
+    hiddenCols,
+    keyText,
+    keyNames,
+  );
+  const canDragHeader = headerDrag.experimental?.headerDrag?.canDrag;
   // Итоговый порядок ключей колонок (после перестановки, закрепления и скрытия).
   // Нужен, чтобы во время отрисовки перевести объединения, заданные снаружи, в
   // индексы. Обновляется ниже, после reorderedColumns.
@@ -271,7 +339,11 @@ export const useColumns = <
     ];
 
     const colsAfterKeyTextCheck = tableConfigKeyTextBoolean
-      ? getColsWithKeyText(colsAfterSelectingCheck, keyText)
+      ? getColsWithKeyText(
+          colsAfterSelectingCheck,
+          keyText,
+          !!tableConfig.headerDrag,
+        )
       : colsAfterSelectingCheck;
 
     const pinnedColsSet = new Set(pinnedCols);
@@ -775,30 +847,11 @@ export const useColumns = <
     return allColumns.filter((c) => !hiddenColsSet.has(c.key));
   }, [allColumns, hiddenCols]);
 
-  const {
-    reorderedColumns,
-    onColumnsReorder,
-    setColumnsOrder,
-    columnsOrder,
-    getDefaultColumnsOrder,
-    getResetColumnsOrder,
-  } = useReorderDragable({
-    externalOrder: !!tableConfig.headerDrag?.onDrop,
-    allColumns,
+  const reorderedColumns = useOrderedColumns(
     columns,
+    columnsOrder,
     reorderIsActive,
-    tableConfigColumnsControl: tableConfig.columnsControl,
-    columnConfig,
-    rowMarkersIsActive,
-    selectingRowsIsActive,
-    rowErrorsIsActive,
-    rowsGroupingIsActive: tableConfigRowsGroupingBoolean,
-    showRowInstruments,
-    tableConfigKeyTextBoolean,
-    keyText,
-    colsWithKeyTextMap,
-    pinnedCols,
-  });
+  );
 
   // Итоговый видимый порядок ключей колонок — по нему во время отрисовки
   // переводятся объединения, заданные снаружи (createMergedRegionsResolver
@@ -819,6 +872,7 @@ export const useColumns = <
   renderColKeysRef.current = renderColKeys;
 
   return {
+    headerDrag,
     columns,
     reorderedColumns,
     displayedColumns,

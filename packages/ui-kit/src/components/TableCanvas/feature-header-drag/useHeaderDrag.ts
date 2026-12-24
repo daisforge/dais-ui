@@ -2,7 +2,9 @@ import type { DataEditorProps } from '@daisforge/glide-data-grid';
 import { createContext, useMemo, useRef, useState } from 'react';
 
 import { COLUMN_GROUPS_SYMBOL } from '../feature-columns-grouping/columnGroupSymbol';
-import type { KeyTextMap } from '../feature-key-text/types';
+import { getCols } from '../feature-key-text/handlers';
+import type { KeyText, KeyTextMap } from '../feature-key-text/types';
+import { linkedKeys } from './linkedColumns';
 import { createHeaderModel, orderHeaderLeaves } from './model';
 import type {
   AppliedHeaderMove,
@@ -12,7 +14,11 @@ import type {
   HeaderMove,
 } from './types';
 
-type Leaf = { key: string; [COLUMN_GROUPS_SYMBOL]: readonly string[] };
+type Leaf = {
+  key: string;
+  name?: unknown;
+  [COLUMN_GROUPS_SYMBOL]?: readonly string[];
+};
 type Drag = NonNullable<
   NonNullable<DataEditorProps['experimental']>['headerDrag']
 >;
@@ -34,6 +40,21 @@ type Panel = {
   canReset: boolean;
   pending: { current: boolean };
 };
+// Явный результат сохраняет в декларациях ссылку на публичный DataEditorProps.
+// При выводе типа из useColumns в .d.ts попадал внутренний путь node_modules Glide.
+export interface HeaderDragState {
+  experimental?: { headerDrag: Drag };
+  panel?: Panel;
+  announcement?: string;
+  keyboard?: {
+    input: HeaderKeyboardInput;
+    columns: readonly Leaf[];
+    drag: Drag;
+    close: () => void;
+    announce: (name: string) => void;
+  };
+}
+
 export const HeaderPanelContext = createContext<Panel | undefined>(undefined);
 
 function sameFragment(a: HeaderLocation, b?: HeaderLocation) {
@@ -61,7 +82,9 @@ export function useHeaderDrag(
   loading: boolean,
   sticky: readonly string[] = emptyKeys,
   hidden: readonly string[] = emptyKeys,
-) {
+  keyText: KeyText = 'text',
+  keyNames?: ReadonlyMap<string, unknown>,
+): HeaderDragState {
   const pending = useRef(false);
   const [announcement, setAnnouncement] = useState('');
   const [keyboard, setKeyboard] = useState<{
@@ -77,6 +100,7 @@ export function useHeaderDrag(
       enabledConfig &&
       JSON.stringify([
         order,
+        keyText,
         pinned,
         sticky,
         hidden,
@@ -87,6 +111,7 @@ export function useHeaderDrag(
       ]),
     [
       order,
+      keyText,
       pinned,
       sticky,
       hidden,
@@ -97,12 +122,31 @@ export function useHeaderDrag(
       enabledConfig,
     ],
   );
+  // Закрытое при загрузке или смене структуры окно не должно снова перехватывать фокус.
+  if (
+    keyboard &&
+    (loading || config?.enabled === false || keyboard.revision !== revision)
+  )
+    setKeyboard(undefined);
   const latest = useRef({ config, revision, loading });
   latest.current = { config, revision, loading };
   return useMemo(() => {
     if (!config) return {};
+    const leaves =
+      pairs.size === 0
+        ? columns
+        : columns.flatMap((column) => {
+            const pair = pairs.get(column.key);
+            if (!pair || column.key !== pair.textKey) return [column];
+            const key = {
+              ...column,
+              key: pair.keyKey,
+              name: keyNames?.get(pair.keyKey),
+            };
+            return getCols({ keyText, key, text: column });
+          });
     const ordered = orderHeaderLeaves(
-      columns,
+      leaves,
       config.onDrop ? undefined : order,
     );
     const model = createHeaderModel(
@@ -136,7 +180,7 @@ export function useHeaderDrag(
         !config.canDrag &&
         !config.canDrop &&
         !config.disabledKeys?.length,
-      linked: new Set(config.linkedColumns?.flat()),
+      linked: linkedKeys(config.linkedColumns, pairs),
       canDrag: canDragInPanel,
       plan: (local, from, to, side, localPinned = pinned) => {
         if (
@@ -248,6 +292,7 @@ export function useHeaderDrag(
               if (!active.onDrop || area?.kind !== 'outside') return null;
               return {
                 outside: true,
+                action: target.action,
                 label: target.label?.trim() || 'За пределами таблицы',
                 drop: () => active.onDrop?.({ item, target }),
               };
@@ -300,6 +345,7 @@ export function useHeaderDrag(
         enabled && keyboard?.revision === revision && keyboard
           ? {
               input: keyboard.input,
+              columns: ordered,
               drag,
               close: () => setKeyboard(undefined),
               announce: (name: string) =>
@@ -321,6 +367,8 @@ export function useHeaderDrag(
     loading,
     sticky,
     hidden,
+    keyText,
+    keyNames,
     revision,
     keyboard,
     announcement,

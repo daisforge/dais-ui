@@ -47,15 +47,8 @@ import { CellReadOnlyEditor, getEditingEnabledState } from './feature-edit';
 import { FilterListBlock } from './feature-filtering';
 import { useFullScreenState } from './feature-full-screen/useFullScreenState';
 import { HeaderMoveDialog } from './feature-header-drag/HeaderMoveDialog';
-import {
-  createHeaderModel,
-  orderHeaderLeaves,
-} from './feature-header-drag/model';
 import { MoveStatus } from './feature-header-drag/styled';
-import {
-  HeaderPanelContext,
-  useHeaderDrag,
-} from './feature-header-drag/useHeaderDrag';
+import { HeaderPanelContext } from './feature-header-drag/useHeaderDrag';
 import { useInfinityScroll } from './feature-infinity-scroll/use-infinity-scroll';
 import { useColsWithKeyTextMap, useKeyTextState } from './feature-key-text';
 import {
@@ -332,39 +325,8 @@ export function TableCanvas<
   const [rowSize, setRowSize] = tableConfig.rowSize?.state ?? innerRowSizeState;
 
   // ------------------------------------------------ columns reConfig -----------------------------------------
-  const stickyHeaderKeys = useMemo(() => {
-    const sticky = tableConfig.stickyColumns;
-    if (!dragConfig || !sticky) return [];
-    return columnConfig
-      .filter((col) =>
-        typeof sticky === 'function' ? sticky(col) : sticky.includes(col.key),
-      )
-      .map((col) => col.key);
-  }, [columnConfig, tableConfig.stickyColumns, dragConfig]);
-  const initialHeaderOrder = externalDrop
-    ? undefined
-    : (tableConfig.columnsControl?.orderDefault ??
-      tableConfig.columnsControl?.orderForReset);
-  const canDragHeader = useMemo(
-    () =>
-      !dragConfig || dragConfig.enabled === false
-        ? undefined
-        : createHeaderModel(
-            orderHeaderLeaves(columnConfig, initialHeaderOrder),
-            dragConfig,
-            colsWithKeyTextMap,
-            [...pinnedCols, ...stickyHeaderKeys],
-          ).canDrag,
-    [
-      columnConfig,
-      dragConfig,
-      colsWithKeyTextMap,
-      pinnedCols,
-      stickyHeaderKeys,
-      initialHeaderOrder,
-    ],
-  );
   const {
+    headerDrag,
     columns,
     reorderedColumns,
     displayedColumns,
@@ -383,7 +345,6 @@ export function TableCanvas<
     hiddenCols,
     reorderIsActive: dragConfig ? !externalDrop : reorderIsActive,
     reorderInHeaderIsActive,
-    canDragHeader,
     showRowInstruments,
     keyText,
     tableConfigKeyTextBoolean,
@@ -397,17 +358,6 @@ export function TableCanvas<
     rowSize,
   });
 
-  const headerDrag = useHeaderDrag(
-    columnConfig,
-    dragConfig,
-    columnsOrder,
-    setColumnsOrder,
-    colsWithKeyTextMap,
-    pinnedCols,
-    isLoadingTable,
-    stickyHeaderKeys,
-    hiddenCols,
-  );
   // const { columnsWithParentGroups } = useGetAllLvlColumnsConfig(
   //   reorderedColumns,
   //   allColsFlattened,
@@ -1125,7 +1075,6 @@ export function TableCanvas<
             <HeaderMoveDialog
               {...headerDrag.keyboard}
               custom={!!dragConfig?.resolveTarget}
-              columns={columnConfig}
               groups={allGroupsMap}
             />
           )}

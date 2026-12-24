@@ -56,3 +56,20 @@ export function linkedColumnsIndex(
   }
   return { expand, closed, blocks, invalid };
 }
+
+// Запрет индивидуального закрепления одинаков для списка и верхней панели.
+// Для штатной пары учитываем также часть, скрытую текущим режимом keyText.
+export function linkedKeys(
+  links: readonly (readonly string[])[] | undefined,
+  pairs: KeyTextMap,
+) {
+  const linked = new Set(links?.flat());
+  for (const key of linked) {
+    const pair = pairs.get(key);
+    if (pair) {
+      linked.add(pair.keyKey);
+      linked.add(pair.textKey);
+    }
+  }
+  return linked;
+}

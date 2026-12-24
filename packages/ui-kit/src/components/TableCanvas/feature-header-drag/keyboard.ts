@@ -82,8 +82,27 @@ export function keyboardDecision(
   if (!start || !drag.canDrag(source.key)) return null;
   const plan = drag.resolveDrag?.(start);
   if (!plan) return null;
-  if (position === 'outside')
-    return plan.resolve(undefined, undefined, { kind: 'outside', edges: [] });
+  if (position === 'outside') {
+    const decision = plan.resolve(undefined, undefined, {
+      kind: 'outside',
+      edges: [],
+    });
+    if (!decision) return null;
+    // Одинаковая подпись возможна у разных действий. При каждой отправке
+    // сверяем заново разрешённое действие и фактический состав переноса.
+    return {
+      ...decision,
+      confirmationKey: JSON.stringify([
+        decision.action,
+        decision.label,
+        source.key,
+        source.leafKey,
+        source.row,
+        plan.headerOnly,
+        plan.leafKeys,
+      ]),
+    };
+  }
   const edge =
     position === 'top' ||
     position === 'bottom' ||
@@ -108,11 +127,23 @@ export function keyboardDecision(
     kind: 'header',
     edges: edge ? [position] : [],
   });
-  if (
-    !candidate &&
-    !decision?.line &&
-    !decision?.rejected &&
-    decision?.side !== 'inside'
+  if (!decision || decision.rejected) return decision;
+  if (decision.line) {
+    const sides: Partial<Record<Position, string>> = {
+      before: 'left',
+      after: 'right',
+      above: 'top',
+      below: 'bottom',
+    };
+    if (
+      position === 'center' ||
+      decision.line.edge !== (sides[position] ?? position)
+    )
+      return null;
+  } else if (
+    decision.side === 'inside'
+      ? position !== 'center'
+      : decision.side !== position
   )
     return null;
   return decision;

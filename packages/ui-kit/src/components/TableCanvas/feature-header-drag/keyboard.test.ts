@@ -51,3 +51,48 @@ it('применяет те же правила выбора верхнего к
     ),
   ).toBeNull();
 });
+
+it('не применяет действие справа от цели при выборе позиции перед ней', () => {
+  const source = headers[1];
+  const target = headers[3];
+  if (!source || !target) throw new Error('Нет заголовка');
+  const drop = vi.fn();
+  const drag = {
+    canDrag: () => true,
+    resolveDrag: () => ({
+      leafKeys: ['a'],
+      resolve: () => ({ line: { edge: 'right' as const }, drop }),
+    }),
+  };
+  expect(keyboardDecision(drag, input, source, target, 'before')).toBeNull();
+  keyboardDecision(drag, input, source, target, 'after')?.drop();
+  expect(drop).toHaveBeenCalledTimes(1);
+});
+
+it('подтверждение зависит от действия и состава, даже если подписи одинаковые', () => {
+  const source = headers[1];
+  const target = headers[3];
+  if (!source || !target) throw new Error('Нет заголовка');
+  const key = (action: string, leafKeys: string[]) => {
+    const drag = {
+      canDrag: () => true,
+      resolveDrag: () => ({
+        leafKeys,
+        resolve: () => ({
+          outside: true,
+          label: 'За пределами таблицы',
+          action,
+          drop: vi.fn(),
+        }),
+      }),
+    };
+    const result = keyboardDecision(drag, input, source, target, 'outside');
+    return result && 'confirmationKey' in result
+      ? result.confirmationKey
+      : undefined;
+  };
+  expect(key('hide', ['a'])).toBeDefined();
+  expect(key('hide', ['a'])).not.toBe(key('delete', ['a']));
+  expect(key('hide', ['a'])).not.toBe(key('hide', ['a', 'b']));
+  expect(key('hide', ['a'])).toBe(key('hide', ['a']));
+});

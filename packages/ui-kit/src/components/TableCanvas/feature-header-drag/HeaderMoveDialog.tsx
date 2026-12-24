@@ -33,7 +33,7 @@ export function HeaderMoveDialog({
   columns: readonly {
     key: string;
     name?: unknown;
-    [COLUMN_GROUPS_SYMBOL]: readonly string[];
+    [COLUMN_GROUPS_SYMBOL]?: readonly string[];
   }[];
   groups: ReadonlyMap<string, { name?: unknown }>;
   close: () => void;
@@ -49,7 +49,7 @@ export function HeaderMoveDialog({
         columns.map((c) => ({
           key: c.key,
           name: c.name,
-          path: c[COLUMN_GROUPS_SYMBOL],
+          path: c[COLUMN_GROUPS_SYMBOL] ?? [],
         })),
         groups,
       ),
@@ -76,16 +76,22 @@ export function HeaderMoveDialog({
     if (!source || !target) return;
     const decision = keyboardDecision(drag, input, source, target, position);
     if (!decision) {
+      setOutside(undefined);
       setMessage('Сюда перенести нельзя. Выберите другое место.');
       return;
     }
     if (decision.rejected) {
+      setOutside(undefined);
       setMessage(decision.reason ?? 'Перенос недоступен');
       decision.drop();
       return;
     }
-    if (decision.outside && outside !== decision.label) {
-      setOutside(decision.label);
+    if (
+      decision.outside &&
+      'confirmationKey' in decision &&
+      outside !== decision.confirmationKey
+    ) {
+      setOutside(decision.confirmationKey);
       setMessage(decision.label ?? 'За пределами таблицы');
       return;
     }

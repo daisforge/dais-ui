@@ -512,3 +512,94 @@ it('не разрешает перенос разорванной связки �
   );
   expect(start('fact')).toBeNull();
 });
+
+it('объединяет видимую группу через скрытый разделитель, не захватывая сам разделитель', () => {
+  const { start, move, result } = setup(
+    {},
+    [],
+    [],
+    ['city'],
+    ['plan', 'city', 'fact', 'visits', 'score'],
+  );
+  expect(start('finance', 'plan')?.leafKeys).toEqual(['plan', 'fact']);
+  expect(start('finance', 'fact')?.leafKeys).toEqual(['plan', 'fact']);
+  move('finance', 'audience', 'plan', 'score', 0.9);
+  expect(result.current.order).toEqual([
+    'city',
+    'visits',
+    'score',
+    'plan',
+    'fact',
+  ]);
+});
+
+it('не открывает окно повторно после временного отключения переноса', () => {
+  const h = renderHook(
+    ({ enabled }) => {
+      const { columnConfig } = useLastLvlColumnConfig(columns);
+      return useHeaderDrag(
+        columnConfig,
+        { enabled },
+        [],
+        vi.fn(),
+        new Map(),
+        [],
+        false,
+      );
+    },
+    { initialProps: { enabled: true } },
+  );
+  act(() =>
+    h.result.current.experimental?.headerDrag?.onKeyboardMove?.({
+      columns: [],
+      bounds: () => undefined,
+    }),
+  );
+  expect(h.result.current.keyboard).toBeDefined();
+  h.rerender({ enabled: false });
+  h.rerender({ enabled: true });
+  expect(h.result.current.keyboard).toBeUndefined();
+});
+
+it.each(['key', 'text', 'keyText', 'textKey'] as const)(
+  'нормализует состав и запреты пары в режиме %s',
+  (mode) => {
+    const pair = { keyKey: 'code', textKey: 'city' };
+    const pairs = new Map([
+      ['code', pair],
+      ['city', pair],
+    ]);
+    const expected = {
+      key: ['code'],
+      text: ['city'],
+      keyText: ['code', 'city'],
+      textKey: ['city', 'code'],
+    }[mode];
+    const h = renderHook(
+      ({ disabledKeys }: { disabledKeys: string[] }) => {
+        const { columnConfig } = useLastLvlColumnConfig(columns);
+        const order = [...expected, 'plan', 'fact', 'visits', 'score'];
+        return useHeaderDrag(
+          columnConfig,
+          { disabledKeys },
+          order,
+          vi.fn(),
+          pairs,
+          [],
+          false,
+          [],
+          [],
+          mode,
+        ).experimental?.headerDrag;
+      },
+      { initialProps: { disabledKeys: [] as string[] } },
+    );
+    for (const key of expected)
+      expect(h.result.current?.resolveDrag?.(point(key))?.leafKeys).toEqual(
+        expected,
+      );
+    h.rerender({ disabledKeys: ['code'] });
+    for (const key of expected)
+      expect(h.result.current?.canDrag(key)).toBe(false);
+  },
+);

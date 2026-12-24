@@ -24,6 +24,7 @@ import { ColumnsControlConfig } from '../../feature-column-control/types';
 import { isHasFilters } from '../../feature-filtering';
 import { SidebarFilters } from '../../feature-filtering/sidebar-filter-block';
 import { FullScreenObj } from '../../feature-full-screen/types';
+import { linkedKeys } from '../../feature-header-drag/linkedColumns';
 import {
   getKeyTextOptionsWithIcon,
   KEY_TEXT_OPTIONS,
@@ -226,10 +227,19 @@ export const useFeatureArray = <
   const pinningActionCtx = useMemo(
     () => ({
       disablePinningSet: new Set(columnsControlConfig?.disablePinning ?? []),
+      linked: linkedKeys(
+        tableConfig.headerDrag?.linkedColumns,
+        colsWithKeyTextMap,
+      ),
       colsWithKeyTextMap,
       tableConfigKeyTextBoolean,
     }),
-    [columnsControlConfig, colsWithKeyTextMap, tableConfigKeyTextBoolean],
+    [
+      columnsControlConfig,
+      colsWithKeyTextMap,
+      tableConfigKeyTextBoolean,
+      tableConfig.headerDrag?.linkedColumns,
+    ],
   );
 
   // Follow: сохранить текущее выделение по ключам — перевыделим после реордера.

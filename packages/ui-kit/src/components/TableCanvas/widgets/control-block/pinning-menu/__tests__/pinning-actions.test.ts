@@ -200,3 +200,17 @@ describe('getPinIconState', () => {
     expect(state.action).toBe('unpin');
   });
 });
+
+it('не закрепляет часть связки через верхнюю панель, но разрешает снять старое закрепление', () => {
+  const context = { ...ctx(), linked: new Set(['a', 'b']) };
+  expect(pinColumns([], ['b', 'c'], context)).toEqual(['c']);
+  expect(
+    getPinIconState({
+      selectedKeys: ['b'],
+      pinnedCols: [],
+      hiddenCols: [],
+      ctx: context,
+    }).action,
+  ).toBe('none');
+  expect(unpinColumns(['b'], ['b'], context)).toEqual([]);
+});
