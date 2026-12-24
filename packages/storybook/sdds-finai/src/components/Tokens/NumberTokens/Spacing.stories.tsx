@@ -2,7 +2,7 @@
 import { sddsDecorators, sddsParameters } from '../../../../../src/utils/sddsFinaiStories';
 import React, { useMemo } from 'react';
 import type { StoryObj, Meta } from '@storybook/react-vite';
-import { InSpacingDecorator, getGroupedCornerRadiusTokens } from '@salutejs/plasma-sb-utils';
+import { InSpacingDecorator, getGroupedSpacingTokens } from '@salutejs/plasma-sb-utils';
 
 import { getTheme } from '../../../../../src/utils/sddsFinaiStories';
 import { ToastProvider, useToast } from '@ui-kit/components/Toast';
@@ -18,7 +18,7 @@ import {
 } from './NumberTokens.styles';
 
 const meta: Meta = {
-    title: 'Tokens/Corner Radius',
+    title: 'Tokens/Spacing',
     decorators: sddsDecorators([InSpacingDecorator]),
     tags: ['!autodocs', '!test'],
     parameters: sddsParameters(),
@@ -28,7 +28,7 @@ export default meta;
 
 const StoryDemo = ({ context }) => {
     const theme = getTheme(context.globals.theme, context.globals.tenant);
-    const groupedTokens = useMemo(() => getGroupedCornerRadiusTokens(theme[0]), [theme]);
+    const groupedTokens = useMemo(() => getGroupedSpacingTokens(theme[0]), [theme]);
     const { showToast } = useToast();
     const toastData = {
         view: 'default',
@@ -63,7 +63,7 @@ const StoryDemo = ({ context }) => {
 
     return (
         <TokensWrapper>
-            <TokensTitle>CornerRadius</TokensTitle>
+            <TokensTitle>Spacing</TokensTitle>
             <TokensDataWrapper>
                 <TokenDataHeader>
                     <TokenInfo>Token/</TokenInfo>

@@ -4,6 +4,7 @@ import React from 'react';
 import { disableProps, getConfigVariations, InSpacingDecorator } from '@salutejs/plasma-sb-utils';
 import type { StoryObj, Meta } from '@storybook/react-vite';
 import styled from 'styled-components';
+import { surfaceWarning } from '@sddsjs/sdds_finai';
 
 import { Flow } from '@ui-kit/components/Flow';
 
@@ -21,7 +22,7 @@ const GridDot = styled.div`
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--plasma-colors-warning);
+    background: ${surfaceWarning};
 `;
 
 const Content = styled.div`

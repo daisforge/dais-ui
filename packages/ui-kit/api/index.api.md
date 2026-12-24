@@ -1909,7 +1909,7 @@ import { Progress } from '@salutejs/sdds-finai';
 import { ProgressBarCircular } from '@salutejs/sdds-finai';
 import { ProgressProps } from '@salutejs/sdds-finai';
 import { Property } from 'csstype';
-import { PropsType } from '@salutejs/plasma-new-hope/types/engines/types.js';
+import { PropsType } from '@salutejs/plasma-new-hope';
 import { PropsWithChildren } from 'react';
 import { PropsWithoutRef } from 'react';
 import { Radiobox } from '@salutejs/sdds-finai';
