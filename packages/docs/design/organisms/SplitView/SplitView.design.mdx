@@ -4,7 +4,7 @@ title: Split-view
 type: organism
 status: Beta
 version: 1.0
-lastUpdated: 2026-11-19
+lastUpdated: 2026-12-25
 pixsoLink: "Pixso URL SplitView"
 storybookLink: "?path=/docs/layout-organisms-splitview--docs"
 hasDesignDoc: true
@@ -29,7 +29,6 @@ tags:
 
 import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
 import * as Examples from './SplitView.examples.stories';
-import titleFillHug from './assets/title-fill-hug.png';
 import bodyFill from './assets/body-fill.png';
 import customBlockFit from './assets/custom-block-fit.png';
 import mainBefore from './assets/recommend-main-before.png';
@@ -64,6 +63,8 @@ Split-view делит область экрана на две независим
 
 > **⚠️ Важно:** в полноэкранном режиме Split-view разворачивается на весь экран, ограничения ширины и высоты в этом режиме сняты. Подробнее в разделе «Fullscreen: полноэкранный режим».
 
+> **⚠️ Важно:** версия Split-view для экрана 1280 px в Pixso пока не опубликована. Размеры для экранов до 1280 px в этом документе взяты из кода.
+
 <Canvas of={Examples.SpacingLive} />
 
 ## Общие настройки Split-view
@@ -76,15 +77,15 @@ Header включает и выключает шапку Split-view с заго�
 
 <Canvas of={Examples.HeaderToggle} />
 
-### SubHeader: блок под шапкой Split-view
+### Sub-header: блок под шапкой Split-view
 
-SubHeader включает и выключает блок под Header. SubHeader остаётся на месте, когда Body скроллится. Instance заменяет контент в Custom slot блока SubHeader.
+Sub-header включает и выключает блок под Header. Sub-header остаётся на месте, когда Body скроллится. Instance заменяет контент в Custom slot блока Sub-header.
 
 <Canvas of={Examples.SubHeader} />
 
-### Sub-Footer: блок над Footer
+### Sub-footer: блок над Footer
 
-Sub-Footer включает и выключает блок над Footer. Instance заменяет контент в Sub-Footer. Когда в Body есть скролл, Sub-Footer закреплён внизу Split-view.
+Sub-footer включает и выключает блок над Footer. Instance заменяет контент в Sub-footer. Когда в Body есть скролл, Sub-footer закреплён внизу Split-view.
 
 ### Footer: блок внизу Split-view
 
@@ -104,7 +105,7 @@ LeftTabBar включает и выключает блок с табами ил�
 
 ### Badge: бадж рядом с заголовком
 
-Badge включает и выключает бадж справа от заголовка. Badge можно заменить на Badge нужного размера или на Chip. В Header используем что-то одно: Badge или Chip.
+Badge включает и выключает бадж справа от заголовка. Badge можно заменить на Badge нужного размера или на Chip, цвет баджа выбирает продукт. В Header используем что-то одно: Badge или Chip.
 
 <Canvas of={Examples.BadgeOrChip} />
 
@@ -114,11 +115,9 @@ Avatar включает и выключает аватар слева от за�
 
 ### Title: текст заголовка Split-view
 
-Title задаёт текст заголовка, настройка нужна, чтобы текст не слетал. Заголовок занимает не больше 2 строк. Если текст длиннее, он обрезается, а целиком показывается в подсказке при наведении.
+Title задаёт текст заголовка, настройка нужна, чтобы текст не слетал. Рекомендуем заголовок не длиннее 2 строк. Если текст длиннее, он обрезается, а целиком показывается в подсказке при наведении.
 
-По умолчанию у заголовка и описания стоит Fill: так видны их границы, и длинные названия помещаются. Если заголовок короткий, поменяйте горизонтальный ресайзинг с Fill на Fit to content (Hug). Если заголовок длинный, оставьте Fill. Разница видна, только когда справа от заголовка включён Badge или у описания включена RightIcon. В коде ширина заголовка и описания подстраивается сама.
-
-<img src={titleFillHug} alt="Header Split-view в Pixso: у заголовка и описания рамка Fill, в меню горизонтального ресайзинга пункт Fit to content" style={{ width: 722, maxWidth: '100%' }} />
+По умолчанию у заголовка и описания стоит Fit to content (Hug) под короткие названия: так видны их границы. Если заголовок длинный, поменяйте горизонтальный ресайзинг с Hug на Fill. Если заголовок короткий, оставьте всё как есть. Разница видна, только когда справа от заголовка включён Badge или у описания включена Right Icon. В коде ширина заголовка и описания подстраивается сама.
 
 <Canvas of={Examples.LongTitle} />
 
@@ -130,13 +129,13 @@ Description включает и выключает блок описания п�
 
 DescText задаёт текст описания, настройка нужна, чтобы текст не слетал.
 
-### LeftIcon: иконка слева от описания
+### Left Icon: иконка слева от описания
 
-LeftIcon включает и выключает иконку слева от описания.
+Left Icon включает и выключает иконку слева от описания.
 
-### RightIcon: иконка справа от описания
+### Right Icon: иконка справа от описания
 
-RightIcon включает и выключает иконку справа от описания. Если описание короткое и RightIcon включена, поставьте тексту описания Hug, чтобы иконка стояла без отступа от текста.
+Right Icon включает и выключает иконку справа от описания. При Hug у текста описания иконка стоит вплотную к тексту.
 
 ### Kebab: кнопка с несколькими действиями
 
@@ -166,7 +165,7 @@ Body заполняет всё доступное пространство Split
 
 ### Scroll: скролл внутри Body
 
-Scroll включает и выключает скролл внутри Body в макете. В коде скролл появляется сам, когда контент Body не помещается по высоте. Header и SubHeader при скролле остаются вверху, Sub-Footer и Footer закреплены внизу.
+Scroll включает и выключает скролл внутри Body в макете. В коде скролл появляется сам, когда контент Body не помещается по высоте. Header и Sub-header при скролле остаются вверху, Sub-footer и Footer закреплены внизу.
 
 ## Кастомный контент в Split-view
 
@@ -277,18 +276,18 @@ Split-view открывается и закрывается плавно. Ког
 | Контент Split-view | `sidebar.content` | Header, Body и Footer собираются из `Widget` с `containerType="splitView"` |
 | Открытие и закрытие Split-view | `sidebar.isOpened` | Панель открыта, когда передано `true` |
 | Header | `Widget.Header` | |
-| SubHeader | `bottomBlock` в `Widget.Header` | Блок под заголовком, при скролле Body остаётся на месте |
+| Sub-header | `bottomBlock` в `Widget.Header` | Блок под заголовком, при скролле Body остаётся на месте |
 | Body | `Widget.Content` | |
 | Scroll | `Widget.Content` | Скролл появляется сам, когда контент не помещается по высоте |
-| Sub-Footer | `topBlock` в `Widget.Footer` | |
+| Sub-footer | `topBlock` в `Widget.Footer` | |
 | Footer | `Widget.Footer` | Кастомный блок слева и кнопки справа передаются в `leftBlock` и `rightBlock` |
 | LeftTabBar | настраивает разработчик | Вертикальные `Tabs` размера `s` и `Divider` слева от `Widget` в `sidebar.content`, пример на странице SplitView |
-| Badge | `badge` в `Widget.Header` | Светло-серый бадж, как в макете: `transparent`. Без него бадж тёмный, это вид по умолчанию в коде |
+| Badge | `badge` в `Widget.Header` | Вид баджа выбирает продукт. Светло-серый, как в примерах: `transparent`. По умолчанию в коде бадж тёмный |
 | Chip на месте Badge | `titleRightSlot` в `Widget.Header` | Когда передан `titleRightSlot`, `badge` скрыт |
 | Avatar | `titleLeftSlot` в `Widget.Header` | Размер аватара приходит в функцию `sidebar.content`: `avatarSize` |
 | Title | `title` в `Widget.Header` | До 2 строк, дальше подсказка |
 | Description и DescText | `subTitle` в `Widget.Header` | Описание показывается, когда передан `subTitle` |
-| LeftIcon и RightIcon | настраивает разработчик | |
+| Left Icon и Right Icon | настраивает разработчик | |
 | Kebab | `Widget.IconButtonDots` в `rightBlock` | |
 | Navigation btns | `IconButton` в `rightBlock` | Кнопки со стрелками влево и вправо |
 | Fullscreen | `fullScreened` и `toggleFullScreened` в `Widget.Header` | Кнопка появляется, когда в `fullScreened` передано `true` или `false` |
@@ -326,11 +325,11 @@ A: Если Split-view показывает детальную информац�
 **Q: Что выделять в таблице, когда открывается Split-view?**
 A: Строку целиком. Если в вашем сценарии нужно выделять только ячейку, напишите в поддержку дизайн-системы.
 
-**Q: Как настроить ширину короткого заголовка в Split-view?**
-A: Поменяйте горизонтальный ресайзинг заголовка с Fill на Fit to content (Hug). Для длинного заголовка оставьте Fill.
+**Q: Как настроить ширину длинного заголовка в Split-view?**
+A: Поменяйте горизонтальный ресайзинг заголовка с Fit to content (Hug) на Fill. Для короткого заголовка оставьте Hug, он стоит по умолчанию.
 
 **Q: Как убрать отступ между коротким описанием и иконкой справа в Split-view?**
-A: Поставьте тексту описания Hug, тогда RightIcon встанет без отступа от текста.
+A: Верните тексту описания Fit to content (Hug), если у него стоит Fill. Тогда Right Icon встанет без отступа от текста.
 
 **Q: Как вставить свой контент в кастомный слот Split-view?**
 A: Замените слот через Instance swap, провалитесь в слой Custom block и в вертикальном размере выберите Fit to content. Сам local компонент должен быть Hug по высоте.
@@ -386,7 +385,7 @@ A: Передайте `onResize`: он получает ширину основ�
 
 | Дата | Версия | Изменение |
 |---|---|---|
-| 2026-11-19 | 1.0 | Первая версия в MDX: один файл для агента и страницы в Storybook с живыми примерами. |
+| 2026-12-25 | 1.0 | Первая версия в MDX: один файл для агента и страницы в Storybook с живыми примерами. Названия свойств как в Pixso: Sub-header, Sub-footer, Left Icon, Right Icon. |
 | 2026-04-24 | до MDX | Обновлена документация в «Гайд, краевые сценарии»: разделы «2 акцентные кнопки на странице при включении Split-view» и «Выделение ячеек таблицы при открытии Split-view». |
 | 2026-04-09 | до MDX | Кнопка Fullscreen получила свойство on/off. |
 | 2026-03-27 | до MDX | Обновлена документация для Rightslot: Badge можно заменить на Chip, в коде добавлена такая опция. |

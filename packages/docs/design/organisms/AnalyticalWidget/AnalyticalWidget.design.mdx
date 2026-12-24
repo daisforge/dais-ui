@@ -4,7 +4,7 @@ title: Analytical Widget
 type: organism
 status: Beta
 version: 1.0
-lastUpdated: 2026-11-19
+lastUpdated: 2026-12-25
 pixsoLink: "Pixso URL AnalyticalWidget"
 storybookLink: "?path=/docs/layout-organisms-analyticalwidget--docs"
 hasDesignDoc: true
@@ -12,6 +12,7 @@ hasDevDoc: true
 hasMechanics: false
 hasCornerCases: true
 related:
+  - filters-actions
   - empty-state
   - skeleton
   - chip
@@ -35,7 +36,6 @@ import * as Examples from './AnalyticalWidget.examples.stories';
 import pixsoWidget from './assets/pixso-widget.png';
 import pixsoHeaderBlock from './assets/pixso-header-block.png';
 import pixsoRightActionsType from './assets/pixso-right-actions-type.png';
-import globalFilters from './assets/global-filters.png';
 
 <Meta of={Examples} name="Docs" />
 
@@ -59,8 +59,6 @@ Analytical Widget (виджет) показывает пользователю �
 
 Виджет бывает трёх размеров: S, M и L.
 
-> **⚠️ Важно:** в Pixso размеры M и L виджета в разработке. Правила в этом документе описаны для размера S.
-
 <Canvas of={Examples.Composition} />
 
 ## Размеры и отступы Analytical Widget
@@ -75,7 +73,7 @@ Analytical Widget (виджет) показывает пользователю �
 - Отступ от заголовка до подписи Text after и от подписи до кнопки Info: 4 px
 - Отступ от заголовка до Right actions: 16 px
 - Справа в шапке оставлено 24 px под кнопку Kebab
-- Кнопка Kebab 24 × 24 px стоит в правом верхнем углу с отступом 12 px сверху и справа. Если в шапке включены Right actions, отступ сверху 16 px
+- Кнопка Kebab: EmbedIconButton M с иконкой DotsVerticalOutline 24 × 24 px. Стоит в правом верхнем углу с отступом 12 px от краёв виджета. Отступ слева до контента зависит от размера виджета. В живом примере M с Right actions отступ сверху 16 px, так пока в коде
 - Отступ от шапки до строки фильтров: 8 px, между чипами фильтров: 4 px. Чип высотой 20 px и шириной не больше 180 px
 - Отступ от шапки или строки фильтров до Custom slot: 8 px
 - Заголовок набран стилем Body M жирным, подзаголовок стилем Body XS вторичным цветом текста
@@ -112,13 +110,15 @@ Instance slot задаёт компонент в слоте для данных,
 
 Header block это шапка виджета. Слева в шапке Title block, справа Action row.
 
-В Pixso у Header block включена фиксированная высота (Fix): если понадобятся фильтры, контент внутри виджета остаётся на месте. В интерфейсе строка с чипами фильтров появляется плавно и сдвигает контент вниз на свою высоту.
+В размере S фильтры включаются в виде ChipGroup XXS. Чипы стоят в Header block под текстовым блоком и уменьшают высоту Custom slot. В интерфейсе строка чипов появляется плавно.
 
 <Canvas of={Examples.FixFilters} />
 
 ### Right block: правый блок шапки
 
 Right block включает и выключает правый блок шапки с кнопками: Action row.
+
+> **⚠️ Важно:** в размере S в правом блоке может быть только Kebab. Right actions ставим в размерах M и L.
 
 ## Настройки Title block в Analytical Widget
 
@@ -164,7 +164,7 @@ Kebab включает и выключает кнопку с дополните�
 
 ### Right actions: блок управления в шапке
 
-Right actions включает и выключает блок управления справа в шапке. Компонент в блоке выбирает свойство Type.
+Right actions включает и выключает блок управления справа в шапке виджета M или L. Компонент в блоке выбирает свойство Type.
 
 ## Настройки Right actions в Analytical Widget
 
@@ -194,18 +194,16 @@ Type выбирает компонент в Right actions: Segment, Custom block
 
 К виджетам применяются 2 типа фильтров:
 
-- глобальные: в Panel Block
+- глобальные: в FiltersActions
 - индивидуальные: опционально, в самом виджете
 
-Применённые индивидуальные фильтры показываются чипами под шапкой.
+Применённые индивидуальные фильтры показываются чипами в Header block под текстовым блоком.
 
 > **⚠️ Важно:** на виджете не больше 2 индивидуальных фильтров.
 
-Подробная информация о глобальных фильтрах в документации Panel Block.
+Подробная информация о глобальных фильтрах в [документации FiltersActions](?path=/docs/layout-organisms-filtersactions-для-дизайнеров--docs).
 
 <Canvas of={Examples.PairFilters} />
-
-<img src={globalFilters} alt="Панель глобальных фильтров: селекты, кнопка «Сбросить фильтры» и чипы применённых фильтров по группам" style={{ width: 1120, maxWidth: '100%' }} />
 
 ### Округления
 
@@ -252,16 +250,15 @@ Type выбирает компонент в Right actions: Segment, Custom block
 | Instance slot (Custom slot) | `contentSlot` | Обязательный слот. Растягивается на свободное место |
 | Скролл в Custom slot | `scrollable` | По умолчанию `true`: при переполнении появляется вертикальный скролл |
 | Header block | `headerSlot` | Передают `AnalyticalWidget.Header`. Контейнер шапки не ниже 32 px, даже без шапки |
-| Fix у Header block | настраивает разработчик | Место под строку чипов в коде не резервируется, контент сдвигается вниз |
 | Title | `title` у `AnalyticalWidget.Header` | Строка обрезается до 1 строки с тултипом. ReactNode, например скелетон, выводится как есть |
 | subTitle | `subtitle` у `AnalyticalWidget.Header` | Строка обрезается до 1 строки с тултипом. Тултип настраивается в `subtitleTooltipProps` |
 | Text after | `badge` у `AnalyticalWidget.Header` | Стили переопределяются в `badgeStyles` |
 | Info | `infoTooltipText` у `AnalyticalWidget.Header` | Иконка появляется, когда передан текст. Тултип настраивается в `infoTooltipProps` |
 | Redirect | `titleLinkProps` у `AnalyticalWidget.Header` | Заголовок оборачивается в Link. `href` и `hrefProps` устарели, стрелка больше не рисуется |
-| Right block, Right actions и Type | `rightSlot` у `AnalyticalWidget.Header` | Segment, Select, DatePicker или свой контент передаются в слот. Выбора типа в коде нет |
+| Right block, Right actions и Type | `rightSlot` у `AnalyticalWidget.Header` | Segment, Select, DatePicker или свой контент передаются в слот. Выбора типа в коде нет. По дизайну слот заполняют только в размерах `m` и `l` |
 | Filter button | `AnalyticalWidget.FilterIconButton` | Индикатор `redSquare`, меню `dropdownProps` |
-| Kebab | `AnalyticalWidget.DotsIconButton` | С `absolute` кнопка встаёт в правый верхний угол relative-контейнера, отступ `absoluteOffset` по умолчанию 12. Меню `dropdownProps`. Кнопку вставляет микрофронтенд другой команды |
-| Чипы индивидуальных фильтров | `topSlot` и `AnalyticalWidget.Chips` | Список в `chips`, показ в `opened`. Строка чипов раскрывается плавно |
+| Kebab | `AnalyticalWidget.DotsIconButton` | С `absolute` кнопка встаёт в правый верхний угол relative-контейнера, отступ `absoluteOffset` по умолчанию 12. Когда в шапке заполнен `rightSlot`, код ставит сверху 16 px, по дизайну 12 px. Меню `dropdownProps`. Кнопку вставляет микрофронтенд другой команды |
+| Чипы индивидуальных фильтров (ChipGroup XXS) | `topSlot` и `AnalyticalWidget.Chips` | Список в `chips`, показ в `opened`. Строка чипов раскрывается плавно |
 | Табы в размере L | `middleSlot` | В дизайне свойства нет |
 | Скелетон при загрузке | `title`, `subtitle`, `contentSlot` | Скелетон передают как ReactNode. 7 секунд и переход к EmptyState настраивает разработчик |
 | Фон, отступы, скругление | `classes`, `$css` | И CSS-переменные `--analytical-widget-bg`, `--analytical-widget-padding`, `--analytical-widget-br`, `--analytical-widget-min-height` |
@@ -272,7 +269,7 @@ Type выбирает компонент в Right actions: Segment, Custom block
 
 ## Связанные компоненты
 
-- **Panel Block**: глобальные фильтры для виджетов
+- **[FiltersActions](?path=/docs/layout-organisms-filtersactions-для-дизайнеров--docs)**: глобальные фильтры для виджетов
 - **EmptyState**: пустое состояние размера S, когда данных нет или виджет не удалось загрузить
 - **Skeleton**: скелетон на месте данных во время загрузки
 - **Chip**: чипы применённых индивидуальных фильтров
@@ -297,7 +294,10 @@ A: Период, за который приведены данные.
 A: По правилам формирования заголовков в Редполитике FinAI. Заголовок занимает 1 строку, длинный текст обрезается и целиком показывается в подсказке.
 
 **Q: Сколько фильтров можно поставить на виджет?**
-A: Не больше 2 индивидуальных фильтров. Фильтры на виджете опциональны. Глобальные фильтры для виджетов стоят в Panel Block.
+A: Не больше 2 индивидуальных фильтров. Фильтры на виджете опциональны. Глобальные фильтры для виджетов стоят в FiltersActions.
+
+**Q: Что можно поставить справа в шапке виджета S?**
+A: Только Kebab. Segment, Select, DatePicker и другие компоненты Right actions ставим в размерах M и L.
 
 **Q: Какие действия положить в меню Kebab?**
 A: В Kebab показываются дополнительные действия с виджетом, сейчас только «Удалить виджет». Настроить действия для своего виджета нельзя, функции в Kebab реализует команда Рабочих столов.
@@ -353,6 +353,6 @@ A: Через CSS-переменные `--analytical-widget-bg`, `--analytical-w
 
 | Дата | Версия | Изменение |
 |---|---|---|
-| 2026-11-19 | 1.0 | Первая версия в MDX: один файл для агента и страницы в Storybook с живыми примерами. |
+| 2026-12-25 | 1.0 | Первая версия в MDX: один файл для агента и страницы в Storybook с живыми примерами. Размеры M и L есть в Pixso, в размере S справа в шапке только Kebab. |
 
 </div>

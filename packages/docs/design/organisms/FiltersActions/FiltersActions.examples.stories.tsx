@@ -1,3 +1,4 @@
+import { DemoKnowledgeProvider, demoKnowledgeContentId } from '@df-storybook/utils/usefulKnowledgeStory';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import { Combobox } from '@ui-kit/components/Combobox';
@@ -164,10 +165,15 @@ const MoreFilters = ({
 
 /* Правый блок */
 
-type RightProps = { slot?: boolean; more?: boolean; sec1?: boolean; sec2?: boolean; accent?: boolean; long?: boolean };
+type RightProps = { know?: boolean; slot?: boolean; more?: boolean; sec1?: boolean; sec2?: boolean; accent?: boolean; long?: boolean };
 
-const Right = ({ slot = false, more = true, sec1 = true, sec2 = false, accent = true }: RightProps) => (
+const Right = ({ know = false, slot = false, more = true, sec1 = true, sec2 = false, accent = true }: RightProps) => (
   <div data-m="right" style={{ display: 'flex', gap: s.x8 }}>
+    {know ? (
+      <DemoKnowledgeProvider>
+        <FiltersActions.UsefulKnowledgeButton contentId={demoKnowledgeContentId} marginRight={8} />
+      </DemoKnowledgeProvider>
+    ) : null}
     {slot ? (
       <div style={{ ...stub, height: 40, padding: `0 ${s.x8}` }}>
         <BodyS>Custom Slot</BodyS>
@@ -309,6 +315,7 @@ type PlaygroundArgs = {
   'Secondary 1': boolean;
   'Secondary 2': boolean;
   AccentBtn: boolean;
+  PoleznoZnat: boolean;
   RowActiveFltrs: boolean;
 };
 
@@ -333,6 +340,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     'Secondary 1': true,
     'Secondary 2': false,
     AccentBtn: true,
+    PoleznoZnat: false,
     RowActiveFltrs: false,
   },
   argTypes: {
@@ -361,6 +369,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     'Secondary 1': { control: 'boolean', description: 'Кнопка Secondary', ...ifRight },
     'Secondary 2': { control: 'boolean', description: 'Вторая кнопка Secondary', ...ifRight },
     AccentBtn: { control: 'boolean', description: 'Акцентная кнопка', ...ifRight },
+    PoleznoZnat: { control: 'boolean', description: 'Кнопка «Полезно знать» слева от кнопок', ...ifRight },
     RowActiveFltrs: { control: 'boolean', description: 'Строка выбранных фильтров' },
   },
   render: (args) => (
@@ -382,6 +391,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       right={
         args['Right Block']
           ? {
+              know: args.PoleznoZnat,
               slot: args['Custom Slot'],
               more: args.MoreBtn,
               sec1: args['Secondary 1'],
@@ -640,6 +650,10 @@ export const RightBlock: Story = {
         <Caption>Только AccentBtn</Caption>
         <Panel segment={false} search={false} fields={1} switchers={0} right={{ more: false, sec1: false, accent: true }} />
       </div>
+      <div>
+        <Caption>PoleznoZnat, Secondary 1 и AccentBtn</Caption>
+        <Panel segment={false} search={false} fields={1} switchers={0} right={{ know: true, more: false, sec1: true, accent: true }} />
+      </div>
     </div>
   ),
 };
@@ -819,11 +833,11 @@ export const EmptyStatePage: Story = {
       />
       <Panel segment={false} fields={2} selected={3} switchers={0} right={{ more: false, sec1: false, accent: true }} row />
       <EmptyState
-        size="l"
+        size="m"
         variant="not-found"
         title="Ничего не нашлось"
         subtitle="Попробуйте изменить или сбросить фильтры"
-        buttons={[{ type: 'button', props: { text: 'Сбросить фильтры', view: 'accent' } }]}
+        buttons={[{ type: 'button', props: { text: 'Сбросить фильтры', view: 'secondary' } }]}
       />
     </div>
   ),

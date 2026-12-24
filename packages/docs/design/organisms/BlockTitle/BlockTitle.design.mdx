@@ -4,7 +4,7 @@ title: Block Title
 type: organism
 status: Beta
 version: 1.0
-lastUpdated: 2026-11-28
+lastUpdated: 2026-12-25
 pixsoLink: "Pixso URL BlockTitle"
 storybookLink: "?path=/docs/layout-organisms-blocktitle--docs"
 hasDesignDoc: true
@@ -67,7 +67,7 @@ Custom Slot включает и выключает кастомный слот �
 
 Right Block включает и выключает блок справа. В блоке размещается Group Button или Custom Slot.
 
-> **⚠️ Важно:** кнопки в Right Block используем, только если на странице Page Title или Panel Block используются без кнопок. Тонкости использования кнопок описаны в [документации Page Title](?path=/docs/layout-organisms-pagetitle-для-дизайнеров--docs), раздел «Кнопки в Right block Page Title». Если кнопки нужны в двух местах, например в Page Title и Block Title, напишите команде дизайн-системы.
+> **⚠️ Важно:** кнопки в Right Block используем, только если на странице Page Title или FiltersActions используются без кнопок. Тонкости использования кнопок описаны в [документации Page Title](?path=/docs/layout-organisms-pagetitle-для-дизайнеров--docs), раздел «Кнопки в Right block Page Title». Если кнопки нужны в двух местах, например в Page Title и Block Title, напишите команде дизайн-системы.
 
 <Canvas of={Examples.PairButtons} />
 
@@ -150,7 +150,7 @@ Type задаёт содержимое Right Block: Group Button или Custom S
 ## Связанные компоненты
 
 - **[Page Title](?path=/docs/layout-organisms-pagetitle-для-дизайнеров--docs)**: кнопки в Right Block зависят от кнопок в Page Title, размер H3 выбираем, когда на странице нет Page Title
-- **Panel Block**: кнопки в Right Block используем, только если Panel Block без кнопок
+- **[FiltersActions](?path=/docs/layout-organisms-filtersactions-для-дизайнеров--docs)**: кнопки в Right Block используем, только если FiltersActions без кнопок
 - **Left Block**: заголовок в Left Block должен быть такого же размера, как заголовок Block Title
 - **Badge**: контент справа от заголовка в R Content
 - **[BlockGradientScroll](?path=/docs/organisms-blockgradientscroll-для-дизайнеров--docs)**: используется под закреплённым Block Title (Sticky white или grey)
@@ -166,7 +166,7 @@ A: Сверху вниз: сначала Custom Slot, Right Block и Back, по�
 A: H3, если на странице нет Page Title и заголовок главный. H4 или H5, если Page Title есть и заголовок второстепенный.
 
 **Q: Можно поставить кнопки и в Page Title, и в Block Title?**
-A: Кнопки в Right Block используем, только если Page Title или Panel Block без кнопок. Если кнопки нужны в двух местах, напишите команде дизайн-системы.
+A: Кнопки в Right Block используем, только если Page Title или FiltersActions без кнопок. Если кнопки нужны в двух местах, напишите команде дизайн-системы.
 
 **Q: Как закрепить Block Title при скролле?**
 A: Выберите в Sticky значение white или grey, так у Block Title появится белый или серый фон. Под Block Title используйте компонент [BlockGradientScroll](?path=/docs/organisms-blockgradientscroll-для-дизайнеров--docs). Оставьте в макете стикер для разработчика: Sticky, цвет фона и BlockGradientScroll. В коде закрепление делает продукт.
@@ -192,7 +192,7 @@ A: Передайте в слот функцию, размеры `titleIconSize`
 
 | Дата | Версия | Изменение |
 |---|---|---|
-| 2026-11-28 | 1.0 | Первая версия в MDX: один файл для агента и страницы в Storybook с живыми примерами. Заголовок в 1 строку, Sticky только в макете, под закреплённым заголовком BlockGradientScroll. |
+| 2026-12-25 | 1.0 | Первая версия в MDX: один файл для агента и страницы в Storybook с живыми примерами. Заголовок в 1 строку, Sticky только в макете, под закреплённым заголовком BlockGradientScroll. |
 | 2026-05-12 | до MDX | Обновление компонента: добавлен кастомный слот рядом с иконкой и Title, добавлены свойство Sticky и варианты с заливкой. |
 | 2026-02-06 | до MDX | Обновление компонента: добавлено свойство Back, добавлено переключение Icon и Badge в R Content (R Icon переименовано в R Content), обновлена документация. |
 

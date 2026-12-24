@@ -1,3 +1,4 @@
+import { DemoKnowledgeProvider, demoKnowledgeContentId } from '@df-storybook/utils/usefulKnowledgeStory';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge } from '@ui-kit/components/Badge';
 import { Button } from '@ui-kit/components/Button';
@@ -75,6 +76,18 @@ const groupButton = ({ buttonSize }: PageTitleSlotSizesProps) => (
   </Row>
 );
 
+/** Кнопка «Полезно знать» слева от содержимого Right block. Сервис с материалами в примере заменяет заглушка */
+const withKnowledge =
+  (content: (sizes: PageTitleSlotSizesProps) => ReactNode) =>
+  ({ buttonSize }: PageTitleSlotSizesProps) => (
+    <DemoKnowledgeProvider>
+      <Row>
+        <PageTitle.UsefulKnowledgeButton contentId={demoKnowledgeContentId} size={buttonSize} marginRight={8} />
+        {content({ buttonSize })}
+      </Row>
+    </DemoKnowledgeProvider>
+  );
+
 const badge = <Badge size="l" view="accent" text="Label" />;
 
 /**
@@ -132,6 +145,7 @@ type PlaygroundArgs = {
   Description: boolean;
   'Right block': boolean;
   Type: 'GroupButton' | 'Custom Slot';
+  PoleznoZnat: boolean;
   'Custom block': boolean;
   Back: boolean;
   Title: string;
@@ -146,6 +160,7 @@ export const Playground: StoryObj<PlaygroundArgs & ScreenArgs> = {
     Description: true,
     'Right block': true,
     Type: 'GroupButton',
+    PoleznoZnat: false,
     'Custom block': false,
     Back: true,
     Title: 'Title',
@@ -161,28 +176,31 @@ export const Playground: StoryObj<PlaygroundArgs & ScreenArgs> = {
       description: 'Содержимое Right block',
       if: { arg: 'Right block', truthy: true },
     },
+    PoleznoZnat: {
+      control: 'boolean',
+      description: 'Кнопка «Полезно знать» слева от кнопок',
+      if: { arg: 'Right block', truthy: true },
+    },
     'Custom block': { control: 'boolean', description: 'Custom Slot справа от Title' },
     Back: { control: 'boolean', description: 'Кнопка «Назад»' },
     Title: { control: 'text', description: 'Текст заголовка' },
   },
-  render: (args) => (
-    <PageTitle
-      breadcrumbs={args.BreadCrumbs ? crumbs : undefined}
-      showBackButton={args.Back}
-      onBackClick={noop}
-      title={args.Title}
-      subtitle={args.Description ? 'Description' : undefined}
-      titleSlot={args['Custom block'] ? badge : undefined}
-      rightSlot={
-        // eslint-disable-next-line no-nested-ternary
-        !args['Right block'] ? undefined : args.Type === 'GroupButton' ? (
-          groupButton
-        ) : (
-          <SlotStub>Custom Slot</SlotStub>
-        )
-      }
-    />
-  ),
+  render: (args) => {
+    const right = args.Type === 'GroupButton' ? groupButton : () => <SlotStub>Custom Slot</SlotStub>;
+    const rightSlot = args.PoleznoZnat ? withKnowledge(right) : right;
+
+    return (
+      <PageTitle
+        breadcrumbs={args.BreadCrumbs ? crumbs : undefined}
+        showBackButton={args.Back}
+        onBackClick={noop}
+        title={args.Title}
+        subtitle={args.Description ? 'Description' : undefined}
+        titleSlot={args['Custom block'] ? badge : undefined}
+        rightSlot={args['Right block'] ? rightSlot : undefined}
+      />
+    );
+  },
 };
 
 /* Отступы */
@@ -232,7 +250,7 @@ export const SpacingLive: Story = {
           />
           <div style={{ marginTop: 24 }}>
             <PageStub className="m-panel" height={48}>
-              Panel Block
+              FiltersActions
             </PageStub>
           </div>
           <div style={{ marginTop: 24 }}>
@@ -328,6 +346,11 @@ export const RightBlock: Story = {
       <PageTitle title="Custom Slot" rightSlot={<SlotStub>Custom Slot</SlotStub>} />
     </Stack>
   ),
+};
+
+export const UsefulKnowledge: Story = {
+  name: 'PoleznoZnat',
+  render: () => <PageTitle title="Title" subtitle="Description" rightSlot={withKnowledge(groupButton)} />,
 };
 
 export const CustomBlock: Story = {

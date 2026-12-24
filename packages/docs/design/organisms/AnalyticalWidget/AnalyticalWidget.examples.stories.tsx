@@ -21,6 +21,7 @@ import type { ScreenArgs } from '../../kit/ScreenSwitch';
 import { SCREEN_ARG_TYPES, SCREEN_ARGS, withScreen } from '../../kit/ScreenSwitch';
 import type { EdgeGap } from '../../kit/EdgeMeasure';
 import { EdgeMeasure } from '../../kit/EdgeMeasure';
+import { emptyStateImageHandlers } from '../EmptyState/emptyStateImages';
 
 const meta: Meta = {
   title: 'Layout Organisms/AnalyticalWidget/Для дизайнеров',
@@ -28,6 +29,7 @@ const meta: Meta = {
   parameters: {
     layout: 'padded',
     docs: { canvas: { sourceState: 'none' } },
+    msw: { handlers: emptyStateImageHandlers },
   },
 };
 
@@ -293,12 +295,12 @@ export const Playground: StoryObj<PlaygroundArgs & ScreenArgs> = {
     Info: { control: 'boolean', description: 'Кнопка информации о виджете' },
     Redirect: { control: 'boolean', description: 'Заголовок становится ссылкой на полные данные' },
     'Right block': { control: 'boolean', description: 'Правый блок шапки с кнопками: Action row' },
-    'Filter button': { control: 'boolean', description: 'Кнопка фильтра', if: { arg: 'Right block', truthy: true } },
+    'Filter button': { control: 'boolean', description: 'Кнопка фильтра, только в M и L', if: { arg: 'Size', neq: 's' } },
     Kebab: { control: 'boolean', description: 'Кнопка дополнительных действий', if: { arg: 'Right block', truthy: true } },
     'Right actions': {
       control: 'boolean',
-      description: 'Блок управления справа в шапке',
-      if: { arg: 'Right block', truthy: true },
+      description: 'Блок управления справа в шапке, только в M и L',
+      if: { arg: 'Size', neq: 's' },
     },
     Type: {
       control: 'select',
@@ -306,12 +308,14 @@ export const Playground: StoryObj<PlaygroundArgs & ScreenArgs> = {
       description: 'Компонент в Right actions',
       if: { arg: 'Right actions', truthy: true },
     },
-    Filters: { control: 'boolean', description: 'Применены индивидуальные фильтры: чипы под шапкой' },
+    Filters: { control: 'boolean', description: 'Применены индивидуальные фильтры: чипы под текстовым блоком' },
   },
   render: (args) => {
     const block = args['Right block'];
-    const actions = block && args['Right actions'] ? <RightActions type={args.Type} /> : null;
-    const filter = block && args['Filter button'] ? <FilterButton applied={args.Filters} /> : null;
+    // В размере S справа в шапке может быть только Kebab
+    const wide = block && args.Size !== 's';
+    const actions = wide && args['Right actions'] ? <RightActions type={args.Type} /> : null;
+    const filter = wide && args['Filter button'] ? <FilterButton applied={args.Filters} /> : null;
 
     return (
       <Stage>
@@ -382,14 +386,14 @@ export const SpacingLive: Story = {
   name: 'Живой замер отступов',
   render: () => (
     <Stage gap={s.x16}>
-      <Captioned caption="Без Right actions">
+      <Captioned caption="Размер S">
         <EdgeMeasure gaps={GAPS_PLAIN}>
           <Widget badge="TA" info chips={['filter 1', 'filter 2']} />
         </EdgeMeasure>
       </Captioned>
-      <Captioned caption="С Right actions">
+      <Captioned caption="Размер M с Right actions">
         <EdgeMeasure gaps={GAPS_RIGHT}>
-          <Widget width={360} right={<Segments />} />
+          <Widget size="m" right={<Segments />} />
         </EdgeMeasure>
       </Captioned>
     </Stage>
@@ -491,7 +495,7 @@ const FixFiltersDemo = () => {
         {applied ? 'Сбросить фильтр' : 'Применить фильтр'}
       </Button>
       <Stage>
-        <Widget right={<FilterButton applied={applied} />} chips={applied ? ['Затраты на вендоров'] : []} />
+        <Widget chips={applied ? ['Затраты на вендоров'] : []} />
       </Stage>
     </div>
   );
@@ -560,10 +564,10 @@ export const FilterButtonExample: Story = {
   render: () => (
     <Stage>
       <Captioned caption="Фильтры не применены">
-        <Widget right={<FilterButton />} />
+        <Widget size="m" width={448} right={<FilterButton />} />
       </Captioned>
       <Captioned caption="Фильтры применены: красный индикатор">
-        <Widget right={<FilterButton applied />} chips={['Затраты на вендоров']} />
+        <Widget size="m" width={448} right={<FilterButton applied />} chips={['Затраты на вендоров']} />
       </Captioned>
     </Stage>
   ),

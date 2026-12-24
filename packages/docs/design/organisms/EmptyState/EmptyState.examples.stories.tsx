@@ -71,19 +71,7 @@ const ILLUSTRATIONS: [EmptyStateImageVariant, string][] = [
   ['success', 'Успех'],
 ];
 
-const ERRORS: [EmptyStateImageVariant, string][] = [
-  ['400', '400'],
-  ['401', '401'],
-  ['403', '403'],
-  ['404', '404'],
-  ['409', '409'],
-  ['500', '500'],
-  ['502', '502'],
-  ['503', '503'],
-  ['unidentified', 'Неопознанная ошибка'],
-];
-
-const LABELS = Object.fromEntries([...ILLUSTRATIONS, ...ERRORS]);
+const LABELS = Object.fromEntries(ILLUSTRATIONS);
 
 /* Живая настройка */
 
@@ -130,8 +118,8 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     },
     '3D Icon': {
       control: { type: 'select', labels: LABELS },
-      options: [...ILLUSTRATIONS, ...ERRORS].map(([v]) => v),
-      description: 'Иллюстрация над заголовком: 3D Icon или Error 3D Icon',
+      options: ILLUSTRATIONS.map(([v]) => v),
+      description: 'Иллюстрация над заголовком',
     },
     Title: { control: 'text', description: 'Заголовок' },
     Subtitle: { control: 'boolean', description: 'Описание под заголовком' },
@@ -252,16 +240,12 @@ const IllustrationGrid = ({ items }: { items: [EmptyStateImageVariant, string][]
 );
 
 export const Illustrations: Story = {
-  name: '3D Icon и Error 3D Icon',
+  name: '3D Icon',
   render: () => (
     <div style={{ display: 'grid', gap: s.x24 }}>
       <div>
         <Caption>3D Icon, размер S</Caption>
         <IllustrationGrid items={ILLUSTRATIONS} />
-      </div>
-      <div>
-        <Caption>Error 3D Icon, размер S</Caption>
-        <IllustrationGrid items={ERRORS} />
       </div>
       <div>
         <Caption>Одна иллюстрация в размерах S, M и L</Caption>
@@ -413,12 +397,12 @@ export const PairLeftBlock: Story = {
   name: 'Пара: пустой левый блок',
   render: () => (
     <DocPair
-      goodText="Одно Empty State L на всю контентную часть страницы"
+      goodText="Одно Empty State M на всю контентную часть страницы"
       badText="Пустое состояние и в левом, и в центральном блоке"
       good={
         <Block style={{ minHeight: 420 }}>
           <EmptyState
-            size="l"
+            size="m"
             centered
             variant="no-content"
             title="[Справочников] пока нет"
@@ -447,16 +431,16 @@ export const LeftBlockButtons: Story = {
       <div>
         <Caption>Пользователь может добавить контент</Caption>
         <EmptyState
-          size="l"
+          size="m"
           variant="no-content"
           title="[Справочников] пока нет"
           subtitle="Здесь вы можете [создавать справочники] и работать над ними"
-          buttons={[accent('[Создать справочник]', true)]}
+          buttons={[secondary('[Создать справочник]')]}
         />
       </div>
       <div>
         <Caption>Пользователь не может добавить контент</Caption>
-        <EmptyState size="l" variant="no-content" title="[Справочников] пока нет" subtitle="Когда появятся, вы найдёте их здесь" />
+        <EmptyState size="m" variant="no-content" title="[Справочников] пока нет" subtitle="Когда появятся, вы найдёте их здесь" />
       </div>
     </div>
   ),
@@ -470,12 +454,12 @@ export const Background: Story = {
         <Caption>На сером фоне страницы</Caption>
         <div style={{ padding: s.x16, borderRadius: s.x8, backgroundColor: backgroundPrimary, border: '1px solid rgba(8, 8, 8, 0.12)', minHeight: 520, display: 'flex' }}>
           <EmptyState
-            size="l"
+            size="m"
             centered
             variant="no-content"
             title="[Справочников] пока нет"
             subtitle="Здесь вы можете [создавать справочники] и работать над ними"
-            buttons={[accent('[Создать справочник]', true)]}
+            buttons={[secondary('[Создать справочник]')]}
           />
         </div>
       </div>
@@ -483,12 +467,12 @@ export const Background: Story = {
         <Caption>В белом блоке</Caption>
         <div style={{ ...card, minHeight: 520, display: 'flex' }}>
           <EmptyState
-            size="l"
+            size="m"
             centered
             variant="no-content"
             title="[Справочников] пока нет"
             subtitle="Здесь вы можете [создавать справочники] и работать над ними"
-            buttons={[accent('[Создать справочник]', true)]}
+            buttons={[secondary('[Создать справочник]')]}
           />
         </div>
       </div>

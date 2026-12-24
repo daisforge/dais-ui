@@ -381,7 +381,7 @@ const Panel = (p: PanelProps) => {
 
       {p.footer || p.subFooter ? (
         <Widget.Footer
-          topBlock={p.subFooter ? <SlotStub>Sub-Footer</SlotStub> : undefined}
+          topBlock={p.subFooter ? <SlotStub>Sub-footer</SlotStub> : undefined}
           leftBlock={
             p.footer && p.customBlock ? (
               <SlotStub>Custom block</SlotStub>
@@ -574,8 +574,8 @@ const Pair = ({
 
 type PlaygroundArgs = {
   Header: boolean;
-  SubHeader: boolean;
-  'Sub-Footer': boolean;
+  'Sub-header': boolean;
+  'Sub-footer': boolean;
   Footer: boolean;
   'Custom block': boolean;
   LeftTabBar: boolean;
@@ -584,8 +584,8 @@ type PlaygroundArgs = {
   Title: string;
   Description: boolean;
   DescText: string;
-  LeftIcon: boolean;
-  RightIcon: boolean;
+  'Left Icon': boolean;
+  'Right Icon': boolean;
   Kebab: boolean;
   'Navigation btns': boolean;
   Fullscreen: boolean;
@@ -639,8 +639,8 @@ const PlaygroundDemo = (args: PlaygroundArgs) => {
             task={taskAt(lastRow)}
             title={rowTitle ?? args.Title}
             header={args.Header}
-            subHeader={args.SubHeader}
-            subFooter={args['Sub-Footer']}
+            subHeader={args['Sub-header']}
+            subFooter={args['Sub-footer']}
             footer={args.Footer}
             customBlock={args['Custom block']}
             leftTabBar={args.LeftTabBar}
@@ -649,8 +649,8 @@ const PlaygroundDemo = (args: PlaygroundArgs) => {
             avatarSize={avatarSize}
             description={args.Description}
             descText={rowDesc ?? args.DescText}
-            leftIcon={args.LeftIcon}
-            rightIcon={args.RightIcon}
+            leftIcon={args['Left Icon']}
+            rightIcon={args['Right Icon']}
             kebab={args.Kebab}
             nav={args['Navigation btns']}
             fullscreen={args.Fullscreen}
@@ -673,8 +673,8 @@ export const Playground: StoryObj<PlaygroundArgs & ScreenArgs> = {
   args: {
     ...SCREEN_ARGS,
     Header: true,
-    SubHeader: true,
-    'Sub-Footer': false,
+    'Sub-header': true,
+    'Sub-footer': false,
     Footer: true,
     'Custom block': false,
     LeftTabBar: false,
@@ -683,8 +683,8 @@ export const Playground: StoryObj<PlaygroundArgs & ScreenArgs> = {
     Title: taskAt(0).title,
     Description: true,
     DescText: `Заявка № ${taskAt(0).id}`,
-    LeftIcon: false,
-    RightIcon: false,
+    'Left Icon': false,
+    'Right Icon': false,
     Kebab: true,
     'Navigation btns': true,
     Fullscreen: true,
@@ -692,8 +692,8 @@ export const Playground: StoryObj<PlaygroundArgs & ScreenArgs> = {
   argTypes: {
     ...SCREEN_ARG_TYPES,
     Header: { control: 'boolean', description: 'Шапка с заголовком и кнопками' },
-    SubHeader: { control: 'boolean', description: 'Блок под шапкой, не скроллится вместе с Body' },
-    'Sub-Footer': { control: 'boolean', description: 'Блок над Footer' },
+    'Sub-header': { control: 'boolean', description: 'Блок под шапкой, не скроллится вместе с Body' },
+    'Sub-footer': { control: 'boolean', description: 'Блок над Footer' },
     Footer: { control: 'boolean', description: 'Блок внизу, всегда закреплён' },
     'Custom block': {
       control: 'boolean',
@@ -706,8 +706,8 @@ export const Playground: StoryObj<PlaygroundArgs & ScreenArgs> = {
     Title: { control: 'text', description: 'Текст заголовка', ...ifHeader },
     Description: { control: 'boolean', description: 'Блок описания под заголовком', ...ifHeader },
     DescText: { control: 'text', description: 'Текст описания', ...ifDescription },
-    LeftIcon: { control: 'boolean', description: 'Иконка слева от описания', ...ifDescription },
-    RightIcon: { control: 'boolean', description: 'Иконка справа от описания', ...ifDescription },
+    'Left Icon': { control: 'boolean', description: 'Иконка слева от описания', ...ifDescription },
+    'Right Icon': { control: 'boolean', description: 'Иконка справа от описания', ...ifDescription },
     Kebab: { control: 'boolean', description: 'Кнопка с несколькими действиями', ...ifHeader },
     'Navigation btns': { control: 'boolean', description: 'Кнопки со стрелками влево и вправо', ...ifHeader },
     Fullscreen: { control: 'boolean', description: 'Кнопка полноэкранного режима', ...ifHeader },
@@ -981,7 +981,7 @@ export const HeaderToggle: Story = {
 };
 
 export const SubHeader: Story = {
-  name: 'SubHeader',
+  name: 'Sub-header',
   render: () => (
     <DemoPage
       height={440}
@@ -1009,7 +1009,7 @@ export const SubHeader: Story = {
 };
 
 export const ScrollPin: Story = {
-  name: 'Sub-Footer и Footer при скролле',
+  name: 'Sub-footer и Footer при скролле',
   render: () => (
     <DemoPage
       height={440}

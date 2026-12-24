@@ -4,7 +4,7 @@ title: Page Title
 type: organism
 status: Beta
 version: 1.0
-lastUpdated: 2026-11-19
+lastUpdated: 2026-12-25
 pixsoLink: "Pixso URL PageTitle"
 storybookLink: "?path=/docs/layout-organisms-pagetitle--docs"
 hasDesignDoc: true
@@ -37,7 +37,7 @@ import pixsoSlotType from './assets/pixso-slot-type.png';
 
 # Page Title
 
-Page Title это заголовок страницы. Стоит вверху страницы под Header FinAI, над Panel Block и контентом. Собирается из хлебных крошек, кнопки «Назад», заголовка, описания и блока справа. Платформа: Web.
+Page Title это заголовок страницы. Стоит вверху страницы под Header FinAI, над FiltersActions и контентом. Собирается из хлебных крошек, кнопки «Назад», заголовка, описания и блока справа. Платформа: Web.
 
 <Canvas of={Examples.Playground} />
 
@@ -49,7 +49,7 @@ Page Title это заголовок страницы. Стоит вверху �
 
 - Отступ от Header FinAI до Page Title: 16 px
 - Отступы страницы слева и справа: 32 px, Page Title занимает всю ширину между ними
-- Отступ от Page Title до Panel Block: 24 px, от Panel Block до контента: 24 px
+- Отступ от Page Title до FiltersActions: 24 px, от FiltersActions до контента: 24 px
 - Отступ от хлебных крошек до заголовка: 16 px
 - Отступ между заголовком и описанием: 4 px
 - Отступ между кнопкой «Назад», заголовком и Custom block: 16 px
@@ -59,6 +59,8 @@ Page Title это заголовок страницы. Стоит вверху �
 - На экранах шириной до 1280 px кнопки в Right block и Custom block уменьшаются с размера S до XS
 
 > **⚠️ Важно:** ознакомьтесь с [гайдом по Layout](?path=/docs/layout-organisms-layout-для-дизайнеров--docs). Там описаны все кейсы, размеры экранов и примеры.
+
+> **⚠️ Важно:** версия Page Title для экрана 1280 px в Pixso пока не опубликована. Размеры для экранов до 1280 px в этом документе взяты из кода.
 
 <Canvas of={Examples.SpacingLive} />
 
@@ -103,6 +105,10 @@ Back включает и выключает кнопку «Назад» слев
 ## Настройки Right block в Page Title
 
 Type задаёт содержимое Right block: GroupButton или Custom Slot.
+
+PoleznoZnat включает и выключает кнопку «Полезно знать»: LinkButton слева от кнопок Right block. Свойство новое, на картинке с панелью Pixso его пока нет.
+
+<Canvas of={Examples.UsefulKnowledge} />
 
 ## Настройки Title custom slot в Page Title
 
@@ -168,6 +174,7 @@ Title ограничен одной строкой, рекомендуем ис�
 | BreadCrumbs | `breadcrumbs` | Пропсы компонента Breadcrumbs, размер по умолчанию `m` |
 | Description | `subtitle` | Одна строка, при обрезке полный текст в тултипе. Тултип настраивается в `subtitleTypographyProps` |
 | Right block и Type | `rightSlot` | GroupButton или Custom Slot передаются в этот слот |
+| PoleznoZnat | `PageTitle.UsefulKnowledgeButton` в `rightSlot` | Ставится перед кнопками. Кнопка появляется, когда приложение подключило `EventBusProvider` и сервис «Полезно знать» подтвердил контент по `contentId` |
 | Custom block и Slot | `titleSlot` | Слот справа от заголовка |
 | Back | `showBackButton` и `onBackClick` | `showBackButton` показывает кнопку, `onBackClick` обрабатывает клик |
 | Title | `title` | Одна строка, при обрезке полный текст в тултипе |
@@ -180,8 +187,8 @@ Title ограничен одной строкой, рекомендуем ис�
 
 ## Связанные компоненты
 
-- **[Block Title](?path=/docs/layout-organisms-blocktitle-для-дизайнеров--docs)**: заголовок внутри блоков страницы. По документации Block Title кнопки в его Right Block используем, только если Page Title без кнопок. Размер заголовка H3 в Block Title выбирают для страницы без Page Title, H4 и H5 для страницы с Page Title
-- **Panel Block**: стоит под Page Title с отступом 24 px, документация Panel Block ведётся отдельно
+- **[Block Title](?path=/docs/layout-organisms-blocktitle-для-дизайнеров--docs)**: заголовок внутри блоков страницы. Размер заголовка H3 в Block Title выбирают для страницы без Page Title, H4 и H5 для страницы с Page Title
+- **[FiltersActions](?path=/docs/layout-organisms-filtersactions-для-дизайнеров--docs)**: панель фильтров, стоит под Page Title с отступом 24 px
 - **[Header FinAI](?path=/docs/layout-organisms-header-finai-для-дизайнеров--docs)**: шапка над Page Title, отступ до Page Title 16 px
 - **[Layout](?path=/docs/layout-organisms-layout-для-дизайнеров--docs)**: гайд с кейсами, размерами экранов и примерами страниц
 - **Breadcrumbs**: хлебные крошки в BreadCrumbs. Если нужны только хлебные крошки, используйте Breadcrumbs отдельно
@@ -221,11 +228,8 @@ A: BreadCrumbs необязательный элемент, включаем п�
 **Q: На странице нужны только хлебные крошки. Какой компонент взять?**
 A: Используйте отдельный компонент Breadcrumbs.
 
-**Q: Можно поставить кнопки и в Page Title, и в Block Title?**
-A: По документации Block Title кнопки в его Right Block используем, только если Page Title или Panel Block без кнопок. Если кнопки нужны в двух местах, напишите команде дизайн-системы.
-
 **Q: Какие отступы у Page Title на странице?**
-A: 16 px от Header FinAI, 32 px слева и справа, 24 px до Panel Block. Отступы даны для экрана 1920 px, остальные кейсы и размеры экранов в гайде по Layout.
+A: 16 px от Header FinAI, 32 px слева и справа, 24 px до FiltersActions. Отступы даны для экрана 1920 px, остальные кейсы и размеры экранов в гайде по Layout.
 
 ### Для разработчиков
 
@@ -245,8 +249,8 @@ A: По умолчанию `size='m'`. Размер можно переопре�
 
 | Дата | Версия | Изменение |
 |---|---|---|
-| 2026-11-19 | 1.0 | Первая версия в MDX: один файл для агента и страницы в Storybook с живыми примерами. |
-| 2026-02-12 | до MDX | Обновление компонента: Title ограничен 1 строкой (truncate). Обновление документации: документация Page Title и Panel Block разделена, добавлен раздел «Отступы», документация оптимизирована. |
+| 2026-12-25 | 1.0 | Первая версия в MDX: один файл для агента и страницы в Storybook с живыми примерами. Добавлено свойство PoleznoZnat. |
+| 2026-02-12 | до MDX | Обновление компонента: Title ограничен 1 строкой (truncate). Обновление документации: документация Page Title и FiltersActions (прежнее название Panel Block) разделена, добавлен раздел «Отступы», документация оптимизирована. |
 | 2026-01-28 | до MDX | Обновление компонента: исправлен цвет кнопки Back. |
 
 </div>
