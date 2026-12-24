@@ -253,8 +253,6 @@ export const FilterActionsStory: Story = {
     previewSource: 'shown',
     preCode: `
     import {
-      IconChevronLeft,
-      IconChevronRight,
       Avatar,
       SplitView,
       backgroundPrimary,
@@ -269,6 +267,7 @@ export const FilterActionsStory: Story = {
       Widget,
       useDebouncedValue
     } from '@daisforge/ui';
+    import { IconChevronLeft, IconChevronRight } from '@daisforge/ui/icons';
     import React, { useMemo, useState } from 'react';
 
     type Filters = {
@@ -961,8 +960,6 @@ export const SimpleFiltersActionsStory: Story = {
     preCode: `
     import { createRows, type Row } from './tableData';
     import {
-      IconChevronLeft,
-      IconChevronRight,
       Avatar,
       SplitView,
       backgroundPrimary,
@@ -977,6 +974,7 @@ export const SimpleFiltersActionsStory: Story = {
       Table,
       Widget,
     } from '@daisforge/ui';
+    import { IconChevronLeft, IconChevronRight } from '@daisforge/ui/icons';
     import React, { useCallback, useMemo, useReducer, useRef, useState } from 'react';
 
     type Filters = {
@@ -1539,10 +1537,10 @@ export const CustomTargetFiltersActionsStory: Story = {
     import {
       FiltersActions,
       IconButton,
-      IconSettingsFilter,
       Combobox,
       BodyS,
     } from '@daisforge/ui';
+    import { IconSettingsFilter } from '@daisforge/ui/icons';
     import React, { useRef, useState } from 'react';
 
     ${getFuncAsString(

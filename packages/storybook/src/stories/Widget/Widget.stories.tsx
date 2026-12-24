@@ -40,8 +40,6 @@ export const WidgetStory: Story = {
     previewSource: 'shown',
     preCode: `
 import {
-  IconChevronLeft,
-  IconChevronRight,
   Avatar,
   backgroundPrimary,
   Badge,
@@ -51,6 +49,7 @@ import {
   s,
   Widget,
 } from '@daisforge/ui';
+import { IconChevronLeft, IconChevronRight } from '@daisforge/ui/icons';
 
     `,
   }),
@@ -141,8 +140,6 @@ export const WidgetStoryText: Story = {
     previewSource: 'shown',
     preCode: `
 import {
-  IconChevronLeft,
-  IconChevronRight,
   Avatar,
   backgroundPrimary,
   Badge,
@@ -152,6 +149,7 @@ import {
   s,
   Widget,
 } from '@daisforge/ui';
+import { IconChevronLeft, IconChevronRight } from '@daisforge/ui/icons';
 
     `,
   }),

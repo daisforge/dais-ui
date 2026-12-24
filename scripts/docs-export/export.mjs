@@ -12,9 +12,11 @@ import {
   readDocuments,
   relativeStories,
 } from './documents.mjs';
+import { docPackage, prepareImports, readEntries } from './imports.mjs';
 import { missingStories, resolveRoutes, storybookEntries } from './routes.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
+const uiPackage = docPackage(process.env);
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const json = (file) => JSON.parse(read(file));
 const docs = path.join(root, 'packages/docs');
@@ -62,14 +64,18 @@ const skippedStories = [
 ];
 if (skippedStories.length)
   console.warn('Пропущены примеры Storybook', skippedStories);
-const files = {
-  'atoms.json': atoms,
-  'components.json': { components, pages, storybookRoutes },
-  'api.json': api,
-  'design.json': design,
-  'editorial.json': editorial,
-  'glossary.json': glossary,
-};
+const files = prepareImports(
+  {
+    atoms,
+    components: { components, pages, storybookRoutes },
+    api,
+    design,
+    editorial,
+    glossary,
+  },
+  uiPackage,
+  readEntries(root),
+);
 const counts = {
   atoms: atoms.length,
   components: Object.keys(components).length,
@@ -84,7 +90,8 @@ const counts = {
   glossary: 1,
 };
 const manifest = {
-  formatVersion: 1,
+  formatVersion: 2,
+  uiPackage,
   commit: execFileSync('git', ['rev-parse', 'HEAD'], {
     cwd: root,
     encoding: 'utf8',
@@ -99,7 +106,8 @@ const out = path.join(root, 'artifacts/docs-export');
 fs.mkdirSync(path.dirname(out), { recursive: true });
 const staging = fs.mkdtempSync(`${out}-`);
 try {
-  for (const [file, value] of Object.entries(files)) {
+  for (const [name, value] of Object.entries(files)) {
+    const file = `${name}.json`;
     const text = `${JSON.stringify(value, null, 2)}\n`;
     if (
       text.includes(config.storybookBaseUrl) ||
