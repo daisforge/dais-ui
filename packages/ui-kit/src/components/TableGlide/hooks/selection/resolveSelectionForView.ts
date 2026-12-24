@@ -7,7 +7,10 @@ import isEqual from 'lodash.isequal';
 
 import {
   EMPTY_SELECTION,
+  findRowMarkerIndex,
+  remapSelectionRect,
   sameSelection,
+  shiftCurrentColumns,
   shiftSelectionColumns,
 } from './gridSelection';
 import { findFirstDataColumnIndex } from './rectGeometry';
@@ -117,7 +120,9 @@ function moveColumns<R>(
       left = Math.min(left, x);
       right = Math.max(right, x);
     }
-    return right - left + 1 === rect.width ? { ...rect, x: left } : undefined;
+    return right - left + 1 === rect.width
+      ? remapSelectionRect(rect, { x: left })
+      : undefined;
   };
   const x = position(current.cell[0]);
   const range = move(current.range);
@@ -266,11 +271,11 @@ export function fitSelectionToGrid<R>(
   }
   const { current } = selection;
   if (!current) return EMPTY_SELECTION;
-  const clip = (rect: Rectangle) => ({
-    ...rect,
-    width: Math.min(rect.width, width - rect.x),
-    height: Math.min(rect.height, height - rect.y),
-  });
+  const clip = (rect: Rectangle) =>
+    remapSelectionRect(rect, {
+      width: Math.min(rect.width, width - rect.x),
+      height: Math.min(rect.height, height - rect.y),
+    });
   const range = clip(current.range);
   // Нулевая ширина бывает у выбора по нумерации строк.
   if (range.width === 0 && current.range.width > 0) return EMPTY_SELECTION;
@@ -296,6 +301,7 @@ export function resolveSelectionForView<R>(
   selectedRows: readonly number[] = [],
   columnsSelected = false,
   selectedColumns: readonly number[] = [],
+  shiftRows?: CompactSelection,
 ): GridSelection | undefined {
   if (
     !selection.current &&
@@ -328,10 +334,11 @@ export function resolveSelectionForView<R>(
     hasAxes &&
     selectedColumns.length > 0 &&
     !selectedRows.length;
+  const marker = shiftRows && delta ? findRowMarkerIndex(next.columns) : -1;
   let mapped = selection;
   if (resetOnViewChange && !sameColumns(prev.columns, next.columns)) {
-    // Для Ctrl-колонок допускаем только сдвиг служебной части таблицы.
-    if (hasAxes && !shiftCtrlColumns) return EMPTY_SELECTION;
+    // У выделенных осей допускаем только сдвиг служебной части таблицы.
+    if (hasAxes && !shiftCtrlColumns && marker < 0) return EMPTY_SELECTION;
     if (
       !sameColumns(
         prev.columns.filter((c) => !c.isServiceColumn),
@@ -344,7 +351,16 @@ export function resolveSelectionForView<R>(
       mapped = { ...selection, current: moved };
     }
   }
-  if (shiftCtrlColumns) {
+  if (
+    shiftRows &&
+    resetOnViewChange &&
+    current?.rangeStack.some(
+      (rect) => rect.width > 0 && !sameRowsInRange(rect, prev, next),
+    )
+  )
+    return EMPTY_SELECTION;
+  const moveMarker = marker >= 0 && !!current && !!shiftRows;
+  if (shiftCtrlColumns && !moveMarker) {
     const shifted = clipAxis(
       selectedColumns.map((index) => index + delta),
       next.columns.length,
@@ -353,16 +369,29 @@ export function resolveSelectionForView<R>(
       ? { ...EMPTY_SELECTION, columns: shifted }
       : EMPTY_SELECTION;
   }
-  if (
-    resetOnViewChange &&
-    (hasAxes || selection.rows.length || selection.columns.length)
-  ) {
-    const indexes = selectedRows.length
-      ? selectedRows
-      : selection.rows.toArray();
-    return indexes.every((y) => sameRowAt(y, prev, next))
-      ? undefined
-      : EMPTY_SELECTION;
+  const checkAxes =
+    moveMarker || hasAxes || selection.rows.length || selection.columns.length;
+  if (resetOnViewChange && checkAxes) {
+    const indexes =
+      moveMarker || selectedRows.length
+        ? selectedRows
+        : selection.rows.toArray();
+    if (!indexes.every((y) => sameRowAt(y, prev, next))) return EMPTY_SELECTION;
+    if (!moveMarker) return undefined;
+  }
+  // При появлении чекбоксов сдвигаются данные, но не обязательно
+  // нумерация. Сохраняем якорь на ней и отдаём весь набор через rows.
+  if (moveMarker) {
+    const native: GridSelection = {
+      ...selection,
+      current: shiftCurrentColumns(current, delta, marker),
+    };
+    return (
+      fitSelectionToGrid(native, next, selectedRows) ?? {
+        ...native,
+        rows: shiftRows,
+      }
+    );
   }
   const height = displayHeight(next);
   if (wholeColumn && !height) return EMPTY_SELECTION;
@@ -386,6 +415,16 @@ export function resolveSelectionForView<R>(
         selectedColumns,
       );
       if (fitted) return fitted;
+      // Якорь нулевой ширины остался в сетке, но диапазоны полных
+      // строк в смешанном выборе должны заново занять всю ширину данных.
+      if (
+        shiftRows &&
+        prev.columns.length !== next.columns.length &&
+        current?.range.width === 0 &&
+        current.rangeStack.some((rect) => rect.width > 0)
+      ) {
+        return { ...shifted, rows: shiftRows };
+      }
     }
     // Glide проверяет якорь при изменении числа колонок. Передаём ему
     // новый индекс сразу. Состояние кастомных осей ведётся отдельно.
@@ -403,7 +442,7 @@ export function resolveSelectionForView<R>(
       (r) => r.y >= summaryStart(prev),
     )
   ) {
-    const move = (r: Rectangle) => ({ ...r, y: r.y + offset });
+    const move = (r: Rectangle) => remapSelectionRect(r, { y: r.y + offset });
     const shifted: GridSelection = {
       ...mapped,
       current: {
