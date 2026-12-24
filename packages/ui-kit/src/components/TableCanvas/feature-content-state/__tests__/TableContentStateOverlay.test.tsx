@@ -22,7 +22,9 @@ function renderState(overlay: Overlay = { kind: 'empty' }, scrollWidth = 800) {
         topOffset={33}
         overlay={{
           ...overlay,
-          custom: <button type="button">Сбросить фильтры</button>,
+          custom: overlay.custom ?? (
+            <button type="button">Сбросить фильтры</button>
+          ),
         }}
       />
     </div>,
@@ -80,6 +82,52 @@ describe('Горизонтальная прокрутка TableCanvas без с�
   it('не блокирует прокрутку страницы, когда колонки помещаются', () => {
     const { scroller, button } = renderState({ kind: 'empty' }, 400);
     expect(fireEvent.wheel(button, { deltaX: 120 })).toBe(true);
+    expect(scroller.scrollLeft).toBe(0);
+  });
+
+  it('учитывает отрицательный scrollLeft у скроллера с направлением RTL', () => {
+    const { scroller, button } = renderState();
+    scroller.style.direction = 'rtl';
+    expect(fireEvent.wheel(button, { deltaX: -120 })).toBe(false);
+    expect(scroller.scrollLeft).toBe(-120);
+    expect(fireEvent.wheel(button, { deltaX: 120 })).toBe(false);
+    expect(scroller.scrollLeft).toBe(0);
+    expect(fireEvent.wheel(button, { deltaX: 120 })).toBe(true);
+  });
+
+  it('даёт обработчику custom отменить прокрутку колонок для отдельного события', () => {
+    const { scroller, button } = renderState({
+      kind: 'empty',
+      custom: (
+        <button
+          type="button"
+          onWheel={(event) => {
+            if (event.shiftKey) event.preventDefault();
+          }}
+        >
+          Масштаб
+        </button>
+      ),
+    });
+    expect(fireEvent.wheel(button, { shiftKey: true, deltaY: 100 })).toBe(
+      false,
+    );
+    expect(scroller.scrollLeft).toBe(0);
+    expect(fireEvent.wheel(button, { deltaX: 120 })).toBe(false);
+    expect(scroller.scrollLeft).toBe(120);
+  });
+
+  it('не перехватывает остановленное событие и прокрутку за пределами таблицы', () => {
+    const { scroller, button } = renderState({
+      kind: 'empty',
+      custom: (
+        <button type="button" onWheel={(event) => event.stopPropagation()}>
+          Масштаб
+        </button>
+      ),
+    });
+    expect(fireEvent.wheel(button, { deltaX: 100 })).toBe(true);
+    expect(fireEvent.wheel(document.body, { deltaX: 120 })).toBe(true);
     expect(scroller.scrollLeft).toBe(0);
   });
 

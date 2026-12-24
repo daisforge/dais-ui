@@ -1,6 +1,11 @@
 import { queryGlideElements } from '@ui-kit/components/TableGlide/utils/queryGlideElements';
 import { createSafeResizeObserver } from '@ui-kit/utils/createSafeResizeObserver';
-import { useLayoutEffect, useRef, useState } from 'react';
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type WheelEvent as ReactWheelEvent,
+} from 'react';
 
 function getScrollbarInset(container: HTMLElement, scroller: HTMLElement) {
   const height = scroller.offsetHeight - scroller.clientHeight;
@@ -15,12 +20,21 @@ function getScrollbarInset(container: HTMLElement, scroller: HTMLElement) {
   return Math.max(0, Math.min(height, inset));
 }
 
-function scrollColumns(event: WheelEvent, scroller: HTMLElement) {
+function scrollColumns(
+  wheel: ReactWheelEvent,
+  scroller: HTMLElement,
+  overlay: HTMLElement,
+) {
+  const event = wheel.nativeEvent;
   if (event.ctrlKey || event.defaultPrevented) return;
   const delta = event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX;
   if (!delta || Math.abs(delta) < Math.abs(event.deltaY)) return;
   const maxScroll = scroller.scrollWidth - scroller.clientWidth;
   if (maxScroll <= 0) return;
+  if (wheel.defaultPrevented) {
+    event.preventDefault();
+    return;
+  }
 
   // У custom может быть собственная прокручиваемая область.
   for (const element of event.composedPath()) {
@@ -31,7 +45,7 @@ function scrollColumns(event: WheelEvent, scroller: HTMLElement) {
       const { overflowX } = getComputedStyle(element);
       if (overflowX === 'auto' || overflowX === 'scroll') return;
     }
-    if (element === event.currentTarget) break;
+    if (element === overlay) break;
   }
 
   let distance = delta;
@@ -39,15 +53,23 @@ function scrollColumns(event: WheelEvent, scroller: HTMLElement) {
     distance *= scroller.clientWidth;
   }
   if (event.deltaMode === WheelEvent.DOM_DELTA_LINE) distance *= 16;
-  const next = Math.max(0, Math.min(maxScroll, scroller.scrollLeft + distance));
-  if (next === scroller.scrollLeft) return;
-  scroller.scrollLeft = next;
-  event.preventDefault();
+  const left = scroller.scrollLeft;
+  const next = left + distance;
+  scroller.scrollLeft =
+    getComputedStyle(scroller).direction === 'rtl'
+      ? Math.max(-maxScroll, Math.min(0, next))
+      : Math.max(0, Math.min(maxScroll, next));
+  if (scroller.scrollLeft !== left) event.preventDefault();
 }
 
 export function useEmptyStateScroll(enabled: boolean) {
   const ref = useRef<HTMLDivElement>(null);
+  const reactWheel = useRef<ReactWheelEvent | null>(null);
   const [inset, setInset] = useState(0);
+
+  const onWheel = (event: ReactWheelEvent) => {
+    reactWheel.current = event;
+  };
 
   useLayoutEffect(() => {
     const overlay = ref.current;
@@ -78,17 +100,34 @@ export function useEmptyStateScroll(enabled: boolean) {
     mutations.observe(container, { childList: true, subtree: true });
     connect();
 
-    const onWheel = (event: WheelEvent) => {
-      if (scroller) scrollColumns(event, scroller);
+    // Вложенный onWheel в React срабатывает после нативного слушателя оверлея.
+    // React слушает wheel пассивно, поэтому применяем preventDefault из custom
+    // или прокручиваем колонки в конце всплытия того же события.
+    const doc = overlay.ownerDocument;
+    const afterReact = (event: WheelEvent) => {
+      const wheel = reactWheel.current;
+      reactWheel.current = null;
+      if (scroller && wheel?.nativeEvent === event) {
+        scrollColumns(wheel, scroller, overlay);
+      }
     };
-    overlay.addEventListener('wheel', onWheel, { passive: false });
+    const listenForWheel = () => {
+      doc.addEventListener('wheel', afterReact, { once: true, passive: false });
+    };
+    overlay.addEventListener('wheel', listenForWheel, { passive: false });
     return () => {
       scroller = null;
+      reactWheel.current = null;
       mutations.disconnect();
       resize?.disconnect();
-      overlay.removeEventListener('wheel', onWheel);
+      overlay.removeEventListener('wheel', listenForWheel);
+      doc.removeEventListener('wheel', afterReact);
     };
   }, [enabled]);
 
-  return { ref, inset: enabled ? inset : 0 };
+  return {
+    ref,
+    inset: enabled ? inset : 0,
+    onWheel: enabled ? onWheel : undefined,
+  };
 }
