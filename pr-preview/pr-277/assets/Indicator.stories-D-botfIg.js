@@ -1,6 +1,0 @@
-import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{ai as t,oi as n}from"./@salutejs/sdds-finai-bNyL-VdZ.js";import{i as r,n as i,r as a}from"./sddsFinaiStories-DShZKfnN.js";var o,s,c;function l(){return(l=e((()=>{i(),n(),o={title:`Data Display/Indicator`,component:t,argTypes:{view:{options:[`default`,`accent`,`inactive`,`positive`,`warning`,`negative`,`black`,`white`],control:{type:`select`}},size:{options:[`l`,`m`,`s`],control:{type:`select`}}},tags:[`!autodocs`,`!test`],parameters:r(),decorators:a()},s={args:{size:`s`,view:`default`}},c=[`Default`],s.parameters={...s.parameters,docs:{...s.parameters?.docs,source:{originalSource:`{
-  args: {
-    size: 's',
-    view: 'default'
-  }
-}`,...s.parameters?.docs?.source}}}})))()}l();export{s as Default,c as __namedExportsOrder,o as default};
