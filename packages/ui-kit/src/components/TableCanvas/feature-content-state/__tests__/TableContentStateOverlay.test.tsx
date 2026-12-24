@@ -5,6 +5,8 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
+import type { WheelEventHandler } from 'react';
+import { createPortal } from 'react-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { TableContentStateOverlay } from '../TableContentStateOverlay';
@@ -12,9 +14,13 @@ import type { TableContentStateOverlay as Overlay } from '../types';
 
 afterEach(cleanup);
 
-function renderState(overlay: Overlay = { kind: 'empty' }, scrollWidth = 800) {
+function renderState(
+  overlay: Overlay = { kind: 'empty' },
+  scrollWidth = 800,
+  onWheel?: WheelEventHandler,
+) {
   const { getByTestId } = render(
-    <div>
+    <div onWheel={onWheel}>
       <div className="gdg-table">
         <div className="dvn-scroller" data-testid="scroller" />
       </div>
@@ -39,10 +45,15 @@ function renderState(overlay: Overlay = { kind: 'empty' }, scrollWidth = 800) {
 
 describe('Горизонтальная прокрутка TableCanvas без строк', () => {
   it('освобождает полосу за счёт отступа и возвращает его при пересоздании грида без переполнения', async () => {
-    const { scroller, button } = renderState();
+    const { scroller, button } = renderState({
+      kind: 'empty',
+      borderLeftBottomRadiusRounded: true,
+      borderRightBottomRadiusRounded: true,
+    });
     const overlay = button.parentElement?.parentElement;
     const container = overlay?.parentElement;
     if (!overlay || !container) throw new Error('Нет пустого состояния');
+    const rounded = getComputedStyle(overlay).borderRadius;
 
     // В jsdom нет раскладки. Полоса занимает последние 16 px скроллера,
     // который начинается на 1 px ниже верхней границы контейнера.
@@ -59,12 +70,14 @@ describe('Горизонтальная прокрутка TableCanvas без с�
     scroller.replaceWith(wide);
     await waitFor(() => expect(getComputedStyle(overlay).bottom).toBe('15px'));
     expect(getComputedStyle(overlay).paddingBottom).toBe('10px');
+    expect(getComputedStyle(overlay).borderRadius).toBe('0px 0px 0px 0px');
     fireEvent.wheel(button, { deltaX: 120 });
     expect(wide.scrollLeft).toBe(120);
 
     wide.replaceWith(wide.cloneNode());
     await waitFor(() => expect(getComputedStyle(overlay).bottom).toBe('1px'));
     expect(getComputedStyle(overlay).paddingBottom).toBe('24px');
+    expect(getComputedStyle(overlay).borderRadius).toBe(rounded);
   });
 
   it('прокручивает колонки над кастомным содержимым и отдаёт прокрутку странице на границе', () => {
@@ -82,6 +95,33 @@ describe('Горизонтальная прокрутка TableCanvas без с�
   it('не блокирует прокрутку страницы, когда колонки помещаются', () => {
     const { scroller, button } = renderState({ kind: 'empty' }, 400);
     expect(fireEvent.wheel(button, { deltaX: 120 })).toBe(true);
+    expect(scroller.scrollLeft).toBe(0);
+  });
+
+  it('прокручивает колонки, если React-обработчик предка останавливает всплытие', () => {
+    const { scroller, button } = renderState({ kind: 'empty' }, 800, (event) =>
+      event.stopPropagation(),
+    );
+    expect(fireEvent.wheel(button, { deltaX: 120 })).toBe(false);
+    expect(scroller.scrollLeft).toBe(120);
+  });
+
+  it('не принимает прокрутку в портале custom за продолжение остановленного события', () => {
+    const { scroller, button } = renderState({
+      kind: 'empty',
+      custom: (
+        <>
+          <button type="button" onWheel={(event) => event.stopPropagation()}>
+            Открыть
+          </button>
+          {createPortal(<div>Меню</div>, document.body)}
+        </>
+      ),
+    });
+    fireEvent.wheel(button, { deltaX: 100 });
+    expect(fireEvent.wheel(screen.getByText('Меню'), { deltaX: 120 })).toBe(
+      true,
+    );
     expect(scroller.scrollLeft).toBe(0);
   });
 

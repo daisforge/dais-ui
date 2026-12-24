@@ -68,6 +68,7 @@ export const OverlayContainer = styled.div<{
 
   ${({
     $displayMode,
+    $scrollbarInset,
     $borderLeftTopRadiusRounded,
     $borderRightTopRadiusRounded,
     $borderLeftBottomRadiusRounded,
@@ -79,8 +80,12 @@ export const OverlayContainer = styled.div<{
       ${getBorderRadiusValue(
         $displayMode === 'full-content' && $borderRightTopRadiusRounded,
       )}
-      ${getBorderRadiusValue($borderRightBottomRadiusRounded)}
-      ${getBorderRadiusValue($borderLeftBottomRadiusRounded)};
+      ${getBorderRadiusValue(
+        $scrollbarInset <= BODY_INSET && $borderRightBottomRadiusRounded,
+      )}
+      ${getBorderRadiusValue(
+        $scrollbarInset <= BODY_INSET && $borderLeftBottomRadiusRounded,
+      )};
   `}
 `;
 

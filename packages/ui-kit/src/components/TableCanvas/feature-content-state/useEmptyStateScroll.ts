@@ -24,11 +24,10 @@ function scrollColumns(
   wheel: ReactWheelEvent,
   scroller: HTMLElement,
   overlay: HTMLElement,
+  delta: number,
 ) {
   const event = wheel.nativeEvent;
-  if (event.ctrlKey || event.defaultPrevented) return;
-  const delta = event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX;
-  if (!delta || Math.abs(delta) < Math.abs(event.deltaY)) return;
+  if (event.defaultPrevented) return;
   const maxScroll = scroller.scrollWidth - scroller.clientWidth;
   if (maxScroll <= 0) return;
   if (wheel.defaultPrevented) {
@@ -64,11 +63,20 @@ function scrollColumns(
 
 export function useEmptyStateScroll(enabled: boolean) {
   const ref = useRef<HTMLDivElement>(null);
+  const wheelRoot = useRef<EventTarget | null>(null);
   const reactWheel = useRef<ReactWheelEvent | null>(null);
   const [inset, setInset] = useState(0);
 
+  const onWheelCapture = (event: ReactWheelEvent) => {
+    // В nativeEvent это узел, на котором React делегирует события.
+    wheelRoot.current = event.nativeEvent.currentTarget;
+  };
+
   const onWheel = (event: ReactWheelEvent) => {
-    reactWheel.current = event;
+    // Из портала custom событие всплывает по дереву React, но не через оверлей.
+    if (event.nativeEvent.composedPath().includes(event.currentTarget)) {
+      reactWheel.current = event;
+    }
   };
 
   useLayoutEffect(() => {
@@ -100,34 +108,55 @@ export function useEmptyStateScroll(enabled: boolean) {
     mutations.observe(container, { childList: true, subtree: true });
     connect();
 
-    // Вложенный onWheel в React срабатывает после нативного слушателя оверлея.
-    // React слушает wheel пассивно, поэтому применяем preventDefault из custom
-    // или прокручиваем колонки в конце всплытия того же события.
-    const doc = overlay.ownerDocument;
-    const afterReact = (event: WheelEvent) => {
-      const wheel = reactWheel.current;
+    // React слушает wheel пассивно. Отменить прокрутку страницы можно
+    // в следующем слушателе на том же узле, даже если React-предок
+    // остановил всплытие до document.
+    let cancelPending: (() => void) | undefined;
+    const listenForWheel = (event: WheelEvent) => {
+      cancelPending?.();
+      const root = wheelRoot.current;
+      if (!root || !scroller || event.ctrlKey) return;
+      const delta =
+        event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX;
+      if (!delta || Math.abs(delta) < Math.abs(event.deltaY)) return;
       reactWheel.current = null;
-      if (scroller && wheel?.nativeEvent === event) {
-        scrollColumns(wheel, scroller, overlay);
-      }
-    };
-    const listenForWheel = () => {
-      doc.addEventListener('wheel', afterReact, { once: true, passive: false });
+      const afterReact = (bubbled: Event) => {
+        const wheel = reactWheel.current;
+        cancelPending?.();
+        if (bubbled === event && scroller && wheel?.nativeEvent === event) {
+          scrollColumns(wheel, scroller, overlay, delta);
+        }
+      };
+      root.addEventListener('wheel', afterReact, {
+        passive: false,
+        once: true,
+      });
+      // Нативный обработчик между оверлеем и корнем может остановить событие
+      // раньше React. Тогда удаляем слушатель, не дожидаясь чужого wheel.
+      const timer = setTimeout(() => cancelPending?.(), 0);
+      cancelPending = () => {
+        clearTimeout(timer);
+        root.removeEventListener('wheel', afterReact);
+        reactWheel.current = null;
+        cancelPending = undefined;
+      };
     };
     overlay.addEventListener('wheel', listenForWheel, { passive: false });
     return () => {
       scroller = null;
+      cancelPending?.();
+      wheelRoot.current = null;
       reactWheel.current = null;
       mutations.disconnect();
       resize?.disconnect();
       overlay.removeEventListener('wheel', listenForWheel);
-      doc.removeEventListener('wheel', afterReact);
     };
   }, [enabled]);
 
   return {
     ref,
     inset: enabled ? inset : 0,
+    onWheelCapture: enabled ? onWheelCapture : undefined,
     onWheel: enabled ? onWheel : undefined,
   };
 }

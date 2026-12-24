@@ -24,7 +24,7 @@ export const TableContentStateOverlay = ({
   topOffset,
 }: TableContentStateOverlayProps) => {
   const displayMode = overlay.displayMode ?? 'body-overlay';
-  const { ref, inset, onWheel } = useEmptyStateScroll(
+  const { ref, inset, onWheelCapture, onWheel } = useEmptyStateScroll(
     overlay.kind === 'empty' && displayMode === 'body-overlay',
   );
   const content: ReactNode =
@@ -66,6 +66,7 @@ export const TableContentStateOverlay = ({
   return (
     <OverlayContainer
       ref={ref}
+      onWheelCapture={onWheelCapture}
       onWheel={onWheel}
       $scrollbarInset={inset}
       $topOffset={topOffset}
