@@ -3,18 +3,11 @@ import path from 'node:path';
 
 import ts from 'typescript';
 
-import { readEnvName } from '../white-label/brand.mjs';
-
-export function docPackage(env) {
-  // В релизе переменная передаётся явно. Пустое значение означает ошибку настройки.
-  return env.ALT_LIB_PACKAGE_NAME === undefined
-    ? '@daisforge/ui'
-    : readEnvName('ALT_LIB_PACKAGE_NAME', env);
-}
+export const UI_PACKAGE = '@daisforge/ui';
 
 // Сверяемся с реальными точками входа. Одноимённый тип Group в UI Kit
 // не заменяет React-компонент Group из Plasma.
-export function readEntries(root) {
+export function readEntries(root, components) {
   const config = ts.getParsedCommandLineOfConfigFile(
     path.join(root, 'packages/ui-kit/tsconfig.lib.json'),
     { noEmit: true, skipLibCheck: true },
@@ -37,7 +30,11 @@ export function readEntries(root) {
     config.options,
   );
   const checker = program.getTypeChecker();
-  return Object.fromEntries(
+  // TypeScript раскрывает реэкспорты до исходного символа. У двух разных
+  // Table имена совпадают, а символы разные. Обёртки определяет индекс MCP.
+  const kit = new Map();
+  const plasma = new Set();
+  const entries = Object.fromEntries(
     files.map(([suffix, file]) => {
       const symbol = checker.getSymbolAtLocation(program.getSourceFile(file));
       const names = new Map();
@@ -46,6 +43,13 @@ export function readEntries(root) {
           item.flags & ts.SymbolFlags.Alias
             ? checker.getAliasedSymbol(item)
             : item;
+        if (suffix === '') kit.set(item.name, target);
+        if (
+          suffix === '@salutejs/sdds-finai' &&
+          (kit.get(item.name) === target ||
+            components[item.name]?.type === 'wrapper')
+        )
+          plasma.add(item.name);
         names.set(
           item.name,
           target.flags & ts.SymbolFlags.Value ? 'value' : 'type',
@@ -55,6 +59,7 @@ export function readEntries(root) {
       return [suffix, names];
     }),
   );
+  return { ...entries, plasma, components };
 }
 
 const paths = new Map([
@@ -86,7 +91,7 @@ function checkExamples(text, entries) {
 // Снимок содержит Markdown с фрагментами TSX и однострочными примерами.
 // Меняем только именованные импорты известных пакетов. Текст о происхождении
 // свойств, инструкции установки сторонних пакетов и их подпути остаются прежними.
-function imports(text, lib, entries) {
+function imports(text, entries) {
   return text.replace(
     /\bimport\s+(type\s+)?\{([^{};]+)\}\s+from\s+(['"])(@salutejs\/[\w./-]+)\3/g,
     (original, type, bindings, quote, source) => {
@@ -104,6 +109,10 @@ function imports(text, lib, entries) {
         const kind = entries[suffix].get(name);
         if (
           !kind ||
+          // Утилиты вроде addNotification не входят в индекс компонентов.
+          (suffix === '' &&
+            Object.hasOwn(entries.components, name) &&
+            !entries.plasma.has(name)) ||
           (kind === 'type' &&
             !type &&
             !typeOnly &&
@@ -119,7 +128,7 @@ function imports(text, lib, entries) {
       if (!local.length) return original;
       const statement = (names, pkg) =>
         `import ${type || ''}{ ${names.join(', ')} } from ${quote}${pkg}${quote}`;
-      const main = statement(local, lib + suffix);
+      const main = statement(local, UI_PACKAGE + suffix);
       return external.length
         ? `${main};\n${statement(external, source)}`
         : main;
@@ -129,7 +138,7 @@ function imports(text, lib, entries) {
 
 // В beta-снимке встречаются namespace, прямой импорт и JSX. Исходный заголовок
 // в metadata нужен для поиска, публичное имя и тип берём из индекса этой версии.
-function betaPage(content, name, publicName, lib) {
+function betaPage(content, name, publicName) {
   const withoutCaution = content.replace(
     /^(#\s+\w+(?:\s+\w+)?)\s+:::caution\s+Импорт beta-компонентов[\s\S]*?:::\s*/,
     '$1\n\n',
@@ -137,13 +146,16 @@ function betaPage(content, name, publicName, lib) {
   return withoutCaution
     .replace(
       /import\s+\*\s+as\s+Beta\s+from\s+(['"])@salutejs\/sdds-finai\/beta\1/g,
-      `import { ${publicName} } from $1${lib}$1`,
+      `import { ${publicName} } from $1${UI_PACKAGE}$1`,
     )
-    .replace(/from\s+(['"])@salutejs\/sdds-finai\/beta\1/g, `from $1${lib}$1`)
+    .replace(
+      /from\s+(['"])@salutejs\/sdds-finai\/beta\1/g,
+      `from $1${UI_PACKAGE}$1`,
+    )
     .replace(new RegExp(`\\b(?:Beta\\.)?${name}\\b`, 'g'), publicName);
 }
 
-export function prepareImports(files, lib, entries) {
+export function prepareImports(files, entries) {
   const { atoms, api } = files;
   const pages = atoms.map(({ metadata, pageContent: original }) => {
     let pageContent = original;
@@ -151,7 +163,15 @@ export function prepareImports(files, lib, entries) {
     const beta = metadata.category === 'beta';
     const publicName = beta ? `${name}Beta` : name;
     const ui = { publicName, importNames: [] };
-    if (entries[''].get(publicName) === 'value') ui.importNames = [publicName];
+    if (
+      entries[''].get(publicName) === 'value' &&
+      (beta || entries.plasma.has(publicName))
+    )
+      ui.importNames = [publicName];
+    // Страница типографики показывает отдельные варианты текста. У локального
+    // компонента Typography другой API с обязательным выбором варианта.
+    if (name === 'Typography')
+      ui.importNames = ['BodyM', 'DsplL', 'H1', 'TextL'];
     if (name === 'Skeleton')
       ui.importNames = ['LineSkeleton', 'RectSkeleton', 'TextSkeleton'];
     if (name === 'Segment')
@@ -162,7 +182,7 @@ export function prepareImports(files, lib, entries) {
       ui.propsType = api[publicName]?.propsTypeName;
       if (!ui.importNames.length || !entries[''].has(ui.propsType))
         throw new Error(`Не найден публичный beta-экспорт для ${name}`);
-      pageContent = betaPage(pageContent, name, publicName, lib);
+      pageContent = betaPage(pageContent, name, publicName);
       if (/\bBeta\.\w|BetaBeta\b|@salutejs\/sdds-finai\/beta/.test(pageContent))
         throw new Error(`Проверьте пример beta-компонента ${name}`);
     }
@@ -183,11 +203,9 @@ export function prepareImports(files, lib, entries) {
         )
         .replace(/(['"])@df-storybook\/data\/tableData\1/g, '$1./tableData$1');
       if (example.includes('@daisforge/ui')) checkExamples(example, entries);
-      const text = example.replace(
-        /(?<![\w./-])@daisforge\/ui(?![\w.-])/g,
-        lib,
-      );
-      return text.includes('@salutejs/') ? imports(text, lib, entries) : text;
+      return example.includes('@salutejs/')
+        ? imports(example, entries)
+        : example;
     },
   );
 }

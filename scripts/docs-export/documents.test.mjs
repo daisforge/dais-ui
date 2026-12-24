@@ -12,21 +12,17 @@ import {
   readDocuments,
   relativeStories,
 } from './documents.mjs';
-import { docPackage, prepareImports, readEntries } from './imports.mjs';
+import { prepareImports, readEntries } from './imports.mjs';
 
-test('выбирает имя из окружения и не выпускает архив без настроенного имени', () => {
-  assert.equal(docPackage({}), '@daisforge/ui');
-  assert.equal(
-    docPackage({ ALT_LIB_PACKAGE_NAME: ' @acme/kit ' }),
-    '@acme/kit',
-  );
-  for (const value of ['', 'bad name', '@acme/kit/icons', '@daisforge/ui']) {
-    assert.throws(() => docPackage({ ALT_LIB_PACKAGE_NAME: value }));
-  }
+test('читает материалы дизайна, редполитики и глоссарий из packages/docs', () => {
+  const docs = path.resolve(import.meta.dirname, '../../packages/docs');
+  assert.ok(readDocuments(docs, 'design', '.design.mdx').length);
+  assert.ok(readDocuments(docs, 'editorial-policy', '.mdx').length);
+  const text = fs.readFileSync(path.join(docs, 'glossary.mdx'), 'utf8');
+  assert.equal(parseDocument(text, 'glossary.mdx').id, 'glossary');
 });
 
 test('готовит импорты для обоих видов документации с учётом экспортов UI Kit', () => {
-  const lib = '@acme/kit';
   const atom = (text, pageContent, category = 'components') => ({
     metadata: { category, heading: { text } },
     pageContent,
@@ -48,6 +44,14 @@ test('готовит импорты для обоих видов докумен�
       'import { Tooltip } from "@salutejs/sdds-finai/beta"; <Tooltip />',
       'beta',
     ),
+    atom('Table', "import { Table, Button } from '@salutejs/sdds-finai'"),
+    atom('Select', "import { Select } from '@salutejs/sdds-finai'"),
+    atom('Typography', "import { BodyM } from '@salutejs/sdds-finai'"),
+    atom(
+      'Notification',
+      "import { EmptyState, addNotification } from '@salutejs/sdds-finai'",
+    ),
+    atom('Portal', "import { Portal } from '@salutejs/sdds-finai'"),
   ];
   const components = {
     Demo: {
@@ -56,8 +60,7 @@ test('готовит импорты для обоих видов докумен�
         { code: "import { Button } from '@daisforge/ui/components/Button';" },
         { code: "import { IconDone } from '@ui-kit/icons';" },
       ],
-      apiDocs:
-        '@daisforge/ui-mcp @daisforge/ui-other https://example.org/@daisforge/ui @salutejs/sdds-finai/css @salutejs/plasma-icons/24',
+      apiDocs: '@salutejs/sdds-finai/css @salutejs/plasma-icons/24',
     },
   };
   const api = {
@@ -68,57 +71,93 @@ test('готовит импорты для обоих видов докумен�
       inheritedPackage: '@salutejs/sdds-finai',
     },
   };
-  const entries = readEntries(path.resolve(import.meta.dirname, '../..'));
-  const result = prepareImports({ atoms, api, components }, lib, entries);
-  const [button, popover, segment, group, tooltip] = result.atoms;
+  const root = path.resolve(import.meta.dirname, '../..');
+  const index = JSON.parse(
+    fs.readFileSync(
+      path.join(root, 'packages/mcp-server/data/component-index.json'),
+      'utf8',
+    ),
+  );
+  const entries = readEntries(root, index.components);
+  const result = prepareImports({ atoms, api, components }, entries);
+  const [
+    button,
+    popover,
+    segment,
+    group,
+    tooltip,
+    table,
+    select,
+    typography,
+    notification,
+    portal,
+  ] = result.atoms;
+  // Одинаковое имя у независимой таблицы не делает её реэкспортом Plasma.
+  assert.deepEqual(table.metadata.ui.importNames, []);
+  assert.ok(
+    table.pageContent.includes("import { Table } from '@salutejs/sdds-finai'"),
+  );
+  assert.deepEqual(select.metadata.ui.importNames, ['Select']);
+  assert.ok(
+    notification.pageContent.includes(
+      "import { addNotification } from '@daisforge/ui'",
+    ),
+  );
+  assert.ok(
+    notification.pageContent.includes(
+      "import { EmptyState } from '@salutejs/sdds-finai'",
+    ),
+  );
+  assert.deepEqual(portal.metadata.ui.importNames, ['Portal']);
+  assert.ok(typography.metadata.ui.importNames.includes('BodyM'));
+  assert.ok(!typography.metadata.ui.importNames.includes('Typography'));
   assert.match(
     button.pageContent,
-    /import \{ Button as B \} from '@acme\/kit'/,
+    /import \{ Button as B \} from '@daisforge\/ui'/,
   );
   assert.match(
     button.pageContent,
     /import \{ H6 \} from '@salutejs\/sdds-finai'/,
   );
-  assert.ok(button.pageContent.includes("'@acme/kit/icons'"));
+  assert.ok(button.pageContent.includes("'@daisforge/ui/icons'"));
   assert.equal(popover.metadata.ui.publicName, 'PopoverBeta');
   assert.equal(popover.metadata.ui.propsType, 'PopoverBetaCompProps');
   assert.ok(
-    popover.pageContent.includes("import { PopoverBeta } from '@acme/kit'"),
+    popover.pageContent.includes("import { PopoverBeta } from '@daisforge/ui'"),
   );
   assert.ok(popover.pageContent.includes('<PopoverBeta />'));
   assert.doesNotMatch(popover.pageContent, /caution|BetaBeta|Beta\.|@salutejs/);
   assert.match(
     tooltip.pageContent,
-    /import \{ TooltipBeta \} from "@acme\/kit"; <TooltipBeta \/>/,
+    /import \{ TooltipBeta \} from "@daisforge\/ui"; <TooltipBeta \/>/,
   );
   assert.ok(segment.metadata.ui.importNames.includes('SegmentGroup'));
   assert.deepEqual(group.metadata.ui.importNames, []);
   assert.equal(group.pageContent, atoms[3].pageContent);
-  assert.equal(result.api.Button.importPath, lib);
+  assert.equal(result.api.Button.importPath, '@daisforge/ui');
   assert.equal(result.api.Button.inheritedPackage, api.Button.inheritedPackage);
   assert.equal(result.components.Demo.apiDocs, components.Demo.apiDocs);
-  assert.ok(result.components.Demo.docs.includes("'@acme/kit/tokens'"));
-  assert.ok(result.components.Demo.docs.includes("'@acme/kit'"));
+  assert.ok(result.components.Demo.docs.includes("'@daisforge/ui/tokens'"));
+  assert.ok(result.components.Demo.docs.includes("'@daisforge/ui'"));
   assert.ok(
     result.components.Demo.stories[0].code.includes(
-      "'@acme/kit/components/Button'",
+      "'@daisforge/ui/components/Button'",
     ),
   );
   assert.equal(api.Button.importPath, '@daisforge/ui');
   assert.ok(
-    result.components.Demo.stories[1].code.includes("'@acme/kit/icons'"),
+    result.components.Demo.stories[1].code.includes("'@daisforge/ui/icons'"),
   );
   assert.throws(
     () =>
       prepareImports(
         { atoms: [], code: "import { IconDone } from '@daisforge/ui'" },
-        lib,
         entries,
       ),
     /IconDone/,
   );
   assert.throws(
-    () => prepareImports({ atoms, api: {} }, lib, entries),
+    () => prepareImports({ atoms, api: {} }, entries),
     /beta-экспорт/,
   );
 });

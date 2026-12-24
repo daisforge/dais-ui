@@ -12,11 +12,10 @@ import {
   readDocuments,
   relativeStories,
 } from './documents.mjs';
-import { docPackage, prepareImports, readEntries } from './imports.mjs';
+import { prepareImports, readEntries, UI_PACKAGE } from './imports.mjs';
 import { missingStories, resolveRoutes, storybookEntries } from './routes.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const uiPackage = docPackage(process.env);
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const json = (file) => JSON.parse(read(file));
 const docs = path.join(root, 'packages/docs');
@@ -26,10 +25,8 @@ const kit = json('packages/ui-kit/package.json');
 const vendor = json('packages/mcp-server/vendor/atomic-docs/provenance.json');
 const atoms = json('packages/mcp-server/.probe/atomic-docs-index.json');
 const { components, pages } = relativeStories(meta, config.storybookBaseUrl);
-const api = publicApi(
-  json('packages/mcp-server/data/component-index.json'),
-  kit.version,
-);
+const index = json('packages/mcp-server/data/component-index.json');
+const api = publicApi(index, kit.version);
 const design = readDocuments(docs, 'design', '.design.mdx');
 const editorial = readDocuments(docs, 'editorial-policy', '.mdx');
 const glossary = parseDocument(
@@ -73,8 +70,7 @@ const files = prepareImports(
     editorial,
     glossary,
   },
-  uiPackage,
-  readEntries(root),
+  readEntries(root, index.components),
 );
 const counts = {
   atoms: atoms.length,
@@ -91,7 +87,7 @@ const counts = {
 };
 const manifest = {
   formatVersion: 2,
-  uiPackage,
+  uiPackage: UI_PACKAGE,
   commit: execFileSync('git', ['rev-parse', 'HEAD'], {
     cwd: root,
     encoding: 'utf8',

@@ -56,6 +56,9 @@ jobs:
           node-version-file: '.nvmrc'
           registry-url: 'https://registry.npmjs.org'
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            packages/mcp-server/package-lock.json
 
       - name: Install dependencies
         run: npm ci --ignore-scripts
@@ -66,7 +69,7 @@ jobs:
         run: |
           VERSION=$(node -p "require('./packages/ui-kit/package.json').version")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          if npm view "@daisforge/ui-storybook@$VERSION" version >/dev/null 2>&1; then
+          if [ "${{ inputs.dry_run }}" != 'true' ] && npm view "@daisforge/ui-storybook@$VERSION" version >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
             echo "::notice::@daisforge/ui-storybook@$VERSION уже опубликован — пропускаю."
           else
@@ -83,8 +86,31 @@ jobs:
           # Относительная база: статику можно выложить по любому пути.
           STORYBOOK_BASE_PATH: './'
 
+      # В теге снимок Plasma и индекс могут отставать от версии библиотеки.
+      # Ошибка подготовки документации не должна остановить выпуск Storybook.
+      - name: Export documentation
+        id: docs
+        if: steps.published.outputs.exists == 'false'
+        continue-on-error: true
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
+        run: |
+          npm ci --prefix packages/mcp-server --ignore-scripts
+          npm run mcp:vendor-refresh
+          npm run mcp:build-index
+          node packages/mcp-server/dist/indexer/exportAtomicDocs.js
+          node scripts/docs-export/export.mjs
+          npm run white-label:check -- artifacts/docs-export
+
+      - name: Report missing documentation
+        if: steps.docs.outcome == 'failure'
+        run: echo "::warning::Экспорт не собрался. Пакет Storybook выйдет без docs-export."
+
       - name: Stage package
         if: steps.published.outputs.exists == 'false'
+        # Не подхватываем прежний экспорт при сбое проверки.
+        env:
+          DOCS_EXPORT_DIR: ${{ steps.docs.outcome == 'success' && 'artifacts/docs-export' || 'artifacts/no-docs' }}
         run: node scripts/storybook-package/stage.mjs
 
       # Trusted Publishing требует npm >= 11.5.1, а с Node 20 идёт npm 10.

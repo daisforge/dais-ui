@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { docsFixture } from './docs-fixture.mjs';
+
 const STAGE = fileURLToPath(new URL('./stage.mjs', import.meta.url));
 /** Тот же корень, что вычисляет stage.mjs, — путь «сборочной машины». */
 const REPO_ROOT = path.resolve(path.dirname(STAGE), '../..');
@@ -38,16 +40,53 @@ const makeStorybook = (files = {}) =>
   });
 
 /** stage.mjs выполняется при импорте, поэтому запускаем его процессом. */
-const stage = (storybookDir) => {
+const stage = (storybookDir, docsDir = path.join(makeTmp(), 'absent')) => {
   const outDir = path.join(makeTmp(), 'package');
   const result = spawnSync(process.execPath, [STAGE], {
-    env: { ...process.env, STORYBOOK_DIR: storybookDir, OUT_DIR: outDir },
+    env: {
+      ...process.env,
+      STORYBOOK_DIR: storybookDir,
+      DOCS_EXPORT_DIR: docsDir,
+      OUT_DIR: outDir,
+    },
     encoding: 'utf8',
   });
   return { ...result, outDir };
 };
 
 describe('stage', () => {
+  it('кладёт в пакет только семь JSON документации той же версии', () => {
+    const { version } = JSON.parse(
+      fs.readFileSync(
+        path.join(REPO_ROOT, 'packages/ui-kit/package.json'),
+        'utf8',
+      ),
+    );
+    const docs = docsFixture(version);
+    const { status, outDir } = stage(
+      makeStorybook(),
+      makeTmp({ ...docs, 'extra.txt': 'пропустить' }),
+    );
+    expect(status).toBe(0);
+    const pkg = JSON.parse(
+      fs.readFileSync(path.join(outDir, 'package.json'), 'utf8'),
+    );
+    expect(pkg.files).toContain('docs-export');
+    const folder = path.join(outDir, 'docs-export');
+    expect(fs.readdirSync(folder).sort()).toEqual(Object.keys(docs).sort());
+    for (const [file, text] of Object.entries(docs))
+      expect(fs.readFileSync(path.join(folder, file), 'utf8')).toBe(text);
+  });
+
+  it('отклоняет экспорт от другой версии', () => {
+    const { status, stderr } = stage(
+      makeStorybook(),
+      makeTmp(docsFixture('0.0.0-old')),
+    );
+    expect(status).toBe(1);
+    expect(stderr).toContain('версию и состав docs-export');
+  });
+
   it('собирает пакет из статики без путей сборки, без source maps', () => {
     const { status, stderr, outDir } = stage(
       makeStorybook({
@@ -56,6 +95,7 @@ describe('stage', () => {
       }),
     );
 
+    expect(fs.existsSync(path.join(outDir, 'docs-export'))).toBe(false);
     expect(stderr).toBe('');
     expect(status).toBe(0);
     expect(

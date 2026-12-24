@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'packages/mcp-server/**'
+      - 'packages/docs/**'
       - 'packages/ui-kit/**'
       - 'packages/storybook/src/**'
       - 'generators/**'
@@ -43,11 +44,10 @@ jobs:
       - run: npm run mcp:check
       # Проверяем тот же экспорт на обеих ОС без доступа к окружению релиза.
       - name: Check documentation export
-        env:
-          ALT_LIB_PACKAGE_NAME: '@example/kit'
         run: |
           node packages/mcp-server/dist/indexer/exportAtomicDocs.js
           node scripts/docs-export/export.mjs
+          npm run white-label:check -- artifacts/docs-export
       - run: npm run test:consumer:report --prefix packages/mcp-server
       - uses: actions/upload-artifact@v4
         if: always()
