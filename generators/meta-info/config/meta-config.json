@@ -622,6 +622,7 @@
       "category": "Layout Organisms",
       "description": "Панель фильтров и действий над списком: табы, кнопки, поиск, применённые фильтры",
       "gotchas": [
+        "В светлой теме задайте каждому FiltersActions.SegmentItem view=\"secondary\" и включите hasBackground у SegmentGroup. На белой карточке без подложки белый выбор не виден. Без явного view обёртка применяет primary с тёмной заливкой.",
         "FiltersActions.UsefulKnowledgeButton работает только внутри EventBusProvider в корне микрофронта, без него кнопка не рендерится. Подробности — get_component(\"UsefulKnowledgeButton\")."
       ],
       "keywords": [

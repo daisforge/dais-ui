@@ -13,6 +13,7 @@ import {
   checkIndexCompleteness,
   formatCompletenessReport,
 } from '../validate/checkCompleteness.js';
+import { applySegmentGuidance } from './applySegmentGuidance.js';
 import {
   attachModeTypes,
   buildChartModes,
@@ -269,6 +270,9 @@ function buildComponentRecords(): WorkingComponentRecord[] {
   // которых mergeMeta (_docs/meta/components-meta.json) не видит вообще —
   // см. TASKS.md T2 и комментарий в mergeAtomicCuratedMeta.ts.
   records = records.map((r) => (r.error ? r : mergeAtomicCuratedMeta(r)));
+  for (const record of records) {
+    if (!record.error) applySegmentGuidance(record);
+  }
   // После mergeMeta — курированный role-оверрайд (curated wins over
   // heuristic) уже применён, parentComponent/relatedExports должны считаться
   // от финальной роли, а не от эвристики classifyRole в исходном виде.

@@ -421,7 +421,7 @@
     },
     "SegmentGroup": {
       "description": "Контейнер сегментированного переключателя (segmented control) из кнопок-вкладок",
-      "minimalUsage": "<SegmentProvider defaultSelected={['all']} singleSelectedRequired>\n  <SegmentGroup selectionMode=\"single\">\n    <SegmentItem value=\"all\" label=\"Все\" view=\"secondary\" />\n    <SegmentItem value=\"archive\" label=\"Архив\" view=\"secondary\" />\n  </SegmentGroup>\n</SegmentProvider>",
+      "minimalUsage": "<SegmentProvider defaultSelected={['all']} singleSelectedRequired>\n  <SegmentGroup hasBackground selectionMode=\"single\">\n    <SegmentItem value=\"all\" label=\"Все\" view=\"secondary\" />\n    <SegmentItem value=\"archive\" label=\"Архив\" view=\"secondary\" />\n  </SegmentGroup>\n</SegmentProvider>",
       "category": "Atoms",
       "chooseWhen": "Переключение вида одних данных. Выбор задаёт SegmentProvider через selected и onChangeSelected, каждый SegmentItem получает value.",
       "keywords": [
@@ -430,7 +430,7 @@
         "переключатель вкладок"
       ],
       "gotchas": [
-        "hasBackground добавляет общую подложку. Для белого выбора без общей подложки в светлой теме опустите hasBackground и задайте view=\"secondary\" каждому SegmentItem."
+        "В светлой теме задайте каждому SegmentItem view=\"secondary\" и включите hasBackground у SegmentGroup. Без подложки на белой поверхности выбранный сегмент не виден."
       ]
     },
     "SegmentIconItem": {
@@ -441,11 +441,11 @@
     },
     "SegmentItem": {
       "description": "Элемент сегментированного контрола SegmentGroup с текстовой меткой",
-      "minimalUsage": "<SegmentProvider defaultSelected={['all']} singleSelectedRequired>\n  <SegmentGroup selectionMode=\"single\">\n    <SegmentItem value=\"all\" label=\"Все\" view=\"secondary\" />\n    <SegmentItem value=\"archive\" label=\"Архив\" view=\"secondary\" />\n  </SegmentGroup>\n</SegmentProvider>",
+      "minimalUsage": "<SegmentProvider defaultSelected={['all']} singleSelectedRequired>\n  <SegmentGroup hasBackground selectionMode=\"single\">\n    <SegmentItem value=\"all\" label=\"Все\" view=\"secondary\" />\n    <SegmentItem value=\"archive\" label=\"Архив\" view=\"secondary\" />\n  </SegmentGroup>\n</SegmentProvider>",
       "category": "Atoms",
       "keywords": ["сегмент с текстом", "segment tab", "вкладка-кнопка"],
       "gotchas": [
-        "В светлой теме secondary даёт белый фон выбора, primary — почти чёрный, none — без заливки. У SegmentItem нет view=\"transparent\". Выбор задайте в SegmentProvider."
+        "Рекомендуем явно задавать view=\"secondary\" каждому SegmentItem. В светлой теме выбранный сегмент будет белым. На белой поверхности включите hasBackground у SegmentGroup. Используйте primary для тёмной заливки или none для выбора без заливки, только если этого требует макет. У SegmentItem нет view=\"transparent\". Выбор задайте в SegmentProvider."
       ]
     },
     "SegmentProvider": {
@@ -456,7 +456,7 @@
         "controlled selection",
         "состояние выбора вкладки"
       ],
-      "minimalUsage": "<SegmentProvider defaultSelected={['all']} singleSelectedRequired>\n  <SegmentGroup selectionMode=\"single\">\n    <SegmentItem value=\"all\" label=\"Все\" view=\"secondary\" />\n    <SegmentItem value=\"archive\" label=\"Архив\" view=\"secondary\" />\n  </SegmentGroup>\n</SegmentProvider>",
+      "minimalUsage": "<SegmentProvider defaultSelected={['all']} singleSelectedRequired>\n  <SegmentGroup hasBackground selectionMode=\"single\">\n    <SegmentItem value=\"all\" label=\"Все\" view=\"secondary\" />\n    <SegmentItem value=\"archive\" label=\"Архив\" view=\"secondary\" />\n  </SegmentGroup>\n</SegmentProvider>",
       "gotchas": [
         "selected принимает массив строк, onChangeSelected получает одну строку value. Для начального неуправляемого выбора есть defaultSelected."
       ]
