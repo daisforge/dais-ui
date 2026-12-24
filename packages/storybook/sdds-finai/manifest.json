@@ -2,9 +2,9 @@
   "notice": "Сгенерировано из репозитория Plasma, вручную не править: npm run sdds-stories:sync",
   "source": "https://github.com/salute-developers/plasma",
   "package": "@salutejs/sdds-finai",
-  "version": "0.369.0",
-  "commit": "8ea18ebafab7eba60337c39ed7552f7c94b8a774",
-  "sbUtils": "0.253.0",
+  "version": "0.378.0",
+  "commit": "a23db433993b341103fb0a0ce61a98b7f3be29c8",
+  "sbUtils": "0.259.0",
   "stories": 137,
   "titles": [
     "Data Display/Accordion",
@@ -196,7 +196,6 @@
     "src/components/_beta/Popover/Popover.stories.tsx",
     "src/components/_beta/Tooltip/Tooltip.stories.tsx",
     "src/helpers/createComponentByConfig.ts",
-    "src/helpers/hasComponentDraftConfig.ts",
-    "src/helpers/index.ts"
+    "src/helpers/hasComponentDraftConfig.ts"
   ]
 }

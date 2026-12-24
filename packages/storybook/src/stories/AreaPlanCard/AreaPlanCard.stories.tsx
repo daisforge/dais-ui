@@ -384,7 +384,15 @@ export const Playground: StoryObj<PlaygroundArgs> = {
 
 export const Sizes: Story = {
   name: 'Размеры',
-  ...storySourceDoc({ code: exampleSource(sizeCards) }),
+  parameters: {
+    docs: {
+      source: storySourceDoc({ code: exampleSource(sizeCards) }, 'lastLevel'),
+    },
+    // Галерея одновременно анимирует несколько графиков Recharts: программный
+    // рендерер стенда отрисовывает кадры JS-анимации секундами, и захват
+    // расходует на ожидание большую часть бюджета.
+    screenshot: { reducedMotion: true },
+  },
   render: () => (
     <div style={galleryStyle}>
       {sizeCards.map((periods) => (
@@ -396,7 +404,18 @@ export const Sizes: Story = {
 
 export const Variants: Story = {
   name: 'Варианты',
-  ...storySourceDoc({ code: exampleSource(variantCards) }),
+  parameters: {
+    docs: {
+      source: storySourceDoc(
+        { code: exampleSource(variantCards) },
+        'lastLevel',
+      ),
+    },
+    // Галерея одновременно анимирует несколько графиков Recharts: программный
+    // рендерер стенда отрисовывает кадры JS-анимации секундами, и захват
+    // расходует на ожидание большую часть бюджета.
+    screenshot: { reducedMotion: true },
+  },
   render: () => (
     <div style={galleryStyle}>
       {variantCards.map((periods) => (
