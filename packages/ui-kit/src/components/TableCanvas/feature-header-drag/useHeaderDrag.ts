@@ -9,6 +9,7 @@ import type {
   HeaderDragConfig,
   HeaderDragItem,
   HeaderDropTarget,
+  HeaderLocation,
   HeaderMove,
 } from './types';
 
@@ -17,18 +18,35 @@ type Drag = NonNullable<
   NonNullable<DataEditorProps['experimental']>['headerDrag']
 >;
 type Panel = {
-  canDrag: (key: string) => boolean;
+  canDrag: (key: string, localPinned?: readonly string[]) => boolean;
+  linked: ReadonlySet<string>;
   plan: (
     order: string[],
     from: string,
     to: string,
     side: HeaderMove['side'],
+    localPinned?: readonly string[],
   ) => { next: string[]; event: AppliedHeaderMove } | undefined;
   notify: (move: AppliedHeaderMove) => void;
   canReset: boolean;
   pending: { current: boolean };
 };
 export const HeaderPanelContext = createContext<Panel | undefined>(undefined);
+
+function sameFragment(a: HeaderLocation, b?: HeaderLocation) {
+  return (
+    a === b ||
+    (!!b &&
+      a.key === b.key &&
+      a.kind === b.kind &&
+      a.leafKeys.length === b.leafKeys.length &&
+      a.leafKeys.every((key, index) => key === b.leafKeys[index]) &&
+      a.path.length === b.path.length &&
+      a.path.every((key, index) => key === b.path[index]))
+  );
+}
+
+const emptyKeys: readonly string[] = [];
 
 export function useHeaderDrag(
   columns: readonly Leaf[],
@@ -38,10 +56,38 @@ export function useHeaderDrag(
   pairs: KeyTextMap,
   pinned: string[],
   loading: boolean,
+  sticky: readonly string[] = emptyKeys,
 ) {
   const pending = useRef(false);
-  const latest = useRef(config);
-  latest.current = config;
+  // Сравнение по содержимому сохраняет жест при обычном повторном рендере
+  // с новыми объектами props. На pointermove модель заново не строим.
+  const { linkedColumns, disabledKeys } = config ?? {};
+  const enabledConfig = !!config;
+  const revision = useMemo(
+    () =>
+      enabledConfig &&
+      JSON.stringify([
+        order,
+        pinned,
+        sticky,
+        linkedColumns,
+        disabledKeys,
+        columns.map((c) => [c.key, c[COLUMN_GROUPS_SYMBOL]]),
+        Array.from(pairs),
+      ]),
+    [
+      order,
+      pinned,
+      sticky,
+      linkedColumns,
+      disabledKeys,
+      columns,
+      pairs,
+      enabledConfig,
+    ],
+  );
+  const latest = useRef({ config, revision, loading });
+  latest.current = { config, revision, loading };
   return useMemo(() => {
     if (!config) return {};
     const byKey = new Map(columns.map((c) => [c.key, c]));
@@ -49,7 +95,22 @@ export function useHeaderDrag(
       config.onDrop || !order.length
         ? columns
         : order.flatMap((k) => byKey.get(k) ?? []);
-    const model = createHeaderModel(ordered, config, pairs, pinned);
+    const model = createHeaderModel(ordered, config, pairs, [
+      ...pinned,
+      ...sticky,
+    ]);
+    const panelModel = pinned.length
+      ? createHeaderModel(ordered, config, pairs, sticky)
+      : model;
+    const canDragInPanel = (
+      key: string,
+      localPinned: readonly string[] = pinned,
+    ) =>
+      enabled &&
+      panelModel.canDrag(key) &&
+      !(panelModel.blocks.get(key) ?? [key]).some((k) =>
+        localPinned.includes(k),
+      );
     const enabled = !loading && config.enabled !== false;
     const canDrag = (key: string) => enabled && model.canDrag(key);
     const panel: Panel = {
@@ -61,22 +122,24 @@ export function useHeaderDrag(
         !config.canDrag &&
         !config.canDrop &&
         !config.disabledKeys?.length,
-      canDrag: (key) => canDrag(key) && !pinned.includes(key),
-      plan: (local, from, to, side) => {
+      linked: new Set(config.linkedColumns?.flat()),
+      canDrag: canDragInPanel,
+      plan: (local, from, to, side, localPinned = pinned) => {
         if (
-          !canDrag(from) ||
-          pinned.includes(from) ||
-          pinned.includes(to) ||
+          !canDragInPanel(from, localPinned) ||
+          localPinned.includes(to) ||
+          sticky.includes(to) ||
           from === to
         )
           return undefined;
-        const source = model.locate(from);
-        const header = model.locate(to);
+        const source = panelModel.locate(from);
+        const header = panelModel.locate(to);
         if (!source || !header) return undefined;
-        const item = model.capture(source)?.item;
+        const item = panelModel.capture(source)?.item;
         const target = { header, side };
-        if (!item || !model.allowed(item, target, 'sidebar')) return undefined;
-        return model.move(local, item, target, 'sidebar');
+        if (!item || !panelModel.allowed(item, target, 'sidebar'))
+          return undefined;
+        return panelModel.move(local, item, target, 'sidebar');
       },
       notify: (move) => config.onMove?.(move),
     };
@@ -102,7 +165,12 @@ export function useHeaderDrag(
           leafKeys: item.leafKeys,
           headerOnly: item.headerOnly,
           resolve(hit, proposed, area) {
-            const active = latest.current;
+            const {
+              config: active,
+              revision: currentRevision,
+              loading: busy,
+            } = latest.current;
+            if (busy || revision !== currentRevision) return null;
             if (
               !active ||
               active.enabled === false ||
@@ -164,14 +232,16 @@ export function useHeaderDrag(
               if (!line) return null;
               return { line, drop: () => active.onDrop?.({ item, target }) };
             }
-            if (
-              !hover ||
-              (target.header !== hover && target.header !== anchor) ||
-              !model.allowed(item, target, 'header', active)
-            )
+            const resolved = sameFragment(target.header, hover)
+              ? hover
+              : anchor;
+            if (!hover || !resolved || !sameFragment(target.header, resolved))
+              return null;
+            const destination = { ...target, header: resolved };
+            if (!model.allowed(item, destination, 'header', active))
               return null;
             return {
-              at: target.header === hover ? 'hover' : 'candidate',
+              at: resolved === hover ? 'hover' : 'candidate',
               side: target.side,
               indicator:
                 target.indicator ??
@@ -181,10 +251,10 @@ export function useHeaderDrag(
                   : 'level'),
               drop() {
                 if (active.onDrop) {
-                  active.onDrop({ item, target });
+                  active.onDrop({ item, target: destination });
                   return;
                 }
-                const result = model.move(order, item, target, 'header');
+                const result = model.move(order, item, destination, 'header');
                 if (result) {
                   setOrder(result.next);
                   active.onMove?.(result.event);
@@ -199,5 +269,15 @@ export function useHeaderDrag(
       experimental: enabled ? { headerDrag: drag } : undefined,
       panel: config.onDrop ? undefined : panel,
     };
-  }, [columns, config, order, setOrder, pairs, pinned, loading]);
+  }, [
+    columns,
+    config,
+    order,
+    setOrder,
+    pairs,
+    pinned,
+    loading,
+    sticky,
+    revision,
+  ]);
 }

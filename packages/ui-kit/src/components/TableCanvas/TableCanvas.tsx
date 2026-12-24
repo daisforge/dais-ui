@@ -327,13 +327,30 @@ export function TableCanvas<
   const [rowSize, setRowSize] = tableConfig.rowSize?.state ?? innerRowSizeState;
 
   // ------------------------------------------------ columns reConfig -----------------------------------------
+  const stickyHeaderKeys = useMemo(() => {
+    const sticky = tableConfig.stickyColumns;
+    if (!dragConfig || !sticky) return [];
+    return columnConfig
+      .filter((col) =>
+        typeof sticky === 'function' ? sticky(col) : sticky.includes(col.key),
+      )
+      .map((col) => col.key);
+  }, [columnConfig, tableConfig.stickyColumns, dragConfig]);
   const canDragHeader = useMemo(
     () =>
       !dragConfig || dragConfig.enabled === false
         ? undefined
-        : createHeaderModel(columnConfig, dragConfig, colsWithKeyTextMap)
-            .canDrag,
-    [columnConfig, dragConfig, colsWithKeyTextMap],
+        : createHeaderModel(columnConfig, dragConfig, colsWithKeyTextMap, [
+            ...pinnedCols,
+            ...stickyHeaderKeys,
+          ]).canDrag,
+    [
+      columnConfig,
+      dragConfig,
+      colsWithKeyTextMap,
+      pinnedCols,
+      stickyHeaderKeys,
+    ],
   );
   const {
     columns,
@@ -376,6 +393,7 @@ export function TableCanvas<
     colsWithKeyTextMap,
     pinnedCols,
     isLoadingTable,
+    stickyHeaderKeys,
   );
   // const { columnsWithParentGroups } = useGetAllLvlColumnsConfig(
   //   reorderedColumns,

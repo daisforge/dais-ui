@@ -1,3 +1,5 @@
+import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
+import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import { ModalDF } from '@ui-kit/components/ModalDF';
@@ -11,6 +13,7 @@ import {
 } from '@ui-kit/components/TableCanvas';
 import { IconStar } from '@ui-kit/icons';
 import React, { useState } from 'react';
+import { expect, fireEvent, waitFor } from 'storybook/test';
 
 const meta = {
   title: 'Organisms/TableCanvas/HeaderDrag',
@@ -126,7 +129,78 @@ function Demo({
   );
 }
 
+const rowCode = `import { TableCanvas } from '@daisforge/ui';
+
+const rows = [{ city: 'Москва', team: 'Север', salesPlan: 125, salesFact: 134,
+  costPlan: 80, costFact: 69, clients: 310, visits: 1260, score: 91 }];`;
+
+const flatCode = `${rowCode}
+const dimensions = [{key:'city',name:'Город'}, {key:'team',name:'Команда'}];
+const sales = [{key:'salesPlan',name:'План продаж'}, {key:'salesFact',name:'Факт продаж'}];
+const costs = [{key:'costPlan',name:'План затрат'}, {key:'costFact',name:'Факт затрат'}];`;
+
+const groupCode = `${flatCode}
+const audience = [{key:'clients',name:'Клиенты'}, {key:'visits',name:'Визиты'}, {key:'score',name:'Оценка'}];
+const groups = [
+  {key:'region',name:'Подразделение',children:dimensions},
+  {key:'money',name:'Финансы',children:[
+    {key:'sales',name:'Продажи',children:sales},
+    {key:'costs',name:'Затраты',children:costs},
+  ]},
+  {key:'audience',name:'Аудитория',children:audience},
+];`;
+
+const periodsCode = `import React, { useState } from 'react';
+import type { ColumnOrColumnGroupConfig } from '@daisforge/ui/components/TableCanvas';
+${rowCode}
+type Column = ColumnOrColumnGroupConfig<(typeof rows)[number]>;
+const periods = [
+  { year: '2024', quarter: 'I кв.', key: 'salesPlan' },
+  { year: '2024', quarter: 'II кв.', key: 'salesFact' },
+  { year: '2025', quarter: 'I кв.', key: 'costPlan' },
+  { year: '2025', quarter: 'II кв.', key: 'costFact' },
+];`;
+
+const previewCode = `import { Button, ModalDF } from '@daisforge/ui';
+import { useState } from 'react';
+import { Canvas, type ColumnOrColumnGroupConfig } from '@daisforge/ui/components/TableCanvas';
+import { IconStar } from '@daisforge/ui/icons';
+${flatCode}
+const customColumns: ColumnOrColumnGroupConfig<(typeof rows)[number]>[] = [
+  { key: 'audience', name: 'Аудитория', children: [
+      { key: 'region', name: 'Команда', children: dimensions },
+      { key: 'activity', name: 'Активность', children: [
+        {key:'clients',name:'Клиенты',width:165},
+        {key:'visits',name:'Визиты',width:165},
+        {key:'score',name:'Оценка',width:160,renderHeaderCell:({theme})=>(
+          <Canvas.Container direction="row" alignItems="center" gap={4}>
+            <Canvas.Icon icon={<IconStar />} color={theme.accentColor} size={16} />
+            <Canvas.Text font={theme.headerFontStyle}>Оценка</Canvas.Text>
+          </Canvas.Container>
+        )},
+      ]},
+  ]},
+  {key:'sales',name:'Продажи',children:sales},
+];
+${getFuncAsString('packages/storybook/src/stories/TableCanvas/TableCanvas.HeaderDrag/TableCanvas.headerDrag.stories.tsx', 'PreviewDemo')}`;
+
+const columnsSource = `${flatCode}
+
+export function Example() {
+  return (
+    <TableCanvas
+      rows={rows}
+      columnConfig={[...dimensions, ...sales, ...costs]}
+      tableConfig={{
+        containerStyle: { height: 360, width: '100%' },
+        headerDrag: {},
+      }}
+    />
+  );
+}`;
+
 export const Columns: StoryObj = {
+  ...storySourceDoc({ code: columnsSource, previewSource: 'hidden' }),
   name: 'Отдельные колонки',
   render: () => (
     <Demo
@@ -137,11 +211,27 @@ export const Columns: StoryObj = {
   ),
 };
 
+const groupsSource = `${groupCode}
+
+export function Example() {
+  return (
+    <TableCanvas
+      rows={rows}
+      columnConfig={groups}
+      tableConfig={{
+        containerStyle: { height: 360, width: '100%' },
+        headerDrag: { preview: 'branch', dimming: 0.6 },
+      }}
+    />
+  );
+}`;
+
 export const Groups: StoryObj<HeaderDragConfig> = {
+  ...storySourceDoc({ code: groupsSource, previewSource: 'hidden' }),
   name: 'Группы и уровни шапки',
   args: {
     preview: 'branch',
-    indicator: 'level',
+
     previewScale: 0.85,
     dimming: 0.6,
     startDelayMs: 200,
@@ -161,7 +251,26 @@ export const Groups: StoryObj<HeaderDragConfig> = {
   ),
 };
 
+const rulesSource = `${flatCode}
+
+export function Example() {
+  return (
+    <TableCanvas
+      rows={rows}
+      columnConfig={[...dimensions, ...sales, ...costs]}
+      tableConfig={{
+        containerStyle: { height: 360, width: '100%' },
+        headerDrag: {
+          disabledKeys: ['city'],
+          rules: {team: {after: ['costFact'], before: ['salesPlan']}},
+        },
+      }}
+    />
+  );
+}`;
+
 export const Rules: StoryObj = {
+  ...storySourceDoc({ code: rulesSource, previewSource: 'hidden' }),
   name: 'Разрешённые места',
   render: () => (
     <Demo
@@ -175,7 +284,23 @@ export const Rules: StoryObj = {
   ),
 };
 
+const scrollSource = `${flatCode}
+
+export function Example() {
+  return (
+    <TableCanvas
+      rows={rows}
+      columnConfig={[...dimensions, ...sales, ...costs].map(c => ({...c,width:160}))}
+      tableConfig={{
+        containerStyle: { height: 360, width: '480px' },
+        headerDrag: { autoScroll: true },
+      }}
+    />
+  );
+}`;
+
 export const Scroll: StoryObj = {
+  ...storySourceDoc({ code: scrollSource, previewSource: 'hidden' }),
   name: 'Прокрутка у края',
   render: () => (
     <Demo
@@ -316,12 +441,20 @@ function PreviewDemo({ modal = false }: { modal?: boolean }) {
   );
 }
 
+const fullPreviewSource = `${previewCode}
+export function Example(){ return <PreviewDemo />; }`;
+
 export const FullPreview: StoryObj = {
+  ...storySourceDoc({ code: fullPreviewSource, previewSource: 'hidden' }),
   name: 'Широкая группа и свой заголовок',
   render: () => <PreviewDemo />,
 };
 
+const modalPreviewSource = `${previewCode}
+export function Example(){ return <PreviewDemo modal />; }`;
+
 export const ModalPreview: StoryObj = {
+  ...storySourceDoc({ code: modalPreviewSource, previewSource: 'hidden' }),
   name: 'Модальное окно и полный экран',
   render: () => <PreviewDemo modal />,
 };
@@ -379,7 +512,14 @@ function SharedOrder({ confirm = false }: { confirm?: boolean }) {
   );
 }
 
+const sidebarSource = `import { Button } from '@daisforge/ui';
+import { useState } from 'react';
+${groupCode}
+${getFuncAsString('packages/storybook/src/stories/TableCanvas/TableCanvas.HeaderDrag/TableCanvas.headerDrag.stories.tsx', 'SharedOrder')}
+export function Example(){ return <SharedOrder confirm />; }`;
+
 export const Sidebar: StoryObj<{ confirm: boolean }> = {
+  ...storySourceDoc({ code: sidebarSource, previewSource: 'hidden' }),
   name: 'Общий порядок с правой панелью',
   args: { confirm: false },
   render: (args) => (
@@ -387,8 +527,30 @@ export const Sidebar: StoryObj<{ confirm: boolean }> = {
   ),
 };
 
+const partialGroupSource = `${groupCode}
+
+export function Example() {
+  return (
+    <TableCanvas
+      rows={rows}
+      columnConfig={groups}
+      tableConfig={{
+        containerStyle: { height: 360, width: '100%' },
+        headerDrag: {
+          resolveDrag: source => source.key === 'sales'
+            ? ['salesPlan'] : source.leafKeys,
+          resolveTarget: ({item, candidate}) =>
+            item.source.key === 'sales' && candidate?.header.key !== 'costs'
+              ? null : candidate,
+        },
+      }}
+    />
+  );
+}`;
+
 export const PartialGroup: StoryObj<{ selection: 'plan' | 'both' | 'edges' }> =
   {
+    ...storySourceDoc({ code: partialGroupSource, previewSource: 'hidden' }),
     name: 'Часть группы и условная вставка',
     args: { selection: 'plan' },
     argTypes: {
@@ -547,7 +709,21 @@ function ReportDemo({ headerOnly }: { headerOnly: boolean }) {
     </div>
   );
 }
+const externalDropSource = `import React, { useState } from 'react';
+import { Button } from '@daisforge/ui';
+import { IconStar } from '@daisforge/ui/icons';
+import type { ColumnOrColumnGroupConfig } from '@daisforge/ui/components/TableCanvas';
+${groupCode}
+type Column = ColumnOrColumnGroupConfig<(typeof rows)[number]>;
+const salesBranch: Column = { key: 'sales', name: 'Продажи', children: sales };
+const costBranch: Column = { key: 'costs', name: 'Затраты', children: costs };
+type Destination = 'money' | 'root' | 'activity';
+${getFuncAsString('packages/storybook/src/stories/TableCanvas/TableCanvas.HeaderDrag/TableCanvas.headerDrag.stories.tsx', 'reportColumns')}
+${getFuncAsString('packages/storybook/src/stories/TableCanvas/TableCanvas.HeaderDrag/TableCanvas.headerDrag.stories.tsx', 'ReportDemo')}
+export function Example(){ return <ReportDemo headerOnly={false} />; }`;
+
 export const ExternalDrop: StoryObj<{ headerOnly: boolean }> = {
+  ...storySourceDoc({ code: externalDropSource, previewSource: 'hidden' }),
   name: 'Смена уровня с подтверждением',
   args: { headerOnly: false },
   render: (args) => <ReportDemo headerOnly={args.headerOnly} />,
@@ -559,7 +735,33 @@ const tribeRows = rows.map((row, i) => ({
   team: row.city,
 }));
 
+const linkedColumnsSource = `${flatCode}
+
+const columns = [
+  { key: 'tribe', name: 'Трайб', children: [
+    { key: 'city', name: 'Ключ' },
+    { key: 'team', name: 'Текст' },
+  ] },
+  ...sales, ...costs,
+];
+
+export function Example() {
+  return (
+    <TableCanvas
+      rows={rows}
+      columnConfig={columns}
+      tableConfig={{
+        containerStyle: { height: 360, width: '100%' },
+        headerDrag: {
+          linkedColumns: [['city','team'], ['salesPlan','salesFact']],
+        },
+      }}
+    />
+  );
+}`;
+
 export const LinkedColumns: StoryObj = {
+  ...storySourceDoc({ code: linkedColumnsSource, previewSource: 'hidden' }),
   name: 'Связанные колонки',
   render: () => (
     <Demo
@@ -698,8 +900,61 @@ function LevelsDemo() {
   );
 }
 
+const horizontalLevelsSource = `${periodsCode}
+${getFuncAsString('packages/storybook/src/stories/TableCanvas/TableCanvas.HeaderDrag/TableCanvas.headerDrag.stories.tsx', 'periodColumns')}
+${getFuncAsString('packages/storybook/src/stories/TableCanvas/TableCanvas.HeaderDrag/TableCanvas.headerDrag.stories.tsx', 'LevelsDemo')}
+export default LevelsDemo;`;
+
 export const HorizontalLevels: StoryObj = {
+  ...storySourceDoc({ code: horizontalLevelsSource, previewSource: 'hidden' }),
   name: 'Горизонтальные связи и смена уровней',
+  play: async ({ canvasElement, viewMode }) => {
+    if (viewMode !== 'story') return;
+    const canvas = await waitFor(() => {
+      const el = canvasElement.querySelector<HTMLCanvasElement>(
+        '[data-testid="data-grid-canvas"]',
+      );
+      if (!el || el.getBoundingClientRect().width < 1)
+        throw new Error('Таблица не готова');
+      return el;
+    });
+    const box = canvas.getBoundingClientRect();
+    const pointer = {
+      pointerType: 'mouse',
+      pointerId: 1,
+      button: 0,
+      buttons: 1,
+    };
+    // Ручка верхнего ряда и нижняя половина второго ряда. На этом стенде
+    // каждая строка шапки занимает 33 px, подпись уровня — 200 px.
+    const from = { ...pointer, clientX: box.left + 27, clientY: box.top + 16 };
+    const to = { ...pointer, clientX: box.left + 110, clientY: box.top + 59 };
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    });
+    try {
+      fireEvent.pointerDown(canvas, from);
+      fireEvent.pointerMove(canvas, to);
+      await waitFor(async () => {
+        const rect = (name: string) =>
+          canvasElement
+            .querySelector(`[data-header-drag="${name}"]`)
+            ?.getBoundingClientRect();
+        await expect(rect('indicator')?.height).toBe(2);
+        await expect(rect('source')?.height).toBe(33);
+        await expect(rect('source')?.width).toBeGreaterThan(200);
+        await expect(
+          canvas.ownerDocument
+            .querySelector('[data-header-drag="preview"]')
+            ?.getBoundingClientRect().width,
+        ).toBe(170);
+      });
+    } finally {
+      fireEvent.keyDown(canvas, { key: 'Escape' });
+      fireEvent.pointerUp(canvas, { ...to, buttons: 0 });
+    }
+    await expect(canvasElement.querySelector('[data-header-drag]')).toBeNull();
+  },
   render: () => <LevelsDemo />,
 };
 
@@ -758,7 +1013,16 @@ function EdgeDemo() {
   );
 }
 
+const emptyLevelSource = `${periodsCode}
+const revenue = periods.map(p => ({key:p.key,name:p.quarter + ' ' + p.year,width:155}));
+const flatPeriods:Column[] = [{key:'score',name:'Год',width:160},...revenue];
+const groupedPeriods:Column[] = [{key:'year',name:'Год',children:revenue}];
+const annualRows = rows.map(row=>({...row,score:2024}));
+${getFuncAsString('packages/storybook/src/stories/TableCanvas/TableCanvas.HeaderDrag/TableCanvas.headerDrag.stories.tsx', 'EdgeDemo')}
+export default EdgeDemo;`;
+
 export const EmptyLevel: StoryObj = {
+  ...storySourceDoc({ code: emptyLevelSource, previewSource: 'hidden' }),
   name: 'Первый уровень у верхнего края',
   render: () => <EdgeDemo />,
 };

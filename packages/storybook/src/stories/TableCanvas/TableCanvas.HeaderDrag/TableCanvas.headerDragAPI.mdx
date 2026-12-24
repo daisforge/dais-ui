@@ -1,0 +1,118 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
+
+<Meta title="Organisms/TableCanvas/HeaderDrag/API" />
+
+# HeaderDrag API
+
+[Примеры переноса колонок и групп](?path=/docs/organisms-tablecanvas-headerdrag--docs)
+
+## HeaderDragConfig
+
+Передавайте в `tableConfig.headerDrag`. Пустой объект включает встроенную перестановку. Без этой настройки остаётся прежний механизм `columnsControl`.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="HeaderDragConfig"
+/>
+
+## HeaderLocation
+
+Заголовок под курсором. В `path` записаны ключи предков от корня. Если группа разбита на части, `leafKeys` относится только к текущей части.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="HeaderLocation"
+/>
+
+## HeaderDragSelection
+
+Объект, который можно вернуть из `resolveDrag`. Поля независимы. Без переопределений таблица берёт ветвь с её связями.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="HeaderDragSelection"
+/>
+
+## HeaderDragItem
+
+Один захват. `source` сохраняет фактическую ручку. В `leafKeys` перечислены переносимые листья, включая связанных соседей. При `headerOnly` список пуст.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="HeaderDragItem"
+/>
+
+## HeaderRef
+
+Ключ уникального заголовка либо ключ группы вместе с ключом листа для выбора определённого фрагмента.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="HeaderRef"
+/>
+
+## HeaderTarget
+
+Обычное место у заголовка. `before` и `after` сохраняют внутренний порядок блока. Для `inside` нужны группа и обработчик `onDrop`.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="HeaderTarget"
+/>
+
+## HeaderLine
+
+Положение линии относительно опоры. Верхняя и нижняя стороны задают горизонталь, левая и правая — вертикаль. Интервал включает оба конца.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="HeaderLine"
+/>
+
+## HeaderDropTarget
+
+Объединяет обычную цель, действие приложения с линией и явное действие снаружи. `action` задаёт приложение. Для `custom` и `outside` нужен `onDrop`.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="HeaderDropTarget"
+/>
+
+## HeaderDrop
+
+Аргумент `onDrop`. По `target.kind` различайте пользовательское действие, внешний сброс и обычную цель. У обычной цели `kind` может отсутствовать.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="HeaderDrop"
+/>
+
+## HeaderMove
+
+Ключи источника и назначения и место начала операции. `canDrop` также получает сторону `inside`, если решение принимает приложение.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="HeaderMove"
+/>
+
+## AppliedHeaderMove
+
+Аргумент `onMove`. Оба массива порядка содержат ключи данных. `origin` различает перенос в шапке и применение из правой панели.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="AppliedHeaderMove"
+/>

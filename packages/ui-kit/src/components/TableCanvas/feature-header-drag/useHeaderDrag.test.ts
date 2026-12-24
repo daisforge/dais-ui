@@ -38,7 +38,11 @@ const point = (key: string, leafKey = key, xRatio = 0.1) => ({
   yRatio: 0.5,
 });
 
-function setup(initial?: HeaderDragConfig) {
+function setup(
+  initial?: HeaderDragConfig,
+  pinned: string[] = [],
+  sticky: string[] = [],
+) {
   const hook = renderHook(
     ({ config }) => {
       const { columnConfig } = useLastLvlColumnConfig(columns);
@@ -49,8 +53,9 @@ function setup(initial?: HeaderDragConfig) {
         order,
         setOrder,
         new Map(),
-        [],
+        pinned,
         false,
+        sticky,
       );
       return { drag: experimental?.headerDrag, order, panel };
     },
@@ -348,4 +353,75 @@ it('принимает диапазон строки и произвольную
     edge: 'bottom',
     span: { first: 'visits', last: 'score' },
   });
+});
+
+it('не обещает перенос, если часть захваченного блока входит в группу назначения', () => {
+  const { start } = setup({ linkedColumns: [['fact', 'visits']] });
+  const target = point('audience', 'score', 0.9);
+  expect(start('finance', 'plan')?.resolve(target, target)).toBeNull();
+});
+it('отменяет перенос при изменении связок до отпускания', () => {
+  const { start, rerender } = setup({});
+  const plan = start('plan');
+  const target = point('score', 'score', 0.9);
+  expect(plan?.resolve(target, target)).toBeTruthy();
+  rerender({ config: { linkedColumns: [['plan', 'fact']] } });
+  expect(plan?.resolve(target, target)).toBeNull();
+});
+
+it('не даёт вставить третью колонку на стык новой связки в процессе жеста', () => {
+  const { start, rerender } = setup({});
+  const plan = start('score');
+  const target = point('fact');
+  expect(plan?.resolve(target, target)).toBeTruthy();
+  rerender({ config: { linkedColumns: [['plan', 'fact']] } });
+  expect(plan?.resolve(target, target)).toBeNull();
+});
+it('принимает копию реального заголовка, но не подмену состава группы', () => {
+  const onDrop = vi.fn();
+  const { move, rerender } = setup({
+    onDrop,
+    resolveTarget: ({ hover }) =>
+      hover ? { header: { ...hover }, side: 'after' } : null,
+  });
+  move('city', 'score');
+  rerender({
+    config: {
+      onDrop,
+      resolveTarget: ({ hover }) =>
+        hover
+          ? { header: { ...hover, leafKeys: ['plan'] }, side: 'after' }
+          : null,
+    },
+  });
+  expect(move('city', 'score')).toBeNull();
+  expect(onDrop).toHaveBeenCalledTimes(1);
+});
+
+it('закрепление участника блокирует всю связку, открепление в черновике открывает перенос', () => {
+  const { result, start } = setup({ linkedColumns: [['plan', 'fact']] }, [
+    'plan',
+  ]);
+  const { drag, panel, order } = result.current;
+  expect(drag?.canDrag('fact')).toBe(false);
+  expect(start('fact')).toBeNull();
+  expect(panel?.canDrag('fact')).toBe(false);
+  expect(panel?.canDrag('fact', [])).toBe(true);
+  expect(panel?.plan(order, 'fact', 'score', 'after', [])?.next).toEqual([
+    'city',
+    'visits',
+    'score',
+    'plan',
+    'fact',
+  ]);
+});
+
+it('sticky-колонку нельзя унести через соседнюю ручку или через список', () => {
+  const { result, start } = setup(
+    { linkedColumns: [['plan', 'fact']] },
+    [],
+    ['plan'],
+  );
+  expect(start('fact')).toBeNull();
+  expect(result.current.panel?.canDrag('fact', [])).toBe(false);
 });

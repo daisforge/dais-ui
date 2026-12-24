@@ -2456,7 +2456,7 @@ type AppearanceConfig = {
 type AppearanceVariant = 'default' | 'clean';
 
 // @public (undocumented)
-interface AppliedHeaderMove extends HeaderMove {
+export interface AppliedHeaderMove extends HeaderMove {
     // (undocumented)
     readonly nextOrder: readonly string[];
     // (undocumented)
@@ -7587,8 +7587,8 @@ type HeaderContextValueTypeInstance_2<FilterStateType extends Record<string | nu
     setActiveView: default_2.Dispatch<default_2.SetStateAction<ActiveViewModsType>>;
 };
 
-// @public (undocumented)
-interface HeaderDragConfig {
+// @public
+export interface HeaderDragConfig {
     autoScroll?: boolean;
     canDrag?: (key: string) => boolean;
     canDrop?: (move: Omit<HeaderMove, 'side'> & {
@@ -7634,7 +7634,7 @@ interface HeaderDragConfig {
 }
 
 // @public (undocumented)
-interface HeaderDragItem {
+export interface HeaderDragItem {
     // (undocumented)
     readonly headerOnly: boolean;
     // (undocumented)
@@ -7643,8 +7643,8 @@ interface HeaderDragItem {
     readonly source: HeaderLocation;
 }
 
-// @public (undocumented)
-interface HeaderDragSelection {
+// @public
+export interface HeaderDragSelection {
     dimmed?: readonly {
         from: HeaderRef;
         to: HeaderRef;
@@ -7654,8 +7654,8 @@ interface HeaderDragSelection {
     preview?: 'header' | 'branch' | readonly HeaderRef[];
 }
 
-// @public (undocumented)
-interface HeaderDrop {
+// @public
+export interface HeaderDrop {
     // (undocumented)
     readonly item: HeaderDragItem;
     // (undocumented)
@@ -7663,7 +7663,7 @@ interface HeaderDrop {
 }
 
 // @public
-type HeaderDropTarget = HeaderTarget | {
+export type HeaderDropTarget = HeaderTarget | {
     kind: 'custom';
     action: string;
     anchor?: HeaderRef;
@@ -7674,7 +7674,7 @@ type HeaderDropTarget = HeaderTarget | {
 };
 
 // @public
-type HeaderLine = {
+export type HeaderLine = {
     edge: 'top' | 'bottom';
     span?: 'cell' | 'table' | {
         from: HeaderRef;
@@ -7689,7 +7689,7 @@ type HeaderLine = {
 };
 
 // @public
-interface HeaderLocation {
+export interface HeaderLocation {
     // (undocumented)
     readonly key: string;
     // (undocumented)
@@ -7701,7 +7701,7 @@ interface HeaderLocation {
 }
 
 // @public (undocumented)
-interface HeaderMove {
+export interface HeaderMove {
     // (undocumented)
     readonly item: HeaderDragItem;
     // (undocumented)
@@ -7715,13 +7715,13 @@ interface HeaderMove {
 }
 
 // @public
-type HeaderRef = string | {
+export type HeaderRef = string | {
     key: string;
     leafKey: string;
 };
 
 // @public (undocumented)
-interface HeaderTarget {
+export interface HeaderTarget {
     // (undocumented)
     readonly header: HeaderLocation;
     // (undocumented)

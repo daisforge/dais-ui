@@ -37,6 +37,7 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
   onColumnsReorder,
   canMove,
   canDrag,
+  linked,
   setPinnedCols,
   setHiddenCols,
   columnConfig,
@@ -54,6 +55,7 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
   onColumnsReorder: (sourceKey: string, targetKey: string) => void;
   canMove?: (sourceKey: string, targetKey: string) => boolean;
   canDrag?: (key: string) => boolean;
+  linked?: ReadonlySet<string>;
 
   setPinnedCols: React.Dispatch<React.SetStateAction<string[]>>;
 
@@ -321,12 +323,12 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
                 marginTop: renderIndex === 0 ? 0 : 8,
                 ...(draggingId ? {} : { transition: 'margin 0s' }),
               }}
+              $isOvered={correctedIsOvered ?? isOvered}
+              $borderPlacement={correctedBorderPlacement ?? borderPlacement}
               {...(draggable && {
                 draggable: true,
                 onDragStart: handleDragStart,
                 onDragEnd: handleDragEnd,
-                $isOvered: correctedIsOvered ?? isOvered,
-                $borderPlacement: correctedBorderPlacement ?? borderPlacement,
                 title: 'Перетащить колонку',
               })}
             >
@@ -340,7 +342,10 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
               )}
               {pinningIsActive && (
                 <IconButton
-                  disabled={correctedIsDisabledPinning ?? isDisabledPinning}
+                  disabled={
+                    (!isPinnedColumn && linked?.has(key)) ||
+                    (correctedIsDisabledPinning ?? isDisabledPinning)
+                  }
                   id="pin-column-btn"
                   title={isPinnedColumn ? 'Открепить' : 'Закрепить'}
                   view="clear"

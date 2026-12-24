@@ -3030,7 +3030,7 @@ type HeaderContextValueTypeInstance<FilterStateType extends Record<string | numb
     setActiveView: default_2.Dispatch<default_2.SetStateAction<ActiveViewModsType>>;
 };
 
-// @public (undocumented)
+// @public
 export interface HeaderDragConfig {
     autoScroll?: boolean;
     canDrag?: (key: string) => boolean;
@@ -3086,7 +3086,7 @@ export interface HeaderDragItem {
     readonly source: HeaderLocation;
 }
 
-// @public (undocumented)
+// @public
 export interface HeaderDragSelection {
     dimmed?: readonly {
         from: HeaderRef;
@@ -3097,7 +3097,7 @@ export interface HeaderDragSelection {
     preview?: 'header' | 'branch' | readonly HeaderRef[];
 }
 
-// @public (undocumented)
+// @public
 export interface HeaderDrop {
     // (undocumented)
     readonly item: HeaderDragItem;

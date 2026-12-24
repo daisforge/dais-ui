@@ -81,7 +81,9 @@ export const ColumnsControlInner = <
 }) => {
   const isInstantApply = columnsControlConfig.applyMode === 'instant';
   const panel = useContext(HeaderPanelContext);
-  const draft = useRef<AppliedHeaderMove[]>([]);
+  const draft = useRef<(AppliedHeaderMove & { pinned: readonly string[] })[]>(
+    [],
+  );
   const resetInDraft = useRef(false);
 
   // В режиме confirm панель копит изменения в локальном состоянии, а в таблицу
@@ -251,7 +253,7 @@ export const ColumnsControlInner = <
         return undefined;
       const side =
         localOrder.indexOf(from) < localOrder.indexOf(to) ? 'after' : 'before';
-      return panel?.plan(localOrder, from, to, side);
+      return panel?.plan(localOrder, from, to, side, localPinned);
     },
     [panel, localOrder, localPinned, columnsControlConfig.reorderingAside],
   );
@@ -263,7 +265,7 @@ export const ColumnsControlInner = <
         if (!change) return;
         setLocalOrder(change.next);
         if (isInstantApply) panel.notify(change.event);
-        else draft.current.push(change.event);
+        else draft.current.push({ ...change.event, pinned: localPinned });
         return;
       }
       reorderHandler({
@@ -305,13 +307,9 @@ export const ColumnsControlInner = <
             move.sourceKey,
             move.targetKey,
             move.side,
+            move.pinned,
           );
-          if (
-            !step ||
-            localPinned.includes(move.sourceKey) ||
-            localPinned.includes(move.targetKey)
-          )
-            return;
+          if (!step) return;
           next = step.next;
         }
         if (draft.current.length && !sameOrder(next, localOrder)) return;
@@ -341,7 +339,11 @@ export const ColumnsControlInner = <
       const last = draft.current.at(-1);
       if (panel && last && !sameOrder(columnsOrder, localOrder))
         panel.notify({
-          ...last,
+          item: last.item,
+          sourceKey: last.sourceKey,
+          targetKey: last.targetKey,
+          origin: last.origin,
+          side: last.side,
           previousOrder: withoutServiceCols(columnsOrder),
           nextOrder: withoutServiceCols(localOrder),
         });
@@ -490,7 +492,8 @@ export const ColumnsControlInner = <
         searchQuery={searchQuery}
         columnsOrder={localOrder}
         onColumnsReorder={onColumnsReorderLocal}
-        canDrag={panel?.canDrag}
+        canDrag={panel ? (key) => panel.canDrag(key, localPinned) : undefined}
+        linked={panel?.linked}
         canMove={panel ? (from, to) => !!panelPlan(from, to) : undefined}
         setPinnedCols={setLocalPinned}
         setHiddenCols={setLocalHiddens}

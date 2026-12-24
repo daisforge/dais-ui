@@ -15,6 +15,7 @@ export interface HeaderDragItem {
 /** Ссылка на конкретный фрагмент группы, если её заголовок повторяется. */
 export type HeaderRef = string | { key: string; leafKey: string };
 
+/** Независимые настройки состава, снимка и приглушения на время одного жеста. */
 export interface HeaderDragSelection {
   /** Ключи переносимых листьев. По умолчанию берётся вся ветвь с её связями. */
   leafKeys?: readonly string[];
@@ -39,6 +40,12 @@ export type HeaderLine =
       span?: 'cell' | 'branch' | 'header' | { from: HeaderRef; to: HeaderRef };
     };
 
+/** Единственное событие применения при переданном onDrop. */
+export interface HeaderDrop {
+  readonly item: HeaderDragItem;
+  readonly target: HeaderDropTarget;
+}
+
 /** Цель приложения. Без anchor линия идёт по соответствующей границе шапки. */
 export type HeaderDropTarget =
   | HeaderTarget
@@ -50,11 +57,6 @@ export interface HeaderTarget {
   readonly header: HeaderLocation;
   readonly side: 'before' | 'after' | 'inside';
   readonly indicator?: 'level' | 'branch' | 'header';
-}
-
-export interface HeaderDrop {
-  readonly item: HeaderDragItem;
-  readonly target: HeaderDropTarget;
 }
 
 export interface HeaderMove {
@@ -70,6 +72,7 @@ export interface AppliedHeaderMove extends HeaderMove {
   readonly nextOrder: readonly string[];
 }
 
+/** Включает перенос мышью за иконку заголовка. Пустой объект оставляет порядок под управлением таблицы. */
 export interface HeaderDragConfig {
   /** Временно отключает перенос, сохраняя порядок. */
   enabled?: boolean;

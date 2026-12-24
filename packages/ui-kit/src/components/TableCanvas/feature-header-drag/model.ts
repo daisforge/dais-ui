@@ -222,6 +222,25 @@ export function createHeaderModel(
     )
       return null;
     if (closed(header, side)) return null;
+    // Связка может выйти за пределы группы-источника. Нельзя вставить
+    // выбранные листья относительно якоря, который сам уедет вместе с ними.
+    if (!item.headerOnly && header.kind === 'group') {
+      const first = byKey.get(header.leafKeys[0] ?? '');
+      const last = byKey.get(header.leafKeys.at(-1) ?? '');
+      if (
+        !first ||
+        !last ||
+        item.leafKeys.some((key) => {
+          const position = byKey.get(key)?.first;
+          return (
+            position !== undefined &&
+            position >= first.first &&
+            position <= last.first
+          );
+        })
+      )
+        return null;
+    }
     const boundary =
       side === 'before' ? header.leafKeys[0] : header.leafKeys.at(-1);
     const anchor = boundary && byKey.get(boundary);
@@ -329,5 +348,14 @@ export function createHeaderModel(
     };
     return { next, event };
   }
-  return { canDrag, locate, capture, standard, allowed, move, line };
+  return {
+    canDrag,
+    locate,
+    capture,
+    standard,
+    allowed,
+    move,
+    line,
+    blocks: links.blocks,
+  };
 }

@@ -875,6 +875,7 @@
         "TableCanvas.Borders",
         "TableCanvas.Appearance",
         "TableCanvas.FullScreenMode",
+        "TableCanvas.HeaderDrag",
         "TableCanvas.HeaderRowHeight",
         "TableCanvas.HighlightActiveType",
         "TableCanvas.HoverEffects",
@@ -906,6 +907,9 @@
         "TableCanvas.MultipleFeatures"
       ],
       "keywords": [
+        "перетаскивание колонок",
+        "связанные колонки",
+        "header drag",
         "excel-like таблица",
         "canvas grid",
         "редактируемая таблица"
