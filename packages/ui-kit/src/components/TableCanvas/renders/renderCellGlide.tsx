@@ -239,22 +239,35 @@ export const RenderCellGlide = <
       ? (mergedCell.align?.horizontal ?? 'left')
       : undefined;
   const { cellVerticalPadding } = theme;
-  const configuredPlaceholder = (() => {
-    const editingCell = column.editingCell;
-    if (!editingCell) return undefined;
+  const getPlaceholderText = (
+    editingCell:
+      | ColumnConfig<RowType, SummaryRowType>['editingCell']
+      | NonNullable<
+          ColumnConfig<RowType, SummaryRowType>['subRow']
+        >['editingCell'],
+  ) => {
+    if (!editingCell) return DEFAULT_EDIT_CELL_PLACEHOLDER;
     if ('inputProps' in editingCell) {
-      return editingCell.inputProps?.placeholder;
+      return (
+        editingCell.inputProps?.placeholder ?? DEFAULT_EDIT_CELL_PLACEHOLDER
+      );
     }
     if ('selectProps' in editingCell) {
-      return editingCell.selectProps?.placeholder;
+      return (
+        editingCell.selectProps?.placeholder ?? DEFAULT_EDIT_CELL_PLACEHOLDER
+      );
     }
-    return undefined;
-  })();
-  const placeholderText =
-    configuredPlaceholder ?? DEFAULT_EDIT_CELL_PLACEHOLDER;
+    return DEFAULT_EDIT_CELL_PLACEHOLDER;
+  };
   const getCellPlaceholder = (
     content: CellContent,
+    editingCell:
+      | ColumnConfig<RowType, SummaryRowType>['editingCell']
+      | NonNullable<
+          ColumnConfig<RowType, SummaryRowType>['subRow']
+        >['editingCell'],
   ): CellPlaceholder | undefined => {
+    const placeholderText = getPlaceholderText(editingCell);
     if (
       !editModeEnabled ||
       !isCanvasString(content) ||
@@ -331,7 +344,10 @@ export const RenderCellGlide = <
       ? ''
       : (defaultLvl0Raw as CellContent);
   const isCustomRenderCell = !!column.renderCell;
-  const defaultPlaceholder = getCellPlaceholder(defaultLvl0RenderElement);
+  const defaultPlaceholder = getCellPlaceholder(
+    defaultLvl0RenderElement,
+    column.editingCell,
+  );
 
   if (isGlideGridCellObj(defaultLvl0RenderElement)) {
     return defaultLvl0RenderElement;
@@ -538,7 +554,10 @@ export const RenderCellGlide = <
     return defaultLvlNot0RenderElement;
   }
   const isSubRowSelectColumn = isSelectEditingCell(column.subRow?.editingCell);
-  const subRowPlaceholder = getCellPlaceholder(defaultLvlNot0RenderElement);
+  const subRowPlaceholder = getCellPlaceholder(
+    defaultLvlNot0RenderElement,
+    column.subRow?.editingCell,
+  );
 
   const subRows = tableConfigSubRows?.getSubRows?.(row);
 

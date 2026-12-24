@@ -13,7 +13,7 @@ import * as TableEditingStories from './TableCanvas.editing.stories';
 
 В режиме редактирования пустая ячейка показывает «Введите значение» цветом `textSecondary`. У `select` и кастомного редактора с `showSelectIcon: true` справа остаётся шеврон. В узкой ячейке текст обрезается многоточием, а в объединённой ячейке учитывается выравнивание блока. Активные редакторы `inputString`, `inputNumber` и `select` используют тот же текст по умолчанию.
 
-Текст можно переопределить через `editingCell.inputProps.placeholder` или `editingCell.selectProps.placeholder`. Пустая строка отключает placeholder у ячейки и редактора. В `readOnly`-просмотре placeholder не показывается. В строках группировки placeholder и шеврон не выводятся.
+Текст можно переопределить через `editingCell.inputProps.placeholder` или `editingCell.selectProps.placeholder`. Пустая строка отключает placeholder у ячейки и редактора. В `readOnly`-просмотре таблицы без явно заданного `placeholder` подсказка не показывается. В строках группировки placeholder и шеврон не выводятся. Экспортируемые `CellEditorTextArea`, `CellEditorNumberFormat` и `CellEditorCombobox` вне таблицы сохраняют прежние значения по умолчанию: текст для редактируемых ячеек и активных редакторов подставляет `TableCanvas`.
 
 ## Ключевые особенности
 

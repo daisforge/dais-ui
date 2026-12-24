@@ -227,6 +227,34 @@ describe('RenderCellGlide: плейсхолдер пустых ячеек в р�
     ).toBeDefined();
   });
 
+  it('подстрока берёт placeholder из subRow.editingCell, а не из колонки', () => {
+    const result = renderCell({
+      row: { name: '', treeId: 'root.subRows.child' },
+      column: {
+        key: 'name',
+        name: 'Имя',
+        editingCell: {
+          component: 'inputString',
+          inputProps: { placeholder: 'Родительская' },
+        },
+        subRow: {
+          keyOfColumnInSubRow: 'name',
+          editingCell: {
+            component: 'inputString',
+            inputProps: { placeholder: 'Дочерняя' },
+          },
+        },
+      } as ColumnConfig<Row>,
+      editModeEnabled: true,
+      withSubRows: true,
+    });
+
+    const elements = collectElements(result as ReactNode);
+
+    expect(findTextElement(elements, 'Дочерняя')).toBeDefined();
+    expect(findTextElement(elements, 'Родительская')).toBeUndefined();
+  });
+
   it('null и undefined из renderCell считаются пустой ячейкой в редактировании', () => {
     const result = renderCell({
       row: { name: '' },

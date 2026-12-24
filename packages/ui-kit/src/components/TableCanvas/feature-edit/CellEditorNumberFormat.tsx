@@ -76,8 +76,6 @@ export const CellEditorNumberFormat = forwardRef<
       verticalAlign,
       align = 'right',
       autoFocusType,
-      readOnly,
-      placeholder,
 
       ...props
     },
@@ -145,12 +143,7 @@ export const CellEditorNumberFormat = forwardRef<
           align={align}
           ref={mergeRefs(inputRef, refExternal) as React.Ref<HTMLInputElement>}
           size={SIZES[rowSize].input}
-          readOnly={readOnly}
-          placeholder={
-            readOnly
-              ? undefined
-              : (placeholder ?? DEFAULT_EDIT_CELL_PLACEHOLDER)
-          }
+          placeholder=""
           allowNegative
           /** в типах нет, но на логику отображения влияет  */
           view={'clear' as never}
@@ -284,6 +277,10 @@ export function CellEditorNumberFormatInternal<
       fixedDecimalScale={fixedDecimalScale}
       /* типы из-за styled или по др причине не встают один в один */
       {...(inputProps as unknown as EmptyObj)}
+      placeholder={
+        (inputProps as Partial<CellEditorNumberFormatProps>).placeholder ??
+        (readOnly ? '' : DEFAULT_EDIT_CELL_PLACEHOLDER)
+      }
     />
   );
 }
