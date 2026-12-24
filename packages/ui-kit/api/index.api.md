@@ -1892,6 +1892,7 @@ import { PolymorphicClassName } from '@salutejs/plasma-new-hope/types/engines/ty
 import { PolymorphicComponentPropsWithRef } from '@salutejs/plasma-new-hope';
 import { Popover } from '@salutejs/sdds-finai';
 import { Popover as PopoverBeta } from '@salutejs/sdds-finai/beta';
+import { popoverTokens as popoverBetaTokens } from '@salutejs/sdds-finai/beta';
 import { PopoverPlacement } from '@salutejs/sdds-finai';
 import { PopoverProps } from '@salutejs/sdds-finai';
 import { PopoverTrigger } from '@salutejs/sdds-finai';
@@ -11944,6 +11945,8 @@ export { PopoverBeta }
 
 // @public (undocumented)
 export type PopoverBetaCompProps = ComponentProps<typeof PopoverBeta>;
+
+export { popoverBetaTokens }
 
 // @public (undocumented)
 export type PopoverCompProps = ComponentProps<typeof Popover>;
