@@ -176,8 +176,6 @@ const segmentsCode = `<SegmentGroup hasBackground size="xs" selectionMode="singl
 const adaptiveFiltersCode = `import { useState } from 'react';
 import { FiltersActions, SegmentGroup, SegmentProvider, useAdaptiveFilters } from '@daisforge/ui';
 
-// Полный пример с поиском и чипами в Storybook → FiltersActions → Docs →
-// «FiltersActions с адаптивностью» → Show code.
 export function AdaptiveFilters() {
   const [section, setSection] = useState('all');
   const [active, setActive] = useState(false);
@@ -858,8 +856,6 @@ export const FilterActionsStory: Story = {
 const simpleFiltersCode = `import { useState } from 'react';
 import { FiltersActions, SegmentGroup, SegmentProvider, useFiltersList } from '@daisforge/ui';
 
-// Полный пример с режимами чипов и Popover в Storybook → FiltersActions → Docs →
-// «FiltersActions без адаптивности» → Show code.
 export function SimpleFilters() {
   const [section, setSection] = useState('all');
   const [query, setQuery] = useState('');
