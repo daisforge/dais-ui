@@ -253,15 +253,19 @@ git push origin HEAD:feature/sdds-finai-css без --force.
 - удалять `@deprecated`, ослаблять ESLint, `tsconfig` и проверки CI;
 - публиковать пакет и пушить в `main` и `develop`.
 
-Базовый набор проверок (на него ссылаются этапы):
+Базовый набор проверок (на него ссылаются этапы). nx отдаёт результаты из
+общего кеша даже в свежем worktree, поэтому каждая команда nx идёт с
+`--skip-nx-cache`: иначе проверяется кеш, а не код. Строка со сборкой — то
+же, что `npm run api:update`, но без кеша.
 
 ```sh
 npm run css-modules:check && npm run css-modules:test && npm run plugins:test
-npx nx run ui-kit:typecheck
-npx nx test ui-kit
-npm run prestorybook && npx nx run storybook:typecheck
+npx nx run ui-kit:typecheck --skip-nx-cache
+npx nx run ui-kit:typecheck-tests --skip-nx-cache
+npx nx test ui-kit --skip-nx-cache
+npm run prestorybook && npx nx run storybook:typecheck --skip-nx-cache
 npx eslint <изменённые файлы>
-npm run api:update            # сборка ui-kit и отчёты API
+npx nx build ui-kit --skip-nx-cache && node scripts/api-report.mjs --local
 npm run api:dts-check
 npm run white-label:check -- dist/packages/ui-kit
 npm run ui-kit:circular-check
@@ -292,12 +296,12 @@ npm run mcp:check && npm run format:md:check
 
 | №   | Что                                                                      | Норма                                             |
 | --- | ------------------------------------------------------------------------ | ------------------------------------------------- |
-| G1  | Юнит-тесты ui-kit                                                        | все зелёные (на старте 308 файлов)                |
+| G1  | Юнит-тесты ui-kit                                                        | все зелёные (на старте 309 файлов)                |
 | G2  | Скриншоты                                                                | 0 отличий; меняются только PNG, названные в этапе |
 | G3  | typecheck ui-kit, тестов и Storybook; ESLint                             | 0 ошибок                                          |
 | G4  | Отчёты API                                                               | в diff только строки, ожидаемые этапом            |
 | G5  | `css-modules:check`, `white-label:check`, `api:dts-check`, browser-check | зелёные                                           |
-| G6  | `!important` в `*.module.css`                                            | не больше 28                                      |
+| G6  | Декларации `!important` в `*.module.css` (команда — в журнале, этап 0)   | не больше 28                                      |
 | G7  | Циклы в `circular-check`                                                 | не больше 24                                      |
 
 Чтобы метрику нельзя было «накрутить»:
