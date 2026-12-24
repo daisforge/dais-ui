@@ -199,7 +199,7 @@ const preCode = `
 // ─── Meta ───────────────────────────────────────────────────────────
 
 const meta: Meta<PageLayoutProps> = {
-  title: 'Композиции/PageLayout',
+  title: 'Layout Organisms/PageLayout',
   component: PageLayout,
   tags: ['!autodocs'],
   parameters: {

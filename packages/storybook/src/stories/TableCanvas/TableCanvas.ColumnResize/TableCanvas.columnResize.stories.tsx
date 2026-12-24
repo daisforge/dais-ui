@@ -7,7 +7,7 @@ import { ColumnConfig, TableCanvas } from '@ui-kit/components/TableCanvas';
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/Column Resize',
+  title: 'Organisms/TableCanvas/Column Resize',
   tags: ['!autodocs'],
   parameters: {
     docs: {

@@ -3,7 +3,7 @@ import { EmptyState } from '@ui-kit/components/EmptyState';
 import type { EmptyStateProps } from '@ui-kit/components/EmptyState/EmptyState.types';
 
 const meta: Meta<EmptyStateProps> = {
-  title: 'Композиции/EmptyState',
+  title: 'Layout Organisms/EmptyState',
   component: EmptyState,
   tags: ['!autodocs'],
 };

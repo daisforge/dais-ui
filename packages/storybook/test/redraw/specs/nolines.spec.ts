@@ -3,7 +3,7 @@ import type { FrameExpectation } from '../grid';
 
 // Таблица без линий сетки: при точечной дорисовке левый и верхний пиксели ячейки
 // должны краситься вместе с ней, иначе на границах остаются штрихи прежнего цвета.
-const STAND = 'локальные-компоненты-tablecanvas-redraw--no-lines';
+const STAND = 'organisms-tablecanvas-redraw--no-lines';
 
 const rowsOnly: FrameExpectation = {
   kinds: ['damage'],

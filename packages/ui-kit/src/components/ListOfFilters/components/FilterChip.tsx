@@ -51,7 +51,14 @@ export function FilterChip({
         {label}
       </ChipLabel>
       {hasCount && (
-        <ChipCount className={cls.chipsGroupCount}>{count}</ChipCount>
+        <ChipCount
+          forwardedAs="span"
+          className={cls.chipsGroupCount}
+          count={count}
+          thousandSeparator={false}
+          size="xxs"
+          view="accent"
+        />
       )}
     </>
   );

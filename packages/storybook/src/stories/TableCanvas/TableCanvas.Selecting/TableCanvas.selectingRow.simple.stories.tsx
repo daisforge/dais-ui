@@ -7,7 +7,7 @@ import { ColumnConfig, TableCanvas } from '@ui-kit/components/TableCanvas';
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/SelectingRow/Simple',
+  title: 'Organisms/TableCanvas/SelectingRow/Simple',
   tags: ['!autodocs'],
   parameters: {
     docs: {

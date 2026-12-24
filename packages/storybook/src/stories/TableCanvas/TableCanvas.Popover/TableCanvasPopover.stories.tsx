@@ -11,7 +11,7 @@ import { IconInfoCircleOutline } from '@ui-kit/icons';
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/Popover',
+  title: 'Organisms/TableCanvas/Popover',
   component: TableCanvas,
   parameters: {
     docs: {},

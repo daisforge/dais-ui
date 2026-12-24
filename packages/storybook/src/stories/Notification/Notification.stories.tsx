@@ -15,9 +15,9 @@ import React from 'react';
 
 const meta: Meta<typeof Notification> = {
   title: 'Atoms/Overlay/Notification',
-  // Раздел перенесён из «Локальные компоненты» к stories атома sdds-finai;
-  // id прежний — ссылки на stories и скриншотные эталоны не меняются
-  id: 'локальные-компоненты-notification',
+  // Свой id: без него он совпал бы с id одноимённых stories атома sdds-finai,
+  // у которых тот же title
+  id: 'atoms-notification',
   component: Notification,
   tags: ['!autodocs'],
 };

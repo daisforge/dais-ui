@@ -63,7 +63,7 @@ export const StyledRoot = styled.div.attrs({
     `;
   }}
 
-  /* Пока меняется opened, высоту задаёт анимируемая переменная на body:
+  /* Пока меняется opened, высоту задаёт анимируемая переменная на html:
      алерт и зависящий от неё контент страницы движутся вместе. */
   ${({ $animating }) =>
     $animating &&
@@ -187,7 +187,13 @@ export const StyledIcon = styled.div.attrs({
 export const StyledTexts = styled.div.attrs({
   className: cls.texts as string,
 })`
-  display: flex;
+  /* Сетка, а не flex: когда тексты не помещаются, место делится между
+     заголовком и описанием поровну, а кому хватает меньшего — отдаёт
+     остаток соседу. Во flex длинное описание сжимало заголовок почти до
+     нуля. */
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, max-content);
   align-items: center;
   gap: ${() => s.x6};
   min-width: 0;

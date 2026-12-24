@@ -13,7 +13,7 @@ import {
 } from './TourWidget.examples';
 
 const meta: Meta<typeof TourWidget> = {
-  title: 'Локальные компоненты/TourWidget',
+  title: 'Organisms/TourWidget',
   component: TourWidget,
   tags: ['!autodocs'],
   parameters: {

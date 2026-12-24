@@ -3,7 +3,7 @@ import { Box } from '@ui-kit/components/Box';
 import { PageLoader } from '@ui-kit/components/PageLoader';
 
 const meta: Meta<typeof PageLoader> = {
-  title: 'Композиции/PageLoader',
+  title: 'Layout Organisms/PageLoader',
   component: PageLoader,
   tags: ['!autodocs'],
   args: {

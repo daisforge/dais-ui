@@ -35,7 +35,7 @@ import {
 } from './lib/utils';
 
 const meta: Meta<AnalyticalWidgetProps> = {
-  title: 'Композиции/AnalyticalWidget',
+  title: 'Layout Organisms/AnalyticalWidget',
   tags: ['!autodocs'],
   parameters: {
     docs: {},

@@ -11,7 +11,7 @@ import React, { useState } from 'react';
 import { someText } from './data';
 
 const meta: Meta<LayoutProps> = {
-  title: 'Композиции/Layout',
+  title: 'Layout Organisms/Layout',
   component: Layout,
   argTypes: {
     variant: {

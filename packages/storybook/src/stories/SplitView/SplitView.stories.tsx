@@ -36,7 +36,7 @@ const StoryHeader = styled.div`
 `;
 
 const meta: Meta<SplitViewProps> = {
-  title: 'Композиции/SplitView',
+  title: 'Layout Organisms/SplitView',
   parameters: {
     docs: {
       toc: true, // 👈 Enables the table of contents

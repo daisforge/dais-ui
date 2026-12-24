@@ -52,7 +52,7 @@ test('MCP индексирует семь карточек с публичным
   assert.deepEqual(overview.cards.map(({ name }) => name).sort(), names);
   assert.deepEqual(
     Object.values(index.components)
-      .filter(({ category }) => category === 'Графики')
+      .filter(({ category }) => category === 'Charts')
       .map(({ name }) => name)
       .sort(),
     names,

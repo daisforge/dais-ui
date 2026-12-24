@@ -9,7 +9,7 @@ import { IconPlasma } from '@ui-kit/icons';
 import React, { useState } from 'react';
 
 const meta: Meta<typeof ModalDFConfirmation> = {
-  title: 'Локальные компоненты/ModalDFConfirmation',
+  title: 'Organisms/ModalDFConfirmation',
   parameters: {
     docs: {
       layout: 'fullscreen',

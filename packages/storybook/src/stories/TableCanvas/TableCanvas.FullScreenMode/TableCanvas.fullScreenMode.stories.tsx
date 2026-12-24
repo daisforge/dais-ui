@@ -13,7 +13,7 @@ import { IconSber } from '@ui-kit/icons';
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/FullScreenMode',
+  title: 'Organisms/TableCanvas/FullScreenMode',
   tags: ['!autodocs'],
   parameters: {
     docs: {

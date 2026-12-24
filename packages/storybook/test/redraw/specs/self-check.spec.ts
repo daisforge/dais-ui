@@ -3,7 +3,7 @@ import { expect, test } from '../fixtures';
 // Проверка самих тестов: сравнение замечает один пиксель на каждом холсте, а
 // журнал кадров действительно ведётся (без отметки glide всё было бы зелёным,
 // ничего не проверяя).
-const STAND = 'локальные-компоненты-tablecanvas-redraw--basic';
+const STAND = 'organisms-tablecanvas-redraw--basic';
 
 test.describe('проверка механизма', () => {
   test.beforeEach(async ({ grid }) => {

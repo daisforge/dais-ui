@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.33.0](https://github.com/daisforge/dais-ui/compare/v1.32.0...v1.33.0) (2026-12-17)
+
+### Bug Fixes
+
+* **EmptyState, ErrorPage:** увеличен заголовок размера m ([1c9bb5b](https://github.com/daisforge/dais-ui/commit/1c9bb5ba8456fcaa12e517b449f552412f69e386))
+* **PageAlert:** для заголовка и описания применён BodyM ([26c4d9b](https://github.com/daisforge/dais-ui/commit/26c4d9b5d0a57b7769d0178ff5a8e06739e30246))
+
+### Features
+
+* **PageAlert:** проп opened с анимацией высоты, снег у newYear ([#279](https://github.com/daisforge/dais-ui/issues/279)) ([c26c7e7](https://github.com/daisforge/dais-ui/commit/c26c7e7250ec209e0e1407d6aa097578154156c5))
+* **TableCanvas:** cellsSelection.resetOnViewChange добавлен опциональный сброс выделения при смене выборки ([781ebbf](https://github.com/daisforge/dais-ui/commit/781ebbf032b88a888aa10ad5b00df34782464c70))
+* **TypographyWithAutoTooltip:** добавлен перенос по словам ([#263](https://github.com/daisforge/dais-ui/issues/263)) ([7f4c2c3](https://github.com/daisforge/dais-ui/commit/7f4c2c3f467c9b7fbc1ff725def84a58b845d6ad))
+
+
 # [1.32.0](https://github.com/daisforge/dais-ui/compare/v1.31.0...v1.32.0) (2026-12-12)
 
 ### Bug Fixes

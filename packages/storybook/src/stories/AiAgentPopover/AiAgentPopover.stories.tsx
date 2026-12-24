@@ -10,7 +10,7 @@ import { textSecondary } from '@ui-kit/tokens';
 import React from 'react';
 
 const meta: Meta<typeof AiAgentPopover> = {
-  title: 'Локальные компоненты/AiAgentPopover',
+  title: 'Organisms/AiAgentPopover',
   component: AiAgentPopover,
   tags: ['!autodocs'],
   parameters: {

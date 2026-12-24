@@ -3,7 +3,7 @@ import type { FrameExpectation } from '../grid';
 
 // Две служебные колонки: нумерация и чекбокс. Отмечены строки 2 и 5, ошибки у строк
 // с отрицательной суммой, в колонке 4 кнопка, которая меняет вид под курсором.
-const STAND = 'локальные-компоненты-tablecanvas-redraw--marks';
+const STAND = 'organisms-tablecanvas-redraw--marks';
 
 const rowsOnly: FrameExpectation = {
   kinds: ['damage'],
