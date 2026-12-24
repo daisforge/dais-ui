@@ -1,0 +1,1 @@
+import{t as e}from"./iframe-Cy-JP-v_.js";e();
