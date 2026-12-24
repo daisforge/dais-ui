@@ -1662,6 +1662,29 @@ describe('useTableSelectionSystem — выделение строк по нум�
   );
 
   it.each([
+    ['range-cell', 'Shift-клика'],
+    ['multi-range-cell', 'Shift-клика'],
+    ['range-cell', 'обрезки строк'],
+    ['multi-range-cell', 'обрезки строк'],
+  ] as const)(
+    '%s: клик по якорю, оставшемуся единственной строкой после %s, не вызывает onChange',
+    (mode, reason) => {
+      const { view, click, clickAnchor, resize, onSelectionEmit } =
+        setupRowClicks(mode);
+      click(4, 4, { ctrlKey: true });
+      click(4, 7, { shiftKey: true });
+      if (reason === 'обрезки строк') resize(5);
+      else click(4, 4, { shiftKey: true });
+      expect(view.result.current.headerSelectedRowIndexes).toEqual([4]);
+
+      const calls = onSelectionEmit.mock.calls.length;
+      clickAnchor(4);
+      expect(view.result.current.headerSelectedRowIndexes).toEqual([4]);
+      expect(onSelectionEmit).toHaveBeenCalledTimes(calls);
+    },
+  );
+
+  it.each([
     ['range-cell', 'выбран'],
     ['range-cell', 'снят через Ctrl+Shift'],
     ['multi-range-cell', 'выбран'],
