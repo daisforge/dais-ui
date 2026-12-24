@@ -604,6 +604,26 @@ describe('useTableSelectionSystem — выделение строк по нум�
         click(1, 3, { shiftKey: true });
         expect(selected()).toEqual([1, 2, 3]);
       });
+
+      it('при сокращении таблицы до отпускания стрелки Shift-клик не возвращает исчезнувшую строку', () => {
+        const { click, updateRange, resize, selected } = setupRowClicks(mode);
+        click(7, 7, {});
+        click(1, 1, { ctrlKey: true });
+
+        const key = 'ArrowDown';
+        window.dispatchEvent(
+          new KeyboardEvent('keydown', { key, shiftKey: true }),
+        );
+        updateRange(1, 2);
+        expect(selected()).toEqual([1, 2, 7]);
+        // Данные обновились, пока клавиша ещё нажата.
+        resize(5);
+        expect(selected()).toEqual([1, 2]);
+        window.dispatchEvent(new KeyboardEvent('keyup', { key }));
+
+        click(1, 3, { shiftKey: true });
+        expect(selected()).toEqual([1, 2, 3]);
+      });
     },
   );
 
