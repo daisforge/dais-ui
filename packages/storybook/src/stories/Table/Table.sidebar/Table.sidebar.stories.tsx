@@ -1,16 +1,15 @@
-/* eslint-disable no-console */
 /* eslint-disable react-hooks/rules-of-hooks */
 import { createRows, type Row } from '@df-storybook/data/tableData';
 import DocStoryTemplate from '@df-storybook/templates/DocStoryTemplate.mdx';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import { ColumnConfig, Table } from '@ui-kit/components/Table';
 import { IconInfo, IconSettings } from '@ui-kit/icons';
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/Table/Sidebar',
+  title: 'Organisms/Table/Sidebar',
   parameters: {
     docs: {
       page: DocStoryTemplate,
@@ -49,7 +48,7 @@ export const WithCustomTab: StoryObj = {
   render: () => {
     const [rows] = useState(createRows);
     const [selectedRows, setSelectedRows] = useState<ReadonlySet<string>>(
-      new Set(),
+      () => new Set(),
     );
     const [filters, setFilters] = useState({});
 

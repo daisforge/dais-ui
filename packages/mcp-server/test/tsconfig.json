@@ -8,5 +8,9 @@
       "@daisforge/ui/*": ["packages/ui-kit/src/*"]
     }
   },
-  "include": ["consumer.test.tsx", "../.probe/consumer-minimal-usage.tsx"]
+  "include": [
+    "consumer.test.tsx",
+    "../.probe/consumer-minimal-usage.tsx",
+    "../.probe/consumer-chart-examples.ts"
+  ]
 }

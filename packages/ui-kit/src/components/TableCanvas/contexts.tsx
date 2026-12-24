@@ -85,8 +85,7 @@ export type HeaderContextValueTypeInstance<
   clearedFiltersValue: FilterStateType | undefined;
   sortState: readonly SortColumn[] | undefined;
   setSortState:
-    | React.Dispatch<React.SetStateAction<readonly SortColumn[]>>
-    | undefined;
+    React.Dispatch<React.SetStateAction<readonly SortColumn[]>> | undefined;
   sortIsVisible: boolean;
   setSortIsVisible: React.Dispatch<React.SetStateAction<boolean>>;
 
@@ -118,12 +117,14 @@ export const useHeaderContext = <
 
 // ----------------------------------------------------------------
 
+export type ContextMenuPosition = { x: number; y: number; height?: number };
+
 type CommonContextMenuProps = {
   isOpen: boolean;
   items: DropdownProps['items'] | null;
-  position: { x: number; y: number } | null;
+  position: ContextMenuPosition | null;
   open: (params: {
-    position: { x: number; y: number };
+    position: ContextMenuPosition;
     items?: DropdownProps['items'] | null;
   }) => void;
   close: () => void;

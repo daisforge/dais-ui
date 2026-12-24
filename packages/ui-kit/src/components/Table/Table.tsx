@@ -4,6 +4,7 @@ import { mergeRefs } from '@ui-kit/utils';
 import React, { Suspense, useMemo, useRef, useState } from 'react';
 import { DataGridHandle } from 'react-data-grid';
 
+import { TableDropdown } from './components/TableDropdown';
 import {
   ContextProviders,
   type HeaderContextValueTypeInstance,
@@ -96,13 +97,11 @@ export function Table<
   // Внутренний ref (остаётся MutableRefObject)
   const refTableContainerInternal = useRef<HTMLDivElement | null>(null);
   // Объединяем refs (стабилизируем через useMemo)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const refTableContainerCombined = useMemo(
     () => mergeRefs(refTableContainerInternal, refTableContainerExternal),
     [refTableContainerExternal],
   );
   const refTableX = useRef<DataGridHandle>(null);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const stableRefTable = useMemo(
     () => (refTable ? mergeRefs(refTable, refTableX) : refTableX),
     [refTable],
@@ -549,6 +548,7 @@ export function Table<
             contextMenuCtxV={contextMenuCtxVal}
             sideBarCtxV={sideBarContextVal}
             tableCollapseCtxV={tableCollapseContextVal}
+            massActionsDropdown={TableDropdown}
           >
             <RowInstrumentsCtxProvider value={getRowDropdownConfig}>
               <SelectingContextProvider

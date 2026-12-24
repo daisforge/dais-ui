@@ -256,6 +256,27 @@ describe('prepareDist', () => {
     );
   });
 
+  it('пустой pages.json — dist без внутренних страниц', async () => {
+    const outDir = makeTmp();
+    const result = await prepareDist({
+      version: VERSION,
+      storybookStatic: makeStorybook(),
+      outDir,
+      names,
+      pagesDir: makeTmp({ 'pages.json': '[]' }),
+      fetchLib: fakeFetchLib(),
+    });
+
+    expect(result.pages).toEqual([]);
+    const storybook = path.join(outDir, 'storybook');
+    expect(fs.existsSync(path.join(storybook, 'internal'))).toBe(false);
+    expect(
+      Object.values(JSON.parse(read(storybook, 'index.json')).entries).filter(
+        (entry) => entry.internalPage,
+      ),
+    ).toEqual([]);
+  });
+
   it('падает, если скачалась не та версия библиотеки', async () => {
     await expect(
       prepareDist({

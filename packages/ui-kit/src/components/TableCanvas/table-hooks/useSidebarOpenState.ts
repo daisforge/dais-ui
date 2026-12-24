@@ -35,11 +35,14 @@ export const useSidebarResize = ({
     }
 
     // Учитываем также внешнее открытие и изменение ширины после анимации.
-    const timeoutId = setTimeout(() => {
-      if (refTableContainer?.current) {
-        bubble(refTableContainer.current, TABLE_BUBBLES.recalculateWidth);
-      }
-    }, SIDEBAR_DURATION * 1000 + BUBBLE_DELAY);
+    const timeoutId = setTimeout(
+      () => {
+        if (refTableContainer?.current) {
+          bubble(refTableContainer.current, TABLE_BUBBLES.recalculateWidth);
+        }
+      },
+      SIDEBAR_DURATION * 1000 + BUBBLE_DELAY,
+    );
 
     return () => clearTimeout(timeoutId);
   }, [isOpen, width, refTableContainer]);

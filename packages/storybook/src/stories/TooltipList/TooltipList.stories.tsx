@@ -1,12 +1,12 @@
 /* eslint-disable react-hooks/rules-of-hooks */
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Combobox } from '@ui-kit/components/Combobox';
 import { TooltipList } from '@ui-kit/components/Tooltip';
 import { Typography } from '@ui-kit/components/Typography';
 import { useState } from 'react';
 
 const meta: Meta<typeof TooltipList> = {
-  title: 'Локальные компоненты/TooltipList',
+  title: 'Organisms/TooltipList',
   tags: ['!autodocs'],
 };
 

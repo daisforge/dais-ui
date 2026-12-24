@@ -75,7 +75,6 @@ export function useSelectRow<
     // подменяет rows), поэтому flatten по subRows их не трогает.
     const flattenedRowsArray = flatten(
       rows,
-      // eslint-disable-next-line @typescript-eslint/dot-notation
       (r) => r?.[SUBROWS_KEY],
       (r) => r,
     );

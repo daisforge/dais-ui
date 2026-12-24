@@ -1,23 +1,25 @@
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable @typescript-eslint/no-use-before-define */
-/* eslint-disable react/no-array-index-key */
+/* eslint-disable @eslint-react/no-array-index-key */
 /* eslint-disable react-hooks/rules-of-hooks */
-/* eslint-disable react/no-unescaped-entities */
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
-import { userEvent, waitFor, within } from '@storybook/test';
+import {
+  checkKnowledgeActionOrder,
+  demoKnowledgeContentId,
+  DemoKnowledgeProvider,
+  useKnowledgeStoryLayout,
+} from '@df-storybook/utils/usefulKnowledgeStory';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import { Combobox } from '@ui-kit/components/Combobox';
 import { IconButton } from '@ui-kit/components/IconButton';
-import { type Item, useFiltersList } from '@ui-kit/components/ListOfFilters';
 import {
-  SegmentGroup,
-  SegmentProvider,
-  useSegment,
-} from '@ui-kit/components/Segment';
+  type Item,
+  listOfFiltersClassNames,
+  useFiltersList,
+} from '@ui-kit/components/ListOfFilters';
+import { SegmentGroup, SegmentProvider } from '@ui-kit/components/Segment';
 import { TextFieldSearch } from '@ui-kit/components/TextField';
-import { BodyS, H3 } from '@ui-kit/components/Typography';
+import { BodyS } from '@ui-kit/components/Typography';
 import { IconSettingsFilter } from '@ui-kit/icons';
 import {
   type AdaptiveFiltersBreakpointConfig,
@@ -27,7 +29,6 @@ import {
   type FiltersActionsResizeDimensions,
   useAdaptiveFilters,
 } from '@ui-kit/layouts/FiltersActions';
-import { borderRadiusS } from '@ui-kit/tokens';
 import { useDebouncedValue } from '@ui-kit/utils';
 import React, {
   useCallback,
@@ -36,10 +37,22 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import styled from 'styled-components';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+
+import {
+  COMBOBOX_MODIFICATION,
+  DEFAULT_FILTERS,
+  type Filters,
+  filtersReducer,
+  SEARCH_MODIFICATION,
+  SegmentContentWrapper,
+  useFetch,
+} from './filterDemo';
+import demoSource from './filterDemo.tsx?raw';
+import { getFilterDemoPreCode } from './filterDemoSource';
 
 const meta: Meta<FiltersActionsProps> = {
-  title: 'Композиции/FiltersActions',
+  title: 'Layout Organisms/FiltersActions',
   component: FiltersActions,
   parameters: {
     docs: {
@@ -52,80 +65,6 @@ const meta: Meta<FiltersActionsProps> = {
 export default meta;
 
 type Story = StoryObj<FiltersActionsProps>;
-
-type Filters = {
-  searchedV: string;
-  switcher: boolean;
-  blocks: string[];
-  tribes: string[];
-  allocation: string;
-  brics: string[];
-};
-
-const filtersReducer = (
-  state: Filters,
-  newState: Partial<Filters>,
-): Filters => ({
-  ...state,
-  ...newState,
-});
-
-const DEFAULT_FILTERS: Filters = {
-  searchedV: '',
-  switcher: false,
-  blocks: [],
-  tribes: [],
-  allocation: '',
-  brics: [],
-};
-
-const LABELS: { [key in keyof Filters]: string } = {
-  searchedV: 'Поиск',
-  blocks: 'Блок',
-  tribes: 'Трайб',
-  allocation: 'Аллокация',
-  switcher: 'Switcher filter',
-  brics: 'Брикс',
-};
-
-const useFetch = (
-  key: 'blocks' | 'tribes' | 'allocation' | 'brics',
-  num = 10,
-) =>
-  useMemo(
-    () =>
-      Array(num)
-        .fill(0)
-        .map((_, i) => ({
-          label: `${LABELS[key]} ${i + 1}`,
-          value: i.toString(),
-        })),
-    [key, num],
-  );
-
-const COMBOBOX_MODIFICATION = {
-  width: '168px',
-  style: {
-    flexShrink: 0, // Чтобы блок combobox не сжимался
-  },
-};
-
-const SEARCH_MODIFICATION = {
-  width: 'auto',
-  style: {
-    minWidth: '168px',
-    maxWidth: '700px',
-    flex: 1,
-  },
-};
-
-const SegmentContentStyled = styled.div({
-  backgroundColor: 'pink',
-  borderRadius: borderRadiusS,
-  minHeight: 400,
-  padding: 16,
-  marginTop: 16,
-});
 
 // Пример кастомного таргета Popover через renderTarget: вместо дефолтной кнопки
 // «Ещё фильтры» рисуем свою IconButton, сохраняя открытие Popover и красную точку.
@@ -213,126 +152,86 @@ function CustomTargetFiltersExample() {
   );
 }
 
-function SegmentContentWrapper() {
-  const segment = useSegment();
-  const activeTabId = segment?.selectedSegmentItems[0];
-  const tabs = [
-    { id: 'item_0', bg: 'pink', content: 'Контент сегмента 1' },
-    { id: 'item_1', bg: 'brown', content: 'Контент сегмента 2' },
-    { id: 'item_2', bg: 'darkgrey', content: 'Контент сегмента 3' },
-  ];
+const { adaptivePreCode, panelPreCode } = getFilterDemoPreCode(demoSource);
 
-  const activeTab = tabs.find((tab) => tab.id === activeTabId) || tabs[0];
+// Оба демо длиннее лимита MCP. В коротких примерах сохраняем весь контекст выбора.
+const segmentsCode = `<SegmentGroup hasBackground size="xs" selectionMode="single">
+              <FiltersActions.SegmentItem value="all" label="Все" view="secondary" />
+              <FiltersActions.SegmentItem value="mine" label="Мои" view="secondary" />
+              <FiltersActions.SegmentItem value="archive" label="Архив" view="secondary" />
+            </SegmentGroup>`;
+
+const adaptiveFiltersCode = `import { useState } from 'react';
+import { FiltersActions, SegmentGroup, SegmentProvider, useAdaptiveFilters } from '@daisforge/ui';
+
+export function AdaptiveFilters() {
+  const [section, setSection] = useState('all');
+  const [active, setActive] = useState(false);
+  const [width, setWidth] = useState(0);
+  const { visibleItems, overlayItems } = useAdaptiveFilters({
+    width,
+    items: [{
+      id: 'active',
+      element: (
+        <FiltersActions.SwitcherFilter
+          label="Активные"
+          checked={active}
+          onChange={(event) => setActive(event.target.checked)}
+        />
+      ),
+    }],
+    breakpoints: {
+      520: { visible: ['active'] },
+      0: { visible: [], inOverlay: ['active'] },
+    },
+  });
 
   return (
-    <SegmentContentStyled
-      style={{
-        backgroundColor: activeTab ? activeTab.bg : 'white',
-      }}
-    >
-      <H3>Segment {activeTab?.id?.split('_')[1]} </H3>
-      <p>{activeTab?.content}</p>
-    </SegmentContentStyled>
+    <SegmentProvider selected={[section]} onChangeSelected={setSection} singleSelectedRequired>
+      <FiltersActions
+        onResize={({ availableMainBlockWidth }) => setWidth(availableMainBlockWidth)}
+        mainBlock={
+          <>
+            ${segmentsCode}
+            {visibleItems.map(({ id, element }) => <div key={id}>{element}</div>)}
+            {overlayItems.length > 0 && (
+              <FiltersActions.FiltersButtonWithPopover
+                title="Дополнительные фильтры"
+                redSquare={active}
+                content={overlayItems.map(({ id, element }) => <div key={id}>{element}</div>)}
+              />
+            )}
+          </>
+        }
+      />
+    </SegmentProvider>
   );
-}
+}`;
 
-/**
- * Пример истории с адаптивным поведением на основе ширины mainBlock
- * #####ℹ️ Для просмотра примера нажми `Show code`.
- */
 export const FilterActionsStory: Story = {
   name: 'FiltersActions с адаптивностью',
-  ...storySourceDoc({
-    previewSource: 'shown',
-    preCode: `
-    import {
-      IconChevronLeft,
-      IconChevronRight,
-      Avatar,
-      SplitView,
-      backgroundPrimary,
-      Badge,
-      Button,
-      ColumnConfig,
-      Flow,
-      H2,
-      IconButton,
-      s,
-      Table,
-      Widget,
-      useDebouncedValue
-    } from '@daisforge/ui';
-    import React, { useMemo, useState } from 'react';
-
-    type Filters = {
-      searchedV: string;
-      switcher: boolean;
-      blocks: string[];
-      tribes: string[];
-      allocation: string;
-      brics: string[];
-    };
-
-    const filtersReducer = (
-      state: Filters,
-      newState: Partial<Filters>
-    ): Filters => ({
-      ...state,
-      ...newState,
-    });
-
-    const DEFAULT_FILTERS: Filters = {
-      searchedV: '',
-      switcher: false,
-      blocks: [],
-      tribes: [],
-      allocation: '',
-      brics: [],
-    };
-
-    const LABELS: { [key in keyof Filters]: string } = {
-      searchedV: 'Поиск',
-      blocks: 'Блок',
-      tribes: 'Трайб',
-      allocation: 'Аллокация',
-      switcher: 'Switcher filter',
-      brics: 'Брикс',
-    };
-
-
-    const COMBOBOX_MODIFICATION = {
-      width: '168px',
-      style: {
-        flexShrink: 0, // Чтобы блок combobox не сжимался
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Измените ширину панели. Фильтры, которым не хватает места, перейдут в «Ещё фильтры».',
       },
-    };
-
-    const SEARCH_MODIFICATION = {
-      width: 'auto',
-      style: {
-        minWidth: '168px',
-        maxWidth: '700px',
-        flex: 1,
-      },
-    };
-
-    const SegmentContentStyled = styled.div({
-      backgroundColor: 'pink',
-      borderRadius: borderRadiusS,
-      minHeight: 400,
-      padding: 16,
-      marginTop: 16,
-    });
-
-    ${getFuncAsString(
-      'packages/storybook/src/stories/FiltersActions/FiltersActions.stories.tsx',
-      'SegmentContentWrapper',
-    )}
-
-
-        `,
-  }),
-  render: () => {
+      source: storySourceDoc(
+        {
+          type: 'code',
+          preCode: adaptivePreCode,
+          mcpCode: adaptiveFiltersCode,
+        },
+        'lastLevel',
+      ),
+    },
+  },
+  render: (
+    { activeButtonsBlock }: FiltersActionsProps,
+    context?: { parameters: Record<string, unknown> },
+  ) => {
+    const showDemoExtras =
+      context?.parameters?.showAdaptiveDemoExtras !== false;
     const [filters, updateFilters] = useReducer(
       filtersReducer,
       DEFAULT_FILTERS,
@@ -408,6 +307,7 @@ export const FilterActionsStory: Story = {
                 .fill(0)
                 .map((_, i) => (
                   <FiltersActions.SegmentItem
+                    view="secondary"
                     key={`item:${i}`}
                     value={`item_${i}`}
                     label={`Сегмент${i + 1}`}
@@ -609,18 +509,6 @@ export const FilterActionsStory: Story = {
             labelForSearchingInPopover: 'brics',
           },
         },
-
-        // 7. Кнопка "Сбросить все"
-        {
-          id: 'resetButton',
-          element: (
-            <FiltersActions.ResetAllFiltersButton
-              isVisible={filterList.length > 0}
-              onClick={clearAll}
-              disabled={filterList.length === 0}
-            />
-          ),
-        },
       ],
       [
         filters.searchedV,
@@ -633,8 +521,6 @@ export const FilterActionsStory: Story = {
         blocksOptions,
         tribesOptions,
         allocationOptions,
-        filterList.length,
-        clearAll,
       ],
     );
 
@@ -651,7 +537,6 @@ export const FilterActionsStory: Story = {
               'blocks',
               'tribes',
               'allocation',
-              'resetButton',
             ],
             inOverlay: ['brics'],
             modifications: {
@@ -663,20 +548,12 @@ export const FilterActionsStory: Story = {
             },
             customActions: {
               secondaryButtonVisible: true,
-              resetInPopoverFooter: false,
             },
           },
 
           // >= 1578px: allocation в popup
           1578: {
-            visible: [
-              'segments',
-              'search',
-              'switcher',
-              'blocks',
-              'tribes',
-              'resetButton',
-            ],
+            visible: ['segments', 'search', 'switcher', 'blocks', 'tribes'],
             inOverlay: ['brics', 'allocation'],
             modifications: {
               segments: { width: 'auto' },
@@ -687,19 +564,12 @@ export const FilterActionsStory: Story = {
             },
             customActions: {
               secondaryButtonVisible: true,
-              resetInPopoverFooter: false,
             },
           },
 
           // >= 1486px: tribes в popup
           1486: {
-            visible: [
-              'segments',
-              'search',
-              'switcher',
-              'blocks',
-              'resetButton',
-            ],
+            visible: ['segments', 'search', 'switcher', 'blocks'],
             inOverlay: ['tribes', 'allocation', 'brics'],
             modifications: {
               segments: { width: 'auto' },
@@ -710,13 +580,12 @@ export const FilterActionsStory: Story = {
             },
             customActions: {
               secondaryButtonVisible: true,
-              resetInPopoverFooter: false,
             },
           },
 
           // >= 1260px: blocks в popup
           1260: {
-            visible: ['segments', 'search', 'switcher', 'resetButton'],
+            visible: ['segments', 'search', 'switcher'],
             inOverlay: ['blocks', 'tribes', 'allocation', 'brics'], // ← blocks в popup
             modifications: {
               segments: { width: 'auto' },
@@ -727,13 +596,12 @@ export const FilterActionsStory: Story = {
             },
             customActions: {
               secondaryButtonVisible: true,
-              resetInPopoverFooter: false,
             },
           },
 
           // >= 1068px: switcher в popup
           1068: {
-            visible: ['segments', 'search', 'resetButton'],
+            visible: ['segments', 'search'],
             inOverlay: ['switcher', 'blocks', 'tribes', 'allocation', 'brics'], // ← switcher в popup
             modifications: {
               segments: { width: 'auto' },
@@ -744,15 +612,13 @@ export const FilterActionsStory: Story = {
             },
             customActions: {
               secondaryButtonVisible: true,
-              resetInPopoverFooter: false,
             },
           },
 
-          // >= 960px: ResetButton в footer popover
+          // >= 960px: поиск и сегменты остаются в основной панели
           960: {
             visible: ['segments', 'search'],
             inOverlay: ['switcher', 'blocks', 'allocation', 'tribes', 'brics'],
-            hidden: ['resetButton'], // ← Технически скрыт из main, будет в footer popover
             modifications: {
               segments: { width: 'auto' },
               search: SEARCH_MODIFICATION,
@@ -762,15 +628,13 @@ export const FilterActionsStory: Story = {
             },
             customActions: {
               secondaryButtonVisible: true,
-              resetInPopoverFooter: true, // ← ResetButton в footer popover
             },
           },
 
-          // >= 960px: Вторая secondary кнопка cкрывается в dropdown
+          // < 960px: второстепенная кнопка переносится в dropdown
           0: {
             visible: ['segments', 'search'],
             inOverlay: ['switcher', 'blocks', 'tribes', 'allocation', 'brics'],
-            hidden: ['resetButton'], // ← Технически скрыт из main, будет в footer popover
             modifications: {
               segments: { width: 'auto' },
               search: SEARCH_MODIFICATION,
@@ -780,7 +644,6 @@ export const FilterActionsStory: Story = {
             },
             customActions: {
               secondaryButtonVisible: false,
-              resetInPopoverFooter: true, // ← ResetButton в footer popover
             },
           },
         }),
@@ -793,7 +656,6 @@ export const FilterActionsStory: Story = {
       overlayItems,
       modifications,
       customActions,
-      hiddenItems,
       getItemStyle,
       hasActiveFilters,
     } = useAdaptiveFilters({
@@ -807,16 +669,6 @@ export const FilterActionsStory: Story = {
 
     // Определяем видимость второстепенной кнопки
     const secondaryButtonVisible = customActions.secondaryButtonVisible ?? true;
-    const resetInPopoverFooter = customActions.resetInPopoverFooter ?? false;
-
-    const resetButtonItem = resetInPopoverFooter
-      ? hiddenItems.find((item) => item.id === 'resetButton')
-      : visibleItems.find((item) => item.id === 'resetButton');
-
-    const visibleItemsWithoutResetFilterButton = visibleItems.filter(
-      (item) => item.id !== 'resetButton',
-    );
-
     // Фильтрация элементов по поиску в Popover
     const filteredOverlayItems = useMemo(() => {
       if (!debouncedSearchQueryInPopover.trim()) return overlayItems;
@@ -836,7 +688,7 @@ export const FilterActionsStory: Story = {
       ];
 
       // Если второстепенная кнопка скрыта - добавляем в dropdown
-      if (!secondaryButtonVisible) {
+      if (showDemoExtras && !secondaryButtonVisible) {
         items.push({
           value: 'secondary',
           label: 'Согласовать (второстепенное)',
@@ -844,7 +696,7 @@ export const FilterActionsStory: Story = {
       }
 
       return items;
-    }, [secondaryButtonVisible]);
+    }, [secondaryButtonVisible, showDemoExtras]);
 
     const renderActiveButtonsBlock = useCallback(
       () => (
@@ -858,7 +710,7 @@ export const FilterActionsStory: Story = {
           />
 
           {/* Второстепенная кнопка (скрывается при < 600px) */}
-          {secondaryButtonVisible && (
+          {showDemoExtras && secondaryButtonVisible && (
             <Button size="s" view="secondary">
               Согласовать
             </Button>
@@ -870,59 +722,56 @@ export const FilterActionsStory: Story = {
           </Button>
         </>
       ),
-      [secondaryButtonVisible, dropdownItems],
+      [secondaryButtonVisible, showDemoExtras, dropdownItems],
     );
 
     return (
       <SegmentProvider defaultSelected={['item_0']}>
-        {/* Индикатор состояния */}
-        <div
-          style={{
-            marginBottom: 16,
-            padding: 12,
-            backgroundColor: '#f0f0f0',
-            borderRadius: 8,
-            fontFamily: 'monospace',
-            fontSize: '12px',
-            minHeight: '146px',
-          }}
-        >
-          <div>
-            <strong>📐 Размеры:</strong>
-          </div>
-          <div>
-            Available width: {Math.round(dimensions.availableMainBlockWidth)}px
-          </div>
-          <div style={{ marginTop: 8 }}>
-            <strong>✅ Видимые:</strong>{' '}
-            {visibleItems.map((i) => i.id).join(', ')}
-          </div>
-          {overlayItems.length > 0 && (
-            <div style={{ color: 'orange' }}>
-              <strong>📤 В popover:</strong>{' '}
-              {overlayItems.map((i) => i.id).join(', ')}
-              {hasActiveFilterInPopover && ' 🔴'}
+        {showDemoExtras && (
+          <div
+            style={{
+              marginBottom: 16,
+              padding: 12,
+              backgroundColor: '#f0f0f0',
+              borderRadius: 8,
+              fontFamily: 'monospace',
+              fontSize: '12px',
+              minHeight: '146px',
+            }}
+          >
+            <div>
+              <strong>📐 Размеры:</strong>
             </div>
-          )}
-          <div style={{ marginTop: 8 }}>
-            <div style={{ color: secondaryButtonVisible ? 'green' : 'red' }}>
-              🔘 Второстепенная кнопка "Согласовать" в правой части:{' '}
-              {secondaryButtonVisible ? 'Видна' : 'В dropdown'}
+            <div>
+              Available width: {Math.round(dimensions.availableMainBlockWidth)}
+              px
             </div>
-            <div style={{ color: resetInPopoverFooter ? 'orange' : 'green' }}>
-              🔄 Reset кнопка:{' '}
-              {resetInPopoverFooter ? 'В footer popover' : 'В mainBlock'}
+            <div style={{ marginTop: 8 }}>
+              <strong>✅ Видимые:</strong>{' '}
+              {visibleItems.map((i) => i.id).join(', ')}
+            </div>
+            {overlayItems.length > 0 && (
+              <div style={{ color: 'orange' }}>
+                <strong>📤 В popover:</strong>{' '}
+                {overlayItems.map((i) => i.id).join(', ')}
+                {hasActiveFilterInPopover && ' 🔴'}
+              </div>
+            )}
+            <div style={{ marginTop: 8 }}>
+              <div style={{ color: secondaryButtonVisible ? 'green' : 'red' }}>
+                🔘 Второстепенная кнопка "Согласовать" в правой части:{' '}
+                {secondaryButtonVisible ? 'Видна' : 'В dropdown'}
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         <FiltersActions
           containerProps={{ $css: { maxWidth: 'calc(100vw - 32px)' } }}
           onResize={handleResize}
           mainBlock={
             <>
-              {/* Видимые элементы с модификациями (без кнопки сбросить фильтры, она правее кнопки фильтров) */}
-              {visibleItemsWithoutResetFilterButton.map((item) => {
+              {visibleItems.map((item) => {
                 const itemMods = modifications[item.id];
                 const style = getItemStyle(
                   itemMods,
@@ -968,37 +817,23 @@ export const FilterActionsStory: Story = {
                     <div>По запросу ничего не найдено</div>
                   ) : null
                 }
-                footer={
-                  resetInPopoverFooter &&
-                  resetButtonItem &&
-                  hasActiveFilterInPopover ? (
-                    <div
-                      style={{
-                        display: 'flex',
-                        width: '100%',
-                        justifyContent: 'end',
-                      }}
-                    >
-                      {resetButtonItem.element}
-                    </div>
-                  ) : undefined
-                }
               />
-              {/* Кнопка "Сбросить фильтры" за кнопкой фильтров */}
-              {resetButtonItem && !resetInPopoverFooter && (
-                <div>{resetButtonItem.element}</div>
-              )}
             </>
           }
           listOfFilters={
             <FiltersActions.ListOfFilters
+              chipPresentation="compact"
               clearAll={clearAll}
               opened={filterListOpened}
               items={filterList}
-              showResetAllFiltersButton={false}
             />
           }
-          activeButtonsBlock={renderActiveButtonsBlock()}
+          activeButtonsBlock={
+            <>
+              {activeButtonsBlock}
+              {renderActiveButtonsBlock()}
+            </>
+          }
         />
         <SegmentContentWrapper />
       </SegmentProvider>
@@ -1006,96 +841,67 @@ export const FilterActionsStory: Story = {
   },
 };
 
-/**
- * Пример использования FiltersActions без адаптивности с частичными фильтрами в Popover.
- * Основные фильтры видны статически, а последние 3 чекбокса (blocks, tribes, brics) скрыты в Popover кнопке.
- * #####ℹ️ Для просмотра примера нажми `Show code`.
- */
+const simpleFiltersCode = `import { useState } from 'react';
+import { FiltersActions, SegmentGroup, SegmentProvider, useFiltersList } from '@daisforge/ui';
+
+export function SimpleFilters() {
+  const [section, setSection] = useState('all');
+  const [query, setQuery] = useState('');
+  const { filterList, filterListOpened, clearAll } = useFiltersList({
+    filters: { query },
+    filtersInfo: { query: { label: 'Поиск', clearedValue: '' } },
+    options: { query: [] },
+    chipOptions: { query: { editor: false } },
+    updateFilters: (_, value) => setQuery(String(value)),
+  });
+
+  return (
+    <SegmentProvider selected={[section]} onChangeSelected={setSection} singleSelectedRequired>
+      <FiltersActions
+        mainBlock={
+          <>
+            ${segmentsCode}
+            <FiltersActions.TextFieldSearch
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </>
+        }
+        listOfFilters={
+          <FiltersActions.ListOfFilters
+            chipPresentation="compact"
+            items={filterList}
+            opened={filterListOpened}
+            clearAll={clearAll}
+          />
+        }
+      />
+    </SegmentProvider>
+  );
+}`;
+
 export const SimpleFiltersActionsStory: Story = {
   name: 'FiltersActions без адаптивности',
-  ...storySourceDoc({
-    previewSource: 'shown',
-    preCode: `
-    import { createRows, type Row } from './tableData';
-    import {
-      IconChevronLeft,
-      IconChevronRight,
-      Avatar,
-      SplitView,
-      backgroundPrimary,
-      Badge,
-      Button,
-      ColumnConfig,
-      Flow,
-      H2,
-      IconButton,
-      s,
-      Table,
-      Widget,
-    } from '@daisforge/ui';
-    import React, { useMemo, useState } from 'react';
-
-    type Filters = {
-      searchedV: string;
-      switcher: boolean;
-      blocks: string[];
-      tribes: string[];
-      allocation: string;
-      brics: string[];
-    };
-
-    const filtersReducer = (
-      state: Filters,
-      newState: Partial<Filters>
-    ): Filters => ({
-      ...state,
-      ...newState,
-    });
-
-    const DEFAULT_FILTERS: Filters = {
-      searchedV: '',
-      switcher: false,
-      blocks: [],
-      tribes: [],
-      allocation: '',
-      brics: [],
-    };
-
-    const LABELS: { [key in keyof Filters]: string } = {
-      searchedV: 'Поиск',
-      blocks: 'Блок',
-      tribes: 'Трайб',
-      allocation: 'Аллокация',
-      switcher: 'Switcher filter',
-      brics: 'Брикс',
-    };
-
-    const useFetch = (
-      key: 'blocks' | 'tribes' | 'allocation' | 'brics',
-      num = 10
-    ) =>
-      useMemo(
-        () =>
-          Array(num)
-            .fill(0)
-            .map((_, i) => ({
-              label: \`\${LABELS[key]} \${i + 1}\`,
-              value: i.toString(),
-            })),
-        [key, num]
-      );
-
-    ${getFuncAsString(
-      'packages/storybook/src/stories/FiltersActions/FiltersActions.stories.tsx',
-      'SegmentContentWrapper',
-    )}
-        `,
-  }),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Основные фильтры всегда видны, а три фильтра с множественным выбором открываются в Popover. Переключите режим чипов, чтобы сравнить compact и legacy.',
+      },
+      source: storySourceDoc(
+        { type: 'code', preCode: panelPreCode, mcpCode: simpleFiltersCode },
+        'lastLevel',
+      ),
+    },
+  },
   render: () => {
     const [filters, updateFilters] = useReducer(
       filtersReducer,
       DEFAULT_FILTERS,
     );
+    const [chipPresentation, setChipPresentation] = useState<
+      'legacy' | 'compact'
+    >('compact');
     const [popupFilterOpened, setPopupFilterOpened] = useState(false);
 
     /**
@@ -1147,6 +953,7 @@ export const SimpleFiltersActionsStory: Story = {
                 .fill(0)
                 .map((_, i) => (
                   <FiltersActions.SegmentItem
+                    view="secondary"
                     key={`item:${i}`}
                     value={`item_${i}`}
                     label={`Сегмент ${i + 1}`}
@@ -1394,6 +1201,28 @@ export const SimpleFiltersActionsStory: Story = {
 
     return (
       <SegmentProvider defaultSelected={['item_0']}>
+        <div
+          role="group"
+          aria-label="Режим чипов"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            marginBottom: 12,
+          }}
+        >
+          <BodyS>Режим чипов</BodyS>
+          {(['legacy', 'compact'] as const).map((mode) => (
+            <Button
+              key={mode}
+              size="xs"
+              view={chipPresentation === mode ? 'accent' : 'secondary'}
+              aria-pressed={chipPresentation === mode}
+              onClick={() => setChipPresentation(mode)}
+              text={mode}
+            />
+          ))}
+        </div>
         <FiltersActions
           mainBlock={
             <>
@@ -1428,21 +1257,14 @@ export const SimpleFiltersActionsStory: Story = {
                   </>
                 }
               />
-
-              {/* Кнопка сбросить все */}
-              <FiltersActions.ResetAllFiltersButton
-                isVisible={filterList.length > 0}
-                onClick={clearAll}
-                disabled={filterList.length === 0}
-              />
             </>
           }
           listOfFilters={
             <FiltersActions.ListOfFilters
+              chipPresentation={chipPresentation}
               clearAll={clearAll}
               opened={filterListOpened}
               items={filterList}
-              showResetAllFiltersButton={false}
             />
           }
           activeButtonsBlock={renderActiveButtonsBlock()}
@@ -1450,6 +1272,133 @@ export const SimpleFiltersActionsStory: Story = {
         <SegmentContentWrapper />
       </SegmentProvider>
     );
+  },
+};
+
+const usefulKnowledgeCode = `import { Button, FiltersActions } from '@daisforge/ui';
+import type { DropdownItemOption, FiltersActionsProps } from '@daisforge/ui';
+
+// Подключите EventBusProvider в корне приложения. Кнопка появится, когда
+// сервис вернёт exists: true для указанного contentId.
+export function Example({
+  compact,
+  dropdownItems,
+  ...filtersActionsProps
+}: FiltersActionsProps & {
+  compact?: boolean;
+  dropdownItems: DropdownItemOption[];
+}) {
+  return (
+    <FiltersActions
+      {...filtersActionsProps}
+      activeButtonsBlock={
+        <>
+          <FiltersActions.UsefulKnowledgeButton
+            contentId="my-tasks-list"
+            compact={compact}
+            marginRight={8}
+          />
+          <FiltersActions.DotsIconButton
+            dropdownProps={{ items: dropdownItems }}
+            iconOrientation="vertical"
+          />
+          <Button size="s" view="accent">
+            Создать
+          </Button>
+        </>
+      }
+    />
+  );
+}`;
+
+const knowledgeSource = storySourceDoc(
+  {
+    code: usefulKnowledgeCode,
+    previewSource: 'shown',
+  },
+  'all',
+);
+
+export const WithUsefulKnowledge: Story = {
+  name: 'FiltersActions с кнопкой «Полезно знать»',
+  decorators: [
+    (Story, { args }) => {
+      const { compact } = useKnowledgeStoryLayout();
+      return (
+        <DemoKnowledgeProvider>
+          <Story
+            args={{
+              ...args,
+              activeButtonsBlock: (
+                <FiltersActions.UsefulKnowledgeButton
+                  contentId={demoKnowledgeContentId}
+                  compact={compact}
+                  marginRight={8}
+                />
+              ),
+            }}
+          />
+        </DemoKnowledgeProvider>
+      );
+    },
+  ],
+  render: FilterActionsStory.render,
+  parameters: {
+    ...('parameters' in knowledgeSource ? knowledgeSource.parameters : {}),
+    showAdaptiveDemoExtras: false,
+  },
+  play: ({ canvasElement }) =>
+    checkKnowledgeActionOrder({ canvasElement }, 'Создать'),
+};
+
+const unavailableKnowledgePreCode = `import { useState } from 'react';
+import { FiltersActions } from '@daisforge/ui';
+
+// Если EventBusProvider не подключён или сервис вернул exists: false,
+// кнопка скрыта и блок действий не занимает места.
+`;
+
+export const WithUnavailableKnowledge: Story = {
+  name: 'FiltersActions без доступного контента',
+  ...storySourceDoc({ type: 'code', preCode: unavailableKnowledgePreCode }),
+  decorators: [
+    (Story) => (
+      <DemoKnowledgeProvider>
+        <Story />
+      </DemoKnowledgeProvider>
+    ),
+  ],
+  render: function UnavailableKnowledgeExample() {
+    const [buttonsBlockWidth, setButtonsBlockWidth] = useState<number>();
+    return (
+      <>
+        <FiltersActions
+          mainBlock={<span>Панель фильтров</span>}
+          activeButtonsBlock={
+            <FiltersActions.UsefulKnowledgeButton
+              contentId="unavailable-content"
+              compact
+              marginRight={8}
+            />
+          }
+          onResize={(dimensions) =>
+            setButtonsBlockWidth(dimensions.buttonsBlockWidth)
+          }
+        />
+        <output aria-label="Ширина блока действий">{buttonsBlockWidth}</output>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(canvas.getByLabelText('Ширина блока действий')).toHaveTextContent(
+        /^0$/u,
+      ),
+    );
+    await expect(
+      canvas.queryByRole('button', { name: 'Полезно знать' }),
+    ).not.toBeInTheDocument();
   },
 };
 
@@ -1485,9 +1434,9 @@ export const CustomTargetFiltersActionsStory: Story = {
 // --- DOM-тест: стрелки-скролл в списке применённых фильтров -------------------
 
 // Ширина контейнера подобрана так, чтобы переполнение (и его исчезновение)
-// было предсказуемым: у чипа-Item maxWidth = 150px (см. ChipOrGroup), поэтому
-// 6 активных чипов гарантированно переполняют 500px, а 2 - гарантированно нет.
-const ARROWS_TEST_CONTAINER_WIDTH = '500px !important';
+// было предсказуемым: с заданными подписями
+// 6 активных чипов переполняют 600px, а 2 чипа и общий сброс помещаются.
+const ARROWS_TEST_CONTAINER_WIDTH = '600px !important';
 
 const ARROWS_TEST_FILTER_LABELS = [
   'Активный фильтр номер один',
@@ -1519,7 +1468,8 @@ function useArrowsTestFilters() {
     () =>
       ARROWS_TEST_FILTER_LABELS.reduce<Item[]>((acc, label, index) => {
         if (activeFilters[index]) {
-          acc.push({ id: index, label, onClick: () => toggleFilter(index) });
+          const onClear = () => toggleFilter(index);
+          acc.push({ id: index, label, onClick: onClear, chip: { onClear } });
         }
         return acc;
       }, []),
@@ -1562,7 +1512,6 @@ function ScrollArrowsExample() {
             clearAll={clearAll}
             opened={items.length > 0}
             items={items}
-            showResetAllFiltersButton={false}
           />
         }
       />
@@ -1577,7 +1526,7 @@ function ScrollArrowsExample() {
  * обратно, когда чипов снова становится мало.
  *
  * Компонент маунтится без активных фильтров в контейнере фиксированной ширины
- * (500px - для предсказуемого переполнения). Затем через play включается
+ * (600px - для предсказуемого переполнения). Затем через play включается
  * несколько фильтров: чипы переполняют список -> должна появиться стрелка
  * «Следующий таб». После часть фильтров выключается обратно: переполнение
  * исчезает -> стрелка должна пропасть - тоже сама, без скролла.
@@ -1624,6 +1573,41 @@ export const ScrollArrowsAppearWithoutManualScrollStory: Story = {
       },
       { timeout: 3000 },
     );
+
+    const lastChipClear = canvas.getByRole('button', {
+      name: 'Сбросить фильтр «Активный фильтр номер шесть»',
+    });
+    const lastChip = lastChipClear.closest(`.${listOfFiltersClassNames.chip}`);
+    const viewport = lastChipClear.closest<HTMLElement>('.tabs-clip-scroll');
+    if (!lastChip || !viewport) {
+      throw new Error('Не найдена прокручиваемая область компактных чипов');
+    }
+
+    // Дойдём до последнего чипа штатными стрелками.
+    // Стрелка исчезает с задержкой после прокрутки до конца. Клик по ней в этот
+    // момент не двигает ряд, а её исчезновение расширяет область и уменьшает scrollLeft.
+    const atEnd = () =>
+      viewport.scrollLeft + viewport.clientWidth >= viewport.scrollWidth - 1;
+    for (let index = 0; index < ARROWS_TEST_FILTER_LABELS.length; index += 1) {
+      const arrow = getNextArrow();
+      if (!arrow || atEnd()) break;
+      const left = viewport.scrollLeft;
+      await userEvent.click(arrow);
+      await waitFor(() => expect(viewport.scrollLeft).toBeGreaterThan(left));
+    }
+    await waitFor(() => {
+      expect(getNextArrow()).not.toBeInTheDocument();
+      const bounds = viewport.getBoundingClientRect();
+      const chipBounds = lastChip.getBoundingClientRect();
+      expect(chipBounds.left).toBeGreaterThanOrEqual(bounds.left - 1);
+      expect(chipBounds.right).toBeLessThanOrEqual(bounds.right + 1);
+    });
+
+    const end = viewport.scrollLeft;
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Предыдущий таб' }),
+    );
+    await waitFor(() => expect(viewport.scrollLeft).toBeLessThan(end));
 
     // 3. Выключаем часть фильтров обратно - чипов снова мало, переполнения нет.
     // Стрелка должна пропасть САМА, без имитации скролла

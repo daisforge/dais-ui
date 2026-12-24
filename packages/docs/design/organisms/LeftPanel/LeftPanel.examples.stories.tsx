@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import { Checkbox } from '@ui-kit/components/Checkbox';
 import { Dropdown } from '@ui-kit/components/Dropdown';
@@ -48,7 +48,7 @@ import type { ScreenArgs } from '../../kit/ScreenSwitch';
 import { SCREEN_ARG, SCREEN_ARG_TYPES, SCREEN_ARGS, withScreen } from '../../kit/ScreenSwitch';
 
 const meta: Meta = {
-  title: 'Композиции/LeftPanel/Для дизайнеров',
+  title: 'Layout Organisms/LeftPanel/Для дизайнеров',
   tags: ['!autodocs', '!dev'],
   parameters: {
     layout: 'padded',
@@ -657,14 +657,14 @@ export const SpacingLive: Story = {
   render: () => (
     <div style={{ display: 'grid', gap: 32 }}>
       <ViewportFrame
-        storyId="композиции-leftpanel-для-дизайнеров--spacing-1440"
+        storyId="layout-organisms-leftpanel-для-дизайнеров--spacing-1440"
         width={1440}
         height={540}
         visibleWidth={860}
         caption="Окно шириной 1440 px"
       />
       <ViewportFrame
-        storyId="композиции-leftpanel-для-дизайнеров--spacing-1280"
+        storyId="layout-organisms-leftpanel-для-дизайнеров--spacing-1280"
         width={1280}
         height={540}
         visibleWidth={860}

@@ -1,7 +1,6 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import {
   Canvas,
@@ -12,7 +11,7 @@ import { IconInfoCircleOutline } from '@ui-kit/icons';
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/Popover',
+  title: 'Organisms/TableCanvas/Popover',
   component: TableCanvas,
   parameters: {
     docs: {},

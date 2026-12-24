@@ -19,9 +19,9 @@ vi.mock('../ColumnsList', () => ({
   ),
 }));
 
-// eslint-disable-next-line import/first
+// eslint-disable-next-line import-x/first
 import { ColumnsControlInner } from '../ColumnsControlInner';
-// eslint-disable-next-line import/first
+// eslint-disable-next-line import-x/first
 import { ColumnsControlConfig } from '../types';
 
 afterEach(() => cleanup());
@@ -83,7 +83,7 @@ describe('ColumnsControlInner: режим применения', () => {
     fireEvent.click(screen.getByText('Применить'));
     expect(screen.getByTestId('table-hidden').textContent).toBe('b');
     expect(onConfirm).toHaveBeenCalledTimes(1);
-    expect(onConfirm.mock.calls[0][0]).toMatchObject({
+    expect(onConfirm.mock.calls[0]?.[0]).toMatchObject({
       hidden: ['b'],
       changed: { hidden: 'hidden' },
     });
@@ -101,7 +101,7 @@ describe('ColumnsControlInner: режим применения', () => {
     fireEvent.click(screen.getByText('скрыть b'));
     expect(screen.getByTestId('table-hidden').textContent).toBe('b');
     expect(onConfirm).toHaveBeenCalledTimes(1);
-    expect(onConfirm.mock.calls[0][0]).toEqual({
+    expect(onConfirm.mock.calls[0]?.[0]).toEqual({
       order: ['a', 'b', 'c'],
       pinned: [],
       hidden: ['b'],

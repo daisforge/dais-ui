@@ -9,6 +9,11 @@ import { RenderSlot } from '../render-slot';
 import { inputStopPropagation } from '../utils';
 import { FilterComponentInPopoverProps } from './types';
 
+// Заглушка для незаданных beforeList и afterList. Объявлена вне рендера:
+// новая функция на каждый рендер — новый тип компонента, и React
+// перемонтировал бы слот
+const EmptyListSlot = () => null;
+
 export const FilterComponentInPopover = <
   FilterStateType extends ObjectForExtending,
   R extends ObjectForExtending,
@@ -125,8 +130,8 @@ export const FilterComponentInPopover = <
 
     return [];
   })();
-  const BeforeList = columnConfigFiltering?.beforeList ?? (() => undefined);
-  const AfterList = columnConfigFiltering?.afterList ?? (() => undefined);
+  const BeforeList = columnConfigFiltering?.beforeList ?? EmptyListSlot;
+  const AfterList = columnConfigFiltering?.afterList ?? EmptyListSlot;
 
   return (
     <ComboboxX

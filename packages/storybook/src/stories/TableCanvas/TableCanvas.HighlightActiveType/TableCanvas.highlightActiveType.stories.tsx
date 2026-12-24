@@ -3,7 +3,7 @@ import { createRows, type Row as TableRow } from '@df-storybook/data/tableData';
 import DocStoryTemplate from '@df-storybook/templates/DocStoryTemplate.mdx';
 import { StoryHint } from '@df-storybook/utils/StoryHint';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import { Select } from '@ui-kit/components/Select';
 import {
@@ -16,7 +16,7 @@ import {
 import { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/HighlightActiveType',
+  title: 'Organisms/TableCanvas/HighlightActiveType',
   parameters: {
     docs: {
       page: DocStoryTemplate,

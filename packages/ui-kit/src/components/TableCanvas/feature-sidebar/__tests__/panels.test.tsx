@@ -151,13 +151,16 @@ describe('right sidebar compatibility', () => {
   it.each(['sidebarConfig', 'rightSidebarConfig'] as const)(
     'keeps the legacy 400px width and state through %s',
     (configName) => {
+      const initialProps: { config: TestTableConfig } = {
+        config: { [configName]: { defaultOpen: true } },
+      };
       const { result, rerender } = renderHook(
         ({ config }: { config: TestTableConfig }) =>
           useSidebarState({
             tableConfig: usePrepareTableConfig({ tableConfigExternal: config })
               .tableConfig,
           }),
-        { initialProps: { config: { [configName]: { defaultOpen: true } } } },
+        { initialProps },
       );
 
       expect(result.current.width).toBe(400);
@@ -266,10 +269,13 @@ describe.each([
       TABLE_BUBBLES.recalculateWidth,
       recalculateWidth,
     );
+    const initialProps: { config: TableCanvasSidebarConfig } = {
+      config: { width: 300 },
+    };
     const { rerender, unmount } = renderHook(
       ({ config }: { config: TableCanvasSidebarConfig }) =>
         usePanelState(config, refTableContainer),
-      { initialProps: { config: { width: 300 } } },
+      { initialProps },
     );
 
     rerender({ config: { width: '35%' } });

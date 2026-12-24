@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { BodyS, BodyXS } from '@ui-kit/components/Typography';
 import { br, s } from '@ui-kit/constants';
 import {

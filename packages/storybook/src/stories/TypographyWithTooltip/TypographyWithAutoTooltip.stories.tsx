@@ -1,11 +1,11 @@
 /* eslint-disable react-hooks/rules-of-hooks */
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
 import { TypographyVariant } from '@ui-kit/components/Typography/Typography';
 import { useState } from 'react';
 
 const meta: Meta<typeof TypographyWithAutoTooltip> = {
-  title: 'Локальные компоненты/TypographyWithAutoTooltip',
+  title: 'Organisms/TypographyWithAutoTooltip',
   component: TypographyWithAutoTooltip,
   tags: ['!autodocs'],
   argTypes: {
@@ -32,6 +32,7 @@ const meta: Meta<typeof TypographyWithAutoTooltip> = {
       ] satisfies TypographyVariant[],
     },
     bold: { control: 'boolean' },
+    truncateByWords: { control: 'boolean' },
     lines: { control: { type: 'number', min: 1, max: 5, step: 1 } },
   },
   args: {
@@ -51,6 +52,28 @@ export const Default: Story = {
   render: (args) => (
     <div style={{ width: '200px' }}>
       <TypographyWithAutoTooltip {...args} />
+    </div>
+  ),
+};
+
+export const WordEllipsis: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 24 }}>
+      {[1, 2].map((lines) => (
+        <div key={lines} style={{ display: 'flex', gap: 24 }}>
+          {[110, 160, 320].map((width) => (
+            <div key={width} style={{ width }}>
+              <TypographyWithAutoTooltip
+                variant="BodyM"
+                truncateByWords
+                lines={lines}
+              >
+                Подтверждённый эффект
+              </TypographyWithAutoTooltip>
+            </div>
+          ))}
+        </div>
+      ))}
     </div>
   ),
 };
@@ -100,10 +123,14 @@ export const InteractiveDemo: Story = {
             padding: 8,
           }}
         >
-          <TypographyWithAutoTooltip {...args} lines={lines}>
-            Этот текст будет обрезаться в зависимости от выбранной ширины
-            контейнера и количества строк. Наведите курсор на текст, чтобы
-            увидеть подсказку, если текст обрезан
+          <TypographyWithAutoTooltip
+            {...args}
+            tooltipText={args.truncateByWords ? undefined : args.tooltipText}
+            lines={lines}
+          >
+            {args.truncateByWords
+              ? 'Подтверждённый эффект'
+              : 'Этот текст будет обрезаться в зависимости от выбранной ширины контейнера и количества строк. Наведите курсор на текст, чтобы увидеть подсказку, если текст обрезан'}
           </TypographyWithAutoTooltip>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { Box } from '@ui-kit/components/Box';
 import { IconButton } from '@ui-kit/components/IconButton';
 import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
+import { UsefulKnowledgeButton } from '@ui-kit/components/UsefulKnowledgeButton';
 import { IconChevronLeft } from '@ui-kit/icons';
 import { useBreakpoint } from '@ui-kit/utils';
 
@@ -22,7 +23,7 @@ import {
   renderBlockTitleSlot,
 } from './utils';
 
-export const BlockTitle = ({
+const BlockTitleRoot = ({
   title,
   titleSize = 'H2',
   titleTooltipProps,
@@ -93,3 +94,7 @@ export const BlockTitle = ({
     </Box>
   );
 };
+
+export const BlockTitle = Object.assign(BlockTitleRoot, {
+  UsefulKnowledgeButton,
+});

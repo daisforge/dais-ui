@@ -1,8 +1,6 @@
-/* eslint-disable import/no-extraneous-dependencies */
-/* eslint-disable react-hooks/rules-of-hooks */
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import { Flow } from '@ui-kit/components/Flow';
 import { PopoverDF } from '@ui-kit/components/PopoverDF';
@@ -199,7 +197,7 @@ function Example() {
 }`;
 
 const meta: Meta<PopoverDFStoryArgs> = {
-  title: 'Локальные компоненты/PopoverDF',
+  title: 'Organisms/PopoverDF',
   component: PopoverDF,
   tags: ['!autodocs'],
   parameters: {

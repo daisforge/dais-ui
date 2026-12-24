@@ -1,4 +1,4 @@
-import { Meta, Stories } from '@storybook/blocks';
+import { Meta, Stories } from '@storybook/addon-docs/blocks';
 import * as PageLayoutStories from './PageLayout.stories';
 
 <Meta of={PageLayoutStories} name="Docs" />
@@ -10,6 +10,7 @@ import * as PageLayoutStories from './PageLayout.stories';
 ## Ключевые особенности
 
 - **Отступ под fixed-шапку** — `padding-top` по CSS-переменной `--global-header-height` (fallback 72px)
+- **Отступ под PageAlert** — к `padding-top` прибавляется `--global-page-alert-height` (fallback 0px), которую задаёт PageAlert с `opened`. Высота анимируется — отступ меняется вместе с ней
 - **Центрирование** — `max-width: 1920px` + `margin-inline: auto`
 - **Адаптивные паддинги** — боковые и нижние отступы меняются по брейкпоинтам
 - **min-height: 100dvh** — страница всегда занимает минимум один экран
@@ -72,6 +73,6 @@ LeftPanel — часть `mainSlot` внутри Layout:
 - **PageLayout** отвечает за отступы от шапки, padding краёв и центрирование (`max-width`). Используется 1 раз на страницу
 - **Layout** отвечает за колонки, гаттеры, хедер контента. Размещается внутри `PageLayout`
 
-Описание типов и CSS-переменных — в разделе [API](?path=/docs/композиции-pagelayout-api--docs).
+Описание типов и CSS-переменных — в разделе [API](?path=/docs/layout-organisms-pagelayout-api--docs).
 
 <Stories />

@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TextFieldSearch } from '@ui-kit/components/TextField';
 import { IconSb } from '@ui-kit/icons';
 import type { ComponentProps } from 'react';
@@ -9,7 +9,7 @@ import React, { ChangeEvent, useState } from 'react';
 type TextFieldSearchProps = ComponentProps<typeof TextFieldSearch>;
 
 const meta: Meta<TextFieldSearchProps> = {
-  title: 'Локальные компоненты/TextFieldSearch',
+  title: 'Organisms/TextFieldSearch',
   component: TextFieldSearch,
   parameters: {
     docs: {
@@ -102,8 +102,8 @@ export const Sizes: Story = {
       >
         {sizes.map((size) => (
           <TextFieldSearch
-            {...args}
             key={size}
+            {...args}
             size={size}
             placeholder={`Size: ${size}`}
             value={values[size]}

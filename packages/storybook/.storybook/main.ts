@@ -1,16 +1,34 @@
 import type { StorybookConfig } from '@storybook/react-vite';
 
-import { dirname, join, resolve } from 'path';
+import { createRequire } from 'module';
+import { basename, dirname, join, resolve } from 'path';
 import https from 'https';
 import { readFileSync, utimesSync } from 'fs';
 import { normalizePath } from 'vite';
+import type { AliasOptions } from 'vite';
 import { existsSync } from 'fs';
 import { transformSync } from 'esbuild';
 import remarkFrontmatter from 'remark-frontmatter';
 import remarkGfm from 'remark-gfm';
 
+// Storybook 10 загружает main.ts как ESM — require и __dirname недоступны
+const require = createRequire(import.meta.url);
+
 function getAbsolutePath(value: string): any {
   return dirname(require.resolve(join(value, 'package.json')));
+}
+
+// Vite принимает alias и объектом, и массивом — приводим к массиву, чтобы
+// добавить правило с регулярным выражением и не потерять уже заданные.
+function toAliasArray(
+  alias: AliasOptions | undefined,
+): Array<{ find: string | RegExp; replacement: string }> {
+  if (!alias) return [];
+  if (Array.isArray(alias)) return alias;
+  return Object.entries(alias).map(([find, replacement]) => ({
+    find,
+    replacement,
+  }));
 }
 
 function isSyntaxValid(code: string, filePath: string): boolean {
@@ -39,19 +57,42 @@ function isSyntaxValid(code: string, filePath: string): boolean {
 // В остальных случаях стори НУЖНЫ и включаются:
 //   - локальный dev-сервер (`storybook`);
 //   - превью PR (pr-preview-storybook.yml);
-//   - прогон скриншот-тестов (test-runner читает этот конфиг под jest — там
-//     NODE_ENV=test, НЕ production), иначе он их не находит (0 matches).
+//   - сборка для скриншот-тестов (STORYBOOK_SCREENSHOT_TEST=1, флаг ниже):
+//     раннер берёт stories из её index.json.
 // Постоянный флаг отдельной тестовой сборки: локальные ресурсы и визуальные stories.
 // В обычной сборке Storybook и в приложениях-потребителях он не включается.
 const isScreenshotBuild = process.env.STORYBOOK_SCREENSHOT_TEST === '1';
 const isProductionBuild =
   process.env.NODE_ENV === 'production' && !isScreenshotBuild;
 
+// Каталог dist пакета sdds-finai. Перенесённые stories (packages/storybook/sdds-finai,
+// их пишет scripts/sdds-stories/sync.mjs) берут из него конфиги компонентов:
+// в пакете они есть, но закрыты картой exports, поэтому нужен алиас на файлы.
+// package.json пакета тоже закрыт картой exports, поэтому путь считаем от его
+// CJS-входа: dist/styled-components/cjs/index.js → dist/styled-components/es.
+const sddsFinaiDist = join(
+  dirname(require.resolve('@salutejs/sdds-finai')),
+  '../es',
+);
+
 const config: StorybookConfig = {
   stories: [
+    // Дерево Storybook sdds-finai той версии, что установлена у нас. В сборку
+    // для скриншотов не идёт: чужие компоненты мы не снимаем. Подключается
+    // первым: наши stories, перенесённые в его разделы (Atoms/Data Entry/
+    // TextField и др.), встают на место атома, а не в начало раздела.
+    ...(isScreenshotBuild
+      ? []
+      : [
+          {
+            directory: '../sdds-finai',
+            titlePrefix: 'Atoms',
+            files: '**/*.stories.tsx',
+          },
+        ]),
     '../src/**/*.mdx',
-    // Дизайн-доки нового формата: один файл для агента и для страницы Storybook
-    // Дизайн-доки нового формата. Старые доки со скобками {{…}} (Modal, Drawer, TableCanvas) ломают Storybook, они исключены
+    // Страницы «Для дизайнеров»: один файл для агента DAIS и для Storybook.
+    // Старые доки со скобками {{…}} (Modal, Drawer, TableCanvas) ломают Storybook, они исключены
     '../../docs/design/organisms/!(Modal|Drawer|TableCanvas)/*.mdx',
     '../../docs/design/organisms/!(Modal|Drawer|TableCanvas)/*.stories.tsx',
     // Гайды нового формата лежат каждый в своей папке, старые гайды плоскими файлами не подключаются
@@ -63,21 +104,18 @@ const config: StorybookConfig = {
   ],
 
   addons: [
-    {
-      name: getAbsolutePath('@storybook/addon-essentials'),
-      options: { docs: false },
-    },
+    // essentials и interactions с Storybook 9 входят в ядро
     {
       name: getAbsolutePath('@storybook/addon-docs'),
       options: {
         mdxPluginOptions: {
           mdxCompileOptions: {
+            // Шапка файла (frontmatter) и таблицы markdown на дизайн-страницах
             remarkPlugins: [remarkFrontmatter, remarkGfm],
           },
         },
       },
     },
-    getAbsolutePath('@storybook/addon-interactions'),
     getAbsolutePath('@storybook/addon-links'),
   ],
   staticDirs: [
@@ -90,7 +128,13 @@ const config: StorybookConfig = {
             to: '/pl/static-res/finportal_icons/images',
           },
         ]
-      : []),
+      : [
+          // Картинки, на которые stories sdds-finai ссылаются как ./images/…
+          {
+            from: '../sdds-finai/.storybook/public/images',
+            to: '/images',
+          },
+        ]),
   ],
   // В тестовом стенде заменяем CDN-шрифты локальными файлами из закреплённой версии Plasma.
   previewHead: (head) =>
@@ -102,7 +146,12 @@ const config: StorybookConfig = {
       : head,
 
   framework: {
-    name: getAbsolutePath('@storybook/react-vite'),
+    // Имя, а не абсолютный путь: Storybook записывает его как есть в
+    // index.html (window['STORYBOOK_FRAMEWORK']), и путь сборочной машины с
+    // именем репозитория попадал в статику @daisforge/ui-storybook, где на нём
+    // падала проверка остатков бренда в white-label-prepare. Пакет резолвится
+    // из корневого node_modules и по имени.
+    name: '@storybook/react-vite',
     options: {},
   },
 
@@ -113,6 +162,20 @@ const config: StorybookConfig = {
 
   typescript: {
     reactDocgen: 'react-docgen-typescript',
+    reactDocgenTypescriptOptions: {
+      // tsconfig.json пакета — только ссылки на другие конфиги, без своих
+      // файлов. С ним плагин docgen не находит ни одного компонента, и
+      // ArgTypes пусты. Путь — от корня Vite (packages/storybook). Docgen
+      // разбирает только файлы этого проекта, поэтому компоненты-заглушки для
+      // ArgTypes лежат в src/utils/StoriesUtils, а не в ui-kit.
+      tsconfigPath: './tsconfig.lib.json',
+      // Без include плагин берёт каждый .tsx, включая ui-kit, и на каждый
+      // файл вне проекта пишет в лог предупреждение. Шаблоны сверяют дважды:
+      // glob от корня Vite (первый шаблон) и фильтр Vite от рабочей папки
+      // процесса (второй: шаблон с ** в начале фильтр не привязывает к папке).
+      // Абсолютный путь не подходит: опции попадают в project.json статики.
+      include: ['src/**/*.tsx', '**/packages/storybook/src/**/*.tsx'],
+    },
   },
   async viteFinal(config, { configType }) {
     const { mergeConfig } = await import('vite');
@@ -122,6 +185,41 @@ const config: StorybookConfig = {
         isScreenshotBuild ? '1' : '0',
       ),
     };
+    config.resolve = {
+      ...config.resolve,
+      alias: [
+        ...toAliasArray(config.resolve?.alias),
+        {
+          find: /^@sdds-finai-dist\//,
+          replacement: `${normalizePath(sddsFinaiDist)}/`,
+        },
+      ],
+    };
+
+    // Docgen пишет в __docgenInfo пути файлов: filePath — абсолютный, а
+    // fileName в parent и declarations — от папки над общим с рабочей папкой
+    // предком, то есть у node_modules в начале имя папки репозитория. В
+    // статику попадали путь сборочной машины и имя папки репозитория, и на них
+    // падала проверка white-label. Storybook эти пути не использует —
+    // приводим их к путям от корня репозитория.
+    const repoRoot = normalizePath(resolve(import.meta.dirname, '../../..'));
+    const repoDirFileName = `"fileName":"${basename(repoRoot)}/`;
+    config.plugins = [
+      ...(config.plugins ?? []),
+      {
+        name: 'df-docgen-relative-paths',
+        enforce: 'post',
+        transform(code) {
+          if (!code.includes('__docgenInfo')) return null;
+          const relativeCode = code
+            .replaceAll(`${repoRoot}/`, '')
+            .replaceAll(repoDirFileName, '"fileName":"');
+          return relativeCode === code
+            ? null
+            : { code: relativeCode, map: null };
+        },
+      },
+    ];
 
     if (configType === 'DEVELOPMENT') {
       // 🔁 Хранилище состояния: нормализованный путь → был ли в ошибке
@@ -142,10 +240,10 @@ const config: StorybookConfig = {
                 try {
                   return new https.Agent({
                     key: readFileSync(
-                      resolve(__dirname, '../../../certs/key.pem'),
+                      resolve(import.meta.dirname, '../../../certs/key.pem'),
                     ),
                     cert: readFileSync(
-                      resolve(__dirname, '../../../certs/cert.pem'),
+                      resolve(import.meta.dirname, '../../../certs/cert.pem'),
                     ),
                     rejectUnauthorized: false, // Дублирует secure: false на уровне агента
                   });
@@ -228,6 +326,13 @@ const config: StorybookConfig = {
       // резолвятся по неверным абсолютным путям и 404-ятся.
       return mergeConfig(config, {
         base: process.env.STORYBOOK_BASE_PATH || '/',
+        build: {
+          // Lightning CSS (минификатор Vite 8 по умолчанию) сводит
+          // translate3d(0, 0, 0) скроллера glide-data-grid к 2D translate(0, 0),
+          // и скроллер таблиц теряет свой GPU-слой. esbuild пишет translateZ(0)
+          // и слой сохраняет, как сборка на Vite 5.
+          cssMinify: 'esbuild',
+        },
       } as typeof config);
     }
     return mergeConfig(config, {

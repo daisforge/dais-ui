@@ -191,7 +191,7 @@ export const RenderCellGlide = <
     isSelectColumn && mergedCell ? mergedCell.align?.vertical : undefined;
   const mergedHorizontalAlign =
     isSelectColumn && mergedCell
-      ? mergedCell.align?.horizontal ?? 'left'
+      ? (mergedCell.align?.horizontal ?? 'left')
       : undefined;
   const { cellVerticalPadding } = theme;
   const selectCellVisual = {
@@ -220,8 +220,7 @@ export const RenderCellGlide = <
   }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const skeletonCells = (row as any)?.[SKELETON_CELLS_KEY] as
-    | SkeletonCells
-    | undefined;
+    SkeletonCells | undefined;
 
   if (skeletonCells && skeletonCells.has(column.key)) {
     return createTextCellGlide('LOADING CELL');

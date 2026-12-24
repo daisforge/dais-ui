@@ -1,14 +1,39 @@
-/* eslint-disable @typescript-eslint/no-use-before-define */
-
 import { generateId } from '@df-storybook/utils/generateId';
 
-/* eslint-disable no-restricted-syntax */
 function highlightText(text: string, query: string): string {
   const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const regex = new RegExp(`(${escaped})`, 'gi');
   return text.replace(regex, '<mark>$1</mark>');
 }
 export const SERVICE_ID_START = 'service:';
+export interface VersionBlock {
+  id: string;
+  content: string;
+}
+
+function splitIntoVersionBlocks(markdown: string): VersionBlock[] {
+  const lines = markdown.split('\n');
+  const blocks: VersionBlock[] = [];
+  let currentLines: string[] = [];
+
+  for (const line of lines) {
+    if (/^#{1,2}\s+\[?\d+\.\d+/.test(line)) {
+      if (currentLines.length > 0) {
+        blocks.push({ id: generateId(), content: currentLines.join('\n') });
+      }
+      currentLines = [line];
+    } else {
+      currentLines.push(line);
+    }
+  }
+
+  if (currentLines.length > 0) {
+    blocks.push({ id: generateId(), content: currentLines.join('\n') });
+  }
+
+  return blocks;
+}
+
 /**
  * Ищет вхождение query в CHANGELOG.md.
  * Возвращает только те релизы (версии), где найдено совпадение.
@@ -45,32 +70,4 @@ export function searchChangelog(
     content: highlightText(block.content, query),
   }));
   return highlighted;
-}
-
-export interface VersionBlock {
-  id: string;
-  content: string;
-}
-
-function splitIntoVersionBlocks(markdown: string): VersionBlock[] {
-  const lines = markdown.split('\n');
-  const blocks: VersionBlock[] = [];
-  let currentLines: string[] = [];
-
-  for (const line of lines) {
-    if (/^#{1,2}\s+\[?\d+\.\d+/.test(line)) {
-      if (currentLines.length > 0) {
-        blocks.push({ id: generateId(), content: currentLines.join('\n') });
-      }
-      currentLines = [line];
-    } else {
-      currentLines.push(line);
-    }
-  }
-
-  if (currentLines.length > 0) {
-    blocks.push({ id: generateId(), content: currentLines.join('\n') });
-  }
-
-  return blocks;
 }

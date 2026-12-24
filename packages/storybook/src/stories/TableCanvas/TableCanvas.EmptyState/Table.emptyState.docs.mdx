@@ -1,4 +1,4 @@
-import { Meta, Stories } from '@storybook/blocks';
+import { Meta, Stories } from '@storybook/addon-docs/blocks';
 import * as EmptyStateStories from './Table.emptyState.stories';
 
 <Meta of={EmptyStateStories} name="Docs" />
@@ -9,12 +9,19 @@ import * as EmptyStateStories from './Table.emptyState.stories';
 
 Пустое состояние таблицы. Показывается после завершения загрузки, когда для текущих фильтров, поиска или ответа бэкенда нет строк для отображения.
 
+## Ключевые особенности
+
+Если колонки шире таблицы, заголовки можно прокручивать по горизонтали нижней полосой прокрутки, тачпадом или колёсиком мыши с зажатым Shift. Это работает и с `emptyState.custom`. Длинное сообщение можно прокручивать по вертикали.
+
 ## Что показывают сценарии
 
 - `Default Empty State` показывает дефолтное состояние таблицы после загрузки.
+- `Горизонтальная прокрутка без строк` показывает, как добраться до последних колонок в пустой таблице.
 - `Custom Empty State` показывает, как переопределять `title`, `subtitle`, `variant` и `buttons`.
 - `Grouped Columns Empty State` демонстрирует, что grouped headers остаются видимыми.
 - `Full Content Empty State Without Headers` имитирует сценарий, когда схема колонок не пришла с бэкенда и state занимает всю content-область.
 - `Empty State With Control Block And Pagination` проверяет совместимость состояния с control block, pagination и настройкой размера строк.
+
+Описание типов — в разделе [API](?path=/docs/organisms-tablecanvas-emptystate-api--docs).
 
 <Stories />

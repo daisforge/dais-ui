@@ -2,7 +2,7 @@
 import { createRows, type Row } from '@df-storybook/data/tableData';
 import DocStoryTemplate from '@df-storybook/templates/DocStoryTemplate.mdx';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   Canvas,
   ColumnConfig,
@@ -11,8 +11,7 @@ import {
 import React, { useCallback, useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title:
-    'Локальные компоненты/TableCanvas/SelectingRow/WithSubRowsAndInfinityScroll',
+  title: 'Organisms/TableCanvas/SelectingRow/WithSubRowsAndInfinityScroll',
   tags: ['!autodocs'],
   parameters: {
     docs: {

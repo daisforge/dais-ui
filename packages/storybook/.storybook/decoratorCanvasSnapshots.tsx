@@ -1,5 +1,5 @@
 import type { DataEditorRef } from '@daisforge/glide-data-grid';
-import type { Decorator } from '@storybook/react';
+import type { Decorator } from '@storybook/react-vite';
 import {
   type CanvasSnapshotHooks,
   CanvasSnapshotContext,

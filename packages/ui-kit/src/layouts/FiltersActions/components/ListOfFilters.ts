@@ -8,3 +8,11 @@ const ListOfFiltersLazy = lazy(
 export const FiltersActionsListOfFilters = styled(ListOfFiltersLazy).attrs(
   ({ paddingTop, ...props }) => ({ paddingTop: 8, ...props }),
 )`` as unknown as typeof ListOfFiltersLazy;
+
+export const TableFiltersActionsListOfFilters = lazy(() =>
+  import('@ui-kit/components/ListOfFilters/ListOfFilters.lazy').then(
+    (module) => ({
+      default: module.ListOfFiltersInternal,
+    }),
+  ),
+);

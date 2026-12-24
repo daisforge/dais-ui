@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from '@storybook/react';
-import { expect, fireEvent, userEvent, waitFor, within } from '@storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { DataEditorRef } from '@ui-kit/components/TableCanvas/TableGlideInstance/type';
 import React from 'react';
+import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 
 import { AutoHeightExample } from './TableCanvas.bottomSheet.auto';
 import { AllFeaturesExample } from './TableCanvas.bottomSheet.example';
@@ -103,7 +103,7 @@ async function verifyHeightAnimation(
 const clipboardTableRef = React.createRef<DataEditorRef>();
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/BottomSheet/Проверки взаимодействий',
+  title: 'Organisms/TableCanvas/BottomSheet/Проверки взаимодействий',
   parameters: { layout: 'fullscreen' },
   tags: ['!autodocs'],
 };

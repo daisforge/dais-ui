@@ -73,7 +73,6 @@ export const useSortedRows = <
     if (!sortPlan.some((sort) => !!sort.sortingType)) return rows;
 
     return [...rows].sort((a, b) => {
-      // eslint-disable-next-line no-restricted-syntax
       for (const sort of sortPlan) {
         const { sortingType } = sort;
 

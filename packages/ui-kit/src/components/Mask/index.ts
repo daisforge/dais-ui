@@ -1,1 +1,1 @@
-export { Mask } from '@salutejs/sdds-finai';
+export { Mask } from './Mask';

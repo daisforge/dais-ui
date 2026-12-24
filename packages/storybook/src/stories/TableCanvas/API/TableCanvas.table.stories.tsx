@@ -1,26 +1,26 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 import DocArgsTemplate from '@df-storybook/templates/DocArgsTemplate.mdx';
-import type { Meta, StoryObj } from '@storybook/react';
-import { TableCanvas } from '@ui-kit/components/TableCanvas';
+import { StoryTableCanvasComp } from '@df-storybook/utils/StoriesUtils/storiesUtils.TableCanvas';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ComponentType } from 'react';
 import React from 'react';
 
 /**
  * ### API таблицы:
  */
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/API/Table',
+  title: 'Organisms/TableCanvas/API/Table',
   parameters: {
     docs: {
       page: DocArgsTemplate,
     },
   },
-  component: TableCanvas,
+  component: StoryTableCanvasComp as ComponentType<unknown>,
 };
 
 export default meta;
 
 export const Docs: StoryObj = {
   name: 'API',
-  // eslint-disable-next-line react/jsx-no-useless-fragment
+  // eslint-disable-next-line @eslint-react/jsx-no-useless-fragment
   render: () => <></>,
 };

@@ -2,13 +2,13 @@
 import { createRowsTree, TreeRow } from '@df-storybook/data/tableData';
 import DocStoryTemplate from '@df-storybook/templates/DocStoryTemplate.mdx';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge } from '@ui-kit/components/Badge';
 import { ColumnConfig, Table } from '@ui-kit/components/Table';
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/Table/FormatCellContent',
+  title: 'Organisms/Table/FormatCellContent',
   tags: ['!autodocs'],
   parameters: {
     docs: {

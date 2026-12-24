@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Avatar } from '@ui-kit/components/Avatar';
 import { Badge } from '@ui-kit/components/Badge';
 import { Button } from '@ui-kit/components/Button';
@@ -65,7 +65,7 @@ import { SCREEN_ARG_TYPES, SCREEN_ARGS, withScreen } from '../../kit/ScreenSwitc
  */
 
 const meta: Meta = {
-  title: 'Композиции/SplitView/Для дизайнеров',
+  title: 'Layout Organisms/SplitView/Для дизайнеров',
   tags: ['!autodocs', '!dev'],
   parameters: {
     layout: 'padded',
@@ -78,7 +78,7 @@ export default meta;
 type Story = StoryObj;
 
 const frameId = (name: string) =>
-  `композиции-splitview-для-дизайнеров--${name}`;
+  `layout-organisms-splitview-для-дизайнеров--${name}`;
 
 const noop = () => undefined;
 

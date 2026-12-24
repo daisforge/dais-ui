@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { AutocompleteSearch } from '@ui-kit/components/AutocompleteSearch';
 import { List, ListItem } from '@ui-kit/components/List';
 import { TextFieldSearch } from '@ui-kit/components/TextField';
@@ -14,7 +14,7 @@ import { Measure, MeasureLegend } from '../../kit/Measure';
 import { emptyStateImageHandlers } from '../EmptyState/emptyStateImages';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TextFieldSearch/Для дизайнеров',
+  title: 'Organisms/TextFieldSearch/Для дизайнеров',
   tags: ['!autodocs', '!dev'],
   parameters: {
     layout: 'padded',

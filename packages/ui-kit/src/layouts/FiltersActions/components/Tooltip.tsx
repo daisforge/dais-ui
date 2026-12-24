@@ -39,15 +39,20 @@ const TooltipContent: FC<{ groupLabel?: string; items: string[] }> = ({
   <StyledTooltipContent>
     <span>{groupLabel}</span>
     <ul>
-      {items.map((item) => (
-        <li>{item}</li>
+      {items.map((item, index) => (
+        // Подписи могут повторяться, а состояния у пунктов нет: индекс —
+        // единственный ключ без дублей
+        // eslint-disable-next-line @eslint-react/no-array-index-key
+        <li key={index}>{item}</li>
       ))}
     </ul>
   </StyledTooltipContent>
 );
 
-export interface FiltersActionsTooltipProps
-  extends Omit<TooltipProps, 'text' | 'children'> {
+export interface FiltersActionsTooltipProps extends Omit<
+  TooltipProps,
+  'text' | 'children'
+> {
   groupLabel?: string;
   items: string[];
   children: React.ReactNode;
@@ -88,7 +93,7 @@ export const FiltersActionsTooltip: FC<FiltersActionsTooltipProps> = ({
     <Tooltip
       key={`tooltip-${shouldForceCloseTooltip}`} // Ключ для принудительного ререндера
       usePortal
-      trigger={hasItemsToShow ? tooltipProps?.trigger ?? 'hover' : 'none'}
+      trigger={hasItemsToShow ? (tooltipProps?.trigger ?? 'hover') : 'none'}
       text={<TooltipContent groupLabel={groupLabel} items={items} />}
       size="s"
       {...tooltipProps}

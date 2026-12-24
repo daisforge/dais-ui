@@ -1,6 +1,6 @@
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   Canvas,
   type ColumnConfig,
@@ -12,7 +12,7 @@ import React from 'react';
 import wideImage from '../CanvasAvatar/images/wide.png';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/CanvasElements/CanvasImage',
+  title: 'Organisms/TableCanvas/CanvasElements/CanvasImage',
   tags: ['!autodocs'],
 };
 export default meta;

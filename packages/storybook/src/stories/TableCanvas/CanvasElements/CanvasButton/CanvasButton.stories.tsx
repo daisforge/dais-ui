@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   Canvas,
   ColumnConfig,
@@ -29,7 +29,7 @@ type ViewRow = { id: string; view: (typeof VIEWS)[number] };
 const rows: ViewRow[] = VIEWS.map((view) => ({ id: view, view }));
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/CanvasElements/CanvasButton',
+  title: 'Organisms/TableCanvas/CanvasElements/CanvasButton',
   tags: ['!autodocs'],
 };
 

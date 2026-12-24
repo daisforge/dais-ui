@@ -1,13 +1,14 @@
-/* eslint-disable import/no-extraneous-dependencies */
 /* eslint-disable react-hooks/rules-of-hooks */
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { AiAgentLeftPanelItem } from '@ui-kit/components/AiAgentPopup';
 import { AiAgentInput, AiAgentPopup } from '@ui-kit/components/AiAgentPopup';
+import { EmbedIconButton } from '@ui-kit/components/EmbedIconButton';
 import { IconButton } from '@ui-kit/components/IconButton';
 import { PopupProvider } from '@ui-kit/components/Popup';
 import { SSRProvider } from '@ui-kit/components/SSRProvider';
+import { Tooltip } from '@ui-kit/components/Tooltip';
 import { Typography } from '@ui-kit/components/Typography';
 import { br, s } from '@ui-kit/constants';
 import {
@@ -18,9 +19,10 @@ import {
   IconHistory,
   IconMessageAddOutline,
   IconSearchAIOutline,
-  IconSendOutline,
+  IconSendFill,
   IconSettingsOutline,
   IconStar,
+  IconStopFill,
   IconTrashOutline,
 } from '@ui-kit/icons';
 import {
@@ -31,7 +33,7 @@ import {
   textInfo,
   textPrimary,
 } from '@ui-kit/tokens';
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 type AiAgentPopupStoryArgs = React.ComponentProps<typeof AiAgentPopup> & {
   glow?: boolean;
@@ -42,6 +44,8 @@ type ChatMessage = { text: string; system?: boolean };
 // Состояние чата живёт снаружи окна: закрытие окна размонтирует контент,
 // а переписка и черновик это переживают
 function useChat() {
+  const responseDelay = 2500;
+  const pendingText = 'Анализирую ваш запрос…';
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       text: 'Привет! Я AI-помощник. Это сообщение помечено data-no-drag: текст в нём можно выделять, перетаскивание с него не начинается.',
@@ -53,7 +57,7 @@ function useChat() {
       text: 'Окно не заезжает на серый сайдбар слева: левая граница перетаскивания (dragBoundary) равна его ширине.',
     },
     {
-      text: 'Иконки слева в окне открывают разделы: история, задачи, календарь. Из раздела назад к иконкам ведёт крестик. Избранное выключено, внизу настройки и корзина: она очищает чат без открытия раздела.',
+      text: 'Иконки слева открывают разделы: история, задачи, календарь; из раздела назад ведёт стрелка. Корзина внизу очищает чат.',
     },
     {
       text: 'Поле ввода авторастёт: набери несколько строк через Shift+Enter, свечение поднимется вместе с верхним краем поля.',
@@ -61,24 +65,86 @@ function useChat() {
     {
       text: 'Закрытие окна размонтирует контент, поэтому в реальном чате состояние держат снаружи.',
     },
-    { text: 'Анализирую ваш запрос…', system: true },
+    { text: 'Можно задать вопрос', system: true },
   ]);
   const [draft, setDraft] = useState('');
+  const [isResponding, setIsResponding] = useState(false);
+  const responseTimerRef = useRef<number | null>(null);
 
-  const send = () => {
-    if (!draft.trim()) return;
-    setMessages((prev) => [...prev, { text: draft.trim() }]);
-    setDraft('');
+  useEffect(
+    () => () => {
+      if (responseTimerRef.current !== null) {
+        window.clearTimeout(responseTimerRef.current);
+      }
+    },
+    [],
+  );
+
+  const stop = () => {
+    if (responseTimerRef.current !== null) {
+      window.clearTimeout(responseTimerRef.current);
+      responseTimerRef.current = null;
+    }
+    setIsResponding(false);
+    setMessages((prev) => [
+      ...prev.filter(
+        (message) => !(message.system && message.text === pendingText),
+      ),
+      { text: 'Ответ остановлен', system: true },
+    ]);
   };
 
-  const clear = () => setMessages([]);
+  const send = () => {
+    if (!draft.trim() || isResponding) return;
+    const text = draft.trim();
+    setMessages((prev) => [
+      ...prev,
+      { text },
+      { text: pendingText, system: true },
+    ]);
+    setDraft('');
+    setIsResponding(true);
+    responseTimerRef.current = window.setTimeout(() => {
+      responseTimerRef.current = null;
+      setIsResponding(false);
+      setMessages((prev) => [
+        ...prev.filter(
+          (message) => !(message.system && message.text === pendingText),
+        ),
+        { text: `Демо-ответ на запрос: «${text}»` },
+      ]);
+    }, responseDelay);
+  };
 
-  return { messages, draft, setDraft, send, clear };
+  const clear = () => {
+    if (responseTimerRef.current !== null) {
+      window.clearTimeout(responseTimerRef.current);
+      responseTimerRef.current = null;
+    }
+    setIsResponding(false);
+    setMessages([]);
+  };
+
+  return { messages, draft, setDraft, send, stop, clear, isResponding };
 }
 
-// Пункты левой панели: разделы сверху, выключенный раздел, снизу раздел
-// настроек и кнопка-действие без раздела (только onClick)
-function getLeftPanelItems(onClearChat: () => void): AiAgentLeftPanelItem[] {
+// Пункты левой панели: действие поиска первым, разделы сверху, выключенный
+// раздел, снизу раздел настроек и кнопка-действие без раздела (только onClick)
+function getLeftPanelItems(
+  onClearChat: () => void,
+  onFocusInput: () => void,
+): AiAgentLeftPanelItem[] {
+  const hiddenLabelStyle: React.CSSProperties = {
+    position: 'absolute',
+    width: 1,
+    height: 1,
+    padding: 0,
+    margin: -1,
+    overflow: 'hidden',
+    clip: 'rect(0, 0, 0, 0)',
+    whiteSpace: 'nowrap',
+    border: 0,
+  };
   const sectionBodyStyle: React.CSSProperties = {
     display: 'flex',
     flexDirection: 'column',
@@ -89,6 +155,16 @@ function getLeftPanelItems(onClearChat: () => void): AiAgentLeftPanelItem[] {
   };
 
   return [
+    {
+      key: 'search',
+      icon: (
+        <>
+          <IconSearchAIOutline size="s" color={textAccentGradient} />
+          <span style={hiddenLabelStyle}>Поиск</span>
+        </>
+      ),
+      onClick: onFocusInput,
+    },
     {
       key: 'history',
       icon: <IconHistory size="s" />,
@@ -154,34 +230,19 @@ function getLeftPanelItems(onClearChat: () => void): AiAgentLeftPanelItem[] {
   ];
 }
 
-// Шапка окна по макету: иконка AI и заголовок AI-Chat слева, кнопки-иконки
-// справа, крестик закрывает окно
+// Шапка окна: заголовок Dialog Name слева, кнопки-иконки справа, крестик
+// закрывает окно
 function ChatHeader({ onClose }: { onClose: () => void }) {
   const groupStyle: React.CSSProperties = {
     display: 'flex',
     alignItems: 'center',
   };
-  // Иконка у заголовка не кликается, но стоит в том же квадрате 40x40,
-  // что и кнопки шапки
-  const titleIconStyle: React.CSSProperties = {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 40,
-    height: 40,
-  };
 
   return (
     <div style={{ ...groupStyle, justifyContent: 'space-between' }}>
-      <div style={groupStyle}>
-        <span style={titleIconStyle}>
-          {/* плазма-иконки умеют градиент в color: рисуют её маской */}
-          <IconSearchAIOutline size="s" color={textAccentGradient} />
-        </span>
-        <Typography variant="BodyM" bold>
-          AI-Chat
-        </Typography>
-      </div>
+      <Typography variant="BodyM" bold>
+        Dialog Name
+      </Typography>
       <div style={groupStyle}>
         <IconButton size="s" view="clear">
           <IconMessageAddOutline size="s" />
@@ -199,15 +260,21 @@ function ChatContent({
   messages,
   draft,
   glow,
+  isResponding,
+  inputRef,
   onDraftChange,
   onSend,
+  onStop,
   onClose,
 }: {
   messages: ChatMessage[];
   draft: string;
   glow?: boolean;
+  isResponding: boolean;
+  inputRef: React.RefObject<HTMLDivElement>;
   onDraftChange: (draft: string) => void;
   onSend: () => void;
+  onStop: () => void;
   onClose: () => void;
 }) {
   const messagesStyle: React.CSSProperties = {
@@ -240,7 +307,7 @@ function ChatContent({
       <div style={messagesStyle}>
         {messages.map((message, index) => (
           <Typography
-            // eslint-disable-next-line react/no-array-index-key
+            // eslint-disable-next-line @eslint-react/no-array-index-key
             key={index}
             variant="BodyS"
             style={message.system ? systemMessageStyle : bubbleStyle}
@@ -253,15 +320,35 @@ function ChatContent({
       {/* Отступов вокруг AiAgentInput нет: по дизайну поле прижато
           к ленте сообщений */}
       <AiAgentInput
+        ref={inputRef}
         glow={glow}
         placeholder="Спросите что-нибудь"
         value={draft}
         onChange={(e) => onDraftChange(e.target.value)}
         rightSlot={
-          <IconButton size="xs" view="clear" onClick={onSend}>
-            {/* плазма-иконки умеют градиент в color: рисуют её маской */}
-            <IconSendOutline size="s" color={textAccentGradient} />
-          </IconButton>
+          <Tooltip
+            trigger="hover"
+            placement="top"
+            text={isResponding ? 'Остановить ответ' : 'Отправить запрос'}
+            target={
+              <EmbedIconButton
+                size="m"
+                view="gradient"
+                aria-label={
+                  isResponding ? 'Остановить ответ' : 'Отправить запрос'
+                }
+                onClick={isResponding ? onStop : onSend}
+                style={{ width: 32, height: 32 }}
+              >
+                {/* плазма-иконки умеют градиент в color: рисуют её маской */}
+                {isResponding ? (
+                  <IconStopFill size="s" color={textAccentGradient} />
+                ) : (
+                  <IconSendFill size="s" color={textAccentGradient} />
+                )}
+              </EmbedIconButton>
+            }
+          />
         }
       />
     </>
@@ -319,11 +406,12 @@ function useSidebarWidth(ref: React.RefObject<HTMLElement>) {
 
 // Импорты, тип и вспомогательные функции примера. Функции берутся
 // из этого файла как есть, сам пример показывается из render стори
-const preCode = `import React, { useLayoutEffect, useRef, useState } from 'react';
+const preCode = `import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   AiAgentInput,
   AiAgentPopup,
   backgroundPrimary,
+  EmbedIconButton,
   IconButton,
   PopupProvider,
   SSRProvider,
@@ -332,6 +420,7 @@ import {
   textAccentGradient,
   textInfo,
   textPrimary,
+  Tooltip,
   Typography,
 } from '@daisforge/ui';
 import type { AiAgentLeftPanelItem } from '@daisforge/ui';
@@ -344,9 +433,10 @@ import {
   IconHistory,
   IconMessageAddOutline,
   IconSearchAIOutline,
-  IconSendOutline,
+  IconSendFill,
   IconSettingsOutline,
   IconStar,
+  IconStopFill,
   IconTrashOutline,
 } from '@daisforge/ui/icons';
 
@@ -409,7 +499,7 @@ const mainArgTypes = {
 };
 
 const meta: Meta<AiAgentPopupStoryArgs> = {
-  title: 'Локальные компоненты/AiAgentPopup',
+  title: 'Organisms/AiAgentPopup',
   component: AiAgentPopup,
   tags: ['!autodocs'],
   parameters: {
@@ -478,10 +568,13 @@ export const Simple: Story = {
     // примеры на странице документации не мешали друг другу. В продуктовом
     // коде frame не передавайте, окно живёт поверх всей страницы
     const frameRef = useRef<HTMLDivElement>(null);
+    const inputRef = useRef<HTMLDivElement>(null);
     const sidebarWidth = useSidebarWidth(sidebarRef);
     const [opened, setOpened] = useState(true);
     // Открытый раздел левой панели, null: видна полоса иконок
-    const [activeSection, setActiveSection] = useState<string | null>(null);
+    const [activeSection, setActiveSection] = useState<string | null>(
+      'history',
+    );
     const chat = useChat();
 
     // SSRProvider и PopupProvider обычно уже подключены на уровне приложения
@@ -513,7 +606,9 @@ export const Simple: Story = {
               defaultSize={{ width: 680, height: 540 }}
               dragBoundary={{ top: 8, right: 8, bottom: 8, left: sidebarWidth }}
               leftPanel={{
-                items: getLeftPanelItems(chat.clear),
+                items: getLeftPanelItems(chat.clear, () =>
+                  inputRef.current?.querySelector('textarea')?.focus(),
+                ),
                 activeKey: activeSection,
                 onActiveKeyChange: setActiveSection,
               }}
@@ -522,8 +617,11 @@ export const Simple: Story = {
                 glow
                 messages={chat.messages}
                 draft={chat.draft}
+                isResponding={chat.isResponding}
+                inputRef={inputRef}
                 onDraftChange={chat.setDraft}
                 onSend={chat.send}
+                onStop={chat.stop}
                 onClose={() => setOpened(false)}
               />
             </AiAgentPopup>
@@ -542,6 +640,7 @@ export const Playground: Story = {
     const targetRef = useRef<HTMLSpanElement>(null);
     // frame нужен только в стори, в продуктовом коде его не передавайте
     const frameRef = useRef<HTMLDivElement>(null);
+    const inputRef = useRef<HTMLDivElement>(null);
     const sidebarWidth = useSidebarWidth(sidebarRef);
     const [opened, setOpened] = useState(true);
     const [activeSection, setActiveSection] = useState<string | null>(null);
@@ -577,7 +676,9 @@ export const Playground: Story = {
                 left: sidebarWidth + (dragBoundary?.left ?? 0),
               }}
               leftPanel={{
-                items: getLeftPanelItems(chat.clear),
+                items: getLeftPanelItems(chat.clear, () =>
+                  inputRef.current?.querySelector('textarea')?.focus(),
+                ),
                 activeKey: activeSection,
                 onActiveKeyChange: setActiveSection,
               }}
@@ -586,8 +687,11 @@ export const Playground: Story = {
                 glow={glow}
                 messages={chat.messages}
                 draft={chat.draft}
+                isResponding={chat.isResponding}
+                inputRef={inputRef}
                 onDraftChange={chat.setDraft}
                 onSend={chat.send}
+                onStop={chat.stop}
                 onClose={() => setOpened(false)}
               />
             </AiAgentPopup>

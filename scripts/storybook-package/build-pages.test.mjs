@@ -166,9 +166,22 @@ describe('buildPages', () => {
     );
   });
 
+  it.each([['[]'], ['{ "pages": [] }']])(
+    'пустой список %s — собирать нечего, internal/ не создаётся',
+    async (pagesJson) => {
+      const pagesDir = makeTmp({ 'pages.json': pagesJson });
+      const outDir = path.join(makeTmp(), 'internal');
+
+      await expect(buildPages({ pagesDir, outDir, lib: LIB })).resolves.toEqual(
+        { files: [] },
+      );
+      expect(fs.existsSync(outDir)).toBe(false);
+    },
+  );
+
   it.each([
     ['нет pages.json', {}, /Не найден .*pages\.json/],
-    ['пустой список', { 'pages.json': '[]' }, /список страниц пуст/],
+    ['не массив', { 'pages.json': '{}' }, /ожидается массив страниц/],
     [
       'имя страницы с путём',
       { 'pages.json': JSON.stringify([{ file: '../evil' }]) },
@@ -199,9 +212,20 @@ describe('buildPages', () => {
   });
 
   it('без имени библиотеки объясняет, как его задать', async () => {
+    const pagesDir = makeTmp({
+      'pages.json': JSON.stringify([{ file: 'demo', title: 'Демо' }]),
+      'demo.tsx': 'export default () => null;',
+    });
     await expect(
-      buildPages({ pagesDir: makeTmp(), outDir: makeTmp(), lib: undefined }),
+      buildPages({ pagesDir, outDir: makeTmp(), lib: undefined }),
     ).rejects.toThrowError(/укажите --lib или ALT_LIB_PACKAGE_NAME/);
+  });
+
+  it('пустой список не требует имени библиотеки', async () => {
+    const pagesDir = makeTmp({ 'pages.json': '[]' });
+    await expect(
+      buildPages({ pagesDir, outDir: makeTmp(), lib: undefined }),
+    ).resolves.toEqual({ files: [] });
   });
 });
 

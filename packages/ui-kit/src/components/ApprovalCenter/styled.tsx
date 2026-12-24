@@ -1,5 +1,6 @@
 import { Badge } from '@ui-kit/components/Badge';
 import { Button } from '@ui-kit/components/Button';
+import { s } from '@ui-kit/constants';
 import { surfaceSolidCard } from '@ui-kit/tokens';
 import styled, {
   CSSObject,
@@ -28,6 +29,14 @@ export const ApprovalCenterContentWrapper = styled.div`
   flex-direction: column;
   display: flex;
   flex: 1;
+`;
+
+export const CustomTabContainer = styled.div`
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding-right: ${s.x6};
 `;
 
 export const PreviewContainer = styled.div`

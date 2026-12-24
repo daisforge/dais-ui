@@ -1,10 +1,8 @@
 /* eslint-disable no-alert */
-/* eslint-disable import/no-extraneous-dependencies */
-/* eslint-disable react-hooks/rules-of-hooks */
 
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { AiAgentPopover } from '@ui-kit/components/AiAgentPopover';
 import { Button } from '@ui-kit/components/Button';
 import { BodyS, H3 } from '@ui-kit/components/Typography';
@@ -12,7 +10,7 @@ import { textSecondary } from '@ui-kit/tokens';
 import React from 'react';
 
 const meta: Meta<typeof AiAgentPopover> = {
-  title: 'Локальные компоненты/AiAgentPopover',
+  title: 'Organisms/AiAgentPopover',
   component: AiAgentPopover,
   tags: ['!autodocs'],
   parameters: {

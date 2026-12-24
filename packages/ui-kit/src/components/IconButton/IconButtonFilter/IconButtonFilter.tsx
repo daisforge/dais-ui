@@ -11,7 +11,7 @@ const StyledIconButton = styled(IconButton)<{ redSquare?: boolean }>`
   position: relative;
 `;
 
-type IconButtonFilterProps = IconButtonProps & {
+export type IconButtonFilterProps = IconButtonProps & {
   redSquare?: boolean;
   dropdownProps?: ComponentProps<typeof Dropdown>;
   iconSize?: ComponentProps<typeof Icon>['size'];

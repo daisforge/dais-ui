@@ -6,8 +6,8 @@ export type TGetValue<
     ? TGetValue<O[Key], Rest>
     : undefined
   : K extends keyof O
-  ? O[K]
-  : undefined;
+    ? O[K]
+    : undefined;
 
 // Этот тип рекурсивно разбивает строку пути на ключи и проверяет наличие каждого ключа в объекте. Если ключ не существует, возвращает undefined
 
@@ -18,7 +18,6 @@ export const getValue = <O extends Record<string, unknown>, K extends string>(
   const keys = path.split('.') as Array<keyof O>;
   let currentObj: unknown = obj;
 
-  // eslint-disable-next-line no-restricted-syntax
   for (const key of keys) {
     if (
       typeof currentObj === 'object' &&

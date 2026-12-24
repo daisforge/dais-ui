@@ -30,7 +30,8 @@ export const runViewTransition = (
   const doc = document as DocWithVT;
   doc.documentElement.dataset['dfStoriesDir'] = direction;
 
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  // flushSync — по причине из JSDoc: снимок «после» должен увидеть новый DOM
+  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion, @eslint-react/dom-no-flush-sync
   const transition = doc.startViewTransition!(() => flushSync(update));
   transition.finished.finally(() => {
     delete doc.documentElement.dataset['dfStoriesDir'];

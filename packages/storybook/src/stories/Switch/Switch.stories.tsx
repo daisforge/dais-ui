@@ -1,10 +1,12 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Switch, SwitchProps } from '@ui-kit/components/Switch';
 
 const meta: Meta<SwitchProps> = {
-  title: 'Локальные компоненты/Switch',
+  title: 'Atoms/Data Entry/Switch',
+  // Свой id: без него он совпал бы с id одноимённых stories атома sdds-finai,
+  // у которых тот же title
+  id: 'atoms-switch',
   tags: ['!autodocs'],
   parameters: {
     docs: {
@@ -25,7 +27,7 @@ const preCodeSlots = `
 `;
 
 export const SwitchStory: Story = {
-  name: 'Example',
+  name: 'С подложкой',
   ...storySourceDoc({
     preCode: preCodeSlots,
   }),

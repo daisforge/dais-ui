@@ -1,4 +1,4 @@
-import { Meta, Stories } from '@storybook/blocks';
+import { Meta, Stories } from '@storybook/addon-docs/blocks';
 import * as NotificationsStories from './TableCanvas.notifications.stories';
 
 <Meta of={NotificationsStories} name="Docs" />
@@ -24,7 +24,7 @@ import * as NotificationsStories from './TableCanvas.notifications.stories';
 
 Сейчас эмитятся события copy / paste / fill и закрепления колонок (pin).
 Каждое событие — это `TableNotification` с полями `type` / `code` / `level`
-(см. [API](?path=/docs/локальные-компоненты-tablecanvas-notifications-api--docs)).
+(см. [API](?path=/docs/organisms-tablecanvas-notifications-api--docs)).
 Формат пункта ниже — `type` · `code` · `level`:
 
 - **`copy` · `multi-range-scattered` · `error`** — копирование при разрозненном
@@ -69,6 +69,6 @@ import * as NotificationsStories from './TableCanvas.notifications.stories';
   операция и так не выполняется, `onNotification` лишь дополнительно сообщает о
   причине.
 
-> Подробнее о типах — [Notifications API](?path=/docs/локальные-компоненты-tablecanvas-notifications-api--docs)
+> Подробнее о типах — [Notifications API](?path=/docs/organisms-tablecanvas-notifications-api--docs)
 
 <Stories />

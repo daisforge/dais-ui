@@ -1,4 +1,3 @@
-/* eslint-disable no-plusplus */
 import type { TDatePickerFormat } from '../../types';
 import { monthLongNames, monthShortNames } from './consts';
 import type { TMouthNames } from './types';

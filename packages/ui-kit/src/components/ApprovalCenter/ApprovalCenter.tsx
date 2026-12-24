@@ -1,49 +1,79 @@
 import { TabItem, Tabs } from '@ui-kit/components/Tabs';
 import { useState } from 'react';
 
-import { ApprovalCenterProps, TabVariant } from './ApprovalCenter.types';
-import { groupByDay, isNotNullOrUndefined } from './ApprovalCenter.utils';
+import { ApprovalCenterProps } from './ApprovalCenter.types';
+import {
+  groupByDay,
+  isNotNullOrUndefined,
+  isTabVariant,
+} from './ApprovalCenter.utils';
 import { History, LifeCycle, Preview } from './components';
-import { tabNameByType } from './constants';
+import { APPROVAL_CENTER_TAB, tabNameByType } from './constants';
 import {
   ApprovalCenterContainer,
   ApprovalCenterContentWrapper,
+  CustomTabContainer,
 } from './styled';
 
 export const ApprovalCenter = (props: ApprovalCenterProps) => {
-  const { className, $css, preview, tabs, lifeCycle, history } = props;
+  const { className, $css, preview, tabs, customTabs, lifeCycle, history } =
+    props;
 
-  const [activeTab, setActiveTab] = useState<TabVariant>(tabs.active);
+  const [activeTab, setActiveTab] = useState<string>(tabs.active);
 
-  const shouldShowTabs = tabs.available.length > 1;
+  const getCustomTab = (tab: string) =>
+    customTabs?.find((customTab) => customTab.key === tab);
 
-  const firstTab = tabs.available[0];
-  const isFirstTabLifeCycle = firstTab === 'LIFE_CYCLE';
-  const isFirstTabHistory = firstTab === 'HISTORY';
+  const availableTabs: string[] = [
+    ...tabs.available,
+    ...(customTabs?.map((customTab) => customTab.key) ?? []),
+  ];
 
-  const isActiveTabLifeCycle = activeTab === 'LIFE_CYCLE';
-  const isActiveTabHistory = activeTab === 'HISTORY';
+  const shouldShowTabs = availableTabs.length > 1;
 
-  const isThereLifeCycle = isNotNullOrUndefined(lifeCycle);
+  const currentTab = availableTabs.includes(activeTab)
+    ? activeTab
+    : availableTabs[0];
+
   const isThereHistory = isNotNullOrUndefined(history);
   const isTherePreview = isNotNullOrUndefined(preview);
 
   const historyByDay = isThereHistory ? groupByDay(history) : null;
-  const isThereHistoryByDay = isNotNullOrUndefined(historyByDay);
+
+  const getTabTitle = (tab: string) =>
+    isTabVariant(tab)
+      ? (tabs.titles?.[tab] ?? tabNameByType[tab])
+      : getCustomTab(tab)?.title;
+
+  const renderTabContent = (tab: string | undefined) => {
+    if (tab === APPROVAL_CENTER_TAB.LIFE_CYCLE) {
+      return (
+        isNotNullOrUndefined(lifeCycle) && <LifeCycle lifeCycle={lifeCycle} />
+      );
+    }
+
+    if (tab === APPROVAL_CENTER_TAB.HISTORY) {
+      return (
+        isNotNullOrUndefined(historyByDay) && (
+          <History historyByDay={historyByDay} />
+        )
+      );
+    }
+
+    const customTab = isNotNullOrUndefined(tab) ? getCustomTab(tab) : undefined;
+
+    return (
+      isNotNullOrUndefined(customTab) && (
+        // Без key React переиспользует дерево соседней вкладки с тем же компонентом,
+        // и её состояние (ввод, прокрутка) переходит в эту вкладку
+        <CustomTabContainer key={customTab.key}>
+          {customTab.content}
+        </CustomTabContainer>
+      )
+    );
+  };
 
   if (shouldShowTabs) {
-    const ActiveTab = (
-      <ApprovalCenterContentWrapper>
-        {isThereLifeCycle && isActiveTabLifeCycle && (
-          <LifeCycle lifeCycle={lifeCycle} />
-        )}
-
-        {isThereHistoryByDay && isActiveTabHistory && (
-          <History historyByDay={historyByDay} />
-        )}
-      </ApprovalCenterContentWrapper>
-    );
-
     return (
       <ApprovalCenterContainer className={className} $css={$css}>
         {isTherePreview ? (
@@ -51,40 +81,35 @@ export const ApprovalCenter = (props: ApprovalCenterProps) => {
         ) : (
           <>
             <Tabs view="divider" size="s" orientation="horizontal">
-              {tabs.available.map((tab) => (
+              {availableTabs.map((tab) => (
                 <TabItem
                   view="divider"
                   key={tab}
                   size="s"
-                  selected={tab === activeTab}
+                  selected={tab === currentTab}
                   onClick={() => setActiveTab(tab)}
                 >
-                  {tabNameByType[tab]}
+                  {getTabTitle(tab)}
                 </TabItem>
               ))}
             </Tabs>
 
-            {ActiveTab}
+            <ApprovalCenterContentWrapper>
+              {renderTabContent(currentTab)}
+            </ApprovalCenterContentWrapper>
           </>
         )}
       </ApprovalCenterContainer>
     );
   }
 
-  const ActiveTab = (
-    <>
-      {isThereLifeCycle && isFirstTabLifeCycle && (
-        <LifeCycle lifeCycle={lifeCycle} />
-      )}
-      {isThereHistoryByDay && isFirstTabHistory && (
-        <History historyByDay={historyByDay} />
-      )}
-    </>
-  );
-
   return (
-    <ApprovalCenterContainer>
-      {isTherePreview ? <Preview preview={preview} /> : ActiveTab}
+    <ApprovalCenterContainer className={className} $css={$css}>
+      {isTherePreview ? (
+        <Preview preview={preview} />
+      ) : (
+        renderTabContent(currentTab)
+      )}
     </ApprovalCenterContainer>
   );
 };

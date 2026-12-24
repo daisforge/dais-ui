@@ -1,8 +1,8 @@
-/* eslint-disable no-underscore-dangle, react-hooks/rules-of-hooks, no-restricted-syntax, no-plusplus, jsx-a11y/label-has-associated-control */
+/* eslint-disable react-hooks/rules-of-hooks */
 import DocStoryTemplate from '@df-storybook/templates/DocStoryTemplate.mdx';
 import { StoryHint } from '@df-storybook/utils/StoryHint';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import { Select } from '@ui-kit/components/Select';
 import {
@@ -17,7 +17,7 @@ import {
 import { useMemo, useRef, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/CellsMerging',
+  title: 'Organisms/TableCanvas/CellsMerging',
   tags: ['!autodocs'],
   parameters: {
     docs: {

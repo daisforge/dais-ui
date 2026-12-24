@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { AnalyticalWidget } from '@ui-kit/components/AnalyticalWidget';
 import { Button } from '@ui-kit/components/Button';
 import { DatePicker } from '@ui-kit/components/DatePicker';
@@ -23,7 +23,7 @@ import type { EdgeGap } from '../../kit/EdgeMeasure';
 import { EdgeMeasure } from '../../kit/EdgeMeasure';
 
 const meta: Meta = {
-  title: 'Композиции/AnalyticalWidget/Для дизайнеров',
+  title: 'Layout Organisms/AnalyticalWidget/Для дизайнеров',
   tags: ['!autodocs', '!dev'],
   parameters: {
     layout: 'padded',

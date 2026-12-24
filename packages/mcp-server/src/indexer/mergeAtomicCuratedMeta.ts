@@ -1,13 +1,47 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import type { AtomicCuratedMeta, WorkingComponentRecord } from '../types.js';
+import type {
+  AtomicCuratedMeta,
+  ExampleRecord,
+  WorkingComponentRecord,
+} from '../types.js';
 import { REPO_ROOT } from './tsProject.js';
 
 const ATOMIC_CURATED_META_PATH = path.join(
   REPO_ROOT,
   'packages/mcp-server/vendor/atomic-curated-meta.json',
 );
+
+const segmentComponents = ['SegmentProvider', 'SegmentGroup', 'SegmentItem'];
+const segmentImport = `import { ${segmentComponents.join(', ')} } from '@daisforge/ui';`;
+
+// Оба примера используют один и тот же контракт выбора. Различается только фон группы.
+function segmentExample(background: boolean): ExampleRecord {
+  return {
+    type: 'full-code',
+    exportName: background
+      ? 'SegmentWithBackground'
+      : 'SegmentWithoutBackground',
+    displayName: background
+      ? 'Белый выбор на общей подложке'
+      : 'Белый выбор без общей подложки',
+    code: `import { useState } from 'react';
+${segmentImport}
+
+${background ? '' : '// Без подложки нужен контрастный фон, на котором виден белый выбор.\n'}export function TaskSegments() {
+  const [section, setSection] = useState('all');
+  return (
+    <SegmentProvider selected={[section]} onChangeSelected={setSection} singleSelectedRequired>
+      <SegmentGroup${background ? ' hasBackground' : ''} selectionMode="single">
+        <SegmentItem value="all" label="Все" view="secondary" />
+        <SegmentItem value="archive" label="Архив" view="secondary" />
+      </SegmentGroup>
+    </SegmentProvider>
+  );
+}`,
+  };
+}
 
 let cachedMeta: AtomicCuratedMeta | null | undefined;
 
@@ -51,6 +85,17 @@ export function mergeAtomicCuratedMeta(
     ...(entry.supersededBy ? { supersededBy: entry.supersededBy } : {}),
     ...(entry.chooseWhen ? { chooseWhen: entry.chooseWhen } : {}),
     ...(entry.gotchas?.length ? { gotchas: entry.gotchas } : {}),
+    ...(entry.minimalUsage ? { minimalUsage: entry.minimalUsage } : {}),
+    ...(segmentComponents.includes(record.name)
+      ? {
+          importStatement: segmentImport,
+          curatedStories: [
+            segmentExample(true),
+            segmentExample(false),
+            ...(record.curatedStories ?? []),
+          ],
+        }
+      : {}),
     hasCuratedMeta: true as const,
   };
 }

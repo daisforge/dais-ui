@@ -5,7 +5,7 @@ import { TableCanvas } from '../../TableCanvas';
 
 const glideProps = vi.hoisted(() => [] as Record<string, unknown>[]);
 
-vi.mock('@ui-kit/components/TableGlide', async (importOriginal) => ({
+vi.mock('@ui-kit/components/TableGlide/TableGlide', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   TableGlide: (props: Record<string, unknown>) => {
     glideProps.push(props);
@@ -15,7 +15,16 @@ vi.mock('@ui-kit/components/TableGlide', async (importOriginal) => ({
 
 vi.stubGlobal(
   'ResizeObserver',
-  vi.fn(() => ({ observe: vi.fn(), unobserve: vi.fn(), disconnect: vi.fn() })),
+  // Vitest 4+ вызывает реализацию мока через new, поэтому нужен класс, а не стрелочная функция
+  vi.fn(
+    class {
+      observe = vi.fn();
+
+      unobserve = vi.fn();
+
+      disconnect = vi.fn();
+    },
+  ),
 );
 
 type Row = { id: number; task: string };

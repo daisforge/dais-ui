@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import { Flow } from '@ui-kit/components/Flow';
 import { IconButton } from '@ui-kit/components/IconButton';
@@ -22,7 +22,7 @@ import type { EdgeGap } from '../../kit/EdgeMeasure';
 import { EdgeMeasure } from '../../kit/EdgeMeasure';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/PopupDF/Для дизайнеров',
+  title: 'Organisms/PopupDF/Для дизайнеров',
   tags: ['!autodocs', '!dev'],
   parameters: {
     layout: 'padded',

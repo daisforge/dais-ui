@@ -1,8 +1,7 @@
 /* eslint-disable react-hooks/rules-of-hooks */
-/* eslint-disable import/no-extraneous-dependencies */
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import { Stories } from '@storybook/blocks';
-import type { Meta, StoryObj } from '@storybook/react';
+import { Stories } from '@storybook/addon-docs/blocks';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ColumnConfig, Table } from '@ui-kit/components/Table';
 import React, { useMemo, useState } from 'react';
 
@@ -10,8 +9,7 @@ import { createRowsForGrouping, type RowForGrouping } from '../dataRowGrouping';
 import TableRowsGroupingSimpleMdx from './Table.rowsGrouping.simple.mdx';
 
 const meta: Meta = {
-  title:
-    'Локальные компоненты/Table/RowsGrouping/API и пример простой реализации',
+  title: 'Organisms/Table/RowsGrouping/API и пример простой реализации',
   tags: ['!autodocs'],
   parameters: {
     docs: {

@@ -1,4 +1,4 @@
-import { Canvas } from '@storybook/blocks';
+import { Canvas } from '@storybook/addon-docs/blocks';
 import React, { ComponentProps, useEffect, useRef, useState } from 'react';
 
 type LazyCanvasProps = ComponentProps<typeof Canvas> & {

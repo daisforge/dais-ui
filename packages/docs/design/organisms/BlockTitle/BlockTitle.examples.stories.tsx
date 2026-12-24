@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge } from '@ui-kit/components/Badge';
 import type { BlockTitleSlotSizesProps } from '@ui-kit/components/BlockTitle';
 import { BlockTitle } from '@ui-kit/components/BlockTitle';
@@ -17,7 +17,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { useLayoutEffect, useRef, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Композиции/BlockTitle/Для дизайнеров',
+  title: 'Layout Organisms/BlockTitle/Для дизайнеров',
   tags: ['!autodocs', '!dev'],
   parameters: {
     layout: 'padded',

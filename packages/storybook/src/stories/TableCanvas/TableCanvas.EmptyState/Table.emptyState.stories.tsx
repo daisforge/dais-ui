@@ -1,14 +1,15 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { EmptyStateProps } from '@ui-kit/components/EmptyState';
 import {
   ColumnOrColumnGroupConfig,
   TableCanvas,
 } from '@ui-kit/components/TableCanvas';
 import React, { ReactNode, useEffect, useState } from 'react';
+import { expect, fireEvent, waitFor, within } from 'storybook/test';
 
-import { waitForCanvasState } from '../visual-helpers';
+import { getGridTarget, waitForCanvasState } from '../visual-helpers';
 
 type Row = {
   id: string;
@@ -105,7 +106,7 @@ function useLoadingColumns(
 }
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/EmptyState',
+  title: 'Organisms/TableCanvas/EmptyState',
   tags: ['!autodocs'],
   parameters: {
     docs: {
@@ -225,6 +226,56 @@ export const DefaultEmptyState: Story = {
         columnConfig={columnConfig}
         rows={EMPTY_ROWS}
       />
+    );
+  },
+};
+
+export const HorizontalScrollEmptyState: Story = {
+  name: 'Горизонтальная прокрутка без строк',
+  ...storySourceDoc({ preCode, previewSource: 'shown' }),
+  render: () => {
+    const { columnConfig, isLoading } = useLoadingColumns(
+      flatColumnConfig,
+      flatColumnConfig,
+    );
+
+    return (
+      <TableCanvas
+        tableConfig={{
+          containerStyle: { height: 460, maxWidth: 680 },
+          rowHeight: 'auto',
+          loadingOverlay: { active: isLoading },
+          emptyState: { enabled: true },
+        }}
+        columnConfig={columnConfig.map((column) => ({ ...column, width: 260 }))}
+        rows={EMPTY_ROWS}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const title = 'Нет данных по заданным параметрам';
+    await waitForCanvasState(title)({ canvasElement });
+    const scroller = await getGridTarget(canvasElement);
+    await waitFor(() => {
+      expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+      // В системах с наложенной полосой прокрутки она не занимает места.
+      if (scroller.offsetHeight > scroller.clientHeight) {
+        const { left, top } = scroller.getBoundingClientRect();
+        const target = canvasElement.ownerDocument.elementFromPoint(
+          left + scroller.clientWidth / 2,
+          top + (scroller.offsetHeight + scroller.clientHeight) / 2,
+        );
+        expect(target).toBe(scroller);
+      }
+    });
+
+    fireEvent.wheel(within(canvasElement).getByText(title), {
+      deltaX: scroller.scrollWidth,
+    });
+    await waitFor(() =>
+      expect(scroller.scrollLeft).toBe(
+        scroller.scrollWidth - scroller.clientWidth,
+      ),
     );
   },
 };

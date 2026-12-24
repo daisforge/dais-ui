@@ -10,6 +10,7 @@ import {
   CanvasEmbedIconButtonProps,
 } from '../../TableGlideInstance';
 import { ColumnConfig, ObjectForExtending } from '../../types';
+import type { getCompactFilterReset } from '../utils';
 
 /**
  * Проверяет, активен ли фильтр для колонки.
@@ -23,6 +24,7 @@ export const checkIsFilterActive = <
   columnConfig: ColumnConfig<R, SR>,
   filters: HeaderContextValueTypeInstance<FilterStateType>['filters'],
   clearedFiltersValue: HeaderContextValueTypeInstance<FilterStateType>['clearedFiltersValue'],
+  compactReset?: ReturnType<typeof getCompactFilterReset>,
 ): boolean => {
   const keyInFiltersState = columnConfig.filtering?.keyInFilterState;
 
@@ -31,7 +33,9 @@ export const checkIsFilterActive = <
   }
 
   const currentV = filters?.[keyInFiltersState];
-  const clearedV = clearedFiltersValue?.[keyInFiltersState];
+  const clearedV = compactReset
+    ? compactReset.clearedValue
+    : clearedFiltersValue?.[keyInFiltersState];
 
   if (columnConfig.filtering?.component === 'custom') {
     const customFiltering = columnConfig.filtering;
@@ -52,13 +56,25 @@ export const checkIsFilterActive = <
     typeof columnFilter === 'object' && columnFilter.typeOfValue === 'multiple';
 
   if (isMultipleFilter) {
-    if (!Array.isArray(clearedV)) {
+    if (compactReset?.implicitMultiple && currentV === undefined) return false;
+
+    // Пользовательский предикат получает исходное значение и может по-разному фильтровать undefined и [].
+    if (
+      typeof columnFilter.filteringType === 'function' &&
+      (currentV == null || clearedV == null)
+    ) {
+      return currentV !== clearedV;
+    }
+    const selected = currentV ?? [];
+    const cleared = clearedV ?? [];
+    if (!Array.isArray(selected) || !Array.isArray(cleared)) {
       return true;
     }
-    return !(
-      currentV.length === clearedV.length &&
-      currentV.sort().join() === clearedV.sort().join()
-    );
+    if (selected.length !== cleared.length) return true;
+    const sortedCleared = [...cleared].sort();
+    return [...selected]
+      .sort()
+      .some((key, index) => key !== sortedCleared[index]);
   }
 
   return currentV !== clearedV;

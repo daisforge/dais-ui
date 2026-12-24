@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { ItemOrGroup } from '../../../ListOfFilters/types';
 import { FilterListBlock as CanvasFilterListBlock } from '../../../TableCanvas/feature-filtering/filter-list-block/filter-list-block';
+import { TablePopoverProvider } from '../../../TableCanvas/feature-overlays/context';
+import { useTablePopoverState } from '../../../TableCanvas/feature-overlays/hooks/useTablePopoverState';
 import { FilterListBlock } from './filter-list-block';
 
 // Exercise the real filter hooks and table adapters without the visual chips.
@@ -16,11 +18,13 @@ vi.mock('@ui-kit/layouts/FiltersActions', () => ({
   FiltersActionsListOfFilters: ({
     clearAll,
     items,
+    chipPresentation,
   }: {
     clearAll: () => void;
     items: ItemOrGroup[];
+    chipPresentation?: 'legacy' | 'compact';
   }) => (
-    <>
+    <div data-testid="filter-list" data-presentation={chipPresentation}>
       <button type="button" onClick={clearAll}>
         Сбросить все
       </button>
@@ -31,9 +35,18 @@ vi.mock('@ui-kit/layouts/FiltersActions', () => ({
             {item.label}
           </button>
         ))}
-    </>
+    </div>
   ),
 }));
+
+vi.mock(
+  '@ui-kit/layouts/FiltersActions/components/ListOfFilters',
+  async () => ({
+    TableFiltersActionsListOfFilters: (
+      await import('@ui-kit/layouts/FiltersActions')
+    ).FiltersActionsListOfFilters,
+  }),
+);
 
 type Filters = {
   spaceName: string;
@@ -77,41 +90,55 @@ const filtersInfo = Object.fromEntries(
 
 afterEach(cleanup);
 
+function WithTablePopover({ children }: React.PropsWithChildren) {
+  const value = useTablePopoverState();
+  return <TablePopoverProvider value={value}>{children}</TablePopoverProvider>;
+}
+
 describe.each([
   ['Table', FilterListBlock],
   ['TableCanvas', CanvasFilterListBlock],
-] as const)('%s: reset filters', (_name, FilterList) => {
+] as const)('%s: reset filters', (name, FilterList) => {
   const mount = (legacy = false) => {
-    const setFilters = vi.fn<[React.SetStateAction<Filters>], void>();
+    const setFilters = vi.fn<(action: React.SetStateAction<Filters>) => void>();
 
     render(
-      <FilterList
-        isOpened
-        activeView="rows"
-        columnConfig={['spaceName', 'columnOnly'].map((key) => ({
-          key,
-          name: key,
-          filtering: {
-            component: 'input',
-            keyInFilterState: key,
-            filter: 'equal',
-          },
-        }))}
-        tableConfig={{
-          filtering: {
-            state: [filters, setFilters],
-            ...(legacy ? { clearedValue: clearedFilters } : { filtersInfo }),
-            manualFiltering: true,
-          },
-        }}
-        headerContextValue={undefined}
-        $borderLeftTopRadiusRounded={false}
-        $borderRightTopRadiusRounded={false}
-      />,
+      <WithTablePopover>
+        <FilterList
+          isOpened
+          activeView="rows"
+          columnConfig={['spaceName', 'columnOnly'].map((key) => ({
+            key,
+            name: key,
+            filtering: {
+              component: 'input',
+              keyInFilterState: key,
+              filter: 'equal',
+            },
+          }))}
+          tableConfig={{
+            filtering: {
+              state: [filters, setFilters],
+              ...(legacy ? { clearedValue: clearedFilters } : { filtersInfo }),
+              manualFiltering: true,
+            },
+          }}
+          headerContextValue={undefined}
+          $borderLeftTopRadiusRounded={false}
+          $borderRightTopRadiusRounded={false}
+        />
+      </WithTablePopover>,
     );
 
     return setFilters;
   };
+
+  it('передаёт режим представления для этой таблицы', () => {
+    mount();
+    expect(
+      screen.getByTestId('filter-list').getAttribute('data-presentation'),
+    ).toBe(name === 'Table' ? 'legacy' : 'compact');
+  });
 
   it('clears all filters with one complete object, including state-only and column-only keys', () => {
     const setFilters = mount();

@@ -6,7 +6,7 @@ status: Beta
 version: 1.0
 lastUpdated: 2026-11-19
 pixsoLink: "Pixso URL PageTitle"
-storybookLink: "?path=/docs/композиции-pagetitle--docs"
+storybookLink: "?path=/docs/layout-organisms-pagetitle--docs"
 hasDesignDoc: true
 hasDevDoc: true
 hasMechanics: false
@@ -25,7 +25,7 @@ tags:
   - customizable
 ---
 
-import { Meta, Canvas, Controls } from '@storybook/blocks';
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
 import * as Examples from './PageTitle.examples.stories';
 import pixsoProperties from './assets/pixso-properties.png';
 import pixsoSlotType from './assets/pixso-slot-type.png';
@@ -58,7 +58,7 @@ Page Title это заголовок страницы. Стоит вверху �
 - Заголовок набран стилем H2 жирным, описание стилем Body S вторичным цветом текста
 - На экранах шириной до 1280 px кнопки в Right block и Custom block уменьшаются с размера S до XS
 
-> **⚠️ Важно:** ознакомьтесь с [гайдом по Layout](?path=/docs/композиции-layout-для-дизайнеров--docs). Там описаны все кейсы, размеры экранов и примеры.
+> **⚠️ Важно:** ознакомьтесь с [гайдом по Layout](?path=/docs/layout-organisms-layout-для-дизайнеров--docs). Там описаны все кейсы, размеры экранов и примеры.
 
 <Canvas of={Examples.SpacingLive} />
 
@@ -176,14 +176,14 @@ Title ограничен одной строкой, рекомендуем ис�
 
 ## Использование в коде
 
-Пропсы и примеры кода для Page Title: страницы [PageTitle](?path=/docs/композиции-pagetitle--docs) и [PageTitle API](?path=/docs/композиции-pagetitle-api--docs).
+Пропсы и примеры кода для Page Title: страницы [PageTitle](?path=/docs/layout-organisms-pagetitle--docs) и [PageTitle API](?path=/docs/layout-organisms-pagetitle-api--docs).
 
 ## Связанные компоненты
 
-- **[Block Title](?path=/docs/композиции-blocktitle-для-дизайнеров--docs)**: заголовок внутри блоков страницы. По документации Block Title кнопки в его Right Block используем, только если Page Title без кнопок. Размер заголовка H3 в Block Title выбирают для страницы без Page Title, H4 и H5 для страницы с Page Title
+- **[Block Title](?path=/docs/layout-organisms-blocktitle-для-дизайнеров--docs)**: заголовок внутри блоков страницы. По документации Block Title кнопки в его Right Block используем, только если Page Title без кнопок. Размер заголовка H3 в Block Title выбирают для страницы без Page Title, H4 и H5 для страницы с Page Title
 - **Panel Block**: стоит под Page Title с отступом 24 px, документация Panel Block ведётся отдельно
-- **[Header FinAI](?path=/docs/композиции-header-finai-для-дизайнеров--docs)**: шапка над Page Title, отступ до Page Title 16 px
-- **[Layout](?path=/docs/композиции-layout-для-дизайнеров--docs)**: гайд с кейсами, размерами экранов и примерами страниц
+- **[Header FinAI](?path=/docs/layout-organisms-header-finai-для-дизайнеров--docs)**: шапка над Page Title, отступ до Page Title 16 px
+- **[Layout](?path=/docs/layout-organisms-layout-для-дизайнеров--docs)**: гайд с кейсами, размерами экранов и примерами страниц
 - **Breadcrumbs**: хлебные крошки в BreadCrumbs. Если нужны только хлебные крошки, используйте Breadcrumbs отдельно
 - **Button**: GroupButton и IconButton в Right block
 - **Dropdown**: «три точки» с триггером IconButton 40 S для третьего и четвёртого действия

@@ -1,4 +1,17 @@
-import { HistoryDay, HistoryItem } from './ApprovalCenter.types';
+import {
+  HistoryAction,
+  HistoryDay,
+  HistoryItem,
+  TabVariant,
+} from './ApprovalCenter.types';
+import { APPROVAL_CENTER_TAB } from './constants';
+
+export function isTabVariant(tab: string): tab is TabVariant {
+  return (
+    tab === APPROVAL_CENTER_TAB.LIFE_CYCLE ||
+    tab === APPROVAL_CENTER_TAB.HISTORY
+  );
+}
 
 export function isNotNullOrUndefined<T>(
   value: T | null | undefined,
@@ -27,9 +40,13 @@ export function groupByDay(items: HistoryItem[]): HistoryDay[] {
   const groups = new Map<
     string,
     {
+      id?: HistoryItem['id'];
       status: HistoryItem['status'];
       title: string;
       time: string;
+      actionDate?: HistoryItem['actionDate'];
+      content?: HistoryItem['content'];
+      open?: HistoryItem['open'];
     }[]
   >();
 
@@ -45,9 +62,13 @@ export function groupByDay(items: HistoryItem[]): HistoryDay[] {
     const time = timeFormatter.format(date);
 
     const formattedItem = {
+      id: item.id,
       status: item.status,
       title: item.actionTitle,
       time,
+      actionDate: item.actionDate,
+      content: item.content,
+      open: item.open,
     };
 
     let actions = groups.get(day);
@@ -64,4 +85,28 @@ export function groupByDay(items: HistoryItem[]): HistoryDay[] {
     date,
     actions,
   }));
+}
+
+/**
+ * Добавляет пунктам истории ключи для рендера: из `id`, а без него — из даты и заголовка.
+ * Префиксы не дают `id` совпасть с ключом из даты, а номер к повтору — с чужим ключом,
+ * иначе ключи повторятся и React перепутает пункты
+ */
+export function withHistoryActionKeys(actions: HistoryAction[]) {
+  const usedKeys = new Set<string>();
+
+  return actions.map((action) => {
+    const baseKey = isNotNullOrUndefined(action.id)
+      ? `id:${action.id}`
+      : `date:${action.actionDate ?? action.time}-${action.title}`;
+    let key = baseKey;
+
+    for (let index = 1; usedKeys.has(key); index += 1) {
+      key = `${baseKey}#${index}`;
+    }
+
+    usedKeys.add(key);
+
+    return { action, key };
+  });
 }

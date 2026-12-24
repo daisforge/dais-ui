@@ -1,13 +1,13 @@
 /* eslint-disable no-alert */
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Box, BoxProps } from '@ui-kit/components/Box';
 import { Link } from '@ui-kit/components/Link';
 import { textAccent, textNegative, textPositive } from '@ui-kit/tokens';
 import React from 'react';
 
 const meta: Meta<BoxProps> = {
-  title: 'Локальные компоненты/Box',
+  title: 'Organisms/Box',
   component: Box,
   args: {
     hidden: false,

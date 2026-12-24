@@ -10,8 +10,7 @@
  * Эталонные PNG обновляются явно через npm run screenshot:update в Docker.
  */
 import { createRows, type Row } from '@df-storybook/data/tableData';
-import type { Meta, StoryObj } from '@storybook/react';
-import { expect, fn, waitFor } from '@storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   type CellsSelectionMode,
   type ColumnConfig,
@@ -21,6 +20,7 @@ import {
 } from '@ui-kit/components/TableCanvas';
 import type { DataEditorRef } from '@ui-kit/components/TableCanvas/TableGlideInstance/type';
 import { createRef } from 'react';
+import { expect, fn, waitFor } from 'storybook/test';
 
 import {
   click,
@@ -32,8 +32,7 @@ import {
 } from '../visual-helpers';
 
 const meta: Meta = {
-  title:
-    'Локальные компоненты/TableCanvas/Copy-Paste-Fill/Визуальные тесты выделения',
+  title: 'Organisms/TableCanvas/Copy-Paste-Fill/Визуальные тесты выделения',
   tags: ['!autodocs'],
 };
 export default meta;
@@ -64,29 +63,28 @@ const renderGrid =
     highlightActiveType: HighlightActiveType = 'disabled',
     onSelectionChange?: (selection: GridSelection) => void,
   ) =>
-  () =>
-    (
-      <div style={{ padding: 8 }}>
-        <TableCanvas
-          refTable={tableRef}
-          tableConfig={{
-            containerStyle: { height: '320px', width: '800px' },
-            rowSize: { default: 'medium', showInControl: false },
-            rowMarkers: { startIndex: 1 },
-            cellsSelection: {
-              mode: selectionMode,
-              enableColumnSelection: true,
-              enableRowSelection: true,
-              enableSelectAll: true,
-              onChange: onSelectionChange,
-            },
-            highlightActiveType,
-          }}
-          columnConfig={COLS}
-          rows={ROWS}
-        />
-      </div>
-    );
+  () => (
+    <div style={{ padding: 8 }}>
+      <TableCanvas
+        refTable={tableRef}
+        tableConfig={{
+          containerStyle: { height: '320px', width: '800px' },
+          rowSize: { default: 'medium', showInControl: false },
+          rowMarkers: { startIndex: 1 },
+          cellsSelection: {
+            mode: selectionMode,
+            enableColumnSelection: true,
+            enableRowSelection: true,
+            enableSelectAll: true,
+            onChange: onSelectionChange,
+          },
+          highlightActiveType,
+        }}
+        columnConfig={COLS}
+        rows={ROWS}
+      />
+    </div>
+  );
 
 const screenshot = { parameters: { screenshot: { keepState: true } } };
 
@@ -124,7 +122,7 @@ export const ColumnShiftRange: Story = {
   },
 };
 
-const onColumnSelectionChange = fn<[GridSelection], void>();
+const onColumnSelectionChange = fn<(selection: GridSelection) => void>();
 
 export const ColumnCtrlMulti: Story = {
   name: 'Колонки — несмежные через Ctrl',

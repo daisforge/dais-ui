@@ -1,4 +1,4 @@
-import { Meta, Stories } from '@storybook/blocks';
+import { Meta, Stories } from '@storybook/addon-docs/blocks';
 import * as TablePopoverStories from './TableCanvasPopover.stories';
 
 <Meta of={TablePopoverStories} name="Docs" />
@@ -7,7 +7,7 @@ import * as TablePopoverStories from './TableCanvasPopover.stories';
 
 Всплывающий блок с произвольным содержимым, который открывается по клику или наведению на элемент внутри ячейки: кнопку, иконку, любой другой Canvas-элемент. Пригодится для подсказки с разметкой, карточки с деталями строки, небольшой формы.
 
-Если нужен не произвольный блок, а список пунктов с выбором (меню действий по кнопке «три точки»), используйте Dropdown: раздел [Dropdown](/docs/локальные-компоненты-tablecanvas-dropdown--docs). Открытие, якорь и правила закрытия у него те же.
+Если нужен не произвольный блок, а список пунктов с выбором (меню действий по кнопке «три точки»), используйте Dropdown: раздел [Dropdown](/docs/organisms-tablecanvas-dropdown--docs). Открытие, якорь и правила закрытия у него те же.
 
 ## Ключевые особенности
 
@@ -135,6 +135,6 @@ tableConfig={{
 
 Встроенные значения, если не задано ни на элементе, ни в `tableConfig.popover`: `trigger: 'click'`, `placement: 'bottom-start'`, `offset: 4`, `hasTail: false`, `flip: true`, `shift: true`, `closeOnScroll: true`, `closeOnOutsideClick: true`, `closeOnEsc: true`, `mouseEnterDelay: 300`, `mouseLeaveDelay: 200`.
 
-Подробное описание типов в разделе [API](/docs/локальные-компоненты-tablecanvas-popover-api--docs).
+Подробное описание типов в разделе [API](/docs/organisms-tablecanvas-popover-api--docs).
 
 <Stories />

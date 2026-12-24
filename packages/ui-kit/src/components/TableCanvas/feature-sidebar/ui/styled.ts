@@ -28,9 +28,11 @@ const SidebarContainerRadius = (
     : 0;
 
   return css`
-    border-radius: ${side === 'left'
-      ? `${topRightRadius}px 0px 0px ${bottomRightRadius}px`
-      : `0px ${topRightRadius}px ${bottomRightRadius}px 0px`};
+    border-radius: ${
+      side === 'left'
+        ? `${topRightRadius}px 0px 0px ${bottomRightRadius}px`
+        : `0px ${topRightRadius}px ${bottomRightRadius}px 0px`
+    };
   `;
 };
 
@@ -85,11 +87,13 @@ export const SidebarContainer = styled(Box)<{
               var(--table-sidebar-toggle-panel-width)
           );
           /* Одну правую панель не сжимаем: сохраняем прежнюю геометрию. */
-          min-width: ${$preserveMinimumWidth
-            ? `calc(${toCssSize(
-                $contentWidth,
-              )} + var(--table-sidebar-toggle-panel-width))`
-            : 'var(--table-sidebar-toggle-panel-width)'};
+          min-width: ${
+            $preserveMinimumWidth
+              ? `calc(${toCssSize(
+                  $contentWidth,
+                )} + var(--table-sidebar-toggle-panel-width))`
+              : 'var(--table-sidebar-toggle-panel-width)'
+          };
         `
       : css`
           width: var(--table-sidebar-toggle-panel-width);
@@ -168,15 +172,17 @@ export const SidebarContent = styled(Box)<{
   & .${cls.tableSidebarContent} {
     overflow: hidden;
     height: 100%;
-    opacity: 0;
     ${({ isOpen }) =>
       isOpen
         ? css`
             visibility: visible;
-            animation: ${tabAnimation};
-            animation-delay: 0.1s;
-            animation-duration: 0.3s;
-            animation-fill-mode: forwards;
+            /* Итоговая непрозрачность задана стилем, а не удерживается анимацией:
+               завершённая анимация с fill-mode: forwards оставляла контент
+               в отдельном композитном слое, и текст в нём растеризовался
+               по-разному от перерисовки к перерисовке. backwards держит
+               прозрачность только на время задержки. */
+            opacity: 1;
+            animation: ${tabAnimation} 0.3s ease 0.1s backwards;
           `
         : css`
             /* контент прячем только ПОСЛЕ анимации закрытия,
@@ -218,8 +224,9 @@ export const SidebarLayoutHeader = styled.div`
 
 export const SidebarLayoutContent = styled.div`
   height: calc(
-    100% - var(--table-sidebar-layout-header) -
-      var(--table-sidebar-layout-header-margin-bottom)
+    100% - var(--table-sidebar-layout-header) - var(
+        --table-sidebar-layout-header-margin-bottom
+      )
   );
   display: flex;
   flex-direction: column;

@@ -1,7 +1,7 @@
-import { Meta } from '@storybook/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
 import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
-<Meta title="Локальные компоненты/AiAgentPopup/API" />
+<Meta title="Organisms/AiAgentPopup/API" />
 
 # AiAgentPopup API
 
@@ -103,7 +103,7 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="AiAgentLeftPanelItem"
 />
 > Пункт левой панели. Раздел: `icon` в полосе, `title` и `content` в раскрытом разделе.
-Шапку с иконкой, заголовком и крестиком компонент рисует сам; наполнение раздела
+Шапку с иконкой, заголовком и кнопкой закрытия со стрелкой компонент рисует сам; наполнение раздела
 под шапкой задаёт потребитель. Кнопка-действие: `icon` и `onClick` без `content`,
 раздел не открывается. У обоих видов есть `placement` (сверху или снизу полосы) и
 `disabled`.

@@ -47,13 +47,13 @@ export const TableCanvasLoggerListView: FC<TableCanvasLoggerListViewProps> = ({
       {items.length > 0 ? (
         <TableCanvasLoggerItems items={items} />
       ) : (
-        emptyContent ?? (
+        (emptyContent ?? (
           <StyledTableCanvasLoggerEmpty
             className={mergeClasses(cls.empty, classes?.empty)}
           >
             <BodyS>{labels.empty}</BodyS>
           </StyledTableCanvasLoggerEmpty>
-        )
+        ))
       )}
     </StyledTableCanvasLoggerList>
   );

@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Decorator } from '@storybook/react';
+import type { Decorator } from '@storybook/react-vite';
 import styled, { createGlobalStyle } from 'styled-components';
 import { GlobalStyle } from '../../ui-kit/src/styles';
 import type { GlobalStyleTheme } from '../../ui-kit/src/styles/DefaultGlobalStyle';
@@ -26,7 +26,7 @@ const ResetCss = createGlobalStyle`
   }
 `;
 
-const FINAI_THEMES = {
+export const FINAI_THEMES = {
   LIGHT_THEME: 'FinAI:light',
   DARK_THEME: 'FinAI:dark',
   BOTH_THEMES: 'FinAI:both',
@@ -37,7 +37,7 @@ const FINAI_THEMES = {
 } as const;
 type FinAIThemes = typeof FINAI_THEMES;
 type FinAIThemeKey = keyof FinAIThemes;
-type FinAIThemeValue = FinAIThemes[keyof FinAIThemes];
+export type FinAIThemeValue = FinAIThemes[keyof FinAIThemes];
 
 const globalStylesThemeMapper: Record<
   Exclude<FinAIThemeValue, typeof FINAI_THEMES.BOTH_THEMES>,

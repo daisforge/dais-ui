@@ -1,5 +1,4 @@
 /* eslint-disable no-nested-ternary */
-/* eslint-disable no-restricted-syntax */
 import 'react-grid-layout/css/styles.css';
 
 import { iconButtonFilterClassNames } from '@ui-kit/components/IconButton';
@@ -40,7 +39,6 @@ import {
 
 const DefaultGridItemInner: FC<{
   children: ReactNode;
-  // eslint-disable-next-line react/no-unused-prop-types
   isDraggable: boolean;
   className?: string;
 }> = ({ children, className }) => (
@@ -231,6 +229,9 @@ const GridDNDWithRef = forwardRef<GridDNDRef, GridDNDProps>(
             stopMoveTracking();
           }
         };
+        // Снимается в moveCleanup: stopMoveTracking зовут таймер, pointerup и
+        // cleanup эффекта. Правило не видит снятие через вспомогательную функцию
+        // eslint-disable-next-line @eslint-react/web-api-no-leaked-event-listener
         document.addEventListener('pointermove', onPointerMove);
         moveCleanup = () => {
           document.removeEventListener('pointermove', onPointerMove);
@@ -252,7 +253,6 @@ const GridDNDWithRef = forwardRef<GridDNDRef, GridDNDProps>(
 
       const handlePointerDown = (e: PointerEvent) => {
         // Игнорируем эмулированные mousedown чтобы не зациклиться
-        // eslint-disable-next-line no-underscore-dangle
         if ((e as PointerEvent & { _synthetic?: boolean })._synthetic) return;
 
         // Правая/средняя кнопка мыши — не активируем D&D
@@ -287,6 +287,8 @@ const GridDNDWithRef = forwardRef<GridDNDRef, GridDNDProps>(
         // для отмены при скролле/выделении текста
         startMoveTracking(e.clientX, e.clientY);
 
+        // Таймер снимает clearDragDelayTimer, в том числе в cleanup эффекта
+        // eslint-disable-next-line @eslint-react/web-api-no-leaked-timeout
         dragDelayTimerRef.current = setTimeout(() => {
           // Таймер сработал — движения не было, активируем D&D
           stopMoveTracking();
@@ -309,7 +311,6 @@ const GridDNDWithRef = forwardRef<GridDNDRef, GridDNDProps>(
                 buttons: 1,
               });
               // Помечаем событие чтобы наш handlePointerDown его проигнорировал
-              // eslint-disable-next-line no-underscore-dangle
               (
                 syntheticEvent as MouseEvent & { _synthetic?: boolean }
               )._synthetic = true;
@@ -539,7 +540,6 @@ const GridDNDWithRef = forwardRef<GridDNDRef, GridDNDProps>(
         for (let i = 1; i < dragHistoryRef.current.length; i += 1) {
           const a = dragHistoryRef.current[i - 1];
           const b = dragHistoryRef.current[i];
-          // eslint-disable-next-line no-continue
           if (!a || !b) continue;
           dx += Math.abs(b.x - a.x);
           dy += Math.abs(b.y - a.y);
@@ -1060,8 +1060,8 @@ const GridDNDWithRef = forwardRef<GridDNDRef, GridDNDProps>(
             suppressCompaction
               ? null
               : smartCompact
-              ? currentCompactType
-              : compactType
+                ? currentCompactType
+                : compactType
           }
           allowOverlap={allowOverlap}
           isBounded={isBounded}

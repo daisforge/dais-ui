@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import { createRows, type Row } from '@df-storybook/data/tableData';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   type CellsSelectionMode,
   type ColumnConfig,
@@ -49,7 +49,7 @@ const STEP_FACTOR_CONTROL = {
 } as const;
 
 const meta: Meta<ColoringArgs> = {
-  title: 'Локальные компоненты/TableCanvas/ColoringStates',
+  title: 'Organisms/TableCanvas/ColoringStates',
   // Стенд лежит в файле *.visual.stories, поэтому он есть в локальном Storybook
   // и в прогоне снимков, но не в опубликованной сборке. Тег hideInSidebar
   // не годится: он убирает у истории панель контролов.

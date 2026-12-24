@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { BlockGradientScroll } from '@ui-kit/components/BlockGradientScroll';
 import { Button } from '@ui-kit/components/Button';
 import { Select } from '@ui-kit/components/Select';
@@ -16,7 +16,7 @@ import type { ScreenArgs } from '../../kit/ScreenSwitch';
 import { SCREEN_ARG_TYPES, SCREEN_ARGS, withScreen } from '../../kit/ScreenSwitch';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/BlockGradientScroll/Для дизайнеров',
+  title: 'Organisms/BlockGradientScroll/Для дизайнеров',
   tags: ['!autodocs', '!dev'],
   parameters: {
     layout: 'padded',
@@ -30,7 +30,7 @@ type Story = StoryObj;
 
 type Variant = 'white' | 'gray';
 
-const STORY_ID = 'локальные-компоненты-blockgradientscroll-для-дизайнеров';
+const STORY_ID = 'organisms-blockgradientscroll-для-дизайнеров';
 
 const FIELDS = [
   'Объект',

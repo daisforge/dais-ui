@@ -3,6 +3,7 @@ import { useImageLoader } from '@ui-kit/utils/hooks';
 import {
   AnimationEvent as ReactAnimationEvent,
   MouseEvent as ReactMouseEvent,
+  ReactElement,
   useEffect,
   useRef,
 } from 'react';
@@ -31,7 +32,7 @@ export interface StoriesBannerProps {
 export const StoriesBanner = ({
   closing,
   onAnimationEnd,
-}: StoriesBannerProps): JSX.Element | null => {
+}: StoriesBannerProps): ReactElement | null => {
   const {
     store,
     controller,

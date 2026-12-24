@@ -60,7 +60,7 @@ export function useSorting({
       return [
         state,
         (v) => {
-          let newV = state;
+          let newV: readonly SortColumn[];
           if (typeof v === 'function') {
             newV = v(state);
           } else {

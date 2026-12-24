@@ -30,8 +30,8 @@ const SOURCES = {
       dark: '#1A9E3233',
       betaCoreLight: '#21A0381F',
       betaCoreDark: '#21A03833',
-      highContrastLight: '#198A004D',
-      highContrastDark: '#1A9E3233',
+      highContrastLight: '#29983E3E',
+      highContrastDark: '#16A14140',
     },
   },
   surfaceNegativeMinor: {
@@ -47,8 +47,8 @@ const SOURCES = {
       dark: '#4A0D13',
       betaCoreLight: '#FEDFDE',
       betaCoreDark: '#480B11',
-      highContrastLight: '#F8BDC4',
-      highContrastDark: '#4A0D13',
+      highContrastLight: '#F8C0BF',
+      highContrastDark: '#560C14',
     },
   },
   surfaceAccentMinor: {
@@ -64,8 +64,8 @@ const SOURCES = {
       dark: '#071A26FF',
       betaCoreLight: '#EFF8FF',
       betaCoreDark: '#0C1A24',
-      highContrastLight: '#CFE5F2FF',
-      highContrastDark: '#071A26FF',
+      highContrastLight: '#E0F1FE',
+      highContrastDark: '#0D1E2B',
     },
   },
 } as const;
@@ -105,6 +105,18 @@ describe('fill-states: эквивалентность рантайм-форму�
     expect(getCellFillStates('hsl(0, 100%, 50%)', 'dark')).toBeNull();
     const a = getCellFillStates('rgba(1, 2, 3, 0.5)', 'light');
     expect(getCellFillStates('rgba(1, 2, 3, 0.5)', 'light')).toBe(a);
+  });
+
+  it('белый в светлых темах берёт направление у серого темы, как фон ячейки в палитре', () => {
+    for (const theme of [
+      'light',
+      'betaCoreLight',
+      'highContrastLight',
+    ] as const) {
+      expect(getCellFillStates('#FFFFFF', theme)?.hover, theme).toBe(
+        TABLE_STATE_COLORS.bgRowHovered[theme],
+      );
+    }
   });
 
   it('покрывает все шесть тем без исключений', () => {

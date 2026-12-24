@@ -25,7 +25,7 @@ export const REVIEW_KINDS: Record<ReviewKind, { label: string; color: string; bg
 };
 
 export const REVIEW_MARKS: Record<string, { name: string; marks: ReviewMark[] }> = {
-  "композиции-pagetitle-для-дизайнеров--docs": {
+  "layout-organisms-pagetitle-для-дизайнеров--docs": {
     "name": "Page Title",
     "marks": [
       {
@@ -55,7 +55,7 @@ export const REVIEW_MARKS: Record<string, { name: string; marks: ReviewMark[] }>
       }
     ]
   },
-  "композиции-layout-для-дизайнеров--docs": {
+  "layout-organisms-layout-для-дизайнеров--docs": {
     "name": "Layout",
     "marks": [
       {
@@ -85,7 +85,7 @@ export const REVIEW_MARKS: Record<string, { name: string; marks: ReviewMark[] }>
       }
     ]
   },
-  "композиции-leftpanel-для-дизайнеров--docs": {
+  "layout-organisms-leftpanel-для-дизайнеров--docs": {
     "name": "Left Panel",
     "marks": [
       {
@@ -130,7 +130,7 @@ export const REVIEW_MARKS: Record<string, { name: string; marks: ReviewMark[] }>
       }
     ]
   },
-  "композиции-splitview-для-дизайнеров--docs": {
+  "layout-organisms-splitview-для-дизайнеров--docs": {
     "name": "Split-view",
     "marks": [
       {
@@ -185,7 +185,7 @@ export const REVIEW_MARKS: Record<string, { name: string; marks: ReviewMark[] }>
       }
     ]
   },
-  "композиции-filtersactions-для-дизайнеров--docs": {
+  "layout-organisms-filtersactions-для-дизайнеров--docs": {
     "name": "FiltersActions",
     "marks": [
       {
@@ -225,7 +225,7 @@ export const REVIEW_MARKS: Record<string, { name: string; marks: ReviewMark[] }>
       }
     ]
   },
-  "локальные-компоненты-massactions-для-дизайнеров--docs": {
+  "organisms-massactions-для-дизайнеров--docs": {
     "name": "Mass Actions",
     "marks": [
       {
@@ -265,7 +265,7 @@ export const REVIEW_MARKS: Record<string, { name: string; marks: ReviewMark[] }>
       }
     ]
   },
-  "локальные-компоненты-textfieldsearch-для-дизайнеров--docs": {
+  "organisms-textfieldsearch-для-дизайнеров--docs": {
     "name": "Search",
     "marks": [
       {
@@ -315,7 +315,7 @@ export const REVIEW_MARKS: Record<string, { name: string; marks: ReviewMark[] }>
       }
     ]
   },
-  "композиции-emptystate-для-дизайнеров--docs": {
+  "layout-organisms-emptystate-для-дизайнеров--docs": {
     "name": "Empty State",
     "marks": [
       {
@@ -365,7 +365,7 @@ export const REVIEW_MARKS: Record<string, { name: string; marks: ReviewMark[] }>
       }
     ]
   },
-  "композиции-analyticalwidget-для-дизайнеров--docs": {
+  "layout-organisms-analyticalwidget-для-дизайнеров--docs": {
     "name": "Analytical Widget",
     "marks": [
       {
@@ -405,7 +405,7 @@ export const REVIEW_MARKS: Record<string, { name: string; marks: ReviewMark[] }>
       }
     ]
   },
-  "локальные-компоненты-popupdf-для-дизайнеров--docs": {
+  "organisms-popupdf-для-дизайнеров--docs": {
     "name": "PopupDF",
     "marks": [
       {
@@ -450,7 +450,7 @@ export const REVIEW_MARKS: Record<string, { name: string; marks: ReviewMark[] }>
       }
     ]
   },
-  "локальные-компоненты-numberformatamount-для-дизайнеров--docs": {
+  "organisms-numberformatamount-для-дизайнеров--docs": {
     "name": "NumberFormat Input",
     "marks": [
       {
@@ -485,7 +485,7 @@ export const REVIEW_MARKS: Record<string, { name: string; marks: ReviewMark[] }>
       }
     ]
   },
-  "локальные-компоненты-blockgradientscroll-для-дизайнеров--docs": {
+  "organisms-blockgradientscroll-для-дизайнеров--docs": {
     "name": "BlockGradientScroll",
     "marks": [
       {
@@ -520,7 +520,7 @@ export const REVIEW_MARKS: Record<string, { name: string; marks: ReviewMark[] }>
       }
     ]
   },
-  "композиции-action-bot-panel-для-дизайнеров--docs": {
+  "layout-organisms-action-bot-panel-для-дизайнеров--docs": {
     "name": "Action Bot Panel",
     "marks": [
       {
@@ -550,7 +550,7 @@ export const REVIEW_MARKS: Record<string, { name: string; marks: ReviewMark[] }>
       }
     ]
   },
-  "композиции-header-finai-для-дизайнеров--docs": {
+  "layout-organisms-header-finai-для-дизайнеров--docs": {
     "name": "Header FinAI",
     "marks": [
       {
@@ -590,7 +590,7 @@ export const REVIEW_MARKS: Record<string, { name: string; marks: ReviewMark[] }>
       }
     ]
   },
-  "композиции-task-card-для-дизайнеров--docs": {
+  "layout-organisms-task-card-для-дизайнеров--docs": {
     "name": "Task Card",
     "marks": [
       {
@@ -673,8 +673,8 @@ export const REVIEW_MARKS: Record<string, { name: string; marks: ReviewMark[] }>
 };
 
 // Search показывается и в группе AutocompleteSearch: те же метки
-const SEARCH_MARKS = REVIEW_MARKS['локальные-компоненты-textfieldsearch-для-дизайнеров--docs'];
+const SEARCH_MARKS = REVIEW_MARKS['organisms-textfieldsearch-для-дизайнеров--docs'];
 
 if (SEARCH_MARKS) {
-  REVIEW_MARKS['локальные-компоненты-autocompletesearch-для-дизайнеров--docs'] = SEARCH_MARKS;
+  REVIEW_MARKS['organisms-autocompletesearch-для-дизайнеров--docs'] = SEARCH_MARKS;
 }

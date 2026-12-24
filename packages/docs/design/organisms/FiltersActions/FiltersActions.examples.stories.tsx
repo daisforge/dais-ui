@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import { Combobox } from '@ui-kit/components/Combobox';
 import { EmptyState } from '@ui-kit/components/EmptyState';
@@ -19,7 +19,7 @@ import { Measure, MeasureLegend } from '../../kit/Measure';
 import { emptyStateImageHandlers } from '../EmptyState/emptyStateImages';
 
 const meta: Meta = {
-  title: 'Композиции/FiltersActions/Для дизайнеров',
+  title: 'Layout Organisms/FiltersActions/Для дизайнеров',
   tags: ['!autodocs', '!dev'],
   parameters: {
     layout: 'padded',

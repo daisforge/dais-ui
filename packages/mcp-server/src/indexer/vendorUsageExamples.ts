@@ -1,4 +1,3 @@
-/* eslint-disable no-continue */
 import fs from 'node:fs';
 import path from 'node:path';
 

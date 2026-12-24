@@ -9,7 +9,12 @@ import fs from 'node:fs';
  */
 export function parseTranscript(file, answerFileName = 'answer.tsx') {
   const toolCalls = [];
+  const commonCallIds = new Set();
+  const commonResults = new Map();
+  let chartGuideCalls = 0;
+  let guideArgsMissing = false;
   let result;
+  let malformed = false;
 
   for (const raw of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
     const line = raw.trim();
@@ -18,6 +23,7 @@ export function parseTranscript(file, answerFileName = 'answer.tsx') {
     try {
       ev = JSON.parse(line);
     } catch {
+      malformed = true;
       continue; // недописанная строка при убийстве процесса по таймауту
     }
 
@@ -25,14 +31,39 @@ export function parseTranscript(file, answerFileName = 'answer.tsx') {
       result = ev;
       continue;
     }
-    if (ev.type !== 'assistant' || !ev.message?.content) continue;
+    if (!Array.isArray(ev.message?.content)) continue;
+    if (ev.type === 'user') {
+      for (const block of ev.message.content) {
+        if (
+          block.type === 'tool_result' &&
+          commonCallIds.has(block.tool_use_id)
+        ) {
+          commonResults.set(block.tool_use_id, !block.is_error);
+        }
+      }
+      continue;
+    }
+    if (ev.type !== 'assistant') continue;
     for (const block of ev.message.content) {
       if (block.type !== 'tool_use') continue;
+      const { name, input } = block;
       toolCalls.push({
-        name: block.name,
-        target:
-          block.input?.file_path || block.input?.name || block.input?.query,
+        name,
+        target: input?.file_path || input?.name || input?.query,
       });
+      if (!name.startsWith('mcp__') || !name.endsWith('__get_chart_guide'))
+        continue;
+      chartGuideCalls += 1;
+      if (!input || typeof input !== 'object' || Array.isArray(input)) {
+        guideArgsMissing = true;
+      } else if (
+        input.section === 'common' &&
+        input.card === undefined &&
+        input.mode === undefined
+      ) {
+        if (typeof block.id === 'string') commonCallIds.add(block.id);
+        else guideArgsMissing = true;
+      }
     }
   }
 
@@ -47,6 +78,12 @@ export function parseTranscript(file, answerFileName = 'answer.tsx') {
   const sourceCalls = toolCalls.filter((t) =>
     ['Read', 'Grep', 'Glob'].includes(t.name),
   ).length;
+  const commonGuideUsed = [...commonResults.values()].some(Boolean);
+  const commonGuideKnown =
+    result &&
+    !malformed &&
+    !guideArgsMissing &&
+    commonResults.size === commonCallIds.size;
 
   return {
     toolCalls: toolCalls.length,
@@ -54,7 +91,8 @@ export function parseTranscript(file, answerFileName = 'answer.tsx') {
     wroteAnswer: writeIdx !== -1,
     mcpCalls,
     sourceCalls,
-    toolSequence: toolCalls.map((t) => t.name),
+    chartGuideCalls,
+    commonGuideUsed: commonGuideUsed || (commonGuideKnown ? false : null),
     costUsd: result?.total_cost_usd ?? null,
     durationMs: result?.duration_ms ?? null,
     numTurns: result?.num_turns ?? null,

@@ -1,5 +1,3 @@
-/* eslint-disable no-continue */
-/* eslint-disable no-lonely-if */
 import { LinkButton } from '@ui-kit/components/LinkButton';
 import {
   MassActions,

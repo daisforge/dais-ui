@@ -11,10 +11,7 @@ export type PopupResizableConfig = Exclude<
 >;
 
 export type PopupResizableCorner =
-  | 'top-left'
-  | 'top-right'
-  | 'bottom-left'
-  | 'bottom-right';
+  'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 
 export type PopupResizableIconSize = NonNullable<
   PopupResizableConfig['iconSize']

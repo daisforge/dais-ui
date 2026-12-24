@@ -43,7 +43,7 @@ export {
   fontStyles as tableCanvasFonts,
   THEME as tableCanvasTheme,
 } from '../../TableGlide';
-export { TableGlideInstance } from './TableGlideInstance';
+export { TableGlideInstancePublic as TableGlideInstance } from './TableGlideInstance';
 export type * from './type';
 export type { Rectangle } from '@daisforge/glide-data-grid';
 export { TextCellEntry } from '@daisforge/glide-data-grid';
@@ -71,11 +71,7 @@ type PublicCanvasMember<T, Extra> = T extends {
 
 /** Кликабельные элементы принимают `interaction`, остальным он снаружи не нужен */
 type CanvasMemberWithInteraction =
-  | 'Button'
-  | 'IconButton'
-  | 'EmbedIconButton'
-  | 'Link'
-  | 'Container';
+  'Button' | 'IconButton' | 'EmbedIconButton' | 'Link' | 'Container';
 
 type PublicCanvas = {
   [K in keyof typeof InternalCanvas]: PublicCanvasMember<

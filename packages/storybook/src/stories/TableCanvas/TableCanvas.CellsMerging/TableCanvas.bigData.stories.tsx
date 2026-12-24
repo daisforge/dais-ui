@@ -1,6 +1,6 @@
-/* eslint-disable react-hooks/rules-of-hooks, no-bitwise */
+/* eslint-disable react-hooks/rules-of-hooks */
 import { StoryHint } from '@df-storybook/utils/StoryHint';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import { Checkbox } from '@ui-kit/components/Checkbox';
 import { Slider } from '@ui-kit/components/Slider';
@@ -39,7 +39,7 @@ import React, {
  * самой странице стори).
  */
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/CellsMerging',
+  title: 'Organisms/TableCanvas/CellsMerging',
   tags: ['!autodocs'],
 };
 export default meta;

@@ -31,18 +31,23 @@
  */
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'fs';
-import { join, dirname } from 'path';
+import { basename, join, dirname } from 'path';
 import { execSync } from 'child_process';
 import { fileURLToPath } from 'url';
+import { toId } from 'storybook/internal/csf';
 
+import { getStrWithReplacedNewLineSymbols } from '../helpers.js';
 import { copyTypeAsStringSync } from '../storybook/copy-types-as-string.js';
 import { resolveComponent } from './parsers/resolveComponent.js';
 import {
   parseMdx,
+  parseTableContractBackendMdx,
   extractCategoryFromMdx,
+  extractMarkdownSection,
   extractTitleFromMdx,
 } from './parsers/parseMdx.js';
 import { parseStories } from './parsers/parseStories.js';
+import { readTextRules } from './parsers/readTextRules.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -122,6 +127,10 @@ const funcsMap = JSON.parse(
   )
 );
 
+// title → явный id из meta stories. Docs-страница stories с таким id живёт
+// по адресу из id, а не из title
+const storyIdByTitle = new Map();
+
 const storiesBase = join(ROOT, config.storiesBase);
 const storybookBaseUrl = config.storybookBaseUrl || '';
 
@@ -147,9 +156,33 @@ for (let idx = 0; idx < total; idx++) {
     } else {
       components[name] = processComplexComponent(resolved, entry);
     }
+    if (entry.minimalUsage) components[name].minimalUsage = entry.minimalUsage;
+    if (entry.examples?.length) {
+      components[name].consumerExamples = true;
+      components[name].stories = readConsumerExamples(
+        resolved.dir,
+        entry.examples
+      );
+    }
+    // Дополнительные примеры идут перед примерами из stories и не заменяют их.
+    if (entry.extraExamples?.length) {
+      components[name].stories = [
+        ...readConsumerExamples(resolved.dir, entry.extraExamples),
+        ...(components[name].stories ?? []),
+      ];
+    }
   } catch (err) {
     clearProgress();
     console.error(`[ERROR] Ошибка при обработке ${name}:`, err.message);
+    if (
+      entry.examples?.length ||
+      entry.extraExamples?.length ||
+      entry.features?.some(
+        (feature) => feature.examples?.length || feature.docsHeading,
+      )
+    ) {
+      throw err;
+    }
   }
 }
 
@@ -186,6 +219,34 @@ for (const page of pagesConfig) {
   }
 }
 
+// --- Шаг 2.6: гайды по графикам ---
+// Индексатор MCP отдаёт эти тексты инструментом get_chart_guide.
+// Markdown читаем целиком, из MDX редполитики берём указанные разделы.
+
+function readChartsSection(chartsConfig) {
+  if (!chartsConfig) return undefined;
+  const readGuide = (key) => {
+    const relative = chartsConfig[key];
+    if (!relative) {
+      throw new Error(`charts.${key}: путь к гайду не задан`);
+    }
+    const absolute = join(storiesBase, relative);
+    if (!existsSync(absolute)) {
+      throw new Error(`charts.${key}: файл не найден: ${absolute}`);
+    }
+    return getStrWithReplacedNewLineSymbols(readFileSync(absolute, 'utf8')).trim();
+  };
+  return {
+    selectionGuide: readGuide('selectionGuide'),
+    gridGuide: readGuide('gridGuide'),
+    commonPropsGuide: readGuide('commonPropsGuide'),
+    textRules: readTextRules(chartsConfig.textRules, ROOT),
+    searchTerms: chartsConfig.searchTerms ?? [],
+  };
+}
+
+const charts = readChartsSection(config.charts);
+
 // --- Шаг 3: запись JSON ---
 
 // Инструкция для AI-агента из отдельного файла
@@ -201,6 +262,7 @@ const output = {
   generatedAt: new Date().toISOString(),
   version: '1.0.0',
   instructions,
+  ...(charts ? { charts } : {}),
   pages,
   components,
 };
@@ -271,6 +333,7 @@ function writeSplitFiles(output, cfg) {
     generatedAt: output.generatedAt,
     version: output.version,
     instructions: output.instructions,
+    ...(output.charts ? { charts: output.charts } : {}),
     pages: output.pages,
     components: names,
   };
@@ -287,10 +350,33 @@ function writeSplitFiles(output, cfg) {
 
 // --- Storybook URL из title ---
 
+function readStories(storyPath) {
+  const parsed = parseStories(storyPath, typesMap, funcsMap);
+  if (parsed.meta.title && parsed.meta.id) {
+    storyIdByTitle.set(parsed.meta.title, parsed.meta.id);
+  }
+  return parsed;
+}
+
 function buildStorybookUrl(title) {
   if (!storybookBaseUrl || !title) return null;
-  const storyId = title.toLowerCase().replace(/\//g, '-').replace(/\s+/g, '-');
-  return `${storybookBaseUrl}/?path=/docs/${storyId}--docs`;
+  const id = storyIdByTitle.get(title) ?? title;
+  return `${storybookBaseUrl}/?path=/docs/${toId(id, 'docs')}`;
+}
+
+function readConsumerExamples(dir, examples) {
+  return examples.map(({ file, title }) => ({
+    exportName: file.split('/').pop().replace(/\.tsx(?:\.txt)?$/, ''),
+    displayName: title,
+    type: 'full-code',
+    // Storybook проверяет TSX по исходникам, потребитель импортирует тот же API из пакета.
+    code: readFileSync(join(dir, file), 'utf8')
+      .trim()
+      .replace(
+        /from '@ui-kit\/components\/(?:Charts\/ChartCards\/\w+|GridDND)'/g,
+        "from '@daisforge/ui'"
+      ),
+  }));
 }
 
 // --- Обработка простого компонента (строка в конфиге) ---
@@ -340,7 +426,7 @@ function processSimpleComponent(resolved, entry) {
   }
 
   for (const storyPath of resolved.storyFiles) {
-    const { meta, stories } = parseStories(storyPath, typesMap, funcsMap);
+    const { meta, stories } = readStories(storyPath);
     result.stories.push(...stories);
 
     if (meta.title) {
@@ -398,7 +484,11 @@ function processComplexComponent(resolved, entry) {
   // Docs — корневая документация
   for (const mdxPath of resolved.docsMdx) {
     if (!storybookTitle) storybookTitle = extractTitleFromMdx(mdxPath);
-    const markdown = parseMdx(mdxPath, typesMap, argTypesMapping);
+    const markdown =
+      resolved.name === 'TableContract' &&
+      basename(mdxPath) === 'Docs.backend.mdx'
+        ? parseTableContractBackendMdx(mdxPath, typesMap, argTypesMapping)
+        : parseMdx(mdxPath, typesMap, argTypesMapping);
     result.docs += (result.docs ? '\n\n' : '') + markdown;
   }
 
@@ -426,12 +516,16 @@ function processComplexComponent(resolved, entry) {
 
   // Stories на корневом уровне (обычно пустые заглушки для API)
   for (const storyPath of resolved.storyFiles) {
-    const { meta, stories } = parseStories(storyPath, typesMap, funcsMap);
+    const { meta, stories } = readStories(storyPath);
     result.stories.push(...stories);
     if (meta.title) {
       pickBestTitle(meta.title, resolved.name);
     }
   }
+
+  result.storybookUrl = buildStorybookUrl(
+    storybookTitle || storybookTitleFallback,
+  );
 
   // Features — подпапки, каждая как мини-компонент
   for (const feature of resolved.features) {
@@ -444,10 +538,22 @@ function processComplexComponent(resolved, entry) {
       stories: [],
     };
 
-    for (const mdxPath of feature.docsMdx) {
-      if (!featureTitle) featureTitle = extractTitleFromMdx(mdxPath);
-      const markdown = parseMdx(mdxPath, typesMap, argTypesMapping);
-      featureResult.docs += (featureResult.docs ? '\n\n' : '') + markdown;
+    if (feature.docsHeading) {
+      featureResult.docs = extractMarkdownSection(
+        result.docs,
+        feature.docsHeading,
+      );
+      if (!featureResult.docs) {
+        throw new Error(
+          `Раздел фичи ${feature.name} не найден: ${feature.docsHeading}`,
+        );
+      }
+    } else {
+      for (const mdxPath of feature.docsMdx) {
+        if (!featureTitle) featureTitle = extractTitleFromMdx(mdxPath);
+        const markdown = parseMdx(mdxPath, typesMap, argTypesMapping);
+        featureResult.docs += (featureResult.docs ? '\n\n' : '') + markdown;
+      }
     }
 
     for (const mdxPath of feature.apiMdx) {
@@ -459,7 +565,7 @@ function processComplexComponent(resolved, entry) {
     }
 
     for (const storyPath of feature.storyFiles) {
-      const { meta, stories } = parseStories(storyPath, typesMap, funcsMap);
+      const { meta, stories } = readStories(storyPath);
       featureResult.stories.push(...stories);
       if (meta.title) {
         const lastSegment = meta.title.split('/').pop().toLowerCase();
@@ -472,15 +578,19 @@ function processComplexComponent(resolved, entry) {
       }
     }
 
-    featureResult.storybookUrl = buildStorybookUrl(
-      featureTitle || featureTitleFallback
-    );
+    if (feature.examples?.length) {
+      featureResult.stories = readConsumerExamples(
+        feature.dir,
+        feature.examples
+      );
+    }
+
+    featureResult.storybookUrl = feature.docsHeading
+      ? result.storybookUrl
+      : buildStorybookUrl(featureTitle || featureTitleFallback);
     result.features[feature.name] = featureResult;
   }
 
-  result.storybookUrl = buildStorybookUrl(
-    storybookTitle || storybookTitleFallback
-  );
   return result;
 
   function pickBestTitle(title, componentName) {

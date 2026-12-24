@@ -236,7 +236,7 @@ export type CellInfo<R extends ObjectForExtending, SR = unknown> = {
   // блока (пусто = по центру). По нему ячейка-select расставляет контент и
   // уголок по высоте всего блока.
   __mergedCell?: { align?: SpanCellAlign };
-  /** Сводка ошибок строки ({@link RowErrorsSummary}). Нет у строк без ошибок. */
+  /** Сводка ошибок строки (`RowErrorsSummary`). Нет у строк без ошибок. */
   rowErrors?: RowErrorsSummary;
 };
 export type EditingCellInfoGlide<
@@ -455,9 +455,11 @@ export type TableGlideCustomProps<
   /** Канал для copy/paste (selectionRef потребителя), отдельно от controlled gridSelection. */
   onSelectionEmit?: (selection: GridSelection) => void;
   /**
-   * Выделение сменили из кода (controlled gridSelection), а не действием
-   * пользователя. В `onSelectionEmit` такая смена не идёт, а копирование,
-   * вставка и протяжка заполнения должны о ней знать.
+   * Начальное и последующие значения `gridSelection`, заданные приложением.
+   * При первом монтировании без `gridSelection` вызова нет. При восстановлении
+   * грида в TableCanvas без внешнего состояния пустой выбор очищает прежний
+   * адрес вставки и протяжки, если выбор по шапке не сохранён.
+   * Синхронизация не вызывает `onSelectionEmit`.
    */
   onSelectionSync?: (selection: GridSelection) => void;
   /**
@@ -495,7 +497,7 @@ export type TableGlideCustomProps<
   enableRowSelection?: boolean;
   /** Выделение всей таблицы кликом по шапке колонки нумерации. По умолчанию true. */
   enableSelectAll?: boolean;
-  /** Рамка у каждого Ctrl-диапазона ячеек (multi-range-cell), а не только у активного. По умолчанию false. */
+  /** Рамка у каждого Ctrl-диапазона ячеек (multi-range-cell). По умолчанию true. */
   outlineEachRange?: boolean;
   /** Индексы строк, выбранных через checkbox selection. */
   checkboxSelectedRowIndexes?: ReadonlySet<number>;
@@ -514,7 +516,7 @@ export type TableGlideCustomProps<
    * явное `{ row: false }`.
    */
   hoverEffects?: HoverEffectsConfig;
-  /** Внешний вид: «чистый» вариант и зебра. См. {@link AppearanceConfig}. */
+  /** Внешний вид: «чистый» вариант и зебра. См. `AppearanceConfig`. */
   appearance?: AppearanceConfig;
   /** Включает компенсацию тонких canvas-линий при browser zoom ниже 100% / DPR < 1. */
   enableLowDprHairline?: boolean;
@@ -527,7 +529,7 @@ export type TableGlideCustomProps<
   /** Возвращает true, если ячейка отмечена для подсветки в текущей сессии. */
   isCellEdited?: (row: R, columnKey: string) => boolean;
   /**
-   * Собирать сводку ошибок по строкам окна видимости ({@link RowErrorsSummary}
+   * Собирать сводку ошибок по строкам окна видимости (`RowErrorsSummary`
    * в `cellInfo.rowErrors`). Для сводки колонки с `isErrorCell` обходятся все,
    * а не только видимые, поэтому включается только когда сводка кому-то нужна
    * (столбец-индикатор ошибок).

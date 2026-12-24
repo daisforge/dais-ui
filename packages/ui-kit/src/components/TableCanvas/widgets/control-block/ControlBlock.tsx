@@ -1,8 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable jsx-a11y/click-events-have-key-events */
-/* eslint-disable jsx-a11y/no-static-element-interactions */
-/* eslint-disable consistent-return */
-/* eslint-disable no-console */
 import { Box } from '@ui-kit/components/Box';
 import { Collapse } from '@ui-kit/components/Collapse';
 import { Flow } from '@ui-kit/components/Flow';
@@ -392,6 +387,8 @@ export const ControlBlock = ({
       />
     ) : (
       filteredLeftSideInner.map((props, i) => (
+        // Индекс различает кнопки без key с одинаковым text
+        // eslint-disable-next-line @eslint-react/no-array-index-key
         <React.Fragment key={props['key'] ?? `${props['text']}${i}`}>
           <CenteredItem
             ref={(el) => registerFeaturesRef(el, i, 'leftSideInner')}
@@ -472,6 +469,8 @@ export const ControlBlock = ({
                 <div ref={editModeLeftSlotRef}>{editModeLeftSlot}</div>
               )}
               {featureLeftButtons.map((props, i, arr) => (
+                // Индекс различает кнопки без key с одинаковым text
+                // eslint-disable-next-line @eslint-react/no-array-index-key
                 <React.Fragment key={props['key'] ?? `${props['text']}${i}`}>
                   <CenteredItem
                     ref={(el) =>
@@ -576,6 +575,7 @@ export const ControlBlock = ({
                     triggerSlot={
                       <LinkButton
                         size={sizeMap.overflowTriggerButton}
+                        aria-label="Дополнительные действия"
                         contentRight={
                           <IconDotsVerticalCenteredOutline
                             size={sizeMap.overflowTriggerIcon}

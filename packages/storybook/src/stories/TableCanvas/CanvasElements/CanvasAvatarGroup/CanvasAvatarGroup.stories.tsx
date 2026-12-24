@@ -1,6 +1,6 @@
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   Canvas,
   type ColumnConfig,
@@ -16,7 +16,7 @@ import {
 } from '../CanvasAvatar/avatarFixtures';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/CanvasElements/CanvasAvatarGroup',
+  title: 'Organisms/TableCanvas/CanvasElements/CanvasAvatarGroup',
   tags: ['!autodocs'],
   parameters: {
     msw: {

@@ -6,7 +6,7 @@ status: Beta
 version: 1.0
 lastUpdated: 2026-11-19
 pixsoLink: "Pixso URL BlockGradientScroll"
-storybookLink: "?path=/docs/локальные-компоненты-blockgradientscroll--docs"
+storybookLink: "?path=/docs/organisms-blockgradientscroll--docs"
 hasDesignDoc: true
 hasDevDoc: true
 hasMechanics: false
@@ -20,7 +20,7 @@ tags:
   - layout
 ---
 
-import { Meta, Canvas, Controls } from '@storybook/blocks';
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
 import * as Examples from './BlockGradientScroll.examples.stories';
 
 <Meta of={Examples} name="Docs" />
@@ -109,12 +109,12 @@ BlockGradientScroll это градиент внизу блока со скро�
 
 ## Использование в коде
 
-Пропсы и примеры кода для BlockGradientScroll: страницы [BlockGradientScroll](?path=/docs/локальные-компоненты-blockgradientscroll--docs) и [BlockGradientScroll API](?path=/docs/локальные-компоненты-blockgradientscroll-api--docs).
+Пропсы и примеры кода для BlockGradientScroll: страницы [BlockGradientScroll](?path=/docs/organisms-blockgradientscroll--docs) и [BlockGradientScroll API](?path=/docs/organisms-blockgradientscroll-api--docs).
 
 ## Связанные компоненты
 
-- **[Block Title](?path=/docs/композиции-blocktitle-для-дизайнеров--docs)**: при закреплении Block Title свойством Sticky под ним появляется градиент сверху
-- **[Layout](?path=/docs/композиции-layout-для-дизайнеров--docs)**: BlockGradientScroll вставляем в autolayout центрального блока страницы
+- **[Block Title](?path=/docs/layout-organisms-blocktitle-для-дизайнеров--docs)**: при закреплении Block Title свойством Sticky под ним появляется градиент сверху
+- **[Layout](?path=/docs/layout-organisms-layout-для-дизайнеров--docs)**: BlockGradientScroll вставляем в autolayout центрального блока страницы
 - **Scroll**: полоса прокрутки в блоке со скроллом контента
 
 ## FAQ
@@ -157,7 +157,7 @@ A: Передайте `variant`: `white` для белого фона (по ум
 A: Тема определяется один раз при создании компонента или стилей (`getActiveTheme()`). При переключении темы градиент сам не обновится.
 
 **Q: На чём работает появление и исчезание градиента?**
-A: На CSS `animation-timeline` и `scroll-timeline`. Поддержка браузеров описана на странице [BlockGradientScroll](?path=/docs/локальные-компоненты-blockgradientscroll--docs).
+A: На CSS `animation-timeline` и `scroll-timeline`. Поддержка браузеров описана на странице [BlockGradientScroll](?path=/docs/organisms-blockgradientscroll--docs).
 
 ## Changelog
 

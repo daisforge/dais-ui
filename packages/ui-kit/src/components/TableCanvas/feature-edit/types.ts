@@ -34,10 +34,7 @@ export type CustomCellStyleNumberFormatProps = {
    * - `none` — фокусом/кареткой компонент не управляет.
    */
   autoFocusType:
-    | 'autoFocus'
-    | 'autoFocusAndSelect'
-    | 'autoFocusBeforeDecimals'
-    | 'none';
+    'autoFocus' | 'autoFocusAndSelect' | 'autoFocusBeforeDecimals' | 'none';
 } & CustomCellStyleProps;
 
 /** Где стоит поле по высоте ячейки выше обычной строки, по выравниванию блока. */

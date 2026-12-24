@@ -1,5 +1,6 @@
 export { ApprovalCenter } from './ApprovalCenter';
 export type {
+  ApprovalCenterCustomTab,
   ApprovalCenterProps,
   HistoryAction,
   HistoryDay,
@@ -14,3 +15,4 @@ export type {
   StepStatus,
   TabVariant,
 } from './ApprovalCenter.types';
+export { APPROVAL_CENTER_TAB } from './constants';

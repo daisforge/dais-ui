@@ -1,7 +1,7 @@
 import { createRows, Row } from '@df-storybook/data/tableData';
 import DocStoryTemplate from '@df-storybook/templates/DocStoryTemplate.mdx';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge } from '@ui-kit/components/Badge';
 import { Box } from '@ui-kit/components/Box';
 import { Button } from '@ui-kit/components/Button';
@@ -10,7 +10,7 @@ import { Table } from '@ui-kit/components/Table';
 import React, { ComponentProps, FC, PropsWithChildren } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/Table/Custom render/Cell',
+  title: 'Organisms/Table/Custom render/Cell',
   tags: ['!autodocs'],
   parameters: {
     docs: {

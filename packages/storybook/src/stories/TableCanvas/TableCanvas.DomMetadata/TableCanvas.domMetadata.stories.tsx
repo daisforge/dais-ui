@@ -3,7 +3,7 @@
 import { createRows, type Row } from '@df-storybook/data/tableData';
 import DocStoryTemplate from '@df-storybook/templates/DocStoryTemplate.mdx';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   ColumnConfig,
   DOM_METADATA_ACTIONS,
@@ -12,7 +12,7 @@ import {
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/DomMetadata',
+  title: 'Organisms/TableCanvas/DomMetadata',
   tags: ['!autodocs'],
   parameters: {
     docs: {

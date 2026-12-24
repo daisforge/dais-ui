@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Генерируется npm run vite-project:generate-usages
+src/generated
+browser-check-report.json

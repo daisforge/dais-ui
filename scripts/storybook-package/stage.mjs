@@ -86,10 +86,44 @@ function ensureStorybookBuilt() {
   }
 }
 
+/** Source maps в пакет не попадают. */
+const isPublished = (file) => !file.endsWith('.map');
+
+/**
+ * Путь репозитория на сборочной машине не должен попасть в пакет: в CI он
+ * содержит имя репозитория, и white-label-prepare у потребителя принимает его
+ * за незаменённый бренд и падает. Так было с window['STORYBOOK_FRAMEWORK'] в
+ * index.html, пока framework в .storybook/main.ts задавался абсолютным путём.
+ */
+function ensureNoBuildPaths() {
+  const hits = [];
+  for (const rel of fs.readdirSync(STORYBOOK_DIR, { recursive: true })) {
+    const file = path.join(STORYBOOK_DIR, rel);
+    if (!isPublished(file) || !fs.statSync(file).isFile()) continue;
+    const text = fs.readFileSync(file, 'utf8');
+    const at = text.indexOf(REPO_ROOT);
+    if (at === -1) continue;
+    const line = text.slice(0, at).split('\n').length;
+    const snippet = text
+      .slice(Math.max(0, at - 40), at + REPO_ROOT.length + 60)
+      .trim();
+    hits.push(`  ${rel}:${line}: …${snippet}…`);
+  }
+  if (hits.length > 0) {
+    fail(
+      `В статике Storybook остался путь сборки ${REPO_ROOT}. ` +
+        'Задайте значение именем пакета, а не абсолютным путём ' +
+        `(см. framework в packages/storybook/.storybook/main.ts):\n${hits.join(
+          '\n',
+        )}`,
+    );
+  }
+}
+
 function stageStatic() {
   fs.cpSync(STORYBOOK_DIR, path.join(OUT_DIR, 'static'), {
     recursive: true,
-    filter: (src) => !src.endsWith('.map'),
+    filter: isPublished,
   });
 }
 
@@ -174,7 +208,8 @@ ALT_LIB_PACKAGE_NAME=<имя> ALT_MCP_PACKAGE_NAME=<имя-mcp> \\
 сборки внутренних страниц.
 
 Остальной \`dist/\` не трогается. \`--out\` меняет корень (по умолчанию \`dist\`),
-\`--pages\` можно не указывать, если внутренних страниц нет.
+\`--pages\` можно не указывать, если внутренних страниц нет; пустой список в
+\`pages.json\` (\`[]\`) работает так же.
 
 ## Внутренние страницы
 
@@ -228,6 +263,7 @@ ALT_LIB_PACKAGE_NAME=@acme/ds ALT_MCP_PACKAGE_NAME=@acme/ds-mcp \\
 
 function main() {
   ensureStorybookBuilt();
+  ensureNoBuildPaths();
   fs.rmSync(OUT_DIR, { recursive: true, force: true });
   fs.mkdirSync(OUT_DIR, { recursive: true });
 

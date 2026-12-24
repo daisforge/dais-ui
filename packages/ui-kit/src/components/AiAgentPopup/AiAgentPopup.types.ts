@@ -71,10 +71,7 @@ export type AiAgentPopupFrameMetrics = {
 };
 
 export type AiAgentPopupResizeCorner =
-  | 'top-left'
-  | 'top-right'
-  | 'bottom-left'
-  | 'bottom-right';
+  'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 
 /**
  * Группа кнопок в полосе левой панели: сверху или прижатые к нижнему краю.
@@ -99,7 +96,7 @@ type AiAgentLeftPanelItemBase = {
   placement?: AiAgentLeftPanelItemPlacement;
   /**
    * Выключить кнопку в полосе. Уже открытый раздел остаётся открытым
-   * и закрывается крестиком.
+   * и закрывается стрелкой.
    * @default false
    */
   disabled?: boolean;
@@ -116,7 +113,7 @@ export type AiAgentLeftPanelSectionItem = AiAgentLeftPanelItemBase & {
    */
   titleIcon?: ReactNode;
   /**
-   * Заголовок открытого раздела (в шапке, рядом с иконкой и крестиком).
+   * Заголовок открытого раздела (в шапке, рядом с иконкой и стрелкой).
    */
   title: ReactNode;
   /**
@@ -148,14 +145,13 @@ export type AiAgentLeftPanelActionItem = AiAgentLeftPanelItemBase & {
  * Пункт левой панели: раздел (есть content) или действие (только onClick).
  */
 export type AiAgentLeftPanelItem =
-  | AiAgentLeftPanelSectionItem
-  | AiAgentLeftPanelActionItem;
+  AiAgentLeftPanelSectionItem | AiAgentLeftPanelActionItem;
 
 /**
  * Левая панель окна: узкая полоса иконок, при клике по иконке раскрывается
- * раздел фиксированной ширины с зашитой шапкой (иконка, заголовок, крестик)
+ * раздел фиксированной ширины с зашитой шапкой (иконка, заголовок, стрелка)
  * и кастомным контентом. Из раздела к другим иконкам можно вернуться только
- * через крестик (закрытие). Полоса и раздел показываются по очереди.
+ * стрелкой (закрытие). Полоса и раздел показываются по очереди.
  */
 export type AiAgentLeftPanelProps = {
   /**
@@ -174,7 +170,7 @@ export type AiAgentLeftPanelProps = {
   defaultActiveKey?: string | null;
   /**
    * Смена открытого раздела: ключ раздела при клике по иконке, null
-   * при закрытии крестиком. Клик по пункту-действию сюда не приходит.
+   * при закрытии стрелкой. Клик по пункту-действию сюда не приходит.
    */
   onActiveKeyChange?: (key: string | null) => void;
 };

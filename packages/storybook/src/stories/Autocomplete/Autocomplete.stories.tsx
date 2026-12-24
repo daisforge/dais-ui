@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Autocomplete } from '@ui-kit/components/Autocomplete';
 import { IconCalendarOutline } from '@ui-kit/icons';
 import type { ComponentProps } from 'react';
@@ -20,7 +20,10 @@ const mockData = [
 ];
 
 const meta: Meta<AutocompleteProps> = {
-  title: 'Локальные компоненты/Autocomplete',
+  title: 'Atoms/Data Entry/Autocomplete',
+  // Свой id: без него он совпал бы с id одноимённых stories атома sdds-finai,
+  // у которых тот же title
+  id: 'atoms-autocomplete',
   component: Autocomplete,
   parameters: {
     docs: {
@@ -76,7 +79,7 @@ import { Autocomplete } from '@daisforge/ui';
  * При `disabled` или `readOnly` автоматически отображается иконка замка справа.
  */
 export const Default: Story = {
-  name: 'Default',
+  name: 'С подсказками',
   ...storySourceDoc({
     preCode,
   }),
@@ -130,8 +133,8 @@ export const Sizes: Story = {
       >
         {sizes.map((size) => (
           <Autocomplete
-            {...args}
             key={size}
+            {...args}
             size={size}
             label={`Size: ${size}`}
             placeholder="Начните вводить"
@@ -160,7 +163,7 @@ export const Sizes: Story = {
  * 4. иначе → `contentRight` как есть
  */
 export const WithClear: Story = {
-  name: 'Различные варианты',
+  name: 'Кнопка очистки и замок',
   ...storySourceDoc({
     preCode,
   }),

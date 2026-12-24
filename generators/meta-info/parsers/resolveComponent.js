@@ -96,32 +96,34 @@ export function resolveComplexComponent(config, storiesBase) {
     }
   }
 
-  // если ничего не указано явно — ищем файлы автоматически
-  if (!rootDocs && !api?.dir && features.length === 0) {
-    const files = readdirSync(dir);
-    const mdxFiles = files.filter((f) => f.endsWith('.mdx'));
-    const storyFiles = files.filter((f) => isStoryFile(f));
-
-    result.docsMdx = mdxFiles
-      .filter((f) => !f.toLowerCase().includes('api'))
-      .map((f) => join(dir, f));
-    result.apiMdx = mdxFiles
-      .filter((f) => f.toLowerCase().includes('api'))
-      .map((f) => join(dir, f));
-    result.storyFiles = storyFiles.map((f) => join(dir, f));
+  // Список фич не меняет поиск корневых файлов.
+  if (!rootDocs && !api?.dir) {
+    const root = resolveSimpleComponent(name, storiesBase);
+    result.docsMdx = root.docsMdx;
+    result.apiMdx = root.apiMdx;
+    result.storyFiles = root.storyFiles;
   }
 
-  for (const featureName of features) {
+  for (const feature of features) {
+    const featureName = typeof feature === 'string' ? feature : feature.dir;
+    const { examples, docsHeading } =
+      typeof feature === 'string' ? {} : feature;
     if (exclude.includes(featureName)) continue;
 
     const featureDir = join(dir, featureName);
-    if (!existsSync(featureDir) || !statSync(featureDir).isDirectory())
+    if (!existsSync(featureDir) || !statSync(featureDir).isDirectory()) {
+      if (examples?.length || docsHeading) {
+        throw new Error(`Папка фичи не найдена: ${featureDir}`);
+      }
       continue;
+    }
 
     const featureFiles = readdirSync(featureDir);
     result.features.push({
       name: featureName.replace(`${name}.`, ''),
       dir: featureDir,
+      examples,
+      docsHeading,
       docsMdx: featureFiles
         .filter((f) => f.endsWith('.mdx') && !f.toLowerCase().includes('api'))
         .map((f) => join(featureDir, f)),

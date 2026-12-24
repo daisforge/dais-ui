@@ -1,24 +1,40 @@
 import { truncateText } from '@ui-kit/utils';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
+import { useAutoTooltip } from './hooks/useAutoTooltip';
 import { usePopoverCleanup } from './hooks/usePopoverCleanup';
-import { Typography, TypographyProps } from './Typography';
+import { useWordEllipsis } from './hooks/useWordEllipsis';
+import {
+  Typography,
+  TypographyProps,
+  type TypographyVariant,
+} from './Typography';
 import {
   StyledTooltip,
   StyleTooltipWrapper,
+  WordClampedText,
 } from './TypographyWithAutoTooltip.styled';
-import type { TypographyWithAutoTooltipComp } from './TypographyWithAutoTooltip.types';
+import type {
+  TypographyWithAutoTooltipComp,
+  TypographyWithAutoTooltipProps,
+} from './TypographyWithAutoTooltip.types';
+import { isTextOverflowed } from './utils/isTextOverflowed';
 
-// Порог переполнения для Range-детекта — в ДЕВАЙС-пикселях. При дробном зуме / системном
-// масштабе (HiDPI) float-ширины текста (range) и контейнера (getBoundingClientRect)
-// снапятся к девайс-сетке разными путями и расходятся на доли пикселя — текст считается
-// «переполненным» без реального троеточия. Шум ограничен ~1 девайс-пикселем, но в CSS-px
-// его размер зависит от масштаба: на zoom-out (dpr<1) один девайс-пиксель «стоит» больше
-// CSS-px, поэтому фиксированный CSS-порог там не спасал. Порог в девайс-пикселях стабилен
-// на любом зуме.
-const OVERFLOW_THRESHOLD_DEVICE_PX = 1;
+export const TypographyWithAutoTooltip: TypographyWithAutoTooltipComp = (
+  props,
+) => {
+  if (props.truncateByWords && typeof props.children === 'string') {
+    return (
+      <TypographyWithWordTooltip {...props}>
+        {props.children}
+      </TypographyWithWordTooltip>
+    );
+  }
+  return <DefaultTooltip {...props} />;
+};
 
-export const TypographyWithAutoTooltip: TypographyWithAutoTooltipComp = ({
+const DefaultTooltip: TypographyWithAutoTooltipComp = ({
+  truncateByWords: _truncateByWords,
   tooltipText,
   tooltipProps,
   lines = 1,
@@ -38,43 +54,10 @@ export const TypographyWithAutoTooltip: TypographyWithAutoTooltipComp = ({
 
   const { schedule, getContainerId, createContainer } = usePopoverCleanup();
 
-  const checkIsOverflowed = useCallback(() => {
-    if (!textRef.current) return false;
-    const el = textRef.current;
-
-    if (lines > 1) {
-      return (
-        el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth
-      );
-    }
-
-    /** Переполнение (для ellipsis) детектим по float-ширинам, а НЕ по целочисленным
-    scrollWidth/clientWidth: последние округляются (scrollWidth вверх, clientWidth вниз)
-    и на дробном зуме дают scrollWidth = clientWidth + 1 ЛОЖНО, когда бокс ужат по тексту
-    (flex shrink-to-fit, короткий текст) — тултип выскакивал без троеточия, скачками по зуму.
-
-    Range API даёт float: range — сколько текст хочет занять (без обрезки),
-    getBoundingClientRect — сколько доступно. Разницу переводим в девайс-пиксели (× dpr)
-    и сравниваем с порогом — шум замеров при дробном зуме/DPR (особенно zoom-out) не
-    триггерит тултип. Range только читает DOM (в отличие от прежнего micro-scroll со
-    scrollLeft, который мигал текстом) — визуальных артефактов нет. * */
-    try {
-      const range = document.createRange();
-      // Выбираем всё содержимое элемента (полный текст)
-      range.selectNodeContents(el);
-      // float-ширина текста (сколько он хочет занять)
-      const contentWidth = range.getBoundingClientRect().width;
-      // float-ширина контейнера (сколько доступно)
-      const containerWidth = el.getBoundingClientRect().width;
-      range.detach();
-      const dpr = window.devicePixelRatio || 1;
-      return (
-        (contentWidth - containerWidth) * dpr > OVERFLOW_THRESHOLD_DEVICE_PX
-      );
-    } catch {
-      return false;
-    }
-  }, [lines]);
+  const checkIsOverflowed = useCallback(
+    () => (textRef.current ? isTextOverflowed(textRef.current, lines) : false),
+    [lines],
+  );
 
   const handleMouseEnter = useCallback(() => {
     if (!checkIsOverflowed()) return;
@@ -153,3 +136,76 @@ export const TypographyWithAutoTooltip: TypographyWithAutoTooltipComp = ({
     </StyleTooltipWrapper>
   );
 };
+
+/** Общий режим переноса по словам. Внутренние заголовки могут сохранить свой элемент и шрифт. */
+type WordTooltipProps<T extends TypographyVariant> = {
+  children: string;
+} & (
+  | (TypographyWithAutoTooltipProps<T> & { textComponent?: never })
+  | (Omit<TypographyWithAutoTooltipProps<T>, 'variant'> & {
+      textComponent: React.ElementType;
+      variant?: never;
+    })
+);
+
+export function TypographyWithWordTooltip<T extends TypographyVariant>({
+  textComponent,
+  truncateByWords: _truncateByWords,
+  children: text,
+  tooltipText = text,
+  tooltipProps,
+  lines = 1,
+  as,
+  className,
+  variant,
+  onMouseEnter,
+  onMouseLeave,
+  ...rest
+}: WordTooltipProps<T>) {
+  const popup = useAutoTooltip<HTMLDivElement>(tooltipText, {
+    lines,
+    lineClamped: true,
+    checkChildOverflow: true,
+    tooltipProps,
+  });
+  const { clamp, content } = useWordEllipsis(
+    popup.ref,
+    text,
+    lines,
+    textComponent ?? as,
+    textComponent
+      ? undefined
+      : [
+          variant,
+          rest.size,
+          rest.bold,
+          rest.medium,
+          rest.extraBold,
+          rest.isItalic,
+          rest.isNumeric,
+        ].join('|'),
+  );
+  const target = textComponent
+    ? { ref: popup.ref }
+    : { refTypography: popup.ref, variant, forwardedAs: as };
+  return (
+    <WordClampedText
+      {...rest}
+      {...target}
+      as={textComponent ?? Typography}
+      className={className}
+      $lineClamp={clamp}
+      onMouseEnter={(event: React.MouseEvent<HTMLDivElement>) => {
+        onMouseEnter?.(event);
+        popup.onMouseEnter();
+      }}
+      onMouseLeave={(event: React.MouseEvent<HTMLDivElement>) => {
+        onMouseLeave?.(event);
+        popup.onMouseLeave();
+      }}
+    >
+      {content}
+      {popup.tooltip}
+    </WordClampedText>
+  );
+}

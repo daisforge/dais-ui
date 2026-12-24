@@ -2,12 +2,12 @@
 import { createRows, dataObj, type Row } from '@df-storybook/data/tableData';
 import DocStoryTemplate from '@df-storybook/templates/DocStoryTemplate.mdx';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ColumnOrColumnGroupConfig, Table } from '@ui-kit/components/Table';
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/Table/ColumnsGrouping',
+  title: 'Organisms/Table/ColumnsGrouping',
   tags: ['!autodocs'],
   parameters: {
     docs: {

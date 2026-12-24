@@ -302,7 +302,6 @@ export const AiAgentPopover = ({
     });
     observer.observe(contentRef.current);
     updateOffset();
-    // eslint-disable-next-line consistent-return
     return () => observer.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);

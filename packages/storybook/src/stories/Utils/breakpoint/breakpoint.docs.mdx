@@ -1,4 +1,4 @@
-import { Meta, Source } from '@storybook/blocks';
+import { Meta, Source } from '@storybook/addon-docs/blocks';
 
 <Meta title="Utils/breakpoint/Docs" />
 
@@ -13,6 +13,8 @@ import { Meta, Source } from '@storybook/blocks';
 - `BreakpointProvider` + `useBreakpoint` — когда адаптивность нужна не только в CSS, но и в логике React-компонента. Например: если экран маленький, не рендерить боковую панель; если `m` и выше, показать другую кнопку; если mobile, упростить JSX.
 
 Если нужен свой набор брейкпоинтов, можно передать кастомный `breakpointConfig` в `MediaProvider` или `BreakpointProvider`.
+
+Экран шире границы `xxl` относится к `xxl`: `useBreakpoint` возвращает `'xxl'`, а `media.only('xxl')` не ограничен сверху.
 
 ## import
 

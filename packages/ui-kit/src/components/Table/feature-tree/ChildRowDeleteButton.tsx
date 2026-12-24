@@ -39,9 +39,9 @@ export {};
 //     }
 
 //     return (
-//         // eslint-disable-next-line react/button-has-type
+//         // eslint-disable-next-line @eslint-react/dom-no-missing-button-type
 //         <ChildRowButton onClick={onDeleteSubRow}>
-//             {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
+//             {/* eslint-disable-next-line jsx-a11y-x/no-static-element-interactions */}
 //             <span tabIndex={tabIndex} onKeyDown={handleKeyDown}>
 //                 ❌
 //             </span>

@@ -16,20 +16,20 @@
  *
  * copy/paste — реальные Ctrl+C / Ctrl+V (keydown на гриде всплывает к контейнеру,
  * где висит наш `useClipboard`-листенер); буфер требует прав — они выданы в
- * `preVisit` (`.storybook/test-runner.ts`). Выделение диапазона — Shift-клик.
+ * контексте страницы прогона (`test/screenshots/stories.spec.ts`). Выделение
+ * диапазона — Shift-клик.
  *
  * Fill (протяжка fill-handle) здесь НЕ тестируется: захват canvas-handle drag'ом в
  * headless нестабилен. Логика протяжки покрыта юнит-тестом `applyValuesToRows`.
  */
-import type { Meta, StoryObj } from '@storybook/react';
-import { fireEvent, waitFor } from '@storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { type ColumnConfig, TableCanvas } from '@ui-kit/components/TableCanvas';
 import type { DataEditorRef } from '@ui-kit/components/TableCanvas/TableGlideInstance/type';
 import { createRef, useState } from 'react';
+import { fireEvent, waitFor } from 'storybook/test';
 
 const meta: Meta = {
-  title:
-    'Локальные компоненты/TableCanvas/Copy-Paste-Fill/Визуальные тесты действий',
+  title: 'Organisms/TableCanvas/Copy-Paste-Fill/Визуальные тесты действий',
   tags: ['!autodocs'],
 };
 export default meta;

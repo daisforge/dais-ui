@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from '@storybook/react';
-import { expect, userEvent, waitFor, within } from '@storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { DrawerDF } from '@ui-kit/components/DrawerDF';
 import { Dropdown, type DropdownProps } from '@ui-kit/components/Dropdown';
 import { ModalDF } from '@ui-kit/components/ModalDF';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 const meta = {
-  title: 'Локальные компоненты/Dropdown/Меню поверх модалки и шторки',
+  title: 'Organisms/Dropdown/Меню поверх модалки и шторки',
   component: Dropdown,
   args: { items: [] },
 } satisfies Meta<typeof Dropdown>;

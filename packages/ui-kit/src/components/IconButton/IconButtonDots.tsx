@@ -8,7 +8,7 @@ import React, { ComponentProps } from 'react';
 
 import { IconButton, type IconButtonProps } from './IconButton';
 
-type IconButtonDotsProps = IconButtonProps & {
+export type IconButtonDotsProps = IconButtonProps & {
   dropdownProps?: ComponentProps<typeof Dropdown>;
   iconSize?: ComponentProps<typeof Icon>['size'];
   iconOrientation?: 'horizontal' | 'vertical';

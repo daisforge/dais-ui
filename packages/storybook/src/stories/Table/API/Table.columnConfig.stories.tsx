@@ -1,13 +1,12 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 import DocArgsTemplate from '@df-storybook/templates/DocArgsTemplate.mdx';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { StoryColumnConfigComp } from '@ui-kit/components/StoriesUtils';
 import type { ComponentType } from 'react';
 import React from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/Table/API/columnConfig',
+  title: 'Organisms/Table/API/columnConfig',
   tags: ['!autodocs'],
   parameters: {
     docs: {
@@ -45,6 +44,6 @@ export const Docs: StoryObj = {
     previewSource: 'shown',
   }),
   name: 'API',
-  // eslint-disable-next-line react/jsx-no-useless-fragment
+  // eslint-disable-next-line @eslint-react/jsx-no-useless-fragment
   render: () => <></>,
 };

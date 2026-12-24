@@ -10,6 +10,7 @@
 npm run meta          # один общий файл (режим по умолчанию)
 npm run meta:split    # по файлу на компонент
 npm run meta:both     # и то, и другое сразу
+npm run meta:test     # тесты парсеров (node --test), без генерации
 ```
 
 Либо напрямую через node с флагом:
@@ -55,6 +56,7 @@ generators/meta-info/
     ├── resolveComponent.js           ← поиск файлов компонента на диске
     ├── parseMdx.js                   ← MDX → чистый Markdown
     ├── parseStories.js               ← .stories.tsx → массив примеров с кодом
+    ├── parseStories.test.mjs         ← тесты резолва getFuncAsString/getTypeAsString
     └── extractRender.js              ← низкоуровневый парсер текста (скобки, render, args)
 ```
 
@@ -167,7 +169,7 @@ generate-storybook-func-as-string-json.js   →  functions.string.json
 ```json
 {
   "name": "TableCanvas",
-  "category": "Локальные компоненты",
+  "category": "Organisms",
   "description": "Канвасная таблица на базе HTML Canvas.",
   "hint": "Основная таблица. Если спрашивают 'таблицу' — скорее всего это.",
 
@@ -176,8 +178,8 @@ generate-storybook-func-as-string-json.js   →  functions.string.json
   "api": {
     "dir": "TableCanvas/API",
     "argTypesMapping": {
-      "TableCanvas": {
-        "filePath": "packages/ui-kit/src/components/TableCanvas/TableCanvas.tsx",
+      "StoryTableCanvasComp": {
+        "filePath": "packages/ui-kit/src/components/TableCanvas/types/table.type.ts",
         "typeName": "TableProps"
       }
     }
@@ -196,8 +198,9 @@ generate-storybook-func-as-string-json.js   →  functions.string.json
 | `features[]`          | Подпапки-фичи, каждая обрабатывается как мини-компонент со своими docs/api/stories      |
 | `exclude[]`           | Подпапки, которые нужно пропустить                                                      |
 | `hint`                | Подсказка AI-агенту для разрешения неоднозначностей (TableCanvas vs Table vs TableTabs) |
-| `category`            | Категория: "Локальные компоненты", "Композиции", "Формы"                                |
+| `category`            | Категория: "Atoms", "Organisms", "Layout Organisms", "Forms", "Charts"                  |
 | `scope`               | `"internal"` — компонент для конкретной команды; `"general"` — для всех                 |
+| `extraExamples[]`     | `{ file, title }` — файлы примеров, которые добавляются перед примерами из stories      |
 
 ### Откуда берётся category
 
@@ -207,7 +210,7 @@ generate-storybook-func-as-string-json.js   →  functions.string.json
 2. `<Meta title="Категория/Компонент" />` из MDX-файла
 3. `title: 'Категория/Компонент'` из meta в stories-файле
 
-Пример: `<Meta title="Композиции/EmptyState" />` → category = `"Композиции"`
+Пример: `<Meta title="Layout Organisms/EmptyState" />` → category = `"Layout Organisms"`
 
 ---
 
@@ -253,25 +256,27 @@ MDX — это Markdown с JSX-компонентами. В Storybook-е MDX и�
 В MDX-файле встречается:
 
 ```jsx
-<CustomArgTypes of={TableCanvas} />
+<CustomArgTypes of={StoryTableCanvasComp} />
 ```
 
 Это Storybook-компонент, который показывает таблицу пропсов компонента. Наш парсер подставляет вместо него реальный TypeScript-тип.
 
+В `of` передают компонент-заглушку из `packages/storybook/src/utils/StoriesUtils`, а не компонент из ui-kit: docgen Storybook разбирает только файлы проекта Storybook, и у компонентов ui-kit таблица пропсов пустая. Ключ в `argTypesMapping` — имя этой заглушки.
+
 Цепочка резолвинга:
 
 ````
-MDX: <CustomArgTypes of={TableCanvas} />
+MDX: <CustomArgTypes of={StoryTableCanvasComp} />
          │
          ▼
 meta-config.json → api.argTypesMapping:
-  "TableCanvas": {
-    "filePath": ".../TableCanvas.tsx",
+  "StoryTableCanvasComp": {
+    "filePath": ".../TableCanvas/types/table.type.ts",
     "typeName": "TableProps"
   }
          │
          ▼
-Ключ: ".../TableCanvas.tsx$$$TableProps"
+Ключ: ".../TableCanvas/types/table.type.ts$$$TableProps"
          │
          ▼
 typesMap[ключ] → текст типа из types.string.json
@@ -286,10 +291,10 @@ typesMap[ключ] → текст типа из types.string.json
 ```
 
 **Если маппинг не задан** (компонента нет в `argTypesMapping`):
-→ `<!-- CustomArgTypes: TableCanvas (нет маппинга в конфиге) -->`
+→ `<!-- CustomArgTypes: StoryTableCanvasComp (нет маппинга в конфиге) -->`
 
 **Если маппинг есть, но типа нет в typesMap**:
-→ `<!-- CustomArgTypes: TableCanvas -> TableProps (не найден в types.string.json) -->`
+→ `<!-- CustomArgTypes: StoryTableCanvasComp -> TableProps (не найден в types.string.json) -->`
 
 ### Фолбек для типов (copyTypeAsStringSync)
 
@@ -497,7 +502,7 @@ const myCode = `import { Button } from '...';\n\n${getFuncAsString(
 )}`;
 ```
 
-Функция `resolveInterpolations()` заменяет два типа интерполяций:
+Функция `resolveInterpolations()` заменяет три типа интерполяций:
 
 1. **`${getFuncAsString('filePath', 'funcName')}`** → реальный код функции из `funcsMap`:
 
@@ -505,10 +510,20 @@ const myCode = `import { Button } from '...';\n\n${getFuncAsString(
    - Ищет в `funcsMap` (из functions.string.json)
    - Если не нашёл → `// [meta-info] funcName не найдена (ключ: ...)`
 
-2. **`${varName}`** → содержимое переменной:
-   - Ищет `const varName = \`...\`` в файле
-   - Подставляет содержимое шаблонной строки
+2. **`${getTypeAsString('filePath', 'typeName')}`** → текст типа из `typesMap` (из types.string.json):
+
+   - С третьим аргументом `true` тип оборачивается переносами строк, как в Storybook
+   - Если не нашёл → `// [meta-info] Тип typeName не найден (ключ: ...)`
+
+3. **`${varName}`** → значение переменной из файла:
+   - `const varName = \`...\`` — содержимое шаблонной строки, в нём интерполяции тоже резолвятся (до 5 уровней вложенности)
+   - `const varName = getFuncAsString(...)` или `getTypeAsString(...)` — код функции или текст типа
    - Если не нашёл → оставляет `${varName}` как есть (может быть код типа `${i + 1}`)
+
+Вызовы `getFuncAsString` и `getTypeAsString` распознаются в любом виде, который
+даёт Prettier: в одну строку или многострочно с запятой после последнего
+аргумента. Аргументы должны быть строковыми литералами. Подставленный код
+функций и типов повторно не разбирается: его `${...}` — часть примера.
 
 Пример — PageLayout, где preCode используется в нескольких стори:
 
@@ -520,7 +535,7 @@ const pageLayoutCode = `${preCode}\n\n${getFuncAsString(
 )}`;
 ```
 
-Парсер сначала заменит `${getFuncAsString(...)}` на реальный код, потом `${preCode}` на содержимое переменной.
+Парсер заменит `${preCode}` на содержимое переменной, а `${getFuncAsString(...)}` — на реальный код.
 
 ---
 
@@ -577,7 +592,7 @@ render: function Name() { ... }            — обычная функция
 {
   "EmptyState": {
     "title": "EmptyState",
-    "category": "Композиции",
+    "category": "Layout Organisms",
     "docs": "# EmptyState\n\nОписание из MDX...",
     "apiDocs": "### EmptyStateProps\n\n```typescript\nexport type...\n```",
     "api": [
@@ -610,7 +625,7 @@ render: function Name() { ... }            — обычная функция
 {
   "TableCanvas": {
     "title": "TableCanvas",
-    "category": "Локальные компоненты",
+    "category": "Organisms",
     "hint": "Основная канвасная таблица...",
     "docs": "Описание из rootDocs MDX...",
     "apiDocs": "...",
@@ -713,7 +728,7 @@ generators/meta-info/
 ```json
 {
   "name": "MyComponent",
-  "category": "Локальные компоненты",
+  "category": "Organisms",
   "rootDocs": "MyComponent/MyComponent.Docs.mdx",
   "api": {
     "dir": "MyComponent/API",
@@ -748,12 +763,14 @@ generators/meta-info/
 - Правильно ли записан `getFuncAsString` в stories-файле
 - Запустился ли `generate-storybook-func-as-string-json.js` без ошибок
 
-### Код стори содержит `${getFuncAsString(...)}`
+### Код стори содержит `${getFuncAsString(...)}` или `${getTypeAsString(...)}`
 
 Интерполяция не резолвилась. Проверь:
 
 - preCode содержит `${getFuncAsString(...)}` — `extractInlineRenderCode` должен вызывать `resolveInterpolations`
-- Формат вызова: `getFuncAsString('путь', 'имя')` — одинарные кавычки, два аргумента
+- Аргументы — строковые литералы: `getFuncAsString('путь', 'имя')`. Переменная вместо пути или имени не резолвится
+- Посчитать нерезолвленные вызовы в индексе MCP:
+  `grep -o '\${get\(Func\|Type\)AsString(' packages/mcp-server/data/component-index.json | wc -l`
 
 ### Нет типов в api[] у сложного компонента
 

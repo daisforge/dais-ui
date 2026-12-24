@@ -3,10 +3,11 @@ import React, { createContext, ReactNode, useContext } from 'react';
 /**
  * Тип контента который можно показать в поповере.
  * - `filter`: фильтр колонки из шапки
+ * - `filter-chip`: редактор, привязанный к DOM-триггеру списка фильтров
  * - `custom`: произвольный контент, который рисует сам открывший (`render`),
  *   например canvas-поповер (feature-overlays/canvas)
  */
-export type PopoverContentType = 'filter' | 'custom';
+export type PopoverContentType = 'filter' | 'filter-chip' | 'custom';
 
 /** Размер якоря поповера (px). */
 export interface PopoverAnchorSize {
@@ -39,10 +40,10 @@ export interface TablePopoverRenderParams {
 export interface TablePopoverState {
   /** Открыт ли поповер */
   isOpen: boolean;
-  /** Координаты якоря во viewport: точка клика для фильтра, левый верхний угол ноды или ячейки для canvas-поповера */
+  /** Координаты якоря во viewport: левый верхний угол иконки фильтра, левый верхний угол ноды или ячейки для canvas-поповера */
   position: { x: number; y: number } | null;
   /**
-   * Размер якоря. Фильтр открывается от точки (1×1), canvas-поповер от
+   * Размер якоря. Фильтр открывается от иконки, canvas-поповер от
    * прямоугольника ноды или ячейки: так placement считается от реальных границ.
    */
   anchorSize: PopoverAnchorSize | null;
@@ -62,7 +63,7 @@ export interface TablePopoverState {
 }
 
 export interface TablePopoverOpenParams {
-  position: { x: number; y: number };
+  position?: { x: number; y: number };
   anchorSize?: PopoverAnchorSize;
   contentType: PopoverContentType;
   contentData?: unknown;
@@ -83,8 +84,12 @@ export interface TablePopoverContextValue {
    * Закрыть поповер.
    * @param options.outsidePress закрытие по клику мимо поповера (floating-ui useDismiss).
    * Взводит защёлку, чтобы повторный клик по той же иконке фильтра не переоткрывал поповер.
+   * @param options.sourceKey закрывает поповер только для указанного источника.
    */
-  close: (options?: { outsidePress?: boolean }) => void;
+  close: (options?: {
+    outsidePress?: boolean;
+    sourceKey?: string | null;
+  }) => void;
   /** Обновить позицию поповера (например, при ресайзе колонки) */
   updatePosition: (position: { x: number; y: number }) => void;
 }
@@ -95,6 +100,7 @@ export const DEFAULT_POPOVER_BEHAVIOR: Record<
   TablePopoverBehavior
 > = {
   filter: { closeOnScroll: 'x', closeOnTableResize: true },
+  'filter-chip': { closeOnScroll: 'x', closeOnTableResize: true },
   custom: { closeOnScroll: 'xy', closeOnTableResize: true },
 };
 

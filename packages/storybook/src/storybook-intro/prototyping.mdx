@@ -1,0 +1,112 @@
+import { Meta, Source } from '@storybook/addon-docs/blocks';
+import { Button } from '@ui-kit/components/Button';
+
+<Meta title="Skills/Прототипирование" />
+
+<div className="dais-prototyping-guide">
+
+# Прототипирование на DAIS UI
+
+Соберите кликабельный интерфейс в чате с агентом. Проверьте его на `localhost` и передайте коллегам один HTML-файл, который откроется без сети.
+
+<section className="dais-prototyping-section">
+
+## Как подключить скилл
+
+1. <Button
+     as="a"
+     className="dais-prototyping-download sb-unstyled"
+     href="./skills/dais-prototypes/SKILL.md"
+     download="SKILL.md"
+     text="Скачать SKILL.md"
+     view="black"
+     size="s"
+   />
+2. Откройте локальный чат с агентом, у которого есть доступ к файлам и терминалу.
+3. Прикрепите `SKILL.md` или укажите его полный путь и отправьте запрос.
+
+<Source
+  language="text"
+  code={`Прочитай SKILL.md и настрой прототипирование DAIS.
+Запусти встроенное демо и дай ссылку.`}
+/>
+
+</section>
+
+<section className="dais-prototyping-section">
+
+## Как продолжить в новом чате
+
+В том же клиенте отправьте запрос и добавьте, что хотите изменить.
+
+<Source language="text" code="Продолжи мой последний прототип DAIS." />
+
+Чтобы поделиться прототипом, откройте шестерёнку **Действия прототипа** и выберите **Скачать HTML**. Файл откроется в браузере без сети.
+
+</section>
+
+<section className="dais-prototyping-section">
+
+## Как передать правки агенту
+
+1. Откройте макет в галерее прототипов. В меню шестерёнки **Действия прототипа** выберите **Режим правок**.
+2. Чтобы заменить текст, дважды нажмите на него. Чтобы оставить замечание, зажмите **Alt**, нажмите на нужный элемент и введите комментарий в панели справа.
+3. На нижней панели нажмите **Скопировать правки**. Вставьте список в чат проекта и попросите агента применить его к этому макету. Если удобнее отправить файл, нажмите **Скачать TXT** и приложите его к запросу.
+
+</section>
+
+<section className="dais-prototyping-section">
+
+## Как обновить DAIS
+
+В том же клиенте отправьте запрос. Агент обновит проект и установленный скилл.
+
+<Source language="text" code="Обнови DAIS и открой мой последний прототип." />
+
+</section>
+
+</div>
+
+<style>
+  {`
+    .dais-prototyping-guide {
+      max-inline-size: 46rem;
+      font-family: system-ui, sans-serif;
+    }
+
+    .dais-prototyping-guide :is(h1, h2, p, li, button, .dais-prototyping-download) {
+      font-family: inherit;
+    }
+
+    .dais-prototyping-guide h1 {
+      margin: 0 0 12px;
+    }
+
+    .dais-prototyping-guide h2 {
+      margin: 0 0 12px;
+      padding: 0;
+      border: 0;
+    }
+
+    .dais-prototyping-guide :is(p, ol) {
+      margin: 0 0 12px;
+    }
+
+    .dais-prototyping-guide :is(p, li) {
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    .dais-prototyping-guide li + li {
+      margin-block-start: 8px;
+    }
+
+    .dais-prototyping-section {
+      margin-block-start: 28px;
+    }
+
+    .dais-prototyping-guide .docblock-source {
+      margin: 12px 0 16px;
+    }
+  `}
+</style>

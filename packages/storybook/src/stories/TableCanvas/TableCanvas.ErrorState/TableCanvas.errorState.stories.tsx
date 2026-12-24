@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   ColumnOrColumnGroupConfig,
   TableCanvas,
@@ -105,7 +105,7 @@ function useLoadingColumns(
 }
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/ErrorState',
+  title: 'Organisms/TableCanvas/ErrorState',
   tags: ['!autodocs'],
   parameters: {
     docs: {

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   type FetcherFunc,
   TableContract,
@@ -7,7 +7,7 @@ import {
 import TableContractDocsMdx from './Table.contract.mdx';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/Table/Contract',
+  title: 'Organisms/Table/Contract',
   tags: ['!autodocs'],
   parameters: {
     docs: {

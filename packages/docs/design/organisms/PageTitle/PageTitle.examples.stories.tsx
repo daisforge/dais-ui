@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge } from '@ui-kit/components/Badge';
 import { Button } from '@ui-kit/components/Button';
 import { Dropdown } from '@ui-kit/components/Dropdown';
@@ -19,7 +19,7 @@ import type { ScreenArgs } from '../../kit/ScreenSwitch';
 import { SCREEN_ARG_TYPES, SCREEN_ARGS, withScreen } from '../../kit/ScreenSwitch';
 
 const meta: Meta = {
-  title: 'Композиции/PageTitle/Для дизайнеров',
+  title: 'Layout Organisms/PageTitle/Для дизайнеров',
   tags: ['!autodocs', '!dev'],
   parameters: {
     layout: 'padded',
@@ -275,14 +275,14 @@ export const Adaptive: Story = {
   render: () => (
     <Stack gap={24}>
       <ViewportFrame
-        storyId="композиции-pagetitle-для-дизайнеров--adaptive-frame"
+        storyId="layout-organisms-pagetitle-для-дизайнеров--adaptive-frame"
         width={1920}
         height={150}
         visibleWidth={900}
         caption="Окно 1920 px: кнопки размера S"
       />
       <ViewportFrame
-        storyId="композиции-pagetitle-для-дизайнеров--adaptive-frame"
+        storyId="layout-organisms-pagetitle-для-дизайнеров--adaptive-frame"
         width={1280}
         height={150}
         visibleWidth={900}

@@ -4,6 +4,8 @@ import type {
   RuntimeIndex,
 } from '../types.js';
 import { isOkComponent, ToolError } from '../types.js';
+import type { ChartGuideLink } from './getChartGuide.js';
+import { cardChartGuide, chartModeSummary } from './getChartGuide.js';
 import { findComponent } from './shared.js';
 
 export interface GetComponentPropsArgs {
@@ -32,6 +34,8 @@ interface ComponentPropsPayload {
   atomicDataMissing?: true;
   /** Эта запись — ещё и compound-часть другого компонента (см. TASKS.md T12); props здесь и у get_component_props({name: component, part}) синхронизированы. */
   compoundPartOf?: { component: string; part: string };
+  chartGuide?: ChartGuideLink;
+  modes?: ReturnType<typeof chartModeSummary>;
   dataVersionNotice?: string;
   warning?: string;
 }
@@ -100,6 +104,16 @@ export function getComponentProps(
   }
 
   const props = record.props || [];
+  const chartGuide = cardChartGuide(index, record);
+  const modes = chartGuide ? chartModeSummary(record) : undefined;
+  const genericWarning = genericEmptyPropsWarning(
+    record.isGeneric,
+    props.length,
+    record.openProps,
+  );
+  const modeWarning = modes
+    ? `Тип data зависит от ${modes.prop}. Пропсы выбранного режима доступны через chartGuide.`
+    : undefined;
   return {
     name: record.name,
     propsTypeName: record.propsTypeName,
@@ -110,11 +124,10 @@ export function getComponentProps(
     atomicBase: record.atomicBase,
     atomicDataMissing: record.atomicDataMissing || undefined,
     compoundPartOf: record.compoundPartOf,
+    ...(chartGuide ? { chartGuide } : {}),
+    ...(modes ? { modes } : {}),
     dataVersionNotice: index.dataVersionNotice,
-    warning: genericEmptyPropsWarning(
-      record.isGeneric,
-      props.length,
-      record.openProps,
-    ),
+    warning:
+      [genericWarning, modeWarning].filter(Boolean).join(' ') || undefined,
   };
 }

@@ -37,6 +37,9 @@ export function mergeMeta(
   const meta = loadMetaJson();
   const componentMeta = meta?.components?.[record.name];
   if (!componentMeta) return record;
+  const exampleKey = componentMeta.consumerExamples
+    ? 'examples'
+    : 'curatedStories';
 
   return {
     ...record,
@@ -53,8 +56,11 @@ export function mergeMeta(
     ...(componentMeta.scope ? { scope: componentMeta.scope } : {}),
     ...(componentMeta.docs ? { docs: componentMeta.docs } : {}),
     ...(componentMeta.apiDocs ? { apiDocs: componentMeta.apiDocs } : {}),
+    ...(componentMeta.minimalUsage
+      ? { minimalUsage: componentMeta.minimalUsage }
+      : {}),
     ...(componentMeta.stories?.length
-      ? { curatedStories: componentMeta.stories }
+      ? { [exampleKey]: componentMeta.stories }
       : {}),
     ...(detectLegacy(componentMeta) ? { legacy: true as const } : {}),
     ...(componentMeta.supersededBy

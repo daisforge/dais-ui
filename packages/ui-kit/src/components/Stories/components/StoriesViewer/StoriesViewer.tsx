@@ -6,6 +6,7 @@ import {
 } from '@ui-kit/icons';
 import {
   MouseEvent as ReactMouseEvent,
+  ReactElement,
   useCallback,
   useEffect,
   useRef,
@@ -26,7 +27,7 @@ import {
 } from './StoriesViewer.styled';
 import { StoriesViewTransitionStyle } from './StoriesViewTransitionStyle';
 
-export const StoriesViewer = (): JSX.Element | null => {
+export const StoriesViewer = (): ReactElement | null => {
   const {
     store,
     controller,

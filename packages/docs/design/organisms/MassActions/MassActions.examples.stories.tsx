@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import { Checkbox } from '@ui-kit/components/Checkbox';
 import { IconButton } from '@ui-kit/components/IconButton';
@@ -19,7 +19,7 @@ import type { ScreenArgs } from '../../kit/ScreenSwitch';
 import { SCREEN_ARG_TYPES, SCREEN_ARGS, withScreen } from '../../kit/ScreenSwitch';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/MassActions/Для дизайнеров',
+  title: 'Organisms/MassActions/Для дизайнеров',
   tags: ['!autodocs', '!dev'],
   parameters: {
     layout: 'padded',
@@ -31,7 +31,7 @@ export default meta;
 
 type Story = StoryObj;
 
-const ID = 'локальные-компоненты-massactions-для-дизайнеров--';
+const ID = 'organisms-massactions-для-дизайнеров--';
 
 const noop = () => undefined;
 

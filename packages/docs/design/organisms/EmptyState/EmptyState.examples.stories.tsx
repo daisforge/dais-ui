@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import type { EmptyStateButtonProps, EmptyStateImageVariant } from '@ui-kit/components/EmptyState';
 import { EmptyState } from '@ui-kit/components/EmptyState';
@@ -14,7 +14,7 @@ import { Measure, MeasureLegend } from '../../kit/Measure';
 import { emptyStateImageHandlers } from './emptyStateImages';
 
 const meta: Meta = {
-  title: 'Композиции/EmptyState/Для дизайнеров',
+  title: 'Layout Organisms/EmptyState/Для дизайнеров',
   tags: ['!autodocs', '!dev'],
   parameters: {
     layout: 'padded',

@@ -1,7 +1,6 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   Canvas,
   ColumnConfig,
@@ -30,7 +29,7 @@ type ViewRow = { id: string; view: (typeof VIEWS)[number] };
 const rows: ViewRow[] = VIEWS.map((view) => ({ id: view, view }));
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/CanvasElements/CanvasIconButton',
+  title: 'Organisms/TableCanvas/CanvasElements/CanvasIconButton',
   tags: ['!autodocs'],
 };
 
@@ -147,7 +146,7 @@ function InteractionExample() {
         {log.length === 0
           ? 'событий пока нет'
           : log.map((line, index) => (
-              // eslint-disable-next-line react/no-array-index-key
+              // eslint-disable-next-line @eslint-react/no-array-index-key
               <span key={index} style={{ display: 'block' }}>
                 {line}
               </span>

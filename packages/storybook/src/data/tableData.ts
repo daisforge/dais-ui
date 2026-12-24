@@ -178,9 +178,9 @@ export type TreeRow<ChildsKey extends void | string = 'subRows'> = {
   q3: number;
   q4: number;
 } & {
-  [key in ChildsKey extends string
-    ? ChildsKey
-    : 'subRows']?: TreeRow<ChildsKey>[];
+  [
+    key in ChildsKey extends string ? ChildsKey : 'subRows'
+  ]?: TreeRow<ChildsKey>[];
 };
 
 export const BLOCKS = [
@@ -241,7 +241,6 @@ export function createRowsTree<T extends string = 'subRows'>(childsKeyX?: T) {
   const childsKey = childsKeyX ?? ('subRows' as const);
   const rows: unknown[] = [];
 
-  // eslint-disable-next-line no-plusplus
   for (let i = 1; i < 200; i++) {
     rows.push({
       id: i,

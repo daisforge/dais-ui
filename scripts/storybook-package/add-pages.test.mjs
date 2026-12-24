@@ -140,6 +140,20 @@ describe('addPages', () => {
     expect(added[0]).toMatchObject({ id: 'b2--docs', internalPage: 'b' });
   });
 
+  it('пустой список убирает ранее добавленные страницы', () => {
+    const dir = makeStatic();
+    const indexPath = path.join(dir, 'index.json');
+    // Сырой текст, а не toEqual: тот игнорирует порядок ключей, а порядок
+    // записей index.json — это порядок дерева в сайдбаре.
+    const before = fs.readFileSync(indexPath, 'utf8');
+    addPages(dir, [{ file: 'ai-chat', title: 'AI-чат' }]);
+
+    expect(addPages(dir, [])).toEqual([]);
+    expect(addPages(dir, { pages: [] })).toEqual([]);
+
+    expect(fs.readFileSync(indexPath, 'utf8')).toBe(before);
+  });
+
   it('не перезаписывает существующую запись с тем же id', () => {
     const dir = makeStatic();
     expect(() =>
@@ -148,7 +162,7 @@ describe('addPages', () => {
   });
 
   it.each([
-    ['пустой список', [], /Список страниц пуст/],
+    ['не массив', { pages: 'ai-chat' }, /Ожидается массив страниц/],
     ['имя файла с путём', [{ file: '../evil', title: 'X' }], /\[a-z0-9-\]/],
     [
       'имя файла в верхнем регистре',

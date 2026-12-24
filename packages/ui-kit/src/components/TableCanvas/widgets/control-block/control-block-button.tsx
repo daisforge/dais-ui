@@ -32,7 +32,6 @@ interface StyledButtonProps {
   $buttonStyles?: string | CSSObject | FlattenSimpleInterpolation;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const StyledButton: React.FC<ButtonProps & StyledButtonProps> = styled(
   Button,
 )<StyledButtonProps>`
@@ -90,6 +89,8 @@ const resizeIcon = (
   // своей кнопки — не перезаписываем. Наши штатные иконки и авто-шеврон size
   // не задают, поэтому им проставляется размер из панели (sideInnerIcon).
   if ((icon.props as { size?: unknown })?.size != null) return icon;
+  // Иконка кнопки — ReactNode из конфига: размер панели задаём клонированием
+  // eslint-disable-next-line @eslint-react/no-clone-element
   return React.cloneElement(icon as React.ReactElement, { size: iconSize });
 };
 

@@ -16,10 +16,7 @@ export type ValidationMode = 'none' | 'type-check';
 
 /** Разрешённые направления перетаскивания fill handle */
 export type AllowedFillDirections =
-  | 'horizontal'
-  | 'vertical'
-  | 'orthogonal'
-  | 'any';
+  'horizontal' | 'vertical' | 'orthogonal' | 'any';
 
 /**
  * Конфигурация одной горячей клавиши для copy/paste.
@@ -140,9 +137,15 @@ export type CellTransferCellInfo = {
  * Метаданные для `onBeforeCopy` — что именно копируется.
  */
 export type CopyMeta = {
-  /** Прямоугольный диапазон выделения в координатах таблицы */
+  /**
+   * Прямоугольный диапазон выделения в координатах таблицы. При выборе
+   * несмежных строк охватывает строки от первой до последней выбранной.
+   */
   range: Rectangle;
-  /** Двумерный массив информации о каждой ячейке, той же формы что data */
+  /**
+   * Двумерный массив информации о каждой ячейке, той же формы что data.
+   * При выборе несмежных строк пропуски исключаются.
+   */
   cells: CellTransferCellInfo[][];
 };
 
@@ -152,7 +155,10 @@ export type CopyMeta = {
 export type PasteMeta = {
   /** Верхний-левый угол целевой области (куда начинается вставка) */
   target: { col: number; row: number };
-  /** Двумерный массив информации о целевых ячейках, той же формы что data */
+  /**
+   * Целевые ячейки в порядке вставки. При выборе несмежных строк пропуски
+   * исключаются. Если данные буфера повторяются, строк может быть больше, чем в data.
+   */
   targetCells: CellTransferCellInfo[][];
   /** Текущее выделение в таблице */
   selection: GridSelection;

@@ -1,6 +1,6 @@
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TableCanvas } from '@ui-kit/components/TableCanvas';
 
 import { AutoHeightExample } from './TableCanvas.bottomSheet.auto';
@@ -8,7 +8,7 @@ import { BottomSheetExample } from './TableCanvas.bottomSheet.basic';
 import { AllFeaturesExample } from './TableCanvas.bottomSheet.example';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/BottomSheet',
+  title: 'Organisms/TableCanvas/BottomSheet',
   component: TableCanvas,
   tags: ['!autodocs'],
   parameters: { layout: 'fullscreen' },

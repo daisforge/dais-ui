@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ErrorPage, ErrorPageProps } from '@ui-kit/layouts/ErrorPage';
 import React from 'react';
 
 const meta: Meta<ErrorPageProps> = {
-  title: 'Композиции/ErrorPage-Страницы ошибок',
+  title: 'Layout Organisms/ErrorPage-Страницы ошибок',
   tags: ['!autodocs'],
   excludeStories: ['CANVAS'],
   component: ErrorPage,

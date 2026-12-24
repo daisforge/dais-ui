@@ -3,7 +3,12 @@ import type {
   GridSelection,
   GroupHeaderClickedEventArgs,
 } from '@daisforge/glide-data-grid';
-import { Group, Item, ItemOrGroup } from '@ui-kit/components/ListOfFilters';
+import type {
+  FilterChipOptions,
+  Group,
+  Item,
+  ItemOrGroup,
+} from '@ui-kit/components/ListOfFilters';
 import type { MassActionsSize } from '@ui-kit/components/MassActions';
 import { SIZE } from '@ui-kit/components/TableCanvas';
 import type {
@@ -241,6 +246,14 @@ export type { FlattenedRowsArrAndMap };
 
 export type FilteringConfig<T> = {
   state: [T, React.Dispatch<React.SetStateAction<T>>];
+  /** Переопределения подписи и редактора по ключу состояния фильтра. */
+  chipOptions?: Partial<Record<keyof T, FilterChipOptions>>;
+  /**
+   * В `compact` один чип показывает всё значение фильтра и может открыть редактор.
+   * В `legacy` видимые значения группы можно удалять по одному.
+   * @default 'compact'
+   */
+  chipPresentation?: 'compact' | 'legacy';
   /**
    * @deprecated Использовать filtersInfo
    *
@@ -615,8 +628,8 @@ export type BottomSheetConfig = {
 export function activeViewIs<T extends 'cards' | 'rows'>(
   checkType: T,
   viewState: 'cards' | 'rows',
-  view: View,
-): view is ViewMods[T] {
+  _view: View,
+): _view is ViewMods[T] {
   return checkType === viewState;
 }
 
@@ -793,7 +806,7 @@ export type EditingConfig<
    * по умолчанию, объект позволяет их задать. Столбец появляется только
    * в режиме правки и исчезает при выходе из него.
    *
-   * @see {@link RowErrorsConfig} — полное описание и пример.
+   * @see `RowErrorsConfig` — полное описание и пример.
    */
   rowErrors?: RowErrorsOption<RowType>;
   /**
@@ -909,8 +922,9 @@ type TableConfigOverlayRowKey<RowType> = {
   /**
    * Ключ строки. Если после обновления `rows` на месте строки, где открыто
    * окно, стоит строка с тем же ключом, окно остаётся открытым, с другим
-   * ключом закрывается. Не задан: берётся `rowKeyGetter` из `editing`,
-   * `selecting`, `subRows` или `mergeCells`, а без него строки сравниваются
+   * ключом закрывается. По умолчанию берётся `rowKeyGetter` из
+   * `editing`, `selecting`, `subRows` или `mergeCells` в этом порядке.
+   * Если ключа нет, строки сравниваются
    * по ссылке, и новый массив с теми же данными тоже закроет окно.
    */
   rowKeyGetter?: (row: RowType) => string | number;
@@ -980,10 +994,35 @@ export type InfinityScrollConfig<RowType extends ObjectForExtending> = {
 export type { TableCanvasEmptyStateConfig, TableCanvasErrorStateConfig };
 
 /**
- * Настройка выделения ячеек/колонок/строк в TableCanvas — единый объект.
- * Это отдельная ось взаимодействия — не зависит от `highlightActiveType`.
+ * Настройки выделения ячеек, колонок и строк. Политика автоматического сброса
+ * также применяется к подсветке активной строки.
  */
-export type CellsSelectionConfig = {
+export type CellsSelectionConfig<RowType = ObjectForExtending> = {
+  /**
+   * При `true` смена выборки или записи под рамкой снимает выделение.
+   * Сортировка тех же записей без пагинации сохраняет выбор по шапке.
+   * При перестановке колонок рамка следует за ними, пока они остаются рядом.
+   * Подсветка строки следует за записью по ключу без прокрутки.
+   * При `false` рамка сохраняет позицию и обрезается по границам таблицы.
+   * Если активная ячейка диапазона вышла за границы, выделение снимается.
+   * Из Ctrl-выбора строк и колонок удаляются только недоступные индексы.
+   * @default false
+   */
+  resetOnViewChange?: boolean;
+  /**
+   * Постоянный ID для проверки записей на выбранных позициях при обновлении rows.
+   * По умолчанию берётся из editing, selecting, subRows, mergeCells или rowsGrouping
+   * в этом порядке. Без ключа обычное обновление rows сохраняет координаты.
+   * Popover и Dropdown используют собственные настройки сравнения строк.
+   */
+  rowKeyGetter?(row: RowType): string | number;
+  /**
+   * Изменение версии внешнего набора данных полностью снимает выделение при
+   * `resetOnViewChange: true`.
+   * В этом режиме при неизменной версии таблица сверяет по ключу записи на всех
+   * позициях выделенных диапазонов ячеек. Сохраняйте версию при правке и дозагрузке в конец.
+   */
+  dataRevision?: string | number;
   /**
    * Режим фактического выделения ячеек (нативный glide selection). По нему
    * работают copy/paste, рамка, fill-handle и затемнение шапки/нумерации.
@@ -1015,10 +1054,10 @@ export type CellsSelectionConfig = {
   enableSelectAll?: boolean;
   /**
    * Рамка у каждого диапазона несмежного Ctrl-выбора ячеек (`multi-range-cell`).
-   * По умолчанию рамку рисует только активный (последний) диапазон, остальные
-   * показываются заливкой. Ограничение: соседние диапазоны дают общую линию на
-   * стыке; диапазон, поглощённый более поздним, не обводится.
-   * @default false
+   * При false рамка остаётся только у активного диапазона, остальные видны по заливке.
+   * У соседних диапазонов видна общая граница. Диапазон, целиком поглощённый
+   * более поздним, отдельной рамки не получает.
+   * @default true
    */
   outlineEachRange?: boolean;
   /**
@@ -1033,9 +1072,12 @@ export type CellsSelectionConfig = {
    * несмежный Ctrl-выбор колонок (`columns`) и строк (`rows`), которого нет в
    * `state`. Срабатывает с `state` и без него.
    *
-   * Срабатывает и без действия пользователя, когда слева появляется или исчезает
-   * служебная колонка (например, столбец ошибок): выделение остаётся на тех же
-   * ячейках, а их индексы сдвигаются. Программная смена `state` снаружи
+   * При автоматическом изменении выбора новое значение получают и `onChange`,
+   * и сеттер `state`, если он задан. Даже без `resetOnViewChange` это возможно
+   * при обрезке диапазона или потере активной ячейки, смене `mode`, изменении
+   * высоты выбранной целиком колонки и сдвиге индексов из-за служебных колонок.
+   * При `resetOnViewChange: true` сюда также поступает результат переноса
+   * или сброса при смене представления. Программная смена `state` снаружи
    * `onChange` не вызывает, но копирование, вставка и протяжка заполнения
    * работают уже с новым выделением, а несмежный Ctrl-выбор снимается.
    *
@@ -1153,15 +1195,21 @@ export type TableConfig<
   /**
    * Единый конфиг выделения ячеек: режим (`mode`), оси
    * (`enableColumnSelection`/`enableRowSelection`/`enableSelectAll`) и controlled
-   * (`state`). См. {@link CellsSelectionConfig}.
+   * (`state`), автоматический сброс (`resetOnViewChange`). См. `CellsSelectionConfig`.
    */
-  cellsSelection?: CellsSelectionConfig;
+  cellsSelection?: CellsSelectionConfig<RowType>;
   /**
    * Подсвеченная строка (`highlightActiveType='row'`).
-   * `state` (опционально) — controlled-кортеж `[value, setter]`: задан — значением
-   * владеешь снаружи (сброс `setter(undefined)`); не задан — таблица крутит
-   * подсветку внутренним стейтом, а `onChange` всё равно срабатывает (подписка
-   * без владения значением).
+   * При наличии `state` приложение хранит значение в кортеже `[value, setter]`.
+   * При отсутствии `state` таблица хранит подсветку сама. `onChange` вызывается
+   * в обоих режимах.
+   *
+   * При `cellsSelection.resetOnViewChange: true` таблица ищет запись по ключу
+   * в текущей выборке без прокрутки. При переносе сеттер получает новый индекс,
+   * а `onChange` — новый индекс и запись. Если записи больше нет, изменилась
+   * версия данных или сменился запрос без ключа, таблица вызывает
+   * `state[1](undefined)` и
+   * `onChange({ index: undefined, row: undefined })`, если они заданы.
    */
   highlightActiveRow?: {
     state?: [
@@ -1437,7 +1485,7 @@ export type TableConfig<
    * Столбец с нумерацией строк.
    * Активируется наличием этого свойства. Поддерживает `subRows` любой глубины.
    *
-   * @see {@link RowMarkersTableConfig} — полное описание конфигурации и примеры.
+   * @see `RowMarkersTableConfig` — полное описание конфигурации и примеры.
    */
   rowMarkers?: RowMarkersTableConfig<RowType>;
   rowsGrouping?: RowsGrouping<RowType, SummaryRowType>;

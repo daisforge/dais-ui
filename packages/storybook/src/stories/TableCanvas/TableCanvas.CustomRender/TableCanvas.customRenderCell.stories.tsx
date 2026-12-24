@@ -3,7 +3,7 @@ import { createRows, Row } from '@df-storybook/data/tableData';
 import DocStoryTemplate from '@df-storybook/templates/DocStoryTemplate.mdx';
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge } from '@ui-kit/components/Badge';
 import {
   Canvas,
@@ -15,7 +15,7 @@ import { IconSearch } from '@ui-kit/icons';
 import React, { ComponentProps, useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/Custom renders',
+  title: 'Organisms/TableCanvas/Custom renders',
   parameters: {
     docs: {
       page: DocStoryTemplate,
@@ -51,7 +51,7 @@ export const CustomRenderCell: Story = {
     previewSource: 'shown',
   }),
   render: () => {
-    const [rows] = useState<Row[]>(createRows(0, 20));
+    const [rows] = useState<Row[]>(() => createRows(0, 20));
     const columnConfig = useMemo(
       (): ColumnConfig<Row>[] => [
         {
@@ -234,7 +234,7 @@ function renderCellWithHoverIcon(
 }
 
 function HoveredCellIconExample() {
-  const [rows] = useState<Row[]>(createRows(0, 20));
+  const [rows] = useState<Row[]>(() => createRows(0, 20));
   const columnConfig = useMemo(
     (): ColumnConfig<Row>[] => [
       {
@@ -344,7 +344,7 @@ function renderCellWithActiveIcon(
 }
 
 function ActiveCellIconExample() {
-  const [rows] = useState<Row[]>(createRows(0, 20));
+  const [rows] = useState<Row[]>(() => createRows(0, 20));
   const columnConfig = useMemo(
     (): ColumnConfig<Row>[] => [
       {

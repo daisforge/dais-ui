@@ -118,8 +118,8 @@ export const getPositionFromTarget = (
 ): AiAgentPopupPosition => {
   const rect = target.getBoundingClientRect();
   const { left, top } = frameMetrics ?? documentMetrics();
-  const gapX = typeof gap === 'number' ? gap : gap.x ?? 0;
-  const gapY = typeof gap === 'number' ? 0 : gap.y ?? 0;
+  const gapX = typeof gap === 'number' ? gap : (gap.x ?? 0);
+  const gapY = typeof gap === 'number' ? 0 : (gap.y ?? 0);
 
   return { x: rect.right + gapX - left, y: rect.top + gapY - top };
 };

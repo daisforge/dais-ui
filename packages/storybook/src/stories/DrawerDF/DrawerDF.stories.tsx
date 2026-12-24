@@ -1,7 +1,6 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import { DrawerDF } from '@ui-kit/components/DrawerDF';
 import { Flow } from '@ui-kit/components/Flow';
@@ -12,7 +11,7 @@ import { longLorem, shortLorem } from './data';
 import { TabsComp } from './Tabs';
 
 const meta: Meta<typeof DrawerDF> = {
-  title: 'Локальные компоненты/DrawerDF',
+  title: 'Organisms/DrawerDF',
   parameters: {
     docs: {
       layout: 'fullscreen',

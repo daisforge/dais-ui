@@ -1,6 +1,6 @@
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TableCanvas } from '@ui-kit/components/TableCanvas';
 
 import {
@@ -13,7 +13,7 @@ import {
 } from './Table.sidebar.examples';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/Sidebar',
+  title: 'Organisms/TableCanvas/Sidebar',
   component: TableCanvas,
   tags: ['!autodocs'],
 };

@@ -1,9 +1,8 @@
-/* eslint-disable no-continue */
 import type { GridSelection } from '@daisforge/glide-data-grid';
 import { createDebugLogger } from '@ui-kit/shared/utils/debug';
 import { useCallback, useLayoutEffect, useRef } from 'react';
 
-import { sameSelection } from '../../../TableGlide/hooks/selection/useNativeGridSelection';
+import { sameSelection } from '../../../TableGlide/hooks/selection/gridSelection';
 import {
   notifications,
   type TableNotification,
@@ -18,8 +17,9 @@ import type {
   WrittenCell,
 } from '../types';
 import { applyValuesToRows } from '../utils/applyValuesToRows';
-import { collectTextMatrix } from '../utils/collectTextMatrix';
+import { collectMatrixFromTargets } from '../utils/collectMatrixFromTargets';
 import { parseTsv } from '../utils/parseTsv';
+import { rangeToIndexes } from '../utils/rangeToIndexes';
 import { resolveTransferTargets } from '../utils/resolveTransferTargets';
 import {
   hasColumnsOnlySelection,
@@ -204,7 +204,7 @@ export function usePaste<R extends ObjectForExtending>(
         return;
       }
       if (res.status !== 'ok') return;
-      const { targets } = res;
+      const { targets, exactPasteRows } = res;
       const { range } = targets;
       const colTargets = targets.contiguousCols
         ? undefined
@@ -234,12 +234,10 @@ export function usePaste<R extends ObjectForExtending>(
       // иначе смежный блок от range.x. Буфер раскладывается по позиции в списке
       // (dataColIdx = colOffset % dataWidth), промежуточные колонки не трогаются.
       const effectiveColTargets =
-        colTargets ??
-        Array.from({ length: repeatCols }, (_, i) => targetStartCol + i);
+        colTargets ?? rangeToIndexes(targetStartCol, repeatCols);
       // Аналогично строки: несмежный выбор — явный список, иначе блок от range.y.
       const effectiveRowTargets =
-        rowTargets ??
-        Array.from({ length: repeatRows }, (_, i) => targetStartRow + i);
+        rowTargets ?? rangeToIndexes(targetStartRow, repeatRows);
 
       const maxCol = Math.max(...effectiveColTargets) + 1;
       const maxRow = Math.max(...effectiveRowTargets) + 1;
@@ -261,14 +259,13 @@ export function usePaste<R extends ObjectForExtending>(
       }
 
       if (cellTransferConfig?.onBeforePaste) {
-        const targetRange = {
-          x: targetStartCol,
-          y: targetStartRow,
-          width: repeatCols,
-          height: repeatRows,
-        };
-        const { cells: targetCells } = collectTextMatrix(
-          targetRange,
+        const { cells: targetCells } = collectMatrixFromTargets(
+          exactPasteRows || !rowTargets
+            ? effectiveRowTargets
+            : rangeToIndexes(targetStartRow, repeatRows),
+          exactPasteRows || !colTargets
+            ? effectiveColTargets
+            : rangeToIndexes(targetStartCol, repeatCols),
           columns,
           flattenedRows,
           { withCells: true },

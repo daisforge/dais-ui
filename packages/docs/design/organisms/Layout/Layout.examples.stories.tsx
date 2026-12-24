@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import { IconButton } from '@ui-kit/components/IconButton';
 import type { LeftPanelSlotSizesProps } from '@ui-kit/components/LeftPanel';
@@ -31,7 +31,7 @@ import { ViewportFrame } from '../../kit/ViewportFrame';
  */
 
 const meta: Meta = {
-  title: 'Композиции/Layout/Для дизайнеров',
+  title: 'Layout Organisms/Layout/Для дизайнеров',
   tags: ['!autodocs', '!dev'],
   parameters: {
     layout: 'padded',
@@ -43,7 +43,7 @@ export default meta;
 
 type Story = StoryObj;
 
-const frameId = (name: string) => `композиции-layout-для-дизайнеров--${name}`;
+const frameId = (name: string) => `layout-organisms-layout-для-дизайнеров--${name}`;
 
 const FRAME_HEIGHT = 480;
 

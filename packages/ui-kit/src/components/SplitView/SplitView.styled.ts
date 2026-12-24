@@ -1,4 +1,5 @@
 import { s } from '@ui-kit/constants';
+import { PAGE_ALERT_HEIGHT_VAR } from '@ui-kit/constants/pageAlert';
 import {
   outlineSolidSecondary,
   outlineSolidSecondaryHover,
@@ -73,7 +74,8 @@ export const StyledDiv = styled.div.attrs({
   grid-template-columns:
     var(${c.mainWidthVar}) var(${c.separatorWidthVar})
     var(${c.sidebarWidthVar});
-  transition: grid-template-columns 0.2s ease-in-out,
+  transition:
+    grid-template-columns 0.2s ease-in-out,
     margin-right 0.2s ease-in-out;
 
   flex-grow: 1;
@@ -83,10 +85,14 @@ export const StyledDiv = styled.div.attrs({
   }
 
   & .${cls.separator}, & .${cls.sidebarBlock} {
+    /* Под шапкой может стоять PageAlert: его высоту прибавляем и к явной
+       headerHeight — алерт не часть шапки. */
     --split-view-header-height: ${({ $headerHeight }) =>
-      $headerHeight !== undefined
-        ? `${$headerHeight}px`
-        : 'var(--global-header-height, 72px)'};
+      `calc(${
+        $headerHeight !== undefined
+          ? `${$headerHeight}px`
+          : 'var(--global-header-height, 72px)'
+      } + var(${PAGE_ALERT_HEIGHT_VAR}, 0px))`};
     --split-view-bottom-gap: var(--page-layout-padding-bottom, 32px);
 
     ${media.down('l')`

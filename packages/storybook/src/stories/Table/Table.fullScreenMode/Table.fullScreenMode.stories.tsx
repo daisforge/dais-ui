@@ -2,14 +2,14 @@
 import { createRows, type Row } from '@df-storybook/data/tableData';
 import DocStoryTemplate from '@df-storybook/templates/DocStoryTemplate.mdx';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import { ColumnConfig, Table } from '@ui-kit/components/Table';
 import { IconSber } from '@ui-kit/icons';
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/Table/FullScreenMode',
+  title: 'Organisms/Table/FullScreenMode',
   tags: ['!autodocs'],
   parameters: {
     docs: {

@@ -1,4 +1,3 @@
-/* eslint-disable react/no-unescaped-entities */
 const BUTTONS = {
   toMain: { label: 'На главную' },
   leaveRequest: { label: 'Оставить заявку' },

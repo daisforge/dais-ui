@@ -5,7 +5,7 @@ import {
   onLightSurfaceTransparentTertiary,
 } from '@ui-kit/tokens/color';
 import { useActiveTheme } from '@ui-kit/utils/hooks';
-import { useRef } from 'react';
+import { ReactElement, useRef } from 'react';
 
 import { useTimeline } from '../../hooks/useTimeline';
 import { useStoriesContext } from '../../store/StoriesContext';
@@ -24,7 +24,7 @@ export interface StoriesProgressProps {
 
 export const StoriesProgress = ({
   isReady,
-}: StoriesProgressProps): JSX.Element => {
+}: StoriesProgressProps): ReactElement => {
   const { store, controller, groups, defaultDuration, mode } =
     useStoriesContext();
   const { groupIndex, slideIndex, isPlaying, isOpen } =

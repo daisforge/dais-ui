@@ -17,7 +17,16 @@ import {
   LifeCycleStatus,
   StepsItemView,
   StepStatus,
+  TabVariant,
 } from './ApprovalCenter.types';
+
+/**
+ * Ключи встроенных вкладок для `tabs.available` и `tabs.active`
+ */
+export const APPROVAL_CENTER_TAB = {
+  LIFE_CYCLE: 'LIFE_CYCLE',
+  HISTORY: 'HISTORY',
+} as const satisfies Record<TabVariant, TabVariant>;
 
 export const iconByHistoryItemStatus: Record<HistoryItemStatus, ReactElement> =
   {
@@ -53,8 +62,8 @@ export const itemViewByLifeCycleStatus: Record<LifeCycleStatus, StepsItemView> =
   };
 
 export const tabNameByType = {
-  LIFE_CYCLE: 'Жизненный цикл',
-  HISTORY: 'История изменений',
+  [APPROVAL_CENTER_TAB.LIFE_CYCLE]: 'Жизненный цикл',
+  [APPROVAL_CENTER_TAB.HISTORY]: 'История изменений',
 };
 
 export const text = {

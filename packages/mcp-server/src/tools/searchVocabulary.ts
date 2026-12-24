@@ -15,6 +15,8 @@ export const TYPE_SEARCH_HINTS: Record<string, string> = {
 export const COMPONENT_SEARCH_HINTS: Record<string, string> = {
   FormDatePicker: 'поле ввода даты дата форме формы form date input picker',
   FormDatePickerRange: 'диапазон дат даты форме формы form date range picker',
+  FormTextField:
+    'текстовое поле ввода ввести текст значение форма формы форме форму text field form input',
 };
 
 /** Несколько совпавших слов важнее единичного совпадения в длинной документации. */

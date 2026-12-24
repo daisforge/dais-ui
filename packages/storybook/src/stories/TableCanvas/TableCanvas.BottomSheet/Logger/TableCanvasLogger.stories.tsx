@@ -1,8 +1,7 @@
-/* eslint-disable import/no-extraneous-dependencies */
 /* eslint-disable react-hooks/rules-of-hooks */
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import type {
   TableCanvasLoggerFilterValue,
@@ -38,7 +37,7 @@ import { TableCanvasLoggerInTableExample } from './TableCanvasLogger.inTable';
 import { declareSource } from './TableCanvasLogger.source';
 
 const meta: Meta<TableCanvasLoggerProps> = {
-  title: 'Локальные компоненты/TableCanvas/BottomSheet/Logger',
+  title: 'Organisms/TableCanvas/BottomSheet/Logger',
   component: TableCanvasLogger,
   tags: ['!autodocs'],
   parameters: { docs: { layout: 'padded' } },

@@ -36,10 +36,12 @@ export const AnalyticalWidgetChipsGroup = ({
         >
           {renderedChips.map(({ key, view, ...chipProps }, index) => (
             <StyledChip
+              // Индекс различает чипы без key с одинаковым name
+              // eslint-disable-next-line @eslint-react/no-array-index-key
+              key={key ?? `${chipProps?.name}-${index}`}
               size="xs"
               appearance={'transparent' as unknown as 'default'}
               {...(chipProps as Omit<ChipCompProps, 'appearance'>)}
-              key={key ?? `${chipProps?.name}-${index}`}
             />
           ))}
         </StyledChipGroup>

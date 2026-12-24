@@ -29,9 +29,9 @@ writeFileSync(
   JSON.stringify(
     {
       generated:
-        '2026-10-19, table-token-states.ts v1.3 (модель «токен + состояние»; hover2 для выбранной строки; контрастная тема из пакета 0.1.2; имена data-*-on-light в beta и контрастной) + table-token-sources.ts',
+        '2026-11-03, table-token-states.ts v1.7 (модель «токен + состояние»; доля луча 0,75; темы сверены с PR SDDS 3368; hover2 для выбранной строки; контрастная тема по правилам OKLCH от Beta Core, множитель шага светлой 1 и тёмной 1,2; пара таблицы data-*-soft в beta и контрастной) + table-token-sources.ts',
       themes: THEMES,
-      note: 'null не ожидается: у всех 19 токенов есть значения в шести темах (проверено тестом). В beta core и контрастной data-yellow-light и data-blue-light называются data-*-on-light — поле names у токена',
+      note: 'null не ожидается: у всех 19 токенов есть значения в шести темах (проверено тестом). В beta core и контрастной таблица берёт вместо data-yellow-light и data-blue-light пару data-yellow-soft / data-blue-soft: поле names у токена',
       bySemanticToken,
       byTableKey,
     },
@@ -52,7 +52,7 @@ const themeHead = `| ${THEMES.join(' | ')} |`;
 const themeSep = `|${THEMES.map(() => '---').join('|')}|`;
 let md = `# Цвета таблицы — исходные токены, карта и результат по шести темам
 
-Сгенерировано 19.10.2026 из \`code/table-token-sources.ts\` генератором \`code/table-token-states.ts\` (v1.3). Темы: light и dark — \`@salutejs/sdds-themes\` 0.79.1 (значения этих токенов в 0.83.0 те же); betaCoreLight и betaCoreDark — \`@salutejs-ds/sdds_finai_beta_core\` 0.1.0; highContrastLight и highContrastDark — \`@salutejs-ds/sdds_finai_high_contrast\` 0.1.2. В beta core и контрастной токены \`data-yellow-light\` и \`data-blue-light\` называются \`data-*-on-light\`, в таблице раздела 1 это указано рядом с именем.
+Сгенерировано 03.11.2026 из \`code/table-token-sources.ts\` генератором \`code/table-token-states.ts\` (v1.7, доля луча 0,75, значения тем сверены с PR SDDS 3368). Темы: light и dark — \`@salutejs/sdds-themes\` 0.79.1 (значения этих токенов в 0.83.0 те же); betaCoreLight и betaCoreDark — \`@salutejs-ds/sdds_finai_beta_core\` 0.1.0; highContrastLight и highContrastDark — новая контрастная тема FinAI, посчитанная правилами OKLCH от Beta Core 27.10.2026 (её получает SDDS комплектом запроса от 27.10.2026; в пакете \`@salutejs-ds/sdds_finai_high_contrast\` 0.1.2 тёмная была заглушкой обычной тёмной). В beta core и контрастной таблица берёт вместо \`data-yellow-light\` и \`data-blue-light\` пару \`data-yellow-soft\` / \`data-blue-soft\`; в таблице раздела 1 это указано рядом с именем.
 
 Как читать. Разработчикам нужны две вещи: **вход** — семантические токены темы с их hex (раздел 1), и **карта** — какой токен и в каком состоянии стоит за каждым ключом таблицы (раздел 2). Состояния: rest — токен как есть; hover — +1δ по лучу OKLCH; hover2 — ещё +1δ по тому же лучу (+2δ от покоя), выбранная строка под курсором; active — выделение, \`surface-transparent-accent\` наложен на цвет покоя (как компонент Selection Area в макете «Выделение ячеек»); hoverActive — +1δ по лучу от цвета выделения (hover на выделенных ячейках показывается; в макете «Выделение ячеек» сказано обратное, это ошибка макета, правится). Всё, у чего состояние не rest, генератор вычисляет; вычисленные значения приведены в разделе 3 для сверки.
 
@@ -65,9 +65,7 @@ let md = `# Цвета таблицы — исходные токены, кар�
 `;
 for (const s of Object.values(S)) {
   const alias = s.names
-    ? ` (beta, контрастная: \`${[
-        ...new Set(Object.values(s.names).filter(Boolean)),
-      ].join('`, `')}\`)`
+    ? ` (beta: \`${s.names.betaCoreLight}\`, контрастная: \`${s.names.highContrastLight}\`)`
     : '';
   md += `| \`${s.name}\`${alias} | ${THEMES.map((t) => hx(s.values[t])).join(
     ' | ',

@@ -3,6 +3,71 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.33.0](https://github.com/daisforge/dais-ui/compare/v1.32.0...v1.33.0) (2026-12-17)
+
+### Bug Fixes
+
+* **EmptyState, ErrorPage:** увеличен заголовок размера m ([1c9bb5b](https://github.com/daisforge/dais-ui/commit/1c9bb5ba8456fcaa12e517b449f552412f69e386))
+* **PageAlert:** для заголовка и описания применён BodyM ([26c4d9b](https://github.com/daisforge/dais-ui/commit/26c4d9b5d0a57b7769d0178ff5a8e06739e30246))
+
+### Features
+
+* **PageAlert:** проп opened с анимацией высоты, снег у newYear ([#279](https://github.com/daisforge/dais-ui/issues/279)) ([c26c7e7](https://github.com/daisforge/dais-ui/commit/c26c7e7250ec209e0e1407d6aa097578154156c5))
+* **TableCanvas:** cellsSelection.resetOnViewChange добавлен опциональный сброс выделения при смене выборки ([781ebbf](https://github.com/daisforge/dais-ui/commit/781ebbf032b88a888aa10ad5b00df34782464c70))
+* **TypographyWithAutoTooltip:** добавлен перенос по словам ([#263](https://github.com/daisforge/dais-ui/issues/263)) ([7f4c2c3](https://github.com/daisforge/dais-ui/commit/7f4c2c3f467c9b7fbc1ff725def84a58b845d6ad))
+
+
+# [1.32.0](https://github.com/daisforge/dais-ui/compare/v1.31.0...v1.32.0) (2026-12-12)
+
+### Bug Fixes
+
+* **AnalyticalWidget, FiltersActions, Stories, Table, TableCanvas, Typography:** .d.ts без глобального JSX и импортов из node_modules ([03a991c](https://github.com/daisforge/dais-ui/commit/03a991c86a3f1cb8d9c575d16653446e566a046e))
+* **ApprovalCenter, FiltersActions:** добавлены key у элементов списков ([f7990b5](https://github.com/daisforge/dais-ui/commit/f7990b51f44fb7cf594a8e308c5aaacdf1fc54cd))
+* **breakpoint:** исправлено определение xxl в useBreakpoint шире 2560px ([604c83f](https://github.com/daisforge/dais-ui/commit/604c83fea0f18ebf746ac91c132a4d0625ec78f5))
+* **MassActions:** позиция не уточняется после размонтирования ([0ec3ae1](https://github.com/daisforge/dais-ui/commit/0ec3ae11c2d6aa6588653d3c3234f65d9e0883a9))
+* **Table, TableContract:** автоклик select-редактора срабатывает один раз ([e2d866f](https://github.com/daisforge/dais-ui/commit/e2d866f5b0d148a592aa2d939a7a8b9d24f5d563))
+* **TableCanvas:** Editing — автоклик Combobox-редактора срабатывает один раз ([26c9288](https://github.com/daisforge/dais-ui/commit/26c92887ca334c9313ab9786c9dd0c71340d7721))
+
+### Features
+
+* **Charts:** обновлены аналитические карточки и сетка дашборда ([#255](https://github.com/daisforge/dais-ui/issues/255)) ([78ce800](https://github.com/daisforge/dais-ui/commit/78ce800b35927e481d2e59646354b9b286fec21e))
+* **ListOfFilters:** добавлены редактируемые чипы фильтров ([#250](https://github.com/daisforge/dais-ui/issues/250)) ([e61df58](https://github.com/daisforge/dais-ui/commit/e61df58fd1783342199e5c5b35d326b732fb49e1))
+* **PageAlert:** добавлен компонент PageAlert ([7c6e26b](https://github.com/daisforge/dais-ui/commit/7c6e26bd19765db13c19096e9501753b582f2e42))
+* **TableCanvas:** ColoringStates - обновлена палитра таблицы до v1.7 ([#212](https://github.com/daisforge/dais-ui/issues/212)) ([72409d4](https://github.com/daisforge/dais-ui/commit/72409d4d02b6683a0fa41318a3d0d52f35dc10da))
+* **TableCanvas:** Filtering, RowsGrouping — настраиваемый фильтр `listControls` и подтверждение группировки `applyMode` ([#211](https://github.com/daisforge/dais-ui/issues/211)) ([43d956f](https://github.com/daisforge/dais-ui/commit/43d956f2e782d5ea8dc9a9f2c2de554caad926f6))
+* **UsefulKnowledgeButton:** добавлена кнопка «Полезно знать» ([#242](https://github.com/daisforge/dais-ui/issues/242)) ([949958d](https://github.com/daisforge/dais-ui/commit/949958dc0647f82f44af8d3d0f27969f1adecc99))
+
+
+# [1.31.0](https://github.com/daisforge/dais-ui/compare/v1.30.1...v1.31.0) (2026-12-05)
+
+
+### Bug Fixes
+
+* **MassActions:** компонент не загружает Table и её CSS ([#207](https://github.com/daisforge/dais-ui/issues/207)) ([38b588b](https://github.com/daisforge/dais-ui/commit/38b588b563093cb75d2cd4c74b97b4d14ad71db1))
+* **TableCanvas:** Canvas.Text — перенос wordWrap больше не пропадает ([#209](https://github.com/daisforge/dais-ui/issues/209)) ([1cbbcfb](https://github.com/daisforge/dais-ui/commit/1cbbcfbb6ed83192f9af4334be61979a558d4f4b))
+* **TableCanvas:** ContextMenu, Dropdown - исправлены размеры и положение ([5f7a670](https://github.com/daisforge/dais-ui/commit/5f7a670c4c4b17e7797dc55a711d43ad794f0206))
+* **TableCanvas:** icons - исправлено отображение иконок в таблице, сортировки и закрепления столбцов ([246af7d](https://github.com/daisforge/dais-ui/commit/246af7dbc3ff4afd238c0268062eadbba8d10a87))
+* **TableCanvas:** Selecting — Shift-клик сохраняет Ctrl-диапазоны ([#219](https://github.com/daisforge/dais-ui/issues/219)) ([01df6a0](https://github.com/daisforge/dais-ui/commit/01df6a06b5be92004008ffb4cb3521c3548a7b27)), closes [/github.com/daisforge/glide-data-grid/pull/77#discussion_r4736403584](https://github.com//github.com/daisforge/glide-data-grid/pull/77/issues/discussion_r4736403584)
+* **TableCanvas:** запрещено перетаскивать колонку группировки и переносить другие колонки через неё ([f84b12d](https://github.com/daisforge/dais-ui/commit/f84b12df2c3ad01ada38792d130299e44c387c24))
+* **TableCanvas:** при импорте больше не подключаются стили Table ([c7f7c2c](https://github.com/daisforge/dais-ui/commit/c7f7c2cb039edfb493faca9860d3dd8619342e46))
+* **TableCanvas:** устранена нестабильность скриншотов из-за композитных слоёв текста ([#205](https://github.com/daisforge/dais-ui/issues/205)) ([02015c6](https://github.com/daisforge/dais-ui/commit/02015c644a5a1136dd9ea62c825bcc6ddd1240f1))
+* **ui-kit:** JSDoc и пометки [@deprecated](https://github.com/deprecated) сохраняются в .d.ts пакета ([#206](https://github.com/daisforge/dais-ui/issues/206)) ([bf1a94a](https://github.com/daisforge/dais-ui/commit/bf1a94a8205e0f0320c949109dd0544944b7ca03))
+* **ui-kit:** общие модули в своих чанках, проверка изоляции в сборке ([#204](https://github.com/daisforge/dais-ui/issues/204)) ([088cd0b](https://github.com/daisforge/dais-ui/commit/088cd0b12004e7a045a09b57320f4c2eb61a042a)), closes [#199](https://github.com/daisforge/dais-ui/issues/199) [#199](https://github.com/daisforge/dais-ui/issues/199) [#199](https://github.com/daisforge/dais-ui/issues/199)
+
+
+### Features
+
+* **ApprovalCenter:** добавлены свои вкладки и раскрытие пунктов истории ([#215](https://github.com/daisforge/dais-ui/issues/215)) ([0363fa5](https://github.com/daisforge/dais-ui/commit/0363fa5f10683abcdbcd89041193ea2779646164))
+* **Charts:** аналитические шаблоны графиков и руководство в MCP ([#229](https://github.com/daisforge/dais-ui/issues/229)) ([ebd470b](https://github.com/daisforge/dais-ui/commit/ebd470b22392352d5fd2de89ea0d54cb562be8e4))
+* **TableCanvas:** cellsSelection.outlineEachRange по умолчанию включён в режиме multi-range-cell ([0072c12](https://github.com/daisforge/dais-ui/commit/0072c12d6b2d37bb55deeb4752813c3577eb7e0f))
+* **TableCanvas:** columnsControl.orderForReset задаёт порядок колонок при сбросе ([1e1e73e](https://github.com/daisforge/dais-ui/commit/1e1e73ed2bfa06b47fddc7c4ab6fb3ee39fa5d91))
+* **TypographyWithCollapse:** добавлен шаблонный компонент для сворачивания длинного текста ([f86ef99](https://github.com/daisforge/dais-ui/commit/f86ef99c8aeb684e60ac25bfccb66e6a96f71c02))
+* **ui-kit:** замок при disabled у Select, Combobox, Mask и пикеров ([#216](https://github.com/daisforge/dais-ui/issues/216)) ([0b11c75](https://github.com/daisforge/dais-ui/commit/0b11c7566430a17b109deec11a2543a75dbf4063))
+
+
+
+
+
 ## [1.30.1](https://github.com/daisforge/dais-ui/compare/v1.30.0...v1.30.1) (2026-11-22)
 
 **Note:** Version bump only for package @daisforge/ui
@@ -20,10 +85,6 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 - **TableCanvas:** подсвечивать изменённые ячейки в сессии редактирования ([d4ce197](https://github.com/daisforge/dais-ui/commit/d4ce197f33e0930b5e50e454fd62ee5240458d06))
 - **utils/usePlatformLink:** добавлен хук для работы с ссылками на платформе ([#175](https://github.com/daisforge/dais-ui/issues/175)) ([a2c4dc1](https://github.com/daisforge/dais-ui/commit/a2c4dc1d96c302d482959b5eb9c401637a4a91b7))
 - обновление SDDS до 0.369.0 ([024a5b8](https://github.com/daisforge/dais-ui/commit/024a5b80902af0aa6dc7686e51ba9ba734949bb1))
-
-## Unreleased
-
-- **TableCanvas:** в сессии редактирования изменённые ячейки получают голубой фон при редактировании, вставке и протяжке. В подстроках копирование, вставка и протяжка используют `column.key`, если включён `subRow.parentKeyAsDefault`, даже при заданном `keyOfColumnInSubRow`. При редактировании объединённого блока таблица учитывает поле подстроки и пропускает служебные колонки.
 
 ## [1.29.1](https://github.com/daisforge/dais-ui/compare/v1.29.0...v1.29.1) (2026-11-17)
 

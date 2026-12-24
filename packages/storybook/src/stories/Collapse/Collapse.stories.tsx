@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Box } from '@ui-kit/components/Box';
 import { Button } from '@ui-kit/components/Button';
 import { Collapse, CollapseProps } from '@ui-kit/components/Collapse';
@@ -21,7 +21,7 @@ const StoryRender: FC<CollapseProps> = (args) => {
 };
 
 const meta: Meta<CollapseProps> = {
-  title: 'Локальные компоненты/Collapse',
+  title: 'Organisms/Collapse',
   component: Collapse,
   tags: ['!autodocs'],
 };

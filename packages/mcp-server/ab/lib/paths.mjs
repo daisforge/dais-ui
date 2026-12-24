@@ -9,7 +9,10 @@ export const REPO_ROOT = path.resolve(PKG_DIR, '../..');
 export const OUT_ROOT = path.join(PKG_DIR, '.probe/ab');
 export const RUNS_DIR = path.join(OUT_ROOT, 'runs');
 export const GENERATED_DIR = path.join(OUT_ROOT, 'generated');
-export const TSC_BIN = path.join(REPO_ROOT, 'node_modules/.bin/tsc');
+export const TSC_SCRIPT = path.join(
+  REPO_ROOT,
+  'node_modules/typescript/bin/tsc',
+);
 export const TSCONFIG_BASE = path.join(AB_DIR, 'ab.tsconfig.base.json');
 
 /** Минимальный разбор аргументов вида --key value / --flag. */

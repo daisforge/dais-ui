@@ -4,11 +4,13 @@ import {
   GridCell,
   ProvideEditorCallback,
   SpanAlignment,
-  TableGlide,
   TableGlideProps,
   Theme,
 } from '@ui-kit/components/TableGlide';
+import type { InternalSelectionViewProps } from '@ui-kit/components/TableGlide/hooks/selection/selectionViewTypes';
+import { TableGlide } from '@ui-kit/components/TableGlide/TableGlide';
 import { useCallback, useMemo, useRef } from 'react';
+import type { JSX } from 'react/jsx-runtime';
 
 import {
   HeaderContextValueTypeInstance,
@@ -22,6 +24,7 @@ import { applyBlockEdit } from '../feature-cell-transfer/utils/applyBlockEdit';
 import { collectEditedFields } from '../feature-cell-transfer/utils/collectEditedFields';
 import { TableContentStateOverlay } from '../feature-content-state';
 import { useRowDetailHandlerContext } from '../feature-row-detail/ctx';
+import { KEY_GROUPED_COL } from '../feature-rows-grouping/constants';
 import { useSelectingRowContext } from '../feature-select-row/selecting-contexts';
 import { useStickyColumnIndexes, useStickyRowIndexes } from '../feature-sticky';
 import { CtxsType } from '../types/ctxs.type';
@@ -36,6 +39,7 @@ export const TableGlideInstance = <R extends ObjectForExtending, SR = unknown>({
   headerHeight = 33,
   groupHeaderRowHeight,
   onColumnResize,
+  onColumnProposeMove,
   onVisibleRegionChanged,
   refTable,
   onCellContextMenu,
@@ -52,7 +56,7 @@ export const TableGlideInstance = <R extends ObjectForExtending, SR = unknown>({
   stickyColumnsConfig,
   stickyRowsConfig,
   ...rest
-}: TableGlideInstanceProps<R, SR>) => {
+}: TableGlideInstanceProps<R, SR> & InternalSelectionViewProps<R>) => {
   const { columnsGlide, columnsInGlideOrder, frozenColsCount, groupMaxLength } =
     useMemo(() => {
       const frozenColumns: ColumnGlideLast<R, SR>[] = [];
@@ -108,6 +112,19 @@ export const TableGlideInstance = <R extends ObjectForExtending, SR = unknown>({
         groupMaxLength,
       };
     }, [columns]);
+
+  const canMoveColumn = useMemo((): typeof onColumnProposeMove => {
+    const groupIndex = columnsGlide.findIndex(
+      ({ id }) => id === KEY_GROUPED_COL,
+    );
+    if (groupIndex === -1) return onColumnProposeMove;
+
+    // Перенос через колонку группировки тоже сдвинул бы её при вставке.
+    return (from, to) =>
+      ((from < groupIndex && to < groupIndex) ||
+        (from > groupIndex && to > groupIndex)) &&
+      (onColumnProposeMove?.(from, to) ?? true);
+  }, [columnsGlide, onColumnProposeMove]);
 
   const stickyColumns = useStickyColumnIndexes(
     columnsInGlideOrder,
@@ -357,7 +374,6 @@ export const TableGlideInstance = <R extends ObjectForExtending, SR = unknown>({
 
         if (preview === 'cellEditorAsPreview' && EditCellComp) {
           return {
-            // eslint-disable-next-line react/no-unstable-nested-components
             editor: (props) => {
               const {
                 theme,
@@ -393,7 +409,6 @@ export const TableGlideInstance = <R extends ObjectForExtending, SR = unknown>({
 
         if (typeof preview === 'function') {
           return {
-            // eslint-disable-next-line react/no-unstable-nested-components
             editor: (props) => {
               const {
                 theme,
@@ -423,7 +438,6 @@ export const TableGlideInstance = <R extends ObjectForExtending, SR = unknown>({
         }
 
         return {
-          // eslint-disable-next-line react/no-unstable-nested-components
           editor: (props) => {
             const {
               theme,
@@ -469,7 +483,6 @@ export const TableGlideInstance = <R extends ObjectForExtending, SR = unknown>({
 
       if (EditCellComp) {
         return {
-          // eslint-disable-next-line react/no-unstable-nested-components
           editor: (props) => {
             const {
               theme,
@@ -575,6 +588,7 @@ export const TableGlideInstance = <R extends ObjectForExtending, SR = unknown>({
       renderGroupHeader={renderGroupHeader}
       groupAlignMap={groupAlignMap}
       onColumnResize={onColumnResize}
+      onColumnProposeMove={canMoveColumn}
       onVisibleRegionChanged={onVisibleRegionChanged}
       refTable={refTable}
       height="100%"
@@ -593,3 +607,10 @@ export const TableGlideInstance = <R extends ObjectForExtending, SR = unknown>({
     />
   );
 };
+
+export const TableGlideInstancePublic: <
+  R extends ObjectForExtending,
+  SR = unknown,
+>(
+  props: TableGlideInstanceProps<R, SR>,
+) => JSX.Element = TableGlideInstance;

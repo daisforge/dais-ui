@@ -29,7 +29,7 @@ export function createSidebarData() {
 export function WithCustomTabExample() {
   const [{ rows, columnConfig }] = useState(createSidebarData);
   const [selectedRows, setSelectedRows] = useState<ReadonlySet<string>>(
-    new Set(),
+    () => new Set(),
   );
   const [filters, setFilters] = useState({});
 

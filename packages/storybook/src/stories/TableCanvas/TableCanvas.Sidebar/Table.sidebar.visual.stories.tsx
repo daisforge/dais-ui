@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from '@storybook/react';
-import { expect, userEvent, waitFor, within } from '@storybook/test';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import { TableCanvas, useSidebar } from '@ui-kit/components/TableCanvas';
 import { BodyS } from '@ui-kit/components/Typography';
 import { IconDocumentOutline } from '@ui-kit/icons';
 import React, { useState } from 'react';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import {
   LeftSidebarExample,
@@ -12,7 +12,7 @@ import {
 } from './Table.sidebar.examples';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/Sidebar/Проверки взаимодействий',
+  title: 'Organisms/TableCanvas/Sidebar/Проверки взаимодействий',
   parameters: { layout: 'fullscreen' },
   tags: ['!autodocs'],
 };

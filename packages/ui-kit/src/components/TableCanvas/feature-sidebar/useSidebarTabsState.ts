@@ -33,7 +33,7 @@ export const useSidebarTabsState = ({
   )?.id;
   const hasOpenedRef = useRef(isOpen);
   const [internalTab, setInternalTab] = useState<string | null>(
-    validDefaultTabId ?? (isOpen ? activeTabId ?? firstTabId : null),
+    validDefaultTabId ?? (isOpen ? (activeTabId ?? firstTabId) : null),
   );
   const activeTab = activeTabState ? activeTabState[0] : internalTab;
   // Применяем default и при первом внешнем открытии; исчезнувший таб заменяем доступным.

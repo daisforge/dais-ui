@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   Canvas,
   ColumnConfig,
@@ -27,7 +27,7 @@ const rows: CanvasMarkRow[] = [
 ];
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/CanvasElements/CanvasMark',
+  title: 'Organisms/TableCanvas/CanvasElements/CanvasMark',
   tags: ['!autodocs'],
 };
 

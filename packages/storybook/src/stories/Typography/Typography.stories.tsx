@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Typography } from '@ui-kit/components/Typography';
 import { TypographyVariant } from '@ui-kit/components/Typography/Typography';
 
 const meta: Meta<typeof Typography> = {
-  title: 'Локальные компоненты/Typography',
+  title: 'Organisms/Typography',
   component: Typography,
   tags: ['!autodocs'],
   argTypes: {

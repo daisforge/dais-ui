@@ -1,8 +1,13 @@
+import { Accordion, AccordionItem } from '@ui-kit/components/Accordion';
 import { Badge } from '@ui-kit/components/Badge';
 import { Cell } from '@ui-kit/components/Cell';
 import { surfaceSolidCard, textSecondary } from '@ui-kit/tokens';
 
 import { HistoryProps } from '../ApprovalCenter.types';
+import {
+  isNotNullOrUndefined,
+  withHistoryActionKeys,
+} from '../ApprovalCenter.utils';
 import { iconByHistoryItemStatus } from '../constants';
 import {
   HistoryActions,
@@ -29,14 +34,44 @@ const History = (props: HistoryProps) => {
           </HistoryDate>
 
           <HistoryActions>
-            {day.actions.map((action) => (
-              <Cell
-                size="s"
-                title={action.title}
-                subtitle={action.time}
-                contentLeft={iconByHistoryItemStatus[action.status]}
-              />
-            ))}
+            {withHistoryActionKeys(day.actions).map(({ action, key }) => {
+              // `false` из `content={condition && <Diff />}` — тоже «нет содержимого»
+              const isThereContent =
+                isNotNullOrUndefined(action.content) &&
+                action.content !== false;
+
+              return isThereContent ? (
+                <Accordion
+                  key={key}
+                  size="s"
+                  view="clear"
+                  defaultActiveEventKey={action.open ? [0] : []}
+                >
+                  <AccordionItem
+                    eventKey={0}
+                    contentLeft={iconByHistoryItemStatus[action.status]}
+                    title={
+                      <Cell
+                        size="s"
+                        title={action.title}
+                        subtitle={action.time}
+                      />
+                    }
+                    defaultIconContent="chevron"
+                  >
+                    {action.content}
+                  </AccordionItem>
+                </Accordion>
+              ) : (
+                <Cell
+                  key={key}
+                  size="s"
+                  title={action.title}
+                  subtitle={action.time}
+                  contentLeft={iconByHistoryItemStatus[action.status]}
+                />
+              );
+            })}
           </HistoryActions>
         </HistoryDay>
       ))}

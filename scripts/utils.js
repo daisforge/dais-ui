@@ -38,7 +38,7 @@ export function rmrf(targetPath) {
     });
   } catch (e) {
     console.warn(
-      `Предупреждение: fs.rmSync не удался для ${targetPath}, пробуем через shell...`
+      `Предупреждение: fs.rmSync не удался для ${targetPath}, пробуем через shell...`,
     );
 
     // Fallback: если Node.js не справился, пробуем нативную команду ОС
@@ -54,7 +54,7 @@ export function rmrf(targetPath) {
     } catch (_e2) {
       // Если и shell не помог - просто логируем, не падаем
       console.warn(
-        `Предупреждение: Не удалось удалить ${targetPath}: ${e.message}`
+        `Предупреждение: Не удалось удалить ${targetPath}: ${e.message}`,
       );
     }
   }

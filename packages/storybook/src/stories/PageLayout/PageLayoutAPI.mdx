@@ -1,7 +1,7 @@
-import { Meta } from '@storybook/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
 import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
-<Meta title="Композиции/PageLayout/API" />
+<Meta title="Layout Organisms/PageLayout/API" />
 
 # PageLayout API
 
@@ -17,7 +17,8 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 Компонент устанавливает CSS-переменные, которые можно переопределить или использовать в дочерних элементах:
 
 - `--global-header-height` — задаётся микрофронтом шапки (fallback 72px). PageLayout использует для `padding-top`
-- `--page-layout-padding-top` — верхний отступ. По умолчанию `var(--global-header-height, 72px)`
+- `--global-page-alert-height` — высота PageAlert с `opened` (`48px` или `0px`, fallback `0px`). PageLayout прибавляет её к `padding-top`
+- `--page-layout-padding-top` — верхний отступ. По умолчанию `calc(var(--global-header-height, 72px) + var(--global-page-alert-height, 0px))`
 - `--page-layout-padding-inline` — боковые отступы. &lt;= 1280px: `24px`, >1280px: `32px`
 - `--page-layout-padding-bottom` — нижний отступ. &lt;= 1280px: `24px`, >1280px: `32px`
 

@@ -84,7 +84,7 @@ describe('usePopoverFocusGuard: фокус остаётся в таблице', 
       usePopoverFocusGuard(ref);
       return (
         // Разметка floating-ui: контейнер Popover фокусируемый.
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
         <div data-floating-ui-focusable="" role="dialog" tabIndex={0}>
           <div ref={ref}>
             <button type="button">Закрыть</button>

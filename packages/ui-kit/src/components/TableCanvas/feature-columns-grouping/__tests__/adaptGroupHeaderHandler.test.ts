@@ -19,7 +19,7 @@ const work: ColumnGroupConfig<Row> = {
 };
 
 const eventOf = (group: string) =>
-  ({ group, location: [2, -1] } as unknown as GroupHeaderClickedEventArgs);
+  ({ group, location: [2, -1] }) as unknown as GroupHeaderClickedEventArgs;
 
 describe('adaptGroupHeaderHandler', () => {
   it('без обработчика — undefined: glide не получает лишний колбэк', () => {

@@ -6,7 +6,7 @@ status: Beta
 version: 1.0
 lastUpdated: 2026-11-20
 pixsoLink: "Pixso URL TaskCard"
-storybookLink: "?path=/docs/композиции-task-card-для-дизайнеров--docs"
+storybookLink: "?path=/docs/layout-organisms-task-card-для-дизайнеров--docs"
 hasDesignDoc: true
 hasDevDoc: false
 hasMechanics: true
@@ -26,7 +26,7 @@ tags:
   - interactive
 ---
 
-import { Meta } from '@storybook/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
 import imgSpacing from './assets/spacing.png';
 import imgSettingsPanel from './assets/settings-panel.png';
 import imgLongTitle from './assets/long-title.png';
@@ -37,7 +37,7 @@ import imgCompleteButton from './assets/complete-button.png';
 import imgMassActions from './assets/mass-actions.png';
 import imgSelected from './assets/selected.png';
 
-<Meta title="Композиции/Task Card/Для дизайнеров" />
+<Meta title="Layout Organisms/Task Card/Для дизайнеров" />
 
 <div className="dsd">
 
@@ -177,8 +177,8 @@ View переключает статус задачи: Новая, В работ
 
 ## Связанные компоненты
 
-- **[Split-view](?path=/docs/композиции-splitview-для-дизайнеров--docs)**: открывается справа по клику на карточку. Карточку, с которой он открылся, отмечаем свойством Selected
-- **[Mass Actions](?path=/docs/локальные-компоненты-massactions-для-дизайнеров--docs)**: появляется внизу экрана, когда отмечен чекбокс карточки, и показывает действия для этого типа задач
+- **[Split-view](?path=/docs/layout-organisms-splitview-для-дизайнеров--docs)**: открывается справа по клику на карточку. Карточку, с которой он открылся, отмечаем свойством Selected
+- **[Mass Actions](?path=/docs/organisms-massactions-для-дизайнеров--docs)**: появляется внизу экрана, когда отмечен чекбокс карточки, и показывает действия для этого типа задач
 - **Checkbox**: чекбокс для массовых действий в Hover (check). Отмеченный чекбокс в макете: Value = Single или Value = Multiple
 - **Tooltip**: полный текст длинного Title, Description и тега при наведении
 - **Modal**: окна «Согласовать задачу?» и «Отклонить задачу?»

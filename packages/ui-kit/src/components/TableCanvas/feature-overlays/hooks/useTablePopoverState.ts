@@ -18,6 +18,15 @@ const popoverDebug = createDebugLogger('TABLE_CANVAS_FILTER');
  */
 const REOPEN_GUARD_MS = 300;
 
+const CLOSED_STATE: TablePopoverState = {
+  isOpen: false,
+  position: null,
+  anchorSize: null,
+  contentType: null,
+  behavior: null,
+  sourceKey: null,
+};
+
 /**
  * Хук для создания значения контекста поповера.
  * Вызывается в TableCanvas и передаётся в TablePopoverProvider.
@@ -31,16 +40,7 @@ const REOPEN_GUARD_MS = 300;
  * Так же работает Popover на canvas по клику: его якорь пропускает клики на canvas.
  */
 export const useTablePopoverState = (): TablePopoverContextValue => {
-  const [state, setState] = useState<TablePopoverState>({
-    isOpen: false,
-    position: null,
-    anchorSize: null,
-    contentType: null,
-    contentData: undefined,
-    render: undefined,
-    behavior: null,
-    sourceKey: null,
-  });
+  const [state, setState] = useState<TablePopoverState>(CLOSED_STATE);
 
   // Источник, для которого поповер открыт сейчас.
   const openSourceKeyRef = useRef<string | null>(null);
@@ -86,7 +86,7 @@ export const useTablePopoverState = (): TablePopoverContextValue => {
       openSourceKeyRef.current = nextSourceKey;
       setState({
         isOpen: true,
-        position,
+        position: position ?? null,
         anchorSize: anchorSize ?? null,
         contentType,
         contentData,
@@ -98,7 +98,13 @@ export const useTablePopoverState = (): TablePopoverContextValue => {
     [disarmReopenGuard],
   );
 
-  const close = useCallback((options?: { outsidePress?: boolean }) => {
+  const close = useCallback<TablePopoverContextValue['close']>((options) => {
+    if (
+      options?.sourceKey !== undefined &&
+      options.sourceKey !== openSourceKeyRef.current
+    ) {
+      return;
+    }
     if (options?.outsidePress) {
       // Взводим защёлку: запоминаем колонку, чтобы догоняющий open() для неё
       // не переоткрыл поповер.
@@ -113,18 +119,12 @@ export const useTablePopoverState = (): TablePopoverContextValue => {
       }, REOPEN_GUARD_MS);
     }
     openSourceKeyRef.current = null;
-    setState((prev: TablePopoverState) => ({
-      ...prev,
-      isOpen: false,
-    }));
+    setState(CLOSED_STATE);
   }, []);
 
   const updatePosition = useCallback((position: { x: number; y: number }) => {
     popoverDebug(PFX, 'UPDATE POSITION called', { position });
-    setState((prev: TablePopoverState) => ({
-      ...prev,
-      position,
-    }));
+    setState((prev) => (prev.isOpen ? { ...prev, position } : prev));
   }, []);
 
   return useMemo(

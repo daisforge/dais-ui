@@ -19,6 +19,10 @@ export type ApprovalCenterProps = {
    */
   tabs: ApprovalCenterTabs;
   /**
+   * Собственные вкладки. Отображаются после встроенных вкладок из `tabs.available` в порядке массива
+   */
+  customTabs?: ApprovalCenterCustomTab[];
+  /**
    * Параметры вкладки жизненного цикла
    */
   lifeCycle?: LifeCycleItem[];
@@ -52,9 +56,32 @@ export type ApprovalCenterTabs = {
     | ['HISTORY', 'LIFE_CYCLE']
     | ['HISTORY']
     | ['LIFE_CYCLE'];
+  /**
+   * Названия встроенных вкладок. Для неуказанных вкладок остаётся название по умолчанию
+   */
+  titles?: Partial<Record<TabVariant, string>>;
+};
+
+export type ApprovalCenterCustomTab = {
+  /**
+   * Уникальный ключ вкладки. Не должен совпадать со встроенными вкладками и ключами других собственных вкладок
+   */
+  key: string;
+  /**
+   * Название вкладки
+   */
+  title: string;
+  /**
+   * Содержимое вкладки
+   */
+  content: ReactNode;
 };
 
 export type HistoryAction = {
+  /**
+   * Идентификатор события
+   */
+  id?: HistoryItem['id'];
   /**
    * Статус
    */
@@ -67,6 +94,18 @@ export type HistoryAction = {
    * Время
    */
   time: string;
+  /**
+   * Исходная дата действия
+   */
+  actionDate?: HistoryItem['actionDate'];
+  /**
+   * Дополнительное содержимое
+   */
+  content?: HistoryItem['content'];
+  /**
+   * Раскрыто ли дополнительное содержимое
+   */
+  open?: HistoryItem['open'];
 };
 
 export type HistoryDay = {
@@ -82,6 +121,13 @@ export type HistoryDay = {
 
 export type HistoryItem = {
   /**
+   * Уникальный идентификатор события. С ним раскрытый пункт остаётся у своего события,
+   * когда меняется порядок или состав истории. Без него ключ пункта строится
+   * из `actionDate` и `actionTitle`, и записи с одинаковыми датой и заголовком
+   * различаются только порядком
+   */
+  id?: string;
+  /**
    * Статус
    */
   status: HistoryItemStatus;
@@ -93,6 +139,15 @@ export type HistoryItem = {
    * Дата действия
    */
   actionDate: string;
+  /**
+   * Дополнительное содержимое пункта. Если задано, пункт становится аккордеоном
+   */
+  content?: ReactNode;
+  /**
+   * Раскрыт ли пункт при первом рендере. Учитывается, только если задан `content`
+   * @default false
+   */
+  open?: boolean;
 };
 
 export type HistoryProps = {

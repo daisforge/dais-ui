@@ -1,7 +1,6 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events */
-/* eslint-disable jsx-a11y/no-static-element-interactions */
 import { Box } from '@ui-kit/components/Box';
 import type { MassActionsSize } from '@ui-kit/components/MassActions';
+import type { InternalSelectionViewProps } from '@ui-kit/components/TableGlide/hooks/selection/selectionViewTypes';
 import { useActiveTheme } from '@ui-kit/utils';
 import React, { ReactNode, Ref, useMemo } from 'react';
 import { createPortal } from 'react-dom';
@@ -32,9 +31,9 @@ import {
   type ColumnOrColumnGroupGlideInstance,
   type DataEditorRef,
   type HighlightActiveType,
-  TableGlideInstance,
   type TableGlideInstanceProps,
 } from '../TableGlideInstance';
+import { TableGlideInstance } from '../TableGlideInstance/TableGlideInstance';
 import type {
   ActiveViewModsType,
   BottomSheetConfig,
@@ -52,8 +51,8 @@ import { MassActionButtonProps, MassActions } from './mass-actions';
 function activeViewIs<T extends 'cards' | 'rows'>(
   checkType: T,
   viewState: 'cards' | 'rows',
-  view: View,
-): view is ViewMods[T] {
+  _view: View,
+): _view is ViewMods[T] {
   return checkType === viewState;
 }
 
@@ -148,7 +147,8 @@ export const TableOrCardsUI = <
   dataGridProps: {
     rowSize: keyof typeof SIZES;
     refTable: Ref<DataEditorRef> | undefined;
-  } & Omit<TableGlideInstanceProps<RowType, SummRowType>, 'columns'> & {
+  } & Omit<TableGlideInstanceProps<RowType, SummRowType>, 'columns'> &
+    InternalSelectionViewProps<RowType> & {
       columns: readonly ColumnOrColumnGroupGlideInstance<
         RowType,
         SummRowType
@@ -350,6 +350,8 @@ export const TableOrCardsUI = <
                     restDataGridProps.onGridSelectionChange
                   }
                   onSelectionEmit={restDataGridProps.onSelectionEmit}
+                  onSelectionSync={restDataGridProps.onSelectionSync}
+                  selectionView={restDataGridProps.selectionView}
                   onColumnSelectionChange={
                     restDataGridProps.onColumnSelectionChange
                   }

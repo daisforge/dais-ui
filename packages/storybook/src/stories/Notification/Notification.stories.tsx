@@ -1,8 +1,6 @@
-/* eslint-disable import/no-extraneous-dependencies */
-/* eslint-disable react-hooks/rules-of-hooks */
 import { getFuncAsString } from '@df-storybook/utils/getFuncAsString';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@ui-kit/components/Button';
 import {
   addNotification,
@@ -16,7 +14,10 @@ import { textPrimary } from '@ui-kit/tokens';
 import React from 'react';
 
 const meta: Meta<typeof Notification> = {
-  title: 'Локальные компоненты/Notification',
+  title: 'Atoms/Overlay/Notification',
+  // Свой id: без него он совпал бы с id одноимённых stories атома sdds-finai,
+  // у которых тот же title
+  id: 'atoms-notification',
   component: Notification,
   tags: ['!autodocs'],
 };

@@ -299,10 +299,12 @@ export const sortedInOrder = <T extends ObjectForExtending, V>({
   }
 
   columnConfig.forEach((col) => {
-    const indexInResultOrder = resultOrder.findIndex((el) => el === col.key);
-    const colInResultOrder = indexInResultOrder >= 0;
+    const pair = colsWithKeyTextMap.get(col.key);
+    const isPresent = pair
+      ? resultOrder.includes(pair.keyKey) || resultOrder.includes(pair.textKey)
+      : resultOrder.includes(col.key);
 
-    if (colInResultOrder) {
+    if (isPresent) {
       return;
     }
 
@@ -310,7 +312,6 @@ export const sortedInOrder = <T extends ObjectForExtending, V>({
   });
 
   // keyText mutation -  после всех других обработок
-  // eslint-disable-next-line @typescript-eslint/no-use-before-define
   updateOrderWithKeyText({
     keyText,
     orderArrayForChanging: resultOrder,
@@ -420,7 +421,6 @@ export function keyTextUpdateAfterReorder({
     if (!pastedFromLeftToRight) {
       // if (pastedFromRightToLeft)
       // если вставленый элемен начал разделять ключ-текст
-      // eslint-disable-next-line no-lonely-if
       if (pastedToFirst) {
         // if (pastedToFirst) - все итак правильно встанет если попытались вставить на первый элемент из ключ-текст
         return;
@@ -501,7 +501,6 @@ export function keyTextUpdateAfterReorder({
       return;
     }
     if (!pastedFromLeftToRight) {
-      // eslint-disable-next-line no-lonely-if
       if (pastedToFirst) {
         newColumnsOrder.splice(pastedIndex, 1, ...correctSourceKeyText);
         return;

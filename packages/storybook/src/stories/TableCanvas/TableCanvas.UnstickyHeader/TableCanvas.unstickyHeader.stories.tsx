@@ -2,7 +2,7 @@
 import { createRows, dataObj, type Row } from '@df-storybook/data/tableData';
 import DocStoryTemplate from '@df-storybook/templates/DocStoryTemplate.mdx';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   ColumnConfig,
   ColumnOrColumnGroupConfig,
@@ -11,7 +11,7 @@ import {
 import React, { useMemo, useState } from 'react';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/UnstickyHeader',
+  title: 'Organisms/TableCanvas/UnstickyHeader',
   tags: ['!autodocs'],
   parameters: {
     docs: {

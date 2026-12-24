@@ -3,7 +3,7 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 import { createRows, type Row } from '@df-storybook/data/tableData';
 import { storySourceDoc } from '@df-storybook/utils/storySourceDoc';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   ColumnConfig,
   SplitIconButton,
@@ -17,7 +17,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { useStarFeature } from '../_lib/starFeature';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/TableCanvas/ControlBlock/APE',
+  title: 'Organisms/TableCanvas/ControlBlock/APE',
   tags: ['!autodocs'],
 };
 

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { NumberFormatAmountProps } from '@ui-kit/components/NumberFormatAmount';
 import { NumberFormatAmount } from '@ui-kit/components/NumberFormatAmount';
 import { BodyS } from '@ui-kit/components/Typography';
@@ -12,7 +12,7 @@ import type { EdgeGap } from '../../kit/EdgeMeasure';
 import { EdgeMeasure } from '../../kit/EdgeMeasure';
 
 const meta: Meta = {
-  title: 'Локальные компоненты/NumberFormatAmount/Для дизайнеров',
+  title: 'Organisms/NumberFormatAmount/Для дизайнеров',
   tags: ['!autodocs', '!dev'],
   parameters: {
     layout: 'padded',

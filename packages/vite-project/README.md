@@ -27,6 +27,53 @@ npm run vite-project:build
 
 ```
 
+## Проверка в браузере: `npm run vite-project:browser-check`
+
+Проверяет собранный ui-kit так, как его получит приложение. Сначала
+`npm run vite-project:install` (собирает ui-kit и ставит его из `.tgz`), затем:
+
+```bash
+npm run vite-project:browser-check            # сравнить со снимком
+npm run vite-project:browser-check -- --update # обновить снимок
+```
+
+Скрипт генерирует `src/generated/mcpUsages.tsx`, собирает проект (`tsc -b` и
+`vite build`), поднимает `vite preview` и в Playwright открывает все страницы в
+светлой и тёмной теме:
+
+- на обычных страницах — ошибки страницы и `console.error`;
+- страница «Entry points» загружает каждую точку входа пакета (все `index.mjs`)
+  и рендерит по одному все компоненты из индекса MCP-сервера
+  (`packages/mcp-server/data/component-index.json`) по их `minimalUsage` внутри
+  `PopupProvider` и `FormProvider`.
+
+Результат сравнивается со снимком `browser-check.snapshot.json`. Регрессия —
+точка входа или компонент, которые в снимке работали, а теперь падают, и новая
+ошибка на странице; тогда скрипт завершается с кодом 1. Текст ошибок не
+сравнивается: в нём минифицированные имена. Подробный результат —
+`browser-check-report.json`.
+
+Внутренние компоненты (`role: internal` в индексе) не рендерятся: MCP не
+предлагает их для прямого использования, и вне родителя они падают. Если
+компонент падает из-за своего `minimalUsage`, исправьте пример в MCP: ручной
+`minimalUsage` в `generators/meta-info/config/meta-config.json` (для
+реэкспортов sdds-finai — в `packages/mcp-server/vendor/atomic-curated-meta.json`)
+или заглушку в `packages/mcp-server/src/indexer/synthesizeExample.ts`, затем
+`npm run mcp:build-index`. Новый компонент — повод проверить и обновить снимок.
+
+Проверка ловит ошибки, которые вносит сборка библиотеки, а не исходный код:
+модуль выполняется раньше, чем объявлено то, что он использует («X is not a
+constructor»), экспорт стал `undefined`. Storybook и юнит-тесты работают с
+исходниками и такие ошибки не видят.
+
+В CI проверку запускает job `Consumer app check (browser)` в
+`ci-build-check.yml`, параллельно со сборкой. Если он упал,
+`browser-check-report.json` лежит в артефактах запуска.
+
+Для сравнения с опубликованной версией поставьте её в копию проекта
+(`npm install @daisforge/ui@<версия>`) и запустите
+`node scripts/test-project-browser-check.js --project <каталог копии>`.
+
 ## Работа в проекте:
 
 - Для изоляции тестовых компонентов под кейс создаем файл в рамках [blocks](./src/blocks/)
