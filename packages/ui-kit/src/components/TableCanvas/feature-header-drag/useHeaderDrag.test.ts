@@ -119,7 +119,8 @@ it('передаёт обработчику отказ для вставки в�
   const { start } = setup({
     onDrop,
     canDrop: ({ side }) => side !== 'inside',
-    resolveTarget: ({ hover }) => ({ header: hover, side: 'inside' }),
+    resolveTarget: ({ hover }) =>
+      hover ? { header: hover, side: 'inside' } : null,
   });
   const drag = start('finance', 'plan');
   expect(drag?.resolve(point('audience', 'visits'), undefined)).toBeNull();
@@ -199,7 +200,8 @@ it('разрешает вложение по реальной цели толь�
   const { start, result } = setup({
     onDrop,
     resolveDrag: () => 'header',
-    resolveTarget: ({ hover }) => ({ header: hover, side: 'inside' }),
+    resolveTarget: ({ hover }) =>
+      hover ? { header: hover, side: 'inside' } : null,
   });
   const plan = start('finance', 'fact');
   expect(plan?.headerOnly).toBe(true);
@@ -223,10 +225,127 @@ it('отказ resolveTarget и вложение в собственное по�
   const { start } = setup({
     onDrop: vi.fn(),
     resolveTarget: ({ hover }) =>
-      hover.key === 'finance' ? { header: hover, side: 'inside' } : null,
+      hover?.key === 'finance' ? { header: hover, side: 'inside' } : null,
   });
   expect(
     start('finance', 'plan')?.resolve(point('finance', 'fact'), undefined),
   ).toBeNull();
   expect(start('city')?.resolve(point('score'), point('score'))).toBeNull();
+});
+
+it('захватывает соседей за любую ручку и не показывает цель между ними', () => {
+  const { start, move, result } = setup({ linkedColumns: [['plan', 'fact']] });
+  expect(start('fact')?.leafKeys).toEqual(['plan', 'fact']);
+  expect(start('fact')?.previewRow).toBe(-2);
+  expect(move('score', 'fact')).toBeNull();
+  expect(move('score', 'plan', 'score', 'plan', 0.9)).toBeNull();
+  expect(move('fact', 'city', 'fact', 'city', 0.9)).toBeNull();
+  move('fact', 'city');
+  expect(result.current.order).toEqual([
+    'plan',
+    'fact',
+    'city',
+    'visits',
+    'score',
+  ]);
+});
+it('различает запрет ручки и запрет перемещения участника', () => {
+  const linkedColumns = [['plan', 'fact']];
+  const { start, rerender } = setup({
+    linkedColumns,
+    canDrag: (key) => key !== 'plan',
+  });
+  expect(start('plan')).toBeNull();
+  expect(start('fact')?.leafKeys).toEqual(['plan', 'fact']);
+  rerender({ config: { linkedColumns, disabledKeys: ['plan'] } });
+  expect(start('fact')).toBeNull();
+  rerender({ config: { linkedColumns: [['plan', 'score']] } });
+  expect(start('score')).toBeNull();
+});
+it('может приглушить весь уровень, сохранив один заголовок, и принять верхний край без ячейки', () => {
+  const onDrop = vi.fn();
+  const { start, result } = setup({
+    resolveDrag: () => ({
+      preview: 'header',
+      dimmed: [{ from: 'finance', to: 'audience', scope: 'level' }],
+    }),
+    resolveTarget: ({ hit }) =>
+      hit.edges.includes('top')
+        ? {
+            kind: 'custom',
+            action: 'create',
+            line: { edge: 'top', span: 'table' },
+          }
+        : null,
+    onDrop,
+  });
+  const drag = start('finance', 'plan');
+  expect(drag?.dimmed).toMatchObject([
+    { first: 'plan', last: 'score', row: -2, scope: 'level' },
+  ]);
+  expect(drag?.previewKeys).toEqual(['plan', 'fact']);
+  const target = drag?.resolve(undefined, undefined, {
+    kind: 'header',
+    edges: ['top'],
+  });
+  expect(target?.line).toMatchObject({ edge: 'top', span: 'table' });
+  expect(onDrop).not.toHaveBeenCalled();
+  target?.drop();
+  expect(onDrop.mock.lastCall?.[0].target.action).toBe('create');
+  expect(result.current.order[0]).toBe('city');
+});
+it('принимает внешний сброс только явно и не вызывает его над данными', () => {
+  const onDrop = vi.fn();
+  const { start } = setup({
+    onDrop,
+    resolveTarget: () => ({ kind: 'outside', action: 'hide' }),
+  });
+  const drag = start('city');
+  expect(drag?.resolve(point('plan'), point('plan'))).toBeNull();
+  expect(
+    drag?.resolve(undefined, undefined, { kind: 'body', edges: [] }),
+  ).toBeNull();
+  drag?.resolve(undefined, undefined, { kind: 'outside', edges: [] })?.drop();
+  expect(onDrop).toHaveBeenCalledTimes(1);
+});
+
+it('ограничивает стык в панели и сохраняет порядок пары при переносе из списка', () => {
+  const { result } = setup({ linkedColumns: [['plan', 'fact']] });
+  const { panel, order } = result.current;
+  expect(panel?.plan(order, 'score', 'fact', 'before')).toBeUndefined();
+  expect(panel?.plan(order, 'plan', 'score', 'after')?.next).toEqual([
+    'city',
+    'visits',
+    'score',
+    'plan',
+    'fact',
+  ]);
+});
+
+it('принимает диапазон строки и произвольную опору только с внешним применением', () => {
+  const config: HeaderDragConfig = {
+    resolveDrag: () => ({
+      leafKeys: ['plan', 'fact'],
+      preview: ['city'],
+      dimmed: [],
+    }),
+    resolveTarget: () => ({
+      kind: 'custom',
+      action: 'below',
+      anchor: 'audience',
+      line: { edge: 'bottom', span: { from: 'visits', to: 'score' } },
+    }),
+  };
+  const { start, rerender } = setup(config);
+  const target = point('visits');
+  expect(start('plan')?.resolve(target, target)).toBeNull();
+  rerender({ config: { ...config, onDrop: vi.fn() } });
+  const drag = start('plan');
+  expect(drag?.previewKeys).toEqual(['city']);
+  expect(drag?.dimmed).toEqual([]);
+  expect(drag?.resolve(target, target)?.line).toMatchObject({
+    anchor: { first: 'visits', last: 'score', row: -2 },
+    edge: 'bottom',
+    span: { first: 'visits', last: 'score' },
+  });
 });

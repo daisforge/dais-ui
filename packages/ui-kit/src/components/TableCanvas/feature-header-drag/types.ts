@@ -12,7 +12,41 @@ export interface HeaderDragItem {
   readonly headerOnly: boolean;
 }
 
+/** Ссылка на конкретный фрагмент группы, если её заголовок повторяется. */
+export type HeaderRef = string | { key: string; leafKey: string };
+
+export interface HeaderDragSelection {
+  /** Ключи переносимых листьев. По умолчанию берётся вся ветвь с её связями. */
+  leafKeys?: readonly string[];
+  /** Снимок ручки, ветви или выбранных заголовков одного уровня. */
+  preview?: 'header' | 'branch' | readonly HeaderRef[];
+  /** Области приглушения. Пустой массив оставляет таблицу без приглушения. */
+  dimmed?: readonly {
+    from: HeaderRef;
+    to: HeaderRef;
+    scope: 'level' | 'branch' | 'columns';
+  }[];
+}
+
+/** Длина линии задаётся в координатах заголовков. Обе границы входят в диапазон. */
+export type HeaderLine =
+  | {
+      edge: 'top' | 'bottom';
+      span?: 'cell' | 'table' | { from: HeaderRef; to: HeaderRef };
+    }
+  | {
+      edge: 'left' | 'right';
+      span?: 'cell' | 'branch' | 'header' | { from: HeaderRef; to: HeaderRef };
+    };
+
+/** Цель приложения. Без anchor линия идёт по соответствующей границе шапки. */
+export type HeaderDropTarget =
+  | HeaderTarget
+  | { kind: 'custom'; action: string; anchor?: HeaderRef; line: HeaderLine }
+  | { kind: 'outside'; action: string };
+
 export interface HeaderTarget {
+  readonly kind?: 'header';
   readonly header: HeaderLocation;
   readonly side: 'before' | 'after' | 'inside';
   readonly indicator?: 'level' | 'branch' | 'header';
@@ -20,7 +54,7 @@ export interface HeaderTarget {
 
 export interface HeaderDrop {
   readonly item: HeaderDragItem;
-  readonly target: HeaderTarget;
+  readonly target: HeaderDropTarget;
 }
 
 export interface HeaderMove {
@@ -51,6 +85,8 @@ export interface HeaderDragConfig {
   dimming?: number;
   /** Линия вставки на уровне цели, на всю ветвь или на всю шапку. */
   indicator?: 'level' | 'branch' | 'header';
+  /** Неразрывные блоки соседних листьев. При захвате любого участника переносится весь блок. */
+  linkedColumns?: readonly (readonly string[])[];
   /** Эти заголовки и содержащие их группы нельзя взять. */
   disabledKeys?: readonly string[];
   /** Можно ли показать ручку и начать перенос за этот заголовок. */
@@ -70,16 +106,25 @@ export interface HeaderDragConfig {
   canDrop?: (
     move: Omit<HeaderMove, 'side'> & { side: HeaderTarget['side'] },
   ) => boolean;
-  /** Вызывается один раз при захвате. Верните ключи листьев текущего блока, 'header' для одного узла с onDrop или null для отказа. */
-  resolveDrag?: (source: HeaderLocation) => readonly string[] | 'header' | null;
+  /** Вызывается один раз при захвате. Объект уточняет состав и оформление, 'header' берёт один узел с onDrop, null отменяет жест. */
+  resolveDrag?: (
+    source: HeaderLocation,
+  ) => readonly string[] | HeaderDragSelection | 'header' | null;
   /** Синхронно выбирает стандартную цель или заголовок под мышью. null убирает индикатор и запрещает перенос. */
   resolveTarget?: (context: {
     item: HeaderDragItem;
-    hover: HeaderLocation;
+    /** Под краем шапки или за пределами таблицы ячейка может отсутствовать. */
+    hover?: HeaderLocation;
+    hit: {
+      kind: 'header' | 'outside';
+      header?: HeaderLocation;
+      edges: readonly HeaderLine['edge'][];
+      yRatio: number;
+    };
     candidate: HeaderTarget | null;
     pointer: { xRatio: number; yRatio: number };
     bounds: { x: number; y: number; width: number; height: number };
-  }) => HeaderTarget | null;
+  }) => HeaderDropTarget | null;
   /** Уведомление о внутренней перестановке. При onDrop таблица не меняет порядок. */
   onMove?: (move: AppliedHeaderMove) => void;
   /** Передаёт применение приложению. Новый порядок или дерево поступает через columnConfig. */

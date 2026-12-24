@@ -7,8 +7,9 @@ import { createHeaderModel } from './model';
 import type {
   AppliedHeaderMove,
   HeaderDragConfig,
+  HeaderDragItem,
+  HeaderDropTarget,
   HeaderMove,
-  HeaderTarget,
 } from './types';
 
 type Leaf = { key: string; [COLUMN_GROUPS_SYMBOL]: readonly string[] };
@@ -48,7 +49,7 @@ export function useHeaderDrag(
       config.onDrop || !order.length
         ? columns
         : order.flatMap((k) => byKey.get(k) ?? []);
-    const model = createHeaderModel(ordered, config, pairs);
+    const model = createHeaderModel(ordered, config, pairs, pinned);
     const enabled = !loading && config.enabled !== false;
     const canDrag = (key: string) => enabled && model.canDrag(key);
     const panel: Panel = {
@@ -56,6 +57,7 @@ export function useHeaderDrag(
       canReset:
         enabled &&
         !config.rules &&
+        !config.linkedColumns?.length &&
         !config.canDrag &&
         !config.canDrop &&
         !config.disabledKeys?.length,
@@ -71,7 +73,7 @@ export function useHeaderDrag(
         const source = model.locate(from);
         const header = model.locate(to);
         if (!source || !header) return undefined;
-        const item = model.capture(source);
+        const item = model.capture(source)?.item;
         const target = { header, side };
         if (!item || !model.allowed(item, target, 'sidebar')) return undefined;
         return model.move(local, item, target, 'sidebar');
@@ -90,12 +92,16 @@ export function useHeaderDrag(
       resolveDrag(point) {
         if (pending.current) return null;
         const source = model.locate(point.key, point.leafKey);
-        const item = source && model.capture(source);
-        if (!item) return null;
+        if (!source) return null;
+        const captured = model.capture(source);
+        if (!captured) return null;
+        const { item: selection, ...appearance } = captured;
+        const item: HeaderDragItem = selection;
         return {
+          ...appearance,
           leafKeys: item.leafKeys,
           headerOnly: item.headerOnly,
-          resolve(hit, proposed) {
+          resolve(hit, proposed, area) {
             const active = latest.current;
             if (
               !active ||
@@ -108,8 +114,8 @@ export function useHeaderDrag(
               pending.current
             )
               return null;
-            const hover = model.locate(hit.key, hit.leafKey);
-            if (!hover) return null;
+            if (area?.kind === 'body') return null;
+            const hover = hit && model.locate(hit.key, hit.leafKey);
             const anchor =
               proposed && model.locate(proposed.key, proposed.leafKey);
             const candidate =
@@ -120,18 +126,46 @@ export function useHeaderDrag(
                     proposed.xRatio < 0.5 ? 'before' : 'after',
                   )
                 : null;
-            const { x, y, width, height, xRatio, yRatio } = hit;
-            const target: HeaderTarget | null = active.resolveTarget
+            const {
+              x = 0,
+              y = 0,
+              width = 0,
+              height = 0,
+              xRatio = 0,
+              yRatio = 0,
+            } = hit ?? {};
+            const target: HeaderDropTarget | null = active.resolveTarget
               ? active.resolveTarget({
                   item,
                   hover,
+                  hit: {
+                    kind: area?.kind ?? 'header',
+                    edges: area?.edges ?? [],
+                    header: hover,
+                    yRatio,
+                  },
                   candidate,
                   pointer: { xRatio, yRatio },
                   bounds: { x, y, width, height },
                 })
               : candidate;
+            if (!target) return null;
+            if (target.kind === 'outside') {
+              if (!active.onDrop || area?.kind !== 'outside') return null;
+              return {
+                outside: true,
+                drop: () => active.onDrop?.({ item, target }),
+              };
+            }
+            if (area?.kind === 'outside') return null;
+            if (target.kind === 'custom') {
+              if (!active.onDrop) return null;
+              const line = model.line(target.anchor, target.line);
+              if (!line) return null;
+              return { line, drop: () => active.onDrop?.({ item, target }) };
+            }
             if (
-              !target ||
+              !hover ||
               (target.header !== hover && target.header !== anchor) ||
               !model.allowed(item, target, 'header', active)
             )

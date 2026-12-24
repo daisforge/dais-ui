@@ -77,7 +77,9 @@ function Demo({
   hint,
   config,
   narrow,
+  data = rows,
 }: {
+  data?: typeof rows;
   columns: Column[];
   hint: string;
   config: HeaderDragConfig;
@@ -112,7 +114,7 @@ function Demo({
       </div>
       <TableCanvas
         key={reset}
-        rows={rows}
+        rows={data}
         columnConfig={columns}
         tableConfig={{
           headerDrag: config,
@@ -466,7 +468,7 @@ function ReportDemo({ headerOnly }: { headerOnly: boolean }) {
       <p>
         {headerOnly
           ? 'Берём только заголовок. После подтверждения приложение перенесёт уровень и заново привяжет его дочерние показатели.'
-          : 'Берём всю ветвь. Линия означает вставку перед группой, рамка — внутрь.'}
+          : 'Берём всю ветвь. Вертикальная линия — перед группой, горизонтальная — внутрь.'}
       </p>
       <TableCanvas
         rows={rows}
@@ -495,6 +497,7 @@ function ReportDemo({ headerOnly }: { headerOnly: boolean }) {
             canDrag: (key) => key === 'sales',
             resolveDrag: (source) => (headerOnly ? 'header' : source.leafKeys),
             resolveTarget: ({ hover }) => {
+              if (!hover) return null;
               if (hover.key === 'audience' && place !== 'root')
                 return { header: hover, side: 'before', indicator: 'branch' };
               if (
@@ -505,6 +508,7 @@ function ReportDemo({ headerOnly }: { headerOnly: boolean }) {
               return null;
             },
             onDrop: ({ target }) => {
+              if (target.kind === 'custom' || target.kind === 'outside') return;
               const key = target.header.key;
               if (key === 'audience') setPending('root');
               else if (key === 'activity' || key === 'money') setPending(key);
@@ -547,4 +551,214 @@ export const ExternalDrop: StoryObj<{ headerOnly: boolean }> = {
   name: 'Смена уровня с подтверждением',
   args: { headerOnly: false },
   render: (args) => <ReportDemo headerOnly={args.headerOnly} />,
+};
+
+const tribeRows = rows.map((row, i) => ({
+  ...row,
+  city: `TRB-${i + 1}`,
+  team: row.city,
+}));
+
+export const LinkedColumns: StoryObj = {
+  name: 'Связанные колонки',
+  render: () => (
+    <Demo
+      data={tribeRows}
+      columns={[
+        {
+          key: 'tribe',
+          name: 'Трайб',
+          children: [
+            { ...dimensions[0], key: 'city', name: 'Ключ' },
+            { ...dimensions[1], key: 'team', name: 'Текст' },
+          ],
+        },
+        ...sales,
+        ...costs,
+      ]}
+      config={{
+        linkedColumns: [
+          ['city', 'team'],
+          ['salesPlan', 'salesFact'],
+        ],
+      }}
+      hint="Возьмите «Ключ», «Текст» или «Трайб». Они переместятся вместе. «План продаж» и «Факт продаж» тоже связаны, хотя общего заголовка у них нет. Попробуйте вставить «План затрат» между ними."
+    />
+  ),
+};
+
+const periods = [
+  { year: '2024', quarter: 'I кв.', key: 'salesPlan' },
+  { year: '2024', quarter: 'II кв.', key: 'salesFact' },
+  { year: '2025', quarter: 'I кв.', key: 'costPlan' },
+  { year: '2025', quarter: 'II кв.', key: 'costFact' },
+];
+
+function periodColumns(yearFirst: boolean) {
+  const upper = yearFirst ? 'year' : 'quarter';
+  const lower = yearFirst ? 'quarter' : 'year';
+  const upperKeys = ['upper0', 'upper1'];
+  const lowerKeys = periods.map((_, i) => `lower${i}`);
+  const columns: Column[] = [
+    {
+      key: upper,
+      name: yearFirst ? 'Год' : 'Квартал',
+      children: [
+        {
+          key: lower,
+          name: yearFirst ? 'Квартал' : 'Год',
+          children: [{ key: 'city', name: 'Город', width: 200 }],
+        },
+      ],
+    },
+    ...Array.from(new Set(periods.map((p) => p[upper]))).map((name, i) => ({
+      key: `upper${i}`,
+      name,
+      children: periods
+        .filter((p) => p[upper] === name)
+        .map((p, j) => ({
+          key: `lower${2 * i + j}`,
+          name: p[lower],
+          children: [{ key: p.key, name: 'Выручка', width: 170 }],
+        })),
+    })),
+  ];
+  return {
+    columns,
+    levels: [
+      { key: upper, values: upperKeys },
+      { key: lower, values: lowerKeys },
+    ],
+  };
+}
+
+function LevelsDemo() {
+  const [yearFirst, setYearFirst] = useState(true);
+  const { columns, levels } = React.useMemo(
+    () => periodColumns(yearFirst),
+    [yearFirst],
+  );
+  return (
+    <div style={{ margin: 16, font: '14px Arial, sans-serif' }}>
+      <p>
+        Потяните «Год» под «Квартал» или нижний уровень над верхним. Наводить
+        можно и на значения справа. Полоса приглушается целиком, в превью
+        остаётся только подпись.
+      </p>
+      <TableCanvas
+        rows={rows}
+        columnConfig={columns}
+        tableConfig={{
+          containerStyle: { height: 410 },
+          headerDrag: {
+            canDrag: (key) => levels.some((level) => level.key === key),
+            resolveDrag: (source) => {
+              const level = levels.find((l) => l.key === source.key);
+              if (!level) return null;
+              return {
+                preview: 'header',
+                dimmed: [
+                  {
+                    from: source.key,
+                    to: level.values.at(-1) ?? source.key,
+                    scope: 'level',
+                  },
+                ],
+              };
+            },
+            resolveTarget: ({ hover, item, pointer }) => {
+              if (!hover) return null;
+              const index = levels.findIndex(
+                (l) => l.key === hover.key || l.values.includes(hover.key),
+              );
+              const level = levels[index];
+              if (!level || level.key === item.source.key) return null;
+              const before = pointer.yRatio < 0.5;
+              if (before !== (index === 0)) return null;
+              return {
+                kind: 'custom',
+                action: before ? 'beforeLevel' : 'afterLevel',
+                anchor: level.key,
+                line: {
+                  edge: before ? 'top' : 'bottom',
+                  span: {
+                    from: level.values[0] ?? level.key,
+                    to: level.values.at(-1) ?? level.key,
+                  },
+                },
+              };
+            },
+            onDrop: ({ target }) => {
+              if (target.kind === 'custom') setYearFirst((value) => !value);
+            },
+          },
+        }}
+      />
+    </div>
+  );
+}
+
+export const HorizontalLevels: StoryObj = {
+  name: 'Горизонтальные связи и смена уровней',
+  render: () => <LevelsDemo />,
+};
+
+const yearColumn = { key: 'score', name: 'Год', width: 160 };
+const revenue = periods.map((p) => ({
+  key: p.key,
+  name: `${p.quarter} ${p.year}`,
+  width: 155,
+}));
+const flatPeriods: Column[] = [yearColumn, ...revenue];
+const groupedPeriods: Column[] = [
+  { key: 'year', name: 'Год', children: revenue },
+];
+const annualRows = rows.map((row, i) => ({ ...row, score: 2024 + (i % 2) }));
+
+function EdgeDemo() {
+  const [grouped, setGrouped] = useState(false);
+  return (
+    <div style={{ margin: 16, font: '14px Arial, sans-serif' }}>
+      <p>
+        {grouped
+          ? 'Чтобы вернуть «Год» в первый столбец, перетащите его к левому краю шапки.'
+          : 'Потяните «Год» к верхнему краю шапки. Новый уровень появится только после отпускания.'}
+      </p>
+      <TableCanvas
+        rows={annualRows}
+        columnConfig={grouped ? groupedPeriods : flatPeriods}
+        tableConfig={{
+          containerStyle: { height: 410 },
+          headerDrag: {
+            canDrag: (key) => key === (grouped ? 'year' : 'score'),
+            preview: 'header',
+            resolveTarget: ({ hit }) => {
+              if (grouped && hit.edges.includes('left'))
+                return {
+                  kind: 'custom',
+                  action: 'flatten',
+                  line: { edge: 'left', span: 'header' },
+                };
+              if (!grouped && hit.edges.includes('top'))
+                return {
+                  kind: 'custom',
+                  action: 'createLevel',
+                  line: { edge: 'top', span: 'table' },
+                };
+              return null;
+            },
+            onDrop: ({ target }) => {
+              if (target.kind === 'custom')
+                setGrouped(target.action === 'createLevel');
+            },
+          },
+        }}
+      />
+    </div>
+  );
+}
+
+export const EmptyLevel: StoryObj = {
+  name: 'Первый уровень у верхнего края',
+  render: () => <EdgeDemo />,
 };

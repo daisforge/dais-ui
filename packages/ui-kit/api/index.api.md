@@ -7598,14 +7598,21 @@ interface HeaderDragConfig {
     disabledKeys?: readonly string[];
     enabled?: boolean;
     indicator?: 'level' | 'branch' | 'header';
+    linkedColumns?: readonly (readonly string[])[];
     onDrop?: (event: HeaderDrop) => void;
     onMove?: (move: AppliedHeaderMove) => void;
     preview?: 'branch' | 'header';
     previewScale?: number;
-    resolveDrag?: (source: HeaderLocation) => readonly string[] | 'header' | null;
+    resolveDrag?: (source: HeaderLocation) => readonly string[] | HeaderDragSelection | 'header' | null;
     resolveTarget?: (context: {
         item: HeaderDragItem;
-        hover: HeaderLocation;
+        hover?: HeaderLocation;
+        hit: {
+            kind: 'header' | 'outside';
+            header?: HeaderLocation;
+            edges: readonly HeaderLine['edge'][];
+            yRatio: number;
+        };
         candidate: HeaderTarget | null;
         pointer: {
             xRatio: number;
@@ -7617,7 +7624,7 @@ interface HeaderDragConfig {
             width: number;
             height: number;
         };
-    }) => HeaderTarget | null;
+    }) => HeaderDropTarget | null;
     rules?: Readonly<Record<string, {
         before?: readonly string[];
         after?: readonly string[];
@@ -7637,12 +7644,49 @@ interface HeaderDragItem {
 }
 
 // @public (undocumented)
+interface HeaderDragSelection {
+    dimmed?: readonly {
+        from: HeaderRef;
+        to: HeaderRef;
+        scope: 'level' | 'branch' | 'columns';
+    }[];
+    leafKeys?: readonly string[];
+    preview?: 'header' | 'branch' | readonly HeaderRef[];
+}
+
+// @public (undocumented)
 interface HeaderDrop {
     // (undocumented)
     readonly item: HeaderDragItem;
     // (undocumented)
-    readonly target: HeaderTarget;
+    readonly target: HeaderDropTarget;
 }
+
+// @public
+type HeaderDropTarget = HeaderTarget | {
+    kind: 'custom';
+    action: string;
+    anchor?: HeaderRef;
+    line: HeaderLine;
+} | {
+    kind: 'outside';
+    action: string;
+};
+
+// @public
+type HeaderLine = {
+    edge: 'top' | 'bottom';
+    span?: 'cell' | 'table' | {
+        from: HeaderRef;
+        to: HeaderRef;
+    };
+} | {
+    edge: 'left' | 'right';
+    span?: 'cell' | 'branch' | 'header' | {
+        from: HeaderRef;
+        to: HeaderRef;
+    };
+};
 
 // @public
 interface HeaderLocation {
@@ -7670,12 +7714,20 @@ interface HeaderMove {
     readonly targetKey: string;
 }
 
+// @public
+type HeaderRef = string | {
+    key: string;
+    leafKey: string;
+};
+
 // @public (undocumented)
 interface HeaderTarget {
     // (undocumented)
     readonly header: HeaderLocation;
     // (undocumented)
     readonly indicator?: 'level' | 'branch' | 'header';
+    // (undocumented)
+    readonly kind?: 'header';
     // (undocumented)
     readonly side: 'before' | 'after' | 'inside';
 }

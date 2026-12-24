@@ -60,9 +60,13 @@ export type {
   AppliedHeaderMove,
   HeaderDragConfig,
   HeaderDragItem,
+  HeaderDragSelection,
   HeaderDrop,
+  HeaderDropTarget,
+  HeaderLine,
   HeaderLocation,
   HeaderMove,
+  HeaderRef,
   HeaderTarget,
 } from './feature-header-drag/types';
 export * from './TableGlideInstance/reexports-for-external';
