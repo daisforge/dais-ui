@@ -12,6 +12,7 @@ import React, {
 } from 'react';
 import styled, { css } from 'styled-components';
 
+import { DEFAULT_EDIT_CELL_PLACEHOLDER } from '../constants';
 import { useRowContext } from '../contexts';
 import { SIZES } from '../styles/styles.constants';
 import { ContentFormat, NumberFormatOptions } from '../TableGlideInstance/type';
@@ -75,6 +76,8 @@ export const CellEditorNumberFormat = forwardRef<
       verticalAlign,
       align = 'right',
       autoFocusType,
+      readOnly,
+      placeholder,
 
       ...props
     },
@@ -142,7 +145,12 @@ export const CellEditorNumberFormat = forwardRef<
           align={align}
           ref={mergeRefs(inputRef, refExternal) as React.Ref<HTMLInputElement>}
           size={SIZES[rowSize].input}
-          placeholder=""
+          readOnly={readOnly}
+          placeholder={
+            readOnly
+              ? undefined
+              : (placeholder ?? DEFAULT_EDIT_CELL_PLACEHOLDER)
+          }
           allowNegative
           /** в типах нет, но на логику отображения влияет  */
           view={'clear' as never}

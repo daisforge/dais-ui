@@ -1,4 +1,5 @@
 import { Canvas } from '../../TableGlide';
+import { DEFAULT_EDIT_CELL_PLACEHOLDER } from '../constants';
 import { resolveSubRowKey } from '../feature-cell-transfer/utils/resolveSubRowKey';
 import {
   SKELETON_CELLS_KEY,
@@ -12,6 +13,7 @@ import { RowDetailConfig } from '../feature-row-detail/types';
 import { ROW_ERRORS_COLUMN_KEY } from '../feature-row-errors';
 import { ROW_I_COLUMN_KEY } from '../feature-row-instruments';
 import { ROW_MARKER_COLUMN_KEY } from '../feature-row-markers';
+import { isGroupRow } from '../feature-rows-grouping/typeGuards';
 import { CHECKBOX_COLUMN_KEY } from '../feature-select-row';
 import { SUBROWS_KEY } from '../feature-tree/constants';
 import { getHasArrow, getTreeIdAndLvlOfRow } from '../feature-tree/handlers';
@@ -38,7 +40,13 @@ import {
   DEFAULT_CELL_PADDING_INLINE,
   getPaddingLeftFinal,
 } from './styleConstants';
-import { isSelectEditingCell, withSelectIcon } from './withSelectIcon';
+import {
+  type CellPlaceholder,
+  isSelectEditingCell,
+  PLACEHOLDER_ALIGN_ITEMS,
+  PLACEHOLDER_JUSTIFY_CONTENT,
+  withSelectIcon,
+} from './withSelectIcon';
 
 const getTreeButton = (
   expanded: boolean,
@@ -117,9 +125,44 @@ const renderCenteredContainerWithPadding = (
 const renderCellInWrapper = (
   children: CanvasContent,
   paddingInline: CellPaddingInline = DEFAULT_CELL_PADDING_INLINE,
+  placeholder?: CellPlaceholder,
 ) => {
   // return createTextCellGlide('LOADING CELL1');
   if (isCanvasString(children)) {
+    if (placeholder && children === '') {
+      const padding = resolveCellPaddingInline(paddingInline);
+      const verticalPadding =
+        placeholder.verticalAlign === 'top' ||
+        placeholder.verticalAlign === 'bottom'
+          ? (placeholder.verticalPadding ?? 0)
+          : 0;
+
+      return (
+        <Canvas.Container
+          justifyContent={
+            PLACEHOLDER_JUSTIFY_CONTENT[placeholder.horizontalAlign ?? 'left']
+          }
+          alignItems={
+            PLACEHOLDER_ALIGN_ITEMS[placeholder.verticalAlign ?? 'center']
+          }
+          padding={{
+            ...padding,
+            top: verticalPadding,
+            bottom: verticalPadding,
+          }}
+          style={{ width: '100%', height: '100%' }}
+        >
+          <Canvas.Text
+            color={placeholder.color}
+            overflow="hidden"
+            textOverflow="ellipsis"
+            autoTooltip
+          >
+            {placeholder.text}
+          </Canvas.Text>
+        </Canvas.Container>
+      );
+    }
     return createTextCellGlide(children);
   }
   if (isCanvasEl(children)) {
@@ -141,7 +184,7 @@ export const RenderCellGlide = <
   // currIndex,
   // indexZeroColKey,
   tableConfigRowDetailPanel,
-  editModeEnabled,
+  editModeEnabled: editModeEnabledProp,
   keyText,
 }: {
   renderCellProps: CellInfoGlideInstance<RowType, SummaryRowType>;
@@ -171,6 +214,8 @@ export const RenderCellGlide = <
     ctxs: { expandedRowsCtx },
     theme,
   } = renderCellProps;
+  // Строки группировки не редактируются: placeholder и шеврон select им не нужны.
+  const editModeEnabled = editModeEnabledProp && !isGroupRow(row);
   const {
     expandedRowsIds,
     setExpandedRowsIds,
@@ -194,6 +239,47 @@ export const RenderCellGlide = <
       ? (mergedCell.align?.horizontal ?? 'left')
       : undefined;
   const { cellVerticalPadding } = theme;
+  const configuredPlaceholder = (() => {
+    const editingCell = column.editingCell;
+    if (!editingCell) return undefined;
+    if ('inputProps' in editingCell) {
+      return editingCell.inputProps?.placeholder;
+    }
+    if ('selectProps' in editingCell) {
+      return editingCell.selectProps?.placeholder;
+    }
+    return undefined;
+  })();
+  const placeholderText =
+    configuredPlaceholder ?? DEFAULT_EDIT_CELL_PLACEHOLDER;
+  const getCellPlaceholder = (
+    content: CellContent,
+  ): CellPlaceholder | undefined => {
+    if (
+      !editModeEnabled ||
+      !isCanvasString(content) ||
+      content !== '' ||
+      placeholderText === ''
+    ) {
+      return undefined;
+    }
+
+    const columnAlign = renderCellProps.column?.contentAlign ?? 'left';
+    const horizontalAlign = mergedCell
+      ? (mergedCell.align?.horizontal ?? columnAlign)
+      : columnAlign;
+    const verticalAlign = mergedCell
+      ? (mergedCell.align?.vertical ?? 'center')
+      : 'center';
+
+    return {
+      text: placeholderText,
+      color: theme.tokens.textSecondary,
+      horizontalAlign,
+      verticalAlign,
+      verticalPadding: cellVerticalPadding,
+    };
+  };
   const selectCellVisual = {
     rowSize,
     cellPaddingInline,
@@ -235,10 +321,17 @@ export const RenderCellGlide = <
     return column.renderCell(renderCellProps);
   }
 
-  const defaultLvl0RenderElement: CellContent = column.renderCell
-    ? column.renderCell(renderCellProps)
-    : FormattedContent(row?.[column.key], column.contentFormat);
+  const defaultLvl0Raw = (
+    column.renderCell
+      ? column.renderCell(renderCellProps)
+      : FormattedContent(row?.[column.key], column.contentFormat)
+  ) as CellContent | null | undefined;
+  const defaultLvl0RenderElement: CellContent =
+    editModeEnabled && (defaultLvl0Raw === null || defaultLvl0Raw === undefined)
+      ? ''
+      : (defaultLvl0Raw as CellContent);
   const isCustomRenderCell = !!column.renderCell;
+  const defaultPlaceholder = getCellPlaceholder(defaultLvl0RenderElement);
 
   if (isGlideGridCellObj(defaultLvl0RenderElement)) {
     return defaultLvl0RenderElement;
@@ -264,8 +357,10 @@ export const RenderCellGlide = <
         isSelect: isSelectColumn,
         editModeEnabled,
         visual: selectCellVisual,
+        placeholder: defaultPlaceholder,
       }),
       getSelectAwareWrapperPadding(isSelectColumn),
+      defaultPlaceholder,
     );
   }
   const cellIsHaveDetailExpandButton = () =>
@@ -278,8 +373,10 @@ export const RenderCellGlide = <
           isSelect: isSelectColumn,
           editModeEnabled,
           visual: selectCellVisual,
+          placeholder: defaultPlaceholder,
         }),
         getSelectAwareWrapperPadding(isSelectColumn),
+        defaultPlaceholder,
       );
     }
     return renderCenteredContainerWithPadding(
@@ -289,6 +386,7 @@ export const RenderCellGlide = <
           editModeEnabled,
           textInCanvasText: 'textInCanvasText',
           visual: selectCellVisual,
+          placeholder: defaultPlaceholder,
         })}
         {ExpandDetailButton({ row, handleExpandRowDetail })}
       </>,
@@ -323,8 +421,10 @@ export const RenderCellGlide = <
           isSelect: isSelectColumn,
           editModeEnabled,
           visual: selectCellVisual,
+          placeholder: defaultPlaceholder,
         }),
         getSelectAwareWrapperPadding(isSelectColumn),
+        defaultPlaceholder,
       );
     }
 
@@ -342,8 +442,10 @@ export const RenderCellGlide = <
           isSelect: isSelectColumn,
           editModeEnabled,
           visual: selectCellVisual,
+          placeholder: defaultPlaceholder,
         }),
         getSelectAwareWrapperPadding(isSelectColumn),
+        defaultPlaceholder,
       );
     }
     if (!columnHasArrow && hasExpandDetailButton) {
@@ -354,6 +456,7 @@ export const RenderCellGlide = <
             editModeEnabled,
             textInCanvasText: 'textInCanvasText',
             visual: selectCellVisual,
+            placeholder: defaultPlaceholder,
           })}
           {ExpandDetailButton({ row, handleExpandRowDetail })}
         </>,
@@ -379,6 +482,7 @@ export const RenderCellGlide = <
           editModeEnabled,
           textInCanvasText: 'textInCanvasText',
           visual: selectCellVisual,
+          placeholder: defaultPlaceholder,
         })}
         {hasExpandDetailButton &&
           ExpandDetailButton({ row, handleExpandRowDetail })}
@@ -395,7 +499,7 @@ export const RenderCellGlide = <
 
   // ------------------------------- SUBROWS RENDER -------------------------------------
 
-  const defaultLvlNot0RenderElement: CellContent = (() => {
+  const defaultLvlNot0Raw = (() => {
     if (column.key === CHECKBOX_COLUMN_KEY && column.renderCell) {
       // return column.renderCell(renderCellProps);
       return 'CHECKBOX CELL';
@@ -424,11 +528,17 @@ export const RenderCellGlide = <
     return field === undefined
       ? ''
       : FormattedContent(row?.[field], getContentFormat());
-  })();
+  })() as CellContent | null | undefined;
+  const defaultLvlNot0RenderElement: CellContent =
+    editModeEnabled &&
+    (defaultLvlNot0Raw === null || defaultLvlNot0Raw === undefined)
+      ? ''
+      : (defaultLvlNot0Raw as CellContent);
   if (!isCanvasContent(defaultLvlNot0RenderElement)) {
     return defaultLvlNot0RenderElement;
   }
   const isSubRowSelectColumn = isSelectEditingCell(column.subRow?.editingCell);
+  const subRowPlaceholder = getCellPlaceholder(defaultLvlNot0RenderElement);
 
   const subRows = tableConfigSubRows?.getSubRows?.(row);
 
@@ -442,8 +552,10 @@ export const RenderCellGlide = <
         isSelect: isSubRowSelectColumn,
         editModeEnabled,
         visual: selectCellVisual,
+        placeholder: subRowPlaceholder,
       }),
       getSelectAwareWrapperPadding(isSubRowSelectColumn),
+      subRowPlaceholder,
     );
   }
 
@@ -455,6 +567,7 @@ export const RenderCellGlide = <
           editModeEnabled,
           textInCanvasText: 'textInCanvasText',
           visual: selectCellVisual,
+          placeholder: subRowPlaceholder,
         })}
         {ExpandDetailButton({ row, handleExpandRowDetail })}
       </>,
@@ -479,6 +592,7 @@ export const RenderCellGlide = <
         editModeEnabled,
         textInCanvasText: 'textInCanvasText',
         visual: selectCellVisual,
+        placeholder: subRowPlaceholder,
       })}
       {columnHasExpandButton &&
         ExpandDetailButton({ row, handleExpandRowDetail })}

@@ -10,6 +10,7 @@ import {
 } from 'react';
 import styled from 'styled-components';
 
+import { DEFAULT_EDIT_CELL_PLACEHOLDER } from '../constants';
 import { useRefTableContext, useRowContext } from '../contexts';
 import { SIZES } from '../styles';
 import { EditingCellInfo, ObjectForExtending } from '../types';
@@ -67,6 +68,7 @@ export const CellEditorCombobox = forwardRef(
       multiple,
       autoFocusType,
       readOnly,
+      placeholder,
       ...restProps
     }: CellEditorComboboxProps<T>,
     refExternal: ForwardedRef<HTMLInputElement>,
@@ -134,6 +136,7 @@ export const CellEditorCombobox = forwardRef(
           listMaxHeight="350px"
           zIndex={9001}
           size={SIZES[rowSize].input}
+          placeholder={placeholder ?? DEFAULT_EDIT_CELL_PLACEHOLDER}
           /* типы из-за styled или по др причине не встают один в один */
           {...(restProps as unknown as EmptyObj)}
         />

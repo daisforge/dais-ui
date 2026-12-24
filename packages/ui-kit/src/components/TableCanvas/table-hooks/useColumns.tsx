@@ -42,6 +42,7 @@ import {
   createGroupPathValue,
   createTopGroupOrdinalGetter,
 } from '../feature-rows-grouping/mergedView';
+import { isGroupRow } from '../feature-rows-grouping/typeGuards';
 import {
   CHECKBOX_COLUMN_KEY,
   createCheckboxColumn,
@@ -362,6 +363,10 @@ export const useColumns = <
       const isHaveSorting = !stripGroupColumnSort && !!el.sortingType;
 
       const editable: ColumnX['editable'] = (row) => {
+        if (isGroupRow(row)) {
+          return false;
+        }
+
         if (isServiceEditableColumn(el)) {
           return true;
         }

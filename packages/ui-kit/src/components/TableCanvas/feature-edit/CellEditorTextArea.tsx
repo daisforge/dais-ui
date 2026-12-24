@@ -11,6 +11,7 @@ import styled, { css } from 'styled-components';
 
 import { EDITOR_FRAME_CHANGE_EVENT } from '../../TableGlide/constants';
 import { getRowHeightBySize } from '../../TableGlide/theming/size-tokens';
+import { DEFAULT_EDIT_CELL_PLACEHOLDER } from '../constants';
 import { useRowContext } from '../contexts';
 import { CLASS } from '../renders/constants';
 import { type SIZE, SIZES } from '../styles';
@@ -113,6 +114,8 @@ export const CellEditorTextArea = forwardRef<
       paddingBlock,
       verticalAlign = 'center',
       containerClassName,
+      readOnly,
+      placeholder,
       //
       ...props
     },
@@ -188,6 +191,12 @@ export const CellEditorTextArea = forwardRef<
           autoFocus={autoFocusType !== 'none'}
           highlight={autoFocusType === 'autoFocusAndSelect'}
           ref={refExternal}
+          readOnly={readOnly}
+          placeholder={
+            readOnly
+              ? undefined
+              : (placeholder ?? DEFAULT_EDIT_CELL_PLACEHOLDER)
+          }
           {...props}
         />
       </TextAreaWrap>
