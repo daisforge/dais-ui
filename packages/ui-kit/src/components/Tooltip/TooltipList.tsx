@@ -1,9 +1,8 @@
-import type { TooltipProps } from '@salutejs/sdds-finai';
 import { bodyXS, inverseTextPrimary } from '@ui-kit/tokens';
 import React, { FC } from 'react';
 import styled, { css } from 'styled-components';
 
-import { Tooltip } from './Tooltip';
+import { Tooltip, type TooltipProps } from './Tooltip';
 
 const StyledTooltipContent = styled.div`
   color: ${() => inverseTextPrimary};

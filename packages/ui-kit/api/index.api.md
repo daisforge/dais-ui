@@ -2226,9 +2226,8 @@ import { Toolbar } from '@salutejs/sdds-finai';
 import { ToolbarDivider } from '@salutejs/sdds-finai';
 import { ToolbarProps } from '@salutejs/sdds-finai';
 import { toolbarTokens } from '@salutejs/sdds-finai';
-import { Tooltip as Tooltip_2 } from '@salutejs/sdds-finai';
-import { Tooltip as Tooltip_3 } from '@salutejs/sdds-finai/beta';
-import { TooltipProps } from '@salutejs/sdds-finai';
+import { Tooltip as Tooltip_2 } from '@salutejs/sdds-finai/beta';
+import { TooltipProps as TooltipProps_2 } from '@salutejs/sdds-finai';
 import { TouchEventHandler } from 'react';
 import { Tour } from '@salutejs/sdds-finai';
 import { TourProps } from '@salutejs/sdds-finai';
@@ -15700,16 +15699,16 @@ export { ToolbarProps }
 export { toolbarTokens }
 
 // @public (undocumented)
-export const Tooltip: typeof Tooltip_2;
+export const Tooltip: ForwardRefExoticComponent<TooltipProps & RefAttributes<HTMLDivElement>>;
 
 // @public
 export const TOOLTIP_FULL_WIDTH_CLASS = "tooltip--fullWidth";
 
 // @public (undocumented)
-export const TooltipBeta: typeof Tooltip_3;
+export const TooltipBeta: typeof Tooltip_2;
 
 // @public (undocumented)
-export type TooltipBetaCompProps = ComponentProps<typeof Tooltip_3>;
+export type TooltipBetaCompProps = ComponentProps<typeof Tooltip_2>;
 
 // @public (undocumented)
 export const TooltipList: FC<TooltipListProps>;
@@ -15722,7 +15721,10 @@ export type TooltipListProps = Omit<TooltipProps, 'text' | 'children'> & {
     fullWidth?: boolean;
 };
 
-export { TooltipProps }
+// @public (undocumented)
+export interface TooltipProps extends TooltipProps_2 {
+    onDismiss?: (reason?: 'esc' | 'scroll') => void;
+}
 
 // @public (undocumented)
 type TOptions = {

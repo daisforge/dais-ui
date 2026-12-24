@@ -1,8 +1,9 @@
 import { cleanup, render } from '@testing-library/react';
-import { createRef } from 'react';
+import { type ComponentProps, createRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TooltipBeta } from '../TooltipBeta';
+import type { TooltipProps } from './index';
 import { Tooltip } from './Tooltip';
 
 const { regular, beta } = vi.hoisted(() => ({
@@ -18,6 +19,15 @@ vi.mock('@salutejs/sdds-finai/beta', async () => ({
 }));
 
 describe('Закрытие подсказок при прокрутке', () => {
+  it('позволяет обёрткам вызвать onDismiss без причины', () => {
+    const onDismiss = vi.fn();
+    const props: TooltipProps = { text: 'Текст', onDismiss };
+    const componentProps: ComponentProps<typeof Tooltip> = props;
+    props.onDismiss?.();
+    componentProps.onDismiss?.();
+    expect(onDismiss).toHaveBeenCalledTimes(2);
+  });
+
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();

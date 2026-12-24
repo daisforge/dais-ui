@@ -5,6 +5,7 @@ import { TooltipBeta } from '@ui-kit/components/TooltipBeta';
 import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
 import { TypographyVariant } from '@ui-kit/components/Typography/Typography';
 import { useState } from 'react';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 const meta: Meta<typeof TypographyWithAutoTooltip> = {
   title: 'Organisms/TypographyWithAutoTooltip',
@@ -159,12 +160,16 @@ export const Scroll: Story = {
           Наведите на кнопку или текст. Когда появится подсказка, прокрутите
           список.
         </p>
-        <div style={{ maxHeight: 240, overflow: 'auto', maxWidth: 480 }}>
+        <div
+          data-testid="scroll-list"
+          style={{ maxHeight: 240, overflow: 'auto', maxWidth: 480 }}
+        >
           {Array.from({ length: 20 }, (_, i) => {
             const title = `Отчёт за период №${i + 1} с подробной разбивкой по подразделениям`;
             return (
               <div
                 key={title}
+                data-testid={i === 0 ? 'first-row' : undefined}
                 style={{
                   display: 'grid',
                   gridTemplateColumns: 'auto minmax(0, 1fr) auto',
@@ -176,7 +181,7 @@ export const Scroll: Story = {
                 <Tooltip
                   {...props}
                   trigger="hover"
-                  text={title}
+                  text={`Tooltip: ${title}`}
                   target={<button type="button">Tooltip</button>}
                 />
                 <TypographyWithAutoTooltip
@@ -191,7 +196,7 @@ export const Scroll: Story = {
                   trigger="hover"
                   target={<button type="button">Beta</button>}
                 >
-                  {title}
+                  {`Beta: ${title}`}
                 </TooltipBeta>
               </div>
             );
@@ -199,5 +204,45 @@ export const Scroll: Story = {
         </div>
       </>
     );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    const list = canvas.getByTestId('scroll-list');
+    const toggle = canvas.getByRole('checkbox');
+
+    for (const close of [true, false]) {
+      for (const name of ['Tooltip', 'Beta']) {
+        const row = within(canvas.getByTestId('first-row'));
+        const button = row.getByRole('button', { name });
+        await userEvent.hover(button);
+        const text = `${name}: ${row.getByText(/^Отчёт за период/).textContent}`;
+        const waitForClose = () =>
+          waitFor(async () => {
+            const tooltip = page.queryByText(text);
+            if (tooltip) await expect(tooltip).not.toBeVisible();
+          });
+        const tip = await page.findByText(text);
+        await waitFor(() => expect(tip).toBeVisible());
+        const scrolled = new Promise<void>((resolve) => {
+          list.addEventListener('scroll', () => resolve(), { once: true });
+        });
+        list.scrollTop = 7;
+        await scrolled;
+        if (close) {
+          await waitForClose();
+        } else {
+          await new Promise<void>((resolve) => {
+            setTimeout(resolve, 300);
+          });
+          await expect(tip).toBeVisible();
+        }
+        await userEvent.unhover(button);
+        await waitForClose();
+        list.scrollTop = 0;
+      }
+      await userEvent.click(toggle);
+    }
+    toggle.blur();
   },
 };
