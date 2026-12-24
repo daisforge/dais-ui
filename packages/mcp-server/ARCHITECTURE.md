@@ -163,6 +163,8 @@
 
 Название файла (`atomic-curated-meta.json`) намеренно похоже на `atomic-mcp-data/` — оба про атомарные компоненты — но это два независимых по происхождению файла: `atomic-mcp-data/` — вендоренный (внешний) снэпшот пропсов, обновляется через `mcp:vendor-atomic --source`; `atomic-curated-meta.json` — наш собственный курированный текст, правится вручную и не перезаписывается никаким внешним генератором.
 
+После объединения метаданных `buildIndex.ts` отдельно вызывает `applySegmentGuidance.ts`. Этот шаг уточняет значение `view` для `SegmentItem` и `FiltersActions.SegmentItem` и добавляет минимальный пример панели с провайдером и подложкой. Тест сверяет значение обёртки с `attrs` в `Segments.tsx`.
+
 ### 1.5b `supersededBy`/`chooseWhen`/`gotchas` — правила выбора между конкурирующими компонентами (T9)
 
 Библиотека держит несколько компонентов на одну задачу одновременно (legacy vs актуальный, wrapper vs form-обвязка, stable vs beta) — `legacy: true` (T2, `detectLegacy`) говорит только «этот не бери», не говорит «а бери вот этот». `supersededBy?: string` и `chooseWhen?: string` добавлены в `ComponentMeta`/`AtomicCuratedMetaEntry`/`ComponentRecord` (курируются точно так же, как `hint`/`keywords` — в `meta-config.json` для компонентов с собственным кодом, в `atomic-curated-meta.json` для чистых реэкспортов) и отдаются в `get_component` и `search_components` — именно там агент выбирает.

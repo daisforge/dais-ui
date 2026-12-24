@@ -61,6 +61,16 @@ export const PAGE_ALERT_NEW_YEAR_SKY = '#D2EDFF';
 export const PAGE_ALERT_NEW_YEAR_TITLE =
   'Команда FinAI поздравляет вас с Новым годом!';
 
+/**
+ * Тултип полного текста. Без ограничения Tooltip растягивается под текст в
+ * одну строку: длинное описание выходит за окно, у страницы появляется
+ * горизонтальная прокрутка, и экран дёргается. Значение — как у
+ * ChartCardHeading.
+ */
+export const PAGE_ALERT_TOOLTIP_PROPS = {
+  maxWidth: 'min(320px, calc(100vw - 24px))',
+};
+
 /** Ширина иллюстрации совпадает с максимальной шириной PageLayout. */
 export const PAGE_ALERT_NEW_YEAR_MAX_WIDTH = `${breakPoints.xl}px`;
 
