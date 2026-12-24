@@ -15,14 +15,9 @@ const index = JSON.parse(
     'utf8',
   ),
 );
+const metaDir = new URL('../../../generators/meta-info/', import.meta.url);
 const { components: componentConfig } = JSON.parse(
-  fs.readFileSync(
-    new URL(
-      '../../../generators/meta-info/config/meta-config.json',
-      import.meta.url,
-    ),
-    'utf8',
-  ),
+  fs.readFileSync(new URL('config/meta-config.json', metaDir), 'utf8'),
 );
 const cases = [
   ['McpSpinnerWidth', 'Spinner', undefined, 'width'],
@@ -153,6 +148,34 @@ for (const title of [
     title,
   });
   exampleImports.push(writeExample(title, example, title));
+}
+
+// Show code добавляет preCode к render. Короткий mcpCode не содержит
+// всех зависимостей демо и не выявит пропущенный импорт в полном примере.
+const filtersDir = new URL(
+  '../../storybook/src/stories/FiltersActions/',
+  import.meta.url,
+);
+const { extractStoryExports, extractRenderBody } = await import(
+  new URL('parsers/extractRender.js', metaDir).href
+);
+const { getFilterDemoPreCode } = await import(
+  new URL('filterDemoSource.ts', filtersDir).href
+);
+const filterStories = extractStoryExports(
+  fs.readFileSync(new URL('FiltersActions.stories.tsx', filtersDir), 'utf8'),
+);
+const preCodes = getFilterDemoPreCode(
+  fs.readFileSync(new URL('filterDemo.tsx', filtersDir), 'utf8'),
+);
+for (const name of ['FilterActionsStory', 'SimpleFiltersActionsStory']) {
+  const story = filterStories.find(({ exportName }) => exportName === name);
+  assert.ok(story, name);
+  const preCode = preCodes[story.objectText.match(/\bpreCode:\s*(\w+)/u)?.[1]];
+  const render = extractRenderBody(story.objectText);
+  assert.ok(preCode && render, `${name}: не удалось собрать Show code`);
+  const code = `${preCode}const ExampleStory = ${render};\n`;
+  exampleImports.push(writeExample(`${name}-full`, { code }, name));
 }
 
 // Каждая короткая карточка должна компилироваться со своим импортом.

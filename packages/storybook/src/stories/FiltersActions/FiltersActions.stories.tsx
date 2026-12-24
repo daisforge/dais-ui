@@ -49,6 +49,7 @@ import {
   useFetch,
 } from './filterDemo';
 import demoSource from './filterDemo.tsx?raw';
+import { getFilterDemoPreCode } from './filterDemoSource';
 
 const meta: Meta<FiltersActionsProps> = {
   title: 'Layout Organisms/FiltersActions',
@@ -151,20 +152,7 @@ function CustomTargetFiltersExample() {
   );
 }
 
-// В Show code добавляем к render те же функции и данные, что использует демо.
-// Потребитель копирует их вместе с публичными импортами.
-const panelPreCode = `import { useCallback, useReducer, useRef, useState } from 'react';
-import {
-  BodyS, Button, Combobox, FiltersActions, SegmentGroup, SegmentProvider, useFiltersList,
-} from '@daisforge/ui';
-${demoSource.replace(/from '@ui-kit\/[^']+'/g, "from '@daisforge/ui'")}
-`;
-
-const adaptivePreCode = `import {
-  type AdaptiveFiltersBreakpointConfig, type FilterItem, type FiltersActionsProps,
-  type FiltersActionsResizeDimensions, TextFieldSearch, useAdaptiveFilters, useDebouncedValue,
-} from '@daisforge/ui';
-${panelPreCode}`;
+const { adaptivePreCode, panelPreCode } = getFilterDemoPreCode(demoSource);
 
 // Оба демо длиннее лимита MCP. В коротких примерах сохраняем весь контекст выбора.
 const segmentsCode = `<SegmentGroup hasBackground size="xs" selectionMode="single">
@@ -1363,41 +1351,16 @@ export const WithUsefulKnowledge: Story = {
     checkKnowledgeActionOrder({ canvasElement }, 'Создать'),
 };
 
-function UnavailableKnowledgeExample() {
-  const [buttonsBlockWidth, setButtonsBlockWidth] = useState<number>();
-  return (
-    <>
-      <FiltersActions
-        mainBlock={<span>Панель фильтров</span>}
-        activeButtonsBlock={
-          <FiltersActions.UsefulKnowledgeButton
-            contentId="unavailable-content"
-            compact
-            marginRight={8}
-          />
-        }
-        onResize={(dimensions) =>
-          setButtonsBlockWidth(dimensions.buttonsBlockWidth)
-        }
-      />
-      <output aria-label="Ширина блока действий">{buttonsBlockWidth}</output>
-    </>
-  );
-}
-
-const unavailableKnowledgeCode = `import { useState } from 'react';
+const unavailableKnowledgePreCode = `import { useState } from 'react';
 import { FiltersActions } from '@daisforge/ui';
 
 // Если EventBusProvider не подключён или сервис вернул exists: false,
 // кнопка скрыта и блок действий не занимает места.
-export ${getFuncAsString(
-  'packages/storybook/src/stories/FiltersActions/FiltersActions.stories.tsx',
-  'UnavailableKnowledgeExample',
-)}`;
+`;
 
 export const WithUnavailableKnowledge: Story = {
   name: 'FiltersActions без доступного контента',
-  ...storySourceDoc({ code: unavailableKnowledgeCode }),
+  ...storySourceDoc({ type: 'code', preCode: unavailableKnowledgePreCode }),
   decorators: [
     (Story) => (
       <DemoKnowledgeProvider>
@@ -1405,7 +1368,27 @@ export const WithUnavailableKnowledge: Story = {
       </DemoKnowledgeProvider>
     ),
   ],
-  render: UnavailableKnowledgeExample,
+  render: function UnavailableKnowledgeExample() {
+    const [buttonsBlockWidth, setButtonsBlockWidth] = useState<number>();
+    return (
+      <>
+        <FiltersActions
+          mainBlock={<span>Панель фильтров</span>}
+          activeButtonsBlock={
+            <FiltersActions.UsefulKnowledgeButton
+              contentId="unavailable-content"
+              compact
+              marginRight={8}
+            />
+          }
+          onResize={(dimensions) =>
+            setButtonsBlockWidth(dimensions.buttonsBlockWidth)
+          }
+        />
+        <output aria-label="Ширина блока действий">{buttonsBlockWidth}</output>
+      </>
+    );
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await waitFor(() =>
