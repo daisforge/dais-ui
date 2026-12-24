@@ -363,14 +363,18 @@ npm run mcp:check && npm run format:md:check
 
 Критерии готовности:
 
-- [ ] Все охранные метрики G1–G7 измерены и записаны в журнал вместе с хешем
-      головы.
-- [ ] Любая красная проверка на старте записана с причиной: исполнителю она
-      потом не засчитывается.
-- [ ] Десять находок справочника на выбор (по две из B, I, S, D, T) найдены
+- [x] Все охранные метрики G1–G7 измерены и записаны в журнал вместе с хешем
+      головы. Доказательство: таблица «Этап 0: исходные значения» в журнале,
+      голова `b85e2124f4`.
+- [x] Любая красная проверка на старте записана с причиной: исполнителю она
+      потом не засчитывается. Доказательство: «Этап 0: красные и не
+      запущенные проверки» в журнале.
+- [x] Десять находок справочника на выбор (по две из B, I, S, D, T) найдены
       в коде по содержимому: справочник соответствует голове.
       Находку, которая не подтвердилась, не исправлять ни в коде, ни в
-      справочнике — записать в журнал, что увидел.
+      справочнике — записать в журнал, что увидел. Доказательство: B2, B3,
+      I2, I3, S1, S4, D3, D4, T2, T3 подтверждены — таблица «Этап 0: сверка
+      находок» в журнале.
 
 ### Этап 1. Снимки экспортов и DOM (N1, N2)
 
@@ -678,20 +682,124 @@ T5 (скриншоты на `dist`) — отдельным PR после сли�
 
 Заполняют исполнитель и ревьюер этапа.
 
-| Этап | Статус | Исполнитель: коммиты | Метрики до → после | Принял ревьюер | Заметки |
-| ---- | ------ | -------------------- | ------------------ | -------------- | ------- |
-| 0    |        |                      |                    |                |         |
-| 1    |        |                      |                    |                |         |
-| 2    |        |                      |                    |                |         |
-| 3    |        |                      |                    |                |         |
-| 4    |        |                      |                    |                |         |
-| 5    |        |                      |                    |                |         |
-| 6    |        |                      |                    |                |         |
-| 7    |        |                      |                    |                |         |
-| 8    |        |                      |                    |                |         |
-| 9    |        |                      |                    |                |         |
-| 10   |        |                      |                    |                |         |
-| 11   |        |                      |                    |                |         |
+| Этап | Статус              | Исполнитель: коммиты                                                            | Метрики до → после                                                                                                                                                                                                        | Принял ревьюер | Заметки |
+| ---- | ------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ------- |
+| 0    | выполнен 2026-12-24 | голова замера `b85e2124f4`; код не менялся, один коммит плана «этап 0 выполнен» | исходные: G1 309 файлов, 2804 теста, зелёные; G2 локально 748 из 748, 0 отличий, в CI на той же голове 1 «did not stabilize»; G3 0 ошибок; G4 diff пуст; G5 зелёные; G6 28; G7 24. Подробно — «Этап 0: исходные значения» |                |         |
+| 1    |                     |                                                                                 |                                                                                                                                                                                                                           |                |         |
+| 2    |                     |                                                                                 |                                                                                                                                                                                                                           |                |         |
+| 3    |                     |                                                                                 |                                                                                                                                                                                                                           |                |         |
+| 4    |                     |                                                                                 |                                                                                                                                                                                                                           |                |         |
+| 5    |                     |                                                                                 |                                                                                                                                                                                                                           |                |         |
+| 6    |                     |                                                                                 |                                                                                                                                                                                                                           |                |         |
+| 7    |                     |                                                                                 |                                                                                                                                                                                                                           |                |         |
+| 8    |                     |                                                                                 |                                                                                                                                                                                                                           |                |         |
+| 9    |                     |                                                                                 |                                                                                                                                                                                                                           |                |         |
+| 10   |                     |                                                                                 |                                                                                                                                                                                                                           |                |         |
+| 11   |                     |                                                                                 |                                                                                                                                                                                                                           |                |         |
+
+### Этап 0: исходные значения
+
+Голова — `b85e2124f4` (после слияния `develop`, коммит `2e1f0e8f8a`). Замер
+2026-12-24: macOS 26.6.2, Node 24.23.0, Docker 29.4.3, свежий worktree после
+`npm ci` и `npm run mcp:ci`. Команды — из корня worktree, с
+`NX_WORKSPACE_ROOT_PATH=$PWD NX_DAEMON=false`. Рабочая копия после прогона
+чистая: отчёты API и эталоны не изменились.
+
+| Метрика | Значение на старте                                                                                             | Команда                                                                                                                         | Итог                |
+| ------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| G1      | 309 файлов, 2804 теста, все прошли                                                                             | `npx nx test ui-kit --skip-nx-cache --output-style=static`                                                                      | зелёная             |
+| G2      | локально: 748 из 748, 0 отличий, эталоны не менялись (707 PNG)                                                 | `npm run screenshot:test`                                                                                                       | зелёная             |
+| G2, CI  | `Compare screenshots` на `b85e2124f4`: 747 прошли, 1 упала — «did not stabilize», отличий в пикселях нет       | `gh pr checks 277`, прогон 51627326712                                                                                          | красная, см. ниже   |
+| G3      | typecheck ui-kit — 0 ошибок                                                                                    | `npx nx run ui-kit:typecheck`                                                                                                   | зелёная             |
+| G3      | typecheck тестов — 0 ошибок                                                                                    | `npx nx run ui-kit:typecheck-tests`                                                                                             | зелёная             |
+| G3      | typecheck Storybook — 0 ошибок                                                                                 | `npm run prestorybook && npx nx run storybook:typecheck`                                                                        | зелёная             |
+| G3      | ESLint — 0 ошибок; предупреждений: ui-kit 207, storybook 20, mcp-server 0                                      | `npm run lint` (счёт — `npx nx run-many --target=lint --skip-nx-cache --output-style=static`)                                   | зелёная             |
+| G3      | ESLint скриптов и плагинов — 0 ошибок, 0 предупреждений                                                        | `npm run lint:scripts`, `npm run lint:plugins`                                                                                  | зелёная             |
+| G4      | diff `packages/ui-kit/api` пуст                                                                                | `npm run api:update`; повторно на сборке без кеша: `npx nx build ui-kit --skip-nx-cache && node scripts/api-report.mjs --local` | зелёная             |
+| G5      | `css-modules:check` — «типы, токены и цвета в порядке»                                                         | `npm run css-modules:check`                                                                                                     | зелёная             |
+| G5      | `white-label:check` — «бренд переименовывается полностью»                                                      | `npm run white-label:check -- dist/packages/ui-kit`                                                                             | зелёная             |
+| G5      | `api:dts-check` — в `@daisforge/ui` и примере потребителя 0 ошибок во всех трёх профилях (ts5.0, ts5.9, ts6.0) | `npm run api:dts-check`                                                                                                         | зелёная             |
+| G5      | browser-check — точек входа 308, с ошибкой 0; компонентов из MCP 243, не рендерятся 0; «Регрессий нет»         | `npm run vite-project:install && npm run vite-project:browser-check`                                                            | зелёная             |
+| G6      | 28 деклараций `!important` в 8 файлах                                                                          | см. команду под таблицей                                                                                                        | в норме (≤ 28)      |
+| G7      | 24 цикла: 22 в `components/Table`, 2 в `components/TableCanvas`                                                | `npm run ui-kit:circular-check`                                                                                                 | красная, норма ≤ 24 |
+
+Команда G6 считает декларации, вырезая комментарии:
+
+```sh
+git ls-files -z '*.module.css' | xargs -0 perl -0777 -ne \
+  's{/\*.*?\*/}{}gs; $n += () = /!important/g; END { print "$n\n" }'
+```
+
+Простой `grep '!important'` по тем же файлам даёт 33: пять вхождений — в
+комментариях (`AiAgentPopover.module.css:69`, `ChartCardRoot.module.css:110`,
+`LeftPanel.module.css:117`, `CellExpand.module.css:6`,
+`FormTextField.module.css:4`). На `b1f5892c07` и `7ed39100b8` обе цифры те же.
+
+Остальные проверки базового набора, все зелёные:
+
+| Проверка             | Итог                                                                          |
+| -------------------- | ----------------------------------------------------------------------------- |
+| `css-modules:test`   | 1 файл, 20 тестов                                                             |
+| `plugins:test`       | 3 файла, 33 теста                                                             |
+| сборка ui-kit        | `npx nx build ui-kit --skip-nx-cache` — проверка чанков прошла, 67 CSS        |
+| `sdds-stories:check` | stories соответствуют `@salutejs/sdds-finai@0.369.0`                          |
+| `mcp:check`          | код 0; в `component-index.json` меняется только `generatedAt`, файл возвращён |
+| `format:md:check`    | «All matched files use Prettier code style»                                   |
+
+Как мерить так же на следующих этапах:
+
+- `npx nx test ui-kit` и `npx nx build ui-kit` без `--skip-nx-cache` в свежем
+  worktree вернули результат из кеша nx (тесты — за 16 с вместо 89 с, сборка —
+  за 0,2 с). Для замера нужен `--skip-nx-cache`, для числа файлов и тестов —
+  ещё и `--output-style=static`.
+- Скриншоты шли одни, 13,4 мин. Самая медленная story —
+  `charts-сетка-дашборда--main-chart-layout`, 6,9 с при пределе 10 с.
+
+### Этап 0: красные и не запущенные проверки
+
+- **`ui-kit:circular-check` — красная, код 1, 24 цикла.** Совпадает с нормой
+  G7 и с «известно заранее». Это исходное состояние, а не поломка этапа.
+- **CI `Compare screenshots` на `b85e2124f4` — красная** (прогон 51627326712):
+  747 прошли, упала одна — `charts-сетка-дашборда--main-chart-layout`
+  (`ChartCards/FocusScreen.stories.tsx`), «Screenshot did not stabilize:
+  capture exceeded the 10000 ms deadline». Это не отличие в пикселях. Локально
+  на той же голове story прошла (6,9 с), весь прогон зелёный. Файл story
+  совпадает с `develop`. Природа та же, что в T1. Остальные задания CI на
+  голове зелёные: `build`, `Consumer app check (browser)`, `mcp` (ubuntu и
+  windows), `preview`.
+- **Не запущенных проверок базового набора нет.** Stories, проверяющие перенос
+  из слияния, локально прошли: `organisms-tablecanvas-emptystate--horizontal-scroll-empty-state`
+  и пять `layout-organisms-pagealert--*`.
+- Вне базового набора локально не запускались: `screenshot:typecheck`,
+  `redraw:typecheck`, `plugins:typecheck`, `skills:check`, `white-label:test`,
+  `storybook-package:test`, `sdds-stories:test`, `release:test`, `meta:test`,
+  сборка Storybook и `white-label:check` для `dist/storybook`. Их выполняет
+  задание CI `build`, на голове оно зелёное.
+
+### Этап 0: сверка находок
+
+Изменения после `7ed39100b8` (`git log --oneline 7ed39100b8..HEAD`): три
+коммита плана и слияние `develop` (PageAlert #299, TableCanvas EmptyState,
+CellsSelection #288, MCP FiltersActions). Из файлов, на которые ссылается
+справочник, слияние задело один — `PageAlert.module.css` (T5): пример
+`translate3d(0, 0, 0)` по-прежнему на строке 176, в `dist` — `translate(0,0)`.
+Формулировки находок слияние не изменило. Число файлов юнит-тестов выросло на
+один: `TableContentStateOverlay.test.tsx` пришёл из `develop`.
+
+Все десять находок подтвердились на голове:
+
+| Находка | Где искал                                                                                                                                     | Что увидел                                                                                                                                                                                              |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| B2      | `styles/createGlobalCss.ts:34`, `:71`                                                                                                         | при пустом `mounted` — `document.head.append(slot.element)`; `order ??= nextOrder++` внутри эффекта, то есть при первом монтировании                                                                    |
+| B3      | `Combobox/Combobox.tsx:34`, `ModalDF/components/Divider.tsx:11`, `Widget/components/WidgetDivider.tsx:11`                                     | `StyledCombobox = ComboboxWithRef as typeof Combobox`, оба `Divider` — `forwardRef` без `styled`; `Spinner`, `ButtonBase`, `Card*` — реэкспорт из `@salutejs/sdds-finai/css`. В `develop` — `styled(…)` |
+| I2      | `layouts/Layout/Layout.tsx:141-151`                                                                                                           | `className={mCls(styles.root, mergedClasses.root)}`, ниже — `{...rest}`                                                                                                                                 |
+| I3      | `rg av-card packages/ui-kit/src`; `AreaPlanCard.tsx:155`                                                                                      | на голове 0 вхождений, в `origin/develop` и `v1.33.0` — по 51; в коде `<div className={styles.body}>`; `trend-pair-*` у TrendCard сохранены через `:global()`                                           |
+| S1      | `Layout.module.css:19,81,85,191`, `FormSelect.module.css:8`, `FiltersButton.module.css:6`, `ModalDF.module.css:18`, `TableTabs.module.css:20` | удвоенные `.root.root`, `.header.header`, `.container.container`, `.item.item`, `.select.select`, `.tabsAndPanelsContainer.tabsAndPanelsContainer`                                                      |
+| S4      | `FiltersActions/components/Tabs.tsx:62`, `Segments.tsx:20`, `ResetAllFiltersButton.tsx:40`                                                    | `$css` в `& { … }` или без обёртки; `&&&` есть только у `FiltersActionsTabs` (`Tabs.tsx:50`)                                                                                                            |
+| D3      | `packages/ui-kit/vite.config.ts:93`                                                                                                           | `target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14']`; `:where(` в модулях — 427 раз                                                                                                      |
+| D4      | `packages/ui-kit/vite.config.ts:40`, собранный CSS                                                                                            | `css: { postcss: … }` без `modules.generateScopedName`, в Storybook его тоже нет; в `dist` имена вида `._root_trv56_5`                                                                                  |
+| T2      | `packages/storybook/__snapshots__/organisms-{drawerdf,modaldf}--*.png`                                                                        | DrawerDF — 4 PNG 1408×40; ModalDF — 4 PNG 1408×40 с одним и тем же SHA-1                                                                                                                                |
+| T3      | `git log --follow` двух PNG Charts, `notes.md:182`                                                                                            | у обоих PNG в истории один коммит — `3d417b0352`; `notes.md` называет 16 и 76 пикселей                                                                                                                  |
 
 ### Найдено по ходу
 
@@ -703,6 +811,21 @@ _Сюда — находки вне текущего этапа: что, где,
   `horizontal-scroll-empty-state` снят в `develop` на sc-версии: его прогон в
   CI на этой ветке проверяет перенос. Обновление sdds-finai (#262) не влито и
   не ожидается: находки справочника проверены на 0.369.0.
+- Исполнитель этапа 0. CI `Compare screenshots` на голове `b85e2124f4` упал на
+  `charts-сетка-дашборда--main-chart-layout` («did not stabilize», предел
+  10 с). Это третий такой сбой на Charts в ветке; T1 называет два и говорит о
+  visual-stories карточек, а эта story — `FocusScreen.stories.tsx`, и она
+  совпадает с `develop`. Локально она же самая медленная в прогоне (6,9 с).
+  К этапу 9 (T1): включить её в повторные прогоны.
+- Исполнитель этапа 0. Справочник, «Качество CSS»: «12 в
+  `AiAgentPopover.module.css:73-97`» — деклараций там 11, двенадцатое
+  вхождение — комментарий на строке 69. Итог «28 в 8 файлах» верен.
+- Исполнитель этапа 0. `npx nx test ui-kit` и `npx nx build ui-kit` в свежем
+  worktree берут результат из кеша nx. Базовый набор проверок в «Правилах и
+  окружении» этого не оговаривает: без `--skip-nx-cache` прогон может
+  показать результат, полученный не в этом каталоге.
+- Исполнитель этапа 0. Табло метрик и «Известно заранее» называют 308 файлов
+  юнит-тестов; после слияния `develop` их 309.
 
 ---
 
