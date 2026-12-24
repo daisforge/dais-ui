@@ -992,7 +992,8 @@ function EdgeDemo() {
                 return {
                   kind: 'custom',
                   action: 'flatten',
-                  line: { edge: 'left', span: 'header' },
+                  anchor: 'salesPlan',
+                  line: { edge: 'left', span: 'cell' },
                 };
               if (!grouped && hit.edges.includes('top'))
                 return {
@@ -1025,4 +1026,160 @@ export const EmptyLevel: StoryObj = {
   ...storySourceDoc({ code: emptyLevelSource, previewSource: 'hidden' }),
   name: 'Первый уровень у верхнего края',
   render: () => <EdgeDemo />,
+};
+
+function AttributeDemo() {
+  const [place, setPlace] = useState<'inside' | 'after' | 'hidden'>('inside');
+  const [message, setMessage] = useState(
+    'Возьмите «Команду» и перенесите её к «Плану». Для возврата наведите на «Регион».',
+  );
+  const columns = React.useMemo<Column[]>(() => {
+    const city = { key: 'city', name: 'Город', width: 180 };
+    const team = { key: 'team', name: 'Команда', width: 180 };
+    return [
+      {
+        key: 'region',
+        name: 'Регион',
+        children: place === 'inside' ? [city, team] : [city],
+      },
+      { key: 'salesPlan', name: 'План', width: 200 },
+      ...(place === 'after' ? [team] : []),
+      { key: 'score', name: 'Оценка', width: 200 },
+    ];
+  }, [place]);
+  return (
+    <div style={{ margin: 16, font: '14px Arial, sans-serif' }}>
+      <p>
+        Над «Оценкой» перенос запрещён. Потяните «Команду» за пределы таблицы,
+        чтобы скрыть её. Для управления с клавиатуры нажмите Alt + M в таблице.
+      </p>
+      <p role="status">{message}</p>
+      {place === 'hidden' && (
+        <Button
+          size="s"
+          onClick={() => {
+            setPlace('inside');
+            setMessage('«Команда» возвращена в «Регион».');
+          }}
+        >
+          Вернуть колонку
+        </Button>
+      )}
+      <TableCanvas
+        rows={rows}
+        columnConfig={columns}
+        tableConfig={{
+          containerStyle: { height: 410 },
+          headerDrag: {
+            canDrag: (key) => key === 'team',
+            resolveTarget: ({ hit, hover }) => {
+              if (hit.kind === 'outside')
+                return {
+                  kind: 'outside',
+                  action: 'hide',
+                  label: 'Скрыть «Команду»',
+                };
+              if (hover?.key === 'score')
+                return {
+                  kind: 'reject',
+                  reason: 'К «Оценке» нельзя присоединять атрибуты.',
+                };
+              if (place === 'inside' && hover?.key === 'salesPlan')
+                return {
+                  kind: 'custom',
+                  action: 'detach',
+                  anchor: hover.key,
+                  line: { edge: 'right', span: 'cell' },
+                };
+              if (place === 'after' && hover?.key === 'region')
+                return { header: hover, side: 'inside' };
+              return null;
+            },
+            onReject: ({ reason }) => setMessage(reason),
+            onDrop: ({ target }) => {
+              if (target.kind === 'outside') {
+                setPlace('hidden');
+                setMessage('«Команда» скрыта.');
+              } else if (target.kind === 'custom') {
+                setPlace('after');
+                setMessage(
+                  '«Команда» теперь самостоятельная колонка. Перенесите её на «Регион».',
+                );
+              } else {
+                setPlace('inside');
+                setMessage('«Команда» возвращена в «Регион».');
+              }
+            },
+          },
+        }}
+      />
+    </div>
+  );
+}
+
+const attributeCode = `import React, { useState } from 'react';
+import { Button } from '@daisforge/ui';
+import type { ColumnOrColumnGroupConfig } from '@daisforge/ui/components/TableCanvas';
+${rowCode}
+type Column = ColumnOrColumnGroupConfig<(typeof rows)[number]>;
+${getFuncAsString('packages/storybook/src/stories/TableCanvas/TableCanvas.HeaderDrag/TableCanvas.headerDrag.stories.tsx', 'AttributeDemo')}
+export default AttributeDemo;`;
+
+export const Attribute: StoryObj = {
+  ...storySourceDoc({ code: attributeCode, previewSource: 'hidden' }),
+  name: 'Отделение, отказ и скрытие за краем',
+  render: () => <AttributeDemo />,
+};
+
+function StressDemo({ count, enabled }: { count: number; enabled: boolean }) {
+  const size = Math.max(16, Math.min(10000, Math.floor(count)));
+  const data = React.useMemo(() => {
+    const columns: ColumnOrColumnGroupConfig<Record<string, number>>[] = [];
+    const row: Record<string, number> = {};
+    for (let i = 0; i < size; i++) {
+      const key = `c${i}`;
+      row[key] = i + 1;
+      const leaf = { key, name: `Значение ${i + 1}`, width: 145 };
+      const children =
+        i % 3 === 0
+          ? [{ key: `nested${i}`, name: `Детали ${i + 1}`, children: [leaf] }]
+          : [leaf];
+      columns.push({ key: `group${i}`, name: `Группа ${i + 1}`, children });
+    }
+    return {
+      columns,
+      rows: Array.from({ length: 40 }, (_, id) => ({ ...row, id })),
+    };
+  }, [size]);
+  return (
+    <div style={{ margin: 16, font: '14px Arial, sans-serif' }}>
+      <p data-benchmark-size={size} data-benchmark-enabled={String(enabled)}>
+        Колонок — {size}. Перенос {enabled ? 'включён' : 'выключен'}. Задайте
+        число колонок в Controls.
+      </p>
+      <TableCanvas
+        rows={data.rows}
+        columnConfig={data.columns}
+        tableConfig={{
+          containerStyle: { height: 500 },
+          headerDrag: enabled ? {} : undefined,
+        }}
+      />
+    </div>
+  );
+}
+
+const stressCode = `import React from 'react';
+import { TableCanvas, type ColumnOrColumnGroupConfig } from '@daisforge/ui/components/TableCanvas';
+${getFuncAsString('packages/storybook/src/stories/TableCanvas/TableCanvas.HeaderDrag/TableCanvas.headerDrag.stories.tsx', 'StressDemo')}
+export function Example(){return <StressDemo count={1000} enabled />;}`;
+
+export const Stress: StoryObj<{ count: number; enabled: boolean }> = {
+  ...storySourceDoc({ code: stressCode, previewSource: 'hidden' }),
+  name: 'Широкая таблица и нагрузка',
+  args: { count: 100, enabled: true },
+  argTypes: {
+    count: { control: { type: 'number', min: 16, max: 10000, step: 100 } },
+  },
+  render: (args) => <StressDemo {...args} />,
 };

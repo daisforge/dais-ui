@@ -1,14 +1,13 @@
 import type { DataEditorProps } from '@daisforge/glide-data-grid';
-import { createContext, useMemo, useRef } from 'react';
+import { createContext, useMemo, useRef, useState } from 'react';
 
 import { COLUMN_GROUPS_SYMBOL } from '../feature-columns-grouping/columnGroupSymbol';
 import type { KeyTextMap } from '../feature-key-text/types';
-import { createHeaderModel } from './model';
+import { createHeaderModel, orderHeaderLeaves } from './model';
 import type {
   AppliedHeaderMove,
   HeaderDragConfig,
   HeaderDragItem,
-  HeaderDropTarget,
   HeaderLocation,
   HeaderMove,
 } from './types';
@@ -17,6 +16,10 @@ type Leaf = { key: string; [COLUMN_GROUPS_SYMBOL]: readonly string[] };
 type Drag = NonNullable<
   NonNullable<DataEditorProps['experimental']>['headerDrag']
 >;
+export type HeaderKeyboardInput = Parameters<
+  NonNullable<Drag['onKeyboardMove']>
+>[0];
+export type HeaderKeyboardDrag = Drag;
 type Panel = {
   canDrag: (key: string, localPinned?: readonly string[]) => boolean;
   linked: ReadonlySet<string>;
@@ -57,8 +60,14 @@ export function useHeaderDrag(
   pinned: string[],
   loading: boolean,
   sticky: readonly string[] = emptyKeys,
+  hidden: readonly string[] = emptyKeys,
 ) {
   const pending = useRef(false);
+  const [announcement, setAnnouncement] = useState('');
+  const [keyboard, setKeyboard] = useState<{
+    input: HeaderKeyboardInput;
+    revision: string | false;
+  }>();
   // Сравнение по содержимому сохраняет жест при обычном повторном рендере
   // с новыми объектами props. На pointermove модель заново не строим.
   const { linkedColumns, disabledKeys } = config ?? {};
@@ -70,6 +79,7 @@ export function useHeaderDrag(
         order,
         pinned,
         sticky,
+        hidden,
         linkedColumns,
         disabledKeys,
         columns.map((c) => [c.key, c[COLUMN_GROUPS_SYMBOL]]),
@@ -79,6 +89,7 @@ export function useHeaderDrag(
       order,
       pinned,
       sticky,
+      hidden,
       linkedColumns,
       disabledKeys,
       columns,
@@ -90,18 +101,21 @@ export function useHeaderDrag(
   latest.current = { config, revision, loading };
   return useMemo(() => {
     if (!config) return {};
-    const byKey = new Map(columns.map((c) => [c.key, c]));
-    const ordered =
-      config.onDrop || !order.length
-        ? columns
-        : order.flatMap((k) => byKey.get(k) ?? []);
-    const model = createHeaderModel(ordered, config, pairs, [
-      ...pinned,
-      ...sticky,
-    ]);
-    const panelModel = pinned.length
-      ? createHeaderModel(ordered, config, pairs, sticky)
-      : model;
+    const ordered = orderHeaderLeaves(
+      columns,
+      config.onDrop ? undefined : order,
+    );
+    const model = createHeaderModel(
+      ordered,
+      config,
+      pairs,
+      [...pinned, ...sticky],
+      hidden,
+    );
+    const panelModel =
+      pinned.length || hidden.length
+        ? createHeaderModel(ordered, config, pairs, sticky)
+        : model;
     const canDragInPanel = (
       key: string,
       localPinned: readonly string[] = pinned,
@@ -145,6 +159,11 @@ export function useHeaderDrag(
     };
 
     const drag: Drag = {
+      onKeyboardMove(input) {
+        if (pending.current) return;
+        setAnnouncement('');
+        setKeyboard({ input, revision });
+      },
       startDelayMs: config.startDelayMs,
       preview: config.preview,
       previewScale: config.previewScale,
@@ -202,7 +221,7 @@ export function useHeaderDrag(
               xRatio = 0,
               yRatio = 0,
             } = hit ?? {};
-            const target: HeaderDropTarget | null = active.resolveTarget
+            const target = active.resolveTarget
               ? active.resolveTarget({
                   item,
                   hover,
@@ -218,10 +237,18 @@ export function useHeaderDrag(
                 })
               : candidate;
             if (!target) return null;
+            if (target.kind === 'reject') {
+              return {
+                rejected: true,
+                reason: target.reason,
+                drop: () => active.onReject?.({ item, reason: target.reason }),
+              };
+            }
             if (target.kind === 'outside') {
               if (!active.onDrop || area?.kind !== 'outside') return null;
               return {
                 outside: true,
+                label: target.label?.trim() || 'За пределами таблицы',
                 drop: () => active.onDrop?.({ item, target }),
               };
             }
@@ -268,6 +295,21 @@ export function useHeaderDrag(
     return {
       experimental: enabled ? { headerDrag: drag } : undefined,
       panel: config.onDrop ? undefined : panel,
+      announcement,
+      keyboard:
+        enabled && keyboard?.revision === revision && keyboard
+          ? {
+              input: keyboard.input,
+              drag,
+              close: () => setKeyboard(undefined),
+              announce: (name: string) =>
+                setAnnouncement(
+                  config.onDrop
+                    ? `Действие передано приложению. ${name}`
+                    : `Порядок изменён. ${name}`,
+                ),
+            }
+          : undefined,
     };
   }, [
     columns,
@@ -278,6 +320,9 @@ export function useHeaderDrag(
     pinned,
     loading,
     sticky,
+    hidden,
     revision,
+    keyboard,
+    announcement,
   ]);
 }

@@ -50,7 +50,7 @@ export interface HeaderDrop {
 export type HeaderDropTarget =
   | HeaderTarget
   | { kind: 'custom'; action: string; anchor?: HeaderRef; line: HeaderLine }
-  | { kind: 'outside'; action: string };
+  | { kind: 'outside'; action: string; label?: string };
 
 export interface HeaderTarget {
   readonly kind?: 'header';
@@ -127,7 +127,9 @@ export interface HeaderDragConfig {
     candidate: HeaderTarget | null;
     pointer: { xRatio: number; yRatio: number };
     bounds: { x: number; y: number; width: number; height: number };
-  }) => HeaderDropTarget | null;
+  }) => HeaderDropTarget | { kind: 'reject'; reason: string } | null;
+  /** Один раз при попытке отпустить над явно отклонённой целью. Для null и Esc не вызывается. */
+  onReject?: (event: { item: HeaderDragItem; reason: string }) => void;
   /** Уведомление о внутренней перестановке. При onDrop таблица не меняет порядок. */
   onMove?: (move: AppliedHeaderMove) => void;
   /** Передаёт применение приложению. Новый порядок или дерево поступает через columnConfig. */

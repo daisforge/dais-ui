@@ -28,12 +28,33 @@ function rowOf(header: HeaderLocation) {
   return header.kind === 'leaf' ? -1 : -2 - header.path.length;
 }
 
+// Для восстановления сохранённого порядка используем одни и те же ключи
+// при построении ручек и при проверке самого жеста.
+export function orderHeaderLeaves(
+  columns: readonly Leaf[],
+  order?: readonly string[],
+) {
+  if (!order?.length) return columns;
+  const byKey = new Map(columns.map((c) => [c.key, c]));
+  const result: Leaf[] = [];
+  for (const key of order) {
+    const column = byKey.get(key);
+    if (column) {
+      result.push(column);
+      byKey.delete(key);
+    }
+  }
+  return result.concat(Array.from(byKey.values()));
+}
+
 export function createHeaderModel(
   columns: readonly Leaf[],
   config: HeaderDragConfig,
   pairs: KeyTextMap,
   pinned: readonly string[] = [],
+  hidden: readonly string[] = [],
 ) {
+  const invisible = new Set(hidden);
   const blocked = new Set([...(config.disabledKeys ?? []), ...pinned]);
   const keys = columns.map((column) => column.key);
   const links = linkedColumnsIndex(
@@ -104,8 +125,8 @@ export function createHeaderModel(
   function region(from: HeaderRef, to: HeaderRef = from) {
     const start = reference(from);
     const end = reference(to);
-    const first = start?.leafKeys[0];
-    const last = end?.leafKeys.at(-1);
+    const first = start?.leafKeys.find((key) => !invisible.has(key));
+    const last = end?.leafKeys.filter((key) => !invisible.has(key)).at(-1);
     if (!first || !last || !start || !end) return undefined;
     if ((byKey.get(first)?.first ?? 0) > (byKey.get(last)?.last ?? 0))
       return undefined;
@@ -184,8 +205,9 @@ export function createHeaderModel(
         previewRow = rowOf(source);
       }
     }
-    const first = leafKeys[0];
-    const last = leafKeys.at(-1);
+    const visible = leafKeys.filter((k) => !invisible.has(k));
+    const first = visible[0];
+    const last = visible.at(-1);
     const groupMask =
       whole && first && last
         ? [{ first, last, row: startRow, scope: 'columns' as const }]
@@ -202,11 +224,15 @@ export function createHeaderModel(
   function closed(header: HeaderLocation, side: HeaderMove['side']) {
     const key = side === 'before' ? header.leafKeys[0] : header.leafKeys.at(-1);
     const part = key && byKey.get(key);
-    return (
-      !part ||
-      links.invalid.has(key) ||
-      links.closed.has(part.first + (side === 'after' ? 1 : 0))
-    );
+    if (!part || links.invalid.has(key)) return true;
+    const block = links.blocks.get(key);
+    if (block && invisible.size) {
+      const offset = block.indexOf(key);
+      const rest =
+        side === 'before' ? block.slice(0, offset) : block.slice(offset + 1);
+      return rest.some((k) => !invisible.has(k));
+    }
+    return links.closed.has(part.first + (side === 'after' ? 1 : 0));
   }
 
   function standard(
@@ -243,7 +269,9 @@ export function createHeaderModel(
     }
     const boundary =
       side === 'before' ? header.leafKeys[0] : header.leafKeys.at(-1);
-    const anchor = boundary && byKey.get(boundary);
+    const block = boundary ? links.blocks.get(boundary) : undefined;
+    const edge = side === 'before' ? block?.[0] : block?.at(-1);
+    const anchor = boundary && byKey.get(edge ?? boundary);
     if (!anchor) return null;
     const slot = anchor.first + (side === 'after' ? 1 : 0);
     const selection = item.headerOnly ? source.leafKeys : item.leafKeys;
@@ -323,7 +351,7 @@ export function createHeaderModel(
       return set;
     }
     const selected = expand(item.leafKeys);
-    const anchors = expand(header.leafKeys);
+    const anchors = expand(links.expand(header.leafKeys));
     const moved = order.filter((key) => selected.has(key));
     if (!moved.length || moved.some((key) => anchors.has(key)))
       return undefined;

@@ -7601,6 +7601,10 @@ export interface HeaderDragConfig {
     linkedColumns?: readonly (readonly string[])[];
     onDrop?: (event: HeaderDrop) => void;
     onMove?: (move: AppliedHeaderMove) => void;
+    onReject?: (event: {
+        item: HeaderDragItem;
+        reason: string;
+    }) => void;
     preview?: 'branch' | 'header';
     previewScale?: number;
     resolveDrag?: (source: HeaderLocation) => readonly string[] | HeaderDragSelection | 'header' | null;
@@ -7624,7 +7628,10 @@ export interface HeaderDragConfig {
             width: number;
             height: number;
         };
-    }) => HeaderDropTarget | null;
+    }) => HeaderDropTarget | {
+        kind: 'reject';
+        reason: string;
+    } | null;
     rules?: Readonly<Record<string, {
         before?: readonly string[];
         after?: readonly string[];
@@ -7671,6 +7678,7 @@ export type HeaderDropTarget = HeaderTarget | {
 } | {
     kind: 'outside';
     action: string;
+    label?: string;
 };
 
 // @public

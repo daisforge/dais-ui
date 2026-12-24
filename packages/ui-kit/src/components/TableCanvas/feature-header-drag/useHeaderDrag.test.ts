@@ -42,11 +42,15 @@ function setup(
   initial?: HeaderDragConfig,
   pinned: string[] = [],
   sticky: string[] = [],
+  hidden: string[] = [],
+  initialOrder?: string[],
 ) {
   const hook = renderHook(
     ({ config }) => {
       const { columnConfig } = useLastLvlColumnConfig(columns);
-      const [order, setOrder] = useState(() => columnConfig.map((c) => c.key));
+      const [order, setOrder] = useState(
+        () => initialOrder ?? columnConfig.map((c) => c.key),
+      );
       const { experimental, panel } = useHeaderDrag(
         columnConfig,
         config,
@@ -56,6 +60,7 @@ function setup(
         pinned,
         false,
         sticky,
+        hidden,
       );
       return { drag: experimental?.headerDrag, order, panel };
     },
@@ -424,4 +429,86 @@ it('sticky-колонку нельзя унести через соседнюю 
   );
   expect(start('fact')).toBeNull();
   expect(result.current.panel?.canDrag('fact', [])).toBe(false);
+});
+
+it('сообщает причину отказа только при отпускании и не вызывает onDrop', () => {
+  const onReject = vi.fn();
+  const onDrop = vi.fn();
+  const { start } = setup({
+    resolveTarget: () => ({ kind: 'reject', reason: 'Уже есть группа' }),
+    onReject,
+    onDrop,
+  });
+  const drag = start('city');
+  const hit = point('fact');
+  drag?.resolve(hit, hit);
+  const target = drag?.resolve(hit, hit);
+  expect(target?.rejected).toBe(true);
+  expect(onReject).not.toHaveBeenCalled();
+  target?.drop();
+  expect(onReject).toHaveBeenCalledTimes(1);
+  expect(onReject.mock.lastCall?.[0].reason).toBe('Уже есть группа');
+  expect(onDrop).not.toHaveBeenCalled();
+});
+
+it('принимает только явно разрешённое внешнее действие с подписью', () => {
+  const { start } = setup({
+    resolveTarget: () => ({
+      kind: 'outside',
+      action: 'remove',
+      label: 'Скрыть колонку',
+    }),
+    onDrop: vi.fn(),
+  });
+  expect(
+    start('city')?.resolve(undefined, undefined, { kind: 'outside', edges: [] })
+      ?.label,
+  ).toBe('Скрыть колонку');
+});
+
+it('сдвигает видимую границу к началу связки и сохраняет скрытого соседа в полном порядке', () => {
+  const { start, move, result } = setup(
+    { linkedColumns: [['plan', 'fact']] },
+    [],
+    [],
+    ['plan'],
+  );
+  expect(start('fact')?.leafKeys).toEqual(['plan', 'fact']);
+  expect(start('fact')?.dimmed?.[0]?.first).toBe('fact');
+  expect(move('score', 'fact')?.side).toBe('before');
+  expect(result.current.order).toEqual([
+    'city',
+    'score',
+    'plan',
+    'fact',
+    'visits',
+  ]);
+});
+it('учитывает восстановленный порядок связки независимо от исходного дерева', () => {
+  const { start, move, result } = setup(
+    { linkedColumns: [['city', 'score']] },
+    [],
+    [],
+    [],
+    ['plan', 'fact', 'score', 'city', 'visits'],
+  );
+  expect(start('city')?.leafKeys).toEqual(['score', 'city']);
+  move('city', 'plan');
+  expect(result.current.order).toEqual([
+    'score',
+    'city',
+    'plan',
+    'fact',
+    'visits',
+  ]);
+});
+it('не разрешает перенос разорванной связки из сохранённого порядка', () => {
+  const { start } = setup(
+    { linkedColumns: [['plan', 'fact']] },
+    [],
+    [],
+    [],
+    ['plan', 'city', 'fact', 'visits', 'score'],
+  );
+  expect(start('fact')).toBeNull();
 });

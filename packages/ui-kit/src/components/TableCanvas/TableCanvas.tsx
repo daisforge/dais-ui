@@ -46,7 +46,12 @@ import { useCloseContextMenuOnRegionChange } from './feature-context-menu';
 import { CellReadOnlyEditor, getEditingEnabledState } from './feature-edit';
 import { FilterListBlock } from './feature-filtering';
 import { useFullScreenState } from './feature-full-screen/useFullScreenState';
-import { createHeaderModel } from './feature-header-drag/model';
+import { HeaderMoveDialog } from './feature-header-drag/HeaderMoveDialog';
+import {
+  createHeaderModel,
+  orderHeaderLeaves,
+} from './feature-header-drag/model';
+import { MoveStatus } from './feature-header-drag/styled';
 import {
   HeaderPanelContext,
   useHeaderDrag,
@@ -336,20 +341,27 @@ export function TableCanvas<
       )
       .map((col) => col.key);
   }, [columnConfig, tableConfig.stickyColumns, dragConfig]);
+  const initialHeaderOrder = externalDrop
+    ? undefined
+    : (tableConfig.columnsControl?.orderDefault ??
+      tableConfig.columnsControl?.orderForReset);
   const canDragHeader = useMemo(
     () =>
       !dragConfig || dragConfig.enabled === false
         ? undefined
-        : createHeaderModel(columnConfig, dragConfig, colsWithKeyTextMap, [
-            ...pinnedCols,
-            ...stickyHeaderKeys,
-          ]).canDrag,
+        : createHeaderModel(
+            orderHeaderLeaves(columnConfig, initialHeaderOrder),
+            dragConfig,
+            colsWithKeyTextMap,
+            [...pinnedCols, ...stickyHeaderKeys],
+          ).canDrag,
     [
       columnConfig,
       dragConfig,
       colsWithKeyTextMap,
       pinnedCols,
       stickyHeaderKeys,
+      initialHeaderOrder,
     ],
   );
   const {
@@ -394,6 +406,7 @@ export function TableCanvas<
     pinnedCols,
     isLoadingTable,
     stickyHeaderKeys,
+    hiddenCols,
   );
   // const { columnsWithParentGroups } = useGetAllLvlColumnsConfig(
   //   reorderedColumns,
@@ -1103,6 +1116,19 @@ export function TableCanvas<
     <RefTableGlobalContainerContext.Provider value={refTableGlobalContainer}>
       <RefTableContainerContext.Provider value={refTableContainerInternal}>
         <RefTableContext.Provider value={refTableX}>
+          {dragConfig && (
+            <MoveStatus role="status" aria-atomic="true">
+              {headerDrag.announcement}
+            </MoveStatus>
+          )}
+          {headerDrag.keyboard && (
+            <HeaderMoveDialog
+              {...headerDrag.keyboard}
+              custom={!!dragConfig?.resolveTarget}
+              columns={columnConfig}
+              groups={allGroupsMap}
+            />
+          )}
           <ContextProviders
             headerCtxV={HeaderCtxVal}
             rowCtxV={rowContextValueTotal}
