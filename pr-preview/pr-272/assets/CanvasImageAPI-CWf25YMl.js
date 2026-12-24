@@ -1,0 +1,6 @@
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4p.js";import{f as n,v as r}from"./blocks-BEgF7ds0.js";import{vi as i,yi as a}from"./vendor-CMEBp4W4.js";import{n as o,t as s}from"./TypeSourceViewer-B4GyOV0J.js";function c(e){let t={h1:`h1`,h2:`h2`,...a(),...e.components};return(0,u.jsxs)(u.Fragment,{children:[(0,u.jsx)(n,{title:`Organisms/TableCanvas/CanvasElements/CanvasImage/API`}),`
+`,(0,u.jsx)(t.h1,{id:`canvasimage-api`,children:`Canvas.Image API`}),`
+`,(0,u.jsx)(t.h2,{id:`canvasimageprops`,children:`CanvasImageProps`}),`
+`,(0,u.jsx)(s,{language:`ts`,filePath:`packages/ui-kit/src/components/TableCanvas/TableGlideInstance/reexports-for-external.ts`,typeName:`CanvasImageProps`}),`
+`,(0,u.jsx)(t.h2,{id:`imagefit`,children:`ImageFit`}),`
+`,(0,u.jsx)(s,{language:`ts`,filePath:`packages/ui-kit/src/components/TableGlide/lib/canvas/primitives/image/image.ts`,typeName:`ImageFit`})]})}function l(e={}){let{wrapper:t}={...a(),...e.components};return t?(0,u.jsx)(t,{...e,children:(0,u.jsx)(c,{...e})}):c(e)}var u;function d(){return(d=e((()=>{u=t(),i(),r(),o()})))()}d();export{l as default};
