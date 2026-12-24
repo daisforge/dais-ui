@@ -1,92 +1,186 @@
-import { CompactSelection } from '@daisforge/glide-data-grid';
+import {
+  CompactSelection,
+  type GridSelection,
+} from '@daisforge/glide-data-grid';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import type { RowAxisState } from './selectionViewTypes';
 
 const MODIFIER_KEYS = new Set(['Control', 'Meta', 'Shift', 'Alt']);
 
-/**
- * Ось выделения СТРОК по клику/драгу на колонке нумерации (независимая от glide).
- *
- * Строки храним своим стейтом и рисуем СВОИМ оверлеем (заливка + рамка, как у
- * колонок) — см. `useColumnRowHighlightRegions`. Здесь — состояние, производные
- * индексы и жестовые ref'ы (Ctrl/Meta-накопление, признак «изменение вызвано
- * мышью»); логика раскладки строк из glide-range живёт в оркестраторе
- * `useTableSelectionSystem`.
- */
-export function useRowAxisSelection() {
-  const [selectedRows, setSelectedRowsState] = useState<CompactSelection>(() =>
-    CompactSelection.empty(),
-  );
+const EMPTY_ROWS: RowAxisState = {
+  rows: CompactSelection.empty(),
+  phase: 'ctrl',
+  cellRangeCount: 0,
+};
 
-  const headerSelectedRowIndexes = useMemo(
-    () => selectedRows.toArray(),
-    [selectedRows]
-  );
+interface RowGesture {
+  ctrlBase: CompactSelection;
+  ctrl: boolean;
+  shift: boolean;
+  retain: boolean;
+  pointer: boolean;
+  rightClick: boolean;
+  pendingClick: boolean;
+}
 
-  // Зеркало selectedRows — чтобы читать актуальный набор в обработчике
-  // pointerdown, не пересоздавая колбэки выделения.
-  const selectedRowsRef = useRef(selectedRows);
-  selectedRowsRef.current = selectedRows;
+type Current = NonNullable<GridSelection['current']>;
 
-  // Ctrl/Meta-жест по нумерации → накопительный (group) выбор строк. Модификатор
-  // и базовый набор снимаем на pointerdown: он несёт ctrlKey/metaKey и идёт ДО
-  // нативного изменения выделения glide, поэтому при драге сужение корректно
-  // убирает лишние строки (всегда считаем от базового снимка, а не от стейта).
-  const ctrlGestureRef = useRef(false);
-  const shiftGestureRef = useRef(false);
-  const shiftBaseRowsRef = useRef<CompactSelection>();
-  const ctrlBaseRowsRef = useRef<CompactSelection>(CompactSelection.empty());
-  // Признак «изменение выделения вызвано кликом мыши» (а не стрелками) — нужен
-  // для sticky-подсветки строки: true между pointerdown и pointerup.
-  const pointerGestureRef = useRef(false);
-  // Признак «идёт правый клик» (открытие контекстного меню).
-  // Подробнее: живёт дольше pointerup: на Windows браузер шлёт contextmenu после
-  // отпускания кнопки, и glide меняет выделение, когда pointerGestureRef уже
-  // снят. Снимается следующей задачей после contextmenu (glide обрабатывает его
-  // синхронно), а также следующим pointerdown или нажатием клавиши, иначе
-  // чужие смены выделения без мыши (сдвиг служебных колонок, обрезка строк)
-  // считались бы правым кликом.
-  const rightClickGestureRef = useRef(false);
+function nextRowSelection(
+  state: RowAxisState,
+  gesture: RowGesture,
+  current: Current,
+  previous: GridSelection['current'],
+  allowCells: boolean,
+) {
+  const { y, height } = current.range;
+  const anchor = current.cell[1];
+  if (gesture.shift && state.base) {
+    const next: RowAxisState = {
+      ...state,
+      rows: state.base.add([y, y + Math.max(height, 1)]),
+      phase: 'active',
+      anchor,
+    };
+    return { next, ctrlBase: gesture.ctrlBase };
+  }
+  if (!gesture.ctrl) return undefined;
 
-  const setSelectedRows = useCallback((rows: CompactSelection) => {
-    if (rows.length === 0) {
-      shiftBaseRowsRef.current = undefined;
-    } else if (!shiftGestureRef.current) {
-      shiftBaseRowsRef.current = rows;
+  let base = gesture.ctrlBase;
+  let { cellRangeCount } = state;
+  if (!state.rows.length && previous?.range.width !== 0) {
+    cellRangeCount = 0;
+    if (allowCells && previous) {
+      cellRangeCount = previous.rangeStack.filter((r) => r.width > 0).length;
+      if (previous.cell[0] !== current.cell[0]) cellRangeCount++;
     }
-    setSelectedRowsState(rows);
+    // До первого Ctrl строка хранится в нативном диапазоне.
+    // После снятия выбора в нём остаётся только якорь нулевой ширины.
+    if (!base.length && previous && previous.cell[0] === current.cell[0]) {
+      const { y, height } = previous.range;
+      base = base.add([y, y + Math.max(height, 1)]);
+    }
+  }
+
+  const toggle = height <= 1;
+  let rows: CompactSelection;
+  if (toggle) {
+    // При возврате Ctrl-протяжки к началу с пустой базой снимаем первую строку.
+    const remove = base.hasIndex(y) || (!base.length && state.rows.hasIndex(y));
+    rows = remove ? base.remove(y) : base.add(y);
+  } else {
+    rows = base.add([y, y + Math.max(height, 1)]);
+  }
+  const snapshot = toggle ? rows : base;
+  const clearedRowStack = rows.length === 0 && current.rangeStack.length > 0;
+  const next: RowAxisState = {
+    rows,
+    phase: rows.length && state.phase !== 'ctrl' ? 'extended' : 'ctrl',
+    base: rows.length ? snapshot : undefined,
+    anchor: clearedRowStack || state.anchor === anchor ? anchor : undefined,
+    cellRangeCount,
+  };
+  return { next, ctrlBase: base };
+}
+
+function clipRows(rows: CompactSelection, limit: number) {
+  return CompactSelection.create(
+    rows.items
+      .filter(([start]) => start < limit)
+      .map(([start, end]) => [start, Math.min(end, limit)]),
+  );
+}
+
+export function useRowAxisSelection(restored?: RowAxisState) {
+  const [state, setState] = useState(restored ?? EMPTY_ROWS);
+  const headerSelectedRowIndexes = useMemo(
+    () => state.rows.toArray(),
+    [state.rows],
+  );
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const gestureRef = useRef<RowGesture>({
+    ctrlBase: EMPTY_ROWS.rows,
+    ctrl: false,
+    shift: false,
+    retain: false,
+    pointer: false,
+    rightClick: false,
+    pendingClick: false,
+  });
+
+  const clearRowSelection = useCallback(() => setState(EMPTY_ROWS), []);
+
+  const selectRows = useCallback(
+    (
+      current: Current,
+      previous: GridSelection['current'],
+      allowCells: boolean,
+    ) => {
+      const gesture = gestureRef.current;
+      const result = nextRowSelection(
+        stateRef.current,
+        gesture,
+        current,
+        previous,
+        allowCells,
+      );
+      if (result) gesture.ctrlBase = result.ctrlBase;
+      setState(result?.next ?? EMPTY_ROWS);
+      return result?.next;
+    },
+    [],
+  );
+
+  const applyClippedRows = useCallback((rows: CompactSelection) => {
+    // Базу текущей протяжки и базу следующего Shift ограничиваем независимо.
+    const limit = (rows.last() ?? -1) + 1;
+    const gesture = gestureRef.current;
+    gesture.ctrlBase =
+      gesture.pointer && gesture.ctrl
+        ? clipRows(gesture.ctrlBase, limit)
+        : rows;
+    const previous = stateRef.current;
+    const base = previous.base && clipRows(previous.base, limit);
+    const next = rows.length
+      ? { ...previous, rows, base: base?.length ? base : undefined }
+      : EMPTY_ROWS;
+    setState(next);
+    return next;
   }, []);
 
   useEffect(() => {
+    const gesture = gestureRef.current;
     const onPointerDown = (event: PointerEvent) => {
-      ctrlGestureRef.current = event.ctrlKey || event.metaKey;
-      ctrlBaseRowsRef.current = selectedRowsRef.current;
-      shiftGestureRef.current =
-        event.button === 0 && event.shiftKey && !ctrlGestureRef.current;
-      pointerGestureRef.current = true;
-      rightClickGestureRef.current = event.button === 2;
+      gesture.retain = false;
+      gesture.ctrl = event.ctrlKey || event.metaKey;
+      gesture.ctrlBase = stateRef.current.rows;
+      gesture.shift = event.button === 0 && event.shiftKey && !gesture.ctrl;
+      // Обычный клик по якорю после Shift Glide может пропустить.
+      gesture.pendingClick =
+        stateRef.current.anchor !== undefined &&
+        event.button === 0 &&
+        !gesture.ctrl &&
+        !event.shiftKey;
+      gesture.pointer = true;
+      gesture.rightClick = event.button === 2;
     };
     const onPointerUp = () => {
-      pointerGestureRef.current = false;
-      shiftGestureRef.current = false;
+      gesture.pointer = false;
+      gesture.shift = false;
     };
     // Клавиатура это не жест мышью: признаки правой кнопки и Ctrl с прошлого
     // клика не должны менять смысл стрелок. Сами модификаторы не считаются,
     // иначе автоповтор зажатого Ctrl сбрасывал бы признак посреди протяжки.
-    // Shift+клавиша (стрелка, Ctrl/Cmd+Shift+стрелка) меняет активный диапазон
-    // так же, как Shift-клик: glide держит якорь и двигает край, поэтому
-    // признак Shift берём с клавиши. Без Shift набор сбрасывается.
     const onKeyDown = (event: KeyboardEvent) => {
       if (MODIFIER_KEYS.has(event.key)) return;
-      rightClickGestureRef.current = false;
-      ctrlGestureRef.current = false;
-      shiftGestureRef.current = event.shiftKey;
+      gesture.rightClick = false;
+      gesture.ctrl = false;
+      gesture.retain = event.altKey && event.key.startsWith('Arrow');
+      gesture.shift = false;
     };
-    // glide меняет выделение синхронно на keydown. К отпусканию клавиши признак
-    // уже не нужен, а оставшись, не дал бы обновить снимок набора при смене
-    // выделения без мыши и клавиатуры (обрезка строк).
     const onKeyUp = (event: KeyboardEvent) => {
-      if (MODIFIER_KEYS.has(event.key)) return;
-      shiftGestureRef.current = false;
+      if (event.key.startsWith('Arrow')) gesture.retain = false;
     };
     // Признак правого клика снимается сразу после contextmenu. Слушаем в фазе
     // захвата: stopPropagation на элементе слушателю не мешает.
@@ -94,7 +188,7 @@ export function useRowAxisSelection() {
     const onContextMenu = () => {
       clearTimeout(contextMenuTimer);
       contextMenuTimer = setTimeout(() => {
-        rightClickGestureRef.current = false;
+        gesture.rightClick = false;
       }, 0);
     };
     window.addEventListener('pointerdown', onPointerDown, true);
@@ -112,21 +206,12 @@ export function useRowAxisSelection() {
     };
   }, []);
 
-  const clearRowSelection = useCallback(() => {
-    setSelectedRows(CompactSelection.empty());
-  }, [setSelectedRows]);
-
   return {
-    selectedRows,
-    setSelectedRows,
+    gestureRef,
+    state,
+    selectRows,
+    applyClippedRows,
     headerSelectedRowIndexes,
-    selectedRowsRef,
-    ctrlGestureRef,
-    ctrlBaseRowsRef,
-    shiftGestureRef,
-    shiftBaseRowsRef,
-    pointerGestureRef,
-    rightClickGestureRef,
     clearRowSelection,
   };
 }
