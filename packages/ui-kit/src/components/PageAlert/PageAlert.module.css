@@ -58,7 +58,7 @@
     background: #d2edff;
   }
 
-  /* Пока меняется opened, высоту задаёт анимируемая переменная на body:
+  /* Пока меняется opened, высоту задаёт анимируемая переменная на html:
      алерт и зависящий от неё контент страницы движутся вместе. */
   &:where([data-animating]) {
     height: var(--global-page-alert-height);
@@ -226,7 +226,13 @@
 }
 
 .texts {
-  display: flex;
+  /* Сетка, а не flex: когда тексты не помещаются, место делится между
+     заголовком и описанием поровну, а кому хватает меньшего — отдаёт
+     остаток соседу. Во flex длинное описание сжимало заголовок почти до
+     нуля. */
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, max-content);
   align-items: center;
   gap: token(spacing6x);
   min-width: 0;

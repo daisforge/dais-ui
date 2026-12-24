@@ -9,11 +9,23 @@ import {
 } from 'react';
 
 import type { GlideProps, CellsSelectionMode } from '../../types';
-import { EMPTY_SELECTION, sameSelection, shiftSelectionColumns } from './gridSelection';
+import {
+  EMPTY_SELECTION,
+  getShiftRowSource,
+  sameSelection,
+  shiftSelectionColumns,
+} from './gridSelection';
 import { findFirstDataColumnIndex } from './rectGeometry';
+import type { RowAxisState } from './selectionViewTypes';
+
+interface SentSelection {
+  native: GridSelection;
+  echo: 'value' | 'first' | 'identity';
+}
 
 interface UseGridSelectionStateParams {
   restoringView?: boolean;
+  previousShift?: RowAxisState;
   restoredHeader?: GridSelection;
   previousLeadingColumns?: number;
   previousControlled?: GridSelection;
@@ -40,12 +52,13 @@ interface UseGridSelectionStateParams {
 
 export function useGridSelectionState({
   restoringView,
+  previousShift,
   restoredHeader,
   cellsSelectionMode,
   columns,
   previousLeadingColumns,
   previousControlled,
-  gridSelection: gridSelectionExternal,
+  gridSelection: controlled,
   onGridSelectionChange: onGridSelectionChangeExternal,
   onSelectionEmit,
   onExternalSelectionChange,
@@ -54,8 +67,15 @@ export function useGridSelectionState({
   const [gridSelectionInternal, setGridSelectionInternal] =
     useState<GridSelection>(restoredHeader?.current ? restoredHeader : EMPTY_SELECTION);
 
-  const isControlled = gridSelectionExternal !== undefined;
-  const selection = gridSelectionExternal ?? gridSelectionInternal;
+  const restoredShift =
+    previousShift &&
+    previousControlled &&
+    controlled &&
+    (previousControlled.current
+      ? sameSelection(previousControlled, controlled)
+      : previousControlled === controlled)
+      ? previousShift
+      : undefined;
 
   // Узнаём, что выделение сменили из кода, а не через onGridSelectionChange.
   // Подробнее: запоминаем последнее выделение, отданное наружу через
@@ -73,11 +93,31 @@ export function useGridSelectionState({
   const lastViewSelectionRef = useRef<GridSelection | undefined>(restoredHeader);
   // При восстановлении шапки буфер уже знает выбор. Повторная синхронизация
   // пустого нативного значения затёрла бы Ctrl-выбор колонок.
-  const lastSentRef = useRef<GridSelection | null>(
-    restoredHeader ? gridSelectionExternal ?? EMPTY_SELECTION : null,
+  const lastSentRef = useRef<SentSelection | null>(
+    restoredHeader || restoredShift
+      ? {
+          native: controlled ?? EMPTY_SELECTION,
+          echo:
+            restoredHeader?.columns.length ||
+            (restoredShift && !controlled?.current)
+              ? 'identity'
+              : 'value',
+        }
+      : null,
   );
-  const lastSentWithAxesRef = useRef(!!restoredHeader?.columns.length);
-  const axesEchoPendingRef = useRef(false);
+  const lastSent = lastSentRef.current;
+  const previous = lastSent?.native ?? previousControlled;
+  const gridSelectionExternal =
+    controlled &&
+    previous &&
+    previous !== controlled &&
+    (!lastSent || lastSent.echo === 'value') &&
+    getShiftRowSource(previous) &&
+    sameSelection(previous, controlled)
+      ? previous
+      : controlled;
+  const isControlled = gridSelectionExternal !== undefined;
+  const selection = gridSelectionExternal ?? gridSelectionInternal;
   const leadingServiceColumnsCount = findFirstDataColumnIndex(columns);
   const prevLeadingCountRef = useRef(
     previousLeadingColumns ?? leadingServiceColumnsCount,
@@ -97,28 +137,38 @@ export function useGridSelectionState({
       return;
     }
     const sent = lastSentRef.current;
-    const isEcho =
-      sent !== null &&
-      (sent === gridSelectionExternal ||
-        ((!lastSentWithAxesRef.current || axesEchoPendingRef.current) &&
-          sameSelection(sent, gridSelectionExternal)));
-    if (isEcho) {
-      lastSentRef.current = gridSelectionExternal;
-      axesEchoPendingRef.current = false;
+    const initial = sent === null;
+    const before = sent?.native ?? mountedControlled.current;
+    const equal = before && sameSelection(before, gridSelectionExternal);
+    if (
+      sent &&
+      equal &&
+      (sent.echo !== 'identity' || before === gridSelectionExternal)
+    ) {
+      lastSentRef.current = {
+        native: gridSelectionExternal,
+        echo: sent.echo === 'first' ? 'identity' : sent.echo,
+      };
       return;
     }
     lastViewSelectionRef.current = undefined;
-    const initial = sent === null;
-    const before = initial ? mountedControlled.current : sent;
     // Внешнее выделение уже задано в координатах нового набора колонок.
-    if (before && !sameSelection(before, gridSelectionExternal)) {
-      prevLeadingCountRef.current = leadingCountRef.current;
-    }
-    lastSentRef.current = gridSelectionExternal;
-    lastSentWithAxesRef.current = false;
-    axesEchoPendingRef.current = false;
+    if (before && !equal) prevLeadingCountRef.current = leadingCountRef.current;
+    lastSentRef.current = { native: gridSelectionExternal, echo: 'value' };
     onExternalSelectionChangeRef.current?.(gridSelectionExternal, initial);
   }, [gridSelectionExternal]);
+
+  const setNativeSelection = useCallback(
+    (native: GridSelection, echo: SentSelection['echo'] = 'value') => {
+      if (isControlled) {
+        lastSentRef.current = { native, echo };
+        onGridSelectionChangeExternal?.(native);
+      } else {
+        setGridSelectionInternal(native);
+      }
+    },
+    [isControlled, onGridSelectionChangeExternal],
+  );
 
   // Храним glide selection как источник истины нативного выделения. В controlled-
   // режиме значение владеется снаружи (onGridSelectionChange — сеттер), иначе —
@@ -128,17 +178,12 @@ export function useGridSelectionState({
   const handleGridSelectionChange = useCallback(
     (next: GridSelection, emitted: GridSelection = next) => {
       lastViewSelectionRef.current = undefined;
-      if (isControlled) {
-        lastSentRef.current = next;
-        lastSentWithAxesRef.current = emitted !== next;
-        axesEchoPendingRef.current = emitted !== next;
-        onGridSelectionChangeExternal?.(next);
-      } else {
-        setGridSelectionInternal(next);
-      }
+      const axesOnly =
+        emitted !== next && !(next.current && getShiftRowSource(emitted));
+      setNativeSelection(next, axesOnly ? 'first' : 'value');
       onSelectionEmit?.(emitted);
     },
-    [isControlled, onGridSelectionChangeExternal, onSelectionEmit],
+    [setNativeSelection, onSelectionEmit],
   );
 
   const acceptExternalCoordinates = useCallback(() => {
@@ -150,20 +195,12 @@ export function useGridSelectionState({
     (next: GridSelection, preserveColumnSelection = false) => {
       acceptExternalCoordinates();
       lastViewSelectionRef.current = next;
-      if (isControlled) {
-        lastSentRef.current = next;
-        lastSentWithAxesRef.current = false;
-        axesEchoPendingRef.current = false;
-        onGridSelectionChangeExternal?.(next);
-      } else {
-        setGridSelectionInternal(next);
-      }
+      setNativeSelection(next);
       if (!preserveColumnSelection) resetSelectionAxes?.();
       onSelectionEmit?.(next);
     },
     [
-      isControlled,
-      onGridSelectionChangeExternal,
+      setNativeSelection,
       resetSelectionAxes,
       acceptExternalCoordinates,
       onSelectionEmit,
@@ -187,21 +224,9 @@ export function useGridSelectionState({
     if (shifted === selectionRef.current) {
       return;
     }
-    if (isControlled) {
-      lastSentRef.current = shifted;
-      lastSentWithAxesRef.current = false;
-      axesEchoPendingRef.current = false;
-      onGridSelectionChangeExternal?.(shifted);
-    } else {
-      setGridSelectionInternal(shifted);
-    }
+    setNativeSelection(shifted);
     onSelectionEmit?.(shifted);
-  }, [
-    leadingServiceColumnsCount,
-    isControlled,
-    onGridSelectionChangeExternal,
-    onSelectionEmit,
-  ]);
+  }, [leadingServiceColumnsCount, setNativeSelection, onSelectionEmit]);
 
   const handleSelectionCleared = useCallback(
     () => handleGridSelectionChange(EMPTY_SELECTION),
@@ -226,6 +251,7 @@ export function useGridSelectionState({
 
   return {
     selection,
+    restoredShift,
     handleGridSelectionChange,
     handleSelectionCleared,
     applyViewSelection,

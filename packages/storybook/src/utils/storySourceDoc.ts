@@ -2,6 +2,8 @@ type SourceState = 'hidden' | 'shown' | 'none';
 
 type LastLevel = {
   code?: string;
+  /** Короткий самостоятельный пример для meta-info, если демо длиннее лимита MCP. */
+  mcpCode?: string;
   preCode?: string;
   /**
    * @default true

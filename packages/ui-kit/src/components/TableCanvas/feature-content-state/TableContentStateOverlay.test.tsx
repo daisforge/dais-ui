@@ -68,6 +68,23 @@ describe('TableContentStateOverlay', () => {
     });
   });
 
+  it('body-overlay читает отступ и padding снизу из переменных с запасным значением без полосы', () => {
+    const css = readFileSync(
+      join(import.meta.dirname, 'TableContentStateOverlay.module.css'),
+      'utf8',
+    );
+    const bodyOverlay = css.slice(
+      css.indexOf("[data-display-mode='body-overlay']"),
+    );
+
+    expect(bodyOverlay).toContain(
+      'bottom: var(--table-content-state-bottom, 1px);',
+    );
+    expect(bodyOverlay).toContain(
+      'padding-bottom: var(--table-content-state-padding-bottom, 24px);',
+    );
+  });
+
   it('анимация появления не держит итоговый кадр (без forwards/both)', () => {
     const css = readFileSync(
       join(import.meta.dirname, 'TableContentStateOverlay.module.css'),

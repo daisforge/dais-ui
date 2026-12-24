@@ -93,12 +93,8 @@ export function useCopy<R extends ObjectForExtending>({
       clipboardDebug(PFX, 'skip: нет выделения');
       return;
     }
-    const { targets } = res;
-
-    // onBeforeCopy и cells-мета — только для выбора ЯЧЕЕК (current.range); для
-    // колонок/строк копируем как есть.
-    const withCells =
-      targets.kind === 'cells' && !!cellTransferConfig?.onBeforeCopy;
+    const { targets, copyRange } = res;
+    const withCells = !!copyRange && !!cellTransferConfig?.onBeforeCopy;
     // Объединение ячеек: покрытые позиции блока копируем как значение origin —
     // то, что видно на экране. Матрица остаётся прямоугольной (broadcast).
     const { grid, cells } = collectMatrixFromTargets(
@@ -117,7 +113,7 @@ export function useCopy<R extends ObjectForExtending>({
     // Если ВСЁ выделение — ровно один блок (все позиции резолвятся в один
     // origin), копируем одно значение (1×1), а не решётку повторов.
     let effectiveGrid = grid;
-    if (targets.kind === 'cells') {
+    if (copyRange && targets.contiguousRows) {
       const origins = new Set<string>();
       for (const r of targets.rowTargets) {
         for (const c of targets.colTargets) {
@@ -138,8 +134,8 @@ export function useCopy<R extends ObjectForExtending>({
     }
 
     let finalData: string[][] | false = effectiveGrid;
-    if (targets.kind === 'cells' && cellTransferConfig?.onBeforeCopy) {
-      const meta: CopyMeta = { range: targets.range, cells };
+    if (copyRange && cellTransferConfig?.onBeforeCopy) {
+      const meta: CopyMeta = { range: copyRange, cells };
       finalData = cellTransferConfig.onBeforeCopy(effectiveGrid, meta);
     }
 

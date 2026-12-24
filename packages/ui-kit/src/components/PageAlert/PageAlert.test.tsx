@@ -1,7 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { Image } from '@ui-kit/components/Image';
 import { PAGE_ALERT_HEIGHT_VAR } from '@ui-kit/constants/pageAlert';
 import {
@@ -29,16 +35,17 @@ afterEach(cleanup);
 
 // Импорт CSS-модуля в тестах подменён и стили в jsdom не попадают, поэтому
 // объявления корня читаются из исходника
-const readRootRule = () => {
+const readRule = (selector: string) => {
   const css = readFileSync(
     join(import.meta.dirname, 'PageAlert.module.css'),
     'utf8',
   );
-  return css.slice(
-    css.indexOf('.root {'),
-    css.indexOf('\n}', css.indexOf('.root {')),
-  );
+  const start = css.indexOf(`\n${selector} {`);
+  if (start < 0) throw new Error(`Нет правила ${selector}`);
+  return css.slice(start, css.indexOf('\n}', start));
 };
+
+const readRootRule = () => readRule('.root');
 
 const renderMarkup = (element: ReactElement) => {
   const { container, unmount } = render(element);
@@ -439,6 +446,24 @@ describe('PageAlert', () => {
     expect(picture?.dataset['view']).toBe('custom');
   });
 
+  it('заголовок и описание делят строку поровну и отдают остаток соседу', () => {
+    const { container } = render(
+      <PageAlert title="Заголовок" description="Описание" />,
+    );
+
+    expect(
+      container
+        .querySelector(`.${cls.texts}`)
+        ?.classList.contains(styles.texts),
+    ).toBe(true);
+    // Колонки сетки растут от нуля поровну и не шире своего текста: длинное
+    // описание не сжимает заголовок, а короткий текст виден целиком.
+    const textsRule = readRule('.texts');
+    expect(textsRule).toContain('display: grid;');
+    expect(textsRule).toContain('grid-auto-flow: column;');
+    expect(textsRule).toContain('grid-auto-columns: minmax(0, max-content);');
+  });
+
   it('передаёт ref и HTML-атрибуты корню, role можно переопределить', () => {
     const ref = createRef<HTMLDivElement>();
     render(
@@ -456,11 +481,57 @@ describe('PageAlert', () => {
     expect(ref.current?.classList.contains('custom-alert')).toBe(true);
     expect(ref.current?.classList.contains(cls.root)).toBe(true);
   });
+
+  it('ограничивает ширину тултипа у обрезанного текста шириной окна', async () => {
+    const longText = 'Сервис будет недоступен '.repeat(12).trim();
+    // jsdom не считает ширины: текст «шире» контейнера — значит, обрезан.
+    vi.spyOn(document, 'createRange').mockReturnValue({
+      selectNodeContents: vi.fn(),
+      detach: vi.fn(),
+      getBoundingClientRect: () => ({ width: 2000 }),
+    } as unknown as Range);
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
+      width: 300,
+    } as DOMRect);
+    // Tooltip из sdds-finai читает медиа-запросы, в jsdom их нет.
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    vi.useFakeTimers();
+    try {
+      render(<PageAlert title="Заголовок" description={longText} />);
+      const target = screen
+        .getByText(longText)
+        .closest(`.${cls.description} > div`);
+      if (!target) throw new Error('Нет обёртки описания');
+      fireEvent.mouseEnter(target);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(600);
+      });
+
+      const tooltip = screen.getAllByText(longText).at(-1);
+      if (!tooltip) throw new Error('Тултип не открылся');
+      expect(tooltip.closest('[role="tooltip"]')).toBeTruthy();
+      // Атом css-сборки передаёт maxWidth переменной в инлайн-стиле, а само
+      // правило max-width лежит в CSS атома, которого в jsdom нет
+      const inlineValues = Array.from(tooltip.style).map((name) =>
+        tooltip.style.getPropertyValue(name),
+      );
+      expect(inlineValues).toContain('min(320px, calc(100vw - 24px))');
+    } finally {
+      cleanup();
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    }
+  });
 });
 
 describe('PageAlert с opened', () => {
   const VAR = '--global-page-alert-height';
-  const bodyHeight = () => document.body.style.getPropertyValue(VAR);
+  const rootHeight = () => document.documentElement.style.getPropertyValue(VAR);
 
   type FakeAnimation = Pick<Animation, 'cancel'> & {
     onfinish: (() => void) | null;
@@ -478,7 +549,7 @@ describe('PageAlert с opened', () => {
       animations.push(animation);
       return animation;
     });
-    Object.defineProperty(document.body, 'animate', {
+    Object.defineProperty(document.documentElement, 'animate', {
       configurable: true,
       value: animate,
     });
@@ -490,28 +561,77 @@ describe('PageAlert с opened', () => {
   afterEach(() => {
     // Упавший тест не должен оставлять заглушки следующим.
     vi.unstubAllGlobals();
-    Reflect.deleteProperty(document.body, 'animate');
-    document.body.style.removeProperty(VAR);
+    Reflect.deleteProperty(document.documentElement, 'animate');
+    document.documentElement.removeAttribute('style');
+    document.body.removeAttribute('style');
   });
 
-  it('без opened не задаёт переменную на body', () => {
+  it('без opened не задаёт переменную на html', () => {
     render(<PageAlert title="Заголовок" />);
 
-    expect(bodyHeight()).toBe('');
+    expect(rootHeight()).toBe('');
   });
 
   it('открытый задаёт 48px, закрытый — 0px и убирает алерт', () => {
     const { rerender } = render(<PageAlert opened title="Заголовок" />);
-    expect(bodyHeight()).toBe('48px');
+    expect(rootHeight()).toBe('48px');
     expect(screen.getByRole('status')).toBeTruthy();
 
     rerender(<PageAlert opened={false} title="Заголовок" />);
-    expect(bodyHeight()).toBe('0px');
+    expect(rootHeight()).toBe('0px');
     expect(screen.queryByRole('status')).toBeNull();
 
     rerender(<PageAlert opened title="Заголовок" />);
-    expect(bodyHeight()).toBe('48px');
+    expect(rootHeight()).toBe('48px');
     expect(screen.getByRole('status')).toBeTruthy();
+  });
+
+  it('перезапись style у body не стирает переменную открытого алерта', () => {
+    render(<PageAlert opened title="Заголовок" />);
+
+    // Так приложения ставят тему или блокируют прокрутку.
+    document.body.setAttribute('style', 'overflow: hidden');
+
+    expect(rootHeight()).toBe('48px');
+    expect(document.body.style.getPropertyValue(VAR)).toBe('');
+  });
+
+  it('возвращает переменную, если style у html переписали целиком', async () => {
+    const { rerender } = render(<PageAlert opened title="Заголовок" />);
+
+    document.documentElement.setAttribute('style', 'color-scheme: dark');
+    expect(rootHeight()).toBe('');
+    await waitFor(() => expect(rootHeight()).toBe('48px'));
+
+    rerender(<PageAlert opened={false} title="Заголовок" />);
+    document.documentElement.removeAttribute('style');
+    await waitFor(() => expect(rootHeight()).toBe('0px'));
+  });
+
+  it('без opened и после размонтирования переменную не возвращает', async () => {
+    // Обзервер срабатывает микрозадачей: ждём дольше неё.
+    const tick = () =>
+      new Promise<void>((resolve) => {
+        setTimeout(resolve, 0);
+      });
+    const { rerender, unmount } = render(
+      <PageAlert opened title="Заголовок" />,
+    );
+    const setProperty = vi.spyOn(CSSStyleDeclaration.prototype, 'setProperty');
+
+    rerender(<PageAlert title="Заголовок" />);
+    document.documentElement.setAttribute('style', 'color-scheme: dark');
+    await tick();
+    expect(setProperty).not.toHaveBeenCalledWith(VAR, expect.anything());
+
+    rerender(<PageAlert opened title="Заголовок" />);
+    setProperty.mockClear();
+    unmount();
+    document.documentElement.removeAttribute('style');
+    await tick();
+    expect(setProperty).not.toHaveBeenCalledWith(VAR, expect.anything());
+    expect(rootHeight()).toBe('');
+    setProperty.mockRestore();
   });
 
   it('opened={false} при монтировании ничего не рендерит', () => {
@@ -520,7 +640,7 @@ describe('PageAlert с opened', () => {
     );
 
     expect(container.innerHTML).toBe('');
-    expect(bodyHeight()).toBe('0px');
+    expect(rootHeight()).toBe('0px');
   });
 
   it('первый показ без анимации, при размонтировании убирает переменную', () => {
@@ -529,7 +649,7 @@ describe('PageAlert с opened', () => {
 
     expect(animate).not.toHaveBeenCalled();
     unmount();
-    expect(bodyHeight()).toBe('');
+    expect(rootHeight()).toBe('');
   });
 
   it('закрытие анимирует переменную и убирает алерт после анимации', () => {
@@ -542,7 +662,7 @@ describe('PageAlert с opened', () => {
       [{ [VAR]: '48px' }, { [VAR]: '0px' }],
       expect.objectContaining({ duration: 300 }),
     );
-    expect(bodyHeight()).toBe('0px');
+    expect(rootHeight()).toBe('0px');
     expect(screen.getByRole('status')).toBeTruthy();
 
     act(() => animations[0]?.onfinish?.());
@@ -579,7 +699,7 @@ describe('PageAlert с opened', () => {
       [{ [VAR]: '0px' }, { [VAR]: '48px' }],
       expect.objectContaining({ duration: 300 }),
     );
-    expect(bodyHeight()).toBe('48px');
+    expect(rootHeight()).toBe('48px');
   });
 
   it('повторное открытие во время закрытия отменяет анимацию и оставляет алерт', () => {
@@ -592,7 +712,7 @@ describe('PageAlert с opened', () => {
     expect(animations[0]?.cancel).toHaveBeenCalled();
     act(() => animations[1]?.onfinish?.());
     expect(screen.getByRole('status')).toBeTruthy();
-    expect(bodyHeight()).toBe('48px');
+    expect(rootHeight()).toBe('48px');
   });
 
   it('при prefers-reduced-motion закрывает сразу', () => {
@@ -616,11 +736,11 @@ describe('PageAlert с opened', () => {
 
     rerender(<PageAlert opened={false} title="Заголовок" />);
     expect(screen.queryByRole('status')).toBeNull();
-    expect(bodyHeight()).toBe('0px');
+    expect(rootHeight()).toBe('0px');
 
     rerender(<PageAlert opened title="Заголовок" />);
     expect(animate).not.toHaveBeenCalled();
-    expect(bodyHeight()).toBe('48px');
+    expect(rootHeight()).toBe('48px');
   });
 
   it('во время закрытия крестик не вызывает onClose повторно', () => {
@@ -658,7 +778,7 @@ describe('PageAlert с opened', () => {
     act(() => animations[0]?.oncancel?.());
 
     expect(screen.queryByRole('status')).toBeNull();
-    expect(bodyHeight()).toBe('0px');
+    expect(rootHeight()).toBe('0px');
   });
 
   it('отмена старой анимации при повторном открытии не скрывает алерт', () => {
@@ -672,7 +792,7 @@ describe('PageAlert с opened', () => {
     act(() => animations[0]?.onfinish?.());
 
     expect(screen.getByRole('status')).toBeTruthy();
-    expect(bodyHeight()).toBe('48px');
+    expect(rootHeight()).toBe('48px');
   });
 
   it('после закрытия без opened алерт снова рендерится, переменная снята', () => {
@@ -682,7 +802,7 @@ describe('PageAlert с opened', () => {
     rerender(<PageAlert title="Заголовок" />);
 
     expect(screen.getByRole('status')).toBeTruthy();
-    expect(bodyHeight()).toBe('');
+    expect(rootHeight()).toBe('');
   });
 
   it('открытый без opened снимает переменную и анимацию', () => {
@@ -693,7 +813,7 @@ describe('PageAlert с opened', () => {
     rerender(<PageAlert title="Заголовок" />);
 
     expect(animations[0]?.cancel).toHaveBeenCalled();
-    expect(bodyHeight()).toBe('');
+    expect(rootHeight()).toBe('');
     expect(screen.getByRole('status')).toBeTruthy();
   });
 });

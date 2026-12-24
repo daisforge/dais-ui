@@ -11,6 +11,13 @@ import type {
   ObjectForExtending,
   CellsSelectionMode,
 } from '../../types';
+import {
+  buildRetainedRowStack,
+  findRowMarkerIndex,
+  projectRowSelection,
+  selectedCells,
+} from './gridSelection';
+import type { RowAxisState } from './selectionViewTypes';
 import { useActiveRowHighlight } from './useActiveRowHighlight';
 import { useColumnAxisSelection } from './useColumnAxisSelection';
 import { useRowAxisSelection } from './useRowAxisSelection';
@@ -27,6 +34,7 @@ interface UseTableSelectionSystemParams<
   columns: readonly ColumnGlideLast<R, SR>[];
   selection: GridSelection;
   restoredHeader?: GridSelection;
+  restoredShift?: RowAxisState;
   cellsSelectionMode: CellsSelectionMode;
   /** Визуальная подсветка строки: 'row' включает sticky-подсветку по клику. */
   highlightActiveType: HighlightActiveType;
@@ -123,6 +131,7 @@ export function useTableSelectionSystem<
   columns,
   selection,
   restoredHeader,
+  restoredShift,
   cellsSelectionMode,
   highlightActiveType,
   enableColumnSelection,
@@ -148,14 +157,13 @@ export function useTableSelectionSystem<
   } = useColumnAxisSelection<R, SR>({ columns, restoredHeader });
 
   const {
-    setSelectedRows,
+    state: rowState,
+    gestureRef,
+    selectRows,
+    applyClippedRows,
     headerSelectedRowIndexes,
-    ctrlGestureRef,
-    ctrlBaseRowsRef,
-    pointerGestureRef,
-    rightClickGestureRef,
-    selectedRowsRef,
-  } = useRowAxisSelection();
+    clearRowSelection,
+  } = useRowAxisSelection(restoredShift);
 
   const { activeRow, commitActiveRow } = useActiveRowHighlight({
     highlightActiveRow,
@@ -166,11 +174,8 @@ export function useTableSelectionSystem<
   // Индекс колонки нумерации (id === её key; держим в синхроне с
   // ROW_MARKER_COLUMN_KEY; импорт нельзя — обратная зависимость/цикл чанков).
   const numberingColumnIndex = useMemo(
-    () =>
-      columns.findIndex(
-        (column) => column.isServiceColumn && column.id === 'row-markers'
-      ),
-    [columns]
+    () => findRowMarkerIndex(columns),
+    [columns],
   );
 
   // Сервисные колонки не должны попадать в выделение ячеек/диапазона: заехавшее
@@ -215,10 +220,13 @@ export function useTableSelectionSystem<
   // в onGridSelectionChange, потом onSelectionCleared. Если первый вызов уже
   // отдал пустое выделение, второй только сбрасывает Ctrl-выбор.
   const emptyEmittedRef = useRef(false);
+  const shiftSelection = rowState.phase === 'ctrl' ? undefined : rowState;
 
   const handleGridSelectionWithColumnReset = useCallback(
     (raw: GridSelection) => {
       const current = raw.current;
+      const gesture = gestureRef.current;
+      gesture.pendingClick = false;
       emptyEmittedRef.current = false;
       if (isEmptySelection(raw)) {
         // Пустое поверх пустого: нечего отдавать, Ctrl-выбор сбросит onSelectionCleared.
@@ -228,14 +236,35 @@ export function useTableSelectionSystem<
       // Жест мышью: между pointerdown и pointerup, а для правой кнопки и после
       // pointerup, пока не пришёл следующий клик или клавиша (contextmenu на
       // Windows приходит после отпускания).
-      const isMouseGesture =
-        pointerGestureRef.current || rightClickGestureRef.current;
+      const isMouseGesture = gesture.pointer || gesture.rightClick;
+      // Alt+стрелка и Ctrl+клик по ячейке сохраняют прежние диапазоны.
+      // У Glide вместо полных строк остался только якорь нулевой ширины.
+      const multiRange = cellsSelectionMode === 'multi-range-cell';
+      const ctrlCell =
+        multiRange &&
+        isMouseGesture &&
+        gesture.ctrl &&
+        !gesture.rightClick &&
+        current &&
+        current.cell[0] >= leadingServiceColumnsCount;
+      const retainRows =
+        gesture.retain && (multiRange || cellsSelectionMode === 'range-cell');
+      const retainedStack =
+        shiftSelection && (ctrlCell || retainRows)
+          ? buildRetainedRowStack(
+              shiftSelection,
+              selection.current,
+              leadingServiceColumnsCount,
+              columns.length,
+              retainRows,
+            )
+          : undefined;
       // Клавиатура при выбранной строке: glide держит якорь в колонке нумерации
       // и двигает или растит диапазон, это по-прежнему выбор строк.
       const isRowSelectionAnchored =
         selection.current?.cell[0] === numberingColumnIndex;
       // Выделение СТРОК по колонке нумерации. Из range glide берём строки в свой
-      // selectedRows и рисуем их СВОИМ оверлеем (заливка + рамка, как у колонок).
+      // набор и рисуем их СВОИМ оверлеем (заливка + рамка, как у колонок).
       // Сам диапазон glide схлопываем в НУЛЕВУЮ ширину в области данных: тогда
       // glide ничего не рисует для current (ни рамки на нумерации при драге, ни
       // двойной заливки), а cell-якорь НЕ трогаем — нативный drag glide (он
@@ -254,97 +283,50 @@ export function useTableSelectionSystem<
       ) {
         const firstDataCol = leadingServiceColumnsCount;
         const startRow = current.range.y;
-        const endRow = startRow + Math.max(current.range.height, 1);
 
         // Правый клик по уже выбранной строке открывает меню над всем
         // выделением — выделение не трогаем.
-        if (rightClickGestureRef.current) {
+        if (gesture.rightClick) {
           const prev = selection.current;
           const isInRowRange =
             prev?.cell[0] === numberingColumnIndex &&
             startRow >= prev.range.y &&
             startRow < prev.range.y + prev.range.height;
 
-          if (isInRowRange || selectedRowsRef.current.hasIndex(startRow)) {
+          if (isInRowRange || rowState.rows.hasIndex(startRow)) {
             return;
           }
         }
 
-        // Ctrl/Meta → НЕсмежный накопительный выбор строк. Одного нативного
-        // range для разрозненных строк не существует → рисуем СВОИМ оверлеем
-        // (без fill-handle), а current.range glide схлопываем в ноль. Базовый
-        // набор снят на pointerdown — поэтому сужение протяжки корректно.
-        if (ctrlGestureRef.current) {
-          const isSingleRow = endRow - startRow <= 1;
-          // Перенос одиночной НАТИВНОЙ строки в overlay-набор при входе в Ctrl-
-          // мультивыбор: если строка была выбрана обычным кликом, она живёт в
-          // current.range, а не в selectedRows, и без переноса потеряется. Сеем
-          // ОДИН раз и фиксируем в ctrlBaseRowsRef, чтобы драг не пере-сеивал.
-          let base = ctrlBaseRowsRef.current;
-          if (
-            base.length === 0 &&
-            selection.current &&
-            selection.current.cell[0] === numberingColumnIndex
-          ) {
-            const prevRange = selection.current.range;
-            base = CompactSelection.empty().add([
-              prevRange.y,
-              prevRange.y + Math.max(prevRange.height, 1),
-            ]);
-            ctrlBaseRowsRef.current = base;
-          }
-          let rows: CompactSelection;
-          if (isSingleRow) {
-            rows = base.hasIndex(startRow)
-              ? base.remove(startRow)
-              : base.add(startRow);
-          } else {
-            rows = base.add([startRow, endRow]);
-          }
-          setSelectedColumns(CompactSelection.empty());
-          setSelectedRows(rows);
-          commitActiveRow(undefined);
-          setIsNativeColumnSelection(false);
-          handleGridSelectionChange(
-            {
-              ...raw,
-              current: {
-                ...current,
-                range: {
-                  x: firstDataCol,
-                  y: current.range.y,
-                  width: 0,
-                  height: current.range.height,
-                },
-              },
-            },
-            axisSelection({ rows })
-          );
-          return;
-        }
-
-        // Без Ctrl — смежный диапазон строк: задаём РЕАЛЬНЫЙ current.range на всю
-        // ширину данных. glide рисует нативно (заливка + рамка + fill-handle),
-        // copy идёт по current.range. Якорь current.cell (в колонке нумерации) НЕ
-        // трогаем — нативный drag продолжает работать; focus-ring на нём выключен
-        // (drawFocusRing). Сервисные колонки в range не входят (x = firstDataCol).
-        const dataWidth = Math.max(columns.length - firstDataCol, 0);
+        const nextRows = selectRows(current, selection.current, multiRange);
+        const preservedCells =
+          (gesture.shift && rowState.rows.length > 0) ||
+          nextRows?.rows.length === 0
+            ? selectedCells(nextRows ?? rowState, current)
+            : undefined;
+        // Смежный диапазон рисует Glide. Для набора строк оставляем
+        // нулевую ширину и якорь в нумерации, сами строки рисует оверлей.
+        const width = nextRows ? 0 : Math.max(columns.length - firstDataCol, 0);
+        const nativeCurrent = {
+          ...current,
+          rangeStack: preservedCells ?? retainedStack ?? current.rangeStack,
+          range: { ...current.range, x: firstDataCol, width },
+        };
         setSelectedColumns(CompactSelection.empty());
-        setSelectedRows(CompactSelection.empty());
         commitActiveRow(undefined);
         setIsNativeColumnSelection(false);
-        handleGridSelectionChange({
-          ...raw,
-          current: {
-            ...current,
-            range: {
-              x: firstDataCol,
-              y: current.range.y,
-              width: dataWidth,
-              height: current.range.height,
-            },
-          },
-        });
+        const native = { ...raw, current: nativeCurrent };
+        if (!nextRows) {
+          handleGridSelectionChange(native);
+          return;
+        }
+        const emitted = projectRowSelection(
+          nextRows,
+          nativeCurrent,
+          columns.length,
+          preservedCells,
+        );
+        handleGridSelectionChange(native, emitted);
         return;
       }
 
@@ -353,11 +335,11 @@ export function useTableSelectionSystem<
       // ячейку. Набор оставляем: меню относится к нему, как при обычном
       // диапазоне.
       if (
-        rightClickGestureRef.current &&
+        gesture.rightClick &&
         current &&
         current.range.width === 1 &&
         current.range.height === 1 &&
-        (selectedRowsRef.current.hasIndex(current.cell[1]) ||
+        (rowState.rows.hasIndex(current.cell[1]) ||
           selectedColumnSet.has(current.cell[0]))
       ) {
         return;
@@ -366,7 +348,7 @@ export function useTableSelectionSystem<
       // Иначе: исключаем сервисные колонки + сбрасываем выделение колонок/строк.
       // Без мыши (фокус грида, стрелки) активная ячейка в сервисной колонке
       // переносится на первую ячейку данных строки, а не сбрасывается.
-      const next =
+      let next =
         !isMouseGesture &&
         current &&
         current.cell[0] < leadingServiceColumnsCount
@@ -380,13 +362,22 @@ export function useTableSelectionSystem<
         next.current.range.width === 0 &&
         next.current.cell[0] < leadingServiceColumnsCount;
       if (isServiceOnlyClick) {
+        // Чекбокс обрабатывается отдельно. Оставляем якорь на нумерации
+        // и не отправляем в буфер пустое выделение поверх выбранных строк.
+        if (shiftSelection) return;
         setIsNativeColumnSelection(false);
         handleGridSelectionChange(next, axisSelection());
         return;
       }
+      if (retainedStack && next.current) {
+        next = {
+          ...next,
+          current: { ...next.current, rangeStack: retainedStack },
+        };
+      }
       if (next.current !== undefined || next.rows.length > 0) {
         setSelectedColumns(CompactSelection.empty());
-        setSelectedRows(CompactSelection.empty());
+        clearRowSelection();
       }
       // Обычное выделение ячеек/диапазона — это не column-select.
       if (isEmptySelection(next) && selectedColumnSet.size === 0) {
@@ -394,7 +385,7 @@ export function useTableSelectionSystem<
       }
       setIsNativeColumnSelection(false);
       // Sticky-подсветка строки (highlightActiveType='row'): обновляем строку
-      // ТОЛЬКО на клик мышью (pointerGestureRef), чтобы навигация стрелками её
+      // ТОЛЬКО на клик мышью, чтобы навигация стрелками её
       // не двигала. Источник — строка активной (кликнутой) ячейки.
       if (highlightActiveType === 'row') {
         if (isMouseGesture && next.current) {
@@ -415,17 +406,47 @@ export function useTableSelectionSystem<
       leadingServiceColumnsCount,
       highlightActiveType,
       commitActiveRow,
-      ctrlGestureRef,
-      ctrlBaseRowsRef,
-      pointerGestureRef,
-      rightClickGestureRef,
-      selectedRowsRef,
+      gestureRef,
+      rowState,
+      shiftSelection,
+      cellsSelectionMode,
+      selectRows,
       lastSelectedColumnRef,
       selectedColumnSet,
       setSelectedColumns,
-      setSelectedRows,
+      clearRowSelection,
       setIsNativeColumnSelection,
-    ]
+    ],
+  );
+
+  // После Shift у оверлея пустой rangeStack. При диапазоне 0 × 1 Glide
+  // считает повторный клик по якорю пустым действием. Если изменения ещё
+  // не было, проводим этот клик через обычный обработчик выбора строки.
+  const handleRowAnchorClick = useCallback(
+    ([col, row]: readonly [number, number]) => {
+      const { current } = selection;
+      if (
+        gestureRef.current.pendingClick &&
+        cellsSelectionMode !== 'disabled' &&
+        enableRowSelection &&
+        col === numberingColumnIndex &&
+        current?.cell[0] === col &&
+        current.cell[1] === row &&
+        current.range.width === 0 &&
+        current.range.height === 1 &&
+        current.rangeStack.length === 0
+      ) {
+        handleGridSelectionWithColumnReset(selection);
+      }
+    },
+    [
+      selection,
+      gestureRef,
+      cellsSelectionMode,
+      enableRowSelection,
+      numberingColumnIndex,
+      handleGridSelectionWithColumnReset,
+    ],
   );
 
   const handleSelectionClearedWithColumns = useCallback(() => {
@@ -439,21 +460,21 @@ export function useTableSelectionSystem<
     const nothingSelected =
       isEmptySelection(selection) &&
       selectedColumns.length === 0 &&
-      selectedRowsRef.current.length === 0;
+      rowState.rows.length === 0;
     setSelectedColumns(CompactSelection.empty());
-    setSelectedRows(CompactSelection.empty());
+    clearRowSelection();
     commitActiveRow(undefined);
     setIsNativeColumnSelection(false);
     if (!alreadyEmitted && !nothingSelected) handleSelectionCleared();
   }, [
     selection,
     selectedColumns,
-    selectedRowsRef,
+    rowState.rows,
     lastSelectedColumnRef,
     handleSelectionCleared,
     commitActiveRow,
     setSelectedColumns,
-    setSelectedRows,
+    clearRowSelection,
     setIsNativeColumnSelection,
   ]);
 
@@ -463,23 +484,38 @@ export function useTableSelectionSystem<
   const resetAxes = useCallback(() => {
     lastSelectedColumnRef.current = undefined;
     setSelectedColumns(CompactSelection.empty());
-    setSelectedRows(CompactSelection.empty());
+    clearRowSelection();
     setIsNativeColumnSelection(false);
-  }, [lastSelectedColumnRef, setSelectedColumns, setSelectedRows, setIsNativeColumnSelection]);
+  }, [
+    lastSelectedColumnRef,
+    setSelectedColumns,
+    clearRowSelection,
+    setIsNativeColumnSelection,
+  ]);
 
   const applyClippedAxes = useCallback(
-    (native: GridSelection, { rows, columns }: GridSelection, columnDelta: number) => {
-      setSelectedRows(rows);
-      setSelectedColumns(columns);
-      ctrlBaseRowsRef.current = rows;
+    (native: GridSelection, axes: GridSelection, columnDelta: number) => {
+      const clipped = applyClippedRows(axes.rows);
+      setSelectedColumns(axes.columns);
       const anchor = lastSelectedColumnRef.current;
       lastSelectedColumnRef.current =
-        anchor !== undefined && columns.hasIndex(anchor + columnDelta)
+        anchor !== undefined && axes.columns.hasIndex(anchor + columnDelta)
           ? anchor + columnDelta
-          : columns.last();
-      handleGridSelectionChange(native, axisSelection({ rows, columns }));
+          : axes.columns.last();
+      handleGridSelectionChange(
+        native,
+        axes.rows.length
+          ? projectRowSelection(clipped, native.current, columns.length)
+          : axisSelection({ columns: axes.columns }),
+      );
     },
-    [setSelectedRows, setSelectedColumns, ctrlBaseRowsRef, lastSelectedColumnRef, handleGridSelectionChange]
+    [
+      applyClippedRows,
+      columns.length,
+      setSelectedColumns,
+      lastSelectedColumnRef,
+      handleGridSelectionChange,
+    ],
   );
 
   // Объединённое множество выделенных КОЛОНОК (ключи) для внешних потребителей
@@ -559,7 +595,7 @@ export function useTableSelectionSystem<
         const dataWidth = Math.max(columns.length - firstDataCol, 0);
         if (dataWidth === 0 || dataRowCount === 0) return;
         setSelectedColumns(CompactSelection.empty());
-        setSelectedRows(CompactSelection.empty());
+        clearRowSelection();
         commitActiveRow(undefined);
         setIsNativeColumnSelection(true); // гасим focus-ring на якоре
         handleGridSelectionChange(
@@ -599,7 +635,7 @@ export function useTableSelectionSystem<
           : baseColumns.add(columnIndex);
         lastSelectedColumnRef.current = nextColumns.length ? columnIndex : undefined;
         setSelectedColumns(nextColumns);
-        setSelectedRows(CompactSelection.empty());
+        clearRowSelection();
         commitActiveRow(undefined);
         setIsNativeColumnSelection(false);
         handleGridSelectionChange(
@@ -625,7 +661,7 @@ export function useTableSelectionSystem<
         lastSelectedColumnRef.current = columnIndex;
       }
       setSelectedColumns(CompactSelection.empty());
-      setSelectedRows(CompactSelection.empty());
+      clearRowSelection();
       commitActiveRow(undefined);
       setIsNativeColumnSelection(true);
       handleGridSelectionChange(
@@ -647,7 +683,7 @@ export function useTableSelectionSystem<
       commitActiveRow,
       lastSelectedColumnRef,
       setSelectedColumns,
-      setSelectedRows,
+      clearRowSelection,
       setIsNativeColumnSelection,
     ]
   );
@@ -664,7 +700,7 @@ export function useTableSelectionSystem<
         )
         .filter((index) => index >= 0);
 
-      setSelectedRows(CompactSelection.empty());
+      clearRowSelection();
       commitActiveRow(undefined);
 
       if (indexes.length === 0) {
@@ -707,7 +743,7 @@ export function useTableSelectionSystem<
       dataRowCount,
       handleGridSelectionChange,
       setSelectedColumns,
-      setSelectedRows,
+      clearRowSelection,
       setIsNativeColumnSelection,
       commitActiveRow,
       lastSelectedColumnRef,
@@ -716,7 +752,9 @@ export function useTableSelectionSystem<
 
   return {
     isNativeColumnSelection,
-    hasAxisSelection: selectedColumns.length > 0 || headerSelectedRowIndexes.length > 0,
+    hasAxisSelection:
+      selectedColumns.length > 0 || headerSelectedRowIndexes.length > 0,
+    shiftSelection,
     applyClippedAxes,
     storedColumnIndexes,
     selectedColumnIndexes,
@@ -730,6 +768,7 @@ export function useTableSelectionSystem<
     drawFocusRing,
     selectColumnFromHeader,
     handleGridSelectionWithColumnReset,
+    handleRowAnchorClick,
     handleSelectionClearedWithColumns,
     resetAxes,
   };

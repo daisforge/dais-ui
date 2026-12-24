@@ -4,6 +4,11 @@
  * Варианты — data-атрибуты под :where(): специфичность остаётся равной
  * одному классу, как в sc-версии. Отступ сверху (высота шапки колонок)
  * приходит переменной --table-content-state-top-offset.
+ *
+ * Когда у грида есть горизонтальная полоса, слой освобождает её: отступ снизу
+ * и уменьшенный на столько же padding приходят переменными
+ * --table-content-state-bottom и --table-content-state-padding-bottom.
+ * Запасные значения равны состоянию без полосы.
  */
 
 .container {
@@ -49,8 +54,9 @@
   &:where([data-display-mode='body-overlay']) {
     top: calc(var(--table-content-state-top-offset) + 2px);
     right: 1px;
-    bottom: 1px;
+    bottom: var(--table-content-state-bottom, 1px);
     left: 1px;
+    padding-bottom: var(--table-content-state-padding-bottom, 24px);
     border: none;
     border-top-left-radius: 0;
     border-top-right-radius: 0;
