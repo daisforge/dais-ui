@@ -19,7 +19,7 @@
  *      getTypeAsString → текст типа из types.string.json
  *
  * Приоритет извлечения кода:
- *   1. storySourceDoc({ code: varName }) — автор явно указал переменную с кодом
+ *   1. storySourceDoc — короткий пример mcpCode или общий пример code
  *   2. Автоопределение по паттерну (args-only / inline-render / named-function / render-method)
  *
  * Зависимости:
@@ -68,7 +68,7 @@ export function parseStories(filePath, typesMap, funcsMap) {
   const stories = [];
 
   for (const { exportName, displayName, objectText } of storyExports) {
-    // --- Приоритет 1: явно указанный код через storySourceDoc({ code: varName }) ---
+    // --- Приоритет 1: явно указанный пример из storySourceDoc ---
     let code = extractCodeFromStorySourceDoc(
       content,
       objectText,
@@ -255,7 +255,7 @@ function extractCodeFromStorySourceDoc(
   funcsMap,
   typesMap,
 ) {
-  const codeVarName = extractStorySourceDocCodeVar(objectText);
+  const codeVarName = extractStorySourceDocCodeVar(objectText, fileContent);
   if (!codeVarName) return null;
 
   return resolveCodeVariable(fileContent, codeVarName, funcsMap, typesMap);
