@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { RowAxisState } from './selectionViewTypes';
 
 const MODIFIER_KEYS = new Set(['Control', 'Meta', 'Shift', 'Alt']);
+const RANGE_KEYS = /^(Arrow|Home$|End$)/;
 
 const EMPTY_ROWS: RowAxisState = {
   rows: CompactSelection.empty(),
@@ -177,10 +178,16 @@ export function useRowAxisSelection(restored?: RowAxisState) {
       gesture.rightClick = false;
       gesture.ctrl = false;
       gesture.retain = event.altKey && event.key.startsWith('Arrow');
-      gesture.shift = false;
+      // Shift+стрелка, Home и End меняют активный диапазон так же, как
+      // Shift-клик: Glide держит якорь и двигает край.
+      gesture.shift =
+        event.shiftKey && !event.altKey && RANGE_KEYS.test(event.key);
     };
+    // Glide меняет выделение синхронно на keydown, после отпускания признак
+    // не нужен.
     const onKeyUp = (event: KeyboardEvent) => {
       if (event.key.startsWith('Arrow')) gesture.retain = false;
+      if (!MODIFIER_KEYS.has(event.key)) gesture.shift = false;
     };
     // Признак правого клика снимается сразу после contextmenu. Слушаем в фазе
     // захвата: stopPropagation на элементе слушателю не мешает.
