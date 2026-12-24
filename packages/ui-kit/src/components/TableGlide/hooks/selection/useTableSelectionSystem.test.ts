@@ -1650,27 +1650,78 @@ describe('useTableSelectionSystem — выделение строк по нум�
   });
 
   it.each(['range-cell', 'multi-range-cell'] as const)(
-    '%s: без Shift клик по якорю не добавляет onChange за Glide',
+    '%s: обычный клик по единственной строке после Ctrl-клика возвращает нативный диапазон',
     (mode) => {
       const { click, clickAnchor, selected, onSelectionEmit } =
         setupRowClicks(mode);
       click(4, 4, { ctrlKey: true });
       clickAnchor(4);
-      expect(onSelectionEmit).toHaveBeenCalledTimes(1);
-      expect(selected()).toEqual([4]);
+      expect(onSelectionEmit).toHaveBeenCalledTimes(2);
+      expect(selected()).toEqual([]);
+      expect(onSelectionEmit.mock.lastCall?.[0].current).toEqual({
+        cell: [0, 4],
+        range: { x: 1, y: 4, width: 3, height: 1 },
+        rangeStack: [],
+      });
     },
   );
 
-  it('после нового Ctrl-клика предыдущий Shift не влияет на другой якорь', () => {
+  it.each([
+    ['range-cell', 'выбран'],
+    ['range-cell', 'снят через Ctrl+Shift'],
+    ['multi-range-cell', 'выбран'],
+    ['multi-range-cell', 'снят через Ctrl+Shift'],
+    ['cell', 'выбран'],
+  ] as const)(
+    '%s: обычный клик по якорю после Ctrl-клика оставляет одну строку (якорь %s)',
+    (mode, anchorState) => {
+      const { view, click, clickAnchor, onSelectionEmit } =
+        setupRowClicks(mode);
+      click(1, 1, {});
+      click(4, 4, { ctrlKey: true });
+      if (anchorState === 'выбран') {
+        expect(view.result.current.headerSelectedRowIndexes).toEqual([1, 4]);
+      } else {
+        click(4, 4, { ctrlKey: true, shiftKey: true });
+        expect(view.result.current.headerSelectedRowIndexes).toEqual([1]);
+      }
+
+      const calls = onSelectionEmit.mock.calls.length;
+      if (mode !== 'multi-range-cell') {
+        // Glide пропускает клик: диапазон 0 × 1, rangeStack пуст.
+        clickAnchor(4);
+      } else {
+        // В rangeStack осталась первая строка, Glide сообщает о клике сам.
+        click(4, 4, {});
+        act(() => view.result.current.handleRowAnchorClick([0, 4]));
+      }
+      expect(view.result.current.headerSelectedRowIndexes).toEqual([]);
+      expect(onSelectionEmit).toHaveBeenCalledTimes(calls + 1);
+      expect(onSelectionEmit.mock.lastCall?.[0].current).toEqual({
+        cell: [0, 4],
+        range: { x: 1, y: 4, width: 3, height: 1 },
+        rangeStack: [],
+      });
+    },
+  );
+
+  it('после Shift и нового Ctrl-клика обычный клик по новому якорю оставляет одну строку', () => {
     const { click, clickAnchor, selected, onSelectionEmit } = setupRowClicks();
     click(1, 1, {});
     click(4, 4, { ctrlKey: true });
     click(4, 7, { shiftKey: true });
     click(4, 4, { shiftKey: true });
     click(3, 3, { ctrlKey: true });
-    clickAnchor(3);
-    expect(onSelectionEmit).toHaveBeenCalledTimes(5);
     expect(selected()).toEqual([1, 3, 4]);
+    clickAnchor(3);
+    expect(onSelectionEmit).toHaveBeenCalledTimes(6);
+    expect(selected()).toEqual([]);
+    expect(onSelectionEmit.mock.lastCall?.[0].current.range).toEqual({
+      x: 1,
+      y: 3,
+      width: 3,
+      height: 1,
+    });
   });
 
   it('при обрезке сохраняется доступная часть исходного диапазона Ctrl', () => {

@@ -77,9 +77,9 @@ function nextRowSelection(
     rows,
     phase: rows.length && state.phase !== 'ctrl' ? 'extended' : 'ctrl',
     base: rows.length ? snapshot : undefined,
-    // После снятия последней строки якорь запоминаем в любом режиме:
-    // обычный клик по нему Glide пропускает и при пустом rangeStack.
-    anchor: rows.length === 0 || state.anchor === anchor ? anchor : undefined,
+    // Якорь запоминаем после любого Ctrl-жеста: обычный клик по нему Glide
+    // пропускает, если у диапазона нулевая ширина и пустой rangeStack.
+    anchor,
     cellRangeCount,
   };
   return { next, ctrlBase: base };
@@ -158,7 +158,7 @@ export function useRowAxisSelection(restored?: RowAxisState) {
       gesture.ctrl = event.ctrlKey || event.metaKey;
       gesture.ctrlBase = stateRef.current.rows;
       gesture.shift = event.button === 0 && event.shiftKey && !gesture.ctrl;
-      // Обычный клик по якорю после Shift Glide может пропустить.
+      // Обычный клик по якорю после Shift или Ctrl Glide может пропустить.
       gesture.pendingClick =
         stateRef.current.anchor !== undefined &&
         event.button === 0 &&
