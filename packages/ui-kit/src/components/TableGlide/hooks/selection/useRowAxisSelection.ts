@@ -73,13 +73,16 @@ function nextRowSelection(
     rows = base.add([y, y + Math.max(height, 1)]);
   }
   const snapshot = toggle ? rows : base;
+  // Обычный клик по якорю Glide пропускает, если у диапазона нулевая ширина
+  // и пустой rangeStack, поэтому якорь запоминаем. Исключение — якорь остался
+  // единственной выбранной строкой: клик по нему дал бы onChange без видимых
+  // изменений.
+  const onlyAnchor = rows.length === 1 && rows.hasIndex(anchor);
   const next: RowAxisState = {
     rows,
     phase: rows.length && state.phase !== 'ctrl' ? 'extended' : 'ctrl',
     base: rows.length ? snapshot : undefined,
-    // Якорь запоминаем после любого Ctrl-жеста: обычный клик по нему Glide
-    // пропускает, если у диапазона нулевая ширина и пустой rangeStack.
-    anchor,
+    anchor: !onlyAnchor || state.anchor === anchor ? anchor : undefined,
     cellRangeCount,
   };
   return { next, ctrlBase: base };

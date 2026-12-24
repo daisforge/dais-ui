@@ -1650,19 +1650,14 @@ describe('useTableSelectionSystem — выделение строк по нум�
   });
 
   it.each(['range-cell', 'multi-range-cell'] as const)(
-    '%s: обычный клик по единственной строке после Ctrl-клика возвращает нативный диапазон',
+    '%s: без Shift клик по якорю не добавляет onChange за Glide',
     (mode) => {
       const { click, clickAnchor, selected, onSelectionEmit } =
         setupRowClicks(mode);
       click(4, 4, { ctrlKey: true });
       clickAnchor(4);
-      expect(onSelectionEmit).toHaveBeenCalledTimes(2);
-      expect(selected()).toEqual([]);
-      expect(onSelectionEmit.mock.lastCall?.[0].current).toEqual({
-        cell: [0, 4],
-        range: { x: 1, y: 4, width: 3, height: 1 },
-        rangeStack: [],
-      });
+      expect(onSelectionEmit).toHaveBeenCalledTimes(1);
+      expect(selected()).toEqual([4]);
     },
   );
 
