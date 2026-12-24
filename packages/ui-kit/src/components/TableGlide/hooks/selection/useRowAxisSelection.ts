@@ -73,12 +73,13 @@ function nextRowSelection(
     rows = base.add([y, y + Math.max(height, 1)]);
   }
   const snapshot = toggle ? rows : base;
-  const clearedRowStack = rows.length === 0 && current.rangeStack.length > 0;
   const next: RowAxisState = {
     rows,
     phase: rows.length && state.phase !== 'ctrl' ? 'extended' : 'ctrl',
     base: rows.length ? snapshot : undefined,
-    anchor: clearedRowStack || state.anchor === anchor ? anchor : undefined,
+    // После снятия последней строки якорь запоминаем в любом режиме:
+    // обычный клик по нему Glide пропускает и при пустом rangeStack.
+    anchor: rows.length === 0 || state.anchor === anchor ? anchor : undefined,
     cellRangeCount,
   };
   return { next, ctrlBase: base };

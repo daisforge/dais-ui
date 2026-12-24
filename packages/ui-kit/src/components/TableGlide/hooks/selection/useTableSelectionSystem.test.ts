@@ -786,11 +786,16 @@ describe('useTableSelectionSystem — выделение строк по нум�
     },
   );
 
-  it.each(['клик', 'Ctrl-клик и Shift-клик'] as const)(
-    'обычный клик возвращает строку после снятия через Ctrl+Shift (исходный выбор — %s)',
-    (initial) => {
+  it.each([
+    ['клик', 'multi-range-cell'],
+    ['Ctrl-клик и Shift-клик', 'multi-range-cell'],
+    ['клик', 'range-cell'],
+    ['Ctrl-клик и Shift-клик', 'range-cell'],
+  ] as const)(
+    'обычный клик возвращает строку после снятия через Ctrl+Shift (исходный выбор — %s, %s)',
+    (initial, mode) => {
       const { click, clickAnchor, selected, onSelectionEmit } =
-        setupRowClicks('multi-range-cell');
+        setupRowClicks(mode);
       if (initial === 'клик') {
         click(4, 4, {});
       } else {
