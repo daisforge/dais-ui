@@ -19,6 +19,20 @@ export type Position =
   | 'right'
   | 'outside';
 
+function label(name: unknown, fallback: string) {
+  return typeof name === 'string' && name.trim() ? name.trim() : fallback;
+}
+
+function repeatedTitles(headers: readonly KeyboardHeader[]) {
+  const seen = new Set<string>();
+  const repeated = new Set<string>();
+  for (const { title } of headers) {
+    if (seen.has(title)) repeated.add(title);
+    seen.add(title);
+  }
+  return repeated;
+}
+
 export function keyboardHeaders(
   input: HeaderKeyboardInput,
   columns: readonly { key: string; name?: unknown; path: readonly string[] }[],
@@ -33,8 +47,7 @@ export function keyboardHeaders(
     const names: string[] = [];
     let common = true;
     for (const [level, key] of leaf.path.entries()) {
-      const label = groups.get(key)?.name;
-      names.push(typeof label === 'string' ? label : key);
+      names.push(label(groups.get(key)?.name, `Группа ${level + 1}`));
       common = common && previous[level] === key;
       if (!common)
         result.push({
@@ -45,7 +58,7 @@ export function keyboardHeaders(
           title: names.join(' / '),
         });
     }
-    names.push(typeof leaf.name === 'string' ? leaf.name : leaf.key);
+    names.push(label(leaf.name, `Колонка ${index + 1}`));
     result.push({
       key: leafKey,
       leafKey,
@@ -54,6 +67,19 @@ export function keyboardHeaders(
       title: names.join(' / '),
     });
     previous = leaf.path;
+  }
+  // У разорванной группы несколько заголовков с одним ключом. Различаем
+  // их по первому видимому листу, а одинаковые метрики — по позиции в сетке.
+  const repeated = repeatedTitles(result);
+  if (!repeated.size) return result;
+  for (const h of result) {
+    if (h.row === -1 || !repeated.has(h.title)) continue;
+    const first = label(data.get(h.leafKey)?.name, `Колонка ${h.index + 1}`);
+    h.title += ` — ${first}`;
+  }
+  const duplicates = repeatedTitles(result);
+  for (const h of result) {
+    if (duplicates.has(h.title)) h.title += ` (${h.index + 1})`;
   }
   return result;
 }

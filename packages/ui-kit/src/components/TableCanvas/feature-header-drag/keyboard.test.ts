@@ -24,6 +24,43 @@ it('описывает видимые части группы и их листо
     'Город',
   ]);
 });
+it('различает фрагменты группы по первому видимому листу в каждом', () => {
+  const split = keyboardHeaders(
+    input,
+    [
+      { key: 'a', name: 'План', path: ['g'] },
+      { key: 'b', name: 'Город', path: [] },
+      { key: 'c', name: 'Факт', path: ['g'] },
+    ],
+    new Map([['g', { name: 'Продажи' }]]),
+  );
+  expect(
+    split.filter((h) => h.key === 'g').map((h) => [h.title, h.leafKey]),
+  ).toEqual([
+    ['Продажи — План', 'a'],
+    ['Продажи — Факт', 'c'],
+  ]);
+});
+
+it('даёт разные названия одноимённым метрикам и пустой части пары', () => {
+  const list = keyboardHeaders(
+    input,
+    [
+      { key: 'a', name: 'Значение', path: ['g'] },
+      { key: 'b', name: '  ', path: [] },
+      { key: 'c', name: 'Значение', path: ['g'] },
+    ],
+    new Map([['g', { name: 'Год' }]]),
+  );
+  expect(new Set(list.map((h) => h.title)).size).toBe(list.length);
+  expect(list.find((h) => h.key === 'b')?.title).toBe('Колонка 2');
+  expect(list.filter((h) => h.row === -1).map((h) => h.title)).toEqual([
+    'Год / Значение (1)',
+    'Колонка 2',
+    'Год / Значение (3)',
+  ]);
+});
+
 it('применяет те же правила выбора верхнего края, что и при переносе мышью', () => {
   const source = headers[1];
   const target = headers[3];
