@@ -29,7 +29,7 @@ function segmentExample(background: boolean): ExampleRecord {
     code: `import { useState } from 'react';
 ${segmentImport}
 
-export function TaskSegments() {
+${background ? '' : '// Без подложки нужен контрастный фон, на котором виден белый выбор.\n'}export function TaskSegments() {
   const [section, setSection] = useState('all');
   return (
     <SegmentProvider selected={[section]} onChangeSelected={setSection} singleSelectedRequired>
@@ -77,20 +77,6 @@ export function mergeAtomicCuratedMeta(
   const entry = meta?.components?.[record.name];
   if (!entry) return record;
 
-  // В JSDoc базового атома указан 'default'. В SegmentItem.config темы SDDS задан 'none'.
-  if (record.name === 'SegmentItem') {
-    for (const prop of record.props ?? []) {
-      if (
-        prop.name === 'view' &&
-        prop.default === "'default'" &&
-        !prop.type.includes('"default"') &&
-        prop.type.includes('"none"')
-      ) {
-        prop.default = "'none'";
-      }
-    }
-  }
-
   return {
     ...record,
     ...(entry.category ? { category: entry.category } : {}),
@@ -104,8 +90,8 @@ export function mergeAtomicCuratedMeta(
       ? {
           importStatement: segmentImport,
           curatedStories: [
-            segmentExample(false),
             segmentExample(true),
+            segmentExample(false),
             ...(record.curatedStories ?? []),
           ],
         }

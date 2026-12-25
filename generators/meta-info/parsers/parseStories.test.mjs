@@ -191,7 +191,61 @@ export const Named: Story = {
   });
 });
 
+describe('parseStories: meta', () => {
+  function parseMeta(content) {
+    fileIndex += 1;
+    const file = join(dir, `${fileIndex}.stories.tsx`);
+    writeFileSync(file, content);
+    return parseStories(file, typesMap, funcsMap).meta;
+  }
+
+  it('берёт явный id из meta', () => {
+    const meta = parseMeta(`
+const meta: Meta<XProps> = {
+  title: 'Atoms/Data Entry/X',
+  id: 'atoms-data-entry-x-df',
+  args: { id: 'field' },
+};
+export default meta;
+`);
+
+    assert.deepEqual(meta, {
+      title: 'Atoms/Data Entry/X',
+      category: 'Atoms/Data Entry',
+      id: 'atoms-data-entry-x-df',
+    });
+  });
+
+  it('не принимает id из вложенных объектов meta за id stories', () => {
+    const meta = parseMeta(`
+const meta: Meta<XProps> = {
+  title: 'Organisms/X',
+  args: {
+    id: 'field',
+  },
+};
+export default meta;
+
+export const Default: Story = { args: { id: 'story' } };
+`);
+
+    assert.equal(meta.id, null);
+  });
+});
+
 describe('parseStories: параметры из отдельного storySourceDoc', () => {
+  it('для MCP выбирает короткий пример вместо полного кода демо', () => {
+    const code = parseCode(`
+const full = \`<FullDemo />\`;
+const compact = \`<CompactExample />\`;
+export const Default: Story = {
+  ...storySourceDoc({ code: full, mcpCode: compact }),
+  render: () => <FullDemo />,
+};`);
+
+    assert.equal(code, '<CompactExample />');
+  });
+
   it('предпочитает код из переданных параметров чужому render', () => {
     const code = parseCode(`
 const other = storySourceDoc({ code: wrongCode });
@@ -241,48 +295,6 @@ export const WithDocs: Story = {
     assert.match(example.code, /<FiltersActions\.UsefulKnowledgeButton/);
     assert.match(example.code, /contentId="my-tasks-list"/);
     assert.doesNotMatch(example.code, /\[meta-info\]/);
-  });
-});
-
-describe('parseStories: meta', () => {
-  function parseMeta(content) {
-    fileIndex += 1;
-    const file = join(dir, `${fileIndex}.stories.tsx`);
-    writeFileSync(file, content);
-    return parseStories(file, typesMap, funcsMap).meta;
-  }
-
-  it('берёт явный id из meta', () => {
-    const meta = parseMeta(`
-const meta: Meta<XProps> = {
-  title: 'Atoms/Data Entry/X',
-  id: 'atoms-data-entry-x-df',
-  args: { id: 'field' },
-};
-export default meta;
-`);
-
-    assert.deepEqual(meta, {
-      title: 'Atoms/Data Entry/X',
-      category: 'Atoms/Data Entry',
-      id: 'atoms-data-entry-x-df',
-    });
-  });
-
-  it('не принимает id из вложенных объектов meta за id stories', () => {
-    const meta = parseMeta(`
-const meta: Meta<XProps> = {
-  title: 'Organisms/X',
-  args: {
-    id: 'field',
-  },
-};
-export default meta;
-
-export const Default: Story = { args: { id: 'story' } };
-`);
-
-    assert.equal(meta.id, null);
   });
 });
 

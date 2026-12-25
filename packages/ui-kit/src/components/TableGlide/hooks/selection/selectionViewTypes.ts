@@ -3,6 +3,14 @@ import type { MutableRefObject } from 'react';
 
 import type { CellsSelectionMode } from '../../types';
 
+export interface RowAxisState {
+  rows: GridSelection['rows'];
+  phase: 'ctrl' | 'active' | 'extended';
+  base?: GridSelection['rows'];
+  anchor?: number;
+  cellRangeCount: number;
+}
+
 export interface SelectionQuery {
   criteria: object;
   sortColumns?: readonly unknown[];
@@ -38,6 +46,7 @@ export interface SelectionSnapshot<R> {
     columns: readonly { id?: string; isServiceColumn?: boolean }[];
   };
   controlled?: GridSelection;
+  shiftSelection?: RowAxisState;
   mode?: CellsSelectionMode;
   activeRow?: number;
   controlledPending?: boolean;

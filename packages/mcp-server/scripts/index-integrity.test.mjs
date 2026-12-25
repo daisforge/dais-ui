@@ -693,6 +693,7 @@ test('Segment открывает группу и объясняет выбор �
   const group = getComponent(index, { name: 'Segment' });
   assert.equal(group.name, 'SegmentGroup');
   assert.match(group.chooseWhen, /SegmentProvider/);
+  assert.match(group.gotchas.join(' '), /hasBackground.*белой/u);
   assert.doesNotMatch(group.chooseWhen, /value\/onChange/);
   assert.deepEqual(props('segment'), props('SegmentGroup'));
   for (const name of [
@@ -702,18 +703,103 @@ test('Segment открывает группу и объясняет выбор �
     'SegmentProvider',
   ]) {
     const card = getComponent(index, { name });
+    assert.match(card.minimalUsage, /<SegmentGroup hasBackground/);
     assert.match(card.minimalUsage, /<SegmentItem [^>]*view="secondary"/);
     const { example, titles } = getComponentExamples(index, { name });
     assert.match(example.code, /selected=\{\[section\]\}/);
     assert.match(example.code, /onChangeSelected=\{setSection\}/);
     assert.equal(example.code.match(/view="secondary"/g)?.length, 2);
-    assert.doesNotMatch(example.code, /hasBackground/);
-    const withBackground = getComponentExamples(index, {
+    assert.match(example.code, /<SegmentGroup hasBackground/);
+    const withoutBackground = getComponentExamples(index, {
       name,
       title: titles[1],
     });
-    assert.match(withBackground.example.code, /<SegmentGroup hasBackground/);
+    assert.equal(
+      withoutBackground.example.exportName,
+      'SegmentWithoutBackground',
+    );
+    assert.doesNotMatch(withoutBackground.example.code, /hasBackground/);
   }
+});
+
+test('FiltersActions рекомендует белый выбор в подсказке и примерах с сегментами', () => {
+  const name = 'FiltersActions';
+  const { gotchas, minimalUsage } = getComponent(index, { name });
+  assert.match(
+    minimalUsage,
+    /<SegmentProvider[\s\S]*<FiltersActions\s+mainBlock=/u,
+  );
+  assert.match(minimalUsage, /<SegmentGroup hasBackground/u);
+  assert.match(
+    minimalUsage,
+    /<FiltersActions\.SegmentItem [^>]*view="secondary"/u,
+  );
+  assert.match(gotchas.join(' '), /view="secondary"/);
+  assert.match(gotchas.join(' '), /hasBackground/);
+  const view = props(name, 'SegmentItem').find((p) => p.name === 'view');
+  const wrapper = getProject()
+    .getSourceFileOrThrow(
+      `${UI_KIT_SRC}/layouts/FiltersActions/components/Segments.tsx`,
+    )
+    .getVariableDeclarationOrThrow('FiltersActionsSegmentItem');
+  const defaultView = wrapper.getText().match(/\bview:\s*['"](\w+)['"]/u);
+  assert.ok(defaultView, 'Нет значения view в attrs обёртки');
+  assert.equal(view.default, `'${defaultView[1]}'`);
+  assert.match(view.description, /view="secondary"/);
+  const { titles } = getComponentExamples(index, { name });
+  const segments = titles.flatMap((title) => {
+    const { example } = getComponentExamples(index, { name, title });
+    assert.doesNotMatch(
+      example.code,
+      /\[meta-info\]|DemoKnowledgeProvider/u,
+      title,
+    );
+    return example.code.match(/<FiltersActions\.SegmentItem\b[^>]*>/g) ?? [];
+  });
+  assert.ok(segments.length >= 2);
+  for (const segment of segments) assert.match(segment, /view="secondary"/);
+});
+
+test('MCP отдаёт обе панели FiltersActions вместе с провайдером сегментов', () => {
+  for (const title of ['FilterActionsStory', 'SimpleFiltersActionsStory']) {
+    const { example } = getComponentExamples(index, {
+      name: 'FiltersActions',
+      title,
+    });
+    const { code } = example;
+    assert.doesNotMatch(code, /обрезано/u, title);
+    assert.match(code, /<SegmentGroup hasBackground/u, title);
+    assert.match(
+      code,
+      /<SegmentProvider\b[\s\S]*<SegmentGroup\b[\s\S]*<FiltersActions\.SegmentItem\b[\s\S]*<\/SegmentGroup>[\s\S]*<\/SegmentProvider>/u,
+      title,
+    );
+    assert.ok(
+      code.match(/<FiltersActions\.SegmentItem\b/gu)?.length >= 2,
+      title,
+    );
+  }
+});
+
+test('пример без адаптивности связывает поиск с чипами и сбросом', () => {
+  const { example } = getComponentExamples(index, {
+    name: 'FiltersActions',
+    title: 'SimpleFiltersActionsStory',
+  });
+  assert.match(example.code, /useFiltersList\(/u);
+  assert.match(example.code, /<FiltersActions\.ListOfFilters\b/u);
+  assert.match(example.code, /clearAll=\{clearAll\}/u);
+  assert.match(example.code, /chipPresentation="compact"/u);
+});
+
+test('MCP отдаёт код кнопки «Полезно знать» в FiltersActions', () => {
+  const { example } = getComponentExamples(index, {
+    name: 'FiltersActions',
+    title: 'WithUsefulKnowledge',
+  });
+  assert.match(example.code, /<FiltersActions\.UsefulKnowledgeButton\b/u);
+  assert.match(example.code, /contentId="my-tasks-list"/u);
+  assert.match(example.code, /EventBusProvider/u);
 });
 
 test('SegmentItem указывает значение view по умолчанию из темы SDDS', () => {
@@ -721,4 +807,5 @@ test('SegmentItem указывает значение view по умолчани
   assert.match(view.type, /"secondary"/);
   assert.match(view.type, /"none"/);
   assert.equal(view.default, "'none'");
+  assert.match(view.description, /view="secondary"/);
 });

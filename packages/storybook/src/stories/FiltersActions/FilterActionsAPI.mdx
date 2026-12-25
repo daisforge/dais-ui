@@ -155,7 +155,9 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 ### FiltersActions.SegmentItem
 
-Элемент сегмента. Наследует пропсы `SegmentItem` из `@salutejs/sdds-finai`. Размер по умолчанию: `s`, вид: `default`.
+Элемент сегмента. Наследует пропсы `SegmentItem` из `@salutejs/sdds-finai`. Для белого выбора в светлой теме задайте каждому элементу `view="secondary"`. На белой карточке включите `hasBackground` у `SegmentGroup`, иначе выбранный сегмент сольётся с фоном.
+
+Если не передать параметры, `FiltersActions.SegmentItem` использует размер `s` и вид `primary` с тёмной заливкой.
 
 <TypeSourceViewer
   language="ts"

@@ -207,12 +207,20 @@ export function extractNamedFunctionRef(objectText) {
   return null;
 }
 
+// У длинных демо свой короткий пример для MCP. В Storybook остаётся полный код.
+function exampleVariable(options) {
+  return (
+    options?.match(/\bmcpCode\s*:\s*(\w+)/)?.[1] ??
+    options?.match(/\bcode\s*:\s*(\w+)/)?.[1]
+  );
+}
+
 // Автор может передать storySourceDoc прямо в стори или вынести его
 // в константу и подмешать её параметры через ...docs.parameters.
 export function extractStorySourceDocCodeVar(objectText, fileContent) {
   const direct = findOptions(objectText, /\bstorySourceDoc\s*\(\s*\{/);
-  const code = direct?.match(/\bcode\s*:\s*(\w+)/);
-  if (code) return code[1];
+  const code = exampleVariable(direct);
+  if (code) return code;
 
   const parameters = findOptions(objectText, /\bparameters\s*:\s*\{/);
   if (!parameters) return null;
@@ -222,11 +230,11 @@ export function extractStorySourceDocCodeVar(objectText, fileContent) {
   const refs = parameters.matchAll(/(?:\.\.\.|\?)\s*(\w+)\.parameters\b/g);
   for (const [, name] of refs) {
     const declaration = new RegExp(
-      String.raw`\bconst\s+${name}\s*=\s*storySourceDoc\s*\(\s*\{`
+      String.raw`\bconst\s+${name}\s*=\s*storySourceDoc\s*\(\s*\{`,
     );
     const options = findOptions(fileContent, declaration);
-    const refCode = options?.match(/\bcode\s*:\s*(\w+)/);
-    if (refCode) return refCode[1];
+    const refCode = exampleVariable(options);
+    if (refCode) return refCode;
   }
   return null;
 }
@@ -236,7 +244,8 @@ export function extractStorySourceDocCodeVar(objectText, fileContent) {
 function findOptions(text, pattern) {
   const start = text.match(pattern);
   if (!start) return null;
-  return extractBalancedBlock(text, start.index + start[0].length - 1, '{', '}');
+  const open = start.index + start[0].length - 1;
+  return extractBalancedBlock(text, open, '{', '}');
 }
 
 /**
