@@ -298,6 +298,15 @@ export function useTableSelectionSystem<
           }
         }
 
+        // Shift+←/→ поверх набора строк: строки те же, выделение не трогаем.
+        // Якорь есть и при пустом наборе, когда строку сняли через Ctrl.
+        if (
+          gesture.keepRows &&
+          (rowState.rows.length > 0 || rowState.anchor !== undefined)
+        ) {
+          return;
+        }
+
         const nextRows = selectRows(current, selection.current, multiRange);
         const preservedCells =
           (gesture.shift && rowState.rows.length > 0) ||
