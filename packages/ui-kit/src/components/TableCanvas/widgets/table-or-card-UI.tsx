@@ -346,6 +346,7 @@ export const TableOrCardsUI = <
                   isCellEdited={restDataGridProps.isCellEdited}
                   collectRowErrors={restDataGridProps.collectRowErrors}
                   getCellsForSelection={restDataGridProps.getCellsForSelection}
+                  autoSizeColumnScope={restDataGridProps.autoSizeColumnScope}
                   onGridSelectionChange={
                     restDataGridProps.onGridSelectionChange
                   }
