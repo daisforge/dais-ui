@@ -21,6 +21,8 @@
     "api:update": "NODE_OPTIONS=\"--max_old_space_size=4096\" npx nx build ui-kit && node scripts/api-report.mjs --local",
     "api:check": "node scripts/api-report.mjs",
     "api:dts-check": "node scripts/dts-consumer-check.mjs",
+    "api:runtime:check": "cd packages/ui-kit && vitest run src/exportsRuntimeShape.test.ts",
+    "api:runtime:update": "cd packages/ui-kit && EXPORTS_SHAPE_UPDATE=1 vitest run src/exportsRuntimeShape.test.ts",
     "postbuild": "npm run meta && node ./packages/mcp-server/dist/indexer/buildIndex.js && npm run storybook:build",
     "mcp:i": "npm install --prefix packages/mcp-server",
     "mcp:ci": "npm ci --prefix packages/mcp-server",

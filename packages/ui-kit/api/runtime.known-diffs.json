@@ -1,0 +1,48 @@
+{
+  "index": {
+    "ButtonBase": {
+      "snapshot": "styled",
+      "actual": "forwardRef"
+    },
+    "CardContent": {
+      "snapshot": "styled",
+      "actual": "forwardRef"
+    },
+    "CardInnerContent": {
+      "snapshot": "styled",
+      "actual": "forwardRef"
+    },
+    "Combobox": {
+      "snapshot": "styled",
+      "actual": "forwardRef"
+    },
+    "FiltersActions.ListOfFilters": {
+      "snapshot": "styled",
+      "actual": "function"
+    },
+    "FiltersActionsListOfFilters": {
+      "snapshot": "styled",
+      "actual": "function"
+    },
+    "ModalDF.Divider": {
+      "snapshot": "styled",
+      "actual": "forwardRef"
+    },
+    "ModalDFDivider": {
+      "snapshot": "styled",
+      "actual": "forwardRef"
+    },
+    "Spinner": {
+      "snapshot": "styled",
+      "actual": "forwardRef"
+    },
+    "Widget.Divider": {
+      "snapshot": "styled",
+      "actual": "forwardRef"
+    },
+    "WidgetDivider": {
+      "snapshot": "styled",
+      "actual": "forwardRef"
+    }
+  }
+}
