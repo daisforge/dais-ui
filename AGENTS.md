@@ -61,6 +61,26 @@
   PR: выполни `npm run api:update`, напиши об этом в описании PR и не трогай
   код.
 
+- **Снимки того, чего не видят типы.** Экспорт может остаться
+  `StyledComponent` в `.d.ts` и перестать им быть при выполнении, а класс, по
+  которому стилизует потребитель, — пропасть из DOM. Отчёты об API и скриншоты
+  этого не показывают, поэтому у обоих контрактов свой снимок:
+  - `packages/ui-kit/api/*.runtime.json` — рантайм-форма экспортов и
+    compound-частей: styled-компонент, `forwardRef`, функция, объект. Проверка
+    — `npm run api:runtime:check`.
+  - `packages/storybook/__dom-contract__/snapshot.json` — нехешированные классы
+    и имена `data-*` на элементах каждой story. DOM снимает прогон скриншотов,
+    проверка — `npm run dom-contract:check` после `npm run screenshot:test`.
+
+  Упавшая проверка называет, что изменилось. Изменение формы экспорта и пропажа
+  имени из DOM — поломка потребителей: верни прежнее. Намеренное изменение
+  (новый экспорт, новый класс, новая story) — обнови снимок командой
+  `api:runtime:update` или `dom-contract:update` и закоммить его вместе с
+  кодом. Файлы `runtime.known-diffs.json` и `known-diffs.json` рядом со
+  снимками — списки известных расхождений, которые ещё не исправлены: записи
+  из них только удаляются, когда расхождение исправлено. Добавлять запись,
+  чтобы проверка прошла, нельзя.
+
 ### Ломающие изменения: сначала deprecated, удаление в major
 
 Сначала ищи совместимый путь: новый проп рядом со старым, приём старого
@@ -233,6 +253,9 @@ Codex — `.codex/hooks.json`, работает после доверия про
 | экспорты, зависимости | `npm run build`, `npm run ui-kit:circular-check`    |
 | публичное API ui-kit  | `npm run api:update`, diff `packages/ui-kit/api`    |
 | типы в `.d.ts`        | `npm run api:dts-check` (после сборки ui-kit)       |
+| форма экспортов       | `npm run api:runtime:check`                         |
+| классы и `data-*`     | `npm run screenshot:test`, `dom-contract:check`     |
+| скрипты DOM-контракта | `npm run dom-contract:test`                         |
 | импорт из компонента  | `npx nx build ui-kit` (проверка чанков)             |
 | сборка ui-kit, чанки  | `npm run vite-project:browser-check`                |
 | meta-config, MDX, MCP | `npm run mcp:check`                                 |
@@ -308,6 +331,7 @@ Codex — `.codex/hooks.json`, работает после доверия про
 - Процесс контрибьюта и ревью — [Contributing.md](Contributing.md).
 - CI — `.github/workflows/`: обязательный `ci-build-check.yml` (lint,
   typecheck, Markdown, тесты скриптов и плагинов, сборка с проверкой чанков,
-  отчёт о публичном API, `.d.ts` у потребителя, проверка в браузере);
-  необязательные `screenshots.yml`, `mcp-check.yml`.
+  отчёт о публичном API, рантайм-форма экспортов, `.d.ts` у потребителя,
+  проверка в браузере); необязательные `screenshots.yml` (скриншоты и
+  отдельным job — DOM-контракт), `mcp-check.yml`.
 - Storybook: https://daisforge.github.io/dais-ui/
