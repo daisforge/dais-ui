@@ -37,6 +37,7 @@ jobs:
   # достаточно чтения исходников, без доступа к окружению release и OIDC.
   export-docs:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
     continue-on-error: true
