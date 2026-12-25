@@ -127,9 +127,11 @@ async function run(count, enabled, singleGroup = false) {
             throw Error(
               'Размер превью широкой группы за пределами допустимого',
             );
-          const counter = snapshot.querySelector('span')?.textContent;
-          if (!counter?.startsWith('+'))
-            throw Error('Нет числа оставшихся колонок');
+          const badge = snapshot.querySelector('span');
+          const counter = badge?.textContent;
+          if (!counter) throw Error('Нет общего числа переносимых колонок');
+          if (badge.scrollWidth > badge.clientWidth)
+            throw Error('Счётчик переносимых колонок обрезан');
           preview = { width, height, counter };
           await frame();
           cancel();
@@ -177,6 +179,12 @@ async function run(count, enabled, singleGroup = false) {
     }, enabled);
     const after = await heap();
     assert.deepEqual(errors, []);
+    if (singleGroup) {
+      assert.equal(
+        metrics.preview?.counter,
+        `${count.toLocaleString('ru-RU')} колонок`,
+      );
+    }
     console.log(
       JSON.stringify({
         count,
