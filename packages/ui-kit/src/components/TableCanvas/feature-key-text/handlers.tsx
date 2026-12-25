@@ -3,6 +3,10 @@ import { IconDone } from '@ui-kit/icons';
 import { textInfo } from '@ui-kit/tokens';
 import React from 'react';
 
+import {
+  COLUMN_GROUPS_MAP_SYMBOL,
+  COLUMN_GROUPS_SYMBOL,
+} from '../feature-columns-grouping/columnGroupSymbol';
 import { SIZE } from '../styles';
 import { ObjectForExtending } from '../types';
 import { getDropdownIconSize } from '../widgets/control-block/use-buttons-to-dropdown';
@@ -68,6 +72,7 @@ export const getColsWithKeyText = <
 >(
   cols: Column[],
   keyText: KeyText,
+  inheritGroups = false,
 ) =>
   cols.reduce(
     (acc, curr) => {
@@ -79,6 +84,14 @@ export const getColsWithKeyText = <
       const keyCol = {
         ...getKeyTextCol(curr.keyText, keyText),
         [KEY_TEXT_PARENT]: curr.key,
+        ...(inheritGroups &&
+          COLUMN_GROUPS_SYMBOL in curr && {
+            [COLUMN_GROUPS_SYMBOL]: curr[COLUMN_GROUPS_SYMBOL],
+          }),
+        ...(inheritGroups &&
+          COLUMN_GROUPS_MAP_SYMBOL in curr && {
+            [COLUMN_GROUPS_MAP_SYMBOL]: curr[COLUMN_GROUPS_MAP_SYMBOL],
+          }),
       } as Column;
 
       const current = { ...curr, keyText: keyCol };

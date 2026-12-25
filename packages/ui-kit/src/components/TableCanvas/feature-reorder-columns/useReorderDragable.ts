@@ -13,34 +13,10 @@ import {
 } from './handlers';
 import { reorderHandler } from './reorderHandler';
 
-/**
- * Если фича активирована, то данные измененные(reorderedColumns!==columns) и работающая функция(onColumnsReorder).
- *
- * Если фича выключена, то данные без изменений(reorderedColumns===columns) и функция-пустышка(onColumnsReorder).
- */
-export const useReorderDragable = <
-  RowType extends ObjectForExtending,
-  SummaryRowType,
->({
-  allColumns,
-  columns,
-  reorderIsActive,
-  tableConfigColumnsControl,
-  columnConfig,
-  selectingRowsIsActive,
-  rowMarkersIsActive,
-  rowErrorsIsActive,
-  rowsGroupingIsActive,
-  showRowInstruments,
-  tableConfigKeyTextBoolean,
-  keyText,
-  colsWithKeyTextMap,
-  pinnedCols,
-}: {
+type OrderOptions<RowType extends ObjectForExtending, SummaryRowType> = {
   /** Все столбцы, включая скрытые. От них зависит порядок. */
-  allColumns: readonly ColumnConfigInternal<RowType, SummaryRowType>[];
-  /** Видимые столбцы, из них собирается reorderedColumns. */
-  columns: readonly ColumnConfigInternal<RowType, SummaryRowType>[];
+  allColumns: readonly { key: string }[];
+  externalOrder?: boolean;
   reorderIsActive: boolean;
   tableConfigColumnsControl: ColumnsControlConfig | undefined;
   columnConfig: readonly ColumnConfig<RowType, SummaryRowType>[];
@@ -53,7 +29,29 @@ export const useReorderDragable = <
   keyText: KeyText;
   colsWithKeyTextMap: KeyTextMap;
   pinnedCols: string[];
-}) => {
+};
+
+// Порядок нужен до построения ручек. Саму перестановку применяем к готовым
+// столбцам уже после их оформления и исключения скрытых.
+export const useColumnOrder = <
+  RowType extends ObjectForExtending,
+  SummaryRowType,
+>({
+  allColumns,
+  externalOrder = false,
+  reorderIsActive,
+  tableConfigColumnsControl,
+  columnConfig,
+  selectingRowsIsActive,
+  rowMarkersIsActive,
+  rowErrorsIsActive,
+  rowsGroupingIsActive,
+  showRowInstruments,
+  tableConfigKeyTextBoolean,
+  keyText,
+  colsWithKeyTextMap,
+  pinnedCols,
+}: OrderOptions<RowType, SummaryRowType>) => {
   const orderDefault = tableConfigColumnsControl?.orderDefault;
   const orderForReset = tableConfigColumnsControl?.orderForReset;
 
@@ -89,6 +87,7 @@ export const useReorderDragable = <
   );
 
   const getActualOrder = (prev: string[]) => {
+    if (externalOrder) return getDefaultColumnsOrder([]);
     const defaultOrder = getDefaultColumnsOrder();
 
     // Колонки, исчезнувшие из конфига, выбрасываем из порядка: иначе при
@@ -139,33 +138,10 @@ export const useReorderDragable = <
       const next = getActualOrder(prev);
       return sameOrder(next, prev) ? prev : next;
     });
-    // Зависим от allColumns, а не от видимых columns: скрытие на порядок не
-    // влияет. allColumns меняется при обновлении columnConfig, служебных
-    // столбцов и keyText. getDefaultColumnsOrder берёт актуальные значения сам,
-    // colsWithKeyTextMap отдельно рендер вызывать не должен.
+    // Изменение видимости не должно менять полный порядок. Пересчитываем его
+    // при смене набора колонок, режима keyText и служебных ключей.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allColumns]);
-
-  const reorderedColumns = useMemo(() => {
-    if (!reorderIsActive) {
-      return columns;
-    }
-
-    const columnsMap = new Map(columns.map((col) => [col.key, col]));
-
-    return columnsOrder.reduce(
-      (acc, currKey) => {
-        const currInNewColumns = columnsMap.get(currKey);
-
-        if (currInNewColumns) {
-          acc.push(currInNewColumns);
-        }
-
-        return acc;
-      },
-      [] as (typeof columns)[number][],
-    );
-  }, [columns, columnsOrder, reorderIsActive]);
+  }, [allColumns, externalOrder, getDefaultColumnsOrder]);
 
   const onColumnsReorder = useCallback(
     (sourceKey: string, targetKey: string) => {
@@ -192,7 +168,6 @@ export const useReorderDragable = <
   );
 
   return {
-    reorderedColumns,
     colsWithKeyTextMap,
     columnsOrder,
     setColumnsOrder,
@@ -201,3 +176,47 @@ export const useReorderDragable = <
     getResetColumnsOrder,
   };
 };
+
+export function useOrderedColumns<T extends { key: string }>(
+  columns: readonly T[],
+  columnsOrder: string[],
+  reorderIsActive: boolean,
+) {
+  return useMemo(() => {
+    if (!reorderIsActive) {
+      return columns;
+    }
+
+    const columnsMap = new Map(columns.map((col) => [col.key, col]));
+
+    return columnsOrder.reduce(
+      (acc, currKey) => {
+        const currInNewColumns = columnsMap.get(currKey);
+
+        if (currInNewColumns) {
+          acc.push(currInNewColumns);
+        }
+
+        return acc;
+      },
+      [] as (typeof columns)[number][],
+    );
+  }, [columns, columnsOrder, reorderIsActive]);
+}
+
+export function useReorderDragable<
+  RowType extends ObjectForExtending,
+  SummaryRowType,
+>(
+  options: OrderOptions<RowType, SummaryRowType> & {
+    columns: readonly ColumnConfigInternal<RowType, SummaryRowType>[];
+  },
+) {
+  const result = useColumnOrder(options);
+  const reorderedColumns = useOrderedColumns(
+    options.columns,
+    result.columnsOrder,
+    options.reorderIsActive,
+  );
+  return { ...result, reorderedColumns };
+}

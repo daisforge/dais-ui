@@ -117,6 +117,14 @@ export type AppearanceConfig = {
 export type AppearanceVariant = 'default' | 'clean';
 
 // @public (undocumented)
+export interface AppliedHeaderMove extends HeaderMove {
+    // (undocumented)
+    readonly nextOrder: readonly string[];
+    // (undocumented)
+    readonly previousOrder: readonly string[];
+}
+
+// @public (undocumented)
 type AutocompleteBaseProps = ComponentProps<typeof Autocomplete>;
 
 // @public (undocumented)
@@ -3022,6 +3030,159 @@ type HeaderContextValueTypeInstance<FilterStateType extends Record<string | numb
     setActiveView: default_2.Dispatch<default_2.SetStateAction<ActiveViewModsType>>;
 };
 
+// @public
+export interface HeaderDragConfig {
+    autoScroll?: boolean;
+    canDrag?: (key: string) => boolean;
+    canDrop?: (move: Omit<HeaderMove, 'side'> & {
+        side: HeaderTarget['side'];
+    }) => boolean;
+    dimming?: number;
+    disabledKeys?: readonly string[];
+    enabled?: boolean;
+    indicator?: 'level' | 'branch' | 'header';
+    linkedColumns?: readonly (readonly string[])[];
+    onDrop?: (event: HeaderDrop) => void;
+    onMove?: (move: AppliedHeaderMove) => void;
+    onReject?: (event: {
+        item: HeaderDragItem;
+        reason: string;
+    }) => void;
+    preview?: 'branch' | 'header';
+    previewScale?: number;
+    resolveDrag?: (source: HeaderLocation) => readonly string[] | HeaderDragSelection | 'header' | null;
+    resolveTarget?: (context: {
+        item: HeaderDragItem;
+        hover?: HeaderLocation;
+        hit: {
+            kind: 'header' | 'outside';
+            header?: HeaderLocation;
+            edges: readonly HeaderLine['edge'][];
+            yRatio: number;
+        };
+        candidate: HeaderTarget | null;
+        pointer: {
+            xRatio: number;
+            yRatio: number;
+        };
+        bounds: {
+            x: number;
+            y: number;
+            width: number;
+            height: number;
+        };
+    }) => HeaderDropTarget | {
+        kind: 'reject';
+        reason: string;
+    } | null;
+    rules?: Readonly<Record<string, {
+        before?: readonly string[];
+        after?: readonly string[];
+        inside?: readonly string[];
+    }>>;
+    startDelayMs?: number;
+}
+
+// @public (undocumented)
+export interface HeaderDragItem {
+    // (undocumented)
+    readonly headerOnly: boolean;
+    // (undocumented)
+    readonly leafKeys: readonly string[];
+    // (undocumented)
+    readonly source: HeaderLocation;
+}
+
+// @public
+export interface HeaderDragSelection {
+    dimmed?: readonly {
+        from: HeaderRef;
+        to: HeaderRef;
+        scope: 'level' | 'branch' | 'columns';
+    }[];
+    leafKeys?: readonly string[];
+    preview?: 'header' | 'branch' | readonly HeaderRef[];
+}
+
+// @public
+export interface HeaderDrop {
+    // (undocumented)
+    readonly item: HeaderDragItem;
+    // (undocumented)
+    readonly target: HeaderDropTarget;
+}
+
+// @public
+export type HeaderDropTarget = HeaderTarget | {
+    kind: 'custom';
+    action: string;
+    anchor?: HeaderRef;
+    line: HeaderLine;
+} | {
+    kind: 'outside';
+    action: string;
+    label?: string;
+};
+
+// @public
+export type HeaderLine = {
+    edge: 'top' | 'bottom';
+    span?: 'cell' | 'table' | {
+        from: HeaderRef;
+        to: HeaderRef;
+    };
+} | {
+    edge: 'left' | 'right';
+    span?: 'cell' | 'branch' | 'header' | {
+        from: HeaderRef;
+        to: HeaderRef;
+    };
+};
+
+// @public
+export interface HeaderLocation {
+    // (undocumented)
+    readonly key: string;
+    // (undocumented)
+    readonly kind: 'leaf' | 'group';
+    // (undocumented)
+    readonly leafKeys: readonly string[];
+    // (undocumented)
+    readonly path: readonly string[];
+}
+
+// @public (undocumented)
+export interface HeaderMove {
+    // (undocumented)
+    readonly item: HeaderDragItem;
+    // (undocumented)
+    readonly origin: 'header' | 'sidebar';
+    // (undocumented)
+    readonly side: 'before' | 'after';
+    // (undocumented)
+    readonly sourceKey: string;
+    // (undocumented)
+    readonly targetKey: string;
+}
+
+// @public
+export type HeaderRef = string | {
+    key: string;
+    leafKey: string;
+};
+
+// @public (undocumented)
+export interface HeaderTarget {
+    // (undocumented)
+    readonly header: HeaderLocation;
+    // (undocumented)
+    readonly indicator?: 'level' | 'branch' | 'header';
+    // (undocumented)
+    readonly kind?: 'header';
+    // (undocumented)
+    readonly side: 'before' | 'after' | 'inside';
+}
+
 // @public (undocumented)
 export const HEIGHT_CONTROL_BLOCK = 40;
 
@@ -4862,6 +5023,7 @@ export type TableConfig<RowType extends ObjectForExtending, SummaryRowType, RowI
     emptyState?: TableCanvasEmptyStateConfig;
     errorState?: TableCanvasErrorStateConfig;
     columnsControl?: ColumnsControlConfig;
+    headerDrag?: HeaderDragConfig;
     fullScreenEnabled?: FullScreen;
     editorOverlayPortal?: 'inside';
     keyText?: boolean | KeyTextConfig;

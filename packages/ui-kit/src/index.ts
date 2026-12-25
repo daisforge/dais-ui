@@ -149,7 +149,18 @@ export * from './components/Stories';
 export * from './components/Switch';
 export * from './components/Table';
 export type {
+  AppliedHeaderMove,
   BottomSheetConfig,
+  HeaderDragConfig,
+  HeaderDragItem,
+  HeaderDragSelection,
+  HeaderDrop,
+  HeaderDropTarget,
+  HeaderLine,
+  HeaderLocation,
+  HeaderMove,
+  HeaderRef,
+  HeaderTarget,
   LeftSidebarConfig,
   RightSidebarConfig,
   TableCanvasChangedCell,
