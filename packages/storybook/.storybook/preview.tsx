@@ -58,6 +58,7 @@ const preview: Preview = {
         const order = [
           'Images',
           'Skills',
+          'Guides',
           // Порядок внутри — ниже, в отдельной ветке для Atoms
           'Atoms',
           'Organisms',

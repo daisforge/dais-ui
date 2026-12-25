@@ -1,0 +1,158 @@
+import { Meta, Source } from '@storybook/addon-docs/blocks';
+import { Layer, Pipeline, ScreenScheme } from './components';
+
+<Meta title="Guides/Как собирать макет под MCP/Как это работает" />
+
+<div className="mcpg">
+
+# Как собирать макет под MCP
+
+Разработчики собирают экраны по макетам с помощью ИИ-агента. Агент берёт макет из Pixso и компоненты из библиотеки ДС. Хороший код получается, только если макет собран из компонентов, свойств и стилей, а не нарисован вручную.
+
+Раздел из трёх страниц: как это устроено — здесь, правила — на странице [«Правила»](?path=/docs/guides-как-собирать-макет-под-mcp-правила--docs), пометки для разработки, передача и чек-лист — на странице [«Пометки и передача»](?path=/docs/guides-как-собирать-макет-под-mcp-пометки-и-передача--docs).
+
+## Как разработчик собирает экран
+
+<Pipeline />
+
+На шаге 2 Pixso переводит макет в код как есть: имена компонентов, свойства, стили и размеры. На шаге 3 агент ищет по ним компоненты в библиотеке и подставляет их. Отвязанному инстансу, цвету без стиля или нарисованной вручную шапке агенту не с чем сопоставить — и он верстает свой элемент вместо компонента ДС.
+
+По замеру библиотеки на 20 задачах агент с MCP делает до первой строки кода 7 обращений к инструментам вместо 24 и чаще берёт подходящий готовый компонент. Задачи в замере были текстом, без макетов. Чтобы MCP помог и с макетом, агенту нужны имена компонентов, свойства и стили.
+
+## Что из макета доходит до кода
+
+<div className="mcpg-table-scroll">
+<table className="mcpg-table">
+  <thead>
+    <tr>
+      <th>Что в макете</th>
+      <th>Что получает код</th>
+      <th>Что это значит</th>
+      <th>Правило</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Инстанс компонента из библиотеки</td><td>Компонент с именем из библиотеки, эмодзи отбрасывается</td><td>По этому имени агент ищет компонент в библиотеке ДС</td><td>R1, R3</td></tr>
+    <tr><td>Свойства варианта</td><td>Параметры компонента</td><td>Состояние задаётся свойством, а не копией</td><td>R7</td></tr>
+    <tr><td>Метка .(local) в имени компонента</td><td>Доходит словом Local</td><td>Агент соберёт блок из компонентов ДС внутри</td><td>R2</td></tr>
+    <tr><td>Подпись слоя инстанса</td><td>Остаётся пометкой в коде</td><td>Переименовывать инстансы не нужно: агент ищет по имени компонента</td><td>—</td></tr>
+    <tr><td>Правка внутри инстанса</td><td>Перебитые стили компонента</td><td>У кода нет параметра для такой правки</td><td>R8</td></tr>
+    <tr><td>Auto layout</td><td>Раскладка</td><td>Направление, отступы и выравнивание переезжают в код</td><td>R10</td></tr>
+    <tr><td>Fill container</td><td>Растянуть по ширине</td><td>Hug приходит размером по содержимому, Fixed — фиксированными пикселями</td><td>R12</td></tr>
+    <tr><td>Группа</td><td>Элементы по координатам</td><td>Раскладки нет</td><td>R13</td></tr>
+    <tr><td>Стиль цвета или текста</td><td>Класс с именем стиля</td><td>Разработчик подставит нужный токен</td><td>R15</td></tr>
+    <tr><td>Цвет без стиля</td><td>Число без имени</td><td>Токен уже не восстановить</td><td>R15</td></tr>
+    <tr><td>Скрытый слой</td><td>Не доходит</td><td>Состояние, спрятанное в скрытом слое, агент не увидит</td><td>R18</td></tr>
+    <tr><td>Имя фрейма</td><td>Остаётся пометкой в коде</td><td>По имени разработчик и агент находят блок</td><td>R20</td></tr>
+    <tr><td>Комментарий Pixso к блоку</td><td>Агент прочитает, если его попросить и выделить блок в Pixso</td><td>Место для логики, фич таблицы и прав</td><td>R19</td></tr>
+    <tr><td>Текст рядом с кадром, Jira, чат</td><td>Не доходит</td><td>Перенесите в комментарии к блоку</td><td>R19</td></tr>
+  </tbody>
+</table>
+</div>
+
+Проверено на пробном макете в Pixso 3.0.10, декабрь 2026 года. В прежних версиях часть строк работает иначе: Hug приходит пикселями, скрытый слой остаётся в коде скрытым элементом, имена фреймов и подписи слоёв не доходят. Правила одинаковы для всех версий.
+
+## Пример в коде: шапка страницы
+
+Шапка «Реестра заявок»: крошки, заголовок и две кнопки. Так выглядит фрагмент кода, который генерирует Pixso. Это реальная выгрузка сентября 2026 года, имена и номера узлов изменены, фрагмент сокращён. В Pixso 3.0.10 код выглядит иначе, например `<PixsoButton40S variant="View=Accent…" />`, но принцип тот же: до кода доходят имя компонента и свойства варианта.
+
+<Source
+  language='tsx'
+  dark
+  format={false}
+  code={`<PageHeader
+  id="41_20318"
+  className="Pixso-instance-41_20318 pixso-relative-no-shrink"
+  visible_2116_8={false}
+  slot_2_261962={
+    <Rightblock
+      Type="GroupButton"
+      slot_2_262040={
+        <GroupButton40SHorizontal
+          Quantity="2"
+          Gap="Wide"
+          slot_2_262121={
+            <BasicButton40S View="Secondary" Streching="Auto" Loading="false" Disabled="false" />
+          }
+          slot_2_262122={
+            <BasicButton40S View="Accent" Streching="Auto" Loading="false" Disabled="false" />
+          }
+        />
+      }
+    />
+  }
+/>`}
+/>
+
+Кнопки здесь из прежней библиотеки 🌕, поэтому называются BasicButton и GroupButton. В коде таких имён нет, агенту приходится догадываться. Шапка в Pixso называется PageHeader, а в библиотеке это `PageTitle`. Как агенту искать по именам из Pixso — в блоке «Для разработчика» на странице [«Пометки и передача»](?path=/docs/guides-как-собирать-макет-под-mcp-пометки-и-передача--docs).
+
+А это то, что должно получиться на компонентах библиотеки:
+
+<Source
+  language='tsx'
+  dark
+  format={false}
+  code={`import { Button, Flow, PageTitle } from '@daisforge/ui';
+import type { PageTitleSlotSizesProps } from '@daisforge/ui';
+
+<PageTitle
+  title="Реестр заявок"
+  breadcrumbs={{ items: [{ title: 'Главная', href: '/' }, { title: 'Реестр заявок' }] }}
+  rightSlot={({ buttonSize }: PageTitleSlotSizesProps) => (
+    <Flow mainAxisGap={8}>
+      <Button size={buttonSize} view="secondary">Загрузить реестр</Button>
+      <Button size={buttonSize} view="accent">Создать заявку</Button>
+    </Flow>
+  )}
+/>`}
+/>
+
+Агент переходит от первого фрагмента ко второму, только если по именам и свойствам понятно, что это за компоненты. Кнопки стоят во `Flow`, как в документации `PageTitle`. Отвязанная кнопка пришла бы в первый фрагмент обычным блоком, и компонента `Button` на её месте не было бы.
+
+## Сквозной пример: реестр заявок
+
+Экран «Реестр заявок» можно собрать вручную, а можно по правилам. Снаружи обе версии выглядят одинаково, разница только в слоях. На схеме отмечено, в каких блоках спрятаны нарушения. Номер на маркере — номер правила.
+
+<ScreenScheme />
+
+Те же нарушения в слоях и ещё два, которых на экране не видно: R18 и R20. Рядом — тот же экран, собранный по правилам:
+
+<div className="mcpg-pair mcpg-layers-pair">
+  <div className="mcpg-layers">
+    <div className="mcpg-label mcpg-bad-text">✕ Слои: как собирают сейчас</div>
+    <Layer icon="#" name="Frame 427" marker="R20" />
+    <Layer depth={1} icon="◇" name="🔷 Шапка страницы" />
+    <Layer depth={2} icon="◇" name="💎 Button 40S" note="Загрузить реестр" />
+    <Layer depth={3} icon="✎" name="Vector 1" note="иконка" marker="R16" />
+    <Layer depth={2} icon="#" name="Button 40S" note="Создать заявку, отвязана" marker="R1" />
+    <Layer depth={1} icon="#" name="Filters" note="без Auto layout" marker="R10" />
+    <Layer depth={2} icon="⧉" name="Group 12" note="чипы фильтров" marker="R13" />
+    <Layer depth={1} icon="▭" name="Rectangle 8" note="распорка" marker="R11" />
+    <Layer depth={1} icon="#" name="Table" note="Fixed" marker="R12" />
+    <Layer depth={2} icon="◇" name="head table" note="вариант 1" marker="R2" />
+    <Layer depth={2} icon="◇" name="🌕 Cell M" marker="R3" />
+    <Layer depth={2} icon="◇" name="💎 Badge 24M" note="копия, перекрашена" marker="R7" />
+    <Layer depth={1} icon="◌" name="Table old" note="скрыт" marker="R18" muted />
+  </div>
+  <div className="mcpg-layers">
+    <div className="mcpg-label mcpg-good-text">✓ Слои: как надо</div>
+    <Layer icon="#" name="Registry" />
+    <Layer depth={1} icon="◇" name="🔷 Шапка страницы" />
+    <Layer depth={2} icon="◇" name="💎 Button 40S" note="Загрузить реестр" />
+    <Layer depth={3} icon="◇" name="24 / Operation / UploadOutline" note="из набора" />
+    <Layer depth={2} icon="◇" name="💎 Button 40S" note="Создать заявку" />
+    <Layer depth={1} icon="#" name="Filters" note="Auto layout" />
+    <Layer depth={2} icon="#" name="Chips" note="Auto layout" />
+    <Layer depth={1} icon="#" name="Table" note="Fill" />
+    <Layer depth={2} icon="◇" name=".(local)TableHeaderCell" />
+    <Layer depth={2} icon="◇" name="💎 Cell" />
+    <Layer depth={2} icon="◇" name="💎 Badge 24M" note="View = Positive" />
+  </div>
+</div>
+
+<p className="mcpg-caption">Значки: # фрейм · ◇ инстанс · ⧉ группа · ▭ прямоугольник · ✎ векторный слой · ◌ скрытый слой</p>
+
+Разбор каждого маркера — в карточках на странице [«Правила»](?path=/docs/guides-как-собирать-макет-под-mcp-правила--docs): R1, R2, R3, R7, R10, R11, R12, R13, R16, R18. Правило R20 — на странице [«Пометки и передача»](?path=/docs/guides-как-собирать-макет-под-mcp-пометки-и-передача--docs).
+
+</div>
+
