@@ -7,6 +7,8 @@ import { previewSourceTransform } from './sourceCode/previewSourceTransform';
 import { globalTypeTheme, withTheme } from './decoratorThemes';
 import { docsPage } from './docsPage';
 import { withCanvasSnapshots } from './decoratorCanvasSnapshots';
+// Оформление страниц «Для дизайнеров» из packages/docs
+import '../../docs/design/doc-page.css';
 
 // Workaround: to make VoiceOver read russian text properly
 if (typeof document !== 'undefined') {
@@ -136,6 +138,62 @@ const preview: Preview = {
             }
           }
           return rankOf(a) - rankOf(b);
+        }
+
+        // Страницы таблицы «Для дизайнеров»: стоят в начале TableCanvas, порядок
+        // как в документации Pixso. Сам TableCanvas остаётся на своём месте среди
+        // остальных Organisms (по алфавиту)
+        const designRoot = 'Organisms/TableCanvas/Для дизайнеров/';
+        const isDesignA = a.title.startsWith(designRoot);
+        const isDesignB = b.title.startsWith(designRoot);
+        if (isDesignA && isDesignB && a.title !== b.title) {
+          const designOrder = [
+            'Обзор',
+            'Ячейки/Размер ячеек',
+            'Ячейки/Отображение контента в ячейке',
+            'Ячейки/Расположение текста в ячейке',
+            'Ячейки/Вертикальное выравнивание',
+            'Ячейки/Перенос текста',
+            'Ячейки/Выделение ячеек',
+            'Ячейки/Переключатель Ключ-Текст',
+            'Строки/Добавление строк',
+            'Строки/Удаление строк',
+            'Строки/Итоговые строки',
+            'Строки/Раскрытие деталей строки',
+            'Строки/Работа со строкой по ПКМ',
+            'Колонки/Действия с колонками',
+            'Колонки/Сортировка',
+            'Колонки/Фильтрация',
+            'Иерархия и группировка/Вложенность и иерархия',
+            'Иерархия и группировка/Типы иерархии',
+            'Иерархия и группировка/Группировка',
+            'Таблица/Размеры и полноэкранный режим',
+            'Таблица/Закрепление',
+            'Таблица/Табы над таблицей',
+            'Таблица/Пагинация и скролл',
+            'Управление и инструменты/Тулз-меню',
+            'Управление и инструменты/Режим редактирования',
+            'Управление и инструменты/Поиск в таблице',
+            'Управление и инструменты/Чекбоксы и массовые действия',
+            'Управление и инструменты/Правый сайдбар',
+            'Управление и инструменты/Адаптив таблицы',
+            'Состояния/Пустое состояние, ошибки и загрузка',
+          ];
+          return (
+            designOrder.indexOf(a.title.slice(designRoot.length)) -
+            designOrder.indexOf(b.title.slice(designRoot.length))
+          );
+        }
+        if (
+          isDesignA !== isDesignB &&
+          a.title.startsWith('Organisms/') &&
+          b.title.startsWith('Organisms/')
+        ) {
+          const other = (isDesignA ? b : a).title.split('/')[1];
+          const designFirst =
+            other === 'TableCanvas' ||
+            'TableCanvas'.localeCompare(other, 'en') < 0;
+          return designFirst === isDesignA ? -1 : 1;
         }
 
         if (a.title === b.title) return 0;

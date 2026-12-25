@@ -155,6 +155,7 @@
     "playwright": "1.62.0",
     "pngjs": "^7.0.0",
     "prettier": "^3.10.1",
+    "remark-frontmatter": "5.0.0",
     "storybook": "10.6.10",
     "ts-json-schema-generator": "^2.4.0-next.4",
     "ts-node": "10.9.2",
