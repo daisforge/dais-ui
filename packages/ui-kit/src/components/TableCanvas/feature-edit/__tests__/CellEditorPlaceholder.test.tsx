@@ -62,6 +62,7 @@ type ComboboxInternalProps = Parameters<typeof CellEditorComboboxInternal>[0];
 const renderTextAreaInternal = (
   editingCell: Record<string, unknown>,
   readOnly = false,
+  emptyCellPlaceholder: boolean | string = true,
 ) =>
   render(
     <CellEditorTextAreaInternal
@@ -69,6 +70,7 @@ const renderTextAreaInternal = (
         row: { name: '' },
         column: { key: 'name', name: 'Имя', editingCell },
         onRowChange: vi.fn(),
+        emptyCellPlaceholder,
         readOnly,
         cellHeight: 40,
         cellWidth: 200,
@@ -82,6 +84,7 @@ const renderTextAreaInternal = (
 const renderNumberFormatInternal = (
   editingCell: Record<string, unknown>,
   readOnly = false,
+  emptyCellPlaceholder: boolean | string = true,
 ) =>
   render(
     <CellEditorNumberFormatInternal
@@ -94,6 +97,7 @@ const renderNumberFormatInternal = (
           editingCell,
         },
         onRowChange: vi.fn(),
+        emptyCellPlaceholder,
         readOnly,
         cellHeight: 40,
         cellWidth: 200,
@@ -108,6 +112,7 @@ const renderNumberFormatInternal = (
 const renderComboboxInternal = (
   editingCell: Record<string, unknown>,
   readOnly = false,
+  emptyCellPlaceholder: boolean | string = true,
 ) =>
   render(
     <CellEditorComboboxInternal
@@ -119,6 +124,7 @@ const renderComboboxInternal = (
           editingCell,
         },
         onRowChange: vi.fn(),
+        emptyCellPlaceholder,
         readOnly,
         cellHeight: 40,
         cellWidth: 200,
@@ -281,6 +287,26 @@ describe('экспортируемые редакторы: прежние зна
 describe('редакторы TableCanvas: плейсхолдер по умолчанию', () => {
   afterEach(cleanup);
 
+  it.each([
+    [false, undefined, null],
+    [false, 'Колонка', null],
+    ['Таблица', undefined, 'Таблица'],
+    ['Таблица', 'Колонка', 'Колонка'],
+    [true, '', ''],
+  ] as const)(
+    'inputString: таблица %s, колонка %s',
+    (setting, placeholder, expected) => {
+      const { container } = renderTextAreaInternal(
+        { component: 'inputString', placeholder },
+        false,
+        setting,
+      );
+      expect(getPlaceholder(container.querySelector('textarea'))).toBe(
+        expected,
+      );
+    },
+  );
+
   it('inputString показывает «Введите значение», если он не задан', () => {
     const { container } = renderTextAreaInternal({
       component: 'inputString',
@@ -305,6 +331,7 @@ describe('редакторы TableCanvas: плейсхолдер по умолч
             },
           },
           onRowChange: vi.fn(),
+          emptyCellPlaceholder: true,
           readOnly: false,
           cellHeight: 40,
           cellWidth: 200,
@@ -332,6 +359,7 @@ describe('редакторы TableCanvas: плейсхолдер по умолч
             },
           },
           onRowChange: vi.fn(),
+          emptyCellPlaceholder: true,
           readOnly: false,
           cellHeight: 40,
           cellWidth: 200,
@@ -383,6 +411,7 @@ describe('редакторы TableCanvas: плейсхолдер по умолч
             },
           },
           onRowChange: vi.fn(),
+          emptyCellPlaceholder: true,
           readOnly: false,
           cellHeight: 40,
           cellWidth: 200,
@@ -415,6 +444,7 @@ describe('редакторы TableCanvas: плейсхолдер по умолч
             },
           },
           onRowChange: vi.fn(),
+          emptyCellPlaceholder: true,
           readOnly: false,
           cellHeight: 40,
           cellWidth: 200,

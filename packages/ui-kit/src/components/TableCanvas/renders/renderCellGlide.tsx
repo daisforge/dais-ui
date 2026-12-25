@@ -1,6 +1,6 @@
 import { Canvas } from '../../TableGlide';
-import { DEFAULT_EDIT_CELL_PLACEHOLDER } from '../constants';
 import { resolveSubRowKey } from '../feature-cell-transfer/utils/resolveSubRowKey';
+import { getEditPlaceholder } from '../feature-edit/placeholder';
 import {
   SKELETON_CELLS_KEY,
   SKELETON_ROW_KEY,
@@ -43,8 +43,7 @@ import {
 import {
   type CellPlaceholder,
   isSelectEditingCell,
-  PLACEHOLDER_ALIGN_ITEMS,
-  PLACEHOLDER_JUSTIFY_CONTENT,
+  renderPlaceholder,
   withSelectIcon,
 } from './withSelectIcon';
 
@@ -130,37 +129,9 @@ const renderCellInWrapper = (
   // return createTextCellGlide('LOADING CELL1');
   if (isCanvasString(children)) {
     if (placeholder && children === '') {
-      const padding = resolveCellPaddingInline(paddingInline);
-      const verticalPadding =
-        placeholder.verticalAlign === 'top' ||
-        placeholder.verticalAlign === 'bottom'
-          ? (placeholder.verticalPadding ?? 0)
-          : 0;
-
-      return (
-        <Canvas.Container
-          justifyContent={
-            PLACEHOLDER_JUSTIFY_CONTENT[placeholder.horizontalAlign ?? 'left']
-          }
-          alignItems={
-            PLACEHOLDER_ALIGN_ITEMS[placeholder.verticalAlign ?? 'center']
-          }
-          padding={{
-            ...padding,
-            top: verticalPadding,
-            bottom: verticalPadding,
-          }}
-          style={{ width: '100%', height: '100%' }}
-        >
-          <Canvas.Text
-            color={placeholder.color}
-            overflow="hidden"
-            textOverflow="ellipsis"
-            autoTooltip
-          >
-            {placeholder.text}
-          </Canvas.Text>
-        </Canvas.Container>
+      return renderPlaceholder(
+        placeholder,
+        resolveCellPaddingInline(paddingInline),
       );
     }
     return createTextCellGlide(children);
@@ -184,6 +155,7 @@ export const RenderCellGlide = <
   // currIndex,
   // indexZeroColKey,
   tableConfigRowDetailPanel,
+  emptyCellPlaceholder,
   editModeEnabled: editModeEnabledProp,
   keyText,
 }: {
@@ -200,6 +172,7 @@ export const RenderCellGlide = <
   // currIndex: number;
   // indexZeroColKey: string | undefined;
   keyText: KeyText;
+  emptyCellPlaceholder?: boolean | string;
   editModeEnabled: boolean;
 }): CellContent => {
   // const {
@@ -239,26 +212,6 @@ export const RenderCellGlide = <
       ? (mergedCell.align?.horizontal ?? 'left')
       : undefined;
   const { cellVerticalPadding } = theme;
-  const getPlaceholderText = (
-    editingCell:
-      | ColumnConfig<RowType, SummaryRowType>['editingCell']
-      | NonNullable<
-          ColumnConfig<RowType, SummaryRowType>['subRow']
-        >['editingCell'],
-  ) => {
-    if (!editingCell) return DEFAULT_EDIT_CELL_PLACEHOLDER;
-    if ('inputProps' in editingCell) {
-      return (
-        editingCell.inputProps?.placeholder ?? DEFAULT_EDIT_CELL_PLACEHOLDER
-      );
-    }
-    if ('selectProps' in editingCell) {
-      return (
-        editingCell.selectProps?.placeholder ?? DEFAULT_EDIT_CELL_PLACEHOLDER
-      );
-    }
-    return DEFAULT_EDIT_CELL_PLACEHOLDER;
-  };
   const getCellPlaceholder = (
     content: CellContent,
     editingCell:
@@ -267,15 +220,25 @@ export const RenderCellGlide = <
           ColumnConfig<RowType, SummaryRowType>['subRow']
         >['editingCell'],
   ): CellPlaceholder | undefined => {
-    const placeholderText = getPlaceholderText(editingCell);
     if (
       !editModeEnabled ||
-      !isCanvasString(content) ||
-      content !== '' ||
-      placeholderText === ''
-    ) {
+      !emptyCellPlaceholder ||
+      !editingCell ||
+      content !== ''
+    )
       return undefined;
+    let fieldText: string | undefined;
+    if ('inputProps' in editingCell) {
+      fieldText = editingCell.inputProps?.placeholder;
+    } else if ('selectProps' in editingCell) {
+      fieldText = editingCell.selectProps?.placeholder;
     }
+    const placeholderText =
+      typeof editingCell.component === 'function'
+        ? editingCell.placeholder
+        : (fieldText ??
+          getEditPlaceholder(emptyCellPlaceholder, editingCell.placeholder));
+    if (!placeholderText) return undefined;
 
     const columnAlign = renderCellProps.column?.contentAlign ?? 'left';
     const horizontalAlign = mergedCell

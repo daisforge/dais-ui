@@ -114,6 +114,8 @@ export type SelectOptions = {
 };
 
 export type Editing<RowType extends ObjectForExtending, SummaryRowType> = {
+  /** Текст при включённом emptyCellPlaceholder. Пустая строка отключает подсказку. */
+  placeholder?: string;
   /**
    * Если `error.value(row) === true`, то у ячейки появляется красная рамка.
    *

@@ -23,18 +23,54 @@ export type CellPlaceholder = {
   verticalPadding?: number;
 };
 
-export const PLACEHOLDER_JUSTIFY_CONTENT = {
+const PLACEHOLDER_JUSTIFY_CONTENT = {
   left: 'flex-start',
   center: 'center',
   right: 'flex-end',
 } as const;
 
-export const PLACEHOLDER_ALIGN_ITEMS = {
+const PLACEHOLDER_ALIGN_ITEMS = {
   top: 'flex-start',
   center: 'center',
   bottom: 'flex-end',
 } as const;
 
+export const renderPlaceholder = (
+  placeholder: CellPlaceholder,
+  padding?: { left: number; right: number },
+) => {
+  const verticalPadding =
+    placeholder.verticalAlign === 'top' ||
+    placeholder.verticalAlign === 'bottom'
+      ? (placeholder.verticalPadding ?? 0)
+      : 0;
+
+  return (
+    <Canvas.Container
+      justifyContent={
+        PLACEHOLDER_JUSTIFY_CONTENT[placeholder.horizontalAlign ?? 'left']
+      }
+      alignItems={
+        PLACEHOLDER_ALIGN_ITEMS[placeholder.verticalAlign ?? 'center']
+      }
+      padding={{ ...padding, top: verticalPadding, bottom: verticalPadding }}
+      style={
+        padding
+          ? { width: '100%', height: '100%' }
+          : { flexGrow: 1, flexShrink: 1, height: '100%' }
+      }
+    >
+      <Canvas.Text
+        color={placeholder.color}
+        overflow="hidden"
+        textOverflow="ellipsis"
+        autoTooltip
+      >
+        {placeholder.text}
+      </Canvas.Text>
+    </Canvas.Container>
+  );
+};
 const openSelectEditorInteraction = {
   editor: 'open-on-click',
 } as const;
@@ -164,33 +200,7 @@ export const withSelectIcon = (
 
   if (textInCanvasText && isCanvasString(content)) {
     if (isEmptyContent && placeholder) {
-      const verticalPadding =
-        placeholder.verticalAlign === 'top' ||
-        placeholder.verticalAlign === 'bottom'
-          ? (placeholder.verticalPadding ?? 0)
-          : 0;
-
-      return (
-        <Canvas.Container
-          justifyContent={
-            PLACEHOLDER_JUSTIFY_CONTENT[placeholder.horizontalAlign ?? 'left']
-          }
-          alignItems={
-            PLACEHOLDER_ALIGN_ITEMS[placeholder.verticalAlign ?? 'center']
-          }
-          padding={{ top: verticalPadding, bottom: verticalPadding }}
-          style={{ flexGrow: 1, flexShrink: 1, height: '100%' }}
-        >
-          <Canvas.Text
-            color={placeholder.color}
-            overflow="hidden"
-            textOverflow="ellipsis"
-            autoTooltip
-          >
-            {placeholder.text}
-          </Canvas.Text>
-        </Canvas.Container>
-      );
+      return renderPlaceholder(placeholder);
     }
 
     return <Canvas.Text>{content}</Canvas.Text>;

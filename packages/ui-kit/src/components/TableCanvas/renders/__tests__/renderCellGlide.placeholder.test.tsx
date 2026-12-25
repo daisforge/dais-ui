@@ -27,6 +27,7 @@ const renderCell = ({
   editModeEnabled,
   contentAlign,
   mergedAlign,
+  emptyCellPlaceholder = true,
   withSubRows = false,
 }: {
   row: Row;
@@ -37,6 +38,7 @@ const renderCell = ({
     horizontal?: 'left' | 'center' | 'right';
     vertical?: 'top' | 'center' | 'bottom';
   };
+  emptyCellPlaceholder?: boolean | string;
   withSubRows?: boolean;
 }) =>
   RenderCellGlide({
@@ -65,6 +67,7 @@ const renderCell = ({
     column,
     tableConfigSubRows: withSubRows ? ({} as never) : undefined,
     tableConfigRowDetailPanel: undefined,
+    emptyCellPlaceholder,
     editModeEnabled,
     keyText: 'key' as KeyText,
   });
@@ -94,6 +97,55 @@ const findPlaceholderContainer = (elements: ReactElement[]) =>
   );
 
 describe('RenderCellGlide: плейсхолдер пустых ячеек в режиме редактирования', () => {
+  it.each([
+    [
+      false,
+      { component: 'inputString', inputProps: { placeholder: 'Поле' } },
+      undefined,
+    ],
+    ['Таблица', { component: 'inputNumber' }, 'Таблица'],
+    [
+      'Таблица',
+      { component: 'inputString', placeholder: 'Колонка' },
+      'Колонка',
+    ],
+    [
+      true,
+      {
+        component: 'select',
+        options: { type: 'stateInRowContext', optionsKeyInRowContext: 'items' },
+        placeholder: 'Статус',
+      },
+      'Статус',
+    ],
+    [true, { component: (): null => null }, undefined],
+    [
+      true,
+      {
+        component: (): null => null,
+        showSelectIcon: true,
+        placeholder: 'Дата',
+      },
+      'Дата',
+    ],
+  ] as const)(
+    'настройка %s, редактор %o, текст %s',
+    (emptyCellPlaceholder, editingCell, expected) => {
+      const result = renderCell({
+        row: { name: '' },
+        column: { key: 'name', name: 'Имя', editingCell } as ColumnConfig<Row>,
+        editModeEnabled: true,
+        emptyCellPlaceholder,
+      });
+      const texts = collectElements(result as ReactNode).filter(
+        (el) => (el.props as { color?: string }).color === PLACEHOLDER_COLOR,
+      );
+      expect(
+        texts.map((el) => (el.props as { children?: string }).children),
+      ).toEqual(expected ? [expected] : []);
+    },
+  );
+
   it('пустая редактируемая ячейка показывает «Введите значение» с многоточием', () => {
     const result = renderCell({
       row: { name: '' },

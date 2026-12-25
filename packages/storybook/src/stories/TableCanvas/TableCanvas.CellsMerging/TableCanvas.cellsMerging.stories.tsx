@@ -172,6 +172,7 @@ export const Example = () => {
           cellsSelection: { mode: selectionMode, enableColumnSelection: true },
           cellTransfer: { fillHandle: true },
           editing: {
+            emptyCellPlaceholder: true,
             onRowsChange: setRows,
             rowKeyGetter: (r) => \`\${r.id}\`,
             onEnableEditing: (enable) => {
@@ -330,6 +331,7 @@ export const RowSpanBasic: Story = {
             },
             cellTransfer: { fillHandle: true },
             editing: {
+              emptyCellPlaceholder: true,
               onRowsChange: setRows,
               rowKeyGetter: (r) => `${r.id}`,
               onEnableEditing: (enable) => {
@@ -623,6 +625,7 @@ export const Example = () => {
         mergeCells: { mergeByCellValues: ['region', 'team'] },
         cellsSelection: { mode: 'range-cell' },
         editing: {
+          emptyCellPlaceholder: true,
           onRowsChange: setRows,
           rowKeyGetter: (r) => \`\${r.id}\`,
           onEnableEditing: (enable) => {
@@ -710,6 +713,7 @@ export const SpanByWithEditing: Story = {
             mergeCells: { mergeByCellValues: ['region', 'team'] },
             cellsSelection: { mode: 'range-cell' },
             editing: {
+              emptyCellPlaceholder: true,
               onRowsChange: setRows,
               rowKeyGetter: (r) => `${r.id}`,
               onEnableEditing: (enable) => {
@@ -847,6 +851,7 @@ export const Example = () => {
         },
         cellsSelection: { mode: 'range-cell' },
         editing: {
+          emptyCellPlaceholder: true,
           onRowsChange: setRows,
           rowKeyGetter: (r) => \`\${r.id}\`,
           onEnableEditing: (enable) => {
@@ -989,6 +994,7 @@ export const MergedSelectEditing: Story = {
             },
             cellsSelection: { mode: 'range-cell' },
             editing: {
+              emptyCellPlaceholder: true,
               onRowsChange: setRows,
               rowKeyGetter: (r) => `${r.id}`,
               onEnableEditing: (enable) => {
@@ -1102,6 +1108,7 @@ export const Example = () => {
         cellsSelection: { mode: 'range-cell', enableColumnSelection: true },
         cellTransfer: { fillHandle: true },
         editing: {
+          emptyCellPlaceholder: true,
           onRowsChange: setRows,
           rowKeyGetter: (r) => \`\${r.id}\`,
           onEnableEditing: (enable) => {
@@ -1227,6 +1234,7 @@ export const Colspan: Story = {
             cellsSelection: { mode: 'range-cell', enableColumnSelection: true },
             cellTransfer: { fillHandle: true },
             editing: {
+              emptyCellPlaceholder: true,
               onRowsChange: setRows,
               rowKeyGetter: (r) => `${r.id}`,
               onEnableEditing: (enable) => {
@@ -1318,6 +1326,7 @@ export const Example = () => {
         cellsSelection: { mode: 'range-cell', enableColumnSelection: true },
         cellTransfer: { fillHandle: true },
         editing: {
+          emptyCellPlaceholder: true,
           onRowsChange: setRows,
           rowKeyGetter: (r) => \`\${r.id}\`,
           // Отмена/сохранение данных — на стороне потребителя: снимок при
@@ -1431,6 +1440,7 @@ export const Rectangular: Story = {
             cellsSelection: { mode: 'range-cell', enableColumnSelection: true },
             cellTransfer: { fillHandle: true },
             editing: {
+              emptyCellPlaceholder: true,
               onRowsChange: setRows,
               rowKeyGetter: (r) => `${r.id}`,
               // Отмена/сохранение данных — на стороне потребителя: снимок при
@@ -2276,6 +2286,7 @@ export const StickyContent: Story = {
             hoverEffects: { row: true },
             summaryRows: { showDefault: true, showInControl: false },
             editing: {
+              emptyCellPlaceholder: true,
               onRowsChange: (next: StickyRow[]) => setRows([...next]),
               rowKeyGetter: (r: StickyRow) => r.id,
               defaultEnabled: true,

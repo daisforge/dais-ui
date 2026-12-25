@@ -11,9 +11,13 @@ import * as TableEditingStories from './TableCanvas.editing.stories';
 
 ## Placeholder пустых ячеек
 
-В режиме редактирования пустая ячейка показывает «Введите значение» цветом `textSecondary`. У `select` и кастомного редактора с `showSelectIcon: true` справа остаётся шеврон. В узкой ячейке текст обрезается многоточием, а в объединённой ячейке учитывается выравнивание блока. Активные редакторы `inputString`, `inputNumber` и `select` используют тот же текст по умолчанию.
+По умолчанию подсказки в пустых ячейках выключены. Чтобы показать «Введите значение» в ячейках и встроенных редакторах, задайте `tableConfig.editing.emptyCellPlaceholder: true`. Вместо `true` можно передать общий текст, например `'Заполните поле'`.
 
-Текст можно переопределить через `editingCell.inputProps.placeholder` или `editingCell.selectProps.placeholder`. Пустая строка отключает placeholder у ячейки и редактора. В `readOnly`-просмотре таблицы без явно заданного `placeholder` подсказка не показывается. В строках группировки placeholder и шеврон не выводятся. Экспортируемые `CellEditorTextArea`, `CellEditorNumberFormat` и `CellEditorCombobox` вне таблицы сохраняют прежние значения по умолчанию: текст для редактируемых ячеек и активных редакторов подставляет `TableCanvas`.
+Приоритет текста от высшего к низшему — `editingCell.inputProps.placeholder` или `editingCell.selectProps.placeholder`, затем `editingCell.placeholder`, затем настройка таблицы. Пустая строка отключает подсказку. Для подстрок используются настройки `subRow.editingCell`. При выключенной опции явно заданные подсказки полей по-прежнему видны только в редакторе.
+
+Для кастомного редактора задайте `editingCell.placeholder` явно. Внутри редактора текст доступен через `column.editingCell.placeholder`. У `select` и кастомного редактора с `showSelectIcon: true` сохраняется шеврон. Если `renderCell` возвращает пустую строку, ячейка считается пустой даже при заполненном значении в строке данных.
+
+Подсказка окрашена в `textSecondary`, обрезается многоточием и учитывает выравнивание объединённого блока. Строки группировки не редактируются. В режиме `readOnly` таблица не добавляет подсказку автоматически.
 
 ## Ключевые особенности
 
@@ -57,9 +61,7 @@ import * as TableEditingStories from './TableCanvas.editing.stories';
 Таблица сама хранит отметки за сессию. Для управления из приложения передайте пару из `useState` в `editing.editedCellsState`. Ключи карты — идентификаторы строк, значения — множества ключей колонок. При внешнем изменении создавайте новую карту и новое множество для изменённой строки. При выходе из режима редактирования или размонтировании таблица через сеттер предлагает очистить отметки своей сессии. Если приложение в тот же момент передало собственную новую карту, она сохраняется.
 
 ```tsx
-const editedCellsState = useState<TableCanvasEditedCells<number>>(
-  () => new Map(),
-);
+const editedCellsState = useState<TableCanvasEditedCells<number>>(() => new Map());
 
 const editing = {
   rowKeyGetter: (row: Row) => row.id,

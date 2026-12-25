@@ -12,7 +12,6 @@ import React, {
 } from 'react';
 import styled, { css } from 'styled-components';
 
-import { DEFAULT_EDIT_CELL_PLACEHOLDER } from '../constants';
 import { useRowContext } from '../contexts';
 import { SIZES } from '../styles/styles.constants';
 import { ContentFormat, NumberFormatOptions } from '../TableGlideInstance/type';
@@ -22,6 +21,7 @@ import {
   cellFieldStyles,
   FieldBox,
 } from './cellFieldStyles';
+import { getEditPlaceholder } from './placeholder';
 import type {
   CellEditorNumberFormatProps,
   CustomCellStyleNumberFormatProps,
@@ -165,6 +165,7 @@ export function CellEditorNumberFormatInternal<
   column,
   onRowChange,
   readOnly,
+  emptyCellPlaceholder,
   cellWidth,
   cellHeight,
   initialValue,
@@ -174,6 +175,7 @@ export function CellEditorNumberFormatInternal<
   contentAlign,
   verticalAlign,
 }: EditingCellInfo<TRow, TSummaryRow> & {
+  emptyCellPlaceholder?: boolean | string;
   formatOptions: ContentFormat | undefined;
   disableLeftOffset: boolean | undefined;
 }) {
@@ -279,7 +281,11 @@ export function CellEditorNumberFormatInternal<
       {...(inputProps as unknown as EmptyObj)}
       placeholder={
         (inputProps as Partial<CellEditorNumberFormatProps>).placeholder ??
-        (readOnly ? '' : DEFAULT_EDIT_CELL_PLACEHOLDER)
+        getEditPlaceholder(
+          readOnly ? false : emptyCellPlaceholder,
+          column.editingCell?.placeholder,
+        ) ??
+        ''
       }
     />
   );

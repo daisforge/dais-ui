@@ -11,7 +11,6 @@ import styled, { css } from 'styled-components';
 
 import { EDITOR_FRAME_CHANGE_EVENT } from '../../TableGlide/constants';
 import { getRowHeightBySize } from '../../TableGlide/theming/size-tokens';
-import { DEFAULT_EDIT_CELL_PLACEHOLDER } from '../constants';
 import { useRowContext } from '../contexts';
 import { CLASS } from '../renders/constants';
 import { type SIZE, SIZES } from '../styles';
@@ -19,6 +18,7 @@ import type { EditingCellInfo, ObjectForExtending } from '../types';
 import { resolveCellFieldPadding } from './cellFieldStyles';
 import { getBlockBottom, getEditorOverlay } from './editorOverlay';
 import { getTextEditorMaxHeight } from './getTextEditorMaxHeight';
+import { getEditPlaceholder } from './placeholder';
 import { CellEditorTextAreaProps } from './types';
 import { MIN_EDITOR_FIELD_WIDTH } from './utils';
 
@@ -205,6 +205,7 @@ export function CellEditorTextAreaInternal<
   initialValue,
   onRowChange,
   readOnly,
+  emptyCellPlaceholder,
   cellHeight,
   cellWidth,
   disableLeftOffset,
@@ -212,6 +213,7 @@ export function CellEditorTextAreaInternal<
   contentAlign,
   verticalAlign,
 }: EditingCellInfo<TRow, TSummaryRow> & {
+  emptyCellPlaceholder?: boolean | string;
   disableLeftOffset: boolean | undefined;
   contentAlign?: 'left' | 'right' | 'center';
 }) {
@@ -264,7 +266,10 @@ export function CellEditorTextAreaInternal<
       {...inputProps}
       placeholder={
         inputProps?.placeholder ??
-        (readOnly ? undefined : DEFAULT_EDIT_CELL_PLACEHOLDER)
+        getEditPlaceholder(
+          readOnly ? false : emptyCellPlaceholder,
+          column.editingCell?.placeholder,
+        )
       }
       style={{ textAlign: contentAlign ?? 'left', ...inputProps?.style }}
     />

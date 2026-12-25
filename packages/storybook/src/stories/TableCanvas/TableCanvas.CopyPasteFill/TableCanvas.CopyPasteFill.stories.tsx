@@ -122,7 +122,8 @@ const columnConfig: ColumnConfig<Row>[] = [
     highlightActiveType: 'row',
     rowMarkers: { startIndex: 1 },
     subRows: { getSubRows: (row) => row.subRows, rowKeyGetter: (row) => row.id },
-    editing: { onRowsChange: setRows, rowKeyGetter: (r) => \`\${r.id}\` },
+    editing: {
+      emptyCellPlaceholder: true, onRowsChange: setRows, rowKeyGetter: (r) => \`\${r.id}\` },
     resizableColumn: true,
   }}
   columnConfig={columnConfig}
@@ -345,6 +346,7 @@ const columnConfig: ColumnConfig<Row>[] = [
             },
             rowSize: { showInControl: true, default: 'big' },
             editing: {
+              emptyCellPlaceholder: true,
               onEnableEditing(enableEditorMode) {
                 savedRowsRef.current = JSON.parse(JSON.stringify(rows));
                 enableEditorMode();
@@ -396,6 +398,7 @@ ${CPF_COLUMNS}
       onBeforePaste: (data) => (data.length > 5 ? false : data),
     },
     editing: {
+      emptyCellPlaceholder: true,
       onRowsChange: setRows,
       rowKeyGetter: (r) => \`\${r.id}\`,
       defaultEnabled: true,
@@ -494,6 +497,7 @@ ${CPF_COLUMNS}
               },
             },
             editing: {
+              emptyCellPlaceholder: true,
               onRowsChange: setRows,
               rowKeyGetter: (r) => `${r.id}`,
               defaultEnabled: true,
@@ -536,6 +540,7 @@ const columnConfig: ColumnConfig<Row>[] = [
 <TableCanvas
   tableConfig={{
     editing: {
+      emptyCellPlaceholder: true,
       onRowsChange: setRows,
       rowKeyGetter: (r) => \`\${r.id}\`,
       defaultEnabled: true,
@@ -615,6 +620,7 @@ const columnConfig: ColumnConfig<Row>[] = [
             containerStyle: { height: '400px' },
             rowSize: { default: 'medium', showInControl: true },
             editing: {
+              emptyCellPlaceholder: true,
               onRowsChange: setRows,
               rowKeyGetter: (r) => `${r.id}`,
               defaultEnabled: true,
@@ -662,6 +668,7 @@ const columnConfig: ColumnConfig<Row>[] = [
 <TableCanvas
   tableConfig={{
     editing: {
+      emptyCellPlaceholder: true,
       onRowsChange: setRows,
       rowKeyGetter: (r) => \`\${r.id}\`,
       defaultEnabled: true,
@@ -740,6 +747,7 @@ const columnConfig: ColumnConfig<Row>[] = [
             containerStyle: { height: '400px' },
             rowSize: { default: 'medium', showInControl: true },
             editing: {
+              emptyCellPlaceholder: true,
               onRowsChange: setRows,
               rowKeyGetter: (r) => `${r.id}`,
               defaultEnabled: true,
@@ -773,6 +781,7 @@ ${CPF_COLUMNS}
       },
     },
     editing: {
+      emptyCellPlaceholder: true,
       rowKeyGetter: (r) => \`\${r.id}\`,
       onRowsChange: (newRows, { indexes, column, type, fillMeta }) => {
         if (type === 'fill' && fillMeta && column.key === 'complete') {
@@ -864,6 +873,7 @@ ${CPF_COLUMNS}
               },
             },
             editing: {
+              emptyCellPlaceholder: true,
               onEnableEditing(enableEditorMode) {
                 savedRowsRef.current = JSON.parse(JSON.stringify(rows));
                 enableEditorMode();
@@ -925,6 +935,7 @@ ${CPF_COLUMNS}
       },
     },
     editing: {
+      emptyCellPlaceholder: true,
       onRowsChange: setRows,
       rowKeyGetter: (r) => \`\${r.id}\`,
       defaultEnabled: true,
@@ -987,6 +998,7 @@ ${CPF_COLUMNS}
               },
             },
             editing: {
+              emptyCellPlaceholder: true,
               onRowsChange: setRows,
               rowKeyGetter: (r) => `${r.id}`,
               defaultEnabled: true,

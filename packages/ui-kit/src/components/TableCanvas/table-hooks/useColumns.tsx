@@ -160,6 +160,7 @@ export const useColumns = <
   const filteringRef = useRef(tableConfig.filtering);
   filteringRef.current = tableConfig.filtering;
   const tableConfigSorting = !!tableConfig.sorting;
+  const emptyCellPlaceholder = tableConfig.editing?.emptyCellPlaceholder;
   const tableConfigEditing = editModeEnabled;
 
   const tableConfigRowsGroupingBoolean = !!tableConfig.rowsGrouping;
@@ -501,6 +502,7 @@ export const useColumns = <
           // currIndex,
           // indexZeroColKey,
           keyText,
+          emptyCellPlaceholder,
           editModeEnabled: editable(renderCellProps.row),
         });
 
@@ -555,6 +557,7 @@ export const useColumns = <
 
         return (renderEditCellProps) => (
           <RenderEditCell
+            emptyCellPlaceholder={emptyCellPlaceholder}
             editingCellInfo={renderEditCellProps}
             column={el}
             tableConfigSubRows={tableConfig.subRows}
@@ -732,6 +735,7 @@ export const useColumns = <
          в целом любая версия данного пропса (при разных рендерах) должна оставаться равной любой другой версии.
          */
     tableConfigSubRows,
+    emptyCellPlaceholder,
     tableConfigEditing,
     tableConfigFiltering,
     tableConfigSorting,

@@ -10,7 +10,6 @@ import {
 } from 'react';
 import styled from 'styled-components';
 
-import { DEFAULT_EDIT_CELL_PLACEHOLDER } from '../constants';
 import { useRefTableContext, useRowContext } from '../contexts';
 import { SIZES } from '../styles';
 import { EditingCellInfo, ObjectForExtending } from '../types';
@@ -21,6 +20,7 @@ import {
   FieldBox,
   selectArrowStyles,
 } from './cellFieldStyles';
+import { getEditPlaceholder } from './placeholder';
 import type { CellEditorComboboxProps, EmptyObj } from './types';
 import { useSelectListPlacement } from './useSelectListPlacement';
 
@@ -156,10 +156,12 @@ export function CellEditorComboboxInternal<
   onRowChange,
   disableLeftOffset,
   readOnly,
+  emptyCellPlaceholder,
   theme,
   verticalAlign,
   cellY,
 }: EditingCellInfo<TRow, TSummaryRow> & {
+  emptyCellPlaceholder?: boolean | string;
   disableLeftOffset: boolean | undefined;
 }) {
   const rowContextValue = useRowContext();
@@ -235,7 +237,10 @@ export function CellEditorComboboxInternal<
       {...selectProps}
       placeholder={
         selectProps?.placeholder ??
-        (readOnly ? undefined : DEFAULT_EDIT_CELL_PLACEHOLDER)
+        getEditPlaceholder(
+          readOnly ? false : emptyCellPlaceholder,
+          column.editingCell?.placeholder,
+        )
       }
     />
   );
