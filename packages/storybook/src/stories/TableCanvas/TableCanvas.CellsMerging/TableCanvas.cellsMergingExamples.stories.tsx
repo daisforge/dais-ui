@@ -485,6 +485,7 @@ const useShowcase = () => {
       showInControl: true,
     },
     editing: {
+      emptyCellPlaceholder: true,
       rowKeyGetter: (r: LeafRow) => r.id,
       onRowsChange: handleRowsChange,
       onEnableEditing(enable: () => void) {
@@ -973,6 +974,7 @@ export const Example = () => {
           showInControl: true,
         },
         editing: {
+          emptyCellPlaceholder: true,
           rowKeyGetter: (r) => r.id,
           onRowsChange: handleRowsChange,
           onEnableEditing: (enable) => {
@@ -1537,6 +1539,7 @@ export const Example = () => {
           showInControl: true,
         },
         editing: {
+          emptyCellPlaceholder: true,
           rowKeyGetter: (r) => r.id,
           onRowsChange: (updated) => {
             const byId = new Map(updated.map((r) => [r.id, r]));
@@ -1664,6 +1667,7 @@ export const SubRowsMerged: Story = {
               showInControl: true,
             },
             editing: {
+              emptyCellPlaceholder: true,
               rowKeyGetter: (r) => r.id,
               onRowsChange: (updated) => {
                 const byId = new Map(updated.map((r) => [r.id, r]));
@@ -1881,6 +1885,7 @@ export const Example = () => {
           showInControl: true,
         },
         editing: {
+          emptyCellPlaceholder: true,
           rowKeyGetter: (r) => r.id,
           onRowsChange: (updated) => setRows(updated as Row[]),
           onEnableEditing: (enable) => {
@@ -1967,6 +1972,7 @@ export const GroupingMerged: Story = {
               showInControl: true,
             },
             editing: {
+              emptyCellPlaceholder: true,
               rowKeyGetter: (r) => r.id,
               onRowsChange: (updated) => setRows(updated as LeafRow[]),
               onEnableEditing: (enable) => {

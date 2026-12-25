@@ -5418,6 +5418,7 @@ export type Editing<RowType extends ObjectForExtending> = {
 
 // @public (undocumented)
 type Editing_2<RowType extends ObjectForExtending_2, SummaryRowType> = {
+    placeholder?: string;
     error?: {
         value: (row: RowType, treeLevel: number) => boolean;
         tooltip?: (row: RowType, treeLevel: number) => CanvasNodeTooltipConfig | null;
@@ -5503,6 +5504,7 @@ export type EditingConfig<RowType, RowIdType, SummaryRowType> = {
 
 // @public (undocumented)
 type EditingConfig_2<RowType extends ObjectForExtending_2, RowIdType, SummaryRowType> = {
+    emptyCellPlaceholder?: boolean | string;
     onRowsChange: Maybe_2<(rows: RowType[], data: RowsChangeData_2<RowType, SummaryRowType, RowIdType>) => void>;
     subRowsKey?: string;
     editedCellsState?: [

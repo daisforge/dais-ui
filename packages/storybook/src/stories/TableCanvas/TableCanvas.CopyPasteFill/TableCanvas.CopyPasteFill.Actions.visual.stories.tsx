@@ -102,6 +102,7 @@ function EditableActionsGrid({
             ? { cellTransfer: { paste: { broadcast: true } } }
             : {}),
           editing: {
+            emptyCellPlaceholder: true,
             defaultEnabled: true,
             onRowsChange: setRows,
             rowKeyGetter: (r) => `${r.id}`,

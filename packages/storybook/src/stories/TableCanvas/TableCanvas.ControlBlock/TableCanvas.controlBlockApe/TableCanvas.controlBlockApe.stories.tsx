@@ -194,6 +194,7 @@ export const XSAllFeaturesWithTabs: Story = {
                 rowKeyGetter,
               },
               editing: {
+                emptyCellPlaceholder: true,
                 onRowsChange: (newRows) => setRows(newRows as Row[]),
                 rowKeyGetter,
                 enabled: editingEnabled,

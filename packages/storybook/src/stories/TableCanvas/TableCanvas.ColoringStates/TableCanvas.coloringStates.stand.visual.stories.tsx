@@ -257,6 +257,7 @@ export const ColoringStates: Story = {
             }),
             ...(args.editingEnabled && {
               editing: {
+                emptyCellPlaceholder: true,
                 onRowsChange: (newRows: StandRow[]) => setRows([...newRows]),
                 rowKeyGetter: (r: StandRow) => r.id,
                 defaultEnabled: true,

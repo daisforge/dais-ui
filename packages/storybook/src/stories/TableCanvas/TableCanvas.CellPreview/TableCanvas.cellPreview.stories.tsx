@@ -186,6 +186,7 @@ export const CellEditorAsPreview: Story = {
       <TableCanvas
         tableConfig={{
           editing: {
+            emptyCellPlaceholder: true,
             onRowsChange: setRows,
             rowKeyGetter: (row) => row.id,
             defaultEnabled: true,

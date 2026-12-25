@@ -95,6 +95,7 @@ export const Notifications: Story = {
                   },
                 },
                 editing: {
+                  emptyCellPlaceholder: true,
                   onRowsChange: setRows,
                   rowKeyGetter: (r) => `${r.id}`,
                   defaultEnabled: true,

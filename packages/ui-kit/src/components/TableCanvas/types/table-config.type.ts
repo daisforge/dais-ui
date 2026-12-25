@@ -733,6 +733,8 @@ export type EditingConfig<
   RowIdType,
   SummaryRowType,
 > = {
+  /** Подсказка пустых редактируемых ячеек. true — «Введите значение», строка — свой текст. По умолчанию выключена. */
+  emptyCellPlaceholder?: boolean | string;
   /**
    * Функция обработки изменений в редактируемой строке
    */

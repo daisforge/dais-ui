@@ -365,6 +365,7 @@ export const MultipleFeatures: Story = {
           key={debugBounds ? 'debug-bounds' : 'plain'}
           tableConfig={{
             editing: {
+              emptyCellPlaceholder: true,
               onRowsChange: setRows,
               rowKeyGetter: (r) => `${r.id}`,
             },

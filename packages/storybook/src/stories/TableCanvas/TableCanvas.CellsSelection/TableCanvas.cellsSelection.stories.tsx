@@ -124,6 +124,7 @@ export const SelectionModes: Story = {
             cellsSelection: { mode: selectionMode },
             rowMarkers: { startIndex: 1 },
             editing: {
+              emptyCellPlaceholder: true,
               onRowsChange: () => undefined,
               rowKeyGetter: (r) => `${r.id}`,
               defaultEnabled: true,

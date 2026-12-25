@@ -199,6 +199,7 @@ export const AllFeaturesWithTabs: Story = {
                 rowKeyGetter,
               },
               editing: {
+                emptyCellPlaceholder: true,
                 onRowsChange: (newRows) => setRows(newRows as Row[]),
                 rowKeyGetter,
                 enabled: editingEnabled,

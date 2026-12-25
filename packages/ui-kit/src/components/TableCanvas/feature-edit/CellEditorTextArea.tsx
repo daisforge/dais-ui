@@ -18,6 +18,7 @@ import type { EditingCellInfo, ObjectForExtending } from '../types';
 import { resolveCellFieldPadding } from './cellFieldStyles';
 import { getBlockBottom, getEditorOverlay } from './editorOverlay';
 import { getTextEditorMaxHeight } from './getTextEditorMaxHeight';
+import { getEditPlaceholder } from './placeholder';
 import { CellEditorTextAreaProps } from './types';
 import { MIN_EDITOR_FIELD_WIDTH } from './utils';
 
@@ -204,6 +205,7 @@ export function CellEditorTextAreaInternal<
   initialValue,
   onRowChange,
   readOnly,
+  emptyCellPlaceholder,
   cellHeight,
   cellWidth,
   disableLeftOffset,
@@ -211,6 +213,7 @@ export function CellEditorTextAreaInternal<
   contentAlign,
   verticalAlign,
 }: EditingCellInfo<TRow, TSummaryRow> & {
+  emptyCellPlaceholder?: boolean | string;
   disableLeftOffset: boolean | undefined;
   contentAlign?: 'left' | 'right' | 'center';
 }) {
@@ -261,6 +264,13 @@ export function CellEditorTextAreaInternal<
       value={v ?? ''}
       onChange={onChange}
       {...inputProps}
+      placeholder={
+        inputProps?.placeholder ??
+        getEditPlaceholder(
+          readOnly ? false : emptyCellPlaceholder,
+          column.editingCell?.placeholder,
+        )
+      }
       style={{ textAlign: contentAlign ?? 'left', ...inputProps?.style }}
     />
   );
