@@ -1,0 +1,3 @@
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4p.js";import{f as n,v as r}from"./blocks-BhHq1IhO.js";import{vi as i,yi as a}from"./vendor-DIr9kBUf.js";import{g as o}from"./Search.examples.stories-1j3G1460.js";import{r as s,t as c}from"./Search.design-DdIJuluT.js";function l(e){return(0,d.jsxs)(d.Fragment,{children:[`
+`,(0,d.jsx)(n,{title:`Organisms/AutocompleteSearch/Для дизайнеров`}),`
+`,(0,d.jsx)(c,{})]})}function u(e={}){let{wrapper:t}={...a(),...e.components};return t?(0,d.jsx)(t,{...e,children:(0,d.jsx)(l,{...e})}):l(e)}var d;function f(){return(f=e((()=>{d=t(),i(),r(),o(),s()})))()}f();export{u as default};

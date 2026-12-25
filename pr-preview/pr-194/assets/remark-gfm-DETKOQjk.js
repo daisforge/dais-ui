@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{ft as t,gt as n,ht as r,mt as i,pt as a}from"./vendor-DIr9kBUf.js";function o(e){let n=this,a=e||s,o=n.data(),c=o.micromarkExtensions||=[],l=o.fromMarkdownExtensions||=[],u=o.toMarkdownExtensions||=[];c.push(t(a)),l.push(i()),u.push(r(a))}var s;function c(){return(c=e((()=>{n(),a(),s={}})))()}export{o as n,c as t};
