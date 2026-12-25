@@ -72,7 +72,7 @@ import { TextCellEntry } from '@daisforge/glide-data-grid';
 import { TextField as TextField_2 } from '@salutejs/sdds-finai';
 import { Theme as Theme_2 } from '@daisforge/glide-data-grid';
 import { ThemeProps } from 'styled-components';
-import { TooltipProps } from '@salutejs/sdds-finai';
+import { TooltipProps as TooltipProps_2 } from '@salutejs/sdds-finai';
 import { TouchEventHandler } from 'react';
 import { TransitionEventHandler } from 'react';
 import { UIEventHandler } from 'react';
@@ -5623,6 +5623,11 @@ interface TooltipContextShape<T = unknown> {
     rowInd?: T;
     // (undocumented)
     theme?: T;
+}
+
+// @public (undocumented)
+interface TooltipProps extends TooltipProps_2 {
+    onDismiss?: (reason?: 'esc' | 'scroll') => void;
 }
 
 // @public (undocumented)

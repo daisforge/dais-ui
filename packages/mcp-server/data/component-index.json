@@ -25933,7 +25933,7 @@
       "atomicMcpVersion": "0.369.0",
       "importPath": "@daisforge/ui",
       "importStatement": "import { PopoverBeta } from '@daisforge/ui';",
-      "minimalUsage": "<PopoverBeta children={'Контент'} target={'Контент'} />",
+      "minimalUsage": "<PopoverBeta children={'Контент'} target={<span>Контент</span>} />",
       "examples": [
         {
           "exportName": "Usage",
@@ -27421,7 +27421,7 @@
       "atomicMcpVersion": "0.369.0",
       "importPath": "@daisforge/ui",
       "importStatement": "import { PopoverDF } from '@daisforge/ui';",
-      "minimalUsage": "<PopoverDF target={'Контент'}>\n  {/* части: PopoverDF.Header, PopoverDF.Body, PopoverDF.Footer */}\n</PopoverDF>",
+      "minimalUsage": "<PopoverDF target={<span>Контент</span>}>\n  {/* части: PopoverDF.Header, PopoverDF.Body, PopoverDF.Footer */}\n</PopoverDF>",
       "examples": [
         {
           "exportName": "Simple",
@@ -44122,7 +44122,7 @@
       "atomicMcpVersion": "0.369.0",
       "importPath": "@daisforge/ui",
       "importStatement": "import { TooltipBeta } from '@daisforge/ui';",
-      "minimalUsage": "<TooltipBeta children={'значение'} target={'Контент'} />",
+      "minimalUsage": "<TooltipBeta children={'значение'} target={<span>Контент</span>} />",
       "examples": []
     },
     "Tour": {

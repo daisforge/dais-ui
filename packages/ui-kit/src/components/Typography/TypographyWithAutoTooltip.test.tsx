@@ -152,4 +152,35 @@ describe('TypographyWithAutoTooltip', () => {
       expect(screen.getByText('Полное название')).toBeTruthy(),
     );
   });
+
+  it('закрывает подсказку при сдвиге текста до окончания задержки ухода', async () => {
+    let top = 100;
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+      () => new DOMRect(0, top, 100, 20),
+    );
+    const onDismiss = vi.fn();
+    const { container } = render(
+      <TypographyWithAutoTooltip
+        variant="BodyM"
+        tooltipText="Полное название"
+        lines={2}
+        tooltipProps={{ mouseEnterDelay: 0, mouseLeaveDelay: 30000, onDismiss }}
+      >
+        {title}
+      </TypographyWithAutoTooltip>,
+    );
+    const label = screen.getByText(title);
+    Object.defineProperty(label, 'scrollWidth', { value: 200 });
+    fireEvent.mouseEnter(label);
+    await waitFor(() =>
+      expect(
+        screen.getByText('Полное название').closest('.popover-open'),
+      ).toBeTruthy(),
+    );
+    fireEvent.mouseLeave(screen.getByText(title));
+    top -= 12;
+    fireEvent.scroll(container);
+    expect(onDismiss).toHaveBeenCalledWith('scroll');
+    expect(screen.queryByText('Полное название')).toBeNull();
+  });
 });

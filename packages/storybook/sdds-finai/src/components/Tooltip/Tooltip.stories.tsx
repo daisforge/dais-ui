@@ -9,7 +9,7 @@ import { InSpacingDecorator, disableProps } from '@salutejs/plasma-sb-utils';
 import { Button } from '@ui-kit/components/Button';
 
 import { Tooltip } from '@ui-kit/components/Tooltip';
-import type { TooltipProps } from '@ui-kit/components/Tooltip';
+import type { TooltipProps } from '@salutejs/sdds-finai';
 
 const placements: Array<string> = [
     'top',

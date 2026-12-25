@@ -787,7 +787,8 @@ export function findBrokenImports({ files, outDir, repoRoot }) {
   const virtual = new Map();
   for (const [file, content] of files) {
     if (/\.tsx?$/.test(file)) {
-      virtual.set(path.join(outDir, file), String(content));
+      // TypeScript запрашивает файлы с прямыми слешами и на Windows.
+      virtual.set(toPosix(path.join(outDir, file)), String(content));
     }
   }
   const options = {
@@ -960,7 +961,11 @@ export function readUiKitExports({
         }
       }
     } else if (isOwn(resolved)) {
-      const key = `${PACKAGE_NAME}:${symbol.name}`;
+      // У обёртки TooltipBeta своё имя и свой символ, отличный от атома.
+      const key =
+        symbol.name === 'TooltipBeta'
+          ? `${BETA_ENTRY}:Tooltip`
+          : `${PACKAGE_NAME}:${symbol.name}`;
       if (!result.has(key)) {
         result.set(key, { module, name: symbol.name, own: true });
       }
