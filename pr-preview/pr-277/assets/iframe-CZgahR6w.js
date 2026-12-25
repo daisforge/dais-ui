@@ -1,0 +1,1 @@
+import{t as e}from"./iframe-BNC46zbg.js";e();
