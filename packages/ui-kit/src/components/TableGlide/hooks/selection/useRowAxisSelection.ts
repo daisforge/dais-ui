@@ -7,7 +7,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { RowAxisState } from './selectionViewTypes';
 
 const MODIFIER_KEYS = new Set(['Control', 'Meta', 'Shift', 'Alt']);
-const RANGE_KEYS = /^(Arrow|Home$|End$)/;
+const RANGE_KEYS = /^(ArrowUp|ArrowDown|Home|End)$/;
+const SIDE_KEYS = /^Arrow(Left|Right)$/;
 
 const EMPTY_ROWS: RowAxisState = {
   rows: CompactSelection.empty(),
@@ -19,6 +20,7 @@ interface RowGesture {
   ctrlBase: CompactSelection;
   ctrl: boolean;
   shift: boolean;
+  keepRows: boolean;
   retain: boolean;
   pointer: boolean;
   rightClick: boolean;
@@ -103,6 +105,7 @@ export function useRowAxisSelection(restored?: RowAxisState) {
     ctrlBase: EMPTY_ROWS.rows,
     ctrl: false,
     shift: false,
+    keepRows: false,
     retain: false,
     pointer: false,
     rightClick: false,
@@ -156,6 +159,7 @@ export function useRowAxisSelection(restored?: RowAxisState) {
       gesture.ctrl = event.ctrlKey || event.metaKey;
       gesture.ctrlBase = stateRef.current.rows;
       gesture.shift = event.button === 0 && event.shiftKey && !gesture.ctrl;
+      gesture.keepRows = false;
       // Обычный клик по якорю после Shift или Ctrl Glide может пропустить.
       // Исключение — якорь остался единственной выбранной строкой: клик
       // по нему дал бы onChange без видимых изменений.
@@ -181,16 +185,22 @@ export function useRowAxisSelection(restored?: RowAxisState) {
       gesture.rightClick = false;
       gesture.ctrl = false;
       gesture.retain = event.altKey && event.key.startsWith('Arrow');
-      // Shift+стрелка, Home и End меняют активный диапазон так же, как
+      const shiftOnly = event.shiftKey && !event.altKey;
+      // Shift+↑/↓, Home и End меняют активный диапазон так же, как
       // Shift-клик: Glide держит якорь и двигает край.
-      gesture.shift =
-        event.shiftKey && !event.altKey && RANGE_KEYS.test(event.key);
+      gesture.shift = shiftOnly && RANGE_KEYS.test(event.key);
+      // Shift+←/→ меняет у Glide только ширину диапазона. Набор строк
+      // остаётся прежним, пересчёт вернул бы в него снятый якорь.
+      gesture.keepRows = shiftOnly && SIDE_KEYS.test(event.key);
     };
     // Glide меняет выделение синхронно на keydown, после отпускания признак
     // не нужен.
     const onKeyUp = (event: KeyboardEvent) => {
       if (event.key.startsWith('Arrow')) gesture.retain = false;
-      if (!MODIFIER_KEYS.has(event.key)) gesture.shift = false;
+      if (!MODIFIER_KEYS.has(event.key)) {
+        gesture.shift = false;
+        gesture.keepRows = false;
+      }
     };
     // Признак правого клика снимается сразу после contextmenu. Слушаем в фазе
     // захвата: stopPropagation на элементе слушателю не мешает.

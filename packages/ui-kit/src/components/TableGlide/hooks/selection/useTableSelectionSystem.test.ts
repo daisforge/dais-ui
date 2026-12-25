@@ -557,14 +557,77 @@ describe('useTableSelectionSystem — выделение строк по нум�
       it.each(['ArrowRight', 'ArrowLeft'])(
         'Shift+%s не меняет набор строк',
         (key) => {
-          const { click, shiftRange, selected } = setupRowClicks(mode);
+          const { click, shiftRange, selected, onSelectionEmit } =
+            setupRowClicks(mode);
           click(1, 1, {});
           click(4, 4, { ctrlKey: true });
           click(4, 6, { shiftKey: true });
 
           // Glide меняет только ширину диапазона, строки остаются прежними.
+          const calls = onSelectionEmit.mock.calls.length;
           shiftRange(4, 6, { key });
           expect(selected()).toEqual([1, 4, 5, 6]);
+          expect(onSelectionEmit).toHaveBeenCalledTimes(calls);
+
+          shiftRange(4, 7);
+          expect(selected()).toEqual([1, 4, 5, 6, 7]);
+        },
+      );
+
+      it.each([
+        ['ArrowRight', 'Ctrl+Shift'],
+        ['ArrowLeft', 'Ctrl+Shift'],
+        ['ArrowRight', 'Ctrl'],
+        ['ArrowLeft', 'Ctrl'],
+      ] as const)(
+        'Shift+%s не возвращает в набор строку, снятую через %s',
+        (key, modifier) => {
+          const { view, click, shiftRange, selected, onSelectionEmit } =
+            setupRowClicks(mode);
+          click(1, 1, {});
+          click(4, 4, { ctrlKey: true });
+          click(4, 4, { ctrlKey: true, shiftKey: modifier === 'Ctrl+Shift' });
+          expect(selected()).toEqual([1]);
+
+          const calls = onSelectionEmit.mock.calls.length;
+          shiftRange(4, 4, { key });
+          expect(view.result.current.headerSelectedRowIndexes).toEqual([1]);
+          expect(onSelectionEmit).toHaveBeenCalledTimes(calls);
+        },
+      );
+
+      it.each(['ArrowRight', 'ArrowLeft'])(
+        'Shift+%s не выделяет единственную снятую строку',
+        (key) => {
+          const { view, click, shiftRange, selected, onSelectionEmit } =
+            setupRowClicks(mode);
+          click(4, 4, {});
+          click(4, 4, { ctrlKey: true, shiftKey: true });
+          expect(selected()).toEqual([]);
+
+          const calls = onSelectionEmit.mock.calls.length;
+          shiftRange(4, 4, { key });
+          expect(onSelectionEmit).toHaveBeenCalledTimes(calls);
+          expect(view.result.current.nativeSelection.current?.range.width).toBe(
+            0,
+          );
+        },
+      );
+
+      it.each(['ArrowRight', 'ArrowLeft'])(
+        'Shift+%s не меняет обычное выделение строки',
+        (key) => {
+          const { view, click, shiftRange } = setupRowClicks(mode);
+          click(4, 4, {});
+
+          shiftRange(4, 4, { key });
+          expect(view.result.current.nativeSelection.current?.range).toEqual({
+            x: 1,
+            y: 4,
+            width: 3,
+            height: 1,
+          });
+          expect(view.result.current.headerSelectedRowIndexes).toEqual([]);
         },
       );
 
