@@ -46,14 +46,14 @@ const badge = (n: number, color: string) =>
 const findAnchor = (root: Element, text: string) => {
   if (text.startsWith('img:')) {
     const alt = text.slice(4);
-    const img = Array.from(root.querySelectorAll('img')).find((node) => node.alt.includes(alt) && !node.closest('.docs-story'));
+    const img = Array.from(root.querySelectorAll('img')).find((node) => node.alt.replace(/\u00a0/g, ' ').includes(alt) && !node.closest('.docs-story'));
 
     // Метка встаёт под картинкой: после самой картинки или после её обёртки
     return img?.closest('figure, p') ?? img;
   }
 
   return Array.from(root.querySelectorAll('h1, h2, h3, h4, p, li, td, blockquote')).find(
-    (node) => node.textContent?.includes(text) && !node.closest('.docs-story') && !node.closest(`[${ATTR}]`),
+    (node) => node.textContent?.replace(/\u00a0/g, ' ').includes(text) && !node.closest('.docs-story') && !node.closest(`[${ATTR}]`),
   );
 };
 
@@ -100,7 +100,7 @@ const summary = (page: string, marks: ReviewMark[], missing: number[]) => {
 
   box.setAttribute(ATTR, pageId());
   box.append(
-    el('div', { font: '600 15px/22px sans-serif', marginBottom: '4px' }, `Вычитка: ${marks.length} мест для проверки на этой странице`),
+    el('div', { font: '600 15px/22px sans-serif', marginBottom: '4px' }, `Мест для проверки на этой странице: ${marks.length}`),
     el(
       'div',
       { color: '#5c636b', marginBottom: '8px' },

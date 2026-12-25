@@ -9,7 +9,7 @@
  * её подписи `alt`, метка встаёт под картинкой.
  */
 
-export type ReviewKind = 'pixso' | 'source' | 'new' | 'image';
+export type ReviewKind = 'ask' | 'pixso' | 'source' | 'new' | 'image';
 
 export type ReviewMark = {
   at: string;
@@ -18,6 +18,7 @@ export type ReviewMark = {
 };
 
 export const REVIEW_KINDS: Record<ReviewKind, { label: string; color: string; bg: string }> = {
+  ask: { label: 'Нужно уточнение', color: '#C2410C', bg: '#FFF0E8' },
   pixso: { label: 'Сверить с Pixso', color: '#E8890C', bg: '#FFF4E0' },
   source: { label: 'В исходнике иначе', color: '#2F7BE5', bg: '#EAF2FF' },
   new: { label: 'Новая формулировка', color: '#1E9E5A', bg: '#E6F6EC' },
@@ -122,6 +123,11 @@ export const REVIEW_MARKS: Record<string, { name: string; marks: ReviewMark[] }>
         "at": "Text after: подпись справа от заголовка",
         "kind": "source",
         "text": "В исходнике Text after это подпись к основному числовому показателю. В Sketch и в коде это метка справа от заголовка прописными буквами, в тексте так. Так ли в макетах?"
+      },
+      {
+        "at": "Filter button включает и выключает кнопку фильтра",
+        "kind": "ask",
+        "text": "Бывает ли кнопка фильтра в размере S? По последней правке справа в S может быть только Kebab. Если так, как пользователь включает фильтры в S?"
       }
     ]
   },
@@ -272,6 +278,91 @@ export const REVIEW_MARKS: Record<string, { name: string; marks: ReviewMark[] }>
         "at": "Токены только в коде",
         "kind": "source",
         "text": "В исходнике нет отступов 0, 80 и 120 px и скругления 32 px, а в коде они есть. Есть ли они в Pixso?"
+      }
+    ]
+  },
+  "layout-organisms-leftpanel-для-дизайнеров--docs": {
+    "name": "Left Panel",
+    "marks": [
+      {
+        "at": "По умолчанию у заголовка и описания стоит Fill",
+        "kind": "ask",
+        "text": "В Split-view у заголовка и описания по умолчанию Hug, а здесь написано Fill. В Left Panel по умолчанию тоже Hug или всё-таки Fill?"
+      }
+    ]
+  },
+  "layout-organisms-splitview-для-дизайнеров--docs": {
+    "name": "Split-view",
+    "marks": [
+      {
+        "at": "По умолчанию у заголовка и описания стоит Fit to content (Hug)",
+        "kind": "ask",
+        "text": "Картинку с меню Fill и Hug убрали, она показывала старый порядок, с Fill на Hug. Есть ли новая?"
+      }
+    ]
+  },
+  "layout-organisms-task-card-для-дизайнеров--docs": {
+    "name": "Task Card",
+    "marks": [
+      {
+        "at": "Статус задачи становится",
+        "kind": "ask",
+        "text": "Цветовых статусов три: Новая, В работе и Выполнено. Какой из них видит пользователь после «Согласовать» и после «Отклонить»? Сейчас в тексте «Согласовано» и «Отклонено»"
+      },
+      {
+        "at": "img:с кнопками «Отклонить» и «Согласовать», справа модальные окна",
+        "kind": "ask",
+        "text": "Абзацы про окна согласования убрали по прошлой вычитке. Картинку с этими окнами оставляем?"
+      }
+    ]
+  },
+  "layout-organisms-action-bot-panel-для-дизайнеров--docs": {
+    "name": "Action Bot Panel",
+    "marks": [
+      {
+        "at": "Версия для экрана 1280 px: высота 56 px",
+        "kind": "ask",
+        "text": "Какой размер кнопок в версии 1280, 32 XS? В тексте размера пока нет"
+      }
+    ]
+  },
+  "layout-organisms-header-finai-для-дизайнеров--docs": {
+    "name": "Header FinAI",
+    "marks": [
+      {
+        "at": "состоит из BasicButton 32 XS и IconButton 32 XS",
+        "kind": "ask",
+        "text": "На экране 1280 кнопка меню 32 XS? В прошлом ответе было написано 32S, в тексте стоит 32 XS"
+      }
+    ]
+  },
+  "layout-organisms-filtersactions-для-дизайнеров--docs": {
+    "name": "FiltersActions",
+    "marks": [
+      {
+        "at": "Свойство новое, на картинке с панелями Pixso его пока нет",
+        "kind": "ask",
+        "text": "Нужен новый скриншот панели свойств, где есть PoleznoZnat"
+      }
+    ]
+  },
+  "layout-organisms-pagetitle-для-дизайнеров--docs": {
+    "name": "Page Title",
+    "marks": [
+      {
+        "at": "Свойство новое, на картинке с панелью Pixso его пока нет",
+        "kind": "ask",
+        "text": "Нужен новый скриншот панели свойств, где есть PoleznoZnat"
+      }
+    ]
+  },
+  "layout-organisms-emptystate-для-дизайнеров--docs": {
+    "name": "Empty State",
+    "marks": [
+      {
+        "at": "Дополнительная кнопка в L стоит на 8 px ниже ряда кнопок",
+        "kind": "ask",
+        "text": "Какой отступ до дополнительной LinkButton под основной кнопкой в размере M? В L это 8 px"
       }
     ]
   }
