@@ -584,9 +584,17 @@ describe('useTableSelectionSystem — выделение строк по нум�
         (key, modifier) => {
           const { view, click, shiftRange, selected, onSelectionEmit } =
             setupRowClicks(mode);
-          click(1, 1, {});
-          click(4, 4, { ctrlKey: true });
-          click(4, 4, { ctrlKey: true, shiftKey: modifier === 'Ctrl+Shift' });
+          if (modifier === 'Ctrl+Shift') {
+            click(1, 1, {});
+            click(4, 4, { ctrlKey: true });
+            click(4, 4, { ctrlKey: true, shiftKey: true });
+          } else {
+            // Повторный Ctrl-клик по текущему якорю Glide пропускает,
+            // поэтому снимаем строку, которая якорем не была.
+            click(4, 4, {});
+            click(1, 1, { ctrlKey: true });
+            click(4, 4, { ctrlKey: true });
+          }
           expect(selected()).toEqual([1]);
 
           const calls = onSelectionEmit.mock.calls.length;
