@@ -163,7 +163,7 @@ const periods = [
   { year: '2025', quarter: 'II кв.', key: 'costFact' },
 ];`;
 
-const previewCode = `import { Button, ModalDF } from '@daisforge/ui';
+const previewCode = `import { ModalDF } from '@daisforge/ui';
 import { useState } from 'react';
 import { Canvas, type ColumnOrColumnGroupConfig } from '@daisforge/ui/components/TableCanvas';
 import { IconStar } from '@daisforge/ui/icons';
@@ -376,17 +376,23 @@ const customColumns: Column[] = [
 
 function PreviewDemo({ modal = false }: { modal?: boolean }) {
   const [opened, setOpened] = useState(false);
-  const [fullScreened, setFullScreened] = useState(false);
-  const table = (
+  const renderTable = (withModalButton: boolean) => (
     <TableCanvas
       rows={rows}
       columnConfig={customColumns}
       tableConfig={{
         headerDrag: {},
-        fullScreenEnabled: {
-          state: [fullScreened, setFullScreened],
-          showInControl: fullScreened,
-        },
+        fullScreenEnabled: true,
+        controlBlock: withModalButton
+          ? {
+              rightSideInner: [
+                {
+                  text: 'Открыть в модальном окне',
+                  onClick: () => setOpened(true),
+                },
+              ],
+            }
+          : undefined,
         containerStyle: { height: 350 },
       }}
     />
@@ -404,40 +410,18 @@ function PreviewDemo({ modal = false }: { modal?: boolean }) {
         Потяните «Аудиторию» за шесть точек. В превью видны обе подгруппы и
         звезда рядом с «Оценкой» за правой границей таблицы.
       </p>
-      {modal ? (
-        <>
-          <Button onClick={() => setOpened(true)}>
-            Открыть таблицу в модальном окне
-          </Button>
-          <ModalDF opened={opened} onClose={() => setOpened(false)}>
-            <ModalDF.Main>
-              <ModalDF.Header title="Показатели аудитории" />
-              <ModalDF.Content>
-                <div style={{ width: 'min(570px, 70vw)' }}>
-                  <Button
-                    size="xs"
-                    view="secondary"
-                    onClick={() => setFullScreened(true)}
-                  >
-                    На весь экран
-                  </Button>
-                  {table}
-                </div>
-              </ModalDF.Content>
-            </ModalDF.Main>
-          </ModalDF>
-        </>
-      ) : (
-        <>
-          <Button
-            size="xs"
-            view="secondary"
-            onClick={() => setFullScreened(true)}
-          >
-            На весь экран
-          </Button>
-          {table}
-        </>
+      {renderTable(modal)}
+      {modal && (
+        <ModalDF opened={opened} onClose={() => setOpened(false)}>
+          <ModalDF.Main>
+            <ModalDF.Header title="Показатели аудитории" />
+            <ModalDF.Content>
+              <div style={{ width: 'min(570px, 70vw)' }}>
+                {renderTable(false)}
+              </div>
+            </ModalDF.Content>
+          </ModalDF.Main>
+        </ModalDF>
       )}
     </div>
   );
