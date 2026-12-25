@@ -443,34 +443,11 @@ A: «Выберите [что-то]» или «Введите [что-то]». �
 **Q: Какие отступы у FiltersActions на странице?**
 A: 24 px от Page Title и 24 px до контента, слева 32 px. Отступы даны для экрана 1920 px, остальные кейсы в гайде по Layout.
 
-### Для разработчиков
-
-**Q: Из чего собрать FiltersActions в коде?**
-A: Передайте сегменты, поиск и фильтры в `mainBlock`, кнопки справа в `activeButtonsBlock`, строку выбранных фильтров в `listOfFilters`. Элементы берите из `FiltersActions.*`: `SegmentItem`, `TextFieldSearch`, `SwitcherFilter`, `FiltersButtonWithPopover`, `ResetAllFiltersButton`, `DotsIconButton`, `ListOfFilters`.
-
-**Q: Как показать красную точку на кнопке «Ещё фильтры»?**
-A: Передайте `redSquare` в `FiltersActions.FiltersButtonWithPopover`. На своей кнопке из `renderTarget` используйте `RedDot` с `isRedDotVisible`.
-
-**Q: Как скрыть кнопку «Сбросить фильтры» и сохранить её место?**
-A: Передайте `isVisible={false}` в `FiltersActions.ResetAllFiltersButton`. Кнопка станет невидимой и некликабельной, место останется.
-
-**Q: Как собрать строку выбранных фильтров?**
-A: Хук `useFiltersList` возвращает `filterList`, `filterListOpened` и `clearAll`. Передайте их в `items`, `opened` и `clearAll` компонента `FiltersActions.ListOfFilters`.
-
-**Q: Как поменять размер Popover «Ещё фильтры»?**
-A: Передайте объект в `popoverProps.resizable`, он накладывается поверх значений по умолчанию. Размер меняйте через `minWidth`, `maxWidth`, `minHeight`, `maxHeight` и `defaultSize`, стилями его не ограничивайте.
-
-**Q: Почему выпадающий список Combobox в Popover прячется за Popover?**
-A: Передайте реф в `popoverProps.ref`, а каждому Combobox внутри Popover `portal={popoverRef}` и `zIndex="9001"`.
-
-**Q: Как переносить фильтры в Popover при сужении экрана?**
-A: Адаптивность необязательная и решается на стороне проекта. Размеры блоков приходят в `onResize`, распределить фильтры по брейкпоинтам помогает хук `useAdaptiveFilters`.
-
 ## Changelog
 
 | Дата | Версия | Изменение |
 |---|---|---|
-| 2026-12-25 | 1.0 | Первая версия в MDX: один файл для агента и страницы в Storybook с живыми примерами. Добавлено свойство PoleznoZnat. |
+| 2026-12-25 | 1.0 | Первая версия в MDX: один файл для агента и страницы в Storybook с живыми примерами. Добавлено свойство PoleznoZnat. В вопросах и ответах остались только вопросы дизайнеров. |
 | 2026-06-08 | до MDX | Обновление компонента: FiltersActions пересобран и обновлён, старый компонент помечен как Deprecated. Обновлены документация и связанные ссылки. |
 | 2026-02-16 | до MDX | Обновление документации: документация Page Title и FiltersActions (прежнее название Panel Block) разделена, добавлен раздел «Отступы», документация оптимизирована и обновлена. |
 
