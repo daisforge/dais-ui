@@ -101,6 +101,9 @@ jobs:
       - name: Test meta-info generator
         run: npm run meta:test
 
+      - name: Test documentation export
+        run: npm run docs:export:test
+
       # Плагины сборки (plugins/) тоже вне nx-проектов. Проверки графа чанков
       # (vite-df-ui-chunks.checks.ts) сборка ui-kit ниже запускает на
       # настоящем бандле, а тесты проверяют граничные случаи на поддельном.

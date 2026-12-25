@@ -297,3 +297,22 @@ export const WithDocs: Story = {
     assert.doesNotMatch(example.code, /\[meta-info\]/);
   });
 });
+
+describe('parseStories: объявления с типом функции', () => {
+  it('сохраняет код простой группировки и имя истории, даже когда в типе есть стрелка', () => {
+    const file = new URL(
+      '../../../packages/storybook/src/stories/TableCanvas/TableCanvas.RowsGrouping/TableCanvas.rowsGrouping.stories.tsx',
+      import.meta.url,
+    );
+    const { stories } = parseStories(file, {}, {});
+    const example = stories.find((s) => s.exportName === 'SimpleTable');
+    assert.ok(example);
+    assert.equal(example.displayName, 'Простая группировка');
+    assert.match(
+      example.code,
+      /const \[sourceRows\] = useState\(createRowsForGrouping\)/,
+    );
+    assert.match(example.code, /<TableCanvas/);
+    assert.doesNotMatch(example.code, /MultipleFeaturesTable|\[meta-info\]/);
+  });
+});

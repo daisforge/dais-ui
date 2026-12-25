@@ -1416,10 +1416,10 @@ export const CustomTargetFiltersActionsStory: Story = {
     import {
       FiltersActions,
       IconButton,
-      IconSettingsFilter,
       Combobox,
       BodyS,
     } from '@daisforge/ui';
+    import { IconSettingsFilter } from '@daisforge/ui/icons';
     import React, { useRef, useState } from 'react';
 
     ${getFuncAsString(
