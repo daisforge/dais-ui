@@ -1,5 +1,7 @@
+import { frozenFirst } from '../feature-column-control/columnsRenderOrder';
 import { COLUMN_GROUPS_SYMBOL } from '../feature-columns-grouping/columnGroupSymbol';
 import type { KeyTextMap } from '../feature-key-text/types';
+import { sameOrder } from '../feature-reorder-columns/sameOrder';
 import { linkedColumnsIndex } from './linkedColumns';
 import type {
   AppliedHeaderMove,
@@ -54,9 +56,12 @@ export function createHeaderModel(
   pairs: KeyTextMap,
   pinned: readonly string[] = [],
   hidden: readonly string[] = [],
+  sticky: readonly string[] = [],
 ) {
   const invisible = new Set(hidden);
-  const blocked = new Set([...(config.disabledKeys ?? []), ...pinned]);
+  const frozen = new Set(pinned);
+  const fixed = new Set([...pinned, ...sticky]);
+  const blocked = new Set([...(config.disabledKeys ?? []), ...fixed]);
   // Запрет распространяется на обе части пары даже в режиме показа одной из них.
   for (const key of blocked) {
     const pair = pairs.get(key);
@@ -65,7 +70,25 @@ export function createHeaderModel(
       blocked.add(pair.textKey);
     }
   }
+  // Сохраняемый порядок включает скрытые ключи. Для заголовков используем
+  // ту же перестановку закреплённых колонок, что и при отрисовке таблицы.
   const keys = columns.map((column) => column.key);
+  const physical = frozen.size
+    ? frozenFirst(columns, (c) => frozen.has(c.key))
+    : columns;
+  const visibleIndex = new Map<string, number>();
+  function visibleEdge(list: readonly string[], side: HeaderMove['side']) {
+    const step = side === 'before' ? 1 : -1;
+    for (
+      let i = step === 1 ? 0 : list.length - 1;
+      i >= 0 && i < list.length;
+      i += step
+    ) {
+      const key = list[i];
+      if (key !== undefined && visibleIndex.has(key)) return key;
+    }
+    return undefined;
+  }
   const links = linkedColumnsIndex(
     keys,
     config.linkedColumns ?? [],
@@ -78,7 +101,9 @@ export function createHeaderModel(
   // Непрерывность определяет видимая шапка. Скрытый чужой лист между
   // двумя частями одной группы не разрывает её и не входит в перенос.
   let previousVisible = -1;
-  columns.forEach((column, index) => {
+  physical.forEach((column, index) => {
+    if (!invisible.has(column.key))
+      visibleIndex.set(column.key, visibleIndex.size);
     const path = column[COLUMN_GROUPS_SYMBOL] ?? [];
     const parts = new Map<string, Span>();
     byLeaf.set(column.key, parts);
@@ -113,7 +138,10 @@ export function createHeaderModel(
 
   function canDrag(key: string) {
     return (
-      byKey.has(key) && !blocked.has(key) && (config.canDrag?.(key) ?? true)
+      byKey.has(key) &&
+      !invisible.has(key) &&
+      !blocked.has(key) &&
+      (config.canDrag?.(key) ?? true)
     );
   }
 
@@ -139,9 +167,11 @@ export function createHeaderModel(
   function region(from: HeaderRef, to: HeaderRef = from) {
     const start = reference(from);
     const end = reference(to);
-    const first = start?.leafKeys.find((key) => !invisible.has(key));
-    const last = end?.leafKeys.filter((key) => !invisible.has(key)).at(-1);
-    if (!first || !last || !start || !end) return undefined;
+    if (!start || !end) return undefined;
+    const first = visibleEdge(start.leafKeys, 'before');
+    const last = visibleEdge(end.leafKeys, 'after');
+    if (!first || !last || fixed.has(first) || fixed.has(last))
+      return undefined;
     if ((byKey.get(first)?.first ?? 0) > (byKey.get(last)?.last ?? 0))
       return undefined;
     return { first, last, row: rowOf(start), endRow: rowOf(end) };
@@ -158,9 +188,9 @@ export function createHeaderModel(
     return { anchor: at, edge: value.edge, span };
   }
 
-  function capture(source: HeaderLocation) {
+  function capture(source: HeaderLocation, policy = config) {
     if (!canDrag(source.key)) return null;
-    const result = config.resolveDrag ? config.resolveDrag(source) : {};
+    const result = policy.resolveDrag ? policy.resolveDrag(source) : {};
     if (result === null) return null;
     if (result === 'header')
       return config.onDrop && source.kind === 'group'
@@ -196,10 +226,7 @@ export function createHeaderModel(
         ? locate(parent, source.key)
         : undefined;
     // Расширяем исходную область вверх только для целиком выбранной группы.
-    const whole =
-      group &&
-      group.leafKeys.length === leafKeys.length &&
-      group.leafKeys.every((key, index) => key === leafKeys[index]);
+    const whole = group && sameOrder(group.leafKeys, leafKeys);
     const startRow = rowOf(whole ? group : source);
     let previewRow = startRow;
     let previewKeys: readonly string[] | undefined;
@@ -219,13 +246,18 @@ export function createHeaderModel(
         previewRow = rowOf(source);
       }
     }
-    const visible = leafKeys.filter((k) => !invisible.has(k));
-    const first = visible[0];
-    const last = visible.at(-1);
-    const groupMask =
-      whole && first && last
-        ? [{ first, last, row: startRow, scope: 'columns' as const }]
-        : undefined;
+    const first = visibleEdge(leafKeys, 'before');
+    const last = visibleEdge(leafKeys, 'after');
+    if (!first || !last) return null;
+    if (
+      previewKeys &&
+      (!visibleEdge(previewKeys, 'before') ||
+        previewKeys.some((k) => fixed.has(k)))
+    )
+      return null;
+    const groupMask = whole
+      ? [{ first, last, row: startRow, scope: 'columns' as const }]
+      : undefined;
     return {
       item,
       previewRow,
@@ -235,18 +267,62 @@ export function createHeaderModel(
     };
   }
 
-  function closed(header: HeaderLocation, side: HeaderMove['side']) {
-    const key = side === 'before' ? header.leafKeys[0] : header.leafKeys.at(-1);
-    const part = key && byKey.get(key);
-    if (!part || links.invalid.has(key)) return true;
-    const block = links.blocks.get(key);
-    if (block && invisible.size) {
-      const offset = block.indexOf(key);
-      const rest =
-        side === 'before' ? block.slice(0, offset) : block.slice(offset + 1);
-      return rest.some((k) => !invisible.has(k));
+  // Структурные ограничения действуют и при onDrop. Только приложение
+  // решает, как менять дерево, но якорь не может уехать вместе с блоком.
+  function canInsert(
+    item: HeaderDragItem,
+    header: HeaderLocation,
+    side: HeaderMove['side'],
+    origin: HeaderMove['origin'],
+    external: boolean,
+  ) {
+    const source = item.source;
+    const sameLevel =
+      source.kind === 'group'
+        ? source.path.at(-1) === header.path.at(-1)
+        : header.kind === 'leaf';
+    if (!sameLevel && !external && origin === 'header') return false;
+
+    const boundary = visibleEdge(header.leafKeys, side);
+    if (!boundary || fixed.has(boundary) || links.invalid.has(boundary))
+      return false;
+    const block = links.blocks.get(boundary);
+    if (block && visibleEdge(block, side) !== boundary) return false;
+
+    const selected = item.headerOnly ? source.leafKeys : item.leafKeys;
+    const first = visibleEdge(selected, 'before');
+    const last = visibleEdge(selected, 'after');
+    if (!first || !last) return false;
+    const start = visibleIndex.get(first);
+    const end = visibleIndex.get(last);
+    const anchor = visibleIndex.get(boundary);
+    if (start === undefined || end === undefined || anchor === undefined)
+      return false;
+
+    if (header.kind === 'leaf') {
+      if (selected.includes(header.key)) return false;
+    } else {
+      const head = byKey.get(header.leafKeys[0] ?? '');
+      const tail = byKey.get(header.leafKeys.at(-1) ?? '');
+      if (
+        !head ||
+        !tail ||
+        selected.some((key) => {
+          const position = byKey.get(key)?.first;
+          return (
+            position !== undefined &&
+            position >= head.first &&
+            position <= tail.last
+          );
+        })
+      )
+        return false;
     }
-    return links.closed.has(part.first + (side === 'after' ? 1 : 0));
+    // Для черновика панели сравнение выполняется в move по локальному
+    // порядку. Смена уровня через onDrop может не менять порядок листьев.
+    if (origin === 'sidebar' || !sameLevel) return true;
+    const slot = anchor + (side === 'after' ? 1 : 0);
+    return slot < start || slot > end + 1;
   }
 
   function standard(
@@ -254,46 +330,9 @@ export function createHeaderModel(
     header: HeaderLocation,
     side: HeaderMove['side'],
   ): HeaderTarget | null {
-    const source = item.source;
-    if (
-      source.kind === 'group'
-        ? source.path.at(-1) !== header.path.at(-1)
-        : header.kind === 'group'
-    )
-      return null;
-    if (closed(header, side)) return null;
-    // Связка может выйти за пределы группы-источника. Нельзя вставить
-    // выбранные листья относительно якоря, который сам уедет вместе с ними.
-    if (!item.headerOnly && header.kind === 'group') {
-      const first = byKey.get(header.leafKeys[0] ?? '');
-      const last = byKey.get(header.leafKeys.at(-1) ?? '');
-      if (
-        !first ||
-        !last ||
-        item.leafKeys.some((key) => {
-          const position = byKey.get(key)?.first;
-          return (
-            position !== undefined &&
-            position >= first.first &&
-            position <= last.first
-          );
-        })
-      )
-        return null;
-    }
-    const boundary =
-      side === 'before' ? header.leafKeys[0] : header.leafKeys.at(-1);
-    const block = boundary ? links.blocks.get(boundary) : undefined;
-    const edge = side === 'before' ? block?.[0] : block?.at(-1);
-    const anchor = boundary && byKey.get(edge ?? boundary);
-    if (!anchor) return null;
-    const slot = anchor.first + (side === 'after' ? 1 : 0);
-    const selection = item.headerOnly ? source.leafKeys : item.leafKeys;
-    const start = byKey.get(selection[0] ?? '');
-    const end = byKey.get(selection.at(-1) ?? '');
-    if (!start || !end || (slot >= start.first && slot <= end.last + 1))
-      return null;
-    return { header, side };
+    return canInsert(item, header, side, 'header', false)
+      ? { header, side }
+      : null;
   }
 
   function allowed(
@@ -315,7 +354,11 @@ export function createHeaderModel(
       source.leafKeys.some((key) => header.leafKeys.includes(key))
     )
       return false;
-    if (side !== 'inside' && closed(header, side)) return false;
+    if (
+      side !== 'inside' &&
+      !canInsert(item, header, side, origin, !!policy.onDrop)
+    )
+      return false;
     const rules = policy.rules;
     const hasRule =
       rules && Object.prototype.hasOwnProperty.call(rules, source.key);
@@ -325,12 +368,6 @@ export function createHeaderModel(
     )
       return false;
     if (hasRule && !rules[source.key]?.[side]?.includes(header.key))
-      return false;
-    if (
-      origin === 'header' &&
-      !policy.onDrop &&
-      (side === 'inside' || !standard(item, header, side))
-    )
       return false;
     return (
       policy.canDrop?.({
@@ -377,7 +414,7 @@ export function createHeaderModel(
         if (anchors.has(next[i] ?? '')) index = i + 1;
     }
     next.splice(index, 0, ...moved);
-    if (next.every((key, i) => key === order[i])) return undefined;
+    if (sameOrder(next, order)) return undefined;
     const dataKey = (key: string) => byKey.has(key) || pairs.has(key);
     const event: AppliedHeaderMove = {
       sourceKey: item.source.key,

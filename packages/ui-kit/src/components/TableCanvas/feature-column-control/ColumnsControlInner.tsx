@@ -291,8 +291,17 @@ export const ColumnsControlInner = <
     ],
   );
 
+  // Связка могла появиться после того, как пользователь закрепил колонку
+  // в черновике. Уже применённое закрепление можно снять как прежде.
+  const conflictingPin =
+    !isInstantApply &&
+    !!panel &&
+    localPinned.some(
+      (key) => panel.linked.has(key) && !pinnedCols.includes(key),
+    );
   const confirmOrResetHandlers = {
     confirmAllLocalChanging() {
+      if (conflictingPin) return;
       if (panel && !sameOrder(columnsOrder, localOrder)) {
         if (
           !columnsControlConfig.reorderingAside ||
@@ -507,6 +516,12 @@ export const ColumnsControlInner = <
         pinnedColsSet={pinnedColsSet}
         hiddenColsSet={hiddenColsSet}
       />
+      {conflictingPin && (
+        <div role="alert">
+          Колонки теперь связаны. Снимите закрепление в списке или отмените
+          изменения.
+        </div>
+      )}
       {!isInstantApply && <ConfirmOrResetBlock {...confirmOrResetHandlers} />}
     </>
   );

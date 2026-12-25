@@ -661,7 +661,14 @@ function ReportDemo({ headerOnly }: { headerOnly: boolean }) {
             resolveTarget: ({ hover }) => {
               if (!hover) return null;
               if (hover.key === 'audience' && place !== 'root')
-                return { header: hover, side: 'before', indicator: 'branch' };
+                // При подъёме из «Активности» опора сама содержит «Продажи».
+                // Это изменение дерева, обычная вставка в свой блок закрыта.
+                return {
+                  kind: 'custom',
+                  action: 'liftToRoot',
+                  anchor: hover.key,
+                  line: { edge: 'left', span: 'branch' },
+                };
               if (
                 (hover.key === 'activity' || hover.key === 'money') &&
                 hover.key !== place
@@ -670,10 +677,13 @@ function ReportDemo({ headerOnly }: { headerOnly: boolean }) {
               return null;
             },
             onDrop: ({ target }) => {
-              if (target.kind === 'custom' || target.kind === 'outside') return;
+              if (target.kind === 'custom') {
+                if (target.action === 'liftToRoot') setPending('root');
+                return;
+              }
+              if (target.kind === 'outside') return;
               const key = target.header.key;
-              if (key === 'audience') setPending('root');
-              else if (key === 'activity' || key === 'money') setPending(key);
+              if (key === 'activity' || key === 'money') setPending(key);
             },
           },
         }}

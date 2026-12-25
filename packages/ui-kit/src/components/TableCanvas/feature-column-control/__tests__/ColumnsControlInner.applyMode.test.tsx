@@ -76,11 +76,13 @@ const Harness = ({
   config,
   applyHidden,
   drag = false,
+  linkedColumns,
   columns = columnConfig,
 }: {
   config: ColumnsControlConfig;
   columns?: typeof columnConfig;
   drag?: boolean;
+  linkedColumns?: readonly (readonly string[])[];
   /** Сеттер скрытых решает, что записать, как стор с проверками. */
   applyHidden?: (prev: string[], next: string[]) => string[];
 }) => {
@@ -105,7 +107,7 @@ const Harness = ({
   const flat = useLastLvlColumnConfig(columns);
   const { panel } = useHeaderDrag(
     flat.columnConfig,
-    drag ? {} : undefined,
+    drag ? { linkedColumns } : undefined,
     columnsOrder,
     setColumnsOrder,
     noKeyText,
@@ -450,3 +452,22 @@ it('применяет перенос, сделанный до закрепле�
     pinned: ['b'],
   });
 });
+
+it.each([false, true])(
+  'не подтверждает закрепление части новой связки в черновике (перестановка %s)',
+  (reorder) => {
+    const onConfirm = vi.fn();
+    const config: ColumnsControlConfig = {
+      ...baseConfig,
+      applyMode: 'confirm',
+      onConfirm,
+    };
+    const { rerender } = render(<Harness drag config={config} />);
+    if (reorder) fireEvent.click(screen.getByText('переставить a и b'));
+    fireEvent.click(screen.getByText('закрепить b'));
+    rerender(<Harness drag config={config} linkedColumns={[['b', 'c']]} />);
+    fireEvent.click(screen.getByText('Применить'));
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(screen.getByTestId('table-order').textContent).toBe('a,b,c');
+  },
+);

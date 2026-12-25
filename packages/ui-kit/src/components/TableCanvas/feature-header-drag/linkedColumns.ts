@@ -10,7 +10,6 @@ export function linkedColumnsIndex(
 ) {
   const positions = new Map(keys.map((key, i) => [key, i]));
   const blocks = new Map<string, readonly string[]>();
-  const closed = new Set<number>();
   const invalid = new Set<string>();
   const native = Array.from(new Set(pairs.values()), (pair) => [
     pair.keyKey,
@@ -38,10 +37,7 @@ export function linkedColumnsIndex(
       for (const key of [...ordered, ...overlap]) invalid.add(key);
       continue;
     }
-    for (const [i, key] of ordered.entries()) {
-      if (i) closed.add(first + i);
-      blocks.set(key, ordered);
-    }
+    for (const key of ordered) blocks.set(key, ordered);
   }
   for (const key of invalid) blocked.add(key);
   for (const list of new Set(blocks.values())) {
@@ -54,7 +50,7 @@ export function linkedColumnsIndex(
       for (const part of blocks.get(key) ?? []) selected.add(part);
     return keys.filter((k) => selected.has(k));
   }
-  return { expand, closed, blocks, invalid };
+  return { expand, blocks, invalid };
 }
 
 // Запрет индивидуального закрепления одинаков для списка и верхней панели.

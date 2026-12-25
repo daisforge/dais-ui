@@ -4,6 +4,7 @@ import { createContext, useMemo, useRef, useState } from 'react';
 import { COLUMN_GROUPS_SYMBOL } from '../feature-columns-grouping/columnGroupSymbol';
 import { getCols } from '../feature-key-text/handlers';
 import type { KeyText, KeyTextMap } from '../feature-key-text/types';
+import { sameOrder } from '../feature-reorder-columns/sameOrder';
 import { linkedKeys } from './linkedColumns';
 import { createHeaderModel, orderHeaderLeaves } from './model';
 import type {
@@ -63,10 +64,8 @@ function sameFragment(a: HeaderLocation, b?: HeaderLocation) {
     (!!b &&
       a.key === b.key &&
       a.kind === b.kind &&
-      a.leafKeys.length === b.leafKeys.length &&
-      a.leafKeys.every((key, index) => key === b.leafKeys[index]) &&
-      a.path.length === b.path.length &&
-      a.path.every((key, index) => key === b.path[index]))
+      sameOrder(a.leafKeys, b.leafKeys) &&
+      sameOrder(a.path, b.path))
   );
 }
 
@@ -153,12 +152,13 @@ export function useHeaderDrag(
       ordered,
       config,
       pairs,
-      [...pinned, ...sticky],
+      pinned,
       hidden,
+      sticky,
     );
     const panelModel =
       pinned.length || hidden.length
-        ? createHeaderModel(ordered, config, pairs, sticky)
+        ? createHeaderModel(ordered, config, pairs, [], [], sticky)
         : model;
     const canDragInPanel = (
       key: string,
@@ -223,6 +223,8 @@ export function useHeaderDrag(
         if (!captured) return null;
         const { item: selection, ...appearance } = captured;
         const item: HeaderDragItem = selection;
+        let checkedResolver = config.resolveDrag;
+        let invalidated = false;
         return {
           ...appearance,
           leafKeys: item.leafKeys,
@@ -233,8 +235,10 @@ export function useHeaderDrag(
               revision: currentRevision,
               loading: busy,
             } = latest.current;
-            if (busy || revision !== currentRevision) return null;
+            if (invalidated) return null;
             if (
+              busy ||
+              revision !== currentRevision ||
               !active ||
               active.enabled === false ||
               !!active.onDrop !== !!config.onDrop ||
@@ -243,8 +247,24 @@ export function useHeaderDrag(
                 (key) => key === source.key || item.leafKeys.includes(key),
               ) ||
               pending.current
-            )
+            ) {
+              invalidated = true;
               return null;
+            }
+            // Новая функция может оказаться тем же правилом после рендера.
+            // Проверяем её один раз, не подменяя захват под движущимся курсором.
+            if (active.resolveDrag !== checkedResolver) {
+              const next = model.capture(source, active);
+              if (
+                !next ||
+                next.item.headerOnly !== item.headerOnly ||
+                !sameOrder(next.item.leafKeys, item.leafKeys)
+              ) {
+                invalidated = true;
+                return null;
+              }
+              checkedResolver = active.resolveDrag;
+            }
             if (area?.kind === 'body') return null;
             const hover = hit && model.locate(hit.key, hit.leafKey);
             const anchor =

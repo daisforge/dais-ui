@@ -109,7 +109,7 @@ export interface HeaderDragConfig {
   canDrop?: (
     move: Omit<HeaderMove, 'side'> & { side: HeaderTarget['side'] },
   ) => boolean;
-  /** Вызывается один раз при захвате. Объект уточняет состав и оформление, 'header' берёт один узел с onDrop, null отменяет жест. */
+  /** Вычисляет состав при захвате. При замене функции во время жеста её результат проверяется заново. Объект уточняет состав и оформление, 'header' берёт один узел с onDrop, null отменяет жест. */
   resolveDrag?: (
     source: HeaderLocation,
   ) => readonly string[] | HeaderDragSelection | 'header' | null;

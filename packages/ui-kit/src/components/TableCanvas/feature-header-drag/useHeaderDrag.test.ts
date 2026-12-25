@@ -603,3 +603,182 @@ it.each(['key', 'text', 'keyText', 'textKey'] as const)(
       expect(h.result.current?.canDrag(key)).toBe(false);
   },
 );
+
+it.each(['plan', 'fact'])(
+  'обе ручки видимой группы через закреплённый разделитель берут всю ветвь (%s)',
+  (leaf) => {
+    const { start, move, result } = setup(
+      {},
+      ['city'],
+      [],
+      [],
+      ['plan', 'city', 'fact', 'visits', 'score'],
+    );
+    expect(start('finance', leaf)?.leafKeys).toEqual(['plan', 'fact']);
+    move('finance', 'audience', leaf, 'visits', 0.9);
+    expect(result.current.order).toEqual([
+      'city',
+      'visits',
+      'score',
+      'plan',
+      'fact',
+    ]);
+  },
+);
+
+it.each(['hidden', 'pinned'])(
+  'не меняет порядок у визуально пустого стыка (%s)',
+  (kind) => {
+    const onMove = vi.fn();
+    const { move, result } = setup(
+      { onMove },
+      kind === 'pinned' ? ['plan'] : [],
+      [],
+      kind === 'hidden' ? ['plan'] : [],
+    );
+    expect(move('city', 'fact')).toBeNull();
+    expect(move('fact', 'city', 'fact', 'city', 0.9)).toBeNull();
+    expect(onMove).not.toHaveBeenCalled();
+    expect(result.current.order).toEqual([
+      'city',
+      'plan',
+      'fact',
+      'visits',
+      'score',
+    ]);
+  },
+);
+
+it.each(['before', 'after'] as const)(
+  'нельзя поставить связку относительно её участника даже при onDrop (%s)',
+  (side) => {
+    const onDrop = vi.fn();
+    const { move } = setup({
+      linkedColumns: [['plan', 'fact']],
+      onDrop,
+      resolveTarget: ({ hover }) => (hover ? { header: hover, side } : null),
+    });
+    expect(move('fact', 'plan')).toBeNull();
+    expect(move('plan', 'fact')).toBeNull();
+    expect(onDrop).not.toHaveBeenCalled();
+    expect(move('plan', 'score')?.side).toBe(side);
+    expect(onDrop).toHaveBeenCalledTimes(1);
+  },
+);
+
+it('не даёт вставлять блок относительно пересекающейся группы через внешний обработчик', () => {
+  const onDrop = vi.fn();
+  const { move } = setup({
+    linkedColumns: [['fact', 'visits']],
+    onDrop,
+    resolveTarget: ({ hover }) =>
+      hover ? { header: hover, side: 'after' } : null,
+  });
+  expect(move('finance', 'audience', 'plan', 'score')).toBeNull();
+  expect(onDrop).not.toHaveBeenCalled();
+});
+
+it('не разрешает захват или снимок только скрытых листьев', () => {
+  const { start, rerender } = setup(
+    { resolveDrag: () => ({ leafKeys: ['fact'] }) },
+    [],
+    [],
+    ['fact'],
+  );
+  expect(start('city')).toBeNull();
+  rerender({ config: { resolveDrag: () => ({ preview: ['fact'] }) } });
+  expect(start('city')).toBeNull();
+  rerender({ config: { resolveDrag: () => ({ leafKeys: ['plan', 'fact'] }) } });
+  expect(start('city')?.leafKeys).toEqual(['plan', 'fact']);
+});
+
+it.each(['sticky', 'pinned'])(
+  'не принимает недоступную опору и границы пользовательской линии (%s)',
+  (kind) => {
+    const onDrop = vi.fn();
+    const { move, rerender } = setup(
+      {
+        onDrop,
+        resolveTarget: () => ({
+          kind: 'custom',
+          action: 'outsideBlock',
+          anchor: 'city',
+          line: { edge: 'right' },
+        }),
+      },
+      kind === 'pinned' ? ['city'] : [],
+      kind === 'sticky' ? ['city'] : [],
+    );
+    expect(move('plan', 'score')).toBeNull();
+    rerender({
+      config: {
+        onDrop,
+        resolveTarget: () => ({
+          kind: 'custom',
+          action: 'move',
+          anchor: 'score',
+          line: { edge: 'bottom', span: { from: 'city', to: 'score' } },
+        }),
+      },
+    });
+    expect(move('plan', 'score')).toBeNull();
+    expect(onDrop).not.toHaveBeenCalled();
+  },
+);
+
+it('перепроверяет изменившееся правило один раз и отменяет устаревший захват', () => {
+  const { start, rerender } = setup({ resolveDrag: () => ['plan'] });
+  const drag = start('finance', 'plan');
+  const target = point('audience', 'score', 0.9);
+  const same = vi.fn(() => ({ leafKeys: ['plan'] }));
+  rerender({ config: { resolveDrag: same } });
+  expect(drag?.resolve(target, target)).toBeTruthy();
+  expect(drag?.resolve(target, target)).toBeTruthy();
+  expect(same).toHaveBeenCalledTimes(1);
+  rerender({ config: { resolveDrag: () => ['fact'] } });
+  expect(drag?.resolve(target, target)).toBeNull();
+  rerender({ config: { resolveDrag: same } });
+  expect(drag?.resolve(target, target)).toBeNull();
+});
+
+it('отзыв захвата блокирует сброс снаружи и стандартную вставку', () => {
+  const onDrop = vi.fn();
+  const { start, rerender } = setup({ onDrop, resolveDrag: () => ['city'] });
+  const plan = start('city');
+  rerender({
+    config: {
+      onDrop,
+      resolveDrag: () => null,
+      resolveTarget: () => ({ kind: 'outside', action: 'remove' }),
+    },
+  });
+  expect(
+    plan?.resolve(undefined, undefined, { kind: 'outside', edges: [] }),
+  ).toBeNull();
+  expect(onDrop).not.toHaveBeenCalled();
+});
+
+it('подъём из родителя с общей опорой требует явного действия приложения', () => {
+  const onDrop = vi.fn();
+  const { move, rerender } = setup({
+    onDrop,
+    resolveTarget: ({ hover }) =>
+      hover ? { header: hover, side: 'before' } : null,
+  });
+  expect(move('plan', 'finance', 'plan', 'fact')).toBeNull();
+  expect(onDrop).not.toHaveBeenCalled();
+  rerender({
+    config: {
+      onDrop,
+      resolveTarget: () => ({
+        kind: 'custom',
+        action: 'liftToRoot',
+        anchor: 'finance',
+        line: { edge: 'left', span: 'branch' },
+      }),
+    },
+  });
+  move('plan', 'finance', 'plan', 'fact');
+  expect(onDrop).toHaveBeenCalledTimes(1);
+  expect(onDrop.mock.lastCall?.[0].target.action).toBe('liftToRoot');
+});
