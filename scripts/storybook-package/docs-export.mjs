@@ -22,7 +22,7 @@ export function copyDocs(source, dest, version) {
     manifest.formatVersion !== 2 ||
     manifest.uiVersion !== version ||
     manifest.uiPackage !== '@daisforge/ui' ||
-    Object.keys(manifest.sha256).length !== files.length
+    Object.keys(manifest.sha256 ?? {}).length !== files.length
   )
     throw new Error('Проверьте версию и состав docs-export');
   fs.mkdirSync(dest, { recursive: true });

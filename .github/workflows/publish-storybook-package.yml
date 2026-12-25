@@ -16,7 +16,7 @@ on:
         required: true
         type: string
       dry_run:
-        description: 'Тестовый прогон (npm publish --dry-run), без реальной публикации'
+        description: 'Собрать и проверить состав пакета без публикации'
         required: true
         type: boolean
         default: true
@@ -27,19 +27,63 @@ on:
         required: true
         type: string
       dry_run:
-        description: 'Тестовый прогон (npm publish --dry-run), без реальной публикации'
+        description: 'Собрать и проверить состав пакета без публикации'
         required: false
         type: boolean
         default: false
 
-# id-token: write — публикация через Trusted Publishing (OIDC), без NPM_TOKEN.
-permissions:
-  contents: read
-  id-token: write
-
 jobs:
-  publish:
+  # Обновление снимка запускает код из репозитория Plasma. Этой задаче
+  # достаточно чтения исходников, без доступа к окружению release и OIDC.
+  export-docs:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    continue-on-error: true
+    outputs:
+      uploaded: ${{ steps.upload.outcome == 'success' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Export documentation
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
+        run: |
+          npm ci --ignore-scripts
+          npm ci --prefix packages/mcp-server --ignore-scripts
+          npm run mcp:vendor-refresh
+          npm run mcp:build-index
+          node packages/mcp-server/dist/indexer/exportAtomicDocs.js
+          node scripts/docs-export/export.mjs
+          npm run white-label:check -- artifacts/docs-export
+
+      # Только для передачи JSON следующей задаче в этом запуске.
+      - name: Upload documentation
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: storybook-docs
+          path: artifacts/docs-export/*.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  publish:
+    needs: export-docs
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Trusted Publishing на npm
     # Trusted publisher пакета на npmjs.com привязан к environment `release`,
     # а тот пускает только ветку main: ручной перевыпуск запускается с main,
     # нужный тег передаётся параметром ref.
@@ -49,6 +93,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref }}
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -56,9 +101,7 @@ jobs:
           node-version-file: '.nvmrc'
           registry-url: 'https://registry.npmjs.org'
           cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            packages/mcp-server/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - name: Install dependencies
         run: npm ci --ignore-scripts
@@ -66,18 +109,25 @@ jobs:
       # Повторный запуск с той же версией не должен падать на npm publish.
       - name: Check whether version is already published
         id: published
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           VERSION=$(node -p "require('./packages/ui-kit/package.json').version")
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          if [ "${{ inputs.dry_run }}" != 'true' ] && npm view "@daisforge/ui-storybook@$VERSION" version >/dev/null 2>&1; then
+          if npm view "@daisforge/ui-storybook@$VERSION" version >/dev/null 2>"$RUNNER_TEMP/npm-view.log"; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "::notice::@daisforge/ui-storybook@$VERSION уже опубликован — пропускаю."
-          else
+            if [ "$DRY_RUN" != 'true' ]; then
+              echo "::notice::@daisforge/ui-storybook@$VERSION уже опубликован — пропускаю."
+            fi
+          elif grep -q 'E404' "$RUNNER_TEMP/npm-view.log"; then
             echo "exists=false" >> "$GITHUB_OUTPUT"
+          else
+            cat "$RUNNER_TEMP/npm-view.log" >&2
+            exit 1
           fi
 
       - name: Build Storybook
-        if: steps.published.outputs.exists == 'false'
+        id: build
+        if: steps.published.outputs.exists == 'false' || inputs.dry_run
         run: npm run storybook:build
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
@@ -86,44 +136,44 @@ jobs:
           # Относительная база: статику можно выложить по любому пути.
           STORYBOOK_BASE_PATH: './'
 
-      # В теге снимок Plasma и индекс могут отставать от версии библиотеки.
-      # Ошибка подготовки документации не должна остановить выпуск Storybook.
-      - name: Export documentation
+      # Данные остаются за пределами рабочего каталога. В пакет stage.mjs
+      # копирует только семь JSON по списку с проверкой версии и SHA-256.
+      - name: Download documentation
         id: docs
-        if: steps.published.outputs.exists == 'false'
+        if: steps.build.outcome == 'success' && needs.export-docs.outputs.uploaded == 'true'
         continue-on-error: true
-        env:
-          NODE_OPTIONS: '--max_old_space_size=4096'
-        run: |
-          npm ci --prefix packages/mcp-server --ignore-scripts
-          npm run mcp:vendor-refresh
-          npm run mcp:build-index
-          node packages/mcp-server/dist/indexer/exportAtomicDocs.js
-          node scripts/docs-export/export.mjs
-          npm run white-label:check -- artifacts/docs-export
+        uses: actions/download-artifact@v4
+        with:
+          name: storybook-docs
+          path: ${{ runner.temp }}/docs-export
 
       - name: Report missing documentation
-        if: steps.docs.outcome == 'failure'
-        run: echo "::warning::Экспорт не собрался. Пакет Storybook выйдет без docs-export."
+        if: steps.build.outcome == 'success' && steps.docs.outcome != 'success'
+        run: echo "::warning::Документация недоступна. Собираю пакет Storybook без docs-export."
 
       - name: Stage package
-        if: steps.published.outputs.exists == 'false'
-        # Не подхватываем прежний экспорт при сбое проверки.
+        if: steps.build.outcome == 'success'
+        # При ошибке не подхватываем неполную выгрузку или локальные файлы.
         env:
-          DOCS_EXPORT_DIR: ${{ steps.docs.outcome == 'success' && 'artifacts/docs-export' || 'artifacts/no-docs' }}
+          DOCS_EXPORT_DIR: ${{ runner.temp }}/${{ steps.docs.outcome == 'success' && 'docs-export' || 'no-docs' }}
         run: node scripts/storybook-package/stage.mjs
 
-      # Trusted Publishing требует npm >= 11.5.1, а с Node 20 идёт npm 10.
       - name: Upgrade npm for trusted publishing
-        if: steps.published.outputs.exists == 'false'
+        if: steps.build.outcome == 'success'
         run: npm install -g npm@11
 
-      # Без NODE_AUTH_TOKEN — OIDC, provenance добавляется автоматически.
+      # npm 11 проверяет конфликт версий даже с publish --dry-run.
+      # Для уже опубликованной версии смотрим состав пакета через pack.
       - name: Publish to npm
-        if: steps.published.outputs.exists == 'false'
+        if: steps.build.outcome == 'success'
         working-directory: dist/storybook-package
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          PUBLISHED: ${{ steps.published.outputs.exists }}
         run: |
-          if [ "${{ inputs.dry_run }}" = "true" ]; then
+          if [ "$DRY_RUN" = 'true' ] && [ "$PUBLISHED" = 'true' ]; then
+            npm pack --dry-run
+          elif [ "$DRY_RUN" = 'true' ]; then
             npm publish --access public --dry-run
           else
             npm publish --access public

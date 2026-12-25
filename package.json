@@ -196,7 +196,7 @@
     "zod": "3.24.2"
   },
   "//": [
-    "docs:export — собирает документацию разработки, дизайна и редполитики в artifacts/docs-export для локальной передачи.",
+    "docs:export — собирает документацию разработки, дизайна и редполитики в artifacts/docs-export. При выпуске папка входит в пакет Storybook.",
     "docs:export:test — проверяет чтение документов, отбор примеров и состав данных экспорта.",
     "react-number-format - react-number-format@5.4.5 (нужен @daisforge/glide-data-grid) против вложенного 5.4.3 (точный пин у plasma-new-hope) --- НУЖНО ПОТОМ В daisforge/glide-data-grid снизить или",
     "engines.npm 11 + packageManager npm@11.21.3 — npm 10 и 11 по-разному раскладывают package-lock.json (флаги peer, resolution optional-зависимостей): один и тот же лок расходится на сотни строк. CI берёт node 24 из .nvmrc, а node 24 несёт npm 11. Node 22 тоже поддерживается (engines.node ^22.22.2 || >=24.15.0 — минимум для lerna 10), но в ней встроен npm 10: выполните один раз `corepack enable` — npm в этом репозитории сам переключится на 11.21.3. Без этого при engine-strict=true в .npmrc любая npm-команда упадёт с EBADENGINE — это намеренно. Версия Node здесь касается только разработки: потребители @daisforge/ui могут оставаться на Node 18/20 — engines в packages/ui-kit не задан.",

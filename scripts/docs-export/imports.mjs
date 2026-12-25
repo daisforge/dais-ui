@@ -109,10 +109,14 @@ function imports(text, entries) {
         const kind = entries[suffix].get(name);
         if (
           !kind ||
-          // Утилиты вроде addNotification не входят в индекс компонентов.
+          // Тип XProps следует за компонентом X. У самостоятельной Table
+          // и у Table из Plasma разные свойства, а обёртки переносим вместе с типами.
           (suffix === '' &&
-            Object.hasOwn(entries.components, name) &&
-            !entries.plasma.has(name)) ||
+            [name, name.replace(/Props$/, '')].some(
+              (item) =>
+                Object.hasOwn(entries.components, item) &&
+                !entries.plasma.has(item),
+            )) ||
           (kind === 'type' &&
             !type &&
             !typeOnly &&

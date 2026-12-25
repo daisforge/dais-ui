@@ -22,6 +22,35 @@ test('читает материалы дизайна, редполитики и 
   assert.equal(parseDocument(text, 'glossary.mdx').id, 'glossary');
 });
 
+const root = path.resolve(import.meta.dirname, '../..');
+// Типы компонентов фиксируем в тесте, чтобы он не зависел от снимка MCP.
+const entries = readEntries(root, {
+  Button: { type: 'wrapper' },
+  Select: { type: 'wrapper' },
+  Switch: { type: 'wrapper' },
+  Dropdown: { type: 'wrapper' },
+  TextField: { type: 'wrapper' },
+  Table: { type: 'standalone' },
+  EmptyState: { type: 'composition' },
+  Portal: { type: 'standalone' },
+});
+
+test('сохраняет типы независимых компонентов Plasma и переносит типы обёрток', () => {
+  const table = "import { Table, type TableProps } from '@salutejs/sdds-finai'";
+  const empty =
+    "import type { EmptyStateProps as Props } from '@salutejs/sdds-finai'";
+  const wrappers =
+    "import type { SwitchProps, DropdownProps, TextFieldProps } from '@salutejs/sdds-finai'";
+  const result = prepareImports({ atoms: [], table, empty, wrappers }, entries);
+
+  assert.equal(result.table, table);
+  assert.equal(result.empty, empty);
+  assert.equal(
+    result.wrappers,
+    "import type { SwitchProps, DropdownProps, TextFieldProps } from '@daisforge/ui'",
+  );
+});
+
 test('готовит импорты для обоих видов документации с учётом экспортов UI Kit', () => {
   const atom = (text, pageContent, category = 'components') => ({
     metadata: { category, heading: { text } },
@@ -71,14 +100,6 @@ test('готовит импорты для обоих видов докумен�
       inheritedPackage: '@salutejs/sdds-finai',
     },
   };
-  const root = path.resolve(import.meta.dirname, '../..');
-  const index = JSON.parse(
-    fs.readFileSync(
-      path.join(root, 'packages/mcp-server/data/component-index.json'),
-      'utf8',
-    ),
-  );
-  const entries = readEntries(root, index.components);
   const result = prepareImports({ atoms, api, components }, entries);
   const [
     button,

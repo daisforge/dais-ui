@@ -55,13 +55,14 @@ const stage = (storybookDir, docsDir = path.join(makeTmp(), 'absent')) => {
 };
 
 describe('stage', () => {
+  const { version } = JSON.parse(
+    fs.readFileSync(
+      path.join(REPO_ROOT, 'packages/ui-kit/package.json'),
+      'utf8',
+    ),
+  );
+
   it('кладёт в пакет только семь JSON документации той же версии', () => {
-    const { version } = JSON.parse(
-      fs.readFileSync(
-        path.join(REPO_ROOT, 'packages/ui-kit/package.json'),
-        'utf8',
-      ),
-    );
     const docs = docsFixture(version);
     const { status, outDir } = stage(
       makeStorybook(),
@@ -77,6 +78,20 @@ describe('stage', () => {
     for (const [file, text] of Object.entries(docs))
       expect(fs.readFileSync(path.join(folder, file), 'utf8')).toBe(text);
   });
+
+  it.each([undefined, null])(
+    'объясняет ошибку манифеста с sha256 = %s',
+    (sha256) => {
+      const docs = docsFixture(version);
+      docs['manifest.json'] = JSON.stringify({
+        ...JSON.parse(docs['manifest.json']),
+        sha256,
+      });
+      const { status, stderr } = stage(makeStorybook(), makeTmp(docs));
+      expect(status).toBe(1);
+      expect(stderr).toContain('версию и состав docs-export');
+    },
+  );
 
   it('отклоняет экспорт от другой версии', () => {
     const { status, stderr } = stage(
