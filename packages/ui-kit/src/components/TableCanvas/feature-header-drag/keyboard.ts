@@ -47,7 +47,8 @@ export function keyboardHeaders(
     const names: string[] = [];
     let common = true;
     for (const [level, key] of leaf.path.entries()) {
-      names.push(label(groups.get(key)?.name, `Группа ${level + 1}`));
+      const name = label(groups.get(key)?.name, '');
+      if (name) names.push(name);
       common = common && previous[level] === key;
       if (!common)
         result.push({
@@ -55,7 +56,9 @@ export function keyboardHeaders(
           leafKey,
           index,
           row: -2 - level,
-          title: names.join(' / '),
+          title: name
+            ? names.join(' / ')
+            : [...names, `Группа ${level + 1}`].join(' / '),
         });
     }
     names.push(label(leaf.name, `Колонка ${index + 1}`));

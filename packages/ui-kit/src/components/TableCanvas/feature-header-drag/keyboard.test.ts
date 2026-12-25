@@ -133,3 +133,23 @@ it('подтверждение зависит от действия и сост�
   expect(key('hide', ['a'])).not.toBe(key('hide', ['a', 'b']));
   expect(key('hide', ['a'])).toBe(key('hide', ['a']));
 });
+
+it('не добавляет пустые уровни шапки к названию листа', () => {
+  const list = keyboardHeaders(
+    input,
+    [
+      { key: 'a', name: 'Трайб', path: ['blank', 'empty'] },
+      { key: 'b', name: '', path: ['blank', 'empty'] },
+    ],
+    new Map([
+      ['blank', { name: ' ' }],
+      ['empty', { name: '' }],
+    ]),
+  );
+  expect(list.map((h) => h.title)).toEqual([
+    'Группа 1',
+    'Группа 2',
+    'Трайб',
+    'Колонка 2',
+  ]);
+});

@@ -1,5 +1,5 @@
 // Запуск с локальным Storybook: node scripts/header-drag-benchmark.mjs http://127.0.0.1:4496/
-// Один контекст на конфигурацию, одинаковые размеры, 40 строк и три уровня шапки.
+// Один контекст на конфигурацию, одинаковые размеры, 40 строк и два или три уровня шапки.
 import assert from 'node:assert/strict';
 
 import { chromium } from 'playwright';
@@ -18,7 +18,7 @@ const summarize = (samples) => {
   };
 };
 
-async function run(count, enabled) {
+async function run(count, enabled, singleGroup = false) {
   const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
   try {
     const errors = [];
@@ -33,7 +33,10 @@ async function run(count, enabled) {
     const url = new URL('iframe.html', base);
     url.searchParams.set('id', 'organisms-tablecanvas-headerdrag--stress');
     url.searchParams.set('viewMode', 'story');
-    url.searchParams.set('args', `count:${count};enabled:${enabled}`);
+    url.searchParams.set(
+      'args',
+      `count:${count};enabled:${enabled};singleGroup:${singleGroup}`,
+    );
     await page.goto(url.href, {
       waitUntil: 'domcontentloaded',
       timeout: 120000,
@@ -46,6 +49,10 @@ async function run(count, enabled) {
       await info.getAttribute('data-benchmark-enabled'),
       String(enabled),
     );
+    assert.equal(
+      await info.getAttribute('data-benchmark-single'),
+      String(singleGroup),
+    );
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(500);
     const cancellations = [];
@@ -54,6 +61,8 @@ async function run(count, enabled) {
     });
     const before = await heap();
     const metrics = await page.evaluate(async (active) => {
+      const wide =
+        document.querySelector('[data-benchmark-single="true"]') !== null;
       const scroller = document.querySelector('.dvn-scroller');
       const canvas = document.querySelector('[data-testid=data-grid-canvas]');
       const rect = canvas.getBoundingClientRect();
@@ -73,10 +82,12 @@ async function run(count, enabled) {
         return intervals;
       };
       const max = scroller.scrollWidth - scroller.clientWidth;
-      const scroll = await measure((i) => {
-        scroller.scrollLeft = Math.round((max * i) / 79);
-      });
-      scroller.scrollLeft = Math.floor(max / 145) * 145;
+      const scroll = wide
+        ? undefined
+        : await measure((i) => {
+            scroller.scrollLeft = Math.round((max * i) / 79);
+          });
+      scroller.scrollLeft = wide ? 0 : Math.floor(max / 145) * 145;
       await frame();
       await frame();
       await frame();
@@ -95,6 +106,39 @@ async function run(count, enabled) {
             clientY: rect.top + 16,
           }),
         );
+      const cancel = () => {
+        canvas.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+        );
+        send('pointerup', 350);
+      };
+      if (wide) {
+        const times = [];
+        let preview;
+        for (let i = 0; i < 5; i++) {
+          const start = performance.now();
+          send('pointerdown', 27);
+          send('pointermove', 350);
+          times.push(+(performance.now() - start).toFixed(2));
+          const snapshot = document.querySelector('[data-header-drag=preview]');
+          if (!snapshot) throw Error('Нет превью широкой группы');
+          const { width, height } = snapshot.getBoundingClientRect();
+          if (width > 480 || height < 16 || height > 160)
+            throw Error(
+              'Размер превью широкой группы за пределами допустимого',
+            );
+          const counter = snapshot.querySelector('span')?.textContent;
+          if (!counter?.startsWith('+'))
+            throw Error('Нет числа оставшихся колонок');
+          preview = { width, height, counter };
+          await frame();
+          cancel();
+          await frame();
+          if (document.querySelector('[data-header-drag]'))
+            throw Error('Остались слои после отмены широкой группы');
+        }
+        return { startMs: times, preview };
+      }
       const start = performance.now();
       send('pointerdown', 27);
       send('pointermove', 350);
@@ -111,12 +155,6 @@ async function run(count, enabled) {
           ?.getBoundingClientRect().width
       )
         throw Error('Нет линии');
-      const cancel = () => {
-        canvas.dispatchEvent(
-          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
-        );
-        send('pointerup', 350);
-      };
       cancel();
       for (let batch = 0; batch < 5; batch++) {
         for (let i = 0; i < 20; i++) {
@@ -143,7 +181,9 @@ async function run(count, enabled) {
       JSON.stringify({
         count,
         enabled,
-        scroll: summarize(metrics.scroll),
+        singleGroup,
+        preview: metrics.preview,
+        scroll: metrics.scroll && summarize(metrics.scroll),
         drag: metrics.drag && summarize(metrics.drag),
         startMs: metrics.startMs,
         heapBeforeMiB: before,
@@ -157,8 +197,11 @@ async function run(count, enabled) {
 }
 try {
   console.log(JSON.stringify({ chromium: browser.version(), viewport }));
-  for (const size of [100, 1000, 10000])
-    for (const active of [false, true]) await run(size, active);
+  for (const size of [100, 1000, 10000]) {
+    if (!process.argv.includes('--wide-only'))
+      for (const active of [false, true]) await run(size, active);
+    await run(size, true, true);
+  }
 } finally {
   await browser.close();
 }

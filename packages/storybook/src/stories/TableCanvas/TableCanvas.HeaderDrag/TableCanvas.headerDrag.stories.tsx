@@ -15,6 +15,8 @@ import { IconStar } from '@ui-kit/icons';
 import React, { useState } from 'react';
 import { expect, fireEvent, waitFor } from 'storybook/test';
 
+import { PivotDemo } from './PivotDemo';
+
 const meta = {
   title: 'Organisms/TableCanvas/HeaderDrag',
   tags: ['!autodocs'],
@@ -1141,7 +1143,27 @@ export const Attribute: StoryObj = {
   render: () => <AttributeDemo />,
 };
 
-function StressDemo({ count, enabled }: { count: number; enabled: boolean }) {
+const pivotCode = `import React, { useState } from 'react';
+import { Button } from '@daisforge/ui';
+import { TableCanvas, type ColumnOrColumnGroupConfig } from '@daisforge/ui/components/TableCanvas';
+${getFuncAsString('packages/storybook/src/stories/TableCanvas/TableCanvas.HeaderDrag/PivotDemo.tsx', 'PivotDemo')}
+export function Example(){return <PivotDemo />;}`;
+
+export const PivotReport: StoryObj = {
+  ...storySourceDoc({ code: pivotCode, previewSource: 'hidden' }),
+  name: 'Сводный отчёт с шестью рядами шапки',
+  render: () => <PivotDemo />,
+};
+
+function StressDemo({
+  count,
+  enabled,
+  singleGroup = false,
+}: {
+  count: number;
+  enabled: boolean;
+  singleGroup?: boolean;
+}) {
   const size = Math.max(16, Math.min(10000, Math.floor(count)));
   const data = React.useMemo(() => {
     const columns: ColumnOrColumnGroupConfig<Record<string, number>>[] = [];
@@ -1150,6 +1172,10 @@ function StressDemo({ count, enabled }: { count: number; enabled: boolean }) {
       const key = `c${i}`;
       row[key] = i + 1;
       const leaf = { key, name: `Значение ${i + 1}`, width: 145 };
+      if (singleGroup) {
+        columns.push({ ...leaf, width: 150 });
+        continue;
+      }
       const children =
         i % 3 === 0
           ? [{ key: `nested${i}`, name: `Детали ${i + 1}`, children: [leaf] }]
@@ -1157,15 +1183,22 @@ function StressDemo({ count, enabled }: { count: number; enabled: boolean }) {
       columns.push({ key: `group${i}`, name: `Группа ${i + 1}`, children });
     }
     return {
-      columns,
+      columns: singleGroup
+        ? [{ key: 'all', name: 'Показатели', children: columns }]
+        : columns,
       rows: Array.from({ length: 40 }, (_, id) => ({ ...row, id })),
     };
-  }, [size]);
+  }, [size, singleGroup]);
   return (
     <div style={{ margin: 16, font: '14px Arial, sans-serif' }}>
-      <p data-benchmark-size={size} data-benchmark-enabled={String(enabled)}>
+      <p
+        data-benchmark-size={size}
+        data-benchmark-enabled={String(enabled)}
+        data-benchmark-single={String(singleGroup)}
+      >
         Колонок — {size}. Перенос {enabled ? 'включён' : 'выключен'}. Задайте
-        число колонок в Controls.
+        число колонок в Controls.{' '}
+        {singleGroup && 'Все колонки входят в группу «Показатели».'}
       </p>
       <TableCanvas
         rows={data.rows}
@@ -1184,11 +1217,16 @@ import { TableCanvas, type ColumnOrColumnGroupConfig } from '@daisforge/ui/compo
 ${getFuncAsString('packages/storybook/src/stories/TableCanvas/TableCanvas.HeaderDrag/TableCanvas.headerDrag.stories.tsx', 'StressDemo')}
 export function Example(){return <StressDemo count={1000} enabled />;}`;
 
-export const Stress: StoryObj<{ count: number; enabled: boolean }> = {
+export const Stress: StoryObj<{
+  count: number;
+  enabled: boolean;
+  singleGroup: boolean;
+}> = {
   ...storySourceDoc({ code: stressCode, previewSource: 'hidden' }),
   name: 'Широкая таблица и нагрузка',
-  args: { count: 100, enabled: true },
+  args: { count: 100, enabled: true, singleGroup: false },
   argTypes: {
+    singleGroup: { name: 'Одна широкая группа', control: 'boolean' },
     count: { control: { type: 'number', min: 16, max: 10000, step: 100 } },
   },
   render: (args) => <StressDemo {...args} />,
