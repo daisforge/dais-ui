@@ -1,64 +1,64 @@
-import {
-  EmptyState,
-  emptyStateClassNames,
-} from '@ui-kit/components/EmptyState';
+import { EmptyState } from '@ui-kit/components/EmptyState';
 import { RectSkeleton } from '@ui-kit/components/Skeleton';
-import { br, s } from '@ui-kit/constants';
+import { s } from '@ui-kit/constants';
+import { utilityClassNames } from '@ui-kit/styles/utilities';
+import { surfaceSkeletonGradient } from '@ui-kit/tokens';
+import { mCls } from '@ui-kit/utils';
 import {
-  surfaceSkeletonGradient,
-  surfaceTransparentSecondary,
-} from '@ui-kit/tokens';
-import { visuallyHiddenCss } from '@ui-kit/utils/styles/visuallyHidden';
-import type { ReactNode } from 'react';
-import styled, { css } from 'styled-components';
+  type ComponentPropsWithoutRef,
+  type ElementRef,
+  forwardRef,
+  type HTMLAttributes,
+  type ReactNode,
+} from 'react';
 
 import type { ChartCardPendingState } from '../../model/cardLoadState';
+import styles from './ChartCardState.module.css';
 
-const LoadingAnnouncement = styled.span`
-  position: absolute;
-  ${visuallyHiddenCss}
-`;
+export type CardSkeletonBlockProps = ComponentPropsWithoutRef<
+  typeof RectSkeleton
+>;
 
-const Loading = styled.div`
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-`;
+/** Блок скелетона карточки: цвет и анимация общие для всех карточек. */
+export const CardSkeletonBlock = forwardRef<
+  ElementRef<typeof RectSkeleton>,
+  CardSkeletonBlockProps
+>(({ className, ...rest }, ref) => (
+  <RectSkeleton
+    ref={ref}
+    {...rest}
+    className={mCls(styles.block, className)}
+    // Как в .attrs sc-версии: цвет и длительность не меняются пропсами
+    customGradientColor={surfaceSkeletonGradient}
+    animationDuration={1600}
+  />
+));
 
-const LoadingLayout = styled.div`
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-`;
+CardSkeletonBlock.displayName = 'CardSkeletonBlock';
 
-export const CardSkeletonBlock = styled(RectSkeleton).attrs({
-  customGradientColor: surfaceSkeletonGradient,
-  animationDuration: 1600,
-})`
-  flex-shrink: 0;
-  background-color: ${surfaceTransparentSecondary};
+/** Скелетон графика: блок со скруглением области графика. */
+export const CardSkeletonPlot = forwardRef<
+  ElementRef<typeof RectSkeleton>,
+  CardSkeletonBlockProps
+>(({ className, ...rest }, ref) => (
+  <CardSkeletonBlock
+    ref={ref}
+    {...rest}
+    className={mCls(styles.plot, className)}
+  />
+));
 
-  @media (prefers-reduced-motion: reduce) {
-    &&::before {
-      animation: none;
-    }
-  }
-`;
+CardSkeletonPlot.displayName = 'CardSkeletonPlot';
 
-export const CardSkeletonPlot = styled(CardSkeletonBlock)`
-  border-radius: ${br.xs};
-  max-height: 100%;
-`;
+/** Колонка блоков скелетона с отступом s.x2. */
+export const CardSkeletonStack = forwardRef<
+  HTMLDivElement,
+  HTMLAttributes<HTMLDivElement>
+>(({ className, ...rest }, ref) => (
+  <div ref={ref} {...rest} className={mCls(styles.stack, className)} />
+));
 
-export const CardSkeletonStack = styled.div`
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  gap: ${s.x2};
-`;
+CardSkeletonStack.displayName = 'CardSkeletonStack';
 
 export function CardSkeletonHeading({
   period,
@@ -85,29 +85,6 @@ export function CardSkeletonHeading({
   );
 }
 
-const ErrorState = styled(EmptyState)<{ $compact: boolean }>`
-  min-width: 0;
-  min-height: 0;
-  flex: 1;
-  overflow-wrap: break-word;
-
-  ${({ $compact }) =>
-    $compact &&
-    css`
-      .${emptyStateClassNames.icon.trim()} {
-        display: none;
-      }
-
-      .${emptyStateClassNames.title}, .${emptyStateClassNames.subtitle} {
-        margin-bottom: ${s.x2};
-      }
-
-      .${emptyStateClassNames.buttons} {
-        margin-bottom: 0;
-      }
-    `}
-`;
-
 export function ChartCardState({
   loadState,
   onRetry,
@@ -120,8 +97,8 @@ export function ChartCardState({
 }) {
   if (loadState === 'error') {
     return (
-      <ErrorState
-        $compact={compact}
+      <EmptyState
+        className={mCls(styles.error, compact && styles.compact)}
         centered
         size="s"
         variant="no-content"
@@ -146,10 +123,17 @@ export function ChartCardState({
 
   return (
     <>
-      <LoadingAnnouncement role="status">Загрузка данных</LoadingAnnouncement>
-      <Loading aria-busy="true">
-        <LoadingLayout aria-hidden="true">{children}</LoadingLayout>
-      </Loading>
+      <span
+        className={mCls(styles.announcement, utilityClassNames.visuallyHidden)}
+        role="status"
+      >
+        Загрузка данных
+      </span>
+      <div className={styles.loading} aria-busy="true">
+        <div className={styles.loadingLayout} aria-hidden="true">
+          {children}
+        </div>
+      </div>
     </>
   );
 }

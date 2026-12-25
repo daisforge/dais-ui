@@ -1,0 +1,180 @@
+/*
+ * Статические стили блока управления TableCanvas.
+ *
+ * Корень, левая группа и правая зона — Box: его собственное sc-правило задаёт
+ * только box-sizing, а $css ему не передаётся. Поэтому одного класса хватает,
+ * и CSS потребителя перекрывает правила так же, как в sc-версии. Варианты —
+ * data-атрибуты под :where(), чтобы специфичность не росла.
+ *
+ * Высота, отступы, промежутки и ширина поиска — непрерывные значения из
+ * пропсов, они приходят CSS-переменными в style. Числа повторяют константы:
+ * TABLE_BORDER_RADIUS = 8, DURATION = 0.5, COLLAPSE_DECOR_DELAY = 0.5,
+ * COLLAPSE_DECOR_FADE = 0.15 (проверяет control-block-parts.test.tsx).
+ */
+
+.root {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  height: var(--control-block-height);
+  max-height: var(--control-block-height);
+  padding-inline: var(--control-block-padding-inline);
+
+  /* Бордер всегда 1px (геометрия не меняется → нет дёрганья на 1px при
+     сворачивании). Видимость нижнего бордера решаем ЦВЕТОМ ниже, с задержкой.
+     Нижний бордер виден только когда контрл-блок — нижняя кромка свёрнутой
+     карточки (и только в rows-виде). В остальных случаях прозрачный, поэтому
+     на стыке с телом/соседним блоком нет лишней линии. */
+  border: 1px solid;
+  border-bottom-color: transparent;
+  border-radius: 0;
+  /* Декор кромки (скругление нижних углов + цвет нижнего бордера) переключаем
+     с задержкой при сворачивании (ждём, пока тело схлопнется) и мгновенно при
+     разворачивании. Остальное продолжает ехать через all. */
+  transition:
+    all 0.5s ease,
+    border-radius 0s linear 0s,
+    border-bottom-color 0.15s ease 0s;
+
+  overflow-y: hidden;
+  overflow-x: auto;
+
+  /* Цвет нижнего бордера задан отдельно, поэтому вид меняет три стороны */
+  &:where([data-view='rows']) {
+    background-color: token(surfaceSolidCard);
+    border-top-color: var(
+      --table-outer-border-color,
+      token(outlineSolidPrimary)
+    );
+    border-left-color: var(
+      --table-outer-border-color,
+      token(outlineSolidPrimary)
+    );
+    border-right-color: var(
+      --table-outer-border-color,
+      token(outlineSolidPrimary)
+    );
+  }
+
+  &:where([data-view='cards']) {
+    border-top-color: transparent;
+    border-left-color: transparent;
+    border-right-color: transparent;
+  }
+
+  &:where([data-top-rounded]) {
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+  }
+
+  &:where([data-collapsed]) {
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+    transition:
+      all 0.5s ease,
+      border-radius 0s linear 0.5s,
+      border-bottom-color 0.15s ease 0.5s;
+  }
+
+  &:where([data-collapsed][data-view='rows']) {
+    border-bottom-color: var(
+      --table-outer-border-color,
+      token(outlineSolidPrimary)
+    );
+  }
+
+  &:where([data-searching]) {
+    justify-content: unset;
+
+    & :global(.rdg-control-block-search) {
+      padding-inline: 8px;
+      width: 100%;
+      min-width: var(--control-block-search-min-width);
+    }
+
+    & :global(.rdg-control-block-right) {
+      margin-left: auto;
+    }
+  }
+
+  /* Поле с текстом сжимается до ширины текста */
+  &:where([data-searching][data-search-query])
+    :global(.rdg-control-block-search) {
+    width: min(var(--control-block-search-width), 100%);
+    min-width: 40px;
+  }
+}
+
+.leftSide {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+
+  &:where([data-gap]) {
+    gap: var(--control-block-left-gap);
+  }
+
+  /* Пустая группа не участвует в раскладке, иначе рядом с кнопкой
+     сворачивания появится лишний отступ collapseGap */
+  &:empty {
+    display: none;
+  }
+
+  &:where([data-padding-right]) {
+    padding-right: var(--control-block-left-padding-right);
+  }
+}
+
+.centered {
+  display: flex;
+  align-items: center;
+}
+
+.inlineTitle {
+  typography: token(bodySBold);
+  flex-shrink: 0;
+  padding-inline: 8px;
+
+  &:where([data-size='xs']) {
+    typography: token(bodyXSBold);
+  }
+}
+
+.rightButtons {
+  display: flex;
+  align-items: center;
+
+  &:where([data-gap]) {
+    gap: var(--control-block-right-gap);
+  }
+
+  &:where([data-padding-inline]) {
+    padding-inline: var(--control-block-right-padding-inline);
+  }
+}
+
+.rightSide {
+  display: flex;
+  align-items: center;
+}
+
+/* Промежуток вместо разделителя у кнопки со skipRightDivider */
+.spacer {
+  flex: none;
+  width: var(--control-block-spacer-width);
+}
+
+.divider.divider {
+  padding-left: 1px;
+}
+
+/*
+ * Кнопка с выпадающим меню: текст не ужимается до min-width атома. Цель —
+ * span текста атома; специфичность (0,2,2) — как в sc-версии, чтобы CSS
+ * потребителя перекрывал правило так же, как раньше
+ */
+.button:where([data-has-dropdown]) > div > span:last-child {
+  max-width: fit-content;
+  min-width: unset;
+}

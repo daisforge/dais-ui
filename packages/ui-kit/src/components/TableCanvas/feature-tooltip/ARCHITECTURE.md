@@ -11,7 +11,7 @@ feature-tooltip/
 ├── types.ts                        — TooltipData, CanvasTooltipOverlayProps, TooltipConfigResult
 ├── components/
 │   ├── CanvasTooltipOverlay.tsx     — React-компонент, рендерит <Tooltip> через портал
-│   └── styled.ts                   — StyledContainer
+│   └── CanvasTooltipOverlay.module.css — обёртка размером с элемент
 ├── hooks/
 │   └── usePortalHover.tsx          — подписка на EventBus, управление таймерами и анимацией
 └── utils/

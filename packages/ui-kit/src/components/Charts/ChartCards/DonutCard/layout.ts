@@ -2,7 +2,7 @@ import { visibleParts } from '@ui-kit/components/Charts/model/composition/parts'
 import {
   chartBodyHeight,
   compositionWidths,
-} from '@ui-kit/components/Charts/shared/CompositionCard/styled';
+} from '@ui-kit/components/Charts/shared/CompositionCard/constants';
 
 import type { DonutCardProps } from './types';
 

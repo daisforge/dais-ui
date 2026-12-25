@@ -1,0 +1,11 @@
+/*
+ * Обёртка тултипа размером с элемент canvas. Классы Popover SDDS — через
+ * :global().
+ */
+
+/* Без этого тултип растягивается больше, чем target. */
+.container :global(.popover-wrapper),
+.container :global(.popover-target) {
+  height: 100%;
+  width: 100%;
+}

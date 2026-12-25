@@ -1,0 +1,233 @@
+/*
+ * Карточка плана с площадью отклонения (AreaPlanCard).
+ *
+ * Рамка — ChartCardRoot из общего чанка, порядок CSS не гарантирован. Свойств
+ * базы рамки (.root) карточка не перекрывает: здесь только размеры, отступы и
+ * шрифт, поэтому корню хватает одного класса, а размерам — не больше двух
+ * (растяжение рамки — три класса — их перекрывает). Части повторяют
+ * специфичность sc-версии: класс карточки и класс части (`.card .body`), с
+ * размером — ещё атрибут (`.card[data-slot='s'] .body`).
+ *
+ * Акцент приходит переменной --area-accent из style корня: цвет оценки
+ * плана или цвет семейства (chartCardAccents).
+ */
+
+.card {
+  flex: none;
+  /* areaCardFrame */
+  width: 250px;
+  max-width: 100%;
+  --chart-card-height: 250px;
+  height: 250px;
+  padding: 16px;
+  color: token(textPrimary);
+  typography: token(bodyS);
+  font-size: 14px;
+  line-height: 1.3;
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+
+/* Селект периода раскрывает список за пределы карточки. */
+.card:where([data-period-select]) {
+  overflow: visible;
+}
+
+.card[data-slot='m'],
+.card[data-slot='l'] {
+  width: 510px;
+}
+
+.card[data-slot='l'] {
+  --chart-card-height: 510px;
+  height: 510px;
+}
+
+/* Шрифт заголовка; flex, min-width и margin — у chartTitleClassName. */
+.title {
+  typography: token(bodyMBold);
+  letter-spacing: normal;
+}
+
+.card .head {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card .body {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) 32px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'chart chart' '. .' 'readout open';
+  column-gap: 8px;
+  margin-top: 8px;
+}
+
+.card .plot {
+  grid-area: chart;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Высота заполнителя — chartHeight размера */
+.card .empty {
+  display: grid;
+  place-items: center;
+  height: 132px;
+  color: token(textSecondary);
+  text-align: center;
+}
+
+.card[data-slot='m'] .empty {
+  height: 186px;
+}
+
+.card[data-slot='l'] .empty {
+  height: 322px;
+}
+
+.card .readout {
+  grid-area: readout;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  color: token(textSecondary);
+}
+
+.card .period,
+.card .status,
+.card .detail,
+.card .value > span,
+.card .value > small {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card .period,
+.card .status {
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.card .detail {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* Статус целиком, до двух строк: «выше планового темпа» шире колонки M */
+.card .status:not(.compactStatus) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+
+.card :is(.status[data-tone], .status [data-tone]) {
+  font-weight: 600;
+}
+
+.card :is(.status[data-tone='positive'], .status [data-tone='positive']) {
+  color: token(textPositive);
+}
+
+.card :is(.status[data-tone='negative'], .status [data-tone='negative']) {
+  color: token(textNegative);
+}
+
+.card :is(.status[data-tone='accent'], .status [data-tone='accent']) {
+  color: token(textAccent);
+}
+
+.card .value {
+  display: flex;
+  align-items: baseline;
+  color: token(textPrimary);
+  font-size: 40px;
+  line-height: 46px;
+  letter-spacing: -0.02em;
+}
+
+.card .value > small {
+  flex: 0 1 auto;
+  max-width: 42%;
+  color: token(textSecondary);
+  font-size: 14px;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+/* Кнопка Button из sdds-finai: два класса, как в sc-версии, сильнее атома. */
+.card .open {
+  grid-area: open;
+  align-self: end;
+  justify-self: end;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+.card button.open {
+  background: var(--area-accent);
+  box-shadow: 0 2px 12px
+    color-mix(in oklab, var(--area-accent) 45%, transparent);
+}
+
+.card[data-slot='s'] .body {
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: 'chart chart' 'readout open';
+  /* Подписи оси дальше от крупного числа, чем от графика: это подписи графика */
+  row-gap: token(spacing4x);
+}
+
+.card[data-slot='s'] .plot > * {
+  max-height: 100%;
+}
+
+.card[data-slot='s'] .readout {
+  gap: 0;
+}
+
+.card[data-slot='s'] .value {
+  font-size: 32px;
+  line-height: 38px;
+}
+
+.card[data-slot='s'] .compactStatus {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 12px;
+  white-space: normal;
+  overflow-wrap: break-word;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.card[data-slot='m'] .body {
+  grid-template-columns: minmax(0, 1fr) 150px;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'chart readout';
+  column-gap: 16px;
+  position: relative;
+}
+
+.card[data-slot='m'] .readout {
+  align-self: center;
+}
+
+.card[data-slot='m'] .open {
+  position: absolute;
+  grid-area: auto;
+  bottom: 0;
+  right: 0;
+}

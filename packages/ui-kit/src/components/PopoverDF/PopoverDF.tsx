@@ -1,3 +1,4 @@
+import { mCls } from '@ui-kit/utils';
 import type { ComponentProps } from 'react';
 import React, { forwardRef, useCallback, useMemo, useState } from 'react';
 
@@ -6,7 +7,7 @@ import { Body } from './components/Body';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { PopoverDFContext } from './ctxs';
-import { StyledContainer, StyledPopover } from './styled';
+import styles from './PopoverDF.module.css';
 import type { PopoverDFProps } from './types';
 import { getPopoverDFResizableConfig } from './utils';
 
@@ -24,6 +25,7 @@ const PopoverDFWithRef = forwardRef<HTMLDivElement, PopoverDFProps>(
       hasTail = true,
       resizable,
       target,
+      className,
       ...rest
     },
     ref,
@@ -62,13 +64,18 @@ const PopoverDFWithRef = forwardRef<HTMLDivElement, PopoverDFProps>(
       [contextOnClose, size],
     );
 
-    const content = <StyledContainer $size={size}>{children}</StyledContainer>;
+    const content = (
+      <div className={styles.container} data-size={size}>
+        {children}
+      </div>
+    );
 
     return (
       <PopoverDFContext.Provider value={contextValue}>
-        <StyledPopover
+        <PopoverBeta
           {...rest}
           ref={ref}
+          className={mCls(styles.popover, className)}
           target={target}
           opened={opened}
           onToggle={handleToggle}
@@ -78,7 +85,7 @@ const PopoverDFWithRef = forwardRef<HTMLDivElement, PopoverDFProps>(
           hasTail={hasTail}
         >
           {content}
-        </StyledPopover>
+        </PopoverBeta>
       </PopoverDFContext.Provider>
     );
   },

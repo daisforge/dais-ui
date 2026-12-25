@@ -1,13 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import {
-  dataBlue,
-  dataGreen,
-  dataOrchid,
-  dataRed,
-  textNegative,
-  textPositive,
-  textSecondary,
-} from '@ui-kit/tokens';
+import { dataBlue, dataGreen, dataOrchid, dataRed } from '@ui-kit/tokens';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
@@ -15,6 +7,7 @@ import {
   PeriodPlanCard,
   type PeriodPlanData,
 } from './index';
+import styles from './PeriodPlanCard.module.css';
 
 const data: PeriodPlanData = {
   title: 'Выручка',
@@ -31,39 +24,22 @@ const data: PeriodPlanData = {
 const periodButton = (label: RegExp) =>
   screen.getByRole('button', { name: label });
 
+// CSS-модули в jsdom не применяются: акцент проверяется переменной в style
+// корня, цвет подписи — классом и data-tone, а их значения в CSS — тестом
+// PeriodPlanCard.styles.test
 const getAccent = () =>
-  getComputedStyle(screen.getByRole('article'))
-    .getPropertyValue('--period-plan-accent')
+  screen
+    .getByRole('article')
+    .style.getPropertyValue('--period-plan-accent')
     .replace(/\s/g, '');
 
-// jsdom 29 отбрасывает box-shadow с color-mix(in oklab,var(…) 45%,transparent)
-// в сжатом виде styled-components, хотя браузеры его применяют. Поэтому тень
-// проверяется по тексту CSS-правил элемента, а не по getComputedStyle
-const getCssRules = (element: Element) => {
-  // Класс целиком: `.abc` не должен совпасть с `.abcd`
-  const patterns = Array.from(
-    element.classList,
-    (name) =>
-      new RegExp(`\\.${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`),
-  );
-  return Array.from(document.querySelectorAll('style'), (s) => s.textContent)
-    .join('')
-    .split('}')
-    .filter((rule) => patterns.some((pattern) => pattern.test(rule)))
-    .join('}');
+const getTone = (element: HTMLElement, className: string) => {
+  expect(element.classList.contains(className)).toBe(true);
+  return element.dataset['tone'];
 };
 
-const getTextColors = (element: Element) =>
-  Array.from(document.styleSheets).flatMap((sheet) =>
-    Array.from(sheet.cssRules).flatMap((rule) =>
-      rule instanceof CSSStyleRule && element.matches(rule.selectorText)
-        ? [rule.style.getPropertyValue('color').replace(/\s/gu, '')]
-        : [],
-    ),
-  );
-
-const getCompletionColors = () =>
-  getTextColors(screen.getByText(/^100%\sплана$/u));
+const getCompletionTone = () =>
+  getTone(screen.getByText(/^100%\sплана$/u), styles.caption);
 
 class ResizeObserverMock {
   observe = vi.fn();
@@ -179,11 +155,11 @@ describe('PeriodPlanCard', () => {
       periods: [{ id: 'jan', label: 'Январь', actual: 0.1 + 0.2 }],
     };
     render(<PeriodPlanCard data={report} better="down" valueDigits={2} />);
-    expect(getComputedStyle(screen.getByRole('article')).width).toBe('250px');
+    const article = screen.getByRole('article');
+    expect(article.classList.contains(styles.card)).toBe(true);
+    expect(article.dataset['slot']).toBe('s');
 
-    const colors = getCompletionColors();
-    expect(colors).toContain(textSecondary.replace(/\s/gu, ''));
-    expect(colors).not.toContain(textNegative.replace(/\s/gu, ''));
+    expect(getCompletionTone()).toBe('neutral');
   });
 
   it.each(['up', 'down'] as const)(
@@ -198,9 +174,7 @@ describe('PeriodPlanCard', () => {
         <PeriodPlanCard data={report} accent="orchid" action={action} />,
       );
       expect(getAccent()).toBe(dataOrchid.replace(/\s/gu, ''));
-      expect(getCompletionColors()).toContain(
-        textSecondary.replace(/\s/gu, ''),
-      );
+      expect(getCompletionTone()).toBe('neutral');
 
       rerender(
         <PeriodPlanCard
@@ -211,7 +185,7 @@ describe('PeriodPlanCard', () => {
         />,
       );
       expect(getAccent()).toBe(dataGreen.replace(/\s/gu, ''));
-      expect(getCompletionColors()).toContain(textPositive.replace(/\s/gu, ''));
+      expect(getCompletionTone()).toBe('positive');
     },
   );
 
@@ -254,8 +228,11 @@ describe('PeriodPlanCard', () => {
       );
       const button = () => screen.getByRole('button', { name: action.label });
       expect(getAccent()).toBe(dataGreen.replace(/\s/g, ''));
-      expect(getCssRules(button())).toMatch(
-        /box-shadow:[^;}]*--period-plan-accent/,
+      // Цвет и тень по --period-plan-accent даёт правило класса кнопки
+      // внутри карточки (сверка — PeriodPlanCard.styles.test)
+      expect(button().classList.contains(styles.openButton)).toBe(true);
+      expect(button().closest(`.${styles.card}`)).toBe(
+        screen.getByRole('article'),
       );
 
       fireEvent.click(periodButton(/Январь/u));
@@ -349,14 +326,10 @@ describe('PeriodPlanCard', () => {
     );
     const completion = () =>
       within(screen.getByRole('cell', { name: '120%' })).getByText('120%');
-    expect(getTextColors(completion())).toContain(
-      textPositive.replace(/\s/gu, ''),
-    );
+    expect(getTone(completion(), styles.detailValue)).toBe('positive');
 
     rerender(<PeriodPlanCard data={data} size="l" better="down" />);
-    expect(getTextColors(completion())).toContain(
-      textNegative.replace(/\s/gu, ''),
-    );
+    expect(getTone(completion(), styles.detailValue)).toBe('negative');
   });
 
   it.each(['s', 'm', 'l'] as const)(

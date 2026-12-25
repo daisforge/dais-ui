@@ -20,16 +20,18 @@ import {
 } from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardFrame';
 import {
   CompositionArrow,
+  ellipsisClassName,
   Empty,
-} from '@ui-kit/components/Charts/shared/CompositionCard/styled';
+  partButtonClassName,
+} from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardParts';
 import {
   Caption,
   Columns,
   Note,
   Totals,
   Value,
-  wideTotalsWidth,
-} from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
+} from '@ui-kit/components/Charts/shared/CompositionCard/CompositionSummary';
+import { wideTotalsWidth } from '@ui-kit/components/Charts/shared/CompositionCard/constants';
 import { useCompositionParts } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionParts';
 import { useCompositionSelection } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionSelection';
 import { useTextWidth } from '@ui-kit/components/Charts/shared/useTextWidth';
@@ -41,10 +43,13 @@ import {
   withUnit,
 } from '@ui-kit/components/Charts/utils/numberFormat';
 import { s } from '@ui-kit/constants';
+import { mCls } from '@ui-kit/utils';
 import {
-  type ComponentProps,
+  type ButtonHTMLAttributes,
+  type CSSProperties,
   type FocusEvent,
   forwardRef,
+  type HTMLAttributes,
   type MouseEvent,
   type NamedExoticComponent,
   type ReactNode,
@@ -54,17 +59,67 @@ import {
 import { Treemap, type TreemapNode } from 'recharts';
 
 import { cls } from './classNames';
-import {
-  Plot,
-  SkeletonMosaic,
-  SkeletonTile,
-  TileButton,
-  TileName,
-  TileRow,
-} from './styled';
+import styles from './TreemapCard.module.css';
 import type { TreemapCardInputProps, TreemapCardProps } from './types';
 
 const tileGap = 3;
+
+type CssVariables = Record<`--${string}`, string>;
+
+/** Ширина и высота области графика переменными; без высоты — chartBodyHeight из CSS. */
+function plotStyle(width: number, height?: number): CSSProperties {
+  const variables: CssVariables = { '--treemap-plot-width': `${width}px` };
+  if (height !== undefined) variables['--treemap-plot-height'] = `${height}px`;
+  return variables;
+}
+
+interface TileButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  /** Цвет категории. */
+  color: string;
+  /** Приглушённая или сборная плитка: цвет с прозрачностью как есть. */
+  muted: boolean;
+}
+
+const TileButton = forwardRef<HTMLButtonElement, TileButtonProps>(
+  ({ color, muted, className, style, ...rest }, ref) => {
+    const variables: CssVariables = { '--treemap-tile-color': color };
+    const tileStyle: CSSProperties = { ...variables, ...style };
+    return (
+      <button
+        ref={ref}
+        type="button"
+        {...rest}
+        className={mCls(partButtonClassName, styles.tile, className)}
+        style={tileStyle}
+        data-muted={muted || undefined}
+      />
+    );
+  },
+);
+
+TileButton.displayName = 'TileButton';
+
+/** Название плитки: по словам в несколько строк, если высота позволяет. */
+const TileName = forwardRef<
+  HTMLSpanElement,
+  HTMLAttributes<HTMLSpanElement> & { lines: number }
+>(({ lines, className, style, ...rest }, ref) => {
+  const clamp = lines > 1;
+  const variables: CssVariables = {};
+  if (clamp) variables['--treemap-tile-lines'] = String(lines);
+  const nameStyle: CSSProperties = { ...variables, ...style };
+  return (
+    <span
+      ref={ref}
+      {...rest}
+      className={mCls(styles.tileName, !clamp && ellipsisClassName, className)}
+      style={nameStyle}
+      data-clamp={clamp || undefined}
+    />
+  );
+});
+
+TileName.displayName = 'TileName';
 
 /**
  * Название для переноса по словам. Короткий предлог или союз держится
@@ -94,7 +149,7 @@ function TileLabel({
   return (
     <TileName
       ref={popup.ref}
-      $lines={lines}
+      lines={lines}
       onMouseEnter={popup.onMouseEnter}
       onMouseLeave={popup.onMouseLeave}
     >
@@ -111,7 +166,7 @@ function GroupedTileButton({
   onFocus,
   onBlur,
   ...props
-}: ComponentProps<typeof TileButton> & { tooltip: string }) {
+}: TileButtonProps & { tooltip: string }) {
   const popup = useChartTextTooltip<HTMLButtonElement>(tooltip, {
     always: true,
   });
@@ -164,7 +219,7 @@ export const TreemapCard: NamedExoticComponent<
   return (
     <CompositionCardFrame
       ref={ref}
-      className={[cls.root, className].filter(Boolean).join(' ')}
+      className={mCls(cls.root, className)}
       size="m"
       title={data?.title}
       titleLines={props.titleLines}
@@ -200,11 +255,21 @@ function useTreemapPlotWidth() {
 function TreemapSkeletonMosaic() {
   const plotWidth = useTreemapPlotWidth();
   return (
-    <SkeletonMosaic data-chart-placeholder="treemap" $width={plotWidth}>
-      <SkeletonTile width="100%" height="100%" $area="a" />
-      <SkeletonTile width="100%" height="100%" $area="b" />
-      <SkeletonTile width="100%" height="100%" $area="c" />
-    </SkeletonMosaic>
+    <div
+      className={mCls(styles.plot, styles.mosaic)}
+      style={plotStyle(plotWidth)}
+      data-chart-placeholder="treemap"
+    >
+      {(['a', 'b', 'c'] as const).map((area) => (
+        <CardSkeletonBlock
+          key={area}
+          className={styles.skeletonTile}
+          width="100%"
+          height="100%"
+          data-area={area}
+        />
+      ))}
+    </div>
   );
 }
 
@@ -264,7 +329,7 @@ function ReadyTreemapCard({
       const text =
         words && lines > 1 ? words : withNonBreakingSpaces(part.name);
       return part.members ? (
-        <TileName $lines={lines}>{text}</TileName>
+        <TileName lines={lines}>{text}</TileName>
       ) : (
         <TileLabel text={text} lines={lines} tooltip={part.name} />
       );
@@ -280,18 +345,18 @@ function ReadyTreemapCard({
     } else if (tileWidth >= minRowTileWidth && textHeight >= tileLine) {
       // Невысокой плитке хватает места на одну строку: название рядом с долей.
       content = (
-        <TileRow>
+        <span className={styles.tileRow}>
           {name(1)}
           {share}
-        </TileRow>
+        </span>
       );
     }
     const buttonProps = {
       type: 'button',
       'aria-label': partLabel(part, digits, unit, valueDigits),
       'aria-pressed': pinnedKey === part.key,
-      $color: dimmed ? mutedPartColor(part.color) : part.color,
-      $muted: dimmed || part.members !== undefined,
+      color: dimmed ? mutedPartColor(part.color) : part.color,
+      muted: dimmed || part.members !== undefined,
       ...partInteractions(selection, part.key, { hover: true }),
     } as const;
 
@@ -325,7 +390,11 @@ function ReadyTreemapCard({
   return (
     <>
       <Columns>
-        <Plot ref={plot} $width={plotWidth} $height={plotHeight}>
+        <div
+          ref={plot}
+          className={styles.plot}
+          style={plotStyle(plotWidth, plotHeight)}
+        >
           <Treemap
             width={plotWidth}
             height={plotHeight}
@@ -335,11 +404,11 @@ function ReadyTreemapCard({
             content={tile}
             isAnimationActive={false}
           />
-        </Plot>
+        </div>
         <Totals>
           {/* Период уже в бейдже шапки, в итоге его не повторяем. */}
           <Caption>{active?.name ?? 'Всего'}</Caption>
-          <Value $wide $percent={Boolean(unit?.startsWith('%'))}>
+          <Value wide percent={Boolean(unit?.startsWith('%'))}>
             {formatNumber(active?.value ?? total, valueDigits)}
             {unit && <small>{unit}</small>}
           </Value>

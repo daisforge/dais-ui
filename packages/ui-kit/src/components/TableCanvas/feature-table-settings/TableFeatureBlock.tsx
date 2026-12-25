@@ -5,7 +5,8 @@ import { Switch } from '@ui-kit/components/Switch';
 import { BodyS, BodyXS } from '@ui-kit/components/Typography';
 import { IconDisclosureRight, IconDone } from '@ui-kit/icons';
 import { textInfo, textSecondary } from '@ui-kit/tokens';
-import React, { useEffect, useRef, useState } from 'react';
+import { mCls } from '@ui-kit/utils';
+import React, { type CSSProperties, useEffect, useRef, useState } from 'react';
 
 import { TableDropdown } from '../components/TableDropdown';
 import { useHeaderContext } from '../contexts';
@@ -16,15 +17,15 @@ import {
   getDropdownIconSize,
   resolveFeatureIcon,
 } from '../widgets/control-block/use-buttons-to-dropdown';
-import {
-  CheckboxWithTitle,
-  DropdownWithTitle,
-  FeatureTableDropdownContainer,
-  FeatureTableDropdownTargetButton,
-  truncateText,
-} from './styled';
+import styles from './TableSettings.module.css';
 
 const tableDropdownOffset = [0, 5] as [number, number];
+
+const truncateText: CSSProperties = {
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+};
 
 const FeatureRenderer: React.FC<{ feature: FeatureItem }> = ({ feature }) => {
   const { rowSize } = useHeaderContext();
@@ -75,9 +76,9 @@ const FeatureRenderer: React.FC<{ feature: FeatureItem }> = ({ feature }) => {
 
     case 'switch':
       return (
-        <CheckboxWithTitle
+        <Box
           title={feature.details.checked ? 'Выключить' : 'Включить'}
-          className={feature.details?.className}
+          className={mCls(styles.switchRow, feature.details?.className)}
           {...getDataAttributes(feature.details)}
         >
           <Switch
@@ -86,14 +87,14 @@ const FeatureRenderer: React.FC<{ feature: FeatureItem }> = ({ feature }) => {
             onChange={feature.details.onChange}
             toggleSize="s"
           />
-        </CheckboxWithTitle>
+        </Box>
       );
 
     case 'select': {
       const selectDetails = feature.details;
       return (
-        <DropdownWithTitle
-          className={feature.details.className}
+        <Box
+          className={mCls(styles.selectRow, feature.details.className)}
           {...getDataAttributes(feature.details)}
         >
           <Flow
@@ -111,15 +112,16 @@ const FeatureRenderer: React.FC<{ feature: FeatureItem }> = ({ feature }) => {
             <BodyS
               style={{
                 marginLeft: 'auto',
-                ...truncateText(),
+                ...truncateText,
               }}
             >
               {feature.details.label}
             </BodyS>
           </Flow>
-          <FeatureTableDropdownContainer
+          <Box
             ref={containerRef}
-            $isFullWidthTarget={isFullWidth}
+            className={styles.dropdownContainer}
+            data-full-width={isFullWidth || undefined}
           >
             <TableDropdown
               offset={tableDropdownOffset}
@@ -129,12 +131,10 @@ const FeatureRenderer: React.FC<{ feature: FeatureItem }> = ({ feature }) => {
                 label: option.label,
                 contentLeft: (
                   <Box
-                    $css={{
-                      visibility:
-                        option.value === selectDetails.value
-                          ? 'visible'
-                          : 'hidden',
-                    }}
+                    className={styles.optionCheck}
+                    data-selected={
+                      option.value === selectDetails.value || undefined
+                    }
                   >
                     <IconDone
                       size={rowSize ? getDropdownIconSize(rowSize) : 's'}
@@ -159,10 +159,13 @@ const FeatureRenderer: React.FC<{ feature: FeatureItem }> = ({ feature }) => {
                   flexWrap: 'nowrap',
                 }}
               >
-                <FeatureTableDropdownTargetButton>
+                {/* В sc-версии (styled.button) type не задавался: разметку
+                    сохраняем как была, исправление — отдельной задачей */}
+                {/* eslint-disable-next-line @eslint-react/dom-no-missing-button-type */}
+                <button className={styles.dropdownTarget}>
                   <BodyXS
                     style={{
-                      ...truncateText(),
+                      ...truncateText,
                     }}
                     ref={selectedTextContainer}
                   >
@@ -172,14 +175,14 @@ const FeatureRenderer: React.FC<{ feature: FeatureItem }> = ({ feature }) => {
                       )?.label
                     }`}
                   </BodyXS>
-                </FeatureTableDropdownTargetButton>
+                </button>
                 <div ref={iconContainer}>
                   <IconDisclosureRight size="xs" color={textSecondary} />
                 </div>
               </Flow>
             </TableDropdown>
-          </FeatureTableDropdownContainer>
-        </DropdownWithTitle>
+          </Box>
+        </Box>
       );
     }
 

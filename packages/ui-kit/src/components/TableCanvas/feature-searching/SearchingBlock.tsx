@@ -1,21 +1,16 @@
-import { Box } from '@ui-kit/components/Box';
+import { Autocomplete } from '@ui-kit/components/Autocomplete';
+import { IconButton } from '@ui-kit/components/IconButton';
+import { TextField } from '@ui-kit/components/TextField';
 import { IconClose, IconSearch } from '@ui-kit/icons';
 import { textSecondary } from '@ui-kit/tokens/color';
-import { mergeClasses, useDebouncedValue } from '@ui-kit/utils';
+import { mCls, useDebouncedValue } from '@ui-kit/utils';
 import { FC, useEffect, useLayoutEffect, useRef } from 'react';
-import styled, { css } from 'styled-components';
 
 import {
   useRefTableGlobalContainerContext,
   useSearchContext,
 } from '../contexts';
-import { COLORS, HEIGHT_CONTROL_BLOCK } from '../styles';
-import { ActiveViewModsType } from '../types';
-import {
-  StyledAutocompleteBlock,
-  StyledClearBtn,
-  StyledSearchBlock,
-} from './styled';
+import styles from './SearchingBlock.module.css';
 import type { SearchBlockProps } from './types';
 
 export const SearchBlock: FC<SearchBlockProps> = ({
@@ -187,11 +182,18 @@ export const SearchBlock: FC<SearchBlockProps> = ({
 
   if (!isVisible) return null;
 
+  const searchClassName = mCls(
+    styles.search,
+    $isFullHeight && styles.fullHeight,
+    searchClasses,
+    domMetadata?.className,
+  );
+
   if (autocomplete) {
     const { onSuggestionSelect: _, ...autocompleteRest } = autocomplete;
 
     return (
-      <StyledAutocompleteBlock
+      <Autocomplete
         placeholder={placeholder}
         value={localValue}
         onChange={handleChange}
@@ -208,8 +210,7 @@ export const SearchBlock: FC<SearchBlockProps> = ({
         onClear={localValue ? handleClear : undefined}
         onSuggestionSelect={handleSuggestionSelect}
         portal={refTableGlobalContainer}
-        className={mergeClasses(searchClasses, domMetadata?.className)}
-        $isFullHeight={$isFullHeight}
+        className={searchClassName}
         {...autocompleteRest}
         {...domMetadata?.dataAttributes}
       />
@@ -217,7 +218,7 @@ export const SearchBlock: FC<SearchBlockProps> = ({
   }
 
   return (
-    <StyledSearchBlock
+    <TextField
       placeholder={placeholder}
       size={size}
       value={localValue}
@@ -234,43 +235,18 @@ export const SearchBlock: FC<SearchBlockProps> = ({
       }
       contentRight={
         localValue ? (
-          <StyledClearBtn onClick={handleClear} aria-label="Очистить поиск">
+          <IconButton
+            className={styles.clearBtn}
+            onClick={handleClear}
+            aria-label="Очистить поиск"
+          >
             <IconClose size={iconSize} />
-          </StyledClearBtn>
+          </IconButton>
         ) : undefined
       }
       appearance="clear"
-      className={mergeClasses(searchClasses, domMetadata?.className)}
-      $isFullHeight={$isFullHeight}
+      className={searchClassName}
       {...domMetadata?.dataAttributes}
     />
   );
 };
-
-export const StyledSearchBlockBellow = styled(Box)<{
-  $activeView: ActiveViewModsType;
-  $isCollapsed: boolean;
-}>`
-  height: ${HEIGHT_CONTROL_BLOCK}px;
-  max-height: ${HEIGHT_CONTROL_BLOCK}px;
-  padding-inline: 16px;
-  border: 1px solid;
-  border-bottom: none;
-  transition: max-height 0.1s ease;
-  ${({ $activeView, $isCollapsed }) =>
-    css({
-      ...($activeView === 'rows' && {
-        backgroundColor: COLORS.white,
-        borderColor: COLORS.border,
-      }),
-      ...($activeView === 'cards' && {
-        borderColor: 'transparent',
-      }),
-      ...($isCollapsed && {
-        maxHeight: 0,
-        overflow: 'hidden',
-        borderTop: 'none',
-        transitionDelay: '0.3s',
-      }),
-    })}
-`;

@@ -1,0 +1,18 @@
+/*
+ * Высота задаётся пропсом и приходит CSS-переменной: число — в пикселях,
+ * строка — как есть.
+ */
+.root {
+  min-width: 0;
+  width: 100%;
+  height: var(--chart-frame-height);
+  color: token(textPrimary);
+  typography: token(textXS);
+}
+
+.empty {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  color: token(textSecondary);
+}

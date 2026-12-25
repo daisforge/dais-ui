@@ -1,0 +1,16 @@
+/*
+ * Корень меню таблицы. Правила поверх атома Dropdown — удвоенный класс:
+ * порядок CSS чанка и атома не гарантирован. Устаревший $css применяет тонкая
+ * sc-обёртка в SizedTableDropdown.tsx с утроенным классом, чтобы он
+ * перекрывал эти правила, как в sc-версии.
+ */
+.dropdown.dropdown {
+  white-space: normal;
+  overflow-wrap: anywhere;
+
+  /* У Plasma стрелка подменю S имеет размер 24 px, у таблицы — 16 px
+     (iconWidth размера medium в dropdown-sizes.ts) */
+  &:where(.sizeS) {
+    --plasma-dropdown-item-disclosure-icon-size: 16px;
+  }
+}

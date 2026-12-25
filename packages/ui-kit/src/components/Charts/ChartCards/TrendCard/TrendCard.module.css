@@ -1,0 +1,561 @@
+/*
+ * Карточка TrendCard: корень поверх ChartCardRoot, раскладка S/M/L, тексты
+ * сводки, подписи оси и концов линий, вариант pair.
+ *
+ * Специфичность — как в sc-версии. База ChartCardRoot лежит в другом чанке и
+ * задаёт box-sizing, display, flex-direction, border-radius и background-*:
+ * с ними правила .card не спорят, поэтому хватает одного класса. Размеры
+ * карточки — не сильнее двух классов: растяжение ChartCardRoot (три класса)
+ * должно их перекрывать.
+ *
+ * Значения от данных приходят переменными в style:
+ * --trend-accent — акцент карточки (цвет семейства или оценка сравнения),
+ * --trend-plot-height — высота области графика,
+ * --trend-tail-clip — url() маски цветного хвоста линии,
+ * --trend-value-size — кегль главного числа,
+ * --trend-tick-color — цвет подписи оси, --trend-series-color — цвет ряда,
+ * --trend-label-lines — число строк подписи у конца линии.
+ */
+
+/* Обрезка одной строкой. Объявлен первым: варианты ниже с той же
+   специфичностью (многострочная подпись) перекрывают его порядком в файле. */
+.ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card {
+  flex: none;
+  /* trendCardWidths.s */
+  width: 250px;
+  max-width: 100%;
+  /* trendCardHeights.s */
+  --chart-card-height: 250px;
+  height: 250px;
+  padding: token(spacing8x);
+  color: token(textPrimary);
+  font-family: var(
+    --plasma-typo-body-font-family,
+    'SB Sans Text',
+    -apple-system,
+    system-ui,
+    sans-serif
+  );
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+
+/* trendCardWidths.m, trendCardWidths.l */
+.card:where([data-slot='m'], [data-slot='l']) {
+  width: 510px;
+}
+
+/* trendCardHeights.l */
+.card:where([data-slot='l']) {
+  --chart-card-height: 510px;
+  height: 510px;
+}
+
+/* Выпадающий список выбора периода выходит за край карточки */
+.card:where([data-period-select]) {
+  overflow: visible;
+}
+
+/* Классы recharts не хешируются */
+.card :global(.recharts-wrapper),
+.card :global(.recharts-surface) {
+  overflow: visible;
+}
+
+.header {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: token(spacing4x);
+}
+
+/* База chartTitleClassName (flex, min-width, margin) — в другом чанке, с ней
+   эти свойства не спорят. */
+.title {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+/* Свойства базы ChartCardArrow (appearance, border, padding, cursor) здесь не
+   задаются — хватает одного класса. */
+.corner {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: token(onDarkTextPrimary);
+  background: var(--trend-accent);
+  box-shadow: 0 2px 12px
+    color-mix(in oklab, var(--trend-accent) 45%, transparent);
+}
+
+/* Двухстрочный заголовок отнимает высоту у графика, а не выталкивает подвал. */
+.compactPlot {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin-top: token(spacing4x);
+}
+
+.compactSpacer {
+  flex: 1;
+  min-height: token(spacing4x);
+}
+
+.compactFooter {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: token(spacing4x);
+}
+
+.compactSummary {
+  min-width: 0;
+}
+
+/* В L график занимает всё место над сводкой: сводка стоит на одном расстоянии
+   от оси во всех вариантах, сколько бы строк в ней ни было. */
+.largePlot {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: token(spacing4x);
+}
+
+/*
+ * Ребёнок — область графика или скелетон. Скелетон графика задаёт
+ * max-height правилом из двух классов (.plot.plot в чанке chartCardState), а
+ * высоту — классом корня RectSkeleton; три класса выигрывают у обоих
+ * независимо от порядка CSS.
+ */
+.largePlot.largePlot.largePlot > * {
+  flex: 1 1 0;
+  height: auto;
+  max-height: none;
+  min-height: 0;
+}
+
+.largeFooter {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: token(spacing8x);
+  padding-top: token(spacing8x);
+}
+
+.sideBySide {
+  display: flex;
+  gap: token(spacing8x);
+  flex: 1;
+  min-height: 0;
+  margin-top: token(spacing4x);
+}
+
+.sidePlot {
+  flex: 1;
+  min-width: 0;
+}
+
+.sideArea {
+  position: relative;
+  display: flex;
+  flex: 0 0 min(150px, 42%);
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.sideArea > .corner {
+  position: absolute;
+  inset: auto 0 0 auto;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: token(spacing1x);
+  min-width: 0;
+}
+
+.caption {
+  font-size: 14px;
+  line-height: 18px;
+  color: token(textSecondary);
+}
+
+.detail {
+  font-size: 12px;
+  line-height: 16px;
+  color: token(textSecondary);
+}
+
+.finalDetail {
+  margin-top: token(spacing3x);
+}
+
+/* Строка под числом в S до двух строк: месяц с годом и сравнение с единицей
+   не всегда помещаются в одну. График уступает место второй строке. */
+.compactDetail {
+  position: relative;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.value {
+  font-size: var(--trend-value-size);
+  line-height: calc(var(--trend-value-size) + 2px);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.value > span {
+  margin-left: calc(token(spacing2x) + 1px);
+  font-size: 14px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: token(textSecondary);
+}
+
+.tone:where([data-tone='positive']) {
+  color: token(textPositive);
+  font-weight: 600;
+}
+
+.tone:where([data-tone='negative']) {
+  color: token(textNegative);
+  font-weight: 600;
+}
+
+.plotFrame {
+  width: 100%;
+  min-width: 0;
+  height: var(--trend-plot-height);
+  max-height: 100%;
+}
+
+.plotFrame :global(.trend-series-hit) {
+  cursor: pointer;
+}
+
+.plotFrame :global(.trend-colored-tail .recharts-line-curve) {
+  clip-path: var(--trend-tail-clip, none);
+}
+
+.emptyPlot {
+  display: grid;
+  place-items: center;
+  color: token(textSecondary);
+}
+
+.pointer {
+  cursor: pointer;
+}
+
+.tick {
+  cursor: inherit;
+}
+
+.tick:where([data-selectable]) {
+  cursor: pointer;
+}
+
+/* Подпись оси длиннее графика: многоточие и подсказка ДС, см. PeriodTicks. */
+.tickText {
+  position: relative;
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  text-align: center;
+  color: var(--trend-tick-color);
+}
+
+.tickText:where([data-bold]) {
+  font-weight: 600;
+}
+
+.labelText {
+  display: flex;
+  align-items: flex-start;
+  gap: token(spacing2x);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+/* Точка ряда по центру первой строки, и у названия в две строки тоже */
+.labelText > svg {
+  flex: none;
+  margin-top: 5px;
+}
+
+.labelValue {
+  color: token(textPrimary);
+  font-weight: 600;
+}
+
+.labelName {
+  position: relative;
+  flex: 1 1 0;
+  color: token(textSecondary);
+}
+
+.labelValue:where([data-dim]),
+.labelName:where([data-dim]) {
+  color: inherit;
+}
+
+.labelName:where([data-multiline]) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--trend-label-lines);
+  white-space: normal;
+}
+
+/* Скелетон загрузки. Свойства базы CardSkeletonStack (display,
+   flex-direction, min-width, gap) перекрываются двумя классами. */
+.skeletonCompactSummary {
+  width: 154px;
+  max-width: 100%;
+}
+
+.skeletonSideSummary {
+  width: 220px;
+  max-width: 100%;
+}
+
+.skeletonEndPlot {
+  display: flex;
+  align-items: center;
+  gap: token(spacing4x);
+}
+
+.skeletonEndLabels {
+  flex: 1;
+}
+
+.skeletonEndLabels.skeletonEndLabels {
+  gap: token(spacing4x);
+}
+
+/* Точка ряда в сводке пары */
+.seriesDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--trend-series-color);
+}
+
+/*
+ * Вариант pair. Классы частей (.trend-pair-*) ставятся строками и не
+ * хешируются — через :global(). Правила по [data-slot] — без :where(), как в
+ * sc-версии: они спорят с базой частей своего же модуля и со скелетоном.
+ */
+.card :global(.trend-pair-body) {
+  position: relative;
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) 32px;
+  grid-template-rows: minmax(0, auto) minmax(0, 1fr) auto;
+  grid-template-areas: 'chart chart' '. .' 'readout open';
+  column-gap: 8px;
+  margin-top: 8px;
+}
+
+.card :global(.trend-pair-plot) {
+  grid-area: chart;
+  min-width: 0;
+  min-height: 0;
+}
+
+.card :global(.trend-pair-readout) {
+  grid-area: readout;
+  min-width: 0;
+  color: token(textSecondary);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.card :global(.trend-pair-series-list) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* В S строка периода и базы идёт и над колонкой кнопки: кнопка внизу,
+   а «Май 2027, изменение с января» шире колонки сводки */
+.card[data-slot='s'] :global(.trend-pair-readout-head) {
+  margin-right: calc(-32px - token(spacing4x));
+}
+
+/* В S колонки по содержимому: значение с десятыми помещается целиком,
+   второй ряд начинается после первого, а не с середины. */
+.card[data-slot='s'] :global(.trend-pair-series-list) {
+  grid-template-columns: repeat(2, minmax(0, max-content));
+}
+
+.card :global(.trend-pair-series-name) {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.card :global(.trend-pair-period),
+.card :global(.trend-pair-series-name > span:last-child),
+.card :global(.trend-pair-value > span),
+.card :global(.trend-pair-value > small),
+.card :global(.trend-pair-detail) {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card :global(.trend-pair-value) {
+  display: flex;
+  align-items: baseline;
+  color: token(textPrimary);
+  font-size: 24px;
+  line-height: 26px;
+  letter-spacing: -0.02em;
+}
+
+.card :global(.trend-pair-value > small) {
+  max-width: 46%;
+  color: token(textSecondary);
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.card :global(.trend-pair-readout [data-tone='positive']) {
+  color: token(textPositive);
+}
+
+.card :global(.trend-pair-readout [data-tone='negative']) {
+  color: token(textNegative);
+}
+
+.card :global(.trend-pair-detail [data-tone]) {
+  font-weight: 600;
+}
+
+.card :global(.trend-pair-open) {
+  grid-area: open;
+  align-self: end;
+}
+
+/* Колонка шире на 6 px: строка изменения у кнопки помещается вместе с зазором */
+.card[data-slot='m'] :global(.trend-pair-body) {
+  grid-template-columns: minmax(0, 1fr) 156px;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'chart readout';
+  column-gap: 16px;
+}
+
+.card[data-slot='m'] :global(.trend-pair-readout) {
+  align-self: center;
+}
+
+/* Строка периода и базы общая для обоих рядов: в узкой колонке M в две
+   строки и с отступом больше, чем от названия ряда до числа */
+.card[data-slot='m'] :global(.trend-pair-readout-head) {
+  margin-bottom: token(spacing4x);
+}
+
+.card[data-slot='m'] :global(.trend-pair-period) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+
+.card[data-slot='m'] :global(.trend-pair-series-list) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+/* Зазор до круглой кнопки как в остальных карточках */
+.card[data-slot='m'] :global(.trend-pair-series:last-child .trend-pair-detail) {
+  padding-right: calc(32px + token(spacing4x));
+}
+
+.card[data-slot='m'] :global(.trend-pair-value) {
+  font-size: 32px;
+  line-height: 34px;
+}
+
+.card:is([data-slot='m'], [data-slot='l']) :global(.trend-pair-open) {
+  position: absolute;
+  grid-area: auto;
+  bottom: 0;
+  right: 0;
+}
+
+.card[data-slot='l'] h4 {
+  font-size: 18px;
+  line-height: 24px;
+}
+
+/* График занимает всё место над сводкой, как у остальных вариантов L.
+   Текст сводки на том же расстоянии от оси, без линий-разделителей. */
+.card[data-slot='l'] :global(.trend-pair-body) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: 'chart' 'readout';
+  row-gap: token(spacing8x);
+  margin-top: 12px;
+}
+
+.card[data-slot='l'] :global(.trend-pair-plot) > * {
+  height: 100%;
+  max-height: none;
+}
+
+.card[data-slot='l'] :global(.trend-pair-readout) {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.card[data-slot='l'] :global(.trend-pair-readout-head) {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.card[data-slot='l'] :global(.trend-pair-series-list) {
+  gap: 16px;
+  padding-right: 44px;
+}
+
+.card[data-slot='l'] :global(.trend-pair-value) {
+  margin: 2px 0;
+  font-size: 36px;
+  line-height: 40px;
+}
+
+.card[data-slot='l'] :global(.trend-pair-value > small) {
+  font-size: 13px;
+}

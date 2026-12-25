@@ -61,6 +61,26 @@
   PR: выполни `npm run api:update`, напиши об этом в описании PR и не трогай
   код.
 
+- **Снимки того, чего не видят типы.** Экспорт может остаться
+  `StyledComponent` в `.d.ts` и перестать им быть при выполнении, а класс, по
+  которому стилизует потребитель, — пропасть из DOM. Отчёты об API и скриншоты
+  этого не показывают, поэтому у обоих контрактов свой снимок:
+  - `packages/ui-kit/api/*.runtime.json` — рантайм-форма экспортов и
+    compound-частей: styled-компонент, `forwardRef`, функция, объект. Проверка
+    — `npm run api:runtime:check`.
+  - `packages/storybook/__dom-contract__/snapshot.json` — нехешированные классы
+    и имена `data-*` на элементах каждой story. DOM снимает прогон скриншотов,
+    проверка — `npm run dom-contract:check` после `npm run screenshot:test`.
+
+  Упавшая проверка называет, что изменилось. Изменение формы экспорта и пропажа
+  имени из DOM — поломка потребителей: верни прежнее. Намеренное изменение
+  (новый экспорт, новый класс, новая story) — обнови снимок командой
+  `api:runtime:update` или `dom-contract:update` и закоммить его вместе с
+  кодом. Файлы `runtime.known-diffs.json` и `known-diffs.json` рядом со
+  снимками — списки известных расхождений, которые ещё не исправлены: записи
+  из них только удаляются, когда расхождение исправлено. Добавлять запись,
+  чтобы проверка прошла, нельзя.
+
 ### Ломающие изменения: сначала deprecated, удаление в major
 
 Сначала ищи совместимый путь: новый проп рядом со старым, приём старого
@@ -134,7 +154,9 @@ Squash-merge через GitHub заменяет тело коммита опис
   - `<Name>.tsx` — компонент, `forwardRef`, compound-части через
     `Object.assign(Comp, { Header, Footer })`;
   - `types.ts` — публичные типы пропсов (`<Name>Props`);
-  - `styled.ts` — styled-components;
+  - `<Name>.module.css` — стили, `<Name>.module.d.css.ts` — типы их классов
+    (пишет `npm run css-modules:types`); в старом коде — `styled.ts` на
+    styled-components;
   - `classNames.ts` — `export const cls = { root: '<name>_root', ... } as const`;
   - `constants.ts`, `components/`, `hooks/`, `utils/` — по необходимости;
   - `index.ts` — явные именованные экспорты; в новом коде без `export *`,
@@ -149,11 +171,36 @@ Squash-merge через GitHub заменяет тело коммита опис
 - **TypeScript:** без `any` (используй `unknown`, дженерики, типы sdds-finai),
   без `@ts-ignore`; `as`-приведения и `eslint-disable` — только с комментарием,
   почему иначе нельзя.
-- **Стили:** styled-components и токены. Цвета и типографика — из
-  `@ui-kit/tokens`, отступы `s.x8`, радиусы `br.m`, брейкпоинты `breakP` — из
-  `@ui-kit/constants`. Никаких литералов цветов и инлайн-стилей в коде
-  библиотеки (в stories допустимо). Служебные пропсы styled-компонентов — с
-  префиксом `$` (`$fullScreened`), чтобы не попадали в DOM.
+- **Стили:** CSS Modules ([ADR-0001](docs/adr/0001-styles-engine-css-modules.md)).
+  Новый код пишется на них, существующий переводится с styled-components по
+  одному компоненту в PR, вид — без изменений на скриншотах.
+  - Токены — `token(<имя из @ui-kit/tokens>)`: `color: token(textPrimary)`,
+    `margin: token(spacing8x)`; типографика — `typography: token(bodyS)`;
+    брейкпоинты — `breakP(xl)`, в том числе в `@media`. Значения подставляет
+    сборка (`plugins/postcss-ui-kit-tokens.ts`), неизвестное имя — ошибка
+    сборки. `var(--токен)` руками и литералы цветов не пропускает
+    `npm run css-modules:check`.
+  - Варианты — атрибуты `data-*` под `:where()`
+    (`.root:where([data-size='s'])`): специфичность остаётся равной одному
+    классу, и CSS потребителя перекрывает наш как раньше.
+  - Непрерывные значения из пропсов (высота, ширина) — CSS-переменная в
+    `style`. Это единственный допустимый инлайн-стиль в коде библиотеки (в
+    stories инлайн-стили допустимы).
+  - Значения, вычисляемые из TypeScript, — генератор, который пишет
+    `*.generated.module.css` (пример — `emit-table-colors.ts`).
+  - Публичные классы из `classNames.ts` и классы сторонних библиотек — через
+    `:global()`.
+  - Порядок статического CSS и стилей styled-components не гарантирован (в
+    Storybook CSS чанка подключается после них), поэтому спор за одно
+    свойство решает специфичность. Наше правило поверх styled-компонента
+    (`Box`, `Container`) или атома — `.x.x`; `$css` и другой CSS из пропсов в
+    sc-обёртке — внутри `&& { … }`, чтобы перекрывать стили модуля.
+  - Публичное API на styled-components до major-версии не меняется: проп
+    `$css`, тип `typeof Box` и экспорты styled-компонентов. Для них остаётся
+    тонкая обёртка — `styled(X).attrs({ className })` с пустым шаблоном.
+  - В коде на styled-components служебные пропсы — с префиксом `$`
+    (`$fullScreened`), отступы `s.x8`, радиусы `br.m`, брейкпоинты `breakP` —
+    из `@ui-kit/constants`.
 - **Анимации:** итоговое состояние элемента задаёт стиль, а не
   `animation-fill-mode`. Появление — базовый стиль с конечными значениями
   (`opacity: 1`) и анимация с `backwards`, если есть задержка, или без fill;
@@ -206,11 +253,15 @@ Codex — `.codex/hooks.json`, работает после доверия про
 | экспорты, зависимости | `npm run build`, `npm run ui-kit:circular-check`    |
 | публичное API ui-kit  | `npm run api:update`, diff `packages/ui-kit/api`    |
 | типы в `.d.ts`        | `npm run api:dts-check` (после сборки ui-kit)       |
+| форма экспортов       | `npm run api:runtime:check`                         |
+| классы и `data-*`     | `npm run screenshot:test`, `dom-contract:check`     |
+| скрипты DOM-контракта | `npm run dom-contract:test`                         |
 | импорт из компонента  | `npx nx build ui-kit` (проверка чанков)             |
 | сборка ui-kit, чанки  | `npm run vite-project:browser-check`                |
 | meta-config, MDX, MCP | `npm run mcp:check`                                 |
 | Markdown              | `npm run format:md`                                 |
 | sdds-finai, sync.mjs  | `npm run sdds-stories:sync`, diff stories           |
+| `*.module.css`        | `npm run css-modules:types`, `css-modules:check`    |
 
 Упавшую или не запущенную проверку называй прямо. Не выдавай частичный прогон
 за полный.
@@ -280,6 +331,7 @@ Codex — `.codex/hooks.json`, работает после доверия про
 - Процесс контрибьюта и ревью — [Contributing.md](Contributing.md).
 - CI — `.github/workflows/`: обязательный `ci-build-check.yml` (lint,
   typecheck, Markdown, тесты скриптов и плагинов, сборка с проверкой чанков,
-  отчёт о публичном API, `.d.ts` у потребителя, проверка в браузере);
-  необязательные `screenshots.yml`, `mcp-check.yml`.
+  отчёт о публичном API, рантайм-форма экспортов, `.d.ts` у потребителя,
+  проверка в браузере); необязательные `screenshots.yml` (скриншоты и
+  отдельным job — DOM-контракт), `mcp-check.yml`.
 - Storybook: https://daisforge.github.io/dais-ui/

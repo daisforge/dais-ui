@@ -1,5 +1,8 @@
 import { css } from 'styled-components';
 
+/**
+ * @deprecated Используйте класс `utilityClassNames.visuallyHidden`. Будет удалён в следующей major-версии.
+ */
 export const visuallyHiddenCss = css`
   width: 1px;
   height: 1px;

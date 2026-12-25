@@ -4,16 +4,19 @@ import {
   textAccent as accentText,
   textTertiary as tertiaryText,
 } from '@ui-kit/tokens';
+import { mCls } from '@ui-kit/utils';
 import type {
-  ComponentProps,
   FocusEvent,
   KeyboardEvent,
   ReactNode,
+  SVGAttributes,
 } from 'react';
 import { useChartWidth, usePlotArea, useYAxisScale } from 'recharts';
 
-import { LabelName, LabelText, LabelValue, SeriesHit } from '../styled';
+import styles from '../TrendCard.module.css';
 import { formatAxisTick, formatNumber } from '../utils/format';
+
+type CssVariables = Record<`--${string}`, string>;
 
 export const textWidth = (text: string, size = 12) => text.length * size * 0.58;
 export const endLabelFontSize = 12;
@@ -264,14 +267,14 @@ export function EndLabelsLayer({
         points
           .filter((point) => !labelKeys.has(point.key))
           .map((point) => (
-            <SeriesHit
+            <g
               key={point.key}
-              className="series-end-point"
+              className={mCls(styles.pointer, 'series-end-point')}
               {...hit(point, point.title, true)}
               tabIndex={0}
             >
               <circle cx={point.x} cy={point.y} r={6} fill="transparent" />
-            </SeriesHit>
+            </g>
           ))}
       {visible.map((point) => (
         <EndLabel
@@ -307,7 +310,7 @@ function EndLabel({
   value,
   name,
 }: {
-  hit: ComponentProps<typeof SeriesHit>;
+  hit: SVGAttributes<SVGGElement>;
   tabIndex?: number;
   tooltip: string;
   x: number;
@@ -321,9 +324,11 @@ function EndLabel({
 }) {
   const popup = useChartTextTooltip<HTMLSpanElement>(tooltip, { lines });
   const height = lines * endLabelRowHeight;
+  const multiline = lines > 1;
+  const linesStyle: CssVariables = { '--trend-label-lines': String(lines) };
   return (
-    <SeriesHit
-      className="series-end-label"
+    <g
+      className={mCls(styles.pointer, 'series-end-label')}
       {...hit}
       tabIndex={tabIndex}
       onMouseEnter={popup.onMouseEnter}
@@ -344,7 +349,7 @@ function EndLabel({
         color={tertiaryText}
         pointerEvents="none"
       >
-        <LabelText>
+        <div className={styles.labelText}>
           <svg
             width={2 * endLabelDotRadius}
             height={2 * endLabelDotRadius}
@@ -357,14 +362,25 @@ function EndLabel({
               fill={color}
             />
           </svg>
-          <LabelValue $dim={dim}>{value}</LabelValue>
-          <LabelName ref={popup.ref} $dim={dim} $lines={lines}>
+          <span
+            className={mCls(styles.ellipsis, styles.labelValue)}
+            data-dim={dim || undefined}
+          >
+            {value}
+          </span>
+          <span
+            ref={popup.ref}
+            className={mCls(styles.ellipsis, styles.labelName)}
+            style={multiline ? linesStyle : undefined}
+            data-dim={dim || undefined}
+            data-multiline={multiline || undefined}
+          >
             {withNonBreakingSpaces(name)}
-          </LabelName>
-        </LabelText>
+          </span>
+        </div>
       </foreignObject>
       {popup.tooltip}
-    </SeriesHit>
+    </g>
   );
 }
 

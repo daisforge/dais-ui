@@ -49,6 +49,11 @@ export type BlockGradientScrollPadding =
 
 export type BlockGradientScrollVariant = 'white' | 'gray';
 
+/**
+ * @deprecated Параметры устаревшего `BlockGradientScrollMixin`. Используйте
+ * класс `utilityClassNames.blockGradientScroll` или компонент
+ * `BlockGradientScroll`. Будет удалён в следующей major-версии.
+ */
 export type BlockGradientScrollOptions = {
   padding?: BlockGradientScrollPadding;
   variant?: BlockGradientScrollVariant;

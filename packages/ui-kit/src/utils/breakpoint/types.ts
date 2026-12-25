@@ -16,6 +16,11 @@ export interface BreakpointProviderProps extends PropsWithChildren {
   breakpointConfig?: BreakpointConfig;
 }
 
+/**
+ * @deprecated Пропсы устаревшего `MediaProvider`. Используйте
+ * `BreakpointProvider` и `BreakpointProviderProps`. Будет удалён в следующей
+ * major-версии.
+ */
 export interface MediaProviderProps extends PropsWithChildren {
   breakpointConfig?: BreakpointConfig;
 }
@@ -73,6 +78,12 @@ export type MediaQuery = (style: TemplateStringsArray | string) => string;
 
 declare module 'styled-components' {
   export interface DefaultTheme {
+    /**
+     * Медиазапросы `MediaProvider`.
+     *
+     * @deprecated Используйте `useBreakpoint` или `breakP` в своём `@media`.
+     * Будет удалён в следующей major-версии.
+     */
     media: {
       up: (token: Breakpoint) => MediaQuery;
       down: (token: Breakpoint) => MediaQuery;

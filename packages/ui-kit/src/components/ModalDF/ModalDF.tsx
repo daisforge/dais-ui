@@ -1,5 +1,7 @@
 import { Modal } from '@ui-kit/components/Modal';
 import { PopupProvider } from '@ui-kit/components/Popup';
+import { Container } from '@ui-kit/layouts/Container';
+import { mCls } from '@ui-kit/utils';
 import type {
   ForwardRefExoticComponent,
   PropsWithoutRef,
@@ -19,7 +21,7 @@ import { CtxsProviders } from './ctxs';
 import { hasLeftAndMainHandler } from './handlers/hasLeftAndMainHandler';
 import { useFullScreened } from './hooks/useFullScreened';
 import {
-  StyledContainer,
+  containerClassName,
   StyledContent,
   StyledLeft,
   StyledMain,
@@ -55,16 +57,21 @@ const ModalDFWithRef: ForwardRefExoticComponent<
         }}
       >
         <Modal ref={ref} {...{ ...defProps(props), ...rest }}>
-          <StyledContainer
-            className={cls.container}
-            $fullScreened={!!fullScreened}
+          <Container
             roundedInner={false}
             {...contProps}
             {...contentContainerProps}
+            className={mCls(
+              cls.root,
+              containerClassName,
+              fullScreened && cls.fullScreened,
+              // как раньше: className из contentContainerProps заменяет cls.container
+              contentContainerProps?.className ?? cls.container,
+            )}
           >
             {/* as never - из-за строгой типизации Container */}
             {content as never}
-          </StyledContainer>
+          </Container>
         </Modal>
       </CtxsProviders>
     </PopupProvider>

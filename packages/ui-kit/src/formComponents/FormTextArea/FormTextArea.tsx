@@ -1,4 +1,5 @@
-import type { TextArea } from '@ui-kit/components/TextArea';
+import { TextArea } from '@ui-kit/components/TextArea';
+import { mCls } from '@ui-kit/utils';
 import React from 'react';
 import type { FieldValues } from 'react-hook-form';
 import { Controller } from 'react-hook-form';
@@ -11,8 +12,8 @@ import {
   useChangedFormContext,
 } from '../utils';
 import { RightContent } from './components/RightContent';
+import styles from './FormTextArea.module.css';
 import type { FormTextAreaProps } from './types';
-import { TextAreaStyled } from './ui';
 
 export const FormTextArea = <TFieldValues extends FieldValues>({
   name,
@@ -25,6 +26,7 @@ export const FormTextArea = <TFieldValues extends FieldValues>({
   view,
   showClearButton = true,
   required: propsRequired,
+  className,
   ...rest
 }: FormTextAreaProps<TFieldValues>): ReturnType<typeof TextArea> => {
   const newOptions = {
@@ -53,7 +55,7 @@ export const FormTextArea = <TFieldValues extends FieldValues>({
         field: { name: _fieldName, onBlur, onChange, ...fieldRest },
         fieldState: { error },
       }) => (
-        <TextAreaStyled
+        <TextArea
           {...fieldRest}
           label={label}
           labelPlacement="outer"
@@ -102,6 +104,7 @@ export const FormTextArea = <TFieldValues extends FieldValues>({
           // типы конфликтуют из-за Omit<> и тп., хотя идентичны
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           {...(rest as any)}
+          className={mCls(styles.textArea, className)}
         />
       )}
     />

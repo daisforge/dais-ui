@@ -18,6 +18,7 @@ import {
   restoredColumnOrder,
 } from './checkPersistedColumnOrder';
 import { checkSnapshot } from './compare';
+import { recordDomContract } from './domContract';
 
 // Скриншоты stories собранного Storybook. Одна страница iframe.html на весь
 // прогон воркера: stories переключаются через канал превью, без перезагрузки.
@@ -406,6 +407,8 @@ async function postVisit(
   if (params.skip) {
     if (!params.skipReason)
       throw new Error(`screenshot.skip requires skipReason: ${id}`);
+    // DOM-контракт пропущенной story не снимаем: её состояние не
+    // зафиксировано, как и для PNG.
     record(id, { status: 'skipped', skipReason: params.skipReason });
     return;
   }
@@ -427,8 +430,14 @@ async function postVisit(
       await scenario.close();
     }
   }
-  const image = await captureStory(page, params, dir);
-  const captureDurationMs = Date.now() - started;
+  let captureDurationMs = 0;
+  // DOM-контракт снимаем после захвата, когда анимации завершены, и при любом
+  // его исходе: «did not stabilize» и отличие PNG не должны оставлять story
+  // без записи, иначе нестабильность скриншотов подменяла бы проверку DOM.
+  const image = await captureStory(page, params, dir).finally(() => {
+    captureDurationMs = Date.now() - started;
+    return recordDomContract(page, artifacts, id);
+  });
   const failed = requiredResourceErrors();
   if (failed.length)
     throw new Error(`Required resources failed: ${failed.join(', ')}`);

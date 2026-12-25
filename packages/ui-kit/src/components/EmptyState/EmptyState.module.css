@@ -1,0 +1,126 @@
+/*
+ * Статические стили EmptyState.
+ *
+ * Все части — обычные элементы, не атомы sdds-finai и не sc-компоненты,
+ * поэтому специфичность — один класс, как в sc-версии. Варианты — data-атрибуты
+ * под :where(): размер стоит на каждой части, а не только на корне, чтобы
+ * правило не превращалось в `.root .title` с двумя классами. Иначе оно
+ * сравнялось бы с правилами потребителей вида `.sc .emptyState__title`
+ * (ChartCardState) и победа зависела бы от порядка подключения CSS.
+ *
+ * $css применяет тонкая обёртка на styled-components (styled.tsx).
+ */
+
+.root {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+
+  &:where([data-centered]) {
+    width: 100%;
+    height: 100%;
+    justify-content: center;
+  }
+}
+
+.content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+
+  &:where([data-size='s']) {
+    max-width: unset;
+  }
+
+  &:where([data-size='m']) {
+    max-width: 560px;
+  }
+
+  &:where([data-size='l']) {
+    max-width: 785px;
+  }
+}
+
+.icon {
+  margin-bottom: 8px;
+}
+
+.image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:where([data-size='s']) {
+    width: 68px;
+    height: 55px;
+    margin-bottom: token(spacing4x);
+  }
+
+  &:where([data-size='m']) {
+    width: 170px;
+    height: 150px;
+    margin-bottom: token(spacing6x);
+  }
+
+  &:where([data-size='l']) {
+    width: 250px;
+    height: 230px;
+    margin-bottom: token(spacing16x);
+  }
+
+  & img {
+    object-fit: contain;
+  }
+}
+
+.title {
+  margin: 0;
+  padding: 0;
+
+  &:where([data-size='s']) {
+    typography: token(bodySBold);
+    margin-bottom: token(spacing4x);
+    color: token(textSecondary);
+  }
+
+  &:where([data-size='m']) {
+    typography: token(h3Bold);
+    margin-bottom: token(spacing2x);
+    color: token(textPrimary);
+  }
+
+  &:where([data-size='l']) {
+    typography: token(h2Bold);
+    margin-bottom: token(spacing8x);
+    color: token(textPrimary);
+  }
+}
+
+.subtitle {
+  margin: 0;
+  padding: 0;
+  color: token(textSecondary);
+
+  &:where([data-size='s']) {
+    typography: token(bodyS);
+    margin-bottom: token(spacing4x);
+  }
+
+  &:where([data-size='m']) {
+    typography: token(bodyM);
+    margin-bottom: token(spacing6x);
+  }
+
+  &:where([data-size='l']) {
+    typography: token(bodyL);
+    margin-bottom: token(spacing16x);
+  }
+}
+
+.buttons {
+  display: flex;
+  gap: token(spacing4x);
+  margin-bottom: token(spacing4x);
+}

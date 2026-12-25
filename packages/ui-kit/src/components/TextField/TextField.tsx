@@ -1,5 +1,5 @@
 // eslint-disable-next-line no-restricted-imports
-import { TextField as BaseTextField } from '@salutejs/sdds-finai';
+import { TextField as BaseTextField } from '@salutejs/sdds-finai/css';
 import { getContentRight } from '@ui-kit/shared/utils/inputs';
 import type {
   ComponentProps,

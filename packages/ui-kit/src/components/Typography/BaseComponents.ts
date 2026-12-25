@@ -17,4 +17,4 @@ export {
   TextM,
   TextS,
   TextXS,
-} from '@salutejs/sdds-finai';
+} from '@salutejs/sdds-finai/css';

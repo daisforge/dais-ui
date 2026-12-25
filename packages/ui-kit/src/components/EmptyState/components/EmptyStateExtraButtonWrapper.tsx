@@ -1,7 +1,6 @@
 import React, { FC } from 'react';
 
 import { EmptyStateButtonProps, EmptyStateProps } from '../EmptyState.types';
-import { EmptyStateExtraButton } from '../styled';
 import { EmptyStateButtonVariant } from './EmptyStateButtonVariant';
 
 /**
@@ -14,12 +13,12 @@ export const EmptyStateExtraButtonWrapper: FC<{
 }> = ({ extraButton, size, className }) => {
   if (size !== 'l') return null;
   return (
-    <EmptyStateExtraButton className={className}>
+    <div className={className}>
       <EmptyStateButtonVariant
         variant={extraButton}
         componentSize={size}
         isExtra
       />
-    </EmptyStateExtraButton>
+    </div>
   );
 };

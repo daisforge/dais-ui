@@ -3,8 +3,10 @@ import { Image } from '@ui-kit/components/Image';
 import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
 import { IconClose } from '@ui-kit/icons';
 import { textPrimary } from '@ui-kit/tokens';
+import { mCls } from '@ui-kit/utils';
 import { forwardRef, type MouseEvent, type ReactNode } from 'react';
 
+import { cls } from './classNames';
 import {
   PAGE_ALERT_DEFAULT_VIEW,
   PAGE_ALERT_ICONS,
@@ -15,19 +17,7 @@ import {
   PAGE_ALERT_TOOLTIP_PROPS,
 } from './constants';
 import { usePageAlertHeight } from './hooks/usePageAlertHeight';
-import {
-  StyledClose,
-  StyledContent,
-  StyledDescription,
-  StyledIcon,
-  StyledImageLayer,
-  StyledPicture,
-  StyledRoot,
-  StyledSnow,
-  StyledSnowLayer,
-  StyledTexts,
-  StyledTitle,
-} from './styled';
+import styles from './PageAlert.module.css';
 import type {
   PageAlertImageSource,
   PageAlertProps,
@@ -46,14 +36,14 @@ const renderPicture = (
     sources.find(({ media }) => !media) ?? sources[sources.length - 1];
 
   return (
-    <StyledPicture $view={view}>
+    <picture className={styles.picture} data-view={view}>
       {sources
         .filter((source) => source !== fallback)
         .map(({ media, srcSet }) => (
           <source key={`${media}|${srcSet}`} media={media} srcSet={srcSet} />
         ))}
       <img srcSet={fallback?.srcSet} alt="" />
-    </StyledPicture>
+    </picture>
   );
 };
 
@@ -100,6 +90,7 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
       image,
       imageClassName,
       snow = true,
+      className,
       ...rest
     },
     ref,
@@ -123,33 +114,44 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
     if (!rendered) return null;
 
     return (
-      <StyledRoot
+      <div
         ref={ref}
         role={PAGE_ALERT_ROLES[view]}
-        $view={view}
-        $hasClose={hasClose}
-        $animating={animating}
         {...rest}
+        className={mCls(styles.root, cls.root, className)}
+        data-view={view}
+        data-has-close={hasClose || undefined}
+        data-animating={animating || undefined}
       >
         {background && hasBackground && (
-          <StyledImageLayer aria-hidden className={imageClassName}>
+          <div
+            aria-hidden
+            className={mCls(styles.image, cls.image, imageClassName)}
+          >
             {renderImage(background, view)}
-          </StyledImageLayer>
+          </div>
         )}
 
         {snow && view === 'newYear' && (
-          <StyledSnow aria-hidden>
+          <div aria-hidden className={mCls(styles.snow, cls.snow)}>
             {PAGE_ALERT_SNOW_LAYERS.map((layer) => (
-              <StyledSnowLayer key={layer.width} $layer={layer} />
+              <div
+                key={layer}
+                className={styles.snowLayer}
+                data-layer={layer}
+              />
             ))}
-          </StyledSnow>
+          </div>
         )}
 
-        <StyledContent $hasClose={hasClose}>
-          {icon && <StyledIcon>{icon}</StyledIcon>}
-          <StyledTexts>
+        <div
+          className={mCls(styles.content, cls.content)}
+          data-has-close={hasClose || undefined}
+        >
+          {icon && <div className={mCls(styles.icon, cls.icon)}>{icon}</div>}
+          <div className={mCls(styles.texts, cls.texts)}>
             {hasContent(title) && (
-              <StyledTitle>
+              <div className={mCls(styles.title, cls.title)}>
                 <TypographyWithAutoTooltip
                   variant="BodyM"
                   bold
@@ -159,10 +161,10 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
                 >
                   {title}
                 </TypographyWithAutoTooltip>
-              </StyledTitle>
+              </div>
             )}
             {hasContent(description) && (
-              <StyledDescription>
+              <div className={mCls(styles.description, cls.description)}>
                 <TypographyWithAutoTooltip
                   variant="BodyM"
                   color={textPrimary}
@@ -171,13 +173,13 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
                 >
                   {description}
                 </TypographyWithAutoTooltip>
-              </StyledDescription>
+              </div>
             )}
-          </StyledTexts>
-        </StyledContent>
+          </div>
+        </div>
 
         {onClose && (
-          <StyledClose>
+          <div className={mCls(styles.close, cls.close)}>
             <EmbedIconButton
               size="m"
               view="secondary"
@@ -186,9 +188,9 @@ export const PageAlert = forwardRef<HTMLDivElement, PageAlertProps>(
             >
               <IconClose size="s" color="inherit" />
             </EmbedIconButton>
-          </StyledClose>
+          </div>
         )}
-      </StyledRoot>
+      </div>
     );
   },
 );

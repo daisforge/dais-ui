@@ -1,1 +1,1 @@
-export { Note, noteClasses, noteTokens } from '@salutejs/sdds-finai';
+export { Note, noteClasses, noteTokens } from '@salutejs/sdds-finai/css';

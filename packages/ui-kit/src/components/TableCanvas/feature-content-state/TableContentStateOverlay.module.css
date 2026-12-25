@@ -1,0 +1,99 @@
+/*
+ * Слой пустого состояния и состояния ошибки поверх тела таблицы.
+ *
+ * Варианты — data-атрибуты под :where(): специфичность остаётся равной
+ * одному классу, как в sc-версии. Отступ сверху (высота шапки колонок)
+ * приходит переменной --table-content-state-top-offset.
+ *
+ * Когда у грида есть горизонтальная полоса, слой освобождает её: отступ снизу
+ * и уменьшенный на столько же padding приходят переменными
+ * --table-content-state-bottom и --table-content-state-padding-bottom.
+ * Запасные значения равны состоянию без полосы.
+ */
+
+.container {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 24px 16px;
+  overflow: auto;
+  background: token(surfaceSolidCard);
+  pointer-events: auto;
+
+  /* full-content: слой занимает всю content-область таблицы вместе с рамкой */
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border: 1px solid token(outlineSolidPrimary);
+
+  border-radius: 0;
+
+  /* Верхние углы скругляются только в full-content: в body-overlay над слоем
+     остаётся шапка колонок */
+  &:where([data-rounded-left-top]) {
+    border-top-left-radius: token(borderRadiusXs);
+  }
+
+  &:where([data-rounded-right-top]) {
+    border-top-right-radius: token(borderRadiusXs);
+  }
+
+  &:where([data-rounded-right-bottom]) {
+    border-bottom-right-radius: token(borderRadiusXs);
+  }
+
+  &:where([data-rounded-left-bottom]) {
+    border-bottom-left-radius: token(borderRadiusXs);
+  }
+
+  /* body-overlay: под шапкой колонок, внутри рамки таблицы */
+  &:where([data-display-mode='body-overlay']) {
+    top: calc(var(--table-content-state-top-offset) + 2px);
+    right: 1px;
+    bottom: var(--table-content-state-bottom, 1px);
+    left: 1px;
+    padding-bottom: var(--table-content-state-padding-bottom, 24px);
+    border: none;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+}
+
+/* Итоговое состояние задаёт стиль, анимация с задержкой держит начальный
+   кадр через backwards (см. «Анимации» в AGENTS.md) */
+.content {
+  width: min(100%, 720px);
+  max-width: 100%;
+  margin: auto;
+  animation:
+    fadeIn 0.18s ease-out 0.06s backwards,
+    riseIn 0.24s ease-out 0.06s backwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

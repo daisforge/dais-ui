@@ -1,3 +1,9 @@
+/*
+ * Геометрия из макета (CARD_PADDING, GLOW_HEIGHT, GLOW_TOP_OVERHANG,
+ * GLOW_WIDTH_RATIO, LEFT_PANEL_*) продублирована литералами
+ * в AiAgentPopup.module.css: константу TS в CSS не подставить. Меняете
+ * значение здесь — поменяйте и там.
+ */
 export const DRAG_THRESHOLD = 5;
 
 /**

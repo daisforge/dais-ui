@@ -1,4 +1,4 @@
-import { Switch } from '@salutejs/sdds-finai';
+import { Switch } from '@salutejs/sdds-finai/css';
 import { ComponentProps } from 'react';
 
 export type BaseSwitchProps = ComponentProps<typeof Switch> & {

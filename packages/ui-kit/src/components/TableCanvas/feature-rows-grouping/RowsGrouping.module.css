@@ -1,0 +1,30 @@
+/*
+ * Кнопка «Группировать» и её меню.
+ *
+ * Пункт «Сбросить все» стилизуется своим классом, а не CSS меню: в узкой
+ * панели пункты группировки уходят подменю «Ещё», и класс пункта работает в
+ * обоих меню. Удвоенный класс даёт ту же специфичность, что у правила из
+ * $css меню в sc-версии (класс меню + .reset-groups-btn).
+ */
+
+/* Счётчик выбранных колонок справа на кнопке. */
+.counter {
+  color: token(textSecondary);
+  margin-left: 0.25rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* «Сбросить все» — по центру и полужирным. */
+.resetItem.resetItem > div > div {
+  justify-content: center;
+
+  & > div {
+    max-width: fit-content;
+
+    & * {
+      font-weight: 600;
+    }
+  }
+}

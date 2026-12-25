@@ -1,6 +1,11 @@
+import { Divider } from '@ui-kit/components/Divider';
+import { EmbedIconButton } from '@ui-kit/components/EmbedIconButton';
 import { IconButton } from '@ui-kit/components/IconButton';
 import { Tooltip } from '@ui-kit/components/Tooltip';
-import { IconDotsVerticalCenteredOutline } from '@ui-kit/icons';
+import {
+  IconDotsVerticalCenteredOutline,
+  IconDoubleDisclosureUp,
+} from '@ui-kit/icons';
 import { useBreakpoint } from '@ui-kit/utils';
 import { useEffect, useRef, useState } from 'react';
 
@@ -19,20 +24,10 @@ import {
   useMassActionsSidebar,
   useMassActionsVisibility,
 } from './hooks';
+import styles from './MassActions.module.css';
 import { MassActionsButton } from './MassActionsButton';
 import { MassActionsCounter } from './MassActionsCounter';
 import { MassActionsDropdown } from './MassActionsDropdown';
-import {
-  ActionsWrapper,
-  ButtonMeasurementWrapper,
-  CollapseButton,
-  CollapseIcon,
-  HiddenButtonsMeasurementContainer,
-  MassActionsContainer,
-  MassActionsContent,
-  StyledDivider,
-  VisibleButtonWrapper,
-} from './styled';
 import type {
   MassActionsButtonProps,
   MassActionsButtonPropsButton,
@@ -93,6 +88,8 @@ const AdaptiveLinkAction = ({
     />
   );
 };
+
+type CssVariables = Record<`--${string}`, string>;
 
 const renderMassActionButton = (
   button: MassActionsButtonProps,
@@ -279,25 +276,36 @@ export const MassActions = ({
   // Условие показа divider
   const shouldShowActionsDivider = !isCollapsed && (buttons?.length ?? 0) > 0;
 
+  // Сдвиг и отступ снизу — непрерывные значения, в модуль они приходят
+  // CSS-переменными. Без расчёта позиции сдвига нет, панель по центру
+  const cssVariables: CssVariables = {
+    '--mass-actions-bottom': `${bottom}px`,
+    ...(translateX !== undefined && {
+      '--mass-actions-translate-x': `${translateX}px`,
+    }),
+  };
+
   return (
-    <MassActionsContainer
+    <div
       ref={panelContainerRef}
-      $isCollapsed={isCollapsed}
-      $size={size}
-      $translateX={translateX}
-      $isInitialCalculationComplete={isInitialCalculationComplete}
-      $bottom={bottom}
+      className={styles.container}
+      style={{ ...cssVariables }}
+      data-collapsed={isCollapsed || undefined}
+      data-size={size}
+      data-ready={isInitialCalculationComplete || undefined}
     >
-      <MassActionsContent
+      <div
         ref={contentRef}
-        $isCollapsed={isCollapsed}
-        $isCompact={isCompact}
+        className={styles.content}
+        data-collapsed={isCollapsed || undefined}
+        data-compact={isCompact || undefined}
       >
-        <HiddenButtonsMeasurementContainer>
+        <div className={styles.measurement}>
           {allButtons.map((button, index) => {
             const buttonKey = button['key'] ?? `${button['text']}${index}`;
             return (
-              <ButtonMeasurementWrapper
+              <div
+                className={styles.measurementItem}
                 key={`measure-${buttonKey}`}
                 ref={(el: HTMLDivElement | null) => {
                   // Сохраняем ref по глобальному индексу кнопки в массиве buttons
@@ -310,22 +318,29 @@ export const MassActions = ({
                   useTableDropdown,
                   compactButtonSize,
                 )}
-              </ButtonMeasurementWrapper>
+              </div>
             );
           })}
-        </HiddenButtonsMeasurementContainer>
+        </div>
 
         {/* Левая секция (счетчик, чекбокс и т.д.) */}
         <div ref={leftSectionRef}>{leftSection}</div>
 
         {/* Средняя секция и кнопки действий - скрываются при сворачивании */}
-        <ActionsWrapper $isCollapsed={isCollapsed}>
+        <div
+          className={styles.actions}
+          data-collapsed={isCollapsed || undefined}
+        >
           {/* Средняя секция (например, кнопка "Сбросить все") */}
           {middleSection && <div ref={middleSectionRef}>{middleSection}</div>}
 
           {shouldShowActionsDivider && (
             <div ref={dividerRef}>
-              <StyledDivider orientation="vertical" length="16px" />
+              <Divider
+                className={styles.divider}
+                orientation="vertical"
+                length="16px"
+              />
             </div>
           )}
 
@@ -363,14 +378,14 @@ export const MassActions = ({
             (button: MassActionsButtonProps, index: number) => {
               const buttonKey = button['key'] ?? `${button['text']}${index}`;
               const buttonElement = (
-                <VisibleButtonWrapper key={buttonKey}>
+                <div className={styles.visibleItem} key={buttonKey}>
                   {renderMassActionButton(
                     button,
                     isCompact,
                     useTableDropdown,
                     compactButtonSize,
                   )}
-                </VisibleButtonWrapper>
+                </div>
               );
 
               // Если кнопка disabled и есть tooltip, оборачиваем в Tooltip
@@ -389,24 +404,25 @@ export const MassActions = ({
               return buttonElement;
             },
           )}
-        </ActionsWrapper>
+        </div>
 
         {/* Кнопка сворачивания - всегда видна */}
         <div ref={collapseButtonRef}>
-          <CollapseButton
+          <EmbedIconButton
+            className={styles.collapseButton}
             size={isCompact ? 's' : 'm'}
-            $isCollapsed={isCollapsed}
-            $isCompact={isCompact}
+            data-compact={isCompact || undefined}
             onClick={handleToggleCollapse}
           >
-            <CollapseIcon
+            <IconDoubleDisclosureUp
+              className={styles.collapseIcon}
               size={isCompact ? 'xs' : 's'}
-              $isCollapsed={isCollapsed}
+              data-collapsed={isCollapsed || undefined}
             />
-          </CollapseButton>
+          </EmbedIconButton>
         </div>
-      </MassActionsContent>
-    </MassActionsContainer>
+      </div>
+    </div>
   );
 };
 

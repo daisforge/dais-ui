@@ -29,6 +29,7 @@ import * as SplitViewStories from './SplitView.stories';
 - При использовании внутри PageLayout установите `insidePageLayout={true}`
 - `sidebar.content` принимает `ReactNode` или callback с размерами для адаптива
 - По умолчанию адаптив на viewport `<= 1280px` включен; временно отключить его можно через deprecated-проп `disableMediaAdaptive`
+- Проп `$css` устарел — используйте `className` или `style` корня; `$css` будет удалён в следующей major-версии
 
 ## Использование адаптивного sidebar.content
 

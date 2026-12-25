@@ -10,4 +10,5 @@ certs
 **/*.pem
 **/*.tgz
 packages/storybook/__snapshots__
+packages/storybook/__dom-contract__
 packages/mcp-server/ab

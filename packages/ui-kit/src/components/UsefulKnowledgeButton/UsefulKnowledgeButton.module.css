@@ -1,0 +1,29 @@
+/*
+ * Стили UsefulKnowledgeButton.
+ *
+ * Боковые отступы — непрерывные значения из пропсов, их компонент передаёт
+ * через style.
+ */
+
+.compactTooltipWrapper {
+  display: inline-flex;
+}
+
+/*
+ * Высота как у LinkButton того же размера: при переключении compact строка
+ * заголовка не меняет высоту. Класс удвоен: корень EmbedIconButton задаёт
+ * height одним классом, а порядок подключения CSS атома и нашего модуля не
+ * гарантирован. В sc-версии стили вставлялись после CSS атома и перекрывали
+ * его при равной специфичности.
+ */
+.compactButton.compactButton {
+  height: token(spacing20x);
+
+  &:where([data-size='xs']) {
+    height: token(spacing16x);
+  }
+
+  &:where([data-size='xxs']) {
+    height: token(spacing12x);
+  }
+}

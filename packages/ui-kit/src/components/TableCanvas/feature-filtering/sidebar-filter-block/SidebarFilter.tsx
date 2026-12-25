@@ -19,8 +19,8 @@ import { useFilterManagement } from '../hooks/use-filter-management';
 import { useFilterRenderer } from '../hooks/use-filter-renderer';
 import { RenderSlot } from '../render-slot';
 import { tableSidebarFilterBlockClassNames as cls } from './SideBarFilter.classnames';
+import styles from './SidebarFilter.module.css';
 import { ConfirmOrReset } from './SidebarFilterReset';
-import { SidebarFilterContainerStyled, SidebarFiltersStyled } from './styled';
 import { useFilterDraft } from './useFilterDraft';
 
 type SidebarFiltersProps<
@@ -217,7 +217,7 @@ export const SidebarFilters = <
   const totalFiltersCount = columnFilters.length + globalFilters.length;
 
   return (
-    <SidebarFilterContainerStyled $isEmptySearch={isEmptySearch}>
+    <div className={styles.container}>
       {totalFiltersCount >= 1 && (
         <div className={cls.tableSidebarFilterSearchBlock}>
           <StyledSearchBlock
@@ -243,7 +243,10 @@ export const SidebarFilters = <
           />
         </div>
       )}
-      <SidebarFiltersStyled $isEmptySearch={isEmptySearch}>
+      <div
+        className={styles.filters}
+        data-empty-search={isEmptySearch ? '' : undefined}
+      >
         {isEmptySearch && (
           <EmptySearchFallback icon={<IconSettingsFilter size="m" />} />
         )}
@@ -257,13 +260,13 @@ export const SidebarFilters = <
             </div>
           </div>
         ))}
-      </SidebarFiltersStyled>
+      </div>
       <ConfirmOrReset
         clear={clearAll}
         apply={handleApply}
         reset={handleReset}
         isDirty={isDirty}
       />
-    </SidebarFilterContainerStyled>
+    </div>
   );
 };

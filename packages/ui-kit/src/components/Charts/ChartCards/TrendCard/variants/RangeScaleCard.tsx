@@ -3,10 +3,11 @@ import { dataBlue } from '@ui-kit/tokens';
 import { type ComponentProps, useMemo } from 'react';
 
 import { buildCalendarWindow, calendarDelta } from '../model/calendar';
-import { Caption, Detail } from '../styled';
 import type { TrendCardProps } from '../types';
 import {
   Big,
+  Caption,
+  Detail,
   Layout,
   lineCardChartHeight,
   NB,

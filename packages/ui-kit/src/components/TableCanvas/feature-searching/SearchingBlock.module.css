@@ -1,0 +1,37 @@
+/*
+ * Поле поиска в блоке управления TableCanvas поверх атомов TextField и
+ * Autocomplete из sdds-finai: удвоенный класс, как `&&` в sc-версии. Атом
+ * отдаёт data-* в input, а не корню, поэтому вариант на всю высоту —
+ * класс-модификатор .fullHeight под :where().
+ */
+
+.search.search {
+  & :global(.input-wrapper) {
+    height: 100%;
+    max-height: 32px;
+    box-shadow: none;
+  }
+
+  &:where(.fullHeight) {
+    max-height: unset;
+    height: 100%;
+
+    & :global(.input-wrapper) {
+      max-height: unset;
+      height: 100%;
+    }
+  }
+}
+
+/* Кнопка очистки поверх атома IconButton */
+.clearBtn.clearBtn {
+  background-color: transparent;
+  height: 100%;
+  width: 24px !important;
+  color: token(textSecondary);
+
+  &:hover {
+    background-color: transparent;
+    color: token(textSecondary);
+  }
+}

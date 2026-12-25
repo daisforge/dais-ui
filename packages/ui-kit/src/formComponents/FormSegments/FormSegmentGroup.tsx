@@ -1,4 +1,4 @@
-import { SegmentProvider } from '@salutejs/sdds-finai';
+import { SegmentProvider } from '@salutejs/sdds-finai/css';
 import { useChangedFormContext } from '@ui-kit/formComponents/utils';
 import React from 'react';
 import type { FieldValues } from 'react-hook-form';

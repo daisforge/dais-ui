@@ -1,8 +1,11 @@
+import { Drawer } from '@ui-kit/components/Drawer';
 import { Overlay } from '@ui-kit/components/Overlay';
+import { mCls } from '@ui-kit/utils';
 import React, { ReactNode } from 'react';
 
+import { drawerOffset } from '../constants';
+import styles from '../DrawerDF.module.css';
 import { DrawerDFPropsForStyles, DrawerProps } from '../types';
-import { c as constants, StyledDrawer } from './styled';
 
 type DrawerXProps = Omit<DrawerProps, 'ref'> &
   DrawerDFPropsForStyles & { children: ReactNode };
@@ -11,13 +14,22 @@ export const DrawerX = ({
   children,
   onOverlayClick,
   className,
+  $multipleContents,
+  $header,
+  $footer,
   ...restProps
 }: DrawerXProps) => {
   const closeOnOverlayClick = restProps.closeOnOverlayClick ?? true;
 
   return (
-    <StyledDrawer
-      className={`${className ?? ''}`}
+    <Drawer
+      className={mCls(
+        styles.drawer,
+        $multipleContents && styles.multipleContents,
+        $header && styles.withHeader,
+        $footer && styles.withFooter,
+        className,
+      )}
       placement="right"
       overlay={
         <Overlay
@@ -31,7 +43,7 @@ export const DrawerX = ({
           backgroundColorProperty="#060A0C47"
         />
       }
-      offset={[`${constants.drawerOffset}px`, '0px']}
+      offset={[`${drawerOffset}px`, '0px']}
       asModal
       height="calc(100dvh - 32px)"
       closeOnEsc
@@ -40,6 +52,6 @@ export const DrawerX = ({
       {...restProps}
     >
       {children}
-    </StyledDrawer>
+    </Drawer>
   );
 };

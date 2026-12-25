@@ -3,23 +3,12 @@ import {
   CardSkeletonPlot,
 } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
 import { s } from '@ui-kit/constants';
-import styled from 'styled-components';
+import { mCls } from '@ui-kit/utils';
 
+import cardStyles from '../KpiCard.module.css';
 import { resolveKpiLayout } from '../layout';
-import { Body, CompactSummary, ValueRow } from '../styled';
 import type { KpiCardInputProps } from '../types';
-
-const CompactLayout = styled.div`
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: ${s.x3};
-`;
-
-const MetricRow = styled(ValueRow)`
-  margin-top: ${s.x4};
-`;
+import styles from './KpiCardSkeleton.module.css';
 
 export function KpiCardSkeleton(props: KpiCardInputProps) {
   const { compact, hasMetric, plan, spark, bare } = resolveKpiLayout(
@@ -30,8 +19,11 @@ export function KpiCardSkeleton(props: KpiCardInputProps) {
 
   if (compact) {
     return (
-      <CompactLayout>
-        <CompactSummary data-chart-placeholder="summary">
+      <div className={styles.compactLayout}>
+        <div
+          className={cardStyles.compactSummary}
+          data-chart-placeholder="summary"
+        >
           <CardSkeletonBlock
             data-chart-placeholder="value"
             width={hasMetric ? '54%' : '45%'}
@@ -44,7 +36,7 @@ export function KpiCardSkeleton(props: KpiCardInputProps) {
               height={s.x20}
             />
           )}
-        </CompactSummary>
+        </div>
         {plan != null && (
           <CardSkeletonPlot
             data-chart-placeholder="plan"
@@ -52,22 +44,22 @@ export function KpiCardSkeleton(props: KpiCardInputProps) {
             height={s.x6}
           />
         )}
-      </CompactLayout>
+      </div>
     );
   }
 
   return (
     <>
       {hasMetric && bare !== 'big' && (
-        <MetricRow>
+        <div className={mCls(cardStyles.valueRow, styles.metricRow)}>
           <CardSkeletonBlock
             data-chart-placeholder="value"
             width="52%"
             height={s.x20}
           />
-        </MetricRow>
+        </div>
       )}
-      <Body>
+      <div className={cardStyles.body}>
         {!hasMetric && (
           <CardSkeletonBlock
             data-chart-placeholder="value"
@@ -110,7 +102,7 @@ export function KpiCardSkeleton(props: KpiCardInputProps) {
             height={s.x4}
           />
         )}
-      </Body>
+      </div>
     </>
   );
 }

@@ -1,0 +1,34 @@
+/*
+ * Стили FormSegmentGroup.
+ *
+ * Контейнер — обычный div, ему хватает одного класса. Сам SegmentGroup не
+ * стилизуем. Проп $mode у контейнера на вид не влияет — так было и в
+ * sc-версии, поэтому вариантов здесь нет.
+ *
+ * Скрытый TextField рисует только лейбл, подсказку и звёздочку required, а
+ * поле ввода схлопнуто. Правило поверх атома sdds-finai, поэтому специфичность
+ * как у `&&.form-segment__hidden-input` в sc-версии: класс модуля удвоен и
+ * дополнен классом cls.hiddenInput, который всегда стоит рядом с ним.
+ */
+
+.container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hiddenField.hiddenField:global(.form-segment__hidden-input) {
+  & :global(.input-wrapper),
+  & :global(.input-wrapper *) {
+    pointer-events: none;
+    max-height: 0;
+    overflow: hidden;
+    padding: 0;
+    margin: 0;
+  }
+}
+
+.hiddenField.hiddenField > div {
+  margin-bottom: 0;
+}

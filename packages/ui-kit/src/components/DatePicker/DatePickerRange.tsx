@@ -1,4 +1,4 @@
-import { DatePickerRange as BaseDatePickerRange } from '@salutejs/sdds-finai';
+import { DatePickerRange as BaseDatePickerRange } from '@salutejs/sdds-finai/css';
 import { getContentRight } from '@ui-kit/shared/utils/inputs';
 import type { ElementRef } from 'react';
 import React, { forwardRef } from 'react';

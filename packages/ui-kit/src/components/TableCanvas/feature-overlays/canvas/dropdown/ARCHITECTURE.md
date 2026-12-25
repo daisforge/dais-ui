@@ -21,7 +21,7 @@ canvas/dropdown/
 ├── types.ts                         ResolvedCanvasDropdownConfig
 ├── components/
 │   ├── CanvasDropdown.tsx           переходник на Dropdown (единственное место, где таблица знает атомарку)
-│   └── styled.ts                    DropdownRoot, DropdownAnchor, DropdownPortal
+│   └── CanvasDropdown.module.css    обёртка, якорь и портал списка
 ├── hooks/
 │   └── useDropdownItems.ts          items или getItems, статусы loading и error, retry, отмена запроса
 ├── utils/

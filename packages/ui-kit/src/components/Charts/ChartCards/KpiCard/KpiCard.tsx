@@ -9,7 +9,13 @@ import { ChartPeriodSelect } from '@ui-kit/components/Charts/shared/ChartPeriodS
 import {
   ChartCardTitle,
   ChartPeriodBadge,
+  chartTitleClassName,
 } from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
+import {
+  type ChartCardGlowSpace,
+  ChartCardRoot,
+} from '@ui-kit/components/Charts/shared/styles/ChartCardRoot';
+import { chartPointerFocusClassName } from '@ui-kit/components/Charts/shared/styles/chartPointerFocus';
 import { useStretchSize } from '@ui-kit/components/Charts/shared/useStretchSize';
 import {
   differenceUnit,
@@ -19,7 +25,6 @@ import {
   withNonBreakingSpaces as nbsp,
   withUnit,
 } from '@ui-kit/components/Charts/utils/numberFormat';
-import { s } from '@ui-kit/constants';
 import {
   dataGray,
   dataGreen,
@@ -33,6 +38,7 @@ import {
   textTertiary,
   textWarning,
 } from '@ui-kit/tokens';
+import { mCls } from '@ui-kit/utils';
 import {
   forwardRef,
   type NamedExoticComponent,
@@ -42,36 +48,10 @@ import {
   useState,
 } from 'react';
 
+import { kpiCardHeight, kpiCardWidth, openGlow } from './constants';
+import { cssVariables } from './cssVariables';
+import styles from './KpiCard.module.css';
 import { resolveKpiLayout } from './layout';
-import {
-  ArrowIcon,
-  Body,
-  Caption,
-  Card,
-  CompactHeaderSlot,
-  CompactPeriodBadge,
-  CompactSummary,
-  CompactTitle,
-  DifferenceArrow,
-  DifferenceCaption,
-  DifferenceRow,
-  DifferenceUnit,
-  Emphasis,
-  Footer,
-  Header,
-  kpiCardHeight,
-  kpiCardWidth,
-  NoData,
-  Open,
-  Percent,
-  PlanPercent,
-  Subtitle,
-  SummaryText,
-  Title,
-  Unit,
-  Value,
-  ValueRow,
-} from './styled';
 import type { KpiCardInputProps } from './types';
 import { KpiCardSkeleton } from './ui/KpiCardSkeleton';
 import {
@@ -118,12 +98,12 @@ function Arrow({
   size?: number;
 }) {
   return (
-    <ArrowIcon
+    <svg
+      className={mCls(styles.arrowIcon, !up && styles.down)}
       width={size}
       height={size}
       viewBox="0 0 16 16"
       aria-hidden="true"
-      $up={up}
     >
       <path
         d={diagonal ? 'M4 12 12 4M6 4h6v6' : 'M8 13V3M4 7l4-4 4 4'}
@@ -133,11 +113,18 @@ function Arrow({
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-    </ArrowIcon>
+    </svg>
   );
 }
 
+const valueSize = (fontSize: number, lineHeight: number) =>
+  cssVariables({
+    '--kpi-value-size': `${fontSize}px`,
+    '--kpi-value-line-height': `${lineHeight}px`,
+  });
+
 const chartGlow = 0.35;
+const glowSpace: ChartCardGlowSpace = 'oklch';
 const pointRing = 'var(--chart-card-point-ring)';
 
 export const KpiCard: NamedExoticComponent<
@@ -214,6 +201,7 @@ export const KpiCard: NamedExoticComponent<
     compareState = increases === (better === 'up') ? 'positive' : 'negative';
   }
   const differenceColor = tone[compareState];
+  const differenceTone = cssVariables({ '--kpi-tone': differenceColor });
   const state = plan == null ? compareState : planState;
   const selectedColor =
     state === 'neutral' ? accents[accent] : toneAccent[state];
@@ -242,12 +230,15 @@ export const KpiCard: NamedExoticComponent<
   // Стрелка сравнения в S стоит над единицей, у верхнего края цифр.
   const compareArrow = (large: boolean) =>
     compare && (
-      <DifferenceArrow
-        $color={differenceColor}
-        $top={large && largeValueSize < 56 ? s.x2 : s.x3}
+      <span
+        className={mCls(
+          styles.differenceArrow,
+          large && largeValueSize < 56 && styles.raised,
+        )}
+        style={differenceTone}
       >
         <Arrow up={difference >= 0} diagonal size={large ? 18 : 14} />
-      </DifferenceArrow>
+      </span>
     );
 
   const numberAt = (
@@ -256,30 +247,42 @@ export const KpiCard: NamedExoticComponent<
     large?: boolean,
     arrow?: ReactNode,
   ) => (
-    <Value $size={fontSize} $lineHeight={lineHeight}>
+    <div className={styles.value} style={valueSize(fontSize, lineHeight)}>
       {numberText}
       {(unitText || arrow) && (
-        <Unit $large={large} $percent={isPercent && !(plan != null && compact)}>
+        <span
+          className={mCls(
+            styles.unit,
+            large && styles.large,
+            isPercent && !(plan != null && compact) && styles.percentUnit,
+          )}
+        >
           {arrow}
           {unitText}
-        </Unit>
+        </span>
       )}
-    </Value>
+    </div>
   );
   const number =
     actual == null ? (
-      <NoData $compact={compact}>Нет данных</NoData>
+      <div className={mCls(styles.noData, compact && styles.compact)}>
+        Нет данных
+      </div>
     ) : (
       numberAt(compact ? 28 : 40, compact ? 34 : 46)
     );
+  const openButtonGlow = actual == null ? 0 : openGlow;
   const openButton = action && (
-    <Open
+    <button
       type="button"
+      className={mCls(
+        styles.open,
+        compact && styles.compact,
+        !compact && openButtonGlow > 0 && styles.glowing,
+      )}
+      style={cssVariables({ '--kpi-tone': color })}
       aria-label={action.label}
       onClick={() => action.onClick()}
-      $compact={compact}
-      $color={color}
-      $glow={actual == null ? 0 : 0.6}
     >
       {compact ? (
         <Arrow up diagonal />
@@ -295,16 +298,21 @@ export const KpiCard: NamedExoticComponent<
           />
         </svg>
       )}
-    </Open>
+    </button>
   );
 
   const cardProps = {
-    className,
-    $compact: compact,
-    $hasPeriodSelect: Boolean(headerSelect),
-    $color: pending ? dataGray : color,
-    $glow: pending || actual == null ? 0 : undefined,
-    $stretch: stretch,
+    className: mCls(
+      styles.card,
+      chartPointerFocusClassName,
+      headerSelect && styles.withSelect,
+      className,
+    ),
+    'data-slot': size,
+    cardAccent: pending ? dataGray : color,
+    glow: pending || actual == null ? 0 : undefined,
+    glowSpace,
+    stretch,
     ref: rootRef,
   };
   const progressProps = {
@@ -319,7 +327,16 @@ export const KpiCard: NamedExoticComponent<
 
   const heading = title && (
     <ChartCardTitle
-      as={compact ? CompactTitle : Title}
+      // Шрифт XS меньше при той же ширине карточки: обрезку по словам нужно
+      // пересчитать, а она следит только за шириной. Новый узел пересчитывает
+      // её, как раньше смена компонента заголовка
+      key={compact ? 'compact' : 'regular'}
+      as="h4"
+      className={mCls(
+        chartTitleClassName,
+        styles.title,
+        compact && styles.compact,
+      )}
       text={title}
       titleLines={props.titleLines}
       titleTooltipProps={props.titleTooltipProps}
@@ -330,30 +347,37 @@ export const KpiCard: NamedExoticComponent<
   );
   const periodSelect = headerSelect && <ChartPeriodSelect {...headerSelect} />;
   const header = compact ? (
-    <Header $compact>
+    <header className={mCls(styles.header, styles.compact)}>
       {heading}
       {skeletonHeading && (
-        <CompactHeaderSlot $grow>{skeletonHeading}</CompactHeaderSlot>
+        <div className={mCls(styles.headerSlot, styles.grow)}>
+          {skeletonHeading}
+        </div>
       )}
       {!pending && openButton}
       {periodSelect ? (
-        <CompactHeaderSlot>{periodSelect}</CompactHeaderSlot>
+        <div className={styles.headerSlot}>{periodSelect}</div>
       ) : (
-        headerPeriod && <CompactPeriodBadge period={headerPeriod} />
+        headerPeriod && (
+          <ChartPeriodBadge
+            className={styles.compactBadge}
+            period={headerPeriod}
+          />
+        )
       )}
-    </Header>
+    </header>
   ) : (
-    <Header>
+    <header className={styles.header}>
       {heading}
       {skeletonHeading}
       {periodSelect ||
         (headerPeriod && <ChartPeriodBadge period={headerPeriod} />)}
-    </Header>
+    </header>
   );
 
   if (pending) {
     return (
-      <Card {...cardProps} aria-label={title}>
+      <ChartCardRoot {...cardProps} aria-label={title}>
         {header}
         <ChartCardState
           compact={compact}
@@ -362,7 +386,7 @@ export const KpiCard: NamedExoticComponent<
         >
           <KpiCardSkeleton {...props} />
         </ChartCardState>
-      </Card>
+      </ChartCardRoot>
     );
   }
 
@@ -372,10 +396,10 @@ export const KpiCard: NamedExoticComponent<
       caption =
         spark && relative ? (
           <>
-            <Percent $color={differenceColor}>
+            <span className={styles.percent} style={differenceTone}>
               <Arrow up={difference >= 0} size={13} />
               {relative}
-            </Percent>{' '}
+            </span>{' '}
             {nbsp(compare.label)}
           </>
         ) : (
@@ -385,26 +409,34 @@ export const KpiCard: NamedExoticComponent<
 
     // При единице «%» и плане 100 доля плана равна самому числу, второй раз её не пишем.
     const planShare = plan != null && !(isPercent && plan === 100) && (
-      <PlanPercent $color={planColor}>{format(share * 100, 0)}%</PlanPercent>
+      <span
+        className={styles.planPercent}
+        style={cssVariables({ '--kpi-tone': planColor })}
+      >
+        {format(share * 100, 0)}%
+      </span>
     );
 
     return (
-      <Card {...cardProps}>
+      <ChartCardRoot {...cardProps}>
         {header}
-        <CompactSummary>
-          <SummaryText>
-            <ValueRow>
+        <div className={styles.compactSummary}>
+          <div className={styles.summaryText}>
+            <div className={styles.valueRow}>
               {number}
               {relative && !spark && (
-                <Percent $color={differenceColor} $large>
+                <span
+                  className={mCls(styles.percent, styles.large)}
+                  style={differenceTone}
+                >
                   <Arrow up={difference >= 0} />
                   {relative}
-                </Percent>
+                </span>
               )}
               {planShare}
-            </ValueRow>
-            {plan == null && <Caption>{caption}</Caption>}
-          </SummaryText>
+            </div>
+            {plan == null && <p className={styles.caption}>{caption}</p>}
+          </div>
           {spark &&
             (sparkShape === 'columns' ? (
               <DotColumns
@@ -422,9 +454,9 @@ export const KpiCard: NamedExoticComponent<
                 extraHeight={extraHeight}
               />
             ))}
-        </CompactSummary>
+        </div>
         {plan != null && <DotProgress {...progressProps} />}
-      </Card>
+      </ChartCardRoot>
     );
   }
 
@@ -434,7 +466,9 @@ export const KpiCard: NamedExoticComponent<
       <>
         {relative && (
           <>
-            <Emphasis $color={differenceColor}>{relative}</Emphasis>{' '}
+            <b className={styles.emphasis} style={differenceTone}>
+              {relative}
+            </b>{' '}
           </>
         )}
         {differenceLabel}
@@ -444,9 +478,12 @@ export const KpiCard: NamedExoticComponent<
   if (plan != null) {
     foot = (
       <>
-        <Emphasis $color={planColor}>
+        <b
+          className={styles.emphasis}
+          style={cssVariables({ '--kpi-tone': planColor })}
+        >
           {format(share * 100, 0)}%{'\u00a0'}плана
-        </Emphasis>
+        </b>
         {' из\u00a0'}
         {planText}
         {pace != null && `, по\u00a0темпу\u00a0${format(pace * 100, 0)}%`}
@@ -456,25 +493,27 @@ export const KpiCard: NamedExoticComponent<
   if (actual == null) foot = null;
 
   return (
-    <Card {...cardProps}>
+    <ChartCardRoot {...cardProps}>
       {header}
-      <Subtitle>{subtitle && nbsp(subtitle)}</Subtitle>
+      <p className={mCls(styles.caption, styles.subtitle)}>
+        {subtitle && nbsp(subtitle)}
+      </p>
       {actual != null && bare !== 'big' && (
-        <ValueRow>
+        <div className={styles.valueRow}>
           {numberAt(40, 46, false, bare !== 'delta' && compareArrow(false))}
-        </ValueRow>
+        </div>
       )}
-      <Body ref={spark ? setSparkBody : undefined}>
+      <div className={styles.body} ref={spark ? setSparkBody : undefined}>
         {actual == null && number}
         {bare === 'big' && (
-          <ValueRow>
+          <div className={styles.valueRow}>
             {numberAt(
               largeValueSize,
               largeValueSize + 4,
               true,
               compareArrow(true),
             )}
-          </ValueRow>
+          </div>
         )}
         {bare === 'bars' && compare && actual != null && (
           <CompareBars
@@ -497,21 +536,23 @@ export const KpiCard: NamedExoticComponent<
         )}
         {bare === 'delta' && compare && (
           <div>
-            <DifferenceRow $color={differenceColor}>
+            <div className={styles.differenceRow} style={differenceTone}>
               <Arrow up={difference >= 0} diagonal size={20} />
-              <Value as="span" $size={28} $lineHeight={32}>
+              <span className={styles.value} style={valueSize(28, 32)}>
                 {signed(difference, valueDigits)}
-              </Value>
-              <DifferenceUnit>{deltaUnit}</DifferenceUnit>
-            </DifferenceRow>
-            <DifferenceCaption>
+              </span>
+              <span className={styles.differenceUnit}>{deltaUnit}</span>
+            </div>
+            <p className={mCls(styles.caption, styles.differenceCaption)}>
               {relative && (
                 <>
-                  <Emphasis $color={differenceColor}>{relative}</Emphasis>{' '}
+                  <b className={styles.emphasis} style={differenceTone}>
+                    {relative}
+                  </b>{' '}
                 </>
               )}
               {nbsp(compare.label)}
-            </DifferenceCaption>
+            </p>
           </div>
         )}
         {spark && (
@@ -525,12 +566,12 @@ export const KpiCard: NamedExoticComponent<
           />
         )}
         {plan != null && <TrendBar {...progressProps} ring={pointRing} />}
-      </Body>
-      <Footer>
+      </div>
+      <footer className={styles.footer}>
         <span>{foot}</span>
         {openButton}
-      </Footer>
-    </Card>
+      </footer>
+    </ChartCardRoot>
   );
 });
 

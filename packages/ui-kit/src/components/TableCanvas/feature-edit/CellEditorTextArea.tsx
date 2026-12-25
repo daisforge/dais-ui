@@ -1,5 +1,5 @@
 import { TextCellEntry } from '@daisforge/glide-data-grid';
-import { mergeClasses } from '@ui-kit/utils';
+import { mCls } from '@ui-kit/utils';
 import React, {
   forwardRef,
   useEffect,
@@ -7,15 +7,16 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import styled, { css } from 'styled-components';
 
 import { EDITOR_FRAME_CHANGE_EVENT } from '../../TableGlide/constants';
 import { getRowHeightBySize } from '../../TableGlide/theming/size-tokens';
 import { useRowContext } from '../contexts';
-import { CLASS } from '../renders/constants';
-import { type SIZE, SIZES } from '../styles';
 import type { EditingCellInfo, ObjectForExtending } from '../types';
-import { resolveCellFieldPadding } from './cellFieldStyles';
+import styles from './CellEditor.module.css';
+import {
+  type CellEditorCssVariables,
+  resolveCellFieldPadding,
+} from './cellFieldStyles';
 import { getBlockBottom, getEditorOverlay } from './editorOverlay';
 import { getTextEditorMaxHeight } from './getTextEditorMaxHeight';
 import { CellEditorTextAreaProps } from './types';
@@ -26,78 +27,17 @@ type VerticalAlign = 'top' | 'center' | 'bottom';
 /* По центру отступ ставит первую строку на место текста ячейки, длинный текст растёт
    вниз. Сверху и снизу отступ как у ячейки, а строка держит высоту ячейки. */
 const blockPadding = ({
-  $verticalAlign,
-  $cellHeight,
-  $paddingBlock,
+  verticalAlign,
+  cellHeight,
+  paddingBlock,
 }: {
-  $verticalAlign: VerticalAlign;
-  $cellHeight: number;
-  $paddingBlock: number;
+  verticalAlign: VerticalAlign;
+  cellHeight: number;
+  paddingBlock: number;
 }) =>
-  $verticalAlign === 'center'
-    ? `calc((${$cellHeight}px - 1lh) / 2)`
-    : `${$paddingBlock}px`;
-
-const TextAreaWrap = styled.div<{
-  $paddingInline: number;
-  $paddingBlock: number;
-  $verticalAlign: VerticalAlign;
-  $cellHeight: number;
-  $width: number;
-  $size: SIZE;
-  $disableLeftOffset: boolean | undefined;
-  $maxHeight: number;
-}>`
-  /* Ширина как у ячейки, длинный текст переносится и растит редактор вниз. */
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  justify-content: ${({ $verticalAlign }) =>
-    $verticalAlign === 'bottom' ? 'flex-end' : 'flex-start'};
-  width: ${({ $width }) => $width}px;
-  min-height: ${({ $cellHeight }) => $cellHeight}px;
-  padding-inline: ${({ $paddingInline }) => $paddingInline}px;
-  padding-block: ${blockPadding};
-
-  /* Высоту поля задаёт скрытая копия текста, у неё свои отступы Glide убраны.
-     Дойдя до предела, поле перестаёт расти, и textarea прокручивается сам. */
-  .gdg-growing-entry {
-    flex: 0 0 auto;
-    margin-block: 0;
-    max-height: calc(${({ $maxHeight }) => $maxHeight}px - 2 * ${blockPadding});
-    overflow: hidden;
-  }
-  .gdg-growing-entry > div {
-    padding-bottom: 0;
-  }
-  .gdg-growing-entry textarea {
-    overflow-y: auto;
-  }
-  /* Canvas рисует буквы без сжатия из токена шрифта, иначе строки переносятся по-разному. */
-  &,
-  * {
-    ${({ $size }) => css(SIZES[$size].font())}
-    letter-spacing: normal;
-  }
-
-  /* Рядом с шевроном или кнопкой деталей поле занимает оставшееся место. */
-  .${CLASS.editableCellWithExpandButton} & {
-    width: auto;
-    flex: 1 1 0;
-    min-width: 0;
-  }
-
-  ${({ $disableLeftOffset }) =>
-    $disableLeftOffset &&
-    css`
-      margin-left: 0px;
-      padding-left: 0px;
-      & > div {
-        height: fit-content;
-        width: 100%;
-      }
-    `}
-`;
+  verticalAlign === 'center'
+    ? `calc((${cellHeight}px - 1lh) / 2)`
+    : `${paddingBlock}px`;
 
 export const CellEditorTextArea = forwardRef<
   HTMLTextAreaElement,
@@ -163,18 +103,35 @@ export const CellEditorTextArea = forwardRef<
       };
     }, [cellHeight]);
 
+    // Геометрия из пропсов и замера: значения переменных читает модуль.
+    const cssVariables: CellEditorCssVariables = {
+      '--cell-editor-width': `${Math.max(cellWidth, MIN_EDITOR_FIELD_WIDTH)}px`,
+      '--cell-editor-cell-height': `${cellHeight}px`,
+      '--cell-editor-padding-inline': `${inline}px`,
+      '--cell-editor-padding-block': blockPadding({
+        verticalAlign,
+        cellHeight,
+        paddingBlock: block,
+      }),
+      '--cell-editor-max-height': `${maxHeight}px`,
+    };
+
     return (
-      <TextAreaWrap
+      // Клик по отступам обёртки только переносит фокус в textarea, клавиатура
+      // работает в самом textarea. Роль обёртке не добавляем: DOM и доступность
+      // остаются как у sc-версии.
+      // eslint-disable-next-line jsx-a11y-x/click-events-have-key-events, jsx-a11y-x/no-static-element-interactions
+      <div
         ref={wrapRef}
-        $size={rowSize}
-        $paddingInline={inline}
-        $paddingBlock={block}
-        $verticalAlign={verticalAlign}
-        $cellHeight={cellHeight}
-        $width={Math.max(cellWidth, MIN_EDITOR_FIELD_WIDTH)}
-        $disableLeftOffset={disableLeftOffset}
-        $maxHeight={maxHeight}
-        className={mergeClasses('tableCanvasTextAreaWrap', containerClassName)}
+        className={mCls(
+          styles.textAreaWrap,
+          'tableCanvasTextAreaWrap',
+          containerClassName,
+        )}
+        style={{ ...cssVariables }}
+        data-size={rowSize}
+        data-vertical-align={verticalAlign}
+        data-disable-left-offset={disableLeftOffset || undefined}
         onClick={(e) => {
           const ta = e.currentTarget?.getElementsByTagName('textarea')?.[0];
           const isClickFromTextArea = e.target === ta;
@@ -190,7 +147,7 @@ export const CellEditorTextArea = forwardRef<
           ref={refExternal}
           {...props}
         />
-      </TextAreaWrap>
+      </div>
     );
   },
 );

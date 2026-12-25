@@ -1,0 +1,219 @@
+/*
+ * Стили DrawerDF поверх атома Drawer из sdds-finai.
+ *
+ * className атома попадает на внешнюю обёртку Popup, а панель (.panel-root) и
+ * части DrawerDF (публичные классы drawerDFClassNames, в том числе на Box)
+ * лежат внутри неё, поэтому правила адресованы потомкам
+ * `.drawer :global(.panel-root)`. Специфичность та же, что у прежнего
+ * styled(Drawer) (`.sc .panel-root …`): стили атома и Box задаются одним
+ * классом и проигрывают уже двум, а CSS потребителя, который перекрывал
+ * DrawerDF, перекрывает его по-прежнему. Удваивать класс не нужно.
+ *
+ * Варианты — модификаторы-классы корня под :where(), а не data-атрибуты: атом
+ * передаёт обёртке только className, остальные пропсы уходят на внутренний
+ * PopupRoot. :where() не меняет специфичность, поэтому порядок правил важен:
+ * модификаторы header/footer идут после базовых, вариант с несколькими
+ * Content — последним и перекрывает их, как раньше блок $multipleContents.
+ */
+
+.drawer :global(.panel-root) {
+  --drawer-padding-root: token(spacing8x);
+  --drawer-padding-block-multiply-mode: token(spacing4x);
+  /* то же значение — drawerOffsetCloseBtn.default в constants.ts */
+  --drawer-close-button-left: -52px;
+  --drawer-margin-bottom-header-top: token(spacing4x);
+  min-width: 576px;
+  position: relative;
+  padding: 0;
+  background-color: token(surfaceSolidCard);
+  border-radius: token(borderRadiusM);
+
+  & > div {
+    max-height: calc(100vh - 32px);
+    height: calc(100vh - 32px);
+  }
+
+  & :global(.drawer-close-box),
+  & :global(.drawer-header),
+  & :global(.drawer-content),
+  & :global(.drawer-footer) {
+    background-color: token(surfaceSolidCard);
+  }
+
+  & :global(.drawer-close-box) {
+    position: absolute;
+    top: 0px;
+    left: var(--drawer-close-button-left);
+
+    height: 40px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+
+  & :global(.drawer-header-container) {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 16px;
+  }
+
+  & :global(.drawer-header-top) {
+    margin-bottom: var(--drawer-margin-bottom-header-top);
+  }
+
+  & :global(.drawer-header__title-block) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: token(spacing4x);
+  }
+
+  & :global(.drawer-header__title-container) {
+    display: flex;
+    gap: token(spacing6x);
+    align-items: center;
+  }
+
+  & :global(.drawer-header) {
+    flex-shrink: 0;
+    padding-inline: var(--drawer-padding-root);
+    padding-top: var(--drawer-padding-root);
+    border-radius: token(borderRadiusM) token(borderRadiusM) 0px 0px;
+  }
+
+  & :global(.drawer-content-container) {
+    flex-grow: 1;
+    display: flex;
+    overflow-y: auto;
+
+    & :global(.drawer-content) {
+      padding-inline: var(--drawer-padding-root);
+      border-radius: token(borderRadiusM);
+      overflow-y: hidden;
+      padding-top: 16px;
+      padding-bottom: 16px;
+    }
+
+    & :global(.drawer-content-inner) {
+      overflow-y: auto;
+      height: 100%;
+      padding-right: token(spacing2x);
+    }
+  }
+
+  & :global(.drawer-footer) {
+    flex-shrink: 0;
+    padding-inline: var(--drawer-padding-root);
+    padding-bottom: var(--drawer-padding-root);
+    padding-top: 16px;
+    border-radius: 0px 0px token(borderRadiusM) token(borderRadiusM);
+  }
+}
+
+/* есть header — Content примыкает к нему сверху без отступа и скругления */
+.drawer:where(.withHeader)
+  :global(.panel-root)
+  :global(.drawer-content-container)
+  :global(.drawer-content) {
+  padding-top: 0;
+  border-top-left-radius: 0px;
+  border-top-right-radius: 0px;
+}
+
+/* есть footer — Content примыкает к нему снизу без отступа и скругления */
+.drawer:where(.withFooter)
+  :global(.panel-root)
+  :global(.drawer-content-container)
+  :global(.drawer-content) {
+  padding-bottom: 0px;
+  border-bottom-right-radius: 0px;
+  border-bottom-left-radius: 0px;
+}
+
+/* несколько Content: панель-подложка, части — отдельные карточки */
+.drawer:where(.multipleContents) :global(.panel-root) {
+  --drawer-padding-root: token(spacing8x);
+  min-width: 576px;
+  padding: 16px;
+  background-color: token(surfaceTransparentSecondary);
+  border-radius: token(borderRadiusXl);
+
+  & > div {
+    gap: 8px;
+    height: 100%;
+  }
+
+  & :global(.drawer-close-box) {
+    /* то же значение — drawerOffsetCloseBtn.multiply в constants.ts */
+    --drawer-close-button-left: -64px;
+    top: -16px;
+  }
+
+  & :global(.drawer-header),
+  & :global(.drawer-footer) {
+    border-radius: token(borderRadiusXs);
+
+    height: fit-content;
+  }
+
+  & :global(.drawer-header-container) {
+    padding-bottom: 0;
+  }
+
+  & :global(.drawer-header) {
+    padding-inline: var(--drawer-padding-root);
+    padding-block: var(--drawer-padding-block-multiply-mode);
+
+    /*
+     * В заголовке есть подзаголовок, непустой контейнер заголовка или правый
+     * блок: отступ 16px сверху и 0 снизу
+     */
+    &:has(
+      :is(
+        :global(.drawer-header__subtitle),
+        :global(.drawer-header__title-container):not(:empty),
+        :global(.drawer-header__right-block)
+      )
+    ) {
+      --drawer-padding-block-multiply-mode: token(spacing8x) 0px;
+    }
+
+    /*
+     * Нет подзаголовка и правого блока, контейнер заголовка пустой — заголовок
+     * пустой, отступы убираются
+     */
+    &:not(:has(:global(.drawer-header__subtitle))):not(
+        :has(:global(.drawer-header__right-block))
+      ):has(:global(.drawer-header__title-container):empty) {
+      --drawer-padding-block-multiply-mode: 0;
+      --drawer-margin-bottom-header-top: 0;
+    }
+
+    /*
+     * Нет подзаголовка и правого блока, контейнер заголовка непустой — по 8px
+     * сверху и снизу, без отступа под верхней частью
+     */
+    &:not(:has(:global(.drawer-header__subtitle))):not(
+        :has(:global(.drawer-header__right-block))
+      ):has(:global(.drawer-header__title-container):not(:empty)) {
+      --drawer-padding-block-multiply-mode: token(spacing4x) token(spacing4x);
+      --drawer-margin-bottom-header-top: 0;
+    }
+  }
+
+  & :global(.drawer-content-container) {
+    flex-grow: 1;
+    display: flex;
+    gap: 8px;
+
+    & :global(.drawer-content) {
+      flex-grow: 1;
+      overflow-y: hidden;
+      padding: 16px;
+      border-radius: token(borderRadiusXs);
+    }
+  }
+
+  & :global(.drawer-footer) {
+    border-top: 0px;
+  }
+}

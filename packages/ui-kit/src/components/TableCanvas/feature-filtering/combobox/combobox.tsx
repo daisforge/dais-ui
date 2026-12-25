@@ -4,20 +4,25 @@ import { EmptyState } from '@ui-kit/components/EmptyState';
 import { IconDone } from '@ui-kit/icons';
 import { textAccent } from '@ui-kit/tokens';
 import { createSafeResizeObserver } from '@ui-kit/utils/createSafeResizeObserver';
-import { ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  CSSProperties,
+  ReactNode,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { SIZE } from '../../styles';
 import { getTableDropdownConfig } from '../../styles/dropdown-sizes';
 import type { TableFilterListControls } from '../filtering.type';
 import { RenderSlot } from '../render-slot';
+import styles from './combobox.module.css';
+import { LIST_ITEM_MIN_HEIGHT } from './constants';
 import { SearchInput, SelectAll } from './filter-controls';
-import {
-  EmptyListItem,
-  ListWithSlots,
-  SlotBlock,
-  StyledList,
-  StyledListItem,
-} from './styled';
+import { StyledList, StyledListItem } from './styled';
+
+type CssVariables = Record<`--${string}`, string>;
 
 type Single = {
   mode?: 'single';
@@ -133,16 +138,28 @@ export const ComboboxX = ({
     return () => observer.disconnect();
   }, [automatic]);
 
+  // При высоких пользовательских слотах оставляем место хотя бы для одной строки.
+  const panelVariables: CssVariables = {
+    '--table-filter-panel-max-height': listMaxHeight,
+    '--table-filter-panel-min-height': slotsHeight
+      ? `${slotsHeight + LIST_ITEM_MIN_HEIGHT[size]}px`
+      : '0px',
+  };
+  const panelStyle: CSSProperties = { ...panelVariables };
+  const rootVariables: CssVariables = {
+    '--table-filter-select-width': width ?? 'unset',
+  };
+  const rootStyle: CSSProperties = { ...rootVariables };
+
   return (
-    <Box $css={{ width: width ?? 'unset' }}>
+    <Box className={styles.root} style={rootStyle}>
       {automatic && search}
-      <ListWithSlots
-        $maxHeight={listMaxHeight}
-        $pinned={!automatic}
-        $slotsHeight={slotsHeight}
-        $size={size}
+      <div
+        className={styles.listWithSlots}
+        data-pinned={automatic ? undefined : ''}
+        style={panelStyle}
       >
-        <SlotBlock ref={beforeRef}>
+        <div className={styles.slotBlock} ref={beforeRef}>
           {typeof beforeList === 'function' ? (
             <RenderSlot
               render={() =>
@@ -157,7 +174,7 @@ export const ComboboxX = ({
             beforeList
           )}
           {automatic && selectAll}
-        </SlotBlock>
+        </div>
         <StyledList
           $maxHeight={listMaxHeight}
           role="listbox"
@@ -165,13 +182,17 @@ export const ComboboxX = ({
           aria-multiselectable={mode === 'multiple'}
         >
           {filteredOptions.length === 0 ? (
-            <EmptyListItem role="presentation" $size={size}>
+            <li
+              role="presentation"
+              className={styles.emptyItem}
+              data-size={size}
+            >
               <EmptyState
                 size="s"
                 variant="not-result"
                 title="Ничего не найдено"
               />
-            </EmptyListItem>
+            </li>
           ) : (
             filteredOptions.map((o, index) => {
               const itemIsSelected =
@@ -243,8 +264,10 @@ export const ComboboxX = ({
             })
           )}
         </StyledList>
-        <SlotBlock ref={afterRef}>{afterList}</SlotBlock>
-      </ListWithSlots>
+        <div className={styles.slotBlock} ref={afterRef}>
+          {afterList}
+        </div>
+      </div>
     </Box>
   );
 };

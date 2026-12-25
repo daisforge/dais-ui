@@ -2,10 +2,9 @@ import { Box } from '@ui-kit/components/Box';
 import { Button } from '@ui-kit/components/Button';
 import { Switch } from '@ui-kit/components/Switch';
 import { IconListView, IconPinOutline } from '@ui-kit/icons';
-import { surfaceTransparentPrimary } from '@ui-kit/tokens';
 import React from 'react';
 
-import { StyledChangeAllButtonsBox } from './styled';
+import styles from './ColumnsControl.module.css';
 import { ColumnsControlConfig } from './types';
 
 export const ChangeAllButtonsBlock = ({
@@ -25,7 +24,7 @@ export const ChangeAllButtonsBlock = ({
   allColumnsVisibilityChanger: () => void;
   columnsControlConfig: ColumnsControlConfig;
 }) => (
-  <StyledChangeAllButtonsBox>
+  <Box className={styles.changeAllButtons}>
     {columnsControlConfig.pinning && (
       <Button
         view="secondary"
@@ -50,14 +49,7 @@ export const ChangeAllButtonsBlock = ({
       </Button>
     )}
     {columnsControlConfig.hiding && (
-      <Box
-        $css={{
-          width: '100%',
-          padding: '10px 12px',
-          backgroundColor: surfaceTransparentPrimary,
-          borderRadius: '8px',
-        }}
-      >
+      <Box className={styles.showAllSwitch}>
         <Switch
           label="Включить все столбцы"
           checked={allColumnsIsVisible}
@@ -67,5 +59,5 @@ export const ChangeAllButtonsBlock = ({
         />
       </Box>
     )}
-  </StyledChangeAllButtonsBox>
+  </Box>
 );

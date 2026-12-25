@@ -1,0 +1,49 @@
+/*
+ * Нижняя панель TableCanvas.
+ *
+ * Высоты приходят переменными --rdg-bottom-sheet-* в style. Варианты —
+ * data-атрибуты под :where(): специфичность остаётся равной одному классу,
+ * как в sc-версии. Числа повторяют константы (сверяет
+ * TableSidebar.styles.test.tsx): DURATION = 0.5, TABLE_BORDER_RADIUS = 8.
+ */
+
+.bottomSheet {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  min-width: 0;
+  height: var(--rdg-bottom-sheet-height);
+  min-height: var(--rdg-bottom-sheet-min-height);
+  max-height: var(--rdg-bottom-sheet-max-height);
+  border: 1px solid var(--table-outer-border-color, token(outlineSolidPrimary));
+  /* Разделитель уже рисует нижняя граница canvas, вторую линию не добавляем. */
+  border-top: 0;
+  background: token(surfaceSolidCard);
+  overflow: hidden;
+  transition: height 0.5s ease;
+  border-radius: 0;
+
+  &:where([data-auto-height]) {
+    overflow: auto;
+
+    @supports (height: calc-size(auto, size)) {
+      /* Ограничиваем конечный размер до интерполяции: закрытие начинается сразу. */
+      height: calc-size(
+        auto,
+        clamp(
+          var(--rdg-bottom-sheet-min-height),
+          size,
+          var(--rdg-bottom-sheet-max-height)
+        )
+      );
+    }
+  }
+
+  /* Нижние углы скругляются, когда под панелью нет пагинации и сайдбара */
+  &:where([data-round-right]) {
+    border-bottom-right-radius: 8px;
+  }
+
+  &:where([data-round-left]) {
+    border-bottom-left-radius: 8px;
+  }
+}

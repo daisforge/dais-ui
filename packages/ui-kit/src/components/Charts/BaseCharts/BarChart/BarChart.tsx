@@ -1,7 +1,10 @@
+import { chartPointerFocusClassName } from '@ui-kit/components/Charts/shared/styles/chartPointerFocus';
 import {
   axisFontSize,
   getAxisLabels,
 } from '@ui-kit/components/Charts/utils/axisLabels';
+import { TooltipBeta } from '@ui-kit/components/TooltipBeta';
+import { utilityClassNames } from '@ui-kit/styles/utilities';
 import {
   dataArctic,
   dataBlue,
@@ -12,7 +15,9 @@ import {
   textPrimary,
   textSecondary,
 } from '@ui-kit/tokens';
+import { mCls } from '@ui-kit/utils';
 import {
+  type CSSProperties,
   type FocusEvent,
   forwardRef,
   type KeyboardEvent,
@@ -27,6 +32,7 @@ import {
   type BarShapeProps,
   CartesianGrid,
   type RechartsFillDefinitionProps,
+  Rectangle,
   ReferenceLine,
   ResponsiveContainer,
   useChartWidth,
@@ -35,18 +41,8 @@ import {
   YAxis,
 } from 'recharts';
 
+import styles from './BarChart.module.css';
 import { referenceScale } from './referenceScale';
-import {
-  StyledBarShape,
-  StyledBarTooltip,
-  StyledCategories,
-  StyledCategoryButton,
-  StyledCategoryInfo,
-  StyledGraph,
-  StyledReadout,
-  StyledReferenceDescription,
-  StyledRoot,
-} from './styled';
 import type { BarChartDatum, BarChartProps, BarChartSeries } from './types';
 
 const palette = [dataBlue, dataArctic, dataOrchid, dataYellow];
@@ -54,6 +50,19 @@ const formatNumber = new Intl.NumberFormat('ru-RU').format;
 const yAxisWidth = 56;
 const defaultXAxisHeight = 38;
 const zeroHitHeight = 4;
+
+type CssVariables = Record<`--${string}`, string>;
+
+/** Свечение выбранного столбца: класс и переменные для path recharts. */
+function glowProps(glow: number, color: string) {
+  if (!(glow > 0)) return {};
+  const variables: CssVariables = {
+    '--bar-chart-glow-color': color,
+    '--bar-chart-glow-mix': `${Math.min(1, glow * 1.4) * 100}%`,
+  };
+  const style: CSSProperties = { ...variables };
+  return { className: styles.glowBar, style };
+}
 
 function FutureHatch({ id, color }: RechartsFillDefinitionProps) {
   return (
@@ -439,21 +448,42 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
       }
     };
 
+    const heightVariable: CssVariables = {
+      '--bar-chart-height': typeof height === 'number' ? `${height}px` : height,
+    };
+    const rootStyle: CSSProperties = { ...heightVariable };
+    // Полоса кнопок категорий повторяет поля recharts: значения считаются
+    // в компоненте и приходят переменными
+    const categoriesVariables: CssVariables = {
+      '--bar-chart-categories-left': `${margin.left + (showYAxis ? yAxisWidth : 0)}px`,
+      '--bar-chart-categories-right': `${margin.right}px`,
+      '--bar-chart-categories-height': `${categoryHeight}px`,
+    };
+    const categoriesStyle: CSSProperties = { ...categoriesVariables };
+
     return (
-      <StyledRoot
+      <div
         ref={ref}
-        className={className}
-        $height={height}
+        className={mCls(styles.root, className)}
+        style={rootStyle}
         role="group"
         aria-label={ariaLabel}
         onPointerMove={keyboardReadId ? clearReadout : undefined}
       >
         {hasReference && (
-          <StyledReferenceDescription>
+          <span
+            className={mCls(
+              styles.referenceDescription,
+              utilityClassNames.visuallyHidden,
+            )}
+          >
             {planLabel ?? `Ориентир ${formatValue(planValue)}`}
-          </StyledReferenceDescription>
+          </span>
         )}
-        <StyledGraph aria-hidden="true">
+        <div
+          className={mCls(styles.graph, chartPointerFocusClassName)}
+          aria-hidden="true"
+        >
           <ResponsiveContainer>
             <RechartsBarChart
               data={chartData}
@@ -541,9 +571,11 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
                           : undefined
                       }
                     >
-                      <StyledBarShape
-                        $glow={selected?.id === datum.id ? selectedGlow : 0}
-                        $color={barColor}
+                      <Rectangle
+                        {...glowProps(
+                          selected?.id === datum.id ? selectedGlow : 0,
+                          barColor,
+                        )}
                         x={x}
                         y={y}
                         width={width}
@@ -573,10 +605,10 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
                       }
                     >
                       {tooltipEnabled ? (
-                        <StyledBarTooltip
+                        <TooltipBeta
                           key={datum.id}
-                          $active={isHovered}
-                          $animated={tooltipAnimated}
+                          className={styles.tooltip}
+                          data-animated={tooltipAnimated || undefined}
                           hidden={!isHovered}
                           target={bar}
                           trigger="hover"
@@ -591,7 +623,7 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
                             item,
                             formatTooltipValue(value),
                           )}`}
-                        </StyledBarTooltip>
+                        </TooltipBeta>
                       ) : (
                         bar
                       )}
@@ -633,18 +665,18 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
               )}
             </RechartsBarChart>
           </ResponsiveContainer>
-        </StyledGraph>
+        </div>
         <div ref={tooltipPortal} hidden={!!keyboardTip} />
         {readout && (
-          <StyledReadout $animated={tooltipAnimated} aria-hidden="true">
+          <span
+            className={styles.readout}
+            data-animated={tooltipAnimated || undefined}
+            aria-hidden="true"
+          >
             {readout}
-          </StyledReadout>
+          </span>
         )}
-        <StyledCategories
-          $left={margin.left + (showYAxis ? yAxisWidth : 0)}
-          $right={margin.right}
-          $height={categoryHeight}
-        >
+        <div className={styles.categories} style={categoriesStyle}>
           {data.map((datum, index) => {
             const isSelected = selected?.id === datum.id;
             const isCurrent = datum.id === currentId;
@@ -659,8 +691,9 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
               else categoryElements.current.delete(datum.id);
             };
             return selectable ? (
-              <StyledCategoryButton
+              <button
                 key={datum.id}
+                className={mCls(styles.category, styles.categoryButton)}
                 ref={attachCategory}
                 aria-current={isCurrent || undefined}
                 aria-label={description}
@@ -680,8 +713,14 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
                 onKeyDown={(event) => navigate(event, index)}
               />
             ) : (
-              <StyledCategoryInfo
+              // Категория без выбора — изображение со значениями (role="img"),
+              // а фокус и стрелки только читают их по очереди (roving
+              // tabindex). Роль и обработчики — как в sc-версии, где правило
+              // не видело styled-элемент
+              // eslint-disable-next-line jsx-a11y-x/no-noninteractive-element-interactions
+              <div
                 key={datum.id}
+                className={mCls(styles.category, styles.categoryInfo)}
                 ref={showTooltip ? attachCategory : undefined}
                 role="img"
                 aria-current={isCurrent || undefined}
@@ -699,8 +738,8 @@ export const BarChart = forwardRef<HTMLDivElement, BarChartProps>(
               />
             );
           })}
-        </StyledCategories>
-      </StyledRoot>
+        </div>
+      </div>
     );
   },
 );

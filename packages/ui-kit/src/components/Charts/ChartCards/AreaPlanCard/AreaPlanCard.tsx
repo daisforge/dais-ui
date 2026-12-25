@@ -1,4 +1,8 @@
 import { Button } from '@ui-kit/components/Button';
+import {
+  type ChartCardAccent,
+  chartCardAccents,
+} from '@ui-kit/components/Charts/constants/chartCardAccents';
 import { getPlanComparisonTone } from '@ui-kit/components/Charts/model/getPlanComparisonTone';
 import { isChartCardPending } from '@ui-kit/components/Charts/model/isChartCardPending';
 import {
@@ -10,8 +14,11 @@ import { ChartPeriodSelect } from '@ui-kit/components/Charts/shared/ChartPeriodS
 import {
   ChartCardTitle,
   ChartPeriodBadge,
+  chartTitleClassName,
 } from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
 import { TruncatedText } from '@ui-kit/components/Charts/shared/ChartText/TruncatedText';
+import { ChartCardRoot } from '@ui-kit/components/Charts/shared/styles/ChartCardRoot';
+import { chartPointerFocusClassName } from '@ui-kit/components/Charts/shared/styles/chartPointerFocus';
 import {
   differenceUnit,
   withUnit as withUnitText,
@@ -27,8 +34,11 @@ import {
   dataRedTransparentHover,
   textPrimary,
 } from '@ui-kit/tokens';
-import { forwardRef, useMemo, useState } from 'react';
+import { mCls } from '@ui-kit/utils';
+import { type CSSProperties, forwardRef, useMemo, useState } from 'react';
 
+import styles from './AreaPlanCard.module.css';
+import { chartHeight } from './constants';
 import {
   buildGapRows,
   buildPaceRows,
@@ -40,24 +50,18 @@ import {
   getGapReadout,
   getPaceReadout,
 } from './model/readout';
-import { Card, Title } from './styled';
 import {
   type AreaPlanCardInputProps,
   type AreaPlanCardOptions,
-  type AreaPlanCardSize,
   type GapAreaCardProps,
   type PaceAreaCardProps,
 } from './types';
 import { AreaPlot, type AreaPlotProps } from './ui/AreaPlot';
 
+type CssVariables = Record<`--${string}`, string>;
 type AreaPeriod = { month: number; fullLabel: string };
 type Plot = Pick<AreaPlotProps, 'data' | 'series' | 'deviation' | 'gap'>;
 
-const chartHeight: Record<AreaPlanCardSize, number> = {
-  s: 132,
-  m: 186,
-  l: 322,
-};
 const text = textPrimary;
 const upColors = { positive: dataGreen, negative: dataRed };
 const downColors = { positive: dataRed, negative: dataGreen };
@@ -87,6 +91,17 @@ const neutralFills = {
 function deviationFills(better: AreaPlanCardOptions['better']) {
   if (!better) return neutralFills;
   return better === 'down' ? downFills : upFills;
+}
+
+/** Цвет оценки плана, а без оценки — цвет семейства карточки. */
+function accentStyle(
+  accent: ChartCardAccent = 'blue',
+  comparisonColor?: string,
+): CSSProperties {
+  const variables: CssVariables = {
+    '--area-accent': comparisonColor ?? chartCardAccents[accent],
+  };
+  return variables;
 }
 
 function AreaCard<Period extends AreaPeriod>({
@@ -137,10 +152,10 @@ function AreaCard<Period extends AreaPeriod>({
     tone,
   } = readout(selected);
   return (
-    <div className="av-card-body">
+    <div className={styles.body}>
       {plot ? (
         <div
-          className="av-card-plot"
+          className={styles.plot}
           role="slider"
           tabIndex={0}
           aria-label="Месяц графика"
@@ -189,18 +204,18 @@ function AreaCard<Period extends AreaPeriod>({
           />
         </div>
       ) : (
-        <div className="av-card-plot av-card-empty">{empty}</div>
+        <div className={mCls(styles.plot, styles.empty)}>{empty}</div>
       )}
       {/* В разметке только сводка своего размера: скрытая стилями вторая
           попадала в текст карточки, и статус читался дважды подряд */}
-      <div className="av-card-readout">
+      <div className={styles.readout}>
         {!compact && (
           <TruncatedText
-            className="av-card-period"
+            className={styles.period}
             text={`${selected.fullLabel} ${year}`}
           />
         )}
-        <div className="av-card-value">
+        <div className={styles.value}>
           <TruncatedText
             text={value ?? '—'}
             tooltip={value === null ? '—' : withUnitText(value, unit)}
@@ -210,25 +225,25 @@ function AreaCard<Period extends AreaPeriod>({
           )}
         </div>
         {compact ? (
-          <span className="av-card-status av-card-compact-status">
+          <span className={mCls(styles.status, styles.compactStatus)}>
             <span>{selected.fullLabel}</span>{' '}
             <span data-tone={tone}>{compactStatus}</span>
           </span>
         ) : (
           <TruncatedText
-            className="av-card-status"
+            className={styles.status}
             data-tone={tone}
             text={status}
             lines={2}
           />
         )}
         {!compact && detail && (
-          <TruncatedText className="av-card-detail" text={detail} />
+          <TruncatedText className={styles.detail} text={detail} />
         )}
       </div>
       {action && (
         <Button
-          className="av-card-open"
+          className={styles.open}
           type="button"
           size="xs"
           view="accent"
@@ -359,15 +374,15 @@ export const AreaPlanCard = forwardRef<HTMLElement, AreaPlanCardInputProps>(
     if (pending) {
       body = (
         <ChartCardState loadState={props.loadState} onRetry={props.onRetry}>
-          <div className="av-card-body">
-            <div className="av-card-plot">
+          <div className={styles.body}>
+            <div className={styles.plot}>
               <CardSkeletonPlot
                 data-chart-placeholder="plot"
                 width="100%"
                 height={chartHeight[size]}
               />
             </div>
-            <div className="av-card-readout" data-chart-placeholder="summary">
+            <div className={styles.readout} data-chart-placeholder="summary">
               <CardSkeletonBlock
                 width={size === 's' ? '42%' : '70%'}
                 height={size === 's' ? s.x16 : s.x20}
@@ -385,20 +400,21 @@ export const AreaPlanCard = forwardRef<HTMLElement, AreaPlanCardInputProps>(
         );
     }
     return (
-      <Card
+      <ChartCardRoot
         ref={ref}
-        className={className}
+        className={mCls(styles.card, chartPointerFocusClassName, className)}
+        style={accentStyle(accent, comparisonColor)}
+        cardAccent="var(--area-accent)"
+        stretch={stretch}
         aria-label={title}
         data-slot={size}
-        $accent={accent}
-        $comparisonColor={comparisonColor}
-        $hasPeriodSelect={headerSelect !== undefined}
-        $stretch={stretch}
+        data-period-select={headerSelect !== undefined || undefined}
       >
-        <header className="av-card-head">
+        <header className={styles.head}>
           {title !== undefined && (
             <ChartCardTitle
-              as={Title}
+              as="h4"
+              className={mCls(chartTitleClassName, styles.title)}
               text={size === 's' ? (data?.shortTitle ?? title) : title}
               fullText={title}
               titleLines={props.titleLines}
@@ -420,7 +436,7 @@ export const AreaPlanCard = forwardRef<HTMLElement, AreaPlanCardInputProps>(
           )}
         </header>
         {body}
-      </Card>
+      </ChartCardRoot>
     );
   },
 );

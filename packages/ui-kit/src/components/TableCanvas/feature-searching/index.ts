@@ -1,1 +1,1 @@
-export { SearchBlock, StyledSearchBlockBellow } from './SearchingBlock';
+export { SearchBlock } from './SearchingBlock';

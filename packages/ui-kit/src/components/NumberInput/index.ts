@@ -1,3 +1,3 @@
-export { NumberInput } from '@salutejs/sdds-finai';
-export { numberInputClasses } from '@salutejs/sdds-finai';
-export { numberInputTokens } from '@salutejs/sdds-finai';
+export { NumberInput } from '@salutejs/sdds-finai/css';
+export { numberInputClasses } from '@salutejs/sdds-finai/css';
+export { numberInputTokens } from '@salutejs/sdds-finai/css';

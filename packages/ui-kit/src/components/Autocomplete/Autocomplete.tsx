@@ -1,4 +1,4 @@
-import { Autocomplete as BaseAutocomplete } from '@salutejs/sdds-finai';
+import { Autocomplete as BaseAutocomplete } from '@salutejs/sdds-finai/css';
 import { getContentRight } from '@ui-kit/shared/utils/inputs';
 import type {
   ForwardRefExoticComponent,

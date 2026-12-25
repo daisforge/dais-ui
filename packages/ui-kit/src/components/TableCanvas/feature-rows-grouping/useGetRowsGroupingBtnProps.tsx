@@ -4,9 +4,7 @@ import type {
   DropdownProps,
 } from '@ui-kit/components/Dropdown';
 import { IconClose, IconCubeOutline } from '@ui-kit/icons';
-import { textSecondary } from '@ui-kit/tokens';
 import React, { useCallback, useId, useMemo, useRef, useState } from 'react';
-import styled from 'styled-components';
 
 import { AnimatedCounter } from '../components/AnimatedCounter';
 import type { SIZE } from '../styles';
@@ -23,18 +21,8 @@ import {
   NAME_TRIGGER_DROPDOWN_GROUPED_ROWS,
 } from './constants';
 import { GroupingApply } from './GroupingApply';
+import styles from './RowsGrouping.module.css';
 
-const resetOptionStyle = () => ({
-  '& .reset-groups-btn > div > div': {
-    justifyContent: 'center',
-    '& > div': {
-      maxWidth: 'fit-content',
-      '& *': {
-        fontWeight: 600,
-      },
-    },
-  },
-});
 const CheckBoxI = ({
   checked,
   size,
@@ -58,13 +46,9 @@ const BadgeI = ({ text }: { text: string | number }) => (
   />
 );
 
-const Counter = styled.span({
-  color: textSecondary,
-  marginLeft: '0.25rem',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-});
+const Counter = ({ children }: { children: string }) => (
+  <span className={styles.counter}>{children}</span>
+);
 
 export const useGetRowsGroupingBtnProps = <
   FilterStateType extends ObjectForExtending,
@@ -156,7 +140,7 @@ export const useGetRowsGroupingBtnProps = <
     const resetItem = {
       label: 'Сбросить все',
       value: 'reset',
-      className: 'reset-groups-btn',
+      className: `reset-groups-btn ${styles.resetItem}`,
       contentLeft: <IconClose color="inherit" size={iconSize} />,
     };
     // В общем меню «…» продуктовые действия также могут иметь value «reset».
@@ -260,7 +244,6 @@ export const useGetRowsGroupingBtnProps = <
         items: dropdownOptions,
         listMaxHeight: TABLE_SETTINGS_LIST_MAX_HEIGHT,
         closeOnSelect: false,
-        $css: resetOptionStyle(),
       },
       itemID: ITEM_ID_GROUPED_ROWS, // Необходимо для идентификации фичи в useButtonsToDropdown. Для идентификации селекта кнопки Группировать
       className: rowsGroupingDomMetadata?.className,

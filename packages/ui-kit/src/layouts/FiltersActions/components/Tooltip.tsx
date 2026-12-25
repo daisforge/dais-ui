@@ -1,42 +1,14 @@
 import type { TooltipProps } from '@ui-kit/components/Tooltip';
 import { Tooltip } from '@ui-kit/components/Tooltip';
-import { bodyXS, inverseTextPrimary } from '@ui-kit/tokens';
 import React, { FC, useEffect, useState } from 'react';
-import styled, { css } from 'styled-components';
 
-const contentFontStyles = () => css(bodyXS);
-
-const StyledTooltipContent = styled.div`
-  color: ${() => inverseTextPrimary};
-  ${() => contentFontStyles()}
-
-  & > ul {
-    padding-top: 1px;
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  & li {
-    padding-left: 12px;
-    position: relative;
-
-    &::before {
-      content: '•';
-      position: absolute;
-      left: 2px;
-    }
-  }
-`;
+import styles from './Tooltip.module.css';
 
 const TooltipContent: FC<{ groupLabel?: string; items: string[] }> = ({
   groupLabel,
   items,
 }) => (
-  <StyledTooltipContent>
+  <div className={styles.content}>
     <span>{groupLabel}</span>
     <ul>
       {items.map((item, index) => (
@@ -46,7 +18,7 @@ const TooltipContent: FC<{ groupLabel?: string; items: string[] }> = ({
         <li key={index}>{item}</li>
       ))}
     </ul>
-  </StyledTooltipContent>
+  </div>
 );
 
 export interface FiltersActionsTooltipProps extends Omit<

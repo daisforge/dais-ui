@@ -1,15 +1,22 @@
+import { mCls } from '@ui-kit/utils';
 import { forwardRef } from 'react';
 
-import { StyledFooter } from '../TourWidget.styled';
+import { tourWidgetClassNames as cls } from '../TourWidget.classNames';
+import styles from '../TourWidget.module.css';
+import { StyledPart } from '../TourWidget.styled';
 import type { TourWidgetFooterProps } from '../types';
 
 export const TourWidgetFooter = forwardRef<
   HTMLDivElement,
   TourWidgetFooterProps
->(({ children, ...rest }, ref) => (
-  <StyledFooter ref={ref} {...rest}>
+>(({ children, className, ...rest }, ref) => (
+  <StyledPart
+    ref={ref}
+    className={mCls(cls.footer, styles.footer, className)}
+    {...rest}
+  >
     {children}
-  </StyledFooter>
+  </StyledPart>
 ));
 
 TourWidgetFooter.displayName = 'TourWidget.Footer';

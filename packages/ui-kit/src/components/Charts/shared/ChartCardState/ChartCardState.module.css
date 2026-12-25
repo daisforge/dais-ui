@@ -1,0 +1,89 @@
+/*
+ * Состояния загрузки и ошибки аналитических карточек и их скелетоны.
+ *
+ * Скелетоны карточки компонуют из CardSkeletonBlock, CardSkeletonPlot и
+ * CardSkeletonStack и дополняют своим классом (сетка, скругление, отступы).
+ * Специфичность базы — один класс, как в sc-версии; свойства базы карточка
+ * перекрывает правилом `.x.x`.
+ */
+
+/* Объявление о загрузке для скринридера, вид скрывает utilityClassNames.visuallyHidden. */
+.announcement {
+  position: absolute;
+}
+
+.loading {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.loadingLayout {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/*
+ * Корень RectSkeleton из sdds-finai задаёт одним классом размеры и
+ * скругление, но не фон и не flex-shrink — с ним эти правила не спорят.
+ */
+.block {
+  flex-shrink: 0;
+  background-color: token(surfaceTransparentSecondary);
+}
+
+/*
+ * Анимацию атом задаёт правилом из двух классов на ::before; тройной класс
+ * выигрывает независимо от порядка подключения CSS.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .block.block.block::before {
+    animation: none;
+  }
+}
+
+/* Скругление перекрывает правило корня атома из одного класса. */
+.plot.plot {
+  border-radius: token(borderRadiusXs);
+  max-height: 100%;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: token(spacing2x);
+}
+
+/*
+ * Корень EmptyState задаёт одним классом только display, выравнивание и
+ * размеры centered — с этими правилами не спорит.
+ */
+.error {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  overflow-wrap: break-word;
+}
+
+/*
+ * Классы частей EmptyState публичные и не хешируются — через :global().
+ * Правила из двух классов перекрывают отступы частей из модуля EmptyState
+ * (один класс и :where()).
+ */
+.error:where(.compact) :global(.emptyState__icon) {
+  display: none;
+}
+
+.error:where(.compact) :global(.emptyState__title),
+.error:where(.compact) :global(.emptyState__subtitle) {
+  margin-bottom: token(spacing2x);
+}
+
+.error:where(.compact) :global(.emptyState__buttons) {
+  margin-bottom: 0;
+}

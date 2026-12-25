@@ -1,13 +1,15 @@
-import React from 'react';
+import { Box } from '@ui-kit/components/Box';
+import React, { type CSSProperties } from 'react';
 
+import { toCssSize } from '../constants';
 import {
   SidebarTabsStateProps,
   useSidebarTabsState,
 } from '../useSidebarTabsState';
 import { SidebarContentLayout } from './SidebarContentLayout';
 import { SidebarTabs } from './SidebarTabs';
-import { SidebarContainer, SidebarContent, SidebarTogglePanel } from './styled';
 import { tableSidebarClassNames as cls } from './TableSidebar.classnames';
+import styles from './TableSidebar.module.css';
 
 export type TableSidebarProps = Omit<
   SidebarTabsStateProps,
@@ -36,20 +38,27 @@ export const TableSidebar: React.FC<TableSidebarProps> = ({
     toggle,
   });
 
+  // Ширина непрерывная: классом её не задать, она уходит в переменную.
+  // CSSProperties не описывает пользовательские свойства, отсюда приведение
+  const rootStyle = {
+    '--table-sidebar-content-width': toCssSize(width),
+  } as CSSProperties;
+  const openAttr = isOpen || undefined;
+
   return (
-    <SidebarContainer
-      $side={side}
+    <Box
+      className={styles.root}
       data-table-sidebar={side}
-      isOpen={isOpen}
-      $contentWidth={width}
-      $preserveMinimumWidth={preserveMinimumWidth}
-      $borderRightTopRadiusRounded={$borderRightTopRadiusRounded}
-      $borderRightBottomRadiusRounded={$borderRightBottomRadiusRounded}
+      data-open={openAttr}
+      data-preserve-min-width={preserveMinimumWidth || undefined}
+      data-round-top={$borderRightTopRadiusRounded || undefined}
+      data-round-bottom={$borderRightBottomRadiusRounded || undefined}
+      style={rootStyle}
     >
-      <SidebarTogglePanel
-        $side={side}
-        isOpen={isOpen}
-        as="div"
+      <Box
+        className={styles.togglePanel}
+        data-side={side}
+        data-open={openAttr}
         aria-label={isOpen ? 'Скрыть сайдбар' : 'Показать сайдбар'}
       >
         <SidebarTabs
@@ -58,11 +67,12 @@ export const TableSidebar: React.FC<TableSidebarProps> = ({
           activeTabId={isOpen ? selectedTab : null}
           onTabChange={handleTabChange}
         />
-      </SidebarTogglePanel>
+      </Box>
 
       {/* Контент сохраняем для анимации. aria-hidden исключает чтение скринридером, inert — фокус и взаимодействие. */}
-      <SidebarContent
-        isOpen={isOpen}
+      <Box
+        className={styles.content}
+        data-open={openAttr}
         key={displayedTab?.id ?? null}
         aria-hidden={!isOpen}
         {...(!isOpen ? { inert: '' } : {})}
@@ -77,7 +87,7 @@ export const TableSidebar: React.FC<TableSidebarProps> = ({
             {displayedTab?.content ?? children}
           </SidebarContentLayout>
         </div>
-      </SidebarContent>
-    </SidebarContainer>
+      </Box>
+    </Box>
   );
 };

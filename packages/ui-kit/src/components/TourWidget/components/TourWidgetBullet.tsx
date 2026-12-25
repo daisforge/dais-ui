@@ -3,6 +3,7 @@ import { forwardRef } from 'react';
 
 import { tourWidgetClassNames as cls } from '../TourWidget.classNames';
 import { useTourWidgetContext } from '../TourWidget.context';
+import styles from '../TourWidget.module.css';
 import { StyledBullet } from '../TourWidget.styled';
 import type { TourWidgetBulletProps } from '../types';
 
@@ -17,7 +18,12 @@ export const TourWidgetBullet = forwardRef<
   return (
     <StyledBullet
       ref={ref}
-      className={mCls(isActive && cls.bulletActive, className)}
+      className={mCls(
+        cls.bullet,
+        styles.bullet,
+        isActive && cls.bulletActive,
+        className,
+      )}
       aria-current={isActive ? 'step' : undefined}
       aria-label={
         ariaLabel ??

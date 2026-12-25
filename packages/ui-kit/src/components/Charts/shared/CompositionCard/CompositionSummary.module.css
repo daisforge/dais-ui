@@ -1,0 +1,69 @@
+/*
+ * Колонка итога карточек состава: подпись, число, примечание.
+ *
+ * Специфичность — один класс, как в sc-версии. Карточка дополняет части своим
+ * классом (WideTotals в ShareBarsCard): свойства базы она перекрывает правилом
+ * `.x.x`, остальное — одиночным классом.
+ */
+
+.columns {
+  display: flex;
+  height: 100%;
+  gap: token(spacing12x);
+}
+
+.totals {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: token(spacing1x);
+}
+
+.caption {
+  color: token(textSecondary);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+  flex-shrink: 0;
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 38px;
+  letter-spacing: -0.02em;
+}
+
+.value:where([data-wide]) {
+  font-size: 40px;
+  line-height: 46px;
+}
+
+/*
+ * Своя строка у единицы: с межстрочным числа она раздувает строку числа.
+ */
+.value small {
+  margin-left: 5px;
+  font-size: 14px;
+  line-height: normal;
+  letter-spacing: normal;
+  color: token(textSecondary);
+}
+
+.value:where([data-percent]) small {
+  margin-left: 0;
+}
+
+.note {
+  typography: token(textXS);
+  flex-shrink: 0;
+  letter-spacing: normal;
+  color: token(textSecondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

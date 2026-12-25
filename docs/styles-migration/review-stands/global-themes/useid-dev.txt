@@ -1,0 +1,13 @@
+packages/ui-kit/src/components/Charts/ChartCards/AreaPlanCard/ui/AreaPlot.tsx
+packages/ui-kit/src/components/Charts/ChartCards/KpiCard/ui/KpiIndicators.tsx
+packages/ui-kit/src/components/Charts/ChartCards/TrendCard/ui/TrendLineChart.tsx
+packages/ui-kit/src/components/Charts/shared/CompositionCard/CompositionCardFrame.tsx
+packages/ui-kit/src/components/Charts/shared/PointGlow/PointGlow.tsx
+packages/ui-kit/src/components/TableCanvas/feature-filtering/combobox/filter-controls.tsx
+packages/ui-kit/src/components/TableCanvas/feature-logger/TableCanvasLogger.tsx
+packages/ui-kit/src/components/TableCanvas/feature-logger/components/TableCanvasLoggerMessage.tsx
+packages/ui-kit/src/components/TableCanvas/feature-rows-grouping/useGetRowsGroupingBtnProps.tsx
+packages/ui-kit/src/components/TableContract/TableContract.tsx
+packages/ui-kit/src/components/TourWidget/components/TourWidgetGradient.tsx
+packages/ui-kit/src/components/TypographyWithCollapse/TypographyWithCollapse.tsx
+packages/ui-kit/src/utils/react/getMFReactDOMClient.ts

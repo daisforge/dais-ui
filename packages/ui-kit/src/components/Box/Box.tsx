@@ -9,6 +9,7 @@ import { boxCSSKeys, BoxCSSProperties, keyBoxCSSProperties } from './typeKeys';
 export type BoxBaseProps = BoxCSSProperties & {
   /**
    * Кастомные стили styled-components для Box-контейнера
+   * @deprecated Используйте `className` или `style`. Будет удалён в следующей major-версии.
    */
   $css?: string | CSSObject | FlattenSimpleInterpolation;
   /**

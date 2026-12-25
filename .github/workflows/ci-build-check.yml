@@ -90,6 +90,22 @@ jobs:
       - name: Test sdds-finai stories sync script
         run: npm run sdds-stories:test
 
+      # CSS-модули ui-kit: файлы типов X.module.d.css.ts совпадают с CSS,
+      # fallback в var(--токен, …) — с @ui-kit/tokens, литералов цветов нет.
+      # Расхождение типов не ловит tsc: класс, которого нет в CSS, даёт
+      # undefined, а разошедшийся fallback виден только вне темы.
+      - name: Check ui-kit CSS modules
+        run: npm run css-modules:check
+
+      - name: Test CSS modules check script
+        run: npm run css-modules:test
+
+      # Проверка DOM-контракта stories (scripts/dom-contract): фильтр
+      # хешированных классов и сверка со снимком. Сам контракт сверяет job
+      # DOM contract в screenshots.yml — ему нужен DOM из прогона скриншотов.
+      - name: Test DOM contract scripts
+        run: npm run dom-contract:test
+
       # Скрипт версии и проверки тестовых выпусков (publish-dev.yml): его
       # ошибка всплыла бы только при ручном выпуске.
       - name: Test release scripts
@@ -138,6 +154,14 @@ jobs:
             echo "::error::Проверка отчётов о публичном API не прошла. Причина и diff — в логе шага выше, порядок работы — в Contributing.md, раздел «Отчёт о публичном API»."
             exit 1
           }
+
+      # Рантайм-форма экспортов (packages/ui-kit/api/*.runtime.json): чем
+      # экспорт является при выполнении — styled-компонент, forwardRef,
+      # функция, объект. Типы и отчёт API этого не показывают: экспорт может
+      # остаться StyledComponent в .d.ts и перестать им быть в рантайме.
+      # Юнит-тесты ui-kit в CI не запускаются, поэтому тест идёт своим шагом.
+      - name: Check runtime shape of public exports
+        run: npm run api:runtime:check
 
       # .d.ts собранного пакета глазами потребителя: tsc со skipLibCheck: false
       # на самом старом, нашем и самом новом TypeScript и @types/react.

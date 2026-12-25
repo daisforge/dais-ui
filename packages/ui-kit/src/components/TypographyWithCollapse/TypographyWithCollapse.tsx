@@ -4,7 +4,9 @@ import {
   type TypographyProps,
 } from '@ui-kit/components/Typography';
 import type { TypographyVariant } from '@ui-kit/components/Typography/Typography';
+import { mCls } from '@ui-kit/utils';
 import {
+  type CSSProperties,
   type ForwardedRef,
   forwardRef,
   type ReactElement,
@@ -18,7 +20,9 @@ import {
 } from 'react';
 
 import { normalizeLines } from './normalizeLines';
-import { Layout, TextViewport } from './TypographyWithCollapse.styled';
+import styles from './TypographyWithCollapse.module.css';
+
+type CssVariables = Record<`--${string}`, string>;
 
 export type TypographyWithCollapseProps<T extends TypographyVariant = 'BodyM'> =
   Omit<TypographyProps<T>, 'variant' | 'ref' | 'refTypography'> & {
@@ -160,6 +164,13 @@ function CollapseText<T extends TypographyVariant>(
     };
   }, [expanded, visibleLines]);
 
+  // Число строк непрерывное, класс под него не заготовить: оно уходит в
+  // CSS-переменную, а line-clamp читает её в модуле
+  const linesVariable: CssVariables = {
+    '--typography-with-collapse-lines': String(visibleLines),
+  };
+  const viewportStyle: CSSProperties = linesVariable;
+
   const toggle = () => {
     startHeight.current = viewportRef.current?.getBoundingClientRect().height;
     setExpanded((previous) => !previous);
@@ -184,15 +195,21 @@ function CollapseText<T extends TypographyVariant>(
   } as TypographyProps<T>;
 
   return (
-    <Layout ref={ref} className={className} style={style} {...dataAttributes}>
-      <TextViewport
+    <div
+      ref={ref}
+      className={mCls(styles.layout, className)}
+      style={style}
+      {...dataAttributes}
+    >
+      <div
         id={viewportId}
         ref={viewportRef}
-        $lines={visibleLines}
+        className={styles.textViewport}
+        style={viewportStyle}
         data-collapsed={!expanded}
       >
         <Typography {...textProps}>{children}</Typography>
-      </TextViewport>
+      </div>
       {overflowing && (
         <LinkButton
           role="button"
@@ -211,7 +228,7 @@ function CollapseText<T extends TypographyVariant>(
           {expanded ? collapseLabel : expandLabel}
         </LinkButton>
       )}
-    </Layout>
+    </div>
   );
 }
 

@@ -1,6 +1,4 @@
-import { Badge, type BadgeCompProps } from '@ui-kit/components/Badge';
-import { s } from '@ui-kit/constants';
-import styled from 'styled-components';
+import { Badge } from '@ui-kit/components/Badge';
 
 import { cls } from '../classNames';
 import { StyledHeader } from '../styled';
@@ -8,12 +6,6 @@ import type { ModalDFHeaderProps } from '../types';
 import { BackIconButton } from './BackIconButton';
 import { Divider } from './Divider';
 import { ServiceButtons } from './ServiceButtons';
-
-const StyledBadge: typeof Badge = styled(Badge).attrs({
-  view: 'light' as BadgeCompProps['view'],
-})`
-  // margin-left: ${s.x8};
-`;
 
 export function Header({
   title,
@@ -36,7 +28,7 @@ export function Header({
               {badge && (
                 <>
                   &nbsp;&nbsp;
-                  <StyledBadge view="light" {...badge} />
+                  <Badge {...badge} view="light" />
                 </>
               )}
             </h3>

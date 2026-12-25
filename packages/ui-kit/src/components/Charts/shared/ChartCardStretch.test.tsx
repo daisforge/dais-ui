@@ -1,13 +1,22 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { render, screen } from '@testing-library/react';
 import { AreaPlanCard } from '@ui-kit/components/Charts/ChartCards/AreaPlanCard';
+import areaStyles from '@ui-kit/components/Charts/ChartCards/AreaPlanCard/AreaPlanCard.module.css';
 import { DonutCard } from '@ui-kit/components/Charts/ChartCards/DonutCard';
 import { KpiCard } from '@ui-kit/components/Charts/ChartCards/KpiCard';
+import kpiStyles from '@ui-kit/components/Charts/ChartCards/KpiCard/KpiCard.module.css';
 import { PeriodPlanCard } from '@ui-kit/components/Charts/ChartCards/PeriodPlanCard';
+import periodStyles from '@ui-kit/components/Charts/ChartCards/PeriodPlanCard/PeriodPlanCard.module.css';
 import { ShareBarsCard } from '@ui-kit/components/Charts/ChartCards/ShareBarsCard';
 import { TreemapCard } from '@ui-kit/components/Charts/ChartCards/TreemapCard';
 import { TrendCard } from '@ui-kit/components/Charts/ChartCards/TrendCard';
+import trendStyles from '@ui-kit/components/Charts/ChartCards/TrendCard/TrendCard.module.css';
 import type { ComponentType } from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { compositionWidths } from './CompositionCard/constants';
 
 const items = [
   { id: 'a', name: 'Поддержка', value: 30 },
@@ -33,15 +42,74 @@ afterEach(() => {
     Object.defineProperty(HTMLElement.prototype, 'offsetWidth', offsetWidth);
 });
 
-const cardWidth = () => getComputedStyle(screen.getByRole('article')).width;
+interface CardModule {
+  css: string;
+  className: string | undefined;
+}
+
+const cardsDir = join(__dirname, '../ChartCards');
+
+// Ширина карточки по её CSS-модулю: правила `.card`, `.card[data-slot='x']`
+// и `.card:where([data-slot='x'], …)` в порядке файла
+function cssCardWidth(file: string, slot: string | undefined) {
+  const css = readFileSync(join(cardsDir, file), 'utf8').replace(
+    /\/\*[\s\S]*?\*\//g,
+    '',
+  );
+  let width: string | undefined;
+  const slotOnly = (list: string) =>
+    list
+      .split(',')
+      .every((part) => /^\[data-slot='[a-z]+'\]$/.test(part.trim()));
+  const applies = (selector: string) => {
+    if (selector === '.card') return true;
+    const match = /^\.card(?::where\((.+)\)|(\[[^\]]+\]))$/.exec(selector);
+    const list = match?.[1] ?? match?.[2];
+    return (
+      list !== undefined &&
+      slotOnly(list) &&
+      list.includes(`[data-slot='${slot}']`)
+    );
+  };
+  for (const [, selectors = '', body = ''] of css.matchAll(
+    /([^{}]+)\{([^{}]*)\}/g,
+  )) {
+    // Запятые внутри :where() не разделяют селекторы
+    if (!selectors.split(/,(?![^()]*\))/).some((s) => applies(s.trim())))
+      continue;
+    for (const [, value = ''] of body.matchAll(
+      /(?:^|;)\s*width\s*:\s*([^;]+)/g,
+    ))
+      width = value.trim();
+  }
+  return width;
+}
+
+// CSS-модули в jsdom не применяются: ширину карточек состава задаёт
+// CompositionCard.module.css по data-size из compositionWidths (сверка —
+// CompositionCard.styles.test), остальных — их CSS-модуль по классу карточки
+// и data-slot.
+const cardWidth = (card?: CardModule) => {
+  const root = screen.getByRole('article');
+  const size = root.dataset['size'];
+  if (size === 's' || size === 'm') return `${compositionWidths[size]}px`;
+  if (!card?.className) throw new Error('Нет CSS-модуля карточки');
+  expect(root.classList.contains(card.className)).toBe(true);
+  return cssCardWidth(card.css, root.dataset['slot']);
+};
 const svgWidths = (container: HTMLElement) =>
   Array.from(container.querySelectorAll('svg.recharts-surface'), (svg) =>
     Number(svg.getAttribute('width')),
   );
 
 describe('растягивание карточек', () => {
-  it.each<[string, ComponentType<{ stretch?: boolean }>, string]>([
-    ['KpiCard', (p) => <KpiCard title="Выручка" value={10} {...p} />, '250px'],
+  it.each<[string, ComponentType<{ stretch?: boolean }>, string, CardModule?]>([
+    [
+      'KpiCard',
+      (p) => <KpiCard title="Выручка" value={10} {...p} />,
+      '250px',
+      { css: 'KpiCard/KpiCard.module.css', className: kpiStyles.card },
+    ],
     [
       'DonutCard',
       (p) => <DonutCard data={composition} size="m" {...p} />,
@@ -55,24 +123,37 @@ describe('растягивание карточек', () => {
     ['TreemapCard', (p) => <TreemapCard data={composition} {...p} />, '510px'],
     // У карточек с периодами проверяем рамку в состоянии загрузки: данные
     // для размера не нужны.
-    ['TrendCard', (p) => <TrendCard loadState="loading" {...p} />, '250px'],
+    [
+      'TrendCard',
+      (p) => <TrendCard loadState="loading" {...p} />,
+      '250px',
+      { css: 'TrendCard/TrendCard.module.css', className: trendStyles.card },
+    ],
     [
       'PeriodPlanCard',
       (p) => <PeriodPlanCard loadState="loading" {...p} />,
       '250px',
+      {
+        css: 'PeriodPlanCard/PeriodPlanCard.module.css',
+        className: periodStyles.card,
+      },
     ],
     [
       'AreaPlanCard',
       (p) => <AreaPlanCard loadState="loading" {...p} />,
       '250px',
+      {
+        css: 'AreaPlanCard/AreaPlanCard.module.css',
+        className: areaStyles.card,
+      },
     ],
   ])(
     // Ширину растянутой рамки проверяет play-сценарий в Storybook: jsdom
     // не учитывает специфичность селекторов.
     '%s без stretch сохраняет ширину размера',
-    (_, Card, fixedWidth) => {
+    (_, Card, fixedWidth, card) => {
       render(<Card />);
-      expect(cardWidth()).toBe(fixedWidth);
+      expect(cardWidth(card)).toBe(fixedWidth);
     },
   );
 

@@ -1,14 +1,12 @@
-import React, { useCallback, useMemo, useRef } from 'react';
+import React, { CSSProperties, useCallback, useMemo, useRef } from 'react';
 
 import { TableDropdownWithCustomClickOutside } from '../../components/TableDropdown';
 import { useContextMenu } from '../../contexts';
 import { viewportToContainerPosition } from '../../utils';
 import { CONTEXT_MENU_OFFSET } from '../constants';
-import {
-  HiddenTriggerButton,
-  MenuContainer,
-  MenuPortal,
-} from './ContextMenu.styled';
+import styles from './ContextMenu.module.css';
+
+type CssVariables = Record<`--${string}`, string>;
 
 export interface ContextMenuProps {
   /**
@@ -51,15 +49,28 @@ export const ContextMenu = ({ containerEl }: ContextMenuProps) => {
 
   if (!isOpen || !position || !displayPosition) return null;
 
+  // Точка клика и высота ячейки непрерывны: правила модуля читают их из
+  // переменных
+  const anchorVariables: CssVariables = {
+    '--table-context-menu-x': `${displayPosition.x}px`,
+    '--table-context-menu-y': `${displayPosition.y}px`,
+  };
+  const triggerVariables: CssVariables = {
+    '--table-context-menu-trigger-height': `${position.height ?? 0}px`,
+  };
+  const anchorStyle: CSSProperties = { ...anchorVariables };
+  const triggerStyle: CSSProperties = { ...triggerVariables };
+
   return (
     items && (
-      <MenuContainer
-        position={displayPosition}
-        $isOpen={isOpen}
+      <div
+        className={styles.menuContainer}
+        style={anchorStyle}
         data-testid="table-context-menu"
       >
-        <MenuPortal
+        <div
           ref={portalRef}
+          className={styles.menuPortal}
           style={{ zIndex: restDropDownProps.zIndex ?? 1000 }}
         />
         <TableDropdownWithCustomClickOutside
@@ -73,14 +84,19 @@ export const ContextMenu = ({ containerEl }: ContextMenuProps) => {
           onClose={close}
           {...restDropDownProps}
         >
-          <HiddenTriggerButton
+          {/* Кнопка невидима (visibility: hidden) и не попадает в дерево
+              доступности: это только якорь Dropdown под ячейкой. Подпись
+              некому прочитать, а новый атрибут изменил бы разметку меню */}
+          {/* eslint-disable-next-line jsx-a11y-x/control-has-associated-label */}
+          <button
             ref={cbRef}
+            className={styles.hiddenTrigger}
+            style={triggerStyle}
             type="button"
-            $height={position.height ?? 0}
             tabIndex={-1}
           />
         </TableDropdownWithCustomClickOutside>
-      </MenuContainer>
+      </div>
     )
   );
 };

@@ -1,0 +1,47 @@
+/*
+ * Статические стили ErrorPage.
+ *
+ * Корень — Box (styled-components): тип containerProps — BoxProps, и $css,
+ * CSS-пропсы Box применяет сам. В sc-версии стили контейнера шли после стилей
+ * Box и перекрывали их (в том числе $css) при равной специфичности. Порядок
+ * CSS чанка и sc-стилей не гарантирован, поэтому здесь класс удвоен: .root.root
+ * перекрывает Box так же, как раньше.
+ *
+ * Вложенные правила повторяют специфичность sc-версии (`.sc .content`,
+ * `.sc .content .title`): заголовок и описание EmptyState (один класс) ErrorPage
+ * перекрашивает, а CSS потребителя по публичным классам перекрывается как раньше.
+ */
+
+.root.root {
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.root .content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+
+  & :global(.error-page__title) {
+    color: token(textPrimary);
+  }
+
+  & :global(.error-page__description) {
+    color: token(textSecondary);
+  }
+}
+
+.errorId {
+  typography: token(bodyM);
+  color: token(textSecondary);
+  margin: 0;
+  padding: 0;
+  text-align: center;
+
+  &:where([data-has-buttons]) {
+    margin-top: 60px;
+  }
+}

@@ -1,7 +1,12 @@
-import { Box } from '@ui-kit/components/Box';
-import { surfaceNegative } from '@ui-kit/tokens';
-import { DEFAULT_TRANSITION } from '@ui-kit/utils/styles/animations';
-import React from 'react';
+import React, { type CSSProperties } from 'react';
+
+import styles from './Circle.module.css';
+
+type CssVariables = Record<`--${string}`, string>;
+
+/** Число — пиксели, как раньше переводил styled-components */
+const toCssLength = (value: string | number) =>
+  typeof value === 'number' ? `${value}px` : value;
 
 export const Circle = ({
   visible,
@@ -9,22 +14,18 @@ export const Circle = ({
 }: {
   visible?: boolean | undefined;
   topLeft?: string | number;
-}) => (
-  <Box
-    $css={{
-      position: 'absolute',
-      top: topLeft ?? 0,
-      right: topLeft ?? 0,
-      width: '6px',
-      aspectRatio: '1',
-      borderRadius: '50%',
-      transition: DEFAULT_TRANSITION,
-      backgroundColor: 'transparent',
-      transform: 'scale(0)',
-      ...(visible && {
-        backgroundColor: surfaceNegative,
-        transform: 'scale(1)',
-      }),
-    }}
-  />
-);
+}) => {
+  const offsetVariable: CssVariables | undefined =
+    topLeft === undefined
+      ? undefined
+      : { '--icon-button-filter-circle-offset': toCssLength(topLeft) };
+  const style: CSSProperties | undefined = offsetVariable;
+
+  return (
+    <div
+      className={styles.circle}
+      data-visible={visible || undefined}
+      style={style}
+    />
+  );
+};

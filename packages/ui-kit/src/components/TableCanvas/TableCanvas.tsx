@@ -99,7 +99,7 @@ import { ActiveViewModsType, ObjectForExtending, TableProps } from './types';
 import { pasteOnlyKeysWithNotUndefinedValue } from './utils';
 import { ControlBlockLazy, TableOrCardsUI } from './widgets';
 import { ControlBlockWithoutResize } from './widgets/control-block';
-import { ControlBlockStyled } from './widgets/control-block/styled';
+import { ControlBlockStyled } from './widgets/control-block/control-block-parts';
 import { useFeatureArray } from './widgets/control-block/use-feature-array';
 
 const DISABLED_CELL_TRANSFER_CONFIG = { enabled: false };
@@ -1272,6 +1272,7 @@ export function TableCanvas<
                             $columnsGroupingIsActive: columnsGroupingIsActive,
                             $containerStyle: containerStyleResult,
                             $containerCss: containerCss,
+                            containerClassName: tableConfig.containerClassName,
                             $fullScreened: fullScreened,
                             fullScreenPortal,
                             $css: tableConfig.css,

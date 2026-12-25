@@ -1,7 +1,9 @@
+import { mCls } from '@ui-kit/utils';
 import React from 'react';
-import { CSSObject, FlattenSimpleInterpolation } from 'styled-components';
+import type { CSSObject, FlattenSimpleInterpolation } from 'styled-components';
 
 import { TableDropdown } from '../../components/TableDropdown/TableDropdown';
+import styles from './MassActions.module.css';
 import {
   StyledButtonWithDropdown,
   StyledLinkButtonWithDropdown,
@@ -66,8 +68,8 @@ export const MassActionButton = ({
         {...buttonPropsForButton}
         view={actualView as ButtonProps['view']}
         text={finalText}
-        $hasDropdown={hasDropdown}
-        $showLabel={showLabel}
+        className={mCls(styles.button, buttonPropsForButton.className)}
+        data-has-dropdown={hasDropdown || undefined}
         $buttonStyles={buttonStyles}
       />
     );
@@ -79,14 +81,19 @@ export const MassActionButton = ({
       ? getLinkButtonView(actualViewString)
       : (actualViewString as LinkButtonView);
 
+    const linkButtonProps = buttonProps as LinkButtonProps;
     btn = (
       <StyledLinkButtonWithDropdown
         {...restDefaultProps}
-        {...(buttonProps as LinkButtonProps)}
+        {...linkButtonProps}
         view={linkButtonView}
         text={buttonText}
-        $hasDropdown={hasDropdown}
-        $showLabel={showLabel}
+        className={mCls(
+          styles.button,
+          styles.linkButton,
+          linkButtonProps.className,
+        )}
+        data-has-dropdown={hasDropdown || undefined}
         $buttonStyles={buttonStyles}
       />
     );

@@ -31,7 +31,7 @@ feature-overlays/
 │   └── usePopoverRiszeHandler.ts     сдвиг окна при ресайзе колонки (сейчас не подключён)
 ├── components/
 │   ├── PopoverContainer.tsx          PopoverInTable: якорь на месте элемента, фильтр через PopoverBeta, custom через render
-│   └── styled.ts                     StyledPopoverContainer, PopoverContent, HiddenTriggerButton
+│   └── PopoverContainer.module.css   якорь, окно фильтра, скрытый target
 ├── utils/
 │   └── calculatePositionClick.ts     границы иконки фильтра по событию клика в шапке
 ├── __tests__/
@@ -233,6 +233,6 @@ feature-overlays/
   `DEFAULT_POPOVER_BEHAVIOR`.
 - Правила закрытия по скроллу: `hooks/useClosePopoverOnRegionchange.ts`; по
   ресайзу таблицы: `components/PopoverContainer.tsx`.
-- Внешний вид фильтра в окне: `components/styled.ts`, `constants.ts`.
+- Внешний вид фильтра в окне: `components/PopoverContainer.module.css`, `constants.ts`.
 - Всё про canvas-элементы: `canvas/core`, `canvas/popover`,
   `canvas/dropdown`.

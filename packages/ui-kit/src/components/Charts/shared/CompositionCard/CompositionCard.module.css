@@ -1,0 +1,131 @@
+/*
+ * Рамка карточек состава (DonutCard, ShareBarsCard, TreemapCard) и общие части
+ * их содержимого.
+ *
+ * Специфичность — один класс, как в sc-версии: база выигрывает у глобальных
+ * сбросов по тегу (`button {}`, `h3 {}`). Варианты — под :where(). Карточка
+ * лежит в другом чанке: свойства базы она перекрывает правилом `.x.x`. С базой
+ * ChartCardRoot (.root) правила .card не спорят: свойства разные.
+ */
+
+.card {
+  position: relative;
+  /* compositionWidths.s */
+  width: 250px;
+  /* compositionHeight */
+  --chart-card-height: 250px;
+  height: 250px;
+  padding: token(spacing8x);
+  color: token(textPrimary);
+  typography: token(textS);
+  font-size: 14px;
+  line-height: 1.3;
+  letter-spacing: normal;
+  font-synthesis: none;
+  font-variant-numeric: tabular-nums;
+  overflow: visible;
+}
+
+/* compositionWidths.m */
+.card:where([data-size='m']) {
+  width: 510px;
+}
+
+.card:where([data-ring]) {
+  font-size: 16px;
+  font-variant-numeric: normal;
+}
+
+.card:where([data-ring]:not([data-period-select])) {
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: token(spacing4x);
+  min-height: token(spacing10x);
+}
+
+:where([data-ring]) > .header {
+  min-height: token(spacing12x);
+}
+
+.cardTitle {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.body {
+  display: block;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: token(spacing4x);
+}
+
+.body:where([data-pending]) {
+  display: flex;
+}
+
+/* Стрелка действия в правом нижнем углу, цвет — акцент карточки. */
+.arrow {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: token(spacing16x);
+  height: token(spacing16x);
+  border-radius: 50%;
+  color: token(onDarkTextPrimary);
+  background: var(--composition-accent);
+  box-shadow: 0 2px 12px
+    color-mix(in oklch, var(--composition-accent) 45%, transparent);
+}
+
+/* Цвет части приходит переменной --part-dot-color. */
+.partDot {
+  width: token(spacing4x);
+  height: token(spacing4x);
+  border-radius: 50%;
+  flex: none;
+  background: var(--part-dot-color);
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: token(textSecondary);
+}
+
+/* Однострочный текст с многоточием. */
+.ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * Кнопка части (пункт легенды, строка полос, плитка): без вида кнопки, шрифт и
+ * цвет — от родителя.
+ */
+.partButton {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.partButton:focus-visible {
+  outline: 1px solid token(outlineAccent);
+  outline-offset: -1px;
+}

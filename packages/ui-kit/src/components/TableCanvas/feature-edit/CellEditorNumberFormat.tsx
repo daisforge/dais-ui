@@ -2,65 +2,35 @@ import {
   NumberFormat,
   type NumberFormatCompProps,
 } from '@ui-kit/components/NumberFormat';
-import { mergeRefs } from '@ui-kit/utils';
-import React, {
-  forwardRef,
-  ReactElement,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
-import styled, { css } from 'styled-components';
+import { mCls, mergeRefs } from '@ui-kit/utils';
+import React, { forwardRef, useEffect, useRef, useState } from 'react';
 
 import { useRowContext } from '../contexts';
 import { SIZES } from '../styles/styles.constants';
 import { ContentFormat, NumberFormatOptions } from '../TableGlideInstance/type';
 import type { EditingCellInfo, ObjectForExtending } from '../types';
+import styles from './CellEditor.module.css';
 import {
   type CellFieldGeometry,
-  cellFieldStyles,
-  FieldBox,
+  getCellFieldClassName,
 } from './cellFieldStyles';
+import { FieldBox } from './FieldBox';
 import type {
   CellEditorNumberFormatProps,
   CustomCellStyleNumberFormatProps,
   EmptyObj,
 } from './types';
 
-type StyledNumberFormatProps = Pick<
-  CustomCellStyleNumberFormatProps,
-  'align'
-> & { $geometry: CellFieldGeometry };
+/** Выравнивание числа в поле: правило `input { text-align }` в модуле. */
+const ALIGN_CLASS: Record<
+  NonNullable<CustomCellStyleNumberFormatProps['align']>,
+  string
+> = {
+  left: styles.alignLeft,
+  center: styles.alignCenter,
+  right: styles.alignRight,
+};
 
-const StyledNumberFormat: (
-  props: NumberFormatCompProps & StyledNumberFormatProps,
-) => ReactElement = styled(NumberFormat)<StyledNumberFormatProps>`
-  ${({ $geometry }) => cellFieldStyles($geometry)}
-  ${({ align }) =>
-    align &&
-    css`
-      & input {
-        text-align: ${align};
-      }
-    `}
-  ${({ readOnly }) =>
-    readOnly &&
-    css`
-      && .input-wrapper:before {
-        box-shadow: none;
-      }
-      /**
-       * Просмотр ячейки (readOnly-оверлей поверх canvas): у TextField в
-       * readOnly свой серый фон (surfaceTransparentSecondary), из-за которого
-       * ячейка с числом выглядела темнее соседних. Фон отдаём оверлею —
-       * он уже красит себя в bgCell. && — чтобы перебить токен из
-       * readOnly-вариации TextField на том же элементе.
-       */
-      && {
-        --plasma-textfield-bg-color-readonly: transparent;
-      }
-    `}
-`;
 export const CellEditorNumberFormat = forwardRef<
   HTMLInputElement,
   CellEditorNumberFormatProps
@@ -131,15 +101,11 @@ export const CellEditorNumberFormat = forwardRef<
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    const { readOnly, className } = props as NumberFormatCompProps;
+
     return (
-      <FieldBox
-        $cellWidth={cellWidth}
-        $cellHeight={cellHeight}
-        $verticalAlign={verticalAlign}
-      >
-        <StyledNumberFormat
-          $geometry={geometry}
-          align={align}
+      <FieldBox geometry={geometry} verticalAlign={verticalAlign}>
+        <NumberFormat
           ref={mergeRefs(inputRef, refExternal) as React.Ref<HTMLInputElement>}
           size={SIZES[rowSize].input}
           placeholder=""
@@ -148,8 +114,17 @@ export const CellEditorNumberFormat = forwardRef<
           view={'clear' as never}
           autoComplete={'false' as never}
           enumerationType={undefined}
-          /* типы из-за styled или по др причине не встают один в один */
-          {...(props as unknown as EmptyObj)}
+          /* типы атома и пропсов редактора не встают один в один; align в
+             типах атома нет, но styled() в sc-версии передавал его дальше */
+          {...({ align, ...props } as unknown as EmptyObj)}
+          /* После спреда: класс поля склеивается с className потребителя, как
+             это делал styled() в sc-версии */
+          className={mCls(
+            getCellFieldClassName({ rowSize, disableLeftOffset }),
+            align && ALIGN_CLASS[align],
+            readOnly && styles.readOnly,
+            className,
+          )}
         />
       </FieldBox>
     );

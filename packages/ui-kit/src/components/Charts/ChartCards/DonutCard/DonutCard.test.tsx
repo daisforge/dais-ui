@@ -254,9 +254,12 @@ describe('DonutCard', () => {
     const category = screen.getByRole('button', { name: /Аренда, 80%/u });
     const name = within(category).getByText('Аренда');
 
-    expect(getComputedStyle(name).fontWeight).toBe('400');
+    // CSS-модули в jsdom не применяются: жирность задаёт правило
+    // .name:where([data-active]:not([data-compact])) (сверка — DonutCard.styles.test).
+    expect(name.hasAttribute('data-active')).toBe(false);
+    expect(name.hasAttribute('data-compact')).toBe(false);
     fireEvent.click(category);
-    expect(getComputedStyle(name).fontWeight).toBe('600');
+    expect(name.hasAttribute('data-active')).toBe(true);
   });
 
   it('подписывает процентные значения отдельно от долей состава', () => {

@@ -1,5 +1,6 @@
 import { PointGlow } from '@ui-kit/components/Charts/shared/PointGlow/PointGlow';
-import { type SVGProps, useId } from 'react';
+import { mCls } from '@ui-kit/utils';
+import { type ReactNode, type SVGProps, useId } from 'react';
 import {
   Area,
   AreaChart,
@@ -15,16 +16,39 @@ import {
   YAxis,
 } from 'recharts';
 
-import {
-  ChartStop,
-  colorMix,
-  CompareLabel,
-  ComparePlot,
-  CompareRows,
-  Plot,
-  TrendPlot,
-} from '../styled';
+import { cssVariables } from '../cssVariables';
 import type { KpiPoint } from '../types';
+import styles from './KpiIndicators.module.css';
+
+/**
+ * Блок графика. Recharts не даёт svg выходить за край, поэтому вокруг графика
+ * прозрачный запас padding, а блок сдвинут назад отрицательным отступом.
+ */
+function Plot({
+  padding = 0,
+  height,
+  trend = false,
+  children,
+}: {
+  padding?: number;
+  height?: number;
+  /** Прозрачный запас под свечение может доходить до нижней строки. */
+  trend?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className={mCls(styles.plot, trend && styles.trend)}
+      style={cssVariables({
+        '--kpi-plot-margin': `${-padding}px`,
+        ...(height == null ? {} : { '--kpi-plot-height': `${height}px` }),
+      })}
+    >
+      {children}
+    </div>
+  );
+}
 
 export function DotColumns({
   series,
@@ -41,7 +65,7 @@ export function DotColumns({
   const id = useId().replace(/:/g, '');
   const last = series.length - 1;
   return (
-    <Plot aria-hidden="true">
+    <Plot>
       <BarChart
         accessibilityLayer={false}
         width={66}
@@ -126,7 +150,7 @@ export function MiniSpark({
   const last = series.length - 1;
   const pad = 16;
   return (
-    <Plot aria-hidden="true" $padding={pad}>
+    <Plot padding={pad}>
       <AreaChart
         accessibilityLayer={false}
         width={72 + pad * 2}
@@ -208,7 +232,7 @@ export function DotProgress({
   const data = Array.from({ length: total }, (_, i) => ({ i, y: 0 }));
   const pad = 6;
   return (
-    <Plot aria-hidden="true" $padding={pad} $height={12 + pad * 2}>
+    <Plot padding={pad} height={12 + pad * 2}>
       <ScatterChart
         accessibilityLayer={false}
         width={width + pad * 2}
@@ -304,7 +328,7 @@ export function TrendArea({
   const bottom = 2;
   if (height <= top + bottom) return null;
   return (
-    <TrendPlot aria-hidden="true" $padding={pad}>
+    <Plot padding={pad} trend>
       <AreaChart
         accessibilityLayer={false}
         width={width + pad * 2}
@@ -374,7 +398,7 @@ export function TrendArea({
           )}
         />
       </AreaChart>
-    </TrendPlot>
+    </Plot>
   );
 }
 
@@ -405,7 +429,7 @@ export function TrendBar({
   const h = 10;
   const pad = 16;
   return (
-    <Plot aria-hidden="true" $padding={pad} $height={h + pad * 2}>
+    <Plot padding={pad} height={h + pad * 2}>
       <BarChart
         accessibilityLayer={false}
         layout="vertical"
@@ -418,8 +442,16 @@ export function TrendBar({
       >
         <defs>
           <linearGradient id={`t${id}`} x1="0" y1="0" x2="1" y2="0">
-            <ChartStop offset="0" $color={colorMix(color, 18)} />
-            <ChartStop offset="1" $color={color} />
+            <stop
+              offset="0"
+              className={mCls(styles.stop, styles.faded)}
+              style={cssVariables({ '--kpi-tone': color })}
+            />
+            <stop
+              offset="1"
+              className={styles.stop}
+              style={cssVariables({ '--kpi-tone': color })}
+            />
           </linearGradient>
           <filter id={`h${id}`} x="-0.5" y="-3" width="2" height="7">
             <feDropShadow
@@ -510,15 +542,15 @@ export function CompareBars({
   const domain: [number, number] = [min, min === max ? 1 : max];
   const h = 8;
   return (
-    <CompareRows>
+    <div className={styles.compareRows}>
       {rows.map((r) => (
         <div key={r.label}>
-          <CompareLabel>
+          <div className={styles.compareLabel}>
             <span>{r.label}</span>
             <span>{r.text}</span>
-          </CompareLabel>
+          </div>
           {/* Строка на 2 px выше полоски и сдвинута назад: если столбик занимает строку целиком, Recharts ужимает его до 90% */}
-          <ComparePlot aria-hidden="true">
+          <div className={styles.comparePlot} aria-hidden="true">
             <BarChart
               accessibilityLayer={false}
               layout="vertical"
@@ -538,9 +570,9 @@ export function CompareBars({
                 isAnimationActive={false}
               />
             </BarChart>
-          </ComparePlot>
+          </div>
         </div>
       ))}
-    </CompareRows>
+    </div>
   );
 }

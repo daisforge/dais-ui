@@ -1,7 +1,9 @@
 import { Box } from '@ui-kit/components/Box';
 import { IconDrag } from '@ui-kit/icons';
-import { textSecondary, textTertiary } from '@ui-kit/tokens';
+import { mCls } from '@ui-kit/utils';
 import React from 'react';
+
+import styles from '../ColumnsControl.module.css';
 
 export const DragButton = ({
   onMouseEnter,
@@ -14,28 +16,14 @@ export const DragButton = ({
   onMouseEnter: () => void;
   onMouseLeave: () => void;
 }) => (
+  // В sc-версии в $css был `mr: '8px'` — это не CSS-свойство, браузер его
+  // отбрасывал, отступа справа у ручки не было. Вид сохраняем без отступа
   <Box
-    className="drag-button"
+    className={mCls('drag-button', styles.dragButton)}
+    data-dragging={itemIsDragging || undefined}
+    data-hovered={itemIsHovered || undefined}
     onMouseEnter={onMouseEnter}
     onMouseLeave={onMouseLeave}
-    $css={{
-      mr: '8px',
-
-      display: 'inline',
-      height: '24px',
-
-      ...(itemIsDragging
-        ? {
-            color: textSecondary,
-            pointerEvents: 'none',
-          }
-        : {
-            color: textTertiary,
-            ...(itemIsHovered && {
-              color: textSecondary,
-            }),
-          }),
-    }}
   >
     <IconDrag color="inherit" />
   </Box>

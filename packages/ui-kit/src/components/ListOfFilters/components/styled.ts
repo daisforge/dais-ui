@@ -1,92 +1,31 @@
-import { Counter } from '@ui-kit/components/Counter';
-import { br, s } from '@ui-kit/constants';
-import { IconClose } from '@ui-kit/icons';
-import { bodyXS, surfaceTransparentAccent, textAccent } from '@ui-kit/tokens';
-import styled, { css, CSSObject } from 'styled-components';
+import { Box } from '@ui-kit/components/Box';
+import type { CSSProperties } from 'react';
+import styled, { CSSObject } from 'styled-components';
 
-const C = {
-  surfaceTransparentAccent: () => surfaceTransparentAccent,
-  textAccent: () => textAccent,
-};
+/*
+ * Статические стили — в ListOfFilters.module.css. chipStyle и extraCss —
+ * публичные пропы с произвольным CSS от потребителя: статически их не собрать,
+ * поэтому их применяют тонкие обёртки на styled-components.
+ *
+ * `&&` удваивает класс: порядок, в котором подключаются статический CSS чанка
+ * и стили styled-components, не гарантирован, а CSS из пропса должен
+ * перекрывать стили модуля, как в sc-версии, где он шёл в том же правиле
+ * последним
+ */
 
-export const Pill = styled.div<{ $chipStyle?: CSSObject; $hidden: boolean }>`
-  ${css(bodyXS)}
-  max-width: 16rem;
-  display: inline-flex;
-  align-items: center;
-  flex: 0 0 auto;
-  margin-inline-end: ${s.x2};
-  min-height: ${s.x12};
-  border-radius: ${br.s};
-  color: ${C.textAccent};
-  background: ${C.surfaceTransparentAccent};
-
-  > div {
-    min-width: 0;
-  }
-
-  ${({ $chipStyle }) => $chipStyle}
-  ${({ $hidden }) => $hidden && 'visibility: hidden;'}
-`;
-
-const pillAction = css`
-  display: inline-flex;
-  align-items: center;
-  align-self: stretch;
-  min-width: 0;
-  gap: ${s.x2};
-  border: 0;
-  border-radius: inherit;
-  font: inherit;
-  color: inherit;
-  background: transparent;
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: 1px solid currentColor;
-    outline-offset: -2px;
+/** Чип поля в compact: chipStyle */
+export const Pill = styled.div<{ $chipStyle?: CSSObject }>`
+  && {
+    ${({ $chipStyle }) => $chipStyle}
   }
 `;
 
-const chipStartPadding = `calc(${s.x4} + ${s.x1})`;
-
-export const ChipBody = styled.button`
-  ${pillAction}
-  max-width: 100%;
-  min-height: ${s.x12};
-  padding: 0;
-  padding-inline-start: ${chipStartPadding};
-`;
-
-export const PassiveBody = styled.span`
-  display: inline-flex;
-  align-items: center;
-  gap: ${s.x2};
-  min-width: 0;
-  padding-inline-start: ${chipStartPadding};
-`;
-
-export const ChipLabel = styled.span`
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-`;
-
-export const ChipCount = styled(Counter)`
-  flex: 0 0 auto;
-`;
-
-export const Clear = styled.button`
-  ${pillAction}
-  flex: 0 0 auto;
-  justify-content: flex-end;
-  box-sizing: border-box;
-  width: ${s.x12};
-  padding: 0;
-  padding-inline-end: ${s.x4};
-`;
-
-export const ClearIcon = styled(IconClose)`
-  max-width: ${s.x6};
-  max-height: ${s.x6};
+/** Контейнер списка: extraCss. Остаётся Box ради класса Box-root в DOM */
+export const Container = styled(Box)<{ $extraCss?: CSSProperties }>`
+  && {
+    ${({ $extraCss }) =>
+      // Копия с литеральным типом: у CSSProperties нет индексной сигнатуры
+      // CSSObject, а sc принимает тот же объект, как раньше в $css Box
+      ({ ...$extraCss })}
+  }
 `;

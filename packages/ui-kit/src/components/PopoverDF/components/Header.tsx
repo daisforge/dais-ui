@@ -1,16 +1,11 @@
+import { Box } from '@ui-kit/components/Box';
 import { IconButton } from '@ui-kit/components/IconButton';
 import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
 import { IconClose } from '@ui-kit/icons';
+import { mCls } from '@ui-kit/utils';
 
 import { usePopoverDFContext } from '../ctxs';
-import {
-  StyledHeader,
-  StyledHeaderActions,
-  StyledHeaderBottom,
-  StyledHeaderContent,
-  StyledHeaderDescription,
-  StyledHeaderTitle,
-} from '../styled';
+import styles from '../PopoverDF.module.css';
 import type { PopoverDFHeaderProps } from '../types';
 
 export function Header({
@@ -19,6 +14,7 @@ export function Header({
   bottomBlock,
   showCloseButton = true,
   onClose,
+  className,
   ...rest
 }: PopoverDFHeaderProps) {
   const { onClose: onCloseFromContext, size } = usePopoverDFContext();
@@ -32,10 +28,10 @@ export function Header({
     typeof description === 'string' || typeof description === 'number';
 
   return (
-    <StyledHeader $size={size} {...rest}>
-      <StyledHeaderContent>
+    <Box {...rest} className={mCls(styles.header, className)}>
+      <div className={styles.headerContent}>
         {title && (
-          <StyledHeaderTitle>
+          <div className={styles.headerTitle}>
             <TypographyWithAutoTooltip
               variant={titleVariant}
               bold
@@ -44,10 +40,10 @@ export function Header({
             >
               {title}
             </TypographyWithAutoTooltip>
-          </StyledHeaderTitle>
+          </div>
         )}
         {description && (
-          <StyledHeaderDescription $size={size}>
+          <div className={styles.headerDescription} data-size={size}>
             {isDescriptionPrimitive ? (
               <TypographyWithAutoTooltip
                 variant={descriptionVariant}
@@ -59,12 +55,12 @@ export function Header({
             ) : (
               description
             )}
-          </StyledHeaderDescription>
+          </div>
         )}
-      </StyledHeaderContent>
+      </div>
 
       {shouldShowCloseButton && (
-        <StyledHeaderActions $size={size}>
+        <div className={styles.headerActions}>
           <IconButton
             onClick={resolvedOnClose}
             size={closeButtonSize}
@@ -74,12 +70,10 @@ export function Header({
           >
             <IconClose size={closeIconSize} />
           </IconButton>
-        </StyledHeaderActions>
+        </div>
       )}
 
-      {bottomBlock && (
-        <StyledHeaderBottom $size={size}>{bottomBlock}</StyledHeaderBottom>
-      )}
-    </StyledHeader>
+      {bottomBlock && <div className={styles.headerBottom}>{bottomBlock}</div>}
+    </Box>
   );
 }

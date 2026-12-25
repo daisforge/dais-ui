@@ -1,0 +1,460 @@
+/*
+ * Статические стили TourWidget.
+ *
+ * Все части — обычные элементы, кроме заголовка и описания (атомы
+ * sdds-finai/css через Typography): им класс удвоен. Варианты корня —
+ * data-атрибуты под :where(): data-orientation и data-dark-theme.
+ *
+ * Специфичность повторяет sc-версию со сдвигом там, где $css должен был
+ * проигрывать. $css частей (Header, Content, Footer, Bullets, Bullet) обёртки
+ * применяют с удвоенным классом (0,2,0) — он перекрывает собственные стили
+ * части. Раскладка частей из корня в sc-версии была сильнее $css части
+ * (`.root .header` против `.header`), поэтому здесь она на класс сильнее:
+ * `.header.header` под корнем — (0,3,0), с :has() — (0,4,0). $css корня обёртка
+ * применяет с утроенным классом, чтобы его вложенные правила
+ * (`& .TourWidget__header`) перекрывали раскладку частей, как в sc-версии.
+ *
+ * Значения --tour-widget-theme-* совпадают с TourWidget.palette.ts (палитра
+ * нужна в TS для fallback цветов SVG) — совпадение проверяет
+ * TourWidget.test.tsx.
+ */
+
+/* Палитра светлой темы. Задаётся на карточке отдельно от геометрии и
+   пользовательских --tour-widget-* overrides. */
+.root {
+  /* allow-color: цвета градиентной подсветки из макета Figma, токенов для
+     них нет. Совпадение с TourWidget.palette.ts проверяет тест. */
+  --tour-widget-theme-background: token(onLightSurfaceSolidPrimary);
+  --tour-widget-theme-gradient-vertical: linear-gradient(
+    270deg,
+    #00dfff 33.759%,
+    #51b7fb 63.268%,
+    #bbb0fc 84.246%
+  );
+  --tour-widget-theme-gradient-horizontal: linear-gradient(
+    270deg,
+    #00dfff 33.759%,
+    #51b7fb 63.268%,
+    #bbb0fc 84.246%
+  );
+  --tour-widget-theme-gradient-opacity: 1;
+  --tour-widget-theme-gradient-vertical-blur: 25px;
+  --tour-widget-theme-gradient-horizontal-blur: 25px;
+  --tour-widget-theme-oval-background: linear-gradient(
+    180deg,
+    #56ff71 0%,
+    rgba(86, 255, 113, 0) 100%
+  );
+  --tour-widget-theme-oval-vertical-opacity: 0.42;
+  --tour-widget-theme-oval-horizontal-opacity: 0.42;
+  --tour-widget-theme-oval-vertical-blur: 48px;
+  --tour-widget-theme-oval-horizontal-blur: 15px;
+  --tour-widget-theme-shape-opacity: 0.32;
+  --tour-widget-theme-shape-start: #bbb0fc;
+  --tour-widget-theme-shape-middle: #00dfff;
+  --tour-widget-theme-shape-end: #56ff71;
+}
+
+/* Палитра тёмной темы: тот же набор переменных */
+.root:where([data-dark-theme]) {
+  /* allow-color: цвета градиентной подсветки из макета Figma, токенов для
+     них нет. Совпадение с TourWidget.palette.ts проверяет тест. */
+  --tour-widget-theme-background: token(onDarkSurfaceSolidCardBrightness);
+  --tour-widget-theme-gradient-vertical: linear-gradient(
+    -45.68deg,
+    rgb(56 255 62) 16.982%,
+    rgb(0 224 255) 16.982%,
+    rgb(16 194 219) 44.903%,
+    rgb(110 135 219) 69.826%
+  );
+  --tour-widget-theme-gradient-horizontal: linear-gradient(
+    -45.68deg,
+    rgb(56 255 136) 16.982%,
+    rgb(0 224 255) 16.982%,
+    rgb(16 138 219) 44.903%,
+    rgb(90 117 207) 69.826%
+  );
+  --tour-widget-theme-gradient-opacity: 1;
+  --tour-widget-theme-gradient-vertical-blur: 25px;
+  --tour-widget-theme-gradient-horizontal-blur: 25px;
+  --tour-widget-theme-oval-background: linear-gradient(
+    180deg,
+    #56ff71 0%,
+    rgba(86, 255, 113, 0) 100%
+  );
+  --tour-widget-theme-oval-vertical-opacity: 0.42;
+  --tour-widget-theme-oval-horizontal-opacity: 0.42;
+  --tour-widget-theme-oval-vertical-blur: 48px;
+  --tour-widget-theme-oval-horizontal-blur: 15px;
+  --tour-widget-theme-shape-opacity: 0.32;
+  --tour-widget-theme-shape-start: #6e87db;
+  --tour-widget-theme-shape-middle: #00e0ff;
+  --tour-widget-theme-shape-end: #56ff88;
+}
+
+.root {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-sizing: border-box;
+  min-width: var(--tour-widget-min-width, auto);
+  width: fit-content;
+  color: token(textPrimary);
+  border: 4px solid transparent;
+  background:
+    linear-gradient(
+        var(
+          --tour-widget-background,
+          var(--tour-widget-theme-background, token(onLightSurfaceSolidPrimary))
+        ),
+        var(
+          --tour-widget-background,
+          var(--tour-widget-theme-background, token(onLightSurfaceSolidPrimary))
+        )
+      )
+      padding-box,
+    token(outlineAccentGradient) border-box;
+  border-radius: var(--tour-widget-border-radius, 14px);
+
+  /* (0,3,0), как в sc-версии: :not() считается классом */
+  &
+    > :not(:global(.TourWidget__gradient)):not(
+      :global(.TourWidget__shape-gradient)
+    ) {
+    position: relative;
+    z-index: 1;
+  }
+
+  &:where([data-orientation='vertical']) {
+    --tour-widget-gradient-frame-height: 10%;
+    --tour-widget-gradient-frame-left: 0;
+    --tour-widget-gradient-frame-right: 0;
+    --tour-widget-gradient-frame-bottom: 0;
+    --tour-widget-gradient-frame-fade: 60%;
+    /* allow-color: fallback — палитра светлой темы, как в sc-версии */
+    --tour-widget-gradient-background: var(
+      --tour-widget-theme-gradient-vertical,
+      linear-gradient(270deg, #00dfff 33.759%, #51b7fb 63.268%, #bbb0fc 84.246%)
+    );
+    --tour-widget-gradient-width: 115%;
+    --tour-widget-gradient-height: 70%;
+    --tour-widget-gradient-left: -15%;
+    --tour-widget-gradient-top: 110%;
+    --tour-widget-gradient-blur: var(
+      --tour-widget-theme-gradient-vertical-blur,
+      25px
+    );
+    --tour-widget-gradient-opacity: var(
+      --tour-widget-theme-gradient-opacity,
+      1
+    );
+    --tour-widget-inline-oval-display: none;
+    --tour-widget-oval-frame-display: block;
+    --tour-widget-oval-frame-height: 32%;
+    --tour-widget-oval-border-radius: 50%;
+    --tour-widget-shape-gradient-mask-start: 84%;
+    --tour-widget-shape-gradient-mask-middle: 94%;
+    --tour-widget-oval-width: 45%;
+    --tour-widget-oval-height: 100%;
+    --tour-widget-oval-left: 90%;
+    --tour-widget-oval-top: 60%;
+    --tour-widget-oval-blur: var(--tour-widget-theme-oval-vertical-blur, 48px);
+    --tour-widget-oval-opacity: var(
+      --tour-widget-theme-oval-vertical-opacity,
+      0.42
+    );
+
+    display: flex;
+    flex-direction: column;
+
+    & .content.content {
+      padding: 12px 12px 0;
+    }
+
+    & .header.header {
+      padding-top: 24px;
+      padding-inline: 12px;
+    }
+
+    & .footer.footer {
+      padding: 24px 12px 12px;
+    }
+  }
+
+  &:where([data-orientation='horizontal']) {
+    --tour-widget-gradient-frame-height: 30%;
+    --tour-widget-gradient-frame-left: 0;
+    --tour-widget-gradient-frame-right: 0;
+    --tour-widget-gradient-frame-bottom: 0;
+    --tour-widget-gradient-frame-fade: 78%;
+    /* allow-color: fallback — палитра светлой темы, как в sc-версии */
+    --tour-widget-gradient-background: var(
+      --tour-widget-theme-gradient-horizontal,
+      linear-gradient(270deg, #00dfff 33.759%, #51b7fb 63.268%, #bbb0fc 84.246%)
+    );
+    --tour-widget-gradient-width: 115%;
+    --tour-widget-gradient-height: 50%;
+    --tour-widget-gradient-left: -10%;
+    --tour-widget-gradient-top: 100%;
+    --tour-widget-gradient-blur: var(
+      --tour-widget-theme-gradient-horizontal-blur,
+      25px
+    );
+    --tour-widget-gradient-opacity: var(
+      --tour-widget-theme-gradient-opacity,
+      1
+    );
+    --tour-widget-inline-oval-display: none;
+    --tour-widget-oval-frame-display: block;
+    /* Минимальные размеры сохраняют овал на низкой карточке без Content. */
+    --tour-widget-oval-frame-height: max(42%, 110px);
+    --tour-widget-oval-border-radius: 50%;
+    --tour-widget-shape-gradient-mask-start: 76%;
+    --tour-widget-shape-gradient-mask-middle: 88%;
+    --tour-widget-oval-width: max(30%, 216px);
+    --tour-widget-oval-height: 120%;
+    --tour-widget-oval-left: calc(100% - 72px);
+    --tour-widget-oval-top: 20%;
+    --tour-widget-oval-blur: var(
+      --tour-widget-theme-oval-horizontal-blur,
+      15px
+    );
+    --tour-widget-oval-opacity: var(
+      --tour-widget-theme-oval-horizontal-opacity,
+      0.42
+    );
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: max-content minmax(0, 1fr) max-content;
+    align-items: stretch;
+
+    & .header.header {
+      grid-column: 1 / span 1;
+      grid-row: 1 / span 1;
+      padding: 12px 12px 0;
+    }
+
+    & .footer.footer {
+      grid-column: 1 / span 1;
+      grid-row: 3 / span 1;
+      align-self: end;
+      margin-top: 0;
+      padding: 24px 12px 12px;
+    }
+
+    &:has(> :global(.TourWidget__content)) {
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      column-gap: 24px;
+    }
+
+    &:has(> :global(.TourWidget__content)) .content.content {
+      grid-column: 1;
+      grid-row: 1 / 4;
+      padding: 12px 0 12px 12px;
+    }
+
+    &:has(> :global(.TourWidget__content)) .header.header {
+      grid-column: 2;
+      grid-row: 1;
+      padding: 12px 12px 0 0;
+    }
+
+    &:has(> :global(.TourWidget__content)) .footer.footer {
+      grid-column: 2;
+      grid-row: 3;
+      padding: 0 12px 12px 0;
+    }
+  }
+}
+
+.shapeGradient {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  clip-path: inset(
+    0 round max(0px, calc(var(--tour-widget-border-radius, 14px) - 4px))
+  );
+  opacity: var(
+    --tour-widget-shape-gradient-opacity,
+    var(--tour-widget-theme-shape-opacity, 0.32)
+  );
+
+  /* Маска оставляет SVG-хвост видимым только в нижней части карточки,
+     чтобы диагональная фигура не перекрывала основной фон сверху. */
+  /* allow-color: цвета маски задают только прозрачность, это не цвет темы. */
+  mask-image: linear-gradient(
+    to bottom,
+    transparent var(--tour-widget-shape-gradient-mask-start, 42%),
+    rgba(0, 0, 0, 0.55) var(--tour-widget-shape-gradient-mask-middle, 58%),
+    #000 100%
+  );
+
+  & path {
+    opacity: var(--tour-widget-shape-gradient-path-opacity, 0.86);
+  }
+}
+
+.gradient {
+  position: absolute;
+  z-index: 0;
+  left: var(--tour-widget-gradient-frame-left, 0);
+  right: var(--tour-widget-gradient-frame-right, 0);
+  bottom: var(--tour-widget-gradient-frame-bottom, 0);
+  height: var(--tour-widget-gradient-frame-height, 36%);
+  overflow: hidden;
+  border-radius: max(0px, calc(var(--tour-widget-border-radius, 14px) - 4px));
+  pointer-events: none;
+
+  /* Маска плавно проявляет нижний gradient-frame и срезает верхнюю часть blur,
+     иначе размытие уходит слишком высоко поверх контента. Префикс -webkit-
+     добавляет сборка (lightningcss), как раньше styled-components. */
+  /* allow-color: цвет маски задаёт только прозрачность, это не цвет темы. */
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 var(--tour-widget-gradient-frame-fade, 24%),
+    #000 100%
+  );
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+  }
+
+  /* ::before — основной вытянутый прямоугольник с сине-голубым градиентом.
+     Blur превращает его в мягкую нижнюю подсветку без жестких границ. */
+  &::before {
+    width: var(--tour-widget-gradient-width);
+    height: var(--tour-widget-gradient-height);
+    left: var(--tour-widget-gradient-left);
+    top: var(--tour-widget-gradient-top);
+    /* allow-color: fallback — палитра светлой темы, как в sc-версии */
+    background: var(
+      --tour-widget-gradient-background,
+      linear-gradient(270deg, #00dfff 33.759%, #51b7fb 63.268%, #bbb0fc 84.246%)
+    );
+    filter: blur(var(--tour-widget-gradient-blur, 69px));
+    opacity: var(--tour-widget-gradient-opacity, 1);
+  }
+
+  /* ::after — отдельный зеленый овал справа. Его blur смешивается с
+     прямоугольником и дает зеленую подсветку, как в Figma-композиции. */
+  &::after {
+    display: var(--tour-widget-inline-oval-display, block);
+    width: var(--tour-widget-oval-width);
+    height: var(--tour-widget-oval-height);
+    left: var(--tour-widget-oval-left);
+    top: var(--tour-widget-oval-top);
+    border-radius: var(--tour-widget-oval-border-radius, 0);
+    /* allow-color: fallback — палитра светлой темы, как в sc-версии */
+    background: var(
+      --tour-widget-oval-background,
+      var(
+        --tour-widget-theme-oval-background,
+        linear-gradient(180deg, #56ff71 0%, rgba(86, 255, 113, 0) 100%)
+      )
+    );
+    filter: blur(var(--tour-widget-oval-blur, 127px));
+    opacity: var(--tour-widget-oval-opacity, 1);
+  }
+}
+
+/* Овал проявляется выше узкой нижней полосы в обеих темах. Отдельная
+   область сохраняет её маску и положение без изменений. Элемент несёт и
+   .gradient: правила ниже перекрывают его порядком в этом файле. */
+.ovalGradient {
+  display: var(--tour-widget-oval-frame-display, none);
+  height: var(--tour-widget-oval-frame-height, 0%);
+  /* allow-color: цвет маски задаёт только прозрачность, это не цвет темы. */
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 40%, #000 100%);
+
+  &::before {
+    display: none;
+  }
+
+  &::after {
+    display: block;
+  }
+}
+
+.header {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  row-gap: 4px;
+}
+
+.headerTitle.headerTitle,
+.headerDescription.headerDescription {
+  min-width: 0;
+  color: token(textPrimary);
+  white-space: pre-line;
+}
+
+.content {
+  & img,
+  & picture,
+  & video,
+  & canvas,
+  & svg {
+    display: block;
+    object-fit: cover;
+    border-radius: var(--tour-widget-content-border-radius, 6px);
+  }
+}
+
+.footer {
+  min-width: 0;
+}
+
+.bullets {
+  display: inline-block;
+  width: var(--tour-widget-bullets-width, auto);
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* will-change: transform из sc-версии убран: постоянный слой не нужен для
+   короткого перехода (см. «Анимации» в AGENTS.md). */
+.bulletsTrack {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transform: translateX(var(--tour-widget-bullets-offset, 0px));
+  transition: transform 300ms ease;
+}
+
+.bullet {
+  display: block;
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 100%;
+  background: var(
+    --tour-widget-bullet-background,
+    token(surfaceTransparentTertiary)
+  );
+  transform: scale(1);
+  transform-origin: center;
+  transition:
+    background-color 300ms ease,
+    opacity 300ms ease,
+    transform 300ms ease;
+
+  /* (0,3,0): в sc-версии состояния (0,2,0) были сильнее $css буллета (0,1,0),
+     а обёртка теперь применяет $css с удвоенным классом. */
+  &.bullet:global(.TourWidget__bullet-active) {
+    background: var(--tour-widget-bullet-active-background, token(textPrimary));
+  }
+
+  &.bullet:global(.TourWidget__bullet-edge) {
+    transform: scale(0.75);
+  }
+}

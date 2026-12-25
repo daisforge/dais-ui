@@ -1,0 +1,92 @@
+/*
+ * Статические стили PageTitle.
+ *
+ * Все части — обычные div, не атомы sdds-finai и не sc-компоненты, поэтому
+ * специфичность — один класс, как в sc-версии. Части без собственных стилей
+ * (breadcrumbs, subtitle) класса модуля не получают — у них остаётся только
+ * публичный класс.
+ */
+
+.root {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: token(spacing8x);
+}
+
+.content {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: token(spacing12x);
+}
+
+.leftBlock {
+  display: flex;
+  align-items: flex-start;
+  gap: token(spacing8x);
+  flex: 1;
+  min-width: 0;
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: token(spacing2x);
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+/*
+ * Отступ сверху компенсирует разницу высоты текстовой коробки заголовка H2
+ * между макетом и вёрсткой. Высота H2 bold меняется по вьюпортам (тема
+ * sdds-finai): от 1281px это 38px, от 960 до 1280px это 34px, до 959px это
+ * 30px. Под каждую высоту свой отступ, чтобы кнопка была выровнена по заголовку.
+ * Ступени включаются в адаптивном режиме (data-adaptive, isAdaptive1280).
+ * Десктоп (>=1281px) и disableMediaAdaptive дают отступ как для 38px, без
+ * ступеней вниз.
+ *
+ * Медиазапросы — media.exact(960, 1280) и media.exact(0, 959) из sc-версии:
+ * (min-width: 960px) and (max-width: 1280px) и (max-width: 959px). Нижняя
+ * граница 0px во втором запросе ничего не ограничивала и опущена.
+ */
+.backButton {
+  margin-top: 4px;
+
+  &:where([data-adaptive]) {
+    @media (min-width: breakP(m)) and (max-width: breakP(l)) {
+      margin-top: 2px;
+    }
+
+    @media (max-width: calc(breakP(m) - 1px)) {
+      margin-top: 0;
+    }
+  }
+}
+
+/*
+ * Строка заголовка: слот стоит сразу за текстом заголовка, а не за более
+ * длинным подзаголовком, и выровнен по центру строки.
+ */
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: token(spacing8x);
+  min-width: 0;
+}
+
+.title {
+  min-width: 0;
+}
+
+.titleSlot {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.rightBlock {
+  display: flex;
+  align-items: flex-end;
+  flex-shrink: 0;
+  align-self: flex-end;
+}

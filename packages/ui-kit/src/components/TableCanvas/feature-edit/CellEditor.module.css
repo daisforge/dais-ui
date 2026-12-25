@@ -1,0 +1,205 @@
+/*
+ * Редакторы ячейки TableCanvas: поле выглядит как сама ячейка.
+ *
+ * Геометрия из пропсов (ширина и высота ячейки, отступы из темы, предел высоты
+ * текстового поля) приходит CSS-переменными в style обёртки: --cell-editor-*.
+ * Переменные наследуются до полей SDDS внутри.
+ *
+ * Размер строки — классы-модификаторы sizeSmall/sizeMedium/sizeBig (у полей
+ * SDDS) и data-size (у своей обёртки textarea) под :where(): специфичность
+ * как в sc-версии. Шрифт строки повторяет TABLE_GLIDE_SIZES[size].font
+ * (small — bodyXXS, medium — bodyS, big — bodyM). Размеры стрелки селекта
+ * повторяют getSelectArrowBox + GLIDE_EDITOR_TARGET_EXTRA. Совпадение
+ * проверяет CellEditor.styles.test.ts.
+ *
+ * .field.field — удвоенный класс, как && в sc-версии: поле перекрывает стили
+ * TextField SDDS. Классы SDDS (.input-wrapper) и Glide (.gdg-growing-entry),
+ * а также CLASS.editableCellWithExpandButton из renders/constants — через
+ * :global().
+ */
+
+/* Обёртка поля шириной с ячейку. Рядом с шевроном дерева или кнопкой деталей
+   берёт оставшуюся ширину. В ячейке выше обычной строки поле встаёт по
+   выравниванию блока, иначе по центру. */
+.fieldBox {
+  display: flex;
+  align-items: center;
+  width: var(--cell-editor-width);
+  min-height: var(--cell-editor-cell-height);
+  flex: 1 1 0;
+  min-width: 0;
+
+  &:where([data-vertical-align='top']) {
+    align-items: flex-start;
+  }
+
+  &:where([data-vertical-align='bottom']) {
+    align-items: flex-end;
+  }
+
+  & > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+/* Поле SDDS (Combobox, NumberFormat): высота одной строки, отступы и шрифт как
+   у ячейки, без скруглений, тени и своего фона. Рамку и фон рисует оверлей. */
+.field.field {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+
+  & :global(.input-wrapper) {
+    height: var(--cell-editor-field-height);
+    min-height: 0;
+    padding: var(--cell-editor-padding-block) var(--cell-editor-padding-inline);
+    border-radius: 0;
+    box-shadow: none;
+    background-color: transparent;
+    align-items: center;
+  }
+
+  &:where(.noLeftOffset) :global(.input-wrapper) {
+    padding-left: 0;
+  }
+
+  /* Canvas рисует буквы без сжатия из токена шрифта. */
+  &:where(.sizeSmall) :global(.input-wrapper) input {
+    typography: token(bodyXXS);
+    letter-spacing: normal;
+  }
+
+  &:where(.sizeMedium) :global(.input-wrapper) input {
+    typography: token(bodyS);
+    letter-spacing: normal;
+  }
+
+  &:where(.sizeBig) :global(.input-wrapper) input {
+    typography: token(bodyM);
+    letter-spacing: normal;
+  }
+
+  /* Стрелка селекта того же размера и на том же месте, что на canvas.
+     Справа: половина разницы квадрата кнопки и иконки плюс лишний пиксель
+     Glide. Переменные с двойным подчёркиванием внутренние у TextField Plasma. */
+  &:where(.selectArrow) {
+    --plasma-select-disclosure-icon-margin: 0;
+    --plasma-textfield-content-right-wrapper-margin: 0;
+    --plasma-textfield-content-right-wrapper-gap: 0;
+  }
+
+  &:where(.selectArrow):where(.sizeSmall) {
+    --plasma-select-disclosure-icon-size: 12px;
+    --plasma-textfield__right-content-margin: 0 5px 0 8px;
+  }
+
+  &:where(.selectArrow):where(.sizeMedium) {
+    --plasma-select-disclosure-icon-size: 16px;
+    --plasma-textfield__right-content-margin: 0 5px 0 8px;
+  }
+
+  &:where(.selectArrow):where(.sizeBig) {
+    --plasma-select-disclosure-icon-size: 24px;
+    --plasma-textfield__right-content-margin: 0 1px 0 8px;
+  }
+}
+
+/* Выравнивание числа (CellEditorNumberFormat, проп align). */
+.alignLeft input {
+  text-align: left;
+}
+
+.alignCenter input {
+  text-align: center;
+}
+
+.alignRight input {
+  text-align: right;
+}
+
+/* Просмотр ячейки (readOnly-оверлей поверх canvas): у TextField в readOnly свой
+   серый фон (surfaceTransparentSecondary), из-за которого ячейка с числом
+   выглядела темнее соседних. Фон отдаём оверлею, он уже красит себя в bgCell.
+   Удвоенный класс перебивает токен из readOnly-вариации TextField. */
+.field.field:where(.readOnly) {
+  --plasma-textfield-bg-color-readonly: transparent;
+
+  & :global(.input-wrapper)::before {
+    box-shadow: none;
+  }
+}
+
+/* Текстовый редактор: ширина как у ячейки, длинный текст переносится и растит
+   редактор вниз. Отступ по центру (--cell-editor-padding-block) ставит первую
+   строку на место текста ячейки. */
+.textAreaWrap {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: var(--cell-editor-width);
+  min-height: var(--cell-editor-cell-height);
+  padding-inline: var(--cell-editor-padding-inline);
+  padding-block: var(--cell-editor-padding-block);
+
+  &:where([data-vertical-align='bottom']) {
+    justify-content: flex-end;
+  }
+
+  /* Высоту поля задаёт скрытая копия текста, у неё свои отступы Glide убраны.
+     Дойдя до предела, поле перестаёт расти, и textarea прокручивается сам. */
+  & :global(.gdg-growing-entry) {
+    flex: 0 0 auto;
+    margin-block: 0;
+    max-height: calc(
+      var(--cell-editor-max-height) - 2 * var(--cell-editor-padding-block)
+    );
+    overflow: hidden;
+  }
+
+  & :global(.gdg-growing-entry) > div {
+    padding-bottom: 0;
+  }
+
+  & :global(.gdg-growing-entry) textarea {
+    overflow-y: auto;
+  }
+
+  /* Рядом с шевроном или кнопкой деталей поле занимает оставшееся место. */
+  :global(.cell-edit-with-expand-button) & {
+    width: auto;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  &:where([data-disable-left-offset]) {
+    margin-left: 0;
+    padding-left: 0;
+
+    & > div {
+      height: fit-content;
+      width: 100%;
+    }
+  }
+}
+
+/* Canvas рисует буквы без сжатия из токена шрифта, иначе строки переносятся
+   по-разному. */
+.textAreaWrap:where([data-size='small']),
+.textAreaWrap:where([data-size='small']) * {
+  typography: token(bodyXXS);
+  letter-spacing: normal;
+}
+
+.textAreaWrap:where([data-size='medium']),
+.textAreaWrap:where([data-size='medium']) * {
+  typography: token(bodyS);
+  letter-spacing: normal;
+}
+
+.textAreaWrap:where([data-size='big']),
+.textAreaWrap:where([data-size='big']) * {
+  typography: token(bodyM);
+  letter-spacing: normal;
+}

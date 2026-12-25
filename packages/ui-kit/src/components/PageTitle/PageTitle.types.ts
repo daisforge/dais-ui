@@ -80,6 +80,7 @@ export type PageTitleProps = {
   onBackClick?: () => void;
   /**
    * Кастомные стили styled-components для основного контейнера
+   * @deprecated Используйте `className` или `style`. Будет удалён в следующей major-версии.
    */
   $css?: string | CSSObject | FlattenSimpleInterpolation;
   /**

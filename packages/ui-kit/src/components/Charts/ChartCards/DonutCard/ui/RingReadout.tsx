@@ -5,7 +5,7 @@ import {
 import { formatNumber } from '@ui-kit/components/Charts/utils/numberFormat';
 import { textAccent, textPrimary, textSecondary } from '@ui-kit/tokens';
 
-import { CenterLine, ChartCenter } from '../styled';
+import styles from '../DonutCard.module.css';
 
 interface ReadoutLine {
   key: 'caption' | 'total' | 'share' | 'unit';
@@ -130,25 +130,31 @@ export function RingReadout({
   const fitted = fitLines(lines, hole - 4, measure);
   let y = (size - fitted.reduce((sum, line) => sum + lineSpan(line), 0)) / 2;
   return (
-    <ChartCenter width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+    <svg
+      className={styles.center}
+      width={size}
+      height={size}
+      viewBox={`0 0 ${size} ${size}`}
+    >
       <text textAnchor="middle">
         {fitted.map((line) => {
           y += lineSpan(line);
           return (
-            <CenterLine
+            <tspan
               key={line.key}
+              className={styles.centerLine}
               x={size / 2}
               y={y - line.size * 0.22}
               fill={line.color}
               fontSize={line.size}
               fontWeight={line.weight ?? 400}
-              $large={line.size >= 24}
+              data-large={line.size >= 24 || undefined}
             >
               {line.text}
-            </CenterLine>
+            </tspan>
           );
         })}
       </text>
-    </ChartCenter>
+    </svg>
   );
 }

@@ -26,5 +26,7 @@
     "SUBROWS",
     "Summ"
   ],
-  "js/ts.tsdk.path": "node_modules/typescript/lib"
+  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  // Свойство typography: token(bodyS) из плагина токенов CSS-модулей
+  "css.customData": ["./plugins/postcss-ui-kit-tokens.css-data.json"]
 }

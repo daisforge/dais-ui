@@ -49,4 +49,11 @@ export const mediaUtils = (breakpoints: BreakpointConfig) => {
   };
 };
 
+/**
+ * Медиазапросы для шаблонов styled-components: `media.down('m')(css)`.
+ *
+ * @deprecated Для стилей используйте `breakP` из `@daisforge/ui` в своём
+ * `@media` (в CSS-модулях ui-kit — `breakP()`), для логики в React —
+ * `useBreakpoint`. Будет удалён в следующей major-версии.
+ */
 export const media = mediaUtils(DEFAULT_BREAKPOINT_CONFIG);

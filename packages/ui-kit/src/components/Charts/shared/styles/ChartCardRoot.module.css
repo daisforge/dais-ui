@@ -1,0 +1,123 @@
+/*
+ * Рамка аналитической карточки: фон, скругление и свечение акцента.
+ *
+ * Специфичность — один класс, как в sc-версии: база выигрывает у глобальных
+ * сбросов по тегу. Варианты — под :where(), специфичность не растёт. Класс
+ * карточки лежит в другом чанке, порядок CSS не гарантирован: свойства базы
+ * (box-sizing, display, flex-direction, border-radius, background-*) карточка
+ * перекрывает правилом `.x.x`, а размеры, которых база не задаёт, — одиночным
+ * классом.
+ *
+ * Значения от данных приходят переменными на корне:
+ * --chart-card-accent — цвет свечения (по умолчанию dataBlue),
+ * --chart-card-glow — его доля в процентах (cardGlowPercent),
+ * --chart-card-glow-space — пространство смешения oklab или oklch.
+ */
+
+.root {
+  --chart-card-glow-space: oklab;
+  --chart-card-point-ring: token(surfaceSolidCard);
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  border-radius: token(borderRadiusL);
+  background-color: token(surfaceTransparentCard);
+  background-image: none;
+}
+
+/*
+ * В тёмных темах FinAI слой карточки имеет alpha 15/255. Цвет кольца
+ * воспроизводит этот слой над фоном Storybook и экрана «В фокусе».
+ * Для premultiplied color-mix вес слоя равен 1 / (2 - alpha).
+ */
+@supports (color: color-mix(in srgb, black, white)) {
+  .root {
+    --chart-card-point-ring: color-mix(
+      in srgb,
+      token(surfaceTransparentCard) 51.5152%,
+      token(surfaceSolidCard)
+    );
+  }
+}
+
+@supports (color: rgb(from black r g b / 1)) {
+  .root {
+    /* allow-color: относительный цвет из смеси токенов, не литерал */
+    --chart-card-point-ring: rgb(
+      from
+        color-mix(
+          in srgb,
+          token(surfaceTransparentCard) 51.5152%,
+          token(surfaceSolidCard)
+        )
+        r g b / 1
+    );
+  }
+}
+
+/*
+ * Пространство смешения — ключевое слово внутри color-mix(), поэтому оно
+ * приходит переменной: одна формула фона вместо копии на каждый вариант.
+ */
+.root:where([data-glow-space='oklch']) {
+  --chart-card-glow-space: oklch;
+}
+
+.root:where([data-solid]) {
+  background-color: token(surfaceSolidCard);
+  background-image: linear-gradient(
+    token(surfaceTransparentCard),
+    token(surfaceTransparentCard)
+  );
+}
+
+@supports (color: color-mix(in oklab, currentColor, transparent)) {
+  .root {
+    background-image: radial-gradient(
+      120% 90% at 100% 100%,
+      color-mix(
+          in var(--chart-card-glow-space),
+          var(--chart-card-accent, token(dataBlue)) var(--chart-card-glow),
+          transparent
+        )
+        0%,
+      transparent 62%
+    );
+  }
+
+  .root:where([data-solid]) {
+    background-image:
+      radial-gradient(
+        120% 90% at 100% 100%,
+        color-mix(
+            in var(--chart-card-glow-space),
+            var(--chart-card-accent, token(dataBlue)) var(--chart-card-glow),
+            transparent
+          )
+          0%,
+        transparent 62%
+      ),
+      linear-gradient(
+        token(surfaceTransparentCard),
+        token(surfaceTransparentCard)
+      );
+  }
+}
+
+/*
+ * Карточки задают размер в своих стилях, в том числе через [data-slot].
+ * Тройной класс перекрывает их без !important: размеры карточки — не сильнее
+ * двух классов (`.card.card:where([data-slot='l'])`, `.card[data-slot]`).
+ * Растянутая карточка берёт высоту ячейки сетки, но не меньше
+ * высоты своего размера: она приходит из --chart-card-height, а в контейнере
+ * без высоты остаётся по размеру.
+ */
+.root.root.root:where([data-stretch]) {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  height: 100%;
+  min-height: var(--chart-card-height);
+}

@@ -1,8 +1,8 @@
 import { EmptyState } from '@ui-kit/components/EmptyState';
 import { ErrorPage } from '@ui-kit/layouts/ErrorPage';
-import { ReactNode } from 'react';
+import { CSSProperties, ReactNode } from 'react';
 
-import { OverlayContainer, OverlayContent } from './styled';
+import styles from './TableContentStateOverlay.module.css';
 import type { TableContentStateOverlay as TableContentStateOverlayType } from './types';
 import { useEmptyStateScroll } from './useEmptyStateScroll';
 
@@ -13,6 +13,13 @@ const DEFAULTS = {
     variant: 'not-result',
   },
 } as const;
+
+type CssVariables = Record<`--${string}`, string>;
+
+// Те же числа, что в модуле: отступ слоя от рамки таблицы и вертикальный
+// padding контейнера
+const BODY_INSET = 1;
+const VERTICAL_PADDING = 24;
 
 type TableContentStateOverlayProps = {
   overlay: TableContentStateOverlayType;
@@ -63,26 +70,41 @@ export const TableContentStateOverlay = ({
       );
     })();
 
+  // При горизонтальной полосе грида нижние углы слоя не скругляются: слой
+  // заканчивается над полосой, а не у рамки таблицы
+  const reachesBottom = inset <= BODY_INSET;
+
+  // Высота шапки колонок и высота полосы прокрутки непрерывны: правила
+  // модуля читают их из переменных. Полосу освобождает отступ снизу, а
+  // padding уменьшается на столько же — центр и высота содержимого на месте.
+  const variables: CssVariables = {
+    '--table-content-state-top-offset': `${topOffset}px`,
+    '--table-content-state-bottom': `${Math.max(BODY_INSET, inset)}px`,
+    '--table-content-state-padding-bottom': `${Math.max(
+      0,
+      VERTICAL_PADDING - Math.max(0, inset - BODY_INSET),
+    )}px`,
+  };
+  const style: CSSProperties = { ...variables };
+
   return (
-    <OverlayContainer
+    <div
       ref={ref}
       onWheelCapture={onWheelCapture}
       onWheel={onWheel}
-      $scrollbarInset={inset}
-      $topOffset={topOffset}
-      $displayMode={displayMode}
-      $borderLeftTopRadiusRounded={overlay.borderLeftTopRadiusRounded ?? false}
-      $borderRightTopRadiusRounded={
-        overlay.borderRightTopRadiusRounded ?? false
+      className={styles.container}
+      style={style}
+      data-display-mode={displayMode}
+      data-rounded-left-top={overlay.borderLeftTopRadiusRounded || undefined}
+      data-rounded-right-top={overlay.borderRightTopRadiusRounded || undefined}
+      data-rounded-left-bottom={
+        (reachesBottom && overlay.borderLeftBottomRadiusRounded) || undefined
       }
-      $borderLeftBottomRadiusRounded={
-        overlay.borderLeftBottomRadiusRounded ?? false
-      }
-      $borderRightBottomRadiusRounded={
-        overlay.borderRightBottomRadiusRounded ?? false
+      data-rounded-right-bottom={
+        (reachesBottom && overlay.borderRightBottomRadiusRounded) || undefined
       }
     >
-      <OverlayContent>{content}</OverlayContent>
-    </OverlayContainer>
+      <div className={styles.content}>{content}</div>
+    </div>
   );
 };

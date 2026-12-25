@@ -1,10 +1,6 @@
 import { IconSearch } from '@ui-kit/icons';
-import {
-  surfaceTransparentSecondary,
-  surfaceTransparentSecondaryActive,
-  surfaceTransparentSecondaryHover,
-  textSecondary,
-} from '@ui-kit/tokens';
+import { textSecondary } from '@ui-kit/tokens';
+import { mCls } from '@ui-kit/utils';
 import type {
   ComponentProps,
   ForwardRefExoticComponent,
@@ -12,9 +8,9 @@ import type {
   RefAttributes,
 } from 'react';
 import React, { forwardRef } from 'react';
-import styled from 'styled-components';
 
 import { TextField } from './TextField';
+import styles from './TextFieldSearch.module.css';
 
 export type TextFieldSearchBaseProps = {
   /**
@@ -35,23 +31,6 @@ export type TextFieldSearchBaseProps = {
 export type TextFieldSearchProps = ComponentProps<typeof TextField> &
   TextFieldSearchBaseProps;
 
-export const StyledTextField: typeof TextField = styled(TextField)`
-  && {
-    .input-wrapper {
-      background: ${() => surfaceTransparentSecondary};
-      box-shadow: none;
-    }
-
-    &:not([readonly]) .input-wrapper:hover {
-      background: ${() => surfaceTransparentSecondaryHover};
-    }
-
-    &:not([readonly]) .input-wrapper:active {
-      background: ${() => surfaceTransparentSecondaryActive};
-    }
-  }
-`;
-
 export const TextFieldSearch: ForwardRefExoticComponent<
   PropsWithoutRef<TextFieldSearchProps> & RefAttributes<HTMLInputElement>
 > = forwardRef<HTMLInputElement, TextFieldSearchProps>(
@@ -65,11 +44,12 @@ export const TextFieldSearch: ForwardRefExoticComponent<
       onClear,
       disabled,
       readOnly,
+      className,
       ...restProps
     },
     ref,
   ) => (
-    <StyledTextField
+    <TextField
       ref={ref}
       value={value}
       placeholder={placeholder}
@@ -80,6 +60,7 @@ export const TextFieldSearch: ForwardRefExoticComponent<
       contentLeft={<IconSearch color={textSecondary} size={size} />}
       onClear={onClear ?? handlerClear}
       {...restProps}
+      className={mCls(styles.root, className)}
     />
   ),
 );

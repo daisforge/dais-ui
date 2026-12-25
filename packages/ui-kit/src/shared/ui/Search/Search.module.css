@@ -1,0 +1,26 @@
+/*
+ * Поле поиска и кнопка очистки в панелях таблиц поверх атомов sdds-finai.
+ *
+ * Порядок статического CSS атома и чанка не гарантирован, спор решает
+ * специфичность. Поле: удвоенный класс, как `&&` в sc-версии. Кнопка: в
+ * sc-версии хватало одного класса — sc вставлял стили после атома; без этого
+ * порядка нужен `.x.x`, чтобы перекрыть фон, высоту и цвет атома.
+ */
+
+.searchBlock.searchBlock :global(.input-wrapper) {
+  padding-block: 12px;
+  padding-inline: 10px;
+  border-radius: 8px;
+}
+
+.clearBtn.clearBtn {
+  background-color: transparent;
+  height: 100%;
+  width: 24px !important;
+  color: token(textSecondary);
+
+  &:hover {
+    background-color: transparent;
+    color: token(textSecondary);
+  }
+}

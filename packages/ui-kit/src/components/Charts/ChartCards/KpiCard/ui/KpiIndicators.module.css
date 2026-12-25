@@ -1,0 +1,45 @@
+/*
+ * Мини-графики KpiCard. Запас вокруг svg и высота блока приходят переменными
+ * --kpi-plot-margin и --kpi-plot-height, цвет градиента — --kpi-tone.
+ */
+
+.plot {
+  flex: none;
+  margin: var(--kpi-plot-margin);
+  height: var(--kpi-plot-height, auto);
+}
+
+/* Прозрачный запас под свечение может доходить до нижней строки. */
+.plot:where(.trend) {
+  pointer-events: none;
+}
+
+/*
+ * Цвет точки градиента — свойством CSS: в атрибуте stop-color не работают
+ * var() и color-mix().
+ */
+.stop {
+  stop-color: var(--kpi-tone);
+}
+
+.stop:where(.faded) {
+  stop-color: color-mix(in oklch, var(--kpi-tone) 18%, transparent);
+}
+
+.compareRows {
+  display: grid;
+  gap: calc(token(spacing4x) + token(spacing1x));
+}
+
+.compareLabel {
+  typography: token(textXS);
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: token(spacing2x);
+  color: token(textSecondary);
+  letter-spacing: normal;
+}
+
+.comparePlot {
+  margin: -1px 0;
+}

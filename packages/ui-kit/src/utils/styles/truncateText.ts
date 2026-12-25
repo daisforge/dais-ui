@@ -51,6 +51,10 @@ export const truncateText = (options?: TruncateTextOptions): CSSObject => {
  * const TruncatedText = styled.div`
  *   ${() => truncateTextCss({ lines: 2 })}
  * `;
+ *
+ * @deprecated Используйте класс `utilityClassNames.truncateText`, для
+ * нескольких строк — `utilityClassNames.truncateTextLines` с переменной
+ * `--df-truncate-text-lines`. Будет удалён в следующей major-версии.
  */
 export const truncateTextCss = (options?: TruncateTextOptions) =>
   css(truncateText(options));

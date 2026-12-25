@@ -4,43 +4,43 @@
 
 ```ts
 
-import { Accordion } from '@salutejs/sdds-finai';
-import { AccordionItem } from '@salutejs/sdds-finai';
+import { Accordion } from '@salutejs/sdds-finai/css';
+import { AccordionItem } from '@salutejs/sdds-finai/css';
 import { addFocus } from '@salutejs/sdds-finai';
 import { AllowedTextHTMLElements } from '@salutejs/plasma-new-hope';
 import { AnimationEventHandler } from 'react';
 import { AriaRole } from 'react';
 import { AsProps } from '@salutejs/plasma-new-hope';
-import { Attach } from '@salutejs/sdds-finai';
-import { Autocomplete as Autocomplete_2 } from '@salutejs/sdds-finai';
-import { Avatar } from '@salutejs/sdds-finai';
-import { AvatarGroup } from '@salutejs/sdds-finai';
-import { AvatarGroupProps } from '@salutejs/sdds-finai';
-import { AvatarProps } from '@salutejs/sdds-finai';
+import { Attach } from '@salutejs/sdds-finai/css';
+import { Autocomplete as Autocomplete_2 } from '@salutejs/sdds-finai/css';
+import { Avatar } from '@salutejs/sdds-finai/css';
+import { AvatarGroup } from '@salutejs/sdds-finai/css';
+import { AvatarGroupProps } from '@salutejs/sdds-finai/css';
+import { AvatarProps } from '@salutejs/sdds-finai/css';
 import { backgroundPrimary } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { backgroundPrimaryBrightness } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { Badge } from '@salutejs/sdds-finai';
-import { BadgeProps } from '@salutejs/sdds-finai';
+import { Badge } from '@salutejs/sdds-finai/css';
+import { BadgeProps } from '@salutejs/sdds-finai/css';
 import { BaseTabItemProps } from '@salutejs/plasma-new-hope';
 import { BaseTabsProps } from '@salutejs/plasma-new-hope';
 import { Blur } from '@salutejs/plasma-new-hope';
-import { BodyL } from '@salutejs/sdds-finai';
+import { BodyL } from '@salutejs/sdds-finai/css';
 import { bodyL } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { bodyLBold } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { bodyLMedium } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { BodyM } from '@salutejs/sdds-finai';
+import { BodyM } from '@salutejs/sdds-finai/css';
 import { bodyM } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { bodyMBold } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { bodyMMedium } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { BodyS } from '@salutejs/sdds-finai';
+import { BodyS } from '@salutejs/sdds-finai/css';
 import { bodyS } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { bodySBold } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { bodySMedium } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { BodyXS } from '@salutejs/sdds-finai';
+import { BodyXS } from '@salutejs/sdds-finai/css';
 import { bodyXS } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { bodyXSBold } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { bodyXSMedium } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { BodyXXS } from '@salutejs/sdds-finai';
+import { BodyXXS } from '@salutejs/sdds-finai/css';
 import { bodyXXS } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { bodyXXSBold } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { bodyXXSMedium } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -53,76 +53,76 @@ import { borderRadiusXl } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { borderRadiusXs } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { borderRadiusXxl } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { borderRadiusXxs } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { Breadcrumbs } from '@salutejs/sdds-finai';
-import { BreadcrumbsProps } from '@salutejs/sdds-finai';
-import { Button } from '@salutejs/sdds-finai';
-import { ButtonBase } from '@salutejs/sdds-finai';
-import { ButtonGroup } from '@salutejs/sdds-finai';
-import { ButtonGroupProps } from '@salutejs/sdds-finai';
+import { Breadcrumbs } from '@salutejs/sdds-finai/css';
+import { BreadcrumbsProps } from '@salutejs/sdds-finai/css';
+import { Button } from '@salutejs/sdds-finai/css';
+import { ButtonBase } from '@salutejs/sdds-finai/css';
+import { ButtonGroup } from '@salutejs/sdds-finai/css';
+import { ButtonGroupProps } from '@salutejs/sdds-finai/css';
 import { ButtonHTMLAttributes } from 'react';
-import { ButtonProps } from '@salutejs/sdds-finai';
+import { ButtonProps } from '@salutejs/sdds-finai/css';
 import { CalculatedColumn } from 'react-data-grid';
-import { Calendar } from '@salutejs/sdds-finai';
-import { CalendarBase } from '@salutejs/sdds-finai';
-import { CalendarBaseProps } from '@salutejs/sdds-finai';
-import { CalendarBaseRange } from '@salutejs/sdds-finai';
-import { CalendarDouble } from '@salutejs/sdds-finai';
-import { CalendarDoubleProps } from '@salutejs/sdds-finai';
-import { CalendarDoubleRange } from '@salutejs/sdds-finai';
-import { CalendarProps } from '@salutejs/sdds-finai';
-import { CalendarStateType } from '@salutejs/sdds-finai';
-import { Card } from '@salutejs/sdds-finai';
-import { CardContent } from '@salutejs/sdds-finai';
-import { CardInnerContent } from '@salutejs/sdds-finai';
-import { CardProps } from '@salutejs/sdds-finai';
-import { Carousel } from '@salutejs/sdds-finai';
-import { CarouselItem } from '@salutejs/sdds-finai';
-import { Cell } from '@salutejs/sdds-finai';
+import { Calendar } from '@salutejs/sdds-finai/css';
+import { CalendarBase } from '@salutejs/sdds-finai/css';
+import { CalendarBaseProps } from '@salutejs/sdds-finai/css';
+import { CalendarBaseRange } from '@salutejs/sdds-finai/css';
+import { CalendarDouble } from '@salutejs/sdds-finai/css';
+import { CalendarDoubleProps } from '@salutejs/sdds-finai/css';
+import { CalendarDoubleRange } from '@salutejs/sdds-finai/css';
+import { CalendarProps } from '@salutejs/sdds-finai/css';
+import { CalendarStateType } from '@salutejs/sdds-finai/css';
+import { Card } from '@salutejs/sdds-finai/css';
+import { CardContent } from '@salutejs/sdds-finai/css';
+import { CardInnerContent } from '@salutejs/sdds-finai/css';
+import { CardProps } from '@salutejs/sdds-finai/css';
+import { Carousel } from '@salutejs/sdds-finai/css';
+import { CarouselItem } from '@salutejs/sdds-finai/css';
+import { Cell } from '@salutejs/sdds-finai/css';
 import { CellActivatedEventArgs } from '@daisforge/glide-data-grid';
 import { CellClickArgs } from 'react-data-grid';
 import { CellClickedEventArgs } from '@daisforge/glide-data-grid';
 import { CellKeyboardEvent } from 'react-data-grid';
 import { CellKeyDownArgs } from 'react-data-grid';
 import { CellMouseEvent } from 'react-data-grid';
-import { CellProps } from '@salutejs/sdds-finai';
+import { CellProps } from '@salutejs/sdds-finai/css';
 import { CellSelectArgs } from 'react-data-grid';
-import { CellTextbox } from '@salutejs/sdds-finai';
-import { CellTextboxLabel } from '@salutejs/sdds-finai';
-import { CellTextboxSubtitle } from '@salutejs/sdds-finai';
-import { CellTextboxTitle } from '@salutejs/sdds-finai';
+import { CellTextbox } from '@salutejs/sdds-finai/css';
+import { CellTextboxLabel } from '@salutejs/sdds-finai/css';
+import { CellTextboxSubtitle } from '@salutejs/sdds-finai/css';
+import { CellTextboxTitle } from '@salutejs/sdds-finai/css';
 import { ChangeEvent } from 'react';
-import { Checkbox } from '@salutejs/sdds-finai';
-import { CheckboxProps } from '@salutejs/sdds-finai';
-import { Chip } from '@salutejs/sdds-finai';
-import { ChipGroup } from '@salutejs/sdds-finai';
+import { Checkbox } from '@salutejs/sdds-finai/css';
+import { CheckboxProps } from '@salutejs/sdds-finai/css';
+import { Chip } from '@salutejs/sdds-finai/css';
+import { ChipGroup } from '@salutejs/sdds-finai/css';
 import { ChipGroupProps } from '@salutejs/plasma-new-hope/types/components/ChipGroup/ChipGroup.types.js';
-import { ChipProps } from '@salutejs/sdds-finai';
+import { ChipProps } from '@salutejs/sdds-finai/css';
 import { ClassAttributes } from 'react';
 import { ClipboardEventHandler } from 'react';
-import { closeNotification } from '@salutejs/sdds-finai';
-import { ClosePlacementType } from '@salutejs/sdds-finai';
-import { CodeField } from '@salutejs/sdds-finai';
-import { CodeInput } from '@salutejs/sdds-finai';
-import { Col } from '@salutejs/sdds-finai';
-import { ColCount } from '@salutejs/sdds-finai';
-import { ColOffsetProps } from '@salutejs/sdds-finai';
-import { ColProps } from '@salutejs/sdds-finai';
-import { ColSizeProps } from '@salutejs/sdds-finai';
+import { closeNotification } from '@salutejs/sdds-finai/css';
+import { ClosePlacementType } from '@salutejs/sdds-finai/css';
+import { CodeField } from '@salutejs/sdds-finai/css';
+import { CodeInput } from '@salutejs/sdds-finai/css';
+import { Col } from '@salutejs/sdds-finai/css';
+import { ColCount } from '@salutejs/sdds-finai/css';
+import { ColOffsetProps } from '@salutejs/sdds-finai/css';
+import { ColProps } from '@salutejs/sdds-finai/css';
+import { ColSizeProps } from '@salutejs/sdds-finai/css';
 import { ColSpanArgs } from 'react-data-grid';
 import { Column } from 'react-data-grid';
 import { ColumnOrColumnGroup } from 'react-data-grid';
-import { Combobox as Combobox_2 } from '@salutejs/sdds-finai';
-import { ComboboxItemOption } from '@salutejs/sdds-finai';
-import { ComboboxProps } from '@salutejs/sdds-finai';
+import { Combobox as Combobox_2 } from '@salutejs/sdds-finai/css';
+import { ComboboxItemOption } from '@salutejs/sdds-finai/css';
+import { ComboboxProps } from '@salutejs/sdds-finai/css';
 import { compatible as compatible_typo_theme } from '@salutejs/plasma-typo';
 import { ComponentProps } from 'react';
 import { ComponentPropsWithoutRef } from 'react';
 import { CompositionEventHandler } from 'react';
 import { Context } from 'react';
 import { CopyEvent } from 'react-data-grid';
-import { Counter } from '@salutejs/sdds-finai';
-import { CounterProps } from '@salutejs/sdds-finai';
-import { counterTokens } from '@salutejs/sdds-finai';
+import { Counter } from '@salutejs/sdds-finai/css';
+import { CounterProps } from '@salutejs/sdds-finai/css';
+import { counterTokens } from '@salutejs/sdds-finai/css';
 import { CSSObject } from 'styled-components';
 import { CSSProperties } from 'react';
 import { CSSProperties as CSSProperties_2 } from 'styled-components';
@@ -321,54 +321,54 @@ import { dataYellowSoftHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dataYellowTransparent } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dataYellowTransparentActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dataYellowTransparentHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { DatePicker as DatePicker_2 } from '@salutejs/sdds-finai';
-import { datePickerClasses } from '@salutejs/sdds-finai';
-import { DatePickerPlacement } from '@salutejs/sdds-finai';
-import { DatePickerPlacementBasic } from '@salutejs/sdds-finai';
-import { DatePickerProps } from '@salutejs/sdds-finai';
-import { DatePickerRange as DatePickerRange_2 } from '@salutejs/sdds-finai';
-import { DatePickerRangePlacement } from '@salutejs/sdds-finai';
-import { DatePickerRangeProps } from '@salutejs/sdds-finai';
-import { datePickerTokens } from '@salutejs/sdds-finai';
-import { DateTimePicker } from '@salutejs/sdds-finai';
-import { dateTimePickerClasses } from '@salutejs/sdds-finai';
-import { dateTimePickerTokens } from '@salutejs/sdds-finai';
+import { DatePicker as DatePicker_2 } from '@salutejs/sdds-finai/css';
+import { datePickerClasses } from '@salutejs/sdds-finai/css';
+import { DatePickerPlacement } from '@salutejs/sdds-finai/css';
+import { DatePickerPlacementBasic } from '@salutejs/sdds-finai/css';
+import { DatePickerProps } from '@salutejs/sdds-finai/css';
+import { DatePickerRange as DatePickerRange_2 } from '@salutejs/sdds-finai/css';
+import { DatePickerRangePlacement } from '@salutejs/sdds-finai/css';
+import { DatePickerRangeProps } from '@salutejs/sdds-finai/css';
+import { datePickerTokens } from '@salutejs/sdds-finai/css';
+import { DateTimePicker } from '@salutejs/sdds-finai/css';
+import { dateTimePickerClasses } from '@salutejs/sdds-finai/css';
+import { dateTimePickerTokens } from '@salutejs/sdds-finai/css';
 import { default as default_2 } from 'react';
 import { default as default_3 } from 'react-dom/client';
 import { DefaultTheme } from 'styled-components';
 import { DetailedHTMLProps } from 'react';
 import { Dispatch } from 'react';
-import { Divider } from '@salutejs/sdds-finai';
-import { DividerProps } from '@salutejs/sdds-finai';
-import { dividerTokens } from '@salutejs/sdds-finai';
+import { Divider } from '@salutejs/sdds-finai/css';
+import { DividerProps } from '@salutejs/sdds-finai/css';
+import { dividerTokens } from '@salutejs/sdds-finai/css';
 import { DO_NOT_USE_OR_YOU_WILL_BE_FIRED_CALLBACK_REF_RETURN_VALUES } from 'react';
 import { DragEventHandler } from 'react';
-import { Drawer } from '@salutejs/sdds-finai';
-import { DrawerContent } from '@salutejs/sdds-finai';
-import { DrawerContentProps } from '@salutejs/sdds-finai';
-import { DrawerFooter } from '@salutejs/sdds-finai';
-import { DrawerFooterProps } from '@salutejs/sdds-finai';
-import { DrawerHeader } from '@salutejs/sdds-finai';
-import { DrawerHeaderProps } from '@salutejs/sdds-finai';
-import { DrawerProps } from '@salutejs/sdds-finai';
-import { Dropdown } from '@salutejs/sdds-finai';
-import { DropdownItemOption } from '@salutejs/sdds-finai';
-import { DropdownProps as DropdownProps_2 } from '@salutejs/sdds-finai';
-import { Dropzone } from '@salutejs/sdds-finai';
-import { DsplL } from '@salutejs/sdds-finai';
+import { Drawer } from '@salutejs/sdds-finai/css';
+import { DrawerContent } from '@salutejs/sdds-finai/css';
+import { DrawerContentProps } from '@salutejs/sdds-finai/css';
+import { DrawerFooter } from '@salutejs/sdds-finai/css';
+import { DrawerFooterProps } from '@salutejs/sdds-finai/css';
+import { DrawerHeader } from '@salutejs/sdds-finai/css';
+import { DrawerHeaderProps } from '@salutejs/sdds-finai/css';
+import { DrawerProps } from '@salutejs/sdds-finai/css';
+import { Dropdown } from '@salutejs/sdds-finai/css';
+import { DropdownItemOption } from '@salutejs/sdds-finai/css';
+import { DropdownProps as DropdownProps_2 } from '@salutejs/sdds-finai/css';
+import { Dropzone } from '@salutejs/sdds-finai/css';
+import { DsplL } from '@salutejs/sdds-finai/css';
 import { dsplL } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dsplLBold } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dsplLMedium } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { DsplM } from '@salutejs/sdds-finai';
+import { DsplM } from '@salutejs/sdds-finai/css';
 import { dsplM } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dsplMBold } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dsplMMedium } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { DsplS } from '@salutejs/sdds-finai';
+import { DsplS } from '@salutejs/sdds-finai/css';
 import { dsplS } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dsplSBold } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { dsplSMedium } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { EmbeddedButton as EmbeddedButtonBeta } from '@salutejs/sdds-finai/beta';
-import { EmbedIconButton } from '@salutejs/sdds-finai';
+import { EmbedIconButton } from '@salutejs/sdds-finai/css';
 import { ExtraBoldProps } from '@salutejs/plasma-new-hope/types/components/Typography/Typography.types.js';
 import { FC } from 'react';
 import { FieldError } from 'react-hook-form';
@@ -376,34 +376,34 @@ import { FieldValues } from 'react-hook-form';
 import { FillEvent } from 'react-data-grid';
 import { FlattenInterpolation } from 'styled-components';
 import { FlattenSimpleInterpolation } from 'styled-components';
-import { Flow } from '@salutejs/sdds-finai';
+import { Flow } from '@salutejs/sdds-finai/css';
 import { FocusEventHandler } from 'react';
 import { FormEventHandler } from 'react';
 import { ForwardRefExoticComponent } from 'react';
 import { FunctionComponent } from 'react';
 import { GlobalStyleComponent } from 'styled-components';
-import { Grid } from '@salutejs/sdds-finai';
+import { Grid } from '@salutejs/sdds-finai/css';
 import { GridCell } from '@daisforge/glide-data-grid';
-import { GridProps } from '@salutejs/sdds-finai';
+import { GridProps } from '@salutejs/sdds-finai/css';
 import { GridSelection } from '@daisforge/glide-data-grid';
 import { GroupHeaderClickedEventArgs } from '@daisforge/glide-data-grid';
-import { H1 } from '@salutejs/sdds-finai';
+import { H1 } from '@salutejs/sdds-finai/css';
 import { h1 } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { h1Bold } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { h1Medium } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { H2 } from '@salutejs/sdds-finai';
+import { H2 } from '@salutejs/sdds-finai/css';
 import { h2 } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { h2Bold } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { h2Medium } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { H3 } from '@salutejs/sdds-finai';
+import { H3 } from '@salutejs/sdds-finai/css';
 import { h3 } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { h3Bold } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { h3Medium } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { H4 } from '@salutejs/sdds-finai';
+import { H4 } from '@salutejs/sdds-finai/css';
 import { h4 } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { h4Bold } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { h4Medium } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { H5 } from '@salutejs/sdds-finai';
+import { H5 } from '@salutejs/sdds-finai/css';
 import { h5 } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { h5Bold } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { h5Medium } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -413,19 +413,19 @@ import { h6Medium } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { HTMLAttributes } from 'react';
 import { Icon } from '@salutejs/plasma-icons';
 import { IconArrowLeft } from '@salutejs/plasma-icons';
-import { IconButton } from '@salutejs/sdds-finai';
+import { IconButton } from '@salutejs/sdds-finai/css';
 import { IconDotsHorizontalOutline } from '@salutejs/plasma-icons';
 import { IconDotsVerticalCenteredOutline } from '@salutejs/plasma-icons';
 import { IconProps } from '@salutejs/plasma-icons';
-import { IconTabItem } from '@salutejs/sdds-finai';
-import { IconTabItemProps } from '@salutejs/sdds-finai';
-import { Image as Image_2 } from '@salutejs/sdds-finai';
-import { ImageProps } from '@salutejs/sdds-finai';
-import { Indicator } from '@salutejs/sdds-finai';
-import { IndicatorProps } from '@salutejs/sdds-finai';
-import { InformationWrapper } from '@salutejs/sdds-finai';
-import { informationWrapperClasses } from '@salutejs/sdds-finai';
-import { informationWrapperTokens } from '@salutejs/sdds-finai';
+import { IconTabItem } from '@salutejs/sdds-finai/css';
+import { IconTabItemProps } from '@salutejs/sdds-finai/css';
+import { Image as Image_2 } from '@salutejs/sdds-finai/css';
+import { ImageProps } from '@salutejs/sdds-finai/css';
+import { Indicator } from '@salutejs/sdds-finai/css';
+import { IndicatorProps } from '@salutejs/sdds-finai/css';
+import { InformationWrapper } from '@salutejs/sdds-finai/css';
+import { informationWrapperClasses } from '@salutejs/sdds-finai/css';
+import { informationWrapperTokens } from '@salutejs/sdds-finai/css';
 import { inverseBackgroundPrimary } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseBackgroundPrimaryBrightness } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { inverseDataArctic } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -856,38 +856,38 @@ import { lightBackgroundPrimary } from '@sddsjs/sdds_finai/theme/tokens/index.js
 import { lightOverlayBlur } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { lightOverlayHard } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { lightOverlaySoft } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { LineSkeleton } from '@salutejs/sdds-finai';
-import { Link } from '@salutejs/sdds-finai';
-import { LinkButton } from '@salutejs/sdds-finai';
-import { LinkProps } from '@salutejs/sdds-finai';
-import { List } from '@salutejs/sdds-finai';
-import { ListItem } from '@salutejs/sdds-finai';
-import { ListProps } from '@salutejs/sdds-finai';
+import { LineSkeleton } from '@salutejs/sdds-finai/css';
+import { Link } from '@salutejs/sdds-finai/css';
+import { LinkButton } from '@salutejs/sdds-finai/css';
+import { LinkProps } from '@salutejs/sdds-finai/css';
+import { List } from '@salutejs/sdds-finai/css';
+import { ListItem } from '@salutejs/sdds-finai/css';
+import { ListProps } from '@salutejs/sdds-finai/css';
 import { MakePolymorphic } from '@salutejs/plasma-new-hope';
-import { Mask as Mask_2 } from '@salutejs/sdds-finai';
+import { Mask as Mask_2 } from '@salutejs/sdds-finai/css';
 import { mediaQuery } from '@salutejs/sdds-finai';
 import { MediumProps } from '@salutejs/plasma-new-hope/types/components/Typography/Typography.types.js';
 import { MemoExoticComponent } from 'react';
-import { Modal } from '@salutejs/sdds-finai';
-import { modalClasses } from '@salutejs/sdds-finai';
-import { ModalProps } from '@salutejs/sdds-finai';
+import { Modal } from '@salutejs/sdds-finai/css';
+import { modalClasses } from '@salutejs/sdds-finai/css';
+import { ModalProps } from '@salutejs/sdds-finai/css';
 import { MouseEvent as MouseEvent_2 } from 'react';
 import { MouseEventHandler } from 'react';
 import { MutableRefObject } from 'react';
 import { NamedExoticComponent } from 'react';
-import { Note } from '@salutejs/sdds-finai';
-import { noteClasses } from '@salutejs/sdds-finai';
-import { noteTokens } from '@salutejs/sdds-finai';
-import { NotificationIconPlacement } from '@salutejs/sdds-finai';
-import { NotificationLayout } from '@salutejs/sdds-finai';
-import { NotificationProps } from '@salutejs/sdds-finai';
+import { Note } from '@salutejs/sdds-finai/css';
+import { noteClasses } from '@salutejs/sdds-finai/css';
+import { noteTokens } from '@salutejs/sdds-finai/css';
+import { NotificationIconPlacement } from '@salutejs/sdds-finai/css';
+import { NotificationLayout } from '@salutejs/sdds-finai/css';
+import { NotificationProps } from '@salutejs/sdds-finai/css';
 import { NotificationProps as NotificationProps_2 } from '@salutejs/plasma-new-hope';
-import { NotificationsProvider } from '@salutejs/sdds-finai';
-import { NumberFormat as NumberFormat_2 } from '@salutejs/sdds-finai';
-import { numberFormatter } from '@salutejs/sdds-finai';
-import { NumberInput } from '@salutejs/sdds-finai';
-import { numberInputClasses } from '@salutejs/sdds-finai';
-import { numberInputTokens } from '@salutejs/sdds-finai';
+import { NotificationsProvider } from '@salutejs/sdds-finai/css';
+import { NumberFormat as NumberFormat_2 } from '@salutejs/sdds-finai/css';
+import { numberFormatter } from '@salutejs/sdds-finai/css';
+import { NumberInput } from '@salutejs/sdds-finai/css';
+import { numberInputClasses } from '@salutejs/sdds-finai/css';
+import { numberInputTokens } from '@salutejs/sdds-finai/css';
 import { onDarkDataArctic } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onDarkDataArcticActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { onDarkDataArcticHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -1787,51 +1787,51 @@ import { outlineWarningHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { outlineWarningMinor } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { outlineWarningMinorActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { outlineWarningMinorHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { Overlay } from '@salutejs/sdds-finai';
+import { Overlay } from '@salutejs/sdds-finai/css';
 import { overlayBlur } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { overlayHard } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { OverlayProps } from '@salutejs/sdds-finai';
+import { OverlayProps } from '@salutejs/sdds-finai/css';
 import { overlaySoft } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { Pagination } from '@salutejs/sdds-finai';
-import { PaginationProps } from '@salutejs/sdds-finai';
+import { Pagination } from '@salutejs/sdds-finai/css';
+import { PaginationProps } from '@salutejs/sdds-finai/css';
 import { PasteEvent } from 'react-data-grid';
 import { Path } from 'react-hook-form';
 import { Pin } from '@salutejs/plasma-new-hope/types/utils/roundness.js';
 import { PointerEventHandler } from 'react';
 import { PolymorphicClassName } from '@salutejs/plasma-new-hope/types/engines/types.js';
 import { PolymorphicComponentPropsWithRef } from '@salutejs/plasma-new-hope';
-import { Popover } from '@salutejs/sdds-finai';
+import { Popover } from '@salutejs/sdds-finai/css';
 import { Popover as PopoverBeta } from '@salutejs/sdds-finai/beta';
-import { PopoverPlacement } from '@salutejs/sdds-finai';
-import { PopoverProps } from '@salutejs/sdds-finai';
-import { PopoverTrigger } from '@salutejs/sdds-finai';
-import { Popup } from '@salutejs/sdds-finai';
-import { popupClasses } from '@salutejs/sdds-finai';
-import { PopupInfo } from '@salutejs/sdds-finai';
-import { PopupPlacement } from '@salutejs/sdds-finai';
-import { PopupProps } from '@salutejs/sdds-finai';
-import { PopupProvider } from '@salutejs/sdds-finai';
-import { Portal } from '@salutejs/sdds-finai';
-import { PortalProps } from '@salutejs/sdds-finai';
-import { Price } from '@salutejs/sdds-finai';
-import { priceClasses } from '@salutejs/sdds-finai';
-import { Progress } from '@salutejs/sdds-finai';
-import { ProgressBarCircular } from '@salutejs/sdds-finai';
-import { ProgressProps } from '@salutejs/sdds-finai';
+import { PopoverPlacement } from '@salutejs/sdds-finai/css';
+import { PopoverProps } from '@salutejs/sdds-finai/css';
+import { PopoverTrigger } from '@salutejs/sdds-finai/css';
+import { Popup } from '@salutejs/sdds-finai/css';
+import { popupClasses } from '@salutejs/sdds-finai/css';
+import { PopupInfo } from '@salutejs/sdds-finai/css';
+import { PopupPlacement } from '@salutejs/sdds-finai/css';
+import { PopupProps } from '@salutejs/sdds-finai/css';
+import { PopupProvider } from '@salutejs/sdds-finai/css';
+import { Portal } from '@salutejs/sdds-finai/css';
+import { PortalProps } from '@salutejs/sdds-finai/css';
+import { Price } from '@salutejs/sdds-finai/css';
+import { priceClasses } from '@salutejs/sdds-finai/css';
+import { Progress } from '@salutejs/sdds-finai/css';
+import { ProgressBarCircular } from '@salutejs/sdds-finai/css';
+import { ProgressProps } from '@salutejs/sdds-finai/css';
 import { Property } from 'csstype';
 import { PropsType } from '@salutejs/plasma-new-hope/types/engines/types.js';
 import { PropsWithChildren } from 'react';
 import { PropsWithoutRef } from 'react';
-import { Radiobox } from '@salutejs/sdds-finai';
-import { RadioboxProps } from '@salutejs/sdds-finai';
-import { RadioGroup } from '@salutejs/sdds-finai';
-import { Range as Range_2 } from '@salutejs/sdds-finai';
-import { RangeProps } from '@salutejs/sdds-finai';
-import { rangeTokens } from '@salutejs/sdds-finai';
-import { Rating } from '@salutejs/sdds-finai';
-import { ratingClasses } from '@salutejs/sdds-finai';
-import { ratingTokens } from '@salutejs/sdds-finai';
-import { Ratio } from '@salutejs/sdds-finai';
+import { Radiobox } from '@salutejs/sdds-finai/css';
+import { RadioboxProps } from '@salutejs/sdds-finai/css';
+import { RadioGroup } from '@salutejs/sdds-finai/css';
+import { Range as Range_2 } from '@salutejs/sdds-finai/css';
+import { RangeProps } from '@salutejs/sdds-finai/css';
+import { rangeTokens } from '@salutejs/sdds-finai/css';
+import { Rating } from '@salutejs/sdds-finai/css';
+import { ratingClasses } from '@salutejs/sdds-finai/css';
+import { ratingTokens } from '@salutejs/sdds-finai/css';
+import { Ratio } from '@salutejs/sdds-finai/css';
 import type * as React_2 from 'react';
 import { ReactElement } from 'react';
 import { ReactEventHandler } from 'react';
@@ -1839,7 +1839,7 @@ import { ReactGridLayoutProps } from 'react-grid-layout';
 import { ReactNode } from 'react';
 import { ReactPortal } from 'react';
 import { Rectangle } from '@daisforge/glide-data-grid';
-import { RectSkeleton } from '@salutejs/sdds-finai';
+import { RectSkeleton } from '@salutejs/sdds-finai/css';
 import { Ref } from 'react';
 import { RefAttributes } from 'react';
 import { RefObject } from 'react';
@@ -1851,26 +1851,26 @@ import { RenderGroupCellProps as RenderGroupCellProps_2 } from 'react-data-grid'
 import { RenderHeaderCellProps } from 'react-data-grid';
 import { RenderSummaryCellProps } from 'react-data-grid';
 import { ResponsiveProps } from 'react-grid-layout';
-import { Row } from '@salutejs/sdds-finai';
+import { Row } from '@salutejs/sdds-finai/css';
 import { RowsChangeData as RowsChangeData_3 } from 'react-data-grid';
-import { ScreenConfig } from '@salutejs/sdds-finai';
-import { ScreenMap } from '@salutejs/sdds-finai';
-import { ScreenVariant } from '@salutejs/sdds-finai';
+import { ScreenConfig } from '@salutejs/sdds-finai/css';
+import { ScreenMap } from '@salutejs/sdds-finai/css';
+import { ScreenVariant } from '@salutejs/sdds-finai/css';
 import { sdds_finai_default__dark as sdds_finai__dark } from '@sddsjs/sdds_finai/theme/themes/sdds_finai_default__dark.js';
 import { sdds_finai_default__light as sdds_finai__light } from '@sddsjs/sdds_finai/theme/themes/sdds_finai_default__light.js';
 import { sdds_finai_beta_core__dark } from '@sddsjs/sdds_finai/theme/themes/sdds_finai_beta_core__dark.js';
 import { sdds_finai_beta_core__light } from '@sddsjs/sdds_finai/theme/themes/sdds_finai_beta_core__light.js';
 import { sdds_finai_high_contrast__dark } from '@sddsjs/sdds_finai/theme/themes/sdds_finai_high_contrast__dark.js';
 import { sdds_finai_high_contrast__light } from '@sddsjs/sdds_finai/theme/themes/sdds_finai_high_contrast__light.js';
-import { SegmentGroup } from '@salutejs/sdds-finai';
-import { SegmentGroupProps } from '@salutejs/sdds-finai';
-import { SegmentIconItem } from '@salutejs/sdds-finai';
-import { SegmentItem } from '@salutejs/sdds-finai';
-import { SegmentItemProps } from '@salutejs/sdds-finai';
-import { SegmentProvider } from '@salutejs/sdds-finai';
-import { Select as Select_2 } from '@salutejs/sdds-finai';
-import { SelectItemOption } from '@salutejs/sdds-finai';
-import { SelectProps } from '@salutejs/sdds-finai';
+import { SegmentGroup } from '@salutejs/sdds-finai/css';
+import { SegmentGroupProps } from '@salutejs/sdds-finai/css';
+import { SegmentIconItem } from '@salutejs/sdds-finai/css';
+import { SegmentItem } from '@salutejs/sdds-finai/css';
+import { SegmentItemProps } from '@salutejs/sdds-finai/css';
+import { SegmentProvider } from '@salutejs/sdds-finai/css';
+import { Select as Select_2 } from '@salutejs/sdds-finai/css';
+import { SelectItemOption } from '@salutejs/sdds-finai/css';
+import { SelectProps } from '@salutejs/sdds-finai/css';
 import { SetStateAction } from 'react';
 import { shadowDownHardL } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { shadowDownHardM } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -1886,12 +1886,12 @@ import { shadowUpHardS } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { shadowUpSoftL } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { shadowUpSoftM } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { shadowUpSoftS } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { Sheet } from '@salutejs/sdds-finai';
-import { sheetClasses } from '@salutejs/sdds-finai';
-import { SheetProps } from '@salutejs/sdds-finai';
-import { ShowToastArgs } from '@salutejs/sdds-finai';
-import { Slider } from '@salutejs/sdds-finai';
-import { SliderProps } from '@salutejs/sdds-finai';
+import { Sheet } from '@salutejs/sdds-finai/css';
+import { sheetClasses } from '@salutejs/sdds-finai/css';
+import { SheetProps } from '@salutejs/sdds-finai/css';
+import { ShowToastArgs } from '@salutejs/sdds-finai/css';
+import { Slider } from '@salutejs/sdds-finai/css';
+import { SliderProps } from '@salutejs/sdds-finai/css';
 import { SortColumn } from 'react-data-grid';
 import { spacing0x } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { spacing10x } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -1910,13 +1910,13 @@ import { spacing6x } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { spacing8x } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { SpacingProps } from '@salutejs/plasma-new-hope';
 import { SpanAlignment } from '@daisforge/glide-data-grid';
-import { Spinner } from '@salutejs/sdds-finai';
-import { SpinnerProps } from '@salutejs/sdds-finai';
-import { SSRProvider } from '@salutejs/sdds-finai';
+import { Spinner } from '@salutejs/sdds-finai/css';
+import { SpinnerProps } from '@salutejs/sdds-finai/css';
+import { SSRProvider } from '@salutejs/sdds-finai/css';
 import { standard as standard_typo_theme } from '@salutejs/plasma-typo';
-import { StepItemProps } from '@salutejs/sdds-finai';
-import { Steps } from '@salutejs/sdds-finai';
-import { stepsTokens } from '@salutejs/sdds-finai';
+import { StepItemProps } from '@salutejs/sdds-finai/css';
+import { Steps } from '@salutejs/sdds-finai/css';
+import { stepsTokens } from '@salutejs/sdds-finai/css';
 import { StyledComponent } from 'styled-components';
 import { surfaceAccent } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { surfaceAccentActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -2017,18 +2017,18 @@ import { surfaceWarningHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { surfaceWarningMinor } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { surfaceWarningMinorActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { surfaceWarningMinorHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { Switch as Switch_2 } from '@salutejs/sdds-finai';
+import { Switch as Switch_2 } from '@salutejs/sdds-finai/css';
 import { SyntheticEvent } from 'react';
-import { TabItem } from '@salutejs/sdds-finai';
-import { TabItemProps } from '@salutejs/sdds-finai';
-import { TabItemRefs } from '@salutejs/sdds-finai';
-import { Table as TableSDDS } from '@salutejs/sdds-finai';
-import { TableProps as TableSDDSProps } from '@salutejs/sdds-finai';
-import { Tabs } from '@salutejs/sdds-finai';
-import { TabsContext } from '@salutejs/sdds-finai';
-import { TabsController } from '@salutejs/sdds-finai';
-import { TabsControllerProps } from '@salutejs/sdds-finai';
-import { TabsProps } from '@salutejs/sdds-finai';
+import { TabItem } from '@salutejs/sdds-finai/css';
+import { TabItemProps } from '@salutejs/sdds-finai/css';
+import { TabItemRefs } from '@salutejs/sdds-finai/css';
+import { Table as TableSDDS } from '@salutejs/sdds-finai/css';
+import { TableProps as TableSDDSProps } from '@salutejs/sdds-finai/css';
+import { Tabs } from '@salutejs/sdds-finai/css';
+import { TabsContext } from '@salutejs/sdds-finai/css';
+import { TabsController } from '@salutejs/sdds-finai/css';
+import { TabsControllerProps } from '@salutejs/sdds-finai/css';
+import { TabsProps } from '@salutejs/sdds-finai/css';
 import { textAccent } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textAccentActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textAccentGradient } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -2041,11 +2041,11 @@ import { textAccentHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textAccentMinor } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textAccentMinorActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textAccentMinorHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { TextArea as TextArea_2 } from '@salutejs/sdds-finai';
+import { TextArea as TextArea_2 } from '@salutejs/sdds-finai/css';
 import { TextCellEntry } from '@daisforge/glide-data-grid';
-import { TextField as TextField_2 } from '@salutejs/sdds-finai';
-import { TextFieldGroup } from '@salutejs/sdds-finai';
-import { textFieldTokens } from '@salutejs/sdds-finai';
+import { TextField as TextField_2 } from '@salutejs/sdds-finai/css';
+import { TextFieldGroup } from '@salutejs/sdds-finai/css';
+import { textFieldTokens } from '@salutejs/sdds-finai/css';
 import { textGradientPrimaryActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textGradientPrimaryHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textInfo } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -2054,11 +2054,11 @@ import { textInfoHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textInfoMinor } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textInfoMinorActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textInfoMinorHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { TextL } from '@salutejs/sdds-finai';
+import { TextL } from '@salutejs/sdds-finai/css';
 import { textL } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textLBold } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textLMedium } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { TextM } from '@salutejs/sdds-finai';
+import { TextM } from '@salutejs/sdds-finai/css';
 import { textM } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textMBold } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textMMedium } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -2083,13 +2083,13 @@ import { textPrimaryBrightness } from '@sddsjs/sdds_finai/theme/tokens/index.js'
 import { textPrimaryBrightnessActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textPrimaryBrightnessHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textPrimaryHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { TextS } from '@salutejs/sdds-finai';
+import { TextS } from '@salutejs/sdds-finai/css';
 import { textS } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textSBold } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textSecondary } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textSecondaryActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textSecondaryHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { TextSkeleton } from '@salutejs/sdds-finai';
+import { TextSkeleton } from '@salutejs/sdds-finai/css';
 import { textSMedium } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textTertiary } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textTertiaryActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
@@ -2100,46 +2100,46 @@ import { textWarningHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textWarningMinor } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textWarningMinorActive } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textWarningMinorHover } from '@sddsjs/sdds_finai/theme/tokens/index.js';
-import { TextXS } from '@salutejs/sdds-finai';
+import { TextXS } from '@salutejs/sdds-finai/css';
 import { textXS } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textXSBold } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { textXSMedium } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { Theme as Theme_2 } from '@daisforge/glide-data-grid';
 import { ThemeProps } from 'styled-components';
-import { TimePicker as TimePicker_2 } from '@salutejs/sdds-finai';
-import { timePickerClasses } from '@salutejs/sdds-finai';
-import { timePickerTokens } from '@salutejs/sdds-finai';
-import { Toast } from '@salutejs/sdds-finai';
-import { ToastPosition } from '@salutejs/sdds-finai';
-import { ToastProps } from '@salutejs/sdds-finai';
-import { ToastProvider } from '@salutejs/sdds-finai';
-import { ToastRole } from '@salutejs/sdds-finai';
-import { Toolbar } from '@salutejs/sdds-finai';
-import { ToolbarDivider } from '@salutejs/sdds-finai';
-import { ToolbarProps } from '@salutejs/sdds-finai';
-import { toolbarTokens } from '@salutejs/sdds-finai';
-import { Tooltip } from '@salutejs/sdds-finai';
+import { TimePicker as TimePicker_2 } from '@salutejs/sdds-finai/css';
+import { timePickerClasses } from '@salutejs/sdds-finai/css';
+import { timePickerTokens } from '@salutejs/sdds-finai/css';
+import { Toast } from '@salutejs/sdds-finai/css';
+import { ToastPosition } from '@salutejs/sdds-finai/css';
+import { ToastProps } from '@salutejs/sdds-finai/css';
+import { ToastProvider } from '@salutejs/sdds-finai/css';
+import { ToastRole } from '@salutejs/sdds-finai/css';
+import { Toolbar } from '@salutejs/sdds-finai/css';
+import { ToolbarDivider } from '@salutejs/sdds-finai/css';
+import { ToolbarProps } from '@salutejs/sdds-finai/css';
+import { toolbarTokens } from '@salutejs/sdds-finai/css';
+import { Tooltip } from '@salutejs/sdds-finai/css';
 import { Tooltip as TooltipBeta } from '@salutejs/sdds-finai/beta';
-import { TooltipProps } from '@salutejs/sdds-finai';
+import { TooltipProps } from '@salutejs/sdds-finai/css';
 import { TouchEventHandler } from 'react';
-import { Tour } from '@salutejs/sdds-finai';
-import { TourProps } from '@salutejs/sdds-finai';
+import { Tour } from '@salutejs/sdds-finai/css';
+import { TourProps } from '@salutejs/sdds-finai/css';
 import { TransitionEventHandler } from 'react';
-import { Tree } from '@salutejs/sdds-finai';
-import { TreeItem } from '@salutejs/sdds-finai';
-import { TreeProps } from '@salutejs/sdds-finai';
+import { Tree } from '@salutejs/sdds-finai/css';
+import { TreeItem } from '@salutejs/sdds-finai/css';
+import { TreeProps } from '@salutejs/sdds-finai/css';
 import { TypographyComponent } from '@salutejs/plasma-new-hope';
 import { UIEventHandler } from 'react';
 import { UseFormReturn } from 'react-hook-form';
-import { usePopupContext } from '@salutejs/sdds-finai';
-import { useSegment } from '@salutejs/sdds-finai';
-import { useToast } from '@salutejs/sdds-finai';
+import { usePopupContext } from '@salutejs/sdds-finai/css';
+import { useSegment } from '@salutejs/sdds-finai/css';
+import { useToast } from '@salutejs/sdds-finai/css';
 import { ValidationValue } from 'react-hook-form';
 import { ValidationValueMessage } from 'react-hook-form';
-import { ViewContainer } from '@salutejs/sdds-finai';
+import { ViewContainer } from '@salutejs/sdds-finai/css';
 import { viewContainer } from '@sddsjs/sdds_finai/theme/tokens/index.js';
 import { WheelEventHandler } from 'react';
-import { withSkeleton } from '@salutejs/sdds-finai';
+import { withSkeleton } from '@salutejs/sdds-finai/css';
 
 export { Accordion }
 
@@ -2434,6 +2434,7 @@ export type AnalyticalWidgetProps = {
     middleSlot?: ReactNode;
     contentSlot: ReactNode;
     classes?: AnalyticalWidgetClasses;
+    style?: CSSProperties;
     $css?: string | CSSObject | FlattenSimpleInterpolation;
 };
 
@@ -2480,6 +2481,7 @@ type ApprovalCenterPreview = {
 // @public (undocumented)
 export type ApprovalCenterProps = {
     className?: string;
+    style?: CSSProperties;
     $css?: string | CSSObject | FlattenSimpleInterpolation;
     preview?: ApprovalCenterPreview;
     tabs: ApprovalCenterTabs;
@@ -2630,10 +2632,10 @@ export const BlockGradientScroll: default_2.ForwardRefExoticComponent<Omit<defau
     variant?: BlockGradientScrollVariant;
 } & default_2.RefAttributes<HTMLDivElement>>;
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const BlockGradientScrollMixin: (options: BlockGradientScrollOptions) => FlattenInterpolation<ThemeProps<DefaultTheme>>;
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export type BlockGradientScrollOptions = {
     padding?: BlockGradientScrollPadding;
     variant?: BlockGradientScrollVariant;
@@ -2810,15 +2812,13 @@ export type BottomSheetConfig = {
 
 // @public (undocumented)
 export const Box: StyledComponent<"div", DefaultTheme, {
-color?: string | undefined | undefined;
-children?: ReactNode;
 defaultChecked?: boolean | undefined | undefined;
 defaultValue?: string | number | readonly string[] | undefined;
 suppressContentEditableWarning?: boolean | undefined | undefined;
 suppressHydrationWarning?: boolean | undefined | undefined;
 accessKey?: string | undefined | undefined;
 autoFocus?: boolean | undefined | undefined;
-contentEditable?: "inherit" | (boolean | "true" | "false") | "plaintext-only" | undefined;
+contentEditable?: (boolean | "true" | "false") | "inherit" | "plaintext-only" | undefined;
 contextMenu?: string | undefined | undefined;
 dir?: string | undefined | undefined;
 draggable?: (boolean | "true" | "false") | undefined;
@@ -2848,6 +2848,7 @@ vocab?: string | undefined | undefined;
 autoCapitalize?: string | undefined | undefined;
 autoCorrect?: string | undefined | undefined;
 autoSave?: string | undefined | undefined;
+color?: string | undefined | undefined;
 itemProp?: string | undefined | undefined;
 itemScope?: boolean | undefined | undefined;
 itemType?: string | undefined | undefined;
@@ -2911,6 +2912,7 @@ is?: string | undefined | undefined;
 "aria-valuemin"?: number | undefined | undefined;
 "aria-valuenow"?: number | undefined | undefined;
 "aria-valuetext"?: string | undefined | undefined;
+children?: ReactNode;
 dangerouslySetInnerHTML?: {
 __html: string | TrustedHTML;
 } | undefined | undefined;
@@ -3082,7 +3084,7 @@ className: string | undefined;
 $css?: string | CSSObject | FlattenSimpleInterpolation;
 hidden?: boolean;
 as?: React.ElementType;
-}, "color" | "children" | "ref" | "theme" | "defaultChecked" | "defaultValue" | "suppressContentEditableWarning" | "suppressHydrationWarning" | "accessKey" | "autoFocus" | "className" | "contentEditable" | "contextMenu" | "dir" | "draggable" | "hidden" | "id" | "lang" | "nonce" | "slot" | "spellCheck" | "style" | "tabIndex" | "title" | "translate" | "radioGroup" | "role" | "about" | "content" | "datatype" | "inlist" | "prefix" | "property" | "rel" | "resource" | "rev" | "typeof" | "vocab" | "autoCapitalize" | "autoCorrect" | "autoSave" | "itemProp" | "itemScope" | "itemType" | "itemID" | "itemRef" | "results" | "security" | "unselectable" | "inputMode" | "is" | "aria-activedescendant" | "aria-atomic" | "aria-autocomplete" | "aria-braillelabel" | "aria-brailleroledescription" | "aria-busy" | "aria-checked" | "aria-colcount" | "aria-colindex" | "aria-colindextext" | "aria-colspan" | "aria-controls" | "aria-current" | "aria-describedby" | "aria-description" | "aria-details" | "aria-disabled" | "aria-dropeffect" | "aria-errormessage" | "aria-expanded" | "aria-flowto" | "aria-grabbed" | "aria-haspopup" | "aria-hidden" | "aria-invalid" | "aria-keyshortcuts" | "aria-label" | "aria-labelledby" | "aria-level" | "aria-live" | "aria-modal" | "aria-multiline" | "aria-multiselectable" | "aria-orientation" | "aria-owns" | "aria-placeholder" | "aria-posinset" | "aria-pressed" | "aria-readonly" | "aria-relevant" | "aria-required" | "aria-roledescription" | "aria-rowcount" | "aria-rowindex" | "aria-rowindextext" | "aria-rowspan" | "aria-selected" | "aria-setsize" | "aria-sort" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "dangerouslySetInnerHTML" | "onCopy" | "onCopyCapture" | "onCut" | "onCutCapture" | "onPaste" | "onPasteCapture" | "onCompositionEnd" | "onCompositionEndCapture" | "onCompositionStart" | "onCompositionStartCapture" | "onCompositionUpdate" | "onCompositionUpdateCapture" | "onFocus" | "onFocusCapture" | "onBlur" | "onBlurCapture" | "onChange" | "onChangeCapture" | "onBeforeInput" | "onBeforeInputCapture" | "onInput" | "onInputCapture" | "onReset" | "onResetCapture" | "onSubmit" | "onSubmitCapture" | "onInvalid" | "onInvalidCapture" | "onLoad" | "onLoadCapture" | "onError" | "onErrorCapture" | "onKeyDown" | "onKeyDownCapture" | "onKeyPress" | "onKeyPressCapture" | "onKeyUp" | "onKeyUpCapture" | "onAbort" | "onAbortCapture" | "onCanPlay" | "onCanPlayCapture" | "onCanPlayThrough" | "onCanPlayThroughCapture" | "onDurationChange" | "onDurationChangeCapture" | "onEmptied" | "onEmptiedCapture" | "onEncrypted" | "onEncryptedCapture" | "onEnded" | "onEndedCapture" | "onLoadedData" | "onLoadedDataCapture" | "onLoadedMetadata" | "onLoadedMetadataCapture" | "onLoadStart" | "onLoadStartCapture" | "onPause" | "onPauseCapture" | "onPlay" | "onPlayCapture" | "onPlaying" | "onPlayingCapture" | "onProgress" | "onProgressCapture" | "onRateChange" | "onRateChangeCapture" | "onResize" | "onResizeCapture" | "onSeeked" | "onSeekedCapture" | "onSeeking" | "onSeekingCapture" | "onStalled" | "onStalledCapture" | "onSuspend" | "onSuspendCapture" | "onTimeUpdate" | "onTimeUpdateCapture" | "onVolumeChange" | "onVolumeChangeCapture" | "onWaiting" | "onWaitingCapture" | "onAuxClick" | "onAuxClickCapture" | "onClick" | "onClickCapture" | "onContextMenu" | "onContextMenuCapture" | "onDoubleClick" | "onDoubleClickCapture" | "onDrag" | "onDragCapture" | "onDragEnd" | "onDragEndCapture" | "onDragEnter" | "onDragEnterCapture" | "onDragExit" | "onDragExitCapture" | "onDragLeave" | "onDragLeaveCapture" | "onDragOver" | "onDragOverCapture" | "onDragStart" | "onDragStartCapture" | "onDrop" | "onDropCapture" | "onMouseDown" | "onMouseDownCapture" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseMoveCapture" | "onMouseOut" | "onMouseOutCapture" | "onMouseOver" | "onMouseOverCapture" | "onMouseUp" | "onMouseUpCapture" | "onSelect" | "onSelectCapture" | "onTouchCancel" | "onTouchCancelCapture" | "onTouchEnd" | "onTouchEndCapture" | "onTouchMove" | "onTouchMoveCapture" | "onTouchStart" | "onTouchStartCapture" | "onPointerDown" | "onPointerDownCapture" | "onPointerMove" | "onPointerMoveCapture" | "onPointerUp" | "onPointerUpCapture" | "onPointerCancel" | "onPointerCancelCapture" | "onPointerEnter" | "onPointerLeave" | "onPointerOver" | "onPointerOverCapture" | "onPointerOut" | "onPointerOutCapture" | "onGotPointerCapture" | "onGotPointerCaptureCapture" | "onLostPointerCapture" | "onLostPointerCaptureCapture" | "onScroll" | "onScrollCapture" | "onWheel" | "onWheelCapture" | "onAnimationStart" | "onAnimationStartCapture" | "onAnimationEnd" | "onAnimationEndCapture" | "onAnimationIteration" | "onAnimationIterationCapture" | "onTransitionEnd" | "onTransitionEndCapture" | "key">;
+}, "defaultChecked" | "defaultValue" | "suppressContentEditableWarning" | "suppressHydrationWarning" | "accessKey" | "autoFocus" | "className" | "contentEditable" | "contextMenu" | "dir" | "draggable" | "hidden" | "id" | "lang" | "nonce" | "slot" | "spellCheck" | "style" | "tabIndex" | "title" | "translate" | "radioGroup" | "role" | "about" | "content" | "datatype" | "inlist" | "prefix" | "property" | "rel" | "resource" | "rev" | "typeof" | "vocab" | "autoCapitalize" | "autoCorrect" | "autoSave" | "color" | "itemProp" | "itemScope" | "itemType" | "itemID" | "itemRef" | "results" | "security" | "unselectable" | "inputMode" | "is" | "aria-activedescendant" | "aria-atomic" | "aria-autocomplete" | "aria-braillelabel" | "aria-brailleroledescription" | "aria-busy" | "aria-checked" | "aria-colcount" | "aria-colindex" | "aria-colindextext" | "aria-colspan" | "aria-controls" | "aria-current" | "aria-describedby" | "aria-description" | "aria-details" | "aria-disabled" | "aria-dropeffect" | "aria-errormessage" | "aria-expanded" | "aria-flowto" | "aria-grabbed" | "aria-haspopup" | "aria-hidden" | "aria-invalid" | "aria-keyshortcuts" | "aria-label" | "aria-labelledby" | "aria-level" | "aria-live" | "aria-modal" | "aria-multiline" | "aria-multiselectable" | "aria-orientation" | "aria-owns" | "aria-placeholder" | "aria-posinset" | "aria-pressed" | "aria-readonly" | "aria-relevant" | "aria-required" | "aria-roledescription" | "aria-rowcount" | "aria-rowindex" | "aria-rowindextext" | "aria-rowspan" | "aria-selected" | "aria-setsize" | "aria-sort" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "children" | "dangerouslySetInnerHTML" | "onCopy" | "onCopyCapture" | "onCut" | "onCutCapture" | "onPaste" | "onPasteCapture" | "onCompositionEnd" | "onCompositionEndCapture" | "onCompositionStart" | "onCompositionStartCapture" | "onCompositionUpdate" | "onCompositionUpdateCapture" | "onFocus" | "onFocusCapture" | "onBlur" | "onBlurCapture" | "onChange" | "onChangeCapture" | "onBeforeInput" | "onBeforeInputCapture" | "onInput" | "onInputCapture" | "onReset" | "onResetCapture" | "onSubmit" | "onSubmitCapture" | "onInvalid" | "onInvalidCapture" | "onLoad" | "onLoadCapture" | "onError" | "onErrorCapture" | "onKeyDown" | "onKeyDownCapture" | "onKeyPress" | "onKeyPressCapture" | "onKeyUp" | "onKeyUpCapture" | "onAbort" | "onAbortCapture" | "onCanPlay" | "onCanPlayCapture" | "onCanPlayThrough" | "onCanPlayThroughCapture" | "onDurationChange" | "onDurationChangeCapture" | "onEmptied" | "onEmptiedCapture" | "onEncrypted" | "onEncryptedCapture" | "onEnded" | "onEndedCapture" | "onLoadedData" | "onLoadedDataCapture" | "onLoadedMetadata" | "onLoadedMetadataCapture" | "onLoadStart" | "onLoadStartCapture" | "onPause" | "onPauseCapture" | "onPlay" | "onPlayCapture" | "onPlaying" | "onPlayingCapture" | "onProgress" | "onProgressCapture" | "onRateChange" | "onRateChangeCapture" | "onResize" | "onResizeCapture" | "onSeeked" | "onSeekedCapture" | "onSeeking" | "onSeekingCapture" | "onStalled" | "onStalledCapture" | "onSuspend" | "onSuspendCapture" | "onTimeUpdate" | "onTimeUpdateCapture" | "onVolumeChange" | "onVolumeChangeCapture" | "onWaiting" | "onWaitingCapture" | "onAuxClick" | "onAuxClickCapture" | "onClick" | "onClickCapture" | "onContextMenu" | "onContextMenuCapture" | "onDoubleClick" | "onDoubleClickCapture" | "onDrag" | "onDragCapture" | "onDragEnd" | "onDragEndCapture" | "onDragEnter" | "onDragEnterCapture" | "onDragExit" | "onDragExitCapture" | "onDragLeave" | "onDragLeaveCapture" | "onDragOver" | "onDragOverCapture" | "onDragStart" | "onDragStartCapture" | "onDrop" | "onDropCapture" | "onMouseDown" | "onMouseDownCapture" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseMoveCapture" | "onMouseOut" | "onMouseOutCapture" | "onMouseOver" | "onMouseOverCapture" | "onMouseUp" | "onMouseUpCapture" | "onSelect" | "onSelectCapture" | "onTouchCancel" | "onTouchCancelCapture" | "onTouchEnd" | "onTouchEndCapture" | "onTouchMove" | "onTouchMoveCapture" | "onTouchStart" | "onTouchStartCapture" | "onPointerDown" | "onPointerDownCapture" | "onPointerMove" | "onPointerMoveCapture" | "onPointerUp" | "onPointerUpCapture" | "onPointerCancel" | "onPointerCancelCapture" | "onPointerEnter" | "onPointerLeave" | "onPointerOver" | "onPointerOverCapture" | "onPointerOut" | "onPointerOutCapture" | "onGotPointerCapture" | "onGotPointerCaptureCapture" | "onLostPointerCapture" | "onLostPointerCaptureCapture" | "onScroll" | "onScrollCapture" | "onWheel" | "onWheelCapture" | "onAnimationStart" | "onAnimationStartCapture" | "onAnimationEnd" | "onAnimationEndCapture" | "onAnimationIteration" | "onAnimationIterationCapture" | "onTransitionEnd" | "onTransitionEndCapture" | "ref" | "key" | "theme">;
 
 // @public (undocumented)
 type BoxBaseProps = BoxCSSProperties & {
@@ -3597,6 +3599,18 @@ export { closeNotification }
 
 export { ClosePlacementType }
 
+// @public (undocumented)
+const cls: {
+    readonly scrollbar: "df-scrollbar";
+    readonly scrollbarDark: "df-scrollbar--dark";
+    readonly blockGradientScroll: "df-block-gradient-scroll";
+    readonly blockGradientScrollGray: "df-block-gradient-scroll--gray";
+    readonly tourPulse: "df-tour-pulse";
+    readonly truncateText: "df-truncate-text";
+    readonly truncateTextLines: "df-truncate-text-lines";
+    readonly visuallyHidden: "df-visually-hidden";
+};
+
 export { CodeField }
 
 export { CodeInput }
@@ -3623,6 +3637,10 @@ export type CollapseProps = PropsWithChildren & {
     sizeOnOpen?: CSSProperties_2['width'];
     unMountOnClose?: boolean;
     orientation?: 'vertical' | 'horizontal';
+    containerClassName?: string;
+    containerStyle?: CSSProperties;
+    contentClassName?: string;
+    contentStyle?: CSSProperties;
     extContainerCss?: CSSObject;
     intContainerCss?: {
         always?: CSSObject;
@@ -5584,6 +5602,7 @@ export type EmptyStateProps = {
     className?: string;
     classes?: EmptyStateClasses;
     centered?: boolean;
+    style?: CSSProperties;
     $css?: string | CSSObject | FlattenSimpleInterpolation;
 };
 
@@ -5962,6 +5981,7 @@ type FilteringConfig_2<T> = {
         }>>;
     };
     chipStyle?: (itemOrGroup: ItemOrGroup, item: Item | undefined) => CSSObject;
+    chipClassName?: (itemOrGroup: ItemOrGroup, item: Item | undefined) => string | undefined;
     renderGroupLabel?: (group: Group) => string;
     renderChipLabel?: (group: Group | null, item: Item) => string;
 };
@@ -6328,12 +6348,16 @@ contentLeft?: React.ReactNode;
 contentRight?: React.ReactNode | string;
 maxItemWidth?: React.CSSProperties["width"];
 } & RefAttributes<HTMLButtonElement>>, DefaultTheme, {
-color?: string | undefined | undefined;
-children?: ReactNode;
 value: string | (readonly string[] & string);
-size: "s" | "xs" | undefined;
-view: "none" | "primary" | "secondary" | undefined;
 disabled?: boolean | undefined;
+form?: string | undefined | undefined;
+formAction?: string | undefined;
+formEncType?: string | undefined | undefined;
+formMethod?: string | undefined | undefined;
+formNoValidate?: boolean | undefined | undefined;
+formTarget?: string | undefined | undefined;
+name?: string | undefined | undefined;
+type?: "submit" | "reset" | "button" | undefined | undefined;
 defaultChecked?: boolean | undefined | undefined;
 defaultValue?: string | number | readonly string[] | undefined;
 suppressContentEditableWarning?: boolean | undefined | undefined;
@@ -6341,7 +6365,7 @@ suppressHydrationWarning?: boolean | undefined | undefined;
 accessKey?: string | undefined | undefined;
 autoFocus?: boolean | undefined | undefined;
 className?: string | undefined | undefined;
-contentEditable?: "inherit" | (boolean | "true" | "false") | "plaintext-only" | undefined;
+contentEditable?: (boolean | "true" | "false") | "inherit" | "plaintext-only" | undefined;
 contextMenu?: string | undefined | undefined;
 dir?: string | undefined | undefined;
 draggable?: (boolean | "true" | "false") | undefined;
@@ -6371,6 +6395,7 @@ vocab?: string | undefined | undefined;
 autoCapitalize?: string | undefined | undefined;
 autoCorrect?: string | undefined | undefined;
 autoSave?: string | undefined | undefined;
+color?: string | undefined | undefined;
 itemProp?: string | undefined | undefined;
 itemScope?: boolean | undefined | undefined;
 itemType?: string | undefined | undefined;
@@ -6434,6 +6459,7 @@ is?: string | undefined | undefined;
 "aria-valuemin"?: number | undefined | undefined;
 "aria-valuenow"?: number | undefined | undefined;
 "aria-valuetext"?: string | undefined | undefined;
+children?: ReactNode;
 dangerouslySetInnerHTML?: {
 __html: string | TrustedHTML;
 } | undefined | undefined;
@@ -6597,18 +6623,12 @@ onAnimationIteration?: AnimationEventHandler<HTMLButtonElement> | undefined;
 onAnimationIterationCapture?: AnimationEventHandler<HTMLButtonElement> | undefined;
 onTransitionEnd?: TransitionEventHandler<HTMLButtonElement> | undefined;
 onTransitionEndCapture?: TransitionEventHandler<HTMLButtonElement> | undefined;
-form?: string | undefined | undefined;
 label?: ReactNode;
-name?: string | undefined | undefined;
-type?: "submit" | "reset" | "button" | undefined | undefined;
-key?: Key_2 | null | undefined;
-formAction?: string | undefined;
-formEncType?: string | undefined | undefined;
-formMethod?: string | undefined | undefined;
-formNoValidate?: boolean | undefined | undefined;
-formTarget?: string | undefined | undefined;
+view: "secondary" | "none" | "primary" | undefined;
+size: "s" | "xs" | undefined;
 contentLeft?: ReactNode;
 contentRight?: ReactNode;
+key?: Key_2 | null | undefined;
 pilled?: boolean | undefined;
 maxItemWidth?: Property<string | number> | undefined;
 customHandleSelect?: ((e: MouseEvent_2<HTMLButtonElement>) => void) | undefined;
@@ -6616,7 +6636,7 @@ ref?: ((instance: HTMLButtonElement | null) => void | DO_NOT_USE_OR_YOU_WILL_BE_
 theme: DefaultTheme;
 } & {
 $css?: CSSObject | TemplateStringsArray;
-}, "color" | "children" | "ref" | "theme" | "value" | "size" | "view" | "disabled" | "defaultChecked" | "defaultValue" | "suppressContentEditableWarning" | "suppressHydrationWarning" | "accessKey" | "autoFocus" | "className" | "contentEditable" | "contextMenu" | "dir" | "draggable" | "hidden" | "id" | "lang" | "nonce" | "slot" | "spellCheck" | "style" | "tabIndex" | "title" | "translate" | "radioGroup" | "role" | "about" | "content" | "datatype" | "inlist" | "prefix" | "property" | "rel" | "resource" | "rev" | "typeof" | "vocab" | "autoCapitalize" | "autoCorrect" | "autoSave" | "itemProp" | "itemScope" | "itemType" | "itemID" | "itemRef" | "results" | "security" | "unselectable" | "inputMode" | "is" | "aria-activedescendant" | "aria-atomic" | "aria-autocomplete" | "aria-braillelabel" | "aria-brailleroledescription" | "aria-busy" | "aria-checked" | "aria-colcount" | "aria-colindex" | "aria-colindextext" | "aria-colspan" | "aria-controls" | "aria-current" | "aria-describedby" | "aria-description" | "aria-details" | "aria-disabled" | "aria-dropeffect" | "aria-errormessage" | "aria-expanded" | "aria-flowto" | "aria-grabbed" | "aria-haspopup" | "aria-hidden" | "aria-invalid" | "aria-keyshortcuts" | "aria-label" | "aria-labelledby" | "aria-level" | "aria-live" | "aria-modal" | "aria-multiline" | "aria-multiselectable" | "aria-orientation" | "aria-owns" | "aria-placeholder" | "aria-posinset" | "aria-pressed" | "aria-readonly" | "aria-relevant" | "aria-required" | "aria-roledescription" | "aria-rowcount" | "aria-rowindex" | "aria-rowindextext" | "aria-rowspan" | "aria-selected" | "aria-setsize" | "aria-sort" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "dangerouslySetInnerHTML" | "onCopy" | "onCopyCapture" | "onCut" | "onCutCapture" | "onPaste" | "onPasteCapture" | "onCompositionEnd" | "onCompositionEndCapture" | "onCompositionStart" | "onCompositionStartCapture" | "onCompositionUpdate" | "onCompositionUpdateCapture" | "onFocus" | "onFocusCapture" | "onBlur" | "onBlurCapture" | "onChange" | "onChangeCapture" | "onBeforeInput" | "onBeforeInputCapture" | "onInput" | "onInputCapture" | "onReset" | "onResetCapture" | "onSubmit" | "onSubmitCapture" | "onInvalid" | "onInvalidCapture" | "onLoad" | "onLoadCapture" | "onError" | "onErrorCapture" | "onKeyDown" | "onKeyDownCapture" | "onKeyPress" | "onKeyPressCapture" | "onKeyUp" | "onKeyUpCapture" | "onAbort" | "onAbortCapture" | "onCanPlay" | "onCanPlayCapture" | "onCanPlayThrough" | "onCanPlayThroughCapture" | "onDurationChange" | "onDurationChangeCapture" | "onEmptied" | "onEmptiedCapture" | "onEncrypted" | "onEncryptedCapture" | "onEnded" | "onEndedCapture" | "onLoadedData" | "onLoadedDataCapture" | "onLoadedMetadata" | "onLoadedMetadataCapture" | "onLoadStart" | "onLoadStartCapture" | "onPause" | "onPauseCapture" | "onPlay" | "onPlayCapture" | "onPlaying" | "onPlayingCapture" | "onProgress" | "onProgressCapture" | "onRateChange" | "onRateChangeCapture" | "onResize" | "onResizeCapture" | "onSeeked" | "onSeekedCapture" | "onSeeking" | "onSeekingCapture" | "onStalled" | "onStalledCapture" | "onSuspend" | "onSuspendCapture" | "onTimeUpdate" | "onTimeUpdateCapture" | "onVolumeChange" | "onVolumeChangeCapture" | "onWaiting" | "onWaitingCapture" | "onAuxClick" | "onAuxClickCapture" | "onClick" | "onClickCapture" | "onContextMenu" | "onContextMenuCapture" | "onDoubleClick" | "onDoubleClickCapture" | "onDrag" | "onDragCapture" | "onDragEnd" | "onDragEndCapture" | "onDragEnter" | "onDragEnterCapture" | "onDragExit" | "onDragExitCapture" | "onDragLeave" | "onDragLeaveCapture" | "onDragOver" | "onDragOverCapture" | "onDragStart" | "onDragStartCapture" | "onDrop" | "onDropCapture" | "onMouseDown" | "onMouseDownCapture" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseMoveCapture" | "onMouseOut" | "onMouseOutCapture" | "onMouseOver" | "onMouseOverCapture" | "onMouseUp" | "onMouseUpCapture" | "onSelect" | "onSelectCapture" | "onTouchCancel" | "onTouchCancelCapture" | "onTouchEnd" | "onTouchEndCapture" | "onTouchMove" | "onTouchMoveCapture" | "onTouchStart" | "onTouchStartCapture" | "onPointerDown" | "onPointerDownCapture" | "onPointerMove" | "onPointerMoveCapture" | "onPointerUp" | "onPointerUpCapture" | "onPointerCancel" | "onPointerCancelCapture" | "onPointerEnter" | "onPointerLeave" | "onPointerOver" | "onPointerOverCapture" | "onPointerOut" | "onPointerOutCapture" | "onGotPointerCapture" | "onGotPointerCaptureCapture" | "onLostPointerCapture" | "onLostPointerCaptureCapture" | "onScroll" | "onScrollCapture" | "onWheel" | "onWheelCapture" | "onAnimationStart" | "onAnimationStartCapture" | "onAnimationEnd" | "onAnimationEndCapture" | "onAnimationIteration" | "onAnimationIterationCapture" | "onTransitionEnd" | "onTransitionEndCapture" | "form" | "label" | "name" | "type" | "key" | "formAction" | "formEncType" | "formMethod" | "formNoValidate" | "formTarget" | "contentLeft" | "contentRight" | "pilled" | "maxItemWidth" | "customHandleSelect">;
+}, "value" | "disabled" | "form" | "formAction" | "formEncType" | "formMethod" | "formNoValidate" | "formTarget" | "name" | "type" | "defaultChecked" | "defaultValue" | "suppressContentEditableWarning" | "suppressHydrationWarning" | "accessKey" | "autoFocus" | "className" | "contentEditable" | "contextMenu" | "dir" | "draggable" | "hidden" | "id" | "lang" | "nonce" | "slot" | "spellCheck" | "style" | "tabIndex" | "title" | "translate" | "radioGroup" | "role" | "about" | "content" | "datatype" | "inlist" | "prefix" | "property" | "rel" | "resource" | "rev" | "typeof" | "vocab" | "autoCapitalize" | "autoCorrect" | "autoSave" | "color" | "itemProp" | "itemScope" | "itemType" | "itemID" | "itemRef" | "results" | "security" | "unselectable" | "inputMode" | "is" | "aria-activedescendant" | "aria-atomic" | "aria-autocomplete" | "aria-braillelabel" | "aria-brailleroledescription" | "aria-busy" | "aria-checked" | "aria-colcount" | "aria-colindex" | "aria-colindextext" | "aria-colspan" | "aria-controls" | "aria-current" | "aria-describedby" | "aria-description" | "aria-details" | "aria-disabled" | "aria-dropeffect" | "aria-errormessage" | "aria-expanded" | "aria-flowto" | "aria-grabbed" | "aria-haspopup" | "aria-hidden" | "aria-invalid" | "aria-keyshortcuts" | "aria-label" | "aria-labelledby" | "aria-level" | "aria-live" | "aria-modal" | "aria-multiline" | "aria-multiselectable" | "aria-orientation" | "aria-owns" | "aria-placeholder" | "aria-posinset" | "aria-pressed" | "aria-readonly" | "aria-relevant" | "aria-required" | "aria-roledescription" | "aria-rowcount" | "aria-rowindex" | "aria-rowindextext" | "aria-rowspan" | "aria-selected" | "aria-setsize" | "aria-sort" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "children" | "dangerouslySetInnerHTML" | "onCopy" | "onCopyCapture" | "onCut" | "onCutCapture" | "onPaste" | "onPasteCapture" | "onCompositionEnd" | "onCompositionEndCapture" | "onCompositionStart" | "onCompositionStartCapture" | "onCompositionUpdate" | "onCompositionUpdateCapture" | "onFocus" | "onFocusCapture" | "onBlur" | "onBlurCapture" | "onChange" | "onChangeCapture" | "onBeforeInput" | "onBeforeInputCapture" | "onInput" | "onInputCapture" | "onReset" | "onResetCapture" | "onSubmit" | "onSubmitCapture" | "onInvalid" | "onInvalidCapture" | "onLoad" | "onLoadCapture" | "onError" | "onErrorCapture" | "onKeyDown" | "onKeyDownCapture" | "onKeyPress" | "onKeyPressCapture" | "onKeyUp" | "onKeyUpCapture" | "onAbort" | "onAbortCapture" | "onCanPlay" | "onCanPlayCapture" | "onCanPlayThrough" | "onCanPlayThroughCapture" | "onDurationChange" | "onDurationChangeCapture" | "onEmptied" | "onEmptiedCapture" | "onEncrypted" | "onEncryptedCapture" | "onEnded" | "onEndedCapture" | "onLoadedData" | "onLoadedDataCapture" | "onLoadedMetadata" | "onLoadedMetadataCapture" | "onLoadStart" | "onLoadStartCapture" | "onPause" | "onPauseCapture" | "onPlay" | "onPlayCapture" | "onPlaying" | "onPlayingCapture" | "onProgress" | "onProgressCapture" | "onRateChange" | "onRateChangeCapture" | "onResize" | "onResizeCapture" | "onSeeked" | "onSeekedCapture" | "onSeeking" | "onSeekingCapture" | "onStalled" | "onStalledCapture" | "onSuspend" | "onSuspendCapture" | "onTimeUpdate" | "onTimeUpdateCapture" | "onVolumeChange" | "onVolumeChangeCapture" | "onWaiting" | "onWaitingCapture" | "onAuxClick" | "onAuxClickCapture" | "onClick" | "onClickCapture" | "onContextMenu" | "onContextMenuCapture" | "onDoubleClick" | "onDoubleClickCapture" | "onDrag" | "onDragCapture" | "onDragEnd" | "onDragEndCapture" | "onDragEnter" | "onDragEnterCapture" | "onDragExit" | "onDragExitCapture" | "onDragLeave" | "onDragLeaveCapture" | "onDragOver" | "onDragOverCapture" | "onDragStart" | "onDragStartCapture" | "onDrop" | "onDropCapture" | "onMouseDown" | "onMouseDownCapture" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseMoveCapture" | "onMouseOut" | "onMouseOutCapture" | "onMouseOver" | "onMouseOverCapture" | "onMouseUp" | "onMouseUpCapture" | "onSelect" | "onSelectCapture" | "onTouchCancel" | "onTouchCancelCapture" | "onTouchEnd" | "onTouchEndCapture" | "onTouchMove" | "onTouchMoveCapture" | "onTouchStart" | "onTouchStartCapture" | "onPointerDown" | "onPointerDownCapture" | "onPointerMove" | "onPointerMoveCapture" | "onPointerUp" | "onPointerUpCapture" | "onPointerCancel" | "onPointerCancelCapture" | "onPointerEnter" | "onPointerLeave" | "onPointerOver" | "onPointerOverCapture" | "onPointerOut" | "onPointerOutCapture" | "onGotPointerCapture" | "onGotPointerCaptureCapture" | "onLostPointerCapture" | "onLostPointerCaptureCapture" | "onScroll" | "onScrollCapture" | "onWheel" | "onWheelCapture" | "onAnimationStart" | "onAnimationStartCapture" | "onAnimationEnd" | "onAnimationEndCapture" | "onAnimationIteration" | "onAnimationIterationCapture" | "onTransitionEnd" | "onTransitionEndCapture" | "label" | "view" | "size" | "contentLeft" | "contentRight" | "ref" | "key" | "theme" | "pilled" | "maxItemWidth" | "customHandleSelect">;
 
 // @public (undocumented)
 export const FiltersActionsTabItem: StyledComponent<(props: TabItemProps & React.RefAttributes<HTMLButtonElement>) => React.ReactElement | null, DefaultTheme, ({} & (Partial<(Omit<PropsType<    {
@@ -7120,7 +7140,7 @@ type FullScreenObj_2 = {
     domMetadata?: DomMetadata_2;
 };
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const fullScreenStyles: FlattenInterpolation<ThemeProps<DefaultTheme>>;
 
 // @public (undocumented)
@@ -7150,7 +7170,7 @@ export const generateB3Headers: () => {
 // @public
 export const getActiveTheme: () => ActiveThemeGlobal;
 
-// @public
+// @public @deprecated
 export const getCssProp: (cssProp?: string | CSSObject | FlattenSimpleInterpolation) => FlattenSimpleInterpolation | undefined;
 
 // @public
@@ -7212,10 +7232,10 @@ const getCustomColors: (activeTheme: ActiveTheme_2) => {
     fadeGray: string;
 };
 
-// @public
+// @public @deprecated
 export const getCustomScrollbar: (input?: ScrollbarStylesProps) => FlattenInterpolation<ThemeProps<DefaultTheme>>;
 
-// @public
+// @public @deprecated
 export const getDefaultScrollbar: () => FlattenInterpolation<ThemeProps<DefaultTheme>>;
 
 // @public
@@ -7272,7 +7292,7 @@ type GlideSizeConfig = GlideSizes[SIZE_2];
 // @public (undocumented)
 type GlideSizes = typeof SIZES_2;
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const GlobalPopoverStyles: GlobalStyleComponent<    {}, DefaultTheme>;
 
 // @public (undocumented)
@@ -7296,6 +7316,7 @@ export const GridDNDClassNames: {
     readonly gridItem: "grid-dnd__item";
     readonly dragHandle: "grid-dnd__drag-handle";
     readonly noDrag: "grid-dnd__no-drag";
+    readonly placeholder: "grid-dnd__placeholder";
 };
 
 // @public (undocumented)
@@ -7398,7 +7419,7 @@ export type GridDNDRef = {
     };
 };
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const gridItemPlaceholderMixin: FlattenInterpolation<ThemeProps<DefaultTheme>>;
 
 export { GridProps }
@@ -7704,7 +7725,7 @@ type IconButtonFilterProps = IconButtonProps & {
 // @public (undocumented)
 export type IconButtonProps = ComponentProps<typeof IconButton>;
 
-// @public (undocumented)
+// @public
 const iconColors: {
     positive: string;
     warning: string;
@@ -7735,10 +7756,11 @@ export { IconTabItemProps }
 interface IContainerBaseProps {
     // (undocumented)
     className?: string;
-    // (undocumented)
+    // @deprecated (undocumented)
     css?: BoxProps['$css'];
     roundedInner?: boolean;
     stretch?: boolean;
+    style?: CSSProperties;
 }
 
 // @public (undocumented)
@@ -9057,6 +9079,7 @@ export type ListOfFiltersProps = {
     maxHeight?: number;
     extraCss?: default_2.CSSProperties;
     chipStyle?: (itemOrGroup: ItemOrGroup, item: Item | undefined) => CSSObject;
+    chipClassName?: (itemOrGroup: ItemOrGroup, item: Item | undefined) => string | undefined;
     renderGroupLabel?: (group: Group) => string;
     renderChipLabel?: (group: Group | null, item: Item) => string;
     showResetAllFiltersButton?: boolean;
@@ -9211,7 +9234,7 @@ type Maybe_2<T> = T | undefined | null;
 // @public
 export const mCls: typeof mergeClasses;
 
-// @public (undocumented)
+// @public @deprecated
 export const media: {
     up: (token: Breakpoint) => MediaQuery;
     down: (token: Breakpoint) => MediaQuery;
@@ -9221,11 +9244,11 @@ export const media: {
     exact: (min: number, max: number) => MediaQuery;
 };
 
-// @public (undocumented)
+// @public @deprecated
 const MediaProvider_2: FC<MediaProviderProps>;
 export { MediaProvider_2 as MediaProvider }
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export interface MediaProviderProps extends PropsWithChildren {
     // (undocumented)
     breakpointConfig?: BreakpointConfig;
@@ -9284,6 +9307,7 @@ export const modalDFClassNames: {
     readonly cardWrapper: "modalDF_card-wrapper";
     readonly container: "modalDF_container";
     readonly root: "modalDF_root";
+    readonly fullScreened: "modalDF_full-screened";
     readonly left: "modalDF_left";
     readonly main: "modalDF_main-container";
     readonly serviceButtons: "modalDF_service-buttons";
@@ -9318,7 +9342,7 @@ export const ModalDFConfirmation: default_2.ForwardRefExoticComponent<{
     content?: ModalDFConfirmationContent;
     view?: keyof typeof iconColors;
     icon?: ReactNode;
-} & Omit<ModalDFProps, "children" | "ref" | "content" | "hasBody"> & default_2.RefAttributes<HTMLDivElement>> & {
+} & Omit<ModalDFProps, "content" | "children" | "ref" | "hasBody"> & default_2.RefAttributes<HTMLDivElement>> & {
     Footer: ModalDFFooter;
 };
 
@@ -9461,7 +9485,7 @@ size: {
 xs: PolymorphicClassName;
 xxs: PolymorphicClassName;
 };
-}> & NotificationProps_2 & RefAttributes<HTMLDivElement>, "size" | "view" | "layout" | "closeIconType"> & Omit<NotificationProps_2, "size" | "view" | "layout" | "closeIconType"> & RefAttributes<unknown>>;
+}> & NotificationProps_2 & RefAttributes<HTMLDivElement>, "view" | "size" | "layout" | "closeIconType"> & Omit<NotificationProps_2, "view" | "size" | "layout" | "closeIconType"> & RefAttributes<unknown>>;
 export { Notification_2 as Notification }
 
 export { NotificationIconPlacement }
@@ -11423,7 +11447,7 @@ export type PageLayoutProps = {
 };
 
 // @public
-export const PageLoader: default_2.ForwardRefExoticComponent<Omit<default_2.HTMLAttributes<HTMLDivElement>, "children" | "title"> & {
+export const PageLoader: default_2.ForwardRefExoticComponent<Omit<default_2.HTMLAttributes<HTMLDivElement>, "title" | "children"> & {
     title?: string;
     subtitle?: string;
 } & default_2.RefAttributes<HTMLDivElement>>;
@@ -11980,7 +12004,7 @@ size?: string;
 } & default_2.RefAttributes<HTMLAnchorElement>, "ref"> & default_2.RefAttributes<HTMLAnchorElement> & {
 isVisible?: boolean;
 $css?: CSSObject | TemplateStringsArray;
-}, "size" | "view" | "style" | "text" | "contentLeft">;
+}, "style" | "text" | "view" | "size" | "contentLeft">;
 
 // @public
 export type RightSidebarConfig = SidebarConfig;
@@ -12152,7 +12176,7 @@ type RowHeightProp<R> = ((row: R, currentRowSize: {
     rowSizeValue: number;
 }, rowIndex: number) => number) | number | 'auto' | undefined | null;
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const rowIColumnStyles: FlattenSimpleInterpolation;
 
 // @public (undocumented)
@@ -12398,10 +12422,10 @@ export { ScreenMap }
 
 export { ScreenVariant }
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const scrollbarStyles: FlattenInterpolation<ThemeProps<DefaultTheme>>;
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export interface ScrollbarStylesProps {
     borderRadius?: string;
     height?: string;
@@ -13362,15 +13386,13 @@ default: PolymorphicClassName;
 
 // @public
 const StyledServiceButtons: StyledComponent<"div", DefaultTheme, {
-color?: string | undefined | undefined;
-children?: default_2.ReactNode;
 defaultChecked?: boolean | undefined | undefined;
 defaultValue?: string | number | readonly string[] | undefined;
 suppressContentEditableWarning?: boolean | undefined | undefined;
 suppressHydrationWarning?: boolean | undefined | undefined;
 accessKey?: string | undefined | undefined;
 autoFocus?: boolean | undefined | undefined;
-contentEditable?: "inherit" | (boolean | "true" | "false") | "plaintext-only" | undefined;
+contentEditable?: (boolean | "true" | "false") | "inherit" | "plaintext-only" | undefined;
 contextMenu?: string | undefined | undefined;
 dir?: string | undefined | undefined;
 draggable?: (boolean | "true" | "false") | undefined;
@@ -13400,6 +13422,7 @@ vocab?: string | undefined | undefined;
 autoCapitalize?: string | undefined | undefined;
 autoCorrect?: string | undefined | undefined;
 autoSave?: string | undefined | undefined;
+color?: string | undefined | undefined;
 itemProp?: string | undefined | undefined;
 itemScope?: boolean | undefined | undefined;
 itemType?: string | undefined | undefined;
@@ -13463,6 +13486,7 @@ is?: string | undefined | undefined;
 "aria-valuemin"?: number | undefined | undefined;
 "aria-valuenow"?: number | undefined | undefined;
 "aria-valuetext"?: string | undefined | undefined;
+children?: default_2.ReactNode;
 dangerouslySetInnerHTML?: {
 __html: string | TrustedHTML;
 } | undefined | undefined;
@@ -13635,18 +13659,18 @@ $css?: string | CSSObject | FlattenSimpleInterpolation;
 hidden?: boolean;
 as?: default_2.ElementType;
 } & {
-className: "modalDF_service-buttons";
+className: string;
 } & {
 hasBackground?: boolean;
-}, "color" | "children" | "ref" | "theme" | "defaultChecked" | "defaultValue" | "suppressContentEditableWarning" | "suppressHydrationWarning" | "accessKey" | "autoFocus" | "className" | "contentEditable" | "contextMenu" | "dir" | "draggable" | "hidden" | "id" | "lang" | "nonce" | "slot" | "spellCheck" | "style" | "tabIndex" | "title" | "translate" | "radioGroup" | "role" | "about" | "content" | "datatype" | "inlist" | "prefix" | "property" | "rel" | "resource" | "rev" | "typeof" | "vocab" | "autoCapitalize" | "autoCorrect" | "autoSave" | "itemProp" | "itemScope" | "itemType" | "itemID" | "itemRef" | "results" | "security" | "unselectable" | "inputMode" | "is" | "aria-activedescendant" | "aria-atomic" | "aria-autocomplete" | "aria-braillelabel" | "aria-brailleroledescription" | "aria-busy" | "aria-checked" | "aria-colcount" | "aria-colindex" | "aria-colindextext" | "aria-colspan" | "aria-controls" | "aria-current" | "aria-describedby" | "aria-description" | "aria-details" | "aria-disabled" | "aria-dropeffect" | "aria-errormessage" | "aria-expanded" | "aria-flowto" | "aria-grabbed" | "aria-haspopup" | "aria-hidden" | "aria-invalid" | "aria-keyshortcuts" | "aria-label" | "aria-labelledby" | "aria-level" | "aria-live" | "aria-modal" | "aria-multiline" | "aria-multiselectable" | "aria-orientation" | "aria-owns" | "aria-placeholder" | "aria-posinset" | "aria-pressed" | "aria-readonly" | "aria-relevant" | "aria-required" | "aria-roledescription" | "aria-rowcount" | "aria-rowindex" | "aria-rowindextext" | "aria-rowspan" | "aria-selected" | "aria-setsize" | "aria-sort" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "dangerouslySetInnerHTML" | "onCopy" | "onCopyCapture" | "onCut" | "onCutCapture" | "onPaste" | "onPasteCapture" | "onCompositionEnd" | "onCompositionEndCapture" | "onCompositionStart" | "onCompositionStartCapture" | "onCompositionUpdate" | "onCompositionUpdateCapture" | "onFocus" | "onFocusCapture" | "onBlur" | "onBlurCapture" | "onChange" | "onChangeCapture" | "onBeforeInput" | "onBeforeInputCapture" | "onInput" | "onInputCapture" | "onReset" | "onResetCapture" | "onSubmit" | "onSubmitCapture" | "onInvalid" | "onInvalidCapture" | "onLoad" | "onLoadCapture" | "onError" | "onErrorCapture" | "onKeyDown" | "onKeyDownCapture" | "onKeyPress" | "onKeyPressCapture" | "onKeyUp" | "onKeyUpCapture" | "onAbort" | "onAbortCapture" | "onCanPlay" | "onCanPlayCapture" | "onCanPlayThrough" | "onCanPlayThroughCapture" | "onDurationChange" | "onDurationChangeCapture" | "onEmptied" | "onEmptiedCapture" | "onEncrypted" | "onEncryptedCapture" | "onEnded" | "onEndedCapture" | "onLoadedData" | "onLoadedDataCapture" | "onLoadedMetadata" | "onLoadedMetadataCapture" | "onLoadStart" | "onLoadStartCapture" | "onPause" | "onPauseCapture" | "onPlay" | "onPlayCapture" | "onPlaying" | "onPlayingCapture" | "onProgress" | "onProgressCapture" | "onRateChange" | "onRateChangeCapture" | "onResize" | "onResizeCapture" | "onSeeked" | "onSeekedCapture" | "onSeeking" | "onSeekingCapture" | "onStalled" | "onStalledCapture" | "onSuspend" | "onSuspendCapture" | "onTimeUpdate" | "onTimeUpdateCapture" | "onVolumeChange" | "onVolumeChangeCapture" | "onWaiting" | "onWaitingCapture" | "onAuxClick" | "onAuxClickCapture" | "onClick" | "onClickCapture" | "onContextMenu" | "onContextMenuCapture" | "onDoubleClick" | "onDoubleClickCapture" | "onDrag" | "onDragCapture" | "onDragEnd" | "onDragEndCapture" | "onDragEnter" | "onDragEnterCapture" | "onDragExit" | "onDragExitCapture" | "onDragLeave" | "onDragLeaveCapture" | "onDragOver" | "onDragOverCapture" | "onDragStart" | "onDragStartCapture" | "onDrop" | "onDropCapture" | "onMouseDown" | "onMouseDownCapture" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseMoveCapture" | "onMouseOut" | "onMouseOutCapture" | "onMouseOver" | "onMouseOverCapture" | "onMouseUp" | "onMouseUpCapture" | "onSelect" | "onSelectCapture" | "onTouchCancel" | "onTouchCancelCapture" | "onTouchEnd" | "onTouchEndCapture" | "onTouchMove" | "onTouchMoveCapture" | "onTouchStart" | "onTouchStartCapture" | "onPointerDown" | "onPointerDownCapture" | "onPointerMove" | "onPointerMoveCapture" | "onPointerUp" | "onPointerUpCapture" | "onPointerCancel" | "onPointerCancelCapture" | "onPointerEnter" | "onPointerLeave" | "onPointerOver" | "onPointerOverCapture" | "onPointerOut" | "onPointerOutCapture" | "onGotPointerCapture" | "onGotPointerCaptureCapture" | "onLostPointerCapture" | "onLostPointerCaptureCapture" | "onScroll" | "onScrollCapture" | "onWheel" | "onWheelCapture" | "onAnimationStart" | "onAnimationStartCapture" | "onAnimationEnd" | "onAnimationEndCapture" | "onAnimationIteration" | "onAnimationIterationCapture" | "onTransitionEnd" | "onTransitionEndCapture" | "key">;
+}, "defaultChecked" | "defaultValue" | "suppressContentEditableWarning" | "suppressHydrationWarning" | "accessKey" | "autoFocus" | "className" | "contentEditable" | "contextMenu" | "dir" | "draggable" | "hidden" | "id" | "lang" | "nonce" | "slot" | "spellCheck" | "style" | "tabIndex" | "title" | "translate" | "radioGroup" | "role" | "about" | "content" | "datatype" | "inlist" | "prefix" | "property" | "rel" | "resource" | "rev" | "typeof" | "vocab" | "autoCapitalize" | "autoCorrect" | "autoSave" | "color" | "itemProp" | "itemScope" | "itemType" | "itemID" | "itemRef" | "results" | "security" | "unselectable" | "inputMode" | "is" | "aria-activedescendant" | "aria-atomic" | "aria-autocomplete" | "aria-braillelabel" | "aria-brailleroledescription" | "aria-busy" | "aria-checked" | "aria-colcount" | "aria-colindex" | "aria-colindextext" | "aria-colspan" | "aria-controls" | "aria-current" | "aria-describedby" | "aria-description" | "aria-details" | "aria-disabled" | "aria-dropeffect" | "aria-errormessage" | "aria-expanded" | "aria-flowto" | "aria-grabbed" | "aria-haspopup" | "aria-hidden" | "aria-invalid" | "aria-keyshortcuts" | "aria-label" | "aria-labelledby" | "aria-level" | "aria-live" | "aria-modal" | "aria-multiline" | "aria-multiselectable" | "aria-orientation" | "aria-owns" | "aria-placeholder" | "aria-posinset" | "aria-pressed" | "aria-readonly" | "aria-relevant" | "aria-required" | "aria-roledescription" | "aria-rowcount" | "aria-rowindex" | "aria-rowindextext" | "aria-rowspan" | "aria-selected" | "aria-setsize" | "aria-sort" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "children" | "dangerouslySetInnerHTML" | "onCopy" | "onCopyCapture" | "onCut" | "onCutCapture" | "onPaste" | "onPasteCapture" | "onCompositionEnd" | "onCompositionEndCapture" | "onCompositionStart" | "onCompositionStartCapture" | "onCompositionUpdate" | "onCompositionUpdateCapture" | "onFocus" | "onFocusCapture" | "onBlur" | "onBlurCapture" | "onChange" | "onChangeCapture" | "onBeforeInput" | "onBeforeInputCapture" | "onInput" | "onInputCapture" | "onReset" | "onResetCapture" | "onSubmit" | "onSubmitCapture" | "onInvalid" | "onInvalidCapture" | "onLoad" | "onLoadCapture" | "onError" | "onErrorCapture" | "onKeyDown" | "onKeyDownCapture" | "onKeyPress" | "onKeyPressCapture" | "onKeyUp" | "onKeyUpCapture" | "onAbort" | "onAbortCapture" | "onCanPlay" | "onCanPlayCapture" | "onCanPlayThrough" | "onCanPlayThroughCapture" | "onDurationChange" | "onDurationChangeCapture" | "onEmptied" | "onEmptiedCapture" | "onEncrypted" | "onEncryptedCapture" | "onEnded" | "onEndedCapture" | "onLoadedData" | "onLoadedDataCapture" | "onLoadedMetadata" | "onLoadedMetadataCapture" | "onLoadStart" | "onLoadStartCapture" | "onPause" | "onPauseCapture" | "onPlay" | "onPlayCapture" | "onPlaying" | "onPlayingCapture" | "onProgress" | "onProgressCapture" | "onRateChange" | "onRateChangeCapture" | "onResize" | "onResizeCapture" | "onSeeked" | "onSeekedCapture" | "onSeeking" | "onSeekingCapture" | "onStalled" | "onStalledCapture" | "onSuspend" | "onSuspendCapture" | "onTimeUpdate" | "onTimeUpdateCapture" | "onVolumeChange" | "onVolumeChangeCapture" | "onWaiting" | "onWaitingCapture" | "onAuxClick" | "onAuxClickCapture" | "onClick" | "onClickCapture" | "onContextMenu" | "onContextMenuCapture" | "onDoubleClick" | "onDoubleClickCapture" | "onDrag" | "onDragCapture" | "onDragEnd" | "onDragEndCapture" | "onDragEnter" | "onDragEnterCapture" | "onDragExit" | "onDragExitCapture" | "onDragLeave" | "onDragLeaveCapture" | "onDragOver" | "onDragOverCapture" | "onDragStart" | "onDragStartCapture" | "onDrop" | "onDropCapture" | "onMouseDown" | "onMouseDownCapture" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseMoveCapture" | "onMouseOut" | "onMouseOutCapture" | "onMouseOver" | "onMouseOverCapture" | "onMouseUp" | "onMouseUpCapture" | "onSelect" | "onSelectCapture" | "onTouchCancel" | "onTouchCancelCapture" | "onTouchEnd" | "onTouchEndCapture" | "onTouchMove" | "onTouchMoveCapture" | "onTouchStart" | "onTouchStartCapture" | "onPointerDown" | "onPointerDownCapture" | "onPointerMove" | "onPointerMoveCapture" | "onPointerUp" | "onPointerUpCapture" | "onPointerCancel" | "onPointerCancelCapture" | "onPointerEnter" | "onPointerLeave" | "onPointerOver" | "onPointerOverCapture" | "onPointerOut" | "onPointerOutCapture" | "onGotPointerCapture" | "onGotPointerCaptureCapture" | "onLostPointerCapture" | "onLostPointerCaptureCapture" | "onScroll" | "onScrollCapture" | "onWheel" | "onWheelCapture" | "onAnimationStart" | "onAnimationStartCapture" | "onAnimationEnd" | "onAnimationEndCapture" | "onAnimationIteration" | "onAnimationIterationCapture" | "onTransitionEnd" | "onTransitionEndCapture" | "ref" | "key" | "theme">;
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const StyledTestRootIsolatedThemeProviderLayout: StyledComponent<"div", DefaultTheme, {
 isLightBase: boolean;
 activeTheme: GlobalStyleTheme;
 }, never>;
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const styledTestRootIsolatedThemeProviderLayoutMixin: (input: {
     isLightBase: boolean;
     theme: keyof typeof sddsThemeMap;
@@ -13972,7 +13996,7 @@ export const TABLE_BORDER_RADIUS = 8;
 // @public
 const TABLE_COLOR_THEMES: readonly ["light", "dark", "betaCoreLight", "betaCoreDark", "highContrastLight", "highContrastDark"];
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const tableBorderRadius: (borderTopLeftRadiusRounded: boolean | undefined, borderTopRightRadiusRounded: boolean | undefined, borderBottomLeftRadiusRounded: boolean | undefined, borderBottomRightRadiusRounded: boolean | undefined) => FlattenSimpleInterpolation;
 
 // @public (undocumented)
@@ -14258,6 +14282,7 @@ type TableConfig_2<RowType extends ObjectForExtending_2, SummaryRowType, RowIdTy
     controlBlock?: ControlBlockConfig_2;
     containerStyle?: CSSProperties | undefined;
     containerCss?: string | CSSObject | undefined;
+    containerClassName?: string;
     containerId?: string | undefined;
     unstickyHeader?: boolean;
     stickyColumns?: StickyColumnsConfig<ColumnConfig_2<RowType, SummaryRowType>>;
@@ -14397,15 +14422,13 @@ export const TableFilterSelectSearchTextfield: StyledComponent<ForwardRefExoticC
 
 // @public (undocumented)
 export const TableFilterSelectTotalListItemContainer: StyledComponent<"div", DefaultTheme, {
-color?: string | undefined | undefined;
-children?: ReactNode;
 defaultChecked?: boolean | undefined | undefined;
 defaultValue?: string | number | readonly string[] | undefined;
 suppressContentEditableWarning?: boolean | undefined | undefined;
 suppressHydrationWarning?: boolean | undefined | undefined;
 accessKey?: string | undefined | undefined;
 autoFocus?: boolean | undefined | undefined;
-contentEditable?: "inherit" | (boolean | "true" | "false") | "plaintext-only" | undefined;
+contentEditable?: (boolean | "true" | "false") | "inherit" | "plaintext-only" | undefined;
 contextMenu?: string | undefined | undefined;
 dir?: string | undefined | undefined;
 draggable?: (boolean | "true" | "false") | undefined;
@@ -14435,6 +14458,7 @@ vocab?: string | undefined | undefined;
 autoCapitalize?: string | undefined | undefined;
 autoCorrect?: string | undefined | undefined;
 autoSave?: string | undefined | undefined;
+color?: string | undefined | undefined;
 itemProp?: string | undefined | undefined;
 itemScope?: boolean | undefined | undefined;
 itemType?: string | undefined | undefined;
@@ -14498,6 +14522,7 @@ is?: string | undefined | undefined;
 "aria-valuemin"?: number | undefined | undefined;
 "aria-valuenow"?: number | undefined | undefined;
 "aria-valuetext"?: string | undefined | undefined;
+children?: ReactNode;
 dangerouslySetInnerHTML?: {
 __html: string | TrustedHTML;
 } | undefined | undefined;
@@ -14672,7 +14697,7 @@ as?: React.ElementType;
 } & {
 $listIsNonEmpty: boolean;
 $beforeList: boolean;
-}, "color" | "children" | "ref" | "theme" | "defaultChecked" | "defaultValue" | "suppressContentEditableWarning" | "suppressHydrationWarning" | "accessKey" | "autoFocus" | "className" | "contentEditable" | "contextMenu" | "dir" | "draggable" | "hidden" | "id" | "lang" | "nonce" | "slot" | "spellCheck" | "style" | "tabIndex" | "title" | "translate" | "radioGroup" | "role" | "about" | "content" | "datatype" | "inlist" | "prefix" | "property" | "rel" | "resource" | "rev" | "typeof" | "vocab" | "autoCapitalize" | "autoCorrect" | "autoSave" | "itemProp" | "itemScope" | "itemType" | "itemID" | "itemRef" | "results" | "security" | "unselectable" | "inputMode" | "is" | "aria-activedescendant" | "aria-atomic" | "aria-autocomplete" | "aria-braillelabel" | "aria-brailleroledescription" | "aria-busy" | "aria-checked" | "aria-colcount" | "aria-colindex" | "aria-colindextext" | "aria-colspan" | "aria-controls" | "aria-current" | "aria-describedby" | "aria-description" | "aria-details" | "aria-disabled" | "aria-dropeffect" | "aria-errormessage" | "aria-expanded" | "aria-flowto" | "aria-grabbed" | "aria-haspopup" | "aria-hidden" | "aria-invalid" | "aria-keyshortcuts" | "aria-label" | "aria-labelledby" | "aria-level" | "aria-live" | "aria-modal" | "aria-multiline" | "aria-multiselectable" | "aria-orientation" | "aria-owns" | "aria-placeholder" | "aria-posinset" | "aria-pressed" | "aria-readonly" | "aria-relevant" | "aria-required" | "aria-roledescription" | "aria-rowcount" | "aria-rowindex" | "aria-rowindextext" | "aria-rowspan" | "aria-selected" | "aria-setsize" | "aria-sort" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "dangerouslySetInnerHTML" | "onCopy" | "onCopyCapture" | "onCut" | "onCutCapture" | "onPaste" | "onPasteCapture" | "onCompositionEnd" | "onCompositionEndCapture" | "onCompositionStart" | "onCompositionStartCapture" | "onCompositionUpdate" | "onCompositionUpdateCapture" | "onFocus" | "onFocusCapture" | "onBlur" | "onBlurCapture" | "onChange" | "onChangeCapture" | "onBeforeInput" | "onBeforeInputCapture" | "onInput" | "onInputCapture" | "onReset" | "onResetCapture" | "onSubmit" | "onSubmitCapture" | "onInvalid" | "onInvalidCapture" | "onLoad" | "onLoadCapture" | "onError" | "onErrorCapture" | "onKeyDown" | "onKeyDownCapture" | "onKeyPress" | "onKeyPressCapture" | "onKeyUp" | "onKeyUpCapture" | "onAbort" | "onAbortCapture" | "onCanPlay" | "onCanPlayCapture" | "onCanPlayThrough" | "onCanPlayThroughCapture" | "onDurationChange" | "onDurationChangeCapture" | "onEmptied" | "onEmptiedCapture" | "onEncrypted" | "onEncryptedCapture" | "onEnded" | "onEndedCapture" | "onLoadedData" | "onLoadedDataCapture" | "onLoadedMetadata" | "onLoadedMetadataCapture" | "onLoadStart" | "onLoadStartCapture" | "onPause" | "onPauseCapture" | "onPlay" | "onPlayCapture" | "onPlaying" | "onPlayingCapture" | "onProgress" | "onProgressCapture" | "onRateChange" | "onRateChangeCapture" | "onResize" | "onResizeCapture" | "onSeeked" | "onSeekedCapture" | "onSeeking" | "onSeekingCapture" | "onStalled" | "onStalledCapture" | "onSuspend" | "onSuspendCapture" | "onTimeUpdate" | "onTimeUpdateCapture" | "onVolumeChange" | "onVolumeChangeCapture" | "onWaiting" | "onWaitingCapture" | "onAuxClick" | "onAuxClickCapture" | "onClick" | "onClickCapture" | "onContextMenu" | "onContextMenuCapture" | "onDoubleClick" | "onDoubleClickCapture" | "onDrag" | "onDragCapture" | "onDragEnd" | "onDragEndCapture" | "onDragEnter" | "onDragEnterCapture" | "onDragExit" | "onDragExitCapture" | "onDragLeave" | "onDragLeaveCapture" | "onDragOver" | "onDragOverCapture" | "onDragStart" | "onDragStartCapture" | "onDrop" | "onDropCapture" | "onMouseDown" | "onMouseDownCapture" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseMoveCapture" | "onMouseOut" | "onMouseOutCapture" | "onMouseOver" | "onMouseOverCapture" | "onMouseUp" | "onMouseUpCapture" | "onSelect" | "onSelectCapture" | "onTouchCancel" | "onTouchCancelCapture" | "onTouchEnd" | "onTouchEndCapture" | "onTouchMove" | "onTouchMoveCapture" | "onTouchStart" | "onTouchStartCapture" | "onPointerDown" | "onPointerDownCapture" | "onPointerMove" | "onPointerMoveCapture" | "onPointerUp" | "onPointerUpCapture" | "onPointerCancel" | "onPointerCancelCapture" | "onPointerEnter" | "onPointerLeave" | "onPointerOver" | "onPointerOverCapture" | "onPointerOut" | "onPointerOutCapture" | "onGotPointerCapture" | "onGotPointerCaptureCapture" | "onLostPointerCapture" | "onLostPointerCaptureCapture" | "onScroll" | "onScrollCapture" | "onWheel" | "onWheelCapture" | "onAnimationStart" | "onAnimationStartCapture" | "onAnimationEnd" | "onAnimationEndCapture" | "onAnimationIteration" | "onAnimationIterationCapture" | "onTransitionEnd" | "onTransitionEndCapture" | "key">;
+}, "defaultChecked" | "defaultValue" | "suppressContentEditableWarning" | "suppressHydrationWarning" | "accessKey" | "autoFocus" | "className" | "contentEditable" | "contextMenu" | "dir" | "draggable" | "hidden" | "id" | "lang" | "nonce" | "slot" | "spellCheck" | "style" | "tabIndex" | "title" | "translate" | "radioGroup" | "role" | "about" | "content" | "datatype" | "inlist" | "prefix" | "property" | "rel" | "resource" | "rev" | "typeof" | "vocab" | "autoCapitalize" | "autoCorrect" | "autoSave" | "color" | "itemProp" | "itemScope" | "itemType" | "itemID" | "itemRef" | "results" | "security" | "unselectable" | "inputMode" | "is" | "aria-activedescendant" | "aria-atomic" | "aria-autocomplete" | "aria-braillelabel" | "aria-brailleroledescription" | "aria-busy" | "aria-checked" | "aria-colcount" | "aria-colindex" | "aria-colindextext" | "aria-colspan" | "aria-controls" | "aria-current" | "aria-describedby" | "aria-description" | "aria-details" | "aria-disabled" | "aria-dropeffect" | "aria-errormessage" | "aria-expanded" | "aria-flowto" | "aria-grabbed" | "aria-haspopup" | "aria-hidden" | "aria-invalid" | "aria-keyshortcuts" | "aria-label" | "aria-labelledby" | "aria-level" | "aria-live" | "aria-modal" | "aria-multiline" | "aria-multiselectable" | "aria-orientation" | "aria-owns" | "aria-placeholder" | "aria-posinset" | "aria-pressed" | "aria-readonly" | "aria-relevant" | "aria-required" | "aria-roledescription" | "aria-rowcount" | "aria-rowindex" | "aria-rowindextext" | "aria-rowspan" | "aria-selected" | "aria-setsize" | "aria-sort" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "children" | "dangerouslySetInnerHTML" | "onCopy" | "onCopyCapture" | "onCut" | "onCutCapture" | "onPaste" | "onPasteCapture" | "onCompositionEnd" | "onCompositionEndCapture" | "onCompositionStart" | "onCompositionStartCapture" | "onCompositionUpdate" | "onCompositionUpdateCapture" | "onFocus" | "onFocusCapture" | "onBlur" | "onBlurCapture" | "onChange" | "onChangeCapture" | "onBeforeInput" | "onBeforeInputCapture" | "onInput" | "onInputCapture" | "onReset" | "onResetCapture" | "onSubmit" | "onSubmitCapture" | "onInvalid" | "onInvalidCapture" | "onLoad" | "onLoadCapture" | "onError" | "onErrorCapture" | "onKeyDown" | "onKeyDownCapture" | "onKeyPress" | "onKeyPressCapture" | "onKeyUp" | "onKeyUpCapture" | "onAbort" | "onAbortCapture" | "onCanPlay" | "onCanPlayCapture" | "onCanPlayThrough" | "onCanPlayThroughCapture" | "onDurationChange" | "onDurationChangeCapture" | "onEmptied" | "onEmptiedCapture" | "onEncrypted" | "onEncryptedCapture" | "onEnded" | "onEndedCapture" | "onLoadedData" | "onLoadedDataCapture" | "onLoadedMetadata" | "onLoadedMetadataCapture" | "onLoadStart" | "onLoadStartCapture" | "onPause" | "onPauseCapture" | "onPlay" | "onPlayCapture" | "onPlaying" | "onPlayingCapture" | "onProgress" | "onProgressCapture" | "onRateChange" | "onRateChangeCapture" | "onResize" | "onResizeCapture" | "onSeeked" | "onSeekedCapture" | "onSeeking" | "onSeekingCapture" | "onStalled" | "onStalledCapture" | "onSuspend" | "onSuspendCapture" | "onTimeUpdate" | "onTimeUpdateCapture" | "onVolumeChange" | "onVolumeChangeCapture" | "onWaiting" | "onWaitingCapture" | "onAuxClick" | "onAuxClickCapture" | "onClick" | "onClickCapture" | "onContextMenu" | "onContextMenuCapture" | "onDoubleClick" | "onDoubleClickCapture" | "onDrag" | "onDragCapture" | "onDragEnd" | "onDragEndCapture" | "onDragEnter" | "onDragEnterCapture" | "onDragExit" | "onDragExitCapture" | "onDragLeave" | "onDragLeaveCapture" | "onDragOver" | "onDragOverCapture" | "onDragStart" | "onDragStartCapture" | "onDrop" | "onDropCapture" | "onMouseDown" | "onMouseDownCapture" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseMoveCapture" | "onMouseOut" | "onMouseOutCapture" | "onMouseOver" | "onMouseOverCapture" | "onMouseUp" | "onMouseUpCapture" | "onSelect" | "onSelectCapture" | "onTouchCancel" | "onTouchCancelCapture" | "onTouchEnd" | "onTouchEndCapture" | "onTouchMove" | "onTouchMoveCapture" | "onTouchStart" | "onTouchStartCapture" | "onPointerDown" | "onPointerDownCapture" | "onPointerMove" | "onPointerMoveCapture" | "onPointerUp" | "onPointerUpCapture" | "onPointerCancel" | "onPointerCancelCapture" | "onPointerEnter" | "onPointerLeave" | "onPointerOver" | "onPointerOverCapture" | "onPointerOut" | "onPointerOutCapture" | "onGotPointerCapture" | "onGotPointerCaptureCapture" | "onLostPointerCapture" | "onLostPointerCaptureCapture" | "onScroll" | "onScrollCapture" | "onWheel" | "onWheelCapture" | "onAnimationStart" | "onAnimationStartCapture" | "onAnimationEnd" | "onAnimationEndCapture" | "onAnimationIteration" | "onAnimationIterationCapture" | "onTransitionEnd" | "onTransitionEndCapture" | "ref" | "key" | "theme">;
 
 // @public (undocumented)
 type TableGlideCustomProps<R extends ObjectForExtending_3, SR = unknown> = {
@@ -14840,6 +14865,8 @@ export const TableTabs: {
         activeTabIdState?: [T, ((newV: T) => void) | ((oldV: T) => T)];
         tabsProps?: TTabsProps;
         tabsAndPanelsContainerCss?: string | CSSObject;
+        tabsAndPanelsContainerClassName?: string;
+        tabsAndPanelsContainerStyle?: CSSProperties;
         tabsContainerOptions?: TTabsContainerOptions;
         rightSlot?: ReactNode;
         size?: TableTabsSize;
@@ -14874,6 +14901,8 @@ export type TableTabsProps<T extends TabId = TabId> = PropsWithChildren & {
     activeTabIdState?: [T, ((newV: T) => void) | ((oldV: T) => T)];
     tabsProps?: TTabsProps;
     tabsAndPanelsContainerCss?: string | CSSObject;
+    tabsAndPanelsContainerClassName?: string;
+    tabsAndPanelsContainerStyle?: CSSProperties;
     tabsContainerOptions?: TTabsContainerOptions;
     rightSlot?: ReactNode;
     size?: TableTabsSize;
@@ -14947,10 +14976,10 @@ export const TestGlobalIsolatedStyleWithReplace: (input: {
     scopeSelector: string;
 }) => JSX_2.Element;
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const testGlobalPopoverStylesMixin: FlattenSimpleInterpolation;
 
-// @public (undocumented)
+// @public @deprecated
 export const TestRootIsolatedThemeProviderLayout: (input: {
     theme?: GlobalStyleTheme;
 } & ComponentProps<"div">) => JSX_2.Element;
@@ -15407,10 +15436,10 @@ export { Tour }
 
 export { TourProps }
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const tourPulseMixin: (input?: TourPulseMixinOptions) => FlattenSimpleInterpolation;
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export type TourPulseMixinOptions = {
     backgroundColor?: string;
     borderColor?: string;
@@ -15512,7 +15541,7 @@ export type TourWidgetContentProps = ComponentPropsWithoutRef<'div'> & {
     $css?: TourWidgetCss;
 };
 
-// @public (undocumented)
+// @public @deprecated
 export type TourWidgetCss = string | CSSObject | FlattenSimpleInterpolation;
 
 // @public (undocumented)
@@ -15930,7 +15959,7 @@ type TRules = {
 // @public
 export const truncateText: (options?: TruncateTextOptions) => CSSObject;
 
-// @public
+// @public @deprecated
 export const truncateTextCss: (options?: TruncateTextOptions) => FlattenSimpleInterpolation;
 
 // @public (undocumented)
@@ -16759,6 +16788,9 @@ export const useTableTabsContext: <T extends TabId | void = undefined>(component
 
 export { useToast }
 
+// @public
+export const utilityClassNames: typeof cls;
+
 // @public (undocumented)
 type ValidationDetail = {
     field: string;
@@ -16819,7 +16851,7 @@ type ViewMods_2 = {
     };
 };
 
-// @public (undocumented)
+// @public @deprecated (undocumented)
 export const visuallyHiddenCss: FlattenSimpleInterpolation;
 
 // @public (undocumented)

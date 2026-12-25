@@ -1,0 +1,298 @@
+/*
+ * Карточка показателя. Рамка (фон, скругление, свечение) — ChartCardRoot из
+ * общего чанка: его свойства (display, flex-direction и др.) карточка не
+ * повторяет, а размеры и отступы, которых база не задаёт, ставит одним
+ * классом. Размеры не сильнее двух классов: их перекрывает растяжение рамки.
+ *
+ * Значения от данных приходят CSS-переменными в style элемента:
+ * --kpi-tone — цвет оценки (кнопка, процент, разница, выделение),
+ * --kpi-value-size и --kpi-value-line-height — размер числа.
+ *
+ * Литералы размеров совпадают с constants.ts (проверка — KpiCard.styles.test).
+ */
+
+.card {
+  typography: token(bodyM);
+  width: 250px;
+  --chart-card-height: 250px;
+  height: 250px;
+  padding: token(spacing8x) token(spacing8x);
+  color: token(textPrimary);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+  overflow: hidden;
+}
+
+.card:where([data-slot='xs']) {
+  --chart-card-height: 120px;
+  height: 120px;
+  padding: token(spacing6x) token(spacing8x);
+  justify-content: space-between;
+  gap: token(spacing3x);
+}
+
+/* Список селекта периода выходит за край карточки. */
+.card:where(.withSelect) {
+  overflow: visible;
+}
+
+/*
+ * Место под заголовок в две строки заложено всегда: число в S стоит на одной
+ * высоте, сколько бы строк ни занял заголовок. В XS кнопка, бейдж и первая
+ * строка заголовка стоят по центру первой строки шапки высотой с кнопку, поэтому
+ * кнопка не выступает над полем карточки, а бейдж не съезжает ко второй строке.
+ */
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: token(spacing4x);
+  min-height: token(spacing20x);
+}
+
+.header:where(.compact) {
+  min-height: 28px;
+}
+
+/* (compactOpenSize - periodBadgeHeight) / 2. margin базы бейджа не задаёт. */
+.compactBadge {
+  margin-top: 2px;
+}
+
+/* Селект периода и заполнитель заголовка по центру первой строки шапки XS. */
+.headerSlot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-width: 0;
+  height: 28px;
+}
+
+.headerSlot:where(.grow) {
+  flex: 1 1 0;
+}
+
+/* Шрифт заголовка; flex, min-width и margin — база chartTitleClassName. */
+.title {
+  typography: token(bodyMBold);
+  letter-spacing: normal;
+}
+
+.title:where(.compact) {
+  typography: token(bodySBold);
+  letter-spacing: normal;
+}
+
+/* Отступы спорят с margin: 0 базы заголовка из другого чанка — двойной класс. */
+.title.title {
+  margin-inline-end: auto;
+}
+
+/* (compactOpenSize - compactTitleLine) / 2 */
+.title.title:where(.compact) {
+  margin-top: 5px;
+}
+
+.caption {
+  typography: token(textXS);
+  margin: 0;
+  color: token(textSecondary);
+  letter-spacing: normal;
+}
+
+/* Пустая подпись держит свою строку, чтобы число в S не поднималось без неё. */
+.subtitle {
+  margin-top: calc(token(spacing4x) + token(spacing1x));
+
+  &:empty::before {
+    content: '\00a0';
+  }
+}
+
+.differenceCaption {
+  margin-top: token(spacing2x);
+}
+
+.compactSummary {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: token(spacing4x);
+}
+
+.summaryText {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.summaryText .caption {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.valueRow {
+  display: flex;
+  align-items: baseline;
+  gap: token(spacing4x);
+}
+
+/*
+ * У единицы свой межстрочный: с межстрочным числа мелкий шрифт выступает
+ * под базовую линию и раздувает строку числа на несколько пикселей.
+ */
+.unit {
+  typography: token(bodyS);
+  margin-left: 5px;
+  color: token(textSecondary);
+  letter-spacing: normal;
+}
+
+.unit:where(.large) {
+  typography: token(bodyM);
+  letter-spacing: normal;
+}
+
+/* Знак процента стоит ближе к числу. */
+.unit:where(.percentUnit) {
+  margin-left: 1px;
+}
+
+.value {
+  position: relative;
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+  font-size: var(--kpi-value-size);
+  line-height: var(--kpi-value-line-height);
+}
+
+.noData {
+  typography: token(bodyM);
+  color: token(textSecondary);
+  letter-spacing: normal;
+}
+
+.noData:where(.compact) {
+  line-height: 34px;
+}
+
+.noData:where(:not(.compact)) {
+  text-align: center;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+
+.footer {
+  typography: token(textXS);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: token(spacing6x);
+  padding-top: token(spacing4x);
+  color: token(textSecondary);
+  letter-spacing: normal;
+}
+
+.open {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  flex: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: token(onDarkTextPrimary);
+  background: var(--kpi-tone);
+  box-shadow: none;
+}
+
+.open:where(.compact) {
+  width: 28px;
+  height: 28px;
+  color: var(--kpi-tone);
+  background: color-mix(in oklch, var(--kpi-tone) 16%, transparent);
+}
+
+/* Свечение openGlow = 0.6: 0 (4 * 0.6)px (20 * 0.6)px, смесь 75% * 0.6. */
+.open:where(.glowing) {
+  box-shadow: 0 2.4px 12px color-mix(in oklch, var(--kpi-tone) 45%, transparent);
+}
+
+.arrowIcon {
+  flex: none;
+  align-self: center;
+  transform: none;
+}
+
+.arrowIcon:where(.down) {
+  transform: scaleY(-1);
+}
+
+/*
+ * Базовую линию задаёт текст, а не стрелка: так процент стоит на одной линии
+ * с подписью сравнения и с числом.
+ */
+.percent {
+  color: var(--kpi-tone);
+  display: inline-flex;
+  align-items: baseline;
+  gap: token(spacing1x);
+  letter-spacing: normal;
+}
+
+.percent:where(.large) {
+  typography: token(bodyS);
+  letter-spacing: normal;
+}
+
+.planPercent {
+  typography: token(bodyMMedium);
+  margin-left: auto;
+  color: var(--kpi-tone);
+  letter-spacing: normal;
+}
+
+/*
+ * Стрелка над единицей: по горизонтали остаётся там, где начинается единица,
+ * по вертикали встаёт к верхнему краю цифр, а единица стоит на базовой линии числа.
+ */
+.differenceArrow {
+  position: absolute;
+  top: token(spacing3x);
+  line-height: 0;
+  color: var(--kpi-tone);
+}
+
+/* Крупное число в 44 px ниже 56 px — стрелка выше. */
+.differenceArrow:where(.raised) {
+  top: token(spacing2x);
+}
+
+.differenceRow {
+  display: flex;
+  align-items: center;
+  gap: token(spacing3x);
+  color: var(--kpi-tone);
+  white-space: nowrap;
+}
+
+.differenceUnit {
+  typography: token(bodyS);
+  align-self: flex-end;
+  margin-bottom: 3px;
+  letter-spacing: normal;
+}
+
+.emphasis {
+  color: var(--kpi-tone);
+  font-weight: 500;
+}

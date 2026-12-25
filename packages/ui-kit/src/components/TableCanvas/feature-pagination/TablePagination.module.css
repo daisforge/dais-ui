@@ -1,0 +1,29 @@
+/*
+ * Пагинация под таблицей.
+ *
+ * Числа повторяют константы (сверяет TablePagination.test.tsx):
+ * TABLE_BORDER_RADIUS = 8. Цвет рамки — переменная внешних рамок таблицы
+ * (OUTER_BORDER_COLOR_VAR): в «чистом» виде она прозрачная.
+ */
+
+.root {
+  border: 1px solid var(--table-outer-border-color, token(outlineSolidPrimary));
+  border-top: none;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+  background-color: token(surfaceSolidCard);
+  padding: 4px;
+}
+
+/*
+ * Класс на корне Pagination. Без быстрого перехода (responsiveSlots на узкой
+ * таблице) выбор размера страницы встаёт в строку с подписью.
+ * Специфичность — четыре класса, как у sc-версии (класс компонента и три
+ * класса sdds-finai).
+ */
+.pagination:where([data-hide-quick-jump])
+  :global(
+    .pagination-actions.pagination-type-default.pagination-has-perpage-select
+  ) {
+  flex-direction: row;
+}

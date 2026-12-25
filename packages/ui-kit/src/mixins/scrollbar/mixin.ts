@@ -112,6 +112,8 @@ const buildScrollbarCss = ({
 /**
  * Скроллбар с дефолтными стилями проекта.
  * Без параметров - просто вызывай `getDefaultScrollbar()`.
+ *
+ * @deprecated Используйте класс `utilityClassNames.scrollbar`. Будет удалён в следующей major-версии.
  */
 export const getDefaultScrollbar = () => {
   const colors = resolveColors({});
@@ -122,6 +124,10 @@ export const getDefaultScrollbar = () => {
 /**
  * Кастомизируемый скроллбар - все параметры опциональны,
  * дефолты совпадают с `getDefaultScrollbar`.
+ *
+ * @deprecated Используйте класс `utilityClassNames.scrollbar`: параметры —
+ * CSS-переменные `--df-scrollbar-*`, `theme: 'dark'` — модификатор
+ * `utilityClassNames.scrollbarDark`. Будет удалён в следующей major-версии.
  */
 export const getCustomScrollbar = ({
   width,

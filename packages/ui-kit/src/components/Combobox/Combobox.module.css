@@ -1,0 +1,12 @@
+/*
+ * className атома Combobox попадает на корень TextField, а .has-chips — на
+ * обёртки поля внутри него. С чипами текст поля дублирует их, поэтому его
+ * прячем.
+ *
+ * Класс удвоен: цвет поля атом задаёт правилами той же специфичности
+ * (например, [readonly] у корня TextField), а порядок статического CSS не
+ * гарантирован.
+ */
+.root.root :global(.has-chips) :global(.textfield-input-text-ellipsis) {
+  color: transparent;
+}

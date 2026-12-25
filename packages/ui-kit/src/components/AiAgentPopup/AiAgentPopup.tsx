@@ -1,4 +1,5 @@
-import { debounce } from '@ui-kit/utils';
+import { Popup } from '@ui-kit/components/Popup';
+import { debounce, mCls } from '@ui-kit/utils';
 import type { CSSProperties } from 'react';
 import { forwardRef, useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -9,7 +10,7 @@ import {
   GLOW_BORDER,
   STORAGE_SAVE_DELAY,
 } from './AiAgentPopup.constants';
-import { StyledPopup } from './AiAgentPopup.styled';
+import styles from './AiAgentPopup.module.css';
 import type { AiAgentPopupProps } from './AiAgentPopup.types';
 import { inflateDragBoundary, isLeftPanelSection } from './AiAgentPopup.utils';
 import { AiAgentSurface } from './AiAgentSurface';
@@ -180,7 +181,7 @@ export const AiAgentPopup = forwardRef<HTMLDivElement, AiAgentPopupProps>(
     );
 
     return (
-      <StyledPopup
+      <Popup
         {...rest}
         ref={ref}
         opened={opened}
@@ -188,9 +189,7 @@ export const AiAgentPopup = forwardRef<HTMLDivElement, AiAgentPopupProps>(
         placement="top-left"
         resizable={resizableConfig}
         style={popupStyle}
-        className={
-          dragActive ? `${className ?? ''} ${DRAGGING_CLASS}`.trim() : className
-        }
+        className={mCls(styles.popup, className, dragActive && DRAGGING_CLASS)}
       >
         <AiAgentSurface
           variant="floating"
@@ -200,7 +199,7 @@ export const AiAgentPopup = forwardRef<HTMLDivElement, AiAgentPopupProps>(
         >
           {children}
         </AiAgentSurface>
-      </StyledPopup>
+      </Popup>
     );
   },
 );

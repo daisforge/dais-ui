@@ -1,4 +1,10 @@
-import React, { useLayoutEffect, useMemo, useState } from 'react';
+import { PopoverBeta } from '@ui-kit/components/PopoverBeta';
+import React, {
+  type ReactNode,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from 'react';
 
 import { useTableResizeObserver } from '../../contexts';
 import { ColumnFilterContent } from '../../feature-filtering/header-filter-button/column-filter-content';
@@ -7,12 +13,45 @@ import { viewportToContainerPosition } from '../../utils';
 import { POPOVER_Z_INDEX } from '../constants';
 import { getPopoverBehavior, useTablePopover } from '../context';
 import { getFilterPlacement } from '../utils';
-import {
-  HiddenTriggerButton,
-  PopoverContent,
-  StyledPopoverBeta,
-  StyledPopoverContainer,
-} from './styled';
+import styles from './PopoverContainer.module.css';
+
+type AnchorCssVariables = Record<`--popover-anchor-${string}`, string>;
+
+/**
+ * Якорь поповера на месте canvas-элемента. Без размера якорь занимает 1px.
+ * С `passThrough` клики проходят сквозь якорь на canvas.
+ */
+const PopoverAnchor = ({
+  x,
+  y,
+  width,
+  height,
+  passThrough,
+  children,
+}: {
+  x: number;
+  y: number;
+  width?: number | undefined;
+  height?: number | undefined;
+  passThrough?: boolean;
+  children: ReactNode;
+}) => {
+  const cssVariables: AnchorCssVariables = {
+    '--popover-anchor-x': `${x}px`,
+    '--popover-anchor-y': `${y}px`,
+    '--popover-anchor-width': `${width ?? 1}px`,
+    '--popover-anchor-height': `${height ?? 1}px`,
+  };
+  return (
+    <div
+      className={styles.anchor}
+      style={{ ...cssVariables }}
+      data-pass-through={passThrough || undefined}
+    >
+      {children}
+    </div>
+  );
+};
 
 /**
  * Главный компонент поповера в таблице.
@@ -97,15 +136,15 @@ export const PopoverInTable = <
   if (contentType === 'custom') {
     if (!render) return null;
     return (
-      <StyledPopoverContainer
-        $x={displayPosition.x}
-        $y={displayPosition.y}
-        $width={anchorSize?.width}
-        $height={anchorSize?.height}
-        $passThrough
+      <PopoverAnchor
+        x={displayPosition.x}
+        y={displayPosition.y}
+        width={anchorSize?.width}
+        height={anchorSize?.height}
+        passThrough
       >
         {render({ close })}
-      </StyledPopoverContainer>
+      </PopoverAnchor>
     );
   }
 
@@ -119,18 +158,20 @@ export const PopoverInTable = <
   const columnConfig = contentData.columnConfig as ColumnConfig<R, SR>;
 
   return (
-    <StyledPopoverContainer
-      $x={displayPosition.x}
-      $y={displayPosition.y}
-      $width={anchorSize?.width}
-      $height={anchorSize?.height}
-      $passThrough
+    <PopoverAnchor
+      x={displayPosition.x}
+      y={displayPosition.y}
+      width={anchorSize?.width}
+      height={anchorSize?.height}
+      passThrough
     >
-      <StyledPopoverBeta
+      <PopoverBeta
+        className={styles.popover}
         opened
         shift // Важно: без shift поповер может триггерить ресайзы или region-changed контейнера таблицы, что приводит к автозакрытию (заметно при открытии поповера в последнем столбце)
         target={
-          <HiddenTriggerButton
+          <button
+            className={styles.hiddenTrigger}
             type="button"
             aria-hidden="true"
             tabIndex={-1}
@@ -149,9 +190,12 @@ export const PopoverInTable = <
         placement={placement}
         hasTail={false}
       >
-        <PopoverContent
+        <div
+          className={styles.content}
           ref={setContent}
-          $customFilter={columnConfig.filtering?.component === 'custom'}
+          data-custom-filter={
+            columnConfig.filtering?.component === 'custom' || undefined
+          }
         >
           <ColumnFilterContent
             key={state.sourceKey ?? columnConfig.key}
@@ -159,8 +203,8 @@ export const PopoverInTable = <
             onClose={() => close({ sourceKey: state.sourceKey })}
             popoverIsOpen={isOpen}
           />
-        </PopoverContent>
-      </StyledPopoverBeta>
-    </StyledPopoverContainer>
+        </div>
+      </PopoverBeta>
+    </PopoverAnchor>
   );
 };
