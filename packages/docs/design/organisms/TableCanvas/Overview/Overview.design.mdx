@@ -1,0 +1,228 @@
+---
+id: table-overview
+title: Обзор
+type: table
+status: Stable
+version: 1.0
+lastUpdated: 2026-12-25
+storybookLink: "?path=/docs/organisms-tablecanvas--docs"
+hasDesignDoc: true
+hasDevDoc: true
+hasMechanics: false
+hasCornerCases: false
+related:
+  - table-tools-menu
+  - table-cell-size
+  - table-column-actions
+  - table-filtering
+  - table-pagination
+  - table-hierarchy
+  - table-empty-error-loading
+tags:
+  - overview
+  - data-display
+  - navigation
+---
+
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as Examples from './Overview.examples.stories';
+
+<Meta of={Examples} name="Docs" />
+
+<div className="dsd">
+
+
+# Обзор таблицы
+
+С чего начать, когда в макете нужна таблица, и на какой странице искать правило. Платформа: Web.
+
+<Canvas of={Examples.Overview} />
+
+Это реестр заявок с основными функциями, их можно попробовать. Отметьте несколько строк, и внизу появится панель с действиями. Нажмите «Редактировать», чтобы менять суммы прямо в ячейках. Наведите курсор на шапку колонки, чтобы отсортировать строки, а в «Статусе» ещё и отфильтровать. «Выгрузить» здесь только показывает уведомление.
+
+## С чего начать под свою задачу
+
+| Что нужно в макете | С какой страницы начать |
+|---|---|
+| Выбрать высоту строк и отступы | [Размер ячеек](?path=/docs/organisms-tablecanvas-для-дизайнеров-ячейки-размер-ячеек--docs) |
+| Решить, какие кнопки поставить над таблицей | [Тулз-меню](?path=/docs/organisms-tablecanvas-для-дизайнеров-управление-и-инструменты-тулз-меню--docs) |
+| Помочь найти нужную запись | [Поиск в таблице](?path=/docs/organisms-tablecanvas-для-дизайнеров-управление-и-инструменты-поиск-в-таблице--docs), [Фильтрация](?path=/docs/organisms-tablecanvas-для-дизайнеров-колонки-фильтрация--docs), [Сортировка](?path=/docs/organisms-tablecanvas-для-дизайнеров-колонки-сортировка--docs) |
+| Показать очень длинный список | [Пагинация и скролл](?path=/docs/organisms-tablecanvas-для-дизайнеров-таблица-пагинация-и-скролл--docs) |
+| Открыть подробности записи | [Раскрытие деталей строки](?path=/docs/organisms-tablecanvas-для-дизайнеров-строки-раскрытие-деталей-строки--docs) |
+| Сделать одно действие сразу со многими строками | [Чекбоксы и массовые действия](?path=/docs/organisms-tablecanvas-для-дизайнеров-управление-и-инструменты-чекбоксы-и-массовые-действия--docs) |
+| Дать менять данные в самой таблице | [Режим редактирования](?path=/docs/organisms-tablecanvas-для-дизайнеров-управление-и-инструменты-режим-редактирования--docs), [Добавление строк](?path=/docs/organisms-tablecanvas-для-дизайнеров-строки-добавление-строк--docs), [Удаление строк](?path=/docs/organisms-tablecanvas-для-дизайнеров-строки-удаление-строк--docs) |
+| Показать строки внутри строк | [Вложенность и иерархия](?path=/docs/organisms-tablecanvas-для-дизайнеров-иерархия-и-группировка-вложенность-и-иерархия--docs) |
+| Собрать строки в группы по значению колонки | [Группировка](?path=/docs/organisms-tablecanvas-для-дизайнеров-иерархия-и-группировка-группировка--docs) |
+| Показать сумму или другой итог | [Итоговые строки](?path=/docs/organisms-tablecanvas-для-дизайнеров-строки-итоговые-строки--docs) |
+| Нарисовать таблицу без данных, с загрузкой или ошибкой | [Пустое состояние, ошибки и загрузка](?path=/docs/organisms-tablecanvas-для-дизайнеров-состояния-пустое-состояние-ошибки-и-загрузка--docs) |
+| Вписать таблицу в узкое место | [Адаптив таблицы](?path=/docs/organisms-tablecanvas-для-дизайнеров-управление-и-инструменты-адаптив-таблицы--docs) |
+
+## Плоская и сводная таблица
+
+Плоская таблица это список записей, одна строка одна запись. Сводная показывает иерархию и итоги для анализа.
+
+<Canvas of={Examples.FlatAndPivot} />
+
+| | Плоская | Сводная |
+|---|---|---|
+| Когда подходит | Нужно найти запись, открыть её или что-то с ней сделать | Нужно сравнить суммы и увидеть, из чего они сложились |
+| Рекомендуемый размер строк | S, 32 px | XS, 20 px |
+| Тулз-меню | S | XS |
+
+Подпишите оба размера в макете: без этого строки откроются в M, 48 px, а тулз-меню в S.
+
+Правила только для сводной помечены на страницах словами «Только сводная», в таблицах это отдельная колонка или ячейка.
+
+## Из чего состоит таблица
+
+Так называются части таблицы на всех страницах и в разговоре с разработчиком.
+
+<Canvas of={Examples.Parts} />
+
+- **[Табы](?path=/docs/organisms-tablecanvas-для-дизайнеров-таблица-табы-над-таблицей--docs)** делят данные на разделы
+- **[Тулз-меню](?path=/docs/organisms-tablecanvas-для-дизайнеров-управление-и-инструменты-тулз-меню--docs)** это полоса с поиском и кнопками
+- **[Шапка](?path=/docs/organisms-tablecanvas-для-дизайнеров-колонки-действия-с-колонками--docs)** это названия колонок. В ней сортируют, фильтруют, меняют ширину и порядок колонок
+- **Строки и ячейки** это сами данные, слева может стоять колонка с [чекбоксами](?path=/docs/organisms-tablecanvas-для-дизайнеров-управление-и-инструменты-чекбоксы-и-массовые-действия--docs)
+- **[Итоговая строка](?path=/docs/organisms-tablecanvas-для-дизайнеров-строки-итоговые-строки--docs)** показывает итоги по колонкам
+- **[Пагинация](?path=/docs/organisms-tablecanvas-для-дизайнеров-таблица-пагинация-и-скролл--docs)** листает страницы
+- **[Правый сайдбар](?path=/docs/organisms-tablecanvas-для-дизайнеров-управление-и-инструменты-правый-сайдбар--docs)** это панель с настройками столбцов, её открывает шестерёнка
+
+Ещё две части появляются по действию пользователя: [чипы фильтров](?path=/docs/organisms-tablecanvas-для-дизайнеров-колонки-фильтрация--docs) над шапкой, когда он что-то отфильтровал, и панель массовых действий внизу, когда отметил строки.
+
+Обязательны только шапка и строки, остальное добавляйте под задачу. Шестерёнка появляется сама, если в таблице есть что настраивать. Если она не нужна, попросите разработчика её убрать.
+
+## Карта страниц таблицы
+
+В меню слева тот же порядок, названия разделов там короче.
+
+### Ячейки таблицы
+
+- **[Размер ячеек](?path=/docs/organisms-tablecanvas-для-дизайнеров-ячейки-размер-ячеек--docs)**: XS, S и M, высота строки и отступы
+- **[Отображение контента в ячейке](?path=/docs/organisms-tablecanvas-для-дизайнеров-ячейки-отображение-контента-в-ячейке--docs)**: текст, бадж, чип, ссылка, кнопка, индикатор
+- **[Расположение текста в ячейке](?path=/docs/organisms-tablecanvas-для-дизайнеров-ячейки-расположение-текста-в-ячейке--docs)**: что ставить слева, а что справа
+- **[Вертикальное выравнивание](?path=/docs/organisms-tablecanvas-для-дизайнеров-ячейки-вертикальное-выравнивание--docs)**: по центру или по верхнему краю
+- **[Перенос текста](?path=/docs/organisms-tablecanvas-для-дизайнеров-ячейки-перенос-текста--docs)**: кнопка, которая обрезает или переносит длинный текст
+- **[Выделение ячеек](?path=/docs/organisms-tablecanvas-для-дизайнеров-ячейки-выделение-ячеек--docs)**: ячейка, строка, колонка, диапазон, копирование и вставка
+- **[Переключатель Ключ-Текст](?path=/docs/organisms-tablecanvas-для-дизайнеров-ячейки-переключатель-ключ-текст--docs)**: ID, название или оба значения рядом
+
+### Строки таблицы
+
+- **[Добавление строк](?path=/docs/organisms-tablecanvas-для-дизайнеров-строки-добавление-строк--docs)**: пустая строка, форма, импорт из CSV и Excel
+- **[Удаление строк](?path=/docs/organisms-tablecanvas-для-дизайнеров-строки-удаление-строк--docs)**: одна или несколько строк, подтверждение и восстановление
+- **[Итоговые строки](?path=/docs/organisms-tablecanvas-для-дизайнеров-строки-итоговые-строки--docs)**: сумма, среднее, количество и другие итоги
+- **[Раскрытие деталей строки](?path=/docs/organisms-tablecanvas-для-дизайнеров-строки-раскрытие-деталей-строки--docs)**: панель рядом с таблицей или модальное окно
+- **[Работа со строкой по ПКМ](?path=/docs/organisms-tablecanvas-для-дизайнеров-строки-работа-со-строкой-по-пкм--docs)**: контекстное меню по правой кнопке мыши
+
+### Колонки таблицы
+
+- **[Действия с колонками](?path=/docs/organisms-tablecanvas-для-дизайнеров-колонки-действия-с-колонками--docs)**: ширина, порядок, скрытие и возврат
+- **[Сортировка](?path=/docs/organisms-tablecanvas-для-дизайнеров-колонки-сортировка--docs)**: порядок строк по значениям колонки
+- **[Фильтрация](?path=/docs/organisms-tablecanvas-для-дизайнеров-колонки-фильтрация--docs)**: фильтры в шапке и чипы над таблицей
+
+### Иерархия и группировка строк
+
+- **[Вложенность и иерархия](?path=/docs/organisms-tablecanvas-для-дизайнеров-иерархия-и-группировка-вложенность-и-иерархия--docs)**: уровни, отступы, раскрытие ветки
+- **[Типы иерархии](?path=/docs/organisms-tablecanvas-для-дизайнеров-иерархия-и-группировка-типы-иерархии--docs)**: дерево со стрелками или колонка на каждый уровень
+- **[Группировка](?path=/docs/organisms-tablecanvas-для-дизайнеров-иерархия-и-группировка-группировка--docs)**: пользователь сам собирает группы по колонке
+
+### Таблица целиком
+
+- **[Размеры и полноэкранный режим](?path=/docs/organisms-tablecanvas-для-дизайнеров-таблица-размеры-и-полноэкранный-режим--docs)**: место таблицы на странице, режим на весь экран
+- **[Закрепление](?path=/docs/organisms-tablecanvas-для-дизайнеров-таблица-закрепление--docs)**: колонки и шапка остаются на виду при прокрутке
+- **[Табы над таблицей](?path=/docs/organisms-tablecanvas-для-дизайнеров-таблица-табы-над-таблицей--docs)**: постоянные разделы, например по статусу
+- **[Пагинация и скролл](?path=/docs/organisms-tablecanvas-для-дизайнеров-таблица-пагинация-и-скролл--docs)**: страницы или бесконечная прокрутка
+
+### Управление и инструменты таблицы
+
+- **[Тулз-меню](?path=/docs/organisms-tablecanvas-для-дизайнеров-управление-и-инструменты-тулз-меню--docs)**: какие кнопки ставить и в каком порядке
+- **[Режим редактирования](?path=/docs/organisms-tablecanvas-для-дизайнеров-управление-и-инструменты-режим-редактирования--docs)**: правка в ячейках, сохранение и отмена
+- **[Поиск в таблице](?path=/docs/organisms-tablecanvas-для-дизайнеров-управление-и-инструменты-поиск-в-таблице--docs)**: отбор строк по введённому тексту
+- **[Чекбоксы и массовые действия](?path=/docs/organisms-tablecanvas-для-дизайнеров-управление-и-инструменты-чекбоксы-и-массовые-действия--docs)**: выбор строк и панель внизу
+- **[Правый сайдбар](?path=/docs/organisms-tablecanvas-для-дизайнеров-управление-и-инструменты-правый-сайдбар--docs)**: настройка столбцов
+- **[Адаптив таблицы](?path=/docs/organisms-tablecanvas-для-дизайнеров-управление-и-инструменты-адаптив-таблицы--docs)**: что сворачивается в узкой таблице
+
+### Состояния таблицы
+
+- **[Пустое состояние, ошибки и загрузка](?path=/docs/organisms-tablecanvas-для-дизайнеров-состояния-пустое-состояние-ошибки-и-загрузка--docs)**: что показать, пока строк нет
+
+## Маппинг: дизайн → код
+
+Разделы разработчиков названы по-английски, так функции называются в коде. По этой таблице можно найти нужный раздел и показать его разработчику.
+
+`renderCell`, `contentFormat`, `cellTooltip` и `children` задают у колонки в `columnConfig`, остальное в `tableConfig`. Сортировка, фильтры, иерархия, группировка, итоги и ключ-текст настраиваются и там и там.
+
+| Тема | Раздел разработчиков | В коде |
+|---|---|---|
+| Размер ячеек, высота строки | [RowHeight](?path=/docs/organisms-tablecanvas-rowheight--docs) | `rowSize`, `rowHeight` |
+| Контент ячейки: бадж, ссылка, кнопка | [CanvasElements](?path=/docs/organisms-tablecanvas-canvaselements-docs--docs), [Custom renders](?path=/docs/organisms-tablecanvas-custom-renders--docs) | `renderCell` |
+| Выравнивание и формат чисел | [FormatCellContent](?path=/docs/organisms-tablecanvas-formatcellcontent--docs) | `contentFormat` |
+| Выделение ячеек, копирование и вставка | [CellsSelection](?path=/docs/organisms-tablecanvas-cellsselection--docs), [Copy-Paste-Fill](?path=/docs/organisms-tablecanvas-copy-paste-fill--docs) | `cellsSelection`, `cellTransfer` |
+| Подсказка у ячейки | [Tooltip](?path=/docs/organisms-tablecanvas-tooltip--docs) | `cellTooltip`, `tooltip` |
+| Ключ-текст | [KeyText](?path=/docs/organisms-tablecanvas-keytext--docs) | `keyText` |
+| Номера строк | [RowMarkers](?path=/docs/organisms-tablecanvas-rowmarkers--docs) | `rowMarkers` |
+| Итоговые строки | [SummaryRows](?path=/docs/organisms-tablecanvas-summaryrows--docs) | `summaryRows` |
+| Детали строки, выбранная строка | [HighlightActiveType](?path=/docs/organisms-tablecanvas-highlightactivetype--docs), [SplitView](?path=/docs/organisms-tablecanvas-highlightactivetype-splitview--docs) | `highlightActiveType`, `highlightActiveRow` |
+| Меню по правой кнопке | [ContextMenu](?path=/docs/organisms-tablecanvas-contextmenu--docs) | `onCellContextMenuDropdown` |
+| Ширина колонок | [Column Resize](?path=/docs/organisms-tablecanvas-column-resize--docs) | `resizableColumn` |
+| Порядок, скрытие и закрепление колонок | [ColumnsControl](?path=/docs/organisms-tablecanvas-columnscontrol--docs) | `columnsControl` |
+| Закреплённые строки, липкие колонки | [StickyRowsCols](?path=/docs/organisms-tablecanvas-stickyrowscols--docs) | `stickyRows`, `stickyColumns` |
+| Шапка, которая уезжает при прокрутке | [UnstickyHeader](?path=/docs/organisms-tablecanvas-unstickyheader--docs) | `unstickyHeader` |
+| Общая шапка над несколькими колонками | [ColumnsGrouping](?path=/docs/organisms-tablecanvas-columnsgrouping--docs) | `children` у колонки |
+| Сортировка | [Sorting](?path=/docs/organisms-tablecanvas-sorting-simple--docs) | `sorting` |
+| Фильтрация | [Filtering](?path=/docs/organisms-tablecanvas-filtering--docs) | `filtering` |
+| Иерархия | [SubRows](?path=/docs/organisms-tablecanvas-subrows--docs) | `subRows` |
+| Группировка | [RowsGrouping](?path=/docs/organisms-tablecanvas-rowsgrouping--docs) | `rowsGrouping` |
+| Объединённые ячейки | [CellsMerging](?path=/docs/organisms-tablecanvas-cellsmerging--docs) | `mergeCells` |
+| Полноэкранный режим | [FullScreenMode](?path=/docs/organisms-tablecanvas-fullscreenmode--docs) | `fullScreenEnabled` |
+| Сворачивание таблицы | [Collapsing](?path=/docs/organisms-tablecanvas-collapsing--docs) | `collapsing` |
+| Табы над таблицей | [TableTabs](?path=/docs/organisms-tabletabs--docs) | компонент `TableTabs` |
+| Пагинация | [Pagination](?path=/docs/organisms-tablecanvas-pagination--docs) | `pagination` |
+| Бесконечная прокрутка | [InfinityScroll](?path=/docs/organisms-tablecanvas-infinityscroll--docs) | `infinityScroll` |
+| Тулз-меню | [ControlBlock](?path=/docs/organisms-tablecanvas-controlblock--docs) | `controlBlock` |
+| Режим редактирования | [Editing](?path=/docs/organisms-tablecanvas-editing--docs) | `editing` |
+| Поиск | [Searching](?path=/docs/organisms-tablecanvas-searching--docs) | `searching` |
+| Чекбоксы | [SelectingRow](?path=/docs/organisms-tablecanvas-selectingrow-simple--docs) | `selecting` |
+| Панель массовых действий | [MassPanelAction](?path=/docs/organisms-tablecanvas-controlblock-masspanelaction--docs) | `controlBlock.massActionPanel` |
+| Правый сайдбар | [Sidebar](?path=/docs/organisms-tablecanvas-sidebar--docs) | `rightSidebarConfig` |
+| Пустое состояние | [EmptyState](?path=/docs/organisms-tablecanvas-emptystate--docs) | `emptyState` |
+| Ошибка | [ErrorState](?path=/docs/organisms-tablecanvas-errorstate--docs) | `errorState` |
+| Загрузка | [IsLoading](?path=/docs/organisms-tablecanvas-isloading--docs) | `isLoading`, `loadingOverlay` |
+| Линии сетки, зебра | [Borders](?path=/docs/organisms-tablecanvas-borders--docs), [Appearance](?path=/docs/organisms-tablecanvas-appearance--docs) | `borders`, `appearance` |
+
+## Использование в коде
+
+Компонент называется `TableCanvas`. Его общее описание на странице [TableCanvas](?path=/docs/organisms-tablecanvas--docs), все настройки таблицы на странице [tableConfig](?path=/docs/organisms-tablecanvas-api-tableconfig--docs), настройки колонок на странице [columnConfig](?path=/docs/organisms-tablecanvas-api-columnconfig--docs).
+
+## Связанные страницы
+
+- **[SplitView](?path=/docs/layout-organisms-splitview--docs)**: панель рядом с таблицей для деталей строки
+- **[ModalDF](?path=/docs/organisms-modaldf--docs)**: модальное окно для формы и деталей
+- **[ModalDFConfirmation](?path=/docs/organisms-modaldfconfirmation--docs)**: окно подтверждения, например перед удалением
+- **[EmptyState](?path=/docs/layout-organisms-emptystate--docs)**: пустая страница, на которой таблицы ещё нет
+
+## FAQ
+
+### Для дизайнеров
+
+**Q: С чего начать макет с таблицей?**
+A: Решите, плоская она или сводная. От этого зависят размер строк и тулз-меню: S для плоской, XS для сводной. Подпишите их в макете. Потом выберите функции, которые нужны пользователю, и откройте их страницы.
+
+**Q: Как найти правило, если непонятно, на какой оно странице?**
+A: Введите русское слово в поиск над меню Storybook. Он ищет и по заголовкам внутри страниц.
+
+**Q: Что значит «решает продукт» или «задаёт продукт»?**
+A: Дизайн-система не решает это за вас. Либо в таблице есть настройка и нужно выбрать значение, либо функцию делает разработчик продукта. В обоих случаях укажите в макете, как должно быть.
+
+**Q: В Storybook есть Table и TableCanvas. Какую брать?**
+A: Для новых таблиц TableCanvas, все эти страницы о ней. Table осталась для продуктов, которые уже её используют.
+
+**Q: Есть ли у таблицы вид для телефона?**
+A: Готового мобильного вида нет. Для телефона спроектируйте отдельную страницу или упрощённый вид.
+
+## Changelog
+
+| Дата | Версия | Изменение |
+|---|---|---|
+| 2026-12-25 | 1.0 | Первая версия страницы в Storybook: живой реестр, плоская и сводная таблица, части таблицы, карта страниц и разделы разработчиков. |
+
+</div>
