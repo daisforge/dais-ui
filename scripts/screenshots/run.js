@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
+import { collectAtomHashedClasses } from '../dom-contract/atoms.mjs';
 import { writeHtmlReport } from './report.js';
 import { serveStatic } from './serve.js';
 
@@ -60,6 +61,13 @@ if (
     );
   }
 }
+// Проверка DOM-контракта (scripts/dom-contract) идёт вне контейнера, без
+// node_modules: список хешированных классов атомов, который строится по
+// установленному sdds-finai, кладём рядом с записями stories.
+fs.writeFileSync(
+  path.join(artifacts, 'dom-contract-atoms.json'),
+  JSON.stringify(collectAtomHashedClasses('node_modules')),
+);
 // Раздаём собранный стенд внутри контейнера; внешний доступ к сети тестам не нужен.
 // 127.0.0.1 — адрес самого контейнера, 4400 — выбранный нами порт сервера.
 // Порт не публикуется на хост: соседние контейнеры и локальный Storybook ему не мешают.
@@ -114,6 +122,8 @@ const report = fs.existsSync(path.join(artifacts, 'playwright.json'))
 const stats = report.stats ?? {};
 const summary = {
   mode,
+  // Проверке DOM-контракта нужно отличать полный прогон от адресного.
+  filter: process.env.SCREENSHOT_FILTER ?? '',
   tests:
     (stats.expected ?? 0) +
     (stats.unexpected ?? 0) +
