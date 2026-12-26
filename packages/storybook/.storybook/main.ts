@@ -8,6 +8,8 @@ import { normalizePath } from 'vite';
 import type { AliasOptions } from 'vite';
 import { existsSync } from 'fs';
 import { transformSync } from 'esbuild';
+import remarkFrontmatter from 'remark-frontmatter';
+import remarkGfm from 'remark-gfm';
 
 // Storybook 10 загружает main.ts как ESM — require и __dirname недоступны
 const require = createRequire(import.meta.url);
@@ -75,6 +77,15 @@ const sddsFinaiDist = join(
 
 const config: StorybookConfig = {
   stories: [
+    // Страницы «Для дизайнеров»: один файл для агента DAIS и для Storybook.
+    // Стоят первыми, чтобы в меню быть в начале TableCanvas (порядок в preview.tsx).
+    // В сборку для скриншотов не идут: это документация, а не проверка компонента
+    ...(isScreenshotBuild
+      ? []
+      : [
+          '../../docs/design/organisms/TableCanvas/*/*.mdx',
+          '../../docs/design/organisms/TableCanvas/*/*.stories.tsx',
+        ]),
     // Дерево Storybook sdds-finai той версии, что установлена у нас. В сборку
     // для скриншотов не идёт: чужие компоненты мы не снимаем. Подключается
     // первым: наши stories, перенесённые в его разделы (Atoms/Data Entry/
@@ -96,7 +107,17 @@ const config: StorybookConfig = {
 
   addons: [
     // essentials и interactions с Storybook 9 входят в ядро
-    getAbsolutePath('@storybook/addon-docs'),
+    {
+      name: getAbsolutePath('@storybook/addon-docs'),
+      options: {
+        mdxPluginOptions: {
+          mdxCompileOptions: {
+            // Шапка файла (frontmatter) и таблицы markdown на дизайн-страницах
+            remarkPlugins: [remarkFrontmatter, remarkGfm],
+          },
+        },
+      },
+    },
     getAbsolutePath('@storybook/addon-links'),
   ],
   staticDirs: [
@@ -134,6 +155,12 @@ const config: StorybookConfig = {
     // из корневого node_modules и по имени.
     name: '@storybook/react-vite',
     options: {},
+  },
+
+  features: {
+    // Поиск в меню находит заголовки внутри страниц Docs: так темы таблицы ищутся
+    // по-русски, хотя сами разделы названы по-английски, как функции в коде
+    experimentalSearchDocsHeadings: true,
   },
 
   core: {
