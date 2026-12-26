@@ -1,0 +1,52 @@
+import{n as e,r as t}from"./rolldown-runtime-DUjHZjTj.js";import{n,t as r}from"./react-Gwvb4P4p.js";import{a as i,o as a}from"./styled-components-DgylYlVj.js";import{C as o,w as s}from"./@sddsjs/sdds_finai-CKJNr741.js";import{A as c,Jr as l,Xt as u,Yt as d,di as f,fi as p,k as ee,ui as te}from"./@salutejs/sdds-finai-gUnlRW3X.js";import{ji as ne,qP as re,yV as ie}from"./@salutejs/plasma-icons-BFWXr-gD.js";import{n as ae}from"./icons-CjvhK2Uf.js";import"./color-C4YDvKZV.js";import{G as oe,H as se,i as ce,r as le}from"./TableCanvas-Iz66_hBx.js";import{_ as ue,a as de,c as fe,f as pe,h as me,l as he,o as ge,p as _e}from"./tableDemo-DnxfOPB0.js";import{n as ve,t as ye}from"./DocPair-t3rbUkPR.js";var be=t({Button:()=>G,Checkboxes:()=>U,Compare:()=>B,Overview:()=>F,PairFlat:()=>J,Switching:()=>$,Tabular:()=>V,Totals:()=>W,__namedExportsOrder:()=>Pe,default:()=>xe}),m,h,xe,g,_,v,y,Se,b,x,S,C,w,T,E,D,Ce,O,k,we,Te,A,j,M,N,P,F,I,L,R,z,B,V,H,Ee,U,De,Oe,ke,W,Ae,je,G,K,q,Me,J,Y,X,Z,Q,Ne,$,Pe;function Fe(){return(Fe=e((()=>{p(),c(),ce(),se(),u(),te(),ae(),s(),m=n(),i(),ve(),ge(),h=r(),xe={title:`Organisms/TableCanvas/Для дизайнеров/Иерархия и группировка/Типы иерархии`,tags:[`!autodocs`,`!dev`],parameters:{layout:`padded`,docs:{canvas:{sourceState:`none`}}}},g=[`department`,`supplier`,`number`],_=[`department`,`supplier`],v=(e,t=0)=>({...e,[g[t]]:e.title,subRows:e.subRows?.map(e=>v(e,t+1))}),y=pe.map(e=>v(e)),Se=e=>y.find(t=>t.title===e),b=(e,t,n={})=>({..._e.find(t=>t.key===e),width:t,...n}),x=(e,t,n={})=>({...fe.find(t=>t.key===e),width:t,...n}),S={levels:[190,160,90],amount:120,status:150,dueDate:110},C=(e,t)=>{let{levels:n,amount:r,status:i,dueDate:a}=t,o=e===`tree`?b:x;return[...e===`tree`?[b(`title`,n.reduce((e,t)=>e+t,0))]:g.map((e,t)=>x(e,n[t])),o(`amount`,r),...i?[o(`status`,i)]:[],...a?[o(`dueDate`,a)]:[]]},w=e=>e.subRows,T=e=>e.id,E=({type:e,widths:t=S,rows:n=y,expanded:r,rowsCount:i,extraWidth:a,extraHeight:o,config:s,columnConfig:c})=>{let l=(0,m.useMemo)(()=>c??C(e,t),[e,t,c]);return(0,h.jsx)(le,{tableConfig:{...ue,containerStyle:de(l,i,{extraWidth:a,extraHeight:o}),subRows:{getSubRows:w,rowKeyGetter:T,view:e,mergedColumns:_,expandedIdsState:r},...s},columnConfig:l,rows:n})},D=`Тип иерархии`,Ce=[{value:`tree`,label:`Древовидная иерархия`},{value:`merged`,label:`Табличная иерархия`}],O=e=>Ce.map(({value:t,label:n})=>({value:t,label:n,contentLeft:(0,h.jsx)(`span`,{style:{display:`inline-flex`,visibility:t===e?`visible`:`hidden`},children:(0,h.jsx)(re,{size:`s`,color:o.textInfo})})})),k=()=>(0,h.jsx)(ee,{size:`m`,"aria-label":D,style:{width:56,height:40,color:`inherit`},children:(0,h.jsxs)(`span`,{style:{display:`flex`,gap:4,alignItems:`center`},children:[(0,h.jsx)(ne,{size:`s`,color:`inherit`}),(0,h.jsx)(ie,{size:`xs`,color:`inherit`})]})}),we=({type:e,setType:t})=>{let n=oe();return(0,h.jsx)(f,{size:`s`,items:O(e),listWidth:`240px`,portal:n,onItemSelect:e=>t(e.value),children:(0,h.jsx)(d,{text:D,placement:`top`,trigger:`hover`,usePortal:!0,hasArrow:!0,frame:n,target:(0,h.jsx)(k,{})})})},Te=e=>({value:`hierarchy-type`,CustomIconRender:()=>(0,h.jsx)(we,{...e}),details:{type:`select`,label:D,icon:(0,h.jsx)(ne,{size:`s`,color:`inherit`}),value:e.type,options:O(e.type),onChange:t=>e.setType(t)}}),A=41,j=(e=`tree`)=>{let[t,n]=(0,m.useState)(e);return{type:t,controlBlock:(0,m.useMemo)(()=>({massActionPanel:{buttons:[],show:!1},customFeatures:[Te({type:t,setType:n})]}),[t])}},M=[`Управление делами`,`Бумажный журавль`,`Служба ИТ`],N=(e=M)=>(0,m.useState)(()=>new Set(e)),P=()=>{let{type:e,controlBlock:t}=j(),n=N();return(0,h.jsx)(E,{type:e,expanded:n,rowsCount:13,extraHeight:A,config:{controlBlock:t}})},F={name:`Реестр заявок с кнопкой «Тип иерархии»`,render:()=>(0,h.jsx)(P,{})},I=({minWidth:e,items:t})=>(0,h.jsx)(`div`,{style:{display:`grid`,gridTemplateColumns:`repeat(auto-fit, minmax(${e}px, 1fr))`,gap:16},children:t.map(({label:e,content:t})=>(0,h.jsxs)(`div`,{children:[(0,h.jsx)(l,{style:{marginBottom:8},children:e}),t]},e))}),L={levels:[112,150,72],amount:90},R=[`Служба ИТ`,`Маркетинг`,`Бухгалтерия`].map(Se),z=()=>(0,h.jsx)(E,{type:`tree`,widths:L,rows:R,expanded:N([`Служба ИТ`,`Синий кит`,`Белый парус`,`Маркетинг`,`Бухгалтерия`]),rowsCount:14}),B={name:`Одни и те же заявки в двух типах иерархии`,render:()=>(0,h.jsx)(I,{minWidth:400,items:[{label:`Древовидная иерархия`,content:(0,h.jsx)(z,{})},{label:`Табличная иерархия`,content:(0,h.jsx)(E,{type:`merged`,widths:L,rows:R,rowsCount:14})}]})},V={name:`Табличная иерархия`,render:()=>(0,h.jsx)(E,{type:`merged`,rowsCount:11})},H={levels:[180,155,84],amount:110,status:146,dueDate:100},Ee=()=>{let e=(0,m.useState)(()=>new Set([`1`,`13`,`4`,`16`,`8`,`20`]));return(0,h.jsx)(E,{type:`merged`,widths:H,rowsCount:12,extraWidth:64,config:{rowMarkers:{startIndex:1},selecting:{state:e,rowKeyGetter:T}}})},U={name:`Чекбоксы и номера в табличной иерархии`,render:()=>(0,h.jsx)(Ee,{})},De=e=>({...e,subRows:[...e.subRows??[],{id:`${e.id}-total`,title:`Итого`,supplier:`Итого`,number:``,amount:e.amount,status:``,dueDate:``}]}),Oe=y.map(De),ke={levels:[210,190,110],amount:140,dueDate:120},W={name:`Итоги подразделений в табличной иерархии`,render:()=>(0,h.jsx)(E,{type:`merged`,rows:Oe,widths:ke,rowsCount:12})},Ae=a.div`
+  width: 240px;
+
+  > :not([data-floating-ui-portal]) {
+    display: none;
+  }
+
+  > [data-floating-ui-portal] > div {
+    position: static !important;
+    transform: none !important;
+  }
+`,je=()=>{let[e,t]=(0,m.useState)(null),n=(0,m.useMemo)(()=>({current:e}),[e]);return(0,h.jsxs)(`div`,{children:[(0,h.jsx)(k,{}),(0,h.jsx)(Ae,{ref:t,children:e&&(0,h.jsx)(f,{alwaysOpened:!0,size:`s`,items:O(`tree`),listWidth:`240px`,portal:n,children:(0,h.jsx)(`span`,{})})})]})},G={name:`Меню кнопки «Тип иерархии»`,render:()=>(0,h.jsx)(je,{})},K=[x(`number`,90),x(`supplier`,170),x(`amount`,110)],q=he.map(({id:e,number:t,supplier:n,amount:r})=>({id:e,title:t,number:t,supplier:n,amount:r})),Me=()=>{let{controlBlock:e}=j();return(0,h.jsx)(E,{type:`tree`,columnConfig:K,rows:q,rowsCount:9,extraHeight:A,config:{controlBlock:e,searching:{enabled:!0}}})},J={name:`Пара: в плоской таблице кнопки нет`,render:()=>(0,h.jsx)(ye,{goodText:`В плоской таблице кнопки нет`,badText:`Кнопка есть, но менять нечего`,good:(0,h.jsx)(E,{type:`tree`,columnConfig:K,rows:q,rowsCount:9,extraHeight:A,config:{controlBlock:{massActionPanel:{buttons:[],show:!1}},searching:{enabled:!0}}}),bad:(0,h.jsx)(Me,{})})},Y=(e,t)=>e.flatMap(e=>{if(e.title.toLowerCase().includes(t))return[e];let n=Y(e.subRows??[],t);return n.length?[{...e,subRows:n,amount:me(n)}]:[]}),X=(e,t)=>e.flatMap(e=>{let n=Y(e.subRows??[],t);return n.length?[e.id,...X(n,t)]:[]}),Z=(e,[t])=>{let n=t?.direction===`DESC`?-1:1,r=(e,r)=>t?((e.amount??0)-(r.amount??0))*n:0;return[...e].sort(r).map(e=>e.subRows?{...e,subRows:Z(e.subRows,t?[t]:[])}:e)},Q=3,Ne=()=>{let{type:e,controlBlock:t}=j(`merged`),n=N([`Служба ИТ`,`Белый парус`,`Маркетинг`,`Кленовый лист`]),r=N([]),[,i]=r,[a,o]=(0,m.useState)(``),[s,c]=(0,m.useState)([{columnKey:`amount`,direction:`DESC`}]),[l,u]=(0,m.useState)(1),d=(0,m.useMemo)(()=>{let e=a.trim().toLowerCase();return Z(e?Y(y,e):y,s)},[a,s]),f=(0,m.useMemo)(()=>d.slice((l-1)*Q,l*Q),[d,l]),p=(0,m.useMemo)(()=>C(e,S).map(e=>e.key===`amount`?{...e,sortingType:`numberSort`}:e),[e]);return(0,h.jsx)(E,{type:e,expanded:a.trim()?r:n,rows:f,columnConfig:p,rowsCount:12,extraHeight:90,config:{controlBlock:t,searching:{enabled:!0,manualSearching:!0,searchQueryState:[a,e=>{o(e),i(new Set(X(y,e.trim().toLowerCase()))),u(1)}]},sorting:{state:[s,c],manualSorting:!0},pagination:{count:d.length,perPage:Q,hasPerPage:!1,value:l,onChange:e=>{typeof e==`number`&&u(e)}}}},e)},$={name:`Поиск, сортировка и пагинация при переключении`,render:()=>(0,h.jsx)(Ne,{})},Pe=[`Overview`,`Compare`,`Tabular`,`Checkboxes`,`Totals`,`Button`,`PairFlat`,`Switching`],F.parameters={...F.parameters,docs:{...F.parameters?.docs,source:{originalSource:`{
+  name: 'Реестр заявок с кнопкой «Тип иерархии»',
+  render: () => <RegistryTable />
+}`,...F.parameters?.docs?.source}}},B.parameters={...B.parameters,docs:{...B.parameters?.docs,source:{originalSource:`{
+  name: 'Одни и те же заявки в двух типах иерархии',
+  render: () => <Variants minWidth={400} items={[{
+    label: 'Древовидная иерархия',
+    content: <CompareTree />
+  }, {
+    label: 'Табличная иерархия',
+    content: <TypeTable type="merged" widths={NARROW} rows={compareRows} rowsCount={14} />
+  }]} />
+}`,...B.parameters?.docs?.source}}},V.parameters={...V.parameters,docs:{...V.parameters?.docs,source:{originalSource:`{
+  name: 'Табличная иерархия',
+  render: () => <TypeTable type="merged" rowsCount={11} />
+}`,...V.parameters?.docs?.source}}},U.parameters={...U.parameters,docs:{...U.parameters?.docs,source:{originalSource:`{
+  name: 'Чекбоксы и номера в табличной иерархии',
+  render: () => <SelectTable />
+}`,...U.parameters?.docs?.source}}},W.parameters={...W.parameters,docs:{...W.parameters?.docs,source:{originalSource:`{
+  name: 'Итоги подразделений в табличной иерархии',
+  render: () => <TypeTable type="merged" rows={totalRows} widths={TOTAL_WIDTHS} rowsCount={12} />
+}`,...W.parameters?.docs?.source}}},G.parameters={...G.parameters,docs:{...G.parameters?.docs,source:{originalSource:`{
+  name: 'Меню кнопки «Тип иерархии»',
+  render: () => <OpenMenu />
+}`,...G.parameters?.docs?.source}}},J.parameters={...J.parameters,docs:{...J.parameters?.docs,source:{originalSource:`{
+  name: 'Пара: в плоской таблице кнопки нет',
+  render: () => <DocPair goodText="В плоской таблице кнопки нет" badText="Кнопка есть, но менять нечего" good={<TypeTable type="tree" columnConfig={pairColumns} rows={flatRows} rowsCount={9} extraHeight={TOOLS_MENU} config={{
+    controlBlock: {
+      massActionPanel: {
+        buttons: [],
+        show: false
+      }
+    },
+    searching: {
+      enabled: true
+    }
+  }} />} bad={<FlatWithButton />} />
+}`,...J.parameters?.docs?.source}}},$.parameters={...$.parameters,docs:{...$.parameters?.docs,source:{originalSource:`{
+  name: 'Поиск, сортировка и пагинация при переключении',
+  render: () => <SwitchTable />
+}`,...$.parameters?.docs?.source}}}})))()}export{F as a,V as c,be as i,W as l,U as n,J as o,B as r,$ as s,G as t,Fe as u};
