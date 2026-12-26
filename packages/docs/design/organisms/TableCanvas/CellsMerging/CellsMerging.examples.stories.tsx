@@ -9,7 +9,7 @@ import type {
 import { Canvas, TableCanvas } from '@ui-kit/components/TableCanvas';
 import { BodyS } from '@ui-kit/components/Typography';
 import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { DocPair } from '../../../kit/DocPair';
 import type { PurchaseRow } from '../../../kit/tableDemo';
@@ -295,21 +295,39 @@ const sectionRows: Row[] = short
     row.department === rows[i - 1]?.department ? [row] : [sectionOf(row), row],
   );
 
+const isSection = ({ id }: Row) => id.startsWith('section');
+
 const sectionColumns = [
-  base('number', 120),
-  base('supplier', 240),
-  base('amount', 160),
+  base('number', 120, {
+    // По умолчанию текст обычный, жирный у заголовка раздела задаёт продукт
+    renderCell: ({ row, theme }) =>
+      isSection(row) ? (
+        <Canvas.Container
+          alignItems="center"
+          padding={{ left: theme.cellHorizontalPadding }}
+        >
+          <Canvas.Text
+            font={theme.baseFontStyle.replace('400', '600')}
+            color={theme.textDark}
+          >
+            {row.department}
+          </Canvas.Text>
+        </Canvas.Container>
+      ) : (
+        row.number
+      ),
+  }),
+  base('supplier', 240, { sortingType: 'stringSort' }),
+  base('amount', 160, { sortingType: 'numberSort' }),
   base('dueDate', 140),
 ];
 
 const SECTIONS: Config['mergeCells'] = {
   rowKeyGetter: (row) => row.id,
-  mergedCellsRegions: sectionRows
-    .filter(({ id }) => id.startsWith('section'))
-    .map(({ id }) => ({
-      rowKeys: [id],
-      colKeys: sectionColumns.map(({ key }) => key),
-    })),
+  mergedCellsRegions: sectionRows.filter(isSection).map(({ id }) => ({
+    rowKeys: [id],
+    colKeys: sectionColumns.map(({ key }) => key),
+  })),
 };
 
 export const SectionRows: Story = {
@@ -321,6 +339,50 @@ export const SectionRows: Story = {
       merge={SECTIONS}
     />
   ),
+};
+
+/** Разделы стоят на местах, продукт сортирует только заявки внутри каждого */
+const sortInSections = (sort?: SortColumn): Row[] => {
+  if (!sort) return sectionRows;
+  const { columnKey, direction } = sort;
+  const sign = direction === 'ASC' ? 1 : -1;
+  const compare = (a: Row, b: Row) =>
+    columnKey === 'amount'
+      ? a.amount - b.amount
+      : a.supplier.localeCompare(b.supplier, 'ru');
+
+  return sectionRows
+    .filter(isSection)
+    .flatMap((section) => [
+      section,
+      ...sectionRows
+        .filter(
+          (row) => !isSection(row) && row.department === section.department,
+        )
+        .sort((a, b) => sign * compare(a, b)),
+    ]);
+};
+
+const SectionSortTable = () => {
+  const sortingState = useState<readonly SortColumn[]>([
+    { columnKey: 'amount', direction: 'DESC' },
+  ]);
+  const [[sort]] = sortingState;
+  const data = useMemo(() => sortInSections(sort), [sort]);
+
+  return (
+    <MergeTable
+      columnConfig={sectionColumns}
+      data={data}
+      merge={SECTIONS}
+      config={{ sorting: { state: sortingState, manualSorting: true } }}
+    />
+  );
+};
+
+export const SectionSorting: Story = {
+  name: 'Сортировка внутри разделов',
+  render: () => <SectionSortTable />,
 };
 
 /** У трёх черновиков сумму и срок ещё не согласовали, во всех шести ячейках один текст */
