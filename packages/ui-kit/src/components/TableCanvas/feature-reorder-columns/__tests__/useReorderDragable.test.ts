@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { CHECKBOX_COLUMN_KEY } from '../../feature-select-row';
 import { ColumnConfigInternal } from '../../types/column-config-internal.type';
-import { sameOrder } from '../handlers';
+import { sameOrder, updateOrderWithKeyText } from '../handlers';
 import { useReorderDragable } from '../useReorderDragable';
 
 type Col = ColumnConfigInternal<{ id: number }, unknown>;
@@ -241,4 +241,17 @@ describe('useReorderDragable: orderForReset', () => {
     expect(result.current.columnsOrder).toEqual(['b_code', 'c', 'a']);
     expect(result.current.getResetColumnsOrder()).toEqual(['c', 'b_code', 'a']);
   });
+});
+
+it('не смешивает пары с одинаковой конкатенацией ключей', () => {
+  const keys = ['bc', 'c'];
+  updateOrderWithKeyText({
+    orderArrayForChanging: keys,
+    keyText: 'keyText',
+    colsWithKeyTextMap: new Map([
+      ['bc', { keyKey: 'a', textKey: 'bc' }],
+      ['c', { keyKey: 'ab', textKey: 'c' }],
+    ]),
+  });
+  expect(keys).toEqual(['a', 'bc', 'ab', 'c']);
 });

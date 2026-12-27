@@ -208,6 +208,7 @@ export const useColumns = <
     getResetColumnsOrder,
   } = useColumnOrder({
     externalOrder: !!tableConfig.headerDrag?.onDrop,
+    preservePairPosition: !!tableConfig.headerDrag,
     allColumns: columnConfig,
     reorderIsActive,
     tableConfigColumnsControl: tableConfig.columnsControl,
@@ -249,6 +250,32 @@ export const useColumns = <
     tableConfigKeyTextBoolean,
     keyText,
   ]);
+  // В режиме дерева исходные поля заменяются одной служебной колонкой
+  // до раскрытия пар. В merged исходные колонки остаются на экране.
+  const hiddenHeaderKeys = useMemo(() => {
+    if (
+      !tableConfig.headerDrag ||
+      rowsGroupingMergedView ||
+      !groupedCols?.length
+    )
+      return hiddenCols;
+    const removed = new Set(hiddenCols);
+    const grouped = new Set(groupedCols);
+    for (const { key } of columnConfig) {
+      if (!grouped.has(key)) continue;
+      removed.add(key);
+      const pair = colsWithKeyTextMap.get(key);
+      if (pair) removed.add(pair.keyKey);
+    }
+    return [...removed];
+  }, [
+    tableConfig.headerDrag,
+    rowsGroupingMergedView,
+    groupedCols,
+    columnConfig,
+    hiddenCols,
+    colsWithKeyTextMap,
+  ]);
   const headerDrag = useHeaderDrag(
     columnConfig,
     tableConfig.headerDrag,
@@ -258,7 +285,7 @@ export const useColumns = <
     pinnedCols,
     isLoadingTable,
     stickyHeaderKeys,
-    hiddenCols,
+    hiddenHeaderKeys,
     keyText,
     keyNames,
   );

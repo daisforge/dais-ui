@@ -107,7 +107,8 @@ export const updateOrderWithKeyText = ({
     }
 
     const { keyKey, textKey } = isKeyText;
-    const id = `${keyKey}${textKey}`;
+    // Разные пары могут совпасть при простой конкатенации ключей.
+    const id = JSON.stringify([keyKey, textKey]);
 
     // skip - если связка была заполнена ранее
     if (
@@ -275,6 +276,7 @@ export const sortedInOrder = <T extends ObjectForExtending, V>({
   // ---------------------------------------------------------------------------
 
   if (tableConfigDefaultOrder) {
+    const known = new Set(columnConfig.map((col) => col.key));
     tableConfigDefaultOrder.forEach((key) => {
       if (
         key === ROW_MARKER_COLUMN_KEY ||
@@ -285,8 +287,7 @@ export const sortedInOrder = <T extends ObjectForExtending, V>({
       ) {
         return;
       }
-      const isCorrectColKey =
-        columnConfig.find((c) => c.key === key) || colsWithKeyTextMap.has(key);
+      const isCorrectColKey = known.has(key) || colsWithKeyTextMap.has(key);
 
       if (!isCorrectColKey) {
         return;
@@ -296,16 +297,18 @@ export const sortedInOrder = <T extends ObjectForExtending, V>({
     });
   }
 
+  const present = new Set(resultOrder);
   columnConfig.forEach((col) => {
     const pair = colsWithKeyTextMap.get(col.key);
     const isPresent = pair
-      ? resultOrder.includes(pair.keyKey) || resultOrder.includes(pair.textKey)
-      : resultOrder.includes(col.key);
+      ? present.has(pair.keyKey) || present.has(pair.textKey)
+      : present.has(col.key);
 
     if (isPresent) {
       return;
     }
 
+    present.add(col.key);
     resultOrder.push(col.key);
   });
 

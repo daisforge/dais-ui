@@ -17,6 +17,7 @@ type OrderOptions<RowType extends ObjectForExtending, SummaryRowType> = {
   /** Все столбцы, включая скрытые. От них зависит порядок. */
   allColumns: readonly { key: string }[];
   externalOrder?: boolean;
+  preservePairPosition?: boolean;
   reorderIsActive: boolean;
   tableConfigColumnsControl: ColumnsControlConfig | undefined;
   columnConfig: readonly ColumnConfig<RowType, SummaryRowType>[];
@@ -39,6 +40,7 @@ export const useColumnOrder = <
 >({
   allColumns,
   externalOrder = false,
+  preservePairPosition = false,
   reorderIsActive,
   tableConfigColumnsControl,
   columnConfig,
@@ -94,7 +96,18 @@ export const useColumnOrder = <
     // динамическом уменьшении columnConfig список колонок (сайдбар)
     // продолжает показывать удалённые ключи.
     const actualKeys = new Set(defaultOrder);
-    const actualPrev = prev.filter((key) => actualKeys.has(key));
+    // Сначала заменяем прежнее представление пары на новое в её текущей
+    // позиции. Иначе при text → key старый ключ исчезнет до замены.
+    const normalized =
+      preservePairPosition && colsWithKeyTextMap.size ? [...prev] : prev;
+    if (normalized !== prev) {
+      updateOrderWithKeyText({
+        keyText,
+        orderArrayForChanging: normalized,
+        colsWithKeyTextMap,
+      });
+    }
+    const actualPrev = normalized.filter((key) => actualKeys.has(key));
 
     // Новые колонки встают на своё место относительно соседей из columnConfig, а не в конец.
     const copyOfPrev = insertNewKeysByDefaultOrder({
@@ -141,7 +154,7 @@ export const useColumnOrder = <
     // Изменение видимости не должно менять полный порядок. Пересчитываем его
     // при смене набора колонок, режима keyText и служебных ключей.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allColumns, externalOrder, getDefaultColumnsOrder]);
+  }, [allColumns, externalOrder, preservePairPosition, getDefaultColumnsOrder]);
 
   const onColumnsReorder = useCallback(
     (sourceKey: string, targetKey: string) => {

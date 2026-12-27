@@ -136,12 +136,12 @@ export function createHeaderModel(
     }
   });
 
-  function canDrag(key: string) {
+  function canDrag(key: string, policy = config) {
     return (
       byKey.has(key) &&
       !invisible.has(key) &&
       !blocked.has(key) &&
-      (config.canDrag?.(key) ?? true)
+      (policy.canDrag?.(key) ?? true)
     );
   }
 
@@ -189,11 +189,11 @@ export function createHeaderModel(
   }
 
   function capture(source: HeaderLocation, policy = config) {
-    if (!canDrag(source.key)) return null;
+    if (!canDrag(source.key, policy)) return null;
     const result = policy.resolveDrag ? policy.resolveDrag(source) : {};
     if (result === null) return null;
     if (result === 'header')
-      return config.onDrop && source.kind === 'group'
+      return policy.onDrop && source.kind === 'group'
         ? { item: { source, leafKeys: [], headerOnly: true } }
         : null;
 
@@ -202,11 +202,10 @@ export function createHeaderModel(
     const short = isList<string>(result);
     const options: HeaderDragSelection = short ? { leafKeys: result } : result;
     const input = options.leafKeys ?? source.leafKeys;
+    const children = short ? new Set(source.leafKeys) : undefined;
     if (
       !input.length ||
-      input.some(
-        (k) => !byLeaf.has(k) || (short && !source.leafKeys.includes(k)),
-      )
+      input.some((k) => !byLeaf.has(k) || (children && !children.has(k)))
     )
       return null;
     const leafKeys = links.expand(input);
@@ -267,8 +266,43 @@ export function createHeaderModel(
     };
   }
 
-  // Структурные ограничения действуют и при onDrop. Только приложение
-  // решает, как менять дерево, но якорь не может уехать вместе с блоком.
+  // Стык определяет видимый край заголовка. Скрытый край остаётся с
+  // группой, пока его связка не уведёт вставку за видимого соседа.
+  function insertionAnchor(header: HeaderLocation, side: HeaderMove['side']) {
+    const boundary = visibleEdge(header.leafKeys, side);
+    if (!boundary || fixed.has(boundary) || links.invalid.has(boundary))
+      return undefined;
+    const block = links.blocks.get(boundary);
+    if (block && visibleEdge(block, side) !== boundary) return undefined;
+    const edge =
+      (side === 'before' ? header.leafKeys[0] : header.leafKeys.at(-1)) ??
+      boundary;
+    const outer = links.blocks.get(edge);
+    const beyond = outer && visibleEdge(outer, side);
+    // Скрытый закреплённый край в физической шапке может оказаться
+    // на другом конце сохранённого порядка.
+    if (fixed.has(edge) || (beyond && beyond !== boundary))
+      return { boundary, keys: block ?? [boundary] };
+    return { boundary, keys: outer ?? [edge] };
+  }
+
+  // Достаточно проверить участок назначения в физической шапке. Даже
+  // частичное пересечение связки с ним исключает обычную вставку.
+  function overlaps(selected: readonly string[], header: HeaderLocation) {
+    if (header.kind === 'leaf') return selected.includes(header.key);
+    const head = byKey.get(header.leafKeys[0] ?? '');
+    const tail = byKey.get(header.leafKeys.at(-1) ?? '');
+    if (!head || !tail) return true;
+    return selected.some((key) => {
+      const position = byKey.get(key)?.first;
+      return (
+        position !== undefined &&
+        position >= head.first &&
+        position <= tail.last
+      );
+    });
+  }
+
   function canInsert(
     item: HeaderDragItem,
     header: HeaderLocation,
@@ -283,11 +317,8 @@ export function createHeaderModel(
         : header.kind === 'leaf';
     if (!sameLevel && !external && origin === 'header') return false;
 
-    const boundary = visibleEdge(header.leafKeys, side);
-    if (!boundary || fixed.has(boundary) || links.invalid.has(boundary))
-      return false;
-    const block = links.blocks.get(boundary);
-    if (block && visibleEdge(block, side) !== boundary) return false;
+    const edge = insertionAnchor(header, side);
+    if (!edge) return false;
 
     const selected = item.headerOnly ? source.leafKeys : item.leafKeys;
     const first = visibleEdge(selected, 'before');
@@ -295,29 +326,11 @@ export function createHeaderModel(
     if (!first || !last) return false;
     const start = visibleIndex.get(first);
     const end = visibleIndex.get(last);
-    const anchor = visibleIndex.get(boundary);
+    const anchor = visibleIndex.get(edge.boundary);
     if (start === undefined || end === undefined || anchor === undefined)
       return false;
 
-    if (header.kind === 'leaf') {
-      if (selected.includes(header.key)) return false;
-    } else {
-      const head = byKey.get(header.leafKeys[0] ?? '');
-      const tail = byKey.get(header.leafKeys.at(-1) ?? '');
-      if (
-        !head ||
-        !tail ||
-        selected.some((key) => {
-          const position = byKey.get(key)?.first;
-          return (
-            position !== undefined &&
-            position >= head.first &&
-            position <= tail.last
-          );
-        })
-      )
-        return false;
-    }
+    if (overlaps(selected, header)) return false;
     // Для черновика панели сравнение выполняется в move по локальному
     // порядку. Смена уровня через onDrop может не менять порядок листьев.
     if (origin === 'sidebar' || !sameLevel) return true;
@@ -344,15 +357,12 @@ export function createHeaderModel(
     const { header, side } = target;
     const { source } = item;
     if (
-      !canDrag(source.key) ||
+      !canDrag(source.key, policy) ||
       header.path.includes(source.key) ||
       header === source
     )
       return false;
-    if (
-      source.key === header.key &&
-      source.leafKeys.some((key) => header.leafKeys.includes(key))
-    )
+    if (source.key === header.key && overlaps(source.leafKeys, header))
       return false;
     if (
       side !== 'inside' &&
@@ -364,7 +374,10 @@ export function createHeaderModel(
       rules && Object.prototype.hasOwnProperty.call(rules, source.key);
     if (
       side === 'inside' &&
-      (!policy.onDrop || header.kind !== 'group' || blocked.has(header.key))
+      (!policy.onDrop ||
+        header.kind !== 'group' ||
+        blocked.has(header.key) ||
+        overlaps(item.headerOnly ? source.leafKeys : item.leafKeys, header))
     )
       return false;
     if (hasRule && !rules[source.key]?.[side]?.includes(header.key))
@@ -401,8 +414,10 @@ export function createHeaderModel(
       }
       return set;
     }
+    const edge = insertionAnchor(header, side);
+    if (!edge) return undefined;
     const selected = expand(item.leafKeys);
-    const anchors = expand(links.expand(header.leafKeys));
+    const anchors = expand(edge.keys);
     const moved = order.filter((key) => selected.has(key));
     if (!moved.length || moved.some((key) => anchors.has(key)))
       return undefined;

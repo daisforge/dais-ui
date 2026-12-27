@@ -87,6 +87,13 @@ export function keyboardHeaders(
   return result;
 }
 
+type KeyboardPlan = NonNullable<
+  ReturnType<NonNullable<HeaderKeyboardDrag['resolveDrag']>>
+>;
+type KeyboardDecision = NonNullable<ReturnType<KeyboardPlan['resolve']>> & {
+  confirmationKey?: string;
+};
+
 // Список выбирает логическую часть ячейки. Границы и правила остаются теми же, что для мыши.
 export function keyboardDecision(
   drag: HeaderKeyboardDrag,
@@ -94,7 +101,7 @@ export function keyboardDecision(
   source: KeyboardHeader,
   target: KeyboardHeader,
   position: Position,
-) {
+): KeyboardDecision | null {
   function point(h: KeyboardHeader, xRatio: number, yRatio: number) {
     const bounds = input.bounds(h.index, h.row);
     if (!bounds) return undefined;

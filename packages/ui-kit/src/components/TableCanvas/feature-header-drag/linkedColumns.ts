@@ -24,7 +24,12 @@ export function linkedColumnsIndex(
       .sort((a, b) => (positions.get(a) ?? 0) - (positions.get(b) ?? 0));
     const first = positions.get(ordered[0] ?? '');
     if (first === undefined) continue;
-    const overlap = new Set(ordered.flatMap((k) => blocks.get(k) ?? []));
+    // Один блок может присутствовать в списке тысячами своих участников.
+    const overlap = new Set<string>();
+    for (const key of ordered) {
+      if (overlap.has(key)) continue;
+      for (const part of blocks.get(key) ?? []) overlap.add(part);
+    }
     if (
       ordered.length !== list.length ||
       (overlap.size > 0 && ordered.some((key) => !overlap.has(key))) ||
@@ -45,9 +50,12 @@ export function linkedColumnsIndex(
       for (const key of list) blocked.add(key);
   }
   function expand(input: readonly string[]) {
-    const selected = new Set(input);
-    for (const key of input)
+    const selected = new Set<string>();
+    for (const key of input) {
+      if (selected.has(key)) continue;
+      selected.add(key);
       for (const part of blocks.get(key) ?? []) selected.add(part);
+    }
     return keys.filter((k) => selected.has(k));
   }
   return { expand, blocks, invalid };

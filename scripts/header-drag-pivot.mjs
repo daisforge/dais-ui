@@ -50,7 +50,9 @@ try {
     await selects.nth(0).selectOption({ label: source }, { timeout: 5000 });
     await selects.nth(1).selectOption({ label: target }, { timeout: 5000 });
     await selects.nth(2).selectOption(position);
-    await dialog.locator('[type=submit]').click();
+    await dialog
+      .getByRole('button', { name: 'Переместить', exact: true })
+      .click();
     await confirm();
   }
   await drag(326, 181, 100, 147);

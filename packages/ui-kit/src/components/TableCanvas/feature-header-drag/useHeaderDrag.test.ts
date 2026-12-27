@@ -2,7 +2,9 @@ import { act, renderHook } from '@testing-library/react';
 import { useState } from 'react';
 import { expect, it, vi } from 'vitest';
 
+import { COLUMN_GROUPS_SYMBOL } from '../feature-columns-grouping/columnGroupSymbol';
 import { useLastLvlColumnConfig } from '../feature-columns-grouping/useLastLvlColumnConfig';
+import { createHeaderModel } from './model';
 import type { HeaderDragConfig } from './types';
 import { useHeaderDrag } from './useHeaderDrag';
 
@@ -781,4 +783,81 @@ it('подъём из родителя с общей опорой требует
   move('plan', 'finance', 'plan', 'fact');
   expect(onDrop).toHaveBeenCalledTimes(1);
   expect(onDrop.mock.lastCall?.[0].target.action).toBe('liftToRoot');
+});
+
+it.each(['before', 'after'] as const)(
+  'совмещает линию и вставку %s группы со скрытым краем связки',
+  (side) => {
+    const data = [
+      ['x', 'X'],
+      ['a', 'G'],
+      ['b', 'G'],
+      ['c', 'H'],
+      ['d', 'H'],
+    ] as const;
+    const columns = (side === 'after' ? data : [...data].reverse()).map(
+      ([key, group]) => ({
+        key,
+        [COLUMN_GROUPS_SYMBOL]: [group],
+      }),
+    );
+    const model = createHeaderModel(
+      columns,
+      { linkedColumns: [['b', 'c']] },
+      new Map(),
+      [],
+      ['b'],
+    );
+    const source = model.locate('X', 'x');
+    const header = model.locate('G', 'a');
+    if (!source || !header) throw new Error('Нет группы');
+    const item = model.capture(source)?.item;
+    if (!item) throw new Error('Нет захвата');
+    const target = model.standard(item, header, side);
+    if (!target) throw new Error('Стык доступен');
+    const order = columns.map((c) => c.key);
+    const move = model.move(order, item, target, 'header');
+    expect(move?.next).toEqual(
+      side === 'after' ? ['a', 'x', 'b', 'c', 'd'] : ['d', 'c', 'b', 'x', 'a'],
+    );
+  },
+);
+
+it('не вкладывает источник в текущую группу или в группу с участником связки', () => {
+  const onDrop = vi.fn();
+  const { move } = setup({
+    onDrop,
+    linkedColumns: [['fact', 'visits']],
+    resolveTarget: ({ hover }) =>
+      hover ? { header: hover, side: 'inside' } : null,
+  });
+  expect(move('plan', 'finance', 'plan', 'fact')).toBeNull();
+  expect(move('finance', 'audience', 'plan', 'score')).toBeNull();
+  expect(onDrop).not.toHaveBeenCalled();
+  expect(move('city', 'audience', 'city', 'score')?.side).toBe('inside');
+  expect(onDrop).toHaveBeenCalledTimes(1);
+});
+
+it('закреплённый скрытый лист группы не сдвигает видимую точку вставки', () => {
+  const data = [
+    ['a', 'G'],
+    ['c', 'H'],
+    ['b', 'G'],
+    ['x', 'X'],
+  ] as const;
+  const columns = data.map(([key, group]) => ({
+    key,
+    [COLUMN_GROUPS_SYMBOL]: [group],
+  }));
+  const model = createHeaderModel(columns, {}, new Map(), ['b'], ['b']);
+  const source = model.locate('X', 'x');
+  const header = model.locate('G', 'a');
+  if (!source || !header) throw new Error('Нет группы');
+  const item = model.capture(source)?.item;
+  if (!item) throw new Error('Нет захвата');
+  const target = model.standard(item, header, 'before');
+  if (!target) throw new Error('Стык доступен');
+  expect(
+    model.move(['a', 'c', 'b', 'x'], item, target, 'header')?.next,
+  ).toEqual(['x', 'a', 'c', 'b']);
 });

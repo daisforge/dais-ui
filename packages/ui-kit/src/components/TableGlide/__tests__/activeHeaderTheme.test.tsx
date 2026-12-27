@@ -6,11 +6,13 @@ import { cleanup, render } from '@testing-library/react';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { isPortalHoverLocked } from '../lib/canvas/utils/portalHoverEvents';
 import { TableGlide } from '../TableGlide';
 import type { ColumnGlideLast } from '../types';
 
 type EditorProps = {
   className?: string;
+  experimental?: { headerDrag?: { onPress?: () => () => void } };
   drawHeader?: (args: unknown, drawContent: () => void) => void;
   getGroupDetails?: (name: string) => unknown;
 };
@@ -81,7 +83,7 @@ describe('TableGlide: тема шапки выделенной колонки', 
           themes.push({ col: id, bgHeader: drawArgs.theme.bgHeader });
           return null;
         },
-      } as unknown as ColumnGlideLast<Row, unknown>);
+      }) as unknown as ColumnGlideLast<Row, unknown>;
     const selection: GridSelection = {
       current: {
         cell: [0, 0],
@@ -120,7 +122,7 @@ describe('TableGlide: тема шапки выделенной колонки', 
         title: id,
         width: 100,
         group: 'G',
-      } as unknown as ColumnGlideLast<Row, unknown>);
+      }) as unknown as ColumnGlideLast<Row, unknown>;
     const columns = [col('a'), col('b')];
     const rows = [{ a: 1 }, { a: 2 }];
     const onGridSelectionChange = vi.fn();
@@ -156,4 +158,31 @@ describe('TableGlide: тема шапки выделенной колонки', 
     expect(editorProps.current.drawHeader).toBe(first.drawHeader);
     expect(editorProps.current.getGroupDetails).not.toBe(first.getGroupDetails);
   });
+});
+
+it('снимает блокировку наведения при ошибке внешнего обработчика нажатия', () => {
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  try {
+    render(
+      <TableGlide
+        rows={[]}
+        columns={[]}
+        experimental={{
+          headerDrag: {
+            canDrag: () => true,
+            onPress: () => {
+              throw new Error('Ошибка нажатия');
+            },
+          },
+        }}
+      />,
+    );
+    const press = editorProps.current.experimental?.headerDrag?.onPress;
+    expect(press).toBeDefined();
+    expect(() => press?.()).toThrow('Ошибка нажатия');
+    expect(isPortalHoverLocked()).toBe(false);
+  } finally {
+    cleanup();
+    vi.restoreAllMocks();
+  }
 });

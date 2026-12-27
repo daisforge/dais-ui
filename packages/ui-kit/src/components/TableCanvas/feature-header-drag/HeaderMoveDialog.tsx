@@ -57,7 +57,12 @@ export function HeaderMoveDialog({
   );
   const sources = entries.filter((h) => drag.canDrag(h.key));
   const initial = sources.find((h) => h.key === input.current) ?? sources[0];
-  const [source, setSource] = useState(initial);
+  const [selectedSource, setSource] = useState(initial);
+  const source =
+    sources.find(
+      (h) =>
+        h.key === selectedSource?.key && h.leafKey === selectedSource?.leafKey,
+    ) ?? initial;
   const [target, setTarget] = useState(
     entries.find((h) => h.key !== initial?.key) ?? entries[0],
   );
@@ -72,6 +77,21 @@ export function HeaderMoveDialog({
     return () => el?.close();
   }, []);
   const choices = custom ? positions : positions.slice(0, 2);
+  // Список разрешённых ручек может измениться при открытом окне.
+  // Новому источнику нельзя передавать подтверждение предыдущего.
+  if (
+    source?.key !== selectedSource?.key ||
+    source?.leafKey !== selectedSource?.leafKey
+  ) {
+    setSource(source);
+    setOutside(undefined);
+    setMessage('');
+  }
+  if (!choices.some((p) => p.id === position)) {
+    setPosition('before');
+    setOutside(undefined);
+    setMessage('');
+  }
   function submit() {
     if (!source || !target) return;
     const decision = keyboardDecision(drag, input, source, target, position);
@@ -88,7 +108,7 @@ export function HeaderMoveDialog({
     }
     if (
       decision.outside &&
-      'confirmationKey' in decision &&
+      decision.confirmationKey !== undefined &&
       outside !== decision.confirmationKey
     ) {
       setOutside(decision.confirmationKey);
@@ -109,11 +129,7 @@ export function HeaderMoveDialog({
     >
       <h2 id={titleId}>Переместить колонку</h2>
       {sources.length > 0 ? (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            submit();
-          }}
+        <div
           onChange={() => {
             setMessage('');
             setOutside(undefined);
@@ -176,13 +192,13 @@ export function HeaderMoveDialog({
             <Button size="s" type="button" view="secondary" onClick={close}>
               Отмена
             </Button>
-            <Button size="s" type="submit">
+            <Button size="s" type="button" onClick={submit}>
               {position === 'outside' && outside
                 ? 'Подтвердить'
                 : 'Переместить'}
             </Button>
           </footer>
-        </form>
+        </div>
       ) : (
         <>
           <p>Нет доступных заголовков.</p>

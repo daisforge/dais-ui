@@ -2051,12 +2051,21 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
           },
           onPress: () => {
             const release = lockPortalHover(portalEventTargetRef?.current);
-            resetOnColumnMoved();
-            const releaseExternal = headerDrag.onPress?.();
-            return () => {
+            try {
+              resetOnColumnMoved();
+              const releaseExternal = headerDrag.onPress?.();
+              return () => {
+                try {
+                  release();
+                } finally {
+                  releaseExternal?.();
+                }
+              };
+            } catch (error) {
+              // Если обработчик прервал захват, движок ещё не получил очистку.
               release();
-              releaseExternal?.();
-            };
+              throw error;
+            }
           },
         },
       }),
