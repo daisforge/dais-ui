@@ -135,3 +135,17 @@ it('можно выбрать источник после временной б�
   fireEvent.click(screen.getByText('Подтвердить'));
   expect(drop).toHaveBeenCalledWith('c');
 });
+
+it('удержание Enter не подтверждает действие за пределами таблицы', () => {
+  const { drop, submit, outside } = setup();
+  outside();
+  submit();
+  const confirm = screen.getByText('Подтвердить');
+  expect(fireEvent.keyDown(confirm, { key: 'Enter', repeat: true })).toBe(
+    false,
+  );
+  expect(drop).not.toHaveBeenCalled();
+  expect(fireEvent.keyDown(confirm, { key: 'Enter' })).toBe(true);
+  fireEvent.click(confirm);
+  expect(drop).toHaveBeenCalledOnce();
+});

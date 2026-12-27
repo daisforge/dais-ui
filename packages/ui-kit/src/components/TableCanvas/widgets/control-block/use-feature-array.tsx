@@ -180,7 +180,12 @@ export const useFeatureArray = <
   const isActivated = {
     viewChanging: tableConfig?.view?.type === 'both-types',
     rowSize: activeViewIsRows && isActivatedRowSize(tableConfig.rowSize),
-    columnsControl: activeViewIsRows && columnsControlEnable,
+    // Внешний порядок скрывает список колонок, но верхнее меню по-прежнему
+    // позволяет снять закрепление, в том числе заданное до смены режима.
+    columnsControl:
+      activeViewIsRows &&
+      columnsControlEnable &&
+      !tableConfig.headerDrag?.onDrop,
     // Нативная фича закрепления столбцов в контрл-блоке. Показывается, когда
     // активно закрепление колонок (columnsControl.pinning), независимо от того,
     // передал ли продукт конфиг pinningMenu (тогда — 2 нативных пункта).

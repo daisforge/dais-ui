@@ -34,6 +34,7 @@ import { correctedDisabled, getColumnLabel } from './handlers';
 export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
   searchQuery = '',
   columnsOrder,
+  dragRevision,
   onColumnsReorder,
   canMove,
   canDrag,
@@ -52,6 +53,7 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
 }: {
   searchQuery: string;
   columnsOrder: string[];
+  dragRevision?: string | false;
   onColumnsReorder: (sourceKey: string, targetKey: string) => void;
   canMove?: (sourceKey: string, targetKey: string) => boolean;
   canDrag?: (key: string) => boolean;
@@ -97,9 +99,11 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
     handleDragStart,
     handleDragEnd,
     handleDragOver,
+    handleDragLeave,
     handleDrop,
   } = useDragAndDrop({
     columnsOrder: columnsOrderWithoutServiceColumns,
+    dragRevision,
     canMove,
     onColumnsReorder,
     setDroppedAsHovered,
@@ -188,6 +192,7 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
     <StyledDragContainer
       onDrop={handleDrop}
       onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
       ref={containerRef}
       $hasScroll={hasVerticalScroll}
       $isEmptySearch={isEmptySearch}

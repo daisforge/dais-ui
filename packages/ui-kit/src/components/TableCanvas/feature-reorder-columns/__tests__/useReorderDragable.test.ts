@@ -255,3 +255,16 @@ it('не смешивает пары с одинаковой конкатена�
   });
   expect(keys).toEqual(['a', 'bc', 'ab', 'c']);
 });
+
+it('добавление ключа первой пары сохраняет колонку перед развёрнутой второй парой', () => {
+  const keys = ['b', 'x', 'd', 'c'];
+  updateOrderWithKeyText({
+    orderArrayForChanging: keys,
+    keyText: 'keyText',
+    colsWithKeyTextMap: new Map([
+      ['b', { keyKey: 'a', textKey: 'b' }],
+      ['d', { keyKey: 'c', textKey: 'd' }],
+    ]),
+  });
+  expect(keys).toEqual(['a', 'b', 'x', 'c', 'd']);
+});

@@ -327,6 +327,7 @@ export function TableCanvas<
   // ------------------------------------------------ columns reConfig -----------------------------------------
   const {
     headerDrag,
+    stickyColumnsConfig,
     columns,
     reorderedColumns,
     displayedColumns,
@@ -909,7 +910,6 @@ export function TableCanvas<
     clearedFiltersValue,
     columnsControlEnable:
       columnsControlEnable &&
-      !externalDrop &&
       (!dragConfig ||
         !!(
           columnsControlConfig.hiding ||
@@ -1460,7 +1460,7 @@ export function TableCanvas<
                               onGroupHeaderClicked,
                               onGroupHeaderContextMenu,
                               unstickyHeader: tableConfig.unstickyHeader,
-                              stickyColumnsConfig: tableConfig.stickyColumns,
+                              stickyColumnsConfig,
                               stickyRowsConfig: tableConfig.stickyRows,
                               minColumnWidth: tableConfig.minColumnWidth,
                               maxColumnWidth: tableConfig.maxColumnWidth,

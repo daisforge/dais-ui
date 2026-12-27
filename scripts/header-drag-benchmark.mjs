@@ -115,6 +115,7 @@ async function run(count, enabled, singleGroup = false) {
       if (wide) {
         const times = [];
         let preview;
+        let drag;
         for (let i = 0; i < 5; i++) {
           const start = performance.now();
           send('pointerdown', 27);
@@ -133,13 +134,21 @@ async function run(count, enabled, singleGroup = false) {
           if (badge.scrollWidth > badge.clientWidth)
             throw Error('Счётчик переносимых колонок обрезан');
           preview = { width, height, counter };
+          // Отдельно измеряем движение над широкой группой после старта.
+          if (i === 0) {
+            drag = await measure((step) =>
+              send('pointermove', 350 + (step % 16) * 51),
+            );
+            if (!snapshot.isConnected)
+              throw Error('Во время движения пропало превью широкой группы');
+          }
           await frame();
           cancel();
           await frame();
           if (document.querySelector('[data-header-drag]'))
             throw Error('Остались слои после отмены широкой группы');
         }
-        return { startMs: times, preview };
+        return { startMs: times, preview, drag };
       }
       const start = performance.now();
       send('pointerdown', 27);

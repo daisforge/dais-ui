@@ -125,7 +125,11 @@ export function HeaderMoveDialog({
       ref={ref}
       aria-labelledby={titleId}
       onCancel={close}
-      onKeyDown={(e) => e.stopPropagation()}
+      onKeyDown={(e) => {
+        e.stopPropagation();
+        // При смене подписи фокус остаётся на той же кнопке.
+        if (e.key === 'Enter' && e.repeat) e.preventDefault();
+      }}
     >
       <h2 id={titleId}>Переместить колонку</h2>
       {sources.length > 0 ? (

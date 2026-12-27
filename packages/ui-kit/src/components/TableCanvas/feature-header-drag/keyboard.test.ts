@@ -153,3 +153,67 @@ it('не добавляет пустые уровни шапки к назван
     'Колонка 2',
   ]);
 });
+
+it('различает фрагменты через пропущенную служебную колонку', () => {
+  const parts = keyboardHeaders(
+    {
+      ...input,
+      columns: [
+        { key: 'a', index: 0 },
+        { key: 'b', index: 2 },
+      ],
+    },
+    [
+      { key: 'a', path: ['G'] },
+      { key: 'b', path: ['G'] },
+    ],
+    new Map(),
+  );
+  expect(parts.filter((h) => h.key === 'G').map((h) => h.leafKey)).toEqual([
+    'a',
+    'b',
+  ]);
+});
+
+it('сохраняет наведение на лист, а обычную вставку проецирует на уровень захвата', () => {
+  const group = headers[0];
+  const leaf = headers[2];
+  if (!group || !leaf) throw new Error('Нет группы');
+  const resolve = vi.fn(() => null);
+  const drag = {
+    canDrag: () => true,
+    resolveDrag: () => ({ leafKeys: ['c'], resolve }),
+  };
+  keyboardDecision(drag, input, group, leaf, 'after');
+  expect(resolve).toHaveBeenCalledWith(
+    expect.objectContaining({ key: 'b' }),
+    expect.objectContaining({ key: 'money', leafKey: 'b' }),
+    expect.anything(),
+  );
+  keyboardDecision(drag, input, leaf, group, 'before');
+  expect(resolve).toHaveBeenLastCalledWith(
+    expect.objectContaining({ key: 'money' }),
+    expect.objectContaining({ key: 'a' }),
+    expect.anything(),
+  );
+});
+
+it('не подменяет выбранную границу другой опорой с той же стороны', () => {
+  const source = headers[1];
+  const target = headers[2];
+  if (!source || !target) throw new Error('Нет заголовка');
+  const drag = {
+    canDrag: () => true,
+    resolveDrag: () => ({
+      leafKeys: ['a'],
+      resolve: () => ({
+        line: {
+          anchor: { first: 'c', last: 'c', row: -1 },
+          edge: 'left' as const,
+        },
+        drop: vi.fn(),
+      }),
+    }),
+  };
+  expect(keyboardDecision(drag, input, source, target, 'before')).toBeNull();
+});

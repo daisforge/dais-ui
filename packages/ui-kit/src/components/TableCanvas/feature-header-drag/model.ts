@@ -96,6 +96,7 @@ export function createHeaderModel(
     blocked,
   );
   const fragments = new Set<string>();
+  const fixedGroups = new Set<readonly string[]>();
   const byKey = new Map<string, Span>();
   const byLeaf = new Map<string, Map<string, Span>>();
   // Непрерывность определяет видимая шапка. Скрытый чужой лист между
@@ -123,6 +124,8 @@ export function createHeaderModel(
       if (previous && previous !== part) fragments.add(key);
       part.last = index;
       part.members?.push(column.key);
+      if (part.members && fixed.has(column.key) && !invisible.has(column.key))
+        fixedGroups.add(part.members);
       parts.set(key, part);
       byKey.set(key, part);
     });
@@ -146,6 +149,7 @@ export function createHeaderModel(
   }
 
   function locate(key: string, leaf?: string): HeaderLocation | undefined {
+    if (leaf !== undefined && !byLeaf.has(leaf)) return undefined;
     const part =
       leaf !== undefined && key !== leaf
         ? byLeaf.get(leaf)?.get(key)
@@ -269,6 +273,9 @@ export function createHeaderModel(
   // Стык определяет видимый край заголовка. Скрытый край остаётся с
   // группой, пока его связка не уведёт вставку за видимого соседа.
   function insertionAnchor(header: HeaderLocation, side: HeaderMove['side']) {
+    // Указатель отвергает целиком группу с видимой закреплённой частью.
+    // Та же проверка нужна при выборе места с клавиатуры.
+    if (fixedGroups.has(header.leafKeys)) return undefined;
     const boundary = visibleEdge(header.leafKeys, side);
     if (!boundary || fixed.has(boundary) || links.invalid.has(boundary))
       return undefined;

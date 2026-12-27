@@ -1,6 +1,16 @@
 import type { HeaderKeyboardDrag, HeaderKeyboardInput } from './useHeaderDrag';
 
+type EdgeLeaf = {
+  key: string;
+  index: number;
+  path: readonly string[];
+  // Число общих с соседом уровней. Их внешний край не совпадает с краем листа.
+  sharedBefore: number;
+  sharedAfter: number;
+};
 export type KeyboardHeader = {
+  first: EdgeLeaf;
+  last: EdgeLeaf;
   key: string;
   leafKey: string;
   index: number;
@@ -40,36 +50,59 @@ export function keyboardHeaders(
 ) {
   const result: KeyboardHeader[] = [];
   const data = new Map(columns.map((c) => [c.key, c]));
-  let previous: readonly string[] = [];
+  let parents: KeyboardHeader[] = [];
+  let previousIndex = -1;
   for (const { key: leafKey, index } of input.columns) {
     const leaf = data.get(leafKey);
     if (!leaf) continue;
     const names: string[] = [];
-    let common = true;
+    const edge = {
+      key: leafKey,
+      index,
+      path: leaf.path,
+      sharedBefore: 0,
+      sharedAfter: 0,
+    };
+    // В списке Glide нет служебных и липких листьев. Разрыв индексов
+    // отделяет два видимых фрагмента с одинаковым путём.
+    if (previousIndex + 1 !== index) parents = [];
+    previousIndex = index;
+    parents.length = Math.min(parents.length, leaf.path.length);
     for (const [level, key] of leaf.path.entries()) {
       const name = label(groups.get(key)?.name, '');
       if (name) names.push(name);
-      common = common && previous[level] === key;
-      if (!common)
-        result.push({
-          key,
-          leafKey,
-          index,
-          row: -2 - level,
-          title: name
-            ? names.join(' / ')
-            : [...names, `Группа ${level + 1}`].join(' / '),
-        });
+      const parent = parents[level];
+      if (parent?.key === key) {
+        parent.last.sharedAfter = level + 1;
+        edge.sharedBefore = level + 1;
+        parent.last = edge;
+        continue;
+      }
+      parents.length = level;
+      const group = {
+        first: edge,
+        last: edge,
+        key,
+        leafKey,
+        index,
+        row: -2 - level,
+        title: name
+          ? names.join(' / ')
+          : [...names, `Группа ${level + 1}`].join(' / '),
+      };
+      result.push(group);
+      parents.push(group);
     }
     names.push(label(leaf.name, `Колонка ${index + 1}`));
     result.push({
+      first: edge,
+      last: edge,
       key: leafKey,
       leafKey,
       index,
       row: -1,
       title: names.join(' / '),
     });
-    previous = leaf.path;
   }
   // У разорванной группы несколько заголовков с одним ключом. Различаем
   // их по первому видимому листу, а одинаковые метрики — по позиции в сетке.
@@ -102,7 +135,11 @@ export function keyboardDecision(
   target: KeyboardHeader,
   position: Position,
 ): KeyboardDecision | null {
-  function point(h: KeyboardHeader, xRatio: number, yRatio: number) {
+  function point(
+    h: Pick<KeyboardHeader, 'index' | 'row' | 'key' | 'leafKey'>,
+    xRatio: number,
+    yRatio: number,
+  ) {
     const bounds = input.bounds(h.index, h.row);
     if (!bounds) return undefined;
     return {
@@ -156,9 +193,28 @@ export function keyboardDecision(
   const y = yValues[position] ?? 0.5;
   const hover = point(target, x, y);
   if (!hover) return null;
-  // Пустая ось и вложение не должны молча превратиться в обычную перестановку.
+  // Как в Glide, hover сохраняет выбранную ячейку, а обычная вставка
+  // определяется по уровню источника на выбранном краю заголовка.
+  const boundary = position === 'after' ? target.last : target.first;
+  const level = -2 - source.row;
+  const shared =
+    position === 'after' ? boundary.sharedAfter : boundary.sharedBefore;
+  const key = source.row === -1 ? boundary.key : boundary.path[level];
   const candidate =
-    position === 'before' || position === 'after' ? hover : undefined;
+    (position === 'before' || position === 'after') &&
+    (source.row === -1 || level >= shared) &&
+    key !== undefined
+      ? point(
+          {
+            key,
+            leafKey: boundary.key,
+            index: boundary.index,
+            row: source.row,
+          },
+          x,
+          y,
+        )
+      : undefined;
   const decision = plan.resolve(hover, candidate, {
     kind: 'header',
     edges: edge ? [position] : [],
@@ -171,6 +227,13 @@ export function keyboardDecision(
       above: 'top',
       below: 'bottom',
     };
+    const anchor = decision.line.anchor;
+    if (
+      anchor &&
+      ((position === 'before' && anchor.first !== target.first.key) ||
+        (position === 'after' && anchor.last !== target.last.key))
+    )
+      return null;
     if (
       position === 'center' ||
       decision.line.edge !== (sides[position] ?? position)

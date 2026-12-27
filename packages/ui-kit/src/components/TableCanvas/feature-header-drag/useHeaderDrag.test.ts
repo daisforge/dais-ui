@@ -4,6 +4,7 @@ import { expect, it, vi } from 'vitest';
 
 import { COLUMN_GROUPS_SYMBOL } from '../feature-columns-grouping/columnGroupSymbol';
 import { useLastLvlColumnConfig } from '../feature-columns-grouping/useLastLvlColumnConfig';
+import { keyboardDecision, keyboardHeaders } from './keyboard';
 import { createHeaderModel } from './model';
 import type { HeaderDragConfig } from './types';
 import { useHeaderDrag } from './useHeaderDrag';
@@ -860,4 +861,117 @@ it('закреплённый скрытый лист группы не сдви�
   expect(
     model.move(['a', 'c', 'b', 'x'], item, target, 'header')?.next,
   ).toEqual(['x', 'a', 'c', 'b']);
+});
+
+it.each([true, false])(
+  'отклоняет пересечение двух пар одной связкой (штатные пары %s)',
+  (native) => {
+    const keys = ['a', 'b', 'c', 'd', 'x'];
+    const ab = { keyKey: 'a', textKey: 'b' };
+    const cd = { keyKey: 'c', textKey: 'd' };
+    const pairs = native
+      ? new Map([
+          ['a', ab],
+          ['b', ab],
+          ['c', cd],
+          ['d', cd],
+        ])
+      : new Map<string, typeof ab>();
+    const links = native
+      ? []
+      : [
+          ['a', 'b'],
+          ['c', 'd'],
+        ];
+    const model = (link: string[]) =>
+      createHeaderModel(
+        keys.map((key) => ({ key })),
+        { linkedColumns: [...links, link] },
+        pairs,
+      );
+    const invalid = model(['b', 'c']);
+    expect(keys.map((key) => invalid.canDrag(key))).toEqual([
+      false,
+      false,
+      false,
+      false,
+      true,
+    ]);
+    const duplicate = model(['b', 'a']);
+    expect(duplicate.canDrag('a')).toBe(true);
+    expect(duplicate.blocks.get('b')).toEqual(['a', 'b']);
+  },
+);
+
+it('не принимает ключ группы за её лист при указании фрагмента', () => {
+  const model = createHeaderModel(
+    [
+      { key: 'a', [COLUMN_GROUPS_SYMBOL]: ['G'] },
+      { key: 'x' },
+      { key: 'b', [COLUMN_GROUPS_SYMBOL]: ['G'] },
+    ],
+    {},
+    new Map(),
+  );
+  expect(model.locate('G', 'G')).toBeUndefined();
+  expect(model.locate('G', 'b')?.leafKeys).toEqual(['b']);
+});
+
+it('не вставляет ветвь у видимого края группы с внутренней sticky-колонкой', () => {
+  const keys = ['x', 'a', 's', 'b'];
+  const model = createHeaderModel(
+    keys.map((key) => ({
+      key,
+      [COLUMN_GROUPS_SYMBOL]: [key === 'x' ? 'X' : 'G'],
+    })),
+    {},
+    new Map(),
+    [],
+    [],
+    ['s'],
+  );
+  const source = model.locate('X', 'x');
+  const target = model.locate('G', 'b');
+  if (!source || !target) throw new Error('Нет группы');
+  const item = model.capture(source)?.item;
+  if (!item) throw new Error('Нет захвата');
+  expect(model.standard(item, target, 'after')).toBeNull();
+});
+
+it('Alt+M переносит ветвь после последнего листа соседней группы, но не через внутренний стык', () => {
+  const { result } = setup({});
+  const { drag, order } = result.current;
+  const input = {
+    columns: order.map((key, index) => ({ key, index })),
+    bounds: (index: number) => ({
+      x: index * 100,
+      y: 0,
+      width: 100,
+      height: 32,
+    }),
+  };
+  const entries = keyboardHeaders(
+    input,
+    [
+      { key: 'city', path: [] },
+      { key: 'plan', path: ['finance'] },
+      { key: 'fact', path: ['finance'] },
+      { key: 'visits', path: ['audience'] },
+      { key: 'score', path: ['audience'] },
+    ],
+    new Map(),
+  );
+  const source = entries.find((h) => h.key === 'finance');
+  const first = entries.find((h) => h.key === 'visits');
+  const last = entries.find((h) => h.key === 'score');
+  if (!drag || !source || !first || !last) throw new Error('Нет заголовка');
+  expect(keyboardDecision(drag, input, source, first, 'after')).toBeNull();
+  act(() => keyboardDecision(drag, input, source, last, 'after')?.drop());
+  expect(result.current.order).toEqual([
+    'city',
+    'visits',
+    'score',
+    'plan',
+    'fact',
+  ]);
 });

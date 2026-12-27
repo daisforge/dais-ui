@@ -24,24 +24,23 @@ export function linkedColumnsIndex(
       .sort((a, b) => (positions.get(a) ?? 0) - (positions.get(b) ?? 0));
     const first = positions.get(ordered[0] ?? '');
     if (first === undefined) continue;
-    // Один блок может присутствовать в списке тысячами своих участников.
-    const overlap = new Set<string>();
-    for (const key of ordered) {
-      if (overlap.has(key)) continue;
-      for (const part of blocks.get(key) ?? []) overlap.add(part);
-    }
+    // Повтор той же связки допустим. Совпадения размеров недостаточно:
+    // [b, c] пересекает две разные пары [a, b] и [c, d].
+    const prior = new Set(ordered.map((key) => blocks.get(key)));
+    const [existing] = prior;
     if (
       ordered.length !== list.length ||
-      (overlap.size > 0 && ordered.some((key) => !overlap.has(key))) ||
-      ordered.some(
-        (k, i) =>
-          keys[first + i] !== k ||
-          (blocks.has(k) && blocks.get(k)?.length !== ordered.length),
-      )
+      ordered.some((key, i) => keys[first + i] !== key) ||
+      prior.size > 1 ||
+      (existing && existing.length !== ordered.length)
     ) {
-      for (const key of [...ordered, ...overlap]) invalid.add(key);
+      for (const key of ordered) invalid.add(key);
+      for (const block of prior) {
+        if (block) for (const key of block) invalid.add(key);
+      }
       continue;
     }
+    if (existing) continue;
     for (const key of ordered) blocks.set(key, ordered);
   }
   for (const key of invalid) blocked.add(key);

@@ -276,6 +276,9 @@ export const useColumns = <
     hiddenCols,
     colsWithKeyTextMap,
   ]);
+  const { loadingOverlay } = tableConfig;
+  const overlayActive =
+    loadingOverlay?.active ?? loadingOverlay?.mode === 'cover';
   const headerDrag = useHeaderDrag(
     columnConfig,
     tableConfig.headerDrag,
@@ -283,7 +286,7 @@ export const useColumns = <
     setColumnsOrder,
     colsWithKeyTextMap,
     pinnedCols,
-    isLoadingTable,
+    isLoadingTable || overlayActive,
     stickyHeaderKeys,
     hiddenHeaderKeys,
     keyText,
@@ -436,12 +439,8 @@ export const useColumns = <
 
     return colsAfterKeyTextCheck.map((el, currIndex, arr) => {
       const columnIsPinned = pinnedColsSet.has(el.key);
-      const sticky = tableConfig.stickyColumns;
       const showDragHandle =
-        !isLoadingTable &&
-        !columnIsPinned &&
-        canDragHeader?.(el.key) === true &&
-        !(typeof sticky === 'function' ? sticky(el) : sticky?.includes(el.key));
+        !columnIsPinned && canDragHeader?.(el.key) === true;
 
       const indexZeroColKey = arr[0]?.key;
 
@@ -854,7 +853,6 @@ export const useColumns = <
     tableConfig.rowsGrouping?.disableGroupColumnsSort,
     reorderInHeaderIsActive,
     canDragHeader,
-    tableConfig.stickyColumns,
     groupedCols,
     pinnedCols,
     showRowInstruments,
@@ -900,6 +898,12 @@ export const useColumns = <
 
   return {
     headerDrag,
+    // Проверяем предикат на исходном описании один раз. После вычисления
+    // minWidth и рендереров он мог бы вернуть другой ответ для той же колонки.
+    stickyColumnsConfig:
+      tableConfig.headerDrag && typeof tableConfig.stickyColumns === 'function'
+        ? stickyHeaderKeys
+        : tableConfig.stickyColumns,
     columns,
     reorderedColumns,
     displayedColumns,

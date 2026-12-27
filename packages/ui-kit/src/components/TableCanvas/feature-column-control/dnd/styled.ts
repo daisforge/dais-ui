@@ -56,38 +56,24 @@ export const StyledDragItem = styled(Box)<{
     '&:active': {
       cursor: 'grabbing',
     },
-    position: 'relative',
-
+  }),
+  // Недоступную для захвата строку можно оставить целью вставки.
+  ...((draggable || $isOvered) && { position: 'relative' }),
+  ...($isOvered && {
     '&&': {
-      ...($isOvered && {
-        ...($borderPlacement === 'top'
-          ? {
-              marginTop: '10px !important',
-              '&::after': {
-                content: "''",
-                position: 'absolute',
-                top: '-6px',
-                left: '0px',
-                width: '100%',
-                backgroundColor: outlineAccent,
-                height: '2px',
-                borderRadius: '12px 12px 2px 2px',
-              },
-            }
-          : {
-              marginBottom: '6px',
-              '&::after': {
-                content: "''",
-                position: 'absolute',
-                bottom: '-4px',
-                left: '0px',
-                width: '100%',
-                backgroundColor: outlineAccent,
-                height: '2px',
-                borderRadius: '12px 12px 2px 2px',
-              },
-            }),
-      }),
+      ...($borderPlacement === 'top'
+        ? { marginTop: '10px !important' }
+        : { marginBottom: '6px' }),
+      '&::after': {
+        content: "''",
+        position: 'absolute',
+        ...($borderPlacement === 'top' ? { top: '-6px' } : { bottom: '-4px' }),
+        left: '0px',
+        width: '100%',
+        backgroundColor: outlineAccent,
+        height: '2px',
+        borderRadius: '12px 12px 2px 2px',
+      },
     },
   }),
 }));

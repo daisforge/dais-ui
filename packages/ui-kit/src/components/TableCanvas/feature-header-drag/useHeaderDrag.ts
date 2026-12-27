@@ -2,6 +2,7 @@ import {
   createContext,
   useLayoutEffect,
   useMemo,
+  useReducer,
   useRef,
   useState,
 } from 'react';
@@ -33,6 +34,8 @@ export type HeaderKeyboardInput = Parameters<
 >[0];
 export type HeaderKeyboardDrag = Drag;
 type Panel = {
+  revision: string | false;
+  confirm: (move: AppliedHeaderMove, expected: string[]) => void;
   canDrag: (key: string, localPinned?: readonly string[]) => boolean;
   linked: ReadonlySet<string>;
   plan: (
@@ -79,6 +82,22 @@ export function useHeaderDrag(
   keyNames?: ReadonlyMap<string, unknown>,
 ): HeaderDragState {
   const pending = useRef(false);
+  // При подтверждении панель может сразу закрыться. Сверяем принятый
+  // таблицей порядок здесь, после синхронных изменений из onConfirm.
+  const confirmation = useRef<
+    { move: AppliedHeaderMove; expected: string[] } | undefined
+  >(undefined);
+  // При откате порядок может остаться прежним. Обрабатываем запрос и в этом случае.
+  const [confirmationId, requestConfirmation] = useReducer(
+    (id: number) => id + 1,
+    0,
+  );
+  useLayoutEffect(() => {
+    const confirmed = confirmation.current;
+    confirmation.current = undefined;
+    if (confirmed && sameOrder(order, confirmed.expected))
+      config?.onMove?.(confirmed.move);
+  }, [confirmationId, order, config]);
   const [announcement, setAnnouncement] = useState('');
   const [keyboard, setKeyboard] = useState<{
     input: HeaderKeyboardInput;
@@ -168,6 +187,12 @@ export function useHeaderDrag(
     const enabled = !loading && config.enabled !== false;
     const canDrag = (key: string) => enabled && model.canDrag(key);
     const panel: Panel = {
+      revision:
+        enabled && !config.resolveDrag && !config.resolveTarget && revision,
+      confirm: (move, expected) => {
+        confirmation.current = { move, expected };
+        requestConfirmation();
+      },
       pending,
       canReset:
         enabled &&

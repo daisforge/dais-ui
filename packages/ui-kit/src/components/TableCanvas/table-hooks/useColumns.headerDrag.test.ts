@@ -26,6 +26,8 @@ const point = (key: string, xRatio = 0.1) => ({
 });
 
 type Options = {
+  loadingOverlay?: { mode: 'cover' | 'replace'; active?: boolean };
+  stickyColumns?: (column: ColumnConfig<Row>) => boolean;
   view?: 'tree' | 'merged';
   grouped?: string[];
   keyText: KeyText;
@@ -50,7 +52,7 @@ function setup(initial: Options) {
     rowSize: 'small' as const,
   };
   return renderHook(
-    ({ view, grouped = [], keyText }: Options) =>
+    ({ loadingOverlay, stickyColumns, view, grouped = [], keyText }: Options) =>
       useColumns({
         ...props,
         keyText,
@@ -61,6 +63,8 @@ function setup(initial: Options) {
         }),
         tablePopoverValue: useTablePopoverState(),
         tableConfig: {
+          loadingOverlay,
+          stickyColumns,
           headerDrag: { onMove },
           rowsGrouping: view
             ? {
@@ -122,4 +126,40 @@ it('группировка по дополнительному ключу не �
   expect(
     drag?.resolveDrag?.(point('a'))?.resolve(point('c'), point('c'))?.side,
   ).toBe('before');
+});
+
+it.each([{ mode: 'cover' }, { mode: 'replace', active: true }] as const)(
+  'отменяет перенос и закрывает окно при загрузке $mode',
+  (loadingOverlay) => {
+    const { result, rerender } = setup({ keyText: 'text' });
+    const drag = result.current.headerDrag.experimental?.headerDrag;
+    const plan = drag?.resolveDrag?.(point('a'));
+    act(() => drag?.onKeyboardMove?.({ columns: [], bounds: () => undefined }));
+    expect(result.current.headerDrag.keyboard).toBeDefined();
+    rerender({ keyText: 'text', loadingOverlay });
+    expect(result.current.headerDrag.keyboard).toBeUndefined();
+    expect(result.current.headerDrag.experimental).toBeUndefined();
+    expect(plan?.resolve(point('c'), point('c'))).toBeNull();
+    rerender({
+      keyText: 'text',
+      loadingOverlay: { ...loadingOverlay, active: false },
+    });
+    expect(result.current.headerDrag.keyboard).toBeUndefined();
+    expect(result.current.headerDrag.experimental?.headerDrag).toBeDefined();
+  },
+);
+
+it('передаёт в Glide то же решение о sticky, по которому доступны ручки', () => {
+  const stickyColumns = vi.fn(
+    (c: ColumnConfig<Row>) =>
+      c.key === 'b' || (c.key === 'a' && c.minWidth !== undefined),
+  );
+  const { result } = setup({ keyText: 'text', stickyColumns });
+  const drag = result.current.headerDrag.experimental?.headerDrag;
+  expect(result.current.stickyColumnsConfig).toEqual(['b']);
+  expect(drag?.canDrag('a')).toBe(true);
+  expect(drag?.canDrag('b')).toBe(false);
+  expect(stickyColumns.mock.calls.filter(([c]) => c.key === 'a')).toHaveLength(
+    1,
+  );
 });

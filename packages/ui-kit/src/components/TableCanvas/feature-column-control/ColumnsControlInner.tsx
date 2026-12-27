@@ -235,6 +235,7 @@ export const ColumnsControlInner = <
   );
 
   const pending = panel?.pending;
+
   useEffect(() => {
     if (!pending) return undefined;
     pending.current = !isInstantApply && !sameOrder(localOrder, columnsOrder);
@@ -347,15 +348,19 @@ export const ColumnsControlInner = <
       // до подтверждения пользователь переставил несколько столбцов.
       const last = draft.current.at(-1);
       if (panel && last && !sameOrder(columnsOrder, localOrder))
-        panel.notify({
-          item: last.item,
-          sourceKey: last.sourceKey,
-          targetKey: last.targetKey,
-          origin: last.origin,
-          side: last.side,
-          previousOrder: withoutServiceCols(columnsOrder),
-          nextOrder: withoutServiceCols(localOrder),
-        });
+        panel.confirm(
+          {
+            item: last.item,
+            sourceKey: last.sourceKey,
+            targetKey: last.targetKey,
+            origin: last.origin,
+            side: last.side,
+            previousOrder: withoutServiceCols(columnsOrder),
+            nextOrder: withoutServiceCols(localOrder),
+          },
+          localOrder,
+        );
+      if (panel) setLocalOrderState(columnsOrder);
       resetInDraft.current = false;
       draft.current = [];
       onClose();
@@ -500,6 +505,7 @@ export const ColumnsControlInner = <
       <ColumnsList
         searchQuery={searchQuery}
         columnsOrder={localOrder}
+        dragRevision={panel?.revision}
         onColumnsReorder={onColumnsReorderLocal}
         canDrag={panel ? (key) => panel.canDrag(key, localPinned) : undefined}
         linked={panel?.linked}
