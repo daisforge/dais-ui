@@ -5,15 +5,13 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 # HeaderDrag API
 
-Типы расширенного переноса входят в публичный контракт TableCanvas. Настройка `experimental.headerDrag` относится только к адаптеру Glide.
-
 [Примеры переноса колонок и групп](?path=/docs/organisms-tablecanvas-headerdrag--docs)
 
 ## HeaderDragConfig
 
-Выберите один режим. Когда порядок меняет таблица, можно подписаться на `onMove`. Когда перенос применяет приложение, передайте `onDrop`. Одновременно задавать оба колбэка нельзя.
+Передайте объект в `tableConfig.columnsControl.reorderingHeader` при `columnsControl.enable: true`.
 
-Передайте объект в `tableConfig.columnsControl.reorderingHeader` при `columnsControl.enable: true`. Для переноса групп передайте `reorderingHeader: { enable: true }`. Значение `true` оставляет прежний перенос отдельных столбцов.
+`canDrag`, `resolveDrag`, `resolveTarget` и `canDrop` могут вызываться многократно. Выполняйте в них только синхронные проверки. Для сохранения порядка после перестановки используйте `onMove`. Если порядок или структуру меняет приложение, используйте `onDrop`. Одновременно передать оба обработчика нельзя.
 
 <TypeSourceViewer
   language="ts"
@@ -23,7 +21,7 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 ## HeaderDragLocation
 
-Заголовок под курсором. В `path` записаны ключи предков от корня. Если группа разбита на части, `leafKeys` относится только к текущей части.
+`path` содержит ключи предков. Если группа разделена, `leafKeys` относится к текущему фрагменту.
 
 <TypeSourceViewer
   language="ts"
@@ -33,7 +31,7 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 ## HeaderDragSelection
 
-Объект, который можно вернуть из `resolveDrag`. Поля независимы. Без переопределений таблица берёт ветвь с её связями.
+Результат `resolveDrag`. Состав переноса, превью и приглушение можно настроить независимо.
 
 <TypeSourceViewer
   language="ts"
@@ -43,7 +41,7 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 ## HeaderDragItem
 
-Один захват. `source` сохраняет фактическую ручку. В `leafKeys` перечислены переносимые листья, включая связанных соседей. При `headerOnly` список пуст.
+`source` — исходный заголовок, `leafKeys` — фактически захваченные колонки с учётом связок. При `headerOnly` список пуст.
 
 <TypeSourceViewer
   language="ts"
@@ -53,7 +51,7 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 ## HeaderDragRef
 
-Ключ уникального заголовка либо ключ группы вместе с ключом листа для выбора определённого фрагмента.
+Для повторяющейся группы укажите `key` группы и `leafKey` нужного фрагмента.
 
 <TypeSourceViewer
   language="ts"
@@ -63,7 +61,7 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 ## HeaderDragTarget
 
-Обычное место у заголовка. `before` и `after` сохраняют внутренний порядок блока. Для `inside` нужны группа и обработчик `onDrop`.
+Для вставки внутрь группы укажите `side: 'inside'` и передайте `onDrop`. Для обычного стыка можно вернуть `candidate`.
 
 <TypeSourceViewer
   language="ts"
@@ -73,7 +71,7 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 ## HeaderDragLine
 
-Положение линии относительно опоры. Верхняя и нижняя стороны задают горизонталь, левая и правая — вертикаль. Интервал включает оба конца.
+`edge` задаёт сторону, `span` — длину линии. Диапазон `from`–`to` включает обе границы.
 
 <TypeSourceViewer
   language="ts"
@@ -83,7 +81,7 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 ## HeaderDragDropTarget
 
-Объединяет обычную цель, действие приложения с линией и явное действие снаружи. `action` задаёт приложение. Для `custom` и `outside` нужен `onDrop`.
+Для `custom` и `outside` нужны `onDrop` и собственная проверка в `resolveTarget`. Правила `rules` и `canDrop` применяются только к обычным целям.
 
 <TypeSourceViewer
   language="ts"
@@ -93,7 +91,7 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 ## HeaderDragDrop
 
-Аргумент `onDrop`. По `target.kind` различайте пользовательское действие, внешний сброс и обычную цель. У обычной цели `kind` может отсутствовать.
+Аргумент `onDrop`. Значение `target.kind` определяет вид цели — `header`, `custom` или `outside`.
 
 <TypeSourceViewer
   language="ts"
@@ -103,7 +101,7 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 ## HeaderDragMove
 
-Ключи источника и назначения и место начала операции. `canDrop` также получает сторону `inside`, если решение принимает приложение.
+`origin` указывает, где начался перенос — в шапке или в правой панели.
 
 <TypeSourceViewer
   language="ts"
@@ -113,7 +111,7 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 ## HeaderDragAppliedMove
 
-Аргумент `onMove`. Оба массива порядка содержат ключи данных. `origin` различает перенос в шапке и применение из правой панели.
+Аргумент `onMove`. Оба массива порядка содержат только ключи пользовательских колонок.
 
 <TypeSourceViewer
   language="ts"

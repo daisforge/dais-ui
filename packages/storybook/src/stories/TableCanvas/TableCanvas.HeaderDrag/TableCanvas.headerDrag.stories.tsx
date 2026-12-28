@@ -201,7 +201,7 @@ export function Example() {
       columnConfig={[...dimensions, ...sales, ...costs]}
       tableConfig={{
         containerStyle: { height: 360, width: '100%' },
-        columnsControl: { enable: true, reorderingHeader: { enable:true } },
+        columnsControl: { enable: true, reorderingHeader: { enable: true } },
       }}
     />
   );
@@ -303,12 +303,13 @@ export const Rules: StoryObj = {
 };
 
 const scrollSource = `${flatCode}
+const audience = [{ key: 'clients', name: 'Клиенты' }, { key: 'visits', name: 'Визиты' }, { key: 'score', name: 'Оценка' }];
 
 export function Example() {
   return (
     <TableCanvas
       rows={rows}
-      columnConfig={[...dimensions, ...sales, ...costs].map(c => ({...c,width:160}))}
+      columnConfig={[...dimensions, ...sales, ...costs, ...audience].map(c => ({ ...c, width: 160 }))}
       tableConfig={{
         containerStyle: { height: 360, width: '480px' },
         columnsControl: {
@@ -527,7 +528,7 @@ const sidebarSource = `import { Button } from '@daisforge/ui';
 import { useState } from 'react';
 ${groupCode}
 ${getFuncAsString('packages/storybook/src/stories/TableCanvas/TableCanvas.HeaderDrag/TableCanvas.headerDrag.stories.tsx', 'SharedOrder')}
-export function Example(){ return <SharedOrder confirm />; }`;
+export function Example(){ return <SharedOrder />; }`;
 
 export const Sidebar: StoryObj<{ confirm: boolean }> = {
   ...storySourceDoc({ code: sidebarSource, previewSource: 'hidden' }),
@@ -763,6 +764,7 @@ const tribeRows = rows.map((row, i) => ({
 }));
 
 const linkedColumnsSource = `${flatCode}
+const tribeRows = rows.map(row => ({ ...row, city: 'TRB-1', team: row.city }));
 
 const columns = [
   { key: 'tribe', name: 'Трайб', children: [
@@ -775,7 +777,7 @@ const columns = [
 export function Example() {
   return (
     <TableCanvas
-      rows={rows}
+      rows={tribeRows}
       columnConfig={columns}
       tableConfig={{
         containerStyle: { height: 360, width: '100%' },
@@ -1288,7 +1290,7 @@ function StressDemo({
 const stressCode = `import React from 'react';
 import { TableCanvas, type ColumnOrColumnGroupConfig } from '@daisforge/ui/components/TableCanvas';
 ${getFuncAsString('packages/storybook/src/stories/TableCanvas/TableCanvas.HeaderDrag/TableCanvas.headerDrag.stories.tsx', 'StressDemo')}
-export function Example(){return <StressDemo count={1000} enabled />;}`;
+export function Example(){return <StressDemo count={100} enabled />;}`;
 
 export const Stress: StoryObj<{
   count: number;
