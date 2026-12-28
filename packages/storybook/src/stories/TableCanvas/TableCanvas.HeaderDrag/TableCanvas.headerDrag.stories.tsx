@@ -1070,7 +1070,7 @@ export const EmptyLevel: StoryObj = {
   render: () => <EdgeDemo />,
 };
 
-function AttributeDemo() {
+function AttributeDemo({ hideGroup = false }: { hideGroup?: boolean } = {}) {
   const [place, setPlace] = useState<'inside' | 'after' | 'hidden'>('inside');
   const [message, setMessage] = useState(
     'Возьмите «Команду» и перенесите её к «Плану». Для возврата наведите на «Регион».',
@@ -1078,6 +1078,11 @@ function AttributeDemo() {
   const columns = React.useMemo<Column[]>(() => {
     const city = { key: 'city', name: 'Город', width: 180 };
     const team = { key: 'team', name: 'Команда', width: 180 };
+    if (hideGroup && place === 'hidden')
+      return [
+        { key: 'salesPlan', name: 'План', width: 200 },
+        { key: 'score', name: 'Оценка', width: 200 },
+      ];
     return [
       {
         key: 'region',
@@ -1088,23 +1093,39 @@ function AttributeDemo() {
       ...(place === 'after' ? [team] : []),
       { key: 'score', name: 'Оценка', width: 200 },
     ];
-  }, [place]);
+  }, [place, hideGroup]);
   return (
     <div style={{ margin: 16, font: '14px Arial, sans-serif' }}>
-      <p>
-        Над «Оценкой» перенос запрещён. Потяните «Команду» за пределы таблицы,
-        чтобы скрыть её. Для управления с клавиатуры нажмите Alt + M в таблице.
+      {hideGroup ? (
+        <p>
+          Вынесите «Регион» за границу таблицы. В превью появятся глаз и счётчик
+          двух колонок.
+        </p>
+      ) : (
+        <p>
+          Над «Оценкой» перенос запрещён. Потяните «Команду» за пределы таблицы,
+          чтобы скрыть её. Для управления с клавиатуры нажмите Alt + M в
+          таблице.
+        </p>
+      )}
+      <p role="status">
+        {hideGroup && place === 'inside'
+          ? 'Ведите группу за ручку в верхнем ряду.'
+          : message}
       </p>
-      <p role="status">{message}</p>
       {place === 'hidden' && (
         <Button
           size="s"
           onClick={() => {
             setPlace('inside');
-            setMessage('«Команда» возвращена в «Регион».');
+            setMessage(
+              hideGroup
+                ? '«Регион» возвращён.'
+                : '«Команда» возвращена в «Регион».',
+            );
           }}
         >
-          Вернуть колонку
+          {hideGroup ? 'Вернуть группу' : 'Вернуть колонку'}
         </Button>
       )}
       <TableCanvas
@@ -1118,15 +1139,16 @@ function AttributeDemo() {
             pinning: false,
             reorderingAside: false,
             reorderingHeader: {
-              canDrag: (key) => key === 'team',
+              canDrag: (key) => key === (hideGroup ? 'region' : 'team'),
               resolveTarget: ({ hit }) => {
                 const hover = hit.header;
                 if (hit.kind === 'outside')
                   return {
                     kind: 'outside',
                     action: 'hide',
-                    label: 'Скрыть «Команду»',
+                    label: hideGroup ? 'Скрыть «Регион»' : 'Скрыть «Команду»',
                   };
+                if (hideGroup) return null;
                 if (hover?.key === 'score')
                   return {
                     kind: 'reject',
@@ -1147,7 +1169,9 @@ function AttributeDemo() {
               onDrop: ({ target }) => {
                 if (target.kind === 'outside') {
                   setPlace('hidden');
-                  setMessage('«Команда» скрыта.');
+                  setMessage(
+                    hideGroup ? '«Регион» скрыт.' : '«Команда» скрыта.',
+                  );
                 } else if (target.kind === 'custom') {
                   setPlace('after');
                   setMessage(
@@ -1174,10 +1198,14 @@ type Column = ColumnOrColumnGroupConfig<(typeof rows)[number]>;
 ${getFuncAsString('packages/storybook/src/stories/TableCanvas/TableCanvas.HeaderDrag/TableCanvas.headerDrag.stories.tsx', 'AttributeDemo')}
 export default AttributeDemo;`;
 
-export const Attribute: StoryObj = {
+export const Attribute: StoryObj<{ hideGroup: boolean }> = {
+  args: { hideGroup: false },
+  argTypes: { hideGroup: { name: 'Скрывать группу', control: 'boolean' } },
   ...storySourceDoc({ code: attributeCode, previewSource: 'hidden' }),
   name: 'Отделение, отказ и скрытие за краем',
-  render: () => <AttributeDemo />,
+  render: ({ hideGroup }) => (
+    <AttributeDemo key={String(hideGroup)} hideGroup={hideGroup} />
+  ),
 };
 
 const pivotCode = `import React, { useState } from 'react';

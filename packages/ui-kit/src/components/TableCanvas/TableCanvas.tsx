@@ -1,3 +1,4 @@
+import { IconEyeClosedOutline } from '@ui-kit/icons';
 import { mergeRefs } from '@ui-kit/utils';
 import {
   Suspense,
@@ -1119,6 +1120,14 @@ export function TableCanvas<
                                 role="status"
                                 aria-atomic="true"
                               >
+                                {headerDrag.hideIconRef && (
+                                  <span hidden ref={headerDrag.hideIconRef}>
+                                    <IconEyeClosedOutline
+                                      size="xs"
+                                      color="inherit"
+                                    />
+                                  </span>
+                                )}
                                 {headerDrag.announcement}
                               </span>
                             ) : undefined,

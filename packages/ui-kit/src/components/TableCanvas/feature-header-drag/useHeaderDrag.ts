@@ -1,5 +1,7 @@
+import { outlineNegative } from '@ui-kit/tokens';
 import {
   createContext,
+  type Ref,
   useCallback,
   useLayoutEffect,
   useMemo,
@@ -54,6 +56,7 @@ type Panel = {
 // Явный результат сохраняет в декларациях ссылку на публичный DataEditorProps.
 // При выводе типа из useColumns в .d.ts попадал внутренний путь node_modules Glide.
 export interface HeaderDragState {
+  hideIconRef?: Ref<HTMLSpanElement>;
   experimental?: { headerDrag: Drag };
   panel?: Panel;
   announcement?: string;
@@ -126,6 +129,7 @@ export function useHeaderDrag({
   keyNames,
   onReorderingHeader,
 }: Options): HeaderDragState {
+  const hideIconRef = useRef<HTMLSpanElement>(null);
   const pending = useRef(false);
   // При подтверждении панель может сразу закрыться. Сверяем принятый
   // таблицей порядок здесь, после синхронных изменений из onConfirm.
@@ -306,6 +310,13 @@ export function useHeaderDrag({
       previewScale: config.previewScale,
       dimming: config.dimming,
       formatCount: formatHeaderDragCount,
+      outsidePreview: external
+        ? {
+            action: 'hide',
+            color: outlineNegative,
+            icon: () => hideIconRef.current?.firstElementChild ?? null,
+          }
+        : undefined,
       autoScroll: config.autoScroll,
       canDrag,
       resolveDrag(point) {
@@ -376,6 +387,7 @@ export function useHeaderDrag({
   }, [
     config,
     prepared,
+    external,
     enabled,
     canDrag,
     pinned,
@@ -387,6 +399,7 @@ export function useHeaderDrag({
   if (!bindings || !prepared || !config) return {};
   const { drag, panel } = bindings;
   return {
+    hideIconRef: external ? hideIconRef : undefined,
     experimental: enabled ? { headerDrag: drag } : undefined,
     panel: external ? undefined : panel,
     announcement,
