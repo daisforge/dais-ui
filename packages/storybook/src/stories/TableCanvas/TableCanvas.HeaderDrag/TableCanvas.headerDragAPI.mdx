@@ -11,6 +11,8 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 ## HeaderDragConfig
 
+Выберите один режим. Когда порядок меняет таблица, можно подписаться на `onMove`. Когда перенос применяет приложение, передайте `onDrop`. Одновременно задавать оба колбэка нельзя.
+
 Передайте объект в `tableConfig.columnsControl.reorderingHeader` при `columnsControl.enable: true`. Для переноса групп передайте `reorderingHeader: { enable: true }`. Значение `true` оставляет прежний перенос отдельных столбцов.
 
 <TypeSourceViewer

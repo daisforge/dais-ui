@@ -48,7 +48,6 @@ type Panel = {
     side: HeaderDragMove['side'],
     localPinned?: readonly string[],
   ) => { next: string[]; event: HeaderDragAppliedMove } | undefined;
-  notify: (move: HeaderDragAppliedMove) => void;
   canReset: boolean;
   pending: { current: boolean };
 };
@@ -294,7 +293,6 @@ export function useHeaderDrag({
           return undefined;
         return panelModel.move(local, item, target, 'sidebar');
       },
-      notify: (move) => config.onMove?.(move),
     };
 
     const drag: Drag = {

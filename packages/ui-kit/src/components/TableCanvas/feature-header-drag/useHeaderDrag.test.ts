@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { useState } from 'react';
-import { expect, it, vi } from 'vitest';
+import { expect, expectTypeOf, it, vi } from 'vitest';
 
 import { COLUMN_GROUPS_SYMBOL } from '../feature-columns-grouping/columnGroupSymbol';
 import { useLastLvlColumnConfig } from '../feature-columns-grouping/useLastLvlColumnConfig';
@@ -338,7 +338,7 @@ it('ограничивает стык в панели и сохраняет по
 });
 
 it('принимает диапазон строки и произвольную опору только с внешним применением', () => {
-  const config: HeaderDragConfig = {
+  const config = {
     resolveDrag: () => ({
       leafKeys: ['plan', 'fact'],
       preview: ['city'],
@@ -350,7 +350,7 @@ it('принимает диапазон строки и произвольную
       anchor: 'audience',
       line: { edge: 'bottom', span: { from: 'visits', to: 'score' } },
     }),
-  };
+  } satisfies HeaderDragConfig;
   const { start, rerender } = setup(config);
   const target = point('visits');
   expect(start('plan')?.resolve(target, target)).toBeNull();
@@ -1025,4 +1025,38 @@ it('сохраняет обработчик ручек при равных на�
   );
   h.rerender({ blocked: 'a' });
   expect(h.result.current.experimental?.headerDrag?.canDrag('b')).toBe(false);
+});
+
+it('собирает несмежные листья перед целью внутри исходного диапазона', () => {
+  const { start, move, result } = setup({
+    resolveDrag: () => ({ leafKeys: ['city', 'score'] }),
+  });
+  const plan = start('city');
+  expect(plan?.resolve(point('score'), point('score'))).toBeNull();
+  expect(move('city', 'fact')?.side).toBe('before');
+  expect(result.current.order).toEqual([
+    'plan',
+    'city',
+    'score',
+    'fact',
+    'visits',
+  ]);
+});
+
+it('разрешает только одного владельца порядка', () => {
+  expectTypeOf<{
+    onDrop: () => void;
+    onMove: () => void;
+  }>().not.toMatchTypeOf<HeaderDragConfig>();
+  expectTypeOf<{ onMove: () => void }>().toMatchTypeOf<HeaderDragConfig>();
+  expectTypeOf<{ onDrop: () => void }>().toMatchTypeOf<HeaderDragConfig>();
+});
+it('пропускает скрытые промежутки при проверке непрерывности выбора', () => {
+  const { move } = setup(
+    { resolveDrag: () => ({ leafKeys: ['city', 'fact'] }) },
+    [],
+    [],
+    ['plan'],
+  );
+  expect(move('city', 'visits')).toBeNull();
 });

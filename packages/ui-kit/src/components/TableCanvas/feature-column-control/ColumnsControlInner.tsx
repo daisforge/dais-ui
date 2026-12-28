@@ -105,6 +105,7 @@ export const ColumnsControlInner = <
   // совпадает с тем, что он получил. Повторный вызов функции (StrictMode)
   // запишет то же значение.
   const requestedFromPanelRef = useRef<Partial<ColumnsState>>({});
+  const instantMove = useRef<HeaderDragAppliedMove | undefined>(undefined);
 
   const markChangedFromPanel = useCallback(
     (
@@ -164,6 +165,8 @@ export const ColumnsControlInner = <
     };
     appliedStateRef.current = next;
 
+    const move = instantMove.current;
+    instantMove.current = undefined;
     if (!isInstantApply) {
       requestedFromPanelRef.current = {};
       return;
@@ -180,6 +183,7 @@ export const ColumnsControlInner = <
       expandKeyTextKeys(keys, colsWithKeyTextMap, tableConfigKeyTextBoolean);
     const requested = requestedFromPanelRef.current;
     let changedFromPanel = false;
+    let orderFromPanel = false;
     changedParts.forEach((part) => {
       const requestedPart = requested[part];
       delete requested[part];
@@ -192,6 +196,7 @@ export const ColumnsControlInner = <
               withPairs(requestedPart),
               withPairs(next[part]),
             );
+      if (part === 'order') orderFromPanel = samePart;
       changedFromPanel = changedFromPanel || samePart;
     });
 
@@ -208,6 +213,8 @@ export const ColumnsControlInner = <
       },
       { setColumnsOrder, setHiddenCols, setPinnedCols },
     );
+    // Как и в confirm, сверяем порядок после синхронного отката из onConfirm.
+    if (move && orderFromPanel) panel?.confirm(move, next.order);
     // onConfirm и сеттеры стабильны по смыслу: реагируем только на изменение состояния колонок
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [columnsOrder, pinnedCols, hiddenCols, isInstantApply]);
@@ -265,9 +272,9 @@ export const ColumnsControlInner = <
       if (panel) {
         const change = panelPlan(sourceKey, targetKey);
         if (!change) return;
-        setLocalOrder(change.next);
-        if (isInstantApply) panel.notify(change.event);
+        if (isInstantApply) instantMove.current = change.event;
         else draft.current.push({ ...change.event, pinned: localPinned });
+        setLocalOrder(change.next);
         return;
       }
       reorderHandler({

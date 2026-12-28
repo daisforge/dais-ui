@@ -82,7 +82,7 @@ export interface HeaderDragAppliedMove extends HeaderDragMove {
 }
 
 /** Настройки columnsControl.reorderingHeader. Без onDrop порядком управляет таблица. */
-export interface HeaderDragConfig {
+export type HeaderDragConfig = {
   /** Временно отключает перенос, сохраняя порядок. */
   enable?: boolean;
   /** Задержка появления превью без движения (200 мс). При движении перенос начинается сразу. */
@@ -136,8 +136,15 @@ export interface HeaderDragConfig {
   }) => HeaderDragDropTarget | { kind: 'reject'; reason: string } | null;
   /** Один раз при попытке отпустить над явно отклонённой целью. Для null и Esc не вызывается. */
   onReject?: (event: { item: HeaderDragItem; reason: string }) => void;
-  /** Уведомление о внутренней перестановке. При onDrop таблица не меняет порядок. */
-  onMove?: (move: HeaderDragAppliedMove) => void;
-  /** Передаёт применение приложению. Новый порядок или дерево поступает через columnConfig. */
-  onDrop?: (event: HeaderDragDrop) => void;
-}
+} & (
+  | {
+      /** Таблица применила перестановку. Можно сохранить порядок или отправить аналитику. */
+      onMove?: (move: HeaderDragAppliedMove) => void;
+      onDrop?: never;
+    }
+  | {
+      /** Приложение само применяет перенос и передаёт новый columnConfig. */
+      onDrop: (event: HeaderDragDrop) => void;
+      onMove?: never;
+    }
+);

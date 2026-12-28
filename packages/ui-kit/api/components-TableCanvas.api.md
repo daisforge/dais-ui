@@ -3031,25 +3031,25 @@ export interface HeaderDragAppliedMove extends HeaderDragMove {
 }
 
 // @public
-export interface HeaderDragConfig {
+export type HeaderDragConfig = {
+    enable?: boolean;
+    startDelayMs?: number;
     autoScroll?: boolean;
+    preview?: 'branch' | 'header';
+    previewScale?: number;
+    dimming?: number;
+    indicator?: 'level' | 'branch' | 'header';
+    linkedColumns?: readonly (readonly string[])[];
+    disabledKeys?: readonly string[];
     canDrag?: (key: string) => boolean;
+    rules?: Readonly<Record<string, {
+        before?: readonly string[];
+        after?: readonly string[];
+        inside?: readonly string[];
+    }>>;
     canDrop?: (move: Omit<HeaderDragMove, 'side'> & {
         side: HeaderDragTarget['side'];
     }) => boolean;
-    dimming?: number;
-    disabledKeys?: readonly string[];
-    enable?: boolean;
-    indicator?: 'level' | 'branch' | 'header';
-    linkedColumns?: readonly (readonly string[])[];
-    onDrop?: (event: HeaderDragDrop) => void;
-    onMove?: (move: HeaderDragAppliedMove) => void;
-    onReject?: (event: {
-        item: HeaderDragItem;
-        reason: string;
-    }) => void;
-    preview?: 'branch' | 'header';
-    previewScale?: number;
     resolveDrag?: (source: HeaderDragLocation) => HeaderDragSelection | 'header' | null;
     resolveTarget?: (context: {
         item: HeaderDragItem;
@@ -3073,13 +3073,17 @@ export interface HeaderDragConfig {
         kind: 'reject';
         reason: string;
     } | null;
-    rules?: Readonly<Record<string, {
-        before?: readonly string[];
-        after?: readonly string[];
-        inside?: readonly string[];
-    }>>;
-    startDelayMs?: number;
-}
+    onReject?: (event: {
+        item: HeaderDragItem;
+        reason: string;
+    }) => void;
+} & ({
+    onMove?: (move: HeaderDragAppliedMove) => void;
+    onDrop?: never;
+} | {
+    onDrop: (event: HeaderDragDrop) => void;
+    onMove?: never;
+});
 
 // @public
 export interface HeaderDragDrop {

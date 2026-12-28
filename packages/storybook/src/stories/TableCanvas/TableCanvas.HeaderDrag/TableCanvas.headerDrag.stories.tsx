@@ -237,12 +237,16 @@ export function Example() {
   );
 }`;
 
-export const Groups: StoryObj<HeaderDragConfig> = {
+type GroupArgs = Pick<
+  HeaderDragConfig,
+  'preview' | 'indicator' | 'previewScale' | 'dimming' | 'startDelayMs'
+>;
+
+export const Groups: StoryObj<GroupArgs> = {
   ...storySourceDoc({ code: groupsSource, previewSource: 'hidden' }),
   name: 'Группы и уровни шапки',
   args: {
     preview: 'branch',
-
     previewScale: 0.85,
     dimming: 0.6,
     startDelayMs: 200,

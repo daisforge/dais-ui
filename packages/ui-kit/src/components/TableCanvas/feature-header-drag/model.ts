@@ -337,7 +337,14 @@ export function createHeaderModel(
     // порядку. Смена уровня через onDrop может не менять порядок листьев.
     if (origin === 'sidebar' || !sameLevel) return true;
     const slot = anchor + (side === 'after' ? 1 : 0);
-    return slot < start || slot > end + 1;
+    if (slot < start || slot > end + 1) return true;
+    // Только непрерывный блок уже стоит на своём месте. Если между
+    // выбранными листьями есть видимый сосед, вставка соберёт их вместе.
+    const count =
+      invisible.size === 0
+        ? selected.length
+        : selected.reduce((n, key) => n + Number(visibleIndex.has(key)), 0);
+    return count < end - start + 1;
   }
 
   function standard(

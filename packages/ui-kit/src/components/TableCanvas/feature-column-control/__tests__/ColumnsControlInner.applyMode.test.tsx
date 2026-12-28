@@ -460,9 +460,14 @@ it('применяет перенос, сделанный до закрепле�
   });
 });
 
-it.each([true, false])(
-  'сообщает onMove только о применённом порядке (откат через onConfirm: %s)',
-  (rollback) => {
+it.each([
+  ['instant', true],
+  ['instant', false],
+  ['confirm', true],
+  ['confirm', false],
+] as const)(
+  'в режиме %s сообщает onMove только о применённом порядке (откат через onConfirm: %s)',
+  (applyMode, rollback) => {
     const onMove = vi.fn();
     render(
       <Harness
@@ -471,7 +476,7 @@ it.each([true, false])(
         unmountOnClose
         config={{
           ...baseConfig,
-          applyMode: 'confirm',
+          applyMode,
           onConfirm: (_, { setColumnsOrder }) => {
             if (rollback) setColumnsOrder(['a', 'b', 'c']);
           },
@@ -479,8 +484,10 @@ it.each([true, false])(
       />,
     );
     fireEvent.click(screen.getByText('переставить a и b'));
-    expect(onMove).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByText('Применить'));
+    if (applyMode === 'confirm') {
+      expect(onMove).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByText('Применить'));
+    }
     expect(screen.getByTestId('table-order').textContent).toBe(
       rollback ? 'a,b,c' : 'b,a,c',
     );
