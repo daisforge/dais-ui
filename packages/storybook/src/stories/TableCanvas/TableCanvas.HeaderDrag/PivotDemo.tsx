@@ -113,7 +113,7 @@ export function PivotDemo() {
             pinning: false,
             reorderingAside: false,
             reorderingHeader: {
-              enabled: !pending,
+              enable: !pending,
               linkedColumns: [['tribe', 'text']],
               canDrag: (key) =>
                 key === 'tribe' ||
@@ -133,7 +133,7 @@ export function PivotDemo() {
                   ],
                 };
               },
-              resolveTarget: ({ item, hover, pointer }) => {
+              resolveTarget: ({ item, hit: { header: hover }, pointer }) => {
                 if (!hover) return null;
                 const key = item.source.key;
                 if (key === 'tribe') {
@@ -151,7 +151,7 @@ export function PivotDemo() {
                 }
                 if (key === 'region') {
                   if (detached && hover.key === 'orgLevel0')
-                    return { header: hover, side: 'inside' };
+                    return { kind: 'header', header: hover, side: 'inside' };
                   if (!detached && hover.key === 'measure')
                     return {
                       kind: 'custom',

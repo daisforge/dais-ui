@@ -1,0 +1,44 @@
+.dialog {
+  box-sizing: border-box;
+  width: min(440px, 90vw);
+  padding: var(--spacing-12x);
+  border: none;
+  border-radius: var(--border-radius-m);
+  color: var(--text-primary);
+  background: var(--surface-solid-card);
+  box-shadow: var(--shadow-up-soft-l);
+  font: var(--plasma-typo-body-s-font-weight)
+    var(--plasma-typo-body-s-font-size) / var(--plasma-typo-body-s-line-height)
+    var(--plasma-typo-body-s-font-family);
+}
+.dialog::backdrop {
+  background: var(--surface-transparent-primary);
+}
+.dialog h2 {
+  margin: 0 0 var(--spacing-8x);
+  font: var(--plasma-typo-h4-bold-font-weight)
+    var(--plasma-typo-h4-bold-font-size) /
+    var(--plasma-typo-h4-bold-line-height)
+    var(--plasma-typo-h4-bold-font-family);
+}
+.fields {
+  display: grid;
+  gap: var(--spacing-6x);
+  grid-template-columns: minmax(0, 1fr);
+}
+.dialog footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-4x);
+}
+.status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

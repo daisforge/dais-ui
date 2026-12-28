@@ -87,7 +87,7 @@ function Demo({
   data?: typeof rows;
   columns: Column[];
   hint: string;
-  config: true | HeaderDragConfig;
+  config: HeaderDragConfig;
   narrow?: boolean;
 }) {
   const [reset, setReset] = useState(0);
@@ -201,7 +201,7 @@ export function Example() {
       columnConfig={[...dimensions, ...sales, ...costs]}
       tableConfig={{
         containerStyle: { height: 360, width: '100%' },
-        columnsControl: { enable: true, reorderingHeader: true },
+        columnsControl: { enable: true, reorderingHeader: { enable:true } },
       }}
     />
   );
@@ -213,7 +213,7 @@ export const Columns: StoryObj = {
   render: () => (
     <Demo
       columns={flat}
-      config={true}
+      config={{ enable: true }}
       hint="Потяните за иконку слева от названия. Синяя линия показывает место вставки. Отпустите кнопку для переноса или нажмите Esc для отмены."
     />
   ),
@@ -401,7 +401,7 @@ function PreviewDemo({ modal = false }: { modal?: boolean }) {
           hiding: false,
           pinning: false,
           reorderingAside: false,
-          reorderingHeader: true,
+          reorderingHeader: { enable: true },
         },
         fullScreenEnabled: true,
         controlBlock: withModalButton
@@ -547,7 +547,7 @@ export function Example() {
           enable: true,
           reorderingHeader: {
             resolveDrag: source => source.key === 'sales'
-              ? ['salesPlan'] : source.leafKeys,
+              ? {leafKeys:['salesPlan']} : {},
             resolveTarget: ({item, candidate}) =>
               item.source.key === 'sales' && candidate?.header.key !== 'costs'
                 ? null : candidate,
@@ -574,10 +574,10 @@ export const PartialGroup: StoryObj<{ selection: 'plan' | 'both' | 'edges' }> =
         config={{
           resolveDrag: (source) => {
             if (source.key === 'sales' && selection === 'plan')
-              return ['salesPlan'];
+              return { leafKeys: ['salesPlan'] };
             if (source.key === 'audience' && selection === 'edges')
-              return ['clients', 'score'];
-            return source.leafKeys;
+              return { leafKeys: ['clients', 'score'] };
+            return { leafKeys: source.leafKeys };
           },
           resolveTarget: ({ item, candidate }) => {
             if (!candidate) return null;
@@ -666,11 +666,11 @@ function ReportDemo({ headerOnly }: { headerOnly: boolean }) {
           columnsControl: {
             enable: true,
             reorderingHeader: {
-              enabled: !pending,
+              enable: !pending,
               canDrag: (key) => key === 'sales',
               resolveDrag: (source) =>
-                headerOnly ? 'header' : source.leafKeys,
-              resolveTarget: ({ hover }) => {
+                headerOnly ? 'header' : { leafKeys: source.leafKeys },
+              resolveTarget: ({ hit: { header: hover } }) => {
                 if (!hover) return null;
                 if (hover.key === 'audience' && place !== 'root')
                   // При подъёме из «Активности» опора сама содержит «Продажи».
@@ -685,7 +685,7 @@ function ReportDemo({ headerOnly }: { headerOnly: boolean }) {
                   (hover.key === 'activity' || hover.key === 'money') &&
                   hover.key !== place
                 )
-                  return { header: hover, side: 'inside' };
+                  return { kind: 'header', header: hover, side: 'inside' };
                 return null;
               },
               onDrop: ({ target }) => {
@@ -899,7 +899,7 @@ function LevelsDemo() {
                   ],
                 };
               },
-              resolveTarget: ({ hover, item, pointer }) => {
+              resolveTarget: ({ hit: { header: hover }, item, pointer }) => {
                 if (!hover) return null;
                 const index = levels.findIndex(
                   (l) => l.key === hover.key || l.values.includes(hover.key),
@@ -1115,7 +1115,8 @@ function AttributeDemo() {
             reorderingAside: false,
             reorderingHeader: {
               canDrag: (key) => key === 'team',
-              resolveTarget: ({ hit, hover }) => {
+              resolveTarget: ({ hit }) => {
+                const hover = hit.header;
                 if (hit.kind === 'outside')
                   return {
                     kind: 'outside',
@@ -1135,7 +1136,7 @@ function AttributeDemo() {
                     line: { edge: 'right', span: 'cell' },
                   };
                 if (place === 'after' && hover?.key === 'region')
-                  return { header: hover, side: 'inside' };
+                  return { kind: 'header', header: hover, side: 'inside' };
                 return null;
               },
               onReject: ({ reason }) => setMessage(reason),
@@ -1243,7 +1244,7 @@ function StressDemo({
                 hiding: false,
                 pinning: false,
                 reorderingAside: false,
-                reorderingHeader: true,
+                reorderingHeader: { enable: true },
               }
             : undefined,
         }}

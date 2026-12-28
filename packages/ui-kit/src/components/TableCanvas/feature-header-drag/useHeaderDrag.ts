@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useLayoutEffect,
   useMemo,
   useReducer,
@@ -19,10 +20,11 @@ import {
   resolveHeaderTarget,
 } from './resolveHeaderTarget';
 import type {
-  AppliedHeaderMove,
+  HeaderDragAppliedMove,
   HeaderDragConfig,
   HeaderDragItem,
-  HeaderMove,
+  HeaderDragMove,
+  HeaderDragTarget,
 } from './types';
 
 type Leaf = {
@@ -36,17 +38,17 @@ export type HeaderKeyboardInput = Parameters<
 export type HeaderKeyboardDrag = Drag;
 type Panel = {
   revision: string | false;
-  confirm: (move: AppliedHeaderMove, expected: string[]) => void;
+  confirm: (move: HeaderDragAppliedMove, expected: string[]) => void;
   canDrag: (key: string, localPinned?: readonly string[]) => boolean;
   linked: ReadonlySet<string>;
   plan: (
     order: string[],
     from: string,
     to: string,
-    side: HeaderMove['side'],
+    side: HeaderDragMove['side'],
     localPinned?: readonly string[],
-  ) => { next: string[]; event: AppliedHeaderMove } | undefined;
-  notify: (move: AppliedHeaderMove) => void;
+  ) => { next: string[]; event: HeaderDragAppliedMove } | undefined;
+  notify: (move: HeaderDragAppliedMove) => void;
   canReset: boolean;
   pending: { current: boolean };
 };
@@ -69,25 +71,67 @@ export const HeaderPanelContext = createContext<Panel | undefined>(undefined);
 
 const emptyKeys: readonly string[] = [];
 
-export function useHeaderDrag(
-  columns: readonly Leaf[],
-  config: HeaderDragConfig | undefined,
-  order: string[],
-  setOrder: (order: string[]) => void,
-  pairs: KeyTextMap,
-  pinned: string[],
-  loading: boolean,
-  sticky: readonly string[] = emptyKeys,
-  hidden: readonly string[] = emptyKeys,
-  keyText: KeyText = 'text',
-  keyNames?: ReadonlyMap<string, unknown>,
-  onReorderingHeader?: ColumnsControlConfig['onReorderingHeader'],
-): HeaderDragState {
+type Options = {
+  columns: readonly Leaf[];
+  config?: HeaderDragConfig;
+  order: string[];
+  setOrder: (order: string[]) => void;
+  pairs: KeyTextMap;
+  pinned: string[];
+  loading: boolean;
+  sticky?: readonly string[];
+  hidden?: readonly string[];
+  keyText?: KeyText;
+  keyNames?: ReadonlyMap<string, unknown>;
+  onReorderingHeader?: ColumnsControlConfig['onReorderingHeader'];
+};
+
+const forms = new Intl.PluralRules('ru');
+export function formatHeaderDragCount(count: number) {
+  const form = forms.select(count);
+  let unit = 'колонок';
+  if (form === 'one') unit = 'колонка';
+  if (form === 'few') unit = 'колонки';
+  return `${count.toLocaleString('ru-RU')} ${unit}`;
+}
+
+// Новые литералы правил не должны инвалидировать модель всей шапки.
+function useStructuralRules(config?: HeaderDragConfig) {
+  const disabledKeys = config?.disabledKeys ?? emptyKeys;
+  const linkedColumns = config?.linkedColumns ?? [];
+  const [previous, setPrevious] = useState({ disabledKeys, linkedColumns });
+  if (
+    sameOrder(previous.disabledKeys, disabledKeys) &&
+    previous.linkedColumns.length === linkedColumns.length &&
+    linkedColumns.every((block, i) =>
+      sameOrder(block, previous.linkedColumns[i] ?? emptyKeys),
+    )
+  )
+    return previous;
+  const next = { disabledKeys, linkedColumns };
+  setPrevious(next);
+  return next;
+}
+
+export function useHeaderDrag({
+  columns,
+  config,
+  order,
+  setOrder,
+  pairs,
+  pinned,
+  loading,
+  sticky = emptyKeys,
+  hidden = emptyKeys,
+  keyText = 'text',
+  keyNames,
+  onReorderingHeader,
+}: Options): HeaderDragState {
   const pending = useRef(false);
   // При подтверждении панель может сразу закрыться. Сверяем принятый
   // таблицей порядок здесь, после синхронных изменений из onConfirm.
   const confirmation = useRef<
-    { move: AppliedHeaderMove; expected: string[] } | undefined
+    { move: HeaderDragAppliedMove; expected: string[] } | undefined
   >(undefined);
   // При откате порядок может остаться прежним. Обрабатываем запрос и в этом случае.
   const [confirmationId, requestConfirmation] = useReducer(
@@ -107,7 +151,8 @@ export function useHeaderDrag(
   }>();
   // Сравнение по содержимому сохраняет жест при обычном повторном рендере
   // с новыми объектами props. На pointermove модель заново не строим.
-  const { linkedColumns, disabledKeys } = config ?? {};
+  const structure = useStructuralRules(config);
+  const { linkedColumns, disabledKeys } = structure;
   const enabledConfig = !!config;
   const revision = useMemo(
     () =>
@@ -139,15 +184,16 @@ export function useHeaderDrag(
   // Закрытое при загрузке или смене структуры окно не должно снова перехватывать фокус.
   if (
     keyboard &&
-    (loading || config?.enabled === false || keyboard.revision !== revision)
+    (loading || config?.enable === false || keyboard.revision !== revision)
   )
     setKeyboard(undefined);
   const latest = useRef({ config, revision, loading, onReorderingHeader });
   useLayoutEffect(() => {
     latest.current = { config, revision, loading, onReorderingHeader };
   }, [config, revision, loading, onReorderingHeader]);
-  return useMemo(() => {
-    if (!config) return {};
+  const external = !!config?.onDrop;
+  const prepared = useMemo(() => {
+    if (!enabledConfig) return undefined;
     const leaves =
       pairs.size === 0
         ? columns
@@ -161,13 +207,10 @@ export function useHeaderDrag(
             };
             return getCols({ keyText, key, text: column });
           });
-    const ordered = orderHeaderLeaves(
-      leaves,
-      config.onDrop ? undefined : order,
-    );
+    const ordered = orderHeaderLeaves(leaves, external ? undefined : order);
     const model = createHeaderModel(
       ordered,
-      config,
+      structure,
       pairs,
       pinned,
       hidden,
@@ -175,19 +218,46 @@ export function useHeaderDrag(
     );
     const panelModel =
       pinned.length || hidden.length
-        ? createHeaderModel(ordered, config, pairs, [], [], sticky)
+        ? createHeaderModel(ordered, structure, pairs, [], [], sticky)
         : model;
+    return {
+      ordered,
+      model,
+      panelModel,
+      linked: linkedKeys(structure.linkedColumns, pairs),
+    };
+  }, [
+    enabledConfig,
+    columns,
+    pairs,
+    keyText,
+    keyNames,
+    external,
+    order,
+    structure,
+    pinned,
+    hidden,
+    sticky,
+  ]);
+  const enabled = !loading && config?.enable !== false;
+  const predicate = config?.canDrag;
+  const canDrag = useCallback(
+    (key: string) =>
+      enabled && !!prepared?.model.canDrag(key, { canDrag: predicate }),
+    [enabled, prepared, predicate],
+  );
+  const bindings = useMemo(() => {
+    if (!prepared || !config) return undefined;
+    const { model, panelModel, linked } = prepared;
     const canDragInPanel = (
       key: string,
       localPinned: readonly string[] = pinned,
     ) =>
       enabled &&
-      panelModel.canDrag(key) &&
+      panelModel.canDrag(key, config) &&
       !(panelModel.blocks.get(key) ?? [key]).some((k) =>
         localPinned.includes(k),
       );
-    const enabled = !loading && config.enabled !== false;
-    const canDrag = (key: string) => enabled && model.canDrag(key);
     const panel: Panel = {
       revision:
         enabled && !config.resolveDrag && !config.resolveTarget && revision,
@@ -198,12 +268,14 @@ export function useHeaderDrag(
       pending,
       canReset:
         enabled &&
+        !config.resolveDrag &&
+        !config.resolveTarget &&
         !config.rules &&
         !config.linkedColumns?.length &&
         !config.canDrag &&
         !config.canDrop &&
         !config.disabledKeys?.length,
-      linked: linkedKeys(config.linkedColumns, pairs),
+      linked,
       canDrag: canDragInPanel,
       plan: (local, from, to, side, localPinned = pinned) => {
         if (
@@ -216,9 +288,9 @@ export function useHeaderDrag(
         const source = panelModel.locate(from);
         const header = panelModel.locate(to);
         if (!source || !header) return undefined;
-        const item = panelModel.capture(source)?.item;
-        const target = { header, side };
-        if (!item || !panelModel.allowed(item, target, 'sidebar'))
+        const item = panelModel.capture(source, config)?.item;
+        const target: HeaderDragTarget = { kind: 'header', header, side };
+        if (!item || !panelModel.allowed(item, target, 'sidebar', config))
           return undefined;
         return panelModel.move(local, item, target, 'sidebar');
       },
@@ -235,14 +307,14 @@ export function useHeaderDrag(
       preview: config.preview,
       previewScale: config.previewScale,
       dimming: config.dimming,
-      indicator: config.indicator,
+      formatCount: formatHeaderDragCount,
       autoScroll: config.autoScroll,
       canDrag,
       resolveDrag(point) {
         if (pending.current) return null;
         const source = model.locate(point.key, point.leafKey);
         if (!source) return null;
-        const captured = model.capture(source);
+        const captured = model.capture(source, config);
         if (!captured) return null;
         const { item: selection, ...appearance } = captured;
         const item: HeaderDragItem = selection;
@@ -263,7 +335,7 @@ export function useHeaderDrag(
               busy ||
               revision !== currentRevision ||
               !active ||
-              active.enabled === false ||
+              active.enable === false ||
               !!active.onDrop !== !!config.onDrop ||
               active.canDrag?.(source.key) === false ||
               pending.current
@@ -302,40 +374,38 @@ export function useHeaderDrag(
         };
       },
     };
-    return {
-      experimental: enabled ? { headerDrag: drag } : undefined,
-      panel: config.onDrop ? undefined : panel,
-      announcement,
-      keyboard:
-        enabled && keyboard?.revision === revision && keyboard
-          ? {
-              input: keyboard.input,
-              columns: ordered,
-              drag,
-              close: () => setKeyboard(undefined),
-              announce: (name: string) =>
-                setAnnouncement(
-                  config.onDrop
-                    ? `Действие передано приложению. ${name}`
-                    : `Порядок изменён. ${name}`,
-                ),
-            }
-          : undefined,
-    };
+    return { drag, panel };
   }, [
-    columns,
     config,
+    prepared,
+    enabled,
+    canDrag,
+    pinned,
+    sticky,
+    revision,
     order,
     setOrder,
-    pairs,
-    pinned,
-    loading,
-    sticky,
-    hidden,
-    keyText,
-    keyNames,
-    revision,
-    keyboard,
-    announcement,
   ]);
+  if (!bindings || !prepared || !config) return {};
+  const { drag, panel } = bindings;
+  return {
+    experimental: enabled ? { headerDrag: drag } : undefined,
+    panel: external ? undefined : panel,
+    announcement,
+    keyboard:
+      enabled && keyboard?.revision === revision && keyboard
+        ? {
+            input: keyboard.input,
+            columns: prepared.ordered,
+            drag,
+            close: () => setKeyboard(undefined),
+            announce: (name: string) =>
+              setAnnouncement(
+                external
+                  ? `Действие передано приложению. ${name}`
+                  : `Порядок изменён. ${name}`,
+              ),
+          }
+        : undefined,
+  };
 }

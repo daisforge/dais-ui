@@ -61,9 +61,6 @@ export const StyledDragItem = styled(Box)<{
   ...((draggable || $isOvered) && { position: 'relative' }),
   ...($isOvered && {
     '&&': {
-      ...($borderPlacement === 'top'
-        ? { marginTop: '10px !important' }
-        : { marginBottom: '6px' }),
       '&::after': {
         content: "''",
         position: 'absolute',

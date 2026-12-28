@@ -3,7 +3,11 @@ import type { DataEditorProps } from '@daisforge/glide-data-grid';
 import type { ColumnsControlConfig } from '../feature-column-control/types';
 import { sameOrder } from '../feature-reorder-columns/sameOrder';
 import type { createHeaderModel } from './model';
-import type { HeaderDragConfig, HeaderDragItem, HeaderLocation } from './types';
+import type {
+  HeaderDragConfig,
+  HeaderDragItem,
+  HeaderDragLocation,
+} from './types';
 
 export type HeaderDragAdapter = NonNullable<
   NonNullable<DataEditorProps['experimental']>['headerDrag']
@@ -13,7 +17,7 @@ type DragPlan = NonNullable<
 >;
 type Resolve = DragPlan['resolve'];
 
-function sameFragment(a: HeaderLocation, b?: HeaderLocation) {
+function sameFragment(a: HeaderDragLocation, b?: HeaderDragLocation) {
   return (
     a === b ||
     (!!b &&
@@ -65,12 +69,10 @@ export function resolveHeaderTarget(
   const target = active.resolveTarget
     ? active.resolveTarget({
         item,
-        hover,
         hit: {
           kind: area?.kind ?? 'header',
           edges: area?.edges ?? [],
           header: hover,
-          yRatio,
         },
         candidate,
         pointer: { xRatio, yRatio },

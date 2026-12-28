@@ -7,7 +7,7 @@ import { useLastLvlColumnConfig } from '../feature-columns-grouping/useLastLvlCo
 import { keyboardDecision, keyboardHeaders } from './keyboard';
 import { createHeaderModel } from './model';
 import type { HeaderDragConfig } from './types';
-import { useHeaderDrag } from './useHeaderDrag';
+import { formatHeaderDragCount, useHeaderDrag } from './useHeaderDrag';
 
 const columns = [
   { key: 'city', name: 'Город' },
@@ -54,17 +54,17 @@ function setup(
       const [order, setOrder] = useState(
         () => initialOrder ?? columnConfig.map((c) => c.key),
       );
-      const { experimental, panel } = useHeaderDrag(
-        columnConfig,
+      const { experimental, panel } = useHeaderDrag({
+        columns: columnConfig,
         config,
         order,
         setOrder,
-        new Map(),
+        pairs: new Map(),
         pinned,
-        false,
+        loading: false,
         sticky,
         hidden,
-      );
+      });
       return { drag: experimental?.headerDrag, order, panel };
     },
     { initialProps: { config: initial } },
@@ -95,7 +95,7 @@ it('сохраняет порядок внутри ветви после её п
   expect(move('plan', 'fact')).toBeNull();
   move('plan', 'fact', 'plan', 'fact', 0.9);
   expect(move('finance', 'city', 'plan')?.indicator).toBe('branch');
-  rerender({ config: { enabled: false } });
+  rerender({ config: { enable: false } });
   expect(result.current.drag).toBeUndefined();
   expect(result.current.order).toEqual([
     'fact',
@@ -132,8 +132,8 @@ it('передаёт обработчику отказ для вставки в�
   const { start } = setup({
     onDrop,
     canDrop: ({ side }) => side !== 'inside',
-    resolveTarget: ({ hover }) =>
-      hover ? { header: hover, side: 'inside' } : null,
+    resolveTarget: ({ hit: { header: hover } }) =>
+      hover ? { kind: 'header', header: hover, side: 'inside' } : null,
   });
   const drag = start('finance', 'plan');
   expect(drag?.resolve(point('audience', 'visits'), undefined)).toBeNull();
@@ -186,7 +186,7 @@ it('различает фрагменты разорванной группы п
 });
 
 it('вычисляет состав один раз, исключает чужие листья и не переносит оставшегося ребёнка', () => {
-  const resolveDrag = vi.fn(() => ['plan']);
+  const resolveDrag = vi.fn(() => ({ leafKeys: ['plan'] }));
   const { start, result, rerender } = setup({ resolveDrag });
   const item = start('finance', 'fact');
   const hover = point('audience', 'score', 0.9);
@@ -204,7 +204,7 @@ it('вычисляет состав один раз, исключает чужи
     'score',
     'plan',
   ]);
-  rerender({ config: { resolveDrag: () => ['city'] } });
+  rerender({ config: { resolveDrag: () => ({ leafKeys: ['missing'] }) } });
   expect(start('finance', 'fact')).toBeNull();
 });
 
@@ -213,8 +213,8 @@ it('разрешает вложение по реальной цели толь�
   const { start, result } = setup({
     onDrop,
     resolveDrag: () => 'header',
-    resolveTarget: ({ hover }) =>
-      hover ? { header: hover, side: 'inside' } : null,
+    resolveTarget: ({ hit: { header: hover } }) =>
+      hover ? { kind: 'header', header: hover, side: 'inside' } : null,
   });
   const plan = start('finance', 'fact');
   expect(plan?.headerOnly).toBe(true);
@@ -237,8 +237,10 @@ it('разрешает вложение по реальной цели толь�
 it('отказ resolveTarget и вложение в собственное поддерево не дают цели', () => {
   const { start } = setup({
     onDrop: vi.fn(),
-    resolveTarget: ({ hover }) =>
-      hover?.key === 'finance' ? { header: hover, side: 'inside' } : null,
+    resolveTarget: ({ hit: { header: hover } }) =>
+      hover?.key === 'finance'
+        ? { kind: 'header', header: hover, side: 'inside' }
+        : null,
   });
   expect(
     start('finance', 'plan')?.resolve(point('finance', 'fact'), undefined),
@@ -389,16 +391,20 @@ it('принимает копию реального заголовка, но н
   const onDrop = vi.fn();
   const { move, rerender } = setup({
     onDrop,
-    resolveTarget: ({ hover }) =>
-      hover ? { header: { ...hover }, side: 'after' } : null,
+    resolveTarget: ({ hit: { header: hover } }) =>
+      hover ? { kind: 'header', header: { ...hover }, side: 'after' } : null,
   });
   move('city', 'score');
   rerender({
     config: {
       onDrop,
-      resolveTarget: ({ hover }) =>
+      resolveTarget: ({ hit: { header: hover } }) =>
         hover
-          ? { header: { ...hover, leafKeys: ['plan'] }, side: 'after' }
+          ? {
+              kind: 'header',
+              header: { ...hover, leafKeys: ['plan'] },
+              side: 'after',
+            }
           : null,
     },
   });
@@ -540,15 +546,15 @@ it('не открывает окно повторно после временн�
   const h = renderHook(
     ({ enabled }) => {
       const { columnConfig } = useLastLvlColumnConfig(columns);
-      return useHeaderDrag(
-        columnConfig,
-        { enabled },
-        [],
-        vi.fn(),
-        new Map(),
-        [],
-        false,
-      );
+      return useHeaderDrag({
+        columns: columnConfig,
+        config: { enable: enabled },
+        order: [],
+        setOrder: vi.fn(),
+        pairs: new Map(),
+        pinned: [],
+        loading: false,
+      });
     },
     { initialProps: { enabled: true } },
   );
@@ -582,18 +588,18 @@ it.each(['key', 'text', 'keyText', 'textKey'] as const)(
       ({ disabledKeys }: { disabledKeys: string[] }) => {
         const { columnConfig } = useLastLvlColumnConfig(columns);
         const order = [...expected, 'plan', 'fact', 'visits', 'score'];
-        return useHeaderDrag(
-          columnConfig,
-          { disabledKeys },
+        return useHeaderDrag({
+          columns: columnConfig,
+          config: { disabledKeys },
           order,
-          vi.fn(),
+          setOrder: vi.fn(),
           pairs,
-          [],
-          false,
-          [],
-          [],
-          mode,
-        ).experimental?.headerDrag;
+          pinned: [],
+          loading: false,
+          sticky: [],
+          hidden: [],
+          keyText: mode,
+        }).experimental?.headerDrag;
       },
       { initialProps: { disabledKeys: [] as string[] } },
     );
@@ -659,7 +665,8 @@ it.each(['before', 'after'] as const)(
     const { move } = setup({
       linkedColumns: [['plan', 'fact']],
       onDrop,
-      resolveTarget: ({ hover }) => (hover ? { header: hover, side } : null),
+      resolveTarget: ({ hit: { header: hover } }) =>
+        hover ? { kind: 'header', header: hover, side } : null,
     });
     expect(move('fact', 'plan')).toBeNull();
     expect(move('plan', 'fact')).toBeNull();
@@ -674,8 +681,8 @@ it('не даёт вставлять блок относительно пере�
   const { move } = setup({
     linkedColumns: [['fact', 'visits']],
     onDrop,
-    resolveTarget: ({ hover }) =>
-      hover ? { header: hover, side: 'after' } : null,
+    resolveTarget: ({ hit: { header: hover } }) =>
+      hover ? { kind: 'header', header: hover, side: 'after' } : null,
   });
   expect(move('finance', 'audience', 'plan', 'score')).toBeNull();
   expect(onDrop).not.toHaveBeenCalled();
@@ -730,7 +737,9 @@ it.each(['sticky', 'pinned'])(
 );
 
 it('перепроверяет изменившееся правило один раз и отменяет устаревший захват', () => {
-  const { start, rerender } = setup({ resolveDrag: () => ['plan'] });
+  const { start, rerender } = setup({
+    resolveDrag: () => ({ leafKeys: ['plan'] }),
+  });
   const drag = start('finance', 'plan');
   const target = point('audience', 'score', 0.9);
   const same = vi.fn(() => ({ leafKeys: ['plan'] }));
@@ -738,7 +747,7 @@ it('перепроверяет изменившееся правило один 
   expect(drag?.resolve(target, target)).toBeTruthy();
   expect(drag?.resolve(target, target)).toBeTruthy();
   expect(same).toHaveBeenCalledTimes(1);
-  rerender({ config: { resolveDrag: () => ['fact'] } });
+  rerender({ config: { resolveDrag: () => ({ leafKeys: ['fact'] }) } });
   expect(drag?.resolve(target, target)).toBeNull();
   rerender({ config: { resolveDrag: same } });
   expect(drag?.resolve(target, target)).toBeNull();
@@ -746,7 +755,10 @@ it('перепроверяет изменившееся правило один 
 
 it('отзыв захвата блокирует сброс снаружи и стандартную вставку', () => {
   const onDrop = vi.fn();
-  const { start, rerender } = setup({ onDrop, resolveDrag: () => ['city'] });
+  const { start, rerender } = setup({
+    onDrop,
+    resolveDrag: () => ({ leafKeys: ['city'] }),
+  });
   const plan = start('city');
   rerender({
     config: {
@@ -765,8 +777,8 @@ it('подъём из родителя с общей опорой требует
   const onDrop = vi.fn();
   const { move, rerender } = setup({
     onDrop,
-    resolveTarget: ({ hover }) =>
-      hover ? { header: hover, side: 'before' } : null,
+    resolveTarget: ({ hit: { header: hover } }) =>
+      hover ? { kind: 'header', header: hover, side: 'before' } : null,
   });
   expect(move('plan', 'finance', 'plan', 'fact')).toBeNull();
   expect(onDrop).not.toHaveBeenCalled();
@@ -829,8 +841,8 @@ it('не вкладывает источник в текущую группу и
   const { move } = setup({
     onDrop,
     linkedColumns: [['fact', 'visits']],
-    resolveTarget: ({ hover }) =>
-      hover ? { header: hover, side: 'inside' } : null,
+    resolveTarget: ({ hit: { header: hover } }) =>
+      hover ? { kind: 'header', header: hover, side: 'inside' } : null,
   });
   expect(move('plan', 'finance', 'plan', 'fact')).toBeNull();
   expect(move('finance', 'audience', 'plan', 'score')).toBeNull();
@@ -974,4 +986,43 @@ it('Alt+M переносит ветвь после последнего лист
     'plan',
     'fact',
   ]);
+});
+
+it.each([
+  [20, '20 колонок'],
+  [21, '21 колонка'],
+  [22, '22 колонки'],
+  [112, '112 колонок'],
+] as const)('форматирует число листьев %i', (count, label) => {
+  expect(formatHeaderDragCount(count)).toBe(label);
+});
+it('сохраняет обработчик ручек при равных настройках и при открытии Alt+M', () => {
+  const keys = ['a', 'b', 'c'];
+  const columns = keys.map((key) => ({ key }));
+  const pairs = new Map();
+  const pinned: string[] = [];
+  const h = renderHook(
+    ({ blocked }) =>
+      useHeaderDrag({
+        columns,
+        order: keys,
+        config: { disabledKeys: [blocked], linkedColumns: [['a', 'b']] },
+        setOrder: vi.fn(),
+        pinned,
+        pairs,
+        loading: false,
+      }),
+    { initialProps: { blocked: 'c' } },
+  );
+  const drag = h.result.current.experimental?.headerDrag;
+  h.rerender({ blocked: 'c' });
+  expect(h.result.current.experimental?.headerDrag?.canDrag).toBe(
+    drag?.canDrag,
+  );
+  act(() => drag?.onKeyboardMove?.({ columns: [], bounds: () => undefined }));
+  expect(h.result.current.experimental?.headerDrag?.canDrag).toBe(
+    drag?.canDrag,
+  );
+  h.rerender({ blocked: 'a' });
+  expect(h.result.current.experimental?.headerDrag?.canDrag('b')).toBe(false);
 });

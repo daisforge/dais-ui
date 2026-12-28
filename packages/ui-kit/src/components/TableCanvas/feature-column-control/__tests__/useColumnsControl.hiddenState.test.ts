@@ -306,10 +306,20 @@ describe('выбор механизма переноса в шапке', () => {
     expect(result.current.dragConfig).toBeUndefined();
     expect(result.current.reorderInHeaderIsActive).toBe(true);
   });
-  it('активирует только новый механизм при явном true', () => {
+  it('сохраняет прежний механизм и сброс порядка при явном true', () => {
     const { result } = renderControl({
       enable: true,
       reorderingHeader: true,
+      reorderingAside: false,
+    });
+    expect(result.current.dragConfig).toBeUndefined();
+    expect(result.current.reorderInHeaderIsActive).toBe(true);
+    expect(result.current.columnsControlConfig.reorderingHeader).toBe(true);
+  });
+  it('активирует только новый механизм при передаче объекта', () => {
+    const { result } = renderControl({
+      enable: true,
+      reorderingHeader: { enable: true },
       reorderingAside: false,
     });
     expect(result.current.dragConfig).toBeDefined();

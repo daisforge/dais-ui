@@ -47,8 +47,6 @@ export const useColumnsControl = ({
       hiding: columnsControlEnable,
     },
     ...tableConfigColumnsControl,
-    // Обработчик Glide и прежний перенос за шапку взаимоисключающие.
-    ...(dragConfig && { reorderingHeader: false }),
     ...((dragConfig?.onDrop ||
       dragConfig?.resolveDrag ||
       dragConfig?.resolveTarget) && { reorderingAside: false }),
@@ -61,7 +59,7 @@ export const useColumnsControl = ({
       columnsControlConfig.reorderingAside);
 
   const reorderInHeaderIsActive =
-    columnsControlEnable && !!columnsControlConfig.reorderingHeader;
+    columnsControlEnable && columnsControlConfig.reorderingHeader === true;
 
   const reorderIsActive = dragConfig
     ? !dragConfig.onDrop

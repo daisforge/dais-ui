@@ -47,7 +47,7 @@ import { CellReadOnlyEditor, getEditingEnabledState } from './feature-edit';
 import { FilterListBlock } from './feature-filtering';
 import { useFullScreenState } from './feature-full-screen/useFullScreenState';
 import { HeaderMoveDialog } from './feature-header-drag/HeaderMoveDialog';
-import { MoveStatus } from './feature-header-drag/styled';
+import dragStyles from './feature-header-drag/HeaderMoveDialog.module.css';
 import { HeaderPanelContext } from './feature-header-drag/useHeaderDrag';
 import { useInfinityScroll } from './feature-infinity-scroll/use-infinity-scroll';
 import { useColsWithKeyTextMap, useKeyTextState } from './feature-key-text';
@@ -326,6 +326,7 @@ export function TableCanvas<
     setColumnsOrder,
     onColumnsReorder,
   } = useColumns({
+    dragConfig,
     tableConfig,
     columnConfig,
     selectingRowsIsActive,
@@ -366,7 +367,7 @@ export function TableCanvas<
       enabled:
         !!columnsControlConfig.hiding &&
         (columnsControlConfig.hiddenColumnsIndicator ?? true),
-      // columnsOrder пуст до первого эффекта useReorderDragable, на этот случай
+      // columnsOrder пуст до первого эффекта useColumnOrder, на этот случай
       // берём полный порядок по умолчанию, иначе индикатор не считался бы.
       fullColumnsOrder: columnsOrder.length
         ? columnsOrder
@@ -886,6 +887,7 @@ export function TableCanvas<
 
   // ------------------------------------------------ all activated features lists ------------------------------------------------
   const featuresObj = useFeatureArray({
+    dragConfig,
     tableConfig,
     activeView,
     setActiveView,
@@ -1054,11 +1056,6 @@ export function TableCanvas<
     <RefTableGlobalContainerContext.Provider value={refTableGlobalContainer}>
       <RefTableContainerContext.Provider value={refTableContainerInternal}>
         <RefTableContext.Provider value={refTableX}>
-          {dragConfig && (
-            <MoveStatus role="status" aria-atomic="true">
-              {headerDrag.announcement}
-            </MoveStatus>
-          )}
           {headerDrag.keyboard && (
             <HeaderMoveDialog
               {...headerDrag.keyboard}
@@ -1116,6 +1113,15 @@ export function TableCanvas<
                       >
                         <TableOrCardsUI
                           containerProps={{
+                            headerStatus: dragConfig ? (
+                              <span
+                                className={dragStyles['status']}
+                                role="status"
+                                aria-atomic="true"
+                              >
+                                {headerDrag.announcement}
+                              </span>
+                            ) : undefined,
                             controlBlock: (
                               <div className={tableClassNames.rootControlBlock}>
                                 {enableAdaptiveCompress ? (
@@ -1395,9 +1401,7 @@ export function TableCanvas<
 
                             // --------- columns
                             columns: reorderedColumns,
-                            experimental: isLoadingTable
-                              ? undefined
-                              : headerDrag.experimental,
+                            experimental: headerDrag.experimental,
 
                             ...(reorderInHeaderIsActive && {
                               onColumnsReorder,

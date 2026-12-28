@@ -199,18 +199,6 @@ export const TableGlideInstance = <R extends ObjectForExtending, SR = unknown>({
 
   const canDragHeader = rest.experimental?.headerDrag?.canDrag;
   const rowSize = rest.rowSize ?? 'medium';
-  const fixedGroups = useMemo(() => {
-    const keys = new Set<string>();
-    if (canDragHeader) {
-      columnsGlide.forEach(({ group }, index) => {
-        if (index >= frozenColsCount && !stickyColumns?.includes(index)) return;
-        if (typeof group === 'string') keys.add(group);
-        else group?.forEach((key) => keys.add(key));
-      });
-    }
-    return keys;
-  }, [canDragHeader, columnsGlide, frozenColsCount, stickyColumns]);
-
   const renderGroupHeader = useCallback<
     NonNullable<TableGlideProps<R, SR>['renderGroupHeader']>
   >(
@@ -219,7 +207,7 @@ export const TableGlideInstance = <R extends ObjectForExtending, SR = unknown>({
       const column = allGroupsMap.get(groupName);
       if (!column) return 'default';
 
-      if (canDragHeader?.(groupName) && !fixedGroups.has(groupName)) {
+      if (canDragHeader?.(groupName)) {
         return renderHeaderWithHandle(
           column.name,
           rowSize,
@@ -235,7 +223,7 @@ export const TableGlideInstance = <R extends ObjectForExtending, SR = unknown>({
 
       return column?.name as CanvasEl;
     },
-    [allGroupsMap, canDragHeader, fixedGroups, rowSize],
+    [allGroupsMap, canDragHeader, rowSize],
   );
 
   const handleHeaderContextMenu = useCallback<

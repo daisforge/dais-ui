@@ -57,17 +57,17 @@ export type { SidebarTab as TableCanvasSidebarTab } from './widgets/control-bloc
 // Реэкспорт для controlled-режима выделения (tableConfig.cellsSelection.state):
 // потребителю нужны CompactSelection (строить rows/columns) и тип GridSelection.
 export type {
-  AppliedHeaderMove,
+  HeaderDragAppliedMove,
   HeaderDragConfig,
+  HeaderDragDrop,
+  HeaderDragDropTarget,
   HeaderDragItem,
+  HeaderDragLine,
+  HeaderDragLocation,
+  HeaderDragMove,
+  HeaderDragRef,
   HeaderDragSelection,
-  HeaderDrop,
-  HeaderDropTarget,
-  HeaderLine,
-  HeaderLocation,
-  HeaderMove,
-  HeaderRef,
-  HeaderTarget,
+  HeaderDragTarget,
 } from './feature-header-drag/types';
 export * from './TableGlideInstance/reexports-for-external';
 export * from './types';

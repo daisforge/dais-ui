@@ -14,7 +14,7 @@ import React, {
   useState,
 } from 'react';
 
-import type { AppliedHeaderMove } from '../feature-header-drag/types';
+import type { HeaderDragAppliedMove } from '../feature-header-drag/types';
 import { HeaderPanelContext } from '../feature-header-drag/useHeaderDrag';
 import { KeyText, KeyTextMap } from '../feature-key-text/types';
 import { sameOrder } from '../feature-reorder-columns/handlers';
@@ -34,6 +34,7 @@ import {
 } from './columnsStateDiff';
 import { ConfirmOrResetBlock } from './ConfirmOrResetBlock';
 import { expandKeyTextKeys } from './expandKeyTextKeys';
+import noticeStyles from './orderNotice.module.css';
 import { ColumnsControlConfig } from './types';
 
 const SERVICE_COLS_SET = new Set([
@@ -81,9 +82,9 @@ export const ColumnsControlInner = <
 }) => {
   const isInstantApply = columnsControlConfig.applyMode === 'instant';
   const panel = useContext(HeaderPanelContext);
-  const draft = useRef<(AppliedHeaderMove & { pinned: readonly string[] })[]>(
-    [],
-  );
+  const draft = useRef<
+    (HeaderDragAppliedMove & { pinned: readonly string[] })[]
+  >([]);
   const resetInDraft = useRef(false);
 
   // В режиме confirm панель копит изменения в локальном состоянии, а в таблицу
@@ -305,7 +306,8 @@ export const ColumnsControlInner = <
       if (conflictingPin) return;
       if (panel && !sameOrder(columnsOrder, localOrder)) {
         if (
-          !columnsControlConfig.reorderingAside ||
+          (!columnsControlConfig.reorderingAside &&
+            !(resetInDraft.current && panel.canReset)) ||
           (!draft.current.length && !panel.canReset)
         )
           return;
@@ -522,8 +524,14 @@ export const ColumnsControlInner = <
         pinnedColsSet={pinnedColsSet}
         hiddenColsSet={hiddenColsSet}
       />
+      {panel && !isInstantApply && !sameOrder(localOrder, columnsOrder) && (
+        <div role="status" className={noticeStyles['notice']}>
+          Примените или отмените порядок в панели, чтобы снова переносить
+          колонки в шапке.
+        </div>
+      )}
       {conflictingPin && (
-        <div role="alert">
+        <div role="alert" className={noticeStyles['notice']}>
           Колонки теперь связаны. Снимите закрепление в списке или отмените
           изменения.
         </div>

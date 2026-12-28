@@ -27,6 +27,7 @@ export const useDragAndDrop = ({
     order: string[];
     revision?: string | false;
   }>();
+  const strict = canMove !== undefined || dragRevision !== undefined;
   const draggingId = drag?.id ?? '';
 
   const draggingOverId = drag?.over ?? '';
@@ -39,6 +40,7 @@ export const useDragAndDrop = ({
   // За время жеста одиночная колонка могла стать частью связки.
   // Сравниваем и локальный порядок, который в confirm ещё не виден таблице.
   if (
+    strict &&
     drag &&
     (drag.revision !== dragRevision || !sameOrder(drag.order, columnsOrder))
   )
@@ -60,10 +62,13 @@ export const useDragAndDrop = ({
   };
 
   const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
-    if (!(
-      e.relatedTarget instanceof Node &&
-      e.currentTarget.contains(e.relatedTarget)
-    ))
+    if (
+      strict &&
+      !(
+        e.relatedTarget instanceof Node &&
+        e.currentTarget.contains(e.relatedTarget)
+      )
+    )
       setTarget('');
   };
 
@@ -72,6 +77,7 @@ export const useDragAndDrop = ({
     e.dataTransfer.dropEffect = 'move';
 
     const id = targetId(e);
+    if (!id && !strict) return;
     if (!id || !draggingId || (canMove && !canMove(draggingId, id))) {
       e.dataTransfer.dropEffect = 'none';
       setTarget('');
@@ -88,7 +94,7 @@ export const useDragAndDrop = ({
     if (
       draggingId &&
       draggingOverId &&
-      targetId(e) === draggingOverId &&
+      (!strict || targetId(e) === draggingOverId) &&
       draggingId !== draggingOverId &&
       (!canMove || canMove(draggingId, draggingOverId))
     ) {

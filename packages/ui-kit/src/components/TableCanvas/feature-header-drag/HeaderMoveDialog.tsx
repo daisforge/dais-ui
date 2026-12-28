@@ -1,9 +1,15 @@
 import { Button } from '@ui-kit/components/Button';
+import { Combobox } from '@ui-kit/components/Combobox';
 import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { COLUMN_GROUPS_SYMBOL } from '../feature-columns-grouping/columnGroupSymbol';
-import { keyboardDecision, keyboardHeaders, type Position } from './keyboard';
-import { MoveDialog } from './styled';
+import styles from './HeaderMoveDialog.module.css';
+import {
+  keyboardDecision,
+  type KeyboardHeader,
+  keyboardHeaders,
+  type Position,
+} from './keyboard';
 import type { HeaderKeyboardDrag, HeaderKeyboardInput } from './useHeaderDrag';
 
 const positions: { id: Position; label: string }[] = [
@@ -18,6 +24,13 @@ const positions: { id: Position; label: string }[] = [
   { id: 'right', label: 'Правый край шапки' },
   { id: 'outside', label: 'За пределами таблицы' },
 ];
+
+function options(headers: readonly KeyboardHeader[]) {
+  return headers.map((header, i) => ({
+    label: header.title,
+    value: String(i),
+  }));
+}
 
 export function HeaderMoveDialog({
   input,
@@ -55,7 +68,12 @@ export function HeaderMoveDialog({
       ),
     [input, columns, groups],
   );
-  const sources = entries.filter((h) => drag.canDrag(h.key));
+  const sources = useMemo(
+    () => entries.filter((h) => drag.canDrag(h.key)),
+    [entries, drag],
+  );
+  const sourceItems = useMemo(() => options(sources), [sources]);
+  const targetItems = useMemo(() => options(entries), [entries]);
   const initial = sources.find((h) => h.key === input.current) ?? sources[0];
   const [selectedSource, setSource] = useState(initial);
   const source =
@@ -92,6 +110,10 @@ export function HeaderMoveDialog({
     setOutside(undefined);
     setMessage('');
   }
+  function resetDecision() {
+    setMessage('');
+    setOutside(undefined);
+  }
   function submit() {
     if (!source || !target) return;
     const decision = keyboardDecision(drag, input, source, target, position);
@@ -121,7 +143,10 @@ export function HeaderMoveDialog({
     announce(source.title);
   }
   return (
-    <MoveDialog
+    // Нативный dialog попадает в верхний слой браузера и поверх ModalDF.
+    // Списки остаются внутри того же фокусного контура через portal.
+    <dialog
+      className={styles['dialog']}
       ref={ref}
       aria-labelledby={titleId}
       onCancel={close}
@@ -133,64 +158,57 @@ export function HeaderMoveDialog({
     >
       <h2 id={titleId}>Переместить колонку</h2>
       {sources.length > 0 ? (
-        <div
-          onChange={() => {
-            setMessage('');
-            setOutside(undefined);
-          }}
-        >
-          <label>
-            Что переместить
-            <select
-              value={sources.findIndex(
-                (h) => h.key === source?.key && h.leafKey === source?.leafKey,
-              )}
-              onChange={(e) =>
-                setSource(sources[e.currentTarget.selectedIndex])
+        <div className={styles['fields']}>
+          <Combobox
+            size="s"
+            label="Что переместить"
+            aria-label="Что переместить"
+            items={sourceItems}
+            portal={ref}
+            virtual={sources.length > 100}
+            value={String(source ? sources.indexOf(source) : -1)}
+            onChange={(value: string) => {
+              if (value) {
+                resetDecision();
+                setSource(sources[Number(value)]);
               }
-            >
-              {sources.map((h, i) => (
-                <option key={JSON.stringify([h.key, h.leafKey])} value={i}>
-                  {h.title}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Куда
-            <select
-              disabled={position === 'outside'}
-              value={entries.findIndex(
+            }}
+          />
+          <Combobox
+            size="s"
+            label="Куда"
+            aria-label="Куда"
+            items={targetItems}
+            portal={ref}
+            virtual={entries.length > 100}
+            disabled={position === 'outside'}
+            value={String(
+              entries.findIndex(
                 (h) => h.key === target?.key && h.leafKey === target?.leafKey,
-              )}
-              onChange={(e) =>
-                setTarget(entries[e.currentTarget.selectedIndex])
+              ),
+            )}
+            onChange={(value: string) => {
+              if (value) {
+                resetDecision();
+                setTarget(entries[Number(value)]);
               }
-            >
-              {entries.map((h, i) => (
-                <option key={JSON.stringify([h.key, h.leafKey])} value={i}>
-                  {h.title}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Позиция
-            <select
-              value={position}
-              onChange={(e) =>
-                setPosition(
-                  choices[e.currentTarget.selectedIndex]?.id ?? 'before',
-                )
+            }}
+          />
+          <Combobox
+            size="s"
+            label="Позиция"
+            aria-label="Позиция"
+            items={choices.map((p) => ({ value: p.id, label: p.label }))}
+            portal={ref}
+            value={position}
+            onChange={(value: string) => {
+              const choice = choices.find((p) => p.id === value);
+              if (choice) {
+                resetDecision();
+                setPosition(choice.id);
               }
-            >
-              {choices.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.label}
-                </option>
-              ))}
-            </select>
-          </label>
+            }}
+          />
           <div role="status">{message}</div>
           <footer>
             <Button size="s" type="button" view="secondary" onClick={close}>
@@ -211,6 +229,6 @@ export function HeaderMoveDialog({
           </Button>
         </>
       )}
-    </MoveDialog>
+    </dialog>
   );
 }

@@ -13,7 +13,7 @@ import {
   getCompactFilterReset,
   getFilterColumnKey,
 } from '../feature-filtering/utils';
-import { getHeaderDragConfig } from '../feature-header-drag/getHeaderDragConfig';
+import type { HeaderDragConfig } from '../feature-header-drag/types';
 import { useHeaderDrag } from '../feature-header-drag/useHeaderDrag';
 import { SKELETON_ROW_KEY } from '../feature-infinity-scroll';
 import { getColsWithKeyText } from '../feature-key-text';
@@ -81,6 +81,7 @@ export const useColumns = <
 >({
   columnConfig,
   tableConfig,
+  dragConfig,
   selectingRowsIsActive,
   isLoadingTable,
   pinnedCols,
@@ -102,6 +103,7 @@ export const useColumns = <
   columnConfig: readonly (ColumnConfig<RowType, SummaryRowType> & {
     [COLUMN_GROUPS_SYMBOL]?: readonly string[];
   })[];
+  dragConfig?: HeaderDragConfig;
   tableConfig: TableConfig<
     RowType,
     SummaryRowType,
@@ -163,7 +165,7 @@ export const useColumns = <
     [openTablePopover],
   );
 
-  const dragConfig = getHeaderDragConfig(tableConfig.columnsControl);
+  const hasHeaderDrag = !!dragConfig;
   const tableConfigFiltering = !!tableConfig.filtering;
   // Шапка читает настройки при отрисовке; новый литерал filtering не меняет колонки Glide.
   const filteringRef = useRef(tableConfig.filtering);
@@ -211,7 +213,6 @@ export const useColumns = <
   } = useColumnOrder({
     externalOrder: !!dragConfig?.onDrop,
     preservePairPosition: !!dragConfig,
-    allColumns: columnConfig,
     reorderIsActive,
     tableConfigColumnsControl: tableConfig.columnsControl,
     columnConfig,
@@ -232,7 +233,7 @@ export const useColumns = <
     const stickyKeys: string[] = [];
     const isSticky = (col: ColumnConfig<RowType, SummaryRowType>) =>
       typeof sticky === 'function' ? sticky(col) : sticky?.includes(col.key);
-    if (dragConfig) {
+    if (hasHeaderDrag) {
       for (const col of columnConfig) {
         if (isSticky(col)) stickyKeys.push(col.key);
         if (!tableConfigKeyTextBoolean || !col.keyText) continue;
@@ -247,7 +248,7 @@ export const useColumns = <
     return { keyNames: names, stickyHeaderKeys: stickyKeys };
   }, [
     columnConfig,
-    dragConfig,
+    hasHeaderDrag,
     tableConfig.stickyColumns,
     tableConfigKeyTextBoolean,
     keyText,
@@ -255,7 +256,7 @@ export const useColumns = <
   // В режиме дерева исходные поля заменяются одной служебной колонкой
   // до раскрытия пар. В merged исходные колонки остаются на экране.
   const hiddenHeaderKeys = useMemo(() => {
-    if (!dragConfig || rowsGroupingMergedView || !groupedCols?.length)
+    if (!hasHeaderDrag || rowsGroupingMergedView || !groupedCols?.length)
       return hiddenCols;
     const removed = new Set(hiddenCols);
     const grouped = new Set(groupedCols);
@@ -267,7 +268,7 @@ export const useColumns = <
     }
     return [...removed];
   }, [
-    dragConfig,
+    hasHeaderDrag,
     rowsGroupingMergedView,
     groupedCols,
     columnConfig,
@@ -277,20 +278,20 @@ export const useColumns = <
   const { loadingOverlay } = tableConfig;
   const overlayActive =
     loadingOverlay?.active ?? loadingOverlay?.mode === 'cover';
-  const headerDrag = useHeaderDrag(
-    columnConfig,
-    dragConfig,
-    columnsOrder,
-    setColumnsOrder,
-    colsWithKeyTextMap,
-    pinnedCols,
-    isLoadingTable || overlayActive,
-    stickyHeaderKeys,
-    hiddenHeaderKeys,
+  const headerDrag = useHeaderDrag({
+    columns: columnConfig,
+    config: dragConfig,
+    order: columnsOrder,
+    setOrder: setColumnsOrder,
+    pairs: colsWithKeyTextMap,
+    pinned: pinnedCols,
+    loading: isLoadingTable || overlayActive,
+    sticky: stickyHeaderKeys,
+    hidden: hiddenHeaderKeys,
     keyText,
     keyNames,
-    tableConfig.columnsControl?.onReorderingHeader,
-  );
+    onReorderingHeader: tableConfig.columnsControl?.onReorderingHeader,
+  });
   const canDragHeader = headerDrag.experimental?.headerDrag?.canDrag;
   // Итоговый порядок ключей колонок (после перестановки, закрепления и скрытия).
   // Нужен, чтобы во время отрисовки перевести объединения, заданные снаружи, в
@@ -368,7 +369,7 @@ export const useColumns = <
     ];
 
     const colsAfterKeyTextCheck = tableConfigKeyTextBoolean
-      ? getColsWithKeyText(colsAfterSelectingCheck, keyText, !!dragConfig)
+      ? getColsWithKeyText(colsAfterSelectingCheck, keyText, hasHeaderDrag)
       : colsAfterSelectingCheck;
 
     const pinnedColsSet = new Set(pinnedCols);
@@ -848,7 +849,7 @@ export const useColumns = <
     tableConfig.rowsGrouping?.disableGroupColumnsSort,
     reorderInHeaderIsActive,
     canDragHeader,
-    dragConfig,
+    hasHeaderDrag,
     groupedCols,
     pinnedCols,
     showRowInstruments,

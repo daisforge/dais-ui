@@ -39,6 +39,9 @@ function setup(withHeaderDrag = true) {
   return {
     reorder,
     row,
+    gap: () => {
+      if (row.parentElement) fireEvent.dragOver(row.parentElement, event);
+    },
     leave: () => fireEvent.dragLeave(target, event),
     cancel: () => fireEvent.dragEnd(source, event),
     drop: (element: Element = target) => fireEvent.drop(element, event),
@@ -51,7 +54,7 @@ it('показывает линию на цели без ручки и сохр�
   const { row, reorder, change, drop } = setup();
   change('initial');
   expect(row.hasAttribute('draggable')).toBe(false);
-  expect(getComputedStyle(row).marginBottom).toBe('6px');
+  expect(getComputedStyle(row).position).toBe('relative');
   drop();
   expect(reorder).toHaveBeenCalledWith('a', 'b');
 });
@@ -76,14 +79,14 @@ it('не применяет последнюю цель при отпускан�
 it('убирает линию при отмене переноса без drop', () => {
   const { cancel, row, reorder } = setup();
   cancel();
-  expect(getComputedStyle(row).marginBottom).not.toBe('6px');
+  expect(getComputedStyle(row).position).not.toBe('relative');
   expect(reorder).not.toHaveBeenCalled();
 });
 
 it('уход за пределы списка очищает последнее место вставки', () => {
   const { leave, row, drop, reorder } = setup();
   leave();
-  expect(getComputedStyle(row).marginBottom).not.toBe('6px');
+  expect(getComputedStyle(row).position).not.toBe('relative');
   drop();
   expect(reorder).not.toHaveBeenCalled();
 });
@@ -91,5 +94,13 @@ it('уход за пределы списка очищает последнее 
 it('обычная перестановка из списка работает без headerDrag', () => {
   const { reorder, drop } = setup(false);
   drop();
+  expect(reorder).toHaveBeenCalledWith('a', 'b');
+});
+
+it('без расширенного режима зазор между строками сохраняет цель', () => {
+  const { gap, row, drop, reorder } = setup(false);
+  if (!row.parentElement) throw new Error('Нет списка');
+  gap();
+  drop(row.parentElement);
   expect(reorder).toHaveBeenCalledWith('a', 'b');
 });

@@ -34,9 +34,9 @@ export type ColumnsControlConfig = {
    */
   reorderingAside?: boolean;
   /**
-   * При enable: true явное true включает перенос колонок и групп с превью.
-   * Объект задаёт правила, false отключает перенос в шапке.
-   * Если поле пропущено, сохраняется прежний перенос отдельных колонок.
+   * true сохраняет перенос отдельных колонок, false выключает перенос за шапку.
+   * Объект включает перенос групп с превью при enable: true в columnsControl.
+   * @default enable
    */
   reorderingHeader?: boolean | HeaderDragConfig;
   onReorderingHeader?: (params: {

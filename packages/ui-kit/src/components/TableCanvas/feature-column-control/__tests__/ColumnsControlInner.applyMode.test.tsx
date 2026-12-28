@@ -51,7 +51,7 @@ vi.mock('../ColumnsList', () => ({
 // eslint-disable-next-line import-x/first
 import type { KeyTextMap } from '../../feature-key-text/types';
 // eslint-disable-next-line import-x/first
-import { useReorderDragable } from '../../feature-reorder-columns/useReorderDragable';
+import { useColumnOrder } from '../../feature-reorder-columns/useReorderDragable';
 // eslint-disable-next-line import-x/first
 import { ColumnsControlInner } from '../ColumnsControlInner';
 // eslint-disable-next-line import-x/first
@@ -93,9 +93,7 @@ const Harness = ({
   const [closed, setClosed] = useState(false);
   const [pinnedCols, setPinnedCols] = useState<string[]>([]);
   const { columnsOrder, setColumnsOrder, getResetColumnsOrder } =
-    useReorderDragable({
-      allColumns: columns,
-      columns,
+    useColumnOrder({
       columnConfig: columns,
       tableConfigColumnsControl: config,
       reorderIsActive: true,
@@ -110,15 +108,15 @@ const Harness = ({
       pinnedCols,
     });
   const flat = useLastLvlColumnConfig(columns);
-  const { panel } = useHeaderDrag(
-    flat.columnConfig,
-    drag ? { linkedColumns, onMove } : undefined,
-    columnsOrder,
-    setColumnsOrder,
-    noKeyText,
-    pinnedCols,
-    false,
-  );
+  const { panel } = useHeaderDrag({
+    columns: flat.columnConfig,
+    config: drag ? { linkedColumns, onMove } : undefined,
+    order: columnsOrder,
+    setOrder: setColumnsOrder,
+    pairs: noKeyText,
+    pinned: pinnedCols,
+    loading: false,
+  });
   const [hiddenCols, setHiddenColsState] = useState<string[]>([]);
   const setHiddenCols = useCallback<
     React.Dispatch<React.SetStateAction<string[]>>

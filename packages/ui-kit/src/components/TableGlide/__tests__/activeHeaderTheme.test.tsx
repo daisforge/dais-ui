@@ -169,6 +169,7 @@ it('снимает блокировку наведения при ошибке �
         columns={[]}
         experimental={{
           headerDrag: {
+            resolveDrag: () => null,
             canDrag: () => true,
             onPress: () => {
               throw new Error('Ошибка нажатия');

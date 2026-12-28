@@ -5,11 +5,13 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 # HeaderDrag API
 
+Типы расширенного переноса входят в публичный контракт TableCanvas. Настройка `experimental.headerDrag` относится только к адаптеру Glide.
+
 [Примеры переноса колонок и групп](?path=/docs/organisms-tablecanvas-headerdrag--docs)
 
 ## HeaderDragConfig
 
-Передайте объект в `tableConfig.columnsControl.reorderingHeader` при `columnsControl.enable: true`. Для встроенной перестановки без дополнительных правил достаточно `reorderingHeader: true`.
+Передайте объект в `tableConfig.columnsControl.reorderingHeader` при `columnsControl.enable: true`. Для переноса групп передайте `reorderingHeader: { enable: true }`. Значение `true` оставляет прежний перенос отдельных столбцов.
 
 <TypeSourceViewer
   language="ts"
@@ -17,14 +19,14 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="HeaderDragConfig"
 />
 
-## HeaderLocation
+## HeaderDragLocation
 
 Заголовок под курсором. В `path` записаны ключи предков от корня. Если группа разбита на части, `leafKeys` относится только к текущей части.
 
 <TypeSourceViewer
   language="ts"
   filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
-  typeName="HeaderLocation"
+  typeName="HeaderDragLocation"
 />
 
 ## HeaderDragSelection
@@ -47,72 +49,72 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   typeName="HeaderDragItem"
 />
 
-## HeaderRef
+## HeaderDragRef
 
 Ключ уникального заголовка либо ключ группы вместе с ключом листа для выбора определённого фрагмента.
 
 <TypeSourceViewer
   language="ts"
   filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
-  typeName="HeaderRef"
+  typeName="HeaderDragRef"
 />
 
-## HeaderTarget
+## HeaderDragTarget
 
 Обычное место у заголовка. `before` и `after` сохраняют внутренний порядок блока. Для `inside` нужны группа и обработчик `onDrop`.
 
 <TypeSourceViewer
   language="ts"
   filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
-  typeName="HeaderTarget"
+  typeName="HeaderDragTarget"
 />
 
-## HeaderLine
+## HeaderDragLine
 
 Положение линии относительно опоры. Верхняя и нижняя стороны задают горизонталь, левая и правая — вертикаль. Интервал включает оба конца.
 
 <TypeSourceViewer
   language="ts"
   filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
-  typeName="HeaderLine"
+  typeName="HeaderDragLine"
 />
 
-## HeaderDropTarget
+## HeaderDragDropTarget
 
 Объединяет обычную цель, действие приложения с линией и явное действие снаружи. `action` задаёт приложение. Для `custom` и `outside` нужен `onDrop`.
 
 <TypeSourceViewer
   language="ts"
   filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
-  typeName="HeaderDropTarget"
+  typeName="HeaderDragDropTarget"
 />
 
-## HeaderDrop
+## HeaderDragDrop
 
 Аргумент `onDrop`. По `target.kind` различайте пользовательское действие, внешний сброс и обычную цель. У обычной цели `kind` может отсутствовать.
 
 <TypeSourceViewer
   language="ts"
   filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
-  typeName="HeaderDrop"
+  typeName="HeaderDragDrop"
 />
 
-## HeaderMove
+## HeaderDragMove
 
 Ключи источника и назначения и место начала операции. `canDrop` также получает сторону `inside`, если решение принимает приложение.
 
 <TypeSourceViewer
   language="ts"
   filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
-  typeName="HeaderMove"
+  typeName="HeaderDragMove"
 />
 
-## AppliedHeaderMove
+## HeaderDragAppliedMove
 
 Аргумент `onMove`. Оба массива порядка содержат ключи данных. `origin` различает перенос в шапке и применение из правой панели.
 
 <TypeSourceViewer
   language="ts"
   filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
-  typeName="AppliedHeaderMove"
+  typeName="HeaderDragAppliedMove"
 />

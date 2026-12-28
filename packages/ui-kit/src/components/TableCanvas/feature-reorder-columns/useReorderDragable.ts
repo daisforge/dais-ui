@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ColumnsControlConfig } from '../feature-column-control/types';
 import { KeyText, KeyTextMap } from '../feature-key-text/types';
 import { ColumnConfig, ObjectForExtending } from '../types';
-import { ColumnConfigInternal } from '../types/column-config-internal.type';
 import {
   insertNewKeysByDefaultOrder,
   orderWithUpdatedDefaultColsDeleteDuplicates,
@@ -14,8 +13,6 @@ import {
 import { reorderHandler } from './reorderHandler';
 
 type OrderOptions<RowType extends ObjectForExtending, SummaryRowType> = {
-  /** Все столбцы, включая скрытые. От них зависит порядок. */
-  allColumns: readonly { key: string }[];
   externalOrder?: boolean;
   preservePairPosition?: boolean;
   reorderIsActive: boolean;
@@ -38,7 +35,6 @@ export const useColumnOrder = <
   RowType extends ObjectForExtending,
   SummaryRowType,
 >({
-  allColumns,
   externalOrder = false,
   preservePairPosition = false,
   reorderIsActive,
@@ -154,7 +150,7 @@ export const useColumnOrder = <
     // Изменение видимости не должно менять полный порядок. Пересчитываем его
     // при смене набора колонок, режима keyText и служебных ключей.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allColumns, externalOrder, preservePairPosition, getDefaultColumnsOrder]);
+  }, [externalOrder, preservePairPosition, getDefaultColumnsOrder]);
 
   const onColumnsReorder = useCallback(
     (sourceKey: string, targetKey: string) => {
@@ -215,21 +211,4 @@ export function useOrderedColumns<T extends { key: string }>(
       [] as (typeof columns)[number][],
     );
   }, [columns, columnsOrder, reorderIsActive]);
-}
-
-export function useReorderDragable<
-  RowType extends ObjectForExtending,
-  SummaryRowType,
->(
-  options: OrderOptions<RowType, SummaryRowType> & {
-    columns: readonly ColumnConfigInternal<RowType, SummaryRowType>[];
-  },
-) {
-  const result = useColumnOrder(options);
-  const reorderedColumns = useOrderedColumns(
-    options.columns,
-    result.columnsOrder,
-    options.reorderIsActive,
-  );
-  return { ...result, reorderedColumns };
 }

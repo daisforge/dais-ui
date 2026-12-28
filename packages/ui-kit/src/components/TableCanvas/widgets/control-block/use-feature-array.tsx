@@ -24,8 +24,8 @@ import { ColumnsControlConfig } from '../../feature-column-control/types';
 import { isHasFilters } from '../../feature-filtering';
 import { SidebarFilters } from '../../feature-filtering/sidebar-filter-block';
 import { FullScreenObj } from '../../feature-full-screen/types';
-import { getHeaderDragConfig } from '../../feature-header-drag/getHeaderDragConfig';
 import { linkedKeys } from '../../feature-header-drag/linkedColumns';
+import type { HeaderDragConfig } from '../../feature-header-drag/types';
 import {
   getKeyTextOptionsWithIcon,
   KEY_TEXT_OPTIONS,
@@ -84,6 +84,7 @@ export const useFeatureArray = <
   rowSize,
   setRowSize,
   columnsControlEnable,
+  dragConfig,
   fullScreened,
   setFullScreened,
   showRowInstruments,
@@ -135,6 +136,7 @@ export const useFeatureArray = <
   rowSize: SIZE;
   setRowSize: React.Dispatch<React.SetStateAction<SIZE>>;
   columnsControlEnable: boolean;
+  dragConfig?: HeaderDragConfig;
   setOpenControlModal: React.Dispatch<React.SetStateAction<boolean>>;
   fullScreened: boolean;
   setFullScreened: NonNullable<FullScreenObj['state']>['1'];
@@ -171,7 +173,6 @@ export const useFeatureArray = <
   /** Follow: перевыделить эти ключи после пина/анпина (сброс — эффектом). */
   setPendingSelectKeys: React.Dispatch<React.SetStateAction<string[] | null>>;
 }) => {
-  const dragConfig = getHeaderDragConfig(tableConfig.columnsControl);
   const activeViewIsRows = activeView === 'rows';
   // Состояние активного settings таба (внутренние табы в сайдбаре: Общие. Фильтры. Столбцы)
   // По умолчанию Общие

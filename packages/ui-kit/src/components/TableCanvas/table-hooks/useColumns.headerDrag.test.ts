@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
 import type { ColumnsControlConfig } from '../feature-column-control/types';
+import { getHeaderDragConfig } from '../feature-header-drag/getHeaderDragConfig';
 import type { KeyText } from '../feature-key-text/types';
 import { useColsWithKeyTextMap } from '../feature-key-text/useColsWithKeyTextMap';
 import { useTablePopoverState } from '../feature-overlays/hooks/useTablePopoverState';
@@ -64,6 +65,9 @@ function setup(initial: Options) {
     }: Options) =>
       useColumns({
         ...props,
+        dragConfig: getHeaderDragConfig(
+          control ?? { enable: true, reorderingHeader: { onMove } },
+        ),
         keyText,
         colsWithKeyTextMap: useColsWithKeyTextMap({
           tableConfigKeyTextBoolean: true,
@@ -177,11 +181,12 @@ it('передаёт в Glide то же решение о sticky, по кото�
 });
 
 it.each([
+  { enable: true, reorderingHeader: true },
   { enable: true },
   { enable: true, reorderingHeader: false },
   { enable: false, reorderingHeader: true },
   { enable: false, reorderingHeader: {} },
-  { enable: true, reorderingHeader: { enabled: false } },
+  { enable: true, reorderingHeader: { enable: false } },
 ])('не подключает расширенный перенос при %j', (control) => {
   const { result } = setup({ keyText: 'text', control });
   expect(result.current.headerDrag.experimental).toBeUndefined();
@@ -196,7 +201,7 @@ it.each([true, false])(
       keyText: 'text',
       control: {
         enable: true,
-        reorderingHeader: simple ? true : { onMove },
+        reorderingHeader: simple ? { enable: true } : { onMove },
         onReorderingHeader,
       },
     });

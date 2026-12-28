@@ -1,5 +1,5 @@
 /** Реальная часть шапки. Путь содержит ключи предков от корня. */
-export interface HeaderLocation {
+export interface HeaderDragLocation {
   readonly key: string;
   readonly kind: 'leaf' | 'group';
   readonly path: readonly string[];
@@ -7,59 +7,68 @@ export interface HeaderLocation {
 }
 
 export interface HeaderDragItem {
-  readonly source: HeaderLocation;
+  readonly source: HeaderDragLocation;
   readonly leafKeys: readonly string[];
   readonly headerOnly: boolean;
 }
 
 /** Ссылка на конкретный фрагмент группы, если её заголовок повторяется. */
-export type HeaderRef = string | { key: string; leafKey: string };
+export type HeaderDragRef = string | { key: string; leafKey: string };
 
 /** Независимые настройки состава, снимка и приглушения на время одного жеста. */
 export interface HeaderDragSelection {
   /** Ключи переносимых листьев. По умолчанию берётся вся ветвь с её связями. */
   leafKeys?: readonly string[];
   /** Снимок ручки, ветви или выбранных заголовков одного уровня. */
-  preview?: 'header' | 'branch' | readonly HeaderRef[];
+  preview?: 'header' | 'branch' | readonly HeaderDragRef[];
   /** Области приглушения. Пустой массив оставляет таблицу без приглушения. */
   dimmed?: readonly {
-    from: HeaderRef;
-    to: HeaderRef;
+    from: HeaderDragRef;
+    to: HeaderDragRef;
     scope: 'level' | 'branch' | 'columns';
   }[];
 }
 
 /** Длина линии задаётся в координатах заголовков. Обе границы входят в диапазон. */
-export type HeaderLine =
+export type HeaderDragLine =
   | {
       edge: 'top' | 'bottom';
-      span?: 'cell' | 'table' | { from: HeaderRef; to: HeaderRef };
+      span?: 'cell' | 'table' | { from: HeaderDragRef; to: HeaderDragRef };
     }
   | {
       edge: 'left' | 'right';
-      span?: 'cell' | 'branch' | 'header' | { from: HeaderRef; to: HeaderRef };
+      span?:
+        | 'cell'
+        | 'branch'
+        | 'header'
+        | { from: HeaderDragRef; to: HeaderDragRef };
     };
 
 /** Единственное событие применения при переданном onDrop. */
-export interface HeaderDrop {
+export interface HeaderDragDrop {
   readonly item: HeaderDragItem;
-  readonly target: HeaderDropTarget;
+  readonly target: HeaderDragDropTarget;
 }
 
 /** Цель приложения. Без anchor линия идёт по соответствующей границе шапки. */
-export type HeaderDropTarget =
-  | HeaderTarget
-  | { kind: 'custom'; action: string; anchor?: HeaderRef; line: HeaderLine }
+export type HeaderDragDropTarget =
+  | HeaderDragTarget
+  | {
+      kind: 'custom';
+      action: string;
+      anchor?: HeaderDragRef;
+      line: HeaderDragLine;
+    }
   | { kind: 'outside'; action: string; label?: string };
 
-export interface HeaderTarget {
-  readonly kind?: 'header';
-  readonly header: HeaderLocation;
+export interface HeaderDragTarget {
+  readonly kind: 'header';
+  readonly header: HeaderDragLocation;
   readonly side: 'before' | 'after' | 'inside';
   readonly indicator?: 'level' | 'branch' | 'header';
 }
 
-export interface HeaderMove {
+export interface HeaderDragMove {
   readonly sourceKey: string;
   readonly targetKey: string;
   readonly side: 'before' | 'after';
@@ -67,7 +76,7 @@ export interface HeaderMove {
   readonly origin: 'header' | 'sidebar';
 }
 
-export interface AppliedHeaderMove extends HeaderMove {
+export interface HeaderDragAppliedMove extends HeaderDragMove {
   readonly previousOrder: readonly string[];
   readonly nextOrder: readonly string[];
 }
@@ -75,7 +84,7 @@ export interface AppliedHeaderMove extends HeaderMove {
 /** Настройки columnsControl.reorderingHeader. Без onDrop порядком управляет таблица. */
 export interface HeaderDragConfig {
   /** Временно отключает перенос, сохраняя порядок. */
-  enabled?: boolean;
+  enable?: boolean;
   /** Задержка появления превью без движения (200 мс). При движении перенос начинается сразу. */
   startDelayMs?: number;
   /** Автопрокрутка у боковых краёв. По умолчанию включена. */
@@ -107,31 +116,28 @@ export interface HeaderDragConfig {
   >;
   /** Дополнительная проверка перед показом линии и перестановкой. */
   canDrop?: (
-    move: Omit<HeaderMove, 'side'> & { side: HeaderTarget['side'] },
+    move: Omit<HeaderDragMove, 'side'> & { side: HeaderDragTarget['side'] },
   ) => boolean;
-  /** Вычисляет состав при захвате. При замене функции во время жеста её результат проверяется заново. Объект уточняет состав и оформление, 'header' берёт один узел с onDrop, null отменяет жест. */
+  /** Вычисляет состав при захвате. При замене функции во время жеста её результат проверяется заново. Объект задаёт состав и оформление, 'header' берёт один узел с onDrop, null отменяет жест. */
   resolveDrag?: (
-    source: HeaderLocation,
-  ) => readonly string[] | HeaderDragSelection | 'header' | null;
+    source: HeaderDragLocation,
+  ) => HeaderDragSelection | 'header' | null;
   /** Синхронно выбирает стандартную цель или заголовок под мышью. null убирает индикатор и запрещает перенос. */
   resolveTarget?: (context: {
     item: HeaderDragItem;
-    /** Под краем шапки или за пределами таблицы ячейка может отсутствовать. */
-    hover?: HeaderLocation;
     hit: {
       kind: 'header' | 'outside';
-      header?: HeaderLocation;
-      edges: readonly HeaderLine['edge'][];
-      yRatio: number;
+      header?: HeaderDragLocation;
+      edges: readonly HeaderDragLine['edge'][];
     };
-    candidate: HeaderTarget | null;
+    candidate: HeaderDragTarget | null;
     pointer: { xRatio: number; yRatio: number };
     bounds: { x: number; y: number; width: number; height: number };
-  }) => HeaderDropTarget | { kind: 'reject'; reason: string } | null;
+  }) => HeaderDragDropTarget | { kind: 'reject'; reason: string } | null;
   /** Один раз при попытке отпустить над явно отклонённой целью. Для null и Esc не вызывается. */
   onReject?: (event: { item: HeaderDragItem; reason: string }) => void;
   /** Уведомление о внутренней перестановке. При onDrop таблица не меняет порядок. */
-  onMove?: (move: AppliedHeaderMove) => void;
+  onMove?: (move: HeaderDragAppliedMove) => void;
   /** Передаёт применение приложению. Новый порядок или дерево поступает через columnConfig. */
-  onDrop?: (event: HeaderDrop) => void;
+  onDrop?: (event: HeaderDragDrop) => void;
 }

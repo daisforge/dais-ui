@@ -3,6 +3,36 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 import { HeaderMoveDialog } from './HeaderMoveDialog';
 
+// Проверяем переходы диалога отдельно от портала и позиционирования Combobox.
+vi.mock('@ui-kit/components/Combobox', () => ({
+  Combobox: ({
+    label,
+    items,
+    value,
+    onChange,
+    disabled,
+  }: {
+    label: string;
+    items: { value: string; label: string }[];
+    value: string;
+    onChange: (value: string) => void;
+    disabled?: boolean;
+  }) => (
+    <select
+      aria-label={label}
+      disabled={disabled}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    >
+      {items.map((item) => (
+        <option key={item.value} value={item.value}>
+          {item.label}
+        </option>
+      ))}
+    </select>
+  ),
+}));
+
 const prototype = HTMLDialogElement.prototype;
 const initial = ['showModal', 'close'].map((key) => ({
   key,
