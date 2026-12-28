@@ -271,6 +271,7 @@ Codex — `.codex/hooks.json`, работает после доверия про
 | скрипты DOM-контракта | `npm run dom-contract:test`                         |
 | перекрытие стилей     | `npm run vite-project:overrides-check`              |
 | скрипты перекрытий    | `npm run overrides:test`                            |
+| скрипты сверки стилей | `npm run computed-styles:test`                      |
 | импорт из компонента  | `npx nx build ui-kit` (проверка чанков)             |
 | сборка ui-kit, чанки  | `npm run vite-project:browser-check`                |
 | meta-config, MDX, MCP | `npm run mcp:check`                                 |
