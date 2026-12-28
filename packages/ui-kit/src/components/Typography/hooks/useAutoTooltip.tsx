@@ -127,8 +127,13 @@ export function useAutoTooltip<T extends HTMLElement>(
           (child) => child.scrollWidth > child.clientWidth,
         )
       )
-    )
+    ) {
+      if (opened) {
+        setOpened(false);
+        schedule();
+      }
       return;
+    }
     timer.current = setTimeout(() => setOpened(true), mouseEnterDelay);
   }, [
     always,
@@ -137,6 +142,8 @@ export function useAutoTooltip<T extends HTMLElement>(
     lineClamped,
     lines,
     mouseEnterDelay,
+    opened,
+    schedule,
   ]);
 
   const onMouseLeave = useCallback(() => {

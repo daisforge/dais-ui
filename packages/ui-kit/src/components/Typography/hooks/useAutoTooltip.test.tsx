@@ -23,16 +23,15 @@ vi.mock('../../Tooltip', async () => ({
   ),
 }));
 
-function Label() {
-  const { ref, onMouseEnter, tooltip } = useAutoTooltip<HTMLSpanElement>(
-    'Подсказка',
-    {
-      always: true,
-      tooltipProps: { mouseEnterDelay: 0 },
-    },
-  );
+function Label({ always = true }: { always?: boolean }) {
+  const { ref, onMouseEnter, onMouseLeave, tooltip } =
+    useAutoTooltip<HTMLSpanElement>('Подсказка', {
+      always,
+      lines: 2,
+      tooltipProps: { mouseEnterDelay: 0, mouseLeaveDelay: 1000 },
+    });
   return (
-    <span ref={ref} onMouseEnter={onMouseEnter}>
+    <span ref={ref} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
       Текст{tooltip}
     </span>
   );
@@ -58,4 +57,24 @@ it('выбирает низ у верхнего края уже в первом 
   expect(screen.getByRole('tooltip').getAttribute('data-placement')).toBe(
     'bottom',
   );
+});
+
+it('убирает подсказку при повторном наведении после расширения колонки', () => {
+  vi.useFakeTimers();
+  render(<Label always={false} />);
+  const label = screen.getByText('Текст');
+  let width = 100;
+  Object.defineProperties(label, {
+    scrollWidth: { value: 200 },
+    clientWidth: { get: () => width },
+  });
+  fireEvent.mouseEnter(label);
+  act(() => vi.advanceTimersByTime(0));
+  act(() => vi.advanceTimersToNextFrame());
+  expect(screen.getByRole('tooltip')).toBeTruthy();
+
+  fireEvent.mouseLeave(label);
+  width = 250;
+  fireEvent.mouseEnter(label);
+  expect(screen.queryByRole('tooltip')).toBeNull();
 });

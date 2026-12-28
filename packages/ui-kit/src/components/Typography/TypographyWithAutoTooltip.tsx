@@ -61,11 +61,17 @@ const DefaultTooltip: TypographyWithAutoTooltipComp = ({
 
   const handleMouseEnter = useCallback(() => {
     clearTimeout(timer.current);
-    if (!checkIsOverflowed()) return;
+    if (!checkIsOverflowed()) {
+      if (showTooltip) {
+        setShowTooltip(false);
+        schedule();
+      }
+      return;
+    }
     timer.current = setTimeout(() => {
       setShowTooltip(true);
     }, mouseEnterDelay);
-  }, [checkIsOverflowed, mouseEnterDelay]);
+  }, [checkIsOverflowed, mouseEnterDelay, schedule, showTooltip]);
 
   const handleMouseLeave = useCallback(() => {
     clearTimeout(timer.current);

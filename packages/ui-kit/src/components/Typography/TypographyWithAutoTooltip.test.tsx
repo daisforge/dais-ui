@@ -153,6 +153,37 @@ describe('TypographyWithAutoTooltip', () => {
     );
   });
 
+  it('закрывает подсказку при повторном наведении, если текст уже помещается', async () => {
+    render(
+      <TypographyWithAutoTooltip
+        variant="BodyM"
+        tooltipText="Полное название"
+        lines={2}
+        tooltipProps={{ mouseEnterDelay: 0, mouseLeaveDelay: 1000 }}
+      >
+        {title}
+      </TypographyWithAutoTooltip>,
+    );
+    let width = 100;
+    const label = screen.getByText(title);
+    Object.defineProperties(label, {
+      scrollWidth: { value: 200 },
+      clientWidth: { get: () => width },
+    });
+    fireEvent.mouseEnter(label);
+    await waitFor(() =>
+      expect(
+        screen.getByText('Полное название').closest('.popover-open'),
+      ).toBeTruthy(),
+    );
+
+    const currentLabel = screen.getByText(title);
+    fireEvent.mouseLeave(currentLabel);
+    width = 250;
+    fireEvent.mouseEnter(currentLabel);
+    expect(screen.queryByText('Полное название')).toBeNull();
+  });
+
   it('закрывает подсказку при сдвиге текста до окончания задержки ухода', async () => {
     let top = 100;
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
