@@ -87,7 +87,7 @@ function Demo({
   data?: typeof rows;
   columns: Column[];
   hint: string;
-  config: HeaderDragConfig;
+  config: true | HeaderDragConfig;
   narrow?: boolean;
 }) {
   const [reset, setReset] = useState(0);
@@ -122,7 +122,13 @@ function Demo({
         rows={data}
         columnConfig={columns}
         tableConfig={{
-          headerDrag: config,
+          columnsControl: {
+            enable: true,
+            hiding: false,
+            pinning: false,
+            reorderingAside: false,
+            reorderingHeader: config,
+          },
           resizableColumn: true,
           containerStyle: { height: 410 },
         }}
@@ -195,7 +201,7 @@ export function Example() {
       columnConfig={[...dimensions, ...sales, ...costs]}
       tableConfig={{
         containerStyle: { height: 360, width: '100%' },
-        headerDrag: {},
+        columnsControl: { enable: true, reorderingHeader: true },
       }}
     />
   );
@@ -207,7 +213,7 @@ export const Columns: StoryObj = {
   render: () => (
     <Demo
       columns={flat}
-      config={{}}
+      config={true}
       hint="Потяните за иконку слева от названия. Синяя линия показывает место вставки. Отпустите кнопку для переноса или нажмите Esc для отмены."
     />
   ),
@@ -222,7 +228,10 @@ export function Example() {
       columnConfig={groups}
       tableConfig={{
         containerStyle: { height: 360, width: '100%' },
-        headerDrag: { preview: 'branch', dimming: 0.6 },
+        columnsControl: {
+          enable: true,
+          reorderingHeader: { preview: 'branch', dimming: 0.6 },
+        },
       }}
     />
   );
@@ -262,9 +271,12 @@ export function Example() {
       columnConfig={[...dimensions, ...sales, ...costs]}
       tableConfig={{
         containerStyle: { height: 360, width: '100%' },
-        headerDrag: {
-          disabledKeys: ['city'],
-          rules: {team: {after: ['costFact'], before: ['salesPlan']}},
+        columnsControl: {
+          enable: true,
+          reorderingHeader: {
+            disabledKeys: ['city'],
+            rules: {team: {after: ['costFact'], before: ['salesPlan']}},
+          },
         },
       }}
     />
@@ -295,7 +307,10 @@ export function Example() {
       columnConfig={[...dimensions, ...sales, ...costs].map(c => ({...c,width:160}))}
       tableConfig={{
         containerStyle: { height: 360, width: '480px' },
-        headerDrag: { autoScroll: true },
+        columnsControl: {
+          enable: true,
+          reorderingHeader: { autoScroll: true },
+        },
       }}
     />
   );
@@ -381,7 +396,13 @@ function PreviewDemo({ modal = false }: { modal?: boolean }) {
       rows={rows}
       columnConfig={customColumns}
       tableConfig={{
-        headerDrag: {},
+        columnsControl: {
+          enable: true,
+          hiding: false,
+          pinning: false,
+          reorderingAside: false,
+          reorderingHeader: true,
+        },
         fullScreenEnabled: true,
         controlBlock: withModalButton
           ? {
@@ -474,23 +495,23 @@ function SharedOrder({ confirm = false }: { confirm?: boolean }) {
         columnConfig={groups}
         tableConfig={{
           containerStyle: { height: 560 },
-          columnsControl: {
-            enable: true,
-            applyMode: confirm ? 'confirm' : 'instant',
-          },
           sidebarConfig: {
             defaultOpen: true,
             defaultTabs: [{ id: 'tableSettings', showInSidebar: false }],
           },
-          headerDrag: {
-            disabledKeys: ['city'],
-            rules: { team: { before: ['salesPlan'], after: ['costFact'] } },
-            onMove: ({ origin, nextOrder }) =>
-              setLast(
-                `${origin === 'header' ? 'Шапка' : 'Панель'} · ${nextOrder.join(
-                  ' → ',
-                )}`,
-              ),
+          columnsControl: {
+            enable: true,
+            applyMode: confirm ? 'confirm' : 'instant',
+            reorderingHeader: {
+              disabledKeys: ['city'],
+              rules: { team: { before: ['salesPlan'], after: ['costFact'] } },
+              onMove: ({ origin, nextOrder }) =>
+                setLast(
+                  `${origin === 'header' ? 'Шапка' : 'Панель'} · ${nextOrder.join(
+                    ' → ',
+                  )}`,
+                ),
+            },
           },
         }}
       />
@@ -522,12 +543,15 @@ export function Example() {
       columnConfig={groups}
       tableConfig={{
         containerStyle: { height: 360, width: '100%' },
-        headerDrag: {
-          resolveDrag: source => source.key === 'sales'
-            ? ['salesPlan'] : source.leafKeys,
-          resolveTarget: ({item, candidate}) =>
-            item.source.key === 'sales' && candidate?.header.key !== 'costs'
-              ? null : candidate,
+        columnsControl: {
+          enable: true,
+          reorderingHeader: {
+            resolveDrag: source => source.key === 'sales'
+              ? ['salesPlan'] : source.leafKeys,
+            resolveTarget: ({item, candidate}) =>
+              item.source.key === 'sales' && candidate?.header.key !== 'costs'
+                ? null : candidate,
+          },
         },
       }}
     />
@@ -623,7 +647,6 @@ function ReportDemo({ headerOnly }: { headerOnly: boolean }) {
         columnConfig={columns}
         tableConfig={{
           containerStyle: { height: 410 },
-          columnsControl: { enable: true },
           sidebarConfig: {
             customTabs: [
               {
@@ -640,36 +663,40 @@ function ReportDemo({ headerOnly }: { headerOnly: boolean }) {
               },
             ],
           },
-          headerDrag: {
-            enabled: !pending,
-            canDrag: (key) => key === 'sales',
-            resolveDrag: (source) => (headerOnly ? 'header' : source.leafKeys),
-            resolveTarget: ({ hover }) => {
-              if (!hover) return null;
-              if (hover.key === 'audience' && place !== 'root')
-                // При подъёме из «Активности» опора сама содержит «Продажи».
-                // Это изменение дерева, обычная вставка в свой блок закрыта.
-                return {
-                  kind: 'custom',
-                  action: 'liftToRoot',
-                  anchor: hover.key,
-                  line: { edge: 'left', span: 'branch' },
-                };
-              if (
-                (hover.key === 'activity' || hover.key === 'money') &&
-                hover.key !== place
-              )
-                return { header: hover, side: 'inside' };
-              return null;
-            },
-            onDrop: ({ target }) => {
-              if (target.kind === 'custom') {
-                if (target.action === 'liftToRoot') setPending('root');
-                return;
-              }
-              if (target.kind === 'outside') return;
-              const key = target.header.key;
-              if (key === 'activity' || key === 'money') setPending(key);
+          columnsControl: {
+            enable: true,
+            reorderingHeader: {
+              enabled: !pending,
+              canDrag: (key) => key === 'sales',
+              resolveDrag: (source) =>
+                headerOnly ? 'header' : source.leafKeys,
+              resolveTarget: ({ hover }) => {
+                if (!hover) return null;
+                if (hover.key === 'audience' && place !== 'root')
+                  // При подъёме из «Активности» опора сама содержит «Продажи».
+                  // Это изменение дерева, обычная вставка в свой блок закрыта.
+                  return {
+                    kind: 'custom',
+                    action: 'liftToRoot',
+                    anchor: hover.key,
+                    line: { edge: 'left', span: 'branch' },
+                  };
+                if (
+                  (hover.key === 'activity' || hover.key === 'money') &&
+                  hover.key !== place
+                )
+                  return { header: hover, side: 'inside' };
+                return null;
+              },
+              onDrop: ({ target }) => {
+                if (target.kind === 'custom') {
+                  if (target.action === 'liftToRoot') setPending('root');
+                  return;
+                }
+                if (target.kind === 'outside') return;
+                const key = target.header.key;
+                if (key === 'activity' || key === 'money') setPending(key);
+              },
             },
           },
         }}
@@ -748,8 +775,11 @@ export function Example() {
       columnConfig={columns}
       tableConfig={{
         containerStyle: { height: 360, width: '100%' },
-        headerDrag: {
-          linkedColumns: [['city','team'], ['salesPlan','salesFact']],
+        columnsControl: {
+          enable: true,
+          reorderingHeader: {
+            linkedColumns: [['city','team'], ['salesPlan','salesFact']],
+          },
         },
       }}
     />
@@ -848,46 +878,52 @@ function LevelsDemo() {
         columnConfig={columns}
         tableConfig={{
           containerStyle: { height: 410 },
-          headerDrag: {
-            canDrag: (key) => levels.some((level) => level.key === key),
-            resolveDrag: (source) => {
-              const level = levels.find((l) => l.key === source.key);
-              if (!level) return null;
-              return {
-                preview: 'header',
-                dimmed: [
-                  {
-                    from: source.key,
-                    to: level.values.at(-1) ?? source.key,
-                    scope: 'level',
+          columnsControl: {
+            enable: true,
+            hiding: false,
+            pinning: false,
+            reorderingAside: false,
+            reorderingHeader: {
+              canDrag: (key) => levels.some((level) => level.key === key),
+              resolveDrag: (source) => {
+                const level = levels.find((l) => l.key === source.key);
+                if (!level) return null;
+                return {
+                  preview: 'header',
+                  dimmed: [
+                    {
+                      from: source.key,
+                      to: level.values.at(-1) ?? source.key,
+                      scope: 'level',
+                    },
+                  ],
+                };
+              },
+              resolveTarget: ({ hover, item, pointer }) => {
+                if (!hover) return null;
+                const index = levels.findIndex(
+                  (l) => l.key === hover.key || l.values.includes(hover.key),
+                );
+                const level = levels[index];
+                if (!level || level.key === item.source.key) return null;
+                const before = pointer.yRatio < 0.5;
+                if (before !== (index === 0)) return null;
+                return {
+                  kind: 'custom',
+                  action: before ? 'beforeLevel' : 'afterLevel',
+                  anchor: level.key,
+                  line: {
+                    edge: before ? 'top' : 'bottom',
+                    span: {
+                      from: level.values[0] ?? level.key,
+                      to: level.values.at(-1) ?? level.key,
+                    },
                   },
-                ],
-              };
-            },
-            resolveTarget: ({ hover, item, pointer }) => {
-              if (!hover) return null;
-              const index = levels.findIndex(
-                (l) => l.key === hover.key || l.values.includes(hover.key),
-              );
-              const level = levels[index];
-              if (!level || level.key === item.source.key) return null;
-              const before = pointer.yRatio < 0.5;
-              if (before !== (index === 0)) return null;
-              return {
-                kind: 'custom',
-                action: before ? 'beforeLevel' : 'afterLevel',
-                anchor: level.key,
-                line: {
-                  edge: before ? 'top' : 'bottom',
-                  span: {
-                    from: level.values[0] ?? level.key,
-                    to: level.values.at(-1) ?? level.key,
-                  },
-                },
-              };
-            },
-            onDrop: ({ target }) => {
-              if (target.kind === 'custom') setYearFirst((value) => !value);
+                };
+              },
+              onDrop: ({ target }) => {
+                if (target.kind === 'custom') setYearFirst((value) => !value);
+              },
             },
           },
         }}
@@ -980,28 +1016,34 @@ function EdgeDemo() {
         columnConfig={grouped ? groupedPeriods : flatPeriods}
         tableConfig={{
           containerStyle: { height: 410 },
-          headerDrag: {
-            canDrag: (key) => key === (grouped ? 'year' : 'score'),
-            preview: 'header',
-            resolveTarget: ({ hit }) => {
-              if (grouped && hit.edges.includes('left'))
-                return {
-                  kind: 'custom',
-                  action: 'flatten',
-                  anchor: 'salesPlan',
-                  line: { edge: 'left', span: 'cell' },
-                };
-              if (!grouped && hit.edges.includes('top'))
-                return {
-                  kind: 'custom',
-                  action: 'createLevel',
-                  line: { edge: 'top', span: 'table' },
-                };
-              return null;
-            },
-            onDrop: ({ target }) => {
-              if (target.kind === 'custom')
-                setGrouped(target.action === 'createLevel');
+          columnsControl: {
+            enable: true,
+            hiding: false,
+            pinning: false,
+            reorderingAside: false,
+            reorderingHeader: {
+              canDrag: (key) => key === (grouped ? 'year' : 'score'),
+              preview: 'header',
+              resolveTarget: ({ hit }) => {
+                if (grouped && hit.edges.includes('left'))
+                  return {
+                    kind: 'custom',
+                    action: 'flatten',
+                    anchor: 'salesPlan',
+                    line: { edge: 'left', span: 'cell' },
+                  };
+                if (!grouped && hit.edges.includes('top'))
+                  return {
+                    kind: 'custom',
+                    action: 'createLevel',
+                    line: { edge: 'top', span: 'table' },
+                  };
+                return null;
+              },
+              onDrop: ({ target }) => {
+                if (target.kind === 'custom')
+                  setGrouped(target.action === 'createLevel');
+              },
             },
           },
         }}
@@ -1066,45 +1108,51 @@ function AttributeDemo() {
         columnConfig={columns}
         tableConfig={{
           containerStyle: { height: 410 },
-          headerDrag: {
-            canDrag: (key) => key === 'team',
-            resolveTarget: ({ hit, hover }) => {
-              if (hit.kind === 'outside')
-                return {
-                  kind: 'outside',
-                  action: 'hide',
-                  label: 'Скрыть «Команду»',
-                };
-              if (hover?.key === 'score')
-                return {
-                  kind: 'reject',
-                  reason: 'К «Оценке» нельзя присоединять атрибуты.',
-                };
-              if (place === 'inside' && hover?.key === 'salesPlan')
-                return {
-                  kind: 'custom',
-                  action: 'detach',
-                  anchor: hover.key,
-                  line: { edge: 'right', span: 'cell' },
-                };
-              if (place === 'after' && hover?.key === 'region')
-                return { header: hover, side: 'inside' };
-              return null;
-            },
-            onReject: ({ reason }) => setMessage(reason),
-            onDrop: ({ target }) => {
-              if (target.kind === 'outside') {
-                setPlace('hidden');
-                setMessage('«Команда» скрыта.');
-              } else if (target.kind === 'custom') {
-                setPlace('after');
-                setMessage(
-                  '«Команда» теперь самостоятельная колонка. Перенесите её на «Регион».',
-                );
-              } else {
-                setPlace('inside');
-                setMessage('«Команда» возвращена в «Регион».');
-              }
+          columnsControl: {
+            enable: true,
+            hiding: false,
+            pinning: false,
+            reorderingAside: false,
+            reorderingHeader: {
+              canDrag: (key) => key === 'team',
+              resolveTarget: ({ hit, hover }) => {
+                if (hit.kind === 'outside')
+                  return {
+                    kind: 'outside',
+                    action: 'hide',
+                    label: 'Скрыть «Команду»',
+                  };
+                if (hover?.key === 'score')
+                  return {
+                    kind: 'reject',
+                    reason: 'К «Оценке» нельзя присоединять атрибуты.',
+                  };
+                if (place === 'inside' && hover?.key === 'salesPlan')
+                  return {
+                    kind: 'custom',
+                    action: 'detach',
+                    anchor: hover.key,
+                    line: { edge: 'right', span: 'cell' },
+                  };
+                if (place === 'after' && hover?.key === 'region')
+                  return { header: hover, side: 'inside' };
+                return null;
+              },
+              onReject: ({ reason }) => setMessage(reason),
+              onDrop: ({ target }) => {
+                if (target.kind === 'outside') {
+                  setPlace('hidden');
+                  setMessage('«Команда» скрыта.');
+                } else if (target.kind === 'custom') {
+                  setPlace('after');
+                  setMessage(
+                    '«Команда» теперь самостоятельная колонка. Перенесите её на «Регион».',
+                  );
+                } else {
+                  setPlace('inside');
+                  setMessage('«Команда» возвращена в «Регион».');
+                }
+              },
             },
           },
         }}
@@ -1189,7 +1237,15 @@ function StressDemo({
         columnConfig={data.columns}
         tableConfig={{
           containerStyle: { height: 500 },
-          headerDrag: enabled ? {} : undefined,
+          columnsControl: enabled
+            ? {
+                enable: true,
+                hiding: false,
+                pinning: false,
+                reorderingAside: false,
+                reorderingHeader: true,
+              }
+            : undefined,
         }}
       />
     </div>

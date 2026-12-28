@@ -107,95 +107,104 @@ export function PivotDemo() {
         tableConfig={{
           rowMarkers: { startIndex: 1 },
           containerStyle: { height: 480 },
-          headerDrag: {
-            enabled: !pending,
-            linkedColumns: [['tribe', 'text']],
-            canDrag: (key) =>
-              key === 'tribe' ||
-              key === 'region' ||
-              levels.some((level) => level.key === key),
-            resolveDrag: (source) => {
-              const level = levels.find((l) => l.key === source.key);
-              if (!level) return {};
-              return {
-                preview: 'header',
-                dimmed: [
-                  {
-                    from: level.key,
-                    to: Array.from(level.values).at(-1) ?? level.key,
-                    scope: 'level',
-                  },
-                ],
-              };
-            },
-            resolveTarget: ({ item, hover, pointer }) => {
-              if (!hover) return null;
-              const key = item.source.key;
-              if (key === 'tribe') {
-                if (hover.key !== 'orgLevel0' && hover.key !== 'org')
+          columnsControl: {
+            enable: true,
+            hiding: false,
+            pinning: false,
+            reorderingAside: false,
+            reorderingHeader: {
+              enabled: !pending,
+              linkedColumns: [['tribe', 'text']],
+              canDrag: (key) =>
+                key === 'tribe' ||
+                key === 'region' ||
+                levels.some((level) => level.key === key),
+              resolveDrag: (source) => {
+                const level = levels.find((l) => l.key === source.key);
+                if (!level) return {};
+                return {
+                  preview: 'header',
+                  dimmed: [
+                    {
+                      from: level.key,
+                      to: Array.from(level.values).at(-1) ?? level.key,
+                      scope: 'level',
+                    },
+                  ],
+                };
+              },
+              resolveTarget: ({ item, hover, pointer }) => {
+                if (!hover) return null;
+                const key = item.source.key;
+                if (key === 'tribe') {
+                  if (hover.key !== 'orgLevel0' && hover.key !== 'org')
+                    return null;
+                  return {
+                    kind: 'custom',
+                    action: 'pair',
+                    anchor: 'orgLevel0',
+                    line: {
+                      edge: tribeFirst ? 'right' : 'left',
+                      span: 'branch',
+                    },
+                  };
+                }
+                if (key === 'region') {
+                  if (detached && hover.key === 'orgLevel0')
+                    return { header: hover, side: 'inside' };
+                  if (!detached && hover.key === 'measure')
+                    return {
+                      kind: 'custom',
+                      action: 'detach',
+                      anchor: hover.key,
+                      line: { edge: 'left', span: 'cell' },
+                    };
+                  return null;
+                }
+                const index = levels.findIndex(
+                  (l) => l.key === hover.key || l.values.has(hover.key),
+                );
+                const level = levels[index];
+                if (
+                  !level ||
+                  key === level.key ||
+                  pointer.yRatio < 0.5 !== (index === 0)
+                )
                   return null;
                 return {
                   kind: 'custom',
-                  action: 'pair',
-                  anchor: 'orgLevel0',
-                  line: { edge: tribeFirst ? 'right' : 'left', span: 'branch' },
-                };
-              }
-              if (key === 'region') {
-                if (detached && hover.key === 'orgLevel0')
-                  return { header: hover, side: 'inside' };
-                if (!detached && hover.key === 'measure')
-                  return {
-                    kind: 'custom',
-                    action: 'detach',
-                    anchor: hover.key,
-                    line: { edge: 'left', span: 'cell' },
-                  };
-                return null;
-              }
-              const index = levels.findIndex(
-                (l) => l.key === hover.key || l.values.has(hover.key),
-              );
-              const level = levels[index];
-              if (
-                !level ||
-                key === level.key ||
-                pointer.yRatio < 0.5 !== (index === 0)
-              )
-                return null;
-              return {
-                kind: 'custom',
-                action: 'axes',
-                anchor: level.key,
-                line: {
-                  edge: index === 0 ? 'top' : 'bottom',
-                  span: {
-                    from: level.key,
-                    to: Array.from(level.values).at(-1) ?? level.key,
+                  action: 'axes',
+                  anchor: level.key,
+                  line: {
+                    edge: index === 0 ? 'top' : 'bottom',
+                    span: {
+                      from: level.key,
+                      to: Array.from(level.values).at(-1) ?? level.key,
+                    },
                   },
-                },
-              };
-            },
-            onDrop: ({ item }) => {
-              setMessage('');
-              if (item.source.key === 'tribe') {
-                setPending({
-                  description: 'Переместить «Трайб» вместе с текстом',
-                  apply: () => setTribeFirst(!tribeFirst),
-                });
-              } else if (item.source.key === 'region') {
-                setPending({
-                  description: detached
-                    ? 'Вернуть «Регион» в «Организацию»'
-                    : 'Отделить «Регион»',
-                  apply: () => setDetached(!detached),
-                });
-              } else {
-                setPending({
-                  description: 'Поменять местами год и квартал',
-                  apply: () => setYearFirst(!yearFirst),
-                });
-              }
+                };
+              },
+              onDrop: ({ item }) => {
+                setMessage('');
+                if (item.source.key === 'tribe') {
+                  setPending({
+                    description: 'Переместить «Трайб» вместе с текстом',
+                    apply: () => setTribeFirst(!tribeFirst),
+                  });
+                } else if (item.source.key === 'region') {
+                  setPending({
+                    description: detached
+                      ? 'Вернуть «Регион» в «Организацию»'
+                      : 'Отделить «Регион»',
+                    apply: () => setDetached(!detached),
+                  });
+                } else {
+                  setPending({
+                    description: 'Поменять местами год и квартал',
+                    apply: () => setYearFirst(!yearFirst),
+                  });
+                }
+              },
             },
           },
         }}

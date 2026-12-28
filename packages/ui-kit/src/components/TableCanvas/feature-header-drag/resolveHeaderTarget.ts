@@ -1,5 +1,6 @@
 import type { DataEditorProps } from '@daisforge/glide-data-grid';
 
+import type { ColumnsControlConfig } from '../feature-column-control/types';
 import { sameOrder } from '../feature-reorder-columns/sameOrder';
 import type { createHeaderModel } from './model';
 import type { HeaderDragConfig, HeaderDragItem, HeaderLocation } from './types';
@@ -32,12 +33,14 @@ export function resolveHeaderTarget(
     config: active,
     order,
     setOrder,
+    onReorderingHeader,
   }: {
     model: ReturnType<typeof createHeaderModel>;
     item: HeaderDragItem;
     config: HeaderDragConfig;
     order: string[];
     setOrder: (next: string[]) => void;
+    onReorderingHeader?: ColumnsControlConfig['onReorderingHeader'];
   },
   hit: Parameters<Resolve>[0],
   proposed: Parameters<Resolve>[1],
@@ -118,6 +121,12 @@ export function resolveHeaderTarget(
       const result = model.move(order, item, destination, 'header');
       if (result) {
         setOrder(result.next);
+        // Старый колбэк получает полный порядок, включая служебные колонки.
+        onReorderingHeader?.({
+          sourceKey: result.event.sourceKey,
+          targetKey: result.event.targetKey,
+          newOrder: [...result.next],
+        });
         active.onMove?.(result.event);
       }
     },

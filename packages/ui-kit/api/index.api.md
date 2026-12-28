@@ -3983,7 +3983,7 @@ type ColumnsControlConfig = {
     hiding?: boolean;
     pinning?: boolean;
     reorderingAside?: boolean;
-    reorderingHeader?: boolean;
+    reorderingHeader?: boolean | HeaderDragConfig;
     onReorderingHeader?: (params: {
         newOrder: string[];
         sourceKey: string;
@@ -14435,7 +14435,6 @@ type TableConfig_2<RowType extends ObjectForExtending_2, SummaryRowType, RowIdTy
     emptyState?: TableCanvasEmptyStateConfig;
     errorState?: TableCanvasErrorStateConfig;
     columnsControl?: ColumnsControlConfig;
-    headerDrag?: HeaderDragConfig;
     fullScreenEnabled?: FullScreen;
     editorOverlayPortal?: 'inside';
     keyText?: boolean | KeyTextConfig;

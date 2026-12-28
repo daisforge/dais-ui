@@ -7,6 +7,7 @@ import {
   useState,
 } from 'react';
 
+import type { ColumnsControlConfig } from '../feature-column-control/types';
 import { COLUMN_GROUPS_SYMBOL } from '../feature-columns-grouping/columnGroupSymbol';
 import { getCols } from '../feature-key-text/handlers';
 import type { KeyText, KeyTextMap } from '../feature-key-text/types';
@@ -80,6 +81,7 @@ export function useHeaderDrag(
   hidden: readonly string[] = emptyKeys,
   keyText: KeyText = 'text',
   keyNames?: ReadonlyMap<string, unknown>,
+  onReorderingHeader?: ColumnsControlConfig['onReorderingHeader'],
 ): HeaderDragState {
   const pending = useRef(false);
   // При подтверждении панель может сразу закрыться. Сверяем принятый
@@ -140,10 +142,10 @@ export function useHeaderDrag(
     (loading || config?.enabled === false || keyboard.revision !== revision)
   )
     setKeyboard(undefined);
-  const latest = useRef({ config, revision, loading });
+  const latest = useRef({ config, revision, loading, onReorderingHeader });
   useLayoutEffect(() => {
-    latest.current = { config, revision, loading };
-  }, [config, revision, loading]);
+    latest.current = { config, revision, loading, onReorderingHeader };
+  }, [config, revision, loading, onReorderingHeader]);
   return useMemo(() => {
     if (!config) return {};
     const leaves =
@@ -284,7 +286,14 @@ export function useHeaderDrag(
               checkedResolver = active.resolveDrag;
             }
             return resolveHeaderTarget(
-              { model, item, config: active, order, setOrder },
+              {
+                model,
+                item,
+                config: active,
+                order,
+                setOrder,
+                onReorderingHeader: latest.current.onReorderingHeader,
+              },
               hit,
               proposed,
               area,

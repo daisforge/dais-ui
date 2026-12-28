@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
+import type { ColumnsControlConfig } from '../feature-column-control/types';
 import type { KeyText } from '../feature-key-text/types';
 import { useColsWithKeyTextMap } from '../feature-key-text/useColsWithKeyTextMap';
 import { useTablePopoverState } from '../feature-overlays/hooks/useTablePopoverState';
@@ -26,6 +27,7 @@ const point = (key: string, xRatio = 0.1) => ({
 });
 
 type Options = {
+  control?: ColumnsControlConfig;
   loadingOverlay?: { mode: 'cover' | 'replace'; active?: boolean };
   stickyColumns?: (column: ColumnConfig<Row>) => boolean;
   view?: 'tree' | 'merged';
@@ -52,7 +54,14 @@ function setup(initial: Options) {
     rowSize: 'small' as const,
   };
   return renderHook(
-    ({ loadingOverlay, stickyColumns, view, grouped = [], keyText }: Options) =>
+    ({
+      control,
+      loadingOverlay,
+      stickyColumns,
+      view,
+      grouped = [],
+      keyText,
+    }: Options) =>
       useColumns({
         ...props,
         keyText,
@@ -65,7 +74,10 @@ function setup(initial: Options) {
         tableConfig: {
           loadingOverlay,
           stickyColumns,
-          headerDrag: { onMove },
+          columnsControl: control ?? {
+            enable: true,
+            reorderingHeader: { onMove },
+          },
           rowsGrouping: view
             ? {
                 view,
@@ -163,3 +175,44 @@ it('передаёт в Glide то же решение о sticky, по кото�
     1,
   );
 });
+
+it.each([
+  { enable: true },
+  { enable: true, reorderingHeader: false },
+  { enable: false, reorderingHeader: true },
+  { enable: false, reorderingHeader: {} },
+  { enable: true, reorderingHeader: { enabled: false } },
+])('не подключает расширенный перенос при %j', (control) => {
+  const { result } = setup({ keyText: 'text', control });
+  expect(result.current.headerDrag.experimental).toBeUndefined();
+});
+
+it.each([true, false])(
+  'передаёт новый порядок в onReorderingHeader при простой настройке %s',
+  (simple) => {
+    const onReorderingHeader = vi.fn();
+    const onMove = vi.fn();
+    const { result } = setup({
+      keyText: 'text',
+      control: {
+        enable: true,
+        reorderingHeader: simple ? true : { onMove },
+        onReorderingHeader,
+      },
+    });
+    const plan =
+      result.current.headerDrag.experimental?.headerDrag?.resolveDrag?.(
+        point('a'),
+      );
+    const target = point('c', 0.9);
+    act(() => plan?.resolve(target, target)?.drop());
+    expect(onReorderingHeader).toHaveBeenCalledOnce();
+    expect(onReorderingHeader).toHaveBeenCalledWith({
+      sourceKey: 'a',
+      targetKey: 'c',
+      newOrder: result.current.columnsOrder,
+    });
+    expect(result.current.renderColKeys.slice(-3)).toEqual(['b', 'c', 'a']);
+    expect(onMove).toHaveBeenCalledTimes(simple ? 0 : 1);
+  },
+);

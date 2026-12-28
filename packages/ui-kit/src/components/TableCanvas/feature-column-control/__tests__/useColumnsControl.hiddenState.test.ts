@@ -299,3 +299,30 @@ describe('useColumnsControl: hiddenState', () => {
     expect(result.current.control.hiddenCols).toBe(before);
   });
 });
+
+describe('выбор механизма переноса в шапке', () => {
+  it('сохраняет прежнюю перестановку без явного reorderingHeader', () => {
+    const { result } = renderControl({ enable: true });
+    expect(result.current.dragConfig).toBeUndefined();
+    expect(result.current.reorderInHeaderIsActive).toBe(true);
+  });
+  it('активирует только новый механизм при явном true', () => {
+    const { result } = renderControl({
+      enable: true,
+      reorderingHeader: true,
+      reorderingAside: false,
+    });
+    expect(result.current.dragConfig).toBeDefined();
+    expect(result.current.reorderInHeaderIsActive).toBe(false);
+    expect(result.current.reorderIsActive).toBe(true);
+  });
+  it('при внешнем управлении отключает обе встроенные перестановки', () => {
+    const { result } = renderControl({
+      enable: true,
+      reorderingHeader: { onDrop: () => undefined },
+    });
+    expect(result.current.reorderInHeaderIsActive).toBe(false);
+    expect(result.current.reorderIsActive).toBe(false);
+    expect(result.current.columnsControlConfig.reorderingAside).toBe(false);
+  });
+});

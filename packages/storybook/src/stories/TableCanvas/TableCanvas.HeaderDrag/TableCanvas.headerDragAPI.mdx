@@ -9,7 +9,7 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 ## HeaderDragConfig
 
-Передавайте в `tableConfig.headerDrag`. Пустой объект включает встроенную перестановку. Без этой настройки остаётся прежний механизм `columnsControl`.
+Передайте объект в `tableConfig.columnsControl.reorderingHeader` при `columnsControl.enable: true`. Для встроенной перестановки без дополнительных правил достаточно `reorderingHeader: true`.
 
 <TypeSourceViewer
   language="ts"

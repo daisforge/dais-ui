@@ -28,7 +28,7 @@ import * as TableColumnsControlStories from './TableCanvas.columnsControl.storie
 - **`hiding`** — скрытие/показ колонок через свитчи. `disableHiding` исключает конкретные колонки
 - **`pinning`** — закрепление колонок слева. `disablePinning` исключает конкретные колонки
 - **`reorderingAside`** — drag-and-drop порядка колонок в Aside-панели
-- **`reorderingHeader`** — drag-and-drop заголовков колонок прямо в таблице. `onReorderingHeader` — callback с новым порядком
+- **`reorderingHeader`** — при `enable: true` явное `true` включает [перенос колонок и групп](?path=/docs/organisms-tablecanvas-headerdrag--docs) с превью. Объект `HeaderDragConfig` задаёт правила, `false` отключает перенос в шапке. Если поле пропущено, сохраняется прежний перенос отдельных колонок. `onReorderingHeader` сообщает о новом порядке после встроенной перестановки.
 
 ## Дефолтные состояния
 

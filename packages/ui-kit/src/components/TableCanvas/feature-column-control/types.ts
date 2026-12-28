@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 
+import type { HeaderDragConfig } from '../feature-header-drag/types';
 import { DomMetadata } from '../types/additional.type';
 
 /**
@@ -33,12 +34,11 @@ export type ColumnsControlConfig = {
    */
   reorderingAside?: boolean;
   /**
-   * reorderingHeader  - активация изменения порядка колонок  посредством перемещения шапок колонок таблицы
+   * При enable: true явное true включает перенос колонок и групп с превью.
+   * Объект задаёт правила, false отключает перенос в шапке.
+   * Если поле пропущено, сохраняется прежний перенос отдельных колонок.
    */
-  /**
-   * @default enable
-   */
-  reorderingHeader?: boolean;
+  reorderingHeader?: boolean | HeaderDragConfig;
   onReorderingHeader?: (params: {
     newOrder: string[];
     sourceKey: string;

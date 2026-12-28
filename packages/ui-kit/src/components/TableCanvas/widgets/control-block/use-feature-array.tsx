@@ -24,6 +24,7 @@ import { ColumnsControlConfig } from '../../feature-column-control/types';
 import { isHasFilters } from '../../feature-filtering';
 import { SidebarFilters } from '../../feature-filtering/sidebar-filter-block';
 import { FullScreenObj } from '../../feature-full-screen/types';
+import { getHeaderDragConfig } from '../../feature-header-drag/getHeaderDragConfig';
 import { linkedKeys } from '../../feature-header-drag/linkedColumns';
 import {
   getKeyTextOptionsWithIcon,
@@ -170,6 +171,7 @@ export const useFeatureArray = <
   /** Follow: перевыделить эти ключи после пина/анпина (сброс — эффектом). */
   setPendingSelectKeys: React.Dispatch<React.SetStateAction<string[] | null>>;
 }) => {
+  const dragConfig = getHeaderDragConfig(tableConfig.columnsControl);
   const activeViewIsRows = activeView === 'rows';
   // Состояние активного settings таба (внутренние табы в сайдбаре: Общие. Фильтры. Столбцы)
   // По умолчанию Общие
@@ -183,9 +185,7 @@ export const useFeatureArray = <
     // Внешний порядок скрывает список колонок, но верхнее меню по-прежнему
     // позволяет снять закрепление, в том числе заданное до смены режима.
     columnsControl:
-      activeViewIsRows &&
-      columnsControlEnable &&
-      !tableConfig.headerDrag?.onDrop,
+      activeViewIsRows && columnsControlEnable && !dragConfig?.onDrop,
     // Нативная фича закрепления столбцов в контрл-блоке. Показывается, когда
     // активно закрепление колонок (columnsControl.pinning), независимо от того,
     // передал ли продукт конфиг pinningMenu (тогда — 2 нативных пункта).
@@ -232,10 +232,7 @@ export const useFeatureArray = <
   const pinningActionCtx = useMemo(
     () => ({
       disablePinningSet: new Set(columnsControlConfig?.disablePinning ?? []),
-      linked: linkedKeys(
-        tableConfig.headerDrag?.linkedColumns,
-        colsWithKeyTextMap,
-      ),
+      linked: linkedKeys(dragConfig?.linkedColumns, colsWithKeyTextMap),
       colsWithKeyTextMap,
       tableConfigKeyTextBoolean,
     }),
@@ -243,7 +240,7 @@ export const useFeatureArray = <
       columnsControlConfig,
       colsWithKeyTextMap,
       tableConfigKeyTextBoolean,
-      tableConfig.headerDrag?.linkedColumns,
+      dragConfig?.linkedColumns,
     ],
   );
 

@@ -16,7 +16,7 @@ import * as Examples from './TableCanvas.headerDrag.stories';
 
 ## Базовый пример
 
-Для включения передайте `tableConfig={{ headerDrag: {} }}`. Потяните за иконку слева от названия. Движение на 4 пикселя начинает перенос сразу. Если держать мышь неподвижно, превью появится через `startDelayMs` (по умолчанию 200 мс). За текст перенос не начинается. Синяя линия показывает место вставки. Esc отменяет перенос. Отпускание вне шапки по умолчанию отменяет перенос.
+Для стандартного переноса укажите `tableConfig={{ columnsControl: { enable: true, reorderingHeader: true } }}`. Вместо `true` можно передать объект `HeaderDragConfig`. Потяните за иконку слева от названия. Движение на 4 пикселя начинает перенос сразу. Если держать мышь неподвижно, превью появится через `startDelayMs` (по умолчанию 200 мс). За текст перенос не начинается. Синяя линия показывает место вставки. Esc отменяет перенос. Отпускание вне шапки по умолчанию отменяет перенос.
 
 Таблица запоминает порядок по уникальным ключам на время жизни компонента. Отдельная колонка сохраняет принадлежность к своей группе даже при вставке между колонками другой группы. Если поставить «Оценку» между планом и фактом затрат, над «Оценкой» появится ещё один заголовок «Аудитория». При возврате колонки в исходный блок соседние части группы снова объединяются.
 
@@ -33,13 +33,20 @@ import { TableCanvas } from '@daisforge/ui';
     { key: 'fact', name: 'Факт' },
   ]}
   tableConfig={{
-    headerDrag: {
-      disabledKeys: ['city'],
-      rules: { plan: { before: ['fact'], after: ['fact'] } },
+    columnsControl: {
+      enable: true,
+      reorderingHeader: {
+        disabledKeys: ['city'],
+        rules: { plan: { before: ['fact'], after: ['fact'] } },
+      },
     },
   }}
 />;
 ```
+
+Если в `columnsControl` задано только `enable: true`, работает прежний перенос отдельных колонок. Явное `reorderingHeader: true` теперь включает группы, превью и Alt+M. Значение `false` отключает перенос в шапке. При `columnsControl.enable: false` настройки переноса не применяются.
+
+Для уведомления о встроенной перестановке в шапке доступен прежний `columnsControl.onReorderingHeader`. При внешнем управлении через `onDrop` таблица не применяет порядок и не вызывает это уведомление.
 
 У каждого ключа в `rules` перечисляются допустимые места до и после других ключей. Для остальных источников действуют обычные правила. Для динамической проверки служит `canDrop`, для уведомления после переноса — `onMove`. Оба получают объект с полями `sourceKey`, `targetKey`, `side`.
 
@@ -52,7 +59,7 @@ import { TableCanvas } from '@daisforge/ui';
 ```tsx
 import type { HeaderDragConfig } from '@daisforge/ui';
 
-const headerDrag: HeaderDragConfig = {
+const reorderingHeader: HeaderDragConfig = {
   linkedColumns: [
     ['city', 'team'],
     ['salesPlan', 'salesFact'],
@@ -77,7 +84,7 @@ const headerDrag: HeaderDragConfig = {
 ```tsx
 import type { HeaderDragConfig } from '@daisforge/ui';
 
-const headerDrag: HeaderDragConfig = {
+const reorderingHeader: HeaderDragConfig = {
   resolveDrag: (source) =>
     source.key === 'sales' ? ['salesPlan'] : source.leafKeys,
   resolveTarget: ({ item, candidate }) => {
@@ -106,7 +113,7 @@ const headerDrag: HeaderDragConfig = {
 ```tsx
 import type { HeaderDragConfig } from '@daisforge/ui';
 
-const headerDrag: HeaderDragConfig = {
+const reorderingHeader: HeaderDragConfig = {
   canDrag: (key) => key === 'year',
   resolveDrag: () => ({
     preview: 'header',

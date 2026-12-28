@@ -166,8 +166,6 @@ export function TableCanvas<
     RowType,
     SummaryRowType
   >(colsOrGroupColsConfig);
-  const dragConfig = tableConfig.headerDrag;
-  const externalDrop = !!dragConfig?.onDrop;
   const { columnConfig, columnsGroupingIsActive, allGroupsMap } =
     columnConfigWithGroupsInfo;
   const onGroupHeaderClicked = useMemo(
@@ -255,6 +253,7 @@ export function TableCanvas<
 
   // ------------------------------------------------ columns control (pinning, hiding, reorderingConfig) -----------------------------------------
   const {
+    dragConfig,
     columnsControlConfig,
     columnsControlEnable,
     reorderInHeaderIsActive,
@@ -268,18 +267,7 @@ export function TableCanvas<
     onUnpinColumn,
     getColumnPinningDisabled,
   } = useColumnsControl({
-    tableConfigColumnsControl:
-      tableConfig.headerDrag && tableConfig.columnsControl
-        ? {
-            ...tableConfig.columnsControl,
-            ...(externalDrop ||
-            dragConfig?.resolveDrag ||
-            dragConfig?.resolveTarget
-              ? { reorderingAside: false }
-              : {}),
-            reorderingHeader: false,
-          }
-        : tableConfig.columnsControl,
+    tableConfigColumnsControl: tableConfig.columnsControl,
     tableConfigKeyTextBoolean,
     colsWithKeyTextMap,
     columnsGroupingIsActive,
@@ -344,7 +332,7 @@ export function TableCanvas<
     isLoadingTable,
     pinnedCols,
     hiddenCols,
-    reorderIsActive: dragConfig ? !externalDrop : reorderIsActive,
+    reorderIsActive,
     reorderInHeaderIsActive,
     showRowInstruments,
     keyText,

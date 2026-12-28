@@ -72,7 +72,7 @@ export interface AppliedHeaderMove extends HeaderMove {
   readonly nextOrder: readonly string[];
 }
 
-/** Включает перенос мышью за иконку заголовка. Пустой объект оставляет порядок под управлением таблицы. */
+/** Настройки columnsControl.reorderingHeader. Без onDrop порядком управляет таблица. */
 export interface HeaderDragConfig {
   /** Временно отключает перенос, сохраняя порядок. */
   enabled?: boolean;
