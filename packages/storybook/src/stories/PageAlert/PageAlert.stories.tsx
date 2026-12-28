@@ -234,27 +234,29 @@ ${getFuncAsString(
       canvas: { sourceState: 'shown' },
       description: {
         story:
-          'С `opened` алерт сам задаёт на `body` переменную `--global-page-alert-height`: 48px у открытого, 0px у закрытого. Высота меняется анимацией, после закрытия алерт не рендерится. Вторая кнопка переключает вид на `newYear` и обратно.',
+          'С `opened` алерт сам задаёт на `html` переменную `--global-page-alert-height`: 48px у открытого, 0px у закрытого. Высота меняется анимацией, после закрытия алерт не рендерится. Вторая кнопка переключает вид на `newYear` и обратно.',
       },
     },
   },
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const canvas = within(canvasElement);
-    const bodyHeight = () =>
-      document.body.style.getPropertyValue(PAGE_ALERT_HEIGHT_VAR);
-    await expect(bodyHeight()).toBe('48px');
+    const rootHeight = () =>
+      document.documentElement.style.getPropertyValue(PAGE_ALERT_HEIGHT_VAR);
+    await expect(rootHeight()).toBe('48px');
 
     await userEvent.click(canvas.getByRole('button', { name: 'Закрыть' }));
-    await expect(bodyHeight()).toBe('0px');
+    await expect(rootHeight()).toBe('0px');
     await waitFor(() => expect(canvas.queryByRole('alert')).toBeNull());
 
     await userEvent.click(
       canvas.getByRole('button', { name: 'Показать алерт' }),
     );
     await expect(canvas.getByRole('alert')).toBeTruthy();
-    await expect(bodyHeight()).toBe('48px');
+    await expect(rootHeight()).toBe('48px');
     // Скриншот снимается после анимации открытия.
-    await waitFor(() => expect(document.body.getAnimations()).toHaveLength(0));
+    await waitFor(() =>
+      expect(document.documentElement.getAnimations()).toHaveLength(0),
+    );
   },
   render: () => <OpenedExample />,
 };
@@ -351,7 +353,7 @@ export const WithLayout: Story = {
     // Крупный шрифт не растягивает алерт: высота совпадает с переменной.
     await expect(alert.getBoundingClientRect().height).toBe(48);
     await expect(
-      document.body.style.getPropertyValue(PAGE_ALERT_HEIGHT_VAR),
+      document.documentElement.style.getPropertyValue(PAGE_ALERT_HEIGHT_VAR),
     ).toBe('48px');
 
     const offset = top(alert) + alert.getBoundingClientRect().height;

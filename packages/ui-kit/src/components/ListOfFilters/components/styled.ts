@@ -1,17 +1,10 @@
+import { Counter } from '@ui-kit/components/Counter';
 import { br, s } from '@ui-kit/constants';
 import { IconClose } from '@ui-kit/icons';
-import {
-  bodyXS,
-  onDarkTextPrimary,
-  surfaceAccent,
-  surfaceTransparentAccent,
-  textAccent,
-} from '@ui-kit/tokens';
+import { bodyXS, surfaceTransparentAccent, textAccent } from '@ui-kit/tokens';
 import styled, { css, CSSObject } from 'styled-components';
 
 const C = {
-  onDarkTextPrimary: () => onDarkTextPrimary,
-  surfaceAccent: () => surfaceAccent,
   surfaceTransparentAccent: () => surfaceTransparentAccent,
   textAccent: () => textAccent,
 };
@@ -22,7 +15,7 @@ export const Pill = styled.div<{ $chipStyle?: CSSObject; $hidden: boolean }>`
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
-  margin-inline-end: ${s.x4};
+  margin-inline-end: ${s.x2};
   min-height: ${s.x12};
   border-radius: ${br.s};
   color: ${C.textAccent};
@@ -79,15 +72,8 @@ export const ChipLabel = styled.span`
   white-space: nowrap;
 `;
 
-export const ChipCount = styled.span`
+export const ChipCount = styled(Counter)`
   flex: 0 0 auto;
-  min-width: ${s.x8};
-  padding-inline: ${s.x2};
-  box-sizing: border-box;
-  text-align: center;
-  border-radius: ${br.s};
-  color: ${C.onDarkTextPrimary};
-  background: ${C.surfaceAccent};
 `;
 
 export const Clear = styled.button`

@@ -184,13 +184,45 @@ export function extractNamedFunctionRef(objectText) {
   return null;
 }
 
-// storySourceDoc({ code: myVar }) → достаёт имя переменной ("myVar")
-export function extractStorySourceDocCodeVar(objectText) {
-  const match = objectText.match(
-    /storySourceDoc\(\s*\{[\s\S]*?\bcode\s*:\s*(\w+)/
+// У длинных демо свой короткий пример для MCP. В Storybook остаётся полный код.
+function exampleVariable(options) {
+  return (
+    options?.match(/\bmcpCode\s*:\s*(\w+)/)?.[1] ??
+    options?.match(/\bcode\s*:\s*(\w+)/)?.[1]
   );
-  if (match) return match[1];
+}
+
+// Автор может передать storySourceDoc прямо в стори или вынести его
+// в константу и подмешать её параметры через ...docs.parameters.
+export function extractStorySourceDocCodeVar(objectText, fileContent) {
+  const direct = findOptions(objectText, /\bstorySourceDoc\s*\(\s*\{/);
+  const code = exampleVariable(direct);
+  if (code) return code;
+
+  const parameters = findOptions(objectText, /\bparameters\s*:\s*\{/);
+  if (!parameters) return null;
+
+  // Встречаются и прямой spread, и проверка 'parameters' in docs
+  // перед обращением к полю результата storySourceDoc.
+  const refs = parameters.matchAll(/(?:\.\.\.|\?)\s*(\w+)\.parameters\b/g);
+  for (const [, name] of refs) {
+    const declaration = new RegExp(
+      String.raw`\bconst\s+${name}\s*=\s*storySourceDoc\s*\(\s*\{`,
+    );
+    const options = findOptions(fileContent, declaration);
+    const refCode = exampleVariable(options);
+    if (refCode) return refCode;
+  }
   return null;
+}
+
+// Ограничиваем поиск текущим объектом, чтобы вызов с одним preCode
+// не перехватил поле code другой стори ниже по файлу.
+function findOptions(text, pattern) {
+  const start = text.match(pattern);
+  if (!start) return null;
+  const open = start.index + start[0].length - 1;
+  return extractBalancedBlock(text, open, '{', '}');
 }
 
 /**

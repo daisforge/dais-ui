@@ -97,6 +97,26 @@ describe('AiAgentLeftPanel', () => {
     expect(topGroup?.nextElementSibling).toBe(bottomGroup);
   });
 
+  it('раздел закрывается кнопкой со стрелкой и aria-label', () => {
+    const onActiveKeyChange = vi.fn();
+    const items: AiAgentLeftPanelItem[] = [
+      {
+        key: 'history',
+        icon: icon('history'),
+        title: 'История',
+        content: <div>контент истории</div>,
+      },
+    ];
+
+    render(
+      <AiAgentLeftPanel items={items} onActiveKeyChange={onActiveKeyChange} />,
+    );
+    fireEvent.click(button('history'));
+    fireEvent.click(screen.getByRole('button', { name: 'Закрыть раздел' }));
+
+    expect(onActiveKeyChange).toHaveBeenCalledWith(null);
+  });
+
   it('activeKey кнопки-действия не открывает раздел', () => {
     const items: AiAgentLeftPanelItem[] = [
       { key: 'clear', icon: icon('clear'), onClick: vi.fn() },
