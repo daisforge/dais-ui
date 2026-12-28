@@ -1,0 +1,6 @@
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{t}from"./react-Gwvb4P4p.js";import{f as n,v as r}from"./blocks-DJAIuS_H.js";import{vi as i,yi as a}from"./vendor-DZqB6XQb.js";function o(e){let t={a:`a`,h1:`h1`,h4:`h4`,li:`li`,ul:`ul`,...a(),...e.components};return(0,c.jsxs)(c.Fragment,{children:[(0,c.jsx)(n,{title:`Links/Публичный storybook`,tags:[`hideOnPublicStorybook`]}),`
+`,(0,c.jsx)(`div`,{className:`sb-container`,children:(0,c.jsxs)(`div`,{className:`sb-section-title`,children:[(0,c.jsx)(t.h1,{id:`публичный-storybook`,children:`Публичный storybook`}),(0,c.jsxs)(t.ul,{children:[`
+`,(0,c.jsxs)(t.li,{children:[`
+`,(0,c.jsxs)(t.h4,{id:`публичный-storybook-ссылка`,children:[`Публичный storybook `,(0,c.jsx)(t.a,{href:`https://daisforge.github.io/dais-ui/`,rel:`nofollow`,children:`(ссылка)`})]}),`
+`,`Актуальная версия этого Storybook в открытом доступе.`]}),`
+`]})]})})]})}function s(e={}){let{wrapper:t}={...a(),...e.components};return t?(0,c.jsx)(t,{...e,children:(0,c.jsx)(o,{...e})}):o(e)}var c;function l(){return(l=e((()=>{c=t(),i(),r()})))()}l();export{s as default};
