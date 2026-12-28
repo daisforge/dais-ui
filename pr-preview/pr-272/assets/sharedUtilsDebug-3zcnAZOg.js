@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-DUjHZjTj.js";function t(e=``){let t=e?`__${e}_DEBUG__`:`__DEBUG__`;return(e,n,r)=>{typeof window<`u`&&window[t]&&(r===void 0?console.debug(e,n):console.debug(e,n,r))}}function n(){return(n=e((()=>{})))()}export{n,t};
