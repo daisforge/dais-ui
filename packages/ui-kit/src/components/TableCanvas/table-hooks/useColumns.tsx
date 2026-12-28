@@ -364,7 +364,7 @@ export const useColumns = <
       const isHaveSorting = !stripGroupColumnSort && !!el.sortingType;
 
       const editable: ColumnX['editable'] = (row) => {
-        if (isGroupRow(row)) {
+        if (groupedCols?.length && !rowsGroupingMergedView && isGroupRow(row)) {
           return false;
         }
 

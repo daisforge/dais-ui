@@ -437,32 +437,44 @@ describe('RenderCellGlide: плейсхолдер пустых ячеек в р�
     });
   });
 
-  it('строка группировки не получает placeholder и шеврон select', () => {
-    const result = renderCell({
-      row: {
-        name: '',
-        block: '',
-        childRows: [],
-        childGroups: [],
-        groupKey: 'group',
-      },
-      column: {
-        key: 'block',
-        name: 'Блок',
-        editingCell: {
-          component: 'select',
-          options: { type: 'constant', options: [] },
+  it.each([true, false])(
+    'учитывает редактируемость строки с полями группы (%s)',
+    (editModeEnabled) => {
+      const result = renderCell({
+        row: {
+          name: '',
+          block: '',
+          childRows: [],
+          childGroups: [],
+          groupKey: 'group',
         },
-      } as ColumnConfig<Row>,
-      editModeEnabled: true,
-    });
+        column: {
+          key: 'block',
+          name: 'Блок',
+          editingCell: {
+            component: 'select',
+            options: { type: 'constant', options: [] },
+          },
+        } as ColumnConfig<Row>,
+        editModeEnabled,
+      });
 
-    expect(result).toMatchObject({
-      kind: GridCellKind.Text,
-      displayData: '',
-      data: '',
-    });
-  });
+      if (!editModeEnabled) {
+        expect(result).toMatchObject({
+          kind: GridCellKind.Text,
+          displayData: '',
+          data: '',
+        });
+        return;
+      }
+      expect(
+        findTextElement(
+          collectElements(result as ReactNode),
+          DEFAULT_EDIT_CELL_PLACEHOLDER,
+        ),
+      ).toBeDefined();
+    },
+  );
 
   it('непустая ячейка показывает значение без плейсхолдера', () => {
     const result = renderCell({

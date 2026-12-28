@@ -13,7 +13,6 @@ import { RowDetailConfig } from '../feature-row-detail/types';
 import { ROW_ERRORS_COLUMN_KEY } from '../feature-row-errors';
 import { ROW_I_COLUMN_KEY } from '../feature-row-instruments';
 import { ROW_MARKER_COLUMN_KEY } from '../feature-row-markers';
-import { isGroupRow } from '../feature-rows-grouping/typeGuards';
 import { CHECKBOX_COLUMN_KEY } from '../feature-select-row';
 import { SUBROWS_KEY } from '../feature-tree/constants';
 import { getHasArrow, getTreeIdAndLvlOfRow } from '../feature-tree/handlers';
@@ -156,7 +155,7 @@ export const RenderCellGlide = <
   // indexZeroColKey,
   tableConfigRowDetailPanel,
   emptyCellPlaceholder,
-  editModeEnabled: editModeEnabledProp,
+  editModeEnabled,
   keyText,
 }: {
   renderCellProps: CellInfoGlideInstance<RowType, SummaryRowType>;
@@ -187,8 +186,6 @@ export const RenderCellGlide = <
     ctxs: { expandedRowsCtx },
     theme,
   } = renderCellProps;
-  // Строки группировки не редактируются: placeholder и шеврон select им не нужны.
-  const editModeEnabled = editModeEnabledProp && !isGroupRow(row);
   const {
     expandedRowsIds,
     setExpandedRowsIds,
