@@ -53,11 +53,11 @@ import {
   SegmentProvider,
   TooltipList,
   useFiltersList,
-  IconDone,
   SegmentItem,
   AnalyticalWidget,
   textInfo
 } from '@daisforge/ui';
+import { IconDone } from '@daisforge/ui/icons';
 import type { ItemOrGroup } from '@daisforge/ui';
 
 import React, { useMemo, useReducer, useState } from 'react';
@@ -138,11 +138,11 @@ import {
   SegmentProvider,
   TooltipList,
   useFiltersList,
-  IconDone,
   SegmentItem,
   AnalyticalWidget,
   textInfo
 } from '@daisforge/ui';
+import { IconDone } from '@daisforge/ui/icons';
 import type { ItemOrGroup } from '@daisforge/ui';
 
 import React, { useMemo, useReducer, useState } from 'react';
@@ -223,11 +223,11 @@ import {
   SegmentProvider,
   TooltipList,
   useFiltersList,
-  IconDone,
   SegmentItem,
   AnalyticalWidget,
   textInfo
 } from '@daisforge/ui';
+import { IconDone } from '@daisforge/ui/icons';
 import type { ItemOrGroup } from '@daisforge/ui';
 
 import React, { useMemo, useReducer, useState } from 'react';

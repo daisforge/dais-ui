@@ -182,7 +182,6 @@ jobs:
     with:
       ref: v${{ needs.publish.outputs.version }}
       dry_run: false
-    secrets: inherit
 
   # @daisforge/ui-mcp публикуется последним шагом релиза библиотеки: его
   # bundled-индекс собирается из исходников ui-kit, поэтому свежий ui-mcp имеет
