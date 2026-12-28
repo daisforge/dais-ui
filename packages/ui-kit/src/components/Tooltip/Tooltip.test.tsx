@@ -1,3 +1,4 @@
+import type { TooltipProps as SddsTooltipProps } from '@salutejs/sdds-finai';
 import { cleanup, render } from '@testing-library/react';
 import { type ComponentProps, createRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -26,6 +27,19 @@ describe('Закрытие подсказок при прокрутке', () => 
     props.onDismiss?.();
     componentProps.onDismiss?.();
     expect(onDismiss).toHaveBeenCalledTimes(2);
+  });
+
+  it('принимает пропсы FinAI и обработчик с обязательной причиной', () => {
+    const onDismiss = vi.fn<(reason: 'esc' | 'scroll') => void>();
+    const props: SddsTooltipProps = { text: 'Текст', onDismiss };
+    render(<Tooltip {...props} />);
+    expect(regular).toHaveBeenCalledWith(
+      expect.objectContaining({ onDismiss }),
+      null,
+    );
+    const handler: TooltipProps['onDismiss'] = onDismiss;
+    handler?.('scroll');
+    expect(onDismiss).toHaveBeenCalledWith('scroll');
   });
 
   afterEach(() => {

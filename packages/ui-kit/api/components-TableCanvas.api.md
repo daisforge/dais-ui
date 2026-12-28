@@ -5627,7 +5627,7 @@ interface TooltipContextShape<T = unknown> {
 
 // @public (undocumented)
 interface TooltipProps extends TooltipProps_2 {
-    onDismiss?: (reason?: 'esc' | 'scroll') => void;
+    onDismiss?(reason?: 'esc' | 'scroll'): void;
 }
 
 // @public (undocumented)

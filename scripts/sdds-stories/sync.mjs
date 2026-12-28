@@ -155,6 +155,9 @@ export const EXCLUDED_STORIES = [
   /^src\/components\/EmptyState\//,
 ];
 
+// Обёртки, имя которых отличается от имени атома.
+const WRAPPER_ATOM_KEYS = new Map([['TooltipBeta', `${BETA_ENTRY}:Tooltip`]]);
+
 const CONFIG_RE = /^src\/components\/.+\.config(\.draft)?$/;
 const COMPONENT_RE = /^src\/components\//;
 const BETA_RE = /^src\/components\/_beta\//;
@@ -961,11 +964,8 @@ export function readUiKitExports({
         }
       }
     } else if (isOwn(resolved)) {
-      // У обёртки TooltipBeta своё имя и свой символ, отличный от атома.
       const key =
-        symbol.name === 'TooltipBeta'
-          ? `${BETA_ENTRY}:Tooltip`
-          : `${PACKAGE_NAME}:${symbol.name}`;
+        WRAPPER_ATOM_KEYS.get(symbol.name) ?? `${PACKAGE_NAME}:${symbol.name}`;
       if (!result.has(key)) {
         result.set(key, { module, name: symbol.name, own: true });
       }

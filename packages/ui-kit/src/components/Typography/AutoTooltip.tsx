@@ -18,7 +18,8 @@ export const AutoTooltip = forwardRef<
   return (
     <Tooltip
       {...props}
-      ref={ref}
+      // Закрытый Popover имеет нулевую высоту. Измеряем его при открытии до отрисовки кадра.
+      ref={ready ? ref : undefined}
       opened={ready}
       onDismiss={(reason) => {
         if (reason === 'scroll') onScrollClose();

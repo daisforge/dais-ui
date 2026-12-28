@@ -6,7 +6,7 @@ import { forwardRef } from 'react';
 
 export interface TooltipProps extends SddsTooltipProps {
   /** Причина необязательна для совместимости с вызовом onDismiss() в обёртках. */
-  onDismiss?: (reason?: 'esc' | 'scroll') => void;
+  onDismiss?(reason?: 'esc' | 'scroll'): void;
 }
 
 export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(

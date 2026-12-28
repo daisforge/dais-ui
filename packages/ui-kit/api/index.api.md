@@ -15723,7 +15723,7 @@ export type TooltipListProps = Omit<TooltipProps, 'text' | 'children'> & {
 
 // @public (undocumented)
 export interface TooltipProps extends TooltipProps_2 {
-    onDismiss?: (reason?: 'esc' | 'scroll') => void;
+    onDismiss?(reason?: 'esc' | 'scroll'): void;
 }
 
 // @public (undocumented)
