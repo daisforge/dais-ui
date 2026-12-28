@@ -81,6 +81,19 @@
   из них только удаляются, когда расхождение исправлено. Добавлять запись,
   чтобы проверка прошла, нельзя.
 
+- **Перекрытия со стороны потребителя.** Правило потребителя на
+  styled-components (`styled(Comp)`, проп с CSS, `createGlobalStyle`) должно
+  перекрывать стили библиотеки так же, как до перевода компонента на
+  CSS-модули, — и когда CSS библиотеки стоит в документе до тега
+  styled-components, и когда после (ленивый чанк). Это проверяет тест
+  `packages/vite-project/overrides` на собранном пакете:
+  `npm run vite-project:overrides-check` после `npm run vite-project:install`.
+  Меняешь вес селектора или стили, которые потребитель перекрывает, — добавь
+  случай ([инструкция](packages/vite-project/overrides/README.md)): один файл
+  с разметкой и ожидаемым вычисленным значением из `develop`.
+  `overrides/known-diffs.json` — такой же список известных расхождений: записи
+  только удаляются.
+
 ### Ломающие изменения: сначала deprecated, удаление в major
 
 Сначала ищи совместимый путь: новый проп рядом со старым, приём старого
@@ -256,6 +269,8 @@ Codex — `.codex/hooks.json`, работает после доверия про
 | форма экспортов       | `npm run api:runtime:check`                         |
 | классы и `data-*`     | `npm run screenshot:test`, `dom-contract:check`     |
 | скрипты DOM-контракта | `npm run dom-contract:test`                         |
+| перекрытие стилей     | `npm run vite-project:overrides-check`              |
+| скрипты перекрытий    | `npm run overrides:test`                            |
 | импорт из компонента  | `npx nx build ui-kit` (проверка чанков)             |
 | сборка ui-kit, чанки  | `npm run vite-project:browser-check`                |
 | meta-config, MDX, MCP | `npm run mcp:check`                                 |
@@ -332,6 +347,6 @@ Codex — `.codex/hooks.json`, работает после доверия про
 - CI — `.github/workflows/`: обязательный `ci-build-check.yml` (lint,
   typecheck, Markdown, тесты скриптов и плагинов, сборка с проверкой чанков,
   отчёт о публичном API, рантайм-форма экспортов, `.d.ts` у потребителя,
-  проверка в браузере); необязательные `screenshots.yml` (скриншоты и
-  отдельным job — DOM-контракт), `mcp-check.yml`.
+  проверка в браузере и тест перекрытий); необязательные `screenshots.yml`
+  (скриншоты и отдельным job — DOM-контракт), `mcp-check.yml`.
 - Storybook: https://daisforge.github.io/dais-ui/
