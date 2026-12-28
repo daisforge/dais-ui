@@ -159,6 +159,26 @@ const stableMeasure = async (page, index) => {
   return previous;
 };
 
+/** Условие, под которым у атомов лежат правила `:hover` */
+const HOVER_MEDIA = '(hover: hover) and (pointer: fine)';
+
+/**
+ * Предусловие замера с наведением: курсор действительно над элементом, а
+ * браузер сообщает о наведении и точном указателе. Иначе правила `:hover`
+ * атомов не применяются, и замер ничего не говорит о перекрытии.
+ */
+const hoverProblem = (page, selector) =>
+  page.evaluate(
+    ({ target, media }) => {
+      if (!document.querySelector(target)?.matches(':hover'))
+        return `наведение на ${target} не сработало`;
+      if (!window.matchMedia(media).matches)
+        return `браузер не сообщает «${media}»: правила наведения атомов не применяются`;
+      return undefined;
+    },
+    { target: selector, media: HOVER_MEDIA },
+  );
+
 /** Один прогон: случай в одном порядке CSS, на чистой странице */
 const runCase = async (browser, url, caseId, order) => {
   const context = await browser.newContext({
@@ -195,8 +215,11 @@ const runCase = async (browser, url, caseId, order) => {
         })
         .then(() => true)
         .catch(() => false);
-      if (found && check.hover) await page.hover(check.hover);
-      else await page.mouse.move(0, 0);
+      if (found && check.hover) {
+        await page.hover(check.hover);
+        const problem = await hoverProblem(page, check.hover);
+        if (problem) run.problems.push(problem);
+      } else await page.mouse.move(0, 0);
       const measured = found ? await stableMeasure(page, index) : undefined;
       run.checks.push({
         name: check.name,
