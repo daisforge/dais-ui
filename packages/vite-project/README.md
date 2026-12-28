@@ -74,6 +74,13 @@ constructor»), экспорт стал `undefined`. Storybook и юнит-те�
 (`npm install @daisforge/ui@<версия>`) и запустите
 `node scripts/test-project-browser-check.js --project <каталог копии>`.
 
+## Тест перекрытий: `npm run vite-project:overrides-check`
+
+Проверяет, что правило потребителя на styled-components перекрывает стили
+библиотеки так же, как в `develop`, — и когда CSS библиотеки стоит в документе
+до тега styled-components, и когда после (ленивый чанк). Приложение, случаи и
+список известных расхождений — в каталоге [overrides](./overrides/README.md).
+
 ## Работа в проекте:
 
 - Для изоляции тестовых компонентов под кейс создаем файл в рамках [blocks](./src/blocks/)

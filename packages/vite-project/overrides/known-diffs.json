@@ -1,0 +1,39 @@
+{
+  "filtersActionsTabItemCss": {
+    "after": ["padding-left таба"]
+  },
+  "formSelectWidth": {
+    "before": ["width селекта"],
+    "after": ["width селекта"]
+  },
+  "globalStyleConsumerOverrides": {
+    "before": ["--text-primary", "ширина скроллбара"],
+    "after": ["--text-primary", "ширина скроллбара"]
+  },
+  "layoutStyled": {
+    "before": ["display корня"],
+    "after": ["display корня"]
+  },
+  "massActionsButtonStyles": {
+    "before": ["фон при наведении — от атома"],
+    "after": ["фон при наведении — от атома"]
+  },
+  "modalContentContainerCss": {
+    "after": ["max-width окна"]
+  },
+  "periodPlanCardWidth": {
+    "before": ["width карточки"],
+    "after": ["width карточки"]
+  },
+  "tableCanvasContainerCssFullScreen": {
+    "before": ["margin полноэкранного режима"]
+  },
+  "tourWidgetHeaderPadding": {
+    "before": ["padding-top шапки", "padding-left шапки"],
+    "after": ["padding-top шапки", "padding-left шапки"]
+  },
+  "widgetContentPadding": {
+    "before": ["padding-left содержимого"],
+    "after": ["padding-left содержимого"]
+  }
+}

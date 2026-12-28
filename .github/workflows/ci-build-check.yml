@@ -106,6 +106,12 @@ jobs:
       - name: Test DOM contract scripts
         run: npm run dom-contract:test
 
+      # Логика теста перекрытий (scripts/overrides): предусловие прогона и
+      # сверка со списком известных расхождений. Сам тест идёт в job
+      # Consumer app check (browser) — ему нужны собранный пакет и браузер.
+      - name: Test overrides check scripts
+        run: npm run overrides:test
+
       # Скрипт версии и проверки тестовых выпусков (publish-dev.yml): его
       # ошибка всплыла бы только при ручном выпуске.
       - name: Test release scripts
@@ -179,7 +185,8 @@ jobs:
   # выполнения чанков, экспорт undefined. Идёт параллельно с build, поэтому
   # собирает ui-kit сам. Регрессия — то, что в снимке
   # packages/vite-project/browser-check.snapshot.json работало, а теперь
-  # падает. Описание — packages/vite-project/README.md.
+  # падает. Описание — packages/vite-project/README.md. Вторым шагом — тест
+  # перекрытий стилей потребителем (packages/vite-project/overrides).
   consumer-app-check:
     name: Consumer app check (browser)
     runs-on: ubuntu-latest
@@ -203,6 +210,7 @@ jobs:
         run: npx playwright install --with-deps --only-shell chromium
 
       - name: Build ui-kit and install it into vite-project
+        id: install
         run: npm run vite-project:install
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
@@ -210,11 +218,23 @@ jobs:
       - name: Check ui-kit in browser
         run: npm run vite-project:browser-check
 
+      # Тест перекрытий (packages/vite-project/overrides): правило потребителя
+      # на styled-components перекрывает стили библиотеки так же, как в develop,
+      # при обоих порядках CSS — CSS библиотеки в <head> до тега
+      # styled-components и после него (ленивый чанк). Красные замеры
+      # сверяются со списком overrides/known-diffs.json. Шаг идёт и после
+      # упавшей проверки в браузере: это разные поломки.
+      - name: Check consumer overrides in both CSS orders
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run vite-project:overrides-check
+
       - name: Upload browser check report
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: browser-check-report
-          path: packages/vite-project/browser-check-report.json
+          path: |
+            packages/vite-project/browser-check-report.json
+            packages/vite-project/overrides-report.json
           if-no-files-found: ignore
           retention-days: 7
