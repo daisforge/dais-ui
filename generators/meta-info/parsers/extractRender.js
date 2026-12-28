@@ -4,13 +4,14 @@
 /* eslint-disable no-continue */
 /* eslint-disable no-cond-assign */
 
+import ts from 'typescript';
+
 /*
  * extractRender.js — низкоуровневый парсер текста .stories.tsx файлов
  *
  * Что делает:
- *   Работает с ТЕКСТОМ файла (не AST). Через регулярки и подсчёт скобок
- *   находит и вырезает нужные куски кода: объекты стори, render-функции,
- *   args-блоки, preCode и т.д.
+ *   TypeScript определяет границы объектов стори. Из их исходного текста
+ *   остальные функции извлекают render, args и preCode.
  *
  * Зачем:
  *   parseStories.js вызывает эти функции чтобы получить код примеров.
@@ -37,23 +38,45 @@
  */
 export function extractStoryExports(fileContent) {
   const stories = [];
-  const regex =
-    /export\s+const\s+(\w+)\s*:\s*(?:Story|StoryObj[^=]*)\s*=\s*\{/g;
-  let match;
-
-  while ((match = regex.exec(fileContent)) !== null) {
-    const exportName = match[1];
-    if (exportName === 'default') continue;
-
-    // Позиция открывающей { объекта стори
-    const startIndex = match.index + match[0].length - 1;
-    const objectText = extractBalancedBlock(fileContent, startIndex, '{', '}');
-    if (!objectText) continue;
-
-    const nameMatch = objectText.match(/name:\s*['"]([^'"]+)['"]/);
-    const displayName = nameMatch ? nameMatch[1] : exportName;
-
-    stories.push({ exportName, displayName, objectText });
+  // В типе StoryObj могут быть колбэки с =>. Границу между типом и значением находит TypeScript.
+  const source = ts.createSourceFile(
+    'story.tsx',
+    fileContent,
+    ts.ScriptTarget.Latest,
+    false,
+    ts.ScriptKind.TSX,
+  );
+  for (const statement of source.statements) {
+    if (
+      !ts.isVariableStatement(statement) ||
+      !statement.modifiers?.some(
+        (m) => m.kind === ts.SyntaxKind.ExportKeyword,
+      ) ||
+      !(statement.declarationList.flags & ts.NodeFlags.Const)
+    )
+      continue;
+    const { declarations } = statement.declarationList;
+    for (const { name, type, initializer } of declarations) {
+      if (
+        !ts.isIdentifier(name) ||
+        !type ||
+        !ts.isTypeReferenceNode(type) ||
+        !['Story', 'StoryObj'].includes(type.typeName.getText(source)) ||
+        !initializer ||
+        !ts.isObjectLiteralExpression(initializer)
+      )
+        continue;
+      const title = initializer.properties.find(
+        (p) => ts.isPropertyAssignment(p) && p.name.text === 'name',
+      );
+      // Сначала берём имя самой истории, для старых примеров без него сохраняем прежнюю подпись.
+      const objectText = initializer.getText(source);
+      const displayName =
+        title && ts.isStringLiteralLike(title.initializer)
+          ? title.initializer.text
+          : objectText.match(/name:\s*['"]([^'"]+)['"]/)?.[1] ?? name.text;
+      stories.push({ exportName: name.text, displayName, objectText });
+    }
   }
 
   return stories;
@@ -184,13 +207,45 @@ export function extractNamedFunctionRef(objectText) {
   return null;
 }
 
-// storySourceDoc({ code: myVar }) → достаёт имя переменной ("myVar")
-export function extractStorySourceDocCodeVar(objectText) {
-  const match = objectText.match(
-    /storySourceDoc\(\s*\{[\s\S]*?\bcode\s*:\s*(\w+)/
+// У длинных демо свой короткий пример для MCP. В Storybook остаётся полный код.
+function exampleVariable(options) {
+  return (
+    options?.match(/\bmcpCode\s*:\s*(\w+)/)?.[1] ??
+    options?.match(/\bcode\s*:\s*(\w+)/)?.[1]
   );
-  if (match) return match[1];
+}
+
+// Автор может передать storySourceDoc прямо в стори или вынести его
+// в константу и подмешать её параметры через ...docs.parameters.
+export function extractStorySourceDocCodeVar(objectText, fileContent) {
+  const direct = findOptions(objectText, /\bstorySourceDoc\s*\(\s*\{/);
+  const code = exampleVariable(direct);
+  if (code) return code;
+
+  const parameters = findOptions(objectText, /\bparameters\s*:\s*\{/);
+  if (!parameters) return null;
+
+  // Встречаются и прямой spread, и проверка 'parameters' in docs
+  // перед обращением к полю результата storySourceDoc.
+  const refs = parameters.matchAll(/(?:\.\.\.|\?)\s*(\w+)\.parameters\b/g);
+  for (const [, name] of refs) {
+    const declaration = new RegExp(
+      String.raw`\bconst\s+${name}\s*=\s*storySourceDoc\s*\(\s*\{`,
+    );
+    const options = findOptions(fileContent, declaration);
+    const refCode = exampleVariable(options);
+    if (refCode) return refCode;
+  }
   return null;
+}
+
+// Ограничиваем поиск текущим объектом, чтобы вызов с одним preCode
+// не перехватил поле code другой стори ниже по файлу.
+function findOptions(text, pattern) {
+  const start = text.match(pattern);
+  if (!start) return null;
+  const open = start.index + start[0].length - 1;
+  return extractBalancedBlock(text, open, '{', '}');
 }
 
 /**
