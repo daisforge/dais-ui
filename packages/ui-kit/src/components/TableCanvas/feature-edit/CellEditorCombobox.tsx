@@ -18,6 +18,7 @@ import {
   getCellFieldClassName,
 } from './cellFieldStyles';
 import { FieldBox } from './FieldBox';
+import { getEditPlaceholder } from './placeholder';
 import type { CellEditorComboboxProps, EmptyObj } from './types';
 import { useSelectListPlacement } from './useSelectListPlacement';
 
@@ -157,10 +158,12 @@ export function CellEditorComboboxInternal<
   onRowChange,
   disableLeftOffset,
   readOnly,
+  emptyCellPlaceholder,
   theme,
   verticalAlign,
   cellY,
 }: EditingCellInfo<TRow, TSummaryRow> & {
+  emptyCellPlaceholder?: boolean | string;
   disableLeftOffset: boolean | undefined;
 }) {
   const rowContextValue = useRowContext();
@@ -234,6 +237,13 @@ export function CellEditorComboboxInternal<
       placement={placement}
       /* rest external props */
       {...selectProps}
+      placeholder={
+        selectProps?.placeholder ??
+        getEditPlaceholder(
+          readOnly ? false : emptyCellPlaceholder,
+          column.editingCell?.placeholder,
+        )
+      }
     />
   );
 }

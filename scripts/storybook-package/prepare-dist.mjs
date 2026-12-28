@@ -6,14 +6,15 @@
  *   dist/packages/ui-kit — @daisforge/ui той же версии, переименованный;
  *                          из него пайплайн публикует библиотеку;
  *   dist/storybook       — статика Storybook из этого пакета, переименованная,
- *                          с внутренними страницами из --pages.
+ *                          с внутренними страницами из --pages;
+ *   dist/docs-export     — документация, если она есть в пакете.
  *
  * Версия — версия этого пакета (@daisforge/ui-storybook): библиотека и
  * Storybook выходят вместе и одной версией. Она же остаётся в
  * dist/packages/ui-kit/package.json, поднимать её не нужно.
  *
  * Имена — из ALT_LIB_PACKAGE_NAME и ALT_MCP_PACKAGE_NAME. Пересоздаются только
- * эти два каталога, остальной dist/ не трогается. Если что-то упало (остался
+ * эти три каталога, остальной dist/ не трогается. Если что-то упало (остался
  * бренд, не собралась страница), эти каталоги тоже остаются прежними.
  *
  * Запуск: white-label-prepare [--pages <каталог>] [--out dist] [--lib-tarball <файл.tgz>]
@@ -28,6 +29,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { addPages } from './add-pages.mjs';
 import { buildPages } from './build-pages.mjs';
+import { copyDocs, updateManifest } from './docs-export.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -110,6 +112,7 @@ function assertNoLeftovers(what, leftovers) {
  *   outDir: string,
  *   names: { lib: string, mcp: string },
  *   pagesDir?: string,
+ *   docsDir?: string,
  *   fetchLib?: (version: string, workDir: string) => string,
  * }} options
  */
@@ -119,6 +122,7 @@ export async function prepareDist({
   outDir,
   names,
   pagesDir,
+  docsDir,
   fetchLib = fetchLibPackage,
 }) {
   if (!fs.existsSync(path.join(storybookStatic, 'index.json'))) {
@@ -132,6 +136,8 @@ export async function prepareDist({
     );
   }
 
+  const docsOut = path.join(outDir, 'docs-export');
+  const hasDocs = docsDir && fs.existsSync(docsDir);
   const libOut = path.join(outDir, LIB_DIST);
   const storybookOut = path.join(outDir, STORYBOOK_DIST);
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'white-label-'));
@@ -178,17 +184,36 @@ export async function prepareDist({
       );
     }
 
-    // 3. Всё проверено — заменяем каталоги в dist/.
+    // 3. Проверяем исходные суммы до замены, чтобы не узаконить повреждённый файл.
+    const docsStage = path.join(stageDir, 'docs-export');
+    if (hasDocs) {
+      copyDocs(docsDir, docsStage, version);
+      assertNoLeftovers(
+        'Документация',
+        renameArtifact(docsStage, names).leftovers,
+      );
+      updateManifest(docsStage, names.lib);
+    }
+
+    // 4. Всё проверено. Если экспорт пропущен, не оставляем предыдущую версию.
     for (const [from, to] of [
       [libStage, libOut],
       [storybookStage, storybookOut],
+      [hasDocs ? docsStage : null, docsOut],
     ]) {
       fs.rmSync(to, { recursive: true, force: true });
+      if (!from) continue;
       fs.mkdirSync(path.dirname(to), { recursive: true });
       fs.renameSync(from, to);
     }
 
-    return { version, libOut, storybookOut, pages };
+    return {
+      version,
+      libOut,
+      storybookOut,
+      docsOut: hasDocs ? docsOut : null,
+      pages,
+    };
   } finally {
     fs.rmSync(workDir, { recursive: true, force: true });
     fs.rmSync(stageDir, { recursive: true, force: true });
@@ -221,6 +246,7 @@ async function main(argv) {
   const result = await prepareDist({
     version,
     storybookStatic: path.join(PACKAGE_ROOT, 'static'),
+    docsDir: path.join(PACKAGE_ROOT, 'docs-export'),
     outDir: path.resolve(args.out),
     names,
     pagesDir: args.pages ? path.resolve(args.pages) : undefined,
@@ -233,6 +259,11 @@ async function main(argv) {
   console.log(`✔ dist подготовлен, версия ${result.version}:`);
   console.log(`   ${rel(result.libOut)}  ${names.lib}@${result.version}`);
   console.log(`   ${rel(result.storybookOut)}  Storybook`);
+  if (result.docsOut) console.log(`   ${rel(result.docsOut)}  Документация`);
+  else
+    console.log(
+      'В этой версии пакета нет docs-export. Документация пропущена.',
+    );
   for (const id of result.pages) console.log(`     + ${id}`);
 }
 

@@ -2325,6 +2325,7 @@ export const DURATION = 0.5;
 
 // @public (undocumented)
 export type Editing<RowType extends ObjectForExtending, SummaryRowType> = {
+    placeholder?: string;
     error?: {
         value: (row: RowType, treeLevel: number) => boolean;
         tooltip?: (row: RowType, treeLevel: number) => CanvasNodeTooltipConfig | null;
@@ -2387,6 +2388,7 @@ export type EditingCellInfoGlideInstance<R extends ObjectForExtending, SR = unkn
 
 // @public (undocumented)
 export type EditingConfig<RowType extends ObjectForExtending, RowIdType, SummaryRowType> = {
+    emptyCellPlaceholder?: boolean | string;
     onRowsChange: Maybe<(rows: RowType[], data: RowsChangeData<RowType, SummaryRowType, RowIdType>) => void>;
     subRowsKey?: string;
     editedCellsState?: [

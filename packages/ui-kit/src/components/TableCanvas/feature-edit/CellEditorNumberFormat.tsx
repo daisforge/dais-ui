@@ -15,6 +15,7 @@ import {
   getCellFieldClassName,
 } from './cellFieldStyles';
 import { FieldBox } from './FieldBox';
+import { getEditPlaceholder } from './placeholder';
 import type {
   CellEditorNumberFormatProps,
   CustomCellStyleNumberFormatProps,
@@ -139,6 +140,7 @@ export function CellEditorNumberFormatInternal<
   column,
   onRowChange,
   readOnly,
+  emptyCellPlaceholder,
   cellWidth,
   cellHeight,
   initialValue,
@@ -148,6 +150,7 @@ export function CellEditorNumberFormatInternal<
   contentAlign,
   verticalAlign,
 }: EditingCellInfo<TRow, TSummaryRow> & {
+  emptyCellPlaceholder?: boolean | string;
   formatOptions: ContentFormat | undefined;
   disableLeftOffset: boolean | undefined;
 }) {
@@ -251,6 +254,14 @@ export function CellEditorNumberFormatInternal<
       fixedDecimalScale={fixedDecimalScale}
       /* типы из-за styled или по др причине не встают один в один */
       {...(inputProps as unknown as EmptyObj)}
+      placeholder={
+        (inputProps as Partial<CellEditorNumberFormatProps>).placeholder ??
+        getEditPlaceholder(
+          readOnly ? false : emptyCellPlaceholder,
+          column.editingCell?.placeholder,
+        ) ??
+        ''
+      }
     />
   );
 }

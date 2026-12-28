@@ -109,8 +109,6 @@ export const SplitViewStory: Story = {
     preCode: `
 import { createRows, type Row } from './tableData';
 import {
-  IconChevronLeft,
-  IconChevronRight,
   Avatar,
   SplitView,
   backgroundPrimary,
@@ -124,6 +122,7 @@ import {
   Table,
   Widget,
 } from '@daisforge/ui';
+import { IconChevronLeft, IconChevronRight } from '@daisforge/ui/icons';
 import type { SplitViewSlotSizesProps } from '@daisforge/ui';
 import { useBreakpoint } from '@ui-kit/utils';
 import React, { useMemo, useState } from 'react';
@@ -288,8 +287,6 @@ export const SplitViewWithTabsStory: Story = {
     preCode: `
 import { createRows, type Row } from './tableData';
 import {
-  IconChevronLeft,
-  IconChevronRight,
   Avatar,
   SplitView,
   backgroundPrimary,
@@ -306,7 +303,7 @@ import {
   Tabs,
   Widget,
 } from '@daisforge/ui';
-import { IconPlasma } from '@ui-kit/icons';
+import { IconChevronLeft, IconChevronRight, IconPlasma } from '@daisforge/ui/icons';
 import type { SplitViewSlotSizesProps } from '@daisforge/ui';
 import { useBreakpoint } from '@ui-kit/utils';
 import React, { useMemo, useState } from 'react';
