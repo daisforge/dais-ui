@@ -115,6 +115,12 @@ export type SelectOptions = {
 
 export type Editing<RowType extends ObjectForExtending, SummaryRowType> = {
   /**
+   * Текст подсказки при включённом emptyCellPlaceholder. Пустая строка отключает подсказку.
+   * У inputProps.placeholder и selectProps.placeholder приоритет выше.
+   * Кастомный редактор сам читает текст из column.editingCell.placeholder.
+   */
+  placeholder?: string;
+  /**
    * Если `error.value(row) === true`, то у ячейки появляется красная рамка.
    *
    * `tooltip` задаёт тултип при наведении на такую ячейку: строка или конфиг

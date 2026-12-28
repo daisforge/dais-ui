@@ -93,12 +93,14 @@ export const RenderEditCell = <
   RowType extends ObjectForExtending,
   SummaryRowType = unknown,
 >({
+  emptyCellPlaceholder,
   editingCellInfo,
   column,
   tableConfigSubRows,
   tableConfigRowDetailPanel,
   keyText,
 }: {
+  emptyCellPlaceholder?: boolean | string;
   editingCellInfo: EditingCellInfo<RowType, SummaryRowType>;
   column: ColumnConfig<RowType, SummaryRowType>;
   tableConfigSubRows: TableConfig<
@@ -149,6 +151,7 @@ export const RenderEditCell = <
     if (column.editingCell.component === 'inputString') {
       return (
         <CellEditorTextAreaInternal
+          emptyCellPlaceholder={emptyCellPlaceholder}
           {...editingCellInfo}
           disableLeftOffset={disableLeftOffset}
         />
@@ -157,6 +160,7 @@ export const RenderEditCell = <
     if (column.editingCell.component === 'inputNumber') {
       return (
         <CellEditorNumberFormatInternal
+          emptyCellPlaceholder={emptyCellPlaceholder}
           {...editingCellInfo}
           formatOptions={column?.contentFormat}
           disableLeftOffset={disableLeftOffset}
@@ -166,6 +170,7 @@ export const RenderEditCell = <
     if (column.editingCell.component === 'select') {
       return (
         <CellEditorComboboxInternal
+          emptyCellPlaceholder={emptyCellPlaceholder}
           {...editingCellInfo}
           disableLeftOffset={disableLeftOffset}
         />
@@ -339,6 +344,7 @@ export const RenderEditCell = <
     if (column.subRow.editingCell.component === 'inputString') {
       return (
         <CellEditorTextAreaInternal
+          emptyCellPlaceholder={emptyCellPlaceholder}
           {...renderSubRowEditCellProps}
           disableLeftOffset={disableLeftOffset}
         />
@@ -347,6 +353,7 @@ export const RenderEditCell = <
     if (column.subRow.editingCell.component === 'inputNumber') {
       return (
         <CellEditorNumberFormatInternal
+          emptyCellPlaceholder={emptyCellPlaceholder}
           {...renderSubRowEditCellProps}
           formatOptions={column?.contentFormat}
           disableLeftOffset={disableLeftOffset}
@@ -356,6 +363,7 @@ export const RenderEditCell = <
     if (column.subRow.editingCell.component === 'select') {
       return (
         <CellEditorComboboxInternal
+          emptyCellPlaceholder={emptyCellPlaceholder}
           {...renderSubRowEditCellProps}
           disableLeftOffset={disableLeftOffset}
         />
