@@ -1,0 +1,184 @@
+[
+  {
+    "ref": "N4-1",
+    "verdict": "finding",
+    "title": "Кольцо фокуса IconButton (::before) скруглено на 2px больше",
+    "match": [
+      {
+        "section": "style",
+        "tag": "button",
+        "element": "/::before( \\(окно \\d+px\\))?$/",
+        "prop": "/^border-(top|bottom)-(left|right)-radius$/",
+        "from": "6px",
+        "to": "8px"
+      },
+      {
+        "section": "style",
+        "tag": "button",
+        "element": "/::before( \\(окно \\d+px\\))?$/",
+        "prop": "/^border-(top|bottom)-(left|right)-radius$/",
+        "from": "8px",
+        "to": "10px"
+      },
+      {
+        "section": "style",
+        "tag": "button",
+        "element": "/::before( \\(окно \\d+px\\))?$/",
+        "prop": "/^border-(top|bottom)-(left|right)-radius$/",
+        "from": "10px",
+        "to": "12px"
+      },
+      {
+        "section": "style",
+        "tag": "button",
+        "element": "/::before( \\(окно \\d+px\\))?$/",
+        "prop": "/^border-(top|bottom)-(left|right)-radius$/",
+        "from": "12px",
+        "to": "14px"
+      },
+      {
+        "section": "style",
+        "tag": "button",
+        "element": "/::before( \\(окно \\d+px\\))?$/",
+        "prop": "/^border-(top|bottom)-(left|right)-radius$/",
+        "from": "24px",
+        "to": "26px"
+      },
+      {
+        "section": "style",
+        "tag": "button",
+        "element": "/::before( \\(окно \\d+px\\))?$/",
+        "prop": "/^border-(top|bottom)-(left|right)-radius$/",
+        "from": "32px",
+        "to": "34px"
+      },
+      {
+        "section": "style",
+        "tag": "button",
+        "element": "/::before( \\(окно \\d+px\\))?$/",
+        "prop": "/^border-(top|bottom)-(left|right)-radius$/",
+        "from": "100%",
+        "to": "calc(100% + 2px)"
+      }
+    ]
+  },
+  {
+    "ref": "N4-2",
+    "verdict": "finding",
+    "title": "Своя полоса прокрутки атомов (TextArea, списки Dropdown) уступает глобальной из GlobalStyle",
+    "match": [
+      {
+        "element": "/^textarea\\.textarea\\S*::-webkit-scrollbar(-thumb|-track)?( \\(окно \\d+px\\))?$/"
+      },
+      {
+        "element": "/^ul\\[role=(tree|group)\\] ⊂ .+::-webkit-scrollbar(-thumb|-track)?( \\(окно \\d+px\\))?$/"
+      }
+    ]
+  },
+  {
+    "ref": "N4-3",
+    "verdict": "finding",
+    "title": "У скрытого textarea-измерителя атома TextArea пропал right: 1px",
+    "match": [
+      {
+        "section": "style",
+        "element": "/^textarea ⊂ div\\.textarea-wrapper( \\(окно \\d+px\\))?$/",
+        "prop": "right",
+        "from": "1px",
+        "to": "auto"
+      }
+    ]
+  },
+  {
+    "ref": "Описание PR, TableCanvas",
+    "verdict": "intended",
+    "title": "«Сворачивание, состояния контента, загрузка…» — появление без forwards и постоянного will-change",
+    "match": [
+      {
+        "section": "style",
+        "element": "/^TableContentStateOverlay\\.module\\.css \\.content( \\(окно \\d+px\\))?$/",
+        "prop": "animation-fill-mode",
+        "from": "forwards, forwards",
+        "to": "backwards, backwards"
+      },
+      {
+        "section": "style",
+        "element": "/^TableContentStateOverlay\\.module\\.css \\.content( \\(окно \\d+px\\))?$/",
+        "prop": "animation-delay",
+        "from": "0.06s",
+        "to": "0.06s, 0.06s"
+      },
+      {
+        "section": "style",
+        "element": "/^TableContentStateOverlay\\.module\\.css \\.content( \\(окно \\d+px\\))?$/",
+        "prop": "will-change",
+        "from": "opacity, transform",
+        "to": "auto"
+      },
+      {
+        "section": "style",
+        "element": "/^TableContentStateOverlay\\.module\\.css \\.content( \\(окно \\d+px\\))?$/",
+        "prop": "transform",
+        "from": "translate(0px, 0px) scale(1, 1)",
+        "to": "none"
+      }
+    ]
+  },
+  {
+    "ref": "Описание PR, Charts и общий слой",
+    "verdict": "intended",
+    "title": "«shared/ui/AnimatedCounter» — анимация без both, итоговое состояние задаёт стиль",
+    "match": [
+      {
+        "section": "style",
+        "element": "/^AnimatedCounter\\.module\\.css \\.counter( \\(окно \\d+px\\))?$/",
+        "prop": "animation-fill-mode",
+        "from": "both",
+        "to": "none"
+      }
+    ]
+  },
+  {
+    "ref": "Описание PR, AiAgentPopover",
+    "verdict": "intended",
+    "title": "«will-change у иконки — только при наведении»",
+    "match": [
+      {
+        "section": "style",
+        "tag": "svg",
+        "element": "/^svg ⊂ div\\.icon-root-container( \\(окно \\d+px\\))?$/",
+        "prop": "will-change",
+        "from": "transform",
+        "to": "auto"
+      }
+    ]
+  },
+  {
+    "ref": "notes.md, «Анимации»",
+    "verdict": "intended",
+    "title": "Отказ от fill-mode и постоянного will-change (раздел «Анимации» AGENTS.md); в описании PR эти элементы не названы",
+    "match": [
+      {
+        "section": "style",
+        "element": "/^BlockGradientScroll\\.module\\.css \\.root::after( \\(окно \\d+px\\))?$/",
+        "prop": "animation-fill-mode",
+        "from": "both",
+        "to": "none"
+      },
+      {
+        "section": "style",
+        "element": "/^TableSettings\\.module\\.css \\.tabContent( \\(окно \\d+px\\))?$/",
+        "prop": "animation-fill-mode",
+        "from": "forwards",
+        "to": "backwards"
+      },
+      {
+        "section": "style",
+        "element": "/^TourWidget\\.module\\.css \\.bulletsTrack( \\(окно \\d+px\\))?$/",
+        "prop": "will-change",
+        "from": "transform",
+        "to": "auto"
+      }
+    ]
+  }
+]

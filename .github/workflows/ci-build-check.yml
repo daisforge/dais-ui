@@ -112,6 +112,13 @@ jobs:
       - name: Test overrides check scripts
         run: npm run overrides:test
 
+      # Сравнение вычисленных стилей stories с develop
+      # (scripts/computed-styles): сопоставление элементов, сведение
+      # расхождений и разбор по списку. Само сравнение в CI не идёт — ему
+      # нужны два прогона скриншотов, базы и ветки.
+      - name: Test computed styles comparison scripts
+        run: npm run computed-styles:test
+
       # Скрипт версии и проверки тестовых выпусков (publish-dev.yml): его
       # ошибка всплыла бы только при ручном выпуске.
       - name: Test release scripts
