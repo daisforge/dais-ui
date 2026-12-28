@@ -56,6 +56,8 @@ const preview: Preview = {
       // '*' — место остальных, вложенный массив — порядок внутри предыдущего.
       storySort: (a, b) => {
         const order = [
+          'Links',
+          ['Публичный storybook', 'Atoms · Plasma · SDDS'],
           'Images',
           'Skills',
           // Порядок внутри — ниже, в отдельной ветке для Atoms
@@ -99,7 +101,6 @@ const preview: Preview = {
         if (a.title.startsWith('Atoms/') && b.title.startsWith('Atoms/')) {
           // Разделы — как в Storybook sdds-finai, компоненты — по алфавиту
           const sections = [
-            'Links',
             'Tokens',
             'Layout',
             'Data Display',

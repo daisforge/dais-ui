@@ -153,6 +153,23 @@ describe('renameArtifact', () => {
     ]);
   });
 
+  it('ссылку на публичный Storybook сохраняет, другие адреса репозитория находит', () => {
+    const dir = makeTmp({
+      'assets/links-Ab3dEf9h.js':
+        'const u="https://daisforge.github.io/dais-ui/"; import "@daisforge/ui";',
+      'other.js': 'const u="https://github.com/daisforge/dais-ui";',
+    });
+
+    const result = renameArtifact(dir, names);
+
+    expect(read(dir, 'assets/links-Ab3dEf9h.js')).toBe(
+      'const u="https://daisforge.github.io/dais-ui/"; import "@acme/ds";',
+    );
+    expect(result.leftovers).toEqual([
+      'other.js:1: const u="https://github.com/daisforge/dais-ui";',
+    ]);
+  });
+
   it('чанк Changelog не меняет и не проверяет, похожие имена — обрабатывает', () => {
     const chunk =
       '* **TableCanvas:** скилл DAIS ([#219](https://github.com/daisforge/dais-ui/issues/219)), closes [/github.com/daisforge/glide-data-grid/pull/77](https://github.com//github.com/daisforge/glide-data-grid/pull/77) @daisforge/ui @dais-ui/source';

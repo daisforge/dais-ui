@@ -87,6 +87,11 @@ export const PRESERVED_TOKENS = [
   'AiChatDAIS',
   'dais--docs',
   '"title":"DAIS"',
+  // Ссылка на публичный Storybook со страницы «Links/Публичный storybook»
+  // (packages/storybook/src/storybook-intro/public-storybook.mdx) и проверка
+  // домена в packages/storybook/.storybook/manager.ts: должны работать и в
+  // переименованной копии, поэтому адрес остаётся настоящим.
+  'https://daisforge.github.io/dais-ui/',
   // Сторонний код в vendor-чанках Storybook, к бренду отношения не имеет:
   //   - aria-query: relatedConcepts ссылаются на стандарт доступности DAISY;
   'DAISY',
