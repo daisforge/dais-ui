@@ -47,7 +47,7 @@ export type RowInstrumentsRow<RowType extends ObjectForExtending> = {
   row: RowType;
   /** Индекс строки в текущем представлении таблицы, начиная с нуля. */
   rowIdx: number;
-  /** Ключ из rowKeyGetter, поля id или key либо индекс строки. */
+  /** Ключ инструментов или таблицы, затем поле id, поле key или индекс строки. */
   rowKey: Key;
 };
 
@@ -114,8 +114,10 @@ export type RowInstrumentButtonProps = {
   size: 's' | 'm';
 };
 
-type RowInstrumentIconProps = { size: 'xs' | 's'; color: string };
-type RowInstrumentButton = {
+/** Размер и цвет иконки действия строки. */
+export type RowInstrumentIconProps = { size: 'xs' | 's'; color: string };
+/** Настройки кнопки, общие для меню, прямого действия и окна. */
+export type RowInstrumentButton = {
   /** Оставляет кнопку видимой и запрещает активацию. */
   disabled?: boolean;
   /** Доступное имя кнопки. Для прямого действия обязательно. */
@@ -141,7 +143,7 @@ type RowInstrumentButton = {
     }
 );
 
-type WindowEvents = {
+type RowInstrumentWindowEvents = {
   /** Уведомляет об открытии меню или окна строки. */
   onOpen?: () => void;
   /** Уведомляет о закрытии меню или окна строки. */
@@ -170,7 +172,7 @@ export type RowInstrument = RowInstrumentButton &
         onOpen?: never;
         onClose?: never;
       }
-    | (WindowEvents & {
+    | (RowInstrumentWindowEvents & {
         /** Открывает табличный Dropdown. Если все пункты скрыты, кнопка не появится. */
         items: RowInstrumentMenuItem[];
         /** Оформление списка и общий обработчик выбора пункта. */
@@ -179,7 +181,7 @@ export type RowInstrument = RowInstrumentButton &
         renderContent?: never;
         popoverProps?: never;
       })
-    | (WindowEvents & {
+    | (RowInstrumentWindowEvents & {
         /** Возвращает содержимое PopoverBeta для этой строки. */
         renderContent: (props: RowInstrumentContentProps) => ReactNode;
         /** По умолчанию окно открывается у нижнего правого края кнопки. */
@@ -198,7 +200,7 @@ export type RowInstrumentsConfig<RowType extends ObjectForExtending> = {
   enabled?: boolean | [boolean, React.Dispatch<React.SetStateAction<boolean>>];
   /** Переключатель «Инструменты в строках» в общих настройках. @default true */
   showInControl?: boolean;
-  /** Стабильный ключ записи для сортировки, фильтрации и обновления данных. */
+  /** Переопределяет ключ таблицы. По умолчанию используется первый rowKeyGetter из editing, selecting, subRows или mergeCells. */
   rowKeyGetter?: (row: RowType) => Key;
   /** Возвращает меню, прямое действие, своё окно или null для строки без действий. */
   getRowInstrument: (props: RowInstrumentsRow<RowType>) => RowInstrument | null;

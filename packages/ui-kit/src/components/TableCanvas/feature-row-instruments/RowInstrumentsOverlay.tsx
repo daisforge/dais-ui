@@ -103,14 +103,6 @@ export function RowInstrumentsOverlay<RowType extends ObjectForExtending>({
 
   if (!anchor || !instrument || !hasActions) return null;
   const { activation, placement } = anchor;
-  // Позиционирование окна опирается на размеры кнопки, а не всей строки.
-  const buttonHeight = Math.min(placement.rowHeight, cellHeight);
-  const inset = (placement.rowHeight - buttonHeight) / 2;
-  const actionsStyle = {
-    top: placement.rowTop + inset,
-    height: buttonHeight,
-    '--row-instrument-hit-inset': `${-inset}px`,
-  };
   const validateAction = (event: SyntheticEvent) => {
     if (interaction.current?.canInteract(activation)) return;
     event.preventDefault();
@@ -124,20 +116,15 @@ export function RowInstrumentsOverlay<RowType extends ObjectForExtending>({
       {createPortal(
         <RowInstrumentsPanel
           key={activation}
-          $showTopBorder={placement.rowTop === 0}
+          $placement={placement}
+          $cellWidth={cellWidth}
+          $background={props.background}
           ref={panelRef}
           role="group"
           aria-label="Инструменты строки"
           aria-keyshortcuts="Alt+F10"
           data-row-instruments=""
           tabIndex={-1}
-          style={{
-            left: placement.x,
-            top: placement.y,
-            height: placement.height,
-            width: Math.min(cellWidth, placement.maxWidth),
-            backgroundColor: props.background,
-          }}
           onPointerDownCapture={validateAction}
           onPointerDown={stopPropagation}
           onPointerUp={stopPropagation}
@@ -157,7 +144,10 @@ export function RowInstrumentsOverlay<RowType extends ObjectForExtending>({
           }}
           onClickCapture={validateAction}
         >
-          <RowInstrumentsActions style={actionsStyle}>
+          <RowInstrumentsActions
+            $placement={placement}
+            $cellHeight={cellHeight}
+          >
             <InstrumentControl
               key={items ? menuRevision : undefined}
               instrument={instrument}

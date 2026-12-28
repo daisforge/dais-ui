@@ -12172,13 +12172,13 @@ export type RowInstrument = RowInstrumentButton & ({
     popoverProps?: never;
     onOpen?: never;
     onClose?: never;
-} | (WindowEvents & {
+} | (RowInstrumentWindowEvents & {
     items: RowInstrumentMenuItem[];
     dropdownProps?: RowInstrumentDropdownProps;
     onClick?: never;
     renderContent?: never;
     popoverProps?: never;
-}) | (WindowEvents & {
+}) | (RowInstrumentWindowEvents & {
     renderContent: (props: RowInstrumentContentProps) => ReactNode;
     popoverProps?: RowInstrumentPopoverProps;
     onClick?: never;
@@ -12186,8 +12186,8 @@ export type RowInstrument = RowInstrumentButton & ({
     dropdownProps?: never;
 }));
 
-// @public (undocumented)
-type RowInstrumentButton = {
+// @public
+export type RowInstrumentButton = {
     disabled?: boolean;
     label?: string;
 } & ({
@@ -12222,8 +12222,8 @@ export type RowInstrumentContentProps = {
 // @public
 export type RowInstrumentDropdownProps = Pick<DropdownProps<RowInstrumentMenuItem>, 'placement' | 'offset' | 'listWidth' | 'listMaxHeight' | 'closeOnSelect' | 'renderItem' | 'beforeList' | 'afterList' | 'onItemSelect'>;
 
-// @public (undocumented)
-type RowInstrumentIconProps = {
+// @public
+export type RowInstrumentIconProps = {
     size: 'xs' | 's';
     color: string;
 };
@@ -12272,6 +12272,12 @@ export type RowInstrumentsType<RowType extends ObjectForExtending> = (rowProps: 
     dropdownProps?: Partial<DropdownProps> & {
         useItemContentAsButtonContent?: boolean;
     };
+};
+
+// @public (undocumented)
+type RowInstrumentWindowEvents = {
+    onOpen?: () => void;
+    onClose?: () => void;
 };
 
 // @public (undocumented)
@@ -17038,12 +17044,6 @@ export const WidgetServiceButtons: (input: BoxProps & {
 
 // @public (undocumented)
 const WidgetWithRef: ForwardRefExoticComponent<PropsWithoutRef<WidgetProps> & RefAttributes<HTMLDivElement>>;
-
-// @public (undocumented)
-type WindowEvents = {
-    onOpen?: () => void;
-    onClose?: () => void;
-};
 
 export { withSkeleton }
 

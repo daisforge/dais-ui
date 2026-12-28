@@ -1,18 +1,55 @@
 import { textNegative } from '@ui-kit/tokens';
 import styled from 'styled-components';
 
-export const RowInstrumentsPanel = styled.div<{ $showTopBorder: boolean }>`
+import type { RowInstrumentsPlacement } from './geometry';
+
+type PanelProps = {
+  $placement: RowInstrumentsPlacement;
+  $cellWidth: number;
+  $background: string;
+};
+
+// Координаты меняются при каждом перемещении панели. Не создаём для них новые CSS-классы.
+export const RowInstrumentsPanel = styled.div.attrs<PanelProps>(
+  ({ $placement, $cellWidth, $background }) => ({
+    style: {
+      left: $placement.x,
+      top: $placement.y,
+      height: $placement.height,
+      width: Math.min($cellWidth, $placement.maxWidth),
+      backgroundColor: $background,
+    },
+  }),
+)<PanelProps>`
   position: absolute;
   z-index: 1;
   transform: translateX(-100%);
   overflow: hidden;
   /* Оставляем видимой линию canvas, сохраняя центр кнопки и область клика. */
   box-sizing: border-box;
-  padding-top: ${({ $showTopBorder }) => ($showTopBorder ? '1px' : '0')};
+  padding-top: ${({ $placement }) => ($placement.rowTop === 0 ? '1px' : '0')};
   background-clip: content-box;
 `;
 
-export const RowInstrumentsActions = styled.div`
+type ActionsProps = {
+  $placement: RowInstrumentsPlacement;
+  $cellHeight: number;
+};
+
+export const RowInstrumentsActions = styled.div.attrs<ActionsProps>(
+  ({ $placement, $cellHeight }) => {
+    // Положение окна зависит от размеров кнопки, даже если строка выше неё.
+    const height = Math.min($placement.rowHeight, $cellHeight);
+    const inset = ($placement.rowHeight - height) / 2;
+    return {
+      style: {
+        top: $placement.rowTop + inset,
+        height,
+        '--row-instrument-hit-inset': `${-inset}px`,
+      },
+    };
+  },
+)<ActionsProps>`
   position: absolute;
   width: 100%;
   /* Обе обёртки Dropdown должны совпадать с кнопкой. */

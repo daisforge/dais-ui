@@ -928,6 +928,12 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
       returningFocus.current = false;
     }
   }, []);
+  const handleGridSelectionWithFocusGuard = useCallback(
+    (next: GridSelection) => {
+      if (!returningFocus.current) handleGridSelectionWithColumnReset(next);
+    },
+    [handleGridSelectionWithColumnReset],
+  );
   const rowOverlayListener = useRef<RowOverlayListener>();
   const subscribeRowOverlay = useCallback((listener: RowOverlayListener) => {
     rowOverlayListener.current = listener;
@@ -954,9 +960,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     { rows, columns: columnsLast, data: selectionView },
     editorCellRef,
     {
-      onGridSelectionChange: (next) => {
-        if (!returningFocus.current) handleGridSelectionWithColumnReset(next);
-      },
+      onGridSelectionChange: handleGridSelectionWithFocusGuard,
       onSelectionCleared: handleSelectionClearedWithColumns,
       onCellsEdited: restProps.onCellsEdited,
       onFillPattern: restProps.onFillPattern,

@@ -46,9 +46,11 @@ export {
 } from './feature-row-detail/typeGuards';
 export type {
   RowInstrument,
+  RowInstrumentButton,
   RowInstrumentButtonProps,
   RowInstrumentContentProps,
   RowInstrumentDropdownProps,
+  RowInstrumentIconProps,
   RowInstrumentMenuItem,
   RowInstrumentPopoverProps,
   RowInstrumentsConfig,

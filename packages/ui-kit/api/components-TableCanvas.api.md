@@ -3879,13 +3879,13 @@ export type RowInstrument = RowInstrumentButton & ({
     popoverProps?: never;
     onOpen?: never;
     onClose?: never;
-} | (WindowEvents & {
+} | (RowInstrumentWindowEvents & {
     items: RowInstrumentMenuItem[];
     dropdownProps?: RowInstrumentDropdownProps;
     onClick?: never;
     renderContent?: never;
     popoverProps?: never;
-}) | (WindowEvents & {
+}) | (RowInstrumentWindowEvents & {
     renderContent: (props: RowInstrumentContentProps) => ReactNode;
     popoverProps?: RowInstrumentPopoverProps;
     onClick?: never;
@@ -3893,8 +3893,8 @@ export type RowInstrument = RowInstrumentButton & ({
     dropdownProps?: never;
 }));
 
-// @public (undocumented)
-type RowInstrumentButton = {
+// @public
+export type RowInstrumentButton = {
     disabled?: boolean;
     label?: string;
 } & ({
@@ -3929,8 +3929,8 @@ export type RowInstrumentContentProps = {
 // @public
 export type RowInstrumentDropdownProps = Pick<DropdownProps<RowInstrumentMenuItem>, 'placement' | 'offset' | 'listWidth' | 'listMaxHeight' | 'closeOnSelect' | 'renderItem' | 'beforeList' | 'afterList' | 'onItemSelect'>;
 
-// @public (undocumented)
-type RowInstrumentIconProps = {
+// @public
+export type RowInstrumentIconProps = {
     size: 'xs' | 's';
     color: string;
 };
@@ -3973,6 +3973,12 @@ export type RowInstrumentsType<RowType extends ObjectForExtending> = (rowProps: 
     onRowChange: (r: RowType) => void;
     additional: HeaderContextValueTypeInstance<RowType>;
 }) => LegacyRowInstrumentsMenuConfig;
+
+// @public (undocumented)
+type RowInstrumentWindowEvents = {
+    onOpen?: () => void;
+    onClose?: () => void;
+};
 
 // @public (undocumented)
 type RowKeyGetter<RowType, RowIdType> = (row: RowType) => RowIdType;
@@ -5824,12 +5830,6 @@ export type ViewMods = {
         default?: 'cards' | 'rows';
         domMetadata?: DomMetadata;
     };
-};
-
-// @public (undocumented)
-type WindowEvents = {
-    onOpen?: () => void;
-    onClose?: () => void;
 };
 
 // @public

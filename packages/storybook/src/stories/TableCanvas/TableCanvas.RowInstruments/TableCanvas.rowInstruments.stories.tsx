@@ -368,6 +368,7 @@ function RowInstrumentsTable({
     [],
   );
   const getRowKey = useCallback((row: Row) => row.id, []);
+  const getSelectionKey = useCallback((row: Row) => `task-${row.id}`, []);
   const geometry = useMemo(() => {
     if (!rowGeometry) return {};
 
@@ -426,10 +427,16 @@ function RowInstrumentsTable({
     setLastAction(`${row.id} · ${row.checked ? 'снята отметка' : 'проверено'}`);
   };
 
-  const onSelectionChange = useCallback((value: GridSelection) => {
-    const range = value.current?.range;
-    setSelection(range ? `${range.width} × ${range.height}` : '—');
-  }, []);
+  const onSelectionChange = useCallback(
+    (value: GridSelection) => {
+      const range = value.current?.range;
+      setSelection(range ? `${range.width} × ${range.height}` : '—');
+      // Имитируем обновление данных приложения при сбросе выделения.
+      if (rowSelection && !range)
+        setRows((current) => current.map((row) => ({ ...row })));
+    },
+    [rowSelection],
+  );
 
   const rowInstruments: RowInstrumentsConfig<Row> = {
     enabled: [instruments, setInstruments],
@@ -603,7 +610,7 @@ function RowInstrumentsTable({
           rowSize: { default: rowSize, showInControl: false },
           ...geometry,
           selecting: rowSelection
-            ? { state: selected, rowKeyGetter: getRowKey }
+            ? { state: selected, rowKeyGetter: getSelectionKey }
             : undefined,
           summaryRows: { showDefault: true, showInControl: false },
           hoverEffects: { row: hoverPaint },

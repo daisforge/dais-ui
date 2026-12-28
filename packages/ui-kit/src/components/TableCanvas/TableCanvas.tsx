@@ -550,6 +550,17 @@ export function TableCanvas<
     tableConfig.selecting?.rowKeyGetter ??
     tableConfig.subRows?.rowKeyGetter ??
     tableConfig.mergeCells?.rowKeyGetter;
+  // В getRowInstrument нужен ключ приложения, до добавления служебного префикса группировки.
+  const rowActions = useMemo(() => {
+    if (
+      !rowInstrumentsOverlay ||
+      rowInstrumentsOverlay.rowKeyGetter ||
+      !overlayRecordKey
+    ) {
+      return rowInstrumentsOverlay;
+    }
+    return { ...rowInstrumentsOverlay, rowKeyGetter: overlayRecordKey };
+  }, [rowInstrumentsOverlay, overlayRecordKey]);
   const selectionRecordKey =
     tableConfig.cellsSelection?.rowKeyGetter ??
     overlayRecordKey ??
@@ -1475,7 +1486,7 @@ export function TableCanvas<
                           popover={tableConfig.popover}
                           dropdown={tableConfig.dropdown}
                           rowInstruments={
-                            isLoadingTable ? undefined : rowInstrumentsOverlay
+                            isLoadingTable ? undefined : rowActions
                           }
                           rowKeyGetter={overlayRowKey}
                           massActionPanel={

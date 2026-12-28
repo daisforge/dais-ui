@@ -1635,6 +1635,8 @@ export type TableConfig<
   /**
    * Действия у правого края строки. getRowInstrument возвращает меню,
    * кнопку, содержимое окна или null для записи без действий.
+   * Панель появляется при наведении мышью или по Alt+F10.
+   * На сенсорном экране касание не открывает панель.
    */
   rowInstruments?: RowInstrumentsConfig<RowType>;
   fullScreenEnabled?: FullScreen;

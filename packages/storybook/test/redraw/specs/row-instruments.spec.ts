@@ -470,15 +470,17 @@ test('ключ записи и отметки чекбоксов сохраня�
     serviceColumns: 1,
   });
   await grid.click([-1, 1]);
-  const marked = page.getByText('Отмечены: A-02', { exact: true });
+  const marked = page.getByText('Отмечены: task-A-02', { exact: true });
   await expect(marked).toBeVisible();
   await grid.settle();
   await grid.drag([1, 0], [1, 1]);
   await expect(page.getByText('Выделение: 1 × 2')).toBeVisible();
   await grid.hover([1, 1]);
-  await clickAction(actions(page, 'A-02'));
+  await clickAction(actions(page, 'task-A-02'));
   await expect(popup(page, 'A-02')).toBeVisible();
   await expect(page.getByText('Выделение: —')).toBeVisible();
+  await grid.settle();
+  await expect(popup(page, 'A-02')).toBeVisible();
   await expect(marked).toBeVisible();
 });
 

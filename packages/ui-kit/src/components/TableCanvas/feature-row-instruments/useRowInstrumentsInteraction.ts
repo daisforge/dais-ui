@@ -372,6 +372,7 @@ export function useRowInstrumentsInteraction<
     resizeObserver.observe(scroller);
     const unsubscribe = subscribe({
       onMouseMove: (event) => {
+        // После касания нет события ухода курсора, поэтому панель осталась бы на строке.
         if (event.isTouch || event.buttons || hoverBlocked()) return;
         if (event.kind === 'out-of-bounds' && !current) return;
         observeScroll();
