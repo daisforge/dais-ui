@@ -1172,7 +1172,6 @@ export function AllFeaturesExample(options: AllFeaturesExampleProps = {}) {
       showDefault: true,
     },
     editing: {
-      emptyCellPlaceholder: true,
       onRowsChange,
       rowKeyGetter: getBottomSheetRowId,
       subRowsKey: 'subRows',

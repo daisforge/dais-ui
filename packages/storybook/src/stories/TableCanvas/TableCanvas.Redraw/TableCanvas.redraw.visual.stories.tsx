@@ -290,7 +290,6 @@ function EditingExample() {
         tableConfig={{
           ...BASE_CONFIG,
           editing: {
-            emptyCellPlaceholder: true,
             defaultEnabled: true,
             rowKeyGetter: (row: Row) => row.id,
             onRowsChange: (next: Row[]) => setRows([...next]),
@@ -340,7 +339,6 @@ function MarksExample() {
           selecting: { state: selecting, rowKeyGetter: (row: Row) => row.id },
           // ошибки строк живут в настройке редактирования
           editing: {
-            emptyCellPlaceholder: true,
             defaultEnabled: false,
             rowKeyGetter: (row: Row) => row.id,
             onRowsChange: () => undefined,

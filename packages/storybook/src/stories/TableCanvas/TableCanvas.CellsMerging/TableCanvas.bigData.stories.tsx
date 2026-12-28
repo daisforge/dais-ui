@@ -432,7 +432,6 @@ export const BigDataExample: Story = {
         ...(withEditing
           ? {
               editing: {
-                emptyCellPlaceholder: true,
                 onRowsChange: (next: Node[]) => setEditedRows(next),
                 rowKeyGetter: (r: Node) => r.id,
                 defaultEnabled: true,

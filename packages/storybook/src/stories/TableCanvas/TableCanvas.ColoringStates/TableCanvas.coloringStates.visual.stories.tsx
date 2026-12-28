@@ -170,7 +170,6 @@ const renderGrid =
               rowKeyGetter: (r: Row) => r.id,
             },
             editing: {
-              emptyCellPlaceholder: true,
               onRowsChange: (next: Row[]) => setRows([...next]),
               rowKeyGetter: (r: Row) => r.id,
               defaultEnabled: true,

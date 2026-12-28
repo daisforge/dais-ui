@@ -449,7 +449,6 @@ export const ColumnsControlHiddenState: Story = {
           tableConfig={{
             containerStyle: { height: 600 },
             editing: {
-              emptyCellPlaceholder: true,
               // Режим включает только кнопка над таблицей: она же показывает столбцы.
               enabled: editOn,
               onRowsChange: setRows,

@@ -303,7 +303,9 @@ export const RenderCellGlide = <
       : FormattedContent(row?.[column.key], column.contentFormat)
   ) as CellContent | null | undefined;
   const defaultLvl0RenderElement: CellContent =
-    editModeEnabled && (defaultLvl0Raw === null || defaultLvl0Raw === undefined)
+    editModeEnabled &&
+    emptyCellPlaceholder &&
+    (defaultLvl0Raw === null || defaultLvl0Raw === undefined)
       ? ''
       : (defaultLvl0Raw as CellContent);
   const isCustomRenderCell = !!column.renderCell;
@@ -510,6 +512,7 @@ export const RenderCellGlide = <
   })() as CellContent | null | undefined;
   const defaultLvlNot0RenderElement: CellContent =
     editModeEnabled &&
+    emptyCellPlaceholder &&
     (defaultLvlNot0Raw === null || defaultLvlNot0Raw === undefined)
       ? ''
       : (defaultLvlNot0Raw as CellContent);

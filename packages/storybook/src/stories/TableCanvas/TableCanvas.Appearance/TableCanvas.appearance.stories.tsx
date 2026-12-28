@@ -353,7 +353,6 @@ export const Appearance: Story = {
             fullScreenEnabled: true,
             resizableColumn: true,
             editing: {
-              emptyCellPlaceholder: true,
               onRowsChange: setRows,
               rowKeyGetter,
             },

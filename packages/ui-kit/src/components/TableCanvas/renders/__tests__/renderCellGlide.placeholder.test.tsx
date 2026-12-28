@@ -257,6 +257,30 @@ describe('RenderCellGlide: плейсхолдер пустых ячеек в р�
     });
   });
 
+  it.each([null, undefined])(
+    'без подсказки сохраняет результат renderSubRowCell (%s) без обёртки дерева',
+    (value) => {
+      const result = renderCell({
+        row: { name: '', treeId: 'root.subRows.child' },
+        column: {
+          key: 'name',
+          name: 'Имя',
+          subRow: {
+            isColumnWithArrow: true,
+            keyOfColumnInSubRow: 'name',
+            editingCell: { component: 'inputString' },
+            renderSubRowCell: vi.fn().mockReturnValue(value),
+          },
+        } as ColumnConfig<Row>,
+        editModeEnabled: true,
+        emptyCellPlaceholder: false,
+        withSubRows: true,
+      });
+
+      expect(result).toBe(value);
+    },
+  );
+
   it('подстрока уровня больше 0 показывает placeholder', () => {
     const result = renderCell({
       row: { name: '', treeId: 'root.subRows.child' },
