@@ -1,4 +1,3 @@
-import { Tooltip } from '@ui-kit/components/Tooltip';
 import { createSafeResizeObserver } from '@ui-kit/utils/createSafeResizeObserver';
 import {
   type ReactNode,
@@ -9,6 +8,7 @@ import {
   useState,
 } from 'react';
 
+import { AutoTooltip } from '../AutoTooltip';
 import type { TypographyWithAutoTooltipProps } from '../TypographyWithAutoTooltip.types';
 import { isTextOverflowed } from '../utils/isTextOverflowed';
 import { usePopoverCleanup } from './usePopoverCleanup';
@@ -127,8 +127,13 @@ export function useAutoTooltip<T extends HTMLElement>(
           (child) => child.scrollWidth > child.clientWidth,
         )
       )
-    )
+    ) {
+      if (opened) {
+        setOpened(false);
+        schedule();
+      }
       return;
+    }
     timer.current = setTimeout(() => setOpened(true), mouseEnterDelay);
   }, [
     always,
@@ -137,6 +142,8 @@ export function useAutoTooltip<T extends HTMLElement>(
     lineClamped,
     lines,
     mouseEnterDelay,
+    opened,
+    schedule,
   ]);
 
   const onMouseLeave = useCallback(() => {
@@ -159,8 +166,12 @@ export function useAutoTooltip<T extends HTMLElement>(
     const preferredPlacement = tooltipElement ? placement : 'top';
 
     return (
-      <Tooltip
-        opened
+      <AutoTooltip
+        onScrollClose={() => {
+          clearTimeout(timer.current);
+          setOpened(false);
+          schedule();
+        }}
         text={text ?? ''}
         target={ref}
         frame={getContainerId()}

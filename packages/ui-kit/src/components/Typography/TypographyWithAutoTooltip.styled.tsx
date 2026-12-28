@@ -1,8 +1,8 @@
 import styled, { css } from 'styled-components';
 
-import { Tooltip } from '../Tooltip';
+import { AutoTooltip } from './AutoTooltip';
 
-export const StyledTooltip = styled(Tooltip)`
+export const StyledTooltip = styled(AutoTooltip)`
   &.popover-target {
     width: 100%;
   }

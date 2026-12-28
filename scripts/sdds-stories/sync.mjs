@@ -155,6 +155,9 @@ export const EXCLUDED_STORIES = [
   /^src\/components\/EmptyState\//,
 ];
 
+// Обёртки, имя которых отличается от имени атома.
+const WRAPPER_ATOM_KEYS = new Map([['TooltipBeta', `${BETA_ENTRY}:Tooltip`]]);
+
 const CONFIG_RE = /^src\/components\/.+\.config(\.draft)?$/;
 const COMPONENT_RE = /^src\/components\//;
 const BETA_RE = /^src\/components\/_beta\//;
@@ -787,7 +790,8 @@ export function findBrokenImports({ files, outDir, repoRoot }) {
   const virtual = new Map();
   for (const [file, content] of files) {
     if (/\.tsx?$/.test(file)) {
-      virtual.set(path.join(outDir, file), String(content));
+      // TypeScript запрашивает файлы с прямыми слешами и на Windows.
+      virtual.set(toPosix(path.join(outDir, file)), String(content));
     }
   }
   const options = {
@@ -960,7 +964,8 @@ export function readUiKitExports({
         }
       }
     } else if (isOwn(resolved)) {
-      const key = `${PACKAGE_NAME}:${symbol.name}`;
+      const key =
+        WRAPPER_ATOM_KEYS.get(symbol.name) ?? `${PACKAGE_NAME}:${symbol.name}`;
       if (!result.has(key)) {
         result.set(key, { module, name: symbol.name, own: true });
       }

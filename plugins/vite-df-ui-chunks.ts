@@ -325,6 +325,10 @@ export const MANUAL_UIKIT_COMP_CHUNKS = [
     modulePaths: ['packages/ui-kit/src/components/Typography/'],
   },
   {
+    chunkName: 'TooltipBeta',
+    modulePaths: ['packages/ui-kit/src/components/TooltipBeta/'],
+  },
+  {
     chunkName: 'Tooltip',
     modulePaths: ['packages/ui-kit/src/components/Tooltip/'],
   },

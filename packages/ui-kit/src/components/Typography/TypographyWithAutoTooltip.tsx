@@ -50,7 +50,7 @@ const DefaultTooltip: TypographyWithAutoTooltipComp = ({
 
   const textRef = useRef<HTMLDivElement>(null);
   const [showTooltip, setShowTooltip] = useState(false);
-  const timerBeforeShow = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout>>();
 
   const { schedule, getContainerId, createContainer } = usePopoverCleanup();
 
@@ -60,15 +60,22 @@ const DefaultTooltip: TypographyWithAutoTooltipComp = ({
   );
 
   const handleMouseEnter = useCallback(() => {
-    if (!checkIsOverflowed()) return;
-    timerBeforeShow.current = setTimeout(() => {
+    clearTimeout(timer.current);
+    if (!checkIsOverflowed()) {
+      if (showTooltip) {
+        setShowTooltip(false);
+        schedule();
+      }
+      return;
+    }
+    timer.current = setTimeout(() => {
       setShowTooltip(true);
     }, mouseEnterDelay);
-  }, [checkIsOverflowed, mouseEnterDelay]);
+  }, [checkIsOverflowed, mouseEnterDelay, schedule, showTooltip]);
 
   const handleMouseLeave = useCallback(() => {
-    clearTimeout(timerBeforeShow.current);
-    setTimeout(() => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
       setShowTooltip(false);
       schedule();
     }, mouseLeaveDelay);
@@ -110,7 +117,7 @@ const DefaultTooltip: TypographyWithAutoTooltipComp = ({
 
   useEffect(
     () => () => {
-      clearTimeout(timerBeforeShow.current);
+      clearTimeout(timer.current);
       schedule();
     },
     [schedule],
@@ -124,7 +131,11 @@ const DefaultTooltip: TypographyWithAutoTooltipComp = ({
     >
       {showTooltip ? (
         <StyledTooltip
-          opened={showTooltip}
+          onScrollClose={() => {
+            clearTimeout(timer.current);
+            setShowTooltip(false);
+            schedule();
+          }}
           text={tooltipText ?? ''}
           target={textElement}
           frame={getContainerId()}

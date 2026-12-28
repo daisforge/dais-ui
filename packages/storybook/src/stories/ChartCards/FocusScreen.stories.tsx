@@ -309,14 +309,25 @@ const mainChartWidgets: Record<string, FocusWidgetId> = {
 
 export const MainChartLayout: StoryObj<typeof meta> = {
   name: 'Главный график в сетке',
-  ...storySourceDoc({
-    code: dashboardGridSource.replace(
-      "'@ui-kit/components/GridDND'",
-      "'@daisforge/ui'",
-    ),
-    type: 'code',
-    previewSource: 'hidden',
-  }),
+  parameters: {
+    docs: {
+      source: storySourceDoc(
+        {
+          code: dashboardGridSource.replace(
+            "'@ui-kit/components/GridDND'",
+            "'@daisforge/ui'",
+          ),
+          type: 'code',
+        },
+        'lastLevel',
+      ),
+      canvas: { sourceState: 'hidden' },
+    },
+    // Семь графиков Recharts анимируются одновременно. Программный рендерер
+    // стенда не успевает отрисовывать кадры JS-анимации, и захват ждёт их
+    // секундами, а на медленном раннере — дольше бюджета в 10 с.
+    screenshot: { reducedMotion: true },
+  },
   render: () => (
     <DashboardGrid
       renderWidget={(id) => {
