@@ -331,7 +331,7 @@ Stories — это файлы `*.stories.tsx`, где каждый `export const
 .stories.tsx файл
 │
 ▼
-extractStoryExports() — находит все export const ... : Story = { ... }
+extractStoryExports() — разбирает TSX через TypeScript AST и находит экспортированные объекты историй
 │
 ▼
 Для каждой стори:
