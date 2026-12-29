@@ -734,6 +734,12 @@ export type EditingConfig<
   SummaryRowType,
 > = {
   /**
+   * Подсказка в пустых редактируемых ячейках и открытых встроенных редакторах.
+   * true — «Введите значение», строка — свой текст для всей таблицы.
+   * @default false
+   */
+  emptyCellPlaceholder?: boolean | string;
+  /**
    * Функция обработки изменений в редактируемой строке
    */
   onRowsChange: Maybe<
