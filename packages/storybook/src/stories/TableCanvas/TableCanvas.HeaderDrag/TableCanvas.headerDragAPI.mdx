@@ -11,12 +11,47 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 Передайте объект в `tableConfig.columnsControl.reorderingHeader` при `columnsControl.enable: true`.
 
-`canDrag`, `resolveDrag`, `resolveTarget` и `canDrop` могут вызываться многократно. Выполняйте в них только синхронные проверки. Для сохранения порядка после перестановки используйте `onMove`. Если порядок или структуру меняет приложение, используйте `onDrop`. Одновременно передать оба обработчика нельзя.
+### Когда вызываются колбэки
+
+1. **До захвата.** Таблица проверяет `disabledKeys` и вызывает `canDrag(key)`, чтобы показать доступные ручки. Право на захват проверяется и во время жеста.
+2. **При захвате.** `resolveDrag(source)` выбирает колонки и оформление. Таблица учитывает `linkedColumns` и передаёт итоговый состав в `item`.
+3. **При движении и отпускании.** `resolveTarget` выбирает цель. Для `kind: 'header'` таблица проверяет `rules`, затем вызывает `canDrop`. Для `custom` и `outside` проверяйте разрешение в самом `resolveTarget`. Все проверки синхронные и могут повторяться.
+4. **При завершении.** `onMove` получает уже применённый порядок. Если передан `onDrop`, приложение само применяет действие вместо таблицы. Эти обработчики взаимоисключающие. Явный отказ `reject` вызывает `onReject` при отпускании и не требует `onDrop`.
+
+### Как запретить перенос
+
+Возьмём группу «Продажи» (`sales`) внутри «Финансов» (`money`). В ней есть «План продаж» (`salesPlan`) и «Факт продаж» (`salesFact`).
+
+- `disabledKeys: ['salesPlan']` убирает ручки у плана и **обоих предков**. Факт можно взять отдельно. Если план и факт объединены в `linkedColumns`, блокируется вся связка.
+- `disabledKeys: ['sales']` запрещает брать «Продажи» и «Финансы» целиком. План и факт можно брать отдельно.
+- `canDrag: key => key !== 'salesPlan'` убирает только ручку плана. Его можно переместить вместе с «Продажами» или связкой.
+
+Запрет захвата не фиксирует позицию. Чтобы «Город» оставался первым, запретите брать его через `disabledKeys` и отклоняйте в `canDrop` вставку перед ним (`targetKey === 'city'` и `side === 'before'`).
+
+### Влияние на правую панель
+
+При `canDrop` перестановка в списке остаётся доступной, а сброс порядка отключается. При `resolveDrag` или `resolveTarget` отключается и перестановка. При `onDrop` скрывается раздел «Столбцы». Другие доступные вкладки остаются.
+
+### Какие результаты принимают resolveDrag и resolveTarget
+
+Без `onDrop` можно выбирать листья и оформление, вставлять до или после заголовка, возвращать `null` или отклонять цель через `reject`. Вариант `{ preview: 'header' }` меняет только снимок.
+
+С `onDrop` дополнительно доступны захват узла группы без детей (строка `'header'`), вложение `inside` и действия `custom` и `outside`. Тип конфигурации проверяет эти сочетания, даже если `onMove` не задан.
 
 <TypeSourceViewer
   language="ts"
   filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
   typeName="HeaderDragConfig"
+/>
+
+## HeaderDragTargetContext
+
+Аргумент `resolveTarget`. При перемещении между уровнями `hit.header` указывает на заголовок под мышью, а `candidate` предлагает место на уровне захвата. Верните `candidate`, чтобы оставить штатное решение.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="HeaderDragTargetContext"
 />
 
 ## HeaderDragLocation

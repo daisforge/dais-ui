@@ -161,6 +161,7 @@ export type {
   HeaderDragRef,
   HeaderDragSelection,
   HeaderDragTarget,
+  HeaderDragTargetContext,
   LeftSidebarConfig,
   RightSidebarConfig,
   TableCanvasChangedCell,

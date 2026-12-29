@@ -146,6 +146,27 @@ function noop(..._: unknown[]) {
   // no operation performed
 }
 
+// Если приложение прервало подписку, Glide ещё не получил функцию очистки.
+function withHeaderDragCleanup(
+  release: () => void,
+  subscribe: () => (() => void) | undefined,
+) {
+  try {
+    const releaseExternal = subscribe();
+    if (!releaseExternal) return release;
+    return () => {
+      try {
+        release();
+      } finally {
+        releaseExternal();
+      }
+    };
+  } catch (error) {
+    release();
+    throw error;
+  }
+}
+
 export class CellContentCache {
   // column -> row -> value
   // для каждой ячейки колонки сохраняется кэш, например,  col1Cache = [row1-col1-GridCell,row2-col1-GridCell,...]
@@ -2042,31 +2063,21 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
       ...(headerDrag && {
         headerDrag: {
           ...headerDrag,
-          onPreviewInvalidate: onAnyIconLoad,
-          isHandle(key: string, col: number, row: number, x: number, y: number) {
+          onPreviewInvalidate: (redraw: () => void) =>
+            withHeaderDragCleanup(onAnyIconLoad(redraw), () =>
+              headerDrag.onPreviewInvalidate?.(redraw),
+            ),
+          isHandle: headerDrag.isHandle ?? ((key: string, col: number, row: number, x: number, y: number) => {
             const root = row === -1
               ? columnsHeaderCanvasRootInstanceMap.get(key)
               : groupHeaderParts.rootAt(key, col);
             return root?.rootNode.hitTest(x, y).some(node => node.id === HEADER_TOOLTIP_DRAG_ID) ?? false;
-          },
-          onPress: () => {
-            const release = lockPortalHover(portalEventTargetRef?.current);
-            try {
+          }),
+          onPress: () =>
+            withHeaderDragCleanup(lockPortalHover(portalEventTargetRef?.current), () => {
               resetOnColumnMoved();
-              const releaseExternal = headerDrag.onPress?.();
-              return () => {
-                try {
-                  release();
-                } finally {
-                  releaseExternal?.();
-                }
-              };
-            } catch (error) {
-              // Если обработчик прервал захват, движок ещё не получил очистку.
-              release();
-              throw error;
-            }
-          },
+              return headerDrag.onPress?.();
+            }),
         },
       }),
       ...(enableLowDprHairline !== undefined && { enableLowDprHairline }),

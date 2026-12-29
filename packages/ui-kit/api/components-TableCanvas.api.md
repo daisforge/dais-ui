@@ -3050,37 +3050,24 @@ export type HeaderDragConfig = {
     canDrop?: (move: Omit<HeaderDragMove, 'side'> & {
         side: HeaderDragTarget['side'];
     }) => boolean;
-    resolveDrag?: (source: HeaderDragLocation) => HeaderDragSelection | 'header' | null;
-    resolveTarget?: (context: {
-        item: HeaderDragItem;
-        hit: {
-            kind: 'header' | 'outside';
-            header?: HeaderDragLocation;
-            edges: readonly HeaderDragLine['edge'][];
-        };
-        candidate: HeaderDragTarget | null;
-        pointer: {
-            xRatio: number;
-            yRatio: number;
-        };
-        bounds: {
-            x: number;
-            y: number;
-            width: number;
-            height: number;
-        };
-    }) => HeaderDragDropTarget | {
-        kind: 'reject';
-        reason: string;
-    } | null;
     onReject?: (event: {
         item: HeaderDragItem;
         reason: string;
     }) => void;
 } & ({
+    resolveDrag?: (source: HeaderDragLocation) => HeaderDragSelection | null;
+    resolveTarget?: (context: HeaderDragTargetContext) => HeaderDragTargetContext['candidate'] | {
+        kind: 'reject';
+        reason: string;
+    };
     onMove?: (move: HeaderDragAppliedMove) => void;
     onDrop?: never;
 } | {
+    resolveDrag?: (source: HeaderDragLocation) => HeaderDragSelection | 'header' | null;
+    resolveTarget?: (context: HeaderDragTargetContext) => HeaderDragDropTarget | {
+        kind: 'reject';
+        reason: string;
+    } | null;
     onDrop: (event: HeaderDragDrop) => void;
     onMove?: never;
 });
@@ -3183,6 +3170,29 @@ export interface HeaderDragTarget {
     readonly kind: 'header';
     // (undocumented)
     readonly side: 'before' | 'after' | 'inside';
+}
+
+// @public
+export interface HeaderDragTargetContext {
+    bounds: {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+    };
+    candidate: (HeaderDragTarget & {
+        readonly side: HeaderDragMove['side'];
+    }) | null;
+    hit: {
+        kind: 'header' | 'outside';
+        header?: HeaderDragLocation;
+        edges: readonly HeaderDragLine['edge'][];
+    };
+    item: HeaderDragItem;
+    pointer: {
+        xRatio: number;
+        yRatio: number;
+    };
 }
 
 // @public (undocumented)

@@ -6,7 +6,7 @@ import { COLUMN_GROUPS_SYMBOL } from '../feature-columns-grouping/columnGroupSym
 import { useLastLvlColumnConfig } from '../feature-columns-grouping/useLastLvlColumnConfig';
 import { keyboardDecision, keyboardHeaders } from './keyboard';
 import { createHeaderModel } from './model';
-import type { HeaderDragConfig } from './types';
+import type { HeaderDragConfig, HeaderDragLocation } from './types';
 import { formatHeaderDragCount, useHeaderDrag } from './useHeaderDrag';
 
 const columns = [
@@ -339,6 +339,7 @@ it('ограничивает стык в панели и сохраняет по
 
 it('принимает диапазон строки и произвольную опору только с внешним применением', () => {
   const config = {
+    onDrop: vi.fn(),
     resolveDrag: () => ({
       leafKeys: ['plan', 'fact'],
       preview: ['city'],
@@ -351,10 +352,11 @@ it('принимает диапазон строки и произвольную
       line: { edge: 'bottom', span: { from: 'visits', to: 'score' } },
     }),
   } satisfies HeaderDragConfig;
-  const { start, rerender } = setup(config);
+  // @ts-expect-error Проверяем также защиту на случай вызова из JavaScript без onDrop.
+  const { start, rerender } = setup({ ...config, onDrop: undefined });
   const target = point('visits');
   expect(start('plan')?.resolve(target, target)).toBeNull();
-  rerender({ config: { ...config, onDrop: vi.fn() } });
+  rerender({ config });
   const drag = start('plan');
   expect(drag?.previewKeys).toEqual(['city']);
   expect(drag?.dimmed).toEqual([]);
@@ -1051,6 +1053,41 @@ it('разрешает только одного владельца порядк
   expectTypeOf<{ onMove: () => void }>().toMatchTypeOf<HeaderDragConfig>();
   expectTypeOf<{ onDrop: () => void }>().toMatchTypeOf<HeaderDragConfig>();
 });
+
+it('без onDrop разрешает только перестановку листьев и отказ', () => {
+  type HeaderOnly = { resolveDrag: () => 'header' };
+  type Outside = { resolveTarget: () => { kind: 'outside'; action: string } };
+  type Custom = {
+    resolveTarget: () => {
+      kind: 'custom';
+      action: string;
+      line: { edge: 'top' };
+    };
+  };
+  type Inside = {
+    resolveTarget: () => {
+      kind: 'header';
+      header: HeaderDragLocation;
+      side: 'inside';
+    };
+  };
+  expectTypeOf<HeaderOnly>().not.toMatchTypeOf<HeaderDragConfig>();
+  expectTypeOf<Outside>().not.toMatchTypeOf<HeaderDragConfig>();
+  expectTypeOf<Custom>().not.toMatchTypeOf<HeaderDragConfig>();
+  expectTypeOf<Inside>().not.toMatchTypeOf<HeaderDragConfig>();
+  expectTypeOf<
+    HeaderOnly & Outside & { onMove: () => void }
+  >().not.toMatchTypeOf<HeaderDragConfig>();
+  expectTypeOf<
+    (HeaderOnly | Outside | Custom | Inside) & { onDrop: () => void }
+  >().toMatchTypeOf<HeaderDragConfig>();
+  expectTypeOf<{
+    onMove: () => void;
+    resolveDrag: () => { preview: 'header' };
+    resolveTarget: () => { kind: 'reject'; reason: string };
+  }>().toMatchTypeOf<HeaderDragConfig>();
+});
+
 it('пропускает скрытые промежутки при проверке непрерывности выбора', () => {
   const { move } = setup(
     { resolveDrag: () => ({ leafKeys: ['city', 'fact'] }) },

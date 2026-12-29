@@ -68,6 +68,7 @@ export type {
   HeaderDragRef,
   HeaderDragSelection,
   HeaderDragTarget,
+  HeaderDragTargetContext,
 } from './feature-header-drag/types';
 export * from './TableGlideInstance/reexports-for-external';
 export * from './types';

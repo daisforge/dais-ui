@@ -81,6 +81,25 @@ export interface HeaderDragAppliedMove extends HeaderDragMove {
   readonly nextOrder: readonly string[];
 }
 
+/** Положение указателя и предложение таблицы при выборе места вставки. */
+export interface HeaderDragTargetContext {
+  /** Состав переноса с учётом связанных колонок. */
+  item: HeaderDragItem;
+  /** Реальный заголовок под мышью и ближайшие края шапки. */
+  hit: {
+    kind: 'header' | 'outside';
+    header?: HeaderDragLocation;
+    edges: readonly HeaderDragLine['edge'][];
+  };
+  /** Штатная вставка на уровне захвата. Вложение выбирает только приложение. */
+  candidate:
+    (HeaderDragTarget & { readonly side: HeaderDragMove['side'] }) | null;
+  /** Положение внутри ячейки от 0 до 1. */
+  pointer: { xRatio: number; yRatio: number };
+  /** Координаты и размеры заголовка под указателем. Вне шапки все значения равны нулю. */
+  bounds: { x: number; y: number; width: number; height: number };
+}
+
 /** Настройки columnsControl.reorderingHeader. Без onDrop порядком управляет таблица. */
 export type HeaderDragConfig = {
   /** Временно отключает перенос, сохраняя порядок. */
@@ -97,13 +116,36 @@ export type HeaderDragConfig = {
   dimming?: number;
   /** Линия вставки на уровне цели, на всю ветвь или на всю шапку. */
   indicator?: 'level' | 'branch' | 'header';
-  /** Неразрывные блоки соседних листьев. При захвате любого участника переносится весь блок. */
+  /**
+   * Неразрывные блоки соседних конечных колонок. Таблица дополняет выбор
+   * из `resolveDrag` до целого блока. Вставить колонку между его частями нельзя.
+   * Чтобы брать блок только за одну ручку, используйте `canDrag`.
+   */
   linkedColumns?: readonly (readonly string[])[];
-  /** Эти заголовки и содержащие их группы нельзя взять. */
+  /**
+   * Ключи колонок и групп, которые нельзя захватить. Запрет распространяется
+   * на всех предков, а для участника `linkedColumns` или пары KeyText — на весь блок.
+   * Если запретить саму группу, её детей по-прежнему можно брать отдельно.
+   *
+   * Например, в «Финансы → Продажи → План, Факт» значение `['salesPlan']`
+   * убирает ручки у «Плана», «Продаж» и «Финансов». «Факт» остаётся доступен.
+   * Если план и факт связаны, обе ручки недоступны.
+   *
+   * Позиция не фиксируется. Соседа можно вставить до или после такой колонки,
+   * если это разрешают `rules` и `canDrop`. Вложение внутрь заблокированной группы запрещено.
+   */
   disabledKeys?: readonly string[];
-  /** Можно ли показать ручку и начать перенос за этот заголовок. */
+  /**
+   * Можно ли начать перенос за конкретную ручку в шапке или списке.
+   * При `false` ручка исчезает, но колонка может перемещаться с группой или связкой.
+   * Проверяется при отрисовке и повторно во время жеста. Не отменяет `disabledKeys`.
+   */
   canDrag?: (key: string) => boolean;
-  /** Допустимые места для конкретных источников. Без записи доступны все соседи. */
+  /**
+   * Допустимые места для цели `kind: 'header'`. Ключ записи — ключ источника,
+   * в массивах — ключи целей. Если запись есть, разрешены только перечисленные
+   * сочетания стороны и цели. Без записи действуют общие ограничения.
+   */
   rules?: Readonly<
     Record<
       string,
@@ -114,36 +156,45 @@ export type HeaderDragConfig = {
       }
     >
   >;
-  /** Дополнительная проверка перед показом линии и перестановкой. */
+  /**
+   * Проверяет обычную вставку после `rules` в шапке и правой панели.
+   * Может вызываться многократно, в том числе при отпускании. При `false`
+   * линия не появится и `onReject` не вызовется. Для `custom` и `outside`
+   * проверяйте допустимость в `resolveTarget`.
+   */
   canDrop?: (
     move: Omit<HeaderDragMove, 'side'> & { side: HeaderDragTarget['side'] },
   ) => boolean;
-  /** Вычисляет состав при захвате. При замене функции во время жеста её результат проверяется заново. Объект задаёт состав и оформление, 'header' берёт один узел с onDrop, null отменяет жест. */
-  resolveDrag?: (
-    source: HeaderDragLocation,
-  ) => HeaderDragSelection | 'header' | null;
-  /** Синхронно выбирает стандартную цель или заголовок под мышью. null убирает индикатор и запрещает перенос. */
-  resolveTarget?: (context: {
-    item: HeaderDragItem;
-    hit: {
-      kind: 'header' | 'outside';
-      header?: HeaderDragLocation;
-      edges: readonly HeaderDragLine['edge'][];
-    };
-    candidate: HeaderDragTarget | null;
-    pointer: { xRatio: number; yRatio: number };
-    bounds: { x: number; y: number; width: number; height: number };
-  }) => HeaderDragDropTarget | { kind: 'reject'; reason: string } | null;
   /** Один раз при попытке отпустить над явно отклонённой целью. Для null и Esc не вызывается. */
   onReject?: (event: { item: HeaderDragItem; reason: string }) => void;
 } & (
   | {
-      /** Таблица применила перестановку. Можно сохранить порядок или отправить аналитику. */
+      /** Выбирает листья и оформление при захвате. `{ preview: 'header' }` меняет только снимок. `null` отменяет жест. */
+      resolveDrag?: (source: HeaderDragLocation) => HeaderDragSelection | null;
+      /** Вставка до или после заголовка, `null` для отмены либо `reject` для отказа с причиной. */
+      resolveTarget?: (
+        context: HeaderDragTargetContext,
+      ) =>
+        | HeaderDragTargetContext['candidate']
+        | { kind: 'reject'; reason: string };
+      /** После перестановки таблицей передаёт прежний и новый порядок, а также источник (`header` или `sidebar`). */
       onMove?: (move: HeaderDragAppliedMove) => void;
       onDrop?: never;
     }
   | {
-      /** Приложение само применяет перенос и передаёт новый columnConfig. */
+      /** Дополнительно можно вернуть строку `'header'`, чтобы взять сам узел группы без детей. */
+      resolveDrag?: (
+        source: HeaderDragLocation,
+      ) => HeaderDragSelection | 'header' | null;
+      /** Приложение может также выбрать вложение `inside`, свою линию `custom` или действие `outside`. */
+      resolveTarget?: (
+        context: HeaderDragTargetContext,
+      ) => HeaderDragDropTarget | { kind: 'reject'; reason: string } | null;
+      /**
+       * При отпускании над разрешённой целью передаёт приложению захват и цель.
+       * Таблица сама не меняет порядок. Примените действие через `columnConfig`
+       * сразу или после подтверждения. Нельзя сочетать с `onMove`.
+       */
       onDrop: (event: HeaderDragDrop) => void;
       onMove?: never;
     }
