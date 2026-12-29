@@ -27,3 +27,16 @@ it('добавление ключа первой пары сохраняет к�
   });
   expect(keys).toEqual(['a', 'b', 'x', 'c', 'd']);
 });
+
+it('в режиме textKey сохраняет колонку между парами при добавлении текста и развороте второй пары', () => {
+  const keys = ['a', 'x', 'c', 'd'];
+  updateOrderWithKeyText({
+    orderArrayForChanging: keys,
+    keyText: 'textKey',
+    colsWithKeyTextMap: new Map([
+      ['a', { keyKey: 'a', textKey: 'b' }],
+      ['c', { keyKey: 'c', textKey: 'd' }],
+    ]),
+  });
+  expect(keys).toEqual(['b', 'a', 'x', 'd', 'c']);
+});
