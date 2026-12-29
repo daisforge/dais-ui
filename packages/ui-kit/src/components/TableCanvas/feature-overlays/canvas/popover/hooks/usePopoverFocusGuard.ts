@@ -10,9 +10,7 @@ import { getFloatingContainer } from '../../core/utils/floatingContainer';
  *
  * Возвращаем только один раз, до первого нажатия внутри Popover: дальше фокус
  * ведёт пользователь, например, чтобы Ctrl+C копировал выделенный текст.
- * При закрытии с фокусом внутри фокус тоже возвращается на место. Так же при
- * закрытии по Tab: PopoverBeta не запирает фокус и закрывается, когда Tab
- * уводит его с последнего элемента.
+ * При закрытии с фокусом внутри фокус тоже возвращается на место.
  */
 export function usePopoverFocusGuard(
   popoverRef: RefObject<HTMLElement | null>,
@@ -24,8 +22,6 @@ export function usePopoverFocusGuard(
 
   useLayoutEffect(() => {
     let armed = true;
-    // Последним нажатием был Tab с фокусом внутри Popover.
-    let tabbedFromInside = false;
     const getContainer = () => getFloatingContainer(popoverRef.current);
 
     const canTakeFocus = (element: unknown): element is HTMLElement =>
@@ -47,16 +43,8 @@ export function usePopoverFocusGuard(
     };
 
     const handleFocusIn = (event: FocusEvent) => {
-      const container = getContainer();
-      // Tab перевёл фокус на соседний элемент Popover: фокус не ушёл.
-      if (
-        container &&
-        event.target instanceof Node &&
-        container.contains(event.target)
-      ) {
-        tabbedFromInside = false;
-      }
       if (!armed) return;
+      const container = getContainer();
       if (!container || event.target !== container) return;
       const from = event.relatedTarget;
       if (from instanceof Node && container.contains(from)) return;
@@ -66,7 +54,6 @@ export function usePopoverFocusGuard(
 
     // Нажатие внутри Popover: дальше фокус ведёт пользователь.
     const handlePointerDown = (event: PointerEvent) => {
-      tabbedFromInside = false;
       const container = getContainer();
       if (
         container &&
@@ -77,19 +64,8 @@ export function usePopoverFocusGuard(
       }
     };
 
-    // Любое другое действие после Tab отменяет отметку: если Popover потом
-    // закроется по другой причине, фокус у пользователя не забираем.
-    const handleKeyDown = (event: KeyboardEvent) => {
-      const container = getContainer();
-      tabbedFromInside =
-        event.key === 'Tab' &&
-        !!container &&
-        container.contains(document.activeElement);
-    };
-
     document.addEventListener('focusin', handleFocusIn, true);
     document.addEventListener('pointerdown', handlePointerDown, true);
-    document.addEventListener('keydown', handleKeyDown, true);
 
     // Фокус мог уйти на контейнер ещё до подписки.
     const container = getContainer();
@@ -101,23 +77,11 @@ export function usePopoverFocusGuard(
     return () => {
       document.removeEventListener('focusin', handleFocusIn, true);
       document.removeEventListener('pointerdown', handlePointerDown, true);
-      document.removeEventListener('keydown', handleKeyDown, true);
-      // Закрываемся с фокусом внутри (кнопка «Закрыть», Esc после Tab) или
-      // из-за того, что Tab увёл фокус из Popover: иначе фокус уйдёт на body
-      // или на элемент за таблицей, и таблица перестанет отвечать на
-      // клавиатуру.
+      // Закрываемся с фокусом внутри (кнопка «Закрыть», Esc после Tab): иначе
+      // фокус уйдёт на body и таблица перестанет отвечать на клавиатуру.
       const current = getContainer();
-      if (!current) return;
-      const active = document.activeElement;
-      if (current.contains(active)) {
+      if (current && current.contains(document.activeElement)) {
         restore(current);
-      } else if (tabbedFromInside) {
-        restore(current);
-        // Элемент за таблицей остаётся в документе, и React после коммита
-        // вернёт фокус на него. Повторяем возврат, когда коммит завершён.
-        queueMicrotask(() => {
-          if (document.activeElement === active) restore(current);
-        });
       }
     };
   }, [popoverRef, previousFocus]);
