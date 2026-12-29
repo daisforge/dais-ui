@@ -49,6 +49,7 @@ import {
   createGroupPathValue,
   createTopGroupOrdinalGetter,
 } from '../feature-rows-grouping/mergedView';
+import { isGroupRow } from '../feature-rows-grouping/typeGuards';
 import {
   CHECKBOX_COLUMN_KEY,
   createCheckboxColumn,
@@ -172,6 +173,7 @@ export const useColumns = <
   const filteringRef = useRef(tableConfig.filtering);
   filteringRef.current = tableConfig.filtering;
   const tableConfigSorting = !!tableConfig.sorting;
+  const emptyCellPlaceholder = tableConfig.editing?.emptyCellPlaceholder;
   const tableConfigEditing = editModeEnabled;
 
   const tableConfigRowsGroupingBoolean = !!tableConfig.rowsGrouping;
@@ -468,6 +470,10 @@ export const useColumns = <
       const isHaveSorting = !stripGroupColumnSort && !!el.sortingType;
 
       const editable: ColumnX['editable'] = (row) => {
+        if (groupedCols?.length && !rowsGroupingMergedView && isGroupRow(row)) {
+          return false;
+        }
+
         if (isServiceEditableColumn(el)) {
           return true;
         }
@@ -610,6 +616,7 @@ export const useColumns = <
           // currIndex,
           // indexZeroColKey,
           keyText,
+          emptyCellPlaceholder,
           editModeEnabled: editable(renderCellProps.row),
         });
 
@@ -664,6 +671,7 @@ export const useColumns = <
 
         return (renderEditCellProps) => (
           <RenderEditCell
+            emptyCellPlaceholder={emptyCellPlaceholder}
             editingCellInfo={renderEditCellProps}
             column={el}
             tableConfigSubRows={tableConfig.subRows}
@@ -841,6 +849,7 @@ export const useColumns = <
          в целом любая версия данного пропса (при разных рендерах) должна оставаться равной любой другой версии.
          */
     tableConfigSubRows,
+    emptyCellPlaceholder,
     tableConfigEditing,
     tableConfigFiltering,
     tableConfigSorting,

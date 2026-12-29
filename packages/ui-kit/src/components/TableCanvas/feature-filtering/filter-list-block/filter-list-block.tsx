@@ -20,7 +20,7 @@ import { useFilterChipEditor } from '../hooks/use-filter-chip-editor';
 import { useFilterManagement } from '../hooks/use-filter-management';
 
 const BORDER_WIDTH = 1;
-const PADDING_INLINE = 8;
+const PADDING_INLINE = 4;
 const BORDER = `${BORDER_WIDTH}px solid ${outerBorderColor}`;
 
 const EMPTY_OBJ = {};

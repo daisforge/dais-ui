@@ -504,8 +504,10 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   const getStickyRows = useCallback(() => stickyRowsRef.current, []);
 
   const snapshot = selectionView?.history.current;
-  const restoredHeader = selectionView?.beforeOverlayClosed?.headerSelection;
+  const beforeOverlayClosed = selectionView?.beforeOverlayClosed;
+  const restoredHeader = beforeOverlayClosed?.headerSelection;
   const {
+    restoredShift,
     selection: nativeSelection,
     applyViewSelection,
     acceptExternalCoordinates,
@@ -517,6 +519,10 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   } = useGridSelectionState({
     restoringView: snapshot !== undefined,
     restoredHeader,
+    previousShift:
+      enableRowSelection && beforeOverlayClosed && !beforeOverlayClosed.explicit
+        ? snapshot?.shiftSelection
+        : undefined,
     cellsSelectionMode,
     columns: selectionView?.loading && snapshot ? snapshot.view.columns : columnsLast,
     previousControlled: snapshot?.controlled,
@@ -562,6 +568,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   // по клику/драгу на нумерации. Стейты, хендлеры и drawFocusRing — в хуке.
   const selectionSystem = useTableSelectionSystem({
     restoredHeader,
+    restoredShift,
     columns: columnsLast,
     selection: nativeSelection,
     cellsSelectionMode,
@@ -587,6 +594,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     drawFocusRing,
     selectColumnFromHeader,
     handleGridSelectionWithColumnReset,
+    handleRowAnchorClick,
     handleSelectionClearedWithColumns,
     resetAxes,
   } = selectionSystem;
@@ -761,6 +769,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     controlled: gridSelectionExternal,
     hasAxes: hasAxisSelection,
     selectedRows: selectionSystem.headerSelectedRowIndexes,
+    shiftSelection: selectionSystem.shiftSelection,
     selectedColumns: selectionSystem.storedColumnIndexes,
     columnsSelected: isNativeColumnSelection,
     mode: cellsSelectionMode,
@@ -1551,6 +1560,8 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     NonNullable<GlideProps['onCellClicked']>
   >(
     (cell, event) => {
+      if (isGestureCurrent()) handleRowAnchorClick(cell);
+
       // Получаем текущее содержимое ячейки в формате Glide. Внутреннее чтение
       // для click bridge не должно consume-ить `editor: "open-on-click"`:
       // этот request должен увидеть сам Glide, когда будет открывать overlay.
@@ -1690,7 +1701,9 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     [
       fitsScrollArea,
       getCellContentGlide,
+      handleRowAnchorClick,
       interactionSessionStore,
+      isGestureCurrent,
       onCellClickedExternal,
       rows,
     ],
@@ -2635,8 +2648,13 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
           }
           provideEditor={provideEditor}
           onKeyDown={handleKeyDownBridge}
-          // В режиме cell квадратика автозаполнения нет, рамка блока его не включает.
-          fillHandle={cellsSelectionMode === 'cell' ? false : restProps.fillHandle}
+          // На якоре нулевой ширины Glide скрывает маркер, но сохраняет область захвата.
+          fillHandle={
+            cellsSelectionMode === 'cell' ||
+            selection.current?.range.width === 0
+              ? false
+              : restProps.fillHandle
+          }
           experimental={experimental}
           // Copy/paste glide отключены, обрабатываются нашей реализацией
           // (feature-cell-transfer), которая поддерживает subRow, tree, copyData,

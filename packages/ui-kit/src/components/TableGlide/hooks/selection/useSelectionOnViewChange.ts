@@ -3,6 +3,7 @@ import { type MutableRefObject, useLayoutEffect, useMemo, useRef } from 'react';
 
 import type { CellsSelectionMode } from '../../types';
 import {
+  activeRowRangeIndex,
   EMPTY_SELECTION,
   sameSelection,
   shiftSelectionColumns,
@@ -28,6 +29,7 @@ export function useSelectionOnViewChange<R>({
   view,
   history,
   selectedRows,
+  shiftSelection,
   selectedColumns,
   columnsSelected,
   mode,
@@ -36,7 +38,7 @@ export function useSelectionOnViewChange<R>({
   commitActiveRow,
   columns,
   selection,
-  controlled,
+  controlled: external,
   hasAxes,
   getBlock,
   apply,
@@ -50,6 +52,7 @@ export function useSelectionOnViewChange<R>({
   activeRowControlled?: boolean;
   commitActiveRow?: (row: number | undefined) => void;
   selectedRows?: readonly number[];
+  shiftSelection?: SelectionSnapshot<R>['shiftSelection'];
   selectedColumns?: readonly number[];
   columnsSelected?: boolean;
   columns: SelectionSnapshot<R>['view']['columns'];
@@ -65,6 +68,8 @@ export function useSelectionOnViewChange<R>({
   ) => void;
   acceptExternalCoordinates?: () => void;
 }) {
+  const shiftRows = shiftSelection?.rows;
+  const controlled = external === undefined ? undefined : selection;
   const localHistory = useRef<SelectionSnapshot<R>>();
   const previous = history ?? localHistory;
   const last = previous.current;
@@ -178,6 +183,7 @@ export function useSelectionOnViewChange<R>({
             selectedRows,
             columnsSelected,
             selectedColumns,
+            shiftRows,
           );
   }
   let normalized = projected;
@@ -204,10 +210,35 @@ export function useSelectionOnViewChange<R>({
         current: { cell: current.cell, range: getBlock(x, y), rangeStack: [] },
       };
     } else if (current?.rangeStack.length && mode === 'range-cell') {
-      normalized = {
-        ...remapped,
-        current: { ...current, rangeStack: [] },
-      };
+      const rows = remapped.rows.length ? remapped.rows : shiftRows;
+      const interval =
+        shiftRows && rows?.items[activeRowRangeIndex(rows, current.cell[1])];
+      if (
+        interval &&
+        current.range.width === 0 &&
+        current.rangeStack.some((rect) => rect.width > 0)
+      ) {
+        const [start, end] = interval;
+        const x = current.range.x;
+        normalized = {
+          ...EMPTY_SELECTION,
+          current: {
+            cell: [current.cell[0], start],
+            range: {
+              x,
+              y: start,
+              width: next.columns.length - x,
+              height: end - start,
+            },
+            rangeStack: [],
+          },
+        };
+      } else {
+        normalized = {
+          ...remapped,
+          current: { ...current, rangeStack: [] },
+        };
+      }
     }
   }
   const changed =
@@ -232,6 +263,7 @@ export function useSelectionOnViewChange<R>({
     if (
       previous.current?.view === next &&
       previous.current.controlled === controlled &&
+      (!controlled || previous.current.shiftSelection?.rows === shiftRows) &&
       previous.current.mode === mode &&
       previous.current.activeRow === activeRow
     )
@@ -248,6 +280,7 @@ export function useSelectionOnViewChange<R>({
     previous.current = {
       view: next,
       controlled,
+      shiftSelection: controlled ? shiftSelection : undefined,
       mode: controlledPending && next.loading ? (last?.mode ?? mode) : mode,
       activeRow: activeRowToCheck,
       activeRowPending,
@@ -280,6 +313,7 @@ export function useSelectionOnViewChange<R>({
         ? findFirstDataColumnIndex(next.columns) -
           findFirstDataColumnIndex(last.view.columns)
         : 0;
+      if (delta && shiftRows) acceptExternalCoordinates?.();
       applyAxes(nativeChange, clippedAxes, delta);
     } else if (changed)
       apply(
@@ -291,6 +325,8 @@ export function useSelectionOnViewChange<R>({
   }, [
     previous,
     next,
+    shiftRows,
+    shiftSelection,
     controlled,
     columnsSelected,
     changed,
