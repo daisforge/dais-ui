@@ -239,6 +239,7 @@ function slotExample(
         hover(target, point);
         await settle();
         click(target, point);
+        // Курсор уже вне шапки, а иконка открытого фильтра должна остаться.
         hover(target, { x: bounds.x + 12, y: bounds.y + bounds.height + 12 });
       };
       await open();

@@ -46,6 +46,7 @@ export function renderFilterSortHeader<
   tableConfigSorting,
   tableConfigFiltering,
   compactReset,
+  filterOpen,
 
   columnIsPinned,
   columnPinningDisabled,
@@ -59,6 +60,7 @@ export function renderFilterSortHeader<
   tableConfigSorting: boolean;
   tableConfigFiltering: boolean;
   compactReset?: ReturnType<typeof getCompactFilterReset>;
+  filterOpen: boolean;
   columnIsPinned: boolean;
   /**
    * Закрепление этой колонки менять нельзя (disablePinning): пин рисуем как
@@ -116,6 +118,7 @@ export function renderFilterSortHeader<
     filterAvailable: !!filterIconIsVisible,
     sortAvailable: !!sortIconIsVisible,
     filterActive: isFilterActive,
+    filterOpen,
     sortActive: !!sortingCondition,
     hoverAmount,
   });

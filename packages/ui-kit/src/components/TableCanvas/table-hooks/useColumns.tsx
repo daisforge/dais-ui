@@ -1,7 +1,7 @@
 /* eslint-disable no-nested-ternary */
 
 import { SIZE } from '@ui-kit/components/TableCanvas';
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 
 import type { CellInfo } from '../../TableGlide';
 import { hideRowServiceKeysHandler } from '../data/hideServiceKeysHanlder';
@@ -51,7 +51,7 @@ import { getHasArrow, getTreeIdAndLvlOfRow } from '../feature-tree/handlers';
 import { getAlignment } from '../renders/formatCell/getAlignment';
 import { RenderCellGlide } from '../renders/renderCellGlide';
 import { RenderEditCell } from '../renders/renderEditCell';
-import { Canvas, CanvasEvent } from '../TableGlideInstance';
+import { Canvas, CanvasEvent, type DataEditorRef } from '../TableGlideInstance';
 import { ColumnConfig, ObjectForExtending } from '../types';
 import { ColumnConfigInternal } from '../types/column-config-internal.type';
 import type { MergedCellsAlign } from '../types/merged-cells.type';
@@ -87,6 +87,7 @@ export const useColumns = <
   colsWithKeyTextMap,
   editModeEnabled,
   tablePopoverValue,
+  dataEditorRef,
   onUnpinColumn,
   getColumnPinningDisabled,
   rowsRef,
@@ -116,6 +117,7 @@ export const useColumns = <
    * Значение контекста поповера для создан. onOpenFilter callback
    */
   tablePopoverValue: TablePopoverContextValue;
+  dataEditorRef: React.RefObject<Pick<DataEditorRef, 'updateCells'>>;
   /** Открепление колонки по клику на пин-иконку в шапке. */
   onUnpinColumn: (key: string) => void;
   /** Закрепление колонки менять нельзя (disablePinning с учётом пар key/text). */
@@ -132,11 +134,14 @@ export const useColumns = <
     column: ColumnConfig<RowType, SummaryRowType> | ColumnX,
   ) => 'isServiceColumn' in column && column.isServiceColumn === true;
 
-  // -------------- onOpenFilter callback -----------------
-  // Берём только open, он не меняется. Весь контекст меняется при каждом
-  // открытии окна, а от onOpenFilter зависят колонки: их смена перерисовала
-  // бы всю таблицу.
-  const { open: openTablePopover } = tablePopoverValue;
+  // Колонки зависят от стабильного обработчика открытия, а текущий ключ
+  // открытого фильтра читают из ref во время отрисовки заголовка.
+  const { open: openTablePopover, state: popoverState } = tablePopoverValue;
+  const openFilterColumnKey =
+    popoverState.isOpen && popoverState.contentType === 'filter'
+      ? popoverState.sourceKey
+      : null;
+  const openFilterColumnKeyRef = useRef<string | null>(null);
   const onOpenFilter = useCallback(
     (
       columnConfig: ColumnConfig<RowType, SummaryRowType>,
@@ -487,6 +492,7 @@ export const useColumns = <
             reorderInHeaderIsActive: reorderForColIsActive,
             subRowIsActiveAndColumnWithArrow,
             renderHeaderCellProps: p,
+            filterOpen: openFilterColumnKeyRef.current === elHeader.key,
             onOpenFilter,
             onUnpinColumn,
           });
@@ -806,6 +812,20 @@ export const useColumns = <
     [displayedColumns],
   );
   renderColKeysRef.current = renderColKeys;
+
+  // Glide не знает об открытии DOM-поповера. Перерисовываем его шапку и
+  // шапку предыдущего фильтра, сохраняя массив колонок для остальных ячеек.
+  useLayoutEffect(() => {
+    const previousKey = openFilterColumnKeyRef.current;
+    if (previousKey === openFilterColumnKey) return;
+
+    openFilterColumnKeyRef.current = openFilterColumnKey;
+    const cells = [previousKey, openFilterColumnKey].flatMap((key) => {
+      const index = key === null ? -1 : renderColKeys.indexOf(key);
+      return index < 0 ? [] : [{ cell: [index, -1] as const }];
+    });
+    if (cells.length > 0) dataEditorRef.current?.updateCells(cells);
+  }, [dataEditorRef, openFilterColumnKey, renderColKeys]);
 
   return {
     columns,

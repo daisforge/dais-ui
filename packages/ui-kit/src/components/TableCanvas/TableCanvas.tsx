@@ -333,6 +333,7 @@ export function TableCanvas<
     colsWithKeyTextMap,
     editModeEnabled,
     tablePopoverValue,
+    dataEditorRef: refTableX,
     onUnpinColumn,
     getColumnPinningDisabled,
     rowsRef: flattenedRowsRef,
