@@ -16,7 +16,6 @@ import {
   resolveAnchor,
 } from './anchor';
 import {
-  FOCUSABLE_ACTION,
   focusPanel,
   getSelectedCell,
   isPanelShortcut,
@@ -36,7 +35,8 @@ export function useRowInstrumentsInteraction<
   const sequence = useRef(0);
   const panelRef = useRef<HTMLDivElement>(null);
   const portalRef = useRef<HTMLDivElement>(null);
-  const keyboardFocus = useRef<HTMLElement | true>();
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const keyboardFocus = useRef(false);
   const [anchor, setAnchor] = useState<Anchor<RowType>>();
   const [menuRevision, resetMenu] = useReducer(
     (revision: number) => revision + 1,
@@ -47,6 +47,7 @@ export function useRowInstrumentsInteraction<
   const opened =
     state.contentType === 'row-instrument' && state.sourceKey === sourceId;
   const interaction = useRef<{
+    prepareRowAction: () => void;
     syncLayout: (layoutChanged: boolean) => void;
     windowReplaced: () => void;
     panelMissing: () => void;
@@ -65,7 +66,6 @@ export function useRowInstrumentsInteraction<
     let editing = false;
     let popupOpened = false;
     let usingKeyboard = false;
-    let panelFocus: HTMLElement | undefined;
     let actionHadFocus = false;
     let dragging = false;
     let pointer: Position | undefined;
@@ -84,11 +84,20 @@ export function useRowInstrumentsInteraction<
     const inGrid = (target: EventTarget | null) =>
       target === canvas || target === scroller;
 
+    const prepareRowAction = () => {
+      const cell = usingKeyboard
+        ? getSelectedCell(inputs.current.selection)
+        : undefined;
+      inputs.current.clearForRowAction(
+        cell && cell[1] === current?.rowIdx ? cell : undefined,
+      );
+    };
+
     const setPopup = (next: boolean) => {
       if (popupOpened === next) return;
       popupOpened = next;
       if (next && current) {
-        inputs.current.clearForRowAction();
+        prepareRowAction();
         inputs.current.holdRowHover(current.rowIdx);
         open({ contentType: 'row-instrument', sourceKey: sourceId });
       } else {
@@ -121,8 +130,7 @@ export function useRowInstrumentsInteraction<
       }
       usingKeyboard = false;
       actionHadFocus = false;
-      panelFocus = undefined;
-      keyboardFocus.current = undefined;
+      keyboardFocus.current = false;
       setPopup(false);
     };
 
@@ -226,11 +234,10 @@ export function useRowInstrumentsInteraction<
     const onPointerDown = (event: PointerEvent) => {
       if (inActions(event.target)) {
         if (
-          event.target instanceof Element &&
+          event.target instanceof Node &&
           panelRef.current?.contains(event.target)
         ) {
-          panelFocus =
-            event.target.closest<HTMLElement>(FOCUSABLE_ACTION) ?? undefined;
+          usingKeyboard = false;
         }
         return;
       }
@@ -252,12 +259,6 @@ export function useRowInstrumentsInteraction<
 
     const onFocusIn = (event: FocusEvent) => {
       actionHadFocus = !!inActions(event.target);
-      if (
-        event.target instanceof HTMLElement &&
-        panelRef.current?.contains(event.target)
-      ) {
-        panelFocus = event.target;
-      }
       if (!usingKeyboard || actionHadFocus) return;
       usingKeyboard = false;
       if (!popupOpened) deferProbe();
@@ -265,7 +266,7 @@ export function useRowInstrumentsInteraction<
 
     const restorePanelFocus = () => {
       usingKeyboard = true;
-      keyboardFocus.current = panelFocus ?? true;
+      keyboardFocus.current = true;
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -302,7 +303,7 @@ export function useRowInstrumentsInteraction<
       if (!inCanvas || !isPanelShortcut(event) || dragging || editing) return;
 
       observeScroll();
-      if (settleTimer !== undefined) return;
+      // Задержка после прокрутки нужна только для наведения мышью.
       const location = getSelectedCell(inputs.current.selection);
       const previous = current;
       const next = location && positionRow(location);
@@ -312,7 +313,7 @@ export function useRowInstrumentsInteraction<
       event.stopPropagation();
       usingKeyboard = true;
       if (previous?.activation === next.activation) {
-        if (panelRef.current) focusPanel(panelRef.current);
+        if (panelRef.current) focusPanel(panelRef.current, buttonRef.current);
         else usingKeyboard = false;
       } else {
         keyboardFocus.current = true;
@@ -332,6 +333,7 @@ export function useRowInstrumentsInteraction<
 
     interaction.current = {
       canInteract,
+      prepareRowAction,
       windowReplaced: () => {
         if (popupOpened) close();
       },
@@ -423,6 +425,7 @@ export function useRowInstrumentsInteraction<
       props.rows !== inputs.current.rows ||
       props.rowKeyGetter !== inputs.current.rowKeyGetter ||
       props.layout !== inputs.current.layout ||
+      props.treeGrouping !== inputs.current.treeGrouping ||
       props.hasStickyRows !== inputs.current.hasStickyRows ||
       props.summaryRowCount !== inputs.current.summaryRowCount;
     inputs.current = props;
@@ -438,6 +441,7 @@ export function useRowInstrumentsInteraction<
   return {
     anchor: liveAnchor,
     menuRevision,
+    buttonRef,
     opened,
     interaction,
     keyboardFocus,

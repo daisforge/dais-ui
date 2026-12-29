@@ -47,6 +47,7 @@ export function RowInstrumentsOverlay<RowType extends ObjectForExtending>({
 }) {
   const {
     anchor,
+    buttonRef,
     interaction,
     keyboardFocus,
     menuRevision,
@@ -93,12 +94,18 @@ export function RowInstrumentsOverlay<RowType extends ObjectForExtending>({
 
   useLayoutEffect(() => {
     if (!hasActions && anchor) interaction.current?.panelMissing();
-    const preferred = keyboardFocus.current;
-    keyboardFocus.current = undefined;
-    if (preferred && panelRef.current) {
-      focusPanel(panelRef.current, preferred === true ? undefined : preferred);
-    }
-  }, [anchor, hasActions, interaction, keyboardFocus, opened, panelRef]);
+    if (!keyboardFocus.current) return;
+    keyboardFocus.current = false;
+    if (panelRef.current) focusPanel(panelRef.current, buttonRef.current);
+  }, [
+    anchor,
+    buttonRef,
+    hasActions,
+    interaction,
+    keyboardFocus,
+    opened,
+    panelRef,
+  ]);
 
   if (!anchor || !instrument || !hasActions) return null;
   const { activation, placement } = anchor;
@@ -154,7 +161,8 @@ export function RowInstrumentsOverlay<RowType extends ObjectForExtending>({
               onOpenChange={onOpenChange}
               portalRef={portalRef}
               rowSize={rowSize}
-              clearForRowAction={props.clearForRowAction}
+              buttonRef={buttonRef}
+              prepareRowAction={() => interaction.current?.prepareRowAction()}
             />
           </RowInstrumentsActions>
         </RowInstrumentsPanel>,
@@ -170,7 +178,8 @@ function InstrumentControl({
   onOpenChange,
   portalRef,
   rowSize,
-  clearForRowAction,
+  buttonRef,
+  prepareRowAction,
 }: {
   instrument: RowInstrument;
   items: RowInstrument['items'];
@@ -178,9 +187,9 @@ function InstrumentControl({
   onOpenChange: (opened: boolean) => void;
   portalRef: React.RefObject<HTMLDivElement>;
   rowSize: 'small' | 'medium' | 'big';
-  clearForRowAction: () => void;
+  buttonRef: React.RefObject<HTMLButtonElement>;
+  prepareRowAction: () => void;
 }) {
-  const buttonRef = useRef<HTMLButtonElement>(null);
   const close = () => onOpenChange(false);
   const {
     disabled,
@@ -204,7 +213,7 @@ function InstrumentControl({
     onClick: instrument.onClick
       ? (event) => {
           if (disabled) return;
-          clearForRowAction();
+          prepareRowAction();
           instrument.onClick(event);
         }
       : undefined,

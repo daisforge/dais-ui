@@ -49,7 +49,7 @@ export type RowOverlayListener = {
 };
 
 export type RowOverlayContext = {
-  clearForRowAction: () => void;
+  clearForRowAction: (keyboardCell?: readonly [number, number]) => void;
   holdRowHover: (row: number | undefined, pointerCell?: readonly [number, number]) => void;
   returnFocus: () => void;
   scroller: HTMLDivElement;
@@ -451,6 +451,7 @@ export type TableGlideCustomProps<
   renderOverlayFeatures?: (ctx: {
     containerElement: HTMLDivElement;
     renderInContainer: (children: ReactNode) => ReactPortal | null;
+    /** Служебное поле TableCanvas. Не используйте в приложениях. */
     rowOverlay?: RowOverlayContext;
   }) => ReactNode;
   /** Не рендерить canvas-grid, оставив только overlay-content внутри wrapper. */

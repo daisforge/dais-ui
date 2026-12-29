@@ -275,10 +275,50 @@ test.describe('действия строки TableCanvas', () => {
         canvas.evaluate((element) => element.contains(document.activeElement)),
       )
       .toBe(true);
+    const selected = page.locator('td[role="gridcell"][aria-selected="true"]');
+    await expect(selected).toHaveText(['Проверка лимитов']);
+    await grid.press('ArrowRight');
+    await expect(selected).toHaveText(['Иван Соколов']);
+    await grid.press('ArrowDown');
+    await expect(selected).toHaveText(['Мария Лебедева']);
+    await grid.press('ArrowUp');
+    await grid.press('Alt+F10');
+    await expect(open).toBeFocused();
+  });
+
+  test('Alt+F10 работает сразу после прокрутки, пока наведение отложено', async ({
+    grid,
+    page,
+  }) => {
+    await grid.click([1, 3]);
+    await grid.leave();
+    await page.locator('.dvn-scroller').evaluate((element) => {
+      element.scrollTop = 32;
+    });
+    await grid.press('Alt+F10');
+    await expect(actions(page, 'A-04')).toBeFocused();
+  });
+
+  test('клавиатурная команда снимает диапазон и оставляет текущую ячейку', async ({
+    grid,
+    page,
+  }) => {
+    await grid.click([1, 5]);
+    await grid.press('Shift+ArrowRight');
+    await expect(page.getByText('Выделение: 2 × 1')).toBeVisible();
+    await grid.press('Alt+F10');
     await expect(
-      page.locator('td[role="gridcell"][aria-selected="true"]'),
-    ).toHaveCount(0);
-    await expect(page.getByText('Выделение: —')).toBeVisible();
+      page.getByRole('button', { name: increaseName('A-06') }),
+    ).toBeFocused();
+    await grid.press('Enter');
+    await expect(page.getByText('Действие: A-06 · счётчик 1')).toBeVisible();
+    await grid.press('Escape');
+    await expect(page.getByText('Выделение: 1 × 1')).toBeVisible();
+    await grid.press('ArrowDown');
+    await grid.press('Alt+F10');
+    await expect(
+      page.getByRole('combobox', { name: 'Действия строки' }),
+    ).toBeFocused();
   });
 
   test('Escape во вложенном меню оставляет окно строки открытым', async ({

@@ -2088,6 +2088,27 @@ describe('useTableSelectionSystem — клавиатура и правый кл�
 });
 
 describe('useTableSelectionSystem — сброс выделения и правый клик по Ctrl-набору', () => {
+  it('клавиатурное действие оставляет только текущую ячейку без повторного onChange', () => {
+    const { view, onSelectionEmit } = setupWithNative();
+    const cell = [2, 1] as const;
+    act(() => view.result.current.handleGridSelectionWithColumnReset({
+      ...EMPTY_SELECTION,
+      current: {
+        cell,
+        range: { x: 1, y: 1, width: 3, height: 2 },
+        rangeStack: [{ x: 1, y: 0, width: 1, height: 1 }],
+      },
+    }));
+    onSelectionEmit.mockClear();
+    act(() => view.result.current.clearForRowAction(cell));
+    act(() => view.result.current.clearForRowAction(cell));
+    expect(view.result.current.nativeSelection).toEqual({
+      ...EMPTY_SELECTION,
+      current: { cell, range: { x: 2, y: 1, width: 1, height: 1 }, rangeStack: [] },
+    });
+    expect(onSelectionEmit).toHaveBeenCalledTimes(1);
+  });
+
   it('действие строки снимает Ctrl-выбор колонок один раз и сохраняет активную запись', () => {
     const { view, onSelectionEmit } = setupWithNative();
     act(() => view.result.current.selectColumnFromHeader(1, headerEvent({ ctrlKey: true })));

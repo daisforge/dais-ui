@@ -2,7 +2,7 @@ import type { GridSelection } from '@daisforge/glide-data-grid';
 
 import { hasOwnEscape } from '../feature-overlays/canvas/core/hooks/useEscapeClose';
 
-export const FOCUSABLE_ACTION =
+const FOCUSABLE_ACTION =
   'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
 export function getSelectedCell(selection: GridSelection) {
@@ -68,7 +68,10 @@ function getFocusableActions(panel: HTMLDivElement) {
   );
 }
 
-export function focusPanel(panel: HTMLDivElement, preferred?: HTMLElement) {
+export function focusPanel(
+  panel: HTMLDivElement,
+  preferred: HTMLButtonElement | null,
+) {
   const controls = getFocusableActions(panel);
   const button =
     preferred && controls.includes(preferred) ? preferred : controls[0];
