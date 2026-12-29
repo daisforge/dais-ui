@@ -12,20 +12,25 @@ vi.mock('../contexts', () => ({
 function renderMenu(parent: RowInstrumentMenuItem) {
   const onItemSelect = vi.fn();
   const portalRef = createRef<HTMLDivElement>();
-  render(
+  const menu = (item: RowInstrumentMenuItem) => (
     <>
       <div ref={portalRef} />
       <RowInstrumentsMenu
-        items={[parent]}
+        items={[item]}
         dropdownProps={{ onItemSelect, listWidth: 280 }}
         portalRef={portalRef}
         onOpenChange={vi.fn()}
       >
         <button type="button">Действия строки</button>
       </RowInstrumentsMenu>
-    </>,
+    </>
   );
-  return { onItemSelect, portalRef };
+  const { rerender } = render(menu(parent));
+  return {
+    onItemSelect,
+    portalRef,
+    update: (item: RowInstrumentMenuItem) => rerender(menu(item)),
+  };
 }
 
 it('скрывает вложенные пункты и передаёт исходный пункт обработчику меню', async () => {
@@ -43,11 +48,44 @@ it('скрывает вложенные пункты и передаёт исх�
   const list = menu.parentElement;
   if (!list) throw new Error('Не найдена обёртка списка');
   expect(getComputedStyle(list).width).toBe('280px');
-  fireEvent.click(await screen.findByRole('option', { name: 'Действия' }));
-  const child = await screen.findByRole('option', { name: 'Изменить' });
+  fireEvent.click(await screen.findByRole('treeitem', { name: 'Действия' }));
+  expect(onItemSelect).not.toHaveBeenCalled();
+  const child = await screen.findByRole('treeitem', { name: 'Изменить' });
   expect(screen.queryByText('Удалить')).toBeNull();
   fireEvent.click(child);
+  expect(onItemSelect).toHaveBeenCalledTimes(1);
   expect(onItemSelect.mock.lastCall?.[0]).toBe(visible);
+});
+
+it('не раскрывает отключённую ветку и убирает открытые команды при её отключении', async () => {
+  const child = { value: 'edit', label: 'Изменить' };
+  const parent = { value: 'group', label: 'Группа', items: [child] };
+  const disabled = { ...parent, disabled: true };
+  const { update, onItemSelect } = renderMenu(disabled);
+  fireEvent.click(screen.getByRole('combobox'));
+  const group = () => screen.getByRole('treeitem', { name: 'Группа' });
+  const openGroup = () => fireEvent.click(group());
+  await screen.findByRole('treeitem', { name: 'Группа' });
+  expect(group().hasAttribute('aria-controls')).toBe(false);
+  openGroup();
+  expect(screen.queryByText(child.label)).toBeNull();
+  update(parent);
+  openGroup();
+  await screen.findByText(child.label);
+  update(disabled);
+  expect(screen.queryByText(child.label)).toBeNull();
+  expect(onItemSelect).not.toHaveBeenCalled();
+});
+
+it('группа со скрытыми дочерними пунктами не превращается в команду', async () => {
+  const { onItemSelect } = renderMenu({
+    value: 'group',
+    label: 'Группа',
+    items: [{ value: 'delete', label: 'Удалить', hidden: true }],
+  });
+  fireEvent.click(screen.getByRole('combobox'));
+  fireEvent.click(await screen.findByRole('treeitem', { name: 'Группа' }));
+  expect(onItemSelect).not.toHaveBeenCalled();
 });
 
 it('выбирает второй пункт с клавиатуры в подменю с числовым значением', ({
@@ -67,13 +105,7 @@ it('выбирает второй пункт с клавиатуры в подм
   };
   const { onItemSelect } = renderMenu(parent);
   const button = screen.getByRole('combobox');
-  for (const key of [
-    'Enter',
-    'ArrowRight',
-    'ArrowRight',
-    'ArrowDown',
-    'Enter',
-  ]) {
+  for (const key of ['Enter', 'Enter', 'ArrowRight', 'ArrowDown', 'Enter']) {
     fireEvent.keyDown(button, { key, code: key });
   }
   expect(onItemSelect).toHaveBeenCalledTimes(1);

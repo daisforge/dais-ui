@@ -33,17 +33,22 @@ function toDropdownItems(
       items: children,
       ...props
     } = item;
+    // Dropdown открывает вложенный список при наведении даже у disabled-пункта.
+    // Если все команды скрыты, группа также не должна становиться действием.
+    const submenu = children?.length ? children : undefined;
+    const disabled = props.disabled || submenu?.every((child) => child.hidden);
     // Dropdown пробрасывает остальные строковые свойства пункта в DOM.
     // Храним исходный пункт под символом и достаём его при выборе.
     return {
       ...props,
       value,
+      disabled,
       className:
         view === 'negative'
           ? [props.className, NEGATIVE_ITEM_CLASS].filter(Boolean).join(' ')
           : props.className,
       [originalItem]: item,
-      items: children && toDropdownItems(children, value),
+      items: !disabled && submenu ? toDropdownItems(submenu, value) : undefined,
     };
   });
 }
@@ -64,6 +69,7 @@ export function RowInstrumentsMenu({
   const { onItemSelect, renderItem, ...props } = dropdownProps ?? {};
   return (
     <SizedTableDropdown
+      itemRole="treeitem"
       placement={props.placement ?? 'bottom-end'}
       offset={props.offset}
       listWidth={props.listWidth}
@@ -82,8 +88,10 @@ export function RowInstrumentsMenu({
           : undefined
       }
       onItemSelect={(item, event) => {
-        if (!isMenuItem(item)) return;
+        if (!isMenuItem(item) || item.disabled) return;
         const selected = item[originalItem];
+        // Мышью Dropdown вызывает onItemSelect и при раскрытии группы, Enter только раскрывает её.
+        if (selected.items?.length) return;
         const select = onItemSelect ?? selected.onItemSelect;
         select?.(selected, event);
       }}

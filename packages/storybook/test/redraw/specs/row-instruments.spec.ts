@@ -594,10 +594,10 @@ test('меню внутри объединённой ячейки дублиру
     page.getByRole('combobox', { name: `Действия: ${name}`, exact: true });
   await grid.hover([2, 1]);
   await clickAction(task('Согласовать бюджет'));
-  await page.getByRole('option', { name: 'Дублировать' }).click();
+  await page.getByRole('treeitem', { name: 'Дублировать' }).click();
   await grid.hover([2, 2]);
   await clickAction(task('Согласовать бюджет (копия)'));
-  await page.getByRole('option', { name: 'Удалить строку' }).click();
+  await page.getByRole('treeitem', { name: 'Удалить строку' }).click();
   await grid.hover([2, 2]);
   await expect(task('Закрыть отчётный период')).toBeVisible();
   await grid.hover([2, 1]);
@@ -708,7 +708,7 @@ test('Escape после наведения на пункт меню возвра
     name: 'Действия: Сверить платежи за месяц',
   });
   await clickAction(trigger);
-  await page.getByRole('option', { name: 'Дублировать' }).hover();
+  await page.getByRole('treeitem', { name: 'Дублировать' }).hover();
   await grid.press('Escape');
   await expect(page.getByRole('tree')).toHaveCount(0);
   await grid.settle();
