@@ -10,77 +10,77 @@
         "type": "\"default\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид"
       },
       {
         "name": "size",
         "type": "\"s\" | \"l\" | \"m\" | \"xs\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер"
       },
       {
         "name": "contentLeft",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента слева, например `Icon`"
       },
       {
         "name": "contentRight",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента спарва, например `Icon`"
       },
       {
         "name": "alignContentLeft",
         "type": "AlignProp",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вертикальное выравнивание контента слева."
       },
       {
         "name": "alignContentRight",
         "type": "AlignProp",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вертикальное выравнивание контента справа."
       },
       {
         "name": "stretching",
         "type": "\"auto\" | \"filled\" | \"fixed\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Ширина cell\n@description Может принимать три значения:\nfixed - кнопка фиксированной ширины;\nfilled - кнопка занимает всю доступную ширину\nauto - кнопка растягивается в зависимости от контента"
       },
       {
         "name": "content",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Свойство устарело, вместо этого нужно использовать contentLeft\n@deprecated"
       },
       {
         "name": "description",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Свойство устарело, вместо этого нужно использовать title\n@deprecated"
       },
       {
         "name": "subtitle",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для Subtitle"
       },
       {
         "name": "label",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для Label"
       }
     ]
   },

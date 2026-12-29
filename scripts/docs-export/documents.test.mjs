@@ -63,7 +63,7 @@ test('готовит импорты для обоих видов докумен�
     ),
     atom(
       'Popover',
-      "# Popover Popover :::caution Импорт beta-компонентов\nстарый импорт\n::: \nimport * as Beta from '@salutejs/sdds-finai/beta';\n<Beta.Popover />",
+      "# Popover Popover :::caution Импорт beta-компонентов\nстарый импорт\n::: \nimport * as Beta from '@salutejs/sdds-finai/beta';\n<Beta.Popover />\n`Beta.popoverTokens.targetWidth`\n```tsx\nimport * as Beta from '@salutejs/sdds-finai/beta';\n<Beta.Popover data-width={Beta.popoverTokens.targetWidth} />\n```",
       'beta',
     ),
     atom('Segment', "import { SegmentGroup } from '@salutejs/sdds-finai'"),
@@ -147,6 +147,12 @@ test('готовит импорты для обоих видов докумен�
     popover.pageContent.includes("import { PopoverBeta } from '@daisforge/ui'"),
   );
   assert.ok(popover.pageContent.includes('<PopoverBeta />'));
+  assert.ok(
+    popover.pageContent.includes(
+      "import { PopoverBeta, popoverBetaTokens } from '@daisforge/ui';\n<PopoverBeta data-width={popoverBetaTokens.targetWidth} />",
+    ),
+  );
+  assert.ok(popover.pageContent.includes('`popoverBetaTokens.targetWidth`'));
   assert.doesNotMatch(popover.pageContent, /caution|BetaBeta|Beta\.|@salutejs/);
   assert.match(
     tooltip.pageContent,

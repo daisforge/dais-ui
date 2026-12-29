@@ -10,42 +10,42 @@
         "type": "\"clear\" | \"default\" | \"secondary\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид"
       },
       {
         "name": "viewCurrentPage",
         "type": "\"clear\" | \"default\" | \"secondary\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид выбранной кнопки"
       },
       {
         "name": "size",
         "type": "\"s\" | \"xs\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер"
       },
       {
         "name": "type",
         "type": "\"default\" | \"compact\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Тип обычный или компактный"
       },
       {
         "name": "leftContent",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Левый контент"
       },
       {
         "name": "rightContent",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Правый контент"
       },
       {
         "name": "helperText",
@@ -58,176 +58,176 @@
         "name": "hasPageRange",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "true",
+        "description": "Показывать номера страниц."
       },
       {
         "name": "count",
         "type": "number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Количество страниц"
       },
       {
         "name": "value",
         "type": "number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Выбранная страница"
       },
       {
         "name": "defaultValue",
         "type": "number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Выбранная страница по умолчанию"
       },
       {
         "name": "hasQuickJump",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Выбор страницы через Input"
       },
       {
         "name": "hasTotalPages",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Показывать общее число страниц рядом с полем быстрого перехода."
       },
       {
         "name": "hasPerPage",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Выбор количества результатов на странице"
       },
       {
         "name": "perPage",
         "type": "number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Выбранное количество результатов на странице"
       },
       {
         "name": "defaultPerPage",
         "type": "number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Выбранное количество результатов на странице по умолчанию"
       },
       {
         "name": "perPageList",
         "type": "number[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Список результатов на странице"
       },
       {
         "name": "disabledPages",
         "type": "string[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Заблокированные страницы"
       },
       {
         "name": "slots",
         "type": "1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Количество PageButtons"
       },
       {
         "name": "pilled",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Скругление кнопки"
       },
       {
         "name": "square",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Равная ширина и высота кнопки"
       },
       {
         "name": "isCommonButtonStyles",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Авто изменение стиля кнопок в ButtonGroup"
       },
       {
         "name": "placeholderQuickJump",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Placeholder TextField'a для быстрого прыжка на страницу"
       },
       {
         "name": "textQuickJump",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Текст для быстрого прыжка на страницу"
       },
       {
         "name": "textPerPage",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Текст для выбора кол-ва результатов на странице"
       },
       {
         "name": "listWidth",
         "type": "Width<string | number>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Значение css width для выпадающего списка.\n@example width=\"200px\""
       },
       {
         "name": "singleLine",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Перенос строки для helperText"
       },
       {
         "name": "onChange",
         "type": "((page?: number, perPage?: number) => void) | undefined",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Функция которая исполняeтся при изменении `page`, `perPage`"
       },
       {
         "name": "onFocusQuickJump",
         "type": "((e: FocusEvent<HTMLInputElement, Element>) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Функция которая исполняeтся при фокусе на поле ввода перехода по страницам"
       },
       {
         "name": "onBlurQuickJump",
         "type": "((e: FocusEvent<HTMLInputElement, Element>) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Функция которая исполняeтся при потере фокусе на поле ввода перехода по страницам"
       },
       {
         "name": "onChangePageValue",
         "type": "((page?: number) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "@deprecated - использовать onChange"
       },
       {
         "name": "onChangePerPageValue",
         "type": "((perPage?: number) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "@deprecated - использовать onChange"
       }
     ]
   },

@@ -15,51 +15,51 @@
       {
         "name": "children",
         "type": "number",
-        "required": false,
+        "required": true,
         "default": "",
-        "description": ""
+        "description": "Значение для control."
       },
       {
         "name": "locale",
         "type": "string",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "`ru`",
+        "description": "Локаль."
       },
       {
         "name": "currency",
         "type": "string",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "`rub`",
+        "description": "Валюта.\nПринимает ISO 4217 код валюты.\n@see rub *"
       },
       {
         "name": "stroked",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Перечеркнутый текст (старая цена, например)."
       },
       {
         "name": "minimumFractionDigits",
         "type": "number",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "0",
+        "description": "Минимальное количество цифр после десятичного разделителя."
       },
       {
         "name": "periodicity",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Указывает регулярность платежа, идет после цены.\nНапример - 990Р / день."
       },
       {
         "name": "stroke",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Перечеркнутый текст (старая цена, например).\n@deprecated"
       }
     ]
   },

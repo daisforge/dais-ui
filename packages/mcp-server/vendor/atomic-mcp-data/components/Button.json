@@ -10,140 +10,140 @@
         "type": "\"s\" | \"xs\" | \"xxs\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер кнопки"
       },
       {
         "name": "view",
         "type": "\"clear\" | \"default\" | \"accent\" | \"positive\" | \"warning\" | \"negative\" | \"dark\" | \"secondary\" | \"black\" | \"white\" | \"gradient\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид кнопки"
       },
       {
         "name": "text",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Текстовая надпись"
       },
       {
         "name": "contentLeft",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента слева, например `Icon`"
       },
       {
         "name": "contentRight",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента справа, например `Icon`"
       },
       {
         "name": "focused",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Кнопка сфокусирована"
       },
       {
         "name": "disabled",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Кнопка неактивна"
       },
       {
         "name": "value",
         "type": "string | number",
         "required": false,
         "default": "",
-        "description": ""
-      },
-      {
-        "name": "stretching",
-        "type": "\"auto\" | \"filled\" | \"fixed\"",
-        "required": false,
-        "default": "",
-        "description": ""
-      },
-      {
-        "name": "contentPlacing",
-        "type": "ContentPlacing",
-        "required": false,
-        "default": "",
-        "description": ""
-      },
-      {
-        "name": "additionalContent",
-        "type": "ReactNode",
-        "required": false,
-        "default": "",
-        "description": ""
-      },
-      {
-        "name": "isLoading",
-        "type": "boolean",
-        "required": false,
-        "default": "",
-        "description": ""
-      },
-      {
-        "name": "loader",
-        "type": "ReactNode",
-        "required": false,
-        "default": "",
-        "description": ""
-      },
-      {
-        "name": "stretch",
-        "type": "boolean",
-        "required": false,
-        "default": "",
-        "description": ""
+        "description": "Значение кнопки"
       },
       {
         "name": "square",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Кнопка принимает соотношение сторон 1:1\n@deprecated Использовать для этого случая IconButton"
+      },
+      {
+        "name": "stretching",
+        "type": "\"auto\" | \"filled\" | \"fixed\"",
+        "required": false,
+        "default": "",
+        "description": "Ширина кнопки\n@description Может принимать три значения:\nfixed - кнопка фиксированной ширины;\nfilled - кнопка занимает всю доступную ширину\nauto - кнопка растягивается в зависимости от контента"
+      },
+      {
+        "name": "contentPlacing",
+        "type": "ContentPlacing",
+        "required": false,
+        "default": "'default'",
+        "description": "Положение контента по ширине кнопки"
+      },
+      {
+        "name": "additionalContent",
+        "type": "ReactNode",
+        "required": false,
+        "default": "",
+        "description": "Дополнительный контент"
+      },
+      {
+        "name": "isLoading",
+        "type": "boolean",
+        "required": false,
+        "default": "",
+        "description": "У кнопки состояние загрузки"
+      },
+      {
+        "name": "loader",
+        "type": "ReactNode",
+        "required": false,
+        "default": "",
+        "description": "Слот для контента загрузки"
+      },
+      {
+        "name": "stretch",
+        "type": "boolean",
+        "required": false,
+        "default": "",
+        "description": "Кнопка растягивается на всю доступную ширину\n@deprecated Использовать stretching"
       },
       {
         "name": "pin",
         "type": "\"square-square\" | \"square-clear\" | \"clear-square\" | \"clear-clear\" | \"clear-circle\" | \"circle-clear\" | \"circle-circle\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Свойство задает скругление border-radius"
       },
       {
         "name": "outlined",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Добавить рамку при фокусе\n@deprecated использовать focused"
       },
       {
         "name": "shiftLeft",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Отрицательный сдвиг влево на величину, равную паддингу компонента\n@deprecated"
       },
       {
         "name": "shiftRight",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Отрицательный сдвиг вправо на величину, равную паддингу компонента\n@deprecated"
       },
       {
         "name": "blur",
         "type": "\"small\" | \"medium\" | \"large\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Степень размытия фона\n@deprecated для кнопок без прозрачности не работает"
       }
     ]
   },
@@ -166,7 +166,7 @@
     },
     {
       "title": "Вид кнопки",
-      "snippet": "import React from 'react';\nimport { Button } from '@salutejs/sdds-finai';\nexport function App() {\n    return (\n        <div style={{ display: 'flex', flexWrap: 'wrap' }}>\n            <Button text=\"Кнопка\" size=\"s\" view=\"default\" />\n            <Button text=\"Кнопка\" size=\"s\" view=\"primary\" />\n            <Button text=\"Кнопка\" size=\"s\" view=\"accent\" />\n            <Button text=\"Кнопка\" size=\"s\" view=\"gradient\" />\n            <Button text=\"Кнопка\" size=\"s\" view=\"secondary\" />\n            <Button text=\"Кнопка\" size=\"s\" view=\"clear\" />\n            <Button text=\"Кнопка\" size=\"s\" view=\"positive\" />\n            <Button text=\"Кнопка\" size=\"s\" view=\"warning\" />\n            <Button text=\"Кнопка\" size=\"s\" view=\"negative\" />\n            <Button text=\"Кнопка\" size=\"s\" view=\"dark\" />\n            <Button text=\"Кнопка\" size=\"s\" view=\"black\" />\n            <Button text=\"Кнопка\" size=\"s\" view=\"white\" />\n        </div>\n    );\n}"
+      "snippet": "import React from 'react';\nimport { Button } from '@salutejs/sdds-finai';\nexport function App() {\n    return (\n        <div style={{ display: 'flex', flexWrap: 'wrap' }}>\n            <Button text=\"Кнопка\" size=\"s\" view=\"default\" />\n            <Button text=\"Кнопка\" size=\"s\" view=\"accent\" />\n            <Button text=\"Кнопка\" size=\"s\" view=\"gradient\" />\n            <Button text=\"Кнопка\" size=\"s\" view=\"secondary\" />\n            <Button text=\"Кнопка\" size=\"s\" view=\"clear\" />\n            <Button text=\"Кнопка\" size=\"s\" view=\"positive\" />\n            <Button text=\"Кнопка\" size=\"s\" view=\"warning\" />\n            <Button text=\"Кнопка\" size=\"s\" view=\"negative\" />\n            <Button text=\"Кнопка\" size=\"s\" view=\"dark\" />\n            <Button text=\"Кнопка\" size=\"s\" view=\"black\" />\n            <Button text=\"Кнопка\" size=\"s\" view=\"white\" />\n        </div>\n    );\n}"
     },
     {
       "title": "Границы кнопки",

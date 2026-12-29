@@ -10,14 +10,14 @@
         "type": "ReactElement<any, string | JSXElementConstructor<any>>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента слева."
       },
       {
         "name": "contentRight",
         "type": "ReactElement<any, string | JSXElementConstructor<any>>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента справа."
       },
       {
         "name": "onChange",
@@ -38,14 +38,14 @@
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Placeholder."
       },
       {
         "name": "onScroll",
         "type": "((e: UIEvent<HTMLElement, UIEvent>) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Коллбэк, срабатывающий при скролле."
       },
       {
         "name": "multiple",
@@ -59,7 +59,7 @@
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Флаг обязательности поля"
       },
       {
         "name": "value",
@@ -73,70 +73,70 @@
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Метка-подпись к элементу"
       },
       {
         "name": "filter",
         "type": "((item: T, textValue: string) => boolean)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Функция фильтрации элементов."
       },
       {
         "name": "mode",
         "type": "\"radio\" | \"default\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "default",
+        "description": "Режим работы взаимодействия с элементами.\n- default: элемент можно выбрать и можно отменить его выбор.\n- radio: если элемент выбран, то отменить его выбор нельзя. Только для single-режима."
       },
       {
         "name": "onToggle",
         "type": "((isOpen: boolean) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Событие сворачивания/разворачивания выпадающего списка."
       },
       {
         "name": "items",
         "type": "T[]",
-        "required": false,
+        "required": true,
         "default": "",
-        "description": ""
+        "description": "Список элементов."
       },
       {
         "name": "placement",
         "type": "Placement",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "bottom-start",
+        "description": "Сторона открытия дропдауна относительно target элемента."
       },
       {
         "name": "zIndex",
         "type": "ZIndex",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "CSS-свойство z-index для выпадающего списка."
       },
       {
         "name": "onChangeValue",
         "type": "((value: string) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Обработчик изменения значения в строке поиска."
       },
       {
         "name": "singleLine",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "true",
+        "description": "Label в элементе выпадающего списка в одну строку или с переносом строк."
       },
       {
         "name": "hasDivider",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "отобразить ли divider"
       },
       {
         "name": "isTargetAmount",
@@ -160,6 +160,13 @@
         "description": ""
       },
       {
+        "name": "renderTarget",
+        "type": "((value: T | null, opened?: boolean, textProps?: TextValueProps) => ReactNode) | ((value: T[], opened?: boolean | undefined, textProps?: TextValueProps | undefined) => ReactNode) | undefined",
+        "required": false,
+        "default": "",
+        "description": "Callback для кастомной настройки значения в поле.\nТретьим аргументом приходит `textProps` с текущим текстом поля и его обработчиком."
+      },
+      {
         "name": "selectAllOptions",
         "type": "SelectAllProps",
         "required": false,
@@ -178,315 +185,322 @@
         "type": "((a: T, b: T) => number)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Компаратор сортировки элементов первого уровня.\nВложенные списки и исходный массив items не изменяются."
       },
       {
         "name": "treeView",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Режим отображения выпадающего списка в виде дерева."
       },
       {
         "name": "arrowPlacement",
         "type": "\"right\" | \"left\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "left",
+        "description": "Сторона расположения стрелки скрытия/раскрытия."
       },
       {
         "name": "variant",
         "type": "\"normal\" | \"tight\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "normal",
+        "description": "Вариант: обычный или сжатый"
       },
       {
         "name": "listMaxHeight",
         "type": "Height<string | number>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Максимальная высота выпадающего списка."
       },
       {
         "name": "listWidth",
         "type": "Width<string | number>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Значение css width для выпадающего списка.\n@example width=\"200px\""
       },
       {
         "name": "portal",
         "type": "string | RefObject<HTMLElement | null>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Портал для выпадающего списка. Принимает id контейнера или ref."
       },
       {
         "name": "helperText",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вспомогательный текст снизу слева для поля ввода."
       },
       {
         "name": "textBefore",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для вспомогательного текста справа."
       },
       {
         "name": "textAfter",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для вспомогательного текста слева."
       },
       {
         "name": "renderItem",
         "type": "((item: T) => ReactNode)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Callback для кастомной настройки элемента в выпадающем списке."
       },
       {
         "name": "renderSelectionIcon",
         "type": "((selected: boolean | \"indeterminate\") => ReactNode)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Callback для кастомной настройки иконки выбранного элемента."
       },
       {
         "name": "closeAfterSelect",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "если single, то true; если multiple, то false; если передан alwaysOpened, то false",
+        "description": "Закрывать ли выпадающий список после выбора элемента."
+      },
+      {
+        "name": "keepSearchOnSelect",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Сохранять строку поиска при изменении выбранных значений в multiple-режиме."
       },
       {
         "name": "filterValue",
         "type": "((value: string) => boolean)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Функция валидации вводимых значений."
       },
       {
         "name": "beforeList",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Ячейка для контента в начале выпадающего списка."
       },
       {
         "name": "afterList",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Ячейка для контента в конце выпадающего списка."
       },
       {
         "name": "virtual",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Виртуализация в выпадающем списке.\nНе поддерживается в многоуровневых списках."
       },
       {
         "name": "emptyStateDescription",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Текст для состояния когда нет результата."
       },
       {
         "name": "flip",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Коррекция placement, если выпадающий список находится за пределами экрана."
       },
       {
         "name": "shift",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Смещение выпадающего списка при соприкосновении с границами экрана."
       },
       {
         "name": "alwaysOpened",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Дропдаун открыт всегда."
       },
       {
         "name": "keepPlaceholder",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Одновременно отображает label и placeholder (при пустом вводе)"
       },
       {
         "name": "requiredPlacement",
         "type": "\"right\" | \"left\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "right",
+        "description": "Задает выравнивание индикатора обязательности поля"
       },
       {
         "name": "optional",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Флаг необязательности поля"
       },
       {
         "name": "optionalText",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Подпись для указания необязательности поля"
       },
       {
         "name": "hasRequiredIndicator",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Флаг наличия индикатора обязательности поля"
       },
       {
         "name": "hintText",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Текст тултипа"
       },
       {
         "name": "hintTrigger",
         "type": "\"hover\" | \"click\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Способ открытия тултипа - наведение или клик мышью"
       },
       {
         "name": "hintTargetIcon",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Иконка, рядом с которым произойдет вызов всплывающего окна.\nЕсли свойство не задано, применится иконка по умолчанию."
       },
       {
         "name": "hintTargetPlacement",
         "type": "\"outer\" | \"inner\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "`outer`",
+        "description": "Расположение иконки подсказки, когда отсутствует label\nили же он имеет labelPlacement='inner'."
       },
       {
         "name": "hintPlacement",
         "type": "Placement | ComputedPlacement[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Направление раскрытия тултипа."
       },
       {
         "name": "hintHasArrow",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Видимость стрелки (хвоста)."
       },
       {
         "name": "hintOffset",
         "type": "[number, number]",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "[0, 8]",
+        "description": "Отступ окна относительно элемента, у которого оно вызвано."
       },
       {
         "name": "hintWidth",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Ширина окна (в rem)."
       },
       {
         "name": "hintContentLeft",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента слева, например `Icon`."
       },
       {
         "name": "hintPortal",
         "type": "string | RefObject<HTMLElement | null>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Портал для окна подсказки. Принимает id контейнера или ref."
       },
       {
         "name": "_offset",
         "type": "[number, number]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "@private"
       },
       {
         "name": "size",
         "type": "\"s\" | \"xs\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер компонента."
       },
       {
         "name": "view",
         "type": "\"default\" | \"positive\" | \"warning\" | \"negative\" | \"edited\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид компонента."
       },
       {
         "name": "disabled",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Компонент неактивен."
       },
       {
         "name": "readOnly",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Компонент доступен только для чтения."
       },
       {
         "name": "labelPlacement",
         "type": "\"outer\" | \"inner\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Расположение лейбла."
       },
       {
         "name": "chipView",
         "type": "\"default\" | \"accent\" | \"secondary\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Внешний вид чипа в multiple-режиме."
       },
       {
         "name": "hintView",
         "type": "\"default\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид тултипа"
       },
       {
         "name": "hintSize",
         "type": "\"s\" | \"m\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер тултипа"
       },
       {
         "name": "appearance",
@@ -540,6 +554,10 @@
     },
     {
       "title": "Примеры Примеры",
+      "snippet": "import React from 'react';\n import { Combobox } from '@salutejs/sdds-finai';\n const createLeaves = (group, count) =>\n     Array.from({ length: count }, (_, i) => ({\n         value: `${group}-${i}`,\n         label: `${group} ${i}`,\n     }));\n const items = [\n     { value: 'clients', label: 'Клиенты', items: createLeaves('Клиент', 10000) },\n     { value: 'contracts', label: 'Договоры', items: createLeaves('Договор', 10000) },\n ];\n export function App() {\n     return (\n         <div style={{ height: \"300px\" }}>\n             <div style={{width: \"300px\" }}>\n                 <Combobox\n                     items={items}\n                     treeView\n                     virtual\n                     arrowPlacement=\"left\"\n                     listMaxHeight=\"200px\"\n                     placeholder=\"Выберите значение\"\n                     label=\"Справочник\"\n                 />\n             </div>\n         </div>\n     );\n }"
+    },
+    {
+      "title": "Примеры Примеры",
       "snippet": "import React, { useState } from 'react';\n import { Combobox } from '@salutejs/sdds-finai';\n export function App() {\n     function getRandomData() {\n         return Array(10)\n             .fill(1)\n             .map(() => {\n                 const n = Math.floor(Math.random() * 90000000) + 10000000;\n                 return { value: n.toString(), label: n.toString() };\n             });\n     };\n     const [items, setItems] = useState(getRandomData());\n     const [isInfiniteLoading, setIsInfiniteLoading] = useState(false);\n     const getData = async () => {\n         return new Promise((resolve) => {\n             setTimeout(() => {\n                 resolve(getRandomData());\n             }, 1500);\n         });\n     };\n     const handleScroll = async (e) => {\n         if (isInfiniteLoading) return;\n         if (e.currentTarget.scrollTop + e.currentTarget.offsetHeight + 10 > e.currentTarget.scrollHeight) {\n             setIsInfiniteLoading(true);\n             const res = await getData();\n             setItems([...items, ...res]);\n             setIsInfiniteLoading(false);\n         }\n     };\n     return (\n         <div style={{ height: \"300px\" }}>\n             <div style={{ width: \"300px\" }}>\n                 <Combobox\n                     items={items}\n                     listMaxHeight=\"200px\"\n                     placeholder=\"Placeholder\"\n                     label=\"Label\"\n                     helperText=\"Helper text\"\n                     onScroll={handleScroll}\n                     afterList={isInfiniteLoading ? <center>Загружаю...</center> : undefined}\n                 />\n             </div>\n         </div>\n     );\n }"
     },
     {
@@ -567,6 +585,14 @@
       "snippet": "import React from 'react';\nimport { Combobox } from '@salutejs/sdds-finai';\nexport function App() {\n    const [value, setValue] = React.useState(['banana']);\n    const items = [\n        { value: 'apple', label: 'Яблоко' },\n        { value: 'banana', label: 'Банан' },\n        { value: 'orange', label: 'Апельсин' },\n        { value: 'pear', label: 'Груша' },\n    ];\n    return (\n        <div style={{ display: 'flex', flexDirection: 'column', maxWidth: '350px', height: '300px' }}>\n            <Combobox\n                label=\"Фрукты\"\n                items={items}\n                multiple\n                value={value}\n                onChange={setValue}\n                sortItems={(a, b) => Number(value.includes(b.value)) - Number(value.includes(a.value))}\n            />\n        </div>\n    );\n}"
     },
     {
+      "title": "Примеры Примеры",
+      "snippet": "import React from 'react';\nimport { Combobox } from '@salutejs/sdds-finai';\nexport function App() {\n    const [value, setValue] = React.useState(['banana']);\n    const [opened, setOpened] = React.useState(false);\n    const [snapshot, setSnapshot] = React.useState(value);\n    // Пока список открыт, сортируем по снимку, сделанному при открытии\n    const sortBy = opened ? snapshot : value;\n    const items = [\n        { value: 'apple', label: 'Яблоко' },\n        { value: 'banana', label: 'Банан' },\n        { value: 'orange', label: 'Апельсин' },\n        { value: 'pear', label: 'Груша' },\n    ];\n    return (\n        <div style={{ display: 'flex', flexDirection: 'column', maxWidth: '350px', height: '300px' }}>\n            <Combobox\n                label=\"Фрукты\"\n                items={items}\n                multiple\n                value={value}\n                onChange={setValue}\n                onToggle={(isOpen) => {\n                    setOpened(isOpen);\n                    if (isOpen) {\n                        setSnapshot(value);\n                    }\n                }}\n                sortItems={(a, b) => Number(sortBy.includes(b.value)) - Number(sortBy.includes(a.value))}\n            />\n        </div>\n    );\n}"
+    },
+    {
+      "title": "Примеры Примеры",
+      "snippet": "import React from 'react';\nimport { Combobox } from '@salutejs/sdds-finai';\nexport function App() {\n    const [value, setValue] = React.useState(['banana']);\n    const [sortBy, setSortBy] = React.useState(value);\n    const items = [\n        { value: 'apple', label: 'Яблоко' },\n        { value: 'banana', label: 'Банан' },\n        { value: 'orange', label: 'Апельсин' },\n        { value: 'pear', label: 'Груша' },\n    ];\n    return (\n        <div style={{ display: 'flex', flexDirection: 'column', maxWidth: '350px', height: '300px' }}>\n            <Combobox\n                label=\"Фрукты\"\n                items={items}\n                multiple\n                value={value}\n                onChange={setValue}\n                onToggle={(isOpen) => {\n                    if (!isOpen) {\n                        setSortBy(value);\n                    }\n                }}\n                sortItems={(a, b) => Number(sortBy.includes(b.value)) - Number(sortBy.includes(a.value))}\n            />\n        </div>\n    );\n}"
+    },
+    {
       "title": "Взаимодействие с disabled-элементами",
       "snippet": "import React, { useState } from 'react';\n    import { Combobox } from '@salutejs/sdds-finai';\n    export function App() {\n        const items = [\n            {\n                value: 'north_america',\n                label: 'Северная Америка',\n            },\n            {\n                value: 'south_america',\n                label: 'Южная Америка',\n                items: [\n                    {\n                        value: 'brazil',\n                        label: 'Бразилия',\n                        disabled: true,\n                    },\n                    {\n                        value: 'argentina',\n                        label: 'Аргентина',\n                    },\n                ],\n            },\n        ];\n        const [value, setValue] = useState(['brazil']);\n        return (\n            <div style={{ display: \"flex\", height: \"300px\" }}>\n                <div style={{ width: \"300px\" }}>\n                    <Combobox\n                        multiple\n                        label=\"Label\"\n                        placeholder=\"Placeholder\"\n                        items={items}\n                    />\n                </div>\n                <div style={{ width: \"300px\" }}>\n                    <Combobox\n                        multiple\n                        label=\"Label\"\n                        placeholder=\"Placeholder\"\n                        items={items}\n                        value={value}\n                        onChange={setValue}\n                        isTargetAmount\n                    />\n                </div>\n            </div>\n        );\n    }"
     },
@@ -585,6 +611,10 @@
     {
       "title": "Использование с React Hook Form и нативной формой",
       "snippet": "import React from 'react';\nimport { Combobox, Button } from '@salutejs/sdds-finai';\nexport function App() {\n    const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {\n        event.preventDefault();\n        const formData = new FormData(event.currentTarget);\n        for (const [name, value] of formData) {\n            console.log(name, value);\n        }\n    };\n    const items = [\n        {\n            value: 'north_america',\n            label: 'Северная Америка',\n        },\n        {\n            value: 'south_america',\n            label: 'Южная Америка',\n            items: [\n                {\n                    value: 'brazil',\n                    label: 'Бразилия',\n                },\n                {\n                    value: 'argentina',\n                    label: 'Аргентина',\n                },\n            ],\n        },\n    ];\n    return (\n        <div style={{ display: \"flex\", gap: \"30px\", height: \"300px\" }}>\n            <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>\n                <Combobox label=\"Combobox\" name=\"combobox\" defaultValue={\"brazil\"} items={items} />\n                <Combobox label=\"Combobox\" name=\"comboboxMulti\" defaultValue={[\"brazil\"]} items={items} multiple />\n                <Button type=\"submit\">Отправить</Button>\n            </form>\n        </div>\n    );\n}"
+    },
+    {
+      "title": "Сохранение поискового запроса",
+      "snippet": "import React, { useState } from 'react';\nimport { Combobox } from '@salutejs/sdds-finai';\nexport function App() {\n    const [value, setValue] = useState<string[]>([]);\n    const items = [\n        { value: 'north_america', label: 'Северная Америка' },\n        { value: 'south_america', label: 'Южная Америка' },\n        { value: 'europe', label: 'Европа' },\n    ];\n    return (\n        <div style={{ height: \"300px\" }}>\n            <div style={{ width: \"300px\" }}>\n                <Combobox\n                    multiple\n                    items={items}\n                    value={value}\n                    onChange={setValue}\n                    keepSearchOnSelect\n                    label=\"Регионы\"\n                    placeholder=\"Поиск региона\"\n                />\n            </div>\n        </div>\n    );\n}"
     }
   ]
 }

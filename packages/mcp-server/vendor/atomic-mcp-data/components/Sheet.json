@@ -17,133 +17,133 @@
         "type": "\"outer\" | \"inner\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Позиция шторки относительно подложки"
       },
       {
         "name": "opened",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Состояние шторки, открыта или скрыта"
       },
       {
         "name": "onClose",
         "type": "() => void",
-        "required": false,
+        "required": true,
         "default": "",
-        "description": ""
+        "description": "Обработчик закрытия шторки. Вызывается при смахивании шторки вниз,\nпри клике по оверлею (если не передан onOverlayClick)\nи при нажатии ESC (если не передан onEscKeyDown)."
       },
       {
         "name": "onOverlayClick",
         "type": "((event: MouseEvent<HTMLDivElement, MouseEvent>) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Обработчик клика по оверлею (если не передан, используется onClose)."
       },
       {
         "name": "closeOnEsc",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "true",
+        "description": "Закрывать шторку при нажатии на ESC."
       },
       {
         "name": "onEscKeyDown",
         "type": "((event: KeyboardEvent) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Обработчик нажатия ESC (если не передан, используется onClose)."
       },
       {
         "name": "contentHeader",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента в заголовке"
       },
       {
         "name": "isHeaderFixed",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Является ли заголовок фиксированным"
       },
       {
         "name": "contentFooter",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента в нижней части"
       },
       {
         "name": "isFooterFixed",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Является ли нижняя часть фиксированной"
       },
       {
         "name": "hasHandle",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "true",
+        "description": "Наличие ручки у шторки"
       },
       {
         "name": "withOverlay",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "true",
+        "description": "Наличие оверлея шторки. Если включен, то контент под шторкой перекрывается оверлеем, при нажатии на\nкоторый шторка закрывается."
       },
       {
         "name": "withBlur",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Нужно ли применять blur для подложки."
       },
       {
         "name": "withTransition",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "true",
+        "description": "Наличие состояния анимации/перехода"
       },
       {
         "name": "throttleMs",
         "type": "number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Throttling внутренних обработчиков события onScroll"
       },
       {
         "name": "hasScrollEvents",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "true",
+        "description": "Наличие событий скролла"
       },
       {
         "name": "snapPoints",
         "type": "SheetSnapPoints",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Точки остановки шторки.\nCSS-размеры: '320px', '50%', '40dvh'.\nЕсли не передано или массив пуст — snap-points отключены."
       },
       {
         "name": "initialSnapPoint",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Начальная точка остановки.\nПо умолчанию — первая из `snapPoints`."
       },
       {
         "name": "onSnapPointChange",
         "type": "((snapPoint: string) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Обработчик смены активной точки остановки."
       }
     ]
   },

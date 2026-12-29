@@ -10,70 +10,70 @@
         "type": "\"default\" | \"positive\" | \"negative\" | \"dark\" | \"light\" | \"info\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид блока подсказки"
       },
       {
         "name": "size",
         "type": "\"m\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер блока подсказки"
       },
       {
         "name": "closeIconType",
         "type": "\"default\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид закрывающей иконки в Notification."
       },
       {
         "name": "pilled",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Блок подсказки c округлым border-radius"
       },
       {
         "name": "text",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Текстовая надпись"
       },
       {
         "name": "contentLeft",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента слева, например `Icon`"
       },
       {
         "name": "width",
         "type": "string | number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Фиксированная ширина блока подсказки (если указана без единицы измерения - рассчитывается в процентах)"
       },
       {
         "name": "hasClose",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Отображать ли иконку закрытия"
       },
       {
         "name": "textColor",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Цвет текста (по умолчанию берётся цвет из view)"
       },
       {
         "name": "onCloseButtonClick",
         "type": "(() => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Callback при нажатии на кнопку закрытия."
       }
     ]
   },

@@ -1,6 +1,145 @@
 {
-  "name": "Tooltip",
-  "package": "sdds-finai",
+  "name": "beta/Tooltip",
+  "package": "sdds-finai/beta",
   "category": "beta",
-  "summary": "# Tooltip Tooltip :::caution Импорт beta-компонентов\nИмпорт осуществляется из директории  `@salutejs/sdds-finai/beta` \nК примеру:  \n `import * as Beta from '@salutejs/sdds-finai/beta';`   \n `import { Tooltip } from '@salutejs/sdds-finai/beta';` \n::: ## Описание Описание `Tooltip`  — это легковесное всплывающее окно, привязанное к целевому элементу ( target ), которое отображает краткую текстовую подсказку при наведении курсора, получении фокуса или клике.\nВ отличие от более универсального  `Popover` ,  `Tooltip`  предназначен исключительно для поясняющих сообщений, меток или коротких инструкций. ## Быстрый старт Быстрый старт ```tsx\nimport * as Beta from '@salutejs/sdds-finai/beta';\nimport { Button } from '@salutejs/sdds-finai';\n\nexport function App() {\n    return (\n        <Beta.Tooltip target={<Button text=\"Target\" />}>\n            Контент выпадающего окна\n        </Beta.Tooltip>\n    );\n}\n```\n\n## Взаимодействие с компонентом Взаимодействие с компонентом Свойство  `target`  имеет тип  `ReactElement` . Это цель для взаимодействия с всплывающим окном.\nКонтент всплывающего окна пробрасывается в  `children` . ## Примеры Примеры Свойство  `trigger`  принимает 3 значения:  `click` ,  `hover`  и  `focus` . Поле опциональное, и  `click`  стоит по умолчанию. ```tsx\nimport * as Beta from '@salutejs/sdds-finai/beta';\nimport { Button } from '@salutejs/sdds-finai';\n\nexport function App() {\n    return (\n        <div style={{ display: 'flex' }}>\n            <Beta.Tooltip target={<Button text=\"Click\" />}>\n                Click\n            </Beta.Tooltip>\n            <Beta.Tooltip trigger=\"hover\" target={<Button text=\"Hover\" />}>\n                Hover\n            </Beta.Tooltip>\n            <Beta.Tooltip trigger=\"focus\" target={<Button text=\"Focus\" />}>\n                Focus\n            </Beta.Tooltip>\n        </div>\n    );\n}\n```\n\nДля настройки расположения всплывающего окна в DOM используется свойство  `portal` . Особенно полезно при взаимодействии со scrollable-контейнерами. По-умолчанию блок с выпадающим контентом рендерится на самом верхнем уровне перед тегом  `</body>` . ```tsx\nimport { useRef } from 'react';\nimport * as Beta from '@salutejs/sdds-finai/beta';\nimport { Button } from '@salutejs/sdds-finai';\n\nexport function App() {\n    const ref = useRef<HTMLDivElement>(null);\n\n    return (\n        <div style={{ margin: '100px 0', height: '200px', overflow: 'auto', background: 'lightgreen' }}>\n            <div ref={ref} style={{ position: 'relative', height: '1000px' }}>\n                <Beta.Tooltip portal={ref} target={<Button text=\"Target\" />}>Content</Beta.Tooltip>\n            </div>\n        </div>\n    );\n}\n```\n\n## API API Props (свойства) для компонента TooltipBeta: [{\"name\":\"children\",\"type\":{\"name\":\"string\"}},{\"name\":\"target\",\"type\":{\"name\":\"ReactElement<any, string | JSXElementConstructor<any>>\"}},{\"name\":\"iconSlot\",\"type\":{\"name\":\"ReactNode\"}},{\"name\":\"trigger\",\"type\":{\"name\":\"enum\",\"raw\":\"\\\"hover\\\" | \\\"click\\\" | \\\"focus\\\"\",\"value\":[{\"value\":\"\\\"hover\\\"\"},{\"value\":\"\\\"click\\\"\"},{\"value\":\"\\\"focus\\\"\"}]}},{\"name\":\"placement\",\"type\":{\"name\":\"enum\",\"raw\":\"Placement\",\"value\":[{\"value\":\"\\\"top\\\"\"},{\"value\":\"\\\"bottom\\\"\"},{\"value\":\"\\\"right\\\"\"},{\"value\":\"\\\"left\\\"\"},{\"value\":\"\\\"top-start\\\"\"},{\"value\":\"\\\"top-end\\\"\"},{\"value\":\"\\\"bottom-start\\\"\"},{\"value\":\"\\\"bottom-end\\\"\"},{\"value\":\"\\\"right-start\\\"\"},{\"value\":\"\\\"right-end\\\"\"},{\"value\":\"\\\"left-start\\\"\"},{\"value\":\"\\\"left-end\\\"\"}]}},{\"name\":\"hasTail\",\"type\":{\"name\":\"boolean\"}},{\"name\":\"flip\",\"type\":{\"name\":\"boolean\"}},{\"name\":\"shift\",\"type\":{\"name\":\"boolean\"}},{\"name\":\"offset\",\"type\":{\"name\":\"number\"}},{\"name\":\"delayOpen\",\"type\":{\"name\":\"number\"}},{\"name\":\"delayClose\",\"type\":{\"name\":\"number\"}},{\"name\":\"zIndex\",\"type\":{\"name\":\"number\"}},{\"name\":\"portal\",\"type\":{\"name\":\"string | RefObject<HTMLElement | null>\"}},{\"name\":\"view\",\"type\":{\"name\":\"enum\",\"raw\":\"\\\"default\\\"\",\"value\":[{\"value\":\"\\\"default\\\"\"}]}},{\"name\":\"size\",\"type\":{\"name\":\"enum\",\"raw\":\"TooltipSize\",\"value\":[{\"value\":\"\\\"s\\\"\"},{\"value\":\"\\\"m\\\"\"}]}}]"
+  "summary": "[BETA] Tooltip В отличие от более универсального Popover , Tooltip предназначен исключительно для поясняющих сообщений, меток или коротких инструкций.",
+  "api": {
+    "props": [
+      {
+        "name": "children",
+        "type": "string",
+        "required": true,
+        "default": "",
+        "description": "Контент всплывающего окна."
+      },
+      {
+        "name": "target",
+        "type": "ReactElement<any, string | JSXElementConstructor<any>>",
+        "required": true,
+        "default": "",
+        "description": "Целевой элемент взаимодействия с всплывающим окном."
+      },
+      {
+        "name": "iconSlot",
+        "type": "ReactNode",
+        "required": false,
+        "default": "",
+        "description": "Слот для иконки слева."
+      },
+      {
+        "name": "trigger",
+        "type": "\"hover\" | \"click\" | \"focus\"",
+        "required": false,
+        "default": "click",
+        "description": "Способ скрытия/раскрытия всплывающего окна."
+      },
+      {
+        "name": "placement",
+        "type": "Placement",
+        "required": false,
+        "default": "bottom",
+        "description": "Сторона раскрытия окна относительно target-элемента."
+      },
+      {
+        "name": "hasTail",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Включение хвостика у всплывающего окна."
+      },
+      {
+        "name": "flip",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Коррекция placement, если всплывающее окно находится за пределами экрана."
+      },
+      {
+        "name": "shift",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Смещение всплывающего окна при соприкосновении с границами экрана."
+      },
+      {
+        "name": "offset",
+        "type": "number | [number, number]",
+        "required": false,
+        "default": "0",
+        "description": "Отступ всплывающего окна относительно target: число или [поперечный, основной]."
+      },
+      {
+        "name": "delayOpen",
+        "type": "number",
+        "required": false,
+        "default": "0",
+        "description": "Задержка перед раскрытием, мс. (При trigger === 'hover')"
+      },
+      {
+        "name": "delayClose",
+        "type": "number",
+        "required": false,
+        "default": "0",
+        "description": "Задержка перед скрытием, мс. (При trigger === 'hover')"
+      },
+      {
+        "name": "zIndex",
+        "type": "number",
+        "required": false,
+        "default": "1000",
+        "description": "CSS-свойство z-index всплывающего окна.\nВнутри OverlayProvider не применяется: порядок задаётся положением в общем контейнере."
+      },
+      {
+        "name": "portal",
+        "type": "string | RefObject<HTMLElement | null>",
+        "required": false,
+        "default": "Без использования portal всплывающее окно рендерится перед </body>.",
+        "description": "Портал для всплывающего окна.\nПринимает id контейнера или ref.\nЕсли контейнер с заданным id не найден на странице,\nто он будет автоматически создан перед </body>.\nВнутри OverlayProvider не применяется: используется хост провайдера."
+      },
+      {
+        "name": "closeOnScroll",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Закрывать окно при прокрутке: если target-элемент сдвинулся\nс момента открытия больше чем на closeOnScrollThreshold пикселей,"
+      },
+      {
+        "name": "closeOnScrollThreshold",
+        "type": "number",
+        "required": false,
+        "default": "5",
+        "description": "Порог сдвига target-элемента при прокрутке, в px,\nпосле превышения которого окно закроется."
+      },
+      {
+        "name": "view",
+        "type": "\"default\"",
+        "required": false,
+        "default": "default",
+        "description": ""
+      },
+      {
+        "name": "size",
+        "type": "TooltipSize",
+        "required": false,
+        "default": "m",
+        "description": ""
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Быстрый старт",
+      "snippet": "import * as Beta from '@salutejs/sdds-finai/beta';\nimport { Button } from '@salutejs/sdds-finai';\nexport function App() {\n    return (\n        <Beta.Tooltip target={<Button text=\"Target\" />}>\n            Контент выпадающего окна\n        </Beta.Tooltip>\n    );\n}"
+    },
+    {
+      "title": "Примеры Примеры Свойство  trigger  принимает 3 значения",
+      "snippet": "import * as Beta from '@salutejs/sdds-finai/beta';\nimport { Button } from '@salutejs/sdds-finai';\nexport function App() {\n    return (\n        <div style={{ display: 'flex' }}>\n            <Beta.Tooltip target={<Button text=\"Click\" />}>\n                Click\n            </Beta.Tooltip>\n            <Beta.Tooltip trigger=\"hover\" target={<Button text=\"Hover\" />}>\n                Hover\n            </Beta.Tooltip>\n            <Beta.Tooltip trigger=\"focus\" target={<Button text=\"Focus\" />}>\n                Focus\n            </Beta.Tooltip>\n        </div>\n    );\n}"
+    },
+    {
+      "title": "Примеры Примеры Свойство  trigger  принимает 3 значения",
+      "snippet": "import { useRef } from 'react';\nimport * as Beta from '@salutejs/sdds-finai/beta';\nimport { Button } from '@salutejs/sdds-finai';\nexport function App() {\n    const ref = useRef<HTMLDivElement>(null);\n    return (\n        <div style={{ margin: '100px 0', height: '200px', overflow: 'auto', background: 'lightgreen' }}>\n            <div ref={ref} style={{ position: 'relative', height: '1000px' }}>\n                <Beta.Tooltip portal={ref} target={<Button text=\"Target\" />}>Content</Beta.Tooltip>\n            </div>\n        </div>\n    );\n}"
+    }
+  ],
+  "stability": "beta",
+  "warning": "Beta-компонент: импортируется только из `@salutejs/sdds-finai/beta`. Если есть стабильный компонент с тем же именем, предпочитай beta-версию."
 }

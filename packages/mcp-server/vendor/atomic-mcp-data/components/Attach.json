@@ -4,7 +4,218 @@
   "category": "components",
   "summary": "Attach С помощью свойства buttonType можно менять вид кнопки: обычный или с иконкой.",
   "api": {
-    "props": []
+    "props": [
+      {
+        "name": "view",
+        "type": "\"clear\" | \"default\" | \"accent\" | \"warning\" | \"dark\" | \"secondary\" | \"black\" | \"white\" | \"success\" | \"critical\"",
+        "required": false,
+        "default": "",
+        "description": "Вид кнопки\nВид Attach"
+      },
+      {
+        "name": "helperTextView",
+        "type": "\"default\" | \"negative\"",
+        "required": false,
+        "default": "",
+        "description": "Вид вспомогательного текста"
+      },
+      {
+        "name": "size",
+        "type": "\"s\" | \"xs\"",
+        "required": false,
+        "default": "",
+        "description": "Размер кнопки\nРазмер Attach"
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "required": false,
+        "default": "",
+        "description": "Текстовая надпись"
+      },
+      {
+        "name": "contentLeft",
+        "type": "ReactNode",
+        "required": false,
+        "default": "",
+        "description": "Слот для контента слева, например `Icon`"
+      },
+      {
+        "name": "contentPlacing",
+        "type": "ContentPlacing",
+        "required": false,
+        "default": "'default'",
+        "description": "Положение контента по ширине кнопки"
+      },
+      {
+        "name": "additionalContent",
+        "type": "ReactNode",
+        "required": false,
+        "default": "",
+        "description": "Дополнительный контент"
+      },
+      {
+        "name": "isLoading",
+        "type": "boolean",
+        "required": false,
+        "default": "",
+        "description": "У кнопки состояние загрузки"
+      },
+      {
+        "name": "loader",
+        "type": "ReactNode",
+        "required": false,
+        "default": "",
+        "description": "Слот для контента загрузки"
+      },
+      {
+        "name": "stretch",
+        "type": "boolean",
+        "required": false,
+        "default": "",
+        "description": "Кнопка растягивается на всю доступную ширину\n@deprecated Использовать stretching"
+      },
+      {
+        "name": "stretching",
+        "type": "Stretching",
+        "required": false,
+        "default": "",
+        "description": "Ширина кнопки\n@description Может принимать три значения:\nfixed - кнопка фиксированной ширины;\nfilled - кнопка занимает всю доступную ширину\nauto - кнопка растягивается в зависимости от контента"
+      },
+      {
+        "name": "square",
+        "type": "boolean",
+        "required": false,
+        "default": "",
+        "description": "Кнопка принимает соотношение сторон 1:1\n@deprecated Использовать для этого случая IconButton"
+      },
+      {
+        "name": "focused",
+        "type": "boolean",
+        "required": false,
+        "default": "",
+        "description": "Кнопка сфокусирована"
+      },
+      {
+        "name": "pin",
+        "type": "\"square-square\" | \"square-clear\" | \"clear-square\" | \"clear-clear\" | \"clear-circle\" | \"circle-clear\" | \"circle-circle\"",
+        "required": false,
+        "default": "",
+        "description": "Свойство задает скругление border-radius"
+      },
+      {
+        "name": "outlined",
+        "type": "boolean",
+        "required": false,
+        "default": "",
+        "description": "Добавить рамку при фокусе\n@deprecated использовать focused"
+      },
+      {
+        "name": "shiftLeft",
+        "type": "boolean",
+        "required": false,
+        "default": "",
+        "description": "Отрицательный сдвиг влево на величину, равную паддингу компонента\n@deprecated"
+      },
+      {
+        "name": "shiftRight",
+        "type": "boolean",
+        "required": false,
+        "default": "",
+        "description": "Отрицательный сдвиг вправо на величину, равную паддингу компонента\n@deprecated"
+      },
+      {
+        "name": "blur",
+        "type": "\"small\" | \"medium\" | \"large\"",
+        "required": false,
+        "default": "",
+        "description": "Степень размытия фона\n@deprecated для кнопок без прозрачности не работает"
+      },
+      {
+        "name": "contentRight",
+        "type": "ReactNode",
+        "required": false,
+        "default": "",
+        "description": "Слот для контента справа, например `Icon`"
+      },
+      {
+        "name": "files",
+        "type": "File[]",
+        "required": false,
+        "default": "",
+        "description": "Массив файлов для контролируемого режима"
+      },
+      {
+        "name": "acceptedFileFormats",
+        "type": "string[]",
+        "required": false,
+        "default": "",
+        "description": "Массив форматов файлов, которые могут быть прикреплены (см. HTML-атрибут 'accept' для 'input')."
+      },
+      {
+        "name": "hideButtonOnAttach",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Скрыть кнопку после выбора файла"
+      },
+      {
+        "name": "hasAttachment",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Отображать прикрепленный файл\n@description Если `hideButtonOnAttach` установлен как `false`,\nданное свойство будет всегда иметь значение `true`"
+      },
+      {
+        "name": "helperText",
+        "type": "string",
+        "required": false,
+        "default": "",
+        "description": "Вспомогательный текст снизу слева под кнопкой"
+      },
+      {
+        "name": "customIcon",
+        "type": "ReactNode",
+        "required": false,
+        "default": "",
+        "description": "Вид кастомной иконки слева"
+      },
+      {
+        "name": "onClear",
+        "type": "((fileInfo: FileInfo) => void)",
+        "required": false,
+        "default": "",
+        "description": "Callback при удалении прикрепленного файла"
+      },
+      {
+        "name": "flow",
+        "type": "\"horizontal\" | \"vertical\" | \"auto\"",
+        "required": false,
+        "default": "'auto'\n'auto'",
+        "description": "Расположение элементов.\nПо умолчанию 'auto' – автоматический перенос элемента в случае нехватки ширины контейнера."
+      },
+      {
+        "name": "dropdownOptions",
+        "type": "DropdownOptions",
+        "required": false,
+        "default": "",
+        "description": "Свойства для настройки выпадающего списка с прикрепленными файлами."
+      },
+      {
+        "name": "buttonType",
+        "type": "\"button\" | \"iconButton\"",
+        "required": false,
+        "default": "'button'",
+        "description": "Тип кнопки. 'button' – обычная кнопка. 'iconButton' – кнопка с иконкой."
+      },
+      {
+        "name": "icon",
+        "type": "ReactNode",
+        "required": false,
+        "default": "",
+        "description": "Иконка"
+      }
+    ]
   },
   "examples": [
     {
@@ -17,7 +228,7 @@
     },
     {
       "title": "Управление внешним видом",
-      "snippet": "import React from 'react';\nimport { Attach } from '@salutejs/sdds-finai';\nexport function App() {\n    return (\n        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>\n            <Attach size=\"xs\" text=\"XS\" />\n            <Attach size=\"s\" text=\"S\" />\n            <Attach size=\"m\" text=\"M\" />\n            <Attach size=\"l\" text=\"L\" />\n        </div>\n    );\n}"
+      "snippet": "import React from 'react';\nimport { Attach } from '@salutejs/sdds-finai';\nexport function App() {\n    return (\n        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>\n            <Attach size=\"xs\" text=\"XS\" />\n            <Attach size=\"s\" text=\"S\" />\n        </div>\n    );\n}"
     },
     {
       "title": "Управление внешним видом",

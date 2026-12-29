@@ -10,266 +10,266 @@
         "type": "\"default\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид дерева."
       },
       {
         "name": "size",
         "type": "\"s\" | \"l\" | \"m\" | \"xs\" | \"xl\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер дерева."
       },
       {
         "name": "items",
         "type": "TreeItem[]",
-        "required": false,
+        "required": true,
         "default": "",
-        "description": ""
+        "description": "Список элементов."
       },
       {
         "name": "checkable",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Флаг включения чекбоксов в элементах."
       },
       {
         "name": "multiple",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Флаг множественного выбора."
       },
       {
         "name": "className",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Classname для дерева."
       },
       {
         "name": "checkedKeys",
         "type": "Key[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Выделенные элементы в controlled-варианте."
       },
       {
         "name": "defaultCheckedKeys",
         "type": "Key[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Выделенные элементы по умолчанию.\nРаботает только при uncontrolled-варианте."
       },
       {
         "name": "expandedKeys",
         "type": "Key[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Раскрытые элементы в controlled-варианте."
       },
       {
         "name": "defaultExpandedKeys",
         "type": "Key[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Раскрытые элементы по умолчанию."
       },
       {
         "name": "selectedKeys",
         "type": "Key[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Выбранные элементы в controlled-варианте."
       },
       {
         "name": "defaultSelectedKeys",
         "type": "Key[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Выбранные элементы по умолчанию.\nРаботает только при uncontrolled-варианте."
       },
       {
         "name": "defaultExpandAll",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Флаг раскрытия всех элементов по умолчанию.\nРаботает только при uncontrolled-варианте."
       },
       {
         "name": "autoExpandParent",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Открывать ли автоматически вышестоящие уровни определенного элемента.\nЕсли есть необходимость открывать нужный уровень без проброса всей иерархии."
       },
       {
         "name": "onTreeSelect",
         "type": "((selectedKeys: Key[], info: SelectInfo) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Callback при выборе элемента."
       },
       {
         "name": "onTreeCheck",
         "type": "((checked: Key[], info: CheckInfo) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Callback при выделении элемента."
       },
       {
         "name": "onTreeExpand",
         "type": "((expandedKeys: Key[], info: ExpandInfo) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Callback при раскрытии элемента."
       },
       {
         "name": "arrowPlacement",
         "type": "\"right\" | \"left\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "left",
+        "description": "Сторона иконки раскрытия элемента."
       },
       {
         "name": "virtual",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "true",
+        "description": "Флаг включения виртуализации в дерево со скроллом."
       },
       {
         "name": "height",
         "type": "number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Высота дерева."
       },
       {
         "name": "itemHeight",
         "type": "number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Высота item. Обязательное поле для включения виртуализации."
       },
       {
         "name": "fullWidthItemSelection",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Флаг включения стиля на всю ширину для выбранного элемента."
       },
       {
         "name": "hasIcon",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Флаг включения/отключения иконки у элемента."
       },
       {
         "name": "icon",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Общая иконка для всего дерева."
       },
       {
         "name": "renderTitle",
         "type": "((item: TreeItem) => ReactNode)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Callback для кастомной настройки title."
       },
       {
         "name": "singleLine",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "true",
+        "description": "Заголовок элемента в одну строку или с переносом строк."
       },
       {
         "name": "mode",
         "type": "\"radio\" | \"default\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "default",
+        "description": "Режим работы взаимодействия с элементами.\n- default: элемент можно выбрать и можно отменить его выбор.\n- radio: если элемент выбран, то отменить его выбор нельзя. Только для single-режима."
       },
       {
         "name": "draggable",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Включение режима Drag'n'Drop для элементов и групп в дереве;"
       },
       {
         "name": "onDragStart",
         "type": "((info: NodeDragEventParams) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Нативный обработчик onDragStart."
       },
       {
         "name": "onDragEnter",
         "type": "((info: NodeDragEventParams & { expandedKeys: Key[]; }) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Нативный обработчик onDragEnter."
       },
       {
         "name": "onDragOver",
         "type": "((info: NodeDragEventParams) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Нативный обработчик onDragOver."
       },
       {
         "name": "onDragLeave",
         "type": "((info: NodeDragEventParams) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Нативный обработчик onDragLeave."
       },
       {
         "name": "onDragEnd",
         "type": "((info: NodeDragEventParams) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Нативный обработчик onDragEnd."
       },
       {
         "name": "onDrop",
         "type": "((info: NodeDragEventParams & { dragNode: EventDataNode; dragNodesKeys: Key[]; dropPosition: number; dropToGap: boolean; }) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Нативный обработчик onDrop."
       },
       {
         "name": "allowDrop",
         "type": "((options: AllowDropOptions) => boolean)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Разрешать ли сброс draggable-элемента на текущем target-элементе."
       },
       {
         "name": "loadData",
         "type": "((treeNode: EventDataNode) => Promise<any>)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Функция для асинхронной подгрузки данных."
       },
       {
         "name": "onLoadData",
         "type": "((loadedKeys: Key[], info: LoadInfo) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Функция обратного вызова, вызываемая при загрузке элемента дерева."
       },
       {
         "name": "variant",
         "type": "\"normal\" | \"tight\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "normal",
+        "description": "Вариант: обычный или сжатый"
       }
     ]
   },

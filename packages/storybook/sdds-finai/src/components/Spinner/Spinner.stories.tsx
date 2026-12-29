@@ -3,9 +3,8 @@ import { sddsDecorators, sddsParameters } from '../../../../src/utils/sddsFinaiS
 import React, { useState, useRef, useEffect, ComponentProps } from 'react';
 import styled, { css } from 'styled-components';
 import type { StoryObj, Meta } from '@storybook/react-vite';
-import { getConfigVariations } from '@salutejs/plasma-sb-utils';
+import { getConfigVariations, InSpacingDecorator, disableProps } from '@salutejs/plasma-sb-utils';
 
-import { InSpacingDecorator, disableProps } from '../../helpers';
 import { Button } from '@ui-kit/components/Button';
 import { BodyL } from '@ui-kit/components/Typography';
 
@@ -49,6 +48,12 @@ export const Default: StoryObj<StorySpinnerProps> = {
     },
 };
 
+const loadingMixin = css`
+    &::after {
+        display: block;
+    }
+`;
+
 const StyledWrapper = styled.div<{ $loading?: boolean }>`
     &::after {
         position: absolute;
@@ -62,13 +67,7 @@ const StyledWrapper = styled.div<{ $loading?: boolean }>`
         background: var(--surface-transparent-primary);
     }
 
-    ${({ $loading }) =>
-        $loading &&
-        css`
-            &::after {
-                display: block;
-            }
-        `}
+    ${({ $loading }) => $loading && loadingMixin}
 `;
 
 const StyledSpinner = styled(Spinner)`

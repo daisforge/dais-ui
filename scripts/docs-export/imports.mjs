@@ -140,6 +140,13 @@ function imports(text, entries) {
   );
 }
 
+// Кроме компонента, пример может брать из beta-пространства имён другие
+// экспорты. В UI Kit у них свои имена.
+const betaMembers = [['popoverTokens', 'popoverBetaTokens']];
+const betaNamespace =
+  /import\s+\*\s+as\s+Beta\s+from\s+(['"])@salutejs\/sdds-finai\/beta\1/g;
+const betaMember = (name) => new RegExp(`\\bBeta\\.${name}\\b`, 'g');
+
 // В beta-снимке встречаются namespace, прямой импорт и JSX. Исходный заголовок
 // в metadata нужен для поиска, публичное имя и тип берём из индекса этой версии.
 function betaPage(content, name, publicName) {
@@ -147,16 +154,28 @@ function betaPage(content, name, publicName) {
     /^(#\s+\w+(?:\s+\w+)?)\s+:::caution\s+Импорт beta-компонентов[\s\S]*?:::\s*/,
     '$1\n\n',
   );
-  return withoutCaution
-    .replace(
-      /import\s+\*\s+as\s+Beta\s+from\s+(['"])@salutejs\/sdds-finai\/beta\1/g,
-      `import { ${publicName} } from $1${UI_PACKAGE}$1`,
-    )
+  const withImports = withoutCaution
+    // Каждый пример импортирует только то, что использует сам.
+    .replace(/```[\s\S]*?```/g, (block) => {
+      const used = betaMembers
+        .filter(([member]) => betaMember(member).test(block))
+        .map(([, publicMember]) => publicMember);
+      return block.replace(
+        betaNamespace,
+        `import { ${[publicName, ...used].join(', ')} } from $1${UI_PACKAGE}$1`,
+      );
+    })
+    .replace(betaNamespace, `import { ${publicName} } from $1${UI_PACKAGE}$1`)
     .replace(
       /from\s+(['"])@salutejs\/sdds-finai\/beta\1/g,
       `from $1${UI_PACKAGE}$1`,
     )
     .replace(new RegExp(`\\b(?:Beta\\.)?${name}\\b`, 'g'), publicName);
+  return betaMembers.reduce(
+    (text, [member, publicMember]) =>
+      text.replace(betaMember(member), publicMember),
+    withImports,
+  );
 }
 
 export function prepareImports(files, entries) {

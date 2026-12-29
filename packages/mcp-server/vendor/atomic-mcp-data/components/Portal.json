@@ -10,21 +10,21 @@
         "type": "HTMLElement | (() => HTMLElement)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Элемент, в который добавится содержимое портала."
       },
       {
         "name": "children",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Содержимое портала."
       },
       {
         "name": "disabled",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Отключение портала.\nЕсли портал выключен, то его содержимое добавится внутрь родительского элемента."
       }
     ]
   },

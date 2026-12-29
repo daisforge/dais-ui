@@ -10,77 +10,77 @@
         "type": "\"clear\" | \"filled\" | \"divider\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид табов"
       },
       {
         "name": "size",
         "type": "\"h1\" | \"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\" | \"s\" | \"l\" | \"m\" | \"xs\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер табов"
       },
       {
         "name": "stretch",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false\nfalse",
+        "description": "Табы растянуты на доступную область"
       },
       {
         "name": "disabled",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Табы неактивны"
       },
       {
         "name": "pilled",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false\nfalse\nfalse",
+        "description": "Табы c округлым border-radius\n@deprecated\n@deprecated"
       },
       {
         "name": "clip",
         "type": "\"scroll\" | \"showAll\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'scroll'",
+        "description": "Как ведет себя компонент при ограничении ширины\n@description scroll - появляется горизонтальная прокрутка\nshowAll - становится виден контент, выходящий за пределы компонента"
       },
       {
         "name": "index",
         "type": "number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Индекс активного элемента, необходим для клавиатурной навигации"
       },
       {
         "name": "orientation",
         "type": "\"horizontal\" | \"vertical\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Расположение табов"
       },
       {
         "name": "hasDivider",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "true\ntrue\ntrue",
+        "description": "Наличие divider"
       },
       {
         "name": "outsideScroll",
         "type": "boolean | { left?: string; right?: string; } | undefined",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Уберет скругление с выбранной стороны и подвинет контейнер\n@deprecated\n@deprecated"
       },
       {
         "name": "dividerAlign",
         "type": "\"right\" | \"left\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'left'",
+        "description": "Расположение divider\n@description актуально только при `orientation=\"vertical\"`"
       }
     ]
   },

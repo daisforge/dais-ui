@@ -9,57 +9,57 @@
         "name": "size",
         "type": "\"s\" | \"m\" | \"xs\" | \"xxs\" | \"28xs\" | \"16xxs\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'m'",
+        "description": "Размер Chip"
       },
       {
         "name": "view",
         "type": "\"clear\" | \"default\" | \"accent\" | \"positive\" | \"warning\" | \"negative\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'primary'",
+        "description": "Вид Chip"
       },
       {
         "name": "text",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Текстовая надпись"
       },
       {
         "name": "customColor",
         "type": "string | CustomColorStates",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Пользовательский цвет текста. Объект задаёт цвет по состояниям.\nНе указанные `hover` и `active` наследуют `default`"
       },
       {
         "name": "customBackgroundColor",
         "type": "string | CustomColorStates",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Пользовательский цвет фона. Объект задаёт цвет по состояниям.\nНе указанные `hover` и `active` наследуют `default`"
       },
       {
         "name": "pilled",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'false'",
+        "description": "Компонент c округлым border-radius"
       },
       {
         "name": "contentLeft",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента слева, например `Icon`"
       },
       {
         "name": "contentRight",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента справа, например `Icon`"
       },
       {
         "name": "disabled",
@@ -72,50 +72,50 @@
         "name": "readOnly",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'false'",
+        "description": "Компонент только для чтения"
       },
       {
         "name": "pin",
         "type": "\"square-square\" | \"square-clear\" | \"clear-square\" | \"clear-clear\" | \"clear-circle\" | \"circle-clear\" | \"circle-circle\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Свойство задает скругление border-radius"
       },
       {
         "name": "hasClear",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'true'",
+        "description": "Есть ли иконка закрытия"
       },
       {
         "name": "contentClearButton",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента Clear"
       },
       {
         "name": "onClear",
         "type": "(() => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Коллбек при взаимодействии с элементом\n@deprecated Использовать onClickClose для закрытия"
       },
       {
         "name": "onClickClose",
         "type": "((event: MouseEvent<HTMLDivElement, MouseEvent>) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Коллбек при нажатии на крестик"
       },
       {
         "name": "appearance",
         "type": "\"transparent\" | \"default\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "default",
+        "description": "Стиль для UI конфигурации\nВлияет на выбор предустановленного набора токенов"
       }
     ]
   },
@@ -126,7 +126,7 @@
     },
     {
       "title": "Управление внешним видом",
-      "snippet": "import React from 'react';\nimport { Chip } from '@salutejs/sdds-finai';\nexport function App() {\n    return (\n        <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>\n            <Chip text=\"Default\" view=\"default\" />\n            <Chip text=\"Secondary\" view=\"secondary\" />\n            <Chip text=\"Accent\" view=\"accent\" />\n            <Chip text=\"Positive\" view=\"positive\" />\n            <Chip text=\"Warning\" view=\"warning\" />\n            <Chip text=\"Negative\" view=\"negative\" />\n        </div>\n    );\n}"
+      "snippet": "import React from 'react';\nimport { Chip } from '@salutejs/sdds-finai';\nexport function App() {\n    return (\n        <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>\n            <Chip text=\"Default\" view=\"default\" />\n            <Chip text=\"Accent\" view=\"accent\" />\n            <Chip text=\"Positive\" view=\"positive\" />\n            <Chip text=\"Warning\" view=\"warning\" />\n            <Chip text=\"Negative\" view=\"negative\" />\n            <Chip text=\"Clear\" view=\"clear\" />\n        </div>\n    );\n}"
     },
     {
       "title": "Управление внешним видом",

@@ -2,7 +2,7 @@
   "name": "DatePicker",
   "package": "sdds-finai",
   "category": "components",
-  "summary": "DatePicker Размер DatePicker задаётся с помощью свойства size .",
+  "summary": "DatePicker Для выбора диапазона дат используйте компонент DatePickerRange .",
   "api": {
     "props": [
       {
@@ -10,301 +10,301 @@
         "type": "\"s\" | \"xs\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер контрола."
       },
       {
         "name": "view",
         "type": "\"default\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид контрола."
       },
       {
         "name": "contentLeft",
         "type": "ReactElement<any, string | JSXElementConstructor<any>>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента слева."
       },
       {
         "name": "contentRight",
         "type": "ReactElement<any, string | JSXElementConstructor<any>>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента справа."
       },
       {
         "name": "name",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Свойство для названия поля при работе с формой"
       },
       {
         "name": "type",
         "type": "\"Days\" | \"Months\" | \"Years\" | \"Quarters\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Тип отображения календаря: дни, месяца, года."
       },
       {
         "name": "onChange",
         "type": "(((event: { target: { value?: string; name?: string; originalDate?: DateType; isoDate?: string | undefined; }; }) => void) & FormEventHandler<HTMLDivElement>) | undefined",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Свойство устарело, используется формой. Вместо используйте onChangeValue и onCommitDate\n@deprecated"
       },
       {
         "name": "lang",
         "type": "\"ru\" | \"en\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Язык в маске ввода"
       },
       {
         "name": "placeholder",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Placeholder для поля ввода"
       },
       {
         "name": "autoComplete",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Автозаполнение полей."
       },
       {
         "name": "disabled",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Компонент неактивен."
       },
       {
         "name": "max",
         "type": "Date",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Максимальное значение даты."
       },
       {
         "name": "min",
         "type": "Date",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Минимальное значение даты."
       },
       {
         "name": "readOnly",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Компонент доступен только для чтения."
       },
       {
         "name": "required",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Флаг обязательности поля"
       },
       {
         "name": "value",
         "type": "string | Date | null",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Выбранное значение."
       },
       {
         "name": "label",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Метка-подпись к элементу"
       },
       {
         "name": "format",
         "type": "string",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "`DD.MM.YYYY`",
+        "description": "Формат даты."
       },
       {
         "name": "offset",
         "type": "[number, number]",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "[0, 0]",
+        "description": "Отступ календаря относительно поля ввода."
       },
       {
         "name": "frame",
         "type": "string | RefObject<HTMLElement>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "В каком контейнере позиционируется(по умолчанию document), можно также указать id элемента или ref для него."
       },
       {
         "name": "onToggle",
         "type": "((isOpen: boolean, event?: Event | SyntheticEvent<Element, Event>) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Событие сворачивания/разворачивания календаря."
       },
       {
         "name": "isOpen",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Видимость календаря.\n@deprecated"
       },
       {
         "name": "opened",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Видимость календаря."
       },
       {
         "name": "placement",
         "type": "DatePickerPlacement | DatePickerPlacementBasic[]",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "[\"bottom\", \"top\"]",
+        "description": "Сторона открытия календаря относительно поля ввода."
       },
       {
         "name": "zIndex",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "CSS-свойство z-index для выпадающего календаря"
       },
       {
         "name": "closeOnEsc",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "true",
+        "description": "Закрывать календарь при нажатии Escape."
       },
       {
         "name": "closeOnOverlayClick",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "true",
+        "description": "Закрывать календарь при нажатии вне области элемента."
       },
       {
         "name": "onChangeValue",
         "type": "((event: SyntheticEvent<HTMLInputElement, Event> | null, value?: string, originalDate?: DateType, isoDate?: string) => void) | undefined",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Обработчик изменения значения."
       },
       {
         "name": "onChangeVisibleDate",
         "type": "((date: Date) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Обработчик изменения отображаемых месяца или года при навигации по календарю."
       },
       {
         "name": "renderFromDate",
         "type": "Date",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Дата с которой начинается календарная сетка."
       },
       {
         "name": "includeEdgeDates",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Должны ли значения минимального и максимального дня включаться в диапазон."
       },
       {
         "name": "eventTooltipOptions",
         "type": "EventTooltipOptions",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Свойства всплывающей подсказки для событий."
       },
       {
         "name": "eventList",
         "type": "EventDay[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Список событий."
       },
       {
         "name": "disabledList",
         "type": "DisabledDay[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Список отключенных дней."
       },
       {
         "name": "eventMonthList",
         "type": "EventDay[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Список событий по месяцам."
       },
       {
         "name": "disabledMonthList",
         "type": "DisabledDay[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Список отключенных месяцев."
       },
       {
         "name": "eventQuarterList",
         "type": "EventDay[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Список событий по кварталам."
       },
       {
         "name": "disabledQuarterList",
         "type": "DisabledDay[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Список отключенных кварталов."
       },
       {
         "name": "quarterNames",
         "type": "string[]",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "['Q1', 'Q2', 'Q3', 'Q4']",
+        "description": "Названия кварталов."
       },
       {
         "name": "eventYearList",
         "type": "EventDay[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Список событий по годам."
       },
       {
         "name": "disabledYearList",
         "type": "DisabledDay[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Список отключенных годов."
       },
       {
         "name": "stretched",
-        "type": "boolean",
+        "type": "boolean | { field?: boolean; dropdown?: boolean; } | undefined",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Растянуть поле ввода на всю доступную ширину, а календарь — на всю доступную ширину и высоту.\nЗначение `true` растягивает оба элемента. Объект позволяет управлять ими независимо через `field` и `dropdown`."
       },
       {
         "name": "periodSelectorAlign",
         "type": "\"center\" | \"start\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "start",
+        "description": "Выравнивание переключателя периода в одиночном календаре."
       },
       {
         "name": "eventTooltipSize",
@@ -318,259 +318,259 @@
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Расположение лейбла."
       },
       {
         "name": "hintView",
         "type": "\"default\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид тултипа"
       },
       {
         "name": "hintSize",
         "type": "\"s\" | \"m\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер тултипа"
       },
       {
         "name": "textBefore",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для вспомогательного текста справа."
       },
       {
         "name": "textAfter",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для вспомогательного текста слева."
       },
       {
         "name": "keepPlaceholder",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Одновременно отображает label и placeholder (при пустом вводе)"
       },
       {
         "name": "requiredPlacement",
         "type": "\"right\" | \"left\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "right",
+        "description": "Задает выравнивание индикатора обязательности поля"
       },
       {
         "name": "hasRequiredIndicator",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Флаг наличия индикатора обязательности поля"
       },
       {
         "name": "hintText",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Текст тултипа"
       },
       {
         "name": "hintTrigger",
         "type": "\"hover\" | \"click\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Способ открытия тултипа - наведение или клик мышью"
       },
       {
         "name": "hintTargetIcon",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Иконка, рядом с которым произойдет вызов всплывающего окна.\nЕсли свойство не задано, применится иконка по умолчанию."
       },
       {
         "name": "hintTargetPlacement",
         "type": "\"outer\" | \"inner\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "`outer`",
+        "description": "Расположение иконки подсказки, когда отсутствует label\nили же он имеет labelPlacement='inner'."
       },
       {
         "name": "hintPlacement",
         "type": "Placement | ComputedPlacement[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Направление раскрытия тултипа."
       },
       {
         "name": "hintHasArrow",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Видимость стрелки (хвоста)."
       },
       {
         "name": "hintOffset",
         "type": "[number, number]",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "[0, 8]",
+        "description": "Отступ окна относительно элемента, у которого оно вызвано."
       },
       {
         "name": "hintWidth",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Ширина окна (в rem)."
       },
       {
         "name": "hintContentLeft",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента слева, например `Icon`."
       },
       {
         "name": "hintPortal",
         "type": "string | RefObject<HTMLElement | null>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Портал для окна подсказки. Принимает id контейнера или ref."
       },
       {
         "name": "hasClearDivider",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Флаг наличия разделителя для clear appearance"
       },
       {
         "name": "titleCaption",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Метка-подпись к элементу справа."
       },
       {
         "name": "preserveInvalidOnBlur",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Сохранять невалидное значение после блюра поля ввода"
       },
       {
         "name": "defaultDate",
         "type": "Date",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Выбранное значение по умолчанию."
       },
       {
         "name": "valueError",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Некорректное значение даты"
       },
       {
         "name": "valueSuccess",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Корректное значение даты"
       },
       {
         "name": "valueEdited",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Отредактированное значение даты"
       },
       {
         "name": "leftHelper",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вспомогательный текст снизу слева для поля ввода."
       },
       {
         "name": "onCommitDate",
         "type": "OnCommitDateCallback",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Callback по нажатию Enter в поле ввода или выборе дня на календаре.\n@param value - значение даты\n@param formattedValues - набор значений в разных форматах\n@return void"
       },
       {
         "name": "maskWithFormat",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Формат применяется в качестве маски ввода."
       },
       {
         "name": "calendarContainerWidth",
         "type": "string | number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Ширина календаря\n@description Значение может принимать строку с единицой измерения CSS (px, rem и тд.).\nЕсли передано число без единицы измерения - рассчитывается в rem."
       },
       {
         "name": "calendarContainerHeight",
         "type": "string | number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Высота календаря\n@description Значение может принимать строку с единицой измерения CSS (px, rem и тд.).\nЕсли передано число без единицы измерения - рассчитывается в rem."
       },
       {
         "name": "dateShortcutsWidth",
         "type": "Width<string | number>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Ширина списка предустановленных дат"
       },
       {
         "name": "dateShortcutsPlacement",
         "type": "\"right\" | \"left\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'left'",
+        "description": "Положение списка предустановленных дат"
       },
       {
         "name": "usePortal",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Находится ли в портале."
       },
       {
         "name": "closeAfterDateSelect",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Закрыть календарь после выбора дат"
       },
       {
         "name": "dateShortcuts",
         "type": "DateShortcutItem[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Список предустановленных дат,\nкоторые можно выбрать в выпадающем календаре"
       },
       {
         "name": "disableFlip",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Отключить автоматическое переворачивание дропдауна при нехватке места"
       },
       {
         "name": "appearance",
         "type": "\"default\" | \"viewMode\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "default",
+        "description": "Стиль для UI конфигурации\nВлияет на выбор предустановленного набора токенов"
       }
     ]
   },
@@ -600,6 +600,10 @@
       "snippet": "import React from 'react';\nimport { DatePicker } from '@salutejs/sdds-finai';\nimport { IconDone } from '@salutejs/plasma-icons';\nexport function App() {\n    const sizes = ['s', 'xs']\n    return (\n        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '2rem' }}>\n            {sizes.map((size) => (\n                <DatePicker\n                    key={size}\n                    size={size}\n                    label={`Size ${size}`}\n                    leftHelper=\"Подсказка к полю\"\n                    placeholder=\"Введите дату\"\n                    contentRight={<IconDone size=\"s\" />}\n                    usePortal\n                />\n            ))}\n        </div>\n    );\n}"
     },
     {
+      "title": "Растягивание поля и выпадающего календаря",
+      "snippet": "<DatePicker stretched={{ field: true }} />\n<DatePicker stretched={{ dropdown: true }} />\n<DatePickerRange stretched={{ field: true, dropdown: true }} />"
+    },
+    {
       "title": "Выравнивание переключателя периода",
       "snippet": "import React from 'react';\nimport { DatePicker } from '@salutejs/sdds-finai';\nexport function App() {\n    return (\n        <DatePicker\n            defaultDate={new Date(2024, 8, 14)}\n            label=\"Выберите дату\"\n            periodSelectorAlign=\"center\"\n            placement=\"bottom\"\n            usePortal\n        />\n    );\n}"
     },
@@ -625,7 +629,7 @@
     },
     {
       "title": "Обязательность поля",
-      "snippet": "import React from 'react';\nimport { DatePicker, IconButton } from '@salutejs/sdds-finai';\nimport { IconDone } from '@salutejs/plasma-icons';\nexport function App() {\n    const ActionButton = () => {\n        return (\n            <IconButton view=\"clear\" size=\"s\">\n                <IconDone size=\"s\" />\n            </IconButton>\n        );\n    };\n    return (\n        <div>\n            <DatePicker\n                label=\"Лейбл\"\n                leftHelper=\"Подсказка к полю\"\n                placeholder=\"Введите дату\"\n                format=\"DD MMMM YYYY\"\n                contentRight={<ActionButton />}\n                hasRequiredIndicator\n                required\n                requiredPlacement=\"right\"\n            />\n        </div>\n    );\n}"
+      "snippet": "import React from 'react';\nimport { DatePicker, EmbedIconButton } from '@salutejs/sdds-finai';\nimport { IconDone } from '@salutejs/plasma-icons';\nexport function App() {\n    const ActionButton = () => {\n        return (\n            <EmbedIconButton view=\"secondary\" size=\"s\">\n                <IconDone size=\"xs\" color=\"inherit\" />\n            </EmbedIconButton>\n        );\n    };\n    return (\n        <div>\n            <DatePicker\n                label=\"Лейбл\"\n                leftHelper=\"Подсказка к полю\"\n                placeholder=\"Введите дату\"\n                format=\"DD MMMM YYYY\"\n                contentRight={<ActionButton />}\n                hasRequiredIndicator\n                required\n                requiredPlacement=\"right\"\n            />\n        </div>\n    );\n}"
     },
     {
       "title": "Отслеживание отображаемого месяца и года",
@@ -642,34 +646,6 @@
     {
       "title": "Всплывающая подсказка для событий календаря",
       "snippet": "import React from 'react';\nimport { DatePicker } from '@salutejs/sdds-finai';\n    export function App() {\n    const EventNode = ({ dateValue, color }: { dateValue: string; color: string }) => {\n        return (\n            <div style={{ display: 'flex', flexDirection: 'column' }}>\n                <span>Дата: {dateValue}</span>\n                <span>Цвет: {color}</span>\n            </div>\n        );\n    };\n    const EventTooltipBody = ({ children }: PropsWithChildren) => {\n        return <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>{children}</div>;\n    };\n    const events = [\n        {\n            date: new Date('2025-07-09'),\n            color: 'red',\n            eventInfo: <EventNode color=\"red\" dateValue=\"2025-07-09\" />\n        },\n        {\n            date: new Date('2025-07-09'),\n            color: 'purple',\n            eventInfo: <EventNode color=\"purple\" dateValue=\"2025-07-09\" />\n        },\n        {\n            date: new Date('2025-07-10'),\n            color: 'green',\n            eventInfo: <EventNode color=\"green\" dateValue=\"2025-07-10\" />\n        },\n        {\n            date: new Date('2025-07-11'),\n            color: 'blue',\n            eventInfo: <EventNode color=\"blue\" dateValue=\"2025-07-11\" />\n        },\n        {\n            date: new Date('2025-07-12'),\n            color: 'red',\n            eventInfo: <EventNode color=\"red\" dateValue=\"2025-07-12\" />\n        },\n        {\n            date: new Date('2025-07-12'),\n            color: 'red',\n            eventInfo: <EventNode color=\"red\" dateValue=\"2025-07-12\" />\n        },\n    ];\n    return (\n        <div>\n            <DatePicker\n                label=\"Лейбл\"\n                leftHelper=\"Подсказка к полю\"\n                placeholder=\"Введите дату\"\n                format=\"DD MMMM YYYY\"\n                eventList={events}\n                eventTooltipOptions={{\n                    bodyWrapper: EventTooltipBody,\n                    size: 'm'\n                }}\n                renderFromDate={new Date('2025-07-01')}\n            />\n        </div>\n    );\n}"
-    },
-    {
-      "title": "Быстрый старт",
-      "snippet": "import React, {useState} from 'react';\nimport { DatePickerRange, IconButton } from '@salutejs/sdds-finai';\nimport { IconDone } from '@salutejs/plasma-icons';\nexport function App() {\n    type DateType = Date | string | undefined | null\n    const [dateValue, setDate] = useState<[DateType, DateType]>([new Date(), null]);\n    const [originalDateValue, setOriginalDate] = useState<[DateType, DateType]>([new Date(), null]);\n    const [isoDateValue, setIsoDate] = useState<[string?, string?]>([new Date().toISOString(), '']);\n    const valueSetter = <T extends unknown, P extends React.Dispatch<React.SetStateAction<any>>>(\n        value: T,\n        sideOfDate: 'start' | 'end',\n        setter: P,\n    ) => {\n        setter((prevValue) => {\n            if (sideOfDate === 'start') {\n                return [value, prevValue[1]];\n            }\n            return [prevValue[0], value];\n        });\n    };\n    const handleChangeValue = (sideOfDate: 'start' | 'end') => (\n        _: React.SyntheticEvent<HTMLInputElement> | null,\n        value?: string,\n        originalDate?: Date | string | null,\n        isoDate?: string,\n    ) => {\n        valueSetter(value, sideOfDate, setDate);\n        valueSetter(originalDate, sideOfDate, setOriginalDate);\n        valueSetter(isoDate, sideOfDate, setIsoDate);\n    };\n    const ActionButton = () => {\n        return (\n            <IconButton view=\"clear\" size=\"s\">\n                <IconDone size=\"s\" />\n            </IconButton>\n        );\n    };\n    return (\n        <div style={{ display: 'flex', flexDirection: 'column', gap: '3rem' }}>\n            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>\n                <p>Значение date:<br/> {dateValue.map(String).join(' --- ')}</p>\n                <p>Значение originalDate:<br/> {originalDateValue.map(String).join(' --- ')}</p>\n                <p>Значение isoDate:<br/> {isoDateValue.join(' --- ')}</p>\n            </div>\n            <DatePickerRange\n                onChangeFirstValue={handleChangeValue('start')}\n                onChangeSecondValue={handleChangeValue('end')}\n                onCommitFirstDate={console.log}\n                onCommitSecondDate={console.log}\n                label=\"Неконтролируемый RangeDatePicker\"\n                format=\"DD.MM.YYYY\"\n                lang=\"ru\"\n                placement=\"bottom\"\n                isDoubleCalendar\n                usePortal\n                maskWithFormat\n                leftHelper=\"Подсказка к полю\"\n                firstPlaceholder=\"Введите дату 1\"\n                secondPlaceholder=\"Введите дату 2\"\n                contentRight={<ActionButton />}\n            />\n        </div>\n    );\n}"
-    },
-    {
-      "title": "Быстрый старт",
-      "snippet": "import React, {useState} from 'react';\nimport { DatePickerRange } from '@salutejs/sdds-finai';\nimport { IconDone } from '@salutejs/plasma-icons';\nexport function App() {\n    type DateType = Date | string | undefined | null\n    const [dateValue, setDate] = useState<[DateType, DateType]>([new Date(), null]);\n    const [originalDateValue, setOriginalDate] = useState<[DateType, DateType]>([new Date(), null]);\n    const [isoDateValue, setIsoDate] = useState<[string?, string?]>([new Date().toISOString(), '']);\n    const valueSetter = <T extends unknown, P extends React.Dispatch<React.SetStateAction<any>>>(\n        value: T,\n        sideOfDate: 'start' | 'end',\n        setter: P,\n    ) => {\n        setter((prevValue) => {\n            if (sideOfDate === 'start') {\n                return [value, prevValue[1]];\n            }\n            return [prevValue[0], value];\n        });\n    };\n    const handleChangeValue = (sideOfDate: 'start' | 'end') => (\n        _: React.SyntheticEvent<HTMLInputElement> | null,\n        value?: string,\n        originalDate?: Date | string | null,\n        isoDate?: string,\n    ) => {\n        valueSetter(value, sideOfDate, setDate);\n        valueSetter(originalDate, sideOfDate, setOriginalDate);\n        valueSetter(isoDate, sideOfDate, setIsoDate);\n    };\n    return (\n        <div style={{ display: 'flex', flexDirection: 'column', gap: '3rem' }}>\n            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>\n                <p>Значение date:<br/> {dateValue.map(String).join(' --- ')}</p>\n                <p>Значение originalDate:<br/> {originalDateValue.map(String).join(' --- ')}</p>\n                <p>Значение isoDate:<br/> {isoDateValue.join(' --- ')}</p>\n            </div>\n            <DatePickerRange\n                value={dateValue}\n                onChangeFirstValue={handleChangeValue('start')}\n                onChangeSecondValue={handleChangeValue('end')}\n                onCommitFirstDate={console.log}\n                onCommitSecondDate={console.log}\n                label=\"Контролируемый RangeDatePicker\"\n                format=\"DD.MM.YYYY\"\n                lang=\"ru\"\n                placement=\"bottom\"\n                isDoubleCalendar\n                usePortal\n                maskWithFormat\n            />\n        </div>\n    );\n}"
-    },
-    {
-      "title": "Управление внешним видом",
-      "snippet": "import React from 'react';\nimport { DatePickerRange, IconButton } from '@salutejs/sdds-finai';\nimport { IconDone } from '@salutejs/plasma-icons';\nexport function App() {\n    const sizes = ['s', 'xs']\n    const ActionButton = () => {\n        return (\n            <IconButton view=\"clear\" size=\"s\">\n                <IconDone size=\"s\" />\n            </IconButton>\n        );\n    };\n    return (\n        <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>\n            {sizes.map((size) => (\n                <DatePickerRange\n                    key={size}\n                    size={size}\n                    label={`Size ${size}`}\n                    leftHelper=\"Подсказка к полю\"\n                    firstPlaceholder=\"Введите дату 1\"\n                    secondPlaceholder=\"Введите дату 2\"\n                    contentRight={<ActionButton />}\n                    isDoubleCalendar\n                    usePortal\n                />\n            ))}\n        </div>\n    );\n}"
-    },
-    {
-      "title": "Управление внешним видом",
-      "snippet": "import React from 'react';\nimport { DatePickerRange, IconButton } from '@salutejs/sdds-finai';\nimport { IconDone } from '@salutejs/plasma-icons';\nexport function App() {\n    const ActionButton = () => {\n        return (\n            <IconButton view=\"clear\" size=\"s\">\n                <IconDone size=\"s\" />\n            </IconButton>\n        );\n    };\n    return (\n        <div style={{ display: 'flex', flexDirection: 'column', gap: '3rem' }}>\n            <DatePickerRange\n                size=\"s\"\n                label=\"Одиночный календарь\"\n                leftHelper=\"Подсказка к полю\"\n                firstPlaceholder=\"Введите дату 1\"\n                secondPlaceholder=\"Введите дату 2\"\n                contentRight={<ActionButton />}\n                usePortal\n            />\n            <DatePickerRange\n                size=\"s\"\n                label=\"Двойной календарь\"\n                leftHelper=\"Подсказка к полю\"\n                firstPlaceholder=\"Введите дату 1\"\n                secondPlaceholder=\"Введите дату 2\"\n                contentRight={<ActionButton />}\n                isDoubleCalendar\n                usePortal\n            />\n        </div>\n    );\n}"
-    },
-    {
-      "title": "Управление внешним видом",
-      "snippet": "import React from 'react';\nimport { DatePickerRange } from '@salutejs/sdds-finai';\nexport function App() {\n    return (\n        <DatePickerRange\n            size=\"s\"\n            label=\"Период\"\n            firstPlaceholder=\"Дата начала\"\n            secondPlaceholder=\"Дата окончания\"\n            isCalendarPositionedByInput\n            usePortal\n        />\n    );\n}"
-    },
-    {
-      "title": "Независимый выбор дат",
-      "snippet": "import React from 'react';\nimport { DatePickerRange } from '@salutejs/sdds-finai';\nexport function App() {\n    return (\n        <DatePickerRange\n            label=\"Независимый выбор\"\n            leftHelper=\"Попробуйте заполнить второй инпут раньше первого\"\n            format=\"DD.MM.YYYY\"\n            lang=\"ru\"\n            placement=\"bottom\"\n            usePortal\n        />\n    );\n}"
-    },
-    {
-      "title": "Ограничение диапазона дат",
-      "snippet": "import React from 'react';\nimport { DatePickerRange } from '@salutejs/sdds-finai';\nexport function App() {\n    const today = new Date();\n    const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, today.getDate());\n    return (\n        <DatePickerRange\n            label=\"С ограничением дат\"\n            leftHelper=\"Доступны даты от сегодня до следующего месяца включительно\"\n            format=\"DD.MM.YYYY\"\n            lang=\"ru\"\n            min={today}\n            max={nextMonth}\n            includeEdgeDates\n            placement=\"bottom\"\n            usePortal\n        />\n    );\n}"
     }
   ]
 }

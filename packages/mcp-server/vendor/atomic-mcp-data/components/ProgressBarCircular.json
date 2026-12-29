@@ -9,50 +9,50 @@
         "name": "view",
         "type": "\"default\" | \"accent\" | \"positive\" | \"warning\" | \"negative\" | \"secondary\" | \"info\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "default",
+        "description": "Вид компонента"
       },
       {
         "name": "size",
         "type": "\"xxl\" | \"s\" | \"l\" | \"m\" | \"xs\" | \"xxs\" | \"xl\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "m",
+        "description": "Размер компонента"
       },
       {
         "name": "value",
         "type": "number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Текущее значение прогресса (от 0 до maxValue)"
       },
       {
         "name": "maxValue",
         "type": "number",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "100",
+        "description": "Максимальное значение прогресса"
       },
       {
         "name": "strokeSize",
         "type": "number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Толщина обводки компонента"
       },
       {
         "name": "hasTrack",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Наличие трека"
       },
       {
         "name": "reverse",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Обратное направление дуги (уменьшение по часовой стрелке)"
       }
     ]
   },

@@ -10,56 +10,56 @@
         "type": "\"s\" | \"l\" | \"m\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер компонента."
       },
       {
         "name": "toggleSize",
         "type": "\"s\" | \"l\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер toggle."
       },
       {
         "name": "view",
         "type": "\"default\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид компонента."
       },
       {
         "name": "disabled",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Компонент неактивен"
       },
       {
         "name": "focused",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Добавить рамку при фокусе"
       },
       {
         "name": "name",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Определяет уникальное имя элемента формы"
       },
       {
         "name": "type",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Тип элемента формы"
       },
       {
         "name": "onChange",
         "type": "ChangeEventHandler<HTMLInputElement>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Обработчик изменения элемента формы"
       },
       {
         "name": "defaultChecked",
@@ -73,105 +73,105 @@
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Выводит текст внутри поля формы, который исчезает при получении фокуса"
       },
       {
         "name": "onFocus",
         "type": "FocusEventHandler<HTMLInputElement>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Обработчик focus на элементе формы"
       },
       {
         "name": "onBlur",
         "type": "FocusEventHandler<HTMLInputElement>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Обработчик blur на элементе формы"
       },
       {
         "name": "checked",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Помечен ли заранее такой элемент формы, как флажок или переключатель"
       },
       {
         "name": "maxLength",
         "type": "number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Максимальная длина значения поля"
       },
       {
         "name": "minLength",
         "type": "number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Минимальная длина значения поля"
       },
       {
         "name": "readOnly",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Элемент формы не может изменяться пользователем"
       },
       {
         "name": "required",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Флаг обязательности поля"
       },
       {
         "name": "value",
         "type": "string | number | readonly string[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Определяет значение элемента формы"
       },
       {
         "name": "labelPosition",
         "type": "\"before\" | \"after\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Расположение подпись"
       },
       {
         "name": "pressed",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Нажатие на компонент\n@deprecated"
       },
       {
         "name": "outlined",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Добавить рамку при фокусе\n@deprecated"
       },
       {
         "name": "label",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Метка-подпись к элементу"
       },
       {
         "name": "singleLine",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "true",
+        "description": "Перенос строки label"
       },
       {
         "name": "description",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Дополнительное описание"
       }
     ]
   },

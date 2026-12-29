@@ -8,205 +8,205 @@
       {
         "name": "value",
         "type": "(Date & CalendarValueType) | [DateType, DateType]",
-        "required": false,
+        "required": true,
         "default": "",
-        "description": ""
+        "description": "Выбранное значение."
       },
       {
         "name": "isRange",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Режим выбора: диапазон или одинарный."
       },
       {
         "name": "isDouble",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Режим отображения: двойной или одинарный."
       },
       {
         "name": "onChangeValue",
         "type": "((value: Date, dateInfo?: DateInfo | undefined) => void) | ((values: [DateType, DateType], dateInfo?: DateInfo | undefined) => void)",
-        "required": false,
+        "required": true,
         "default": "",
-        "description": ""
+        "description": "Обработчик изменения значения."
       },
       {
         "name": "onChangeVisibleDate",
         "type": "((date: Date) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Обработчик изменения отображаемых месяца или года при навигации по календарю."
       },
       {
         "name": "focusedDate",
         "type": "DateType",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Дата, определяющая отображаемый период календаря."
       },
       {
         "name": "date",
         "type": "DateObject",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Состояние календаря, отвечающее за отображение."
       },
       {
         "name": "min",
         "type": "Date",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Минимальное значение даты."
       },
       {
         "name": "max",
         "type": "Date",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Максимальное значение даты."
       },
       {
         "name": "renderFromDate",
         "type": "Date",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Дата с которой начинается календарная сетка при отсутсвии значения."
       },
       {
         "name": "includeEdgeDates",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Должны ли значения минимального и максимального дня включаться в диапазон."
       },
       {
         "name": "eventTooltipOptions",
         "type": "EventTooltipOptions",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Свойства всплывающей подсказки для событий."
       },
       {
         "name": "eventList",
         "type": "EventDay[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Список событий."
       },
       {
         "name": "disabledList",
         "type": "DisabledDay[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Список отключенных дней."
       },
       {
         "name": "eventMonthList",
         "type": "EventDay[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Список событий по месяцам."
       },
       {
         "name": "disabledMonthList",
         "type": "DisabledDay[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Список отключенных месяцев."
       },
       {
         "name": "eventQuarterList",
         "type": "EventDay[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Список событий по кварталам."
       },
       {
         "name": "disabledQuarterList",
         "type": "DisabledDay[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Список отключенных кварталов."
       },
       {
         "name": "quarterNames",
         "type": "string[]",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "['Q1', 'Q2', 'Q3', 'Q4']",
+        "description": "Названия кварталов."
       },
       {
         "name": "eventYearList",
         "type": "EventDay[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Список событий по годам."
       },
       {
         "name": "disabledYearList",
         "type": "DisabledDay[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Список отключенных годов."
       },
       {
         "name": "type",
         "type": "\"Days\" | \"Months\" | \"Years\" | \"Quarters\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Конечный тип отображения календаря: дни, месяца, года, кварталы."
       },
       {
         "name": "locale",
         "type": "Locales",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Выбранный язык календаря. Влияет на название дней, месяцев"
       },
       {
         "name": "stretched",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Растянуть календарь на всю доступную ширину и высоту"
       },
       {
         "name": "size",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер календаря."
       },
       {
         "name": "view",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид календаря."
       },
       {
         "name": "periodSelectorAlign",
         "type": "\"center\" | \"start\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "start",
+        "description": "Выравнивание переключателя периода в одиночном календаре."
       },
       {
         "name": "onChangeStartOfRange",
         "type": "((value: Date, dateInfo?: DateInfo) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Обработчик для выбора стартового значения в диапазоне."
       },
       {
         "name": "onChangeSingleValue",
         "type": "((value: Date, dateInfo?: DateInfo) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Обработчик для первого клика, когда оба значения диапазона не заданы.\nПозволяет обрабатывать выбор одиночной даты независимо от диапазонной логики."
       }
     ]
   },

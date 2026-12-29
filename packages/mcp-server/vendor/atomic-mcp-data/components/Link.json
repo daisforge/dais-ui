@@ -10,28 +10,28 @@
         "type": "\"clear\" | \"default\" | \"accent\" | \"positive\" | \"warning\" | \"negative\" | \"secondary\" | \"tertiary\" | \"paragraph\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид компонента."
       },
       {
         "name": "disabled",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Компонент неактивен."
       },
       {
         "name": "underline",
         "type": "\"none\" | \"hover\" | \"always\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'none'",
+        "description": "Режим подчёркивания ссылки:\n- `none` — без подчёркивания\n- `hover` — подчёркивание при наведении\n- `always` — всегда подчёркнута"
       },
       {
         "name": "size",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер компонента."
       }
     ]
   },

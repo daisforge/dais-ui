@@ -10,140 +10,140 @@
         "type": "\"clear\" | \"default\" | \"accent\" | \"positive\" | \"warning\" | \"negative\" | \"dark\" | \"secondary\" | \"black\" | \"white\" | \"gradient\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид кнопки"
       },
       {
         "name": "size",
         "type": "\"s\" | \"xs\" | \"xxs\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер кнопки"
       },
       {
         "name": "disabled",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Кнопка неактивна"
       },
       {
         "name": "focused",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Кнопка сфокусирована"
       },
       {
         "name": "text",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Текстовая надпись"
       },
       {
         "name": "contentLeft",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента слева, например `Icon`"
       },
       {
         "name": "contentPlacing",
         "type": "ContentPlacing",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'default'",
+        "description": "Положение контента по ширине кнопки"
       },
       {
         "name": "additionalContent",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Дополнительный контент"
       },
       {
         "name": "isLoading",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "У кнопки состояние загрузки"
       },
       {
         "name": "loader",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента загрузки"
       },
       {
         "name": "stretch",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Кнопка растягивается на всю доступную ширину\n@deprecated Использовать stretching"
       },
       {
         "name": "stretching",
         "type": "Stretching",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Ширина кнопки\n@description Может принимать три значения:\nfixed - кнопка фиксированной ширины;\nfilled - кнопка занимает всю доступную ширину\nauto - кнопка растягивается в зависимости от контента"
       },
       {
         "name": "square",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Кнопка принимает соотношение сторон 1:1\n@deprecated Использовать для этого случая IconButton"
       },
       {
         "name": "pin",
         "type": "\"square-square\" | \"square-clear\" | \"clear-square\" | \"clear-clear\" | \"clear-circle\" | \"circle-clear\" | \"circle-circle\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Свойство задает скругление border-radius"
       },
       {
         "name": "outlined",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Добавить рамку при фокусе\n@deprecated использовать focused"
       },
       {
         "name": "shiftLeft",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Отрицательный сдвиг влево на величину, равную паддингу компонента\n@deprecated"
       },
       {
         "name": "shiftRight",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Отрицательный сдвиг вправо на величину, равную паддингу компонента\n@deprecated"
       },
       {
         "name": "blur",
         "type": "\"small\" | \"medium\" | \"large\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Степень размытия фона\n@deprecated для кнопок без прозрачности не работает"
       },
       {
         "name": "value",
         "type": "string | number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Значение кнопки"
       },
       {
         "name": "contentRight",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента справа, например `Icon`"
       }
     ]
   },

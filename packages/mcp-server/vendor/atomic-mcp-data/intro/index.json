@@ -2,7 +2,7 @@
   {
     "name": "intro",
     "href": "intro.json",
-    "summary": "Требуются react и react-dom версии 16.13.1 или выше.",
+    "summary": "Дизайн система интегрирована с DS-Builder Токены и темы поставляются в @sddsjs/sdds_finai .",
     "category": "intro"
   }
 ]

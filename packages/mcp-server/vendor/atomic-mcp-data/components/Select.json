@@ -10,14 +10,14 @@
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента слева."
       },
       {
         "name": "contentRight",
         "type": "ReactElement<any, string | JSXElementConstructor<any>>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента справа."
       },
       {
         "name": "onChange",
@@ -38,35 +38,35 @@
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Placeholder."
       },
       {
         "name": "onScroll",
         "type": "((e: UIEvent<HTMLElement, UIEvent>) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Коллбэк, срабатывающий при скролле."
       },
       {
         "name": "disabled",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Компонент неактивен."
       },
       {
         "name": "readOnly",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Компонент доступен только для чтения."
       },
       {
         "name": "required",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Флаг обязательности поля"
       },
       {
         "name": "value",
@@ -80,77 +80,84 @@
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Метка-подпись к элементу"
       },
       {
         "name": "target",
         "type": "\"textfield-like\" | \"button-like\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "textfield-like",
+        "description": "Стиль селекта: button-like или textfield-like."
       },
       {
         "name": "mode",
         "type": "\"radio\" | \"default\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "default",
+        "description": "Режим работы взаимодействия с элементами.\n- default: элемент можно выбрать и можно отменить его выбор.\n- radio: если элемент выбран, то отменить его выбор нельзя. Только для single-режима."
       },
       {
         "name": "onToggle",
         "type": "((isOpen: boolean) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Событие сворачивания/разворачивания выпадающего списка."
       },
       {
         "name": "items",
         "type": "K[]",
-        "required": false,
+        "required": true,
         "default": "",
-        "description": ""
+        "description": "Список элементов."
       },
       {
         "name": "placement",
         "type": "SelectPlacement | SelectPlacementBasic[]",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "bottom",
+        "description": "Сторона открытия дропдауна относительно target элемента."
       },
       {
         "name": "zIndex",
         "type": "ZIndex",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "CSS-свойство z-index для выпадающего списка."
       },
       {
         "name": "singleLine",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "true",
+        "description": "Label в элементе выпадающего списка в одну строку или с переносом строк."
       },
       {
         "name": "hasDivider",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "отобразить ли divider"
       },
       {
         "name": "isTargetAmount",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Если включено - будет выведено общее количество выбранных элементов вместо перечисления."
       },
       {
         "name": "renderValue",
         "type": "((item: K) => string)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Callback для кастомной настройки значения в селекте."
+      },
+      {
+        "name": "renderTarget",
+        "type": "((value: K | null, opened?: boolean) => ReactNode) | ((value: K[], opened?: boolean) => ReactNode) | undefined",
+        "required": false,
+        "default": "",
+        "description": "Callback для кастомной настройки значения в селекте."
       },
       {
         "name": "selectAllOptions",
@@ -163,253 +170,253 @@
         "name": "chipClickArea",
         "type": "\"full\" | \"close-icon\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "full",
+        "description": "Область, по которой происходит нажатие."
       },
       {
         "name": "sortItems",
         "type": "((a: K, b: K) => number)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Компаратор сортировки элементов первого уровня.\nВложенные списки и исходный массив items не изменяются."
       },
       {
         "name": "treeView",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Режим отображения выпадающего списка в виде дерева."
       },
       {
         "name": "arrowPlacement",
         "type": "\"right\" | \"left\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "left",
+        "description": "Сторона расположения стрелки скрытия/раскрытия."
       },
       {
         "name": "variant",
         "type": "\"normal\" | \"tight\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "normal",
+        "description": "Вариант: обычный или сжатый"
       },
       {
         "name": "listMaxHeight",
         "type": "Height<string | number>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Максимальная высота выпадающего списка."
       },
       {
         "name": "listWidth",
         "type": "Width<string | number>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Значение css width для выпадающего списка.\n@example width=\"200px\""
       },
       {
         "name": "portal",
         "type": "string | RefObject<HTMLElement | null>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Портал для выпадающего списка. Принимает id контейнера или ref."
       },
       {
         "name": "helperText",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вспомогательный текст снизу слева для поля ввода."
       },
       {
         "name": "renderItem",
         "type": "((item: K) => ReactNode)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Callback для кастомной настройки айтема в выпадающем списке."
       },
       {
         "name": "renderSelectionIcon",
         "type": "((selected: boolean | \"indeterminate\") => ReactNode)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Callback для кастомной настройки иконки выбранного элемента."
       },
       {
         "name": "closeAfterSelect",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "если single, то true; если multiple, то false",
+        "description": "Закрывать ли выпадающий список после выбора элемента."
       },
       {
         "name": "beforeList",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Ячейка для контента в начале выпадающего списка."
       },
       {
         "name": "afterList",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Ячейка для контента в конце выпадающего списка."
       },
       {
         "name": "virtual",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Виртуализация в выпадающем списке.\nНе поддерживается в многоуровневых списках."
       },
       {
         "name": "emptyStateDescription",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Текст выпадающего списка при пустом массиве items."
       },
       {
         "name": "flip",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Коррекция placement, если выпадающий список находится за пределами экрана."
       },
       {
         "name": "shift",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Смещение выпадающего списка при соприкосновении с границами экрана."
       },
       {
         "name": "keepPlaceholder",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Одновременно отображает label и placeholder (при пустом вводе)"
       },
       {
         "name": "requiredPlacement",
         "type": "\"right\" | \"left\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "right",
+        "description": "Задает выравнивание индикатора обязательности поля"
       },
       {
         "name": "optional",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Флаг необязательности поля"
       },
       {
         "name": "optionalText",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Подпись для указания необязательности поля"
       },
       {
         "name": "hasRequiredIndicator",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Флаг наличия индикатора обязательности поля"
       },
       {
         "name": "hintText",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Текст тултипа"
       },
       {
         "name": "hintTrigger",
         "type": "\"hover\" | \"click\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Способ открытия тултипа - наведение или клик мышью"
       },
       {
         "name": "hintTargetIcon",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Иконка, рядом с которым произойдет вызов всплывающего окна.\nЕсли свойство не задано, применится иконка по умолчанию."
       },
       {
         "name": "hintTargetPlacement",
         "type": "\"outer\" | \"inner\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "`outer`",
+        "description": "Расположение иконки подсказки, когда отсутствует label\nили же он имеет labelPlacement='inner'."
       },
       {
         "name": "hintPlacement",
         "type": "Placement | ComputedPlacement[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Направление раскрытия тултипа."
       },
       {
         "name": "hintHasArrow",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Видимость стрелки (хвоста)."
       },
       {
         "name": "hintOffset",
         "type": "[number, number]",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "[0, 8]",
+        "description": "Отступ окна относительно элемента, у которого оно вызвано."
       },
       {
         "name": "hintWidth",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Ширина окна (в rem)."
       },
       {
         "name": "hintContentLeft",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента слева, например `Icon`."
       },
       {
         "name": "hintPortal",
         "type": "string | RefObject<HTMLElement | null>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Портал для окна подсказки. Принимает id контейнера или ref."
       },
       {
         "name": "_offset",
         "type": "[number, number]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "@private"
       },
       {
         "name": "titleCaption",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Метка-подпись к элементу справа."
       },
       {
         "name": "chipType",
         "type": "\"text\" | \"default\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "default",
+        "description": "Внешний вид chip."
       },
       {
         "name": "multiselect",
@@ -419,60 +426,53 @@
         "description": ""
       },
       {
-        "name": "renderTarget",
-        "type": "((value: K | null, opened?: boolean) => ReactNode) | ((value: K[], opened?: boolean) => ReactNode) | undefined",
-        "required": false,
-        "default": "",
-        "description": ""
-      },
-      {
         "name": "_checkboxAppearance",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "@private"
       },
       {
         "name": "size",
         "type": "\"s\" | \"xs\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер компонента."
       },
       {
         "name": "view",
         "type": "\"clear\" | \"default\" | \"accent\" | \"positive\" | \"warning\" | \"negative\" | \"dark\" | \"secondary\" | \"black\" | \"white\" | \"edited\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид компонента."
       },
       {
         "name": "labelPlacement",
         "type": "\"outer\" | \"inner\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Расположение лейбла."
       },
       {
         "name": "chipView",
         "type": "\"default\" | \"accent\" | \"secondary\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Внешний вид чипа в варианте textfield-like multiselect."
       },
       {
         "name": "hintView",
         "type": "\"default\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид тултипа"
       },
       {
         "name": "hintSize",
         "type": "\"s\" | \"m\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер тултипа"
       },
       {
         "name": "appearance",
