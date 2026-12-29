@@ -100,3 +100,115 @@ describe('usePopoverFocusGuard: фокус остаётся в таблице', 
     expect(document.activeElement).toBe(cell);
   });
 });
+
+describe('usePopoverFocusGuard: закрытие после ухода фокуса по Tab', () => {
+  afterEach(() => {
+    cleanup();
+    document.body.innerHTML = '';
+  });
+
+  const GuardedPopover = () => {
+    const ref = useRef<HTMLDivElement>(null);
+    usePopoverFocusGuard(ref);
+    return (
+      // Разметка floating-ui: контейнер Popover фокусируемый.
+      // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
+      <div data-floating-ui-focusable="" role="dialog" tabIndex={0}>
+        <div ref={ref}>
+          <button type="button">Первая</button>
+          <button type="button">Последняя</button>
+        </div>
+      </div>
+    );
+  };
+
+  const pressTab = (target: Element) =>
+    target.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }),
+    );
+
+  /** Элемент страницы за таблицей: на него PopoverBeta переводит фокус по Tab. */
+  const createNextControl = () => {
+    const next = document.createElement('button');
+    document.body.appendChild(next);
+    return next;
+  };
+
+  const setup = () => {
+    const { cell } = createTable();
+    const next = createNextControl();
+    cell.focus();
+    const { rerender } = render(<GuardedPopover />);
+    return { cell, next, close: () => rerender(<span />) };
+  };
+
+  it('Tab увёл фокус на элемент за таблицей: фокус возвращается на ячейку', async () => {
+    const { cell, next, close } = setup();
+    const last = screen.getByText('Последняя');
+    last.focus();
+    pressTab(last);
+    next.focus();
+    close();
+    // React после коммита возвращает фокус на оставшийся в документе элемент,
+    // поэтому хук повторяет возврат в микрозадаче.
+    await Promise.resolve();
+    expect(document.activeElement).toBe(cell);
+  });
+
+  it('Tab увёл фокус в никуда: фокус возвращается на ячейку', () => {
+    const { cell, close } = setup();
+    const last = screen.getByText('Последняя');
+    last.focus();
+    pressTab(last);
+    last.blur();
+    close();
+    expect(document.activeElement).toBe(cell);
+  });
+
+  it('Tab между элементами Popover, затем фокус увели мышью: фокус не забираем', async () => {
+    const { next, close } = setup();
+    const first = screen.getByText('Первая');
+    first.focus();
+    pressTab(first);
+    screen.getByText('Последняя').focus();
+    next.focus();
+    close();
+    await Promise.resolve();
+    expect(document.activeElement).toBe(next);
+  });
+
+  it('после Tab пользователь нажал на другой элемент страницы: фокус не забираем', async () => {
+    const { next, close } = setup();
+    const last = screen.getByText('Последняя');
+    last.focus();
+    pressTab(last);
+    next.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    next.focus();
+    close();
+    await Promise.resolve();
+    expect(document.activeElement).toBe(next);
+  });
+
+  it('после Tab нажата другая клавиша вне Popover: фокус не забираем', async () => {
+    const { next, close } = setup();
+    const last = screen.getByText('Последняя');
+    last.focus();
+    pressTab(last);
+    next.focus();
+    next.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+    );
+    close();
+    await Promise.resolve();
+    expect(document.activeElement).toBe(next);
+  });
+
+  it('Tab нажат в таблице, а не в Popover: фокус не забираем', async () => {
+    const { cell, next, close } = setup();
+    pressTab(cell);
+    next.focus();
+    close();
+    await Promise.resolve();
+    expect(document.activeElement).toBe(next);
+  });
+});
