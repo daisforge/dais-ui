@@ -19,6 +19,10 @@ function parseProse(prose, typesMap, argTypesMapping) {
     /^import\s[\s\S]*?from\s+['"][^'"]+['"];?\s*$/gm,
     '',
   );
+  // Картинки, обёртка и комментарии дизайн-страниц: агенту нужен только текст
+  content = content.replace(/<img\b[\s\S]*?\/>/g, '');
+  content = content.replace(/<\/?div\b[^>]*>/g, '');
+  content = content.replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
   content = content.replace(/<Meta[\s\S]*?\/>/g, '');
   content = content.replace(
     /^[ \t]*<(?:Stories|Canvas|Controls)(?=[\s/])[^>]*\/>/gm,

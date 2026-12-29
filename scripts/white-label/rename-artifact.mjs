@@ -87,6 +87,13 @@ export const PRESERVED_TOKENS = [
   'AiChatDAIS',
   'dais--docs',
   '"title":"DAIS"',
+  // Заголовки страницы «Skills/Прототипирование» в index.json: их добавляет
+  // поиск по заголовкам (experimentalSearchDocsHeadings). Сама страница
+  // остаётся как есть, см. PRESERVED_FILES.
+  '"id":"прототипирование-на-dais-ui"',
+  '"title":"Прототипирование на DAIS UI"',
+  '"id":"как-обновить-dais"',
+  '"title":"Как обновить DAIS"',
   // Сторонний код в vendor-чанках Storybook, к бренду отношения не имеет:
   //   - aria-query: relatedConcepts ссылаются на стандарт доступности DAISY;
   'DAISY',
