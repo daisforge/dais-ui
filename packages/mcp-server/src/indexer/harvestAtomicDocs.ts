@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import type { DocsSource } from './atomicDocsSource.js';
+import { resolveDocsSource, SPARSE_PATHS } from './atomicDocsSource.js';
 import type { OnMissing, StagedFile } from './vendorShared.js';
 import {
   ATOM_PACKAGE,
@@ -22,23 +24,6 @@ import {
 const DOCS_DIR = vendorDir('atomic-docs');
 
 const DEFAULT_REPO = 'https://github.com/salute-developers/plasma.git';
-/** Каталог доков внутри их монорепо — единственное, что забираем sparse-чекаутом. */
-const DOCS_SUBPATH = 'website/sdds-finai-docs';
-const GENERATE_INDEX = './scripts/generateIndex/index.mjs';
-
-/**
- * Пять пакетов, которые импортирует их generateIndex. Ставим их в ОТДЕЛЬНЫЙ
- * каталог и подсовываем симлинком: `npm install` прямо в website/sdds-finai-docs
- * подтянул бы весь package.json докусауруса (сотни пакетов, минуты), а так
- * установка занимает секунды.
- */
-const PARSER_DEPS = [
-  'gray-matter',
-  'unified',
-  'remark-parse',
-  'remark-mdx',
-  'unist-util-visit',
-];
 
 interface Options {
   version?: string;
@@ -86,10 +71,11 @@ function run(cmd: string, args: string[], cwd: string): string {
 }
 
 /**
- * Готовим чекаут: partial + sparse, только каталог доков. Полный клон — 990 МБ
- * и ~минута, этот — 17 МБ и ~6 секунд (замер в ARCHITECTURE §1.6d).
+ * Готовим чекаут: partial + sparse, только каталог доков и их генератор.
+ * Полный клон — 990 МБ и ~минута, этот — 17 МБ и ~6 секунд (замер в
+ * ARCHITECTURE §1.6d).
  */
-function checkoutDocs(opts: Options, ref: string, workDir: string): string {
+function checkoutDocs(opts: Options, ref: string, workDir: string): DocsSource {
   try {
     run(
       'git',
@@ -115,18 +101,25 @@ function checkoutDocs(opts: Options, ref: string, workDir: string): string {
   }
 
   const repoDir = path.join(workDir, 'plasma');
-  run('git', ['sparse-checkout', 'set', DOCS_SUBPATH], repoDir);
+  run('git', ['sparse-checkout', 'set', ...SPARSE_PATHS], repoDir);
 
-  const docsDir = path.join(repoDir, DOCS_SUBPATH);
-  if (!fs.existsSync(path.join(docsDir, GENERATE_INDEX))) {
+  const source = resolveDocsSource(repoDir);
+  if (!source) {
     throw new SourceUnavailableError(
-      `в чекауте нет ${DOCS_SUBPATH}/${GENERATE_INDEX} — раскладка репозитория изменилась.`,
+      `в чекауте нет генератора индекса (искали в ${SPARSE_PATHS.join(
+        ', ',
+      )}) — раскладка репозитория изменилась.`,
     );
   }
-  return docsDir;
+  return source;
 }
 
-function installParserDeps(workDir: string, docsDir: string): void {
+/**
+ * Пакеты их генератора ставим в ОТДЕЛЬНЫЙ каталог и подсовываем симлинком:
+ * `npm install` прямо в каталоге сайта подтянул бы весь package.json
+ * докусауруса (сотни пакетов, минуты), а так установка занимает секунды.
+ */
+function installParserDeps(workDir: string, source: DocsSource): void {
   const depsDir = path.join(workDir, 'deps');
   fs.mkdirSync(depsDir, { recursive: true });
   fs.writeFileSync(
@@ -139,25 +132,43 @@ function installParserDeps(workDir: string, docsDir: string): void {
   );
   run(
     'npm',
-    ['install', '--silent', '--no-audit', '--no-fund', ...PARSER_DEPS],
+    [
+      'install',
+      '--silent',
+      '--no-audit',
+      '--no-fund',
+      '--ignore-scripts',
+      ...source.deps,
+    ],
     depsDir,
   );
   fs.symlinkSync(
     path.join(depsDir, 'node_modules'),
-    path.join(docsDir, 'node_modules'),
+    path.join(source.depsLinkDir, 'node_modules'),
     'dir',
   );
 }
 
 /**
- * Их скрипт печатает «File does not exist» на каждую <PropsTable>: раскрытие
- * таблиц требует артефакта сборки докусауруса и обёрнуто у них в existsSync,
- * поэтому без него скрипт не падает, а пропускает таблицы. Нам это и нужно —
- * пропсы у нас свои (ts-morph) и вендорные (CDN), не хватало только прозы.
+ * Их скрипт предупреждает о каждой <PropsTable>: раскрытие таблиц требует
+ * артефакта сборки докусауруса, без него скрипт не падает, а пропускает
+ * таблицы. Нам это и нужно — пропсы у нас свои (ts-morph) и вендорные (CDN),
+ * не хватало только прозы.
  */
-function runGenerateIndex(docsDir: string): IndexEntry[] {
-  run(process.execPath, [GENERATE_INDEX], docsDir);
-  const outPath = path.join(docsDir, 'index.json');
+function runGenerateIndex(source: DocsSource): IndexEntry[] {
+  source.requiredDirs.forEach((dir) => fs.mkdirSync(dir, { recursive: true }));
+  try {
+    run(process.execPath, source.args, source.cwd);
+  } catch (error) {
+    // Генератор чужой: его падение — то же «источник недоступен», что и
+    // пропавший тег, и по умолчанию не должно останавливать релиз.
+    throw new SourceUnavailableError(
+      `генератор индекса завершился с ошибкой (${
+        error instanceof Error ? error.message.split('\n')[0] : String(error)
+      })`,
+    );
+  }
+  const outPath = source.indexPath;
   if (!fs.existsSync(outPath)) {
     throw new SourceUnavailableError(
       'generateIndex отработал, но index.json не появился.',
@@ -285,6 +296,7 @@ function buildProvenance(
   ref: string,
   files: StagedFile[],
   entries: IndexEntry[],
+  generatedBy: string,
 ): string {
   const byCategory: Record<string, number> = {};
   entries.forEach((e) => {
@@ -296,7 +308,7 @@ function buildProvenance(
       repo: opts.repo,
       ref,
       installedLibVersion: readInstalledAtomVersion() || null,
-      generatedBy: `${DOCS_SUBPATH}/${GENERATE_INDEX}`,
+      generatedBy,
       fetchedAt: new Date().toISOString(),
       pages: entries.length,
       chars: entries.reduce((s, e) => s + e.pageContent.length, 0),
@@ -321,10 +333,12 @@ function main(): void {
 
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'atomic-docs-'));
   let entries: IndexEntry[];
+  let generatedBy: string;
   try {
-    const docsDir = checkoutDocs(opts, ref, workDir);
-    installParserDeps(workDir, docsDir);
-    entries = runGenerateIndex(docsDir);
+    const source = checkoutDocs(opts, ref, workDir);
+    installParserDeps(workDir, source);
+    entries = runGenerateIndex(source);
+    generatedBy = source.generatedBy;
   } catch (error) {
     fs.rmSync(workDir, { recursive: true, force: true });
     if (error instanceof SourceUnavailableError && opts.onMissing === 'keep') {
@@ -356,7 +370,7 @@ function main(): void {
   } else if (!unchanged) {
     files.push({
       relPath: 'provenance.json',
-      text: buildProvenance(opts, ref, files, entries),
+      text: buildProvenance(opts, ref, files, entries, generatedBy),
     });
     const staging = writeStaging(files, 'atomic-docs-stage-');
     try {
