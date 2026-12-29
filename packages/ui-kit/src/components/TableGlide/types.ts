@@ -49,7 +49,6 @@ export type RowOverlayListener = {
 };
 
 export type RowOverlayContext = {
-  background: string;
   clearForRowAction: () => void;
   holdRowHover: (row: number | undefined, pointerCell?: readonly [number, number]) => void;
   returnFocus: () => void;

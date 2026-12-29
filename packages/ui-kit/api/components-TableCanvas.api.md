@@ -4005,7 +4005,6 @@ export type RowMarkersTableConfig<RowType extends ObjectForExtending = ObjectFor
 
 // @public (undocumented)
 type RowOverlayContext = {
-    background: string;
     clearForRowAction: () => void;
     holdRowHover: (row: number | undefined, pointerCell?: readonly [number, number]) => void;
     returnFocus: () => void;

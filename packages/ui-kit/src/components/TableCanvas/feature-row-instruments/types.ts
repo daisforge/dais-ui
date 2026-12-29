@@ -43,7 +43,7 @@ export type RowInstrumentsType<RowType extends ObjectForExtending> =
 
 /** Строка, которой принадлежат действия. */
 export type RowInstrumentsRow<RowType extends ObjectForExtending> = {
-  /** Запись без служебных полей таблицы. */
+  /** Поверхностная копия записи без добавленных таблицей полей дерева. */
   row: RowType;
   /** Индекс строки в текущем представлении таблицы, начиная с нуля. */
   rowIdx: number;
@@ -68,11 +68,11 @@ export type RowInstrumentMenuItem = Pick<
   | 'trigger'
   | 'listMaxHeight'
 > & {
-  /** Дочерние пункты подменю. */
+  /** Дочерние пункты образуют подменю. disabled у группы отключает всю ветку. */
   items?: RowInstrumentMenuItem[];
   /** Выделяет опасное действие цветом темы. */
   view?: 'negative';
-  /** Вызывается при выборе, если не задан общий dropdownProps.onItemSelect. */
+  /** Только для конечной команды, если не задан общий dropdownProps.onItemSelect. */
   onItemSelect?: (item: RowInstrumentMenuItem, event: SyntheticEvent) => void;
 };
 
@@ -115,7 +115,12 @@ export type RowInstrumentButtonProps = {
 };
 
 /** Размер и цвет иконки действия строки. */
-export type RowInstrumentIconProps = { size: 'xs' | 's'; color: string };
+export type RowInstrumentIconProps = {
+  /** Для small и medium используется xs, для big — s. */
+  size: 'xs' | 's';
+  /** Цвет иконки наследуется от кнопки. */
+  color: string;
+};
 /** Настройки кнопки, общие для меню, прямого действия и окна. */
 export type RowInstrumentButton = {
   /** Оставляет кнопку видимой и запрещает активацию. */

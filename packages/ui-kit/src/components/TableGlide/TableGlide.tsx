@@ -2667,7 +2667,6 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
                 lastColumnIndex: columnsForRender.length - 1,
                 layout: rowOverlayLayout,
                 subscribe: subscribeRowOverlay,
-                background: theme.selectionCheckboxBg,
                 clearForRowAction,
                 holdRowHover,
                 returnFocus,
