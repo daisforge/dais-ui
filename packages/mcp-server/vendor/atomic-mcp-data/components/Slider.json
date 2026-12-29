@@ -10,70 +10,77 @@
         "type": "\"default\" | \"accent\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид контрола"
       },
       {
         "name": "size",
         "type": "\"s\" | \"l\" | \"m\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер контрола"
       },
       {
         "name": "pointerSize",
         "type": "\"none\" | \"small\" | \"large\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'small'\n'small'",
+        "description": "Размер ползунка\n@description Может принимать три значения:\nsmall - размер s;\nlarge - размер l;\nnone - скрыть ползунок"
       },
       {
         "name": "disabled",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Компонент неактивен"
       },
       {
         "name": "min",
         "type": "number",
-        "required": false,
+        "required": true,
         "default": "",
-        "description": ""
+        "description": "Минимальное значение"
       },
       {
         "name": "max",
         "type": "number",
-        "required": false,
+        "required": true,
         "default": "",
-        "description": ""
+        "description": "Максимальное значение"
       },
       {
         "name": "label",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Подпись к слайдеру"
       },
       {
         "name": "labelContentLeft",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот под контент слева от подписи (например, иконку)\n@deprecated"
       },
       {
         "name": "step",
         "type": "number",
         "required": false,
+        "default": "1",
+        "description": "Шаг ползунка."
+      },
+      {
+        "name": "roundingMode",
+        "type": "\"ceil\" | \"floor\"",
+        "required": false,
         "default": "",
-        "description": ""
+        "description": "Направление округления значения к шагу относительно min.\nceil — в большую сторону, floor — в меньшую.\nБез roundingMode одиночный слайдер вычисляет ближайший шаг;\nдля контролируемого value сообщает его через onChange и ждёт обновления value родителем.\nДвойной слайдер без roundingMode не округляет значения текстовых полей к шагу."
       },
       {
         "name": "multipleStepSize",
         "type": "number",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "10",
+        "description": "Размер увеличенного шага (клавиши PageUp / PageDown).\nУказывает процентное отношение от диапазона [min, max].\nНапример, значение 10 при диапазоне 0–100 даёт шаг 10."
       },
       {
         "name": "settings",
@@ -87,140 +94,140 @@
         "type": "((event: FormTypeNumber) => void) | ((value: number) => void) | ((event: FormTypeString) => void) | ((value: number[]) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вызывается при перемещении ползунка\nВызывается при перемещении ползунка.\nВ режиме формы (при наличии name) получает событие с полем target.value в формате \"min - max\""
       },
       {
         "name": "name",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Свойство для названия поля при работе с формой"
       },
       {
         "name": "value",
         "type": "number | number[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Текущее знaчение\nТекущее значение (контролируемый режим).\nНе передавайте одновременно с defaultValue\nТекущее значение (контролируемый режим)"
       },
       {
         "name": "defaultValue",
         "type": "number | number[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Изначальное знaчение\nНачальное значение (неконтролируемый режим)\nНачальное значение (неконтролируемый режим).\nНе передавайте одновременно с value"
       },
       {
         "name": "orientation",
         "type": "\"horizontal\" | \"vertical\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "`horizontal`\n`horizontal`",
+        "description": "Ориентация Slider."
       },
       {
         "name": "labelPlacement",
-        "type": "\"outer\" | \"inner\"",
+        "type": "\"none\" | \"top\" | \"left\" | \"outer\" | \"inner\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "`top`\n`outer`",
+        "description": "Расположение подписи.\n@description Может принимать три значения:\ntop - отображение справа\nleft - отображение слева\nnone - скрывает подпись\ninner, outer - устаревшие значения\n@deprecated\n@deprecated"
       },
       {
         "name": "scaleAlign",
         "type": "\"none\" | \"top\" | \"bottom\" | \"side\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "`bottom`",
+        "description": "Расположение значений минимума и максимума интервала.\nВыравнивание элементов в Slider.\n@description Может принимать три значения:\n- top - отображение сверху\n- bottom - отображение снизу\n- side - отображение по сторонам (не применяется при задании `scaleTicks`)\n- none - скрывает значения (не применяется при задании `scaleTicks`)"
       },
       {
         "name": "sliderAlign",
         "type": "\"none\" | \"center\" | \"right\" | \"left\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'left'",
+        "description": "Выравнивание элементов в Slider."
       },
       {
         "name": "reversed",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Изменяет направление слайдера"
       },
       {
         "name": "labelReversed",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Меняет местами иконку и подпись"
       },
       {
         "name": "valuePlacement",
         "type": "\"none\" | \"top\" | \"bottom\" | \"right\" | \"left\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'bottom'\n'right'",
+        "description": "Расположение текущего значения относительно ползунка."
       },
       {
         "name": "onChangeCommitted",
         "type": "((value: number) => void) | ((value: number[]) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вызывается при отпускании ползунка"
       },
       {
         "name": "ariaLabel",
         "type": "string | string[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Ярлык, определяющий назначение ползунка, например «Минимальная цена» [a11y].\nЯрлык, определяющий назначение ползунков (a11y).\nПервый элемент — левый ползунок, второй — правый"
       },
       {
         "name": "showCurrentValue",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Отображать ли текущее значение.\n@deprecated"
       },
       {
         "name": "showRangeValues",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Отображать ли значения минимума и максимума интервала.\n@deprecated\n@deprecated"
       },
       {
         "name": "rangeValuesPlacement",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Расположение значений минимума и максимума интервала.\n@deprecated\n@deprecated"
       },
       {
         "name": "showScale",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Отображать ли значения минимума и максимума интервала."
       },
       {
         "name": "hideMinValueDiff",
         "type": "number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Разница между текущим значением и минимальным, при котором минимальное будет скрыто."
       },
       {
         "name": "hideMaxValueDiff",
         "type": "number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Разница между текущим значением и максимальным, при котором максимальное будет скрыто."
       },
       {
         "name": "labelContent",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот под контент рядом с подписью (например, иконку)"
       },
       {
         "name": "type",
@@ -233,50 +240,50 @@
         "name": "tickType",
         "type": "\"separator\" | \"bullet\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'bullet'",
+        "description": "Вид отметки деления на шкале.\n@description bullet - точка на шкале (как сейчас);\nseparator - шкала визуально разделяется на скруглённые сегменты с зазором в месте деления."
       },
       {
         "name": "pointerVisibility",
         "type": "\"hover\" | \"always\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'always'",
+        "description": "Условия отображения ползунка\n@description always - всегда отображать\nhover - при наведении на Slider"
       },
       {
         "name": "currentValueVisibility",
         "type": "\"hover\" | \"always\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'always'",
+        "description": "Условия появления ползунка, при pointerVisibility: true\n@description always - всегда отображать\nhover - при наведении на Slider"
       },
       {
         "name": "scaleTicks",
         "type": "number[] | ScaleTickItem[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Массив значений для отображения шкалы делений под ползунком.\nПри клике на деление ползунок перемещается к соответствующему значению.\nПомимо чисел можно передать объекты с кастомной подписью и её выравниванием.\n@example scaleTicks={[0, 25, 50, 75, 100]}\n@example scaleTicks={[{ value: 0, label: 'Мин' }, { value: 100, label: 'Макс', labelAlign: 'end' }]}"
       },
       {
         "name": "onChangeTextField",
         "type": "((value: number[], event: ChangeEvent<HTMLInputElement>) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вызывается при изменении TextField"
       },
       {
         "name": "onBlurTextField",
         "type": "((value: number[], event: FocusEvent<HTMLInputElement, Element>) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вызывается при потере фокуса TextField"
       },
       {
         "name": "onKeyDownTextField",
         "type": "((value: number[], event: KeyboardEvent<HTMLInputElement>) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вызывается при нажатии на клавишу в TextField"
       }
     ]
   },
@@ -287,7 +294,7 @@
     },
     {
       "title": "Управление внешним видом",
-      "snippet": "import React, { useState } from 'react';\nimport { Slider } from '@salutejs/sdds-finai';\nexport function App() {\n    const [v1, setV1] = useState(50);\n    const [v2, setV2] = useState(50);\n    const [v3, setV3] = useState(50);\n    return (\n        <div style={{ display: 'flex', gap: '1rem', flexDirection: 'column', width: '25rem' }}>\n            <Slider view=\"default\" min={0} max={100} value={v1} label=\"Default\" onChange={setV1} />\n            <Slider view=\"accent\" min={0} max={100} value={v2} label=\"Accent\" onChange={setV2} />\n            <Slider view=\"gradient\" min={0} max={100} value={v3} label=\"Gradient\" onChange={setV3} />\n        </div>\n    );\n}"
+      "snippet": "import React, { useState } from 'react';\nimport { Slider } from '@salutejs/sdds-finai';\nexport function App() {\n    const [v1, setV1] = useState(50);\n    const [v2, setV2] = useState(50);\n    return (\n        <div style={{ display: 'flex', gap: '1rem', flexDirection: 'column', width: '25rem' }}>\n            <Slider view=\"default\" min={0} max={100} value={v1} label=\"Default\" onChange={setV1} />\n            <Slider view=\"accent\" min={0} max={100} value={v2} label=\"Accent\" onChange={setV2} />\n        </div>\n    );\n}"
     },
     {
       "title": "Управление внешним видом",
@@ -348,6 +355,10 @@
     {
       "title": "Шаг изменения",
       "snippet": "import React, { useState } from 'react';\nimport { Slider } from '@salutejs/sdds-finai';\nexport function App() {\n    const [v1, setV1] = useState(50);\n    const [v2, setV2] = useState(5000);\n    return (\n        <div style={{ display: 'flex', gap: '2rem', flexDirection: 'column', width: '25rem' }}>\n            <Slider min={0} max={100} step={5} value={v1} label=\"Шаг 5\" showScale onChange={setV1} />\n            <Slider min={0} max={10000} step={500} multipleStepSize={10} value={v2} label=\"Шаг 500, PageUp/Down — 10%\" showScale onChange={setV2} />\n        </div>\n    );\n}"
+    },
+    {
+      "title": "Шаг изменения",
+      "snippet": "<Slider min={0} max={100} step={0.1} value={50.05} roundingMode=\"ceil\" showCurrentValue />"
     },
     {
       "title": "Состояния Состояния Компонент поддерживает состояние  disabled",

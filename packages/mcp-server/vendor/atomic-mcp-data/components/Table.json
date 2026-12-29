@@ -10,133 +10,133 @@
         "type": "\"clear\" | \"default\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Внешний вид таблицы"
       },
       {
         "name": "size",
         "type": "\"s\" | \"l\" | \"m\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер таблицы"
       },
       {
         "name": "data",
         "type": "TableRowData[]",
-        "required": false,
+        "required": true,
         "default": "",
-        "description": ""
+        "description": "Основной контент"
       },
       {
         "name": "columns",
         "type": "TableColumnData[]",
-        "required": false,
+        "required": true,
         "default": "",
-        "description": ""
+        "description": "Настройка колонок"
       },
       {
         "name": "onChange",
         "type": "((data: { selected: RowSelectionState; filtered: { id: string; value: unknown; }[]; sorted: { id: string; desc: boolean; }[] | undefined; }) => void) | undefined",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Обработчик изменения состояния"
       },
       {
         "name": "borderVariant",
         "type": "\"all\" | \"header\" | \"rows\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "all",
+        "description": "Вариант отображения border"
       },
       {
         "name": "enableSelection",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Включение функционала выбора строк"
       },
       {
         "name": "selected",
         "type": "RowSelectionState",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Состояние параметров выбранных строк"
       },
       {
         "name": "filtered",
         "type": "{ id: string; value: unknown; }[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Состояние параметров фильтрации"
       },
       {
         "name": "sorted",
         "type": "{ id: string; desc: boolean; }[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Состояние параметров сортировки"
       },
       {
         "name": "maxHeight",
         "type": "MaxHeight<string | number>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Максимальная высота таблицы"
       },
       {
         "name": "stickyHeader",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Прилипание шапки при скролле"
       },
       {
         "name": "onCellUpdate",
         "type": "((rowId: string, columnId: string, value: unknown) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Обработчик обновления контента ячейки"
       },
       {
         "name": "setRowProps",
         "type": "((row: TableRowData) => HTMLAttributes<any> & ThHTMLAttributes<any>)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Сеттер свойств для строки"
       },
       {
         "name": "topContent",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента над таблицей."
       },
       {
         "name": "bottomContent",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента под таблицей."
       },
       {
         "name": "loadingSlot",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для лоадинга под контентом."
       },
       {
         "name": "onScroll",
         "type": "((e: UIEvent<HTMLElement, UIEvent>) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Обработчик сколла контента."
       },
       {
         "name": "classNames",
         "type": "{ root?: string; table?: string; header?: { wrapper?: string | undefined; row?: string | undefined; cell?: string | undefined; } | undefined; body?: { wrapper?: string | undefined; row?: string | undefined; cell?: string | undefined; } | undefined; } | undefined",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Возможность указать className для различных семантических узлов внутри компонента."
       }
     ]
   },
@@ -151,7 +151,7 @@
     },
     {
       "title": "Примеры Примеры Свойство  renderCell  нужно для настройки кастомного отображения ячейки.  Это render-prop, который в параметрах принимает значение ячейки  value , объект строки, к которой принадлежит ячейка  row  и индекс этой строки  rowIndex .",
-      "snippet": "export function App() {\n    const rows = [\n        {\n            id: '0',\n            country: 'Канада',\n            capital: 'Оттава',\n            population: 38,\n            continent: 'Северная Америка',\n            currency: 'Канадский доллар',\n            officialLanguage: 'Английский, Французский',\n            area: 9984,\n        },\n        {\n            id: '1',\n            country: 'Бразилия',\n            capital: 'Бразилиа',\n            population: 213,\n            continent: 'Южная Америка',\n            currency: 'Бразильский реал',\n            officialLanguage: 'Португальский',\n            area: 8515,\n        },\n        {\n            id: '2',\n            country: 'Германия',\n            capital: 'Берлин',\n            population: 83,\n            continent: 'Европа',\n            currency: 'Евро',\n            officialLanguage: 'Немецкий',\n            area: 357,\n        },\n        {\n            id: '3',\n            country: 'Япония',\n            capital: 'Токио',\n            population: 126,\n            continent: 'Азия',\n            currency: 'Йена',\n            officialLanguage: 'Японский',\n            area: 377,\n        },\n        {\n            id: '4',\n            country: 'Австралия',\n            capital: 'Канберра',\n            population: 26,\n            continent: 'Океания',\n            currency: 'Австралийский доллар',\n            officialLanguage: 'Английский',\n            area: 7692,\n        },\n        {\n            id: '5',\n            country: 'Нигерия',\n            capital: 'Абуджа',\n            population: 206,\n            continent: 'Африка',\n            currency: 'Найра',\n            officialLanguage: 'Английский',\n            area: 923,\n        },\n        {\n            id: '6',\n            country: 'Индия',\n            capital: 'Нью-Дели',\n            population: 1400,\n            continent: 'Азия',\n            currency: 'Индийская рупия',\n            officialLanguage: 'Хинди, Английский',\n            area: 3287,\n        },\n        {\n            id: '7',\n            country: 'Франция',\n            capital: 'Париж',\n            population: 67,\n            continent: 'Европа',\n            currency: 'Евро',\n            officialLanguage: 'Французский',\n            area: 643,\n        },\n        {\n            id: '8',\n            country: 'Россия',\n            capital: 'Москва',\n            population: 143,\n            continent: 'Европа/Азия',\n            currency: 'Российский рубль',\n            officialLanguage: 'Русский',\n            area: 17098,\n        },\n        {\n            id: '9',\n            country: 'Южная Африка',\n            capital: 'Претория',\n            population: 59,\n            continent: 'Африка',\n            currency: 'Южноафриканский ранд',\n            officialLanguage: 'Зулу, Коса, Африкаанс, Английский',\n            area: 1221,\n        },\n    ];\n    const filterHelper: (rows: DataRow[], filtered: { id: string; value: string[] }[]) => DataRow[] = (rows, filtered) => {\n        let newData = [...rows];\n        filtered.forEach(({ id, value }) => {\n            if (value.length === 0) return;\n            switch (id) {\n                case 'population': {\n                    newData = newData.filter(({ population }) => {\n                        for (const val of value) {\n                            switch (val) {\n                                case 'small': {\n                                    if (population < 50) return true;\n                                    break;\n                                }\n                                case 'big': {\n                                    if (population > 100) return true;\n                                    break;\n                                }\n                                default: {\n                                    return false;\n                                }\n                            }\n                        }\n                        return false;\n                    });\n                    break;\n                }\n                case 'officialLanguage': {\n                    newData = newData.filter(({ officialLanguage }) => {\n                        for (const val of value) {\n                            switch (val) {\n                                case 'en': {\n                                    if (officialLanguage.toLowerCase().includes('английский')) return true;\n                                    break;\n                                }\n                                case 'ru': {\n                                    if (officialLanguage.toLowerCase().includes('русский')) return true;\n                                    break;\n                                }\n                                case 'it': {\n                                    if (officialLanguage.toLowerCase().includes('итальянский')) return true;\n                                    break;\n                                }\n                                default: {\n                                    return false;\n                                }\n                            }\n                        }\n                        return false;\n                    });\n                    break;\n                }\n                default: {\n                    break;\n                }\n            }\n        });\n        return newData;\n    };\n    const sortedHelper: (rows: DataRow[], sorted: { id: string; desc: boolean }[]) => DataRow[] = (rows, sorted) => {\n        const newData = [...rows];\n        if (sorted.length === 0) return newData;\n        const sortColumn = sorted[0].id;\n        const descOrder = sorted[0].desc;\n        newData.sort((a, b) => {\n            if (descOrder) {\n                return b[sortColumn] - a[sortColumn];\n            }\n            return a[sortColumn] - b[sortColumn];\n        });\n        return newData;\n    };\n    const useBackendImitation: (\n        rows: DataRow[],\n    ) => {\n        data: DataRow[];\n        selected: Record<string, boolean>;\n        filtered: any[];\n        sorted: any[];\n        onChange: ({ selected, sorted, filtered }) => void;\n        deleteItem: (rowId: string) => void;\n        updateRow: (rowId, columnId, value) => void;\n        clearSelected: () => void;\n        clearFiltered: () => void;\n        clearSorted: () => void;\n        clearAll: () => void;\n        addRow: () => void;\n        selectRow: (rowId: string) => void;\n    } = () => {\n        const [data, setData] = useState(rows);\n        const [selected, setSelected] = useState<Record<string, boolean>>({});\n        const [filtered, setFiltered] = useState([]);\n        const [sorted, setSorted] = useState([]);\n        console.log(selected);\n        const onChange = ({ selected, sorted, filtered }) => {\n            setSelected(selected);\n            setFiltered(filtered);\n            setSorted(sorted);\n        };\n        const deleteItem = (rowId: string) => {\n            setData(data.filter(({ id }) => id !== rowId));\n        };\n        const updateRow = (rowId, columnId, value) => {\n            setData(\n                data.map((item) => {\n                    if (item.id === rowId) {\n                        return {\n                            ...item,\n                            [columnId]: value,\n                        };\n                    }\n                    return item;\n                }),\n            );\n        };\n        const clearSelected = () => setSelected({});\n        const clearFiltered = () => setFiltered([]);\n        const clearSorted = () => setSorted([]);\n        const clearAll = () => {\n            clearSelected();\n            clearFiltered();\n            clearSorted();\n        };\n        const addRow = () => {\n            setData([\n                ...data,\n                {\n                    id: (Math.floor(Math.random() * (10000 - 100 + 1)) + 100).toString(),\n                    country: '',\n                    capital: '',\n                    population: null,\n                    continent: '',\n                    currency: '',\n                    officialLanguage: '',\n                    area: null,\n                },\n            ]);\n        };\n        const selectRow = (rowId: string) => {\n            setSelected({ ...selected, [rowId]: true });\n        };\n        return {\n            data: sortedHelper(filterHelper(data, filtered), sorted),\n            selected,\n            filtered,\n            sorted,\n            onChange,\n            deleteItem,\n            updateRow,\n            clearSelected,\n            clearFiltered,\n            clearSorted,\n            clearAll,\n            addRow,\n            selectRow,\n        };\n    };\n    const {\n        data,\n        selected,\n        filtered,\n        sorted,\n        onChange,\n        deleteItem,\n        updateRow,\n        clearSelected,\n        clearFiltered,\n        clearSorted,\n        clearAll,\n        addRow,\n        selectRow,\n    } = useBackendImitation(rows);\n    const ref = useRef(null);\n    const columns = [\n        {\n            id: 'country',\n            label: 'Страна',\n            enableResizing: true,\n            enableEditing: true,\n        },\n        {\n            id: 'capital',\n            label: 'Столица',\n            enableResizing: true,\n            enableEditing: true,\n        },\n        {\n            id: 'population',\n            label: 'Население, млн',\n            enableSorting: true,\n            enableResizing: true,\n            filters: [\n                { value: 'small', label: '< 50' },\n                { value: 'big', label: '> 100' },\n            ],\n            enableEditing: true,\n        },\n        {\n            id: 'continent',\n            label: 'Континент',\n            enableResizing: true,\n            enableEditing: true,\n        },\n        {\n            id: 'currency',\n            label: 'Валюта',\n            enableResizing: true,\n            enableEditing: true,\n        },\n        {\n            id: 'officialLanguage',\n            label: 'Язык',\n            enableResizing: true,\n            filters: [\n                { value: 'en', label: 'Английский' },\n                { value: 'ru', label: 'Русский' },\n                { value: 'it', label: 'Итальянский' },\n            ],\n            enableEditing: true,\n        },\n        {\n            id: 'area',\n            label: 'Площадь, тыс. км²',\n            enableSorting: true,\n            enableResizing: true,\n            enableEditing: true,\n        },\n        {\n            id: 'control',\n            label: '',\n            width: 0,\n            renderCell: (_, row) => (\n                <Dropdown\n                    portal={ref}\n                    items={[\n                        { value: 'choose', label: 'Выбрать' },\n                        { value: 'delete', label: 'Удалить' },\n                    ]}\n                    onItemSelect={({ value }) => {\n                        switch (value) {\n                            case 'choose': {\n                                selectRow(row.id);\n                                break;\n                            }\n                            case 'delete': {\n                                deleteItem(row.id);\n                                break;\n                            }\n                            default: {\n                                break;\n                            }\n                        }\n                    }}\n                >\n                    <IconButton view=\"clear\" size=\"xs\">\n                        <IconEditOutline />\n                    </IconButton>\n                </Dropdown>\n            ),\n        },\n    ];\n    return (\n        <div style={{ display: \"block\" }}>\n            <ButtonGroup size=\"xs\" isCommonButtonStyles={false}>\n                <Button text=\"Очистить выбранные\" view=\"warning\" size=\"xs\" onClick={clearSelected} />\n                <Button text=\"Убрать сортировку\" view=\"warning\" size=\"xs\" onClick={clearSorted} />\n                <Button text=\"Очистить фильтры\" view=\"warning\" size=\"xs\" onClick={clearFiltered} />\n                <Button text=\"Очистить все\" view=\"critical\" size=\"xs\" onClick={clearAll} />\n                <Button text=\"Добавить строку\" view=\"success\" size=\"xs\" onClick={addRow} />\n            </ButtonGroup>\n            <br />\n            <br />\n            <div style={{ overflow: \"scroll\" }}>\n                <Table\n                    data={data}\n                    columns={columns}\n                    onChange={onChange}\n                    selected={selected}\n                    sorted={sorted}\n                    filtered={filtered}\n                    onCellUpdate={updateRow}\n                    maxHeight=\"400px\"\n                    stickyHeader={true}\n                    enableSelection={true}\n                    ref={ref}\n                />\n            </div>\n        </div>\n    );\n}"
+      "snippet": "export function App() {\n    const rows = [\n        {\n            id: '0',\n            country: 'Канада',\n            capital: 'Оттава',\n            population: 38,\n            continent: 'Северная Америка',\n            currency: 'Канадский доллар',\n            officialLanguage: 'Английский, Французский',\n            area: 9984,\n        },\n        {\n            id: '1',\n            country: 'Бразилия',\n            capital: 'Бразилиа',\n            population: 213,\n            continent: 'Южная Америка',\n            currency: 'Бразильский реал',\n            officialLanguage: 'Португальский',\n            area: 8515,\n        },\n        {\n            id: '2',\n            country: 'Германия',\n            capital: 'Берлин',\n            population: 83,\n            continent: 'Европа',\n            currency: 'Евро',\n            officialLanguage: 'Немецкий',\n            area: 357,\n        },\n        {\n            id: '3',\n            country: 'Япония',\n            capital: 'Токио',\n            population: 126,\n            continent: 'Азия',\n            currency: 'Йена',\n            officialLanguage: 'Японский',\n            area: 377,\n        },\n        {\n            id: '4',\n            country: 'Австралия',\n            capital: 'Канберра',\n            population: 26,\n            continent: 'Океания',\n            currency: 'Австралийский доллар',\n            officialLanguage: 'Английский',\n            area: 7692,\n        },\n        {\n            id: '5',\n            country: 'Нигерия',\n            capital: 'Абуджа',\n            population: 206,\n            continent: 'Африка',\n            currency: 'Найра',\n            officialLanguage: 'Английский',\n            area: 923,\n        },\n        {\n            id: '6',\n            country: 'Индия',\n            capital: 'Нью-Дели',\n            population: 1400,\n            continent: 'Азия',\n            currency: 'Индийская рупия',\n            officialLanguage: 'Хинди, Английский',\n            area: 3287,\n        },\n        {\n            id: '7',\n            country: 'Франция',\n            capital: 'Париж',\n            population: 67,\n            continent: 'Европа',\n            currency: 'Евро',\n            officialLanguage: 'Французский',\n            area: 643,\n        },\n        {\n            id: '8',\n            country: 'Россия',\n            capital: 'Москва',\n            population: 143,\n            continent: 'Европа/Азия',\n            currency: 'Российский рубль',\n            officialLanguage: 'Русский',\n            area: 17098,\n        },\n        {\n            id: '9',\n            country: 'Южная Африка',\n            capital: 'Претория',\n            population: 59,\n            continent: 'Африка',\n            currency: 'Южноафриканский ранд',\n            officialLanguage: 'Зулу, Коса, Африкаанс, Английский',\n            area: 1221,\n        },\n    ];\n    const filterHelper: (rows: DataRow[], filtered: { id: string; value: string[] }[]) => DataRow[] = (rows, filtered) => {\n        let newData = [...rows];\n        filtered.forEach(({ id, value }) => {\n            if (value.length === 0) return;\n            switch (id) {\n                case 'population': {\n                    newData = newData.filter(({ population }) => {\n                        for (const val of value) {\n                            switch (val) {\n                                case 'small': {\n                                    if (population < 50) return true;\n                                    break;\n                                }\n                                case 'big': {\n                                    if (population > 100) return true;\n                                    break;\n                                }\n                                default: {\n                                    return false;\n                                }\n                            }\n                        }\n                        return false;\n                    });\n                    break;\n                }\n                case 'officialLanguage': {\n                    newData = newData.filter(({ officialLanguage }) => {\n                        for (const val of value) {\n                            switch (val) {\n                                case 'en': {\n                                    if (officialLanguage.toLowerCase().includes('английский')) return true;\n                                    break;\n                                }\n                                case 'ru': {\n                                    if (officialLanguage.toLowerCase().includes('русский')) return true;\n                                    break;\n                                }\n                                case 'it': {\n                                    if (officialLanguage.toLowerCase().includes('итальянский')) return true;\n                                    break;\n                                }\n                                default: {\n                                    return false;\n                                }\n                            }\n                        }\n                        return false;\n                    });\n                    break;\n                }\n                default: {\n                    break;\n                }\n            }\n        });\n        return newData;\n    };\n    const sortedHelper: (rows: DataRow[], sorted: { id: string; desc: boolean }[]) => DataRow[] = (rows, sorted) => {\n        const newData = [...rows];\n        if (sorted.length === 0) return newData;\n        const sortColumn = sorted[0].id;\n        const descOrder = sorted[0].desc;\n        newData.sort((a, b) => {\n            if (descOrder) {\n                return b[sortColumn] - a[sortColumn];\n            }\n            return a[sortColumn] - b[sortColumn];\n        });\n        return newData;\n    };\n    const useBackendImitation: (\n        rows: DataRow[],\n    ) => {\n        data: DataRow[];\n        selected: Record<string, boolean>;\n        filtered: any[];\n        sorted: any[];\n        onChange: ({ selected, sorted, filtered }) => void;\n        deleteItem: (rowId: string) => void;\n        updateRow: (rowId, columnId, value) => void;\n        clearSelected: () => void;\n        clearFiltered: () => void;\n        clearSorted: () => void;\n        clearAll: () => void;\n        addRow: () => void;\n        selectRow: (rowId: string) => void;\n    } = () => {\n        const [data, setData] = useState(rows);\n        const [selected, setSelected] = useState<Record<string, boolean>>({});\n        const [filtered, setFiltered] = useState([]);\n        const [sorted, setSorted] = useState([]);\n        console.log(selected);\n        const onChange = ({ selected, sorted, filtered }) => {\n            setSelected(selected);\n            setFiltered(filtered);\n            setSorted(sorted);\n        };\n        const deleteItem = (rowId: string) => {\n            setData(data.filter(({ id }) => id !== rowId));\n        };\n        const updateRow = (rowId, columnId, value) => {\n            setData(\n                data.map((item) => {\n                    if (item.id === rowId) {\n                        return {\n                            ...item,\n                            [columnId]: value,\n                        };\n                    }\n                    return item;\n                }),\n            );\n        };\n        const clearSelected = () => setSelected({});\n        const clearFiltered = () => setFiltered([]);\n        const clearSorted = () => setSorted([]);\n        const clearAll = () => {\n            clearSelected();\n            clearFiltered();\n            clearSorted();\n        };\n        const addRow = () => {\n            setData([\n                ...data,\n                {\n                    id: (Math.floor(Math.random() * (10000 - 100 + 1)) + 100).toString(),\n                    country: '',\n                    capital: '',\n                    population: null,\n                    continent: '',\n                    currency: '',\n                    officialLanguage: '',\n                    area: null,\n                },\n            ]);\n        };\n        const selectRow = (rowId: string) => {\n            setSelected({ ...selected, [rowId]: true });\n        };\n        return {\n            data: sortedHelper(filterHelper(data, filtered), sorted),\n            selected,\n            filtered,\n            sorted,\n            onChange,\n            deleteItem,\n            updateRow,\n            clearSelected,\n            clearFiltered,\n            clearSorted,\n            clearAll,\n            addRow,\n            selectRow,\n        };\n    };\n    const {\n        data,\n        selected,\n        filtered,\n        sorted,\n        onChange,\n        deleteItem,\n        updateRow,\n        clearSelected,\n        clearFiltered,\n        clearSorted,\n        clearAll,\n        addRow,\n        selectRow,\n    } = useBackendImitation(rows);\n    const ref = useRef(null);\n    const columns = [\n        {\n            id: 'country',\n            label: 'Страна',\n            enableResizing: true,\n            enableEditing: true,\n        },\n        {\n            id: 'capital',\n            label: 'Столица',\n            enableResizing: true,\n            enableEditing: true,\n        },\n        {\n            id: 'population',\n            label: 'Население, млн',\n            enableSorting: true,\n            enableResizing: true,\n            filters: [\n                { value: 'small', label: '< 50' },\n                { value: 'big', label: '> 100' },\n            ],\n            enableEditing: true,\n        },\n        {\n            id: 'continent',\n            label: 'Континент',\n            enableResizing: true,\n            enableEditing: true,\n        },\n        {\n            id: 'currency',\n            label: 'Валюта',\n            enableResizing: true,\n            enableEditing: true,\n        },\n        {\n            id: 'officialLanguage',\n            label: 'Язык',\n            enableResizing: true,\n            filters: [\n                { value: 'en', label: 'Английский' },\n                { value: 'ru', label: 'Русский' },\n                { value: 'it', label: 'Итальянский' },\n            ],\n            enableEditing: true,\n        },\n        {\n            id: 'area',\n            label: 'Площадь, тыс. км²',\n            enableSorting: true,\n            enableResizing: true,\n            enableEditing: true,\n        },\n        {\n            id: 'control',\n            label: '',\n            width: 0,\n            renderCell: (_, row) => (\n                <Dropdown\n                    portal={ref}\n                    items={[\n                        { value: 'choose', label: 'Выбрать' },\n                        { value: 'delete', label: 'Удалить' },\n                    ]}\n                    onItemSelect={({ value }) => {\n                        switch (value) {\n                            case 'choose': {\n                                selectRow(row.id);\n                                break;\n                            }\n                            case 'delete': {\n                                deleteItem(row.id);\n                                break;\n                            }\n                            default: {\n                                break;\n                            }\n                        }\n                    }}\n                >\n                    <IconButton view=\"clear\" size=\"xs\">\n                        <IconEditOutline />\n                    </IconButton>\n                </Dropdown>\n            ),\n        },\n    ];\n    return (\n        <div style={{ display: \"block\" }}>\n            <ButtonGroup size=\"xs\" isCommonButtonStyles={false}>\n                <Button text=\"Очистить выбранные\" view=\"warning\" size=\"xs\" onClick={clearSelected} />\n                <Button text=\"Убрать сортировку\" view=\"warning\" size=\"xs\" onClick={clearSorted} />\n                <Button text=\"Очистить фильтры\" view=\"warning\" size=\"xs\" onClick={clearFiltered} />\n                <Button text=\"Очистить все\" view=\"negative\" size=\"xs\" onClick={clearAll} />\n                <Button text=\"Добавить строку\" view=\"positive\" size=\"xs\" onClick={addRow} />\n            </ButtonGroup>\n            <br />\n            <br />\n            <div style={{ overflow: \"scroll\" }}>\n                <Table\n                    data={data}\n                    columns={columns}\n                    onChange={onChange}\n                    selected={selected}\n                    sorted={sorted}\n                    filtered={filtered}\n                    onCellUpdate={updateRow}\n                    maxHeight=\"400px\"\n                    stickyHeader={true}\n                    enableSelection={true}\n                    ref={ref}\n                />\n            </div>\n        </div>\n    );\n}"
     },
     {
       "title": "Примеры Примеры Свойство  renderCell  нужно для настройки кастомного отображения ячейки.  Это render-prop, который в параметрах принимает значение ячейки  value , объект строки, к которой принадлежит ячейка  row  и индекс этой строки  rowIndex .",

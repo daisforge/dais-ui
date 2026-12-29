@@ -9,36 +9,36 @@
         "name": "view",
         "type": "\"default\" | \"accent\" | \"positive\" | \"warning\" | \"negative\" | \"dark\" | \"light\" | \"secondary\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "default",
+        "description": "Вид Counter"
       },
       {
         "name": "size",
         "type": "\"s\" | \"l\" | \"m\" | \"xs\" | \"xxs\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "xs",
+        "description": "Размер Counter"
       },
       {
         "name": "count",
         "type": "number",
-        "required": false,
+        "required": true,
         "default": "",
-        "description": ""
+        "description": "Отображаемое число. Не может быть меньше 1."
       },
       {
         "name": "maxCount",
         "type": "number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Максимальное отображаемое число. Не может быть меньше 1."
       },
       {
         "name": "thousandSeparator",
         "type": "string | boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "' ' (пробел)",
+        "description": "Разделитель тысяч.\nМожет быть строкой (например, \",\") или булевым значением.\n@example 123 456 789"
       }
     ]
   },

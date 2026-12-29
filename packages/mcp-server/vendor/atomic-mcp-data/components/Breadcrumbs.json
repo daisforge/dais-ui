@@ -29,7 +29,7 @@
       {
         "name": "items",
         "type": "BreadcrumbsItem[]",
-        "required": false,
+        "required": true,
         "default": "",
         "description": ""
       },

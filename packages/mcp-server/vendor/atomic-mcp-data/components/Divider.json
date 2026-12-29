@@ -9,29 +9,29 @@
         "name": "view",
         "type": "\"default\" | \"dark\" | \"light\" | \"inverse\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'default'",
+        "description": "Вид разделителя"
       },
       {
         "name": "size",
         "type": "\"m\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'m'",
+        "description": "Размер разделителя"
       },
       {
         "name": "orientation",
         "type": "\"horizontal\" | \"vertical\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'horizontal'",
+        "description": "Направление разделителя"
       },
       {
         "name": "length",
         "type": "string | number",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'100%'",
+        "description": "Размер разделителя\n@description В зависимости от ориентации разделителя устанавливает его размер.\nДля horizontal будет меняться 'width' для vertical - 'height'.\nЗначение может принимать число с единицой измерения CSS (px, rem и тд.).\nЕсли передано число без единицы измерения - рассчитывается в процентах."
       }
     ]
   },

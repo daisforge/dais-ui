@@ -9,99 +9,99 @@
         "name": "view",
         "type": "\"default\" | \"accent\" | \"positive\" | \"warning\" | \"negative\" | \"secondary\" | \"primary\" | \"info\" | \"success\" | \"error\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'default'",
+        "description": "Вид прогресса."
       },
       {
         "name": "size",
         "type": "\"s\" | \"l\" | \"m\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'m'",
+        "description": "Размер прогресса."
       },
       {
         "name": "progressSize",
         "type": "undefined",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'4'",
+        "description": "Высота линии прогресса в пикселях."
       },
       {
         "name": "value",
         "type": "number",
-        "required": false,
+        "required": true,
         "default": "",
-        "description": ""
+        "description": "Значение прогресса в процентах."
       },
       {
         "name": "hasValue",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'true'",
+        "description": "Отображать числовое значение прогресса."
       },
       {
         "name": "displayValue",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "@deprecated Использовать 'hasValue' вместо 'displayValue'"
       },
       {
         "name": "status",
         "type": "Status",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Статус прогресса.\n@deprecated Использовать 'view' вместо 'status'"
       },
       {
         "name": "label",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Текстовая метка прогресса."
       },
       {
         "name": "labelIcon",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Иконка рядом с текстом метки."
       },
       {
         "name": "labelTextPlacement",
         "type": "\"none\" | \"right\" | \"left\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'right'",
+        "description": "Задает положение текста метки относительно labelIcon."
       },
       {
         "name": "labelPlacement",
         "type": "\"none\" | \"top\" | \"left\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'top'",
+        "description": "Задает выравнивание метки относительно трека."
       },
       {
         "name": "valuePlacement",
         "type": "\"none\" | \"top\" | \"right\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'right'",
+        "description": "Задает выравнивание числового значения относительно трека.\nКогда передана метка, значение определяется автоматически из labelPlacement."
       },
       {
         "name": "valueAlign",
         "type": "\"center\" | \"end\" | \"start\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'start'",
+        "description": "Выравнивание числового значения по горизонтали.\nПрименяется только когда  valuePlacement равен 'top' и нет метки."
       },
       {
         "name": "caption",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Подпись под прогрессом."
       }
     ]
   },

@@ -10,42 +10,42 @@
         "type": "\"s\" | \"xs\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер группы input\n@description Применяется если isCommonTextFieldStyles передан как true."
       },
       {
         "name": "orientation",
         "type": "\"horizontal\" | \"vertical\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "horizontal",
+        "description": "Направление группы\n@description Можно воспринимать как свойство flex-direction.\nvertical - вертикально, horizontal - горизонтальное."
       },
       {
         "name": "gap",
         "type": "\"none\" | \"dense\" | \"wide\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "dense\ndense",
+        "description": "Отступы между controls внутри группы\n@description Доступные значения: 'none' | 'dense'.\n@description Доступные значения: 'dense' | 'wide'."
       },
       {
         "name": "shape",
         "type": "\"default\" | \"segmented\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "default\ndefault",
+        "description": "Скругления для controls внутри группы\n@description Доступные значения: 'segmented'.\n@description Доступные значения: 'default'."
       },
       {
         "name": "stretching",
         "type": "\"auto\" | \"filled\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "auto",
+        "description": "Ширина группы controls\n@description Может принимать три значения:\nfilled - группа controls занимает всю доступную ширину\nauto - группа controls растягивается в зависимости от контента"
       },
       {
         "name": "isCommonTextFieldStyles",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "true",
+        "description": "Группа будет переопределять size для всех input\n@description Если значение передано как true, для каждго input внутри группы\nsize берется из значений группы.\nЕсли значение не задано, каждый input может иметь свое значение size."
       }
     ]
   },
@@ -56,7 +56,7 @@
     },
     {
       "title": "Размер Размер Размер TextFieldGroup задается с помощью свойства  size .",
-      "snippet": "import React from 'react';\nimport { TextFieldGroup, TextField } from '@salutejs/sdds-finai';\nexport function App() {\n    return (\n        <div>\n            <TextFieldGroup size=\"s\" view=\"secondary\">\n                {Array(5)\n                    .fill(true)\n                    .map((_, i) => (\n                        <TextField placeholder={`input #${i}`} />\n                    ))}\n            </TextFieldGroup>\n            <TextFieldGroup isCommonTextFieldStyles={false}>\n                <TextField placeholder=\"Размер s\" size=\"s\" />\n                <TextField placeholder=\"Размер xs\" size=\"xs\" />\n            </TextFieldGroup>\n        </div>\n    );\n}"
+      "snippet": "import React from 'react';\nimport { TextFieldGroup, TextField } from '@salutejs/sdds-finai';\nexport function App() {\n    return (\n        <div>\n            <TextFieldGroup size=\"s\">\n                {Array(5)\n                    .fill(true)\n                    .map((_, i) => (\n                        <TextField placeholder={`input #${i}`} />\n                    ))}\n            </TextFieldGroup>\n            <TextFieldGroup isCommonTextFieldStyles={false}>\n                <TextField placeholder=\"Размер s\" size=\"s\" />\n                <TextField placeholder=\"Размер xs\" size=\"xs\" />\n            </TextFieldGroup>\n        </div>\n    );\n}"
     },
     {
       "title": "Границы Границы Границы задаются с помощью свойства  shape .",

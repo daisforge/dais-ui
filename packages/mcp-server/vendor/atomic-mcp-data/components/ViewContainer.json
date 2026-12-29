@@ -10,7 +10,7 @@
         "type": "\"onDark\" | \"onLight\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид компонента"
       }
     ]
   },

@@ -10,147 +10,147 @@
         "type": "\"s\" | \"xs\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер контрола."
       },
       {
         "name": "view",
         "type": "\"default\" | \"positive\" | \"warning\" | \"negative\" | \"edited\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид контрола."
       },
       {
         "name": "clear",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "view применяется с clear-токенами\n@deprecated use `appearance=\"clear\"` instead"
       },
       {
         "name": "contentLeft",
         "type": "ReactElement<any, string | JSXElementConstructor<any>>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента слева."
       },
       {
         "name": "contentRight",
         "type": "ReactElement<any, string | JSXElementConstructor<any>>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента справа."
       },
       {
         "name": "name",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Определяет уникальное имя элемента формы"
       },
       {
         "name": "type",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Тип элемента формы"
       },
       {
         "name": "onChange",
         "type": "ChangeEventHandler<HTMLInputElement>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Обработчик изменения элемента формы"
       },
       {
         "name": "placeholder",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Выводит текст внутри поля формы, который исчезает при получении фокуса"
       },
       {
         "name": "onFocus",
         "type": "FocusEventHandler<HTMLInputElement>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Обработчик focus на элементе формы"
       },
       {
         "name": "onBlur",
         "type": "FocusEventHandler<HTMLInputElement>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Обработчик blur на элементе формы"
       },
       {
         "name": "checked",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Помечен ли заранее такой элемент формы, как флажок или переключатель"
       },
       {
         "name": "disabled",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Компонент неактивен.\nКомпонент неактивен"
       },
       {
         "name": "maxLength",
         "type": "number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Максимальная длина значения поля"
       },
       {
         "name": "minLength",
         "type": "number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Минимальная длина значения поля"
       },
       {
         "name": "readOnly",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Компонент доступен только для чтения.\nЭлемент формы не может изменяться пользователем"
       },
       {
         "name": "required",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Флаг обязательности поля"
       },
       {
         "name": "value",
         "type": "string | number | readonly string[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Определяет значение элемента формы"
       },
       {
         "name": "label",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Метка-подпись к элементу"
       },
       {
         "name": "hasDivider",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "отобразить ли divider"
       },
       {
         "name": "labelPlacement",
         "type": "\"outer\" | \"inner\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Расположение лейбла."
       },
       {
         "name": "chipView",
@@ -164,203 +164,203 @@
         "type": "\"default\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид тултипа"
       },
       {
         "name": "hintSize",
         "type": "\"s\" | \"m\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер тултипа"
       },
       {
         "name": "textBefore",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для вспомогательного текста слева."
       },
       {
         "name": "textAfter",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для вспомогательного текста справа."
       },
       {
         "name": "keepPlaceholder",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Одновременно отображает label и placeholder (при пустом вводе)"
       },
       {
         "name": "requiredPlacement",
         "type": "\"right\" | \"left\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "right",
+        "description": "Задает выравнивание индикатора обязательности поля"
       },
       {
         "name": "optional",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Флаг необязательности поля"
       },
       {
         "name": "optionalText",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Подпись для указания необязательности поля"
       },
       {
         "name": "hasRequiredIndicator",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Флаг наличия индикатора обязательности поля"
       },
       {
         "name": "hintText",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Текст тултипа"
       },
       {
         "name": "hintTrigger",
         "type": "\"hover\" | \"click\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Способ открытия тултипа - наведение или клик мышью"
       },
       {
         "name": "hintTargetIcon",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Иконка, рядом с которым произойдет вызов всплывающего окна.\nЕсли свойство не задано, применится иконка по умолчанию."
       },
       {
         "name": "hintTargetPlacement",
         "type": "\"outer\" | \"inner\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "`outer`",
+        "description": "Расположение иконки подсказки, когда отсутствует label\nили же он имеет labelPlacement='inner'."
       },
       {
         "name": "hintPlacement",
         "type": "Placement | ComputedPlacement[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Направление раскрытия тултипа."
       },
       {
         "name": "hintHasArrow",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Видимость стрелки (хвоста)."
       },
       {
         "name": "hintOffset",
         "type": "[number, number]",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "[0, 8]",
+        "description": "Отступ окна относительно элемента, у которого оно вызвано."
       },
       {
         "name": "hintWidth",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Ширина окна (в rem)."
       },
       {
         "name": "hintContentLeft",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента слева, например `Icon`."
       },
       {
         "name": "hintPortal",
         "type": "string | RefObject<HTMLElement | null>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Портал для окна подсказки. Принимает id контейнера или ref."
       },
       {
         "name": "titleCaption",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Метка-подпись к элементу справа."
       },
       {
         "name": "leftHelper",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вспомогательный текст снизу слева для поля ввода."
       },
       {
         "name": "rightHelper",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вспомогательный текст снизу справа для поля ввода."
       },
       {
         "name": "onSearch",
         "type": "(((value: string, event?: KeyboardEvent<HTMLInputElement>) => void) & ((value: string, event?: KeyboardEvent<HTMLInputElement>) => void)) | undefined",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Callback по нажатию Enter\n@deprecated\n@deprecated"
       },
       {
         "name": "chips",
         "type": "TextFieldPrimitiveValue[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Выбранные значения.\n@deprecated\n@deprecated"
       },
       {
         "name": "onChangeChips",
         "type": "((value: TextFieldPrimitiveValue[]) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Обработчик изменения выбранных значений.\n@deprecated\n@deprecated"
       },
       {
         "name": "enumerationType",
         "type": "\"plain\" | \"chip\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Тип перечисления значений.\nВарианты: plain, chip\n@deprecated\n@deprecated"
       },
       {
         "name": "chipType",
         "type": "\"text\" | \"default\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Внешний вид chip.\n@deprecated\n@deprecated"
       },
       {
         "name": "chipValidator",
         "type": "((value: string) => ChipValidatorReturn)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Функция для валидации значений chip\n@deprecated\n@deprecated"
       },
       {
         "name": "appearance",
         "type": "\"clear\" | \"default\" | \"viewMode\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "default",
+        "description": "Стиль для UI конфигурации\nВлияет на выбор предустановленного набора токенов"
       }
     ]
   },
@@ -371,7 +371,7 @@
     },
     {
       "title": "Быстрый старт",
-      "snippet": "import React, {useState} from 'react';\nimport { DateTimePicker } from '@salutejs/sdds-finai';\nimport { IconBellFill, IconDone } from '@salutejs/plasma-icons';\nexport function App() {\n    const [text, setText] = useState('Значение поля');\n    return (\n        <div>\n            <TextField\n                value={text}\n                onChange={(e: ChangeEvent<HTMLInputElement>) => {\n                    setText(e.target.value);\n                }}\n                label=\"Uncontrolled TextField\"\n                defaultValue=\"Дефолтное значение\"\n                contentLeft={<IconBellFill size=\"s\" color=\"inherit\" />}\n                contentRight={<IconDone size=\"s\" color=\"inherit\" />}\n                view=\"default\"\n            />\n        </div>\n    );\n}"
+      "snippet": "import React, {useState} from 'react';\nimport { TextField } from '@salutejs/sdds-finai';\nimport { IconBellFill, IconDone } from '@salutejs/plasma-icons';\nexport function App() {\n    const [text, setText] = useState('Значение поля');\n    return (\n        <div>\n            <TextField\n                value={text}\n                onChange={(e: ChangeEvent<HTMLInputElement>) => {\n                    setText(e.target.value);\n                }}\n                label=\"Uncontrolled TextField\"\n                defaultValue=\"Дефолтное значение\"\n                contentLeft={<IconBellFill size=\"s\" color=\"inherit\" />}\n                contentRight={<IconDone size=\"s\" color=\"inherit\" />}\n                view=\"default\"\n            />\n        </div>\n    );\n}"
     },
     {
       "title": "Управление внешним видом",

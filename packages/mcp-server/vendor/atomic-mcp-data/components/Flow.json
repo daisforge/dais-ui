@@ -23,43 +23,43 @@
         "name": "orientation",
         "type": "\"horizontal\" | \"vertical\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "`horizontal`",
+        "description": "Ориентация элементов"
       },
       {
         "name": "arrangement",
         "type": "\"center\" | \"end\" | \"start\" | \"spaceBetween\" | \"spaceAround\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Расположение элементов относительно выбранной ориентации"
       },
       {
         "name": "alignment",
         "type": "\"center\" | \"end\" | \"start\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Выравнивание элементов внутри строк по вертикали при горизонтальной ориентации,\nили внутри столбцов по горизонтали при вертикальной"
       },
       {
         "name": "mainAxisGap",
         "type": "string | number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Фиксированный отступ между элементами по главной оси"
       },
       {
         "name": "crossAxisGap",
         "type": "string | number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Фиксированный отступ между элементами по второстепенной оси"
       },
       {
         "name": "itemsPerLine",
         "type": "number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Количество элементов по главной оси в отображении grid, при itemsPerLine > 0,\nиначе используется flex и flex-wrap"
       }
     ]
   },

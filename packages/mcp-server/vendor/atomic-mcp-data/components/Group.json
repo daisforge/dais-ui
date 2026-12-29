@@ -10,28 +10,28 @@
         "type": "\"horizontal\" | \"vertical\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Направление группы.\nМожно воспринимать как свойство flex-direction."
       },
       {
         "name": "gap",
         "type": "\"none\" | \"dense\" | \"wide\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Отступы между элементами внутри группы"
       },
       {
         "name": "shape",
         "type": "\"default\" | \"segmented\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Скругления внутренних углов элементов внутри группы.\nВнешние углы остаются у самих элементов.\nПри gap=\"none\" внутренний радиус равен 0."
       },
       {
         "name": "stretching",
         "type": "\"auto\" | \"filled\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Ширина группы и распределение её между элементами"
       }
     ]
   },

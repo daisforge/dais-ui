@@ -10,42 +10,42 @@
         "type": "\"clear\" | \"default\" | \"accent\" | \"positive\" | \"warning\" | \"negative\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид группы\n@description Применяется если isCommonChipStyles передан как true."
       },
       {
         "name": "size",
         "type": "\"s\" | \"m\" | \"xs\" | \"xxs\" | \"28xs\" | \"16xxs\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер группы\n@description Применяется если isCommonChipStyles передан как true."
       },
       {
         "name": "gap",
         "type": "\"dense\" | \"wide\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "dense",
+        "description": "Отступы между элементами внутри группы\n@description Доступные значения: 'dense' | 'wide'."
       },
       {
         "name": "shape",
         "type": "\"default\" | \"segmented\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "default",
+        "description": "Скругления для чипов внутри группы"
       },
       {
         "name": "isCommonChipStyles",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'true'",
+        "description": "Группа будет переопределять view и size для всех элементов внутри\n@description Если значение передано как true, для каждого элемента внутри группы\nview и size берутся из значений группы.\nЕсли значение не задано, каждый элемент может иметь свое значение view и size."
       },
       {
         "name": "isWrapped",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Переносить ли элементы на новый ряд, при нехватке ширины."
       }
     ]
   },
@@ -56,11 +56,11 @@
     },
     {
       "title": "Управление внешним видом",
-      "snippet": "import React from 'react';\nimport { ChipGroup, Chip } from '@salutejs/sdds-finai';\nexport function App() {\n    return (\n        <ChipGroup size=\"s\" view=\"secondary\">\n            {Array(5)\n                .fill(true)\n                .map((_, i) => (\n                    <Chip text={`Chip ${i}`} />\n                ))}\n        </ChipGroup>\n    );\n}"
+      "snippet": "import React from 'react';\nimport { ChipGroup, Chip } from '@salutejs/sdds-finai';\nexport function App() {\n    return (\n        <ChipGroup size=\"s\" view=\"default\">\n            {Array(5)\n                .fill(true)\n                .map((_, i) => (\n                    <Chip text={`Chip ${i}`} />\n                ))}\n        </ChipGroup>\n    );\n}"
     },
     {
       "title": "Управление внешним видом",
-      "snippet": "import React from 'react';\nimport { ChipGroup, Chip } from '@salutejs/sdds-finai';\nexport function App() {\n    return (\n        <ChipGroup isCommonChipStyles={false}>\n            <Chip size=\"m\" text=\"Default\" />\n            <Chip size=\"s\" text=\"Secondary\" view=\"secondary\" />\n            <Chip size=\"xs\" text=\"Accent\" view=\"accent\" />\n        </ChipGroup>\n    );\n}"
+      "snippet": "import React from 'react';\nimport { ChipGroup, Chip } from '@salutejs/sdds-finai';\nexport function App() {\n    return (\n        <ChipGroup isCommonChipStyles={false}>\n            <Chip size=\"m\" text=\"Default\" />\n            <Chip size=\"s\" text=\"Positive\" view=\"positive\" />\n            <Chip size=\"xs\" text=\"Accent\" view=\"accent\" />\n        </ChipGroup>\n    );\n}"
     },
     {
       "title": "Отступы между Chip",

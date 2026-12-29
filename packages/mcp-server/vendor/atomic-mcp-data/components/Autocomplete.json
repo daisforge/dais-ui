@@ -10,378 +10,378 @@
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "view применяется с clear-токенами\n@deprecated use `appearance=\"clear\"` instead"
       },
       {
         "name": "contentLeft",
         "type": "ReactElement<any, string | JSXElementConstructor<any>>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента слева."
       },
       {
         "name": "contentRight",
         "type": "ReactElement<any, string | JSXElementConstructor<any>>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента справа."
       },
       {
         "name": "defaultValue",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Значение поля ввода по-умолчанию."
       },
       {
         "name": "onScroll",
         "type": "((e: UIEvent<HTMLElement, UIEvent>) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Коллбэк, срабатывающий при скролле."
       },
       {
         "name": "required",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Флаг обязательности поля"
       },
       {
         "name": "value",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Значение поля ввода."
       },
       {
         "name": "label",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Метка-подпись к элементу"
       },
       {
         "name": "filter",
         "type": "((data: T) => boolean)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Коллбэк фильтра подсказок."
       },
       {
         "name": "zIndex",
         "type": "ZIndex",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "CSS-свойство z-index для выпадающего списка."
       },
       {
         "name": "hasDivider",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "отобразить ли divider"
       },
       {
         "name": "listMaxHeight",
         "type": "string",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "25rem",
+        "description": "Максимальная высота выпадающего списка подсказок."
       },
       {
         "name": "listWidth",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Ширина выпадающего списка подсказок."
       },
       {
         "name": "portal",
         "type": "string | RefObject<HTMLElement | null>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Портал для выпадающего списка. Принимает id контейнера или ref."
       },
       {
         "name": "textBefore",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для вспомогательного текста слева."
       },
       {
         "name": "textAfter",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для вспомогательного текста справа."
       },
       {
         "name": "renderItem",
         "type": "((item: T) => ReactNode)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Callback для кастомной настройки элемента в выпадающем списке."
       },
       {
         "name": "beforeList",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Ячейка для контента в начале выпадающего списка."
       },
       {
         "name": "afterList",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Ячейка для контента в конце выпадающего списка."
       },
       {
         "name": "virtual",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Виртуализация в выпадающем списке."
       },
       {
         "name": "flip",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Отображение выпадающего списка сверху, если снизу недостаточно места."
       },
       {
         "name": "keepPlaceholder",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Одновременно отображает label и placeholder (при пустом вводе)"
       },
       {
         "name": "requiredPlacement",
         "type": "\"right\" | \"left\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "right",
+        "description": "Задает выравнивание индикатора обязательности поля"
       },
       {
         "name": "optional",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Флаг необязательности поля"
       },
       {
         "name": "optionalText",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Подпись для указания необязательности поля"
       },
       {
         "name": "hasRequiredIndicator",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Флаг наличия индикатора обязательности поля"
       },
       {
         "name": "hintText",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Текст тултипа"
       },
       {
         "name": "hintTrigger",
         "type": "\"hover\" | \"click\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Способ открытия тултипа - наведение или клик мышью"
       },
       {
         "name": "hintTargetIcon",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Иконка, рядом с которым произойдет вызов всплывающего окна.\nЕсли свойство не задано, применится иконка по умолчанию."
       },
       {
         "name": "hintTargetPlacement",
         "type": "\"outer\" | \"inner\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "`outer`",
+        "description": "Расположение иконки подсказки, когда отсутствует label\nили же он имеет labelPlacement='inner'."
       },
       {
         "name": "hintPlacement",
         "type": "Placement | ComputedPlacement[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Направление раскрытия тултипа."
       },
       {
         "name": "hintHasArrow",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Видимость стрелки (хвоста)."
       },
       {
         "name": "hintOffset",
         "type": "[number, number]",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "[0, 8]",
+        "description": "Отступ окна относительно элемента, у которого оно вызвано."
       },
       {
         "name": "hintWidth",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Ширина окна (в rem)."
       },
       {
         "name": "hintContentLeft",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента слева, например `Icon`."
       },
       {
         "name": "hintPortal",
         "type": "string | RefObject<HTMLElement | null>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Портал для окна подсказки. Принимает id контейнера или ref."
       },
       {
         "name": "titleCaption",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Метка-подпись к элементу справа. Передаётся во внутренний TextField.\nМетка-подпись к элементу справа."
       },
       {
         "name": "leftHelper",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вспомогательный текст снизу слева для поля ввода."
       },
       {
         "name": "rightHelper",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вспомогательный текст снизу справа для поля ввода."
       },
       {
         "name": "onSearch",
         "type": "(((value: string, event?: KeyboardEvent<HTMLInputElement>) => void) & ((value: string, event?: KeyboardEvent<HTMLInputElement>) => void)) | undefined",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Callback по нажатию Enter\n@deprecated\n@deprecated"
       },
       {
         "name": "suggestions",
         "type": "T[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Массив подсказок."
       },
       {
         "name": "threshold",
         "type": "number",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "2",
+        "description": "Минимальное число введенных символов, при котором открывается дропдаун."
       },
       {
         "name": "onSuggestionSelect",
         "type": "((data: T) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Коллбэк, который срабатывает при выборе подсказки."
       },
       {
         "name": "renderList",
         "type": "((data?: T[]) => ReactNode)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Коллбэк для рендера кастомного списка подсказок."
       },
       {
         "name": "renderListEnd",
         "type": "(() => ReactNode)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Коллбэк для рендера элемента в конце выпадающего списка."
       },
       {
         "name": "rootClassName",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "ClassName для внешней обертки компонента."
       },
       {
         "name": "rootStyle",
         "type": "CSSProperties",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Style для внешней обертки компонента."
       },
       {
         "name": "size",
         "type": "\"s\" | \"xs\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "l",
+        "description": "Размер контрола."
       },
       {
         "name": "view",
         "type": "\"default\" | \"positive\" | \"warning\" | \"negative\" | \"edited\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "default",
+        "description": "Вид контрола."
       },
       {
         "name": "disabled",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Компонент неактивен."
       },
       {
         "name": "readOnly",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Компонент доступен только для чтения."
       },
       {
         "name": "labelPlacement",
         "type": "\"outer\" | \"inner\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "outer",
+        "description": "Расположение лейбла."
       },
       {
         "name": "hintView",
         "type": "\"default\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид тултипа"
       },
       {
         "name": "hintSize",
         "type": "\"s\" | \"m\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер тултипа"
       },
       {
         "name": "appearance",
@@ -411,7 +411,7 @@
     },
     {
       "title": "Примеры Примеры",
-      "snippet": "import React from 'react';\nimport { Autocomplete, Cell, Spinner } from '@salutejs/sdds-finai';\nexport function App() {\n    const mockData = [\n        { label: 'Алексей Смирнов' },\n        { label: 'Екатерина Иванова' },\n        { label: 'Дмитрий Петров' },\n        { label: 'Ольга Васильева' },\n        { label: 'Сергей Сидоров' },\n        { label: 'Мария Кузнецова' },\n        { label: 'Андрей Попов' },\n        { label: 'Анна Николаева' },\n        { label: 'Иван Федоров' },\n        { label: 'Наталья Морозова' },\n        { label: 'Михаил Павлов' },\n        { label: 'Елена Романова' },\n        { label: 'Владимир Киселев' },\n        { label: 'Татьяна Захарова' },\n        { label: 'Николай Семенов' },\n        { label: 'Юлия Белова' },\n        { label: 'Александр Гусев' },\n        { label: 'Оксана Яковлева' },\n        { label: 'Игорь Егорова' },\n        { label: 'Вера Тихомирова' },\n        { label: 'Артем Григорьев' },\n        { label: 'Евгения Козлова' },\n        { label: 'Максим Лебедев' },\n        { label: 'Виктория Калашникова' },\n        { label: 'Константин Абрамов' },\n        { label: 'Светлана Новикова' },\n        { label: 'Юрий Волков' },\n        { label: 'Валентина Воробьева' },\n        { label: 'Павел Сергеев' },\n        { label: 'Людмила Виноградова' },\n        { label: 'Антон Соловьев' },\n        { label: 'Маргарита Цветкова' },\n        { label: 'Роман Трофимов' },\n        { label: 'Лариса Зайцева' },\n        { label: 'Евгений Никитин' },\n        { label: 'Галина Михайлова' },\n        { label: 'Владислав Антонов' },\n        { label: 'Дарья Филатова' },\n        { label: 'Олег Буров' },\n        { label: 'Инна Медведева' },\n        { label: 'Вячеслав Крылов' },\n        { label: 'Тамара Беляева' },\n        { label: 'Кирилл Марков' },\n        { label: 'Марина Пономарева' },\n        { label: 'Борис Захаров' },\n        { label: 'Жанна Савельева' },\n        { label: 'Федор Жуков' },\n        { label: 'Елизавета Логинова' },\n        { label: 'Виктор Рыбаков' },\n        { label: 'Лилия Макарова' },\n    ];\n    const getData = async (data, page, pageSize = 10) => {\n        return new Promise((resolve) => {\n            setTimeout(() => {\n                resolve({page, data: data.slice(page * pageSize - 1, page * pageSize - 1 + pageSize)})\n            }, 1500)\n        })\n    }\n    const [suggestions, setSuggestions] = useState({ page: 1, data: mockData.slice(0, 10) })\n    const [isInfiniteLoading, setIsInfiniteLoading] = useState(false)\n    const onScroll = async (e) => {\n        if (isInfiniteLoading) return\n        if (e.currentTarget.scrollTop + e.currentTarget.offsetHeight + 10 > e.currentTarget.scrollHeight) {\n            setIsInfiniteLoading(true)\n            const res = await getData(mockData, suggestions.page + 1, 10)\n            setSuggestions({page: res.page, data: [...suggestions.data, ...res.data]})\n            setIsInfiniteLoading(false)\n        }\n    };\n    return (\n        <div style={{ display: 'block', height:\"400px\" }}>\n            <Autocomplete\n                suggestions={suggestions.data}\n                listMaxHeight=\"250px\"\n                onScroll={onScroll}\n                threshold={0}\n                renderListEnd={isInfiniteLoading ? () => <Cell contentLeft={<Spinner view=\"primary\" />} title=\"Загрузка\" stretching=\"auto\" /> : undefined}\n                label=\"Label\"\n                placeholder=\"Placeholder\"\n                leftHelper=\"Введите имя Алексей\"\n            />\n        </div>\n    );\n}"
+      "snippet": "import React from 'react';\nimport { Autocomplete, Cell, Spinner } from '@salutejs/sdds-finai';\nexport function App() {\n    const mockData = [\n        { label: 'Алексей Смирнов' },\n        { label: 'Екатерина Иванова' },\n        { label: 'Дмитрий Петров' },\n        { label: 'Ольга Васильева' },\n        { label: 'Сергей Сидоров' },\n        { label: 'Мария Кузнецова' },\n        { label: 'Андрей Попов' },\n        { label: 'Анна Николаева' },\n        { label: 'Иван Федоров' },\n        { label: 'Наталья Морозова' },\n        { label: 'Михаил Павлов' },\n        { label: 'Елена Романова' },\n        { label: 'Владимир Киселев' },\n        { label: 'Татьяна Захарова' },\n        { label: 'Николай Семенов' },\n        { label: 'Юлия Белова' },\n        { label: 'Александр Гусев' },\n        { label: 'Оксана Яковлева' },\n        { label: 'Игорь Егорова' },\n        { label: 'Вера Тихомирова' },\n        { label: 'Артем Григорьев' },\n        { label: 'Евгения Козлова' },\n        { label: 'Максим Лебедев' },\n        { label: 'Виктория Калашникова' },\n        { label: 'Константин Абрамов' },\n        { label: 'Светлана Новикова' },\n        { label: 'Юрий Волков' },\n        { label: 'Валентина Воробьева' },\n        { label: 'Павел Сергеев' },\n        { label: 'Людмила Виноградова' },\n        { label: 'Антон Соловьев' },\n        { label: 'Маргарита Цветкова' },\n        { label: 'Роман Трофимов' },\n        { label: 'Лариса Зайцева' },\n        { label: 'Евгений Никитин' },\n        { label: 'Галина Михайлова' },\n        { label: 'Владислав Антонов' },\n        { label: 'Дарья Филатова' },\n        { label: 'Олег Буров' },\n        { label: 'Инна Медведева' },\n        { label: 'Вячеслав Крылов' },\n        { label: 'Тамара Беляева' },\n        { label: 'Кирилл Марков' },\n        { label: 'Марина Пономарева' },\n        { label: 'Борис Захаров' },\n        { label: 'Жанна Савельева' },\n        { label: 'Федор Жуков' },\n        { label: 'Елизавета Логинова' },\n        { label: 'Виктор Рыбаков' },\n        { label: 'Лилия Макарова' },\n    ];\n    const getData = async (data, page, pageSize = 10) => {\n        return new Promise((resolve) => {\n            setTimeout(() => {\n                resolve({page, data: data.slice(page * pageSize - 1, page * pageSize - 1 + pageSize)})\n            }, 1500)\n        })\n    }\n    const [suggestions, setSuggestions] = useState({ page: 1, data: mockData.slice(0, 10) })\n    const [isInfiniteLoading, setIsInfiniteLoading] = useState(false)\n    const onScroll = async (e) => {\n        if (isInfiniteLoading) return\n        if (e.currentTarget.scrollTop + e.currentTarget.offsetHeight + 10 > e.currentTarget.scrollHeight) {\n            setIsInfiniteLoading(true)\n            const res = await getData(mockData, suggestions.page + 1, 10)\n            setSuggestions({page: res.page, data: [...suggestions.data, ...res.data]})\n            setIsInfiniteLoading(false)\n        }\n    };\n    return (\n        <div style={{ display: 'block', height:\"400px\" }}>\n            <Autocomplete\n                suggestions={suggestions.data}\n                listMaxHeight=\"250px\"\n                onScroll={onScroll}\n                threshold={0}\n                renderListEnd={isInfiniteLoading ? () => <Cell contentLeft={<Spinner view=\"default\" />} title=\"Загрузка\" stretching=\"auto\" /> : undefined}\n                label=\"Label\"\n                placeholder=\"Placeholder\"\n                leftHelper=\"Введите имя Алексей\"\n            />\n        </div>\n    );\n}"
     },
     {
       "title": "Примеры Примеры",
@@ -419,7 +419,7 @@
     },
     {
       "title": "Примеры Примеры",
-      "snippet": "import React from 'react';\nimport { Autocomplete, EmptyState, Spinner } from '@salutejs/sdds-finai';\nimport { IconRefresh } from '@salutejs/plasma-icons';\nexport function App() {\n    const mockData = [\n        { label: 'Алексей Смирнов' },\n        { label: 'Екатерина Иванова' },\n        { label: 'Дмитрий Петров' },\n        { label: 'Ольга Васильева' },\n        { label: 'Сергей Сидоров' },\n        { label: 'Мария Кузнецова' },\n        { label: 'Андрей Попов' },\n        { label: 'Анна Николаева' },\n        { label: 'Иван Федоров' },\n        { label: 'Наталья Морозова' },\n        { label: 'Михаил Павлов' },\n        { label: 'Елена Романова' },\n        { label: 'Владимир Киселев' },\n        { label: 'Татьяна Захарова' },\n        { label: 'Николай Семенов' },\n        { label: 'Юлия Белова' },\n        { label: 'Александр Гусев' },\n        { label: 'Оксана Яковлева' },\n        { label: 'Игорь Егорова' },\n        { label: 'Вера Тихомирова' },\n        { label: 'Артем Григорьев' },\n        { label: 'Евгения Козлова' },\n        { label: 'Максим Лебедев' },\n        { label: 'Виктория Калашникова' },\n        { label: 'Константин Абрамов' },\n        { label: 'Светлана Новикова' },\n        { label: 'Юрий Волков' },\n        { label: 'Валентина Воробьева' },\n        { label: 'Павел Сергеев' },\n        { label: 'Людмила Виноградова' },\n        { label: 'Антон Соловьев' },\n        { label: 'Маргарита Цветкова' },\n        { label: 'Роман Трофимов' },\n        { label: 'Лариса Зайцева' },\n        { label: 'Евгений Никитин' },\n        { label: 'Галина Михайлова' },\n        { label: 'Владислав Антонов' },\n        { label: 'Дарья Филатова' },\n        { label: 'Олег Буров' },\n        { label: 'Инна Медведева' },\n        { label: 'Вячеслав Крылов' },\n        { label: 'Тамара Беляева' },\n        { label: 'Кирилл Марков' },\n        { label: 'Марина Пономарева' },\n        { label: 'Борис Захаров' },\n        { label: 'Жанна Савельева' },\n        { label: 'Федор Жуков' },\n        { label: 'Елизавета Логинова' },\n        { label: 'Виктор Рыбаков' },\n        { label: 'Лилия Макарова' },\n    ];\n    const getData = async () => {\n        return new Promise((resolve) => {\n            setTimeout(() => {\n                resolve(mockData)\n            }, 1500)\n        })\n    }\n    const [isError, setIsError] = useState(true)\n    const [isLoading, setIsLoading] = useState(false)\n    const [value, setValue] = useState('')\n    const [suggestions, setSuggestions] = useState([])\n    const handleGetData = async () => {\n        setIsLoading(true)\n        const res = await getData()\n        setIsLoading(false)\n        setIsError(false)\n        setSuggestions(res)\n    }\n    return (\n        <div style={{ display: 'block', height:\"400px\" }}>\n            <Autocomplete\n                value={value}\n                onChange={(e) => setValue(e.target.value)}\n                onSuggestionSelect={(e) => setValue(e.label)}\n                suggestions={suggestions}\n                listMaxHeight=\"250px\"\n                renderList={isError ? () => <EmptyState icon={<IconRefresh />} description=\"Произошла ошибка. Попробуйте обновить.\" buttonText=\"Обновить\" buttonAction={handleGetData} /> : undefined}\n                contentRight={isLoading ? <Spinner view=\"primary\" /> : undefined}\n                label=\"Label\"\n                placeholder=\"Placeholder\"\n                leftHelper=\"Введите имя Алексей\"\n            />\n        </div>\n    );\n}"
+      "snippet": "import React from 'react';\nimport { Autocomplete, EmptyState, Spinner } from '@salutejs/sdds-finai';\nimport { IconRefresh } from '@salutejs/plasma-icons';\nexport function App() {\n    const mockData = [\n        { label: 'Алексей Смирнов' },\n        { label: 'Екатерина Иванова' },\n        { label: 'Дмитрий Петров' },\n        { label: 'Ольга Васильева' },\n        { label: 'Сергей Сидоров' },\n        { label: 'Мария Кузнецова' },\n        { label: 'Андрей Попов' },\n        { label: 'Анна Николаева' },\n        { label: 'Иван Федоров' },\n        { label: 'Наталья Морозова' },\n        { label: 'Михаил Павлов' },\n        { label: 'Елена Романова' },\n        { label: 'Владимир Киселев' },\n        { label: 'Татьяна Захарова' },\n        { label: 'Николай Семенов' },\n        { label: 'Юлия Белова' },\n        { label: 'Александр Гусев' },\n        { label: 'Оксана Яковлева' },\n        { label: 'Игорь Егорова' },\n        { label: 'Вера Тихомирова' },\n        { label: 'Артем Григорьев' },\n        { label: 'Евгения Козлова' },\n        { label: 'Максим Лебедев' },\n        { label: 'Виктория Калашникова' },\n        { label: 'Константин Абрамов' },\n        { label: 'Светлана Новикова' },\n        { label: 'Юрий Волков' },\n        { label: 'Валентина Воробьева' },\n        { label: 'Павел Сергеев' },\n        { label: 'Людмила Виноградова' },\n        { label: 'Антон Соловьев' },\n        { label: 'Маргарита Цветкова' },\n        { label: 'Роман Трофимов' },\n        { label: 'Лариса Зайцева' },\n        { label: 'Евгений Никитин' },\n        { label: 'Галина Михайлова' },\n        { label: 'Владислав Антонов' },\n        { label: 'Дарья Филатова' },\n        { label: 'Олег Буров' },\n        { label: 'Инна Медведева' },\n        { label: 'Вячеслав Крылов' },\n        { label: 'Тамара Беляева' },\n        { label: 'Кирилл Марков' },\n        { label: 'Марина Пономарева' },\n        { label: 'Борис Захаров' },\n        { label: 'Жанна Савельева' },\n        { label: 'Федор Жуков' },\n        { label: 'Елизавета Логинова' },\n        { label: 'Виктор Рыбаков' },\n        { label: 'Лилия Макарова' },\n    ];\n    const getData = async () => {\n        return new Promise((resolve) => {\n            setTimeout(() => {\n                resolve(mockData)\n            }, 1500)\n        })\n    }\n    const [isError, setIsError] = useState(true)\n    const [isLoading, setIsLoading] = useState(false)\n    const [value, setValue] = useState('')\n    const [suggestions, setSuggestions] = useState([])\n    const handleGetData = async () => {\n        setIsLoading(true)\n        const res = await getData()\n        setIsLoading(false)\n        setIsError(false)\n        setSuggestions(res)\n    }\n    return (\n        <div style={{ display: 'block', height:\"400px\" }}>\n            <Autocomplete\n                value={value}\n                onChange={(e) => setValue(e.target.value)}\n                onSuggestionSelect={(e) => setValue(e.label)}\n                suggestions={suggestions}\n                listMaxHeight=\"250px\"\n                renderList={isError ? () => <EmptyState icon={<IconRefresh />} description=\"Произошла ошибка. Попробуйте обновить.\" buttonText=\"Обновить\" buttonAction={handleGetData} /> : undefined}\n                contentRight={isLoading ? <Spinner view=\"default\" /> : undefined}\n                label=\"Label\"\n                placeholder=\"Placeholder\"\n                leftHelper=\"Введите имя Алексей\"\n            />\n        </div>\n    );\n}"
     },
     {
       "title": "Примеры Примеры",
@@ -431,7 +431,7 @@
     },
     {
       "title": "Примеры Примеры",
-      "snippet": "import React from 'react';\nimport { Select, Cell } from '@salutejs/sdds-finai';\nexport function App() {\n    const items = [\n        { label: 'Алексей Смирнов' },\n        { label: 'Екатерина Иванова' },\n    ];\n    const renderItem = ({ label }) => (\n        <Cell\n            view=\"default\"\n            title={label}\n            label=\"Top left\"\n            contentRight={<Cell view=\"default\" title=\"Bottom right\" label=\"Top right\" />}\n        />\n    )\n    return (\n        <div style={{ display: 'block', height: \"350px\" }}>\n            <Autocomplete suggestions={items} threshold={0} label=\"Label\" placeholder=\"Placeholder\" renderItem={renderItem} />\n        </div>\n    );\n}"
+      "snippet": "import React from 'react';\nimport { Autocomplete, Cell } from '@salutejs/sdds-finai';\nexport function App() {\n    const items = [\n        { label: 'Алексей Смирнов' },\n        { label: 'Екатерина Иванова' },\n    ];\n    const renderItem = ({ label }) => (\n        <Cell\n            view=\"default\"\n            title={label}\n            label=\"Top left\"\n            contentRight={<Cell view=\"default\" title=\"Bottom right\" label=\"Top right\" />}\n        />\n    )\n    return (\n        <div style={{ display: 'block', height: \"350px\" }}>\n            <Autocomplete suggestions={items} threshold={0} label=\"Label\" placeholder=\"Placeholder\" renderItem={renderItem} />\n        </div>\n    );\n}"
     },
     {
       "title": "Примеры Примеры",

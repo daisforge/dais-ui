@@ -9,85 +9,85 @@
         "name": "size",
         "type": "\"s\" | \"l\" | \"m\" | \"xs\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "m",
+        "description": "Размер Badge"
       },
       {
         "name": "view",
         "type": "\"default\" | \"accent\" | \"positive\" | \"warning\" | \"negative\" | \"dark\" | \"light\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "default",
+        "description": "Вид Badge"
       },
       {
         "name": "maxWidth",
         "type": "Width<string | number>",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'auto'",
+        "description": "Обрезает контент по максимальной ширине и добавляет ..."
       },
       {
         "name": "text",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Текстовая надпись"
       },
       {
         "name": "customColor",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Пользовательский цвет текста и иконок"
       },
       {
         "name": "customBackgroundColor",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Пользовательский цвет фона"
       },
       {
         "name": "pilled",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Компонент c округлым border-radius"
       },
       {
         "name": "clear",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "@deprecated Используйте `appearance=\"clear\"`"
       },
       {
         "name": "transparent",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "@deprecated Используйте `appearance=\"transparent\"`"
       },
       {
         "name": "contentLeft",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента слева, например `Icon`"
       },
       {
         "name": "contentRight",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Слот для контента справа, например `Icon`"
       },
       {
         "name": "appearance",
         "type": "\"clear\" | \"transparent\" | \"default\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "default",
+        "description": "Стиль для UI конфигурации\nВлияет на выбор предустановленного набора токенов"
       },
       {
         "name": "truncate",

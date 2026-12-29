@@ -10,98 +10,98 @@
         "type": "\"default\" | \"accent\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Отображение шага"
       },
       {
         "name": "itemView",
         "type": "\"default\" | \"positive\" | \"warning\" | \"negative\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Отображение элемента шага"
       },
       {
         "name": "size",
         "type": "\"s\" | \"l\" | \"m\" | \"xs\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер шага"
       },
       {
         "name": "items",
         "type": "StepItemProps[]",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "[]",
+        "description": "Массив шагов"
       },
       {
         "name": "orientation",
         "type": "StepsOrientation",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'horizontal'",
+        "description": "Ориентация компонента"
       },
       {
         "name": "contentAlign",
         "type": "StepsContentAlign",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'left'",
+        "description": "Выравнивание контента в шагах\n@description left - выравнивание по левому краю\ncenter - выравнивание по центру"
       },
       {
         "name": "hasLine",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "true",
+        "description": "Включает разделительную линию"
       },
       {
         "name": "hasLastLine",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Отображает разделительную линию после последнего шага, если hasLine включён"
       },
       {
         "name": "hasContent",
         "type": "StepsContent",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "'all'",
+        "description": "Режим отображения контента\n@description all - контент у всех элементов\nactive - только у активного\nnone - контент скрыт"
       },
       {
         "name": "hasLoader",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Отображает loader вместо индикатора активного шага."
       },
       {
         "name": "current",
         "type": "number",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Индекс текущего шага, для uncontrolled компонента"
       },
       {
         "name": "status",
         "type": "StepStatus",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Статус текущего шага, имеет приоритет над item.status"
       },
       {
         "name": "onChange",
         "type": "((item: StepItemProps, index: number, prevIndex?: number) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Обработчик изменения шага, делает индикаторы и заголовки шагов кликабельными"
       },
       {
         "name": "renderItem",
         "type": "((item: StepItemProps, index: number) => ReactNode)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Callback для кастомного рендера текстовой части шага, заменяет title и content.\nНа результат не влияет hasContent."
       }
     ]
   },

@@ -10,49 +10,49 @@
         "type": "\"clear\" | \"default\" | \"accent\" | \"positive\" | \"warning\" | \"negative\" | \"dark\" | \"secondary\" | \"black\" | \"white\" | \"gradient\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид группы кнопок\n@description Применяется если isCommonButtonStyles передан как true."
       },
       {
         "name": "size",
         "type": "\"s\" | \"xs\" | \"xxs\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер группы кнопок\n@description Применяется если isCommonButtonStyles передан как true."
       },
       {
         "name": "orientation",
         "type": "\"horizontal\" | \"vertical\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "horizontal",
+        "description": "Направление группы\n@description Можно воспринимать как свойство flex-direction.\nvertical - вертикально, horizontal - горизонтальное."
       },
       {
         "name": "gap",
         "type": "\"none\" | \"dense\" | \"wide\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "dense",
+        "description": "Отступы между кнопками внутри группы\n@description Доступные значения: 'none' | 'dense' | 'wide'."
       },
       {
         "name": "shape",
         "type": "\"default\" | \"segmented\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "default",
+        "description": "Скругления для кнопок внутри группы\n@description Доступные значения: 'default' | 'segmented'."
       },
       {
         "name": "stretching",
         "type": "\"auto\" | \"filled\"",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "auto",
+        "description": "Ширина группы кнопок\n@description Может принимать три значения:\nfilled - группа кнопок занимает всю доступную ширину\nauto - группа кнопок растягивается в зависимости от контента"
       },
       {
         "name": "isCommonButtonStyles",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "true",
+        "description": "Группа кнопок будет переопределять view и size для всех кнопок\n@description Если значение передано как true, для каждой кнопки внутри группы кнопок\nview и size берутся из значений группы кнопок.\nЕсли значение не задано, каждая кнопка может иметь свое значение view и size."
       }
     ]
   },
@@ -63,7 +63,7 @@
     },
     {
       "title": "Размер и вид группы кнопок",
-      "snippet": "import React from 'react';\nimport { ButtonGroup, Button } from '@salutejs/sdds-finai';\nexport function App() {\n    return (\n        <div>\n            <ButtonGroup size=\"s\" view=\"secondary\">\n                {Array(5)\n                    .fill(true)\n                    .map((_, i) => (\n                        <Button text={`Button ${i}`} />\n                    ))}\n            </ButtonGroup>\n            <ButtonGroup size=\"s\" view=\"gradient\">\n                {Array(5)\n                    .fill(true)\n                    .map((_, i) => (\n                        <Button text={`Button ${i}`} />\n                    ))}\n            </ButtonGroup>\n            <ButtonGroup isCommonButtonStyles={false}>\n                <Button size=\"s\" text=\"Primary\" view=\"primary\" />\n                <Button size=\"xs\" text=\"Positive\" view=\"positive\" />\n            </ButtonGroup>\n        </div>\n    );\n}"
+      "snippet": "import React from 'react';\nimport { ButtonGroup, Button } from '@salutejs/sdds-finai';\nexport function App() {\n    return (\n        <div>\n            <ButtonGroup size=\"s\" view=\"secondary\">\n                {Array(5)\n                    .fill(true)\n                    .map((_, i) => (\n                        <Button text={`Button ${i}`} />\n                    ))}\n            </ButtonGroup>\n            <ButtonGroup size=\"s\" view=\"gradient\">\n                {Array(5)\n                    .fill(true)\n                    .map((_, i) => (\n                        <Button text={`Button ${i}`} />\n                    ))}\n            </ButtonGroup>\n            <ButtonGroup isCommonButtonStyles={false}>\n                <Button size=\"s\" text=\"Primary\" view=\"default\" />\n                <Button size=\"xs\" text=\"Positive\" view=\"positive\" />\n            </ButtonGroup>\n        </div>\n    );\n}"
     },
     {
       "title": "Ориентация группы кнопок и отступы между кнопками",

@@ -10,70 +10,70 @@
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Нужно ли применять blur для подложки."
       },
       {
         "name": "closeOnEsc",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Закрывать модальное окно при нажатии на ESC(по умолчанию true)."
       },
       {
         "name": "closeOnOverlayClick",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Закрывать модальное окно при нажатии вне области модального окна(по умолчанию true),"
       },
       {
         "name": "onEscKeyDown",
         "type": "((event: KeyboardEvent) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Обработчик клика при нажатии на ESC(если не передан, то при нажатии используется onClose)."
       },
       {
         "name": "onOverlayClick",
         "type": "((event: MouseEvent<HTMLDivElement, MouseEvent>) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Обработчик клика при нажатии вне области модального окна(если не передан, то при нажатии используется onClose)."
       },
       {
         "name": "isFocusTrapped",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "true",
+        "description": "Фокус элементов будет происходить только внутри модального окна"
       },
       {
         "name": "initialFocusRef",
         "type": "string | RefObject<HTMLElement>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Первый элемент для фокуса внутри модального окна."
       },
       {
         "name": "focusTrapSelectors",
         "type": "string[]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Селекторы дополнительных DOM-поддеревьев, которые считаются частью модального окна для focus trap.\nИспользуется для элементов, отрисованных через Portal или вне DOM-поддерева модального окна."
       },
       {
         "name": "focusAfterRef",
         "type": "RefObject<HTMLElement>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Элемент для фокуса после закрытия модального окна\n(по умолчанию фокус на последнем перед открытием активном элементе)."
       },
       {
         "name": "onClose",
         "type": "(() => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Общий обработчик клика по кнопке \"закрыть\"."
       },
       {
         "name": "view",
@@ -87,112 +87,112 @@
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Размер модального окна."
       },
       {
         "name": "isOpen",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "@deprecated Отображение Popup."
       },
       {
         "name": "opened",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Отображение Popup."
       },
       {
         "name": "placement",
         "type": "PopupPlacement",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Позиция на экране\ncenter - по умолчанию\nleft, right, top, bottom и их комбинации"
       },
       {
         "name": "offset",
         "type": "[number, number] | [string, string]",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Смещение относительно текущей позиции.\n(x, y) - [number, number], [string, string].\nПри передаче number расчёт в rem."
       },
       {
         "name": "frame",
         "type": "string | RefObject<HTMLElement | null>",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "В каком контейнере позиционируется (по умолчанию document), можно также указать id элемента или ref для него."
       },
       {
         "name": "positionFixed",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "false",
+        "description": "Если `frame` отличается от `document` применяет `position='fixed'`\n@description Может быть полезно, когда во frame происходит дополнительная стилизация содержимого компонента,\nно при этом необходимо отобразить компонент как будто бы в document"
       },
       {
         "name": "children",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Содержимое Popup."
       },
       {
         "name": "overlay",
         "type": "ReactNode",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Соседний элемент для окна в портале."
       },
       {
         "name": "zIndex",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Значение z-index для Popup."
       },
       {
         "name": "popupInfo",
         "type": "PopupInfo",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Дополнительная информация для программного взаимодействия с окном через контекст."
       },
       {
         "name": "withAnimation",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Использовать ли анимацию."
       },
       {
         "name": "draggable",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Настройка draggable-режима."
       },
       {
         "name": "resizable",
         "type": "boolean | { disabled?: boolean; directions?: ResizeDirections; defaultSize?: { width?: number | undefined; height?: number | undefined; } | undefined; ... 10 more ...; onResizeEnd?: ((resizableContainer?: RefObject<...> | undefined) => void) | undefined; } | undefined",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Настройка resizable-режима."
       },
       {
         "name": "hasBody",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Оборачивает children в стилизованную обертку"
       },
       {
         "name": "hasClose",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Отображает кнопку с крестиком для закрытия"
       }
     ]
   },

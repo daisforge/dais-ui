@@ -10,14 +10,14 @@
         "type": "\"default\"",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Вид сетки."
       },
       {
         "name": "maxWidth",
         "type": "string",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "@deprecated Максимальная ширина сетки."
       }
     ]
   },

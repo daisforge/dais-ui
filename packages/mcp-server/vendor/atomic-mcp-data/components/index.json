@@ -194,7 +194,13 @@
   {
     "name": "DatePicker",
     "href": "DatePicker.json",
-    "summary": "DatePicker Размер DatePicker задаётся с помощью свойства size .",
+    "summary": "DatePicker Для выбора диапазона дат используйте компонент DatePickerRange .",
+    "category": "components"
+  },
+  {
+    "name": "DatePickerRange",
+    "href": "DatePickerRange.json",
+    "summary": "DatePickerRange Календарь может быть одиночным или двойным.",
     "category": "components"
   },
   {
@@ -218,7 +224,7 @@
   {
     "name": "Editable",
     "href": "Editable.json",
-    "summary": "Editable",
+    "summary": "Editable Редактируемый текст.",
     "category": "components"
   },
   {
@@ -350,7 +356,7 @@
   {
     "name": "Carousel",
     "href": "Carousel.json",
-    "summary": "Carousel",
+    "summary": "Carousel controlArrowsPlacement задаёт положение стрелок: inner (по умолчанию) — поверх слайдов; outer — по бокам от области слайдов.",
     "category": "components"
   },
   {
@@ -454,5 +460,23 @@
     "href": "Tooltip.json",
     "summary": "Tooltip",
     "category": "components"
+  },
+  {
+    "name": "beta/EmbeddedButton",
+    "href": "../beta/EmbeddedButton.json",
+    "summary": "[BETA] EmbeddedButton Иконка внутри EmbeddedButton не имеет фиксированного размера — задайте его через style .",
+    "category": "beta"
+  },
+  {
+    "name": "beta/Popover",
+    "href": "../beta/Popover.json",
+    "summary": "[BETA] Popover Содержимое самого окна нужно класть в children .",
+    "category": "beta"
+  },
+  {
+    "name": "beta/Tooltip",
+    "href": "../beta/Tooltip.json",
+    "summary": "[BETA] Tooltip В отличие от более универсального Popover , Tooltip предназначен исключительно для поясняющих сообщений, меток или коротких инструкций.",
+    "category": "beta"
   }
 ]

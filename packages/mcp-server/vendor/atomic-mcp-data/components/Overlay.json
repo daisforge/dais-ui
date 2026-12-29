@@ -8,44 +8,44 @@
       {
         "name": "zIndex",
         "type": "string",
-        "required": false,
+        "required": true,
         "default": "",
-        "description": ""
+        "description": "Значение z-index для подложки."
       },
       {
         "name": "backgroundColorProperty",
         "type": "string",
-        "required": false,
+        "required": true,
         "default": "",
-        "description": ""
+        "description": "Значение цвета подложки."
       },
       {
         "name": "withBlur",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Нужно ли применять blur для подложки."
       },
       {
         "name": "transparent",
         "type": "boolean",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Нужно ли сделать подложку прозрачной (при открытии нескольких всплывающих компонент)."
       },
       {
         "name": "isClickable",
         "type": "boolean",
         "required": false,
-        "default": "",
-        "description": ""
+        "default": "true",
+        "description": "Является ли подложка кликабельной."
       },
       {
         "name": "onOverlayClick",
         "type": "((event: MouseEvent<HTMLDivElement, MouseEvent>) => void)",
         "required": false,
         "default": "",
-        "description": ""
+        "description": "Обработчик клика при нажатии на подложку."
       }
     ]
   },

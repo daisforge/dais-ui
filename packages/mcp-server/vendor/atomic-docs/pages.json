@@ -1,30 +1,23 @@
 [
   {
-    "name": "tenants",
-    "slug": "_tenants",
-    "category": "_tenants",
-    "url": "https://plasma.sberdevices.ru/sdds-finai/_tenants//",
-    "chars": 2501
-  },
-  {
     "name": "EmbeddedButton",
-    "slug": "beta/embedded-button",
+    "slug": "beta/data-entry/embedded-button",
     "category": "beta",
-    "url": "https://plasma.sberdevices.ru/sdds-finai/beta/embedded-button/",
+    "url": "https://plasma.sberdevices.ru/sdds-finai/beta/data-entry/embedded-button/",
     "chars": 7434
   },
   {
     "name": "Popover",
-    "slug": "beta/popover",
+    "slug": "beta/overlays/popover",
     "category": "beta",
-    "url": "https://plasma.sberdevices.ru/sdds-finai/beta/popover/",
-    "chars": 6586
+    "url": "https://plasma.sberdevices.ru/sdds-finai/beta/overlays/popover/",
+    "chars": 8439
   },
   {
     "name": "Tooltip",
-    "slug": "beta/tooltip",
+    "slug": "beta/overlays/tooltip",
     "category": "beta",
-    "url": "https://plasma.sberdevices.ru/sdds-finai/beta/tooltip/",
+    "url": "https://plasma.sberdevices.ru/sdds-finai/beta/overlays/tooltip/",
     "chars": 2661
   },
   {
@@ -74,14 +67,14 @@
     "slug": "components/data-display/chip",
     "category": "components",
     "url": "https://plasma.sberdevices.ru/sdds-finai/components/data-display/chip/",
-    "chars": 6443
+    "chars": 6435
   },
   {
     "name": "ChipGroup",
     "slug": "components/data-display/chipGroup",
     "category": "components",
     "url": "https://plasma.sberdevices.ru/sdds-finai/components/data-display/chipGroup/",
-    "chars": 3885
+    "chars": 3881
   },
   {
     "name": "Counter",
@@ -109,7 +102,7 @@
     "slug": "components/data-display/indicator",
     "category": "components",
     "url": "https://plasma.sberdevices.ru/sdds-finai/components/data-display/indicator/",
-    "chars": 2166
+    "chars": 2604
   },
   {
     "name": "InformationWrapper",
@@ -172,7 +165,7 @@
     "slug": "components/data-display/table",
     "category": "components",
     "url": "https://plasma.sberdevices.ru/sdds-finai/components/data-display/table/",
-    "chars": 41418
+    "chars": 41419
   },
   {
     "name": "Typography",
@@ -193,21 +186,21 @@
     "slug": "components/data-entry/attach",
     "category": "components",
     "url": "https://plasma.sberdevices.ru/sdds-finai/components/data-entry/attach/",
-    "chars": 10829
+    "chars": 10747
   },
   {
     "name": "Autocomplete",
     "slug": "components/data-entry/autocomplete",
     "category": "components",
     "url": "https://plasma.sberdevices.ru/sdds-finai/components/data-entry/autocomplete/",
-    "chars": 25598
+    "chars": 25604
   },
   {
     "name": "Button",
     "slug": "components/data-entry/button",
     "category": "components",
     "url": "https://plasma.sberdevices.ru/sdds-finai/components/data-entry/button/",
-    "chars": 6271
+    "chars": 6185
   },
   {
     "name": "ButtonGroup",
@@ -249,14 +242,21 @@
     "slug": "components/data-entry/combobox",
     "category": "components",
     "url": "https://plasma.sberdevices.ru/sdds-finai/components/data-entry/combobox/",
-    "chars": 35847
+    "chars": 41465
   },
   {
     "name": "DatePicker",
     "slug": "components/data-entry/datepicker",
     "category": "components",
     "url": "https://plasma.sberdevices.ru/sdds-finai/components/data-entry/datepicker/",
-    "chars": 27589
+    "chars": 18787
+  },
+  {
+    "name": "DatePickerRange",
+    "slug": "components/data-entry/datepickerrange",
+    "category": "components",
+    "url": "https://plasma.sberdevices.ru/sdds-finai/components/data-entry/datepickerrange/",
+    "chars": 9939
   },
   {
     "name": "DateTimePicker",
@@ -270,7 +270,7 @@
     "slug": "components/data-entry/dropdown",
     "category": "components",
     "url": "https://plasma.sberdevices.ru/sdds-finai/components/data-entry/dropdown/",
-    "chars": 16373
+    "chars": 17077
   },
   {
     "name": "Dropzone",
@@ -284,14 +284,14 @@
     "slug": "components/data-entry/Editable",
     "category": "components",
     "url": "https://plasma.sberdevices.ru/sdds-finai/components/data-entry/Editable/",
-    "chars": 2530
+    "chars": 2985
   },
   {
     "name": "EmbedIconButton",
     "slug": "components/data-entry/EmbedIconButton",
     "category": "components",
     "url": "https://plasma.sberdevices.ru/sdds-finai/components/data-entry/EmbedIconButton/",
-    "chars": 3114
+    "chars": 3260
   },
   {
     "name": "IconButton",
@@ -319,7 +319,7 @@
     "slug": "components/data-entry/numberInput",
     "category": "components",
     "url": "https://plasma.sberdevices.ru/sdds-finai/components/data-entry/numberInput/",
-    "chars": 12858
+    "chars": 12680
   },
   {
     "name": "Portal",
@@ -361,7 +361,7 @@
     "slug": "components/data-entry/slider",
     "category": "components",
     "url": "https://plasma.sberdevices.ru/sdds-finai/components/data-entry/slider/",
-    "chars": 15905
+    "chars": 16913
   },
   {
     "name": "Switch",
@@ -382,14 +382,14 @@
     "slug": "components/data-entry/TextField",
     "category": "components",
     "url": "https://plasma.sberdevices.ru/sdds-finai/components/data-entry/TextField/",
-    "chars": 11244
+    "chars": 11239
   },
   {
     "name": "TextFieldGroup",
     "slug": "components/data-entry/textFieldGroup",
     "category": "components",
     "url": "https://plasma.sberdevices.ru/sdds-finai/components/data-entry/textFieldGroup/",
-    "chars": 3424
+    "chars": 3407
   },
   {
     "name": "TimePicker",
@@ -438,7 +438,7 @@
     "slug": "components/navigation/carousel",
     "category": "components",
     "url": "https://plasma.sberdevices.ru/sdds-finai/components/navigation/carousel/",
-    "chars": 6184
+    "chars": 7349
   },
   {
     "name": "Link",
@@ -508,7 +508,7 @@
     "slug": "components/overlays/popover",
     "category": "components",
     "url": "https://plasma.sberdevices.ru/sdds-finai/components/overlays/popover/",
-    "chars": 10116
+    "chars": 10183
   },
   {
     "name": "Popup",
@@ -557,7 +557,7 @@
     "slug": "components/overlays/Tooltip",
     "category": "components",
     "url": "https://plasma.sberdevices.ru/sdds-finai/components/overlays/Tooltip/",
-    "chars": 2291
+    "chars": 2358
   },
   {
     "name": "Components",
@@ -606,7 +606,14 @@
     "slug": "guides/how-to-plasma-icons",
     "category": "guides",
     "url": "https://plasma.sberdevices.ru/sdds-finai/guides/how-to-plasma-icons/",
-    "chars": 4013
+    "chars": 4037
+  },
+  {
+    "name": "migration",
+    "slug": "guides/migration",
+    "category": "guides",
+    "url": "https://plasma.sberdevices.ru/sdds-finai/guides/migration/",
+    "chars": 3851
   },
   {
     "name": "next",
@@ -627,7 +634,7 @@
     "slug": "intro",
     "category": "intro",
     "url": "https://plasma.sberdevices.ru/sdds-finai/",
-    "chars": 14127
+    "chars": 14386
   },
   {
     "name": "mixins",
