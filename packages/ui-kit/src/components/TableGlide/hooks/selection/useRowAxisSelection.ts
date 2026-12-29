@@ -7,6 +7,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { RowAxisState } from './selectionViewTypes';
 
 const MODIFIER_KEYS = new Set(['Control', 'Meta', 'Shift', 'Alt']);
+const RANGE_KEYS = /^(ArrowUp|ArrowDown|Home|End)$/;
+const SIDE_KEYS = /^Arrow(Left|Right)$/;
 
 const EMPTY_ROWS: RowAxisState = {
   rows: CompactSelection.empty(),
@@ -18,6 +20,7 @@ interface RowGesture {
   ctrlBase: CompactSelection;
   ctrl: boolean;
   shift: boolean;
+  keepRows: boolean;
   retain: boolean;
   pointer: boolean;
   rightClick: boolean;
@@ -72,12 +75,11 @@ function nextRowSelection(
     rows = base.add([y, y + Math.max(height, 1)]);
   }
   const snapshot = toggle ? rows : base;
-  const clearedRowStack = rows.length === 0 && current.rangeStack.length > 0;
   const next: RowAxisState = {
     rows,
     phase: rows.length && state.phase !== 'ctrl' ? 'extended' : 'ctrl',
     base: rows.length ? snapshot : undefined,
-    anchor: clearedRowStack || state.anchor === anchor ? anchor : undefined,
+    anchor,
     cellRangeCount,
   };
   return { next, ctrlBase: base };
@@ -103,6 +105,7 @@ export function useRowAxisSelection(restored?: RowAxisState) {
     ctrlBase: EMPTY_ROWS.rows,
     ctrl: false,
     shift: false,
+    keepRows: false,
     retain: false,
     pointer: false,
     rightClick: false,
@@ -156,9 +159,14 @@ export function useRowAxisSelection(restored?: RowAxisState) {
       gesture.ctrl = event.ctrlKey || event.metaKey;
       gesture.ctrlBase = stateRef.current.rows;
       gesture.shift = event.button === 0 && event.shiftKey && !gesture.ctrl;
-      // Обычный клик по якорю после Shift Glide может пропустить.
+      gesture.keepRows = false;
+      // Обычный клик по якорю после Shift или Ctrl Glide может пропустить.
+      // Исключение — якорь остался единственной выбранной строкой: клик
+      // по нему дал бы onChange без видимых изменений.
+      const { anchor, rows } = stateRef.current;
       gesture.pendingClick =
-        stateRef.current.anchor !== undefined &&
+        anchor !== undefined &&
+        !(rows.length === 1 && rows.hasIndex(anchor)) &&
         event.button === 0 &&
         !gesture.ctrl &&
         !event.shiftKey;
@@ -177,10 +185,22 @@ export function useRowAxisSelection(restored?: RowAxisState) {
       gesture.rightClick = false;
       gesture.ctrl = false;
       gesture.retain = event.altKey && event.key.startsWith('Arrow');
-      gesture.shift = false;
+      const shiftOnly = event.shiftKey && !event.altKey;
+      // Shift+↑/↓, Home и End меняют активный диапазон так же, как
+      // Shift-клик: Glide держит якорь и двигает край.
+      gesture.shift = shiftOnly && RANGE_KEYS.test(event.key);
+      // Shift+←/→ меняет у Glide только ширину диапазона. Набор строк
+      // остаётся прежним, пересчёт вернул бы в него снятый якорь.
+      gesture.keepRows = shiftOnly && SIDE_KEYS.test(event.key);
     };
+    // Glide меняет выделение синхронно на keydown, после отпускания признак
+    // не нужен.
     const onKeyUp = (event: KeyboardEvent) => {
       if (event.key.startsWith('Arrow')) gesture.retain = false;
+      if (!MODIFIER_KEYS.has(event.key)) {
+        gesture.shift = false;
+        gesture.keepRows = false;
+      }
     };
     // Признак правого клика снимается сразу после contextmenu. Слушаем в фазе
     // захвата: stopPropagation на элементе слушателю не мешает.

@@ -109,7 +109,8 @@ export const updateOrderWithKeyText = ({
     }
 
     const { keyKey, textKey } = isKeyText;
-    const id = `${keyKey}${textKey}`;
+    // Разные пары могут совпасть при простой конкатенации ключей.
+    const id = JSON.stringify([keyKey, textKey]);
 
     // skip - если связка была заполнена ранее
     if (
@@ -203,8 +204,7 @@ export const updateOrderWithKeyText = ({
       const fromInd = arr.findIndex((k) => k === fromKey);
       const toInd = arr.findIndex((k) => k === toKey);
 
-      const isHaveOnlyOne =
-        typeof fromInd === 'undefined' || typeof toInd === 'undefined';
+      const isHaveOnlyOne = fromInd < 0 || toInd < 0;
 
       if (isHaveOnlyOne) {
         return;
@@ -220,14 +220,16 @@ export const updateOrderWithKeyText = ({
     };
   });
 
+  // Только swap использует исходные индексы. Добавление второй части
+  // предыдущей пары сдвинет их, поэтому сначала разворачиваем соседей.
+  Object.values(swapObj).forEach((swapFunc) => {
+    swapFunc(orderArrayForChanging);
+  });
   Object.values(replaceObj).forEach((replaceFunc) => {
     replaceFunc(orderArrayForChanging);
   });
   Object.values(deleteAndReplaceObj).forEach((deleteAndReplaceFunc) => {
     deleteAndReplaceFunc(orderArrayForChanging);
-  });
-  Object.values(swapObj).forEach((swapFunc) => {
-    swapFunc(orderArrayForChanging);
   });
   Object.values(moveObj).forEach((moveFunc) => {
     moveFunc(orderArrayForChanging);

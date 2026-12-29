@@ -372,10 +372,14 @@ describe('useTableSelectionSystem — выделение строк по нум�
         });
       });
     };
-    const shiftRange = (anchor: number, row: number) => {
-      const key = 'ArrowDown';
+    const shiftRange = (
+      anchor: number,
+      row: number,
+      init: KeyboardEventInit = {},
+    ) => {
+      const key = init.key ?? 'ArrowDown';
       window.dispatchEvent(
-        new KeyboardEvent('keydown', { key, shiftKey: true }),
+        new KeyboardEvent('keydown', { ...init, key, shiftKey: true }),
       );
       updateRange(anchor, row);
       window.dispatchEvent(new KeyboardEvent('keyup', { key }));
@@ -493,6 +497,240 @@ describe('useTableSelectionSystem — выделение строк по нум�
       expect(selected()).toEqual([1, 3, 4]);
     },
   );
+
+  describe.each(['range-cell', 'multi-range-cell'] as const)(
+    '%s: Shift+стрелка поверх набора строк',
+    (mode) => {
+      it('после Ctrl-кликов меняет только активный диапазон', () => {
+        const { click, shiftRange, selected } = setupRowClicks(mode);
+        click(0, 0, {});
+        click(2, 2, { ctrlKey: true });
+
+        shiftRange(2, 3);
+        expect(selected()).toEqual([0, 2, 3]);
+        shiftRange(2, 4);
+        expect(selected()).toEqual([0, 2, 3, 4]);
+        shiftRange(2, 3, { key: 'ArrowUp' });
+        expect(selected()).toEqual([0, 2, 3]);
+        shiftRange(2, 2, { key: 'ArrowUp' });
+        expect(selected()).toEqual([0, 2]);
+        shiftRange(2, 1, { key: 'ArrowUp' });
+        expect(selected()).toEqual([0, 1, 2]);
+      });
+
+      it('после Shift-клика растит и сужает его диапазон, строки набора сохраняются', () => {
+        const { click, shiftRange, selected } = setupRowClicks(mode);
+        click(1, 1, {});
+        click(4, 4, { ctrlKey: true });
+        click(4, 6, { shiftKey: true });
+        expect(selected()).toEqual([1, 4, 5, 6]);
+
+        shiftRange(4, 7);
+        expect(selected()).toEqual([1, 4, 5, 6, 7]);
+        shiftRange(4, 5, { key: 'ArrowUp' });
+        expect(selected()).toEqual([1, 4, 5]);
+      });
+
+      it('после Ctrl-протяжки сужает её и сохраняет строки до начала жеста', () => {
+        const { click, drag, shiftRange, selected } = setupRowClicks(mode);
+        click(1, 1, {});
+        drag(4, 6, { ctrlKey: true });
+
+        shiftRange(4, 5, { key: 'ArrowUp' });
+        expect(selected()).toEqual([1, 4, 5]);
+      });
+
+      it.each(['ctrlKey', 'metaKey'] as const)(
+        '%s+Shift+стрелка тянет диапазон до края таблицы',
+        (modifier) => {
+          const { click, shiftRange, selected } = setupRowClicks(mode);
+          click(1, 1, {});
+          click(3, 3, { ctrlKey: true });
+
+          shiftRange(3, 7, { [modifier]: true });
+          expect(selected()).toEqual([1, 3, 4, 5, 6, 7]);
+          shiftRange(3, 0, { key: 'ArrowUp', [modifier]: true });
+          expect(selected()).toEqual([0, 1, 2, 3]);
+        },
+      );
+
+      it.each(['ArrowRight', 'ArrowLeft'])(
+        'Shift+%s не меняет набор строк',
+        (key) => {
+          const { click, shiftRange, selected, onSelectionEmit } =
+            setupRowClicks(mode);
+          click(1, 1, {});
+          click(4, 4, { ctrlKey: true });
+          click(4, 6, { shiftKey: true });
+
+          // Glide меняет только ширину диапазона, строки остаются прежними.
+          const calls = onSelectionEmit.mock.calls.length;
+          shiftRange(4, 6, { key });
+          expect(selected()).toEqual([1, 4, 5, 6]);
+          expect(onSelectionEmit).toHaveBeenCalledTimes(calls);
+
+          shiftRange(4, 7);
+          expect(selected()).toEqual([1, 4, 5, 6, 7]);
+        },
+      );
+
+      it.each([
+        ['ArrowRight', 'Ctrl+Shift'],
+        ['ArrowLeft', 'Ctrl+Shift'],
+        ['ArrowRight', 'Ctrl'],
+        ['ArrowLeft', 'Ctrl'],
+      ] as const)(
+        'Shift+%s не возвращает в набор строку, снятую через %s',
+        (key, modifier) => {
+          const { view, click, shiftRange, selected, onSelectionEmit } =
+            setupRowClicks(mode);
+          click(1, 1, {});
+          click(4, 4, { ctrlKey: true });
+          if (modifier === 'Ctrl+Shift') {
+            click(4, 4, { ctrlKey: true, shiftKey: true });
+          } else {
+            // Повторный Ctrl-клик по текущему якорю Glide пропускает,
+            // поэтому сначала переносим якорь на другую строку.
+            click(6, 6, { ctrlKey: true });
+            click(4, 4, { ctrlKey: true });
+          }
+          const rows = modifier === 'Ctrl+Shift' ? [1] : [1, 6];
+          expect(selected()).toEqual(rows);
+
+          const calls = onSelectionEmit.mock.calls.length;
+          shiftRange(4, 4, { key });
+          expect(view.result.current.headerSelectedRowIndexes).toEqual(rows);
+          expect(onSelectionEmit).toHaveBeenCalledTimes(calls);
+        },
+      );
+
+      it.each(['ArrowRight', 'ArrowLeft'])(
+        'Shift+%s не выделяет единственную снятую строку',
+        (key) => {
+          const { view, click, shiftRange, selected, onSelectionEmit } =
+            setupRowClicks(mode);
+          click(4, 4, {});
+          click(4, 4, { ctrlKey: true, shiftKey: true });
+          expect(selected()).toEqual([]);
+
+          const calls = onSelectionEmit.mock.calls.length;
+          shiftRange(4, 4, { key });
+          expect(onSelectionEmit).toHaveBeenCalledTimes(calls);
+          expect(view.result.current.nativeSelection.current?.range.width).toBe(
+            0,
+          );
+        },
+      );
+
+      it.each(['ArrowRight', 'ArrowLeft'])(
+        'Shift+%s не меняет обычное выделение строки',
+        (key) => {
+          const { view, click, shiftRange } = setupRowClicks(mode);
+          click(4, 4, {});
+
+          shiftRange(4, 4, { key });
+          expect(view.result.current.nativeSelection.current?.range).toEqual({
+            x: 1,
+            y: 4,
+            width: 3,
+            height: 1,
+          });
+          expect(view.result.current.headerSelectedRowIndexes).toEqual([]);
+        },
+      );
+
+      it('стрелка без Shift сбрасывает набор и выделяет одну строку', () => {
+        const { view, click, selected, onSelectionEmit } = setupRowClicks(mode);
+        click(1, 1, {});
+        click(4, 4, { ctrlKey: true });
+        click(4, 6, { shiftKey: true });
+
+        act(() => {
+          window.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'ArrowDown' }),
+          );
+          view.result.current.guard.handlers.onGridSelectionChange({
+            ...EMPTY_SELECTION,
+            ...gridSel([0, 5], { x: 0, y: 5, width: 1, height: 1 }),
+          });
+        });
+
+        expect(selected()).toEqual([]);
+        expect(onSelectionEmit.mock.lastCall?.[0].current.range).toEqual({
+          x: 1,
+          y: 5,
+          width: 3,
+          height: 1,
+        });
+      });
+
+      it('после сокращения таблицы Shift-клик не возвращает исчезнувшую строку', () => {
+        const { click, shiftRange, resize, selected } = setupRowClicks(mode);
+        click(6, 6, {});
+        click(1, 1, { ctrlKey: true });
+        shiftRange(1, 2);
+        expect(selected()).toEqual([1, 2, 6]);
+
+        resize(5);
+        click(1, 3, { shiftKey: true });
+        expect(selected()).toEqual([1, 2, 3]);
+      });
+
+      it('при сокращении таблицы до отпускания стрелки Shift-клик не возвращает исчезнувшую строку', () => {
+        const { click, updateRange, resize, selected } = setupRowClicks(mode);
+        click(7, 7, {});
+        click(1, 1, { ctrlKey: true });
+
+        const key = 'ArrowDown';
+        window.dispatchEvent(
+          new KeyboardEvent('keydown', { key, shiftKey: true }),
+        );
+        updateRange(1, 2);
+        expect(selected()).toEqual([1, 2, 7]);
+        // Данные обновились, пока клавиша ещё нажата.
+        resize(5);
+        expect(selected()).toEqual([1, 2]);
+        window.dispatchEvent(new KeyboardEvent('keyup', { key }));
+
+        click(1, 3, { shiftKey: true });
+        expect(selected()).toEqual([1, 2, 3]);
+      });
+    },
+  );
+
+  it('Alt+Shift+стрелка работает как Alt+стрелка, а не как Shift-диапазон', () => {
+    const run = (shiftKey: boolean) => {
+      const { view, click, onSelectionEmit } = setupRowClicks();
+      click(4, 4, { ctrlKey: true });
+      click(4, 6, { shiftKey: true });
+      const previous = view.result.current.nativeSelection.current;
+      if (!previous) throw new Error('Нет якоря');
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'ArrowDown',
+          altKey: true,
+          shiftKey,
+        }),
+      );
+      act(() => {
+        view.result.current.handleGridSelectionWithColumnReset({
+          ...EMPTY_SELECTION,
+          current: {
+            cell: [0, 5],
+            range: { x: 0, y: 5, width: 1, height: 1 },
+            rangeStack: [...previous.rangeStack, previous.range],
+          },
+        });
+      });
+      return transferTargets(onSelectionEmit.mock.lastCall?.[0]);
+    };
+
+    expect(run(true)).toMatchObject({
+      status: 'ok',
+      targets: { rowTargets: [4, 5, 6] },
+    });
+    expect(run(true)).toEqual(run(false));
+  });
 
   it('Ctrl-протяжка с пустого выбора и возвратом к началу снова оставляет пустой выбор', () => {
     const { press, updateRange, release, selected } = setupRowClicks();
@@ -619,11 +857,16 @@ describe('useTableSelectionSystem — выделение строк по нум�
     },
   );
 
-  it.each(['клик', 'Ctrl-клик и Shift-клик'] as const)(
-    'обычный клик возвращает строку после снятия через Ctrl+Shift (исходный выбор — %s)',
-    (initial) => {
+  it.each([
+    ['клик', 'multi-range-cell'],
+    ['Ctrl-клик и Shift-клик', 'multi-range-cell'],
+    ['клик', 'range-cell'],
+    ['Ctrl-клик и Shift-клик', 'range-cell'],
+  ] as const)(
+    'обычный клик возвращает строку после снятия через Ctrl+Shift (исходный выбор — %s, %s)',
+    (initial, mode) => {
       const { click, clickAnchor, selected, onSelectionEmit } =
-        setupRowClicks('multi-range-cell');
+        setupRowClicks(mode);
       if (initial === 'клик') {
         click(4, 4, {});
       } else {
@@ -1489,16 +1732,85 @@ describe('useTableSelectionSystem — выделение строк по нум�
     },
   );
 
-  it('после нового Ctrl-клика предыдущий Shift не влияет на другой якорь', () => {
+  it.each([
+    ['range-cell', 'Shift-клика'],
+    ['multi-range-cell', 'Shift-клика'],
+    ['range-cell', 'обрезки строк'],
+    ['multi-range-cell', 'обрезки строк'],
+  ] as const)(
+    '%s: клик по якорю, оставшемуся единственной строкой после %s, не вызывает onChange',
+    (mode, reason) => {
+      const { view, click, clickAnchor, resize, onSelectionEmit } =
+        setupRowClicks(mode);
+      click(4, 4, { ctrlKey: true });
+      click(4, 7, { shiftKey: true });
+      if (reason === 'обрезки строк') resize(5);
+      else click(4, 4, { shiftKey: true });
+      expect(view.result.current.headerSelectedRowIndexes).toEqual([4]);
+
+      const calls = onSelectionEmit.mock.calls.length;
+      clickAnchor(4);
+      expect(view.result.current.headerSelectedRowIndexes).toEqual([4]);
+      expect(onSelectionEmit).toHaveBeenCalledTimes(calls);
+    },
+  );
+
+  it.each([
+    ['range-cell', 'выбран'],
+    ['range-cell', 'снят через Ctrl+Shift'],
+    ['multi-range-cell', 'выбран'],
+    ['multi-range-cell', 'снят через Ctrl+Shift'],
+    ['cell', 'выбран'],
+  ] as const)(
+    '%s: обычный клик по якорю после Ctrl-клика оставляет одну строку (якорь %s)',
+    (mode, anchorState) => {
+      const { view, click, clickAnchor, onSelectionEmit } =
+        setupRowClicks(mode);
+      click(1, 1, {});
+      click(4, 4, { ctrlKey: true });
+      if (anchorState === 'выбран') {
+        expect(view.result.current.headerSelectedRowIndexes).toEqual([1, 4]);
+      } else {
+        click(4, 4, { ctrlKey: true, shiftKey: true });
+        expect(view.result.current.headerSelectedRowIndexes).toEqual([1]);
+      }
+
+      const calls = onSelectionEmit.mock.calls.length;
+      if (mode !== 'multi-range-cell') {
+        // Glide пропускает клик: диапазон 0 × 1, rangeStack пуст.
+        clickAnchor(4);
+      } else {
+        // В rangeStack осталась первая строка, Glide сообщает о клике сам.
+        click(4, 4, {});
+        act(() => view.result.current.handleRowAnchorClick([0, 4]));
+      }
+      expect(view.result.current.headerSelectedRowIndexes).toEqual([]);
+      expect(onSelectionEmit).toHaveBeenCalledTimes(calls + 1);
+      expect(onSelectionEmit.mock.lastCall?.[0].current).toEqual({
+        cell: [0, 4],
+        range: { x: 1, y: 4, width: 3, height: 1 },
+        rangeStack: [],
+      });
+    },
+  );
+
+  it('после Shift и нового Ctrl-клика обычный клик по новому якорю оставляет одну строку', () => {
     const { click, clickAnchor, selected, onSelectionEmit } = setupRowClicks();
     click(1, 1, {});
     click(4, 4, { ctrlKey: true });
     click(4, 7, { shiftKey: true });
     click(4, 4, { shiftKey: true });
     click(3, 3, { ctrlKey: true });
-    clickAnchor(3);
-    expect(onSelectionEmit).toHaveBeenCalledTimes(5);
     expect(selected()).toEqual([1, 3, 4]);
+    clickAnchor(3);
+    expect(onSelectionEmit).toHaveBeenCalledTimes(6);
+    expect(selected()).toEqual([]);
+    expect(onSelectionEmit.mock.lastCall?.[0].current.range).toEqual({
+      x: 1,
+      y: 3,
+      width: 3,
+      height: 1,
+    });
   });
 
   it('при обрезке сохраняется доступная часть исходного диапазона Ctrl', () => {
