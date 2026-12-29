@@ -57,6 +57,99 @@ import { Button } from '@ui-kit/components/Button';
 
 <section className="dais-prototyping-section">
 
+## Как переносить экраны в Pixso и обратно
+
+Плагин Pixso «Экран из JSON» работает в обе стороны: собирает по прототипу макет из компонентов SDDS FinAI и готовит макет для агента, который соберёт по нему прототип. Плагин ещё тестируется, поэтому его устанавливают вручную.
+
+### Установите плагин
+
+1. <Button
+     as="a"
+     className="dais-prototyping-download sb-unstyled"
+     href="./pixso-plugin/pixso-screen-from-json.zip"
+     download="pixso-screen-from-json.zip"
+     text="Скачать плагин"
+     view="black"
+     size="s"
+   />
+2. Распакуйте архив. Папку не удаляйте и не перемещайте: Pixso запускает плагин из&nbsp;неё.
+3. Откройте любой свой файл в приложении Pixso на компьютере. Нажмите значок плагинов справа вверху, откройте настройки и выберите **Develop a plugin**.
+
+   <img
+     className="dais-prototyping-shot"
+     src="./pixso-plugin/1-open.webp"
+     width="736"
+     height="300"
+     alt="Верхняя панель Pixso: значок плагинов, затем шестигранник в панели Plugins, затем пункт Develop a plugin"
+   />
+
+4. Нажмите на область загрузки.
+
+   <img
+     className="dais-prototyping-shot"
+     src="./pixso-plugin/2-upload.webp"
+     width="736"
+     height="236"
+     alt="Окно Develop a plugin: область Click to upload a plugin"
+   />
+
+5. В распакованной папке выберите `manifest.json` и нажмите **Открыть**.
+
+   <img
+     className="dais-prototyping-shot"
+     src="./pixso-plugin/3-manifest.webp"
+     width="736"
+     height="300"
+     alt="Окно выбора файла: выбран manifest.json, кнопка Открыть"
+   />
+
+6. Плагин появится в списке **Local plugin**. Чтобы запустить его, нажмите **···**, затем **Operate** и **Экран из JSON**. В следующий раз запускайте его отсюда же.
+
+   <img
+     className="dais-prototyping-shot"
+     src="./pixso-plugin/4-run.webp"
+     width="736"
+     height="256"
+     alt="Список Local plugin: меню плагина, пункт Operate, затем Экран из JSON"
+   />
+
+### Из прототипа в Pixso
+
+1. Откройте прототип на `localhost`, разверните окно браузера на весь экран и приведите прототип в нужное состояние. В меню шестерёнки **Действия прототипа** выберите **Скачать для Pixso**. Если такого пункта нет, обновите DAIS.
+2. В Pixso откройте файл с подключёнными библиотеками SDDS FinAI, запустите плагин и выберите **Собрать экран в Pixso**.
+3. Перетащите скачанный файл в окно плагина и нажмите **Собрать экран**. Рядом с макетом появится отчёт: что собралось и что нужно проверить.
+
+   <img
+     className="dais-prototyping-shot"
+     src="./pixso-plugin/5-to-pixso.webp"
+     width="736"
+     height="452"
+     alt="Окно плагина: карточка «Собрать экран в Pixso», затем принятый файл и кнопка «Собрать экран»"
+   />
+
+### Из Pixso в прототип
+
+1. В Pixso выделите экран, собранный из компонентов SDDS FinAI: один фрейм целиком, вместе с шапкой. Запустите плагин и выберите **Отдать макет агенту**.
+2. Нажмите **Выгрузить JSON**. Если появится список **Проверьте глазами**, посмотрите, что плагин перенёс неточно. Затем нажмите **Скачать JSON**, **Скачать картинку** и **Скопировать&nbsp;промт**.
+
+   <img
+     className="dais-prototyping-shot"
+     src="./pixso-plugin/6-from-pixso.webp"
+     width="736"
+     height="452"
+     alt="Окно плагина: карточка «Отдать макет агенту», затем кнопки «Выгрузить JSON», «Скачать JSON», «Скачать картинку» и «Скопировать промт»"
+   />
+
+3. Вставьте промт в чат проекта с прототипами, приложите оба файла или укажите их полный путь и отправьте. Агент соберёт экран на DAIS. Если проект создан давно, сначала обновите DAIS.
+
+### Если нашли ошибку
+
+Напишите автору плагина, контакт указан внизу&nbsp;окна. Если собирали экран в Pixso, нажмите **Скопировать отчёт** и приложите его к сообщению. Если отдавали макет агенту, приложите снимок окна плагина.
+
+</section>
+
+<section className="dais-prototyping-section">
+
 ## Как обновить DAIS
 
 В том же клиенте отправьте запрос. Агент обновит проект и установленный скилл.
@@ -74,7 +167,7 @@ import { Button } from '@ui-kit/components/Button';
       font-family: system-ui, sans-serif;
     }
 
-    .dais-prototyping-guide :is(h1, h2, p, li, button, .dais-prototyping-download) {
+    .dais-prototyping-guide :is(h1, h2, h3, p, li, button, .dais-prototyping-download) {
       font-family: inherit;
     }
 
@@ -86,6 +179,17 @@ import { Button } from '@ui-kit/components/Button';
       margin: 0 0 12px;
       padding: 0;
       border: 0;
+    }
+
+    .dais-prototyping-guide h3 {
+      margin: 20px 0 12px;
+    }
+
+    .dais-prototyping-guide .dais-prototyping-shot {
+      display: block;
+      max-inline-size: 100%;
+      block-size: auto;
+      margin-block: 12px 20px;
     }
 
     .dais-prototyping-guide :is(p, ol) {
