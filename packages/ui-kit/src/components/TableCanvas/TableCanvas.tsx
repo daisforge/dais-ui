@@ -213,9 +213,13 @@ export function TableCanvas<
   });
 
   // ------------------------------------------------ rowInstruments -----------------------------------------
-  const { showRowInstruments, setShowRowInstruments, getRowDropdownConfig } =
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    useRowInstruments((tableConfig as any)?.rowInstruments);
+  const {
+    overlay: rowInstrumentsOverlay,
+    enabled: instrumentsEnabled,
+    setEnabled: setInstrumentsEnabled,
+    showRowInstruments,
+    getRowDropdownConfig,
+  } = useRowInstruments(tableConfig.rowInstruments);
   // ------------------------------------------------ selecting rows -----------------------------------------
   // В merged-виде subRows входные rows — это ДЕРЕВО (узлы-предки). Selecting и
   // summary (select-all) должны работать на ОТОБРАЖАЕМЫХ листьях (как в flat/
@@ -546,6 +550,17 @@ export function TableCanvas<
     tableConfig.selecting?.rowKeyGetter ??
     tableConfig.subRows?.rowKeyGetter ??
     tableConfig.mergeCells?.rowKeyGetter;
+  // В getRowInstrument нужен ключ приложения, до добавления служебного префикса группировки.
+  const rowActions = useMemo(() => {
+    if (
+      !rowInstrumentsOverlay ||
+      rowInstrumentsOverlay.rowKeyGetter ||
+      !overlayRecordKey
+    ) {
+      return rowInstrumentsOverlay;
+    }
+    return { ...rowInstrumentsOverlay, rowKeyGetter: overlayRecordKey };
+  }, [rowInstrumentsOverlay, overlayRecordKey]);
   const selectionRecordKey =
     tableConfig.cellsSelection?.rowKeyGetter ??
     overlayRecordKey ??
@@ -892,8 +907,8 @@ export function TableCanvas<
     columnsControlEnable,
     fullScreened,
     setFullScreened,
-    showRowInstruments,
-    setShowRowInstruments,
+    showRowInstruments: instrumentsEnabled,
+    setShowRowInstruments: setInstrumentsEnabled,
     keyText,
     setKeyText,
     rowsGroupingIsActiveInConfig,
@@ -1470,6 +1485,10 @@ export function TableCanvas<
                           tooltip={tableConfig.tooltip}
                           popover={tableConfig.popover}
                           dropdown={tableConfig.dropdown}
+                          treeGrouping={treeGrouping && !!groupedCols?.length}
+                          rowInstruments={
+                            isLoadingTable ? undefined : rowActions
+                          }
                           rowKeyGetter={overlayRowKey}
                           massActionPanel={
                             tableConfig?.controlBlock?.massActionPanel

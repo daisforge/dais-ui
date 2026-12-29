@@ -15,3 +15,24 @@ test('возвращает обе ветви условного типа пос�
 
   assert.equal(copyTypeAsStringSync(relative(process.cwd(), file), 'Result'), source);
 });
+
+test('при совпадении начала имени извлекает точный тип, интерфейс и константу', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'storybook-type-name-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, 'types.ts');
+  const declarations = [
+    'type RowInstrument<T> = { /** Команда */ onClick: (row: T) => void };',
+    'interface Row { id: string }',
+    'export const item = { label: "Открыть" } as const;',
+  ];
+  writeFileSync(file, [
+    'export type RowInstrumentsDropdownItemOption = { value: string };',
+    'interface RowDetails { title: string }',
+    'const itemLabel = "Открыть";',
+    ...declarations,
+  ].join('\n'));
+
+  for (const [index, name] of ['RowInstrument', 'Row', 'item'].entries()) {
+    assert.equal(copyTypeAsStringSync(relative(process.cwd(), file), name), declarations[index]);
+  }
+});

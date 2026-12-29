@@ -45,7 +45,17 @@ export {
   type RowWithDetailPanel,
 } from './feature-row-detail/typeGuards';
 export type {
+  RowInstrument,
+  RowInstrumentButton,
+  RowInstrumentButtonProps,
+  RowInstrumentContentProps,
+  RowInstrumentDropdownProps,
+  RowInstrumentIconProps,
+  RowInstrumentMenuItem,
+  RowInstrumentPopoverProps,
+  RowInstrumentsConfig,
   RowInstrumentsDropdownItemOption,
+  RowInstrumentsRow,
   RowInstrumentsType,
 } from './feature-row-instruments/types';
 export { isGroupRow, isNotGroupRow } from './feature-rows-grouping/typeGuards';

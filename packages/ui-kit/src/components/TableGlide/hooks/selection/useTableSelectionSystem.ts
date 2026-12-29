@@ -15,6 +15,7 @@ import {
   buildRetainedRowStack,
   findRowMarkerIndex,
   projectRowSelection,
+  sameSelection,
   selectedCells,
 } from './gridSelection';
 import type { RowAxisState } from './selectionViewTypes';
@@ -68,16 +69,16 @@ interface UseTableSelectionSystemParams<
   isHighlightActiveRowControlled?: boolean;
 }
 
-/** Выделение с активной ячейкой в первой колонке данных строки `row` */
-const toFirstDataCell = (
+/** Выделение одной ячейки без дополнительных диапазонов */
+const withCurrentCell = (
   selection: GridSelection,
-  firstDataCol: number,
+  col: number,
   row: number
 ): GridSelection => ({
   ...selection,
   current: {
-    cell: [firstDataCol, row],
-    range: { x: firstDataCol, y: row, width: 1, height: 1 },
+    cell: [col, row],
+    range: { x: col, y: row, width: 1, height: 1 },
     rangeStack: [],
   },
 });
@@ -361,7 +362,7 @@ export function useTableSelectionSystem<
         !isMouseGesture &&
         current &&
         current.cell[0] < leadingServiceColumnsCount
-          ? toFirstDataCell(raw, leadingServiceColumnsCount, current.cell[1])
+          ? withCurrentCell(raw, leadingServiceColumnsCount, current.cell[1])
           : clampSelectionToData(raw);
       // Клик целиком по служебной зоне (см. clampSelectionToData): якорь с
       // нулевой шириной. Выделение колонок/строк и подсветку активной строки
@@ -458,7 +459,7 @@ export function useTableSelectionSystem<
     ],
   );
 
-  const handleSelectionClearedWithColumns = useCallback(() => {
+  const clearGridSelection = useCallback((keepActiveRow: boolean) => {
     // Пустое выделение отдаём наружу, только если его ещё не отдали и было что
     // снимать.
     // Подробнее: иначе Escape давал два onChange (первый уже ушёл из onGridSelectionChange)
@@ -472,9 +473,9 @@ export function useTableSelectionSystem<
       rowState.rows.length === 0;
     setSelectedColumns(CompactSelection.empty());
     clearRowSelection();
-    commitActiveRow(undefined);
+    if (!keepActiveRow) commitActiveRow(undefined);
     setIsNativeColumnSelection(false);
-    if (!alreadyEmitted && !nothingSelected) handleSelectionCleared();
+    if ((!alreadyEmitted || keepActiveRow) && !nothingSelected) handleSelectionCleared();
   }, [
     selection,
     selectedColumns,
@@ -486,6 +487,8 @@ export function useTableSelectionSystem<
     clearRowSelection,
     setIsNativeColumnSelection,
   ]);
+
+  const handleSelectionClearedWithColumns = useCallback(() => clearGridSelection(false), [clearGridSelection]);
 
   // Снять свой Ctrl-выбор колонок и строк без onChange. Нужно, когда выделение
   // сменили из кода (controlled state): Ctrl-выбор к новому выделению не
@@ -501,6 +504,33 @@ export function useTableSelectionSystem<
     clearRowSelection,
     setIsNativeColumnSelection,
   ]);
+
+  const clearForRowAction = useCallback(
+    (keyboardCell?: readonly [number, number]) => {
+      if (!keyboardCell || cellsSelectionMode === 'disabled') {
+        clearGridSelection(true);
+        return;
+      }
+
+      // Без текущей ячейки Glide после возврата фокуса игнорирует стрелки.
+      const [col, row] = keyboardCell;
+      const next = withCurrentCell(axisSelection(), Math.max(col, leadingServiceColumnsCount), row);
+      if (sameSelection(selection, next) && !selectedColumns.length && !rowState.rows.length) return;
+      emptyEmittedRef.current = false;
+      resetAxes();
+      handleGridSelectionChange(next);
+    },
+    [
+      cellsSelectionMode,
+      clearGridSelection,
+      leadingServiceColumnsCount,
+      selection,
+      selectedColumns,
+      rowState.rows,
+      resetAxes,
+      handleGridSelectionChange,
+    ],
+  );
 
   const applyClippedAxes = useCallback(
     (native: GridSelection, axes: GridSelection, columnDelta: number) => {
@@ -779,6 +809,7 @@ export function useTableSelectionSystem<
     handleGridSelectionWithColumnReset,
     handleRowAnchorClick,
     handleSelectionClearedWithColumns,
+    clearForRowAction,
     resetAxes,
   };
 }

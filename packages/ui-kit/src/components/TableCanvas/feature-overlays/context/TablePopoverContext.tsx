@@ -7,7 +7,8 @@ import React, { createContext, ReactNode, useContext } from 'react';
  * - `custom`: произвольный контент, который рисует сам открывший (`render`),
  *   например canvas-поповер (feature-overlays/canvas)
  */
-export type PopoverContentType = 'filter' | 'filter-chip' | 'custom';
+export type PopoverContentType =
+  'filter' | 'filter-chip' | 'row-instrument' | 'custom';
 
 /** Размер якоря поповера (px). */
 export interface PopoverAnchorSize {
@@ -101,6 +102,7 @@ export const DEFAULT_POPOVER_BEHAVIOR: Record<
 > = {
   filter: { closeOnScroll: 'x', closeOnTableResize: true },
   'filter-chip': { closeOnScroll: 'x', closeOnTableResize: true },
+  'row-instrument': { closeOnScroll: 'xy', closeOnTableResize: true },
   custom: { closeOnScroll: 'xy', closeOnTableResize: true },
 };
 

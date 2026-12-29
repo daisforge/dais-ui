@@ -58,7 +58,9 @@ export const CanvasTooltipOverlay: React.FC<CanvasTooltipOverlayProps> =
       // висели рядом с ним. После закрытия подсказка вернётся, если курсор над элементом.
       const tablePopover = useOptionalTablePopover();
       const canvasPopoverOpen =
-        !!tablePopover && getOpenCanvasOverlay(tablePopover.state) !== null;
+        !!tablePopover &&
+        (tablePopover.state.contentType === 'row-instrument' ||
+          getOpenCanvasOverlay(tablePopover.state) !== null);
 
       if (!state.visible || canvasPopoverOpen) return null;
 

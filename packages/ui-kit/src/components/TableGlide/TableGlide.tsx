@@ -94,6 +94,7 @@ import type {
   GlideThemeForRender,
   HeaderCellInfo,
   ObjectForExtending,
+  RowOverlayListener,
   TableGlideProps,
 } from './types';
 import {
@@ -138,6 +139,9 @@ import {
   type ActiveColumnResize,
   type ResizedWidthsMap,
 } from './utils/resizedColumnWidths';
+
+const getEditorElement = (portal: HTMLDivElement | null) =>
+  portal?.querySelector<HTMLElement>("[id^='gdg-overlay-']");
 
 /** Функция-болванка. Ничего не делает */
 function noop(..._: unknown[]) {
@@ -573,6 +577,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     handleGridSelectionWithColumnReset,
     handleRowAnchorClick,
     handleSelectionClearedWithColumns,
+    clearForRowAction,
     resetAxes,
   } = selectionSystem;
   resetAxesRef.current = resetAxes;
@@ -883,6 +888,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     hoveredCellRef,
     setHoveredCell,
     hoverRowsRef,
+    holdRowHover,
     onHoverRowChange,
     damageRows,
   } = useHoverState({
@@ -912,6 +918,32 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   });
 
   const overlayPortalRef = useRef<HTMLDivElement | null>(null);
+  // При возврате фокуса Glide пытается выбрать первую видимую ячейку.
+  const returningFocus = useRef(false);
+  const returnFocus = useCallback(() => {
+    returningFocus.current = true;
+    try {
+      dataEditorRef.current?.focus();
+    } finally {
+      returningFocus.current = false;
+    }
+  }, []);
+  const handleGridSelectionWithFocusGuard = useCallback(
+    (next: GridSelection) => {
+      if (!returningFocus.current) handleGridSelectionWithColumnReset(next);
+    },
+    [handleGridSelectionWithColumnReset],
+  );
+  const rowOverlayListener = useRef<RowOverlayListener>();
+  const subscribeRowOverlay = useCallback((listener: RowOverlayListener) => {
+    rowOverlayListener.current = listener;
+    listener.onEditorChange(!!getEditorElement(overlayPortalRef.current));
+    return () => {
+      if (rowOverlayListener.current === listener) {
+        rowOverlayListener.current = undefined;
+      }
+    };
+  }, []);
   const scrollPositionRef = useRef('');
   // Пока открыт редактор или предпросмотр, рамку ячейки или блока рисует он сам
   // (styled.ts), а canvas свою не рисует: режим drawFocusRing="no-editor" у Glide.
@@ -928,7 +960,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     { rows, columns: columnsLast, data: selectionView },
     editorCellRef,
     {
-      onGridSelectionChange: handleGridSelectionWithColumnReset,
+      onGridSelectionChange: handleGridSelectionWithFocusGuard,
       onSelectionCleared: handleSelectionClearedWithColumns,
       onCellsEdited: restProps.onCellsEdited,
       onFillPattern: restProps.onFillPattern,
@@ -945,9 +977,12 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     overlayPortalRef.current = portal;
     portalObserverRef.current?.disconnect();
     portalObserverRef.current = undefined;
+    rowOverlayListener.current?.onEditorChange(!!getEditorElement(portal));
     if (!portal) return;
     const observer = new MutationObserver(() => {
-      if (portal.querySelector("[id^='gdg-overlay-']")) return;
+      const opened = !!getEditorElement(portal);
+      rowOverlayListener.current?.onEditorChange(opened);
+      if (opened) return;
       editorFrameRef.current = undefined;
       setEditorCell(undefined);
     });
@@ -2002,9 +2037,27 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   // useGlideElements: поиск DOM-элементов Glide
   const {
     glideContainer: glideContainerEl,
+    glideScroller,
     isReady: isGlideReady,
     renderInContainer,
-  } = useGlideElements(containerRefInternal, fullScreened);
+  } = useGlideElements(containerRefInternal, fullScreened, hideGrid);
+
+  const rowOverlayLayout = useMemo(
+    () => ({
+      columns: columnsForRender,
+      rowHeight: rowH,
+      stickyRows: restProps.stickyRows,
+      headerHeight: restProps.headerHeight,
+      groupHeaderHeight: restProps.groupHeaderHeight,
+    }),
+    [
+      columnsForRender,
+      rowH,
+      restProps.stickyRows,
+      restProps.headerHeight,
+      restProps.groupHeaderHeight,
+    ],
+  );
 
   const isEditorOverlayInside = editorOverlayPortal === 'inside';
   useOverlayPortalFix(containerRefInternal, isEditorOverlayInside);
@@ -2046,6 +2099,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   const onMouseMove: NonNullable<GlideProps['onMouseMove']> = useCallback(
     (event) => {
       onMouseMoveExternal?.(event);
+      rowOverlayListener.current?.onMouseMove(event);
 
       if (event.kind === 'cell') {
         const cellCallback = () => {
@@ -2294,9 +2348,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   updateEditorFrameRef.current = () => {
     const frame = editorFrameRef.current;
     if (!frame) return;
-    const overlay = overlayPortalRef.current?.querySelector<HTMLElement>(
-      "[id^='gdg-overlay-']",
-    );
+    const overlay = getEditorElement(overlayPortalRef.current);
     const { scroller } = queryGlideElements(containerRefInternal.current);
     if (!overlay || !scroller) return;
     syncEditorFrame(overlay, frame, scroller.scrollTop);
@@ -2304,12 +2356,8 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   // Фон открытого редактора по состоянию ячейки под ним.
   updateEditorBgRef.current = () => {
     const cell = editorCellRef.current;
-    const overlay = cell
-      ? overlayPortalRef.current?.querySelector<HTMLElement>(
-          "[id^='gdg-overlay-']",
-        )
-      : null;
     if (!cell) return;
+    const overlay = getEditorElement(overlayPortalRef.current);
     if (!overlay) {
       editorCellRef.current = undefined;
       return;
@@ -2611,6 +2659,19 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
         renderOverlayFeatures?.({
           containerElement: glideContainerEl,
           renderInContainer,
+          rowOverlay: glideScroller
+            ? {
+                scroller: glideScroller,
+                gridRef: dataEditorRef,
+                selection,
+                lastColumnIndex: columnsForRender.length - 1,
+                layout: rowOverlayLayout,
+                subscribe: subscribeRowOverlay,
+                clearForRowAction,
+                holdRowHover,
+                returnFocus,
+              }
+            : undefined,
         })}
     </div>
   );

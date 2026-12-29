@@ -45,6 +45,22 @@ const rowsOf = (call: unknown[]) =>
   (call[0] as Array<{ cell: [number, number] }>).map(({ cell }) => cell[1]);
 
 describe('useHoverState: строки под курсором без рендера React', () => {
+  it('удерживает подсветку записи до закрытия окна действий', async () => {
+    const { hook, updateCells } = setup();
+    const hover = hook.result.current;
+    hover.holdRowHover(2);
+    await nextTask();
+    hover.onHoverRowChange?.([1, 4]);
+    hover.onHoverRowChange?.(undefined);
+    await nextTask();
+    expect(hover.hoverRowsRef.current).toEqual({ from: 2, to: 2 });
+    expect(updateCells).toHaveBeenCalledTimes(1);
+    hover.holdRowHover(undefined);
+    expect(hover.hoverRowsRef.current).toBeUndefined();
+    hover.onHoverRowChange?.([1, 5]);
+    expect(hover.hoverRowsRef.current).toEqual({ from: 5, to: 5 });
+  });
+
   it('ссылка меняется сразу, прежняя и новая строки дорисовываются одним вызовом', async () => {
     const { hook, updateCells, onHoverRowsChange } = setup();
 
