@@ -278,6 +278,7 @@ export const Editing: Story = {
             default: 'big',
           },
           editing: {
+            emptyCellPlaceholder: true,
             onEnableEditing(enableEditorMode) {
               savedRowsRef.current = JSON.parse(JSON.stringify(rows));
               enableEditorMode();
@@ -360,6 +361,7 @@ ${simpleRowPreCode}
         tableConfig={{
           containerStyle: { height: '400px' },
           editing: {
+            emptyCellPlaceholder: true,
             onRowsChange: setRows,
             rowKeyGetter: (r) => r.id,
             buttons: {
@@ -483,6 +485,7 @@ ${simpleRowPreCode}
           tableConfig={{
             containerStyle: { height: '250px' },
             editing: {
+              emptyCellPlaceholder: true,
               enabled: [editModeEnabled, setEditModeEnabled],
               rowKeyGetter: (row) => row.id,
               onRowsChange: setRows,
@@ -745,6 +748,7 @@ ${treeEditingPreCode}${treeEditingDataPreCode}`,
                     default: 'big',
                   },
                   editing: {
+                    emptyCellPlaceholder: true,
                     defaultEnabled: true,
                     onEnableEditing(enableEditorMode) {
                       savedRowsRef.current = JSON.parse(JSON.stringify(rows));
@@ -920,6 +924,7 @@ export const EditingRowErrors: Story = {
               rowKeyGetter: (r) => r.id,
             },
             editing: {
+              emptyCellPlaceholder: true,
               defaultEnabled: true,
               onRowsChange: setRows,
               rowKeyGetter: (r) => r.id,
@@ -1208,6 +1213,7 @@ export const EditingSelectInfiniteScroll: Story = {
           containerStyle: { height: '400px' },
           rowSize: { showInControl: true, default: 'big' },
           editing: {
+            emptyCellPlaceholder: true,
             defaultEnabled: true,
             onRowsChange: setRows,
             rowKeyGetter: (r) => r.id,

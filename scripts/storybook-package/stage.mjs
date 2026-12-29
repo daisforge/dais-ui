@@ -10,6 +10,7 @@
  *   static/  — собранный Storybook без source maps;
  *   bin/     — scripts/white-label/{brand,rename-artifact}.mjs: переименование
  *              бренда в готовой сборке, той же версии, что и статика;
+ *   docs-export/ — документация версии, если экспорт собрался;
  *   package.json, README.md.
  *
  * Статику нужно собирать с относительной базой, иначе её можно выложить
@@ -18,11 +19,14 @@
  *
  * Запуск: node scripts/storybook-package/stage.mjs
  *   STORYBOOK_DIR — откуда брать статику   (по умолчанию dist/storybook)
+ *   DOCS_EXPORT_DIR — откуда брать документацию (artifacts/docs-export)
  *   OUT_DIR       — куда собрать пакет     (по умолчанию dist/storybook-package)
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { copyDocs } from './docs-export.mjs';
 
 const REPO_ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -35,6 +39,7 @@ const BIN_FILES = [
   ['scripts/white-label/rename-artifact.mjs', 'white-label-rename'],
   ['scripts/storybook-package/add-pages.mjs', 'storybook-add-pages'],
   ['scripts/storybook-package/build-pages.mjs', 'storybook-build-pages'],
+  ['scripts/storybook-package/docs-export.mjs', null],
   ['scripts/storybook-package/prepare-dist.mjs', 'white-label-prepare'],
   // Список модулей для страниц — тот же, что зашит в эту сборку Storybook.
   ['packages/storybook/src/stories/_external/shared-modules.json', null],
@@ -50,6 +55,10 @@ const ESBUILD_RANGE = '>=0.20.0 <1';
 const STORYBOOK_DIR = path.resolve(
   REPO_ROOT,
   process.env.STORYBOOK_DIR || 'dist/storybook',
+);
+const DOCS_EXPORT_DIR = path.resolve(
+  REPO_ROOT,
+  process.env.DOCS_EXPORT_DIR || 'artifacts/docs-export',
 );
 const OUT_DIR = path.resolve(
   REPO_ROOT,
@@ -150,7 +159,7 @@ function stagePackageJson() {
     version: lib.version,
     description: `Собранный Storybook ${lib.name}@${lib.version}: статика для развёртывания без сборки`,
     license: lib.license,
-    files: ['static', 'bin'],
+    files: ['static', 'bin', 'docs-export'],
     bin: Object.fromEntries(
       BIN_FILES.filter(([, command]) => command).map(([source, command]) => [
         command,
@@ -186,6 +195,16 @@ function stageReadme(pkg) {
 npm pack ${pkg.name}@${pkg.version}
 tar -xzf *.tgz            # → package/static
 \`\`\`
+
+## Документация версии
+
+В \`package/docs-export/\` лежат \`api.json\`, \`atoms.json\`, \`components.json\`,
+\`design.json\`, \`editorial.json\`, \`glossary.json\` и \`manifest.json\` с SHA-256.
+Примеры используют \`@daisforge/ui\`. Для зеркала берите папку целиком из
+\`dist/docs-export/\` после \`white-label-prepare\`. Скрипт переименует импорты,
+удалит поле \`commit\` и пересчитает суммы. Если экспорт не собрался, пакет
+выйдет без документации. При подготовке такого пакета предыдущий каталог
+\`dist/docs-export/\` удаляется, чтобы его не приняли за новую версию.
 
 ## Подготовка dist без сборки
 
@@ -270,6 +289,9 @@ function main() {
   stageStatic();
   stageBin();
   const pkg = stagePackageJson();
+  if (fs.existsSync(DOCS_EXPORT_DIR)) {
+    copyDocs(DOCS_EXPORT_DIR, path.join(OUT_DIR, 'docs-export'), pkg.version);
+  }
   stageReadme(pkg);
 
   console.log(`\n✔ Пакет собран: ${OUT_DIR}`);

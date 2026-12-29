@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -6,6 +7,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { SERVICE_ENTRY_ID } from './add-pages.mjs';
+import { docsFixture } from './docs-fixture.mjs';
 import {
   fromLibTarball,
   prepareDist,
@@ -85,6 +87,74 @@ const makePages = () =>
   });
 
 describe('prepareDist', () => {
+  it('переименовывает копию документации, удаляет commit и обновляет все суммы', async () => {
+    const docs = docsFixture(VERSION);
+    const docsDir = makeTmp(docs);
+    const outDir = makeTmp();
+    const { docsOut } = await prepareDist({
+      version: VERSION,
+      storybookStatic: makeStorybook(),
+      docsDir,
+      outDir,
+      names,
+      fetchLib: fakeFetchLib(),
+    });
+    expect(docsOut).toBe(path.join(outDir, 'docs-export'));
+    const manifest = JSON.parse(read(docsOut, 'manifest.json'));
+    expect(manifest.uiPackage).toBe(names.lib);
+    expect(manifest.uiVersion).toBe(VERSION);
+    expect(manifest).not.toHaveProperty('commit');
+    expect(Object.keys(manifest.sha256)).toHaveLength(6);
+    for (const [file, hash] of Object.entries(manifest.sha256)) {
+      expect(read(docsOut, file)).toContain(names.lib);
+      expect(
+        createHash('sha256').update(read(docsOut, file)).digest('hex'),
+      ).toBe(hash);
+    }
+    for (const [file, text] of Object.entries(docs))
+      expect(read(docsDir, file)).toBe(text);
+  });
+
+  it('готовит пакет без экспорта и не выдаёт предыдущие документы за текущие', async () => {
+    const outDir = makeTmp({ 'docs-export/manifest.json': 'old' });
+    const result = await prepareDist({
+      version: VERSION,
+      storybookStatic: makeStorybook(),
+      docsDir: path.join(makeTmp(), 'absent'),
+      outDir,
+      names,
+      fetchLib: fakeFetchLib(),
+    });
+    expect(result.docsOut).toBeNull();
+    expect(fs.existsSync(path.join(outDir, 'docs-export'))).toBe(false);
+    expect(fs.existsSync(path.join(outDir, 'storybook/index.json'))).toBe(true);
+  });
+
+  it.each([
+    [{ ...docsFixture(VERSION), 'api.json': '{}' }, /SHA-256/],
+    [docsFixture(VERSION, 'DAISX'), /остался исходный бренд/],
+  ])(
+    'сохраняет прежнюю поставку при ошибке проверки документации',
+    async (files, message) => {
+      const outDir = makeTmp({
+        'docs-export/manifest.json': 'old',
+        'storybook/index.json': 'old',
+      });
+      await expect(
+        prepareDist({
+          version: VERSION,
+          storybookStatic: makeStorybook(),
+          docsDir: makeTmp(files),
+          outDir,
+          names,
+          fetchLib: fakeFetchLib(),
+        }),
+      ).rejects.toThrowError(message);
+      expect(read(outDir, 'docs-export/manifest.json')).toBe('old');
+      expect(read(outDir, 'storybook/index.json')).toBe('old');
+    },
+  );
+
   it('кладёт переименованные библиотеку и Storybook со страницами в dist', async () => {
     const outDir = makeTmp({ 'other/keep.txt': 'не трогать' });
 
