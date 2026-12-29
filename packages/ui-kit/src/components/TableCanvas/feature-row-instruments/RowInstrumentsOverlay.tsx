@@ -6,7 +6,6 @@ import { type SyntheticEvent, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useHeaderContext } from '../contexts';
-import { hideRowServiceKeysHandler } from '../data/hideServiceKeysHanlder';
 import { isEscapeInProgress } from '../feature-overlays/canvas/core/hooks/useEscapeClose';
 import { POPOVER_Z_INDEX } from '../feature-overlays/constants';
 import { getCheckboxMetricsByRowSize } from '../feature-select-row/checkbox-metrics';
@@ -63,7 +62,7 @@ export function RowInstrumentsOverlay<RowType extends ObjectForExtending>({
   const instrument =
     anchor &&
     config.getRowInstrument({
-      row: hideRowServiceKeysHandler(anchor.row),
+      row: { ...anchor.row },
       rowIdx: anchor.rowIdx,
       rowKey: anchor.rowKey,
     });

@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { useAutoRowHeight } from '../../../TableGlide/hooks/useAutoRowHeight';
+import { getActionableRow } from '../../feature-row-instruments/rows';
 import { TREE_ID_KEY, TREE_LVL_KEY } from '../../feature-tree/constants';
 import { useFlattenedRows } from '../useFlattenedRows';
 
@@ -34,6 +35,31 @@ const renderFlattened = () =>
   );
 
 describe('useFlattenedRows: объекты строк при раскрытии', () => {
+  it('инструменты получают исходную дочернюю запись без служебных ключей даже у родителя с ключом 0', () => {
+    const leaf = {
+      id: 2,
+      text: 'Лист',
+      level: 'gold',
+      parent: 'A',
+      customProps: { active: true },
+    };
+    const child = { id: 1, text: 'Узел', children: [leaf] };
+    const rows = [{ id: 0, text: 'Корень', children: [child] }];
+    const { result } = renderHook(() =>
+      useFlattenedRows<never, number, Row>({
+        rows,
+        tableConfig,
+        groupedCols: undefined,
+      }),
+    );
+    act(() => result.current.expandedRowsIdsStateAndSetter[1](new Set([0, 1])));
+    const flat = result.current.flattenedRows;
+    expect(getActionableRow(flat, 1)).toStrictEqual(child);
+    expect(getActionableRow(flat, 2)).toStrictEqual(leaf);
+    expect(flat[1]).toHaveProperty('__parentRowKey', 0);
+    expect(flat[2]).toHaveProperty('__parentRowKey', 1);
+  });
+
   it('корневые строки остаются теми же объектами, дочерняя копия одна на раскрытия', () => {
     const { result } = renderFlattened();
     expect(result.current.flattenedRows).toBe(ROWS);

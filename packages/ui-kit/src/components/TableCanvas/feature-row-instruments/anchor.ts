@@ -53,7 +53,7 @@ export function resolveAnchor<RowType extends ObjectForExtending>(
   if (
     !forcePlacement &&
     current?.rowIdx === rowIdx &&
-    current.row === inputs.rows[rowIdx]
+    current.row === getActionableRow(inputs.rows, rowIdx)
   ) {
     return current;
   }

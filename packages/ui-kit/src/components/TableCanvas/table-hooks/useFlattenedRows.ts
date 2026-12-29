@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { AllRowsMapEntry } from '../feature-row-markers/types';
 import {
+  SUBROW_SOURCE,
   SUBROWS_KEY,
   TREE_ID_KEY,
   TREE_LVL_KEY,
@@ -158,6 +159,8 @@ const copyOfSubRow = <RowType, RowIdType extends string | number>(
     // возвращает 0 без split, поэтому у корня его нет.
     [TREE_LVL_KEY]: lvl,
   } as RowType;
+  // Не перечисляем ссылку при копировании и сериализации строки.
+  Object.defineProperty(copy, SUBROW_SOURCE, { value: r });
   if (copies) {
     copies.set(place, copy);
   } else {

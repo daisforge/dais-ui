@@ -5,6 +5,17 @@ import { DETAIL_PANEL_KEYS } from '../feature-row-detail/constants';
 import { getActionableRow, getRowInstrumentsIdentity, isSameRow } from './rows';
 
 describe('Действия строки', () => {
+  it('сохраняет прикладные поля плоской записи, совпадающие с именами полей дерева', () => {
+    const row = {
+      id: 1,
+      level: 'gold',
+      parent: 'A',
+      customProps: { active: true },
+      treeId: 'data',
+    };
+    expect(getActionableRow([row], 0)).toStrictEqual(row);
+  });
+
   it('доступны только у строк с данными', () => {
     const row = { id: 1 };
     const rows = [

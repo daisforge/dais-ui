@@ -1,13 +1,15 @@
 import { SKELETON_ROW_KEY } from '../feature-infinity-scroll';
 import { isDetailPanelRow } from '../feature-row-detail/typeGuards';
 import { isGroupRow } from '../feature-rows-grouping/typeGuards';
+import { SUBROW_SOURCE } from '../feature-tree/constants';
 import type { Key, ObjectForExtending } from '../types';
 
 export function getActionableRow<RowType extends ObjectForExtending>(
   rows: readonly RowType[],
   rowIdx: number,
 ): RowType | undefined {
-  const row = rows[rowIdx];
+  const row: (RowType & { [SUBROW_SOURCE]?: RowType }) | undefined =
+    rows[rowIdx];
   if (
     !row ||
     row[SKELETON_ROW_KEY] ||
@@ -16,7 +18,7 @@ export function getActionableRow<RowType extends ObjectForExtending>(
   ) {
     return undefined;
   }
-  return row;
+  return row[SUBROW_SOURCE] ?? row;
 }
 
 const isKey = (key: unknown): key is Key =>
