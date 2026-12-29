@@ -40,6 +40,7 @@ it.each([
         },
       ],
       editModeEnabled: true,
+      dataEditorRef: { current: null },
     };
     const { result } = renderHook(() =>
       useColumns<Record<string, string>, string, Row>({

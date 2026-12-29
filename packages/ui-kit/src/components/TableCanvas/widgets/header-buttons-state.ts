@@ -7,6 +7,8 @@ export interface HeaderButtonsStateInput {
   sortAvailable: boolean;
   /** Фильтр применён: кнопка видна и без наведения. */
   filterActive: boolean;
+  /** Меню фильтра открыто из заголовка этой колонки. */
+  filterOpen: boolean;
   /** Сортировка действует: кнопка видна и без наведения. */
   sortActive: boolean;
   /**
@@ -36,6 +38,7 @@ export interface HeaderButtonsState {
  *
  * Подробнее: кнопки показываются при наведении на шапку. Без наведения
  * остаются только активные: применённый фильтр и действующая сортировка.
+ * Пока меню фильтра открыто, обе доступные кнопки остаются на месте.
  * Выделение колонки кнопки не показывает. Появление по наведению анимируется долей
  * hoverAmount: пока она меньше единицы, блок считается въезжающим
  * (isSliding), а visibleWidth говорит, сколько пикселей блока уже видно.
@@ -46,16 +49,20 @@ export function getHeaderButtonsState({
   filterAvailable,
   sortAvailable,
   filterActive,
+  filterOpen,
   sortActive,
   hoverAmount,
 }: HeaderButtonsStateInput): HeaderButtonsState {
-  const headerIsActive = hoverAmount > 0;
+  const keepButtonsVisible = filterAvailable && filterOpen;
+  const headerIsActive = keepButtonsVisible || hoverAmount > 0;
 
   const showFilterButton = filterAvailable && (headerIsActive || filterActive);
   const showSortButton = sortAvailable && (headerIsActive || sortActive);
 
   const hasStaticButtons =
-    (filterAvailable && filterActive) || (sortAvailable && sortActive);
+    keepButtonsVisible ||
+    (filterAvailable && filterActive) ||
+    (sortAvailable && sortActive);
   const isSliding = !hasStaticButtons && hoverAmount < 1;
 
   const blockWidth = getHeaderButtonsBlockWidth(
@@ -67,6 +74,6 @@ export function getHeaderButtonsState({
     showSortButton,
     isSliding,
     blockWidth,
-    visibleWidth: blockWidth * hoverAmount,
+    visibleWidth: keepButtonsVisible ? blockWidth : blockWidth * hoverAmount,
   };
 }
