@@ -679,9 +679,9 @@ export type TMutationRegister<TFieldValues extends FieldValues> = {
 
 | Пакет                        | Версия        | Назначение                   |
 | ---------------------------- | ------------- | ---------------------------- |
-| `@salutejs/sdds-finai`       | 0.378.0       | Базовые атомарные компоненты |
-| `@salutejs/plasma-icons`     | 1.262.0       | Иконки                       |
-| `@salutejs/plasma-typo`      | ^0.63.0       | Typo tokens                  |
+| `@salutejs/sdds-finai`       | 0.379.0       | Базовые атомарные компоненты |
+| `@salutejs/plasma-icons`     | ^1.264.0      | Иконки                       |
+| `@salutejs/plasma-typo`      | ^0.64.0       | Typo tokens                  |
 | `@sddsjs/sdds_finai`         | 0.2.5         | Темы и дизайн-токены FinAI   |
 | `react`                      | 18.3.1        | Core                         |
 | `react-dom`                  | 18.3.1        | Core                         |
