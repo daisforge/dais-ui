@@ -66,6 +66,7 @@ export type {
   HeaderDragLocation,
   HeaderDragMove,
   HeaderDragRef,
+  HeaderDragReorderTarget,
   HeaderDragSelection,
   HeaderDragTarget,
   HeaderDragTargetContext,

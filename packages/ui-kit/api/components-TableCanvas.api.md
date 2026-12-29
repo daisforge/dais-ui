@@ -3056,10 +3056,10 @@ export type HeaderDragConfig = {
     }) => void;
 } & ({
     resolveDrag?: (source: HeaderDragLocation) => HeaderDragSelection | null;
-    resolveTarget?: (context: HeaderDragTargetContext) => HeaderDragTargetContext['candidate'] | {
+    resolveTarget?: (context: HeaderDragTargetContext) => HeaderDragReorderTarget | {
         kind: 'reject';
         reason: string;
-    };
+    } | null;
     onMove?: (move: HeaderDragAppliedMove) => void;
     onDrop?: never;
 } | {
@@ -3150,6 +3150,12 @@ export type HeaderDragRef = string | {
 };
 
 // @public
+export interface HeaderDragReorderTarget extends HeaderDragTarget {
+    // (undocumented)
+    readonly side: HeaderDragMove['side'];
+}
+
+// @public
 export interface HeaderDragSelection {
     dimmed?: readonly {
         from: HeaderDragRef;
@@ -3180,9 +3186,7 @@ export interface HeaderDragTargetContext {
         width: number;
         height: number;
     };
-    candidate: (HeaderDragTarget & {
-        readonly side: HeaderDragMove['side'];
-    }) | null;
+    candidate: HeaderDragReorderTarget | null;
     hit: {
         kind: 'header' | 'outside';
         header?: HeaderDragLocation;

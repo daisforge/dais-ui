@@ -4,6 +4,7 @@ import {
   type GridSelection,
 } from '@daisforge/glide-data-grid';
 import { cleanup, render } from '@testing-library/react';
+import { HEADER_TOOLTIP_DRAG_ID } from '@ui-kit/components/TableCanvasSharedConstants';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -11,6 +12,7 @@ import { defaultIconManager } from '../lib/canvas/cells/iconSprites/defaultIconM
 import { isPortalHoverLocked } from '../lib/canvas/utils/portalHoverEvents';
 import { TableGlide } from '../TableGlide';
 import type { ColumnGlideLast } from '../types';
+import { GroupHeaderParts } from '../utils/groupHeaderParts';
 
 type EditorProps = {
   className?: string;
@@ -191,11 +193,25 @@ describe('TableGlide: обработчики переноса шапки', () =>
     return editorProps.current.experimental?.headerDrag;
   }
 
-  it('передаёт проверку ручки приложения вместо встроенной', () => {
+  it('начинает перенос за ручку приложения без штатного идентификатора', () => {
     const isHandle = vi.fn(() => true);
     const drag = renderDrag({ isHandle });
     expect(drag?.isHandle?.('custom', 1, -2, 15, 20)).toBe(true);
     expect(isHandle).toHaveBeenCalledWith('custom', 1, -2, 15, 20);
+  });
+
+  it('распознаёт штатную ручку группы, если приложение добавило свою для другой колонки', () => {
+    const drag = renderDrag({ isHandle: (key) => key === 'custom' });
+    const hitTest = vi.fn((x: number) =>
+      x < 20 ? [{ id: HEADER_TOOLTIP_DRAG_ID }] : [],
+    );
+    vi.spyOn(GroupHeaderParts.prototype, 'rootAt').mockReturnValue({
+      rootNode: { hitTest },
+    });
+
+    expect(drag?.isHandle?.('custom', 0, -1, 50, 10)).toBe(true);
+    expect(drag?.isHandle?.('group', 1, -2, 15, 10)).toBe(true);
+    expect(drag?.isHandle?.('group', 1, -2, 50, 10)).toBe(false);
   });
 
   it('сохраняет штатную проверку ручки и подписку на иконки без настроек приложения', () => {

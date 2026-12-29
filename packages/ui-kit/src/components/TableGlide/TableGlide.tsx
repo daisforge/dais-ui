@@ -2067,12 +2067,14 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
             withHeaderDragCleanup(onAnyIconLoad(redraw), () =>
               headerDrag.onPreviewInvalidate?.(redraw),
             ),
-          isHandle: headerDrag.isHandle ?? ((key: string, col: number, row: number, x: number, y: number) => {
+          isHandle(key: string, col: number, row: number, x: number, y: number) {
+            // Своя ручка в одной колонке не должна отключать штатные ручки остальных.
+            if (headerDrag.isHandle?.(key, col, row, x, y)) return true;
             const root = row === -1
               ? columnsHeaderCanvasRootInstanceMap.get(key)
               : groupHeaderParts.rootAt(key, col);
             return root?.rootNode.hitTest(x, y).some(node => node.id === HEADER_TOOLTIP_DRAG_ID) ?? false;
-          }),
+          },
           onPress: () =>
             withHeaderDragCleanup(lockPortalHover(portalEventTargetRef?.current), () => {
               resetOnColumnMoved();

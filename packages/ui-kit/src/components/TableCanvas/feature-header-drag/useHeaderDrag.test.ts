@@ -110,7 +110,7 @@ it('сохраняет порядок внутри ветви после её п
 });
 
 it('учитывает блокировку потомка и одинаковые правила мест в панели и шапке', () => {
-  const { result, move } = setup({
+  const { result, move, rerender } = setup({
     disabledKeys: ['plan'],
     rules: { score: { before: ['city'] } },
     canDrop: (m) => m.sourceKey !== 'city',
@@ -118,6 +118,7 @@ it('учитывает блокировку потомка и одинаковы
   const { panel, drag, order } = result.current;
   expect(drag?.canDrag('finance')).toBe(false);
   expect(drag?.canDrag('plan')).toBe(false);
+  expect(drag?.canDrag('fact')).toBe(true);
   expect(drag?.canDrag('unknown')).toBe(false);
   expect(panel?.plan(order, 'score', 'city', 'after')).toBeUndefined();
   expect(panel?.plan(order, 'city', 'visits', 'after')).toBeUndefined();
@@ -125,6 +126,12 @@ it('учитывает блокировку потомка и одинаковы
   expect(move('score', 'city', 'score', 'city', 0.9)).toBeNull();
   move('score', 'city');
   expect(result.current.order).toEqual(next?.next);
+
+  rerender({ config: { disabledKeys: ['finance'] } });
+  const updated = result.current.drag;
+  expect(updated?.canDrag('finance')).toBe(false);
+  expect(updated?.canDrag('plan')).toBe(true);
+  expect(updated?.canDrag('fact')).toBe(true);
 });
 
 it('передаёт обработчику отказ для вставки внутрь и не обходит canDrop', () => {

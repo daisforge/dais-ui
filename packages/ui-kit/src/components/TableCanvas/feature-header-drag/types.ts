@@ -87,6 +87,11 @@ export interface HeaderDragAppliedMove extends HeaderDragMove {
   readonly nextOrder: readonly string[];
 }
 
+/** Вставка перед заголовком или после него без изменения иерархии. */
+export interface HeaderDragReorderTarget extends HeaderDragTarget {
+  readonly side: HeaderDragMove['side'];
+}
+
 /** Положение указателя и предложение таблицы при выборе места вставки. */
 export interface HeaderDragTargetContext {
   /** Состав переноса с учётом связанных колонок. */
@@ -98,8 +103,7 @@ export interface HeaderDragTargetContext {
     edges: readonly HeaderDragLine['edge'][];
   };
   /** Штатная вставка на уровне захвата. Вложение выбирает только приложение. */
-  candidate:
-    (HeaderDragTarget & { readonly side: HeaderDragMove['side'] }) | null;
+  candidate: HeaderDragReorderTarget | null;
   /** Положение внутри ячейки от 0 до 1. */
   pointer: { xRatio: number; yRatio: number };
   /** Координаты и размеры заголовка под указателем. Вне шапки все значения равны нулю. */
@@ -180,19 +184,26 @@ export type HeaderDragConfig = {
       /** Вставка до или после заголовка, `null` для отмены либо `reject` для отказа с причиной. */
       resolveTarget?: (
         context: HeaderDragTargetContext,
-      ) =>
-        | HeaderDragTargetContext['candidate']
-        | { kind: 'reject'; reason: string };
+      ) => HeaderDragReorderTarget | { kind: 'reject'; reason: string } | null;
       /** После перестановки таблицей передаёт прежний и новый порядок, а также источник (`header` или `sidebar`). */
       onMove?: (move: HeaderDragAppliedMove) => void;
       onDrop?: never;
     }
   | {
-      /** Дополнительно можно вернуть строку `'header'`, чтобы взять сам узел группы без детей. */
+      /**
+       * При захвате выбирает листья, превью и области приглушения. Строка `'header'`
+       * берёт группу без детей, объект `{ preview: 'header' }` меняет только снимок.
+       * Верните `null`, чтобы отменить захват.
+       */
       resolveDrag?: (
         source: HeaderDragLocation,
       ) => HeaderDragSelection | 'header' | null;
-      /** Приложение может также выбрать вложение `inside`, свою линию `custom` или действие `outside`. */
+      /**
+       * При движении и отпускании выбирает цель для `onDrop`. Верните `candidate`
+       * для штатной вставки, цель с `inside` для вложения, `custom` для своей линии
+       * или `outside` для действия за краем. `null` запрещает вставку без сообщения,
+       * `reject` передаёт причину в `onReject` при отпускании.
+       */
       resolveTarget?: (
         context: HeaderDragTargetContext,
       ) => HeaderDragDropTarget | { kind: 'reject'; reason: string } | null;

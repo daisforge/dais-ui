@@ -11,9 +11,9 @@ import type {
   HeaderDragLocation,
   HeaderDragMove,
   HeaderDragRef,
+  HeaderDragReorderTarget,
   HeaderDragSelection,
   HeaderDragTarget,
-  HeaderDragTargetContext,
 } from './types';
 
 type Leaf = { key: string; [COLUMN_GROUPS_SYMBOL]?: readonly string[] };
@@ -361,7 +361,7 @@ export function createHeaderModel(
     item: HeaderDragItem,
     header: HeaderDragLocation,
     side: HeaderDragMove['side'],
-  ): HeaderDragTargetContext['candidate'] {
+  ): HeaderDragReorderTarget | null {
     return canInsert(item, header, side, 'header', false)
       ? { kind: 'header', header, side }
       : null;

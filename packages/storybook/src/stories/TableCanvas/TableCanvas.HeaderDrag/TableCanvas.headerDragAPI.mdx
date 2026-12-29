@@ -30,7 +30,9 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 ### Влияние на правую панель
 
-При `canDrop` перестановка в списке остаётся доступной, а сброс порядка отключается. При `resolveDrag` или `resolveTarget` отключается и перестановка. При `onDrop` скрывается раздел «Столбцы». Другие доступные вкладки остаются.
+- Кнопка «Сбросить порядок» неактивна, если заданы `canDrag`, `canDrop`, `rules` или хотя бы один ключ в `disabledKeys` или `linkedColumns`. Перестановка в списке учитывает ограничения.
+- При `resolveDrag` или `resolveTarget` отключаются и сброс, и перестановка в списке. Доступные настройки видимости и закрепления остаются.
+- При `onDrop` скрывается раздел «Столбцы». Другие доступные вкладки остаются.
 
 ### Какие результаты принимают resolveDrag и resolveTarget
 
@@ -92,6 +94,16 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
   language="ts"
   filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
   typeName="HeaderDragRef"
+/>
+
+## HeaderDragReorderTarget
+
+Штатная цель `candidate` и допустимое место перестановки без `onDrop`. Для вставки используйте `before` или `after`.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="HeaderDragReorderTarget"
 />
 
 ## HeaderDragTarget
