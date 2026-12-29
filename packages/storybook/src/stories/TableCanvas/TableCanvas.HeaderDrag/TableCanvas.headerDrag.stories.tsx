@@ -534,6 +534,32 @@ export const Sidebar: StoryObj<{ confirm: boolean }> = {
   ...storySourceDoc({ code: sidebarSource, previewSource: 'hidden' }),
   name: 'Общий порядок с правой панелью',
   args: { confirm: false },
+  play: async ({ canvasElement, viewMode }) => {
+    if (viewMode !== 'story') return;
+    const [target, source] = await waitFor(() => {
+      const rows = canvasElement.querySelectorAll<HTMLElement>('.drag-item');
+      if (!rows[0] || !rows[2]) throw new Error('Список столбцов не готов');
+      return [rows[0], rows[2]] as const;
+    });
+    const dataTransfer = new DataTransfer();
+    const top = target.getBoundingClientRect().top;
+    try {
+      fireEvent.dragStart(source, { dataTransfer });
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => resolve());
+      });
+      fireEvent.dragOver(target, { dataTransfer });
+      await waitFor(async () => {
+        const line = getComputedStyle(target, '::after');
+        await expect(line.height).toBe('2px');
+        // Первая строка вплотную к краю скролла. Отрицательный top обрежет линию.
+        await expect(parseFloat(line.top)).toBeGreaterThanOrEqual(0);
+        await expect(target.getBoundingClientRect().top).toBe(top);
+      });
+    } finally {
+      fireEvent.dragEnd(source, { dataTransfer });
+    }
+  },
   render: (args) => (
     <SharedOrder key={String(args.confirm)} confirm={args.confirm} />
   ),

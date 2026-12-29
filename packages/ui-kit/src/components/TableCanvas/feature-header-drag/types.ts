@@ -59,7 +59,13 @@ export type HeaderDragDropTarget =
       anchor?: HeaderDragRef;
       line: HeaderDragLine;
     }
-  | { kind: 'outside'; action: string; label?: string };
+  | {
+      kind: 'outside';
+      /** Только 'hide' добавляет к превью красную обводку и перечёркнутый глаз. Само скрытие выполняет приложение в onDrop. */
+      action: string;
+      /** Подпись внешнего действия. Для действий кроме 'hide' показывается рядом с превью. */
+      label?: string;
+    };
 
 export interface HeaderDragTarget {
   readonly kind: 'header';

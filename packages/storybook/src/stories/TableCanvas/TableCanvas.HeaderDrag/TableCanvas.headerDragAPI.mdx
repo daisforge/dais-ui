@@ -116,6 +116,8 @@ import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
 
 ## HeaderDragDropTarget
 
+Для внешней цели `kind: 'outside'` только `action: 'hide'` добавляет к превью красную обводку и перечёркнутый глаз. При переносе нескольких колонок появляется счётчик. Для других действий рядом с обычным превью видна подпись `label` (по умолчанию «За пределами таблицы»). Само действие выполняет приложение в `onDrop`.
+
 Для `custom` и `outside` нужны `onDrop` и собственная проверка в `resolveTarget`. Правила `rules` и `canDrop` применяются только к обычным целям.
 
 <TypeSourceViewer

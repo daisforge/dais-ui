@@ -149,6 +149,15 @@ export function createHeaderModel(
     );
   }
 
+  function draggableKeys(predicate: NonNullable<HeaderDragConfig['canDrag']>) {
+    const policy = { canDrag: predicate };
+    const result: string[] = [];
+    for (const key of byKey.keys()) {
+      if (canDrag(key, policy)) result.push(key);
+    }
+    return result;
+  }
+
   function locate(key: string, leaf?: string): HeaderDragLocation | undefined {
     if (leaf !== undefined && !byLeaf.has(leaf)) return undefined;
     const part =
@@ -454,6 +463,7 @@ export function createHeaderModel(
   }
   return {
     canDrag,
+    draggableKeys,
     locate,
     capture,
     standard,

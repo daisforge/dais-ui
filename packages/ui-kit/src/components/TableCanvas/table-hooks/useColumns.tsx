@@ -15,6 +15,7 @@ import {
 } from '../feature-filtering/utils';
 import type { HeaderDragConfig } from '../feature-header-drag/types';
 import { useHeaderDrag } from '../feature-header-drag/useHeaderDrag';
+import { useStableColumnKeys } from '../feature-header-drag/useStableColumnKeys';
 import { SKELETON_ROW_KEY } from '../feature-infinity-scroll';
 import { getColsWithKeyText } from '../feature-key-text';
 import type { KeyText, KeyTextMap } from '../feature-key-text/types';
@@ -227,9 +228,17 @@ export const useColumns = <
     pinnedCols,
   });
 
+  const stickyArray = useStableColumnKeys(
+    typeof tableConfig.stickyColumns === 'function'
+      ? undefined
+      : tableConfig.stickyColumns,
+  );
+  const sticky =
+    typeof tableConfig.stickyColumns === 'function'
+      ? tableConfig.stickyColumns
+      : stickyArray;
   const { keyNames, stickyHeaderKeys } = useMemo(() => {
     const names = new Map<string, unknown>();
-    const sticky = tableConfig.stickyColumns;
     const stickyKeys: string[] = [];
     const isSticky = (col: ColumnConfig<RowType, SummaryRowType>) =>
       typeof sticky === 'function' ? sticky(col) : sticky?.includes(col.key);
@@ -246,13 +255,7 @@ export const useColumns = <
       }
     }
     return { keyNames: names, stickyHeaderKeys: stickyKeys };
-  }, [
-    columnConfig,
-    hasHeaderDrag,
-    tableConfig.stickyColumns,
-    tableConfigKeyTextBoolean,
-    keyText,
-  ]);
+  }, [columnConfig, hasHeaderDrag, sticky, tableConfigKeyTextBoolean, keyText]);
   // В режиме дерева исходные поля заменяются одной служебной колонкой
   // до раскрытия пар. В merged исходные колонки остаются на экране.
   const hiddenHeaderKeys = useMemo(() => {
@@ -898,9 +901,7 @@ export const useColumns = <
     // Проверяем предикат на исходном описании один раз. После вычисления
     // minWidth и рендереров он мог бы вернуть другой ответ для той же колонки.
     stickyColumnsConfig:
-      dragConfig && typeof tableConfig.stickyColumns === 'function'
-        ? stickyHeaderKeys
-        : tableConfig.stickyColumns,
+      dragConfig && typeof sticky === 'function' ? stickyHeaderKeys : sticky,
     columns,
     reorderedColumns,
     displayedColumns,

@@ -30,7 +30,7 @@ const point = (key: string, xRatio = 0.1) => ({
 type Options = {
   control?: ColumnsControlConfig;
   loadingOverlay?: { mode: 'cover' | 'replace'; active?: boolean };
-  stickyColumns?: (column: ColumnConfig<Row>) => boolean;
+  stickyColumns?: readonly string[] | ((column: ColumnConfig<Row>) => boolean);
   view?: 'tree' | 'merged';
   grouped?: string[];
   keyText: KeyText;
@@ -178,6 +178,41 @@ it('передаёт в Glide то же решение о sticky, по кото�
   expect(stickyColumns.mock.calls.filter(([c]) => c.key === 'a')).toHaveLength(
     1,
   );
+});
+
+it('сохраняет колонки при новом canDrag с тем же результатом и обновляет изменившиеся ручки', () => {
+  const props = (blocked: string): Options => ({
+    keyText: 'text',
+    control: {
+      enable: true,
+      reorderingHeader: { canDrag: (key) => key !== blocked },
+    },
+  });
+  const { result, rerender } = setup(props('a'));
+  const before = result.current.columns;
+  const drag = () => result.current.headerDrag.experimental?.headerDrag;
+  expect(drag()?.canDrag('a')).toBe(false);
+  rerender(props('a'));
+  expect(result.current.columns).toBe(before);
+  rerender(props('c'));
+  expect(result.current.columns).not.toBe(before);
+  expect(drag()?.canDrag('a')).toBe(true);
+  expect(drag()?.canDrag('c')).toBe(false);
+  expect(drag()?.resolveDrag(point('c'))).toBeNull();
+});
+
+it('сравнивает массив stickyColumns по ключам и пересчитывает ручки при их изменении', () => {
+  const { result, rerender } = setup({ keyText: 'text', stickyColumns: ['a'] });
+  const before = result.current.columns;
+  const sticky = result.current.stickyColumnsConfig;
+  rerender({ keyText: 'text', stickyColumns: ['a'] });
+  expect(result.current.columns).toBe(before);
+  expect(result.current.stickyColumnsConfig).toBe(sticky);
+  rerender({ keyText: 'text', stickyColumns: ['c'] });
+  expect(result.current.columns).not.toBe(before);
+  const drag = result.current.headerDrag.experimental?.headerDrag;
+  expect(drag?.canDrag('a')).toBe(true);
+  expect(drag?.canDrag('c')).toBe(false);
 });
 
 it.each([

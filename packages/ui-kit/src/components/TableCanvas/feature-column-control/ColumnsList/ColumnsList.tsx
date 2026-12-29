@@ -201,7 +201,7 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
         <EmptySearchFallback icon={<IconPinListOutline size="m" />} />
       )}
       <div style={{ paddingTop, paddingBottom }}>
-        {virtualItems.map((virtualItem, renderIndex) => {
+        {virtualItems.map((virtualItem) => {
           const key = filteredColumns[virtualItem.index];
           if (key === undefined) {
             return null;
@@ -319,15 +319,6 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
               className="drag-item"
               key={key}
               id={key}
-              // Отступ между строками задаётся явно: CSS-правила контейнера
-              // рассчитаны на полный список, а тут окно с произвольного индекса.
-              // Транзишен на margin оставляем только на время перетаскивания
-              // (анимация dnd-зазора): при скролле сдвиг окна меняет margin
-              // граничной строки, и его анимация раскачивает скролл.
-              style={{
-                marginTop: renderIndex === 0 ? 0 : 8,
-                ...(draggingId ? {} : { transition: 'margin 0s' }),
-              }}
               $isOvered={correctedIsOvered ?? isOvered}
               $borderPlacement={correctedBorderPlacement ?? borderPlacement}
               {...(draggable && {

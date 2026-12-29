@@ -2,7 +2,6 @@ import { outlineNegative } from '@ui-kit/tokens';
 import {
   createContext,
   type Ref,
-  useCallback,
   useLayoutEffect,
   useMemo,
   useReducer,
@@ -28,6 +27,7 @@ import type {
   HeaderDragMove,
   HeaderDragTarget,
 } from './types';
+import { useStableColumnKeys } from './useStableColumnKeys';
 
 type Leaf = {
   key: string;
@@ -244,11 +244,23 @@ export function useHeaderDrag({
   ]);
   const enabled = !loading && config?.enable !== false;
   const predicate = config?.canDrag;
-  const canDrag = useCallback(
-    (key: string) =>
-      enabled && !!prepared?.model.canDrag(key, { canDrag: predicate }),
+  // Ручки входят в рендереры колонок. Новая функция с тем же результатом
+  // не меняет рендереры, а при изменении прав они обновляются в этом же кадре.
+  const handleKeys = useMemo(
+    () =>
+      enabled && predicate
+        ? prepared?.model.draggableKeys(predicate)
+        : undefined,
     [enabled, prepared, predicate],
   );
+  const stableHandles = useStableColumnKeys(handleKeys);
+  const canDrag = useMemo(() => {
+    if (stableHandles) {
+      const available = new Set(stableHandles);
+      return (key: string) => available.has(key);
+    }
+    return (key: string) => enabled && !!prepared?.model.canDrag(key);
+  }, [enabled, prepared, stableHandles]);
   const bindings = useMemo(() => {
     if (!prepared || !config) return undefined;
     const { model, panelModel, linked } = prepared;
