@@ -21,8 +21,9 @@ export default meta;
 type Story = StoryObj;
 type AutoSizeScopeStory = StoryObj<{
   autoSizeColumnScope: 'visible' | 'all';
+  autoSizeColumnSelection: boolean;
 }>;
-type AutoSizeRow = { id: number; task: string };
+type AutoSizeRow = { id: number; task: string; marker: string };
 
 export const MinMaxWidth: Story = {
   name: 'minWidth / maxWidth',
@@ -84,6 +85,7 @@ export const AutoSizeColumnScope: AutoSizeScopeStory = {
   name: 'Автоподбор по видимым или всем строкам',
   args: {
     autoSizeColumnScope: 'visible',
+    autoSizeColumnSelection: false,
   },
   argTypes: {
     autoSizeColumnScope: {
@@ -91,12 +93,16 @@ export const AutoSizeColumnScope: AutoSizeScopeStory = {
       control: { type: 'radio' },
       options: ['visible', 'all'],
     },
+    autoSizeColumnSelection: {
+      description: 'Подбирать ширину всех выбранных изменяемых столбцов',
+      control: { type: 'boolean' },
+    },
   },
   ...storySourceDoc({
     previewSource: 'shown',
     type: 'code',
   }),
-  render: ({ autoSizeColumnScope }) => {
+  render: ({ autoSizeColumnScope, autoSizeColumnSelection }) => {
     const rows = useMemo(
       () =>
         Array.from({ length: 12 }, (_, index) => ({
@@ -105,6 +111,10 @@ export const AutoSizeColumnScope: AutoSizeScopeStory = {
             index === 11
               ? 'Длинная строка за пределами видимой области таблицы'
               : `Короткая строка ${index + 1}`,
+          marker:
+            index === 11
+              ? 'Длинное значение в последней строке справа'
+              : `Справа ${index + 1}`,
         })),
       [],
     );
@@ -123,6 +133,11 @@ export const AutoSizeColumnScope: AutoSizeScopeStory = {
           minWidth: 100,
           maxWidth: 900,
         },
+        {
+          key: 'marker',
+          name: 'Соседняя колонка',
+          width: 100,
+        },
       ],
       [],
     );
@@ -131,6 +146,7 @@ export const AutoSizeColumnScope: AutoSizeScopeStory = {
       <TableCanvas
         tableConfig={{
           autoSizeColumnScope,
+          autoSizeColumnSelection,
           containerStyle: { height: 200 },
           maxColumnWidth: 900,
           resizableColumn: true,

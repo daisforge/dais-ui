@@ -26,6 +26,9 @@ vi.mock('../styled', async (importOriginal) => {
       <button type="button" onClick={() => readCell(getCellContentForAutoSize?.([0, 0]))}>
         Измерить ячейку
       </button>
+      <button type="button" onClick={() => readCell(getCellContentForAutoSize?.([0, 1]))}>
+        Измерить итог
+      </button>
     </>
   ));
   return {
@@ -102,4 +105,44 @@ it('передаёт в измерение обычную строку и не �
   expect(summaryCell.data.getAutoSizeExtraWidth).toBeUndefined();
   expect(getAutoSizeCellText).toHaveBeenCalledTimes(1);
   expect(getAutoSizeCellExtraWidth).toHaveBeenCalledTimes(1);
+});
+
+it('не учитывает итоговую Canvas-ячейку при автоподборе', () => {
+  render(
+    <TableGlide
+      rows={[{ name: 'Строка' }]}
+      bottomSummaryRows={[{ total: 42 }]}
+      columns={[{
+        id: 'name',
+        title: 'Название',
+        width: 100,
+        renderCell: () => <Canvas.Container />,
+        renderSummaryCell: () => <Canvas.Container />,
+      }]}
+    />,
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Измерить итог' }));
+  const cell = readCell.mock.calls.at(-1)?.[0] as { kind: string; displayData: string };
+  expect(cell.kind).toBe('text');
+  expect(cell.displayData).toBe('');
+});
+
+it('сохраняет текст итоговой ячейки для автоподбора', () => {
+  render(
+    <TableGlide
+      rows={[{ name: 'Строка' }]}
+      bottomSummaryRows={[{ total: 42 }]}
+      columns={[{
+        id: 'name',
+        title: 'Название',
+        width: 100,
+        renderSummaryCell: () => 'Длинный текст итога',
+      }]}
+    />,
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Измерить итог' }));
+  expect(readCell.mock.calls.at(-1)?.[0]).toMatchObject({
+    kind: 'text',
+    displayData: 'Длинный текст итога',
+  });
 });

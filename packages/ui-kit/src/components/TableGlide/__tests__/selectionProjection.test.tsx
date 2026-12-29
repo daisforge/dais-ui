@@ -424,7 +424,7 @@ describe('TableGlide при смене представления', () => {
   });
 
   it.each(['Command', 'Ctrl', 'Shift'] as const)(
-    'передаёт столбцы, выбранные с %s, для массового автоподбора',
+    'не включает массовый автоподбор для столбцов, выбранных с %s, без настройки',
     (modifier) => {
       render(<TableGlide rows={rows} columns={columns} />);
       for (const index of [0, 1]) {
@@ -437,9 +437,36 @@ describe('TableGlide при смене представления', () => {
         );
       }
       expect(captured.editor?.gridSelection?.columns.length).toBe(0);
-      expect(captured.editor?.autoSizeColumnSelection).toEqual([0, 1]);
+      expect(captured.editor?.autoSizeColumnSelection).toBeUndefined();
     },
   );
+
+  it('передаёт выбранные столбцы для массового автоподбора при включённой настройке', () => {
+    render(<TableGlide rows={rows} columns={columns} autoSizeColumnSelection />);
+    for (const index of [0, 1]) {
+      act(() => captured.editor?.onHeaderClicked?.(index, { shiftKey: index === 1 } as never));
+    }
+    expect(captured.editor?.autoSizeColumnSelection).toEqual([0, 1]);
+  });
+
+  it('исключает не изменяемые столбцы из массового автоподбора', () => {
+    const resizableColumns = columns.map((column, index) =>
+      index === 1 ? { ...column, resizable: false } : column,
+    );
+    render(
+      <TableGlide
+        rows={rows}
+        columns={resizableColumns}
+        autoSizeColumnSelection
+      />,
+    );
+    for (const index of [0, 1]) {
+      act(() =>
+        captured.editor?.onHeaderClicked?.(index, { shiftKey: index === 1 } as never),
+      );
+    }
+    expect(captured.editor?.autoSizeColumnSelection).toEqual([0]);
+  });
 
   it('выделение ячеек на всю высоту не включает массовый автоподбор', () => {
     render(
@@ -456,7 +483,7 @@ describe('TableGlide при смене представления', () => {
         }}
       />,
     );
-    expect(captured.editor?.autoSizeColumnSelection).toEqual([]);
+    expect(captured.editor?.autoSizeColumnSelection).toBeUndefined();
   });
 
   it('скрывает выбранные колонки у потребителя на время загрузки и возвращает их после ответа', () => {

@@ -24,7 +24,7 @@ import {
 import type { JSX } from 'react/jsx-runtime';
 import { createPortal } from 'react-dom';
 
-import { glideCellRenderer } from './cellRenderer';
+import { glideCellRenderer, isServiceRow } from './cellRenderer';
 import {
   DEFAULT_HEADER_HEIGHT,
   DEFAULT_SPAN_VERTICAL_ALIGN,
@@ -259,6 +259,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   onGroupHeaderClicked: onGroupHeaderClickedExternal,
   onColumnResizeStart: onColumnResizeStartExternal,
   onColumnResizeEnd: onColumnResizeEndExternal,
+  autoSizeColumnSelection: autoSizeColumnSelectionEnabled,
   // TODO: внешний getGroupDetails пока не прокидываем (см. композицию ниже).
   // getGroupDetails: getGroupDetailsExternal,
   onMouseMove: onMouseMoveExternal,
@@ -306,19 +307,22 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
         ? {
             id: column.id,
             startWidth: columnWidthAt(colIndex, column.id),
+            moved: false,
           }
         : null;
 
-      onColumnResizeStartExternal?.(column, newSize, colIndex, newSizeWithGrow);
     },
-    [columnWidthAt, onColumnResizeStartExternal],
+    [columnWidthAt],
   );
 
   const onColumnResizeEndInternal = useCallback<
     NonNullable<TableGlideProps<R, SR>['onColumnResizeEnd']>
   >(
     (column, newSize, colIndex, newSizeWithGrow) => {
-      onColumnResizeEndExternal?.(column, newSize, colIndex, newSizeWithGrow);
+      const activeResize = activeColumnResizeRef.current;
+      if (!activeResize || activeResize.id !== column.id || activeResize.moved) {
+        onColumnResizeEndExternal?.(column, newSize, colIndex, newSizeWithGrow);
+      }
 
       // Glide вызывает этот обработчик для перетаскиваемой колонки и затем
       // для остальных выделенных. Завершаем сессию только для колонки, с которой
@@ -349,17 +353,21 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
         return;
       }
 
-      // Колонка с фиксированной шириной (minWidth равен maxWidth, например
-      // колонка чекбоксов) не ресайзится. Glide и так не даёт ей стать шире
-      // или уже, но без этой проверки ширина попала бы в resizedColsMap и
-      // перестала бы следовать за размером строк, а внешний onColumnResize
-      // получил бы событие, которого по смыслу не было.
-      if (col.minWidth !== undefined && col.minWidth === col.maxWidth) {
+      // Явно запрещённые колонки не участвуют в resize/autosize.
+      // Равные minWidth и maxWidth сами по себе не означают запрет:
+      // TableCanvas может вычислить их одинаковыми до автоподбора.
+      if (col.resizable === false) {
         return;
       }
 
       // Ширину колонки меняют: якоря сдвинулись, тултип и открытый Popover
       // прячем, наведение на время ресайза выключаем.
+      const activeResize = activeColumnResizeRef.current;
+      if (activeResize?.id === col.id && !activeResize.moved) {
+        activeResize.moved = true;
+        const startWidth = activeResize.startWidth ?? newSize;
+        onColumnResizeStartExternal?.(col, startWidth, colIndex, startWidth);
+      }
       onColumnResizeStep();
 
       onColumnResize?.(col, newSize, colIndex, newSizeWithGrow);
@@ -380,7 +388,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
         return recordResizedWidth(prev, col.id, newSize, propsWidth);
       });
     },
-    [columnWidthAt, onColumnResize, onColumnResizeStep],
+    [columnWidthAt, onColumnResize, onColumnResizeStartExternal, onColumnResizeStep],
   );
 
   // Применяем локальные ширины; обновлённые владельцем значения удаляются из кеша.
@@ -401,6 +409,18 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   // Проверка текущей карты защищает resize, который мог произойти после вычисления результата.
   useLayoutEffect(() => {
     if (reconciledResizedWidths === resizedColsMap) return;
+    if (
+      reconciledResizedWidths.size === resizedColsMap.size &&
+      [...reconciledResizedWidths].every(([id, value]) => {
+        const current = resizedColsMap.get(id);
+        return (
+          current?.width === value.width &&
+          current.propsWidth === value.propsWidth
+        );
+      })
+    ) {
+      return;
+    }
     setResizedColsMap((prev) =>
       prev === resizedColsMap ? reconciledResizedWidths : prev,
     );
@@ -1518,19 +1538,30 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     ([colInd, rowInd]: readonly [number, number]): GridCell => {
       const column = columnsForRender[colInd];
       const row = rows[rowInd];
-      if (!column?.getAutoSizeCellText || row === undefined) {
+      const isSummaryRow = bottomSummaryRows !== undefined && rowInd >= rows.length;
+      if (isSummaryRow) {
+        // Итоговые Canvas-ячейки не участвуют в автоподборе: у них нет строки R,
+        // а renderer без текста использует стандартную ширину 150 px.
+        const cell = getCellContentGlide([colInd, rowInd], {
+          applyCanvasEditorActivation: false,
+        });
+        return isCanvasCell(cell) ? createEmptyCellGlide() : cell;
+      }
+      if (!column?.getAutoSizeCellText || row === undefined || isServiceRow(row)) {
         return getCellContentGlide([colInd, rowInd], {
           applyCanvasEditorActivation: false,
         });
       }
+      const getAutoSizeCellText = column.getAutoSizeCellText;
+      const getAutoSizeCellExtraWidth = column.getAutoSizeCellExtraWidth;
       const cell = createCanvasCell(() => ({}));
-      cell.data.getAutoSizeText = () => column.getAutoSizeCellText!(row);
-      if (column.getAutoSizeCellExtraWidth) {
-        cell.data.getAutoSizeExtraWidth = () => column.getAutoSizeCellExtraWidth!(row);
+      cell.data.getAutoSizeText = () => getAutoSizeCellText(row);
+      if (getAutoSizeCellExtraWidth) {
+        cell.data.getAutoSizeExtraWidth = () => getAutoSizeCellExtraWidth(row);
       }
       return cell;
     },
-    [columnsForRender, rows, getCellContentGlide],
+    [bottomSummaryRows, columnsForRender, rows, getCellContentGlide],
   );
 
   // Помещается ли ячейка целиком в прокручиваемую часть таблицы: без
@@ -2487,7 +2518,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     // Включает и диапазон Shift, и отдельное выделение Command/Ctrl.
     const selectedKeys = new Set(selectionSystem.selectedColumnKeysAll);
     return columnsForRender.flatMap((column, index) =>
-      selectedKeys.has(column.id) ? [index] : [],
+      selectedKeys.has(column.id) && column.resizable !== false ? [index] : [],
     );
   }, [columnsForRender, selectionSystem.selectedColumnKeysAll]);
 
@@ -2586,7 +2617,9 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
           drawFocusRing={drawFocusRing ? 'no-editor' : false}
           gridSelection={selection}
           autoSizeColumnSelection={
-            selectionForView === EMPTY_SELECTION ? undefined : autoSizeColumnSelection
+            autoSizeColumnSelectionEnabled === true && selectionForView !== EMPTY_SELECTION
+              ? autoSizeColumnSelection
+              : undefined
           }
           onGridSelectionChange={interactionHandlers.onGridSelectionChange}
           onSelectionCleared={interactionHandlers.onSelectionCleared}

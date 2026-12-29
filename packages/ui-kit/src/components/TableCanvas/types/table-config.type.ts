@@ -1514,6 +1514,11 @@ export type TableConfig<
    */
   autoSizeColumnScope?: 'visible' | 'all';
   /**
+   * Включает автоподбор для всех выбранных столбцов при двойном клике по границе.
+   * По умолчанию изменяется только столбец под курсором.
+   */
+  autoSizeColumnSelection?: boolean;
+  /**
    * style - inline-стили. Для стилей самой таблицы (без вложенности).
    *
    * Исключены свойства 'width' | 'height' | 'minWidth' | 'minHeight' | 'maxWidth' | 'maxHeight'. Их следует стилизовать через свойства containerStyle.

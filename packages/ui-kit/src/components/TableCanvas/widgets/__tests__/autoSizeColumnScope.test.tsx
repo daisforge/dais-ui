@@ -24,10 +24,12 @@ const table = (
     onColumnResizeStart?: () => void;
     onColumnResizeEnd?: () => void;
   } = {},
+  autoSizeColumnSelection?: boolean,
 ) => (
   <TableCanvas
     tableConfig={{
       autoSizeColumnScope,
+      autoSizeColumnSelection,
       className: undefined,
       columnSelect: 'none',
       minColumnWidth: 50,
@@ -80,6 +82,11 @@ describe('tableConfig.autoSizeColumnScope', () => {
     renderTable();
 
     expect(glideProps.at(-1)?.['autoSizeColumnScope']).toBeUndefined();
+  });
+
+  it('передаёт настройку массового автоподбора в TableGlide', () => {
+    render(table(undefined, {}, true));
+    expect(glideProps.at(-1)?.['autoSizeColumnSelection']).toBe(true);
   });
 
   it('передаёт изменения области без перемонтирования таблицы', () => {

@@ -11,6 +11,7 @@ export type ResizedWidthsMap = ReadonlyMap<string, ResizedWidth>;
 export type ActiveColumnResize = {
   id: string;
   startWidth: number | undefined;
+  moved: boolean;
 };
 
 export const EMPTY_RESIZED_WIDTHS: ResizedWidthsMap = new Map();

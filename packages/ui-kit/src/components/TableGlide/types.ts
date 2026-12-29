@@ -430,6 +430,8 @@ export type TableGlideCustomProps<
   resizableColumn?: boolean;
   /** Область строк для автоподбора ширины при двойном клике; прокидывается в Glide. */
   autoSizeColumnScope?: 'visible' | 'all';
+  /** Включает автоподбор всех выбранных столбцов при двойном клике. */
+  autoSizeColumnSelection?: boolean;
   /** Внешний ref на wrapper-div (для TableCanvas - refTableContainer) */
   containerRef?: Ref<HTMLDivElement>;
   /** className для wrapper-div */

@@ -14259,6 +14259,7 @@ type TableConfig_2<RowType extends ObjectForExtending_2, SummaryRowType, RowIdTy
     rowsGrouping?: RowsGrouping<RowType, SummaryRowType>;
     resizableColumn?: boolean;
     autoSizeColumnScope?: 'visible' | 'all';
+    autoSizeColumnSelection?: boolean;
     style?: Omit<CSSProperties, 'width' | 'height' | 'minWidth' | 'minHeight' | 'maxWidth' | 'maxHeight'>;
     css?: string | CSSObject;
     summaryRows?: SummaryRowsConfig_2;
@@ -14700,6 +14701,7 @@ type TableGlideCustomProps<R extends ObjectForExtending_3, SR = unknown> = {
     unstickyHeader?: boolean;
     resizableColumn?: boolean;
     autoSizeColumnScope?: 'visible' | 'all';
+    autoSizeColumnSelection?: boolean;
     containerRef?: Ref<HTMLDivElement>;
     containerClassName?: string;
     containerStyle?: CSSProperties;

@@ -54,6 +54,31 @@ const renderCell = (
 };
 
 describe('автоподбор ширины canvas-ячейки', () => {
+  it.each([
+    { skeletonXXXXXXXXX: true },
+    { groupKey: 'group', childRows: [], childGroups: [] },
+  ])('не передаёт служебную строку в функции измерения: %o', (row) => {
+    const getAutoSizeCellText = vi.fn(() => 'служебная строка');
+    const getAutoSizeCellExtraWidth = vi.fn(() => 20);
+    const cell = glideCellRenderer({
+      jsxElement: <Canvas.Container backgroundColor="gray" />,
+      canvasCellCache: new WeakMap(),
+      cellInfo: {
+        row,
+        column: { id: 'col', getAutoSizeCellText, getAutoSizeCellExtraWidth },
+        colInd: 0,
+        rowInd: 0,
+        ctxs: {},
+      } as unknown as CellInfo<ObjectForExtending, unknown>,
+      options: { data: '' },
+    }) as CanvasCell;
+
+    const ctx = { font: 'original' } as CanvasRenderingContext2D;
+    expect(createCanvasCellRenderer().measure(ctx, cell, {} as GlideThemeForRender)).toBe(150);
+    expect(getAutoSizeCellText).not.toHaveBeenCalled();
+    expect(getAutoSizeCellExtraWidth).not.toHaveBeenCalled();
+  });
+
   it('не передаёт итоговую строку в функции измерения обычной строки', () => {
     const getAutoSizeCellText = vi.fn((row: { name: string }) => row.name.toUpperCase());
     const getAutoSizeCellExtraWidth = vi.fn((row: { indent: number }) => row.indent);
