@@ -1,23 +1,21 @@
-import { textNegative } from '@ui-kit/tokens';
+import { surfaceSolidCard, textNegative } from '@ui-kit/tokens';
 import styled from 'styled-components';
 
 import type { RowInstrumentsPlacement } from './geometry';
 
 type PanelProps = {
   $placement: RowInstrumentsPlacement;
-  $cellWidth: number;
-  $background: string;
 };
 
 // Координаты меняются при каждом перемещении панели. Не создаём для них новые CSS-классы.
 export const RowInstrumentsPanel = styled.div.attrs<PanelProps>(
-  ({ $placement, $cellWidth, $background }) => ({
+  ({ $placement }) => ({
     style: {
       left: $placement.x,
       top: $placement.y,
       height: $placement.height,
-      width: Math.min($cellWidth, $placement.maxWidth),
-      backgroundColor: $background,
+      maxWidth: $placement.maxWidth,
+      paddingRight: $placement.rightInset,
     },
   }),
 )<PanelProps>`
@@ -25,7 +23,15 @@ export const RowInstrumentsPanel = styled.div.attrs<PanelProps>(
   z-index: 1;
   transform: translateX(-100%);
   overflow: hidden;
-  /* Оставляем видимой линию canvas, сохраняя центр кнопки и область клика. */
+  width: 60px;
+  background-image: linear-gradient(
+    270deg,
+    ${surfaceSolidCard} 47.588%,
+    transparent 100%
+  );
+  /* Градиент слева от кнопки не должен перехватывать действия ячейки. */
+  pointer-events: none;
+  /* Градиент не перекрывает верхнюю и правую линии сетки и рамку выделения. */
   box-sizing: border-box;
   padding-top: ${({ $placement }) => ($placement.rowTop === 0 ? '1px' : '0')};
   background-clip: content-box;
@@ -34,16 +40,18 @@ export const RowInstrumentsPanel = styled.div.attrs<PanelProps>(
 type ActionsProps = {
   $placement: RowInstrumentsPlacement;
   $cellHeight: number;
+  $cellWidth: number;
 };
 
 export const RowInstrumentsActions = styled.div.attrs<ActionsProps>(
-  ({ $placement, $cellHeight }) => {
+  ({ $placement, $cellHeight, $cellWidth }) => {
     // Положение окна зависит от размеров кнопки, даже если строка выше неё.
     const height = Math.min($placement.rowHeight, $cellHeight);
     const inset = ($placement.rowHeight - height) / 2;
     return {
       style: {
         top: $placement.rowTop + inset,
+        width: $cellWidth,
         height,
         '--row-instrument-hit-inset': `${-inset}px`,
       },
@@ -51,7 +59,9 @@ export const RowInstrumentsActions = styled.div.attrs<ActionsProps>(
   },
 )<ActionsProps>`
   position: absolute;
-  width: 100%;
+  right: 0;
+  max-width: 100%;
+  pointer-events: auto;
   /* Обе обёртки Dropdown должны совпадать с кнопкой. */
   & > div,
   & > div > div,

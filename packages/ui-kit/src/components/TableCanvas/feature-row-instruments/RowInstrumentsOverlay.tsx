@@ -117,8 +117,6 @@ export function RowInstrumentsOverlay<RowType extends ObjectForExtending>({
         <RowInstrumentsPanel
           key={activation}
           $placement={placement}
-          $cellWidth={cellWidth}
-          $background={props.background}
           ref={panelRef}
           role="group"
           aria-label="Инструменты строки"
@@ -147,6 +145,7 @@ export function RowInstrumentsOverlay<RowType extends ObjectForExtending>({
           <RowInstrumentsActions
             $placement={placement}
             $cellHeight={cellHeight}
+            $cellWidth={cellWidth}
           >
             <InstrumentControl
               key={items ? menuRevision : undefined}

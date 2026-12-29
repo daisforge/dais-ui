@@ -76,7 +76,7 @@ export function resolveAnchor<RowType extends ObjectForExtending>(
     inputs.summaryRowCount > 0
       ? grid.getBounds(col, inputs.rows.length)
       : undefined,
-    scroller.scrollWidth <= scroller.clientWidth
+    scroller.scrollWidth - scroller.clientWidth - scroller.scrollLeft < 1
       ? grid.getBounds(inputs.lastColumnIndex, rowIdx)
       : undefined,
     inputs.hasStickyRows
@@ -93,6 +93,7 @@ export function resolveAnchor<RowType extends ObjectForExtending>(
     previousPlacement.height !== placement.height ||
     previousPlacement.rowTop !== placement.rowTop ||
     previousPlacement.rowHeight !== placement.rowHeight ||
+    previousPlacement.rightInset !== placement.rightInset ||
     previousPlacement.maxWidth !== placement.maxWidth
   ) {
     return {

@@ -431,12 +431,34 @@ test('объединение сохраняет действия физичес�
   expect(clipped.y + clipped.height).toBeCloseTo(rowBottom, 0);
 });
 
+test('градиент подложки следует за токеном фона ячеек', async ({
+  grid,
+  page,
+}) => {
+  await grid.open('tablecanvas-row-instruments--demo');
+  await grid.hover([2, 1]);
+  const panel = page.getByRole('group', { name: 'Инструменты строки' });
+  const colors = await panel.evaluate((element) => {
+    const initial = getComputedStyle(element).backgroundImage;
+    // Меняем токен на месте, как при переключении темы без размонтирования таблицы.
+    element.style.setProperty(
+      '--surface-solid-card',
+      'var(--inverse-surface-solid-card)',
+    );
+    const updated = getComputedStyle(element).backgroundImage;
+    element.style.removeProperty('--surface-solid-card');
+    return { initial, updated };
+  });
+  expect(colors.updated).toContain('linear-gradient(270deg');
+  expect(colors.updated).not.toBe(colors.initial);
+});
+
 for (const [size, width, height, icon] of [
   ['small', 24, 20, 16],
   ['medium', 32, 32, 16],
   ['big', 48, 48, 24],
 ] as const) {
-  test(`подложка ${size} кликабельна целиком, иконка по центру`, async ({
+  test(`градиент 60 px не расширяет область кнопки ${size}`, async ({
     page,
     grid,
   }) => {
@@ -451,6 +473,14 @@ for (const [size, width, height, icon] of [
     const box = await button.boundingBox();
     const glyph = await button.locator('svg').boundingBox();
     if (!box || !glyph) throw new Error('Не измерена кнопка строки');
+    const panel = page.getByRole('group', { name: 'Инструменты строки' });
+    const background = await panel.boundingBox();
+    if (!background) throw new Error('Не измерена подложка');
+    expect(background.width).toBeCloseTo(60, 0);
+    expect(background.x + background.width).toBeCloseTo(box.x + width, 0);
+    await page.mouse.click(background.x + 4, box.y + height / 2);
+    await expect(page.getByText('Выделение: 1 × 1')).toBeVisible();
+    await expect(popup(page, 'A-01')).toHaveCount(0);
     expect(box.width).toBeCloseTo(width, 0);
     expect(box.height).toBeCloseTo(height, 0);
     expect(glyph.width).toBeCloseTo(icon, 0);
@@ -624,7 +654,7 @@ const hoverFirstRow = async (region: Locator) => {
   await region.page().mouse.move(point.x, point.y);
 };
 
-test('подложка сохраняет верхнюю границу при наведении и выделении ячейки', async ({
+test('подложка сохраняет верхнюю и правую границы при наведении и выделении ячейки', async ({
   grid,
   page,
 }) => {
@@ -647,6 +677,20 @@ test('подложка сохраняет верхнюю границу при �
     expect(image.data.readUInt32BE(18 * 4)).toBe(
       image.data.readUInt32BE(6 * 4),
     );
+
+    // На правом краю должна остаться линия самого canvas, в том числе рамка выделения.
+    const clip = {
+      x: box.x + box.width - 1,
+      y: box.y + 4,
+      width: 1,
+      height: 8,
+    };
+    const edge = await page.screenshot({ clip });
+    const canvasEdge = await page.screenshot({
+      clip,
+      style: '[data-row-instruments] { visibility: hidden !important; }',
+    });
+    expect(edge.equals(canvasEdge)).toBe(true);
   };
   await checkBorder();
   await grid.click([3, 1]);

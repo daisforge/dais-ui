@@ -5,6 +5,7 @@ export type RowInstrumentsPlacement = {
   y: number;
   height: number;
   maxWidth: number;
+  rightInset: number;
   /** Верх и высота полной строки внутри обрезанной подложки. */
   rowTop: number;
   rowHeight: number;
@@ -22,10 +23,9 @@ export function getRowInstrumentsPlacement(
   const scale = viewport.width / scroller.offsetWidth || 1;
   const left = viewport.left + scroller.clientLeft * scale;
   const top = viewport.top + scroller.clientTop * scale;
-  const right = Math.min(
-    left + scroller.clientWidth * scale,
-    lastColumn ? lastColumn.x + lastColumn.width : Infinity,
-  );
+  const viewportRight = left + scroller.clientWidth * scale;
+  const columnRight = lastColumn ? lastColumn.x + lastColumn.width : Infinity;
+  const right = Math.min(viewportRight, columnRight);
   let visibleTop = Math.max(
     top,
     row.y,
@@ -62,6 +62,9 @@ export function getRowInstrumentsPlacement(
   }
 
   const maxWidth = (right - left) / scale;
+  // На срезе колонки зазор откроет фрагменты текста. У настоящей границы
+  // резервируем целые физические пиксели даже при дробном масштабе.
+  const dpr = scroller.ownerDocument.defaultView?.devicePixelRatio || 1;
   return {
     x: maxWidth + scroller.scrollLeft,
     y: (visibleTop - top) / scale + scroller.scrollTop,
@@ -69,5 +72,6 @@ export function getRowInstrumentsPlacement(
     rowTop: (row.y - visibleTop) / scale,
     rowHeight: row.height / scale - 1,
     maxWidth,
+    rightInset: columnRight <= viewportRight + scale ? Math.ceil(dpr) / dpr : 0,
   };
 }

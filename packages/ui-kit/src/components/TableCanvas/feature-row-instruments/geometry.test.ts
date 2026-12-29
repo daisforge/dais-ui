@@ -32,6 +32,7 @@ describe('Геометрия панели действий строки', () => 
       y: 240,
       height: 26,
       maxWidth: 300,
+      rightInset: 0,
       rowTop: -25,
       rowHeight: 76,
     });
@@ -51,6 +52,7 @@ describe('Геометрия панели действий строки', () => 
       y: 250,
       height: 40,
       maxWidth: 220,
+      rightInset: 1,
       rowTop: 0,
       rowHeight: 40,
     });
@@ -85,6 +87,7 @@ describe('Геометрия панели действий строки', () => 
       y: 240,
       height: 26,
       maxWidth: 300,
+      rightInset: 0,
       rowTop: 0,
       rowHeight: 26,
     });
