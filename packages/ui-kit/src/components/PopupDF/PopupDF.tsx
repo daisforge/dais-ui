@@ -1,10 +1,12 @@
+import { Popup } from '@ui-kit/components/Popup';
+import { mCls } from '@ui-kit/utils';
 import { forwardRef, useCallback, useMemo, useState } from 'react';
 
 import { Body } from './components/Body';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { PopupDFContext } from './ctxs';
-import { StyledContainer, StyledPopup } from './styled';
+import styles from './PopupDF.module.css';
 import type { PopupDFProps } from './types';
 import { getPopupDFResizableConfig } from './utils';
 
@@ -18,6 +20,7 @@ const PopupDFWithRef = forwardRef<HTMLDivElement, PopupDFProps>(
       size = 'm',
       placement = 'center',
       resizable,
+      className,
       ...rest
     },
     ref,
@@ -55,16 +58,19 @@ const PopupDFWithRef = forwardRef<HTMLDivElement, PopupDFProps>(
 
     return (
       <PopupDFContext.Provider value={contextValue}>
-        <StyledPopup
+        <Popup
           {...rest}
+          className={mCls(styles.popup, className)}
           ref={ref}
           isOpen={false}
           opened={opened}
           placement={placement}
           resizable={computedResizable}
         >
-          <StyledContainer $size={size}>{children}</StyledContainer>
-        </StyledPopup>
+          <div className={styles.container} data-size={size}>
+            {children}
+          </div>
+        </Popup>
       </PopupDFContext.Provider>
     );
   },

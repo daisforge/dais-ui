@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { CSSObject, FlattenSimpleInterpolation } from 'styled-components';
 
 export type ApprovalCenterProps = {
@@ -7,7 +7,12 @@ export type ApprovalCenterProps = {
    */
   className?: string;
   /**
+   * Инлайн-стили корневого элемента
+   */
+  style?: CSSProperties;
+  /**
    * Кастомные CSS-стили для контейнера
+   * @deprecated Используйте `className` или `style`. Будет удалён в следующей major-версии.
    */
   $css?: string | CSSObject | FlattenSimpleInterpolation;
   /**

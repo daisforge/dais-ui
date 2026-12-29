@@ -19,7 +19,7 @@ import { useHoverLeaveClose } from '../../core/hooks/useHoverLeaveClose';
 import { DROPDOWN_ERROR_ITEM_VALUE } from '../constants';
 import { useDropdownItems } from '../hooks/useDropdownItems';
 import type { ResolvedCanvasDropdownConfig } from '../types';
-import { DropdownAnchor, DropdownPortal, DropdownRoot } from './styled';
+import styles from './CanvasDropdown.module.css';
 
 /** Пункт вместо списка, если пункты не загрузились и своего renderError нет. */
 const ERROR_ITEMS: DropdownItemOption[] = [
@@ -136,8 +136,8 @@ export const CanvasDropdown = ({
     );
 
   return (
-    <DropdownRoot ref={anchorRef}>
-      <DropdownPortal ref={setPortal} />
+    <div className={styles.root} ref={anchorRef}>
+      <div className={styles.portal} ref={setPortal} />
       {portalReady && (
         <SizedTableDropdown
           ref={listRef}
@@ -160,9 +160,9 @@ export const CanvasDropdown = ({
           onItemSelect={handleItemSelect}
           aria-label={config.ariaLabel}
         >
-          <DropdownAnchor aria-hidden="true" />
+          <div className={styles.anchor} aria-hidden="true" />
         </SizedTableDropdown>
       )}
-    </DropdownRoot>
+    </div>
   );
 };

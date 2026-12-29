@@ -1,5 +1,8 @@
+import { EmbedIconButton } from '@ui-kit/components/EmbedIconButton';
+import { LinkButton } from '@ui-kit/components/LinkButton';
 import { Tooltip } from '@ui-kit/components/Tooltip';
 import { IconLightbulbOutline } from '@ui-kit/icons';
+import { mCls } from '@ui-kit/utils';
 import {
   forwardRef,
   type KeyboardEvent,
@@ -8,8 +11,8 @@ import {
 } from 'react';
 
 import { label, testId } from './constants';
-import { CompactButton, CompactTooltipWrapper, TextButton } from './styled';
 import type { UsefulKnowledgeButtonProps } from './types';
+import styles from './UsefulKnowledgeButton.module.css';
 import { useUsefulKnowledgeContent } from './useUsefulKnowledgeContent';
 
 export const UsefulKnowledgeButton = forwardRef<
@@ -26,6 +29,8 @@ export const UsefulKnowledgeButton = forwardRef<
       disabled,
       marginRight,
       marginLeft,
+      className,
+      style,
       ...rest
     },
     ref,
@@ -52,7 +57,9 @@ export const UsefulKnowledgeButton = forwardRef<
     const icon = (
       <IconLightbulbOutline size={size === 's' ? 's' : 'xs'} color="inherit" />
     );
-    const margins = { $marginRight: marginRight, $marginLeft: marginLeft };
+    const hasMargins = marginRight !== undefined || marginLeft !== undefined;
+    // Число React, как и styled-components раньше, переводит в пиксели
+    const margins = { marginRight, marginLeft };
 
     if (compact) {
       const tooltip = (
@@ -60,29 +67,33 @@ export const UsefulKnowledgeButton = forwardRef<
           text={label}
           trigger="hover"
           target={
-            <CompactButton
+            <EmbedIconButton
               view="accent"
               size={size === 's' ? 'm' : 's'}
               aria-label={label}
               data-test-id={testId}
               {...rest}
               ref={setRef}
+              className={mCls(styles.compactButton, className)}
+              style={style}
               type="button"
               disabled={disabled}
-              $size={size}
+              data-size={size}
               onClick={handleClick}
               onKeyDown={onKeyDown}
             >
               {icon}
-            </CompactButton>
+            </EmbedIconButton>
           }
         />
       );
 
-      if (marginRight === undefined && marginLeft === undefined) return tooltip;
+      if (!hasMargins) return tooltip;
 
       return (
-        <CompactTooltipWrapper {...margins}>{tooltip}</CompactTooltipWrapper>
+        <div className={styles.compactTooltipWrapper} style={margins}>
+          {tooltip}
+        </div>
       );
     }
 
@@ -98,14 +109,17 @@ export const UsefulKnowledgeButton = forwardRef<
     };
 
     return (
-      <TextButton
+      <LinkButton
         view="accent"
         size={size}
         role="button"
         aria-disabled={disabled || undefined}
         data-test-id={testId}
         {...rest}
-        {...margins}
+        className={className}
+        // style потребителя перекрывает отступы из пропсов: в sc-версии
+        // отступы задавал класс, а инлайн-стиль сильнее класса
+        style={hasMargins ? { ...margins, ...style } : style}
         ref={setRef}
         text={label}
         contentLeft={icon}

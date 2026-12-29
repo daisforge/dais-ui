@@ -26,3 +26,6 @@ dist-ssr
 # Генерируется npm run vite-project:generate-usages
 src/generated
 browser-check-report.json
+
+# Подробный результат npm run vite-project:overrides-check
+overrides-report.json

@@ -1,0 +1,58 @@
+/*
+ * Поповер в таблице: якорь на месте canvas-элемента и окно фильтра.
+ *
+ * Положение и размер якоря приходят CSS-переменными в style. Числа повторяют
+ * константы из ../constants.ts: FILTER_POPOVER_PADDING = 2,
+ * POPOVER_CONTENT_BORDER_RADIUS = 8 (сверяет PopoverContainer.styles.test.ts).
+ */
+
+/* Якорь поповера: невидимый DOM-элемент на месте canvas-элемента внутри
+   основного контейнера таблицы (не скроллящегося). Фильтр открывается от
+   прямоугольника иконки, Popover на canvas — от прямоугольника элемента или
+   ячейки. С data-pass-through клики проходят сквозь якорь на canvas. */
+.anchor {
+  position: absolute;
+  left: var(--popover-anchor-x);
+  top: var(--popover-anchor-y);
+  width: var(--popover-anchor-width);
+  height: var(--popover-anchor-height);
+
+  &:where([data-pass-through]) {
+    pointer-events: none;
+  }
+}
+
+/* Контент окна фильтра с тенью и скруглением. У своего фильтра отступ 4px. */
+.content {
+  padding: 2px;
+  background-color: token(surfaceSolidCard);
+  border-radius: 8px;
+  box-shadow: token(shadowDownSoftS);
+
+  &:where([data-custom-filter]) {
+    padding: 4px;
+  }
+}
+
+/* Скрытый target button для PopoverBeta. Занимает весь прямоугольник иконки и
+   не перехватывает события грида. */
+.hiddenTrigger {
+  display: block;
+  width: 100%;
+  height: 100%;
+  appearance: none;
+  border: none;
+  outline: none;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  padding: 0;
+}
+
+/* Окно PopoverBeta без своих отступов, тени и фона: их рисует .content.
+   Удвоенный класс — как && в sc-версии, поверх стилей атома. */
+.popover.popover {
+  padding: 0;
+  box-shadow: none;
+  background: transparent;
+}

@@ -1,9 +1,9 @@
 import { EmptyState } from '@ui-kit/components/EmptyState';
 import { Spinner } from '@ui-kit/components/Spinner';
 
+import styles from '../ApprovalCenter.module.css';
 import { PreviewProps } from '../ApprovalCenter.types';
 import { isNotNullOrUndefined } from '../ApprovalCenter.utils';
-import { PreviewContainer } from '../styled';
 
 export const Preview = (props: PreviewProps) => {
   const { preview } = props;
@@ -12,7 +12,7 @@ export const Preview = (props: PreviewProps) => {
   const isThereButton = isNotNullOrUndefined(button);
 
   return (
-    <PreviewContainer>
+    <div className={styles.preview}>
       {loading ? (
         <Spinner size="l" view="default" />
       ) : (
@@ -36,6 +36,6 @@ export const Preview = (props: PreviewProps) => {
           }
         />
       )}
-    </PreviewContainer>
+    </div>
   );
 };

@@ -1,5 +1,5 @@
-import type { ModalProps } from '@salutejs/sdds-finai';
-import { Modal, modalClasses } from '@salutejs/sdds-finai';
+import type { ModalProps } from '@salutejs/sdds-finai/css';
+import { Modal, modalClasses } from '@salutejs/sdds-finai/css';
 import { ComponentProps } from 'react';
 
 type ModalCompProps = ComponentProps<typeof Modal>;

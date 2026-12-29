@@ -1,5 +1,5 @@
-import type { ButtonProps } from '@salutejs/sdds-finai';
-import { Button } from '@salutejs/sdds-finai';
+import type { ButtonProps } from '@salutejs/sdds-finai/css';
+import { Button } from '@salutejs/sdds-finai/css';
 import { ComponentProps } from 'react';
 
 type ButtonCompProps = ComponentProps<typeof Button>;

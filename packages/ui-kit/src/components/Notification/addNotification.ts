@@ -1,7 +1,7 @@
 import {
   addNotification as addNotificationNative,
   NotificationProps,
-} from '@salutejs/sdds-finai';
+} from '@salutejs/sdds-finai/css';
 
 import { getClassName } from './utils/getClassName';
 

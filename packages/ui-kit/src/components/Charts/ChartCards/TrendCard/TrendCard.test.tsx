@@ -1,4 +1,8 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import frameStyles from '@ui-kit/components/Charts/shared/styles/ChartCardRoot.module.css';
 import {
   dataArctic,
   dataBlue,
@@ -18,6 +22,7 @@ import {
   type TrendForecastData,
   type TrendPairData,
 } from './index';
+import styles from './TrendCard.module.css';
 
 const pair: TrendPairData = {
   title: 'Обращения',
@@ -58,26 +63,26 @@ const yearOptions = [
   { value: '2025', label: '2025' },
 ];
 
+// Акцент приходит переменной в style корня, её читают стили модуля
 const getAccent = () =>
-  getComputedStyle(screen.getByRole('article'))
-    .getPropertyValue('--trend-accent')
+  screen
+    .getByRole('article')
+    .style.getPropertyValue('--trend-accent')
     .replace(/\s/g, '');
 
-// jsdom 29 отбрасывает box-shadow с color-mix(in oklab,var(…) 45%,transparent)
-// в сжатом виде styled-components, хотя браузеры его применяют. Поэтому тень
-// проверяется по тексту CSS-правил элемента, а не по getComputedStyle
-const getCssRules = (element: Element) => {
-  // Класс целиком: `.abc` не должен совпасть с `.abcd`
-  const patterns = Array.from(
-    element.classList,
-    (name) =>
-      new RegExp(`\\.${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`),
-  );
-  return Array.from(document.querySelectorAll('style'), (s) => s.textContent)
-    .join('')
-    .split('}')
-    .filter((rule) => patterns.some((pattern) => pattern.test(rule)))
-    .join('}');
+// CSS-модули в jsdom не применяются: вид проверяется классами и переменными
+// на элементах, а значения — правилом в исходнике модуля
+const moduleCss = readFileSync(
+  join(__dirname, 'TrendCard.module.css'),
+  'utf8',
+).replace(/\/\*[\s\S]*?\*\//g, '');
+const cssRule = (selector: string) => {
+  // Правило с начала строки: `.corner {` не совпадёт с `.sideArea > .corner {`
+  const start = moduleCss.indexOf(`\n${selector} {`);
+  if (start < 0) throw new Error(`В TrendCard.module.css нет ${selector}`);
+  return moduleCss
+    .slice(start, moduleCss.indexOf('}', start))
+    .replace(/\s+/g, ' ');
 };
 
 function mockChartBounds(width = 640, height = 240) {
@@ -286,7 +291,6 @@ describe('TrendCard', () => {
       mockChartBounds();
       const { rerender } = render(<TrendCard {...props} />);
       const card = screen.getByRole('article');
-      const radius = getComputedStyle(card).borderRadius;
       const removedProps = {
         cardRadius: 0,
         cardGlow: 0,
@@ -296,10 +300,10 @@ describe('TrendCard', () => {
 
       rerender(<TrendCard {...props} {...removedProps} />);
 
-      expect(getComputedStyle(card).borderRadius).toBe(radius);
-      expect(getComputedStyle(card).getPropertyValue('--chart-card-glow')).toBe(
-        '9%',
-      );
+      // Скругление задаёт класс рамки, удалённые пропсы не дают инлайн-стиля
+      expect(card.classList.contains(frameStyles.root)).toBe(true);
+      expect(card.style.borderRadius).toBe('');
+      expect(card.style.getPropertyValue('--chart-card-glow')).toBe('9%');
       expect(
         card.querySelector(`.recharts-line-curve[stroke-width="${width}"]`),
       ).not.toBeNull();
@@ -398,7 +402,8 @@ describe('TrendCard', () => {
       expect(screen.queryByText('Отчётный год')).toBeNull();
       const button = screen.getByRole('button', { name: label });
       expect(getAccent()).toBe(dataOrchid.replace(/\s/g, ''));
-      expect(getCssRules(button)).toMatch(/box-shadow:[^;}]*--trend-accent/);
+      expect(button.classList.contains(styles.corner)).toBe(true);
+      expect(cssRule('.corner')).toMatch(/box-shadow:[^;}]*--trend-accent/);
       expect(button.tagName).toBe('BUTTON');
       expect(button.getAttribute('type')).toBe('button');
       button.focus();
@@ -1131,10 +1136,13 @@ describe('TrendCard', () => {
     ).find((node) => node.textContent === long);
     const tick = foreignObject?.querySelector('span');
     if (!tick) throw new Error('В графике нет обрезанной подписи оси');
-    const color = textAccent.replace(/\s/gu, '');
-    const tickRules = getCssRules(tick).replace(/\s/gu, '');
-    expect(tickRules).toContain(`color:${color}`);
-    expect(getComputedStyle(tick).fontWeight).toBe('600');
+    expect(tick.classList.contains(styles.tickText)).toBe(true);
+    expect(tick.style.getPropertyValue('--trend-tick-color')).toBe(textAccent);
+    expect(cssRule('.tickText')).toContain('color: var(--trend-tick-color)');
+    expect(tick.dataset['bold']).toBe('true');
+    expect(cssRule('.tickText:where([data-bold])')).toContain(
+      'font-weight: 600',
+    );
   });
 
   it('в паре свечения выбранных точек лежат под самими точками', () => {
@@ -1189,10 +1197,16 @@ describe('TrendCard', () => {
       const { rerender } = render(
         <TrendCard variant="scale" size={size} data={data} />,
       );
-      const scale = getComputedStyle(screen.getByText('12%')).fontSize;
+      const fontSize = () => {
+        const value = screen.getByText('12%');
+        expect(value.classList.contains(styles.value)).toBe(true);
+        return value.style.getPropertyValue('--trend-value-size');
+      };
+      const scale = fontSize();
+      expect(scale).toBe('40px');
 
       rerender(<TrendCard variant="change" size={size} data={data} />);
-      expect(getComputedStyle(screen.getByText('12%')).fontSize).toBe(scale);
+      expect(fontSize()).toBe(scale);
     },
   );
 });

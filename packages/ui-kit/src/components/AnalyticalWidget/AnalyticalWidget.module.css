@@ -1,0 +1,102 @@
+/*
+ * Статические стили AnalyticalWidget.
+ *
+ * Корень, middleSlot и contentSlot — обычные элементы, специфичность — один
+ * класс, как в sc-версии. $css потребителя применяет тонкая обёртка на
+ * styled-components с удвоенным классом (AnalyticalWidget.styled.ts), поэтому
+ * он перекрывает правила модуля, в том числе внутри медиазапроса.
+ *
+ * topSlot — атом типографики BodyM из sdds-finai: правило поверх атома —
+ * удвоенный класс, чтобы выигрывать у его стилей при любом порядке
+ * подключения CSS, как раньше styled(BodyM).
+ *
+ * Переменные --analytical-widget-* остаются на корне, как в sc-версии:
+ * потребитель мог переопределять их через $css или свой класс.
+ */
+
+.root {
+  --analytical-widget-bg: token(surfaceSolidCard);
+
+  display: flex;
+  flex-direction: column;
+
+  box-sizing: border-box;
+
+  background: var(--analytical-widget-bg);
+
+  &:hover :global(.analytical-widget__header-actions) {
+    opacity: 1;
+  }
+
+  /*
+   * Медиазапросы — media.exact(0, 1439), media.exact(1440, 1919) и
+   * media.exact(1920, 100000) из sc-версии, объединённые в один список:
+   * значения размеров из ANALYTICAL_WIDGET_STYLES во всех трёх диапазонах
+   * совпадали (адаптивные значения на будущее — в закомментированном блоке
+   * AnalyticalWidget.constants.ts). Диапазоны сохранены как были, вместе с
+   * промежутками на дробной ширине окна между 1439 и 1440, 1919 и 1920px.
+   * 1440px — не брейкпоинт из breakP, поэтому записан числом. Границы 0px и
+   * 100000px ничего не ограничивали и опущены.
+   */
+  @media (max-width: 1439px),
+    (min-width: 1440px) and (max-width: calc(breakP(xl) - 1px)),
+    (min-width: breakP(xl)) {
+    --analytical-widget-padding: 12px;
+    --analytical-widget-br: 16px;
+    /* maxWidth в ANALYTICAL_WIDGET_STYLES — 'unset' (в макете 608px и 296px) */
+    --analytical-widget-max-width: unset;
+
+    width: 100%;
+    min-height: var(--analytical-widget-min-height);
+    height: 100%;
+    min-width: var(--analytical-widget-min-width);
+    max-width: var(--analytical-widget-max-width);
+    padding: var(--analytical-widget-padding);
+    border-radius: var(--analytical-widget-br);
+
+    &:where([data-size='l']) {
+      --analytical-widget-min-height: 512px;
+      --analytical-widget-min-width: 448px;
+    }
+
+    &:where([data-size='m']) {
+      --analytical-widget-min-height: 248px;
+      --analytical-widget-min-width: 448px;
+    }
+
+    &:where([data-size='s']) {
+      --analytical-widget-min-height: 248px;
+      --analytical-widget-min-width: 216px;
+    }
+  }
+}
+
+.topSlot.topSlot {
+  overflow: hidden;
+  margin-top: 8px;
+
+  &:empty {
+    margin-top: 0;
+  }
+
+  &:has(:global(.analytical-widget__self-spaced-top-slot)) {
+    margin-top: 0;
+  }
+}
+
+.middleSlot {
+  overflow: hidden;
+  padding-top: 8px;
+}
+
+.content {
+  position: relative;
+  flex: 1;
+  min-height: 30px;
+  margin-top: 8px;
+  overflow-y: visible;
+
+  &:where([data-scrollable]) {
+    overflow-y: auto;
+  }
+}

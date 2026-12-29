@@ -6,7 +6,10 @@ import styled, { CSSObject } from 'styled-components';
 export type ResetAllFiltersButtonProps = LinkButtonCompProps & {
   /** Видимость кнопки */
   isVisible?: boolean;
-  /** Кастомные стили */
+  /**
+   * Кастомные стили
+   * @deprecated Используйте `className` или `style`. Будет удалён в следующей major-версии.
+   */
   $css?: CSSObject | TemplateStringsArray;
 };
 
@@ -30,6 +33,7 @@ export const ResetAllFiltersButton = styled(LinkButton).attrs(
 )<
   LinkButtonCompProps & {
     isVisible?: boolean;
+    /** @deprecated Используйте `className` или `style`. Будет удалён в следующей major-версии. */
     $css?: CSSObject | TemplateStringsArray;
   }
 >`

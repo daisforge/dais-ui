@@ -12,6 +12,8 @@ services:
       SCREENSHOT_FILTER: ${SCREENSHOT_FILTER:-}
       # file — новая страница на каждый story-файл, для разбора утечек между stories.
       SCREENSHOT_PAGE_PER: ${SCREENSHOT_PAGE_PER:-}
+      # 1 — снимать вычисленные стили stories (npm run computed-styles:capture).
+      SCREENSHOT_COMPUTED_STYLES: ${SCREENSHOT_COMPUTED_STYLES:-}
       SCREENSHOT_ARTIFACTS_DIR: /artifacts
     volumes:
       - ./packages/storybook/__snapshots__:/app/packages/storybook/__snapshots__:ro

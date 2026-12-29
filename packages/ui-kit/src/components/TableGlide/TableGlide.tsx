@@ -76,7 +76,8 @@ import {
 import { useFontLoadRedraw, useIconLoadRedraw } from './lib/canvas/hooks';
 import { buildEffectiveInteractionOutcome } from './lib/canvas/interaction/interactionManager';
 import { resolveCanvasCellInteractionTargetFromRenderData } from './lib/canvas/interaction/resolveCanvasCellInteractionTarget';
-import { StyledGlideDataEditor, StyledOverlayPortal } from './styled';
+import { StyledGlideDataEditor } from './styled';
+import styles from './TableGlide.module.css';
 import { getTheme } from './theming';
 import { TablePaletteOverrideContext } from './theming/palette-override';
 import { resolveRowStateOverride } from './theming/row-state-override';
@@ -914,7 +915,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
   const overlayPortalRef = useRef<HTMLDivElement | null>(null);
   const scrollPositionRef = useRef('');
   // Пока открыт редактор или предпросмотр, рамку ячейки или блока рисует он сам
-  // (styled.ts), а canvas свою не рисует: режим drawFocusRing="no-editor" у Glide.
+  // (TableGlide.module.css), а canvas свою не рисует: режим drawFocusRing="no-editor" у Glide.
   // Ячейку под редактором запоминаем, чтобы обновлять фон редактора и двигать
   // рамку за блоком при прокрутке. Закрытие узнаём по оверлею в портале: Glide
   // об этом не сообщает.
@@ -2264,7 +2265,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
       theme.bgCell
     );
   };
-  // Края рамки редактора в объединённом блоке (styled.ts): рамка обводит весь
+  // Края рамки редактора в объединённом блоке (TableGlide.module.css): рамка обводит весь
   // блок, поэтому края обрезаем по области данных, а линию у обрезанного края
   // не рисуем. getBounds у блока отдаёт одну строку, поэтому берём первую и
   // последнюю строки отдельно; строка -1 это шапка, ниже неё начинаются данные.
@@ -2503,7 +2504,8 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
     >
       {isEditorOverlayInside
         ? createPortal(
-            <StyledOverlayPortal
+            <div
+              className={styles.overlayPortal}
               ref={setOverlayPortal}
               data-focus-ring={drawFocusRing}
               onAnimationEndCapture={(e) => e.stopPropagation()} // важно, чтобы слушатели модальных окон не перехватывали фокус
@@ -2512,7 +2514,8 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
             containerRefInternal?.current ?? document.body,
           )
         : createPortal(
-            <StyledOverlayPortal
+            <div
+              className={styles.overlayPortal}
               id="portal"
               ref={setOverlayPortal}
               data-focus-ring={drawFocusRing}
@@ -2521,7 +2524,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
           )}
       {
         createPortal(
-          <StyledOverlayPortal id={SELECT_LIST_PORTAL_ID} />,
+          <div className={styles.overlayPortal} id={SELECT_LIST_PORTAL_ID} />,
           document.body,
         ) /* Этот портал нужен списку CellEditorCombobox: внутри модальных окон общий id=portal не подходит,
           у него должен быть  document.body
@@ -2550,7 +2553,7 @@ export const TableGlide = <R extends ObjectForExtending, SR = unknown>({
           maxColumnWidth={maxColumnWidth}
           columnSelect="none"
           columnSelectionBlending="exclusive"
-          // Пока открыт редактор, рамку рисует он сам (styled.ts), canvas нет.
+          // Пока открыт редактор, рамку рисует он сам (TableGlide.module.css), canvas нет.
           drawFocusRing={drawFocusRing ? 'no-editor' : false}
           gridSelection={selection}
           onGridSelectionChange={interactionHandlers.onGridSelectionChange}

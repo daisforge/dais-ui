@@ -1,15 +1,11 @@
 import { Spinner } from '@ui-kit/components/Spinner';
+import { mCls } from '@ui-kit/utils';
 import { ImageLoaderStatus } from '@ui-kit/utils/hooks';
 import { ReactElement, ReactNode } from 'react';
 
 import { storiesClassNames } from '../../Stories.constants';
 import { StorySlide } from '../../Stories.types';
-import {
-  StyledContent,
-  StyledErrorSlot,
-  StyledImage,
-  StyledSpinner,
-} from './StoriesContent.styled';
+import styles from './StoriesContent.module.css';
 
 export interface StoriesContentProps {
   slide: StorySlide;
@@ -33,26 +29,27 @@ export const StoriesContent = ({
 
   if (status === 'error') {
     return (
-      <StyledContent className={storiesClassNames.content}>
-        <StyledErrorSlot>{errorNode}</StyledErrorSlot>
-      </StyledContent>
+      <div className={mCls(storiesClassNames.content, styles.content)}>
+        <div className={styles.errorSlot}>{errorNode}</div>
+      </div>
     );
   }
 
   return (
-    <StyledContent className={storiesClassNames.content}>
-      <StyledImage
+    <div className={mCls(storiesClassNames.content, styles.content)}>
+      <img
+        className={styles.image}
         src={slide.src}
         alt=""
         draggable={false}
-        $objectFit={objectFit}
-        $loaded={loaded}
+        data-object-fit={objectFit}
+        data-loaded={loaded || undefined}
       />
       {status === 'loading' ? (
-        <StyledSpinner>
+        <div className={styles.spinner}>
           <Spinner view="default" size="l" />
-        </StyledSpinner>
+        </div>
       ) : null}
-    </StyledContent>
+    </div>
   );
 };

@@ -1,0 +1,25 @@
+/*
+ * Фон поля поиска поверх атома TextField из sdds-finai.
+ *
+ * Класс удвоен, как `&&` в sc-версии: стили атома задают фон и рамку
+ * .input-wrapper с той же специфичностью, а порядок статического CSS не
+ * гарантирован. Удвоение сохраняет прежнюю специфичность, и правила
+ * потребителя вида `&& .input-wrapper` на styled-components по-прежнему
+ * выигрывают: sc вставляет их после статического CSS.
+ *
+ * Атрибут readonly атом ставит на корень (вариация readOnly с attrs: true,
+ * только когда поле не disabled), поэтому :not([readonly]) — на корне.
+ */
+
+.root.root :global(.input-wrapper) {
+  background: token(surfaceTransparentSecondary);
+  box-shadow: none;
+}
+
+.root.root:not([readonly]) :global(.input-wrapper):hover {
+  background: token(surfaceTransparentSecondaryHover);
+}
+
+.root.root:not([readonly]) :global(.input-wrapper):active {
+  background: token(surfaceTransparentSecondaryActive);
+}

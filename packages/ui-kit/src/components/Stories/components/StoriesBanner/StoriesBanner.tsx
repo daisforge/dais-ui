@@ -1,4 +1,5 @@
 import { EmptyState } from '@ui-kit/components/EmptyState';
+import { mCls } from '@ui-kit/utils';
 import { useImageLoader } from '@ui-kit/utils/hooks';
 import {
   AnimationEvent as ReactAnimationEvent,
@@ -14,13 +15,7 @@ import { useStoriesSnapshot } from '../../store/useStoriesSnapshot';
 import { storiesClassNames } from '../../Stories.constants';
 import { StoriesContent } from '../StoriesContent';
 import { StoriesProgress } from '../StoriesProgress';
-import {
-  StyledActionSlot,
-  StyledBanner,
-  StyledBottom,
-  StyledTapLayer,
-  StyledTop,
-} from './StoriesBanner.styled';
+import styles from './StoriesBanner.module.css';
 
 export interface StoriesBannerProps {
   /** Идёт анимация закрытия (проигрывается popOut). */
@@ -102,27 +97,32 @@ export const StoriesBanner = ({
   );
 
   return (
-    <StyledBanner
-      className={storiesClassNames.banner}
-      $closing={closing}
+    // onClick только гасит всплытие, чтобы клик по баннеру не закрыл вьюер:
+    // сам баннер не интерактивен, клавиатурой управляет вьюер
+    // eslint-disable-next-line jsx-a11y-x/click-events-have-key-events, jsx-a11y-x/no-static-element-interactions
+    <div
+      className={mCls(storiesClassNames.banner, styles.banner)}
+      data-closing={closing || undefined}
       onClick={stopClick}
       onAnimationEnd={handleAnimationEnd}
     >
       <StoriesContent slide={slide} status={status} errorNode={errorNode} />
 
-      {status === 'error' ? null : <StyledTapLayer {...tapHandlers} />}
+      {status === 'error' ? null : (
+        <div className={styles.tapLayer} {...tapHandlers} />
+      )}
 
-      <StyledTop>
+      <div className={styles.top}>
         <StoriesProgress isReady={status === 'loaded'} />
-      </StyledTop>
+      </div>
 
       {footer ? (
-        <StyledBottom>
-          <StyledActionSlot className={storiesClassNames.action}>
+        <div className={styles.bottom}>
+          <div className={mCls(storiesClassNames.action, styles.actionSlot)}>
             {footer}
-          </StyledActionSlot>
-        </StyledBottom>
+          </div>
+        </div>
       ) : null}
-    </StyledBanner>
+    </div>
   );
 };

@@ -3,6 +3,7 @@ import React, { createRef } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { PageLoader } from './PageLoader';
+import styles from './PageLoader.module.css';
 
 afterEach(cleanup);
 
@@ -33,5 +34,7 @@ describe('PageLoader', () => {
     expect(ref.current).toBe(screen.getByRole('status'));
     expect(ref.current?.id).toBe('page-loader');
     expect(ref.current?.classList.contains('custom-loader')).toBe(true);
+    // Класс потребителя добавляется к стилям компонента, а не заменяет их
+    expect(ref.current?.classList.contains(styles.root)).toBe(true);
   });
 });

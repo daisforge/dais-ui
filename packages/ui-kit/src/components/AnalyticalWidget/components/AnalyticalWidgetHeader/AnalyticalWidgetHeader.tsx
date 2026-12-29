@@ -1,19 +1,12 @@
+import { Link } from '@ui-kit/components/Link';
 import { Tooltip } from '@ui-kit/components/Tooltip';
+import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
 import { IconInfoCircleOutline } from '@ui-kit/icons';
 import { textSecondary } from '@ui-kit/tokens';
 import { mergeClasses } from '@ui-kit/utils';
 
 import { analyticalWidgetClassNames as cls } from '../../AnalyticalWidget.constants';
-import {
-  StyledAfterTitle,
-  StyledHeader,
-  StyledHeaderActions,
-  StyledLeftSlot,
-  StyledRightSlot,
-  StyledSubTitleWithTooltip,
-  StyledTitleContainer,
-  StyledTitleLink,
-} from './AnalyticalWidgetHeader.styled';
+import styles from './AnalyticalWidgetHeader.module.css';
 import { AnalyticalWidgetHeaderProps } from './AnalyticalWidgetHeader.types';
 import { AnalyticalWidgetTitle } from './AnalyticalWidgetTitle';
 
@@ -30,16 +23,20 @@ export const AnalyticalWidgetHeader = ({
   className,
   titleLinkProps,
 }: AnalyticalWidgetHeaderProps) => (
-  <StyledHeader className={mergeClasses(cls.header, className)}>
-    <StyledLeftSlot>
-      <StyledTitleContainer>
+  <header className={mergeClasses(styles.header, cls.header, className)}>
+    <div className={styles.leftSlot}>
+      <div className={styles.titleContainer}>
         {title && titleLinkProps ? (
-          <StyledTitleLink underline="none" {...titleLinkProps}>
+          <Link
+            underline="none"
+            {...titleLinkProps}
+            className={mergeClasses(styles.titleLink, titleLinkProps.className)}
+          >
             <AnalyticalWidgetTitle
               title={title}
               titleTooltipProps={titleTooltipProps}
             />
-          </StyledTitleLink>
+          </Link>
         ) : (
           <AnalyticalWidgetTitle
             title={title}
@@ -47,10 +44,14 @@ export const AnalyticalWidgetHeader = ({
           />
         )}
         {badge && (
-          <StyledAfterTitle style={badgeStyles}>{badge}</StyledAfterTitle>
+          <p className={styles.afterTitle} style={badgeStyles}>
+            {badge}
+          </p>
         )}
         {infoTooltipText && (
-          <StyledHeaderActions>
+          <div
+            className={mergeClasses(styles.headerActions, cls.headerActions)}
+          >
             <Tooltip
               trigger="hover"
               placement="top"
@@ -67,12 +68,13 @@ export const AnalyticalWidgetHeader = ({
               className={mergeClasses(cls.popoverInfo)}
               {...infoTooltipProps}
             />
-          </StyledHeaderActions>
+          </div>
         )}
-      </StyledTitleContainer>
+      </div>
       {subtitle &&
         (typeof subtitle === 'string' ? (
-          <StyledSubTitleWithTooltip
+          <TypographyWithAutoTooltip
+            className={styles.textWithTooltip}
             variant="BodyXS"
             tooltipText={subtitle}
             style={{
@@ -86,11 +88,11 @@ export const AnalyticalWidgetHeader = ({
             lines={1}
           >
             {subtitle}
-          </StyledSubTitleWithTooltip>
+          </TypographyWithAutoTooltip>
         ) : (
           subtitle
         ))}
-    </StyledLeftSlot>
-    {rightSlot && <StyledRightSlot>{rightSlot}</StyledRightSlot>}
-  </StyledHeader>
+    </div>
+    {rightSlot && <div className={styles.rightSlot}>{rightSlot}</div>}
+  </header>
 );

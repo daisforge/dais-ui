@@ -14,8 +14,8 @@ import * as TourWidgetStories from './TourWidget.stories';
 - Заголовок и описание сохраняют переводы строк `\n` (`white-space: pre-line`); повторяющиеся пробелы схлопываются, автоматический перенос по ширине сохраняется.
 - Активный шаг передается в `TourWidget` через `activeStepIndex`, а `Bullet` читает его автоматически.
 - `Content` не фиксирует размер вложенного элемента и дает ему занять `100%`.
-- `$css` есть у корневого компонента и compound-частей для локального переопределения стилей.
-- Пульсация вынесена в `tourPulseMixin` и применяется отдельно к target-элементу.
+- Корневой компонент и compound-части принимают `className` и `style` для локального переопределения стилей. Проп `$css` устарел — используйте `className` или `style`; `$css` и тип `TourWidgetCss` будут удалены в следующей major-версии.
+- Пульсация вынесена в класс `utilityClassNames.tourPulse` и применяется отдельно к target-элементу. Миксин `tourPulseMixin` и тип `TourPulseMixinOptions` устарели и будут удалены в следующей major-версии.
 
 ## Рекомендации по размерам
 
@@ -26,13 +26,12 @@ import * as TourWidgetStories from './TourWidget.stories';
 | Горизонтальный (`horizontal`) | 480 px             | 720 px              |
 | Вертикальный (`vertical`)     | 270 px             | 460 px              |
 
-Эти значения — рекомендации по дизайну. Компонент не устанавливает их автоматически; задавайте ширину и ограничения через `$css` (`width`, `minWidth`, `maxWidth`).
+Эти значения — рекомендации по дизайну. Компонент не устанавливает их автоматически; задавайте ширину и ограничения через `style` или `className` (`width`, `minWidth`, `maxWidth`).
 
 ## Использование
 
 ```tsx
-import { Box, Button, TourWidget } from '@daisforge/ui';
-import { tourPulseMixin } from '@daisforge/ui/mixins';
+import { Box, Button, TourWidget, utilityClassNames } from '@daisforge/ui';
 ```
 
 Базовая схема работы:
@@ -40,9 +39,9 @@ import { tourPulseMixin } from '@daisforge/ui/mixins';
 ```tsx
 const [activeStepIndex, setActiveStepIndex] = useState(0);
 
-<TourWidget activeStepIndex={activeStepIndex} $css={{ width: '306px' }}>
+<TourWidget activeStepIndex={activeStepIndex} style={{ width: '306px' }}>
   <TourWidget.Content>
-    <Box as="img" src={imageSrc} alt="" $css={{ width: '100%' }} />
+    <Box as="img" src={imageSrc} alt="" width="100%" />
   </TourWidget.Content>
   <TourWidget.Header title="Title" description="Description" />
   <TourWidget.Footer>
@@ -71,7 +70,7 @@ const [activeStepIndex, setActiveStepIndex] = useState(0);
 ```tsx
 <TourWidget orientation="horizontal">
   <TourWidget.Content>
-    <Box as="img" src={imageSrc} alt="" $css={{ width: '100%' }} />
+    <Box as="img" src={imageSrc} alt="" width="100%" />
   </TourWidget.Content>
   <TourWidget.Header title="Title" description="Description" />
   <TourWidget.Footer>
@@ -145,18 +144,29 @@ const [activeStepIndex, setActiveStepIndex] = useState(0);
 
 ```tsx
 <TourWidget.Content>
-  <Box
-    as="img"
-    src={imageSrc}
-    alt=""
-    $css={{ width: '270px', height: '270px' }}
-  />
+  <Box as="img" src={imageSrc} alt="" width="270px" height="270px" />
 </TourWidget.Content>
 ```
 
 ## Пульсация
 
-Пульсация не встроена в `TourWidget`, потому что target-элемент и позиционирование тура контролируются снаружи. Для target используется `tourPulseMixin`.
+Пульсация не встроена в `TourWidget`, потому что target-элемент и позиционирование тура контролируются снаружи. Для target используется класс `utilityClassNames.tourPulse` (`df-tour-pulse`) на позиционированном элементе поверх target.
+
+```tsx
+import { Box, utilityClassNames } from '@daisforge/ui';
+
+<Box style={{ position: 'relative' }}>
+  {children}
+  <span
+    className={utilityClassNames.tourPulse}
+    style={{ position: 'absolute' }}
+  />
+</Box>;
+```
+
+По умолчанию класс задаёт `inset: -4px`, `border-radius: 16px`, `pointer-events: none` и не добавляет заливку. Параметры — CSS-переменные на элементе или его предке: `--df-tour-pulse-border-color`, `--df-tour-pulse-border-color-fade`, `--df-tour-pulse-shadow-color`, `--df-tour-pulse-shadow-color-fade`, `--df-tour-pulse-background-color`, `--df-tour-pulse-inset`, `--df-tour-pulse-border-radius`, `--df-tour-pulse-duration`, `--df-tour-pulse-timing-function`, `--df-tour-pulse-iteration-count`, `--df-tour-pulse-pointer-events`.
+
+Устаревший миксин `tourPulseMixin` (будет удалён в следующей major-версии) применяется в styled-компоненте:
 
 ```tsx
 import styled from 'styled-components';
@@ -180,7 +190,7 @@ const Target = styled(Box)`
 
 ## CSS-переменные
 
-Корневой `$css` можно использовать для точечной настройки внешнего вида.
+Для точечной настройки внешнего вида задайте CSS-переменные из `tourWidgetTokens` в `style` или в классе корня.
 
 ```tsx
 import {
@@ -189,7 +199,7 @@ import {
 } from '@daisforge/ui/components/TourWidget';
 
 <TourWidget
-  $css={{
+  style={{
     [tourWidgetTokens.minWidth]: '0',
     [tourWidgetTokens.borderRadius]: '16px',
     [tourWidgetTokens.gradientFrameHeight]: '34%',

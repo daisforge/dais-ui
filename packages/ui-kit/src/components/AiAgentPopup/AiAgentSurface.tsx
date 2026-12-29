@@ -1,13 +1,8 @@
-import { shadowGradientDark, shadowGradientLight } from '@ui-kit/tokens';
+import { mCls } from '@ui-kit/utils';
 import { forwardRef } from 'react';
 
 import { AiAgentLeftPanel } from './AiAgentLeftPanel';
-import {
-  StyledCard,
-  StyledCardContent,
-  StyledSurfaceEmbedded,
-  StyledSurfaceFloating,
-} from './AiAgentPopup.styled';
+import styles from './AiAgentPopup.module.css';
 import type { AiAgentSurfaceProps } from './AiAgentPopup.types';
 import { useIsDarkTheme } from './hooks/useIsDarkTheme';
 
@@ -28,20 +23,28 @@ import { useIsDarkTheme } from './hooks/useIsDarkTheme';
  * Тема подхватывается автоматически, как у AiAgentPopup.
  */
 export const AiAgentSurface = forwardRef<HTMLDivElement, AiAgentSurfaceProps>(
-  ({ variant = 'embedded', leftPanel, children, ...rest }, ref) => {
+  ({ variant = 'embedded', leftPanel, children, className, ...rest }, ref) => {
+    // Тень тёмных тем — другой токен (shadowGradientDark), тема сама его
+    // не переключает
     const isDarkTheme = useIsDarkTheme();
-    const shadow = isDarkTheme ? shadowGradientDark : shadowGradientLight;
-
-    const Root =
-      variant === 'floating' ? StyledSurfaceFloating : StyledSurfaceEmbedded;
 
     return (
-      <Root {...rest} ref={ref} $shadow={shadow}>
-        <StyledCard>
+      <div
+        {...rest}
+        ref={ref}
+        className={mCls(
+          variant === 'floating'
+            ? styles.surfaceFloating
+            : styles.surfaceEmbedded,
+          className,
+        )}
+        data-dark={isDarkTheme || undefined}
+      >
+        <div className={styles.card}>
           {leftPanel && <AiAgentLeftPanel {...leftPanel} />}
-          <StyledCardContent>{children}</StyledCardContent>
-        </StyledCard>
-      </Root>
+          <div className={styles.cardContent}>{children}</div>
+        </div>
+      </div>
     );
   },
 );

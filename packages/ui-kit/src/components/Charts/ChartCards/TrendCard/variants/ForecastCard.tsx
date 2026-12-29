@@ -5,10 +5,11 @@ import { type ComponentProps, useMemo } from 'react';
 import { calendarDelta } from '../model/calendar';
 import { type buildForecastRows, getYearEndForecast } from '../model/forecast';
 import { getTrendColor } from '../model/tone';
-import { Caption, Detail, FinalDetail } from '../styled';
 import type { TrendCardProps } from '../types';
 import {
   Big,
+  Caption,
+  Detail,
   Layout,
   lineCardChartHeight,
   NB,
@@ -165,7 +166,7 @@ export function ForecastCard({
           <Caption>{status}</Caption>
           {absolute && <Detail>{absolute}</Detail>}
           {!future && yearEndForecast !== null && (
-            <FinalDetail>
+            <Detail final>
               В{NB}декабре прогноз{' '}
               {withUnitText(
                 formatNumber(yearEndForecast, valueDigits),
@@ -192,7 +193,7 @@ export function ForecastCard({
                   </Tone>
                 </>
               )}
-            </FinalDetail>
+            </Detail>
           )}
         </>
       }

@@ -5,6 +5,8 @@ import { LineChart } from '@ui-kit/components/Charts/BaseCharts/LineChart';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { CartesianChartDatum } from '../../model/cartesian/types';
+import frameStyles from '../ChartFrame/ChartFrame.module.css';
+import styles from './CartesianPlot.module.css';
 
 const data: CartesianChartDatum[] = [
   {
@@ -140,5 +142,52 @@ describe('ComposedChart', () => {
     expect(
       screen.getByRole('img', { name: 'Комбинированный график' }),
     ).toBeDefined();
+  });
+});
+
+describe('CartesianPlot', () => {
+  it('ставит классы модуля легенде, подсказке и className потребителя корню', async () => {
+    const { container } = render(
+      <LineChart
+        ariaLabel="Продажи"
+        className="my-chart"
+        data={data}
+        series={[...series, { key: 'plan', label: 'План' }]}
+        showLegend
+        formatTooltipValue={(value) => `${value} шт.`}
+      />,
+    );
+
+    const root = screen.getByRole('group', { name: 'Продажи' });
+    expect(root.classList.contains(frameStyles.root)).toBe(true);
+    expect(root.classList.contains('my-chart')).toBe(true);
+    expect(root.style.getPropertyValue('--chart-frame-height')).toBe('240px');
+
+    const legend = screen.getByRole('list', { name: 'Ряды данных' });
+    expect(legend.tagName).toBe('UL');
+    expect(legend.classList.contains(styles.legend)).toBe(true);
+    for (const item of Array.from(legend.children)) {
+      expect(item.tagName).toBe('LI');
+      expect(item.classList.contains(styles.seriesItem)).toBe(true);
+    }
+
+    fireEvent.focus(screen.getByRole('application', { name: 'Продажи' }));
+    const title = await screen.findByText('Май 2025');
+    expect(title.classList.contains(styles.tooltipTitle)).toBe(true);
+    const tooltip = title.parentElement;
+    expect(tooltip?.classList.contains(styles.tooltip)).toBe(true);
+    expect(tooltip?.parentElement?.getAttribute('role')).toBe('status');
+    expect(tooltip?.parentElement?.getAttribute('aria-atomic')).toBe('true');
+
+    const rows = tooltip?.querySelector(`.${styles.tooltipSeries}`);
+    expect(rows?.tagName).toBe('UL');
+    expect(rows?.getAttribute('role')).toBe('list');
+    const value = screen.getByText('0 шт.');
+    expect(value.tagName).toBe('SPAN');
+    expect(value.classList.contains(styles.tooltipValue)).toBe(true);
+    expect(value.parentElement?.classList.contains(styles.seriesItem)).toBe(
+      true,
+    );
+    expect(container.querySelector('[class*="sc-"]')).toBeNull();
   });
 });

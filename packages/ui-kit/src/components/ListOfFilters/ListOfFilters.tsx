@@ -4,18 +4,20 @@ import { Chip } from '@ui-kit/components/Chip';
 import { Collapse } from '@ui-kit/components/Collapse';
 import { TabItem, Tabs } from '@ui-kit/components/Tabs';
 import { IconClose } from '@ui-kit/icons';
-import { useDebouncedValue } from '@ui-kit/utils';
-import React, { memo, ReactNode, useRef } from 'react';
-import styled, { CSSObject } from 'styled-components';
+import { mCls, useDebouncedValue } from '@ui-kit/utils';
+import React, { CSSProperties, memo, ReactNode, useRef } from 'react';
+import { CSSObject } from 'styled-components';
 
 import { ChipOrGroup } from './ChipOrGroup';
 import { listOfFiltersClassNames as cls } from './classNames';
 import { AppliedFilterChip } from './components/AppliedFilterChip';
 import { CompactFilterChipSlots } from './components/CompactFilterChipSlots';
+import { Container } from './components/styled';
 import {
   type FilterChipEditorAdapter,
   useFilterChipEditor,
 } from './hooks/useFilterChipEditor';
+import styles from './ListOfFilters.module.css';
 import { getFilterChipPresentation } from './model/getFilterChipPresentation';
 import { Group, isGroup, Item, ItemOrGroup } from './types';
 import { useSyncTabsScrollArrows } from './useSyncTabsScrollArrows';
@@ -29,26 +31,21 @@ const BORDER_WIDTH = 1;
 
 // const DURATION = 0.5;
 
-const StyledTabs = styled(Tabs)({
-  '&': {
-    '& .tabs-clip-scroll': {
-      overflowY: 'hidden',
-    },
-    '& button.tab-item-animated': {
-      marginLeft: '8px',
+type CssVariables = Record<`--${string}`, string>;
 
-      '&:first-of-type': {
-        marginLeft: '0px',
-      },
-    },
-  },
-});
-
-const CompactFilterListRoot = styled.div`
-  &:empty {
-    display: none;
-  }
-`;
+/** Отступы и высота непрерывные — уходят в CSS-переменные, правило читает их в модуле */
+const getContainerStyle = (
+  paddingInline: number,
+  maxHeight: number,
+  marginTop: number,
+): CSSProperties => {
+  const cssVariables: CssVariables = {
+    '--list-of-filters-padding-inline': `${paddingInline}px`,
+    '--list-of-filters-max-height': `${maxHeight}px`,
+    '--list-of-filters-margin-top': `${marginTop}px`,
+  };
+  return cssVariables;
+};
 
 export type ListOfFiltersProps = {
   opened: boolean;
@@ -76,7 +73,22 @@ export type ListOfFiltersProps = {
   paddingInline?: number;
   maxHeight?: number;
   extraCss?: React.CSSProperties;
+  /**
+   * Стили чипа фильтра. В `compact` — стили чипа всего поля, в `legacy` —
+   * инлайн-стили чипа значения.
+   * @deprecated Используйте `chipClassName`. Будет удалён в следующей major-версии.
+   */
   chipStyle?: (itemOrGroup: ItemOrGroup, item: Item | undefined) => CSSObject;
+  /**
+   * Класс чипа фильтра. Аргументы — как у `chipStyle`, класс добавляется к
+   * тому же элементу вместе с `listOfFiltersClassNames.chip`. Собственные
+   * стили чипа перекрывайте селектором специфичнее одного класса, например
+   * `.list-of-filters__chip.my-chip`.
+   */
+  chipClassName?: (
+    itemOrGroup: ItemOrGroup,
+    item: Item | undefined,
+  ) => string | undefined;
   renderGroupLabel?: (group: Group) => string;
   renderChipLabel?: (group: Group | null, item: Item) => string;
   /**
@@ -100,6 +112,7 @@ const ListOfFiltersNotMemo = ({
   paddingInline,
   maxHeight,
   chipStyle,
+  chipClassName,
   renderGroupLabel,
   renderChipLabel,
   showResetAllFiltersButton = true,
@@ -157,6 +170,7 @@ const ListOfFiltersNotMemo = ({
     const presentation = compact
       ? getFilterChipPresentation(itemOrGroup, {
           chipStyle,
+          chipClassName,
           renderGroupLabel,
           renderChipLabel,
         })
@@ -181,6 +195,7 @@ const ListOfFiltersNotMemo = ({
         ellipsisLabel={ellipsisLabel}
         itemOrGroup={itemOrGroup}
         chipStyle={chipStyle}
+        chipClassName={chipClassName}
         renderGroupLabel={renderGroupLabel}
         renderChipLabel={renderChipLabel}
       />
@@ -203,23 +218,17 @@ const ListOfFiltersNotMemo = ({
       sizeOnOpen={sizeOnOpen ?? curMaxHeight + paddingTop}
       unMountOnClose
     >
-      <Box
+      <Container
         ref={refForContainer}
-        className={cls.container}
-        $css={{
-          display: 'flex',
-          paddingInline: curPaddingInline,
-          maxHeight: curMaxHeight,
-          marginTop: paddingTop,
-          // transition: `all ${DURATION}s ease`,
-          flexDirection: compact ? 'row' : 'row-reverse',
-          ...extraCss,
-        }}
+        className={mCls(styles.container, cls.container)}
+        data-compact={compact || undefined}
+        style={getContainerStyle(curPaddingInline, curMaxHeight, paddingTop)}
+        $extraCss={extraCss}
       >
         {/* нужен для корректной работы useUpdateSize */}
-        <Box $css="display: inline;">{leftSlot ?? null}</Box>
-        <StyledTabs
-          className={cls.chipsContainer}
+        <Box className={styles.leftSlot}>{leftSlot ?? null}</Box>
+        <Tabs
+          className={mCls(styles.tabs, cls.chipsContainer)}
           aria-label="Применённые фильтры"
           role={compact ? 'group' : 'tablist'}
           view="clear"
@@ -237,14 +246,10 @@ const ListOfFiltersNotMemo = ({
           ) : (
             chips
           )}
-        </StyledTabs>
+        </Tabs>
         <Box
-          className={cls.clearButtonBlock}
-          $css={
-            compact
-              ? 'display: inline-flex; align-items: center; flex-shrink: 0;'
-              : 'display: inline-flex; margin-left: auto;'
-          }
+          className={mCls(styles.clearButtonBlock, cls.clearButtonBlock)}
+          data-compact={compact || undefined}
         >
           {showResetAll &&
             (compact ? (
@@ -271,15 +276,16 @@ const ListOfFiltersNotMemo = ({
               />
             ))}
         </Box>
-      </Box>
+      </Container>
     </Collapse>
   );
 
   if (!compact) return filterList;
 
   return (
-    <CompactFilterListRoot
+    <div
       ref={listRef}
+      className={styles.compactRoot}
       onFocusCapture={({ currentTarget, relatedTarget }) => {
         if (
           relatedTarget instanceof HTMLElement &&
@@ -293,7 +299,7 @@ const ListOfFiltersNotMemo = ({
       {!chipEditor?.portal && (opened || !!hiddenEntry) && (
         <div ref={localPortal} />
       )}
-    </CompactFilterListRoot>
+    </div>
   );
 };
 export const ListOfFiltersInternal = memo(ListOfFiltersNotMemo);

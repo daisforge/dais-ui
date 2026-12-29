@@ -3,4 +3,4 @@ export {
   RectSkeleton,
   TextSkeleton,
   withSkeleton,
-} from '@salutejs/sdds-finai';
+} from '@salutejs/sdds-finai/css';

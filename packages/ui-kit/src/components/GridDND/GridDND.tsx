@@ -2,6 +2,7 @@
 import 'react-grid-layout/css/styles.css';
 
 import { iconButtonFilterClassNames } from '@ui-kit/components/IconButton';
+import { mCls } from '@ui-kit/utils';
 import React, {
   type FC,
   forwardRef,
@@ -23,7 +24,7 @@ import {
 } from './GridDND.constants';
 import { ItemWrapper } from './GridDND.ItemWrapper';
 import { MeasuredContainer as ResponsiveGridLayout } from './GridDND.MeasuredContainer';
-import { GridDNDContainer, GridItem, GridItemContent } from './GridDND.styled';
+import styles from './GridDND.module.css';
 import type {
   GridDNDItemConfig,
   GridDNDProps,
@@ -42,7 +43,7 @@ const DefaultGridItemInner: FC<{
   isDraggable: boolean;
   className?: string;
 }> = ({ children, className }) => (
-  <GridItemContent className={className}>{children}</GridItemContent>
+  <div className={mCls(styles.content, className)}>{children}</div>
 );
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1032,8 +1033,9 @@ const GridDNDWithRef = forwardRef<GridDNDRef, GridDNDProps>(
     );
 
     return (
-      <GridDNDContainer
+      <div
         ref={containerRef}
+        className={styles.container}
         style={{
           ...containerStyle,
           ...(hasDragDelay && isDragDelayActive
@@ -1077,12 +1079,13 @@ const GridDNDWithRef = forwardRef<GridDNDRef, GridDNDProps>(
           style={{ background: 'transparent', ...gridStyle }}
         >
           {widgetsForCurrent.map((cfg) => (
-            <GridItem
+            <div
               key={cfg.id}
-              $isDraggable={
-                hasDragDelay
+              className={mCls(cls.gridItem, styles.item)}
+              data-draggable={
+                (hasDragDelay
                   ? isDragDelayActive && activeItemId === cfg.id
-                  : isDraggable
+                  : isDraggable) || undefined
               }
             >
               <GridItemInner
@@ -1097,10 +1100,10 @@ const GridDNDWithRef = forwardRef<GridDNDRef, GridDNDProps>(
                     )
                   : children}
               </GridItemInner>
-            </GridItem>
+            </div>
           ))}
         </ResponsiveGridLayout>
-      </GridDNDContainer>
+      </div>
     );
   },
 );

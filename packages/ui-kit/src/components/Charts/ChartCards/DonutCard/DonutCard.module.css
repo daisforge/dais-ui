@@ -1,0 +1,283 @@
+/*
+ * Кольцевая карточка состава: тело, кольцо, легенда и скелетон.
+ *
+ * Специфичность — один класс, как в sc-версии. Части, которые дополняют
+ * классы общего слоя из другого чанка (partButtonClassName, CardSkeletonBlock
+ * поверх корня RectSkeleton), перекрывают свойства их базы правилом `.x.x`:
+ * порядок CSS разных чанков не гарантирован. Варианты — data-атрибуты под
+ * :where(), размеры из пропсов — переменные в style.
+ */
+
+.body {
+  position: relative;
+  height: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Размер и сдвиг кольца — переменные --donut-ring-size и --donut-ring-offset. */
+.ringBox {
+  position: relative;
+  flex: none;
+  width: var(--donut-ring-size);
+  height: var(--donut-ring-size);
+  margin-left: var(--donut-ring-offset, 0px);
+}
+
+.ringBox :global(.recharts-surface) {
+  overflow: visible;
+}
+
+.arc {
+  transition: fill 160ms ease-out;
+}
+
+.percentage {
+  font-size: 12px;
+  fill: token(textSecondary);
+  cursor: pointer;
+  pointer-events: all;
+}
+
+.percentage:where([data-hidden]) {
+  fill: transparent;
+}
+
+.bubble {
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.bubble rect {
+  fill: token(surfaceSolidDefault);
+}
+
+.bubble text {
+  fill: token(inverseTextPrimary);
+}
+
+.center {
+  position: absolute;
+  max-height: 100%;
+  inset: 0;
+  pointer-events: none;
+}
+
+.centerLine {
+  letter-spacing: normal;
+}
+
+.centerLine:where([data-large]) {
+  letter-spacing: -0.02em;
+}
+
+/* Подпись итога в компактной шапке; многоточие — ellipsisClassName. */
+.caption {
+  typography: token(textXS);
+  letter-spacing: normal;
+  color: token(textSecondary);
+  font-weight: 400;
+}
+
+/* Итог в компактной шапке; многоточие — ellipsisClassName. */
+.value {
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 36px;
+  letter-spacing: -0.02em;
+}
+
+.row {
+  display: flex;
+  height: 100%;
+  gap: token(spacing10x);
+}
+
+.row:where([data-gap='16']) {
+  gap: token(spacing8x);
+}
+
+/*
+ * Подложка выбранного пункта выходит в поле карточки, а числа встают
+ * по правому краю шапки, вровень с бейджем периода. Отступы — переменные
+ * --donut-legend-top и --donut-legend-bottom.
+ */
+.legend {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  margin-right: calc(-1 * token(spacing3x));
+  justify-content: center;
+  padding-top: var(--donut-legend-top, 0px);
+  padding-bottom: var(--donut-legend-bottom, 0px);
+}
+
+.legend:where([data-align='start']) {
+  justify-content: start;
+}
+
+.compactHeader {
+  display: flex;
+  gap: token(spacing8x);
+  align-items: center;
+}
+
+.compactHeader > div:last-child {
+  min-width: 0;
+}
+
+.compactLegend {
+  margin-top: token(spacing3x);
+  width: calc(100% - token(spacing20x));
+  max-height: min(100px, calc(100% - 80px - token(spacing3x)));
+  overflow: auto;
+}
+
+/*
+ * Пункт легенды поверх partButtonClassName из другого чанка: padding,
+ * background, color и шрифт его базы перекрываются двойным классом.
+ */
+.legendItem.legendItem {
+  display: flex;
+  gap: token(spacing4x);
+  align-items: center;
+  height: 20px;
+  width: 100%;
+  padding: 0 token(spacing3x);
+  border-radius: token(borderRadiusXs);
+  background: transparent;
+  color: token(textPrimary);
+  typography: token(textXS);
+  letter-spacing: normal;
+  line-height: 1.3;
+}
+
+.legendItem.legendItem:where([data-compact]) {
+  gap: token(spacing3x);
+}
+
+.legendItem.legendItem:where([data-sums]) {
+  height: 22px;
+}
+
+.legendItem.legendItem:where([data-active]) {
+  background: token(surfaceTransparentSecondary);
+}
+
+/* Квадратная точка в M: PartDot из другого чанка задаёт размеры одним классом. */
+.legendItem:where(:not([data-compact])) i {
+  width: 10px;
+  height: 10px;
+  border-radius: token(borderRadiusXxs);
+}
+
+/* Название пункта; многоточие — ellipsisClassName. */
+.name {
+  position: relative;
+  flex: 1;
+  color: token(textPrimary);
+  font-weight: 400;
+}
+
+.name:where([data-compact]:not([data-active])) {
+  color: token(textSecondary);
+}
+
+.name:where([data-active]:not([data-compact])) {
+  font-weight: 600;
+}
+
+.share {
+  flex: none;
+  font-weight: 600;
+}
+
+/* Колонка долей одной ширины в компактном списке: --donut-share-width. */
+.share:where([data-fixed]) {
+  width: var(--donut-share-width);
+  font-size: 14px;
+  text-align: right;
+}
+
+.sum {
+  min-width: 30px;
+  text-align: right;
+  color: token(textSecondary);
+}
+
+/*
+ * Кнопка доли для клавиатуры в S с подписями у дуг. Поверх
+ * partButtonClassName из другого чанка — двойным классом.
+ */
+.keyboardButton.keyboardButton {
+  typography: token(textXS);
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  left: 0;
+  max-width: calc(100% - token(spacing20x));
+  padding: 3px token(spacing3x);
+  border-radius: token(borderRadiusXxs);
+  background: token(surfaceSolidCard);
+}
+
+/*
+ * Видна только в фокусе с клавиатуры. Значения — как у
+ * utilityClassNames.visuallyHidden (сверяет DonutCard.styles.test): класс
+ * утилиты действует всегда, а здесь скрытие зависит от :focus-visible.
+ */
+.keyboardButton.keyboardButton:not(:focus-visible) {
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- Скелетон ------------------------------------------------------------- */
+
+.ringSlot {
+  display: grid;
+  place-items: center;
+}
+
+/*
+ * Кольцо-заполнитель: CardSkeletonBlock поверх корня RectSkeleton, его
+ * скругление (один класс) перекрывается двойным. Радиус отверстия в процентах
+ * — переменная --donut-ring-hole.
+ */
+.ringPlaceholder.ringPlaceholder {
+  border-radius: 50%;
+  mask-image: radial-gradient(
+    circle closest-side,
+    transparent var(--donut-ring-hole),
+    currentColor calc(var(--donut-ring-hole) + 1%)
+  );
+}
+
+.total {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Поверх CardSkeletonStack: его база этих свойств не задаёт. */
+.ringTotal {
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.category {
+  display: flex;
+  align-items: center;
+  height: 20px;
+}
+
+.category:where([data-sums]) {
+  height: 22px;
+}

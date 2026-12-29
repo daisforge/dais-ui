@@ -122,6 +122,7 @@ export const FilterListBlock = <
         }),
       }}
       chipStyle={filtering.chipStyle}
+      chipClassName={filtering.chipClassName}
       renderGroupLabel={filtering.renderGroupLabel}
       renderChipLabel={filtering.renderChipLabel}
     />

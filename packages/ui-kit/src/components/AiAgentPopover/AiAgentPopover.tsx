@@ -1,8 +1,14 @@
 /* eslint-disable consistent-return */
 /* eslint-disable no-nested-ternary */
+import { IconButton } from '@ui-kit/components/IconButton';
+import { Popover } from '@ui-kit/components/Popover';
 import { IconMagic, IconResizeCorneredFill } from '@ui-kit/icons';
 import { textTertiary } from '@ui-kit/tokens';
-import { createSafeResizeObserver, throttleWithLastCall } from '@ui-kit/utils';
+import {
+  createSafeResizeObserver,
+  mCls,
+  throttleWithLastCall,
+} from '@ui-kit/utils';
 import React, {
   useCallback,
   useEffect,
@@ -14,10 +20,7 @@ import React, {
 
 import { AiAgentPopoverClassNames as cls } from './AiAgentPopover.classnames';
 import { SAFETY_MARGIN, X_DEFAULT_OFFSET } from './AiAgentPopover.constants';
-import {
-  AiAgentPopoverStyled,
-  MagicButtonStyled,
-} from './AiAgentPopover.styled';
+import styles from './AiAgentPopover.module.css';
 import {
   AiAgentPopoverCustomPlacement,
   AiAgentPopoverPlacement,
@@ -36,6 +39,20 @@ import {
 } from './AiAgentPopover.utils';
 import { useDrag } from './hooks/useDrag';
 import { usePositionStorage } from './hooks/usePositionStorage';
+
+// Неизвестная строка закрепляет справа снизу — как default в sc-версии
+const getPinnedClassName = (position: string) => {
+  switch (position) {
+    case 'top-left':
+      return styles.topLeft;
+    case 'top-right':
+      return styles.topRight;
+    case 'bottom-left':
+      return styles.bottomLeft;
+    default:
+      return styles.bottomRight;
+  }
+};
 
 export const AiAgentPopover = ({
   opened: externalOpened,
@@ -59,6 +76,7 @@ export const AiAgentPopover = ({
   onResizeStart,
   onResizeEnd,
   targetDataAttributes,
+  className,
   ...rest
 }: AiAgentPopoverProps) => {
   // ---------- Refs ----------
@@ -405,21 +423,21 @@ export const AiAgentPopover = ({
 
   return (
     <div ref={popoverRef} style={popoverStyle} {...touchHandlers}>
-      <AiAgentPopoverStyled
+      <Popover
         opened={isOpen}
         onToggle={handleToggle}
         role="presentation"
         target={
-          <MagicButtonStyled
+          <IconButton
             size="s"
-            className={cls.popoverIconTrigger}
+            className={mCls(styles.magicButton, cls.popoverIconTrigger)}
             onMouseDown={draggable ? handleMouseDown : undefined}
             onClick={handleTargetClick}
             style={{ cursor: 'pointer' }}
             {...targetDataAttributes}
           >
             <IconMagic size="m" />
-          </MagicButtonStyled>
+          </IconButton>
         }
         offset={computedOffset}
         placement={normalizePlacement(placementRef.current)}
@@ -433,11 +451,14 @@ export const AiAgentPopover = ({
         resizable={computedResizable}
         onResizeStart={onResizeStart}
         onResizeEnd={onResizeEnd}
-        $draggable={draggable}
-        $position={
-          typeof defaultPosition === 'string' ? defaultPosition : undefined
-        }
         {...rest}
+        className={mCls(
+          styles.root,
+          !draggable &&
+            typeof defaultPosition === 'string' &&
+            getPinnedClassName(defaultPosition),
+          className,
+        )}
       >
         <div
           ref={contentRef}
@@ -447,7 +468,7 @@ export const AiAgentPopover = ({
         >
           {children}
         </div>
-      </AiAgentPopoverStyled>
+      </Popover>
     </div>
   );
 };

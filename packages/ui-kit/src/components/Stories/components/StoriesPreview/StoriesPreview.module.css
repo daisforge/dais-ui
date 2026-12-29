@@ -1,0 +1,110 @@
+/*
+ * Триггер истории: обычные элементы (div и нативная button), специфичность —
+ * один класс, как в sc-версии. Форма — data-shape, просмотренность —
+ * data-viewed. Размеры триггера, картинка и выравнивание подписи приходят из
+ * пропсов в CSS-переменных (их задаёт StoriesPreview):
+ * --stories-preview-width, --stories-preview-height, --stories-preview-image,
+ * --stories-preview-title-align.
+ *
+ * Размеры — STORIES_SIZES: ring 2px (4px = кольцо + белый зазор),
+ * rectRadiusOuter 12px, rectRadiusBody 8px, titleGap 6px.
+ */
+.preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--stories-preview-width);
+}
+
+.trigger {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: var(--stories-preview-width);
+  height: var(--stories-preview-height);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 50%;
+  outline: none;
+
+  &:where([data-shape='rect']) {
+    border-radius: 12px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid token(textAccent);
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * Градиентное кольцо. Через mask градиент виден ТОЛЬКО в толщине кольца
+ * (padding), центр прозрачный — поэтому между кольцом и телом просвечивает фон
+ * страницы. Префиксы -webkit-mask* (и xor для mask-composite) добавляет сборка.
+ */
+.ring {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 2px;
+  /* allow-color: фирменный градиент обводки непросмотренного триггера
+     (STORIES_RING_GRADIENT) — подходящего пресета в токенах нет. */
+  background: linear-gradient(135deg, #08c6c9 0%, #99b0fe 100%);
+  border-radius: 50%;
+  /* allow-color: в маске важна только непрозрачность, цвет не виден. */
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+
+  &:where([data-shape='rect']) {
+    border-radius: 12px;
+  }
+}
+
+/*
+ * Тело триггера (превью-картинка / заглушка). Отдельный слой поверх кольца:
+ * при viewed занимает весь триггер, иначе отступает на 2px кольца + 2px
+ * зазора.
+ */
+.body {
+  position: absolute;
+  inset: 4px;
+  box-sizing: border-box;
+  box-shadow: token(shadowDownSoftL);
+  /* allow-color: заглушка тела без картинки (STORIES_PREVIEW_FALLBACK_BG) —
+     подходящего токена нет. */
+  background-color: #ecf6fc;
+  background-image: var(--stories-preview-image, none);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  border-radius: 50%;
+
+  &:where([data-shape='rect']) {
+    border-radius: 8px;
+  }
+
+  &:where([data-viewed]) {
+    inset: 0;
+  }
+
+  &:where([data-shape='rect'][data-viewed]) {
+    border-radius: 12px;
+  }
+}
+
+.title {
+  margin-top: 6px;
+  width: 100%;
+  text-align: var(--stories-preview-title-align);
+
+  /* Текстовый блок на всю ширину — иначе text-align (влево/вправо) не имеет
+     пространства. */
+  & > * {
+    width: 100%;
+  }
+}

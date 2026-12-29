@@ -1,0 +1,12 @@
+/*
+ * Убирает рамку фокуса после щелчка по графику; с клавиатуры (:focus-visible)
+ * рамка остаётся. Классы recharts не хешируются — через :global().
+ */
+
+/* При клике фокус может получить как область графика, так и вложенный слой SVG. */
+.pointerFocus :global(.recharts-wrapper):focus:not(:focus-visible),
+.pointerFocus :global(.recharts-wrapper) *:focus:not(:focus-visible),
+.pointerFocus [role='application']:focus:not(:focus-visible),
+.pointerFocus [role='slider']:focus:not(:focus-visible) {
+  outline: none;
+}

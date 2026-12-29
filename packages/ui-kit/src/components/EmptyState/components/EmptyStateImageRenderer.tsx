@@ -1,10 +1,11 @@
+import { mCls } from '@ui-kit/utils';
 import React, { FC, useMemo } from 'react';
 
 import emptyStateFallbackImage from '../../../images/empty-state/no-content-m@3x.webp';
 import errorFallbackImage from '../../../images/error-page/unidentified@3x.webp';
+import styles from '../EmptyState.module.css';
 import { EmptyStateImageVariant, EmptyStateProps } from '../EmptyState.types';
 import { getImageDimensions, isErrorPageVariant } from '../EmptyState.utils';
-import { EmptyStateImage } from '../styled';
 
 /**
  * Получает fallback изображение в зависимости от variant
@@ -47,7 +48,7 @@ export const EmptyStateImageRenderer: FC<{
   const imageAlt = alt || variant || 'empty-state';
 
   return (
-    <EmptyStateImage size={size} className={className}>
+    <div className={mCls(styles.image, className)} data-size={size}>
       <img
         // Пока не использую srcSet
         // srcSet={imageSrcSet}
@@ -57,6 +58,6 @@ export const EmptyStateImageRenderer: FC<{
         alt={imageAlt}
         onError={handleImageError}
       />
-    </EmptyStateImage>
+    </div>
   );
 };

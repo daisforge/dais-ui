@@ -19,6 +19,15 @@ export interface ClassifyResult {
 }
 
 /**
+ * ui-kit импортирует атомы из css-сборки (`/css`). Корневой экспорт оставлен
+ * для sc-миксинов, которых в css-сборке нет.
+ */
+const ATOMIC_IMPORT_SPECIFIERS = new Set([
+  '@salutejs/sdds-finai',
+  '@salutejs/sdds-finai/css',
+]);
+
+/**
  * Ищет импорты из '@salutejs/sdds-finai' в исходном файле локального
  * wrapper-компонента (TextField, Switch, ModalDF...) — в отличие от чистого
  * реэкспорта (`pureAtomicReExport`), здесь компонент объявлен в ui-kit, но
@@ -30,7 +39,9 @@ function findAtomicImportNames(
 ): string[] {
   return sourceFile
     .getImportDeclarations()
-    .filter((imp) => imp.getModuleSpecifierValue() === '@salutejs/sdds-finai')
+    .filter((imp) =>
+      ATOMIC_IMPORT_SPECIFIERS.has(imp.getModuleSpecifierValue()),
+    )
     .flatMap((imp) => imp.getNamedImports().map((named) => named.getName()));
 }
 

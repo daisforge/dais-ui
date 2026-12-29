@@ -1,7 +1,16 @@
 import { DropdownProps } from '@ui-kit/components/Dropdown';
-import { CSSObject } from 'styled-components';
+import type { CSSObject } from 'styled-components';
 
-export type TableDropdownProps = DropdownProps & { $css?: CSSObject };
+export type TableDropdownProps = DropdownProps & {
+  /**
+   * @deprecated Используйте `className` или `style` — они попадают на тот же
+   * корень меню. Для меню «Ещё», которое собирает `$css` всех кнопок, —
+   * `className` или `style` в его конфиге (`collapsedDropdownProps`,
+   * `leftSideDropdownProps`, `rightSideDropdownProps`). Будет удалён в
+   * следующей major-версии.
+   */
+  $css?: CSSObject;
+};
 
 /**
  * Пропсы для конфигурации дропдауна в таблице.

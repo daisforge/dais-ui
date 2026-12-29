@@ -7,13 +7,28 @@ import {
 } from '@ui-kit/components/Typography';
 import { TypographyVariant } from '@ui-kit/components/Typography/Typography';
 import { mergeClasses } from '@ui-kit/utils';
-import { ComponentProps, ReactNode } from 'react';
+import { ComponentProps, CSSProperties, ReactNode } from 'react';
 
 import { widgetClassNames as cls } from '../Widget.classNames';
-import { StyledBadge, StyledHeader } from '../Widget.styled';
+import styles from '../Widget.module.css';
+import { StyledHeader } from '../Widget.styled';
 import { WidgetDivider } from './WidgetDivider';
 import { WidgetIconButtonBack } from './WidgetIconButtonBack';
 import { WidgetServiceButtons } from './WidgetServiceButtons';
+
+type CssVariables = Record<`--${string}`, string>;
+
+/** Отступ непрерывный — уходит в CSS-переменную, правило читает её в модуле */
+const getBadgeStyle = (
+  marginTop: number | undefined,
+  style: CSSProperties | undefined,
+): CSSProperties => {
+  const cssVariables: CssVariables = {
+    // 0 и undefined — без отступа, как в sc-версии
+    '--widget-badge-margin-top': marginTop ? `${marginTop}px` : '0',
+  };
+  return { ...style, ...cssVariables };
+};
 
 export function WidgetHeader({
   title,
@@ -32,6 +47,7 @@ export function WidgetHeader({
   onClose,
   iconButtonsPin,
   titleTooltipProps,
+  dividerBottom,
   ...rest
 }: {
   titleLeftSlot?: ReactNode;
@@ -59,7 +75,7 @@ export function WidgetHeader({
   const badgeMarginTopResult = badgeMarginTop ?? (!titleSize ? 2 : undefined);
 
   return (
-    <StyledHeader {...rest}>
+    <StyledHeader {...rest} data-divider-bottom={dividerBottom || undefined}>
       <div className={cls.headerTitlesContainer}>
         {showBackButton && <WidgetIconButtonBack onClick={onBackClick} />}
         {titleLeftSlot && (
@@ -78,11 +94,16 @@ export function WidgetHeader({
                 {title}
               </TypographyWithAutoTooltip>
               {typeof titleRightSlot === 'undefined' && badge && (
-                <StyledBadge
-                  $badgeMarginTop={badgeMarginTopResult}
-                  view="default"
+                <Badge
                   {...badge}
-                  className={mergeClasses(cls.headerBadge, badge.className)}
+                  // view фиксирован, как раньше в .attrs: перекрывает badge.view
+                  view="default"
+                  className={mergeClasses(
+                    cls.headerBadge,
+                    styles.badge,
+                    badge.className,
+                  )}
+                  style={getBadgeStyle(badgeMarginTopResult, badge.style)}
                 />
               )}
               {titleRightSlot}

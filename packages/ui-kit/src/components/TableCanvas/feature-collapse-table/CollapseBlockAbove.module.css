@@ -1,0 +1,80 @@
+/*
+ * Блок над контрол-блоком: кнопка сворачивания или заголовок таблицы.
+ *
+ * Блок — Box (styled-components), поэтому класс удвоен: правило должно
+ * перекрывать стили Box при любом порядке подключения CSS.
+ *
+ * Числа повторяют константы (сверяет CollapseBlockAbove.test.tsx):
+ * TABLE_BORDER_RADIUS = 8, DURATION = 0.5, COLLAPSE_DECOR_DELAY = 0.5,
+ * COLLAPSE_DECOR_FADE = 0.15. Высота блока зависит от размера контрол-блока и
+ * приходит переменной --table-collapse-block-height.
+ */
+
+.root.root {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding-inline: 8px;
+
+  height: var(--table-collapse-block-height);
+  max-height: var(--table-collapse-block-height);
+
+  /* Бордер всегда 1px (стабильная геометрия, без дёрганья). Видимость нижнего
+     бордера решаем цветом ниже, с задержкой. */
+  border: 1px solid;
+  border-radius: 0;
+
+  /* Декор кромки переключаем с задержкой при сворачивании (ждём, пока тело и
+     контрол-блок схлопнутся, и блок станет нижней кромкой) и мгновенно при
+     разворачивании. */
+  transition:
+    all 0.5s ease,
+    border-radius 0s linear 0s,
+    border-bottom-color 0.15s ease 0s;
+
+  border-bottom-color: transparent;
+
+  overflow-y: hidden;
+
+  &:where([data-border-top-rounded]) {
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+  }
+
+  &:where([data-collapsed]) {
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+    transition:
+      all 0.5s ease,
+      border-radius 0s linear 0.5s,
+      border-bottom-color 0.15s ease 0.5s;
+  }
+
+  &:where([data-view='rows']) {
+    background-color: token(surfaceSolidCard);
+    border-color: var(--table-outer-border-color, token(outlineSolidPrimary));
+    border-bottom-color: transparent;
+  }
+
+  &:where([data-view='cards']) {
+    border-color: transparent;
+  }
+
+  /* Свёрнутая таблица: блок становится нижней кромкой */
+  &:where([data-view='rows'][data-collapsed]) {
+    border-bottom-color: var(
+      --table-outer-border-color,
+      token(outlineSolidPrimary)
+    );
+  }
+}
+
+.title {
+  display: inline-block;
+  typography: token(bodySBold);
+
+  &:where([data-size='xs']) {
+    typography: token(bodyXSBold);
+  }
+}

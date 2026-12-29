@@ -1,4 +1,4 @@
-import type { TextArea as BaseTextArea } from '@salutejs/sdds-finai';
+import type { TextArea as BaseTextArea } from '@salutejs/sdds-finai/css';
 import type { ComponentProps } from 'react';
 
 type TextAreaBaseProps = ComponentProps<typeof BaseTextArea>;

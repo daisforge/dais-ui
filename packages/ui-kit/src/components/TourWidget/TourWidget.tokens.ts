@@ -1,4 +1,4 @@
-/** CSS-переменные TourWidget для настройки через $css и styled-components. */
+/** CSS-переменные TourWidget для настройки через `style`, `className` и styled-components. */
 export const tourWidgetTokens = {
   background: '--tour-widget-background',
   borderRadius: '--tour-widget-border-radius',

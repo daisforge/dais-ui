@@ -6,6 +6,8 @@
     "declaration": false,
     "module": "ESNext",
     "moduleResolution": "bundler",
+    // Точные типы CSS-модулей: X.module.d.css.ts рядом с X.module.css
+    "allowArbitraryExtensions": true,
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "importHelpers": true,

@@ -1,0 +1,20 @@
+/*
+ * Обёртка абсолютной кнопки-троеточия — обычный div, специфичность — как в
+ * sc-версии. Отступ absoluteOffset приходит в CSS-переменной
+ * --analytical-widget-dots-offset в пикселях.
+ */
+.absoluteDots {
+  position: absolute;
+  top: var(--analytical-widget-dots-offset);
+  right: var(--analytical-widget-dots-offset);
+}
+
+/*
+ * Если рядом (сиблинг, в т.ч. вложенный) виджет с заполненным rightSlot —
+ * поднимаем top на 4px (12 -> 16). right не меняется. Работает при общем DOM.
+ */
+:global(.analytical-widget--has-right-slot) ~ .absoluteDots,
+.absoluteDots:has(~ :global(.analytical-widget--has-right-slot)),
+.absoluteDots:has(~ * :global(.analytical-widget--has-right-slot)) {
+  top: calc(var(--analytical-widget-dots-offset) + 4px);
+}

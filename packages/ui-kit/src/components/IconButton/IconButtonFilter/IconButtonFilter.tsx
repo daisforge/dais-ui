@@ -2,14 +2,10 @@ import { Dropdown } from '@ui-kit/components/Dropdown';
 import { Icon, IconSettingsFilter } from '@ui-kit/icons';
 import { mergeClasses } from '@ui-kit/utils';
 import React, { ComponentProps } from 'react';
-import styled from 'styled-components';
 
 import { IconButton, type IconButtonProps } from '../IconButton';
 import { Circle } from './Circle';
-
-const StyledIconButton = styled(IconButton)<{ redSquare?: boolean }>`
-  position: relative;
-`;
+import styles from './IconButtonFilter.module.css';
 
 export type IconButtonFilterProps = IconButtonProps & {
   redSquare?: boolean;
@@ -29,15 +25,12 @@ export const IconButtonFilter = ({
   ...props
 }: IconButtonFilterProps) => {
   const jsx = (
-    <StyledIconButton
-      view="secondary"
-      size="s"
-      redSquare={redSquare}
-      {...props}
-    >
+    // redSquare в атом не передаём: sc-версия пробрасывала его до <button>,
+    // где React отбрасывал атрибут с предупреждением в консоли
+    <IconButton view="secondary" size="s" {...props} className={styles.button}>
       <IconSettingsFilter size={iconSize ?? 's'} />
       <Circle visible={redSquare} />
-    </StyledIconButton>
+    </IconButton>
   );
 
   if (!dropdownProps) {

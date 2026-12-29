@@ -1,0 +1,26 @@
+/*
+ * Индикатор активного фильтра в углу IconButtonFilter.
+ *
+ * Скрытое состояние — scale(0) и прозрачный фон, видимое задаёт data-visible:
+ * переход между ними анимирует transition (как DEFAULT_TRANSITION из
+ * @ui-kit/utils/styles/animations, константу TS в CSS не подставить).
+ * Отступ от угла — непрерывное значение из пропса topLeft, оно приходит
+ * CSS-переменной.
+ */
+.circle {
+  position: absolute;
+  top: var(--icon-button-filter-circle-offset, 0);
+  right: var(--icon-button-filter-circle-offset, 0);
+  box-sizing: border-box;
+  width: 6px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: transparent;
+  transform: scale(0);
+  transition: all 0.3s ease;
+
+  &:where([data-visible]) {
+    background-color: token(surfaceNegative);
+    transform: scale(1);
+  }
+}

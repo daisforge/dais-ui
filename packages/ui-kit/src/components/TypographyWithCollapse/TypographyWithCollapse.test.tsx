@@ -150,6 +150,26 @@ describe('TypographyWithCollapse', () => {
     expect(disconnect).toHaveBeenCalledOnce();
   });
 
+  it('передаёт число строк в CSS-переменную области текста', () => {
+    const { rerender } = render(
+      <TypographyWithCollapse lines={3}>Описание</TypographyWithCollapse>,
+    );
+    const viewport = document.getElementById(
+      screen.getByRole('button').getAttribute('aria-controls') ?? '',
+    );
+    expect(
+      viewport?.style.getPropertyValue('--typography-with-collapse-lines'),
+    ).toBe('3');
+
+    // Некорректное значение нормализуется так же, как раньше в sc-шаблоне
+    rerender(
+      <TypographyWithCollapse lines={0}>Описание</TypographyWithCollapse>,
+    );
+    expect(
+      viewport?.style.getPropertyValue('--typography-with-collapse-lines'),
+    ).toBe('1');
+  });
+
   it('учитывает reduced motion при переключении с клавиатуры', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     render(<TypographyWithCollapse>Описание</TypographyWithCollapse>);

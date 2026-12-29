@@ -8,9 +8,11 @@ import {
   IconDotsHorizontalOutline,
   IconDotsVerticalOutline,
 } from '@ui-kit/icons';
-import React, { ComponentProps, forwardRef } from 'react';
+import React, { ComponentProps, type CSSProperties, forwardRef } from 'react';
 
-import { StyledAbsoluteDots } from './AnalyticalWidgetIconButtonDots.styled';
+import styles from './AnalyticalWidgetIconButtonDots.module.css';
+
+type CssVariables = Record<`--${string}`, string>;
 
 // Интерфейс, а не type: .d.ts ссылается на интерфейс по имени, а type
 // разворачивает вместе с пропсами EmbeddedButtonBeta и глобальным JSX из типов
@@ -77,10 +79,16 @@ export const AnalyticalWidgetIconButtonDots = forwardRef<
     );
 
     if (absolute) {
+      // Отступ — произвольное число из пропа, класс под него не заготовить:
+      // он уходит в CSS-переменную, а правила читают её в модуле
+      const offsetVariable: CssVariables = {
+        '--analytical-widget-dots-offset': `${absoluteOffset}px`,
+      };
+      const offsetStyle: CSSProperties = offsetVariable;
       return (
-        <StyledAbsoluteDots $offset={absoluteOffset}>
+        <div className={styles.absoluteDots} style={offsetStyle}>
           {content}
-        </StyledAbsoluteDots>
+        </div>
       );
     }
 

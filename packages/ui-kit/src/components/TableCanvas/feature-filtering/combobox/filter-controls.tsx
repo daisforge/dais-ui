@@ -5,8 +5,8 @@ import type { SIZE } from '../../styles';
 import { getTableDropdownConfig } from '../../styles/dropdown-sizes';
 import { useFocusSearchInput } from '../use-focus-search-input';
 import { inputStopPropagation } from '../utils';
+import styles from './combobox.module.css';
 import {
-  SelectAllLabel,
   StyledListItem,
   StyledSearchBlockFilter,
   StyledTotalListItemContainer,
@@ -65,7 +65,9 @@ export function SelectAll({
           size={getTableDropdownConfig(size).checkboxSize}
           onChange={onChange}
         />
-        <SelectAllLabel htmlFor={id}>Выбрать всё</SelectAllLabel>
+        <label className={styles.selectAllLabel} htmlFor={id}>
+          Выбрать всё
+        </label>
       </StyledListItem>
     </StyledTotalListItemContainer>
   );

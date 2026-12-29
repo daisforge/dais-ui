@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { CSSObject, FlattenSimpleInterpolation } from 'styled-components';
 
 export type AnalyticalWidgetSize = 'l' | 'm' | 's';
@@ -52,7 +52,12 @@ export type AnalyticalWidgetProps = {
    */
   classes?: AnalyticalWidgetClasses;
   /**
+   * Инлайн-стили корневого элемента виджета
+   */
+  style?: CSSProperties;
+  /**
    * Кастомные стили styled-components для основного контейнера виджета
+   * @deprecated Используйте `classes.root` или `style`. Будет удалён в следующей major-версии.
    */
   $css?: string | CSSObject | FlattenSimpleInterpolation;
 };

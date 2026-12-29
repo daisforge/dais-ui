@@ -4,8 +4,13 @@ import {
 } from '@ui-kit/components/Typography';
 import type { TypographyVariant } from '@ui-kit/components/Typography/Typography';
 import { textPrimary } from '@ui-kit/tokens/color';
+import { mCls } from '@ui-kit/utils';
 import { preloadImage } from '@ui-kit/utils/hooks';
-import { ReactElement, ReactNode } from 'react';
+import {
+  CSSProperties as ReactCSSProperties,
+  ReactElement,
+  ReactNode,
+} from 'react';
 
 import { useStoriesContext } from '../../store/StoriesContext';
 import { useStoriesSnapshot } from '../../store/useStoriesSnapshot';
@@ -14,14 +19,33 @@ import {
   STORIES_SIZES,
   storiesClassNames,
 } from '../../Stories.constants';
-import {
-  StyledBody,
-  StyledPreview,
-  StyledRing,
-  StyledTitle,
-  StyledTrigger,
-} from './StoriesPreview.styled';
+import styles from './StoriesPreview.module.css';
 import { StoriesPreviewInternalProps } from './StoriesPreview.types';
+
+type CssVariables = Record<`--${string}`, string>;
+
+const URL_SCHEME_RE = /^[a-z][a-z\d+.-]*:/i;
+
+/**
+ * Значение background-image для CSS-переменной. Правило со styled-components
+ * лежало в <style> документа, и относительный адрес картинки разрешался от
+ * документа. url() внутри переменной браузер может разрешить от таблицы
+ * стилей, где стоит var(), — CSS чанка, поэтому относительный адрес заранее
+ * делается абсолютным. Адреса со схемой (https:, data:, blob:) не трогаем.
+ */
+const toCssImage = (image: string): string => {
+  let href = image;
+  if (typeof document !== 'undefined' && !URL_SCHEME_RE.test(image)) {
+    try {
+      href = new URL(image, document.baseURI).href;
+    } catch {
+      // Не адрес — оставляем строку как есть, как раньше
+    }
+  }
+  // Кавычки обязательны: без них data-URI и URL со спецсимволами
+  // (%, запятые, скобки) ломают парсинг url() и превью не отрисовывается.
+  return `url('${href}')`;
+};
 
 export const StoriesPreview = (
   props: StoriesPreviewInternalProps,
@@ -60,19 +84,23 @@ export const StoriesPreview = (
     if (renderTrigger) {
       return renderTrigger({ index: __index, viewed, isActive });
     }
+    const bodyVariables: CssVariables | undefined = image
+      ? { '--stories-preview-image': toCssImage(image) }
+      : undefined;
+    const bodyStyle: ReactCSSProperties | undefined = bodyVariables;
     return (
       <>
         {viewed ? null : (
-          <StyledRing
-            className={storiesClassNames.previewRing}
-            $shape={shape}
+          <div
+            className={mCls(storiesClassNames.previewRing, styles.ring)}
+            data-shape={shape}
           />
         )}
-        <StyledBody
-          className={storiesClassNames.previewBody}
-          $shape={shape}
-          $viewed={viewed}
-          $image={image}
+        <div
+          className={mCls(storiesClassNames.previewBody, styles.body)}
+          style={bodyStyle}
+          data-shape={shape}
+          data-viewed={viewed || undefined}
         />
       </>
     );
@@ -90,35 +118,48 @@ export const StoriesPreview = (
   };
   const titleAlign = titleProps?.style?.textAlign ?? 'center';
 
+  // Размеры триггера и выравнивание подписи — произвольные значения из
+  // пропсов, классы под них не заготовить: они уходят в CSS-переменные модуля
+  const previewVariables: CssVariables = {
+    '--stories-preview-width': `${triggerWidth}px`,
+    '--stories-preview-height': `${triggerHeight}px`,
+  };
+  const previewStyle: ReactCSSProperties = previewVariables;
+  const titleVariables: CssVariables = {
+    '--stories-preview-title-align': titleAlign,
+  };
+  // maxWidth инлайном был и в sc-версии — оставлен, чтобы не менять
+  // приоритет над CSS потребителя
+  const titleStyle: ReactCSSProperties = {
+    maxWidth: triggerWidth,
+    ...titleVariables,
+  };
+
   return (
-    <StyledPreview
-      className={[storiesClassNames.preview, className]
-        .filter(Boolean)
-        .join(' ')}
+    <div
+      className={mCls(storiesClassNames.preview, className, styles.preview)}
+      style={previewStyle}
       data-component={STORIES_PREVIEW_DATA_COMPONENT}
-      $width={triggerWidth}
     >
-      <StyledTrigger
+      <button
+        className={styles.trigger}
         type="button"
         aria-label={title}
-        $width={triggerWidth}
-        $height={triggerHeight}
-        $shape={shape}
+        data-shape={shape}
         onClick={handleClick}
         onMouseEnter={handleEnter}
       >
         {renderInner()}
-      </StyledTrigger>
+      </button>
 
       {title ? (
-        <StyledTitle
-          className={storiesClassNames.previewTitle}
-          style={{ maxWidth: triggerWidth }}
-          $align={titleAlign}
+        <div
+          className={mCls(storiesClassNames.previewTitle, styles.title)}
+          style={titleStyle}
         >
           <TypographyWithAutoTooltip {...titleContent} />
-        </StyledTitle>
+        </div>
       ) : null}
-    </StyledPreview>
+    </div>
   );
 };

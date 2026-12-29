@@ -1,27 +1,17 @@
-import {
-  bodyXS,
-  inverseSurfaceSolidCard,
-  inverseSurfaceSolidDefault,
-  onDarkOverlayBlur,
-  textSecondary,
-  textTertiary,
-} from '@ui-kit/tokens';
-import styled, { css, CSSObject } from 'styled-components';
+import { onDarkOverlayBlur, textSecondary, textTertiary } from '@ui-kit/tokens';
+import styled, {
+  css,
+  CSSObject,
+  type DefaultTheme,
+  type StyledComponent,
+} from 'styled-components';
 
-import { CLASS_PINNED_RIGHT_COL } from '../feature-column-control/constantsUI';
 import { FULL_SCREEN } from '../feature-full-screen/constants';
 import { PaginationSize } from '../feature-pagination/types';
 import {
-  ROW_I_COL_ACTIVE,
   ROW_I_COL_CLASS,
   ROW_I_HEADER_COL_CLASS,
 } from '../feature-row-instruments/constants';
-import {
-  CHECKBOX_COL_CLASS_CUSTOM,
-  CHECKBOX_HEADER_COL_CLASS_CUSTOM,
-} from '../feature-select-row';
-import { SIDEBAR_TABS_WIDTH } from '../feature-sidebar/constants';
-import { CLASS } from '../renders/constants';
 import {
   ActiveTheme,
   AppearanceVariant,
@@ -29,47 +19,19 @@ import {
 } from '../TableGlideInstance/type';
 import { ActiveViewModsType } from '../types';
 import {
-  editableCellStyle,
-  editedSuccessfullyCellStyle,
-  editedWithErrorCellStyle,
-  selectionStyleForCell,
-} from './cellStyle';
-import { tableClassNames as cls, tableClassNames } from './classNames';
-import {
   getReservedTableHeight,
   HEIGHT_CONTROL_BLOCK,
   HEIGHT_TABLE_DEFAULT,
   MIN_CONTENT_HEIGHT,
 } from './getReservedTableHeight';
-import { headerCellDividerStyles } from './headerCellDivider';
-import {
-  headerCellRightIconsBaseStyle,
-  headerCellRightIconsHoverStyle,
-} from './headerCellIconsStyle';
-import { selectionStyleForRow } from './rowStyle';
 import {
   COLORS,
-  customColorGlobalVars,
-  DETAIL_PANEL_ROW_CLASS,
   DURATION,
-  FIRST_ROW,
-  LVL_1_ROW_CLASS,
-  OUTER_BORDER_COLOR_VAR,
   outerBorderColor,
   SIZE,
-  SIZES,
   TABLE_BORDER_RADIUS,
 } from './styles.constants';
-import {
-  cellZIndexStyles,
-  headerCellZIndex,
-  sumRowCellZIndexStyles,
-} from './zIndexStyle';
-
-const FROZEN_BOX_SHADOW = (position: 'right' | 'left' = 'right') =>
-  `${position === 'left' ? '-' : ''}48px 24px 48px -8px rgba(0, 0, 0, 0.04)`;
-
-const cellFontStyles = (rowHeight: SIZE) => css(SIZES[rowHeight].font());
+import { containerAttrs, containerLegacyCss } from './TableCanvasContainer';
 
 const transitions = ({ maxHeight }: { maxHeight?: number } = {}) => css`
   transition:
@@ -79,6 +41,11 @@ const transitions = ({ maxHeight }: { maxHeight?: number } = {}) => css`
     border-color ${DURATION + 0.2}s ease;
 `;
 
+/**
+ * @deprecated Задайте `border-radius` через `className` или `style` —
+ * значение скругления в `TABLE_BORDER_RADIUS`. Будет удалён в следующей
+ * major-версии.
+ */
 export const tableBorderRadius = (
   borderTopLeftRadiusRounded: boolean | undefined,
   borderTopRightRadiusRounded: boolean | undefined,
@@ -100,65 +67,11 @@ export const tableBorderRadius = (
   `;
 };
 
-// TODO что за бред - разобраться: headerCellFontStyles=css(bodyXS) - не работает
-const headerCellFontStyles = () => css(bodyXS);
-
-const rowHeightAnimationStyles = css`
-  > .rdg-header-row,
-  > .rdg-row {
-    transition:
-      line-height 0.5s ease,
-      font-size 0.5s ease,
-      line-height 0.5s ease,
-      padding 0.5s ease;
-  }
-
-  > .rdg-header-row {
-    .rdg-cell * {
-    }
-  }
-`;
-
-const TooltipInTableStyles = css`
-  // Tooltips
-  && .popover-root > * {
-    --plasma-tooltip-background-color: ${() => inverseSurfaceSolidCard};
-    --plasma-popover-arrow-background: ${() => inverseSurfaceSolidCard};
-    --plasma-tooltip-color: ${() => inverseSurfaceSolidDefault};
-  }
-`;
-
-const globalColorAndStyles = (theme: ActiveTheme) => css`
-  /* custom tokens */
-  ${() => css`
-    ${customColorGlobalVars(theme)}
-  `}
-
-  /* data-grid tokens */
-  --rdg-color: ${COLORS.textColor};
-  --rdg-border-color: ${COLORS.border};
-  --rdg-summary-border-color: ${COLORS.border};
-  --rdg-background-color: ${COLORS.white};
-
-  --rdg-selection-color: transparent; // задаем через :before element, так как нужен border-radius, поэтому здесь зануляем
-
-  --rdg-header-background-color: ${COLORS.headerColor};
-  --rdg-header-draggable-background-color: ${COLORS.headerColor};
-
-  --rdg-row-hover-background-color: ${COLORS.rowHoverColor};
-  --rdg-row-selected-background-color: ${COLORS.white};
-  --rdg-row-selected-hover-background-color: ${COLORS.headerColor};
-
-  --rdg-checkbox-color: hsl(207deg 100% 29%);
-  --rdg-checkbox-focus-color: hsl(207deg 100% 69%);
-  --rdg-checkbox-disabled-border-color: #ccc;
-  --rdg-checkbox-disabled-background-color: #ddd;
-
-  --rdg-cell-frozen-box-shadow: ${FROZEN_BOX_SHADOW()};
-`;
-
 // Линии-разделители треков скролла идут той же переменной, что внешние рамки:
 // в «чистом» виде они тоже гаснут.
+/**
+ * @deprecated Используйте класс `tableCanvasUtilityClassNames.scrollbar`. Будет удалён в следующей major-версии.
+ */
 export const scrollbarStyles = css`
   &::-webkit-scrollbar {
     width: 16px;
@@ -224,45 +137,12 @@ export const scrollbarStyles = css`
   }
 `;
 
-const checkboxColumnStyles = css`
-  &
-    .${CHECKBOX_COL_CLASS_CUSTOM},
-    &
-    .rdg-header-row
-    .${CHECKBOX_COL_CLASS_CUSTOM},
-    .rdg-row
-    .${CHECKBOX_COL_CLASS_CUSTOM},
-    &
-    .rdg-summary-row
-    .${CHECKBOX_COL_CLASS_CUSTOM} {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    border-inline-end: 1px solid ${COLORS.border};
-  }
-
-  /* Убираем границу справа у чекбокса, если активна колонка row instruments */
-  &
-    .${CHECKBOX_COL_CLASS_CUSTOM}.${ROW_I_COL_ACTIVE},
-    &
-    .rdg-header-row
-    .${CHECKBOX_COL_CLASS_CUSTOM}.${ROW_I_COL_ACTIVE},
-    .rdg-row
-    .${CHECKBOX_COL_CLASS_CUSTOM}.${ROW_I_COL_ACTIVE},
-    &
-    .rdg-summary-row
-    .${CHECKBOX_COL_CLASS_CUSTOM}.${ROW_I_COL_ACTIVE} {
-    border-inline-end: 0px;
-  }
-
-  & .rdg-header-row .${CHECKBOX_HEADER_COL_CLASS_CUSTOM} {
-    &::after {
-      display: none;
-    }
-  }
-`;
-
+/**
+ * @deprecated Стили колонки инструментов строки в DOM react-data-grid
+ * (`.rdg-*`): TableCanvas рисует таблицу на canvas, и в нём эти селекторы
+ * ничего не находят. Внутренний экспорт, будет удалён в следующей
+ * major-версии.
+ */
 export const rowIColumnStyles = css`
   & .${ROW_I_HEADER_COL_CLASS} {
     border-inline-end: 0px solid ${COLORS.border} !important;
@@ -291,27 +171,9 @@ export const rowIColumnStyles = css`
     }
   }
 `;
-const pinnedRightCellStyles = {
-  allRows: css`
-    &.${CLASS_PINNED_RIGHT_COL} {
-      position: sticky;
-      right: 0;
-
-      &:nth-child(1 of &) {
-        box-shadow: ${FROZEN_BOX_SHADOW('left')};
-      }
-    }
-  `,
-
-  header: css`
-    &.${CLASS_PINNED_RIGHT_COL} {
-      background-color: ${COLORS.headerColor};
-
-      z-index: calc(var(--current-z-index) + 100);
-    }
-  `,
-};
-
+/**
+ * @deprecated Используйте класс `tableCanvasUtilityClassNames.fullScreen`. Будет удалён в следующей major-версии.
+ */
 export const fullScreenStyles = css`
   position: fixed;
   z-index: 9000; // как у модальных окон sdds
@@ -347,7 +209,7 @@ export const fullScreenStyles = css`
   }
 `;
 
-export const ContainerStyled = styled.div<{
+type ContainerStyledProps = {
   $activeView: ActiveViewModsType;
   $isHaveRowHeightAnimation: boolean | undefined;
   $columnsGroupingIsActive: boolean;
@@ -365,377 +227,25 @@ export const ContainerStyled = styled.div<{
   $activeTheme: ActiveTheme;
   $appearanceVariant: AppearanceVariant;
   $isCoverOverlayActive?: boolean;
-}>`
-  // Внешние рамки: в «чистом» виде прозрачные (см. OUTER_BORDER_COLOR_VAR)
-  ${OUTER_BORDER_COLOR_VAR}: ${({ $appearanceVariant }) =>
-    $appearanceVariant === 'clean' ? 'transparent' : COLORS.border};
+};
 
-  // Collapsing таблицы
-  // Для collapse таблицы плавное изменений высот
-  ${({ $isEnabledCollapse }) =>
-    $isEnabledCollapse &&
-    css`
-      transition:
-        height 0.5s ease,
-        max-height 0.5s ease;
-    `}
-  // Для свернутой таблицы активируем overflow: hidden (чтобы блоки пагинации и др. не было видно)
-  ${({ $isCollapsed }) => css`
-    overflow: ${$isCollapsed ? 'hidden' : 'unset'};
-  `}
-
-  // Рабочая область с боковыми панелями и нижним слотом.
-  & .${cls.tableSidebarLayout} {
-    position: relative;
-
-    // Collapsing всей рабочей области.
-    // Для collapse таблицы плавное изменений высот
-    ${({ $isEnabledCollapse }) =>
-      $isEnabledCollapse &&
-      css`
-        transition:
-          height 0.5s ease,
-          max-height 0.5s ease;
-      `}
-    display: flex;
-    min-width: 0;
-    min-height: 0;
-
-    & > .${cls.tableCenterColumn} {
-      display: flex;
-      flex-direction: column;
-      flex: 1 1 0;
-      min-width: 0;
-      min-height: 0;
-      height: 100%;
-
-      &[data-has-bottom-sheet='true'] {
-        // На узком контейнере сжимаем контент сайдбаров, сохраняя область canvas.
-        min-width: max(
-          0px,
-          min(120px, calc(100% - ${SIDEBAR_TABS_WIDTH * 2}px))
-        );
-
-        & > .${cls.tableSidebarTableContainer} {
-          // Canvas занимает оставшуюся высоту над нижней панелью.
-          flex: 1 1 0;
-          height: 0;
-        }
-      }
-    }
-
-    & .${cls.tableSidebarTableContainer} {
-      position: relative;
-      ${() => transitions()}
-      flex-grow: 1;
-      min-width: 0;
-      min-height: 0;
-      height: 100%;
-    }
-  }
-
-  & {
-    box-sizing: border-box;
-    position: relative;
-  }
-
-  ${({
-    $activeView,
-    $isHaveRowHeightAnimation,
-    $columnsGroupingIsActive,
-    $borderLeftTopRadiusRounded,
-    $borderRightTopRadiusRounded,
-    $borderLeftBottomRadiusRounded,
-    $borderRightBottomRadiusRounded,
-    $rowHeight,
-    $highlightActiveType,
-    $activeTheme,
-    $css,
-  }) => {
-    if ($activeView === 'cards') {
-      return css`
-        ${scrollbarStyles}
-        & .${cls.tableCardsViewContainer} {
-          transition:
-            opacity 2s ease,
-            max-height 0.3s ease;
-          border: 1px solid transparent;
-        }
-      `;
-    }
-
-    return css`
-      // Tooltips
-      ${TooltipInTableStyles}
-      // Будет необходимо возможно для тултипов в controlBlock
-      /* & {
-        z-index: 1;
-        overflow: visible;
-      } */
-      ${globalColorAndStyles($activeTheme)}
-      
-      & .${tableClassNames.table} {
-        border: 1px solid ${outerBorderColor};
-      }
-      & .${tableClassNames.tableAndTableScroller} {
-        ${scrollbarStyles}
-
-        ${tableBorderRadius(
-          $borderLeftTopRadiusRounded,
-          $borderRightTopRadiusRounded,
-          $borderLeftBottomRadiusRounded,
-          $borderRightBottomRadiusRounded,
-        )}
-      }
-
-      & .rdg {
-        border: 1px solid ${outerBorderColor};
-        ${globalColorAndStyles($activeTheme)}
-        ${() => transitions()}
-    
-            ${$isHaveRowHeightAnimation && rowHeightAnimationStyles}
-    
-            // --------------------------- styles ---------------------------
-            ${tableBorderRadius(
-          $borderLeftTopRadiusRounded,
-          $borderRightTopRadiusRounded,
-          $borderLeftBottomRadiusRounded,
-          $borderRightBottomRadiusRounded,
-        )}
-    
-        & .rdg-cell {
-          align-content: center;
-
-          ${cellZIndexStyles}
-
-          &:not(.${CHECKBOX_COL_CLASS_CUSTOM}) {
-            border-inline-end: 0px;
-          }
-
-          ${cellFontStyles($rowHeight)}
-
-          padding-block: ${SIZES[$rowHeight].cell['padding-block']};
-          padding-inline: ${SIZES[$rowHeight].cell['padding-inline']};
-
-          border-block-end: 0px;
-
-          // В режиме редактирования padding для элементов редактирования
-          &.rdg-editor-container.rdg-editable-cell {
-            & .input-wrapper {
-              padding-block: ${SIZES[$rowHeight].cell['padding-block']};
-              padding-inline: ${SIZES[$rowHeight].cell['padding-inline']};
-            }
-          }
-
-          & .${CLASS.editableCellWithExpandButton} {
-            padding-right: ${SIZES[$rowHeight].cell['padding-inline']};
-          }
-
-          & .${CLASS.cellWithExpandButton} .${CLASS.selectArrowContainer} {
-            padding-right: ${SIZES[$rowHeight].cell['padding-inline']};
-          }
-
-          &.rdg-editable-cell {
-            // Стили иконки селекта скопированные из компонента селект атомарной либы
-            & .${CLASS.selectArrow} {
-              margin-left: 12px;
-              margin-right: -2px;
-              margin-block: -1px;
-            }
-          }
-
-          &.expanded-row-cell {
-          }
-          ${pinnedRightCellStyles.allRows}
-
-          ${editableCellStyle}
-          ${editedSuccessfullyCellStyle}
-          ${editedWithErrorCellStyle}
-          ${$highlightActiveType === 'cell' && selectionStyleForCell}
-        }
-
-        & .rdg-editor-container {
-          padding-block: ${SIZES[$rowHeight].editorCell['padding-block']};
-          padding-inline: ${SIZES[$rowHeight].editorCell['padding-inline']};
-        }
-
-        // fullheight for rowDetailPanel
-        & .rdg-row.${DETAIL_PANEL_ROW_CLASS} .rdg-cell > * {
-          height: 100%;
-        }
-
-        & .rdg-header-row {
-          z-index: 5;
-          & .rdg-cell {
-            contain: strict; // Важно! Анимация показа иконок (фильтр/сортировка) может влиять на родителя, в частности, когда pined колонка сжата в минимум. Свойство используется для предотвращения этого. внутренний flex контейнер НИКАК не может повлиять на ширину своего родителя.
-            display: flex;
-            width: 100%;
-            min-width: 0;
-            overflow: hidden;
-
-            .${tableClassNames.headerCellLeftIcons} {
-              flex-shrink: 0;
-              margin-right: 6px;
-              display: inline-flex;
-              gap: 4px;
-              color: ${() => textTertiary};
-            }
-
-            .${tableClassNames.headerCellContainer} {
-              display: flex;
-              max-height: 16px;
-              position: relative;
-              width: 100%;
-              min-width: 0;
-            }
-
-            .${tableClassNames.headerCellTextContent} {
-              display: flex;
-              align-items: center;
-              flex-shrink: 1;
-              min-width: 0; // разрешаем сжатие
-              margin-right: 6px;
-              overflow: hidden;
-              text-overflow: ellipsis;
-              white-space: nowrap;
-              transition: flex 0.2s ease; // анимация сжатия
-            }
-
-            ${headerCellRightIconsBaseStyle}
-
-            ${headerCellRightIconsHoverStyle}
-
-            color: ${COLORS.headerTextColor};
-            border-block-end: 1px solid ${COLORS.border};
-
-            align-content: start;
-            ${() => headerCellFontStyles()}
-            ${headerCellZIndex}
-                        ${pinnedRightCellStyles.header}
-    
-                        overflow: hidden;
-
-            padding-block: 8px !important;
-            padding-inline: 16px;
-
-            border-inline-end: 0px;
-
-            &.rdg-cell-draggable {
-              cursor: -webkit-grab;
-              cursor: -moz-grab;
-              cursor: -o-grab;
-              cursor: -ms-grab;
-              cursor: grab;
-
-              &:active {
-                cursor: -webkit-grabbing;
-                cursor: -moz-grabbing;
-                cursor: -o-grabbing;
-                cursor: -ms-grabbing;
-                cursor: grabbing;
-              }
-            }
-          }
-          ${() => headerCellDividerStyles($columnsGroupingIsActive)}
-
-          // для строк шапки не последнего уровня и которые занимают более 1 строки - align-content: center;
-                    &:not(:last-of-type):not(:only-of-type) {
-            & .rdg-cell:not(.rdg-cell[aria-rowspan='1']) {
-              align-content: center;
-            }
-          }
-        }
-
-        // ------------------------------- ↓ border for rows -------------------------------
-        /* у последней строки (не summaryRow) добавляем border-bottom с помощью box-shadow 
-        - чтобы был отступ снизу и никак не влиял на родителя - на расчет наличия scroll в таблице)
-        - чтобы при обычных сценариях он не был виден. Был виден только,
-        когда от посл строки до итоговой строки (или конца таблицы) еще много пустого свободного места)
-        */
-
-        & :nth-last-child(1 of .rdg-row:not(.rdg-bottom-summary-row)) {
-          .rdg-cell {
-            box-shadow: 0 1px 0px 0px ${COLORS.border};
-          }
-        }
-
-        // у всех строк 1 уровня вложенности кроме первой ставим border-top
-        & .rdg-row.${LVL_1_ROW_CLASS}:not(.${FIRST_ROW}) {
-          & .rdg-cell {
-            border-block-start: 1px solid ${COLORS.border};
-          }
-        }
-
-        ${$highlightActiveType === 'row' && selectionStyleForRow}
-
-        // ↓ detail panel row borders
-        & .rdg-row {
-          // border-top - для всех detail-panel-row
-          &.${DETAIL_PANEL_ROW_CLASS}
-            .rdg-cell:not(.${CHECKBOX_COL_CLASS_CUSTOM}) {
-            border-block-start: 1px solid ${COLORS.border};
-          }
-
-          // border-top - для всех строк, которые после detail-panel-row
-          &.${DETAIL_PANEL_ROW_CLASS} + .rdg-row {
-            .rdg-cell:not(.${CHECKBOX_COL_CLASS_CUSTOM}) {
-              border-block-start: 1px solid ${COLORS.border};
-            }
-          }
-        }
-
-        // ------------------------------- ↑ border for rows -------------------------------
-        // delete hover for detailPanelRow
-        & .rdg-row.${DETAIL_PANEL_ROW_CLASS}:hover {
-          background-color: inherit;
-        }
-
-        & .rdg-summary-row {
-          background-color: ${COLORS.headerColor};
-          & .rdg-cell {
-            ${sumRowCellZIndexStyles}
-          }
-
-          &.rdg-top-summary-row {
-            & .rdg-cell {
-              border-block-start: 0px;
-              border-block-end: 1px solid var(--rdg-summary-border-color);
-            }
-          }
-          &.rdg-bottom-summary-row {
-            & .rdg-cell {
-              border-block-start: 1px solid var(--rdg-summary-border-color);
-              border-block-end: 0px;
-            }
-          }
-        }
-        ${checkboxColumnStyles}
-        ${rowIColumnStyles}
-
-                // style for pre-header
-            & .rdg-header-row:has(+ .rdg-header-row) {
-          & .rdg-cell {
-            text-align: center;
-          }
-        }
-        ${$css}
-      }
-    `;
-  }}
-  // Оверлей loadingOverlay mode: 'cover' растягивается на корневой контейнер,
-  // а его слои не выходят за пределы таблицы. В fullscreen position задаёт fullScreenStyles.
-  ${({ $isCoverOverlayActive }) =>
-    $isCoverOverlayActive &&
-    css`
-      position: relative;
-      isolation: isolate;
-    `}
-
-  & {
-    ${({ $containerCss }) => $containerCss}
-    ${({ $fullScreened }) => $fullScreened && fullScreenStyles}
-  }
+/**
+ * @deprecated Контейнер TableCanvas больше не использует этот компонент.
+ * Будет удалён в следующей major-версии.
+ *
+ * Тонкая обёртка над статическими стилями контейнера TableCanvas с прежним
+ * типом. `$rowHeight`, `$isHaveRowHeightAnimation`, `$columnsGroupingIsActive`
+ * и `$highlightActiveType` больше ни на что не влияют: они задавали стили
+ * react-data-grid (`.rdg`), а TableCanvas рисует таблицу на canvas
+ */
+export const ContainerStyled: StyledComponent<
+  'div',
+  DefaultTheme,
+  ContainerStyledProps
+> = styled.div.attrs(containerAttrs)<ContainerStyledProps>`
+  ${containerLegacyCss}
 `;
+
 export {
   HEIGHT_CONTROL_BLOCK,
   HEIGHT_FILTERLIST_BLOCK,

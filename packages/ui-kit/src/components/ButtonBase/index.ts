@@ -1,1 +1,1 @@
-export { ButtonBase } from '@salutejs/sdds-finai';
+export { ButtonBase } from '@salutejs/sdds-finai/css';

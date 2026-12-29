@@ -1,0 +1,28 @@
+/*
+ * Стили FormTextArea поверх атомов TextArea и Button из sdds-finai.
+ */
+
+/*
+ * className TextArea попадает на корень атома. Правило с потомком — уже два
+ * класса против одного у атома (он задаёт flex обёртке поля), поэтому
+ * удвоение не нужно, как и в sc-версии.
+ */
+.textArea :global(.textarea-container) div:first-child {
+  flex: 1;
+}
+
+/*
+ * Кнопка «Очистить». Класс удвоен: атом задаёт размер и цвет одним классом,
+ * а цвет и фон при наведении — правилом `.x:hover`; порядок CSS чанка и атома
+ * не гарантирован.
+ */
+.clearButton.clearButton {
+  padding: 0;
+  height: fit-content;
+  color: token(textAccent);
+
+  &:hover {
+    background: transparent;
+    color: token(textAccentHover);
+  }
+}

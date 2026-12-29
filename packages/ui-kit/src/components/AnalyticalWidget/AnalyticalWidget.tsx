@@ -1,3 +1,4 @@
+import { BodyM } from '@ui-kit/components/Typography';
 import { mergeClasses } from '@ui-kit/utils';
 import { isValidElement } from 'react';
 
@@ -5,12 +6,8 @@ import {
   analyticalWidgetClassNames as cls,
   SLOT_VISIBILITY,
 } from './AnalyticalWidget.constants';
-import {
-  StyledContent,
-  StyledMiddleSlot,
-  StyledTopSlot,
-  StyledWidget,
-} from './AnalyticalWidget.styled';
+import styles from './AnalyticalWidget.module.css';
+import { StyledWidget } from './AnalyticalWidget.styled';
 import { AnalyticalWidgetProps } from './AnalyticalWidget.types';
 import {
   AnalyticalWidgetIconButtonDots,
@@ -27,6 +24,7 @@ export const AnalyticalWidget = ({
   middleSlot,
   contentSlot,
   classes,
+  style,
   $css,
 }: AnalyticalWidgetProps) => {
   const slotVisibility = SLOT_VISIBILITY[size];
@@ -37,10 +35,12 @@ export const AnalyticalWidget = ({
     Boolean(headerSlot.props.rightSlot);
   return (
     <StyledWidget
-      $size={size}
       $css={$css}
+      style={style}
+      data-size={size}
       className={mergeClasses(
         cls.root,
+        styles.root,
         hasRightSlot ? cls.hasRightSlot : undefined,
         classes?.root,
       )}
@@ -58,27 +58,39 @@ export const AnalyticalWidget = ({
       (slotVisibility.middleSlot && middleSlot) ? (
         <div>
           {slotVisibility.topSlot && topSlot && (
-            <StyledTopSlot
-              className={mergeClasses(cls.topSlot, classes?.topSlot)}
+            <BodyM
+              className={mergeClasses(
+                cls.topSlot,
+                styles.topSlot,
+                classes?.topSlot,
+              )}
             >
               {topSlot}
-            </StyledTopSlot>
+            </BodyM>
           )}
           {slotVisibility.middleSlot && middleSlot && (
-            <StyledMiddleSlot
-              className={mergeClasses(cls.middleSlot, classes?.middleSlot)}
+            <div
+              className={mergeClasses(
+                cls.middleSlot,
+                styles.middleSlot,
+                classes?.middleSlot,
+              )}
             >
               {middleSlot}
-            </StyledMiddleSlot>
+            </div>
           )}
         </div>
       ) : null}
-      <StyledContent
-        scrollable={scrollable}
-        className={mergeClasses(cls.contentSlot, classes?.contentSlot)}
+      <div
+        data-scrollable={scrollable || undefined}
+        className={mergeClasses(
+          cls.contentSlot,
+          styles.content,
+          classes?.contentSlot,
+        )}
       >
         {contentSlot}
-      </StyledContent>
+      </div>
     </StyledWidget>
   );
 };

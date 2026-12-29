@@ -13,12 +13,13 @@ import * as CollapseStories from './Collapse.stories';
 - Вертикальная и горизонтальная ориентация
 - Возможность размонтирования контента при закрытии (`unMountOnClose`)
 - Настраиваемые размеры в открытом и закрытом состоянии
-- CSS-стили для внешнего и внутреннего контейнеров (`extContainerCss`, `intContainerCss`)
+- Классы и инлайн-стили внешнего и внутреннего контейнеров (`containerClassName`, `containerStyle`, `contentClassName`, `contentStyle`)
 
 ## Особенности
 
 - Пропс `animation` может быть строкой (одинаковая анимация для open/close) или объектом `{ open, close }` для разных анимаций
-- Пропс `intContainerCss` принимает объект с ключами `always` (стили в любом состоянии) и `onOpen` (стили только при открытии)
+- `containerClassName` и `containerStyle` попадают на внешний контейнер (`.ext-container`), размер которого анимируется; `contentClassName` и `contentStyle` — на внутренний (`.int-container`) с контентом. В открытом состоянии у контейнеров есть атрибут `data-opened`: стили открытого состояния — селектор `.your-class[data-opened]`
+- Пропсы `extContainerCss` и `intContainerCss` (`always` — стили в любом состоянии, `onOpen` — только при открытии) устарели: используйте `containerClassName`/`containerStyle` и `contentClassName`/`contentStyle`. Будут удалены в следующей major-версии
 - По умолчанию контент остаётся в DOM при закрытии. Для размонтирования используйте `unMountOnClose`
 
 > Подробнее о типах и пропсах — [Collapse API](?path=/docs/organisms-collapse-api--docs)

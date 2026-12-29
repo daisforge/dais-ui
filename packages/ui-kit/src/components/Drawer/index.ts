@@ -4,10 +4,10 @@ export type {
   DrawerFooterProps,
   DrawerHeaderProps,
   DrawerProps,
-} from '@salutejs/sdds-finai';
+} from '@salutejs/sdds-finai/css';
 export {
   Drawer,
   DrawerContent,
   DrawerFooter,
   DrawerHeader,
-} from '@salutejs/sdds-finai';
+} from '@salutejs/sdds-finai/css';

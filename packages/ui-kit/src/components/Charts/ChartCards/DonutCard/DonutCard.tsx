@@ -16,9 +16,11 @@ import {
 } from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardFrame';
 import {
   CompositionArrow,
+  ellipsisClassName,
   Empty,
+  partButtonClassName,
   PartDot,
-} from '@ui-kit/components/Charts/shared/CompositionCard/styled';
+} from '@ui-kit/components/Charts/shared/CompositionCard/CompositionCardParts';
 import { useCompositionParts } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionParts';
 import { useCompositionSelection } from '@ui-kit/components/Charts/shared/CompositionCard/useCompositionSelection';
 import { useTextWidth } from '@ui-kit/components/Charts/shared/useTextWidth';
@@ -26,7 +28,9 @@ import {
   formatNumber,
   withNonBreakingSpaces,
 } from '@ui-kit/components/Charts/utils/numberFormat';
+import { mCls } from '@ui-kit/utils';
 import {
+  type CSSProperties,
   forwardRef,
   type MouseEvent as ReactMouseEvent,
   type NamedExoticComponent,
@@ -38,32 +42,19 @@ import {
 import type { PieLabelRenderProps } from 'recharts';
 
 import { cls } from './classNames';
+import styles from './DonutCard.module.css';
 import {
   fitDonutLayout,
   layoutRingLabels,
   resolveDonutLayout,
   ringGapAngle,
 } from './layout';
-import {
-  Bubble,
-  Caption,
-  ChartBody,
-  CompactHeader,
-  CompactLegend,
-  KeyboardButton,
-  Legend,
-  LegendItem,
-  Name,
-  Percentage,
-  RowLayout,
-  Share,
-  Sum,
-  Value,
-} from './styled';
 import type { DonutCardInputProps, DonutCardProps } from './types';
 import { DonutCardSkeleton } from './ui/DonutCardSkeleton';
 import { Ring } from './ui/Ring';
 import { RingReadout } from './ui/RingReadout';
+
+type CssVariables = Record<`--${string}`, string>;
 
 const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(max, value));
@@ -105,7 +96,7 @@ export const DonutCard: NamedExoticComponent<
   return (
     <CompositionCardFrame
       ref={ref}
-      className={[cls.root, className].filter(Boolean).join(' ')}
+      className={mCls(cls.root, className)}
       size={size}
       title={size === 's' ? (data?.shortTitle ?? data?.title) : data?.title}
       fullTitle={data?.title}
@@ -278,7 +269,7 @@ function ReadyDonutCard({
     if (!bubble) return null;
     const { x, y, width, height, name, share, label } = bubble;
     return (
-      <Bubble {...label.interaction}>
+      <g className={styles.bubble} {...label.interaction}>
         <rect x={x} y={y} width={width} height={height} rx={8} />
         <text x={x + 8} y={y + 16}>
           {name}
@@ -286,7 +277,7 @@ function ReadyDonutCard({
             {share}
           </tspan>
         </text>
-      </Bubble>
+      </g>
     );
   };
 
@@ -295,16 +286,19 @@ function ReadyDonutCard({
     const label = part && placeLabel(part);
     if (!part || !label) return <g />;
     const percent = label.half > 0 && (
-      <Percentage
+      <text
+        className={styles.percentage}
         x={label.x}
         y={label.y}
         textAnchor="middle"
         dominantBaseline="central"
-        $hidden={active?.key === part.key || underBubble(label)}
+        data-hidden={
+          active?.key === part.key || underBubble(label) || undefined
+        }
         {...label.interaction}
       >
         {label.share}
-      </Percentage>
+      </text>
     );
     // Пузырёк выбранной доли рисуется с подписью последней дуги, поверх всех подписей.
     const last = part.key === parts[parts.length - 1]?.key;
@@ -351,105 +345,134 @@ function ReadyDonutCard({
         ),
       ) + 2
     : undefined;
+  const shareVariables: CssVariables = {};
+  if (compactShareWidth !== undefined)
+    shareVariables['--donut-share-width'] = `${compactShareWidth}px`;
+  const shareStyle: CSSProperties = shareVariables;
   const percentUnit = data.unit?.trim() === '%' ? '%' : '';
   const legend = () =>
     parts.map((part) => {
       const chosen = active?.key === part.key;
       const share = (
-        <Share $width={compactShareWidth}>
+        <b
+          className={styles.share}
+          style={shareStyle}
+          data-fixed={compactShareWidth !== undefined || undefined}
+        >
           {formatShare(part.share, digits)}
-        </Share>
+        </b>
       );
       return (
-        <LegendItem
+        <button
           key={part.key}
+          className={mCls(partButtonClassName, styles.legendItem)}
           type="button"
           aria-label={partLabel(part, digits, data.unit, valueDigits)}
           aria-pressed={pinnedKey === part.key}
-          $active={chosen}
-          $sums={!compact && !caps}
-          $compact={compact}
+          data-active={chosen || undefined}
+          data-sums={(!compact && !caps) || undefined}
+          data-compact={compact || undefined}
           {...partInteractions(selection, part.key)}
         >
           <PartDot
-            $color={active && !chosen ? mutedPartColor(part.color) : part.color}
+            color={active && !chosen ? mutedPartColor(part.color) : part.color}
           />
           <LegendName part={part} active={chosen} compact={compact} />
           {share}
           {!compact && !caps && (
-            <Sum>
+            <span className={styles.sum}>
               {formatNumber(part.value, valueDigits)}
               {percentUnit}
-            </Sum>
+            </span>
           )}
-        </LegendItem>
+        </button>
       );
     });
 
+  const legendTop = caps
+    ? Math.max(
+        0,
+        Math.min(
+          (chartSize - parts.length * 20) / 2,
+          chartSize - 36 - parts.length * 20,
+        ),
+      )
+    : undefined;
+  const legendBottom = caps
+    ? undefined
+    : Math.max(0, parts.length * 22 + 72 - chartSize);
+  const legendVariables: CssVariables = {};
+  if (legendTop !== undefined)
+    legendVariables['--donut-legend-top'] = `${legendTop}px`;
+  if (legendBottom !== undefined)
+    legendVariables['--donut-legend-bottom'] = `${legendBottom}px`;
+  const legendStyle: CSSProperties = legendVariables;
+
   const hasParts = parts.length > 0;
   return (
-    <ChartBody
+    <div
+      className={styles.body}
       ref={body}
       onMouseOverCapture={trackMouse}
       onMouseLeave={clearBodyHover}
     >
       {!hasParts && <Empty role="status">Нет данных</Empty>}
       {hasParts && !compact && (
-        <RowLayout $gap={caps ? 16 : 20}>
+        <div className={styles.row} data-gap={caps ? 16 : 20}>
           {ring}
-          <Legend
-            $top={
-              caps
-                ? Math.max(
-                    0,
-                    Math.min(
-                      (chartSize - parts.length * 20) / 2,
-                      chartSize - 36 - parts.length * 20,
-                    ),
-                  )
-                : undefined
-            }
-            $bottom={
-              caps ? undefined : Math.max(0, parts.length * 22 + 72 - chartSize)
-            }
+          <div
+            className={styles.legend}
+            style={legendStyle}
+            data-align={legendTop === undefined ? undefined : 'start'}
           >
             {legend()}
-          </Legend>
-        </RowLayout>
+          </div>
+        </div>
       )}
       {hasParts && compact && caps && (
         <>
           {ring}
           {parts.map((part) => (
-            <KeyboardButton
+            <button
+              className={mCls(
+                partButtonClassName,
+                ellipsisClassName,
+                styles.keyboardButton,
+              )}
               type="button"
               key={part.key}
               aria-pressed={pinnedKey === part.key}
               {...partInteractions(selection, part.key)}
             >
               {partLabel(part, digits, data.unit, valueDigits)}
-            </KeyboardButton>
+            </button>
           ))}
         </>
       )}
       {hasParts && smallList && (
         <>
-          <CompactHeader>
+          <div className={styles.compactHeader}>
             {ring}
             <div>
-              <Caption>Всего</Caption>
-              <Value>
+              <div className={mCls(ellipsisClassName, styles.caption)}>
+                Всего
+              </div>
+              <div className={mCls(ellipsisClassName, styles.value)}>
                 {formatNumber(total, valueDigits)}
                 {percentUnit}
-              </Value>
-              {data.unit && !percentUnit && <Caption>{data.unit}</Caption>}
+              </div>
+              {data.unit && !percentUnit && (
+                <div className={mCls(ellipsisClassName, styles.caption)}>
+                  {data.unit}
+                </div>
+              )}
             </div>
-          </CompactHeader>
-          <CompactLegend>{legend()}</CompactLegend>
+          </div>
+          <div className={styles.compactLegend}>{legend()}</div>
         </>
       )}
       {hasParts && <CompositionArrow action={action} />}
-    </ChartBody>
+    </div>
   );
 }
 
@@ -466,15 +489,16 @@ function LegendName({
     always: Boolean(part.members),
   });
   return (
-    <Name
-      $active={active}
-      $compact={compact}
+    <span
+      className={mCls(ellipsisClassName, styles.name)}
+      data-active={active || undefined}
+      data-compact={compact || undefined}
       ref={popup.ref}
       onMouseEnter={popup.onMouseEnter}
       onMouseLeave={popup.onMouseLeave}
     >
       {withNonBreakingSpaces(part.name)}
       {popup.tooltip}
-    </Name>
+    </span>
   );
 }

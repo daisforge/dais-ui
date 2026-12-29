@@ -10,32 +10,14 @@ import {
 import {
   Columns,
   Totals,
-  widePlotWidth,
-} from '@ui-kit/components/Charts/shared/CompositionCard/summaryStyled';
+} from '@ui-kit/components/Charts/shared/CompositionCard/CompositionSummary';
+import { widePlotWidth } from '@ui-kit/components/Charts/shared/CompositionCard/constants';
 import { s } from '@ui-kit/constants';
-import styled from 'styled-components';
 
-import {
-  Body,
-  ChartColumn,
-  Dots,
-  legendColumns,
-  rowHeight,
-  Strip,
-} from '../styled';
+import { legendColumns } from '../layout';
+import styles from '../ShareBarsCard.module.css';
 import type { ShareBarsCardProps } from '../types';
-
-const Row = styled.div`
-  display: flex;
-  align-items: center;
-  height: ${rowHeight}px;
-`;
-
-const Category = styled.div`
-  display: flex;
-  align-items: center;
-  height: ${s.x8};
-`;
+import { ChartColumn, Dots } from './ShareBarsLayout';
 
 export function ShareBarsCardSkeleton({
   data,
@@ -51,14 +33,14 @@ export function ShareBarsCardSkeleton({
   if (size === 'm') {
     return (
       <Columns>
-        <ChartColumn data-chart-placeholder="share-bars" $width={plotWidth}>
+        <ChartColumn data-chart-placeholder="share-bars" width={plotWidth}>
           {Array.from({ length: count }, (_, index) => (
-            <Row key={index}>
+            <div key={index} className={styles.skeletonRow}>
               <CardSkeletonBlock
                 width={index % 2 === 0 ? '92%' : '72%'}
                 height={s.x6}
               />
-            </Row>
+            </div>
           ))}
         </ChartColumn>
         <Totals data-chart-placeholder="total">
@@ -69,32 +51,32 @@ export function ShareBarsCardSkeleton({
   }
 
   return (
-    <Body>
+    <div className={styles.body}>
       <CardSkeletonBlock
         data-chart-placeholder="total"
         width="48%"
         height={s.x16}
       />
-      <Strip>
+      <div className={styles.strip}>
         <CardSkeletonBlock
           data-chart-placeholder="share-strip"
           width="100%"
           height={s.x6}
         />
-      </Strip>
+      </div>
       <Dots
         data-chart-placeholder="legend"
-        $columns={legendColumns(count, bodyHeight)}
+        columns={legendColumns(count, bodyHeight)}
       >
         {Array.from({ length: count }, (_, index) => (
-          <Category key={index}>
+          <div key={index} className={styles.skeletonCategory}>
             <CardSkeletonBlock
               width={index % 2 === 0 ? s.x24 : s.x20}
               height={s.x4}
             />
-          </Category>
+          </div>
         ))}
       </Dots>
-    </Body>
+    </div>
   );
 }

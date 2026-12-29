@@ -1,0 +1,16 @@
+.root {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: token(spacing4x);
+  text-align: center;
+}
+
+.textContent {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: token(spacing2x);
+}

@@ -1,0 +1,183 @@
+/*
+ * Статические стили панели массовых действий TableCanvas. Подход — как у
+ * components/MassActions/MassActions.module.css.
+ *
+ * Корень, содержимое и обёртки — обычные div, им хватает одного класса.
+ * Кнопка сворачивания, разделитель и LinkButton — атомы sdds-finai: порядок
+ * их CSS относительно CSS чанка не гарантирован, поэтому у правил поверх них
+ * удвоенный класс. Состояния — data-атрибуты под :where(), чтобы
+ * специфичность не росла.
+ *
+ * Сдвиг панели и отступ снизу — непрерывные значения из состояния и пропсов,
+ * они приходят CSS-переменными в style.
+ */
+
+.container {
+  position: absolute;
+  bottom: var(--mass-actions-bottom, 24px);
+  left: 50%;
+  /* calc(-50% + 0px) совпадает с translateX(-50%) до первого расчёта позиции */
+  transform: translateX(calc(-50% + var(--mass-actions-translate-x, 0px)));
+  background: token(surfaceSolidCard);
+  border: 2px solid token(outlineSolidPrimary);
+  padding: 12px 8px 12px 24px;
+  border-radius: 14px;
+  display: block;
+  width: fit-content;
+  /* Используем max-width для анимации ширины (width: auto не анимируется) */
+  max-width: 2000px;
+  view-transition-name: mass-actions-panel;
+  /* Плавная анимация для всех изменений: padding, transform, max-width (размер и позиция одновременно) */
+  transition:
+    padding 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  /* will-change не задаём: постоянный композитный слой не перерастеризуется
+     при смене transform, и текст панели оставался отрисованным с дробным
+     сдвигом из промежуточного кадра. На время перехода браузер сам выносит
+     панель в слой. */
+  box-shadow: token(shadowDownHardS);
+
+  &:where([data-size='xs']) {
+    padding: 4px 2px 4px 12px;
+  }
+
+  /* Свёрнутая: БЕЗ вертикального паддинга — высота (44px) собирается сама из
+     контента */
+  &:where([data-collapsed]) {
+    padding: 0px 10px 0px 24px;
+    max-width: 200px;
+  }
+
+  &:where([data-collapsed][data-size='xs']) {
+    padding: 0px 2px 0px 12px;
+  }
+}
+
+.content {
+  display: flex;
+  align-items: center;
+  /* Развёрнутый режим: набор кнопок вплотную к кнопке сворачивания (без зазора) */
+  gap: 0px;
+
+  /* Свёрнутый режим: в компактной (XS) панели зазор счётчик↔стрелка меньше */
+  &:where([data-collapsed]) {
+    gap: 8px;
+  }
+
+  &:where([data-collapsed][data-compact]) {
+    gap: 4px;
+  }
+}
+
+.actions {
+  display: flex;
+  max-height: 40px;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  justify-content: flex-end;
+  overflow: hidden;
+  min-width: 0;
+  opacity: 1;
+  max-width: 2000px;
+  /* Плавная анимация - контент остается в DOM для анимации */
+  transition:
+    max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    margin 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    gap 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:where([data-collapsed]) {
+    max-height: 0;
+    opacity: 0;
+    max-width: 0;
+    margin: 0;
+    gap: 0;
+  }
+}
+
+.resetWrapper {
+  display: flex;
+  align-items: center;
+}
+
+.resetButton.resetButton {
+  margin-left: 12px;
+}
+
+.divider.divider {
+  padding-left: 1px;
+  margin-left: 12px;
+  /* справа 8: + gap 4 контейнера = 12 до первой кнопки */
+  margin-right: 8px;
+}
+
+/*
+ * Скрытый контейнер для измерения всех кнопок - должен быть вне .actions
+ *
+ * Зачем нужен этот контейнер:
+ * - Кнопки, которые скрыты в дропдауне, не рендерятся в основном DOM
+ * - Чтобы измерить реальную ширину кнопки, она должна быть в DOM и иметь размеры
+ * - Этот контейнер рендерит ВСЕ кнопки всегда, но выносит их за экран (left: -9999px)
+ * - Это позволяет измерять ширину всех кнопок, даже тех, что сейчас в дропдауне
+ * - Использую position: absolute с left: -9999px вместо visibility: hidden,
+ *   так как visibility: hidden может мешать корректному измерению размеров
+ */
+.measurement {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  z-index: -1;
+  pointer-events: none;
+  width: auto;
+  height: auto;
+}
+
+.measurementItem {
+  display: inline-flex;
+  width: auto;
+  height: auto;
+}
+
+.visibleItem {
+  margin-left: 0;
+}
+
+/* Иконка — div plasma-icons без собственных классовых стилей */
+.collapseIcon {
+  transition: all 0.3s;
+  transform: scaleY(-1);
+
+  &:where([data-collapsed]) {
+    transform: scaleY(1);
+  }
+}
+
+/* XS-панель: меньший паддинг кнопки сворачивания в ОБОИХ состояниях
+   (развёрнутом и свёрнутом) — иначе в свёрнутом кнопка вырастала */
+.collapseButton.collapseButton {
+  padding: token(spacing10x);
+
+  &:where([data-compact]) {
+    padding: token(spacing8x);
+  }
+}
+
+/*
+ * Кнопка с выпадающим меню: текст не ужимается до min-width атома. Цель —
+ * span текста атома; специфичность (0,2,2) — как в sc-версии, чтобы CSS
+ * потребителя перекрывал правило так же, как раньше
+ */
+.button:where([data-has-dropdown]) > div > span:last-child {
+  max-width: fit-content;
+  min-width: unset;
+}
+
+.linkButton.linkButton {
+  padding-inline: token(spacing8x);
+}

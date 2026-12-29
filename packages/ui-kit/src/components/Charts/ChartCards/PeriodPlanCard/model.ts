@@ -1,5 +1,8 @@
 import type { PeriodPlanPeriod } from './types';
 
+/** Тон сравнения с планом: цвет подписи и акцент карточки. */
+export type Tone = 'positive' | 'negative' | 'neutral';
+
 export function getActual(period?: PeriodPlanPeriod) {
   return period?.actual != null && Number.isFinite(period.actual)
     ? period.actual

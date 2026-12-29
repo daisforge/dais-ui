@@ -1,0 +1,9 @@
+/*
+ * Кнопка фильтров — атом Button из sdds-finai: порядок его CSS и CSS чанка не
+ * гарантирован, поэтому удвоенный класс. position: relative нужен красной
+ * точке-индикатору (RedDot), она позиционируется абсолютно.
+ */
+.root.root {
+  position: relative;
+  white-space: nowrap;
+}

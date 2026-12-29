@@ -1,15 +1,17 @@
 import { Counter } from '@ui-kit/components/Counter';
-import styled from 'styled-components';
+import { mCls } from '@ui-kit/utils';
+import React, {
+  ComponentPropsWithoutRef,
+  ComponentRef,
+  forwardRef,
+} from 'react';
 
-export const AnimatedCounter = styled(Counter)({
-  '@keyframes scalex': {
-    from: {
-      scale: '1.15',
-    },
-    to: {
-      scale: '1',
-    },
-  },
+import styles from './AnimatedCounter.module.css';
 
-  animation: 'scalex 0.5s ease both',
-});
+export const AnimatedCounter = forwardRef<
+  ComponentRef<typeof Counter>,
+  ComponentPropsWithoutRef<typeof Counter>
+>(({ className, ...props }, ref) => (
+  <Counter {...props} ref={ref} className={mCls(styles.counter, className)} />
+));
+AnimatedCounter.displayName = 'AnimatedCounter';

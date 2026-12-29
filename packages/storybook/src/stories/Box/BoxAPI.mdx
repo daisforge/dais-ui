@@ -18,19 +18,19 @@ import { getTypeAsString } from '@df-storybook/utils/getTypeAsString';
   ${getTypeAsString(
     'packages/ui-kit/src/components/Box/Box.tsx',
     'BoxBaseProps',
-    true
+    true,
   )}
 ${getTypeAsString(
   'packages/ui-kit/src/components/Box/typeKeys.ts',
   'BoxCSSProperties',
-  true
+  true,
 )}
 `}
 />
 
 ## Основные пропсы
 
-- `$css` (`string | CSSObject`) — кастомные стили styled-components
+- `$css` (`string | CSSObject`) — кастомные стили styled-components. **Устарел**: используйте `className` или `style`, будет удалён в следующей major-версии
 - `hidden` (`boolean`) — скрыть элемент (`display: none`)
 - `as` (`ElementType`) — HTML-тег или компонент для корневого узла (`div`, `li`, `section` и т.д.)
 

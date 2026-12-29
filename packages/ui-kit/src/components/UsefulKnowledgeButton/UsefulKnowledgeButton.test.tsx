@@ -1,5 +1,4 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { s } from '@ui-kit/constants';
 import {
   type EventBus,
   type EventBusEventHandler,
@@ -10,6 +9,7 @@ import { type ComponentProps, createRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { UsefulKnowledgeButton } from './UsefulKnowledgeButton';
+import styles from './UsefulKnowledgeButton.module.css';
 
 const label = 'Полезно знать';
 const channel = 'USEFUL_KNOWLEDGE';
@@ -321,12 +321,12 @@ describe('UsefulKnowledgeButton', () => {
   });
 
   it.each([
-    { label: 'по умолчанию', size: undefined, height: s.x20 },
-    { label: 'xs', size: 'xs', height: s.x16 },
-    { label: 'xxs', size: 'xxs', height: s.x12 },
+    { label: 'по умолчанию', size: undefined, dataSize: 's' },
+    { label: 'xs', size: 'xs', dataSize: 'xs' },
+    { label: 'xxs', size: 'xxs', dataSize: 'xxs' },
   ] as const)(
     'задаёт высоту компактной кнопки для размера $label',
-    async ({ size, height }) => {
+    async ({ size, dataSize }) => {
       vi.stubGlobal('matchMedia', () => ({ matches: false }));
       const { bus, emit } = createBus({
         action: 'CONTENT_EXISTS',
@@ -336,19 +336,39 @@ describe('UsefulKnowledgeButton', () => {
       const { rerender, renderPage } = renderButton(bus);
 
       await act(async () => {
-        rerender(renderPage({ compact: true, size }));
+        rerender(renderPage({ compact: true, size, className: 'custom' }));
       });
 
+      // Высоту по data-size задаёт CSS-модуль, класс потребителя добавляется к нему
       const button = screen.getByRole('button', { name: label });
-      const heights = Array.from(document.styleSheets).flatMap((sheet) =>
-        Array.from(sheet.cssRules).flatMap((rule) =>
-          rule instanceof CSSStyleRule && button.matches(rule.selectorText)
-            ? [rule.style.getPropertyValue('height').replace(/\s/gu, '')]
-            : [],
-        ),
-      );
-      expect(heights).toContain(height.replace(/\s/gu, ''));
+      expect(button.dataset['size']).toBe(dataSize);
+      expect(button.classList).toContain(styles.compactButton);
+      expect(button.classList).toContain('custom');
       expect(emit).toHaveBeenCalledTimes(1);
     },
   );
+
+  it('сливает style потребителя с отступами, и style перекрывает отступ', () => {
+    const { bus } = createBus({
+      action: 'CONTENT_EXISTS',
+      contentId,
+      exists: true,
+    });
+    const { rerender, renderPage } = renderButton(bus);
+
+    rerender(
+      renderPage({
+        marginRight: 8,
+        marginLeft: 4,
+        style: { opacity: 0.6, marginLeft: '2px' },
+      }),
+    );
+
+    const { style } = screen.getByRole('button', { name: label });
+    expect({
+      opacity: style.opacity,
+      marginRight: style.marginRight,
+      marginLeft: style.marginLeft,
+    }).toEqual({ opacity: '0.6', marginRight: '8px', marginLeft: '2px' });
+  });
 });

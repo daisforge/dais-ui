@@ -7,17 +7,17 @@ import {
   surfaceSolidCard,
   textPrimary,
   textSecondary,
-  textXS,
 } from '@ui-kit/tokens';
-import { forwardRef, type ReactElement } from 'react';
+import { mCls } from '@ui-kit/utils';
+import { type CSSProperties, forwardRef, type ReactElement } from 'react';
 import {
   type RechartsTheme,
   RechartsThemeProvider,
   ResponsiveContainer,
 } from 'recharts';
-import styled from 'styled-components';
 
 import { seriesPalette } from '../../constants/seriesPalette';
+import styles from './ChartFrame.module.css';
 
 // В DefaultTooltipContent цвет точки имеет приоритет над темой. Явный
 // itemStyle сохраняет контраст текста при любом цвете, переданном продуктом.
@@ -50,21 +50,14 @@ const chartTheme: RechartsTheme = {
   },
 };
 
-const Root = styled.div<{ $height: number | string }>`
-  min-width: 0;
-  width: 100%;
-  height: ${({ $height }) =>
-    typeof $height === 'number' ? `${$height}px` : $height};
-  color: ${() => textPrimary};
-  ${() => textXS}
-`;
+type CssVariables = Record<`--${string}`, string>;
 
-const Empty = styled.div`
-  display: grid;
-  height: 100%;
-  place-items: center;
-  color: ${() => textSecondary};
-`;
+const getHeightStyle = (height: number | string): CSSProperties => {
+  const cssVariables: CssVariables = {
+    '--chart-frame-height': typeof height === 'number' ? `${height}px` : height,
+  };
+  return cssVariables;
+};
 
 interface ChartFrameProps {
   children: ReactElement | null;
@@ -85,10 +78,10 @@ export const ChartFrame = forwardRef<HTMLDivElement, ChartFrameProps>(
     },
     ref,
   ) => (
-    <Root
+    <div
       ref={ref}
-      className={className}
-      $height={height}
+      className={mCls(styles.root, className)}
+      style={getHeightStyle(height)}
       role="group"
       aria-label={ariaLabel}
     >
@@ -99,8 +92,10 @@ export const ChartFrame = forwardRef<HTMLDivElement, ChartFrameProps>(
           </ResponsiveContainer>
         </RechartsThemeProvider>
       ) : (
-        <Empty role="status">{emptyText}</Empty>
+        <div className={styles.empty} role="status">
+          {emptyText}
+        </div>
       )}
-    </Root>
+    </div>
   ),
 );

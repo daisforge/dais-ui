@@ -1,7 +1,13 @@
+import { Divider } from '@ui-kit/components/Divider';
+import { EmbedIconButton } from '@ui-kit/components/EmbedIconButton';
 import { IconButton } from '@ui-kit/components/IconButton';
+import { LinkButton } from '@ui-kit/components/LinkButton';
 import type { MassActionsSize } from '@ui-kit/components/MassActions';
 import { Tooltip } from '@ui-kit/components/Tooltip';
-import { IconDotsVerticalCenteredOutline } from '@ui-kit/icons';
+import {
+  IconDotsVerticalCenteredOutline,
+  IconDoubleDisclosureUp,
+} from '@ui-kit/icons';
 import { useBreakpoint } from '@ui-kit/utils';
 import React, { useRef, useState } from 'react';
 
@@ -18,20 +24,8 @@ import {
   useMassActionsVisibility,
 } from './hooks';
 import { MassActionButton } from './MassActionButton';
+import styles from './MassActions.module.css';
 import { MassActionsDropdown } from './MassActionsDropdown';
-import {
-  ActionsWrapper,
-  ButtonMeasurementWrapper,
-  CollapseButton,
-  CollapseIcon,
-  HiddenButtonsMeasurementContainer,
-  MassActionsContainer,
-  MassActionsContent,
-  ResetButton,
-  ResetButtonWrapper,
-  StyledDivider,
-  VisibleButtonWrapper,
-} from './styled';
 import type {
   MassActionButtonProps,
   MassActionButtonPropsButton,
@@ -73,6 +67,8 @@ const AdaptiveLinkAction = ({
 
   return <MassActionButton {...button} size={adaptiveButtonSize} showLabel />;
 };
+
+type CssVariables = Record<`--${string}`, string>;
 
 const renderMassActionButton = (
   button: MassActionButtonProps,
@@ -231,24 +227,35 @@ export const MassActions = ({
     return null;
   }
 
+  // Отступ снизу и сдвиг — непрерывные значения, стили модуля читают их из
+  // CSS-переменных. Без расчёта позиции сдвига нет, панель по центру
+  const cssVariables: CssVariables = {
+    '--mass-actions-bottom': `${bottom}px`,
+    ...(translateX !== undefined && {
+      '--mass-actions-translate-x': `${translateX}px`,
+    }),
+  };
+
   return (
-    <MassActionsContainer
+    <div
       ref={containerRef}
-      $isCollapsed={isCollapsed}
-      $size={size}
-      $translateX={translateX}
-      $bottom={bottom}
+      className={styles.container}
+      style={cssVariables}
+      data-collapsed={isCollapsed || undefined}
+      data-size={size}
     >
-      <MassActionsContent
+      <div
         ref={contentRef}
-        $isCollapsed={isCollapsed}
-        $isCompact={isCompact}
+        className={styles.content}
+        data-collapsed={isCollapsed || undefined}
+        data-compact={isCompact || undefined}
       >
-        <HiddenButtonsMeasurementContainer>
+        <div className={styles.measurement}>
           {allButtons.map((button, index) => {
             const buttonKey = button['key'] ?? `${button['text']}${index}`;
             return (
-              <ButtonMeasurementWrapper
+              <div
+                className={styles.measurementItem}
                 key={`measure-${buttonKey}`}
                 ref={(el) => {
                   // Сохраняем ref по глобальному индексу кнопки в массиве buttons
@@ -256,10 +263,10 @@ export const MassActions = ({
                 }}
               >
                 {renderMassActionButton(button, isCompact, compactButtonSize)}
-              </ButtonMeasurementWrapper>
+              </div>
             );
           })}
-        </HiddenButtonsMeasurementContainer>
+        </div>
 
         {/* Counter выбранных строк - только при активном selecting */}
         {hasSelectingContext && (
@@ -273,11 +280,15 @@ export const MassActions = ({
         )}
 
         {/* Кнопка "Сбросить все" и кнопки действий - скрываются при сворачивании */}
-        <ActionsWrapper $isCollapsed={isCollapsed}>
+        <div
+          className={styles.actions}
+          data-collapsed={isCollapsed || undefined}
+        >
           {/* Кнопка "Сбросить все" с divider - только при активном selecting */}
           {hasSelectingContext && (
-            <ResetButtonWrapper ref={resetButtonRef}>
-              <ResetButton
+            <div className={styles.resetWrapper} ref={resetButtonRef}>
+              <LinkButton
+                className={styles.resetButton}
                 text="Сбросить всё"
                 size={size === 'xs' ? 'xxs' : 's'}
                 onClick={() =>
@@ -289,9 +300,13 @@ export const MassActions = ({
               />
               {/* Divider после кнопки "Сбросить все", если справа есть кнопки */}
               {(visibleButtons.length > 0 || buttonsInDropdown.length > 0) && (
-                <StyledDivider orientation="vertical" length="16px" />
+                <Divider
+                  className={styles.divider}
+                  orientation="vertical"
+                  length="16px"
+                />
               )}
-            </ResetButtonWrapper>
+            </div>
           )}
 
           {/* Dropdown для кнопок, которые не поместились */}
@@ -323,17 +338,12 @@ export const MassActions = ({
           )}
 
           {/* Видимые кнопки действий */}
-          {visibleButtons.map((button, index, arr) => {
+          {visibleButtons.map((button, index) => {
             const buttonKey = button['key'] ?? `${button['text']}${index}`;
             const buttonElement = (
-              <VisibleButtonWrapper
-                key={buttonKey}
-                $isFirst={index === 0}
-                $isLast={index + 1 === arr.length}
-                $hasDropdown={buttonsInDropdown.length > 0}
-              >
+              <div className={styles.visibleItem} key={buttonKey}>
                 {renderMassActionButton(button, isCompact, compactButtonSize)}
-              </VisibleButtonWrapper>
+              </div>
             );
 
             // Если кнопка disabled и есть tooltip, оборачиваем в Tooltip
@@ -351,23 +361,24 @@ export const MassActions = ({
 
             return buttonElement;
           })}
-        </ActionsWrapper>
+        </div>
 
         {/* Кнопка сворачивания - всегда видна */}
         <div ref={collapseButtonRef}>
-          <CollapseButton
+          <EmbedIconButton
+            className={styles.collapseButton}
             size={isCompact ? 's' : 'm'}
-            $isCollapsed={isCollapsed}
-            $isCompact={isCompact}
+            data-compact={isCompact || undefined}
             onClick={handleToggleCollapse}
           >
-            <CollapseIcon
+            <IconDoubleDisclosureUp
+              className={styles.collapseIcon}
               size={isCompact ? 'xs' : 's'}
-              $isCollapsed={isCollapsed}
+              data-collapsed={isCollapsed || undefined}
             />
-          </CollapseButton>
+          </EmbedIconButton>
         </div>
-      </MassActionsContent>
-    </MassActionsContainer>
+      </div>
+    </div>
   );
 };

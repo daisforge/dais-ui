@@ -1,9 +1,11 @@
 import type { ButtonCompProps } from '@ui-kit/components/Button';
 import { Dropdown } from '@ui-kit/components/Dropdown';
+import { mCls } from '@ui-kit/utils';
 import React from 'react';
 import { CSSObject, FlattenSimpleInterpolation } from 'styled-components';
 
 import { useMassActionsDropdown } from './dropdownContext';
+import styles from './MassActions.module.css';
 import {
   StyledButtonWithDropdown,
   StyledLinkButtonWithDropdown,
@@ -46,6 +48,7 @@ export const MassActionsButton = ({
   ...buttonProps
 }: MassActionsButtonProps & {
   showLabel?: boolean;
+  /** @deprecated Используйте `className` или `style`. Будет удалён в следующей major-версии. */
   buttonStyles?: string | CSSObject | FlattenSimpleInterpolation;
   /** Использовать TableDropdown внутри Table; вне Table — обычный Dropdown */
   useTableDropdown?: boolean;
@@ -74,8 +77,8 @@ export const MassActionsButton = ({
         {...buttonPropsForButton}
         view={actualView as ButtonCompProps['view']}
         text={finalText}
-        $hasDropdown={hasDropdown}
-        $showLabel={showLabel}
+        className={mCls(styles.button, buttonPropsForButton.className)}
+        data-has-dropdown={hasDropdown || undefined}
         $buttonStyles={buttonStyles}
       />
     );
@@ -87,14 +90,19 @@ export const MassActionsButton = ({
       ? getLinkButtonView(actualViewString)
       : (actualViewString as LinkButtonView);
 
+    const linkButtonProps = buttonProps as LinkButtonProps;
     btn = (
       <StyledLinkButtonWithDropdown
         {...restDefaultProps}
-        {...(buttonProps as LinkButtonProps)}
+        {...linkButtonProps}
         view={linkButtonView}
         text={buttonText}
-        $hasDropdown={hasDropdown}
-        $showLabel={showLabel}
+        className={mCls(
+          styles.button,
+          styles.linkButton,
+          linkButtonProps.className,
+        )}
+        data-has-dropdown={hasDropdown || undefined}
         $buttonStyles={buttonStyles}
       />
     );

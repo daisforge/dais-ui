@@ -1,7 +1,12 @@
 import { BoxProps } from '@ui-kit/components/Box';
 import type { TableCollapseConfig } from '@ui-kit/components/TableCanvas/types';
 import { TabItem, Tabs } from '@ui-kit/components/Tabs';
-import { ComponentProps, PropsWithChildren, ReactNode } from 'react';
+import {
+  ComponentProps,
+  CSSProperties,
+  PropsWithChildren,
+  ReactNode,
+} from 'react';
 import { CSSObject } from 'styled-components';
 
 export type TabId = string | number;
@@ -62,8 +67,15 @@ export type TableTabsProps<T extends TabId = TabId> = PropsWithChildren & {
   activeTabIdState?: [T, ((newV: T) => void) | ((oldV: T) => T)];
   /** Пропсы для компонента Tabs (size, view и др.) */
   tabsProps?: TTabsProps;
-  /** CSS для контейнера табов и панелей */
+  /**
+   * CSS для контейнера табов и панелей
+   * @deprecated Используйте `tabsAndPanelsContainerClassName` или `tabsAndPanelsContainerStyle`. Будет удалён в следующей major-версии.
+   */
   tabsAndPanelsContainerCss?: string | CSSObject;
+  /** Класс контейнера табов и панелей (элемент с `tableTabsClassNames.tabsAndPanelsContainer`) */
+  tabsAndPanelsContainerClassName?: string;
+  /** Инлайн-стили контейнера табов и панелей */
+  tabsAndPanelsContainerStyle?: CSSProperties;
   /** Опции контейнера табов (maxWidth) */
   tabsContainerOptions?: TTabsContainerOptions;
   /** Кастомный слот справа от табов (прижат к правому краю) */

@@ -1,0 +1,78 @@
+/*
+ * Стили ModalDFConfirmation поверх ModalDF.
+ *
+ * className ModalDF уходит атому Modal, а тот кладёт его на внешнюю обёртку
+ * Popup. Контейнер окна (публичный класс modalDF_container) лежит внутри неё,
+ * поэтому правила адресованы потомку `.root :global(.modalDF_container)` — та
+ * же специфичность (два класса), что у прежнего styled(ModalDF): стили
+ * Container (один класс) проигрывают, а CSS потребителя перекрывает правила
+ * как раньше. Удвоенный класс ModalDF (`.container.container`) задаёт этому
+ * элементу только совпадающее значение position, спора за свойства нет.
+ *
+ * Варианты — классы-модификаторы корня под :where(), а не data-атрибуты: атом
+ * передаёт обёртке только className, остальные пропсы уходят на внутренний
+ * PopupRoot. :where() не меняет специфичность, поэтому модификаторы идут
+ * после базовых правил.
+ */
+
+.root :global(.modalDF_container) {
+  position: relative;
+  overflow: hidden;
+  padding-top: 0;
+}
+
+/* место под иконку и градиент сверху */
+.root:where(.withView) :global(.modalDF_container) {
+  padding-top: 76px;
+}
+
+/* радиальный градиент в верхней части окна; без view — цвет фона окна */
+.root :global(.modalDF_container)::after {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  height: 804px;
+  width: 804px;
+  top: -610px;
+  left: calc(50% - 402px);
+  background: token(surfaceSolidCard);
+}
+
+.root:where(.positive) :global(.modalDF_container)::after {
+  background: token(dataPositiveGradient);
+}
+
+.root:where(.warning) :global(.modalDF_container)::after {
+  background: token(dataWarningGradient);
+}
+
+.root:where(.info) :global(.modalDF_container)::after {
+  background: token(dataInfoGradient);
+}
+
+.root:where(.negative) :global(.modalDF_container)::after {
+  background: token(dataNegativeGradient);
+}
+
+.iconBlock {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  padding-top: 35px;
+  display: flex;
+  justify-content: center;
+}
+
+/*
+ * ModalDF.ServiceButtons — Box на styled-components: его стили вставляются в
+ * <head> во время рендера, порядок относительно CSS чанка не гарантирован,
+ * поэтому класс удвоен
+ */
+.serviceButtons.serviceButtons {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}

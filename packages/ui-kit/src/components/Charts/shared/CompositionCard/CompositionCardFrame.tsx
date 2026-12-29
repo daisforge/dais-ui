@@ -1,4 +1,7 @@
-import type { ChartCardAccent } from '@ui-kit/components/Charts/constants/chartCardAccents';
+import {
+  type ChartCardAccent,
+  chartCardAccents,
+} from '@ui-kit/components/Charts/constants/chartCardAccents';
 import type { ChartCardBaseProps } from '@ui-kit/components/Charts/model/cardBaseProps';
 import type { ChartCardLoadState } from '@ui-kit/components/Charts/model/cardLoadState';
 import { CardSkeletonHeading } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
@@ -7,10 +10,15 @@ import type { ChartPeriodSelectProps } from '@ui-kit/components/Charts/shared/Ch
 import {
   ChartCardTitle,
   ChartPeriodBadge,
+  chartTitleClassName,
 } from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
+import { ChartCardRoot } from '@ui-kit/components/Charts/shared/styles/ChartCardRoot';
+import { chartPointerFocusClassName } from '@ui-kit/components/Charts/shared/styles/chartPointerFocus';
 import { useStretchSize } from '@ui-kit/components/Charts/shared/useStretchSize';
+import { mCls } from '@ui-kit/utils';
 import {
   createContext,
+  type CSSProperties,
   forwardRef,
   type ReactNode,
   useContext,
@@ -20,15 +28,14 @@ import {
   useState,
 } from 'react';
 
+import styles from './CompositionCard.module.css';
 import {
-  Body,
-  Card,
-  CardTitle,
   chartBodyHeight,
   compositionHeight,
   compositionWidths,
-  Header,
-} from './styled';
+} from './constants';
+
+type CssVariables = Record<`--${string}`, string>;
 
 // На сервере useLayoutEffect даёт предупреждение, а замер там всё равно невозможен.
 const useIsomorphicLayoutEffect =
@@ -111,21 +118,28 @@ export const CompositionCardFrame = forwardRef<
     const [bodyRef, bodyHeight] = useBodyHeight(
       chartBodyHeight + Math.max(0, height - compositionHeight),
     );
+    const accentVariables: CssVariables = {
+      '--composition-accent': chartCardAccents[accent ?? 'blue'],
+    };
+    const rootStyle: CSSProperties = accentVariables;
     return (
-      <Card
+      <ChartCardRoot
         ref={rootRef}
         aria-labelledby={title ? titleId : undefined}
-        className={className}
-        $width={compositionWidths[size]}
-        $stretch={stretch}
-        $accent={accent}
-        $ring={ring}
-        $hasPeriodSelect={headerSelect !== undefined}
+        className={mCls(styles.card, chartPointerFocusClassName, className)}
+        style={rootStyle}
+        cardAccent="var(--composition-accent)"
+        glowSpace={ring ? 'oklab' : 'oklch'}
+        stretch={stretch}
+        data-size={size}
+        data-ring={ring || undefined}
+        data-period-select={headerSelect !== undefined || undefined}
       >
-        <Header $ring={ring}>
+        <header className={styles.header}>
           {title && (
             <ChartCardTitle
-              as={CardTitle}
+              as="h3"
+              className={mCls(chartTitleClassName, styles.cardTitle)}
               id={titleId}
               text={title}
               fullText={fullTitle}
@@ -139,18 +153,21 @@ export const CompositionCardFrame = forwardRef<
           ) : (
             period && <ChartPeriodBadge period={period} />
           )}
-        </Header>
-        <Body
+        </header>
+        <div
           ref={bodyRef}
-          $pending={loadState === 'loading' || loadState === 'error'}
+          className={styles.body}
+          data-pending={
+            loadState === 'loading' || loadState === 'error' || undefined
+          }
         >
           <BodyWidthContext.Provider value={width - cardPadding}>
             <BodyHeightContext.Provider value={bodyHeight}>
               {children}
             </BodyHeightContext.Provider>
           </BodyWidthContext.Provider>
-        </Body>
-      </Card>
+        </div>
+      </ChartCardRoot>
     );
   },
 );

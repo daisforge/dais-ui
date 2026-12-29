@@ -10,6 +10,7 @@ import { TourWidgetHeader } from './components/TourWidgetHeader';
 import { useIsDarkTheme } from './hooks/useIsDarkTheme';
 import { tourWidgetClassNames as cls } from './TourWidget.classNames';
 import { TourWidgetProvider } from './TourWidget.context';
+import styles from './TourWidget.module.css';
 import { StyledContainer } from './TourWidget.styled';
 import type { TourWidgetProps } from './types';
 
@@ -32,10 +33,15 @@ const TourWidgetWithRef = forwardRef<HTMLDivElement, TourWidgetProps>(
       <TourWidgetProvider value={{ activeStepIndex }}>
         <StyledContainer
           ref={ref}
-          $orientation={orientation}
-          $isDark={isDarkTheme}
-          className={mCls(orientationClassNames[orientation], className)}
+          className={mCls(
+            cls.root,
+            styles.root,
+            orientationClassNames[orientation],
+            className,
+          )}
           {...rest}
+          data-orientation={orientation}
+          data-dark-theme={isDarkTheme || undefined}
         >
           <TourWidgetGradient orientation={orientation} />
           {children}

@@ -1,0 +1,43 @@
+/*
+ * Статические стили PageLayout.
+ *
+ * Переменные --page-layout-padding-* описаны в документации как публичные:
+ * их читают дочерние элементы (SplitView) и переопределяет потребитель,
+ * поэтому значения по умолчанию задаются здесь, на классе, а пропсы
+ * paddingTop/paddingBottom/minHeight перекрывают их инлайн-переменными в style.
+ *
+ * --global-page-alert-height — значение PAGE_ALERT_HEIGHT_VAR
+ * (@ui-kit/constants/pageAlert), совпадение проверяет PageLayout.test.tsx.
+ *
+ * Брейкпоинт — media.up('l') из sc-версии: (min-width: breakP(l) + 1px).
+ */
+
+.root {
+  --page-layout-padding-top: calc(
+    var(--global-header-height, 72px) + var(--global-page-alert-height, 0px)
+  );
+  --page-layout-padding-inline: 24px;
+  --page-layout-padding-bottom: 24px;
+  --page-layout-min-height: 100dvh;
+
+  display: flex;
+  max-width: breakP(xl);
+  margin-inline: auto;
+  padding-top: var(--page-layout-padding-top);
+  padding-inline: var(--page-layout-padding-inline);
+  padding-bottom: var(--page-layout-padding-bottom);
+  box-sizing: border-box;
+
+  /*
+   * minHeight 0 или 'auto' в sc-версии не задавал min-height вовсе — и
+   * объявления здесь нет, чтобы CSS потребителя перекрывал его как раньше.
+   */
+  &:where(:not([data-min-height='none'])) {
+    min-height: var(--page-layout-min-height);
+  }
+
+  @media (min-width: calc(breakP(l) + 1px)) {
+    --page-layout-padding-inline: 32px;
+    --page-layout-padding-bottom: 32px;
+  }
+}

@@ -1,0 +1,9 @@
+// esbuild без подмены разрешения: sideEffects читается из dist/package.json
+import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path';
+const [,, WT, DIST, label] = process.argv; const esbuild = createRequire(WT + '/package.json')('esbuild');
+const cases = { Button: `import { Button } from '@daisforge/ui'; console.log(Button);`, ModalDF: `import { ModalDF } from '@daisforge/ui'; console.log(ModalDF);`, Typography: `import { Typography } from '@daisforge/ui'; console.log(Typography);`, Table: `import { Table } from '@daisforge/ui'; console.log(Table);`, bare: `import '@daisforge/ui';`, star: `import * as ui from '@daisforge/ui'; console.log(ui);` };
+for (const [name, code] of Object.entries(cases)) { const entry = path.join(process.cwd(), `case2-${name}.mjs`); fs.writeFileSync(entry, code);
+  const r = await esbuild.build({ entryPoints: [entry], bundle: true, write: false, outdir: 'out', format: 'esm', metafile: true, logLevel: 'silent', alias: { '@daisforge/ui': DIST + '/index.mjs' }, packages: 'external', loader: { '.css': 'css' } });
+  const css = new Set(), extCss = new Set(); for (const [out, o] of Object.entries(r.metafile.outputs)) { for (const [inp, v] of Object.entries(o.inputs)) if (inp.endsWith('.css') && v.bytesInOutput > 0) css.add(path.basename(inp).replace(/-[\w-]{8}\.css$/, '')); for (const i of o.imports || []) if (i.path.endsWith('.css')) extCss.add(i.path); }
+  const js = r.outputFiles.find((f) => f.path.endsWith('.js')).contents.length; const cssBytes = r.outputFiles.filter((f) => f.path.endsWith('.css')).reduce((s, f) => s + f.contents.length, 0);
+  console.log(`${label} ${name}: js ${(js / 1024).toFixed(0)}КБ, css ${(cssBytes / 1024).toFixed(0)}КБ, свои css ${css.size}${css.size && css.size < 20 ? ' (' + [...css].sort().join(', ') + ')' : ''}; css зависимостей: ${[...extCss].join(', ') || '—'}`); }

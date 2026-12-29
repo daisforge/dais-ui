@@ -1,0 +1,57 @@
+/*
+ * Индикаторы прогресса: обычные элементы, специфичность — один класс, как в
+ * sc-версии.
+ *
+ * Пара цветов onDark/onLight выбирается по режиму (mode или активная тема):
+ * токены onDark/onLight сами не переключаются, поэтому тёмному режиму
+ * соответствует data-on-light. Пройденный сегмент — data-past.
+ *
+ * Размеры — STORIES_SIZES: progressGap 4px, progressHeight 4px,
+ * progressRadius 2px, progressFillRadius 6px.
+ */
+.progress {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+}
+
+.item {
+  position: relative;
+  flex: 1 1 0;
+  height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: token(onDarkSurfaceTransparentTertiary);
+
+  &:where([data-on-light]) {
+    background: token(onLightSurfaceTransparentTertiary);
+  }
+
+  &:where([data-past]) {
+    background: token(onDarkSurfaceTransparentDeep);
+  }
+
+  &:where([data-past][data-on-light]) {
+    background: token(onLightSurfaceTransparentDeep);
+  }
+}
+
+/*
+ * Ползущая заливка активного сегмента: transform: scaleX() каждый кадр пишет
+ * useTimeline в style элемента. will-change держится, пока заливка есть в
+ * DOM, — она существует только у активного сегмента и всё это время
+ * двигается; текста в ней нет.
+ */
+.fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: token(onDarkSurfaceTransparentDeep);
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+
+  &:where([data-on-light]) {
+    background: token(onLightSurfaceTransparentDeep);
+  }
+}

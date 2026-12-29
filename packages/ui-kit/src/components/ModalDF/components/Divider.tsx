@@ -1,14 +1,23 @@
 import { Divider as SDDSDivider } from '@ui-kit/components/Divider';
-import { s } from '@ui-kit/constants';
-import styled from 'styled-components';
+import { mCls } from '@ui-kit/utils';
+import { type ComponentProps, forwardRef } from 'react';
 
-const C = {
-  spaceX4: () => s.x4,
-};
+import styles from '../ModalDF.module.css';
 
-export const Divider: typeof SDDSDivider = styled(SDDSDivider).attrs({
-  length: '16px',
-  orientation: 'vertical',
-})`
-  margin-inline: ${C.spaceX4};
-`;
+type DividerProps = ComponentProps<typeof SDDSDivider>;
+
+// length и orientation фиксированы, как раньше в .attrs: перекрывают пропсы.
+// forwardRef — прежний styled(SDDSDivider) передавал ref атому
+export const Divider: typeof SDDSDivider = forwardRef<
+  HTMLDivElement,
+  DividerProps
+>(({ className, ...rest }, ref) => (
+  <SDDSDivider
+    {...rest}
+    ref={ref}
+    length="16px"
+    orientation="vertical"
+    className={mCls(styles.divider, className)}
+  />
+));
+Divider.displayName = 'ModalDF.Divider';

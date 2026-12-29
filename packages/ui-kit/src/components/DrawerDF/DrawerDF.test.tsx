@@ -19,6 +19,21 @@ vi.mock('@ui-kit/components/Popup', () => ({
   ),
 }));
 
+// Настоящий Drawer, но с записью пропсов: проверяем, что служебные пропсы
+// DrawerX до атома не доходят
+const drawerPropsSpy = vi.hoisted(() => vi.fn());
+vi.mock('@ui-kit/components/Drawer', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('@ui-kit/components/Drawer')>();
+  return {
+    ...actual,
+    Drawer: (props: React.ComponentProps<typeof actual.Drawer>) => {
+      drawerPropsSpy(props);
+      return <actual.Drawer {...props} />;
+    },
+  };
+});
+
 // Мок DrawerX для проверки передаваемых пропсов
 vi.mock('./components/DrawerX', () => ({
   DrawerX: vi.fn(({ children, ...props }: Record<string, any>) => (
@@ -52,6 +67,8 @@ vi.mock('./components/DotsIconButton', () => ({
 // Импорт после моков
 // eslint-disable-next-line import-x/first
 import { DrawerDF } from './DrawerDF';
+// eslint-disable-next-line import-x/first
+import styles from './DrawerDF.module.css';
 
 describe('DrawerDF', () => {
   const baseProps = {
@@ -280,5 +297,86 @@ describe('DrawerDF', () => {
         );
       }).not.toThrow();
     });
+  });
+});
+
+/*
+ * DrawerX и PopupProvider выше замоканы для изоляции DrawerDF, здесь нужны
+ * настоящие: проверяется, куда атом Drawer кладёт классы модуля
+ */
+describe('DrawerX — стили', () => {
+  type DrawerXModule = typeof import('./components/DrawerX');
+  type PopupModule = typeof import('@ui-kit/components/Popup');
+
+  const renderDrawerX = async (
+    props: Partial<Parameters<DrawerXModule['DrawerX']>[0]> = {},
+  ) => {
+    const { DrawerX } = await vi.importActual<DrawerXModule>(
+      './components/DrawerX',
+    );
+    const { PopupProvider } = await vi.importActual<PopupModule>(
+      '@ui-kit/components/Popup',
+    );
+    render(
+      <PopupProvider>
+        <DrawerX
+          opened
+          $multipleContents={false}
+          $header={false}
+          $footer={false}
+          {...props}
+        >
+          <div className="drawer-content-container">Содержимое</div>
+        </DrawerX>
+      </PopupProvider>,
+    );
+    const root = screen
+      .getByText('Содержимое')
+      .closest<HTMLElement>(`.${styles.drawer}`);
+    expect(root).not.toBeNull();
+    return root!;
+  };
+
+  it('вешает класс модуля на корень атома рядом с className потребителя', async () => {
+    const root = await renderDrawerX({ className: 'custom-drawer' });
+
+    expect(root.classList.contains('custom-drawer')).toBe(true);
+    // правила адресованы панели атома внутри корня
+    expect(root.querySelector('.panel-root')).not.toBeNull();
+    expect(root.classList.contains(styles.multipleContents)).toBe(false);
+    expect(root.classList.contains(styles.withHeader)).toBe(false);
+    expect(root.classList.contains(styles.withFooter)).toBe(false);
+  });
+
+  it('переводит $multipleContents, $header и $footer в модификаторы корня', async () => {
+    const root = await renderDrawerX({
+      $multipleContents: true,
+      $header: true,
+      $footer: true,
+    });
+
+    expect(root.classList.contains(styles.multipleContents)).toBe(true);
+    expect(root.classList.contains(styles.withHeader)).toBe(true);
+    expect(root.classList.contains(styles.withFooter)).toBe(true);
+  });
+
+  it('не пропускает служебные пропсы в атом и DOM', async () => {
+    drawerPropsSpy.mockClear();
+    await renderDrawerX({
+      $multipleContents: true,
+      $header: true,
+      $footer: true,
+    });
+
+    const drawerProps = drawerPropsSpy.mock.lastCall?.[0];
+    expect(drawerProps).toBeDefined();
+    expect(Object.keys(drawerProps)).not.toContain('$multipleContents');
+    expect(Object.keys(drawerProps)).not.toContain('$header');
+    expect(Object.keys(drawerProps)).not.toContain('$footer');
+
+    const html = document.body.innerHTML;
+    expect(html).not.toContain('$multipleContents');
+    expect(html).not.toContain('$header');
+    expect(html).not.toContain('$footer');
   });
 });

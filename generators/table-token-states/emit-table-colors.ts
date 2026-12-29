@@ -312,8 +312,84 @@ lines.push(...fillParams);
 lines.push('} as const;');
 lines.push('');
 
+// ─── CSS-модуль цветов контейнера TableCanvas ───
+
+// Контейнер TableCanvas задаёт свои CSS-переменные (--headerColor и др.) из
+// палитры. Статическому CSS значения нужны при сборке, поэтому они выходят
+// отдельным модулем: класс на тему. Какие ключи палитры брать, генератор
+// читает из CUSTOM_COLORS в customColors.ts — список ведётся там.
+const CANVAS_STYLES_DIR = resolve(
+  dirname(OUT_PATH),
+  '../../TableCanvas/styles',
+);
+
+const emitCanvasThemeCss = () => {
+  const source = readFileSync(
+    resolve(CANVAS_STYLES_DIR, 'customColors.ts'),
+    'utf8',
+  );
+  const block = /const CUSTOM_COLORS = \{([\s\S]*?)\} as const;/.exec(source);
+  if (!block) {
+    throw new Error('В customColors.ts ожидается объект CUSTOM_COLORS');
+  }
+  const pairs = [
+    ...block[1].matchAll(/(\w+):\s*TABLE_STATE_COLORS\.(\w+)/g),
+  ].map(([, name, paletteKey]) => {
+    const record = byTableKey[paletteKey];
+    if (!record) {
+      throw new Error(`В палитре нет ключа «${paletteKey}» для «${name}»`);
+    }
+    // Нижний регистр — как требует prettier для CSS
+    const valueFor = (theme: ThemeName) => {
+      const value = record[theme];
+      if (!value) {
+        throw new Error(`У «${paletteKey}» нет значения для темы ${theme}`);
+      }
+      return value.toLowerCase();
+    };
+    return [name, valueFor] as const;
+  });
+
+  const header = [
+    '/*',
+    ' * АВТОГЕНЕРИРОВАНО из generators/table-token-states — НЕ ПРАВИТЬ РУКАМИ.',
+    ' * Перегенерация из корня: npm run table-colors:palette',
+    ' * Переменные контейнера TableCanvas по темам (CUSTOM_COLORS в customColors.ts).',
+    ' */',
+  ];
+  const css = [
+    ...header,
+    ...THEMES.flatMap((theme) => [
+      '',
+      `.${theme} {`,
+      ...pairs.map(([name, valueFor]) => `  --${name}: ${valueFor(theme)};`),
+      '}',
+    ]),
+    '',
+  ];
+  const dts = [
+    '// АВТОГЕНЕРИРОВАНО из generators/table-token-states — НЕ ПРАВИТЬ РУКАМИ.',
+    'declare const styles: {',
+    ...THEMES.map((theme) => `  readonly ${theme}: string;`),
+    '};',
+    '',
+    'export default styles;',
+    '',
+  ];
+
+  writeFileSync(
+    resolve(CANVAS_STYLES_DIR, 'canvas-theme-colors.generated.module.css'),
+    css.join('\n'),
+  );
+  writeFileSync(
+    resolve(CANVAS_STYLES_DIR, 'canvas-theme-colors.generated.module.d.css.ts'),
+    dts.join('\n'),
+  );
+};
+
 updateCustomColorDocs();
 writeFileSync(OUT_PATH, lines.join('\n'));
+emitCanvasThemeCss();
 
 const tempCount = [...notes.values()].reduce((sum, m) => sum + m.size, 0);
 // eslint-disable-next-line no-console

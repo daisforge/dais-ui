@@ -9,9 +9,11 @@ import {
   splitViewClassNames as cls,
   splitViewConstants as c,
 } from './SplitView.constants';
-import { cssVars, StyledDiv } from './SplitView.styled';
+import styles from './SplitView.module.css';
+import { StyledDiv } from './SplitView.styled';
 import type { SplitViewProps, SplVSizes } from './SplitView.type';
 import {
+  getSplitViewCssVars,
   getSplitViewSidebarMinWidthPx,
   getSplitViewSlotSizes,
   renderSplitViewContent,
@@ -21,6 +23,7 @@ export const SplitView = ({
   mainContent,
   sidebar,
   //
+  className,
   style,
   refContainer,
   $css,
@@ -94,19 +97,20 @@ export const SplitView = ({
   return (
     <StyledDiv
       ref={mergeRefs(containerRef, refContainer)}
+      className={mCls(cls.container, styles.root, className)}
       style={{
-        ...cssVars(
+        ...getSplitViewCssVars(
           sizes,
           sidebarIsClosed,
           sidebar?.paddingLeftOnClosed,
           sidebarMinWidthPx,
+          headerHeight,
         ),
         ...style,
       }}
+      data-inside-page-layout={insidePageLayout || undefined}
+      data-sidebar-closed={sidebarIsClosed || undefined}
       $css={$css}
-      $headerHeight={headerHeight}
-      $insidePageLayout={insidePageLayout}
-      $sidebarIsClosed={sidebarIsClosed}
       onTransitionEnd={onTransitionEnd}
       {...restProps}
     >

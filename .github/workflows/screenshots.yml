@@ -7,6 +7,8 @@ name: Screenshots
 # есть известный редкий пустой кадр Canvas (см. screenshot-tests.md) — сначала
 # нужна статистика, сколько в красных запусках шума.
 # Вручную (workflow_dispatch) — с выбором ветки и фильтра stories, как раньше.
+# Второй job, DOM contract, сверяет классы и data-атрибуты stories со снимком
+# по DOM, снятому тем же прогоном; его статус от сравнения PNG не зависит.
 on:
   pull_request:
     branches:
@@ -16,6 +18,7 @@ on:
       - 'packages/storybook/**'
       - 'plugins/**'
       - 'scripts/screenshots/**'
+      - 'scripts/dom-contract/**'
       - 'generators/**'
       - 'Dockerfile.screenshots'
       - 'Dockerfile.screenshots.dockerignore'
@@ -76,3 +79,55 @@ jobs:
           retention-days: 7
           compression-level: 0
           if-no-files-found: warn
+
+      # Записи DOM-контракта — отдельным небольшим артефактом: job DOM contract
+      # не должен скачивать PNG всего прогона. И при упавшем сравнении: запись
+      # есть и у story, чей PNG не совпал или не стабилизировался.
+      - name: Сохранить записи DOM-контракта
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dom-contract-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            artifacts/screenshots/*/run-1/dom-contract/
+            artifacts/screenshots/*/run-1/dom-contract-atoms.json
+            artifacts/screenshots/*/run-1/summary.json
+          retention-days: 7
+          if-no-files-found: warn
+
+  # DOM-контракт stories: нехешированные классы и имена data-атрибутов на
+  # элементах, по которым потребители стилизуют компоненты
+  # (npm run dom-contract:check).
+  # DOM снимает прогон скриншотов, а сверяет отдельный job со своим статусом:
+  # сравнение PNG изредка падает на нестабильном кадре, и его красный статус
+  # не должен ни прятать пропавший класс, ни выдаваться за него. Поэтому job
+  # идёт и после упавшего compare. Если compare не дошёл до stories (сборка
+  # образа), записей нет и проверка красная: контракт не проверен.
+  dom-contract:
+    name: DOM contract
+    needs: compare
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Получить выбранную ветку
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Подготовить Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+
+      # Без артефакта шаг не падает: причину назовёт сама проверка.
+      - name: Получить записи DOM-контракта
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: dom-contract-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/screenshots
+
+      # Скрипту хватает Node.js: зависимости не ставятся.
+      - name: Сверить DOM-контракт со снимком
+        run: npm run dom-contract:check

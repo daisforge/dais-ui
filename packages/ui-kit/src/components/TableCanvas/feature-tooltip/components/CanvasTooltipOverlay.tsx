@@ -11,7 +11,7 @@ import { usePortalHover } from '../hooks/usePortalHover';
 import type { CanvasTooltipOverlayProps, TooltipData } from '../types';
 import { LEAVE_ANIMATION_DURATION } from '../utils/normalizeTooltipConfig';
 import { resolveTooltipData } from '../utils/resolveTooltipData';
-import { StyledContainer } from './styled';
+import styles from './CanvasTooltipOverlay.module.css';
 
 // Tooltip подставляет ширину прямо в CSS (max-width: ...), поэтому голое число
 // без единицы браузер игнорирует. Число трактуем как px, строку отдаём как есть.
@@ -72,7 +72,8 @@ export const CanvasTooltipOverlay: React.FC<CanvasTooltipOverlayProps> =
       );
 
       return createPortal(
-        <StyledContainer
+        <div
+          className={styles.container}
           style={{
             position: 'absolute',
             // offsetX — сдвиг якоря, когда видимая часть ноды не по её центру
@@ -102,7 +103,7 @@ export const CanvasTooltipOverlay: React.FC<CanvasTooltipOverlayProps> =
               }),
             }}
           />
-        </StyledContainer>,
+        </div>,
         containerEl,
       );
     },

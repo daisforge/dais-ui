@@ -3,18 +3,10 @@ import {
   CardSkeletonPlot,
 } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
 import { s } from '@ui-kit/constants';
-import styled from 'styled-components';
 
 import { getActual, getCurrentIndex, getSelectedIndex } from '../model';
-import * as Styled from '../styled';
+import styles from '../PeriodPlanCard.module.css';
 import type { PeriodPlanCardInputProps } from '../types';
-
-const DetailRow = styled.div`
-  display: flex;
-  align-items: center;
-  height: ${s.x16};
-  padding-inline: ${s.x3};
-`;
 
 export function PeriodPlanCardSkeleton({
   size = 's',
@@ -22,13 +14,13 @@ export function PeriodPlanCardSkeleton({
   selectedPeriodId,
 }: Pick<PeriodPlanCardInputProps, 'size' | 'data' | 'selectedPeriodId'>) {
   const chart = (
-    <Styled.ChartSlot $size={size}>
+    <div className={styles.chartSlot} data-size={size}>
       <CardSkeletonPlot
         data-chart-placeholder="plot"
         width="100%"
         height="100%"
       />
-    </Styled.ChartSlot>
+    </div>
   );
   const value = (
     <CardSkeletonBlock
@@ -62,33 +54,39 @@ export function PeriodPlanCardSkeleton({
             />
           )}
           {chart}
-          <Styled.CompactSummary data-chart-placeholder="summary">
+          <div
+            className={styles.compactSummary}
+            data-chart-placeholder="summary"
+          >
             {value}
-          </Styled.CompactSummary>
+          </div>
         </>
       )}
       {size === 'm' && (
-        <Styled.SideBySide>
+        <div className={styles.sideBySide}>
           {chart}
-          <Styled.SummaryRail data-chart-placeholder="summary">
+          <div className={styles.summaryRail} data-chart-placeholder="summary">
             {value}
-          </Styled.SummaryRail>
-        </Styled.SideBySide>
+          </div>
+        </div>
       )}
       {size === 'l' && (
         <>
-          <Styled.DetailedSummary data-chart-placeholder="summary">
+          <div
+            className={styles.detailedSummary}
+            data-chart-placeholder="summary"
+          >
             <CardSkeletonBlock width="36%" height={s.x24} />
-          </Styled.DetailedSummary>
+          </div>
           {chart}
           <div data-chart-placeholder="details">
             {Array.from({ length: detailCount }, (_, index) => (
-              <DetailRow key={index}>
+              <div key={index} className={styles.detailRow}>
                 <CardSkeletonBlock
                   width={index === 0 ? '54%' : '74%'}
                   height={s.x6}
                 />
-              </DetailRow>
+              </div>
             ))}
           </div>
         </>

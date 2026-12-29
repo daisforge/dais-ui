@@ -1,0 +1,49 @@
+/*
+ * Стили TooltipList: содержимое тултипа со списком и обёртка на всю ширину.
+ *
+ * Токены — token(<имя из @ui-kit/tokens>), значение подставляет сборка
+ * (plugins/postcss-ui-kit-tokens.ts).
+ */
+
+.content {
+  color: token(inverseTextPrimary);
+  typography: token(bodyXS);
+  max-height: 130px;
+  overflow-y: auto;
+  padding-block: 2px;
+  padding-right: 2px;
+
+  /*
+   * В sc-версии здесь стояло padding-top: 1px, но следующее за ним padding: 0
+   * его перекрывало — итоговый отступ списка нулевой.
+   */
+  & > ul {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  & li {
+    padding-left: 12px;
+    position: relative;
+
+    &::before {
+      content: '•';
+      position: absolute;
+      left: 2px;
+    }
+  }
+}
+
+/* Обёртки Tooltip из sdds-finai — классы Popover, не хешируются */
+.fullWidth {
+  width: 100%;
+
+  & :global(.popover-target),
+  & :global(.popover-wrapper) {
+    width: 100%;
+  }
+}

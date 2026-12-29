@@ -1,3 +1,4 @@
+import { Button } from '@ui-kit/components/Button';
 import {
   BarChart,
   type BarChartSeries,
@@ -13,7 +14,9 @@ import { ChartPeriodSelect } from '@ui-kit/components/Charts/shared/ChartPeriodS
 import {
   ChartCardTitle,
   ChartPeriodBadge,
+  chartTitleClassName,
 } from '@ui-kit/components/Charts/shared/ChartText/ChartCardHeading';
+import { ChartCardRoot } from '@ui-kit/components/Charts/shared/styles/ChartCardRoot';
 import {
   differenceUnit,
   formatNumber,
@@ -25,15 +28,23 @@ import { BodyS, BodyXS, H1, H2, TextXS } from '@ui-kit/components/Typography';
 import { s } from '@ui-kit/constants';
 import { IconArrowRight } from '@ui-kit/icons';
 import { dataBlue, dataGray, dataGreen, dataRed } from '@ui-kit/tokens';
-import { forwardRef, useEffect, useMemo, useState } from 'react';
+import { mCls } from '@ui-kit/utils';
+import {
+  type CSSProperties,
+  forwardRef,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 
 import {
   getActual,
   getCurrentIndex,
   getPeriodTitle,
   getSelectedIndex,
+  type Tone,
 } from './model';
-import * as Styled from './styled';
+import styles from './PeriodPlanCard.module.css';
 import {
   initialPeriodPlanCardAppearance,
   type PeriodPlanCardInputProps,
@@ -52,7 +63,7 @@ function getTone(
   deviation: number | undefined,
   better?: 'up' | 'down',
   valueDigits?: number,
-): Styled.Tone {
+): Tone {
   if (
     deviation &&
     formatSigned(deviation, valueDigits) === formatSigned(0, valueDigits)
@@ -82,11 +93,11 @@ function Details({
   target: number;
   deviation?: number;
   completion?: number;
-  tone: Styled.Tone;
+  tone: Tone;
   unit: string;
   valueDigits?: number;
 }) {
-  const rows: { name: string; value: string; tone?: Styled.Tone }[] = [
+  const rows: { name: string; value: string; tone?: Tone }[] = [
     {
       name: 'Факт',
       value:
@@ -111,7 +122,7 @@ function Details({
     rows.push({ name: 'Исполнение', value: `${completion}%`, tone });
 
   return (
-    <Styled.DetailTable aria-label="Исполнение плана">
+    <table className={styles.detailTable} aria-label="Исполнение плана">
       <thead>
         <tr>
           <th scope="col">
@@ -133,14 +144,18 @@ function Details({
               <BodyS as="span">{name}</BodyS>
             </th>
             <td>
-              <Styled.DetailValue forwardedAs="span" $tone={valueTone}>
+              <BodyS
+                as="span"
+                className={styles.detailValue}
+                data-tone={valueTone}
+              >
                 {value}
-              </Styled.DetailValue>
+              </BodyS>
             </td>
           </tr>
         ))}
       </tbody>
-    </Styled.DetailTable>
+    </table>
   );
 }
 
@@ -174,21 +189,28 @@ export const PeriodPlanCard = forwardRef<HTMLElement, PeriodPlanCardInputProps>(
       currentTone === 'neutral'
         ? chartCardAccents[accent]
         : toneAccent[currentTone];
+    const accentVariable: Record<`--${string}`, string> = {
+      '--period-plan-accent': color,
+    };
+    const cardStyle: CSSProperties = { ...accentVariable };
 
     return (
-      <Styled.Card
+      <ChartCardRoot
         ref={ref}
-        className={className}
-        $size={size}
-        $color={color}
-        $hasAction={Boolean(action)}
-        $stretch={stretch}
+        className={mCls(styles.card, className)}
+        style={cardStyle}
+        cardAccent="var(--period-plan-accent)"
+        glow={action ? undefined : 0}
+        glowSpace="oklch"
+        stretch={stretch}
         aria-label={title}
+        data-slot={size}
       >
-        <Styled.Header>
+        <header className={styles.header}>
           {title !== undefined && (
             <ChartCardTitle
-              as={Styled.Title}
+              as="h4"
+              className={mCls(chartTitleClassName, styles.title)}
               text={size === 's' ? (data?.shortTitle ?? title) : title}
               fullText={title}
               titleLines={props.titleLines}
@@ -204,13 +226,13 @@ export const PeriodPlanCard = forwardRef<HTMLElement, PeriodPlanCardInputProps>(
             />
           )}
           {headerSelect ? (
-            <Styled.HeaderControl>
+            <div className={styles.headerControl}>
               <ChartPeriodSelect {...headerSelect} />
-            </Styled.HeaderControl>
+            </div>
           ) : (
             periodLabel && <ChartPeriodBadge period={periodLabel} />
           )}
-        </Styled.Header>
+        </header>
         {pending ? (
           <ChartCardState loadState={props.loadState} onRetry={props.onRetry}>
             <PeriodPlanCardSkeleton {...props} size={size} />
@@ -222,7 +244,7 @@ export const PeriodPlanCard = forwardRef<HTMLElement, PeriodPlanCardInputProps>(
             size={size}
           />
         )}
-      </Styled.Card>
+      </ChartCardRoot>
     );
   },
 );
@@ -315,42 +337,49 @@ function ReadyPeriodPlanCard({
   const Metric = detailed ? H1 : H2;
 
   const period = (
-    <Styled.PeriodLine>
+    <div className={styles.periodLine}>
       <TextXS as="span">{label}</TextXS>
       {current && current.id !== selected?.id && (
-        <Styled.ReturnButton
+        <button
+          className={styles.returnButton}
           type="button"
           onClick={() => choosePeriod(current.id)}
         >
           {withNonBreakingSpaces(
             detailed ? 'к текущему периоду' : 'к текущему',
           )}
-        </Styled.ReturnButton>
+        </button>
       )}
-    </Styled.PeriodLine>
+    </div>
   );
   const value = (
-    <Styled.ValueLine $hasActual={actual != null}>
+    <div
+      className={styles.valueLine}
+      data-has-actual={actual != null || undefined}
+    >
       <Metric as="span" bold={false}>
         {metric}
       </Metric>
-      <Styled.Unit forwardedAs="span">
+      <BodyS as="span" className={styles.unit}>
         {actual == null ? `${unit}, план` : unit}
-      </Styled.Unit>
-    </Styled.ValueLine>
+      </BodyS>
+    </div>
   );
   const planInfo =
     actual == null ? (
-      <Styled.Caption forwardedAs="span">факта ещё нет</Styled.Caption>
+      <TextXS as="span" className={styles.caption}>
+        факта ещё нет
+      </TextXS>
     ) : (
       completion != null && (
-        <Styled.Caption forwardedAs="span" medium $tone={tone}>
+        <TextXS as="span" medium className={styles.caption} data-tone={tone}>
           {withNonBreakingSpaces(`${completion}% плана`)}
-        </Styled.Caption>
+        </TextXS>
       )
     );
   const actionButton = action && (
-    <Styled.OpenButton
+    <Button
+      className={styles.openButton}
       aria-label={action.label}
       contentLeft={<IconArrowRight size="xs" aria-hidden="true" />}
       onClick={() => action.onClick()}
@@ -364,13 +393,21 @@ function ReadyPeriodPlanCard({
   if (periods.length === 0)
     return (
       <>
-        <Styled.Empty role="status">Нет данных</Styled.Empty>
-        {actionButton && <Styled.CardFooter>{actionButton}</Styled.CardFooter>}
+        <div className={styles.empty} role="status">
+          Нет данных
+        </div>
+        {actionButton && (
+          <footer className={styles.cardFooter}>{actionButton}</footer>
+        )}
       </>
     );
 
   const chart = (
-    <Styled.ChartSlot $size={size} $stretch={stretch}>
+    <div
+      className={styles.chartSlot}
+      data-size={size}
+      data-stretch={stretch || undefined}
+    >
       <BarChart
         ariaLabel={title}
         data={chartData}
@@ -406,7 +443,7 @@ function ReadyPeriodPlanCard({
         formatValue={formatValue}
         formatTooltipValue={(point) => withUnit(formatValue(point), unit)}
       />
-    </Styled.ChartSlot>
+    </div>
   );
 
   return (
@@ -414,38 +451,43 @@ function ReadyPeriodPlanCard({
       {compact && (
         <>
           {Number.isFinite(targetPerPeriod) && (
-            <Styled.PlanLegend>
+            <div className={styles.planLegend}>
               <TextXS as="span">
                 {'План\u00a0'}
-                <Styled.PlanLegendValue forwardedAs="span" bold>
+                <TextXS as="span" bold className={styles.planLegendValue}>
                   {formatValue(targetPerPeriod)}
-                </Styled.PlanLegendValue>
+                </TextXS>
               </TextXS>
-            </Styled.PlanLegend>
+            </div>
           )}
           {chart}
-          <Styled.CompactSummary>
+          <div className={styles.compactSummary}>
             {value}
             {actionButton}
-            <Styled.CompactCaption>
+            <div className={styles.compactCaption}>
               {period}
               {deviationText && targetPerPeriod === 0 ? (
-                <Styled.Caption forwardedAs="span" medium $tone={tone}>
+                <TextXS
+                  as="span"
+                  medium
+                  className={styles.caption}
+                  data-tone={tone}
+                >
                   {deviationText}
-                </Styled.Caption>
+                </TextXS>
               ) : (
                 planInfo
               )}
-            </Styled.CompactCaption>
-          </Styled.CompactSummary>
+            </div>
+          </div>
         </>
       )}
       {detailed && (
         <>
-          <Styled.DetailedSummary>
+          <div className={styles.detailedSummary}>
             {period}
             {value}
-          </Styled.DetailedSummary>
+          </div>
           {chart}
           <Details
             label={label}
@@ -458,27 +500,27 @@ function ReadyPeriodPlanCard({
             valueDigits={valueDigits}
           />
           {actionButton && (
-            <Styled.CardFooter>{actionButton}</Styled.CardFooter>
+            <footer className={styles.cardFooter}>{actionButton}</footer>
           )}
         </>
       )}
       {size === 'm' && (
-        <Styled.SideBySide>
+        <div className={styles.sideBySide}>
           {chart}
-          <Styled.SummaryRail>
+          <div className={styles.summaryRail}>
             {period}
             {value}
             <div>
               {planInfo}
               {deviationText && (
-                <Styled.Caption>{deviationText}</Styled.Caption>
+                <TextXS className={styles.caption}>{deviationText}</TextXS>
               )}
             </div>
             {actionButton && (
-              <Styled.CardFooter>{actionButton}</Styled.CardFooter>
+              <footer className={styles.cardFooter}>{actionButton}</footer>
             )}
-          </Styled.SummaryRail>
-        </Styled.SideBySide>
+          </div>
+        </div>
       )}
     </>
   );

@@ -1,4 +1,4 @@
-import { Dropzone } from '@salutejs/sdds-finai';
+import { Dropzone } from '@salutejs/sdds-finai/css';
 import { ComponentProps } from 'react';
 
 type DropzoneProps = ComponentProps<typeof Dropzone>;

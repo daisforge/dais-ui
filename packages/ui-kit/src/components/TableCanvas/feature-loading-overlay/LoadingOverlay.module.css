@@ -1,0 +1,99 @@
+/*
+ * Оверлей загрузки таблицы: 'replace' — вместо таблицы, 'cover' — поверх неё.
+ *
+ * Переходы — DEFAULT_TABLE_TRANSITION (all 0.3s ease-out), сверяет
+ * LoadingOverlay.test.tsx. Анимации появления — без forwards (см. «Анимации»
+ * в AGENTS.md): итоговое состояние задаёт стиль. Элементы без начальной
+ * прозрачности в sc-версии были видимы во время задержки анимации — fill не
+ * задан, чтобы так и осталось.
+ */
+
+/* mode: 'replace' */
+.replace {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: 1px solid token(onLightOutlineSolidPrimary);
+  border-radius: 0 0 token(borderRadiusXs) token(borderRadiusXs);
+  background: token(surfaceSolidCard);
+  transition: all 0.3s ease-out;
+  animation: fadeIn 0.1s ease-out;
+
+  &:where([data-border-top-rounded]) {
+    border-radius: token(borderRadiusXs);
+  }
+}
+
+/* mode: 'cover' */
+.cover {
+  position: absolute;
+  inset: 0;
+  /* Выше всех слоёв внутри таблицы: поповеры, тултипы, панель массовых
+     действий */
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: inherit;
+  background: token(overlaySoft);
+  /* В макете background blur 18: в Figma значение примерно вдвое больше
+     радиуса CSS blur() */
+  backdrop-filter: blur(9px);
+  animation: fadeIn 0.1s ease-out;
+}
+
+.spinner {
+  margin-bottom: token(spacing4x);
+  align-self: center;
+  transition: all 0.3s ease-out;
+  animation: fadeIn 0.2s ease-out 0.1s;
+}
+
+.title {
+  padding: 0;
+  margin: 0;
+  margin-bottom: 6px;
+  typography: token(h3Bold);
+  text-align: center;
+  color: token(textPrimary);
+  /* Заголовок скрыт до начала анимации: backwards держит начальный кадр */
+  animation: fadeIn 0.3s ease-out 0.2s backwards;
+  transition: all 0.3s ease-out;
+
+  &:where([data-mode='cover']) {
+    margin-bottom: 4px;
+  }
+}
+
+.subtitle {
+  padding: 0;
+  margin: 0;
+  min-height: 20px;
+  typography: token(bodyM);
+  text-align: center;
+  color: token(textSecondary);
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: all 0.3s ease-out;
+
+  &:where([data-mode='cover']) {
+    color: token(textPrimary);
+  }
+
+  &:where([data-show]) {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

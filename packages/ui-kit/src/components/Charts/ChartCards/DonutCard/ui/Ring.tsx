@@ -8,10 +8,12 @@ import {
   PieChart,
   type PieLabelRenderProps,
   type PieSectorShapeProps,
+  Sector,
 } from 'recharts';
 
+import styles from '../DonutCard.module.css';
 import { ringGapAngle } from '../layout';
-import { Arc, RingBox } from '../styled';
+import { RingBox } from './RingBox';
 
 const margin = { top: 0, right: 0, bottom: 0, left: 0 };
 
@@ -54,7 +56,8 @@ export function Ring({
     if (!part) return <g />;
     const faded = selection.active && selection.active.key !== part.key;
     return (
-      <Arc
+      <Sector
+        className={styles.arc}
         cx={props.cx}
         cy={props.cy}
         innerRadius={props.innerRadius}
@@ -76,7 +79,7 @@ export function Ring({
   };
 
   return (
-    <RingBox $size={size} $offset={offset}>
+    <RingBox size={size} offset={offset}>
       <PieChart
         width={size}
         height={size}

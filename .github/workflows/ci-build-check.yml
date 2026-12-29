@@ -90,6 +90,35 @@ jobs:
       - name: Test sdds-finai stories sync script
         run: npm run sdds-stories:test
 
+      # CSS-модули ui-kit: файлы типов X.module.d.css.ts совпадают с CSS,
+      # fallback в var(--токен, …) — с @ui-kit/tokens, литералов цветов нет.
+      # Расхождение типов не ловит tsc: класс, которого нет в CSS, даёт
+      # undefined, а разошедшийся fallback виден только вне темы.
+      - name: Check ui-kit CSS modules
+        run: npm run css-modules:check
+
+      - name: Test CSS modules check script
+        run: npm run css-modules:test
+
+      # Проверка DOM-контракта stories (scripts/dom-contract): фильтр
+      # хешированных классов и сверка со снимком. Сам контракт сверяет job
+      # DOM contract в screenshots.yml — ему нужен DOM из прогона скриншотов.
+      - name: Test DOM contract scripts
+        run: npm run dom-contract:test
+
+      # Логика теста перекрытий (scripts/overrides): предусловие прогона и
+      # сверка со списком известных расхождений. Сам тест идёт в job
+      # Consumer app check (browser) — ему нужны собранный пакет и браузер.
+      - name: Test overrides check scripts
+        run: npm run overrides:test
+
+      # Сравнение вычисленных стилей stories с develop
+      # (scripts/computed-styles): сопоставление элементов, сведение
+      # расхождений и разбор по списку. Само сравнение в CI не идёт — ему
+      # нужны два прогона скриншотов, базы и ветки.
+      - name: Test computed styles comparison scripts
+        run: npm run computed-styles:test
+
       # Скрипт версии и проверки тестовых выпусков (publish-dev.yml): его
       # ошибка всплыла бы только при ручном выпуске.
       - name: Test release scripts
@@ -142,6 +171,14 @@ jobs:
             exit 1
           }
 
+      # Рантайм-форма экспортов (packages/ui-kit/api/*.runtime.json): чем
+      # экспорт является при выполнении — styled-компонент, forwardRef,
+      # функция, объект. Типы и отчёт API этого не показывают: экспорт может
+      # остаться StyledComponent в .d.ts и перестать им быть в рантайме.
+      # Юнит-тесты ui-kit в CI не запускаются, поэтому тест идёт своим шагом.
+      - name: Check runtime shape of public exports
+        run: npm run api:runtime:check
+
       # .d.ts собранного пакета глазами потребителя: tsc со skipLibCheck: false
       # на самом старом, нашем и самом новом TypeScript и @types/react.
       # Ошибки в .d.ts зависимостей печатаются сводкой и проверку не роняют.
@@ -155,7 +192,8 @@ jobs:
   # выполнения чанков, экспорт undefined. Идёт параллельно с build, поэтому
   # собирает ui-kit сам. Регрессия — то, что в снимке
   # packages/vite-project/browser-check.snapshot.json работало, а теперь
-  # падает. Описание — packages/vite-project/README.md.
+  # падает. Описание — packages/vite-project/README.md. Вторым шагом — тест
+  # перекрытий стилей потребителем (packages/vite-project/overrides).
   consumer-app-check:
     name: Consumer app check (browser)
     runs-on: ubuntu-latest
@@ -179,6 +217,7 @@ jobs:
         run: npx playwright install --with-deps --only-shell chromium
 
       - name: Build ui-kit and install it into vite-project
+        id: install
         run: npm run vite-project:install
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
@@ -186,11 +225,23 @@ jobs:
       - name: Check ui-kit in browser
         run: npm run vite-project:browser-check
 
+      # Тест перекрытий (packages/vite-project/overrides): правило потребителя
+      # на styled-components перекрывает стили библиотеки так же, как в develop,
+      # при обоих порядках CSS — CSS библиотеки в <head> до тега
+      # styled-components и после него (ленивый чанк). Красные замеры
+      # сверяются со списком overrides/known-diffs.json. Шаг идёт и после
+      # упавшей проверки в браузере: это разные поломки.
+      - name: Check consumer overrides in both CSS orders
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run vite-project:overrides-check
+
       - name: Upload browser check report
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: browser-check-report
-          path: packages/vite-project/browser-check-report.json
+          path: |
+            packages/vite-project/browser-check-report.json
+            packages/vite-project/overrides-report.json
           if-no-files-found: ignore
           retention-days: 7

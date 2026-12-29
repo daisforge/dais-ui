@@ -1,0 +1,57 @@
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: token(spacing4x) token(spacing12x);
+  box-sizing: border-box;
+  margin: 0;
+  padding: token(spacing4x) token(spacing8x);
+  list-style: none;
+  color: token(textPrimary);
+  typography: token(textXS);
+}
+
+.seriesItem {
+  display: flex;
+  align-items: center;
+  gap: token(spacing4x);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.seriesItem svg {
+  flex-shrink: 0;
+}
+
+.tooltip {
+  box-sizing: border-box;
+  max-width: min(280px, 75vw);
+  padding: token(spacing8x) token(spacing12x);
+  border-radius: token(borderRadiusS);
+  background-color: token(inverseSurfaceSolidCardBrightness);
+  box-shadow: token(shadowDownSoftM);
+  color: token(inverseTextPrimary);
+  overflow-wrap: anywhere;
+  typography: token(textS);
+}
+
+.tooltipTitle {
+  typography: token(textXSMedium);
+}
+
+.tooltipSeries {
+  display: grid;
+  gap: token(spacing2x);
+  margin: token(spacing4x) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tooltipValue {
+  margin-inline-start: auto;
+  padding-inline-start: token(spacing4x);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  typography: token(textXSMedium);
+}

@@ -1,11 +1,7 @@
-import { css } from 'styled-components';
+import styles from './chartPointerFocus.module.css';
 
-// При клике фокус может получить как область графика, так и вложенный слой SVG.
-export const chartPointerFocus = css`
-  .recharts-wrapper:focus:not(:focus-visible),
-  .recharts-wrapper *:focus:not(:focus-visible),
-  [role='application']:focus:not(:focus-visible),
-  [role='slider']:focus:not(:focus-visible) {
-    outline: none;
-  }
-`;
+/**
+ * Класс контейнера графика: после щелчка у области графика и её слоёв нет
+ * рамки фокуса, с клавиатуры рамка остаётся.
+ */
+export const chartPointerFocusClassName: string = styles.pointerFocus;

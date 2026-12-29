@@ -1,0 +1,188 @@
+/*
+ * Карточка долей с полосами (ShareBarsCard) поверх рамки карточек состава.
+ *
+ * Части рамки (Totals, Note, partButton, ellipsis) лежат в общем чанке,
+ * порядок CSS не гарантирован. Свойства их базы карточка перекрывает правилом
+ * `.x.x`: у кнопок частей — шрифт и цвет поверх `font: inherit` и
+ * `color: inherit` из partButtonClassName. Остальное — одиночным классом.
+ *
+ * Значения от данных приходят переменными в style: зазор строк легенды
+ * (--share-legend-row-gap), ширина графика M (--share-plot-width), отступ
+ * итога M (--share-totals-offset), высота строки полос (--share-row-height)
+ * и ширина колонки доли (--share-percent-width).
+ */
+
+.body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.activeNote {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: token(spacing6x);
+  overflow-wrap: anywhere;
+}
+
+.activeNote b {
+  color: token(textAccent);
+  font-weight: 600;
+}
+
+.strip {
+  flex-shrink: 0;
+  margin-top: token(spacing0x);
+}
+
+/* Сегмент полосы — path фигуры Rectangle из recharts. */
+.shape {
+  transition: fill 160ms ease-out;
+}
+
+/*
+ * Легенда S по сетке: название слева, доля справа столбцом. Одна колонка,
+ * если все части помещаются по высоте, иначе две. Место под стрелку
+ * оставлено, только когда стрелка есть: справа у одной колонки, снизу у двух.
+ */
+.dots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  min-height: 0;
+  gap: var(--share-legend-row-gap) token(spacing6x);
+  /* Легенда чуть дальше от полосы, чем полоса от числа: это подписи, а не график. */
+  margin-top: token(spacing2x);
+  margin-right: 0;
+  margin-bottom: 0;
+  overflow: auto;
+}
+
+.dots:where([data-columns='1']) {
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+
+.dots:where([data-arrow][data-columns='1']) {
+  margin-right: token(spacing20x);
+}
+
+.dots:where([data-arrow][data-columns='2']) {
+  margin-bottom: token(spacing16x);
+}
+
+.dot {
+  display: flex;
+  align-items: center;
+  gap: token(spacing3x);
+  min-width: 0;
+  border-radius: token(borderRadiusXxs);
+}
+
+/* Шрифт и цвет — поверх font и color базы partButtonClassName. */
+.dot.dot {
+  font-size: 12px;
+  /* legendRow */
+  line-height: 16px;
+  color: token(textSecondary);
+  font-weight: 400;
+}
+
+.dot.dot:where([data-active]) {
+  color: token(textPrimary);
+  font-weight: 600;
+}
+
+.dot b {
+  flex: none;
+  margin-left: auto;
+  color: token(textPrimary);
+  font-weight: 600;
+}
+
+.dot:where([data-active]) b {
+  color: token(textAccent);
+}
+
+.chartColumn {
+  display: flex;
+  flex: 0 0 var(--share-plot-width);
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Блок итога M начинается вровень с первой строкой полос. */
+.wideTotals {
+  padding-top: var(--share-totals-offset);
+}
+
+.listPlot {
+  position: relative;
+  overflow: auto;
+}
+
+.rowButtons {
+  position: absolute;
+  inset: 0;
+}
+
+/* Колонки: columnNameWidth, полоса, доля с зазором 8 px, amountWidth. */
+.rowButton {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: var(--share-row-height);
+  grid-template-columns:
+    104px minmax(0, 1fr)
+    calc(var(--share-percent-width) + 8px) 34px;
+  align-items: center;
+  border-radius: token(borderRadiusXxs);
+}
+
+/* Шрифт — поверх font базы partButtonClassName. */
+.rowButton.rowButton {
+  typography: token(textXS);
+  letter-spacing: normal;
+  line-height: 1.3;
+}
+
+.rowButton > span:first-child {
+  padding-right: token(spacing2x);
+  color: token(textSecondary);
+  font-weight: 400;
+}
+
+.rowButton:where([data-active]) > span:first-child {
+  color: token(textPrimary);
+  font-weight: 600;
+}
+
+.rowButton b {
+  grid-column: 3;
+  color: token(textPrimary);
+  font-weight: 600;
+  text-align: right;
+}
+
+.rowButton:where([data-active]) b {
+  color: token(textAccent);
+}
+
+/* last-of-type: подсказка ДС кладёт в строку свой слой последним потомком. */
+.rowButton > span:last-of-type {
+  grid-column: 4;
+  color: token(textSecondary);
+  text-align: right;
+}
+
+/* Строка скелетона полос M — rowHeight. */
+.skeletonRow {
+  display: flex;
+  align-items: center;
+  height: 28px;
+}
+
+.skeletonCategory {
+  display: flex;
+  align-items: center;
+  height: token(spacing8x);
+}

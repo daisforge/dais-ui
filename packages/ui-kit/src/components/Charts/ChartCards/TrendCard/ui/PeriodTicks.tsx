@@ -5,10 +5,11 @@ import {
   textSecondary as secondaryText,
   textTertiaryActive as futureText,
 } from '@ui-kit/tokens';
+import { mCls } from '@ui-kit/utils';
 import { createContext, useContext } from 'react';
 import { useChartWidth, usePlotArea } from 'recharts';
 
-import { SelectableTick, TickText } from '../styled';
+import styles from '../TrendCard.module.css';
 import { textWidth } from './ChartLabels';
 
 export interface TickInfo {
@@ -40,6 +41,8 @@ function labelColor(future: boolean, current: boolean) {
   return current ? accentText : secondaryText;
 }
 
+type CssVariables = Record<`--${string}`, string>;
+
 function TruncatedTick({
   text,
   color,
@@ -50,17 +53,19 @@ function TruncatedTick({
   bold: boolean;
 }) {
   const popup = useChartTextTooltip<HTMLSpanElement>(text);
+  const tickStyle: CssVariables = { '--trend-tick-color': color };
   return (
-    <TickText
+    <span
       ref={popup.ref}
-      $color={color}
-      $bold={bold}
+      className={mCls(styles.ellipsis, styles.tickText)}
+      style={tickStyle}
+      data-bold={bold || undefined}
       onMouseEnter={popup.onMouseEnter}
       onMouseLeave={popup.onMouseLeave}
     >
       {withNonBreakingSpaces(text)}
       {popup.tooltip}
-    </TickText>
+    </span>
   );
 }
 
@@ -128,8 +133,9 @@ function FocusTick({ x: sourceX, y: sourceY, payload }: TickProps) {
         <TruncatedTick text={full} color={color} bold={bold} />
       </foreignObject>
     ) : (
-      <SelectableTick
-        $selectable={selectable && !!onTickSelect}
+      <text
+        className={styles.tick}
+        data-selectable={(selectable && !!onTickSelect) || undefined}
         x={x}
         y={y}
         dy="0.35em"
@@ -155,7 +161,7 @@ function FocusTick({ x: sourceX, y: sourceY, payload }: TickProps) {
         }
       >
         {text}
-      </SelectableTick>
+      </text>
     );
   const displayText = labels[index] ?? '';
   const maxLength = endSeries

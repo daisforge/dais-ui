@@ -1,0 +1,136 @@
+/*
+ * Вкладка «Настройки» правого сайдбара TableCanvas.
+ *
+ * Строки настроек и контейнеры — Box на styled-components: его стили
+ * вставляются во время рендера, порядок относительно CSS чанка не
+ * гарантирован. В sc-версии правила styled(Box) перекрывали Box при равной
+ * специфичности — удвоенный класс сохраняет это при любом порядке. Правила
+ * для вложенных элементов и обычных тегов сохраняют специфичность
+ * sc-версии. Варианты — data-атрибуты под :where().
+ */
+
+@keyframes tabContentAppear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.settings.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  height: 100%;
+}
+
+/* Кнопки — сеткой по две, последняя при нечётном числе на всю ширину */
+.buttonsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+
+.buttonsGrid:where([data-odd]) > :last-child {
+  grid-column: 1 / -1;
+}
+
+/* Строка со свитчем */
+.switchRow.switchRow {
+  height: 40px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: token(surfaceTransparentPrimary);
+}
+
+.switchRow label {
+  width: 100%;
+}
+
+.switchRow label * {
+  font-size: 14px;
+}
+
+/* Строка с селектом */
+.selectRow.selectRow {
+  background: token(surfaceTransparentPrimary);
+  height: 40px;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  justify-content: space-between;
+  gap: 6px;
+  position: relative;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  flex-wrap: nowrap;
+}
+
+.dropdownContainer.dropdownContainer {
+  cursor: pointer;
+  flex-grow: 1;
+  display: flex;
+  justify-content: flex-end;
+  margin-left: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Длинное значение не помещается: обёртка дропдауна на всю ширину включает
+   многоточие */
+.dropdownContainer > div {
+  width: auto;
+}
+
+.dropdownContainer:where([data-full-width]) > div {
+  width: 100%;
+}
+
+.dropdownTarget {
+  appearance: none;
+  background: transparent;
+  border: none;
+  margin-left: auto;
+  width: 100%;
+  text-align: right;
+  padding-inline: 0;
+  cursor: pointer;
+  color: token(textSecondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Галочка у выбранного пункта списка; у остальных место под неё сохраняется */
+.optionCheck.optionCheck {
+  visibility: hidden;
+
+  &:where([data-selected]) {
+    visibility: visible;
+  }
+}
+
+.tabs.tabs {
+  margin-bottom: 16px;
+  width: 100%;
+}
+
+/* Итоговая непрозрачность задана стилем, а не удерживается анимацией
+   (fill-mode: forwards): backwards держит прозрачность только на время
+   задержки */
+.tabContent {
+  overflow: hidden;
+  opacity: 1;
+  animation: tabContentAppear 0.3s 0.1s backwards;
+  height: 100%;
+}

@@ -1,8 +1,15 @@
-import { BoxProps } from '@ui-kit/components/Box';
+import { Box, BoxProps } from '@ui-kit/components/Box';
 import { LinkButton } from '@ui-kit/components/LinkButton';
 import { TabItem, Tabs } from '@ui-kit/components/Tabs';
 import { IconChevronRight } from '@ui-kit/icons';
-import React, { Fragment, PropsWithChildren, ReactNode, useState } from 'react';
+import { mCls } from '@ui-kit/utils';
+import React, {
+  CSSProperties,
+  Fragment,
+  PropsWithChildren,
+  ReactNode,
+  useState,
+} from 'react';
 import { CSSObject } from 'styled-components';
 
 import { useComputedMaxWidth } from './hooks/useComputedMaxWidth';
@@ -10,15 +17,7 @@ import { useTabsContainerResize } from './hooks/useTabsContainerResize';
 import { tableTabsClassNames as cls } from './TableTabs.classNames';
 import { EMPTY_ARR } from './TableTabs.constants';
 import { TableTabsContext, useTableTabsContext } from './TableTabs.context';
-import {
-  StyledCollapseBlock,
-  StyledCollapsibleContent,
-  StyledPanelContainer,
-  StyledRightSlot,
-  StyledTabsAndPanelsContainer,
-  StyledTabsContainer,
-  StyledTabsRow,
-} from './TableTabs.styled';
+import styles from './TableTabs.module.css';
 import {
   isCustomTab,
   TabId,
@@ -62,7 +61,11 @@ const CollapseBlock = ({
     : (config.collapseText ?? 'Свернуть');
 
   return (
-    <StyledCollapseBlock $collapsed={isCollapsed} $size={tabsSize}>
+    <div
+      className={styles.collapseBlock}
+      data-collapsed={isCollapsed || undefined}
+      data-size={tabsSize}
+    >
       <LinkButton
         size={size}
         view="default"
@@ -79,9 +82,9 @@ const CollapseBlock = ({
         text={text}
       />
       {config.rightSlot && (
-        <StyledRightSlot>{config.rightSlot}</StyledRightSlot>
+        <div className={styles.rightSlot}>{config.rightSlot}</div>
       )}
-    </StyledCollapseBlock>
+    </div>
   );
 };
 
@@ -91,6 +94,8 @@ export const TableTabs = <T extends TabId>({
   tabs,
   tabsProps,
   tabsAndPanelsContainerCss,
+  tabsAndPanelsContainerClassName,
+  tabsAndPanelsContainerStyle,
   tabsContainerOptions,
   rightSlot,
   size,
@@ -99,7 +104,10 @@ export const TableTabs = <T extends TabId>({
   tabs: TCustomOrNotTab<T>[];
   activeTabIdState?: [T, ((newV: T) => void) | ((oldV: T) => T)];
   tabsProps?: TTabsProps;
+  /** @deprecated Используйте `tabsAndPanelsContainerClassName` или `tabsAndPanelsContainerStyle`. Будет удалён в следующей major-версии. */
   tabsAndPanelsContainerCss?: string | CSSObject;
+  tabsAndPanelsContainerClassName?: string;
+  tabsAndPanelsContainerStyle?: CSSProperties;
   tabsContainerOptions?: TTabsContainerOptions;
   rightSlot?: ReactNode;
   size?: TableTabsSize;
@@ -135,16 +143,24 @@ export const TableTabs = <T extends TabId>({
 
   const computedMaxWidth = useComputedMaxWidth(maxWidth, parentContainerWidth);
 
+  const isContentCollapsed = Boolean(isCollapsingEnabled && isCollapsed);
+
   const tabsSize = mapTabsSize(size);
   const tabItemSize = mapTabItemSize(size);
 
   return (
     <TableTabsContext.Provider value={activeTabId}>
-      <StyledTabsAndPanelsContainer
+      <Box
         ref={parentContainerRef}
-        className={cls.tabsAndPanelsContainer}
+        className={mCls(
+          cls.tabsAndPanelsContainer,
+          styles.tabsAndPanelsContainer,
+          tabsAndPanelsContainerClassName,
+        )}
+        style={tabsAndPanelsContainerStyle}
+        // Устаревший CSS из пропса применяет сам Box, как и в sc-версии
         $css={tabsAndPanelsContainerCss}
-        $isCollapsed={isCollapsingEnabled && isCollapsed}
+        data-collapsed={isContentCollapsed || undefined}
       >
         {isCollapsingEnabled && (
           <CollapseBlock
@@ -155,16 +171,17 @@ export const TableTabs = <T extends TabId>({
             tabsSize={size}
           />
         )}
-        <StyledCollapsibleContent
-          $isCollapsed={isCollapsingEnabled && isCollapsed}
+        <div
+          className={styles.collapsibleContent}
+          data-collapsed={isContentCollapsed || undefined}
         >
-          <StyledTabsContainer
+          <div
             ref={tabsContainerRef}
-            className={cls.tabsContainer}
-            $hasCollapsing={isCollapsingEnabled}
-            $size={size}
+            className={mCls(cls.tabsContainer, styles.tabsContainer)}
+            data-collapsing={isCollapsingEnabled || undefined}
+            data-size={size}
           >
-            <StyledTabsRow>
+            <div className={styles.tabsRow}>
               <Tabs
                 key={computedMaxWidth}
                 view="clear"
@@ -202,12 +219,12 @@ export const TableTabs = <T extends TabId>({
                   );
                 })}
               </Tabs>
-              {rightSlot && <StyledRightSlot>{rightSlot}</StyledRightSlot>}
-            </StyledTabsRow>
-          </StyledTabsContainer>
+              {rightSlot && <div className={styles.rightSlot}>{rightSlot}</div>}
+            </div>
+          </div>
           {children}
-        </StyledCollapsibleContent>
-      </StyledTabsAndPanelsContainer>
+        </div>
+      </Box>
     </TableTabsContext.Provider>
   );
 };
@@ -233,9 +250,13 @@ const TabPanel = <T extends TabId>({
   if (unmountOnClose) {
     return (
       isVisible && (
-        <StyledPanelContainer className={currCls} style={style} {...boxProps}>
+        <Box
+          className={mCls(currCls, styles.tabPanel)}
+          style={style}
+          {...boxProps}
+        >
           {children}
-        </StyledPanelContainer>
+        </Box>
       )
     );
   }
@@ -245,13 +266,13 @@ const TabPanel = <T extends TabId>({
   }
 
   return (
-    <StyledPanelContainer
-      className={currCls}
+    <Box
+      className={mCls(currCls, styles.tabPanel)}
       style={(style || styleForHide) && { ...style, ...styleForHide }}
       {...boxProps}
     >
       {children}
-    </StyledPanelContainer>
+    </Box>
   );
 };
 

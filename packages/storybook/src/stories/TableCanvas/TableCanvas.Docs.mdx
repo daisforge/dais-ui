@@ -1,4 +1,9 @@
-import { Meta, Title, IconGallery, IconItem } from '@storybook/addon-docs/blocks';
+import {
+  Meta,
+  Title,
+  IconGallery,
+  IconItem,
+} from '@storybook/addon-docs/blocks';
 
 import { IconSvgSprite } from '@ui-kit/components/IconSvgSprite';
 import { CustomArgTypes } from '@df-storybook/utils/CustomArgTypes';
@@ -8,10 +13,7 @@ import {
   StoryTableCanvasConfigComp,
 } from '@df-storybook/utils/StoriesUtils/storiesUtils.TableCanvas';
 
-<Meta
-  parameters={{ layout: 'centered' }}
-  title="Organisms/TableCanvas"
-/>
+<Meta parameters={{ layout: 'centered' }} title="Organisms/TableCanvas" />
 
 <Title>TableCanvas</Title>
 
@@ -41,6 +43,12 @@ import {
 - в них нельзя использовать компоненты, только Canvas-элементы.
 - В них нельзя вызывать хуки, это функции рендера - не компоненты.
 - если нужны данные для ячеек, то передаем данные либо в `headerContextValue`, либо в `rowContextValue`. И получаем через `args` функции.
+
+#### Стилизация контейнера
+
+- `tableConfig.containerClassName` — класс корневого контейнера таблицы и контролблока, `tableConfig.containerStyle` — его инлайн-стили. Стили самого контейнера перекрывайте селектором специфичнее одного класса, например `.rdg-container-all.my-table`
+- `tableConfig.containerCss` и `tableConfig.css` устарели и будут удалены в следующей major-версии. Вместо `containerCss` используйте `containerClassName` или `containerStyle`. Вместо `css` — `containerClassName` и правило в CSS приложения: `css` применялся к элементам с классом `rdg` внутри контейнера, то есть равносилен `.my-table .rdg { … }`
+- Поле `$css` в `dropdown` кнопок и в `leftSideDropdownProps`, `rightSideDropdownProps`, `collapsedDropdownProps` устарело — используйте `className` или `style` того же дропдауна
 
 ---
 
@@ -79,7 +87,12 @@ import { IconSber, IconPlus } from '@daisforge/ui/icons';
 
 #### TableProps
 
-<CustomArgTypes hideColumnDefault hideHeader boxShadowNone of={StoryTableCanvasComp} />
+<CustomArgTypes
+  hideColumnDefault
+  hideHeader
+  boxShadowNone
+  of={StoryTableCanvasComp}
+/>
 <br />
 
 #### TableProps.tableConfig

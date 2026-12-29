@@ -4,50 +4,14 @@ import {
   CardSkeletonStack,
 } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
 import { s } from '@ui-kit/constants';
-import styled from 'styled-components';
+import type { CSSProperties } from 'react';
 
+import styles from '../DonutCard.module.css';
 import { resolveDonutLayout } from '../layout';
-import {
-  ChartBody,
-  CompactHeader,
-  CompactLegend,
-  Legend,
-  RingBox,
-  RowLayout,
-} from '../styled';
 import type { DonutCardProps } from '../types';
+import { RingBox } from './RingBox';
 
-const RingSlot = styled(RingBox)`
-  display: grid;
-  place-items: center;
-`;
-
-const RingPlaceholder = styled(CardSkeletonBlock)<{ $hole: number }>`
-  border-radius: 50%;
-  mask-image: radial-gradient(
-    circle closest-side,
-    transparent ${({ $hole }) => $hole}%,
-    currentColor ${({ $hole }) => $hole + 1}%
-  );
-`;
-
-const Total = styled.div`
-  flex: 1;
-  min-width: 0;
-`;
-
-const RingTotal = styled(CardSkeletonStack)`
-  position: absolute;
-  inset: 0;
-  align-items: center;
-  justify-content: center;
-`;
-
-const Category = styled.div<{ $size: number }>`
-  display: flex;
-  align-items: center;
-  height: ${({ $size }) => $size}px;
-`;
+type CssVariables = Record<`--${string}`, string>;
 
 export function DonutCardSkeleton({
   data,
@@ -59,52 +23,70 @@ export function DonutCardSkeleton({
     resolveDonutLayout({ size, layout, maxParts });
   const availableParts = data ? visiblePartCount(data.items, max) : max;
   const count = availableParts || max;
+  const holeVariables: CssVariables = {
+    '--donut-ring-hole': `${(1 - thickness / radius) * 100}%`,
+  };
+  const holeStyle: CSSProperties = holeVariables;
   const ring = (
-    <RingSlot $size={chartSize} data-chart-placeholder="ring">
-      <RingPlaceholder
-        $hole={(1 - thickness / radius) * 100}
+    <RingBox
+      className={styles.ringSlot}
+      size={chartSize}
+      data-chart-placeholder="ring"
+    >
+      <CardSkeletonBlock
+        className={styles.ringPlaceholder}
+        style={holeStyle}
         width={radius * 2}
         height={radius * 2}
       />
       {!smallList && (
-        <RingTotal data-chart-placeholder="ring-total">
+        <CardSkeletonStack
+          className={styles.ringTotal}
+          data-chart-placeholder="ring-total"
+        >
           <CardSkeletonBlock width={s.x32} height={s.x12} />
-        </RingTotal>
+        </CardSkeletonStack>
       )}
-    </RingSlot>
+    </RingBox>
   );
   const categories = Array.from({ length: count }, (_, index) => (
-    <Category key={index} $size={caps || compact ? 20 : 22}>
+    <div
+      key={index}
+      className={styles.category}
+      data-sums={(!caps && !compact) || undefined}
+    >
       <CardSkeletonBlock
         width={index % 2 === 0 ? '85%' : '70%'}
         height={s.x4}
       />
-    </Category>
+    </div>
   ));
 
   let content = ring;
   if (smallList) {
     content = (
       <>
-        <CompactHeader>
+        <div className={styles.compactHeader}>
           {ring}
-          <Total data-chart-placeholder="total">
+          <div className={styles.total} data-chart-placeholder="total">
             <CardSkeletonBlock width="74%" height={s.x16} />
-          </Total>
-        </CompactHeader>
-        <CompactLegend data-chart-placeholder="legend">
+          </div>
+        </div>
+        <div className={styles.compactLegend} data-chart-placeholder="legend">
           {categories}
-        </CompactLegend>
+        </div>
       </>
     );
   } else if (!compact) {
     content = (
-      <RowLayout $gap={caps ? 16 : 20}>
+      <div className={styles.row} data-gap={caps ? 16 : 20}>
         {ring}
-        <Legend data-chart-placeholder="legend">{categories}</Legend>
-      </RowLayout>
+        <div className={styles.legend} data-chart-placeholder="legend">
+          {categories}
+        </div>
+      </div>
     );
   }
 
-  return <ChartBody>{content}</ChartBody>;
+  return <div className={styles.body}>{content}</div>;
 }

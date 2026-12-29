@@ -1,6 +1,6 @@
 import { BodyS } from '@ui-kit/components/Typography';
 import { mergeClasses } from '@ui-kit/utils';
-import React, { FC, useMemo } from 'react';
+import React, { CSSProperties, FC, useMemo } from 'react';
 
 import { TableCanvasLoggerItems } from './components/TableCanvasLoggerItems';
 import { useExpandedIds } from './hooks/useExpandedIds';
@@ -24,6 +24,7 @@ type TableCanvasLoggerListViewProps = {
   maxHeight?: number | string;
   emptyContent?: TableCanvasLoggerListProps['emptyContent'];
   className?: string;
+  style?: CSSProperties;
   $css?: TableCanvasLoggerCssProp;
 };
 
@@ -33,6 +34,7 @@ export const TableCanvasLoggerListView: FC<TableCanvasLoggerListViewProps> = ({
   maxHeight,
   emptyContent,
   className,
+  style,
   $css,
 }) => {
   const { labels, classes } = useTableCanvasLoggerContext();
@@ -43,6 +45,7 @@ export const TableCanvasLoggerListView: FC<TableCanvasLoggerListViewProps> = ({
       $maxHeight={maxHeight}
       $css={$css}
       className={mergeClasses(cls.list, classes?.list, className)}
+      style={style}
     >
       {items.length > 0 ? (
         <TableCanvasLoggerItems items={items} />
@@ -68,6 +71,7 @@ export const TableCanvasLoggerList: FC<TableCanvasLoggerListProps> = ({
   emptyContent,
   maxHeight,
   className,
+  style,
   $css,
   ...providerProps
 }) => {
@@ -93,6 +97,7 @@ export const TableCanvasLoggerList: FC<TableCanvasLoggerListProps> = ({
         maxHeight={maxHeight}
         emptyContent={emptyContent}
         className={className}
+        style={style}
         $css={$css}
       />
     </TableCanvasLoggerProvider>

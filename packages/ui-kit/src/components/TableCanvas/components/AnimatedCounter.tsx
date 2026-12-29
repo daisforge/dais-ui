@@ -1,18 +1,17 @@
 import { Counter } from '@ui-kit/components/Counter';
-import styled from 'styled-components';
+import { mCls } from '@ui-kit/utils';
+import React, {
+  ComponentPropsWithoutRef,
+  ComponentRef,
+  forwardRef,
+} from 'react';
 
-export const AnimatedCounter = styled(Counter)({
-  '@keyframes scalex': {
-    from: {
-      scale: '1.15',
-    },
-    to: {
-      scale: '1',
-    },
-  },
+import styles from './AnimatedCounter.module.css';
 
-  // Без fill-mode: конечный кадр совпадает с базовым scale: 1. С both завершённая
-  // анимация оставалась активной и держала счётчик в отдельном композитном слое,
-  // из-за чего соседний текст растеризовался по-разному от перерисовки к перерисовке.
-  animation: 'scalex 0.5s ease',
-});
+export const AnimatedCounter = forwardRef<
+  ComponentRef<typeof Counter>,
+  ComponentPropsWithoutRef<typeof Counter>
+>(({ className, ...props }, ref) => (
+  <Counter {...props} ref={ref} className={mCls(styles.counter, className)} />
+));
+AnimatedCounter.displayName = 'AnimatedCounter';

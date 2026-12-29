@@ -1,0 +1,26 @@
+/*
+ * Красная точка-индикатор (RedDot и кнопка фильтров).
+ *
+ * Скрытое состояние — scale(0) и прозрачный фон, видимое задаёт data-visible:
+ * переход между ними анимирует transition — DEFAULT_TABLE_TRANSITION из
+ * @ui-kit/constants/tableVisuals (константу TS в CSS не подставить, совпадение
+ * проверяет тест). Отступ от угла — непрерывное значение из пропса topLeft,
+ * оно приходит CSS-переменной. box-sizing — как у Box в sc-версии.
+ */
+.circle {
+  position: absolute;
+  top: var(--filters-actions-circle-offset, 0);
+  right: var(--filters-actions-circle-offset, 0);
+  box-sizing: border-box;
+  width: 8px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transition: all 0.3s ease-out;
+  background-color: transparent;
+  transform: scale(0);
+
+  &:where([data-visible]) {
+    background-color: token(surfaceNegative);
+    transform: scale(1);
+  }
+}

@@ -3,27 +3,22 @@ import { Badge } from '@ui-kit/components/Badge';
 import { Cell } from '@ui-kit/components/Cell';
 import { surfaceSolidCard, textSecondary } from '@ui-kit/tokens';
 
+import styles from '../ApprovalCenter.module.css';
 import { HistoryProps } from '../ApprovalCenter.types';
 import {
   isNotNullOrUndefined,
   withHistoryActionKeys,
 } from '../ApprovalCenter.utils';
 import { iconByHistoryItemStatus } from '../constants';
-import {
-  HistoryActions,
-  HistoryContainer,
-  HistoryDate,
-  HistoryDay,
-} from '../styled';
 
 const History = (props: HistoryProps) => {
   const { historyByDay } = props;
 
   return (
-    <HistoryContainer>
+    <div className={styles.history}>
       {historyByDay.map((day) => (
-        <HistoryDay key={day.date}>
-          <HistoryDate>
+        <div key={day.date} className={styles.historyDay}>
+          <div className={styles.historyDate}>
             <Badge
               size="m"
               text={day.date}
@@ -31,9 +26,9 @@ const History = (props: HistoryProps) => {
               customColor={textSecondary}
               customBackgroundColor={surfaceSolidCard}
             />
-          </HistoryDate>
+          </div>
 
-          <HistoryActions>
+          <div className={styles.historyActions}>
             {withHistoryActionKeys(day.actions).map(({ action, key }) => {
               // `false` из `content={condition && <Diff />}` — тоже «нет содержимого»
               const isThereContent =
@@ -72,10 +67,10 @@ const History = (props: HistoryProps) => {
                 />
               );
             })}
-          </HistoryActions>
-        </HistoryDay>
+          </div>
+        </div>
       ))}
-    </HistoryContainer>
+    </div>
   );
 };
 

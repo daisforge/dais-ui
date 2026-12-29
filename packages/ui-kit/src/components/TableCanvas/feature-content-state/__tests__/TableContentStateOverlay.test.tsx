@@ -53,7 +53,16 @@ describe('Горизонтальная прокрутка TableCanvas без с�
     const overlay = button.parentElement?.parentElement;
     const container = overlay?.parentElement;
     if (!overlay || !container) throw new Error('Нет пустого состояния');
-    const rounded = getComputedStyle(overlay).borderRadius;
+    const bottom = () =>
+      overlay.style.getPropertyValue('--table-content-state-bottom');
+    const paddingBottom = () =>
+      overlay.style.getPropertyValue('--table-content-state-padding-bottom');
+    // Стили слоя — в CSS-модуле, jsdom его не считает: проверяются переменные
+    // и атрибуты, которые читает модуль
+    expect(overlay.dataset).toMatchObject({
+      roundedLeftBottom: 'true',
+      roundedRightBottom: 'true',
+    });
 
     // В jsdom нет раскладки. Полоса занимает последние 16 px скроллера,
     // который начинается на 1 px ниже верхней границы контейнера.
@@ -68,16 +77,20 @@ describe('Горизонтальная прокрутка TableCanvas без с�
       clientHeight: { value: 444 },
     });
     scroller.replaceWith(wide);
-    await waitFor(() => expect(getComputedStyle(overlay).bottom).toBe('15px'));
-    expect(getComputedStyle(overlay).paddingBottom).toBe('10px');
-    expect(getComputedStyle(overlay).borderRadius).toBe('0px 0px 0px 0px');
+    await waitFor(() => expect(bottom()).toBe('15px'));
+    expect(paddingBottom()).toBe('10px');
+    expect(overlay.dataset['roundedLeftBottom']).toBeUndefined();
+    expect(overlay.dataset['roundedRightBottom']).toBeUndefined();
     fireEvent.wheel(button, { deltaX: 120 });
     expect(wide.scrollLeft).toBe(120);
 
     wide.replaceWith(wide.cloneNode());
-    await waitFor(() => expect(getComputedStyle(overlay).bottom).toBe('1px'));
-    expect(getComputedStyle(overlay).paddingBottom).toBe('24px');
-    expect(getComputedStyle(overlay).borderRadius).toBe(rounded);
+    await waitFor(() => expect(bottom()).toBe('1px'));
+    expect(paddingBottom()).toBe('24px');
+    expect(overlay.dataset).toMatchObject({
+      roundedLeftBottom: 'true',
+      roundedRightBottom: 'true',
+    });
   });
 
   it('прокручивает колонки над кастомным содержимым и отдаёт прокрутку странице на границе', () => {

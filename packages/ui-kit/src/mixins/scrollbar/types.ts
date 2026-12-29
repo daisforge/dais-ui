@@ -1,3 +1,8 @@
+/**
+ * @deprecated Параметры устаревшего `getCustomScrollbar`. Используйте класс
+ * `utilityClassNames.scrollbar` и переменные `--df-scrollbar-*`. Будет удалён в
+ * следующей major-версии.
+ */
 export interface ScrollbarStylesProps {
   /** Ширина скроллбара */
   width?: string;

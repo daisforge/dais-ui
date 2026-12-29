@@ -218,6 +218,7 @@ export * from './themes';
 
 // styles
 export * from './styles';
+export { utilityClassNames } from './styles/utilities';
 
 // mixins
 export * from './mixins';

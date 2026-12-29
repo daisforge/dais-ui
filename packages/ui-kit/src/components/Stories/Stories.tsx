@@ -1,3 +1,4 @@
+import { mCls } from '@ui-kit/utils';
 import {
   Children,
   cloneElement,
@@ -26,7 +27,7 @@ import { StoriesProvider, useStoriesContext } from './store/StoriesContext';
 import { useStoriesSnapshot } from './store/useStoriesSnapshot';
 import { runViewTransition } from './store/viewTransition';
 import { STORIES_DEFAULTS, storiesClassNames } from './Stories.constants';
-import { StyledStories } from './Stories.styled';
+import styles from './Stories.module.css';
 import {
   StoriesController,
   StoriesGroupMeta,
@@ -363,13 +364,9 @@ const StoriesRender = (
 
   return (
     <StoriesProvider value={contextValue}>
-      <StyledStories
-        className={[storiesClassNames.root, className]
-          .filter(Boolean)
-          .join(' ')}
-      >
+      <div className={mCls(storiesClassNames.root, className, styles.root)}>
         {injectPreviewIndices(children, { value: 0 })}
-      </StyledStories>
+      </div>
       <ViewerGate />
     </StoriesProvider>
   );

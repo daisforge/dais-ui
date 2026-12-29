@@ -48,9 +48,3 @@ export const TABLE_CANVAS_LOGGER_STATUSES: TableCanvasLoggerStatus[] = [
 ];
 
 export const COPIED_FEEDBACK_MS = 2000;
-
-/** Размер иконок статусов и шевронов */
-export const ICON_SIZE = 16;
-
-/** Скругление как у Button size="xxs": чипсы фильтров выглядят как кнопки */
-export const BUTTON_XXS_RADIUS = '0.375rem';

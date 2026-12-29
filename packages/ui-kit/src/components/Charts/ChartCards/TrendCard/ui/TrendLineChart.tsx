@@ -28,7 +28,7 @@ import {
   ZIndexLayer,
 } from 'recharts';
 
-import { EmptyPlot, PlotFrame, PointerLine } from '../styled';
+import styles from '../TrendCard.module.css';
 import { formatNumber, shortMonthLabel } from '../utils/format';
 import {
   endLabelBottomReach,
@@ -40,6 +40,7 @@ import {
   TopLayer,
 } from './ChartLabels';
 import { renderFocusTick, TickContext } from './PeriodTicks';
+import { EmptyPlot, PlotFrame } from './PlotFrame';
 
 export type Row = Record<string, string | number | null>;
 
@@ -120,7 +121,7 @@ function PeriodHits({
   if (!plot || !height || count === 0) return null;
   const band = plot.width / count;
   return (
-    <PointerLine onMouseLeave={() => onHover?.()}>
+    <g className={styles.pointer} onMouseLeave={() => onHover?.()}>
       {Array.from({ length: (lastSelectable ?? count - 1) + 1 }, (_, index) => (
         <rect
           key={index}
@@ -133,7 +134,7 @@ function PeriodHits({
           onClick={() => onSelect?.(index)}
         />
       ))}
-    </PointerLine>
+    </g>
   );
 }
 
@@ -481,7 +482,7 @@ export function TrendLineChart({
   const span = high - low || Math.abs(high) || 1;
   if (!Number.isFinite(span)) {
     return (
-      <EmptyPlot $height={height}>
+      <EmptyPlot height={height}>
         Диапазон значений слишком велик для шкалы
       </EmptyPlot>
     );
@@ -651,8 +652,8 @@ export function TrendLineChart({
   return (
     <PlotFrame
       ref={frame}
-      $height={height}
-      $clipId={clipId}
+      height={height}
+      clipId={clipId}
       role={selectable >= 0 ? 'slider' : 'group'}
       aria-valuemin={selectable >= 0 ? 1 : undefined}
       aria-valuemax={selectable >= 0 ? selectable + 1 : undefined}

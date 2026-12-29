@@ -12,7 +12,7 @@ import { useHoverLeaveClose } from '../../core/hooks/useHoverLeaveClose';
 import { getFloatingContainer } from '../../core/utils/floatingContainer';
 import { usePopoverFocusGuard } from '../hooks/usePopoverFocusGuard';
 import type { ResolvedCanvasPopoverConfig } from '../types';
-import { CanvasAnchor } from './styled';
+import styles from './CanvasPopover.module.css';
 
 export interface CanvasPopoverProps {
   config: ResolvedCanvasPopoverConfig;
@@ -85,7 +85,9 @@ export const CanvasPopover = ({
       ref={popoverRef}
       opened
       trigger="click"
-      target={<CanvasAnchor ref={anchorRef} aria-hidden="true" />}
+      target={
+        <div className={styles.anchor} ref={anchorRef} aria-hidden="true" />
+      }
       placement={config.placement}
       offset={config.offset}
       hasTail={config.hasTail}

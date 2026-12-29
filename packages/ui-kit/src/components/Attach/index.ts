@@ -1,1 +1,1 @@
-export { Attach } from '@salutejs/sdds-finai';
+export { Attach } from '@salutejs/sdds-finai/css';

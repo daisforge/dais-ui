@@ -1,0 +1,81 @@
+/*
+ * Статические стили GridDND.
+ *
+ * react-grid-layout подключает свой CSS (react-grid-layout/css/styles.css)
+ * и навешивает классы react-grid-item, react-grid-placeholder,
+ * react-draggable-dragging — они глобальные, поэтому через :global().
+ * Порядок нашего CSS и CSS библиотеки не гарантирован, спор решает
+ * специфичность:
+ * - .item сам по себе не спорит с библиотекой ни за одно свойство
+ *   (у .react-grid-item только transition), хватает одного класса;
+ * - плейсхолдер перекрывает background и opacity правила
+ *   .react-grid-item.react-grid-placeholder (0,2,0) селектором 0,4,0 — как в
+ *   sc-версии.
+ */
+
+.container {
+  width: 100%;
+  min-height: 400px;
+  max-width: 1890px;
+
+  /*
+   * Те же объявления, что в публичном gridItemPlaceholderMixin
+   * (GridDND.placeholderMixin.ts), — совпадение проверяет GridDND.test.tsx.
+   */
+  &:has(:global(.react-grid-placeholder))
+    :global(.react-grid-item.react-grid-placeholder) {
+    background-color: token(surfaceTransparentAccent);
+    border-radius: 16px;
+    outline: 1px solid token(outlineAccent);
+    opacity: 1;
+  }
+}
+
+.item {
+  height: 100%;
+  width: 100%;
+  cursor: default;
+  /* allow-color: белая подложка карточки перенесена из sc-версии как есть
+     (FIXME дизайна — подобрать токен поверхности), чтобы вид не изменился. */
+  background-color: white;
+  border-radius: 16px;
+  outline: none;
+  box-shadow: token(shadowDownSoftS);
+  overflow: hidden;
+
+  &:where([data-draggable]) {
+    cursor: grab;
+    outline: 2px solid token(outlineTransparentAccent);
+  }
+
+  /* Класс ставит react-draggable на время перетаскивания */
+  &:global(.react-draggable-dragging) {
+    outline: 2px solid token(outlineAccentMinor);
+    box-shadow: token(shadowDownHardS);
+    cursor: grabbing;
+  }
+
+  /*
+   * Блоки с topSlot из AnalyticalWidget: имя — значение
+   * analyticalWidgetClassNames.topSlot, совпадение проверяет GridDND.test.tsx.
+   */
+  & :global(.analytical-widget__top-slot) {
+    cursor: default;
+  }
+}
+
+.content {
+  height: 100%;
+  width: 100%;
+}
+
+/*
+ * Публичный класс плейсхолдера — замена gridItemPlaceholderMixin, те же
+ * объявления (совпадение проверяет GridDND.test.tsx). Один класс, чтобы
+ * потребитель мог его перекрыть.
+ */
+:global(.grid-dnd__placeholder) {
+  background-color: token(surfaceTransparentAccent);
+  border-radius: 16px;
+  outline: 1px solid token(outlineAccent);
+}

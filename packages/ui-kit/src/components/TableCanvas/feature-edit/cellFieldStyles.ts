@@ -1,9 +1,8 @@
-import styled, { css } from 'styled-components';
+import { mCls } from '@ui-kit/utils';
 
-import { GLIDE_EDITOR_TARGET_EXTRA } from '../../TableGlide/constants';
 import { ROW_SIZE_TOKENS } from '../../TableGlide/theming/size-tokens';
-import { getSelectArrowBox } from '../renders/rowIconConfig';
-import { type SIZE, SIZES } from '../styles';
+import type { SIZE } from '../styles';
+import styles from './CellEditor.module.css';
 
 export type CellFieldGeometry = {
   rowSize: SIZE;
@@ -16,14 +15,18 @@ export type CellFieldGeometry = {
 
 export type FieldVerticalAlign = 'top' | 'center' | 'bottom';
 
-const FIELD_ALIGN_ITEMS = {
-  top: 'flex-start',
-  center: 'center',
-  bottom: 'flex-end',
-} as const;
+/** Переменные геометрии редактора; их читает CellEditor.module.css. */
+export type CellEditorCssVariables = Record<`--cell-editor-${string}`, string>;
+
+/** Класс размера строки у поля SDDS: шрифт и стрелка селекта. */
+export const CELL_FIELD_SIZE_CLASS: Record<SIZE, string> = {
+  small: styles.sizeSmall,
+  medium: styles.sizeMedium,
+  big: styles.sizeBig,
+};
 
 /** Высота поля: одна строка по размеру строк, даже если ячейка выше. */
-const getFieldHeight = (rowSize: SIZE, cellHeight: number) =>
+export const getFieldHeight = (rowSize: SIZE, cellHeight: number) =>
   Math.min(cellHeight, ROW_SIZE_TOKENS[rowSize].rowHeight + 1);
 
 /**
@@ -40,92 +43,41 @@ export const resolveCellFieldPadding = ({
 });
 
 /**
- * Обёртка поля шириной с ячейку.
- * Рядом с шевроном дерева или кнопкой деталей она берёт оставшуюся ширину.
- * Нужна потому, что класс styled у Combobox попадает на внутренний TextField,
- * а не на внешний блок, и ширину через него не задать.
- * В ячейке выше обычной строки поле встаёт по выравниванию блока, иначе по центру.
+ * Переменные обёртки поля (FieldBox): ширина и высота ячейки, высота поля и
+ * отступы. Поле SDDS внутри получает их по наследованию.
  */
-export const FieldBox = styled.div<{
-  $cellWidth: number;
-  $cellHeight: number;
-  $verticalAlign?: FieldVerticalAlign | undefined;
-}>`
-  display: flex;
-  align-items: ${({ $verticalAlign }) =>
-    FIELD_ALIGN_ITEMS[$verticalAlign ?? 'center']};
-  width: ${({ $cellWidth }) => $cellWidth}px;
-  min-height: ${({ $cellHeight }) => $cellHeight}px;
-  flex: 1 1 0;
-  min-width: 0;
-
-  > * {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-`;
+export const getCellFieldVariables = (
+  geometry: CellFieldGeometry,
+): CellEditorCssVariables => {
+  const { inline, block } = resolveCellFieldPadding(geometry);
+  const { rowSize, cellWidth, cellHeight } = geometry;
+  return {
+    '--cell-editor-width': `${cellWidth}px`,
+    '--cell-editor-cell-height': `${cellHeight}px`,
+    '--cell-editor-field-height': `${getFieldHeight(rowSize, cellHeight)}px`,
+    '--cell-editor-padding-block': `${block}px`,
+    '--cell-editor-padding-inline': `${inline}px`,
+  };
+};
 
 /**
  * Поле ввода выглядит как ячейка в просмотре.
  * Высота, отступы и шрифт как у ячейки, без скруглений, тени и своего фона.
  * Касается TextField SDDS внутри Combobox и NumberFormat.
  * Рамку и фон рисует оверлей редактора, ширину задаёт FieldBox.
+ * `selectArrow` — стрелка селекта того же размера и на том же месте, что на
+ * canvas.
  */
-export const cellFieldStyles = (geometry: CellFieldGeometry) => {
-  const { inline, block } = resolveCellFieldPadding(geometry);
-  const { rowSize, cellHeight, disableLeftOffset } = geometry;
-
-  return css`
-    && {
-      width: 100%;
-      max-width: none;
-      min-width: 0;
-
-      .input-wrapper {
-        height: ${getFieldHeight(rowSize, cellHeight)}px;
-        min-height: 0;
-        padding: ${block}px ${inline}px;
-        border-radius: 0;
-        box-shadow: none;
-        background-color: transparent;
-        align-items: center;
-        ${
-          disableLeftOffset &&
-          css`
-            padding-left: 0;
-          `
-        }
-      }
-
-      /* Canvas рисует буквы без сжатия из токена шрифта. */
-      .input-wrapper input {
-        ${css(SIZES[rowSize].font())}
-        letter-spacing: normal;
-      }
-    }
-  `;
-};
-
-/**
- * Стрелка селекта в редакторе того же размера и на том же месте, что на canvas.
- * Размер иконки задаём через переменную Plasma.
- * Отступ справа: половина разницы между квадратом кнопки и иконкой
- * (на canvas иконка стоит по центру квадрата) плюс лишний пиксель Glide,
- * иначе стрелка сдвигается на пиксель вправо.
- * Переменные с двойным подчёркиванием внутренние у TextField Plasma,
- * проверено на версии @salutejs/sdds-finai из package.json пакета.
- */
-export const selectArrowStyles = (rowSize: SIZE) => {
-  const { iconSize, edgeInset, gapToText } = getSelectArrowBox(rowSize);
-
-  return css`
-    && {
-      --plasma-select-disclosure-icon-size: ${iconSize}px;
-      --plasma-select-disclosure-icon-margin: 0;
-      --plasma-textfield__right-content-margin: 0
-        ${edgeInset + GLIDE_EDITOR_TARGET_EXTRA}px 0 ${gapToText}px;
-      --plasma-textfield-content-right-wrapper-margin: 0;
-      --plasma-textfield-content-right-wrapper-gap: 0;
-    }
-  `;
-};
+export const getCellFieldClassName = ({
+  rowSize,
+  disableLeftOffset,
+  selectArrow,
+}: Pick<CellFieldGeometry, 'rowSize' | 'disableLeftOffset'> & {
+  selectArrow?: boolean;
+}) =>
+  mCls(
+    styles.field,
+    CELL_FIELD_SIZE_CLASS[rowSize],
+    disableLeftOffset && styles.noLeftOffset,
+    selectArrow && styles.selectArrow,
+  );

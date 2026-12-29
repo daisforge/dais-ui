@@ -1,3 +1,4 @@
+import { Box } from '@ui-kit/components/Box';
 import { IconButton } from '@ui-kit/components/IconButton';
 import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
 import { IconClose } from '@ui-kit/icons';
@@ -5,13 +6,8 @@ import React, { FC, PropsWithChildren } from 'react';
 
 import { DomMetadata } from '../../types/additional.type';
 import { DOM_METADATA_ACTIONS } from '../../types/dom-metadata-actions';
-import {
-  SidebarLayout,
-  SidebarLayoutContent,
-  SidebarLayoutHeader,
-  StyledTitleBox,
-} from './styled';
 import { tableSidebarClassNames as cls } from './TableSidebar.classnames';
+import styles from './TableSidebar.module.css';
 
 export const SidebarContentLayout: FC<
   PropsWithChildren<{
@@ -21,9 +17,9 @@ export const SidebarContentLayout: FC<
     onClose: () => void;
   }>
 > = ({ title, titleRightSlot, domMetadata, children, onClose }) => (
-  <SidebarLayout>
-    <SidebarLayoutHeader>
-      <StyledTitleBox>
+  <div className={styles.layout}>
+    <div className={styles.layoutHeader}>
+      <Box className={styles.title}>
         <TypographyWithAutoTooltip
           variant="H4"
           bold
@@ -36,7 +32,7 @@ export const SidebarContentLayout: FC<
           {title}
         </TypographyWithAutoTooltip>
         {titleRightSlot}
-      </StyledTitleBox>
+      </Box>
       <div className={cls.tableSidebarCloseButton}>
         <IconButton
           onClick={(e: React.MouseEvent<HTMLElement>) => {
@@ -53,7 +49,7 @@ export const SidebarContentLayout: FC<
           <IconClose size="xs" />
         </IconButton>
       </div>
-    </SidebarLayoutHeader>
-    <SidebarLayoutContent>{children}</SidebarLayoutContent>
-  </SidebarLayout>
+    </div>
+    <div className={styles.layoutContent}>{children}</div>
+  </div>
 );

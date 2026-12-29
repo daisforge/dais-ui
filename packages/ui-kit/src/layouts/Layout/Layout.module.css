@@ -1,0 +1,194 @@
+/*
+ * Статические стили Layout.
+ *
+ * Корень, шапка, контейнер сетки и ячейки — Box на styled-components. Их
+ * стили вставляются в <head> во время рендера, и порядок относительно CSS
+ * чанка не гарантирован, поэтому у правил поверх них удвоенный класс — так
+ * они перекрывают стили Box, как раньше styled(Box).
+ *
+ * Значения по умолчанию --layout-* — LAYOUT_SPACING.XL из Layout.constants.ts,
+ * варианты сетки — LAYOUT_VARIANTS; совпадение проверяет Layout.test.tsx.
+ *
+ * Брейкпоинты из sc-версии:
+ *   media.down('xl') → (max-width: breakP(l));
+ *   media.only('xl') → (min-width: calc(breakP(l) + 1px)) and (max-width: breakP(xl)).
+ * Запросы only('xl') и down('xl') дают одно значение, но не склеены в один:
+ * между 1280px и 1281px (дробная ширина) не срабатывал ни один из них.
+ */
+
+.root.root {
+  --layout-margin-horizontal: auto;
+  --layout-margin-top: token(spacing8x);
+  --layout-margin-bottom: token(spacing16x);
+  --layout-gutter: token(spacing12x);
+  --layout-header-height: auto;
+  --layout-max-width: 1856px;
+  --layout-grid-template-columns: 1fr;
+
+  display: grid;
+  width: 100%;
+  max-width: var(--layout-max-width);
+  margin-top: var(--layout-margin-top);
+  margin-bottom: var(--layout-margin-bottom);
+  margin-inline: var(--layout-margin-horizontal);
+  grid-template-rows: var(--layout-header-height) 1fr;
+  grid-template-columns: var(--layout-grid-template-columns);
+  gap: var(--layout-gutter);
+
+  /*
+   * Отступ задаётся, только если передан проп: без пропа объявления нет, и
+   * переменная, унаследованная от внешнего Layout, не применяется
+   */
+  &:where([data-margin-left]) {
+    margin-left: var(--layout-margin-left);
+  }
+
+  &:where([data-margin-right]) {
+    margin-right: var(--layout-margin-right);
+  }
+
+  &:where([data-padding-top]) {
+    padding-top: var(--layout-padding-top);
+  }
+
+  &:where([data-padding-bottom]) {
+    padding-bottom: var(--layout-padding-bottom);
+  }
+
+  &:where([data-padding-left]) {
+    padding-left: var(--layout-padding-left);
+  }
+
+  &:where([data-padding-right]) {
+    padding-right: var(--layout-padding-right);
+  }
+
+  /*
+   * Адаптивные отступы. Пропсы и customSpacing перекрывают их инлайн-
+   * переменными в style; customSpacing.vertical отключает адаптив обоих
+   * вертикальных отступов, даже если задал только один из них
+   */
+  @media (max-width: breakP(l)) {
+    --layout-gutter: 16px;
+
+    &:where(:not([data-custom-vertical])) {
+      --layout-margin-top: 16px;
+      --layout-margin-bottom: 24px;
+    }
+  }
+}
+
+.header.header {
+  overflow: hidden;
+}
+
+.container.container {
+  --pageLayout-container-grid-template-column: minmax(0, 1fr);
+
+  display: grid;
+  height: 100%;
+  grid-template-columns: var(--pageLayout-container-grid-template-column);
+  gap: var(--layout-gutter);
+
+  /* V1_1 совпадает со значением по умолчанию */
+
+  &:where([data-variant='V2_1']) {
+    --pageLayout-container-grid-template-column: 1282px minmax(0, 1fr);
+
+    @media (min-width: calc(breakP(l) + 1px)) and (max-width: breakP(xl)) {
+      --pageLayout-container-grid-template-column: minmax(0, 1fr) 360px;
+    }
+
+    @media (max-width: breakP(l)) {
+      --pageLayout-container-grid-template-column: minmax(0, 1fr) 360px;
+    }
+  }
+
+  &:where([data-variant='V2_2']) {
+    --pageLayout-container-grid-template-column: minmax(0, 1fr) 1282px;
+
+    @media (min-width: calc(breakP(l) + 1px)) and (max-width: breakP(xl)) {
+      --pageLayout-container-grid-template-column: 360px minmax(0, 1fr);
+    }
+
+    @media (max-width: breakP(l)) {
+      --pageLayout-container-grid-template-column: 360px minmax(0, 1fr);
+    }
+  }
+
+  &:where([data-variant='V3_1']) {
+    --pageLayout-container-grid-template-column: minmax(0, 1fr) 360px;
+  }
+
+  &:where([data-variant='V3_2']) {
+    --pageLayout-container-grid-template-column: 360px minmax(0, 1fr);
+  }
+
+  &:where([data-variant='V3_3']) {
+    --pageLayout-container-grid-template-column: 360px minmax(0, 1fr) 360px;
+
+    @media (max-width: breakP(l)) {
+      --pageLayout-container-grid-template-column: minmax(0, 1fr);
+    }
+  }
+
+  &:where([data-variant='V4_1']) {
+    --pageLayout-container-grid-template-column: repeat(2, minmax(0, 1fr));
+
+    @media (max-width: breakP(l)) {
+      --pageLayout-container-grid-template-column: minmax(0, 1fr);
+    }
+  }
+
+  &:where([data-variant='V4_2']) {
+    --pageLayout-container-grid-template-column: repeat(3, minmax(0, 1fr));
+
+    @media (max-width: breakP(l)) {
+      --pageLayout-container-grid-template-column: minmax(0, 1fr);
+    }
+  }
+
+  &:where([data-variant='V5_1']) {
+    --pageLayout-container-grid-template-column: 360px 840px;
+
+    position: relative;
+
+    @media (min-width: calc(breakP(l) + 1px)) and (max-width: breakP(xl)) {
+      --pageLayout-container-grid-template-column: 360px minmax(0, 1fr);
+    }
+
+    @media (max-width: breakP(l)) {
+      --pageLayout-container-grid-template-column: 240px minmax(0, 1fr);
+    }
+  }
+}
+
+/*
+ * Специфичность — два класса, как у `.sc-класс .layout__centeredItem` в
+ * sc-версии: со стилями ячейки (.item.item) свойства не пересекаются, а
+ * удвоение лишь усложнило бы потребителю перекрытие через classes.centeredItem
+ */
+.container:where([data-variant='V5_1']) :global(.layout__centeredItem) {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  width: 100%;
+  max-width: 840px;
+
+  @media (min-width: calc(breakP(l) + 1px)) and (max-width: breakP(xl)) {
+    position: static;
+    translate: 0 0;
+    max-width: unset;
+  }
+
+  @media (max-width: breakP(l)) {
+    position: static;
+    translate: 0 0;
+    max-width: unset;
+  }
+}
+
+.item.item {
+  overflow-x: hidden;
+  height: 100%;
+}

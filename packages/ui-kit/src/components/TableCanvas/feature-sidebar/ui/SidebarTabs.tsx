@@ -1,10 +1,12 @@
+import { TabItem, Tabs } from '@ui-kit/components/Tabs';
+import { mCls } from '@ui-kit/utils';
 import React, { isValidElement } from 'react';
 
 import { TableTooltip } from '../../components/TableTooltip';
 import { TABLE_TOOLTIP_MOUSE_ENTER_DELAY } from '../../constants';
 import { DOM_METADATA_ACTIONS } from '../../types/dom-metadata-actions';
 import { SidebarTab } from '../../widgets/control-block/types';
-import { TabItemStyled, TabsStyled } from './styled';
+import styles from './TableSidebar.module.css';
 
 interface SidebarTabsProps {
   tabs: SidebarTab[];
@@ -19,7 +21,7 @@ export const SidebarTabs = ({
   onTabChange,
   side = 'right',
 }: SidebarTabsProps) => (
-  <TabsStyled view="divider" orientation="vertical" size="xs">
+  <Tabs className={styles.tabs} view="divider" orientation="vertical" size="xs">
     {tabs
       .filter((tab) => tab.showInSidebar ?? true)
       .map((tab) => (
@@ -31,7 +33,7 @@ export const SidebarTabs = ({
           hasArrow
           mouseEnterDelay={TABLE_TOOLTIP_MOUSE_ENTER_DELAY}
         >
-          <TabItemStyled
+          <TabItem
             key={tab.id}
             view="divider"
             orientation="vertical"
@@ -48,10 +50,10 @@ export const SidebarTabs = ({
               });
             }}
             style={{ justifyContent: 'center' }}
-            className={tab.domMetadata?.className}
+            className={mCls(styles.tabItem, tab.domMetadata?.className)}
             {...tab.domMetadata?.dataAttributes}
           />
         </TableTooltip>
       ))}
-  </TabsStyled>
+  </Tabs>
 );

@@ -20,7 +20,7 @@ canvas/popover/
 ├── types.ts                         ResolvedCanvasPopoverConfig
 ├── components/
 │   ├── CanvasPopover.tsx            переходник на PopoverBeta (единственное место, где таблица знает атомарку)
-│   └── styled.ts                    CanvasAnchor (target для PopoverBeta)
+│   └── CanvasPopover.module.css     якорь (target для PopoverBeta)
 ├── hooks/
 │   └── usePopoverFocusGuard.ts      фокус остаётся в таблице
 ├── utils/
@@ -63,7 +63,7 @@ canvas/popover/
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │  CanvasPopover                            components/CanvasPopover.tsx      │
 │                                                                             │
-│  <PopoverBeta opened trigger="click" target={<CanvasAnchor />}              │
+│  <PopoverBeta opened trigger="click" target={<div .anchor />}               │
 │     placement offset hasTail flip shift zIndex resizable                   │
 │     outsideClick={isHover ? false : config.closeOnOutsideClick}             │
 │     onToggle={handleToggle}>                                                │
@@ -107,7 +107,7 @@ canvas/popover/
 
 ## Клик мимо и повторный клик
 
-Якорь `CanvasAnchor` лежит в контейнере с `pointer-events: none`, поэтому
+Якорь (`.anchor` из `CanvasPopover.module.css`) лежит в контейнере с `pointer-events: none`, поэтому
 клик по самому canvas-элементу для floating-ui тоже клик мимо: PopoverBeta
 зовёт `onToggle(false)` на pointerdown, окно закрывается с
 `outsidePress: true`, а догоняющий `open()` того же источника на mouseup гасит

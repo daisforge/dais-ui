@@ -1,5 +1,5 @@
 import { IconCalendarOutline } from '@salutejs/plasma-icons';
-import { DatePicker as BaseDatePicker } from '@salutejs/sdds-finai';
+import { DatePicker as BaseDatePicker } from '@salutejs/sdds-finai/css';
 import { getContentRight } from '@ui-kit/shared/utils/inputs';
 import type {
   ForwardRefExoticComponent,

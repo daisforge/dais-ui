@@ -24,7 +24,7 @@ export function AppliedFilterChip({
     onToggle: (next: boolean, trigger: HTMLButtonElement | null) => void;
   };
 }) {
-  const { chip, label, count, style } = presentation;
+  const { chip, label, count, style, className } = presentation;
   return (
     <FilterChip
       label={label}
@@ -32,6 +32,7 @@ export function AppliedFilterChip({
       opened={!!editor?.opened}
       hidden={hidden}
       chipStyle={style}
+      chipClassName={className}
       select={standalone && !chip.disableEditor ? chip.select : undefined}
       menuPortal={portal}
       restoreFocus={restoreFocus}

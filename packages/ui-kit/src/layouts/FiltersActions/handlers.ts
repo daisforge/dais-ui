@@ -1,5 +1,11 @@
 import { css, CSSObject, FlattenSimpleInterpolation } from 'styled-components';
 
+/*
+ * Остаётся на styled-components: число значений в mainBlockElementsWidth не
+ * ограничено, и правило nth-child на каждое статически не собрать. Результат
+ * уходит в $css Box вместе с устаревшим $css из mainBlockProps, а Box
+ * остаётся на styled-components до major-версии
+ */
 export const getCssStyle = (
   widthsProp: string | undefined,
   $css: CSSObject | string | FlattenSimpleInterpolation | undefined,

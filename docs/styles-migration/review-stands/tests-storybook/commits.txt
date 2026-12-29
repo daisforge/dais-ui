@@ -1,0 +1,102 @@
+     1	b0b86a1892 12-16 13:56 feat(sdds-finai): атомы переведены на сборку без styled-components
+     2	3b8d09b7fa 12-16 13:56 nfp-docs(Notification): addNotification в примере импортируется из @daisforge/ui
+     3	cb242bfb0d 12-16 14:09 nfp-docs(adr): выбор CSS Modules для собственных стилей ui-kit
+     4	27aebfccb4 12-16 14:15 refactor(ModalDF): стили переведены на CSS Modules
+     5	1c730f54d7 12-16 14:15 nfp-docs(agents): правила стилей на CSS Modules
+     6	e07813c584 12-16 14:24 nfp-ci(css-modules): проверка типов, токенов и цветов CSS-модулей
+     7	4a81cb666b 12-16 14:37 nfp-feat(css-modules): токены и брейкпоинты в CSS по имени — token() и breakP()
+     8	076282e615 12-16 15:00 nfp-ci(vscode): редактор знает свойство typography из плагина токенов
+     9	b6ba393ac0 12-16 15:19 refactor(TableCanvas): стили контейнера переведены на CSS Modules
+    10	8201e0b6af 12-16 15:32 refactor(TableCanvas): ContainerStyled — тонкая обёртка над CSS-модулем
+    11	bb9dffc18c 12-16 15:44 refactor(TableCanvas): Logger — стили переведены на CSS Modules
+    12	ee5a6959ad 12-16 16:08 refactor(PageLoader): стили переведены на CSS Modules
+    13	2e98b97c2c 12-16 16:39 refactor(TypographyWithCollapse): стили переведены на CSS Modules
+    14	1a89dcdcbf 12-16 16:39 refactor(NumberFormatAmount): стили переведены на CSS Modules
+    15	241c04c93f 12-16 16:39 refactor(Switch): стили переведены на CSS Modules
+    16	5c016162b4 12-16 16:39 refactor(UsefulKnowledgeButton): стили переведены на CSS Modules
+    17	28ac7e08cf 12-16 16:39 refactor(Tooltip): TooltipList — стили переведены на CSS Modules
+    18	61a4119b8f 12-16 16:52 fix(TableCanvas): $css логгера и $containerCss снова перекрывают статические стили
+    19	2192a300b3 12-16 16:52 nfp-docs(agents): специфичность вместо порядка для CSS Modules поверх sc
+    20	03fd871068 12-16 16:52 refactor(Typography): TypographyWithAutoTooltip — стили переведены на CSS Modules
+    21	1e3ba0d554 12-16 16:52 refactor(TextArea): стили переведены на CSS Modules
+    22	8ca92fe446 12-16 16:52 refactor(TextField): TextFieldSearch — стили переведены на CSS Modules
+    23	a0c2600bf4 12-16 16:53 refactor(IconButton): IconButtonFilter — стили переведены на CSS Modules
+    24	2fa1471edb 12-17 17:22 nfp-ci(styles): влит develop (Storybook на английском #283, PageAlert #279, перенос по словам #263)
+    25	42f4c80828 12-17 17:36 nfp-fix(css-modules): проверка разбирает breakP() и token() в @media
+    26	0dcce94410 12-17 17:36 refactor(PageLayout): стили переведены на CSS Modules
+    27	9fcc9c54ca 12-17 17:36 refactor(EmptyState): стили переведены на CSS Modules
+    28	44fcdf735c 12-17 17:36 refactor(Collapse): стили переведены на CSS Modules
+    29	7fee977e97 12-17 17:36 refactor(Typography): TypographyWithAutoTooltip — truncateByWords на CSS Modules
+    30	0531db8bc2 12-17 18:22 refactor(PageAlert): стили переведены на CSS Modules
+    31	262b268d86 12-17 18:22 refactor(ErrorPage): стили переведены на CSS Modules
+    32	cdd7bf8a0c 12-17 18:22 refactor(BlockTitle): стили переведены на CSS Modules
+    33	e96aed481a 12-17 18:22 refactor(PopoverDF): стили переведены на CSS Modules
+    34	de8de8368a 12-17 18:23 refactor(PopupDF): стили переведены на CSS Modules
+    35	96f07ff04b 12-17 18:23 refactor(LeftPanel): стили переведены на CSS Modules
+    36	e292208a43 12-17 18:38 refactor(AutocompleteSearch): стили переведены на CSS Modules
+    37	b0ede24ae6 12-17 18:38 refactor(DrawerDF): стили переведены на CSS Modules
+    38	764af04258 12-17 18:39 refactor(AiAgentPopover): стили переведены на CSS Modules
+    39	d6d64e07f1 12-17 18:39 refactor(AiAgentPopup): стили переведены на CSS Modules
+    40	a9a9974450 12-17 18:39 refactor(PageTitle): стили переведены на CSS Modules
+    41	fc8494371d 12-17 18:39 refactor(BlockGradientScroll): стили переведены на CSS Modules
+    42	c6b3b8ff2f 12-17 18:39 nfp-refactor(ui-kit): отчёт API — порядок полей после перевода стилей
+    43	f62cee7b4a 12-17 18:43 nfp-ci(styles): влит develop (релиз v1.33.0, PageAlert в Layout Organisms #285)
+    44	b8be98ec40 12-17 19:03 refactor(SplitView): стили переведены на CSS Modules
+    45	e5edb9108c 12-17 19:04 refactor(ApprovalCenter): стили переведены на CSS Modules
+    46	fce9dc2497 12-17 19:04 refactor(AnalyticalWidget): стили переведены на CSS Modules
+    47	0d30775f26 12-17 19:04 refactor(Layout): стили переведены на CSS Modules
+    48	9ae1e98434 12-17 19:04 refactor(Container): стили переведены на CSS Modules
+    49	eed2090f83 12-17 19:04 refactor(Stories): стили переведены на CSS Modules
+    50	a582a7ae68 12-17 19:04 refactor(TourWidget): стили переведены на CSS Modules
+    51	9e145cfef5 12-17 19:16 nfp-test(storybook): визуальные тесты компонентов формы, MassActionsStatic и IconSvgSprite
+    52	7ff1ee0232 12-17 19:52 refactor(FormSelect): стили переведены на CSS Modules
+    53	db0fe40afe 12-17 19:52 refactor(FormDatePickers): стили переведены на CSS Modules
+    54	96b72dc2ed 12-17 19:52 refactor(FormTextField): стили переведены на CSS Modules
+    55	a251a6e1f9 12-17 19:52 refactor(FormTextArea): стили переведены на CSS Modules
+    56	ada8eddd7a 12-17 19:53 refactor(FormSegmentGroup): стили переведены на CSS Modules
+    57	f74d78c1f9 12-17 19:53 refactor(FormRadioGroup): стили переведены на CSS Modules
+    58	62404e658d 12-17 19:53 refactor(MassActionsStatic): стили переведены на CSS Modules
+    59	4b7a89f948 12-17 19:53 refactor(IconSvgSprite): стили переведены на CSS Modules
+    60	ee378ca633 12-17 19:53 refactor(Combobox): стили переведены на CSS Modules
+    61	f445e3a5a6 12-17 19:56 nfp-ci(browser-check): из снимка убраны внутренние точки входа Container и FormTextArea
+    62	03671b8c10 12-17 21:15 nfp-test(storybook): визуальные тесты Widget, ModalDFConfirmation и перетаскивания GridDND
+    63	cd64b92c9c 12-17 21:26 nfp-docs(styles): заметки к переводу на CSS Modules
+    64	3ec38fbd3a 12-17 22:00 refactor(Widget): стили переведены на CSS Modules
+    65	a8bcc03bde 12-17 22:00 refactor(ModalDFConfirmation): стили переведены на CSS Modules
+    66	700b07ec01 12-17 22:01 feat(GridDND): стили на CSS Modules, публичный класс плейсхолдера вместо миксина
+    67	bc791053b2 12-17 22:01 feat(styles): утилитные классы вместо sc-миксинов, миксины и MediaProvider помечены устаревшими
+    68	cc6f7668d7 12-17 22:01 feat(ui-kit): $css помечен устаревшим, добавлены className и style на замену
+    69	68097bc5af 12-17 22:02 nfp-docs(styles): заметки по волне 5 и полному прогону скриншотов
+    70	5ff1d11c02 12-18 10:22 nfp-test(storybook): визуальные тесты MassActions, ListOfFilters, FiltersActions и TableTabs
+    71	18f447b7db 12-18 10:28 nfp-test(storybook): визуальные тесты открытого редактора ячейки TableCanvas
+    72	6d66682387 12-18 10:45 refactor(MassActions): стили переведены на CSS Modules
+    73	68b09371a3 12-18 10:46 refactor(ListOfFilters): стили переведены на CSS Modules
+    74	1b16336b2c 12-18 10:46 refactor(FiltersActions): стили переведены на CSS Modules
+    75	4198d21fad 12-18 10:46 refactor(TableTabs): стили переведены на CSS Modules
+    76	6091e64841 12-18 10:46 refactor(TableGlide): стили оверлея редактора переведены на CSS Modules
+    77	46365a73d0 12-18 10:46 nfp-docs(mcp-server): обновлён индекс компонентов
+    78	a0f419b440 12-18 10:47 nfp-docs(styles): заметки по первой партии волны 4
+    79	7c2bfa992f 12-21 13:47 nfp-test(storybook): визуальные тесты частей TableCanvas перед переводом на CSS Modules
+    80	5807dfbc84 12-21 13:52 nfp-test(storybook): визуальный тест состояний блока управления TableCanvas
+    81	b279b341e1 12-21 14:12 refactor(TableCanvas): фильтрация, сортировка и поиск — стили на CSS Modules
+    82	41a1f20a10 12-21 14:12 refactor(TableCanvas): сайдбар, настройки и управление колонками — стили на CSS Modules
+    83	f76d4da733 12-21 14:12 refactor(TableCanvas): состояния, загрузка, контекстное меню и пагинация — стили на CSS Modules
+    84	d7fd28914a 12-21 14:12 refactor(TableCanvas): редакторы ячеек, дерево, тултипы и оверлеи — стили на CSS Modules
+    85	4692a94ec1 12-21 14:13 refactor(TableCanvas): блок управления и массовые действия — стили на CSS Modules
+    86	dc9b32aafb 12-21 14:13 nfp-docs(mcp-server): обновлён индекс компонентов
+    87	ff4e5108e3 12-21 14:13 nfp-docs(styles): заметки по TableCanvas
+    88	3d417b0352 12-22 01:13 nfp-test(Charts): визуальные stories карточек перед переводом стилей
+    89	10d69d5c43 12-22 03:05 refactor(Charts): ChartFrame, CartesianPlot и селект периода — стили на CSS Modules
+    90	5e3b0e07fe 12-22 04:02 refactor(AnimatedCounter): общий счётчик — стили на CSS Modules
+    91	ebfc067118 12-22 04:02 refactor(Charts): карточки, BarChart и общий слой — стили на CSS Modules
+    92	1c38b9ec8c 12-22 04:47 nfp-docs(mcp-server): обновлён индекс компонентов
+    93	8e2b57196c 12-22 04:47 nfp-docs(styles): заметки по Charts
+    94	1529834b36 12-22 10:11 nfp-test(Charts): стабильный захват галерей TrendCard и AreaPlanCard
+    95	27b1654cf0 12-22 10:12 nfp-docs(styles): заметка о захвате галерей графиков
+    96	237b6eb979 12-22 14:43 refactor(Search): поле поиска панелей таблиц — стили на CSS Modules
+    97	cda401f796 12-22 14:43 refactor(styles): глобальные темы без styled-components
+    98	17e3dc43ec 12-22 15:05 fix(styles): атрибут глобальных стилей без имени бренда
+    99	8d6b00873b 12-22 15:20 nfp-docs(styles): заметка о проверке white-label
+   100	51c02b0a6d 12-22 17:03 nfp-test(vite-project): новые точки входа и компоненты в снимке browser-check
+   101	90dbe85e8c 12-22 17:28 nfp-ci(deps): влит develop
+   102	b1f5892c07 12-23 15:26 nfp-ci(deps): влит develop

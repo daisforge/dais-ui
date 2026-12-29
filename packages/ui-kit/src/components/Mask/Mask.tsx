@@ -1,5 +1,5 @@
 // eslint-disable-next-line no-restricted-imports -- обёртка над Mask из sdds-finai
-import { Mask as BaseMask } from '@salutejs/sdds-finai';
+import { Mask as BaseMask } from '@salutejs/sdds-finai/css';
 import { getContentRight } from '@ui-kit/shared/utils/inputs';
 import type { ComponentPropsWithoutRef } from 'react';
 import React, { forwardRef } from 'react';

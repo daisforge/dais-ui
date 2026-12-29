@@ -1,1 +1,1 @@
-export { Accordion, AccordionItem } from '@salutejs/sdds-finai';
+export { Accordion, AccordionItem } from '@salutejs/sdds-finai/css';

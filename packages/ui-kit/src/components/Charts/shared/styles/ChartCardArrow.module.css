@@ -1,0 +1,22 @@
+/*
+ * Кнопка-стрелка действия карточки. Модуль лежит в shared/styles, а не рядом
+ * с ChartCardArrow.tsx: CSS попадает в чанк папки модуля, а у файла
+ * ChartCardArrow.tsx и папки styles один чанк chartPresentation.
+ *
+ * Специфичность — один класс, как в sc-версии: база выигрывает у глобальных
+ * `button {}` и `[type='button'] {}`. Вид (размер, фон, положение) задаёт
+ * карточка своим классом; свойства базы (appearance, border, padding, cursor,
+ * outline у :focus-visible) карточка перекрывает правилом `.x.x`.
+ */
+
+.arrow {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
+}

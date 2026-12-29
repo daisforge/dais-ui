@@ -1,1 +1,1 @@
-export { CodeInput } from '@salutejs/sdds-finai';
+export { CodeInput } from '@salutejs/sdds-finai/css';

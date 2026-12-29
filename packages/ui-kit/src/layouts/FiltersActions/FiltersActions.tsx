@@ -2,10 +2,10 @@ import { IconButtonDots } from '@ui-kit/components/IconButton';
 import { TextFieldSearch } from '@ui-kit/components/TextField';
 import { TooltipList } from '@ui-kit/components/Tooltip';
 import { UsefulKnowledgeButton } from '@ui-kit/components/UsefulKnowledgeButton';
-import { createSafeResizeObserver, mergeRefs } from '@ui-kit/utils';
+import { createSafeResizeObserver, mCls, mergeRefs } from '@ui-kit/utils';
 import React, { useLayoutEffect, useRef } from 'react';
 
-import { BoxProps } from '../../components/Box';
+import { Box, BoxProps } from '../../components/Box';
 import { FiltersActionsFiltersButton } from './components/FiltersButton';
 import { FiltersActionsFiltersButtonWithPopover } from './components/FiltersButtonWithPopover';
 import { FiltersActionsListOfFilters } from './components/ListOfFilters';
@@ -14,13 +14,8 @@ import { ResetAllFiltersButton } from './components/ResetAllFiltersButton';
 import { FiltersActionsSegmentItem } from './components/Segments';
 import { SwitcherFilter } from './components/SwitcherFilter';
 import { FiltersActionsTabItem, FiltersActionsTabs } from './components/Tabs';
+import styles from './FiltersActions.module.css';
 import { getCssStyle } from './handlers';
-import {
-  StyledButtonsBlock,
-  StyledCard,
-  StyledContainer,
-  StyledMainBlock,
-} from './styled';
 
 /**
  * Данные о размерах блоков FiltersActions
@@ -141,23 +136,36 @@ const FiltersActionsRoot = ({
   }, [onResize]);
 
   return (
-    <StyledContainer ref={containerRef} {...containerProps}>
-      <StyledCard>
-        <StyledMainBlock
+    // Контейнер и mainBlock остаются Box: containerProps и mainBlockProps —
+    // публичные BoxProps (CSS-пропсы, $css, as). Класс модуля ставится после
+    // спреда и склеивается с className потребителя, как делал styled(Box)
+    <Box
+      ref={containerRef}
+      {...containerProps}
+      className={mCls(styles.container, containerProps?.['className'])}
+    >
+      <div className={styles.card}>
+        <Box
+          // Ширины детей из mainBlockElementsWidth зависят от их числа и
+          // собираются в $css Box вместе с $css потребителя (см. handlers.ts)
           $css={getCssStyle(mainBlockElementsWidth, $css)}
           {...restMainBlockProps}
+          className={mCls(styles.mainBlock, restMainBlockProps['className'])}
           ref={mergeRefs(externalRef, mainBlockRef)}
         >
           {mainBlock}
           {activeButtonsBlock && (
-            <StyledButtonsBlock ref={buttonsBlockRef}>
+            <div
+              ref={buttonsBlockRef}
+              className={mCls(styles.card, styles.buttonsBlock)}
+            >
               {activeButtonsBlock}
-            </StyledButtonsBlock>
+            </div>
           )}
-        </StyledMainBlock>
+        </Box>
         {listOfFilters}
-      </StyledCard>
-    </StyledContainer>
+      </div>
+    </Box>
   );
 };
 

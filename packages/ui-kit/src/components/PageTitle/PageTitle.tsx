@@ -11,19 +11,7 @@ import { mCls, useBreakpoint } from '@ui-kit/utils';
 import { ComponentProps, forwardRef } from 'react';
 
 import { pageTitleClassNames as cls } from './PageTitle.classNames';
-import {
-  StyledBackButtonContainer,
-  StyledBreadcrumbs,
-  StyledContent,
-  StyledLeftBlock,
-  StyledRightBlock,
-  StyledRoot,
-  StyledSubtitle,
-  StyledTitle,
-  StyledTitleBlock,
-  StyledTitleRow,
-  StyledTitleSlot,
-} from './PageTitle.styled';
+import styles from './PageTitle.module.css';
 import type {
   PageTitleIconButtonProps,
   PageTitleProps,
@@ -34,7 +22,10 @@ const PageTitleBackIconButton = ({
   isAdaptive1280,
   ...props
 }: PageTitleIconButtonProps & { isAdaptive1280?: boolean }) => (
-  <StyledBackButtonContainer $isAdaptive1280={isAdaptive1280}>
+  <div
+    className={mCls(styles.backButton, cls.backIconButton)}
+    data-adaptive={isAdaptive1280 ? '' : undefined}
+  >
     <IconButton
       size="xs"
       view="secondary"
@@ -44,7 +35,7 @@ const PageTitleBackIconButton = ({
     >
       <IconChevronLeft size="xs" color="inherit" />
     </IconButton>
-  </StyledBackButtonContainer>
+  </div>
 );
 
 const PageTitleBreadcrumbs = ({
@@ -60,9 +51,9 @@ const PageTitleBreadcrumbs = ({
   };
 
   return (
-    <StyledBreadcrumbs>
+    <div className={cls.breadcrumbs}>
       <Breadcrumbs {...breadcrumbsProps} />
-    </StyledBreadcrumbs>
+    </div>
   );
 };
 
@@ -76,7 +67,7 @@ const PageTitleHeading = ({
   if (!title) return null;
 
   return (
-    <StyledTitle>
+    <div className={mCls(styles.title, cls.title)}>
       <TypographyWithAutoTooltip
         variant="H2"
         bold
@@ -89,7 +80,7 @@ const PageTitleHeading = ({
       >
         {title}
       </TypographyWithAutoTooltip>
-    </StyledTitle>
+    </div>
   );
 };
 
@@ -103,7 +94,7 @@ const PageTitleSubtitle = ({
   if (!subtitle) return null;
 
   return (
-    <StyledSubtitle>
+    <div className={cls.subtitle}>
       <TypographyWithAutoTooltip
         variant="BodyS"
         color={textSecondary}
@@ -116,7 +107,7 @@ const PageTitleSubtitle = ({
       >
         {subtitle}
       </TypographyWithAutoTooltip>
-    </StyledSubtitle>
+    </div>
   );
 };
 
@@ -134,7 +125,12 @@ const PageTitleRoot = forwardRef<
       rightSlot,
       disableMediaAdaptive = false,
       breadcrumbs,
-      $css,
+      /*
+       * $css только вынимается из rest, чтобы не попасть в DOM. В sc-версии
+       * StyledRoot принимал его, но не подставлял в шаблон, — стили из $css
+       * не применялись, и вид без изменений сохраняет это поведение.
+       */
+      $css: _css,
       className,
       showBackButton,
       onBackClick,
@@ -149,16 +145,15 @@ const PageTitleRoot = forwardRef<
     const renderedRightSlot = renderPageTitleSlot(rightSlot, slotSizes);
 
     return (
-      <StyledRoot
-        ref={ref as ComponentProps<typeof StyledRoot>['ref']}
-        $css={$css}
-        className={mCls(cls.root, className)}
+      <div
+        ref={ref}
+        className={mCls(styles.root, cls.root, className)}
         {...rest}
       >
         {breadcrumbs && <PageTitleBreadcrumbs breadcrumbs={breadcrumbs} />}
 
-        <StyledContent>
-          <StyledLeftBlock>
+        <div className={mCls(styles.content, cls.content)}>
+          <div className={mCls(styles.leftBlock, cls.leftBlock)}>
             {showBackButton && (
               <PageTitleBackIconButton
                 isAdaptive1280={isAdaptive1280}
@@ -166,31 +161,35 @@ const PageTitleRoot = forwardRef<
               />
             )}
             {(title || subtitle || renderedTitleSlot) && (
-              <StyledTitleBlock>
+              <div className={mCls(styles.titleBlock, cls.titleBlock)}>
                 {(title || renderedTitleSlot) && (
-                  <StyledTitleRow>
+                  <div className={mCls(styles.titleRow, cls.titleRow)}>
                     <PageTitleHeading
                       title={title}
                       titleTypographyProps={titleTypographyProps}
                     />
                     {renderedTitleSlot && (
-                      <StyledTitleSlot>{renderedTitleSlot}</StyledTitleSlot>
+                      <div className={mCls(styles.titleSlot, cls.titleSlot)}>
+                        {renderedTitleSlot}
+                      </div>
                     )}
-                  </StyledTitleRow>
+                  </div>
                 )}
                 <PageTitleSubtitle
                   subtitle={subtitle}
                   subtitleTypographyProps={subtitleTypographyProps}
                 />
-              </StyledTitleBlock>
+              </div>
             )}
-          </StyledLeftBlock>
+          </div>
 
           {renderedRightSlot && (
-            <StyledRightBlock>{renderedRightSlot}</StyledRightBlock>
+            <div className={mCls(styles.rightBlock, cls.rightBlock)}>
+              {renderedRightSlot}
+            </div>
           )}
-        </StyledContent>
-      </StyledRoot>
+        </div>
+      </div>
     );
   },
 );

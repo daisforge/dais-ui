@@ -1,0 +1,13 @@
+components/ListOfFilters/components/styled.ts:1
+components/ModalDF/components/ServiceButtons.tsx:2
+components/ModalDF/styled.ts:6
+components/TableCanvas/feature-column-control/ColumnsControl.module.css:1
+components/TableCanvas/feature-filtering/combobox/styled.ts:1
+components/TableCanvas/feature-sidebar/ui/TableSidebar.module.css:1
+components/TableCanvas/feature-table-settings/TableSettings.module.css:1
+components/TableTabs/TableTabs.module.css:1
+components/Widget/Widget.styled.ts:4
+components/Widget/components/WidgetServiceButtons.tsx:2
+layouts/FiltersActions/FiltersActions.module.css:1
+layouts/FiltersActions/FiltersActions.tsx:1
+layouts/Layout/Layout.module.css:1

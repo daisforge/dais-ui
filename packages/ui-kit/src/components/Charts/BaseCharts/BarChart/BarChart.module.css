@@ -1,0 +1,127 @@
+/*
+ * Столбчатый график. Элементы — свои div, button и span, без атомов: хватает
+ * одного класса. Исключение — подсказка столбца поверх TooltipBeta.
+ *
+ * Значения из пропсов приходят переменными в style:
+ * --bar-chart-height — высота корня (число из пропса — в пикселях);
+ * --bar-chart-categories-left, --bar-chart-categories-right,
+ * --bar-chart-categories-height — полоса кнопок категорий под областью
+ * графика, считается по полям recharts;
+ * --bar-chart-glow-color, --bar-chart-glow-mix — цвет и доля цвета свечения
+ * выбранного столбца.
+ */
+
+.root {
+  position: relative;
+  min-width: 0;
+  height: var(--bar-chart-height);
+  color: token(textPrimary);
+  typography: token(textXS);
+}
+
+.graph {
+  height: 100%;
+}
+
+/* Описание ориентира для скринридера, вид скрывает utilityClassNames.visuallyHidden. */
+.referenceDescription {
+  position: absolute;
+}
+
+/*
+ * Появление без fill-mode: итоговая непрозрачность — значение по умолчанию,
+ * анимация только ведёт к нему. Без анимаций элемент виден сразу.
+ */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Значения категории при переходе с клавиатуры. */
+.readout {
+  position: absolute;
+  z-index: 1;
+  top: token(spacing4x);
+  left: token(spacing4x);
+  right: token(spacing4x);
+  width: fit-content;
+  box-sizing: border-box;
+  max-width: calc(100% - 2 * token(spacing4x));
+  padding: token(spacing4x) token(spacing8x);
+  border-radius: token(borderRadiusXs);
+  background: token(surfaceSolidCard);
+  typography: token(textXSMedium);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+/*
+ * Подсказка столбца. className и data-* TooltipBeta кладёт на свою обёртку
+ * (вместе с hidden), а обёртка одним классом задаёт display: flex и перекрыла
+ * бы скрытие по атрибуту hidden — поэтому `.x.x`.
+ */
+.tooltip.tooltip:where([hidden]) {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .readout:where([data-animated]),
+  .tooltip.tooltip:where([data-animated]) {
+    animation: fadeIn 150ms ease-out;
+  }
+}
+
+.categories {
+  position: absolute;
+  inset: auto var(--bar-chart-categories-right) 0
+    var(--bar-chart-categories-left);
+  height: var(--bar-chart-categories-height);
+  display: flex;
+  pointer-events: none;
+}
+
+.category {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: token(borderRadiusXxs);
+}
+
+.category:focus-visible {
+  outline: 2px solid token(outlineAccent);
+  outline-offset: -2px;
+}
+
+.categoryButton {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.categoryInfo {
+  height: 100%;
+}
+
+/*
+ * Свечение выбранного столбца. Класс ставится только при свечении больше
+ * нуля: без него у path нет filter совсем, как в sc-версии.
+ */
+.glowBar {
+  filter: drop-shadow(
+    0 4px 6px
+      color-mix(
+        in srgb,
+        var(--bar-chart-glow-color) var(--bar-chart-glow-mix),
+        transparent
+      )
+  );
+}

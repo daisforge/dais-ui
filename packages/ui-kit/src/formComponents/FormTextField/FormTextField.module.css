@@ -1,0 +1,20 @@
+/*
+ * Кнопка очистки FormTextField поверх атома IconButton из sdds-finai.
+ *
+ * !important — как в sc-версии: атом задаёт фон шорткатом background и
+ * ширину правилом .x.x.button-square, их нужно перебить. Класс удвоен, чтобы
+ * цвет и видимость не зависели от порядка CSS чанка и атома. Атом
+ * пробрасывает data-атрибуты на <button>, поэтому видимость — data-hidden.
+ */
+.clearButton.clearButton {
+  background-color: transparent !important;
+  width: fit-content !important;
+
+  &:where([data-hidden]) {
+    visibility: hidden;
+  }
+
+  &:hover {
+    color: token(textAccentHover) !important;
+  }
+}

@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import {
   dataArctic,
@@ -8,11 +11,11 @@ import {
   dataMalachiteMinor,
   dataOrchid,
   dataSpring,
-  textPrimary,
 } from '@ui-kit/tokens';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { TreemapCard } from './TreemapCard';
+import styles from './TreemapCard.module.css';
 
 const data = {
   title: 'Расходы',
@@ -40,7 +43,7 @@ describe('TreemapCard', () => {
       const part = screen.getByRole('button', {
         name: new RegExp(`^${name},`),
       });
-      return getComputedStyle(part)
+      return part.style
         .getPropertyValue('--treemap-tile-color')
         .replace(/\s/gu, '');
     };
@@ -249,32 +252,22 @@ describe('TreemapCard', () => {
 
   it('пишет текст всех плиток цветом темы, а не по яркости плитки', () => {
     render(<TreemapCard data={data} />);
-    // jsdom не вычисляет цвет из CSS-переменных, поэтому сверяем правила
-    // стилей плитки: цвет текста только из темы, без подбора по яркости.
-    const rulesOf = (name: RegExp) => {
-      const css = Array.from(
-        document.querySelectorAll('style'),
-        (style) => style.textContent ?? '',
-      )
-        .join('')
-        .replace(/\s/gu, '');
-      return screen
-        .getByRole('button', { name })
-        .className.split(/\s+/u)
-        .flatMap(
-          (cls) => css.match(new RegExp(`\\.${cls}\\{[^}]*\\}`, 'gu')) ?? [],
-        )
-        .join('');
-    };
-    const themeInk = `color:${textPrimary.replace(/\s/gu, '')}`;
-
     fireEvent.click(screen.getByRole('button', { name: /^Аренда,/u }));
+    // CSS-модули в jsdom не применяются: у всех плиток, выбранной и
+    // приглушённой, один класс без своего цвета текста в style, а цвет текста
+    // в правиле класса — только из темы.
     [/^Аренда,/u, /^Обучение,/u].forEach((name) => {
-      const rules = rulesOf(name);
-      expect(rules).toContain(themeInk);
-      expect(rules).not.toMatch(/color:var\(--on-(light|dark)-text/u);
-      expect(rules).not.toContain('--treemap-ink');
+      const tile = screen.getByRole('button', { name });
+      expect(tile.classList.contains(styles.tile)).toBe(true);
+      expect(tile.style.getPropertyValue('color')).toBe('');
+      expect(tile.style.getPropertyValue('--treemap-ink')).toBe('');
     });
+    const rule = readFileSync(join(__dirname, 'TreemapCard.module.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//gu, '')
+      .match(/\n\.tile\.tile \{([^}]*)\}/u)?.[1];
+    expect(rule).toContain('color: token(textPrimary);');
+    expect(rule).not.toMatch(/color: var\(--on-(light|dark)-text/u);
+    expect(rule).not.toContain('--treemap-ink');
   });
 
   it('не повторяет период из шапки в подписи итога', () => {

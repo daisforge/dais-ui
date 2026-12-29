@@ -14,7 +14,7 @@ import { AnalyticalWidgetInfoAboutAdaptive } from './components/AnalyticalWidget
 - Слоты: `headerSlot`, `topSlot`, `middleSlot` (только для `L`), `contentSlot`
 - `middleSlot` видим только при размере `L`
 - Прокрутка контентной области (`scrollable`)
-- Кастомизация через `classes`, `$css` и CSS-переменные
+- Кастомизация через `classes`, `style` и CSS-переменные; проп `$css` устарел (используйте `classes.root` или `style`) и будет удалён в следующей major-версии
 
 ## Compound-компоненты
 
@@ -39,7 +39,7 @@ AnalyticalWidget.Chips = AnalyticalWidgetChipsGroup;
 
 ## Особенности
 
-- Все параметры можно переопределить через CSS-переменные, нативные/кастомные классы компонента или проп `$css` для основного контейнера. Объект `analyticalWidgetClassNames` доступен для импорта
+- Все параметры можно переопределить через CSS-переменные, нативные/кастомные классы компонента или проп `style` для основного контейнера. Объект `analyticalWidgetClassNames` доступен для импорта
 - Кнопка троеточия вставляется через микрофронт другой командой — место под неё зарезервировано. В stories показан пример через `position: absolute`
 - Высота, ширина, border-radius, padding зависят от размера и имеют фиксированные значения
 

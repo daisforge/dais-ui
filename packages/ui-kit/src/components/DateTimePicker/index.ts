@@ -2,4 +2,4 @@ export {
   DateTimePicker,
   dateTimePickerClasses,
   dateTimePickerTokens,
-} from '@salutejs/sdds-finai';
+} from '@salutejs/sdds-finai/css';

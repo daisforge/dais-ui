@@ -19,7 +19,10 @@ type DataAttributes = {
  * панель: `onItemSelect`, `items`, `onToggle`, `size`, `portal`.
  */
 type MassActionsDropdownConfigProps = Omit<
-  DropdownProps & { $css?: CSSObject },
+  DropdownProps & {
+    /** @deprecated Используйте `className` или `style`. Будет удалён в следующей major-версии. */
+    $css?: CSSObject;
+  },
   'onItemSelect' | 'items' | 'onToggle' | 'size' | 'portal'
 >;
 
@@ -46,7 +49,14 @@ export type MassActionsButtonPropsButton = DataAttributes &
      * Dropdown для кнопки.
      * Используется универсальный DropdownProps, который работает и с обычным Dropdown, и с TableDropdown
      */
-    dropdown?: DropdownProps & { $css?: CSSObject };
+    dropdown?: DropdownProps & {
+      /**
+       * @deprecated Используйте `className` или `style` дропдауна, для меню
+       * «Ещё» — `collapsedDropdownProps.className` или
+       * `collapsedDropdownProps.style`. Будет удалён в следующей major-версии.
+       */
+      $css?: CSSObject;
+    };
     disabledTooltipProps?: TooltipProps;
   };
 
@@ -59,7 +69,14 @@ export type MassActionsButtonPropsLinkButton = DataAttributes &
      * Dropdown для кнопки.
      * Используется универсальный DropdownProps, который работает и с обычным Dropdown, и с TableDropdown
      */
-    dropdown?: DropdownProps & { $css?: CSSObject };
+    dropdown?: DropdownProps & {
+      /**
+       * @deprecated Используйте `className` или `style` дропдауна, для меню
+       * «Ещё» — `collapsedDropdownProps.className` или
+       * `collapsedDropdownProps.style`. Будет удалён в следующей major-версии.
+       */
+      $css?: CSSObject;
+    };
     disabledTooltipProps?: TooltipProps;
   };
 
@@ -70,6 +87,7 @@ export type MassActionsButtonProps =
 export type StyledButtonProps = {
   $hasDropdown?: boolean;
   $showLabel?: boolean;
+  /** @deprecated Используйте `className` или `style` кнопки. Будет удалён в следующей major-версии. */
   $buttonStyles?: string | CSSObject | FlattenSimpleInterpolation;
 };
 

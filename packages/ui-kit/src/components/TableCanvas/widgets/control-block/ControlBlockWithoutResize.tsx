@@ -1,4 +1,3 @@
-import { Box } from '@ui-kit/components/Box';
 import { Collapse } from '@ui-kit/components/Collapse';
 import { Flow } from '@ui-kit/components/Flow';
 import {
@@ -18,12 +17,14 @@ import {
 } from './control-block.constants';
 import { ControlBlockButton, StyledDivider } from './control-block-button';
 import { type ControlBlockButtonProps } from './control-block-button.types';
-import { RightSide } from './right-side';
 import {
+  ControlBlockRightZone,
+  ControlBlockSpacer,
   ControlBlockStyled,
   LefSideStyled,
   RightButtonsContainer,
-} from './styled';
+} from './control-block-parts';
+import { RightSide } from './right-side';
 import { FeatureItem } from './types';
 
 export const ControlBlockWithoutResize = ({
@@ -140,7 +141,7 @@ export const ControlBlockWithoutResize = ({
                 {/* Кнопку без разделителя («Отменить» перед «Сохранить») отделяет
                     промежуток, как gap контейнера в адаптивной панели. */}
                 {props.skipRightDivider && i < arr.length - 1 && (
-                  <Box $css={`flex: none; width: ${spacing.leftPartGap}px;`} />
+                  <ControlBlockSpacer width={spacing.leftPartGap} />
                 )}
               </React.Fragment>
             ))}
@@ -152,10 +153,7 @@ export const ControlBlockWithoutResize = ({
             <SearchBlock isVisible={showSearchBlock} />
           </div>
         )}
-        <Box
-          $css="display: flex; align-items: center;"
-          className={cls.rightControlBlock}
-        >
+        <ControlBlockRightZone>
           {/* Кнопки правой зоны: гост-кнопки разработчика (rightSideInner) +
               кнопки фич (featureRightButtons). Разделяются ГЭПОМ контейнера, без
               дивайдеров между собой — как в адаптивном ControlBlock. */}
@@ -189,7 +187,7 @@ export const ControlBlockWithoutResize = ({
             featureItems={featureItems}
             featureIconSize={sizeMap.featureIcon}
           />
-        </Box>
+        </ControlBlockRightZone>
       </ControlBlockStyled>
     </Collapse>
   );

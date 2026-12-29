@@ -82,6 +82,7 @@ export type SplitViewProps = Omit<ComponentProps<'div'>, 'ref' | 'onResize'> & {
    */
   disableMediaAdaptive?: boolean;
   refContainer?: Ref<HTMLDivElement>;
+  /** @deprecated Используйте `className` или `style`. Будет удалён в следующей major-версии. */
   $css?: string | CSSObject | FlattenSimpleInterpolation;
   onResize?: (data: SplVSizes) => void;
   /**

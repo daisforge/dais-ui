@@ -1,0 +1,53 @@
+/*
+ * АВТОГЕНЕРИРОВАНО из generators/table-token-states — НЕ ПРАВИТЬ РУКАМИ.
+ * Перегенерация из корня: npm run table-colors:palette
+ * Переменные контейнера TableCanvas по темам (CUSTOM_COLORS в customColors.ts).
+ */
+
+.light {
+  --headerColor: #ecf6fc;
+  --editableCellColor: #fff6e5;
+  --editableCellHoverColor: #fdefd3;
+  --editedSuccessfullyCellColor: #edf8ff;
+  --editedSuccessfullyCellHoverColor: #e0f2fd;
+}
+
+.dark {
+  --headerColor: #071a26;
+  --editableCellColor: #211807;
+  --editableCellHoverColor: #291f0b;
+  --editedSuccessfullyCellColor: #0a1924;
+  --editedSuccessfullyCellHoverColor: #0f202d;
+}
+
+.betaCoreLight {
+  --headerColor: #eff8ff;
+  --editableCellColor: #fff5e7;
+  --editableCellHoverColor: #fdedd6;
+  --editedSuccessfullyCellColor: #eff8ff;
+  --editedSuccessfullyCellHoverColor: #e2f1fd;
+}
+
+.betaCoreDark {
+  --headerColor: #0c1a24;
+  --editableCellColor: #211607;
+  --editableCellHoverColor: #291d0b;
+  --editedSuccessfullyCellColor: #0c1a24;
+  --editedSuccessfullyCellHoverColor: #11212d;
+}
+
+.highContrastLight {
+  --headerColor: #e0f1fe;
+  --editableCellColor: #feebd1;
+  --editableCellHoverColor: #fce3c1;
+  --editedSuccessfullyCellColor: #e0f1fe;
+  --editedSuccessfullyCellHoverColor: #d3eafc;
+}
+
+.highContrastDark {
+  --headerColor: #0d1e2b;
+  --editableCellColor: #271906;
+  --editableCellHoverColor: #2f200a;
+  --editedSuccessfullyCellColor: #0d1e2b;
+  --editedSuccessfullyCellHoverColor: #122534;
+}

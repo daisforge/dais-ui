@@ -1,0 +1,18 @@
+/*
+ * Жирная типографика суммы по размеру поля.
+ *
+ * Размер задаётся классом-модификатором, а не data-атрибутом: NumberFormat
+ * (TextField из sdds-finai) кладёт className на корень, а остальные пропсы,
+ * включая data-*, — на <input>, поэтому атрибут на корень не попадёт.
+ *
+ * Класс удвоен, как `&&` в sc-версии: без этого правило проигрывает
+ * типографике размера из стилей атома.
+ */
+
+.sizeXs.sizeXs :global(.input-wrapper) div:has(> input) {
+  typography: token(bodySBold);
+}
+
+.sizeS.sizeS :global(.input-wrapper) div:has(> input) {
+  typography: token(bodyMBold);
+}

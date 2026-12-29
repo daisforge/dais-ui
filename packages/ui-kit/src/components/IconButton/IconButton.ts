@@ -1,4 +1,4 @@
-import { IconButton } from '@salutejs/sdds-finai';
+import { IconButton } from '@salutejs/sdds-finai/css';
 import { ComponentProps } from 'react';
 
 type IconButtonProps = ComponentProps<typeof IconButton>;

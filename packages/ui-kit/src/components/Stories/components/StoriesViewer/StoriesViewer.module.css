@@ -1,0 +1,195 @@
+/*
+ * Вьюер историй: обычные элементы, специфичность — один класс, как в
+ * sc-версии. z-index и цвет оверлея приходят из пропсов в CSS-переменных
+ * --stories-z-index и --stories-overlay-color (их задаёт StoriesViewer).
+ *
+ * Размеры — STORIES_SIZES: stageWidth 558px, bannerMaxHeight 900px,
+ * 64px = (stageWidth - bannerMaxWidth) / 2 — просветы под стрелки.
+ */
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: var(--stories-z-index);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--stories-overlay-color);
+  opacity: 1;
+  transition: opacity 0.24s ease;
+
+  &:where([data-closing]) {
+    opacity: 0;
+  }
+}
+
+.stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  /* Ширина подстраивается под баннер (он ведётся высотой), чтобы стрелки
+     оставались вплотную к нему при уменьшении вьюпорта. */
+  width: fit-content;
+  max-width: min(558px, 100vw);
+  height: min(900px, calc(100vh - 32px));
+  padding: 0 64px;
+  outline: none;
+}
+
+/*
+ * Стрелки и крестик проявляются вместе с баннером и гаснут при закрытии.
+ * Итоговое состояние задаёт стиль, анимация — без fill-mode: при закрытии
+ * opacity: 0 держит стиль закрывающего состояния, пока вьюер не размонтируется
+ * по animationend баннера.
+ */
+.arrow,
+.close {
+  position: absolute;
+  z-index: 3;
+  opacity: 1;
+  animation: fadeIn 0.24s ease;
+
+  &:where([data-closing]) {
+    opacity: 0;
+    animation: fadeOut 0.2s ease;
+  }
+}
+
+.arrow {
+  top: 50%;
+  transform: translateY(-50%);
+
+  &:where([data-side='prev']) {
+    left: 0;
+  }
+
+  &:where([data-side='next']) {
+    right: 0;
+  }
+}
+
+.close {
+  top: 0;
+  right: 0;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+/*
+ * Дефолтная анимация смены групп через View Transitions API (пресет `slide`).
+ * Псевдоэлементы ::view-transition-* живут на <html>, поэтому правила
+ * глобальные: в селекторах нет классов, модуль их не меняет, а имена
+ * @keyframes хеширует и подставляет ссылки на них из этого же файла.
+ *
+ * В sc-версии правила вставлял createGlobalStyle, только пока смонтирован
+ * вьюер с groupTransition="slide". Теперь CSS лежит в чанке всегда, а
+ * включает его атрибут data-df-stories-slide на <html>: его держит
+ * useSlideTransitionStyle на то же время. С groupTransition="fade" остаётся
+ * анимация браузера по умолчанию, как раньше.
+ *
+ * Направление — data-df-stories-dir на <html>, его ставит runViewTransition.
+ * Атрибут-переключатель обёрнут в :where(), чтобы специфичность совпала с
+ * sc-версией: потребитель переопределяет эти псевдоэлементы как раньше.
+ */
+:where(html[data-df-stories-slide])::view-transition-old(df-stories-banner),
+:where(html[data-df-stories-slide])::view-transition-new(df-stories-banner) {
+  animation-duration: 0.3s;
+  animation-timing-function: ease;
+}
+
+html:where(
+    [data-df-stories-slide]
+  )[data-df-stories-dir='next']::view-transition-new(df-stories-banner) {
+  animation-name: slideInRight;
+}
+
+html:where(
+    [data-df-stories-slide]
+  )[data-df-stories-dir='next']::view-transition-old(df-stories-banner) {
+  animation-name: slideOutLeft;
+}
+
+html:where(
+    [data-df-stories-slide]
+  )[data-df-stories-dir='prev']::view-transition-new(df-stories-banner) {
+  animation-name: slideInLeft;
+}
+
+html:where(
+    [data-df-stories-slide]
+  )[data-df-stories-dir='prev']::view-transition-old(df-stories-banner) {
+  animation-name: slideOutRight;
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOutLeft {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  to {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOutRight {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  to {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}

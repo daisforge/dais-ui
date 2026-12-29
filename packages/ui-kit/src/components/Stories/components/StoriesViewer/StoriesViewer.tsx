@@ -4,7 +4,9 @@ import {
   IconDisclosureLeftOutline,
   IconDisclosureRightOutline,
 } from '@ui-kit/icons';
+import { mCls } from '@ui-kit/utils';
 import {
+  CSSProperties as ReactCSSProperties,
   MouseEvent as ReactMouseEvent,
   ReactElement,
   useCallback,
@@ -18,14 +20,10 @@ import { useStoriesContext } from '../../store/StoriesContext';
 import { useStoriesSnapshot } from '../../store/useStoriesSnapshot';
 import { storiesClassNames } from '../../Stories.constants';
 import { StoriesBanner } from '../StoriesBanner';
-import {
-  StyledArrow,
-  StyledClose,
-  StyledOverlay,
-  StyledRoot,
-  StyledStage,
-} from './StoriesViewer.styled';
-import { StoriesViewTransitionStyle } from './StoriesViewTransitionStyle';
+import styles from './StoriesViewer.module.css';
+import { useSlideTransitionStyle } from './useSlideTransitionStyle';
+
+type CssVariables = Record<`--${string}`, string>;
 
 export const StoriesViewer = (): ReactElement | null => {
   const {
@@ -60,6 +58,8 @@ export const StoriesViewer = (): ReactElement | null => {
 
   const closing = mounted && !isOpen;
 
+  useSlideTransitionStyle(mounted && groupTransition === 'slide');
+
   const handleAnimationEnd = useCallback(() => {
     if (closing) setMounted(false);
   }, [closing]);
@@ -86,32 +86,45 @@ export const StoriesViewer = (): ReactElement | null => {
   // Клики по стрелкам/крестику не должны закрывать вьюер (включая disabled-стрелки).
   const stopClick = (event: ReactMouseEvent): void => event.stopPropagation();
 
+  // zIndex и overlayColor приходят из пропсов произвольными значениями,
+  // классы под них не заготовить: они уходят в CSS-переменные модуля
+  const rootVariables: CssVariables = { '--stories-z-index': String(zIndex) };
+  const overlayVariables: CssVariables = {
+    '--stories-overlay-color': overlayColor,
+  };
+  const rootStyle: ReactCSSProperties = rootVariables;
+  const overlayStyle: ReactCSSProperties = overlayVariables;
+  const closingAttr = closing || undefined;
+
   const node = (
-    <StyledRoot
-      className={storiesClassNames.viewer}
-      $zIndex={zIndex}
+    // Клик мимо баннера закрывает вьюер, с клавиатуры — Escape (useNavigation)
+    // eslint-disable-next-line jsx-a11y-x/click-events-have-key-events, jsx-a11y-x/no-static-element-interactions
+    <div
+      className={mCls(storiesClassNames.viewer, styles.root)}
+      style={rootStyle}
       onClick={() => controller.close()}
     >
       {overlay ? (
-        <StyledOverlay
-          className={storiesClassNames.overlay}
-          $color={overlayColor}
-          $closing={closing}
+        <div
+          className={mCls(storiesClassNames.overlay, styles.overlay)}
+          style={overlayStyle}
+          data-closing={closingAttr}
         />
       ) : null}
 
-      {groupTransition === 'slide' ? <StoriesViewTransitionStyle /> : null}
-
-      <StyledStage
+      <div
         ref={stageRef}
         tabIndex={-1}
-        className={storiesClassNames.stage}
+        className={mCls(storiesClassNames.stage, styles.stage)}
       >
         {showPrev ? (
-          <StyledArrow
-            className={storiesClassNames.arrowPrev}
-            $side="prev"
-            $closing={closing}
+          // onClick гасит всплытие, чтобы клик по стрелке не закрыл вьюер;
+          // интерактивна кнопка внутри
+          // eslint-disable-next-line jsx-a11y-x/click-events-have-key-events, jsx-a11y-x/no-static-element-interactions
+          <div
+            className={mCls(storiesClassNames.arrowPrev, styles.arrow)}
+            data-side="prev"
+            data-closing={closingAttr}
             onClick={stopClick}
           >
             <IconButton
@@ -124,16 +137,18 @@ export const StoriesViewer = (): ReactElement | null => {
             >
               <IconDisclosureLeftOutline size="s" />
             </IconButton>
-          </StyledArrow>
+          </div>
         ) : null}
 
         <StoriesBanner closing={closing} onAnimationEnd={handleAnimationEnd} />
 
         {showNext ? (
-          <StyledArrow
-            className={storiesClassNames.arrowNext}
-            $side="next"
-            $closing={closing}
+          // См. стрелку «Назад»
+          // eslint-disable-next-line jsx-a11y-x/click-events-have-key-events, jsx-a11y-x/no-static-element-interactions
+          <div
+            className={mCls(storiesClassNames.arrowNext, styles.arrow)}
+            data-side="next"
+            data-closing={closingAttr}
             onClick={stopClick}
           >
             <IconButton
@@ -146,12 +161,14 @@ export const StoriesViewer = (): ReactElement | null => {
             >
               <IconDisclosureRightOutline size="s" />
             </IconButton>
-          </StyledArrow>
+          </div>
         ) : null}
 
-        <StyledClose
-          className={storiesClassNames.close}
-          $closing={closing}
+        {/* См. стрелку «Назад» */}
+        {/* eslint-disable-next-line jsx-a11y-x/click-events-have-key-events, jsx-a11y-x/no-static-element-interactions */}
+        <div
+          className={mCls(storiesClassNames.close, styles.close)}
+          data-closing={closingAttr}
           onClick={stopClick}
         >
           <IconButton
@@ -163,9 +180,9 @@ export const StoriesViewer = (): ReactElement | null => {
           >
             <IconClose size="s" />
           </IconButton>
-        </StyledClose>
-      </StyledStage>
-    </StyledRoot>
+        </div>
+      </div>
+    </div>
   );
 
   return createPortal(node, document.body);

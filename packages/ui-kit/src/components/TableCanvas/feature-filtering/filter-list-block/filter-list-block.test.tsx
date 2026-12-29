@@ -112,8 +112,12 @@ const renderStatusEditor = ({ value, onChange }: FilterChipEditorProps) => (
 
 function TableExample({
   chipPresentation,
+  chipClassName,
 }: {
   chipPresentation?: 'compact' | 'legacy';
+  chipClassName?: NonNullable<
+    TableConfig<Filters, unknown, string, Filters>['filtering']
+  >['chipClassName'];
 }) {
   const [filters, setFilters] = useState<Filters>({
     city: 'Москва',
@@ -141,6 +145,7 @@ function TableExample({
                 state: [filters, setFilters],
                 filtersInfo,
                 chipPresentation,
+                chipClassName,
                 chipOptions: {
                   status: {
                     renderLabel: () => 'Текущий статус',
@@ -335,6 +340,25 @@ describe('Редакторы фильтров TableCanvas', () => {
     },
   );
 
+  it('передаёт filtering.chipClassName в чипы списка', () => {
+    render(
+      <TableExample
+        chipClassName={(entry) =>
+          'groupId' in entry && entry.groupId === 'city'
+            ? 'city-chip'
+            : undefined
+        }
+      />,
+    );
+
+    const chipOf = (name: string) =>
+      screen
+        .getByRole('button', { name: `Сбросить фильтр «${name}»` })
+        .closest('.list-of-filters__chip');
+    expect(chipOf('Москва')?.classList).toContain('city-chip');
+    expect(chipOf('Значение')?.classList).not.toContain('city-chip');
+  });
+
   it('показывает чип сброса без крестика после фильтров и очищает весь список', () => {
     render(<TableExample />);
     const reset = screen.getByRole('button', { name: 'Сбросить фильтры' });
@@ -383,9 +407,13 @@ describe('Редакторы фильтров TableCanvas', () => {
     });
 
     expect(reset.querySelector('svg')).not.toBeNull();
-    expect(
-      getComputedStyle(filterList.parentElement ?? filterList).flexDirection,
-    ).toBe('row-reverse');
+    // Порядок задаёт CSS-модуль ListOfFilters (row-reverse без data-compact);
+    // в jsdom модули не применяются, поэтому проверяется вариант контейнера
+    const container = filterList.closest<HTMLElement>(
+      '.list-of-filters__container',
+    );
+    expect(container).not.toBeNull();
+    expect(container?.dataset['compact']).toBeUndefined();
 
     fireEvent.click(reset);
 

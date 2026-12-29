@@ -1,0 +1,14 @@
+/* Скелетон KpiCard: части сводки и тела — из KpiCard.module.css. */
+
+.compactLayout {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: token(spacing3x);
+}
+
+/* margin-top строка числа не задаёт — с её классом не спорит. */
+.metricRow {
+  margin-top: token(spacing4x);
+}

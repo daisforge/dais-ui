@@ -1,2 +1,2 @@
-export type { CheckboxProps } from '@salutejs/sdds-finai';
-export { Checkbox } from '@salutejs/sdds-finai';
+export type { CheckboxProps } from '@salutejs/sdds-finai/css';
+export { Checkbox } from '@salutejs/sdds-finai/css';

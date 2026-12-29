@@ -1,1 +1,1 @@
-export { ViewContainer } from '@salutejs/sdds-finai';
+export { ViewContainer } from '@salutejs/sdds-finai/css';

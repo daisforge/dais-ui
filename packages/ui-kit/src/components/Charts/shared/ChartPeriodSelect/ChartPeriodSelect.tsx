@@ -1,7 +1,7 @@
 import { Select } from '@ui-kit/components/Select';
 import { useRef } from 'react';
 
-import { Target } from './styled';
+import styles from './ChartPeriodSelect.module.css';
 import type { ChartPeriodSelectProps } from './types';
 
 /** Переключает период данных в шапке аналитической карточки. */
@@ -13,7 +13,7 @@ export function ChartPeriodSelect({
 }: ChartPeriodSelectProps) {
   const portal = useRef<HTMLDivElement>(null);
   return (
-    <Target ref={portal}>
+    <div ref={portal} className={styles.target}>
       <Select
         label={label}
         target="button-like"
@@ -30,6 +30,6 @@ export function ChartPeriodSelect({
         flip
         shift
       />
-    </Target>
+    </div>
   );
 }

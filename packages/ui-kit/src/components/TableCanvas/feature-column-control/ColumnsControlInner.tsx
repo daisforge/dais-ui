@@ -22,6 +22,7 @@ import { ROW_MARKER_COLUMN_KEY } from '../feature-row-markers';
 import { KEY_GROUPED_COL } from '../feature-rows-grouping';
 import { CHECKBOX_COLUMN_KEY } from '../feature-select-row';
 import { ChangeAllButtonsBlock } from './ChangeAllButtonsBlock';
+import styles from './ColumnsControl.module.css';
 import { ColumnsList } from './ColumnsList';
 import { correctedDisabled } from './ColumnsList/handlers';
 import {
@@ -365,7 +366,7 @@ export const ColumnsControlInner = <
   return (
     <>
       {isVisibleSearchColumnBlock && (
-        <Box $css={{ marginBottom: '12px' }}>
+        <Box className={styles.search}>
           <StyledSearchBlock
             placeholder="Поиск"
             value={searchQuery}

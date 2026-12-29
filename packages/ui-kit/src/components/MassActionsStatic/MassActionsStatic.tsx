@@ -1,6 +1,7 @@
+import { mCls } from '@ui-kit/utils';
 import { FC } from 'react';
 
-import { StaticContainer } from './styled';
+import styles from './MassActionsStatic.module.css';
 import type { MassActionsStaticProps } from './types';
 
 export const MassActionsStatic: FC<MassActionsStaticProps> = ({
@@ -15,14 +16,14 @@ export const MassActionsStatic: FC<MassActionsStaticProps> = ({
   const isVisible = show !== undefined ? show : true;
 
   return (
-    <StaticContainer
-      className={className}
+    <div
+      className={mCls(styles.root, className)}
       style={style}
-      $position={position}
-      $isVisible={isVisible}
-      $animate={animate}
+      data-position={position}
+      data-visible={isVisible || undefined}
+      data-animate={animate || undefined}
     >
       {children}
-    </StaticContainer>
+    </div>
   );
 };

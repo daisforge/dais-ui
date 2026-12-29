@@ -22,6 +22,7 @@ type WidgetProps = ComponentProps<'div'> & {
    * @default 'default'
    */
   containerType?: 'splitView' | 'modal' | 'default';
+  /** @deprecated Используйте `className` или `style`. Будет удалён в следующей major-версии. */
   $css?: string | CSSObject | FlattenSimpleInterpolation;
 };
 const containerTypeMapper: Record<

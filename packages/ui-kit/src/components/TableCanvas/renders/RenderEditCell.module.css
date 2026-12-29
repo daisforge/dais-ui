@@ -1,0 +1,65 @@
+/*
+ * Обёртка редактора ячейки рядом с шевроном дерева или кнопкой деталей строки
+ * (renderEditCell.tsx).
+ *
+ * Классы ячейки из CLASS (renders/constants.ts) и переменные из
+ * CSS_VARIABLES — через :global() и литералами; совпадение имён проверяет
+ * RenderEditCell.styles.test.ts. Отступ уровня дерева приходит переменной
+ * --subrow-container-padding-left в style.
+ *
+ * Обёртка для кнопки деталей — Box. Его собственные sc-стили задают только
+ * box-sizing, спорить им не о чем, поэтому класс не удвоен: специфичность
+ * правил та же, что у sc-версии.
+ */
+
+.container {
+  height: 100%;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  flex-grow: 1;
+  overflow-x: hidden;
+
+  /* Редактор текста растёт вниз, а шеврон и кнопка деталей остаются у первой
+     строки. */
+  &:global(.cell-edit-with-expand-button) {
+    align-items: flex-start;
+
+    & > :global(.expand-tree),
+    & > :global(.expand-detail) {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      height: var(--table-editor-cell-height);
+    }
+  }
+
+  & span:global(.cell-content) {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    display: inline-block;
+  }
+
+  & :global(.cell-content):global(.cell-subrow) {
+    display: inline-flex;
+  }
+
+  & :global(.expand-detail) {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+}
+
+/* Ячейка дерева: отступ уровня (тот же шаг, что в canvas-рендере). */
+.subRow {
+  padding-left: var(--subrow-container-padding-left);
+}
+
+/* Ячейка с кнопкой деталей строки. */
+.withDetailButton {
+  justify-content: space-between;
+}

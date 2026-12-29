@@ -1,2 +1,2 @@
-export type { SliderProps } from '@salutejs/sdds-finai';
-export { Slider } from '@salutejs/sdds-finai';
+export type { SliderProps } from '@salutejs/sdds-finai/css';
+export { Slider } from '@salutejs/sdds-finai/css';

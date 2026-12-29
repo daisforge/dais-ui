@@ -1,0 +1,221 @@
+/*
+ * Список вариантов фильтра TableCanvas (TableFilterSelect) и его публичные
+ * части TableFilterSelect*.
+ *
+ * Размер пункта — data-size (small, medium, big), выбранный пункт —
+ * data-selected, оба под :where(): правило весит один класс, как в
+ * sc-версии, и CSS потребителя перекрывает его как раньше. Поле поиска —
+ * атом TextField: data-* он отдаёт input, а не корню, поэтому размер для
+ * него — класс-модификатор.
+ *
+ * Числа повторяют TS: минимальная высота пункта — LIST_ITEM_MIN_HEIGHT
+ * (constants.ts), ширины списка и текстового поля — getTableDropdownConfig
+ * минус 2 * FILTER_POPOVER_PADDING. Сверяет тест combobox.styles.test.ts.
+ */
+
+/* Корень TableFilterSelect поверх Box: ширина — переменная из пропса width */
+.root.root {
+  width: var(--table-filter-select-width);
+}
+
+/* Контейнер «Выбрать всё» поверх Box: удвоенный класс перекрывает стили Box */
+.totalContainer.totalContainer {
+  background-color: token(surfaceSolidCard);
+  position: relative;
+
+  &:where([data-list-non-empty]) {
+    padding-bottom: 6px;
+
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: 3px;
+      left: 0;
+      width: 100%;
+      border-bottom: 1px solid token(outlineSolidPrimary);
+    }
+  }
+
+  &:where([data-before-list]) {
+    padding-top: 6px;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 0;
+      width: 100%;
+      border-bottom: 1px solid token(outlineSolidPrimary);
+    }
+  }
+}
+
+/* Вся строка переключает нативный чекбокс, включая свободное место справа */
+.selectAllLabel {
+  cursor: pointer;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+}
+
+/* Пустое состояние получает те же боковые отступы, что и пункты этого размера */
+.emptyItem {
+  padding-block: 0;
+
+  &:where([data-size='small']) {
+    padding-inline: 8px;
+  }
+
+  &:where([data-size='medium']) {
+    padding-inline: 12px;
+  }
+
+  &:where([data-size='big']) {
+    padding-inline: 14px;
+  }
+}
+
+/*
+ * Варианты со слотами. Высота — из listMaxHeight, минимальная высота
+ * закреплённого режима (слоты плюс одна строка) — из TS: оба значения
+ * приходят переменными.
+ */
+.listWithSlots {
+  max-height: var(--table-filter-panel-max-height);
+
+  &:where([data-pinned]) {
+    display: flex;
+    flex-direction: column;
+    min-height: var(--table-filter-panel-min-height);
+  }
+
+  &:where(:not([data-pinned])) {
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    /* Прокручивается вся панель, а не список */
+    & > ul {
+      max-height: none;
+      overflow: visible;
+    }
+  }
+}
+
+.slotBlock {
+  display: flow-root;
+  flex: none;
+}
+
+/* TableFilterSelectList: высота — переменная из $maxHeight (по умолчанию 360px) */
+.list {
+  padding: 0px;
+  margin: 0px;
+  max-height: var(--table-filter-list-max-height);
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  & * {
+    box-sizing: border-box;
+  }
+}
+
+/* TableFilterSelectListItem */
+.listItem {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  &:where([data-size='small']) {
+    typography: token(bodyXS);
+    line-height: 16px;
+    column-gap: 6px;
+    min-height: 24px;
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+
+  &:where([data-size='medium']) {
+    typography: token(bodyS);
+    line-height: 20px;
+    column-gap: 6px;
+    min-height: 40px;
+    padding: 10px 12px;
+    border-radius: 8px;
+  }
+
+  &:where([data-size='big']) {
+    typography: token(bodyM);
+    line-height: 24px;
+    column-gap: 8px;
+    min-height: 48px;
+    padding: 12px 14px;
+    border-radius: 10px;
+  }
+
+  /* --headerColor задаёт контейнер таблицы (CUSTOM_TOKENS.headerColor) */
+  &:where([data-selected]) {
+    background-color: var(--headerColor);
+  }
+
+  &:where(:not([data-selected])):hover {
+    background-color: token(surfaceTransparentSecondaryHover);
+  }
+}
+
+/*
+ * TableFilterSelectSearchTextfield поверх атома TextField: удвоенный класс,
+ * как `&&` в sc-версии. Переменная — textFieldTokens.leftContentMargin.
+ */
+.searchTextfield.searchTextfield :global(.input-wrapper) {
+  --plasma-textfield__left-content-margin: 0 4px 0 0;
+  padding-inline: 12px;
+  border-radius: 8px;
+}
+
+/*
+ * Список фильтра в поповере шапки. Ширину после первого ввода в поиск
+ * фиксирует переменная --table-filter-search-width.
+ */
+.filterList {
+  width: var(--table-filter-search-width, max-content);
+
+  &:where([data-size='small']) {
+    min-width: 116px;
+    max-width: 296px;
+  }
+
+  &:where([data-size='medium']) {
+    min-width: 116px;
+    max-width: 376px;
+  }
+
+  &:where([data-size='big']) {
+    min-width: 136px;
+    max-width: 436px;
+  }
+
+  /* Размер списка задают подписи пунктов. Поле занимает доступную ширину */
+  & .searchTextfield {
+    contain: inline-size;
+  }
+}
+
+/* Текстовый фильтр в поповере шапки: ширина атома — удвоенный класс */
+.freeTextFilter.freeTextFilter {
+  &:where(.small) {
+    width: 196px;
+  }
+
+  &:where(.medium) {
+    width: 236px;
+  }
+
+  &:where(.big) {
+    width: 236px;
+  }
+}

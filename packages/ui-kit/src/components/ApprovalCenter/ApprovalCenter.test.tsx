@@ -10,6 +10,7 @@ import {
 } from 'vitest';
 
 import { ApprovalCenter } from './ApprovalCenter';
+import styles from './ApprovalCenter.module.css';
 import {
   ApprovalCenterCustomTab,
   ApprovalCenterProps,
@@ -431,6 +432,130 @@ describe('ApprovalCenter', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Добавить' }));
 
       expect(onClick).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('стили', () => {
+    /** Текст всех стилей, которые styled-components вставил в document */
+    const getInjectedCss = () =>
+      Array.from(document.querySelectorAll('style'))
+        .map((style) => style.textContent)
+        .join('\n');
+
+    // У корня две ветки рендера: с шапкой вкладок и без неё
+    const styleCases: [string, ApprovalCenterTabs['available']][] = [
+      ['с шапкой вкладок', ['LIFE_CYCLE', 'HISTORY']],
+      ['без шапки вкладок', ['LIFE_CYCLE']],
+    ];
+
+    it.each(styleCases)('передаёт style корню %s', (_, available) => {
+      const { container } = renderApprovalCenter({
+        tabs: { active: 'LIFE_CYCLE', available },
+        style: { paddingTop: '13px' },
+      });
+
+      const root = container.firstElementChild;
+      if (!(root instanceof HTMLElement)) throw new Error('Нет корня');
+
+      expect(root.classList.contains(styles.root)).toBe(true);
+      expect(root.style.paddingTop).toBe('13px');
+    });
+
+    it('ставит класс модуля на корень рядом с className и применяет $css удвоенным классом', () => {
+      const { container } = renderApprovalCenter({
+        className: 'custom-approval-center',
+        $css: { paddingTop: '13px' },
+      });
+
+      const root = container.firstElementChild as HTMLElement;
+
+      expect(root.classList.contains(styles.root)).toBe(true);
+      expect(root.classList.contains('custom-approval-center')).toBe(true);
+      expect(getComputedStyle(root).paddingTop).toBe('13px');
+      expect(root.hasAttribute('$css')).toBe(false);
+
+      // Классы корня, кроме своих и модуля, — классы styled-components
+      const scClasses = Array.from(root.classList).filter(
+        (name) => name !== 'custom-approval-center' && name !== styles.root,
+      );
+      const css = getInjectedCss();
+      // Удвоенный класс перекрывает класс модуля при любом порядке подключения CSS
+      expect(
+        scClasses.some((name) =>
+          new RegExp(
+            `\\.${name}\\.${name}\\s*\\{[^}]*padding-top:\\s*13px`,
+          ).test(css),
+        ),
+      ).toBe(true);
+    });
+
+    it('ставит классы модуля на контейнеры вкладок и жизненного цикла', () => {
+      const { container } = renderApprovalCenter({
+        lifeCycle: [
+          {
+            ...draftStep,
+            buttons: [
+              { text: 'Добавить', contentLeft: null, onClick: vi.fn() },
+            ],
+          },
+        ],
+      });
+
+      expect(
+        container.querySelector(`.${styles.contentWrapper}`),
+      ).not.toBeNull();
+      expect(container.querySelector(`.${styles.lifeCycle}`)).not.toBeNull();
+      expect(
+        container.querySelector(`.${styles.lifeCycleStageContent}`),
+      ).not.toBeNull();
+      expect(
+        container.querySelector(`.${styles.lifeCycleButtons}`),
+      ).not.toBeNull();
+
+      const button = screen.getByRole('button', { name: 'Добавить' });
+      expect(button.classList.contains(styles.lifeCycleButton)).toBe(true);
+    });
+
+    it('ставит классы модуля на части истории', () => {
+      const { container } = renderApprovalCenter({
+        tabs: { active: 'LIFE_CYCLE', available: ['HISTORY'] },
+      });
+
+      const historyRoot = container.querySelector(`.${styles.history}`);
+      expect(historyRoot).not.toBeNull();
+
+      const day = historyRoot?.firstElementChild;
+      expect(day?.classList.contains(styles.historyDay)).toBe(true);
+      expect(day?.children[0]?.classList.contains(styles.historyDate)).toBe(
+        true,
+      );
+      expect(day?.children[1]?.classList.contains(styles.historyActions)).toBe(
+        true,
+      );
+    });
+
+    it('ставит класс модуля на собственную вкладку и превью', () => {
+      const { container, rerender } = renderApprovalCenter({
+        tabs: { active: 'LIFE_CYCLE', available: ['LIFE_CYCLE'] },
+        customTabs: [documentsTab],
+      });
+
+      fireEvent.click(screen.getByRole('tab', { name: 'Документы' }));
+
+      expect(
+        screen
+          .getByText('Список документов')
+          .classList.contains(styles.customTab),
+      ).toBe(true);
+
+      rerender(
+        <ApprovalCenter
+          tabs={{ active: 'LIFE_CYCLE', available: ['LIFE_CYCLE'] }}
+          preview={{ loading: true }}
+        />,
+      );
+
+      expect(container.querySelector(`.${styles.preview}`)).not.toBeNull();
     });
   });
 });

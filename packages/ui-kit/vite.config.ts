@@ -9,6 +9,7 @@ import pkgJSON from './package.json' with { type: 'json' };
 import { libInjectCss } from 'vite-plugin-lib-inject-css';
 
 import { glob } from 'glob';
+import { postcssUiKitTokens } from '../../plugins/postcss-ui-kit-tokens.ts';
 import { viteDFUIChunks } from '../../plugins/vite-df-ui-chunks.ts';
 import { viteDFUIExternalStarReexports } from '../../plugins/vite-df-ui-external-star-reexports.ts';
 import { vitePluginRollupOutputChunkFileNames } from '../../plugins/vitePluginRollupOutputChunkFileNames.ts';
@@ -34,6 +35,9 @@ export default defineConfig(() => {
     mode: NODE_ENV_LOCAL,
     root: import.meta.dirname,
     cacheDir: '../../node_modules/.vite/packages/ui-kit',
+
+    // token(textPrimary) и typography: token(bodyS) в CSS-модулях
+    css: { postcss: { plugins: [postcssUiKitTokens()] } },
 
     plugins: [
       viteDFUIExternalStarReexports({

@@ -1,29 +1,40 @@
+import { Typography } from '@ui-kit/components/Typography';
+import { mCls } from '@ui-kit/utils';
 import { forwardRef } from 'react';
 
-import {
-  StyledHeader,
-  StyledHeaderDescription,
-  StyledHeaderTitle,
-} from '../TourWidget.styled';
+import { tourWidgetClassNames as cls } from '../TourWidget.classNames';
+import styles from '../TourWidget.module.css';
+import { StyledPart } from '../TourWidget.styled';
 import type { TourWidgetHeaderProps } from '../types';
 
 export const TourWidgetHeader = forwardRef<
   HTMLDivElement,
   TourWidgetHeaderProps
->(({ title, description, children, ...rest }, ref) => (
-  <StyledHeader ref={ref} {...rest}>
+>(({ title, description, children, className, ...rest }, ref) => (
+  <StyledPart
+    ref={ref}
+    className={mCls(cls.header, styles.header, className)}
+    {...rest}
+  >
     {title !== undefined && title !== null && (
-      <StyledHeaderTitle variant="H3" bold>
+      <Typography
+        variant="H3"
+        bold
+        className={mCls(cls.headerTitle, styles.headerTitle)}
+      >
         {title}
-      </StyledHeaderTitle>
+      </Typography>
     )}
     {description !== undefined && description !== null && (
-      <StyledHeaderDescription variant="TextM">
+      <Typography
+        variant="TextM"
+        className={mCls(cls.headerDescription, styles.headerDescription)}
+      >
         {description}
-      </StyledHeaderDescription>
+      </Typography>
     )}
     {children}
-  </StyledHeader>
+  </StyledPart>
 ));
 
 TourWidgetHeader.displayName = 'TourWidget.Header';

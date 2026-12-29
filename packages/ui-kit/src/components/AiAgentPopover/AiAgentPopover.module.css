@@ -1,0 +1,100 @@
+/*
+ * Статические стили AiAgentPopover.
+ *
+ * className атома Popover из sdds-finai попадает на два элемента: на обёртку
+ * цели (popover-target) и на корень всплывающего окна, поэтому .root и
+ * классы закрепления стоят на обоих — как класс styled-components раньше.
+ *
+ * Специфичность — как в sc-версии:
+ * - правила для потомков (`.root :global(...)`) — два класса, как `.sc .x`;
+ * - у popover-target в CSS sdds-finai `position: relative` одним классом.
+ *   В sc-версии закрепление выигрывало за счёт порядка (стили sc вставлялись
+ *   позже), а порядок CSS чанка не гарантирован — поэтому два класса;
+ * - кнопка — атом IconButton, в sc-версии правила шли под `&&`, здесь тоже
+ *   удвоенный класс.
+ */
+
+.root {
+  /* Переменные остаются с прежними именами: потребители могли их переопределять */
+  --ai-agent-popover-content-container-pd: token(spacing4x) token(spacing3x)
+    token(spacing3x) token(spacing3x);
+  --ai-agent-popover-border-radius: token(borderRadiusS);
+}
+
+/*
+ * Закрепление в углу экрана для строкового defaultPosition без draggable.
+ * Вариант — класс, а не data-атрибут: Popover передаёт обёртке цели только
+ * className, остальные пропсы уходят лишь на корень окна.
+ */
+.root.topLeft {
+  position: fixed;
+  left: 56px;
+  top: 56px;
+}
+
+.root.topRight {
+  position: fixed;
+  right: 56px;
+  top: 56px;
+}
+
+.root.bottomLeft {
+  position: fixed;
+  left: 56px;
+  bottom: 56px;
+}
+
+.root.bottomRight {
+  position: fixed;
+  right: 56px;
+  bottom: 56px;
+}
+
+.root :global(.popover-root),
+.root :global(.ai-agent-popover-content-container) {
+  border-radius: var(--ai-agent-popover-border-radius);
+}
+
+.root :global(.ai-agent-popover-content-container) {
+  padding: var(--ai-agent-popover-content-container-pd);
+  background: token(surfaceSolidCard);
+  height: 100%;
+}
+
+.root :global(.popover-arrow)::before {
+  background: token(surfaceSolidCard);
+}
+
+/*
+ * !important — как в sc-версии: потребители и CSS атома IconButton не должны
+ * перебивать размер, форму и заливку кнопки.
+ */
+.magicButton.magicButton {
+  width: 72px !important;
+  height: 72px !important;
+  border-radius: 100% !important;
+  box-shadow: token(shadowDownSoftM) !important;
+  /* allow-color: фирменный градиент кнопки ИИ-агента, токена для него нет */
+  background: linear-gradient(to right, #b559f3 0%, #7496fd 100%) !important;
+  transition: transform 0.3s ease !important;
+
+  &:global(.ai-agent-popover-icon-trigger) svg {
+    transition: transform 0.3s ease-in-out !important;
+    transform-origin: center center !important;
+  }
+
+  &:hover {
+    transform: scale(1.02) !important;
+    /* allow-color: фирменный градиент кнопки ИИ-агента, токена для него нет */
+    background: linear-gradient(to right, #b559f3 0%, #7496fd 100%) !important;
+  }
+
+  /*
+   * will-change — только на время наведения: постоянный слой не
+   * перерастеризуется (раздел «Анимации» AGENTS.md)
+   */
+  &:hover:global(.ai-agent-popover-icon-trigger) svg {
+    transform: scaleX(-1) !important;
+    will-change: transform;
+  }
+}

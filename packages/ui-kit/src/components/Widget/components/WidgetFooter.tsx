@@ -9,6 +9,7 @@ export function WidgetFooter({
   rightBlock,
   topBlock,
   children,
+  dividerTop,
   ...rest
 }: {
   leftBlock?: ReactNode;
@@ -17,7 +18,7 @@ export function WidgetFooter({
   dividerTop?: boolean;
 } & BoxProps) {
   return (
-    <StyledFooter {...rest}>
+    <StyledFooter {...rest} data-divider-top={dividerTop || undefined}>
       {children ? (
         <div className={cls.slotBlock}>{children}</div>
       ) : (

@@ -1,0 +1,341 @@
+/*
+ * Статические стили AiAgentPopup: окно, оболочка (рамка, тень, карточка),
+ * поле ввода со свечением и левая панель.
+ *
+ * Геометрия в пикселях повторяет константы из AiAgentPopup.constants.ts
+ * (CARD_PADDING, GLOW_*, LEFT_PANEL_*): константу TS в CSS не подставить,
+ * поэтому при правке макета меняйте оба места. Предел высоты поля ввода
+ * считается в TS и приходит CSS-переменной.
+ *
+ * Тёмная тема и состояния — data-атрибуты под :where(), специфичность
+ * остаётся равной одному классу.
+ */
+
+/*
+ * Корень — атом Popup. className попадает на обёртку над PopupRoot (класс
+ * popup-base-root), у правил поверх атома удвоенный класс.
+ */
+.popup.popup :global(.popup-base-root) {
+  padding: 0;
+}
+
+/* Курсор-кулак только во время самого перетаскивания, в покое курсор
+   обычный (решение дизайнера) */
+.popup:global(.ai-agent-popup-dragging) {
+  cursor: grabbing;
+  user-select: none;
+}
+
+/*
+ * Плавающий вариант оболочки, для окна. Рамка как в макете: обводка снаружи
+ * (Figma stroke outside), в размеры контейнера не входит, паддинги
+ * и ресайз-иконка считаются от белого края.
+ */
+.surfaceFloating {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  border-radius: token(borderRadiusM);
+  /* Иначе на тач-устройствах перетаскивание окна конкурирует со скроллом
+     страницы (touchmove пассивный, preventDefault не поможет). Скроллу
+     ленты сообщений не мешает: у неё свой скролл-контейнер, и жесты
+     по ней считаются до него */
+  touch-action: none;
+
+  /* Свечение отдаём прозрачному слою размером с внешний край рамки: тень,
+     повешенная на саму карточку, первые 4px пряталась бы под кольцом */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: calc(token(borderRadiusM) + 4px);
+    box-shadow: token(shadowGradientLight);
+    pointer-events: none;
+  }
+
+  &:where([data-dark])::after {
+    box-shadow: token(shadowGradientDark);
+  }
+
+  /* Рамка: сплошной градиентный слой на 4px больше контейнера. Середину
+     вырезать не нужно, её накрывает непрозрачная карточка (она поверх),
+     снаружи остаётся только кант рамки. Заодно исключается субпиксельный
+     шов между рамкой и карточкой при дробной позиции окна */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: calc(token(borderRadiusM) + 4px);
+    background: token(outlineAccentGradient);
+    pointer-events: none;
+  }
+}
+
+/*
+ * Встроенный вариант оболочки, для лэйаута. Рамка здесь обычный padding
+ * с градиентным фоном, то есть часть блочной модели: отступы и гэпы
+ * лэйаута считаются от светящегося края, а не от белой карточки.
+ */
+.surfaceEmbedded {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  border-radius: calc(token(borderRadiusM) + 4px);
+  background: token(outlineAccentGradient);
+  box-shadow: token(shadowGradientLight);
+
+  &:where([data-dark]) {
+    box-shadow: token(shadowGradientDark);
+  }
+}
+
+/* Белая карточка отдельно от рамки: overflow здесь обрезает контент
+   и свечение по скруглению, не задевая рамку. position нужен, чтобы
+   в плавающем варианте карточка рисовалась поверх кольца и прятала
+   его заход под свой край. Направление row: слева левая панель (если
+   есть), справа контент чата. padding — CARD_PADDING */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 16px;
+  border-radius: token(borderRadiusM);
+  background: token(surfaceSolidCard);
+  overflow: hidden;
+}
+
+.cardContent {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.inputRoot {
+  position: relative;
+}
+
+/* Овальное свечение поля ввода, по макету (линейный градиент цветов,
+   непрозрачность 0.56). Высота овала фиксированная (GLOW_HEIGHT), он
+   выступает над верхним краем поля (GLOW_TOP_OVERHANG) и при росте поля
+   поднимается вместе с этим краем. Ширина — GLOW_WIDTH_RATIO от поля.
+   По решению дизайнера свечение лежит ПОВЕРХ контента чата, включая
+   сообщения с фоном; кликам не мешает, это только подсветка. Размытие
+   меньше макетных 92: в Фигме и в CSS одно и то же число размывает
+   по-разному, с 92 цвет расплывается почти до прозрачности, значение
+   подобрано глазами по скриншоту макета */
+.inputGlow {
+  position: absolute;
+  top: -25px;
+  height: 79px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 93%;
+  z-index: 1;
+  border-radius: 50%;
+  filter: blur(40px);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+
+  /* allow-color: цвета свечения из макета, токена у атомарки под них нет */
+  background: linear-gradient(
+    268.89deg,
+    rgba(157, 179, 255, 1) 6.881%,
+    rgba(0, 224, 255, 1) 50.076%,
+    rgba(157, 179, 255, 1) 99.883%
+  );
+
+  /* У тёмной темы прозрачность зашита в сами цвета градиента, поэтому
+     непрозрачность слоя там полная, а у светлой 0.56 из макета */
+  &:where([data-dark]) {
+    /* allow-color: цвета свечения из макета, токена у атомарки под них нет */
+    background: linear-gradient(
+      268.89deg,
+      rgba(111, 144, 255, 0.7) 6.881%,
+      rgba(11, 226, 255, 0.8) 50.076%,
+      rgba(111, 144, 255, 0.7) 99.883%
+    );
+  }
+
+  &:where([data-visible]) {
+    opacity: 0.56;
+  }
+
+  &:where([data-visible][data-dark]) {
+    opacity: 1;
+  }
+}
+
+/* Фон у поля атомарки полупрозрачный, и свечение просвечивало бы сквозь
+   него. Непрозрачная подложка цвета карточки глушит свечение, поле поверх
+   неё выглядит как обычно. Радиус равен радиусу поля размера s.
+   Пиксельный предел высоты при авторосте задаётся здесь: у атомарного
+   поля ограничение только в строках, а на разных размерах окна это
+   некорректно. Предел textarea (maxHeight без обвязки поля) приходит
+   переменной --ai-agent-input-textarea-max-height */
+.inputBackplate {
+  background: token(surfaceSolidCard);
+  border-radius: 0.625rem;
+  /* Само поле лежит над свечением: подсвечивается контент вокруг,
+     а не текст, который набирает пользователь */
+  position: relative;
+  z-index: 2;
+
+  & textarea {
+    max-height: var(--ai-agent-input-textarea-max-height);
+  }
+}
+
+/* ===== Левая панель ===== */
+
+/* Обёртка левой панели: зона (полоса или раздел) и вертикальный девайдер.
+   Встаёт слева от контента чата, тянется на всю высоту карточки */
+.leftPanel {
+  display: flex;
+  align-items: stretch;
+  flex: none;
+  height: 100%;
+}
+
+/* Зона панели меняет ширину между полосой иконок (LEFT_PANEL_RAIL_WIDTH)
+   и раскрытым разделом (LEFT_PANEL_SECTION_WIDTH); ширину анимируем,
+   за ней тянется и ширина окна. overflow прячет раздел, пока зона сужена
+   до полосы */
+.leftPanelZone {
+  position: relative;
+  flex: none;
+  height: 100%;
+  overflow: hidden;
+  width: 48px;
+  transition: width 0.3s ease;
+
+  &:where([data-open]) {
+    width: 300px;
+  }
+}
+
+/* Полоса иконок и раздел наложены друг на друга и показываются по очереди
+   через прозрачность (кросс-фейд): из раздела к другим иконкам можно
+   вернуться только закрытием раздела. Внутренний отступ справа
+   (LEFT_PANEL_INNER_GAP) входит в ширину слоя, девайдер стоит сразу за ним */
+.panelLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  height: 100%;
+  padding-right: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+
+  &:where([data-active]) {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.rail {
+  width: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+/* Группа кнопок полосы. Нижняя группа прижата к нижнему краю панели */
+.railGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+
+  &:where([data-bottom]) {
+    margin-top: auto;
+  }
+}
+
+.section {
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Шапка раздела фиксированной высоты (LEFT_PANEL_HEADER_HEIGHT): иконка
+   раздела, заголовок и стрелка */
+.sectionHeader {
+  flex: none;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* IconArrowBarRight в plasma-icons нет: поворачиваем вниз-стрелку вправо */
+.sectionCloseIcon {
+  transform: rotate(-90deg);
+}
+
+/* На макете иконка раздела выглядит как кнопка 40x40, но не кликается.
+   Таких размеров у иконок нет (бывают 16, 24 и 36), поэтому иконка стоит
+   по центру квадрата 40x40, без ховера и фокуса кнопки */
+.sectionTitleIcon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+}
+
+.sectionTitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Контент раздела под шапкой. Отступы, скролл и наполнение задаёт
+   потребитель, поэтому здесь только растяжка и min-height для его скролла */
+.sectionContent {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* Вертикальный девайдер стоит сразу за панелью, от него отступ до чата
+   (LEFT_PANEL_CONTENT_GAP). Атомарный Divider в вертикальном режиме рисует
+   линию псевдоэлементом, ширину линии задаём обёртке, иначе линия ложится
+   на отступ до чата. Скругление линии — по макету.
+
+   Правила на потомка — с одним классом, как в sc-версии. Атом задаёт
+   ширину и скругление линии правилами из двух классов, и они сейчас
+   выигрывают: усиливать селектор нельзя, это поменяет вид */
+.leftPanelDivider {
+  flex: none;
+  display: flex;
+  width: 1px;
+  margin-right: 12px;
+
+  & > * {
+    width: 100%;
+    height: 100%;
+  }
+
+  & > *::before {
+    border-radius: 2px;
+  }
+}

@@ -1,57 +1,16 @@
 import { EmbedIconButton } from '@ui-kit/components/EmbedIconButton';
+import { mCls } from '@ui-kit/utils';
 import React from 'react';
-import styled from 'styled-components';
 
 import { useRowContext } from '../contexts';
-import type { RowSize } from '../renders/rowIconConfig';
+import styles from './CellExpand.module.css';
 import {
   getTreeButtonBox,
   IconTreeCollapsed,
   IconTreeExpanded,
 } from './tree-disclosure-icons';
 
-/**
- * Шеврон дерева в редакторе того же размера и на том же месте, что на canvas.
- * Размеры берутся из getTreeButtonBox. Кнопка SDDS растягивает svg на свою
- * ширину и сжимается в flex, поэтому размеры кнопки и svg заданы жёстко,
- * а лишнюю пустоту справа обрезает обёртка.
- */
-const CellExpand = styled.div<{ $rowSize: RowSize }>`
-  ${({ $rowSize }) => {
-    const { squareSize, layoutWidth, gapToText } = getTreeButtonBox($rowSize);
-    return `
-      width: ${layoutWidth}px;
-      height: ${squareSize}px;
-      margin-right: ${gapToText}px;
-
-      > button {
-        width: ${squareSize}px !important;
-        height: ${squareSize}px !important;
-      }
-
-      svg {
-        width: ${squareSize}px !important;
-        height: ${squareSize}px !important;
-      }
-    `;
-  }}
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-  overflow: hidden;
-
-  > button {
-    min-width: 0 !important;
-    padding: 0 !important;
-    justify-content: flex-start;
-    overflow: visible;
-    flex: 0 0 auto;
-  }
-
-  svg {
-    flex-shrink: 0;
-  }
-`;
+type TreeButtonCssVariables = Record<`--tree-button-${string}`, string>;
 
 interface CellExpanderFormatterProps {
   tabIndex: number | undefined;
@@ -67,6 +26,12 @@ export function CellExpandFormatter({
   className,
 }: CellExpanderFormatterProps) {
   const { rowSize } = useRowContext();
+  const { squareSize, layoutWidth, gapToText } = getTreeButtonBox(rowSize);
+  const cssVariables: TreeButtonCssVariables = {
+    '--tree-button-layout-width': `${layoutWidth}px`,
+    '--tree-button-square-size': `${squareSize}px`,
+    '--tree-button-gap': `${gapToText}px`,
+  };
   const handleKeyDown = (e: React.KeyboardEvent<HTMLSpanElement>) => {
     if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault();
@@ -75,9 +40,13 @@ export function CellExpandFormatter({
   };
 
   return (
-    <CellExpand
-      $rowSize={rowSize}
-      className={className}
+    // Фокус и нажатия ловит вложенная кнопка EmbedIconButton, обёртка только
+    // слушает всплывающие события. Роль обёртке не добавляем: DOM и
+    // доступность остаются как у sc-версии.
+    // eslint-disable-next-line jsx-a11y-x/no-static-element-interactions
+    <div
+      className={mCls(styles.cellExpand, className)}
+      style={{ ...cssVariables }}
       onClick={onCellExpand}
       onKeyDown={handleKeyDown}
     >
@@ -88,6 +57,6 @@ export function CellExpandFormatter({
           <IconTreeCollapsed size={rowSize} />
         )}
       </EmbedIconButton>
-    </CellExpand>
+    </div>
   );
 }

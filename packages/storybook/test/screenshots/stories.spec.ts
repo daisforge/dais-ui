@@ -18,6 +18,8 @@ import {
   restoredColumnOrder,
 } from './checkPersistedColumnOrder';
 import { checkSnapshot } from './compare';
+import { computedStylesEnabled, recordComputedStyles } from './computedStyles';
+import { recordDomContract } from './domContract';
 
 // Скриншоты stories собранного Storybook. Одна страница iframe.html на весь
 // прогон воркера: stories переключаются через канал превью, без перезагрузки.
@@ -35,7 +37,14 @@ const artifacts =
 const staging = process.env.SCREENSHOT_STAGING_DIR ?? '/staging';
 // Для разбора утечек состояния между stories: file — новая страница на каждый
 // story-файл. Передаётся из окружения: SCREENSHOT_PAGE_PER=file npm run screenshot:test.
-const pagePer = process.env.SCREENSHOT_PAGE_PER === 'file' ? 'file' : 'worker';
+// story — превью загружается заново перед каждой story: так снимаются
+// вычисленные стили (npm run computed-styles:capture), чтобы порталы и CSS
+// прежних stories не попадали в запись текущей.
+const pagePer =
+  process.env.SCREENSHOT_PAGE_PER === 'file' ||
+  process.env.SCREENSHOT_PAGE_PER === 'story'
+    ? process.env.SCREENSHOT_PAGE_PER
+    : 'worker';
 // Без учёта регистра, как --testPathPattern у прежнего раннера на Jest:
 // `screenshot:test -- tablecanvas` находит TableCanvas
 const filter = process.env.SCREENSHOT_FILTER
@@ -278,6 +287,18 @@ async function openStorybook(
   return opened;
 }
 
+/**
+ * Загружает превью заново на той же странице: DOM и состояние модулей прежних
+ * stories пропадают, а кеш контекста остаётся — это быстрее новой страницы.
+ */
+async function reloadStorybook(opened: StorybookPage) {
+  const started = performance.now();
+  await opened.page.goto('/iframe.html', { waitUntil: 'load' });
+  await settleMonospaceFont(opened.context, opened.page);
+  opened.openMs = Math.round(performance.now() - started);
+  opened.visited = 0;
+}
+
 /** Страница для story: прежняя, если её можно переиспользовать, иначе новая. */
 async function storybookPage(
   browser: Browser,
@@ -286,11 +307,10 @@ async function storybookPage(
   options: ContextOptions,
 ): Promise<{ opened: StorybookPage; params: ScreenshotParameters }> {
   let opened =
-    current &&
-    !current.retired &&
-    (pagePer === 'worker' || current.file === file)
+    current && !current.retired && (pagePer !== 'file' || current.file === file)
       ? current
       : await openStorybook(browser, file, options);
+  if (pagePer === 'story' && opened.visited > 0) await reloadStorybook(opened);
   const params = await opened.page.evaluate(readParametersInPage, id);
   if (params.freshPage && opened.visited > 0)
     opened = await openStorybook(browser, file, options);
@@ -406,6 +426,12 @@ async function postVisit(
   if (params.skip) {
     if (!params.skipReason)
       throw new Error(`screenshot.skip requires skipReason: ${id}`);
+    // DOM-контракт пропущенной story не снимаем: её состояние не
+    // зафиксировано, как и для PNG.
+    // Вычисленные стили снимаем и у неё: для таких stories это единственное
+    // сравнение со старой сборкой.
+    if (computedStylesEnabled)
+      await recordComputedStyles(page, artifacts, id, true);
     record(id, { status: 'skipped', skipReason: params.skipReason });
     return;
   }
@@ -427,8 +453,17 @@ async function postVisit(
       await scenario.close();
     }
   }
-  const image = await captureStory(page, params, dir);
-  const captureDurationMs = Date.now() - started;
+  let captureDurationMs = 0;
+  // DOM-контракт снимаем после захвата, когда анимации завершены, и при любом
+  // его исходе: «did not stabilize» и отличие PNG не должны оставлять story
+  // без записи, иначе нестабильность скриншотов подменяла бы проверку DOM.
+  const image = await captureStory(page, params, dir).finally(async () => {
+    captureDurationMs = Date.now() - started;
+    await recordDomContract(page, artifacts, id);
+    // После DOM-контракта: снятие стилей останавливает анимации story.
+    if (computedStylesEnabled)
+      await recordComputedStyles(page, artifacts, id, false);
+  });
   const failed = requiredResourceErrors();
   if (failed.length)
     throw new Error(`Required resources failed: ${failed.join(', ')}`);

@@ -1,0 +1,92 @@
+/*
+ * Статические стили шапки AnalyticalWidget.
+ *
+ * header, левый и правый слоты, контейнер заголовка, метка и блок иконки — обычные
+ * элементы, специфичность — один класс, как в sc-версии. .textWithTooltip
+ * ложится на корень TypographyWithAutoTooltip — обычный div, его модуль задаёт
+ * те же display, align-items и min-width, остальные свойства не пересекаются,
+ * поэтому класс не удваиваем. .titleLink — на атом Link из sdds-finai: правило
+ * поверх атома — удвоенный класс, как раньше styled(Link).
+ */
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  /* Резерв под кнопку-троеточие (абсолютное позиционирование), ширина 24px */
+  padding-right: 24px;
+
+  /* Стили для popover возле иконки информации; .popover-wrapper — класс Popover из sdds-finai */
+  & :global(.popover-wrapper):has(:global(.analytical-widget__popover-info)) {
+    display: flex;
+    flex-shrink: 0;
+    height: 100%;
+    align-items: center;
+    transition: none;
+  }
+}
+
+.leftSlot {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 2px;
+  min-height: 32px;
+  /*
+   * 16px до правой части (rightSlot: табы/селекты/кастом). Держим через margin,
+   * чтобы зазор не схлопывался при длинном тайтле.
+   */
+  margin-right: 16px;
+}
+
+.titleContainer {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+/* Заголовок и подзаголовок-строка: в sc-версии два одинаковых styled-компонента */
+.textWithTooltip {
+  display: flex;
+  flex-shrink: 1;
+  align-items: center;
+  min-width: 0;
+  margin-right: 4px;
+}
+
+/*
+ * white-space, overflow и text-overflow в sc-версии были записаны строками в
+ * кавычках ('nowrap') — браузер отбрасывал такие объявления. Их нет и здесь,
+ * чтобы вид не изменился.
+ */
+.afterTitle {
+  flex-shrink: 0;
+  margin: 0;
+  margin-right: 4px;
+  typography: token(bodyM);
+  color: token(textTertiary);
+  text-transform: uppercase;
+}
+
+.headerActions {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.titleLink.titleLink {
+  display: flex;
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.rightSlot {
+  align-self: start;
+  flex-shrink: 0;
+}

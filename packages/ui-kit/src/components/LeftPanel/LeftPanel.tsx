@@ -1,19 +1,22 @@
-import { useBreakpoint } from '@ui-kit/utils';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Box } from '@ui-kit/components/Box';
+import { mCls, useBreakpoint } from '@ui-kit/utils';
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { LeftPanelToggleButton } from './components';
 import { BREAKPOINT_COLLAPSED_WIDTH, MAX_WIDTH } from './constants';
 import { useResize } from './hooks';
+import styles from './LeftPanel.module.css';
 import type { LeftPanelProps } from './LeftPanel.types';
+import { PanelCollapsedContent, PanelContent } from './styled';
 import {
-  PanelCollapsedBody,
-  PanelCollapsedContent,
-  PanelContainer,
-  PanelContent,
-  PanelCrossfade,
-  PanelSeparator,
-} from './styled';
-import {
+  getLeftPanelContainerVars,
   getLeftPanelMinWidth,
   getLeftPanelSlotSizes,
   renderLeftPanelSlot,
@@ -134,24 +137,43 @@ export const LeftPanel = ({
     });
   }, [onToggleCollapse, setIsCollapsed, setWidth, minWidth, maxWidth]);
 
+  // width/minWidth/maxWidth из containerProps в sc-версии подменяли ширины
+  // панели; в Box их не передаём — ширины задают CSS-переменные модуля
+  const {
+    className: containerClassName,
+    style: containerStyle,
+    width: containerWidth = width,
+    minWidth: containerMinWidth = minWidth,
+    maxWidth: containerMaxWidth = maxWidth,
+    ...restContainerProps
+  }: NonNullable<LeftPanelProps['containerProps']> = containerProps ?? {};
+  const containerVars: CSSProperties = getLeftPanelContainerVars({
+    width: containerWidth,
+    minWidth: containerMinWidth,
+    maxWidth: containerMaxWidth,
+  });
+
   return (
-    <PanelContainer
+    <Box
       ref={panelRef}
-      collapsed={isCollapsed}
-      maxWidth={maxWidth}
-      minWidth={minWidth}
-      width={width}
-      $resizing={isResizing}
-      $isAdaptive1280={isAdaptive1280}
-      showResizeable={showResizeable}
-      {...containerProps}
+      data-adaptive={isAdaptive1280 || undefined}
+      data-resizeable={showResizeable || undefined}
+      data-resizing={isResizing || undefined}
+      {...restContainerProps}
+      className={mCls(styles.container, containerClassName)}
+      style={{ ...containerVars, ...containerStyle }}
     >
-      <PanelCrossfade>
+      <div className={styles.crossfade}>
         {/* Оба слоя всегда в DOM и наложены (grid-стек) — кросс-фейд по opacity */}
         <PanelContent
-          $active={!isCollapsed}
           aria-hidden={isCollapsed}
+          data-active={!isCollapsed || undefined}
           {...contentProps}
+          className={mCls(
+            styles.layer,
+            styles.content,
+            contentProps?.['className'],
+          )}
         >
           {showToggleButton && (
             <LeftPanelToggleButton
@@ -164,13 +186,21 @@ export const LeftPanel = ({
           {renderedExpandedContent}
         </PanelContent>
         <PanelCollapsedContent
-          $active={isCollapsed}
           aria-hidden={!isCollapsed}
-          $isAdaptive1280={isAdaptive1280}
+          data-active={isCollapsed || undefined}
+          data-adaptive={isAdaptive1280 || undefined}
+          data-resizeable={showResizeable || undefined}
+          // Обязателен в типе обёртки (он публичный через collapsedContentProps);
+          // в div styled-components его не пропускает
           showResizeable={showResizeable}
           {...collapsedContentProps}
+          className={mCls(
+            styles.layer,
+            styles.collapsedContent,
+            collapsedContentProps?.['className'],
+          )}
         >
-          <PanelCollapsedBody>
+          <div className={styles.collapsedBody}>
             {showToggleButton && (
               <LeftPanelToggleButton
                 onClick={togglePanel}
@@ -179,12 +209,17 @@ export const LeftPanel = ({
               />
             )}
             {renderedCollapsedContent}
-          </PanelCollapsedBody>
+          </div>
           {renderedCollapsedFooterContent}
         </PanelCollapsedContent>
-      </PanelCrossfade>
+      </div>
       {showResizeable && (
-        <PanelSeparator
+        // Разделитель тянут только мышью, как в sc-версии (там правило его не
+        // видело за styled-компонентом); роль и клавиатурный ресайз — отдельная
+        // задача, а не перевод стилей
+        // eslint-disable-next-line jsx-a11y-x/no-static-element-interactions
+        <div
+          className={styles.separator}
           onMouseDown={(e) => {
             e.preventDefault();
             if (panelRef.current?.parentElement) {
@@ -194,7 +229,7 @@ export const LeftPanel = ({
           }}
         />
       )}
-    </PanelContainer>
+    </Box>
   );
 };
 

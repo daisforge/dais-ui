@@ -6,10 +6,10 @@ import { dataBlue } from '@ui-kit/tokens';
 import { useEffect, useMemo, useState } from 'react';
 
 import { getPairDigits, getPairReadout } from '../model/pairReadout';
-import { SeriesDot } from '../pairStyled';
-import { Corner, EmptyPlot } from '../styled';
+import styles from '../TrendCard.module.css';
 import type { TrendCardProps } from '../types';
-import { pairCardChartHeight } from '../ui/CardLayout';
+import { Corner, pairCardChartHeight } from '../ui/CardLayout';
+import { EmptyPlot } from '../ui/PlotFrame';
 import { TrendLineChart } from '../ui/TrendLineChart';
 import {
   formatNumber,
@@ -35,6 +35,12 @@ function PairDetail({ status, tone }: { status: string; tone?: string }) {
     </div>
   );
 }
+
+type CssVariables = Record<`--${string}`, string>;
+
+const seriesDotStyle = (color: string): CssVariables => ({
+  '--trend-series-color': color,
+});
 
 const seriesKeys = [
   { key: 'first', at: 0 },
@@ -140,7 +146,7 @@ export function TrendPairCard({
             tail
           />
         ) : (
-          <EmptyPlot $height={pairCardChartHeight[size]}>Нет данных</EmptyPlot>
+          <EmptyPlot height={pairCardChartHeight[size]}>Нет данных</EmptyPlot>
         )}
       </div>
       <div className="trend-pair-readout">
@@ -175,7 +181,11 @@ export function TrendPairCard({
             return (
               <div className="trend-pair-series" key={key}>
                 <div className="trend-pair-series-name">
-                  <SeriesDot aria-hidden="true" $color={color} />
+                  <span
+                    className={styles.seriesDot}
+                    aria-hidden="true"
+                    style={seriesDotStyle(color)}
+                  />
                   <TruncatedText text={label} />
                 </div>
                 <div className="trend-pair-value" data-tone={primaryTone}>

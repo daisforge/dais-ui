@@ -1,0 +1,114 @@
+/*
+ * Статические стили BlockGradientScroll — то, что раньше давал компоненту
+ * BlockGradientScrollMixin. Сам миксин — публичное API для styled-компонентов
+ * потребителей и остаётся как есть, поэтому значения здесь повторяют его
+ * константы: 100px и 60px — BLOCK_GRADIENT_SCROLL_HEIGHT(_MOBILE),
+ * --block-gradient-* — BLOCK_GRADIENT_VAR_*, градиенты —
+ * BlockGradientScrollColorMap. Совпадение проверяет BlockGradientScroll.test.tsx.
+ *
+ * Корень — обычный div, поэтому специфичность — один класс, как у sc-класса
+ * раньше. Сброс padding остался в тонкой sc-обёртке (BlockGradientScroll.tsx):
+ * в sc-версии он шёл после $css в том же правиле и перекрывал padding из $css.
+ */
+
+.root {
+  scroll-timeline: --scroll-gradient-timeline block;
+}
+
+/*
+ * Градиент прилипает к низу видимой области и растягивается на padding
+ * контейнера: --block-gradient-* компонент ставит из вычисленного padding.
+ */
+.root::after {
+  content: '';
+  display: block;
+  position: sticky;
+  bottom: 0;
+  height: 100px;
+  pointer-events: none;
+  /* allow-color: цвета градиента из BlockGradientScrollColorMap миксина. Для
+     white в тёмной теме токена с тем же цветом нет, а одинаковые значения
+     у миксина и компонента сверяет тест. */
+  background: linear-gradient(
+    to top,
+    rgb(255, 255, 255) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  margin-top: -100px;
+  /* Без прокрутки шкала прокрутки неактивна и анимация не действует —
+     градиента нет. Fill-mode не нужен: последний кадр совпадает с этим
+     значением, а scroll-driven анимация не бывает в фазе «до». */
+  opacity: 0;
+  animation: scrollGradient linear;
+  animation-timeline: --scroll-gradient-timeline;
+  margin-left: calc(0px - var(--block-gradient-left, 0px));
+  margin-right: calc(0px - var(--block-gradient-right, 0px));
+  transform: translateY(var(--block-gradient-bottom, 0px));
+  width: calc(
+    100% + var(--block-gradient-left, 0px) + var(--block-gradient-right, 0px)
+  );
+  /* Как в миксине: в слое только градиент без текста, а sticky-элемент
+     с transform не перерисовывается на каждом шаге прокрутки. */
+  will-change: transform;
+}
+
+.root:where([data-variant='gray'])::after {
+  /* allow-color: цвета градиента из BlockGradientScrollColorMap миксина. */
+  background: linear-gradient(
+    to top,
+    rgb(242, 245, 248) 0%,
+    rgba(242, 245, 248, 0) 100%
+  );
+}
+
+/*
+ * Тему getActiveTheme читает из data-theme на <html>: тёмные темы получают
+ * значения dark, остальные (и отсутствие атрибута) — light. :where() держит
+ * специфичность на уровне правил выше.
+ */
+:where(
+    :root[data-theme='dark'],
+    :root[data-theme='highContrastDark'],
+    :root[data-theme='betaCoreDark']
+  )
+  .root::after {
+  /* allow-color: цвета градиента из BlockGradientScrollColorMap миксина. */
+  background: linear-gradient(
+    to top,
+    rgb(19, 24, 27) 0%,
+    rgba(19, 24, 27, 0) 100%
+  );
+}
+
+:where(
+    :root[data-theme='dark'],
+    :root[data-theme='highContrastDark'],
+    :root[data-theme='betaCoreDark']
+  )
+  .root:where([data-variant='gray'])::after {
+  /* allow-color: цвета градиента из BlockGradientScrollColorMap миксина. */
+  background: linear-gradient(
+    to top,
+    rgb(6, 10, 12) 0%,
+    rgba(6, 10, 12, 0) 100%
+  );
+}
+
+/* Как media.exact(0, 1279) в миксине: брейкпоинта 1279px в breakP нет. */
+@media (min-width: 0px) and (max-width: 1279px) {
+  .root::after {
+    height: 60px;
+    margin-top: -60px;
+  }
+}
+
+@keyframes scrollGradient {
+  0%,
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}

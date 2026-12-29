@@ -1,8 +1,3 @@
-export const COLORS = {
-  purple: '#b559f3',
-  blue: '#7496fd',
-};
-
 export const X_DEFAULT_OFFSET = 26;
 
 export const DRAG_THRESHOLD = 5;

@@ -1,0 +1,19 @@
+/*
+ * Поле поиска с автодополнением поверх атома Autocomplete из sdds-finai.
+ *
+ * Классы удвоены, как `&&` в sc-версии у поля: стили атомов задают фон и
+ * рамку .input-wrapper и цвет текста с той же специфичностью, а порядок
+ * статического CSS не гарантирован. У строки «Найдено» sc-версия была
+ * одним классом поверх атома BodyS — удвоение нужно, чтобы цвет не зависел
+ * от порядка CSS, а CSS потребителя на sc по-прежнему вставляется позже.
+ */
+
+.root.root :global(.input-wrapper) {
+  background: token(surfaceTransparentSecondary);
+  box-shadow: none;
+}
+
+.beforeList.beforeList {
+  padding: 10px 12px;
+  color: token(textSecondary);
+}

@@ -1,6 +1,11 @@
+import { chartCardAccents } from '@ui-kit/components/Charts/constants/chartCardAccents';
 import { isChartCardPending } from '@ui-kit/components/Charts/model/isChartCardPending';
 import { ChartCardState } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
+import { ChartCardRoot } from '@ui-kit/components/Charts/shared/styles/ChartCardRoot';
+import { chartPointerFocusClassName } from '@ui-kit/components/Charts/shared/styles/chartPointerFocus';
 import { useTemplateColors } from '@ui-kit/components/Charts/shared/useTemplateColors';
+import { dataBlue } from '@ui-kit/tokens';
+import { mCls } from '@ui-kit/utils';
 import {
   forwardRef,
   type NamedExoticComponent,
@@ -12,7 +17,7 @@ import {
 import { buildBaselineChangeRows, calendarDelta } from './model/calendar';
 import { buildForecastRows } from './model/forecast';
 import { getTrendColor } from './model/tone';
-import { PairCard } from './pairStyled';
+import styles from './TrendCard.module.css';
 import type { TrendCardInputProps, TrendCardProps } from './types';
 import { CardHeading } from './ui/CardLayout';
 import { TrendCardSkeleton } from './ui/TrendCardSkeleton';
@@ -23,6 +28,8 @@ import { RangeScaleCard } from './variants/RangeScaleCard';
 import { TrendPairCard } from './variants/TrendPairCard';
 
 const noSeries: readonly string[] = [];
+
+type CssVariables = Record<`--${string}`, string>;
 
 // Сигнатура для готовых данных допускает выбор календарного варианта переменной.
 export const TrendCard: NamedExoticComponent<
@@ -118,19 +125,22 @@ export const TrendCard: NamedExoticComponent<
       data && 'shortTitle' in data ? data.shortTitle : undefined;
     const period =
       periodLabel ?? (data && 'year' in data ? data.year : undefined);
+    const cardStyle: CssVariables = {
+      '--trend-accent':
+        comparisonColor ?? (accent ? chartCardAccents[accent] : dataBlue),
+    };
     return (
-      <PairCard
+      <ChartCardRoot
         ref={ref}
-        className={className}
+        className={mCls(styles.card, chartPointerFocusClassName, className)}
+        style={cardStyle}
         aria-label={data?.title}
-        $size={size}
-        $accent={accent}
-        $comparisonColor={comparisonColor}
-        $solid={variant !== 'pair'}
-        $hasPeriodSelect={headerSelect !== undefined}
-        $stretch={stretch}
+        cardAccent="var(--trend-accent)"
+        solid={variant !== 'pair'}
+        stretch={stretch}
         data-slot={size}
         data-variant={variant}
+        data-period-select={headerSelect !== undefined || undefined}
       >
         <CardHeading
           title={size === 's' ? (shortTitle ?? data?.title) : data?.title}
@@ -142,7 +152,7 @@ export const TrendCard: NamedExoticComponent<
           loading={props.loadState === 'loading'}
         />
         {content}
-      </PairCard>
+      </ChartCardRoot>
     );
   });
 

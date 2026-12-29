@@ -1,0 +1,171 @@
+/*
+ * Глобальные классы modalDF_* — публичное API (modalDFClassNames), поэтому они
+ * в :global(). Токены — token(<имя из @ui-kit/tokens>), значение подставляет
+ * сборка (plugins/postcss-ui-kit-tokens.ts).
+ */
+
+/*
+ * Корень вешается на Container, а стили Container пока на styled-components:
+ * они вставляются в <head> во время рендера, то есть после статического CSS,
+ * и при равной специфичности побеждают. Удвоенный класс поднимает
+ * специфичность, пока Container не переведён на статический CSS
+ */
+.container.container,
+.container.container * {
+  box-sizing: border-box;
+}
+
+.container.container {
+  view-transition-name: modalDF_root;
+  /* для появления скролла у нужного компонента (Main) */
+  display: grid;
+
+  min-width: 400px;
+  max-width: calc(breakP(xl) - 32px - 32px);
+  max-height: calc(100vh - 32px);
+
+  position: relative;
+  background: token(surfaceSolidCard);
+  box-shadow: token(shadowUpSoftL);
+  border-radius: token(borderRadiusM);
+
+  typography: token(bodyS);
+
+  /* для оберток компонента Container (для корректной высоты блока) */
+  & > div:not(:global(.modalDF_left)):not(:global(.modalDF_main-container)) {
+    max-height: inherit;
+  }
+
+  &:not(:has(:global(.modalDF_left))) :global(.modalDF_main-container) {
+    margin-left: token(spacing8x);
+  }
+
+  &:global(.modalDF_full-screened) {
+    width: calc(100vw - 32px);
+    height: calc(100vh - 32px);
+  }
+}
+
+.left:global(.modalDF_left) {
+  margin-left: token(spacing8x);
+}
+
+.main:global(.modalDF_main-container) {
+  margin-right: token(spacing8x);
+}
+
+/* общий блок Left и Main */
+.left:global(.modalDF_left),
+.main:global(.modalDF_main-container) {
+  overflow: hidden;
+
+  margin-block: token(spacing8x);
+
+  /* отступы модального окна сверху и снизу */
+  max-height: calc(100% - token(spacing8x) - token(spacing8x));
+
+  &:not(:has(:global(.modalDF_content))) {
+    overflow-y: scroll;
+
+    & :global(.modalDF_header) {
+      position: sticky;
+      background-color: token(surfaceSolidCard);
+      top: 0px;
+    }
+  }
+
+  /* для корректного появления скролла у контента блока (у контента flex-grow:1;) */
+  display: flex;
+  flex-direction: column;
+}
+
+.left:global(.modalDF_left)
+  :global(.modalDF_header)
+  :global(.modalDF_service-buttons) {
+  display: none;
+}
+
+.main:global(.modalDF_main-container) {
+  height: 100%;
+}
+
+.header:global(.modalDF_header) {
+  flex-shrink: 0;
+  height: fit-content;
+  min-height: token(spacing24x);
+
+  padding-bottom: token(spacing8x);
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  column-gap: token(spacing12x);
+
+  & :global(.modalDF_header-title-container) {
+    display: flex;
+    gap: token(spacing8x);
+    align-content: flex-start;
+  }
+
+  & :global(.modalDF_header-titles-box) {
+    display: flex;
+    flex-direction: column;
+    row-gap: token(spacing1x);
+
+    & :global(.modalDF_header-title) {
+      padding: 0px;
+      margin: 0px;
+      color: token(textPrimary);
+      typography: token(h4Bold);
+    }
+
+    & :global(.modalDF_header-subTitle) {
+      padding: 0px;
+      margin: 0px;
+      color: token(textSecondary);
+      typography: token(bodyS);
+    }
+  }
+
+  & :global(.modalDF_back-icon-button) {
+    flex-shrink: 0;
+  }
+
+  & :global(.modalDF_header-right-block) {
+    display: flex;
+    height: fit-content;
+    align-items: center;
+
+    margin-bottom: auto;
+  }
+}
+
+.content {
+  flex-grow: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.footer:global(.modalDF_footer) {
+  flex-shrink: 0;
+  height: fit-content;
+
+  padding-top: token(spacing8x);
+
+  display: flex;
+  justify-content: space-between;
+}
+
+.divider {
+  margin-inline: token(spacing4x);
+}
+
+.serviceButtons {
+  display: inline-flex;
+  column-gap: token(spacing2x);
+  background-color: transparent;
+}
+
+.serviceButtons.withBackground {
+  background-color: token(surfaceSolidCard);
+}

@@ -1,6 +1,7 @@
+import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
 import { textPrimary } from '@ui-kit/tokens';
 
-import { StyledTitleWithTooltip } from './AnalyticalWidgetHeader.styled';
+import styles from './AnalyticalWidgetHeader.module.css';
 import type { AnalyticalWidgetTitleProps } from './AnalyticalWidgetTitle.types';
 
 export const AnalyticalWidgetTitle = ({
@@ -13,7 +14,8 @@ export const AnalyticalWidgetTitle = ({
   }
 
   return (
-    <StyledTitleWithTooltip
+    <TypographyWithAutoTooltip
+      className={styles.textWithTooltip}
       tooltipText={title}
       tooltipProps={{
         placement: 'top',
@@ -28,6 +30,6 @@ export const AnalyticalWidgetTitle = ({
       lines={1}
     >
       {title}
-    </StyledTitleWithTooltip>
+    </TypographyWithAutoTooltip>
   );
 };

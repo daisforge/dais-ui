@@ -1,0 +1,299 @@
+/*
+ * Публичные утилитарные классы — замена sc-миксинов из @ui-kit/mixins и
+ * @ui-kit/utils/styles. Миксины остаются до major-версии, поэтому значения
+ * здесь повторяют их вывод с параметрами по умолчанию. Совпадение сверяет
+ * utilities.test.tsx: класс и миксин не должны разойтись до удаления миксина.
+ *
+ * Имена классов стабильные (:global), их перечисляет classNames.ts.
+ * Параметры миксинов — CSS-переменные --df-*: класс только читает их, поэтому
+ * переменную можно задать на самом элементе (style) или на предке.
+ */
+
+/* --- getCustomScrollbar / getDefaultScrollbar ------------------------------ */
+
+/* Только для Firefox */
+@supports (scrollbar-width: thin) and (not selector(::-webkit-scrollbar)) {
+  :global(.df-scrollbar) {
+    scrollbar-width: var(--df-scrollbar-firefox-width, thin);
+    scrollbar-color: var(
+        --df-scrollbar-thumb-color,
+        token(surfaceSolidTertiary)
+      )
+      var(--df-scrollbar-track-color, transparent);
+  }
+
+  :global(.df-scrollbar.df-scrollbar--dark) {
+    scrollbar-color: var(
+        --df-scrollbar-thumb-color,
+        token(onDarkSurfaceSolidTertiary)
+      )
+      var(--df-scrollbar-track-color, transparent);
+  }
+}
+
+/*
+ * Для WebKit (Chrome, Safari, Edge). [class] — как в миксине: без него класс
+ * равен по специфичности глобальному скроллбару GlobalStyle
+ * (*[class]::-webkit-scrollbar), и тот, вставленный позже, побеждает.
+ */
+:global(.df-scrollbar)[class]::-webkit-scrollbar,
+:global(.df-scrollbar)::-webkit-scrollbar {
+  width: var(--df-scrollbar-width, 10px);
+  height: var(--df-scrollbar-height, 10px);
+}
+
+:global(.df-scrollbar)[class]::-webkit-scrollbar-track,
+:global(.df-scrollbar)::-webkit-scrollbar-track {
+  background: var(--df-scrollbar-track-color, transparent);
+  border-radius: var(
+    --df-scrollbar-border-radius,
+    calc(token(borderRadiusXxs) / 1)
+  );
+  margin-block: 6px;
+}
+
+:global(.df-scrollbar)[class]::-webkit-scrollbar-track:hover,
+:global(.df-scrollbar)::-webkit-scrollbar-track:hover {
+  background: var(
+    --df-scrollbar-track-color-hover,
+    var(--df-scrollbar-track-color, transparent)
+  );
+  border-radius: var(
+    --df-scrollbar-border-radius,
+    calc(token(borderRadiusXxs) / 1)
+  );
+  margin-block: 6px;
+}
+
+:global(.df-scrollbar)[class]::-webkit-scrollbar-thumb,
+:global(.df-scrollbar)::-webkit-scrollbar-thumb {
+  background: var(--df-scrollbar-thumb-color, token(surfaceSolidTertiary));
+  transition: background 0.2s ease;
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+:global(.df-scrollbar)[class]::-webkit-scrollbar-thumb:hover,
+:global(.df-scrollbar)::-webkit-scrollbar-thumb:hover {
+  transition: background 0.2s ease;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  background: var(
+    --df-scrollbar-thumb-color-hover,
+    token(surfaceSolidTertiaryHover)
+  );
+  background-clip: padding-box;
+}
+
+/* Модификатор — как theme: 'dark' у миксина: цвета для тёмной подложки */
+:global(.df-scrollbar.df-scrollbar--dark)[class]::-webkit-scrollbar-thumb,
+:global(.df-scrollbar.df-scrollbar--dark)::-webkit-scrollbar-thumb {
+  background: var(
+    --df-scrollbar-thumb-color,
+    token(onDarkSurfaceSolidTertiary)
+  );
+}
+
+:global(.df-scrollbar.df-scrollbar--dark)[class]::-webkit-scrollbar-thumb:hover,
+:global(.df-scrollbar.df-scrollbar--dark)::-webkit-scrollbar-thumb:hover {
+  background: var(
+    --df-scrollbar-thumb-color-hover,
+    token(onDarkSurfaceSolidTertiaryHover)
+  );
+}
+
+/* --- BlockGradientScrollMixin ---------------------------------------------- */
+
+/*
+ * Отступы контейнера и растяжка градиента — публичные переменные
+ * BLOCK_GRADIENT_VAR_* (--block-gradient-*): одна переменная задаёт и padding,
+ * и компенсацию градиента, как padding в опциях миксина.
+ */
+:global(.df-block-gradient-scroll) {
+  scroll-timeline: --scroll-gradient-timeline block;
+  padding-top: var(--block-gradient-top, 0px);
+  padding-right: var(--block-gradient-right, 0px);
+  padding-bottom: var(--block-gradient-bottom, 0px);
+  padding-left: var(--block-gradient-left, 0px);
+}
+
+:global(.df-block-gradient-scroll)::after {
+  content: '';
+  display: block;
+  position: sticky;
+  bottom: 0;
+  height: 100px;
+  pointer-events: none;
+  /* allow-color: цвета градиента из BlockGradientScrollColorMap миксина. Для
+     white в тёмной теме токена с тем же цветом нет, а одинаковые значения
+     у миксина и класса сверяет тест. */
+  background: linear-gradient(
+    to top,
+    rgb(255, 255, 255) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  margin-top: -100px;
+  /* Без прокрутки шкала прокрутки неактивна и анимация не действует —
+     градиента нет. Fill-mode не нужен, в отличие от both в миксине: последний
+     кадр совпадает с этим значением, а scroll-driven анимация не бывает в
+     фазе «до». Так же сделано в компоненте BlockGradientScroll. */
+  opacity: 0;
+  animation: dfBlockGradientScroll linear;
+  animation-timeline: --scroll-gradient-timeline;
+  margin-left: calc(0px - var(--block-gradient-left, 0px));
+  margin-right: calc(0px - var(--block-gradient-right, 0px));
+  transform: translateY(var(--block-gradient-bottom, 0px));
+  width: calc(
+    100% + var(--block-gradient-left, 0px) + var(--block-gradient-right, 0px)
+  );
+  /* Как в миксине: в слое только градиент без текста, а sticky-элемент
+     с transform не перерисовывается на каждом шаге прокрутки. */
+  will-change: transform;
+}
+
+:global(.df-block-gradient-scroll.df-block-gradient-scroll--gray)::after {
+  /* allow-color: цвета градиента из BlockGradientScrollColorMap миксина. */
+  background: linear-gradient(
+    to top,
+    rgb(242, 245, 248) 0%,
+    rgba(242, 245, 248, 0) 100%
+  );
+}
+
+/*
+ * Миксин выбирает цвета по getActiveTheme — атрибуту data-theme на <html>:
+ * тёмные темы получают значения dark, остальные (и отсутствие атрибута) —
+ * light. :where() не добавляет специфичности.
+ */
+:where(
+    :root[data-theme='dark'],
+    :root[data-theme='highContrastDark'],
+    :root[data-theme='betaCoreDark']
+  )
+  :global(.df-block-gradient-scroll)::after {
+  /* allow-color: цвета градиента из BlockGradientScrollColorMap миксина. */
+  background: linear-gradient(
+    to top,
+    rgb(19, 24, 27) 0%,
+    rgba(19, 24, 27, 0) 100%
+  );
+}
+
+:where(
+    :root[data-theme='dark'],
+    :root[data-theme='highContrastDark'],
+    :root[data-theme='betaCoreDark']
+  )
+  :global(.df-block-gradient-scroll.df-block-gradient-scroll--gray)::after {
+  /* allow-color: цвета градиента из BlockGradientScrollColorMap миксина. */
+  background: linear-gradient(
+    to top,
+    rgb(6, 10, 12) 0%,
+    rgba(6, 10, 12, 0) 100%
+  );
+}
+
+/* Как media.exact(0, 1279) в миксине: брейкпоинта 1279px в breakP нет. */
+@media (min-width: 0px) and (max-width: 1279px) {
+  :global(.df-block-gradient-scroll)::after {
+    height: 60px;
+    margin-top: -60px;
+  }
+}
+
+@keyframes dfBlockGradientScroll {
+  0%,
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* --- tourPulseMixin -------------------------------------------------------- */
+
+/*
+ * --tour-pulse-* — внутренние переменные кадров, как в миксине; снаружи
+ * задаются --df-tour-pulse-*.
+ */
+:global(.df-tour-pulse) {
+  --tour-pulse-border-color: var(
+    --df-tour-pulse-border-color,
+    token(onLightOutlineAccentMinor)
+  );
+  /* allow-color: значения по умолчанию tourPulseMixin — полупрозрачные
+     варианты акцентного цвета, токенов с такой прозрачностью нет. */
+  --tour-pulse-border-color-fade: var(
+    --df-tour-pulse-border-color-fade,
+    rgba(82, 186, 255, 0.42)
+  );
+  --tour-pulse-shadow-color: var(
+    --df-tour-pulse-shadow-color,
+    rgba(82, 186, 255, 0.24)
+  );
+  --tour-pulse-shadow-color-fade: var(
+    --df-tour-pulse-shadow-color-fade,
+    rgba(82, 186, 255, 0)
+  );
+  inset: var(--df-tour-pulse-inset, -4px);
+  border-radius: var(--df-tour-pulse-border-radius, 16px);
+  background: var(--df-tour-pulse-background-color, transparent);
+  pointer-events: var(--df-tour-pulse-pointer-events, none);
+  animation-name: dfTourPulse;
+  animation-duration: var(--df-tour-pulse-duration, 1.4s);
+  animation-timing-function: var(--df-tour-pulse-timing-function, ease-in-out);
+  animation-iteration-count: var(--df-tour-pulse-iteration-count, infinite);
+}
+
+@keyframes dfTourPulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px var(--tour-pulse-border-color),
+      0 0 0 6px var(--tour-pulse-shadow-color);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 3px var(--tour-pulse-border-color-fade),
+      0 0 0 12px var(--tour-pulse-shadow-color-fade);
+  }
+}
+
+/* --- truncateTextCss ------------------------------------------------------- */
+
+/* truncateTextCss() — одна строка */
+:global(.df-truncate-text) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* truncateTextCss({ lines }) — несколько строк, число — --df-truncate-text-lines */
+:global(.df-truncate-text-lines) {
+  display: -webkit-box;
+  -webkit-line-clamp: var(--df-truncate-text-lines, 2);
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: normal;
+}
+
+/* --- visuallyHiddenCss ----------------------------------------------------- */
+
+:global(.df-visually-hidden) {
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

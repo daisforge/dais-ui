@@ -1,19 +1,11 @@
+import { Box } from '@ui-kit/components/Box';
 import { IconButton } from '@ui-kit/components/IconButton';
 import { TypographyWithAutoTooltip } from '@ui-kit/components/Typography';
 import { IconChevronLeft, IconClose } from '@ui-kit/icons';
+import { mCls } from '@ui-kit/utils';
 
 import { usePopupDFContext } from '../ctxs';
-import {
-  StyledHeader,
-  StyledHeaderActions,
-  StyledHeaderBackButton,
-  StyledHeaderContent,
-  StyledHeaderDescription,
-  StyledHeaderRightBlock,
-  StyledHeaderSubHeader,
-  StyledHeaderTitle,
-  StyledHeaderTop,
-} from '../styled';
+import styles from '../PopupDF.module.css';
 import type { PopupDFHeaderProps } from '../types';
 
 export function Header({
@@ -24,6 +16,7 @@ export function Header({
   showCloseButton = true,
   onBackButtonClick,
   onClose,
+  className,
   ...rest
 }: PopupDFHeaderProps) {
   const { onClose: onCloseFromContext, size } = usePopupDFContext();
@@ -37,12 +30,16 @@ export function Header({
   const isDescriptionPrimitive =
     typeof description === 'string' || typeof description === 'number';
   const alignTitleToClose = !description && shouldShowCloseButton;
+  const alignTitleToCloseAttr = alignTitleToClose || undefined;
 
   return (
-    <StyledHeader $size={size} {...rest}>
-      <StyledHeaderTop $size={size} $alignTitleToClose={alignTitleToClose}>
+    <Box {...rest} className={mCls(styles.header, className)}>
+      <div
+        className={styles.headerTop}
+        data-align-title-to-close={alignTitleToCloseAttr}
+      >
         {onBackButtonClick && (
-          <StyledHeaderBackButton>
+          <div className={styles.headerBackButton}>
             <IconButton
               onClick={onBackButtonClick}
               size={closeButtonSize}
@@ -52,12 +49,15 @@ export function Header({
             >
               <IconChevronLeft size={headerIconSize} />
             </IconButton>
-          </StyledHeaderBackButton>
+          </div>
         )}
 
-        <StyledHeaderContent $alignTitleToClose={alignTitleToClose}>
+        <div
+          className={styles.headerContent}
+          data-align-title-to-close={alignTitleToCloseAttr}
+        >
           {title && (
-            <StyledHeaderTitle>
+            <div className={styles.headerTitle}>
               <TypographyWithAutoTooltip
                 variant={titleVariant}
                 bold
@@ -66,10 +66,10 @@ export function Header({
               >
                 {title}
               </TypographyWithAutoTooltip>
-            </StyledHeaderTitle>
+            </div>
           )}
           {description && (
-            <StyledHeaderDescription $size={size}>
+            <div className={styles.headerDescription}>
               {isDescriptionPrimitive ? (
                 <TypographyWithAutoTooltip
                   variant={descriptionVariant}
@@ -81,18 +81,22 @@ export function Header({
               ) : (
                 description
               )}
-            </StyledHeaderDescription>
+            </div>
           )}
-        </StyledHeaderContent>
+        </div>
 
         {rightBlock && (
-          <StyledHeaderRightBlock $size={size}>
+          <div className={styles.headerRightBlock} data-size={size}>
             {rightBlock}
-          </StyledHeaderRightBlock>
+          </div>
         )}
 
         {shouldShowCloseButton && (
-          <StyledHeaderActions $size={size} $hasRightBlock={!!rightBlock}>
+          <div
+            className={styles.headerActions}
+            data-size={size}
+            data-has-right-block={rightBlock ? true : undefined}
+          >
             <IconButton
               onClick={resolvedOnClose}
               size={closeButtonSize}
@@ -102,13 +106,11 @@ export function Header({
             >
               <IconClose size={headerIconSize} />
             </IconButton>
-          </StyledHeaderActions>
+          </div>
         )}
-      </StyledHeaderTop>
+      </div>
 
-      {subHeader && (
-        <StyledHeaderSubHeader $size={size}>{subHeader}</StyledHeaderSubHeader>
-      )}
-    </StyledHeader>
+      {subHeader && <div className={styles.headerSubHeader}>{subHeader}</div>}
+    </Box>
   );
 }

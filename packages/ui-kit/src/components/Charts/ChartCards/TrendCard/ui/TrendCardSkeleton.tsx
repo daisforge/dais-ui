@@ -5,9 +5,9 @@ import {
 } from '@ui-kit/components/Charts/shared/ChartCardState/ChartCardState';
 import { finite } from '@ui-kit/components/Charts/utils/finiteValue';
 import { s } from '@ui-kit/constants';
-import styled from 'styled-components';
 
 import { buildForecastRows, getYearEndForecast } from '../model/forecast';
+import styles from '../TrendCard.module.css';
 import type { TrendCardInputProps } from '../types';
 import {
   CardLayoutBody,
@@ -16,27 +16,6 @@ import {
 } from './CardLayout';
 import { getEndLabelCapacity } from './ChartLabels';
 import { getEndLabelAreaHeight } from './TrendLineChart';
-
-const CompactSummary = styled(CardSkeletonStack)`
-  width: 154px;
-  max-width: 100%;
-`;
-
-const SideSummary = styled(CardSkeletonStack)`
-  width: 220px;
-  max-width: 100%;
-`;
-
-const EndPlot = styled.div`
-  display: flex;
-  align-items: center;
-  gap: ${s.x4};
-`;
-
-const EndLabels = styled(CardSkeletonStack)`
-  flex: 1;
-  gap: ${s.x4};
-`;
 
 export function TrendCardSkeleton(props: TrendCardInputProps) {
   const { size = 's', variant: requestedVariant, data } = props;
@@ -93,13 +72,16 @@ export function TrendCardSkeleton(props: TrendCardInputProps) {
           forecastData.currentMonth,
         ) !== null));
   const chart = showEndLabels ? (
-    <EndPlot>
+    <div className={styles.skeletonEndPlot}>
       <CardSkeletonPlot
         data-chart-placeholder="plot"
         width="75%"
         height={chartHeight}
       />
-      <EndLabels data-chart-placeholder="end-labels">
+      <CardSkeletonStack
+        className={styles.skeletonEndLabels}
+        data-chart-placeholder="end-labels"
+      >
         {Array.from({ length: labelCount }, (_, index) => (
           <CardSkeletonBlock
             key={index}
@@ -107,8 +89,8 @@ export function TrendCardSkeleton(props: TrendCardInputProps) {
             height={s.x6}
           />
         ))}
-      </EndLabels>
-    </EndPlot>
+      </CardSkeletonStack>
+    </div>
   ) : (
     <CardSkeletonPlot
       data-chart-placeholder="plot"
@@ -122,12 +104,18 @@ export function TrendCardSkeleton(props: TrendCardInputProps) {
       size={size}
       chart={chart}
       compactSummary={
-        <CompactSummary data-chart-placeholder="summary">
+        <CardSkeletonStack
+          className={styles.skeletonCompactSummary}
+          data-chart-placeholder="summary"
+        >
           <CardSkeletonBlock width="64%" height={s.x16} />
-        </CompactSummary>
+        </CardSkeletonStack>
       }
       side={
-        <SideSummary data-chart-placeholder="summary">
+        <CardSkeletonStack
+          className={styles.skeletonSideSummary}
+          data-chart-placeholder="summary"
+        >
           <CardSkeletonBlock
             width="70%"
             height={variant === 'scale' ? s.x16 : s.x20}
@@ -139,7 +127,7 @@ export function TrendCardSkeleton(props: TrendCardInputProps) {
               height={s.x8}
             />
           )}
-        </SideSummary>
+        </CardSkeletonStack>
       }
       corner={null}
     />

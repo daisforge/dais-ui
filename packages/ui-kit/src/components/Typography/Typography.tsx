@@ -16,7 +16,7 @@ import {
   TextM,
   TextS,
   TextXS,
-} from '@salutejs/sdds-finai';
+} from '@salutejs/sdds-finai/css';
 import React, { ComponentProps, LegacyRef } from 'react';
 
 const typographyComponents = {

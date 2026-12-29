@@ -1,0 +1,19 @@
+/*
+ * Стили поверх атома Switch из sdds-finai. Корень атома (label) задаёт только
+ * position, display, flex-direction, gap и cursor одним классом, с нашими
+ * свойствами не пересекается — поднимать специфичность не нужно.
+ *
+ * Вариант с подложкой — модификатор-класс под :where(), а не data-атрибут:
+ * атом передаёт корню только className, style и id, остальные пропсы уходят
+ * на <input>. :where() оставляет специфичность равной одному классу.
+ */
+.root {
+  max-height: 48px;
+  background: none;
+
+  &:where(.withBackground) {
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: token(surfaceTransparentSecondary);
+  }
+}

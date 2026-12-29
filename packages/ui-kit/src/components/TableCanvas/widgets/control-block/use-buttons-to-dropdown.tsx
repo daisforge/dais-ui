@@ -6,7 +6,7 @@ import {
   IconViewSplit4Outline,
 } from '@ui-kit/icons';
 import { ReactNode, useCallback, useMemo } from 'react';
-import { CSSObject } from 'styled-components';
+import type { CSSObject } from 'styled-components';
 
 import { useHeaderContext } from '../../contexts';
 // getCurrentSizeIcon нужен только закомментированной ветке rowSize ниже

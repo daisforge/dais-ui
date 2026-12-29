@@ -1,6 +1,8 @@
 import { IconProps } from '@ui-kit/icons';
+import { mCls } from '@ui-kit/utils';
 import React, { CSSProperties } from 'react';
-import styled from 'styled-components';
+
+import styles from './IconSvgSprite.module.css';
 
 export type IconSvgSpriteProps = {
   iconUrl: string;
@@ -21,13 +23,6 @@ const sizeMap = {
   }, // 36px
 };
 
-const IconsRoot = styled.div`
-  display: inline-flex;
-  width: var(--icon-size);
-  height: var(--icon-size);
-  flex: 0 0 var(--icon-size);
-`;
-
 export const IconSvgSprite = ({
   iconUrl,
   size = 's',
@@ -35,7 +30,7 @@ export const IconSvgSprite = ({
   style,
   className,
 }: IconSvgSpriteProps) => (
-  <IconsRoot
+  <div
     aria-hidden
     style={
       {
@@ -43,7 +38,7 @@ export const IconSvgSprite = ({
         ...style,
       } as CSSProperties
     }
-    className={className || ''}
+    className={mCls(styles.root, className)}
   >
     <svg
       width="100%"
@@ -54,5 +49,5 @@ export const IconSvgSprite = ({
     >
       <use xlinkHref={iconUrl.replace(/\{size\}/g, size)} />
     </svg>
-  </IconsRoot>
+  </div>
 );

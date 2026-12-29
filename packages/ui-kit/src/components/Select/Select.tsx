@@ -3,7 +3,7 @@ import {
   Select as BaseSelect,
   type SelectItemOption,
   type SelectProps,
-} from '@salutejs/sdds-finai';
+} from '@salutejs/sdds-finai/css';
 import { getContentRight } from '@ui-kit/shared/utils/inputs';
 import type { ForwardedRef } from 'react';
 import React, { forwardRef } from 'react';

@@ -1,10 +1,7 @@
 import { Button } from '@ui-kit/components/Button';
 import React, { FC } from 'react';
 
-import {
-  SidebarFilterConfirmOrReset,
-  SidebarFilterConfirmOrResetRightSide,
-} from './styled';
+import styles from './SidebarFilter.module.css';
 
 interface confirmOrResetProps {
   clear: () => void;
@@ -20,11 +17,11 @@ export const ConfirmOrReset: FC<confirmOrResetProps> = ({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   isDirty,
 }) => (
-  <SidebarFilterConfirmOrReset>
+  <div className={styles.confirmOrReset}>
     <Button size="xs" view="clear" onClick={() => clear()}>
       Очистить
     </Button>
-    <SidebarFilterConfirmOrResetRightSide>
+    <div className={styles.confirmOrResetRight}>
       <Button
         size="xs"
         view="secondary"
@@ -36,6 +33,6 @@ export const ConfirmOrReset: FC<confirmOrResetProps> = ({
       <Button size="xs" view="accent" onClick={() => apply()}>
         Применить
       </Button>
-    </SidebarFilterConfirmOrResetRightSide>
-  </SidebarFilterConfirmOrReset>
+    </div>
+  </div>
 );

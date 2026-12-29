@@ -1,13 +1,28 @@
+import { RadioGroup } from '@ui-kit/components/Radiobox';
+import { TextField } from '@ui-kit/components/TextField';
 import { BodyXS } from '@ui-kit/components/Typography';
-import { getViewColor } from '@ui-kit/utils';
+import { getViewColor, mCls } from '@ui-kit/utils';
+import type { ComponentType, HTMLAttributes } from 'react';
 import React from 'react';
 import type { FieldValues } from 'react-hook-form';
 import { Controller } from 'react-hook-form';
 
 import { getIsRequired, useChangedFormContext } from '../utils';
 import { formGroupRadioBoxClassNames as cls } from './classNames';
-import { FormRadioGroupStyled, HiddenTextField } from './styled';
-import type { FormRadioboxProps, FormRadioGroupProps } from './types';
+import styles from './FormRadioGroupBox.module.css';
+import type {
+  FormRadioboxProps,
+  FormRadioGroupProps,
+  NativeRadioGroupProps,
+} from './types';
+
+// В типах plasma у RadioGroup есть только children, но атом прокидывает
+// остальные пропсы в корневой div (role="radiogroup"). Группа исторически
+// передаёт туда поля react-hook-form и прочие пропсы — тип описывает это.
+const RadioGroupRoot = RadioGroup as ComponentType<
+  NativeRadioGroupProps &
+    HTMLAttributes<HTMLDivElement> & { name?: string; disabled?: boolean }
+>;
 
 export const FormRadioGroup = <TFieldValues extends FieldValues>({
   name,
@@ -23,6 +38,9 @@ export const FormRadioGroup = <TFieldValues extends FieldValues>({
   size = 's',
   ...rest
 }: FormRadioGroupProps<TFieldValues>) => {
+  // className нет в типах группы (у RadioGroup в plasma описаны только
+  // children), но sc-обёртка склеивала его со своим классом — сохраняем
+  const { className } = rest as { className?: string };
   const formCtx = useChangedFormContext(options);
   const { control, rules, remOptions } = formCtx;
 
@@ -36,21 +54,28 @@ export const FormRadioGroup = <TFieldValues extends FieldValues>({
         field: { onChange, value, ...fieldRest },
         fieldState: { error },
       }) => (
-        <FormRadioGroupStyled {...fieldRest} {...rest} $mode={radioGroupMode}>
+        <RadioGroupRoot
+          {...fieldRest}
+          {...rest}
+          className={mCls(styles.group, className)}
+        >
           {(label || titleCaption) && (
-            <HiddenTextField
+            <TextField
               required={getIsRequired(options)}
               label={label}
               value={value}
               hintHasArrow={hintHasArrow}
               hintText={hintText ?? ''}
               hintTrigger={hintTrigger}
-              className={cls.hiddenInput}
+              className={mCls(styles.hiddenField, cls.hiddenInput)}
               titleCaption={titleCaption}
               size={size}
             />
           )}
-          <div className={cls.groupBoxContainer}>
+          <div
+            className={mCls(styles.groupBoxContainer, cls.groupBoxContainer)}
+            data-mode={radioGroupMode}
+          >
             {/* FormRadiobox передаются детьми — это API группы */}
             {/* eslint-disable-next-line @eslint-react/no-children-map */}
             {React.Children.map(children, (child) => {
@@ -88,7 +113,7 @@ export const FormRadioGroup = <TFieldValues extends FieldValues>({
             })}
           </div>
           <BodyXS color={getViewColor('negative')}>{error?.message}</BodyXS>
-        </FormRadioGroupStyled>
+        </RadioGroupRoot>
       )}
     />
   );
