@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";function t(){return typeof window<`u`&&!window.crypto.randomUUID?`xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx`.replace(/[xy]/g,e=>{let t=crypto.getRandomValues(new Uint8Array(1))[0]%16;return(e===`x`?t:t&3|8).toString(16)}):crypto.randomUUID()}function n(){return(n=e((()=>{})))()}export{n,t};
