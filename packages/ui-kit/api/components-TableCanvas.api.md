@@ -3947,6 +3947,15 @@ export type RowInstrumentMenuItem = Pick<DropdownItemOption, 'value' | 'label' |
 // @public
 export type RowInstrumentPopoverProps = Pick<PopoverBetaCompProps, 'placement' | 'offset' | 'hasTail' | 'flip' | 'shift' | 'resizable'>;
 
+// @public @deprecated (undocumented)
+type RowInstrumentsColumnConfig<RowType extends ObjectForExtending> = {
+    mode?: 'column';
+    getRowInstrument?: never;
+    getRowDropdownConfig: RowInstrumentsType<RowType>;
+    defaultOpened?: boolean;
+    openedState?: [boolean, React.Dispatch<React.SetStateAction<boolean>>];
+};
+
 // @public
 export type RowInstrumentsConfig<RowType extends ObjectForExtending> = {
     defaultEnabled?: boolean;
@@ -4005,7 +4014,7 @@ export type RowMarkersTableConfig<RowType extends ObjectForExtending = ObjectFor
 
 // @public (undocumented)
 type RowOverlayContext = {
-    clearForRowAction: () => void;
+    clearForRowAction: (keyboardCell?: readonly [number, number]) => void;
     holdRowHover: (row: number | undefined, pointerCell?: readonly [number, number]) => void;
     returnFocus: () => void;
     scroller: HTMLDivElement;
@@ -4984,7 +4993,7 @@ export type TableConfig<RowType extends ObjectForExtending, SummaryRowType, RowI
     emptyState?: TableCanvasEmptyStateConfig;
     errorState?: TableCanvasErrorStateConfig;
     columnsControl?: ColumnsControlConfig;
-    rowInstruments?: RowInstrumentsConfig<RowType>;
+    rowInstruments?: RowInstrumentsConfig<RowType> | RowInstrumentsColumnConfig<RowType>;
     fullScreenEnabled?: FullScreen;
     editorOverlayPortal?: 'inside';
     keyText?: boolean | KeyTextConfig;

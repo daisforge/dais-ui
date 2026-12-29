@@ -35,7 +35,10 @@ import type { LoadingOverlayConfig } from '../feature-loading-overlay/types';
 import type { TableNotificationsConfig } from '../feature-notifications';
 import { PaginationProps } from '../feature-pagination/types';
 import type { RowErrorsOption } from '../feature-row-errors/types';
-import type { RowInstrumentsConfig } from '../feature-row-instruments/types';
+import type {
+  RowInstrumentsColumnConfig,
+  RowInstrumentsConfig,
+} from '../feature-row-instruments/types';
 import { RowsGrouping } from '../feature-rows-grouping/types';
 import { SearchingProps } from '../feature-searching/types';
 import {
@@ -1644,7 +1647,8 @@ export type TableConfig<
    * Панель появляется при наведении мышью или по Alt+F10.
    * На сенсорном экране касание не открывает панель.
    */
-  rowInstruments?: RowInstrumentsConfig<RowType>;
+  rowInstruments?:
+    RowInstrumentsConfig<RowType> | RowInstrumentsColumnConfig<RowType>;
   fullScreenEnabled?: FullScreen;
   /**
    * Переносит портал editor overlay внутрь контейнера таблицы вместо document.body.

@@ -5,6 +5,7 @@ import type {
   RowInstrumentsColumnConfig,
   RowInstrumentsConfig,
 } from '../../feature-row-instruments/types';
+import type { TableConfig } from '../../types/table-config.type';
 import { useRowInstruments } from '../useRowInstruments';
 
 type Row = { id: string };
@@ -48,6 +49,22 @@ describe('Колонка инструментов строки', () => {
     expect(result.current.showRowInstruments).toBe(false);
     result.current.setEnabled?.(true);
     expect(update).toHaveBeenCalledWith(true);
+  });
+
+  it('принимает конфигурацию старой колонки из переменной TableConfig', () => {
+    const legacy = {
+      keyText: true,
+      rowInstruments: {
+        defaultOpened: true,
+        getRowDropdownConfig: () => ({ items: [] }),
+      },
+    };
+    const config: TableConfig<Row, unknown, string, Row> = legacy;
+    const { result } = renderHook(() =>
+      useRowInstruments(config.rowInstruments),
+    );
+    expect(result.current.showRowInstruments).toBe(true);
+    expect(result.current.overlay).toBeUndefined();
   });
 
   it('не показана без конфигурации и закрыта по умолчанию', () => {

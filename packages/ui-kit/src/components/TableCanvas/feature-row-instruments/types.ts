@@ -98,7 +98,7 @@ export type RowInstrumentPopoverProps = Pick<
 
 /** Передайте buttonProps на кнопку, чтобы сохранить доступность и обработку клика. */
 export type RowInstrumentButtonProps = {
-  /** Передайте все свойства, включая ref, на кнопку, к которой привязано окно. */
+  /** Передайте все свойства на кнопку. Таблица использует ref для фокуса по Alt+F10 и при закрытии окна. */
   buttonProps: Pick<
     ButtonHTMLAttributes<HTMLButtonElement>,
     | 'type'
@@ -211,10 +211,11 @@ export type RowInstrumentsConfig<RowType extends ObjectForExtending> = {
   getRowInstrument: (props: RowInstrumentsRow<RowType>) => RowInstrument | null;
 };
 
-// Старые конфигурации могли передавать колонку в обход типов TableCanvas.
+/** @deprecated Используйте RowInstrumentsConfig с getRowInstrument. */
 export type RowInstrumentsColumnConfig<RowType extends ObjectForExtending> = {
   mode?: 'column';
   getRowInstrument?: never;
+  /** @deprecated Для панели действий используйте getRowInstrument. */
   getRowDropdownConfig: RowInstrumentsType<RowType>;
   /** @default false */
   defaultOpened?: boolean;

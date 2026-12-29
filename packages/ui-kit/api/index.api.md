@@ -8940,6 +8940,14 @@ type LeftSidebarContextValue = Omit<SidebarContextValue, 'width' | 'setWidth'> &
 };
 
 // @public (undocumented)
+type LegacyRowInstrumentsMenuConfig = {
+    items: RowInstrumentsDropdownItemOption_2[];
+    dropdownProps?: Partial<DropdownProps> & {
+        useItemContentAsButtonContent?: boolean;
+    };
+};
+
+// @public (undocumented)
 export type LifeCycleButton = {
     contentLeft: ReactNode;
     onClick: () => void;
@@ -12240,6 +12248,15 @@ export type RowInstrumentMenuItem = Pick<DropdownItemOption, 'value' | 'label' |
 // @public
 export type RowInstrumentPopoverProps = Pick<PopoverBetaCompProps, 'placement' | 'offset' | 'hasTail' | 'flip' | 'shift' | 'resizable'>;
 
+// @public @deprecated (undocumented)
+type RowInstrumentsColumnConfig<RowType extends ObjectForExtending_2> = {
+    mode?: 'column';
+    getRowInstrument?: never;
+    getRowDropdownConfig: RowInstrumentsType_2<RowType>;
+    defaultOpened?: boolean;
+    openedState?: [boolean, React.Dispatch<React.SetStateAction<boolean>>];
+};
+
 // @public
 export type RowInstrumentsConfig<RowType extends ObjectForExtending_2> = {
     defaultEnabled?: boolean;
@@ -12252,6 +12269,11 @@ export type RowInstrumentsConfig<RowType extends ObjectForExtending_2> = {
 // @public (undocumented)
 export type RowInstrumentsDropdownItemOption = Prettify<DropdownItemOption_3 & {
     onItemSelect?: (item: DropdownItemOption_3, event: SyntheticEvent) => void;
+}>;
+
+// @public (undocumented)
+type RowInstrumentsDropdownItemOption_2 = Prettify_2<DropdownItemOption_2 & {
+    onItemSelect?: (item: DropdownItemOption_2, event: SyntheticEvent) => void;
 }>;
 
 // @public
@@ -12275,6 +12297,14 @@ export type RowInstrumentsType<RowType extends ObjectForExtending> = (rowProps: 
         useItemContentAsButtonContent?: boolean;
     };
 };
+
+// @public (undocumented)
+type RowInstrumentsType_2<RowType extends ObjectForExtending_2> = (rowProps: {
+    row: RowType;
+    rowIdx: number;
+    onRowChange: (r: RowType) => void;
+    additional: HeaderContextValueTypeInstance<RowType>;
+}) => LegacyRowInstrumentsMenuConfig;
 
 // @public (undocumented)
 type RowInstrumentWindowEvents = {
@@ -12308,7 +12338,7 @@ type RowMarkersTableConfig<RowType extends ObjectForExtending_2 = ObjectForExten
 
 // @public (undocumented)
 type RowOverlayContext = {
-    clearForRowAction: () => void;
+    clearForRowAction: (keyboardCell?: readonly [number, number]) => void;
     holdRowHover: (row: number | undefined, pointerCell?: readonly [number, number]) => void;
     returnFocus: () => void;
     scroller: HTMLDivElement;
@@ -14397,7 +14427,7 @@ type TableConfig_2<RowType extends ObjectForExtending_2, SummaryRowType, RowIdTy
     emptyState?: TableCanvasEmptyStateConfig;
     errorState?: TableCanvasErrorStateConfig;
     columnsControl?: ColumnsControlConfig;
-    rowInstruments?: RowInstrumentsConfig<RowType>;
+    rowInstruments?: RowInstrumentsConfig<RowType> | RowInstrumentsColumnConfig<RowType>;
     fullScreenEnabled?: FullScreen;
     editorOverlayPortal?: 'inside';
     keyText?: boolean | KeyTextConfig;
