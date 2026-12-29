@@ -8,6 +8,8 @@ import { normalizePath } from 'vite';
 import type { AliasOptions } from 'vite';
 import { existsSync } from 'fs';
 import { transformSync } from 'esbuild';
+import remarkFrontmatter from 'remark-frontmatter';
+import remarkGfm from 'remark-gfm';
 
 // Storybook 10 загружает main.ts как ESM — require и __dirname недоступны
 const require = createRequire(import.meta.url);
@@ -89,6 +91,13 @@ const config: StorybookConfig = {
           },
         ]),
     '../src/**/*.mdx',
+    // Страницы «Для дизайнеров»: один файл для агента DAIS и для Storybook.
+    // Старые доки со скобками {{…}} (Modal, Drawer, TableCanvas) ломают Storybook, они исключены
+    '../../docs/design/organisms/!(Modal|Drawer|TableCanvas)/*.mdx',
+    '../../docs/design/organisms/!(Modal|Drawer|TableCanvas)/*.stories.tsx',
+    // Гайды нового формата лежат каждый в своей папке, старые гайды плоскими файлами не подключаются
+    '../../docs/design/guides/*/*.mdx',
+    '../../docs/design/guides/*/*.stories.tsx',
     isProductionBuild
       ? '../src/**/!(*.visual).stories.@(js|jsx|mjs|ts|tsx)'
       : '../src/**/*.stories.@(js|jsx|mjs|ts|tsx)',
@@ -96,7 +105,17 @@ const config: StorybookConfig = {
 
   addons: [
     // essentials и interactions с Storybook 9 входят в ядро
-    getAbsolutePath('@storybook/addon-docs'),
+    {
+      name: getAbsolutePath('@storybook/addon-docs'),
+      options: {
+        mdxPluginOptions: {
+          mdxCompileOptions: {
+            // Шапка файла (frontmatter) и таблицы markdown на дизайн-страницах
+            remarkPlugins: [remarkFrontmatter, remarkGfm],
+          },
+        },
+      },
+    },
     getAbsolutePath('@storybook/addon-links'),
   ],
   staticDirs: [
