@@ -7,6 +7,7 @@ import type { Key, ObjectForExtending } from '../types';
 export function getActionableRow<RowType extends ObjectForExtending>(
   rows: readonly RowType[],
   rowIdx: number,
+  treeGrouping = false,
 ): RowType | undefined {
   const row: (RowType & { [SUBROW_SOURCE]?: RowType }) | undefined =
     rows[rowIdx];
@@ -14,7 +15,7 @@ export function getActionableRow<RowType extends ObjectForExtending>(
     !row ||
     row[SKELETON_ROW_KEY] ||
     isDetailPanelRow(row) ||
-    isGroupRow(row)
+    (treeGrouping && isGroupRow(row))
   ) {
     return undefined;
   }

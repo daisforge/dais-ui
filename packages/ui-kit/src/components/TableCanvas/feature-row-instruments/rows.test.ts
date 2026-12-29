@@ -28,7 +28,8 @@ describe('Действия строки', () => {
     expect(getActionableRow(rows, 0)).toBe(row);
     expect(getActionableRow(rows, 1)).toBeUndefined();
     expect(getActionableRow(rows, 2)).toBeUndefined();
-    expect(getActionableRow(rows, 3)).toBeUndefined();
+    expect(getActionableRow(rows, 3)).toBe(rows[3]);
+    expect(getActionableRow(rows, 3, true)).toBeUndefined();
     expect(getActionableRow(rows, 4)).toBeUndefined();
   });
 

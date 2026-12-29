@@ -22,6 +22,7 @@ export const getPhysicalRow = (event: MouseArgs) =>
 export type InteractionProps<RowType> = RowOverlayContext & {
   container: HTMLDivElement;
   hasStickyRows: boolean;
+  treeGrouping: boolean;
   rows: readonly RowType[];
   summaryRowCount: number;
   rowKeyGetter?: (row: RowType) => Key;
@@ -35,10 +36,10 @@ export type Anchor<RowType> = RowInstrumentsIdentity<RowType> & {
 };
 
 export function getIdentity<RowType extends ObjectForExtending>(
-  { rows, rowKeyGetter }: InteractionProps<RowType>,
+  { rows, rowKeyGetter, treeGrouping }: InteractionProps<RowType>,
   rowIdx: number,
 ) {
-  const row = getActionableRow(rows, rowIdx);
+  const row = getActionableRow(rows, rowIdx, treeGrouping);
   return row && getRowInstrumentsIdentity(row, rowIdx, rowKeyGetter);
 }
 
@@ -53,7 +54,7 @@ export function resolveAnchor<RowType extends ObjectForExtending>(
   if (
     !forcePlacement &&
     current?.rowIdx === rowIdx &&
-    current.row === getActionableRow(inputs.rows, rowIdx)
+    current.row === getActionableRow(inputs.rows, rowIdx, inputs.treeGrouping)
   ) {
     return current;
   }

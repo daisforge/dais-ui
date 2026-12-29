@@ -111,6 +111,7 @@ export const TableOrCardsUI = <
   popover,
   dropdown,
   rowInstruments,
+  treeGrouping = false,
   rowKeyGetter,
   fullScreened,
 }: {
@@ -180,6 +181,7 @@ export const TableOrCardsUI = <
   popover?: TableConfigPopover<RowType>;
   dropdown?: TableConfigDropdown<RowType>;
   rowInstruments?: RowInstrumentsConfig<RowType>;
+  treeGrouping?: boolean;
   /** По ключу строки поповеры проверяют, какая строка находится под якорем. */
   rowKeyGetter?: (row: RowType) => Key;
   fullScreened?: boolean;
@@ -425,6 +427,7 @@ export const TableOrCardsUI = <
                             {...rowOverlay}
                             container={containerElement}
                             config={rowInstruments}
+                            treeGrouping={treeGrouping}
                             rows={restDataGridProps.rows}
                             hasStickyRows={!!restDataGridProps.stickyRowsConfig}
                             summaryRowCount={

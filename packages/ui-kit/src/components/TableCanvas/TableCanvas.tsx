@@ -1485,6 +1485,7 @@ export function TableCanvas<
                           tooltip={tableConfig.tooltip}
                           popover={tableConfig.popover}
                           dropdown={tableConfig.dropdown}
+                          treeGrouping={treeGrouping && !!groupedCols?.length}
                           rowInstruments={
                             isLoadingTable ? undefined : rowActions
                           }
