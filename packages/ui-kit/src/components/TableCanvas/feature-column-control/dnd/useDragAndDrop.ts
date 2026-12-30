@@ -104,6 +104,8 @@ export const useDragAndDrop = ({
   };
 
   return {
+    // При строгой проверке сдвиг строки может оставить указатель в зазоре и отменить drop.
+    animateInsertion: !strict,
     draggingId,
     draggingOverId,
     borderPlacement,

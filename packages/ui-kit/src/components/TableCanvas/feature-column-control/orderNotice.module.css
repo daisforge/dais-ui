@@ -1,7 +1,0 @@
-.notice {
-  color: var(--text-warning);
-  margin-block: var(--spacing-6x);
-  font: var(--plasma-typo-body-s-font-weight)
-    var(--plasma-typo-body-s-font-size) / var(--plasma-typo-body-s-line-height)
-    var(--plasma-typo-body-s-font-family);
-}

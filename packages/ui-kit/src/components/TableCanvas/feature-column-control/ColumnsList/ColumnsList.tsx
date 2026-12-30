@@ -93,6 +93,7 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
   } = useHovering();
 
   const {
+    animateInsertion,
     draggingId,
     draggingOverId,
     borderPlacement,
@@ -316,6 +317,7 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
           const draggable = reorderingIsActive && (canDrag?.(key) ?? true);
           return (
             <StyledDragItem
+              $animateInsertion={animateInsertion}
               className="drag-item"
               key={key}
               id={key}

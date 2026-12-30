@@ -230,34 +230,45 @@ export const useColumns = <
     pinnedCols,
   });
 
+  const { keyNames, headerColumns } = useMemo(() => {
+    if (!hasHeaderDrag || !tableConfigKeyTextBoolean)
+      return { headerColumns: columnConfig };
+    const names = new Map<string, unknown>();
+    const columns: ColumnConfig<RowType, SummaryRowType>[] = [];
+    for (const col of columnConfig) {
+      columns.push(col);
+      if (!col.keyText) continue;
+      const keyCol =
+        typeof col.keyText === 'function'
+          ? col.keyText({ keyText })
+          : col.keyText;
+      names.set(keyCol.key, keyCol.name);
+      columns.push(keyCol);
+    }
+    return { keyNames: names, headerColumns: columns };
+  }, [columnConfig, hasHeaderDrag, tableConfigKeyTextBoolean, keyText]);
+
+  const { stickyColumns } = tableConfig;
   const stickyArray = useStableColumnKeys(
-    typeof tableConfig.stickyColumns === 'function'
-      ? undefined
-      : tableConfig.stickyColumns,
+    typeof stickyColumns === 'function' ? undefined : stickyColumns,
   );
   const sticky =
-    typeof tableConfig.stickyColumns === 'function'
-      ? tableConfig.stickyColumns
-      : stickyArray;
-  const { keyNames, stickyHeaderKeys } = useMemo(() => {
-    const names = new Map<string, unknown>();
-    const stickyKeys: string[] = [];
-    const isSticky = (col: ColumnConfig<RowType, SummaryRowType>) =>
-      typeof sticky === 'function' ? sticky(col) : sticky?.includes(col.key);
-    if (hasHeaderDrag) {
-      for (const col of columnConfig) {
-        if (isSticky(col)) stickyKeys.push(col.key);
-        if (!tableConfigKeyTextBoolean || !col.keyText) continue;
-        const keyCol =
-          typeof col.keyText === 'function'
-            ? col.keyText({ keyText })
-            : col.keyText;
-        names.set(keyCol.key, keyCol.name);
-        if (isSticky(keyCol)) stickyKeys.push(keyCol.key);
-      }
+    typeof stickyColumns === 'function' ? stickyColumns : stickyArray;
+  const stickyKeys = useMemo(() => {
+    if (!hasHeaderDrag || !sticky) return undefined;
+    // Учитываем только ключи колонок, даже если в массив попал ключ группы.
+    const selected = typeof sticky === 'function' ? sticky : new Set(sticky);
+    const keys: string[] = [];
+    for (const col of headerColumns) {
+      if (
+        typeof selected === 'function' ? selected(col) : selected.has(col.key)
+      )
+        keys.push(col.key);
     }
-    return { keyNames: names, stickyHeaderKeys: stickyKeys };
-  }, [columnConfig, hasHeaderDrag, sticky, tableConfigKeyTextBoolean, keyText]);
+    return keys;
+  }, [hasHeaderDrag, headerColumns, sticky]);
+  // Новый предикат может вернуть те же ключи. Для шапки и Glide важен результат.
+  const stickyHeaderKeys = useStableColumnKeys(stickyKeys);
   // В режиме дерева исходные поля заменяются одной служебной колонкой
   // до раскрытия пар. В merged исходные колонки остаются на экране.
   const hiddenHeaderKeys = useMemo(() => {
@@ -910,7 +921,7 @@ export const useColumns = <
     // Проверяем предикат на исходном описании один раз. После вычисления
     // minWidth и рендереров он мог бы вернуть другой ответ для той же колонки.
     stickyColumnsConfig:
-      dragConfig && typeof sticky === 'function' ? stickyHeaderKeys : sticky,
+      hasHeaderDrag && typeof sticky === 'function' ? stickyHeaderKeys : sticky,
     columns,
     reorderedColumns,
     displayedColumns,

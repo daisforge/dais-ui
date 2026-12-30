@@ -1,4 +1,5 @@
 import { Box } from '@ui-kit/components/Box';
+import { DEFAULT_TABLE_TRANSITION_DELAY } from '@ui-kit/constants/tableVisuals';
 import { outlineAccent, surfaceTransparentPrimary } from '@ui-kit/tokens';
 import styled from 'styled-components';
 
@@ -35,9 +36,10 @@ export const StyledDragContainer = styled(Box)<{
     : {}),
 }));
 export const StyledDragItem = styled(Box)<{
+  $animateInsertion: boolean;
   $isOvered?: boolean;
   $borderPlacement?: 'bottom' | 'top';
-}>(({ $isOvered, $borderPlacement, draggable }) => ({
+}>(({ $animateInsertion, $isOvered, $borderPlacement, draggable }) => ({
   display: 'flex',
   alignItems: 'center',
   paddingInline: '12px',
@@ -45,6 +47,9 @@ export const StyledDragItem = styled(Box)<{
   height: '40px',
   borderRadius: '8px',
   backgroundColor: surfaceTransparentPrimary,
+  ...($animateInsertion && {
+    transition: `margin ${DEFAULT_TABLE_TRANSITION_DELAY} ease-in-out`,
+  }),
 
   ...(draggable && {
     cursor: 'grab',
@@ -56,10 +61,16 @@ export const StyledDragItem = styled(Box)<{
   ...((draggable || $isOvered) && { position: 'relative' }),
   ...($isOvered && {
     '&&': {
-      // За крайними строками нет зазора, и скролл обрезает вынесенную наружу линию.
-      ...($borderPlacement === 'top'
-        ? { '&:first-child::after': { top: '0px' } }
-        : { '&:last-child::after': { bottom: '0px' } }),
+      // В прежнем режиме строка освобождает место для линии. Без сдвига
+      // линию на краю списка нужно рисовать внутри, иначе её обрежет скролл.
+      ...($animateInsertion &&
+        ($borderPlacement === 'top'
+          ? { marginTop: '10px !important' }
+          : { marginBottom: '6px' })),
+      ...(!$animateInsertion &&
+        ($borderPlacement === 'top'
+          ? { '&:first-child::after': { top: '0px' } }
+          : { '&:last-child::after': { bottom: '0px' } })),
       '&::after': {
         content: "''",
         position: 'absolute',

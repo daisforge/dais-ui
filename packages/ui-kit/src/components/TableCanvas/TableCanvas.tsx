@@ -48,7 +48,7 @@ import { CellReadOnlyEditor, getEditingEnabledState } from './feature-edit';
 import { FilterListBlock } from './feature-filtering';
 import { useFullScreenState } from './feature-full-screen/useFullScreenState';
 import { HeaderMoveDialog } from './feature-header-drag/HeaderMoveDialog';
-import dragStyles from './feature-header-drag/HeaderMoveDialog.module.css';
+import { MoveStatus } from './feature-header-drag/styled';
 import { HeaderPanelContext } from './feature-header-drag/useHeaderDrag';
 import { useInfinityScroll } from './feature-infinity-scroll/use-infinity-scroll';
 import { useColsWithKeyTextMap, useKeyTextState } from './feature-key-text';
@@ -1115,11 +1115,7 @@ export function TableCanvas<
                         <TableOrCardsUI
                           containerProps={{
                             headerStatus: dragConfig ? (
-                              <span
-                                className={dragStyles['status']}
-                                role="status"
-                                aria-atomic="true"
-                              >
+                              <MoveStatus role="status" aria-atomic="true">
                                 {headerDrag.hideIconRef && (
                                   <span hidden ref={headerDrag.hideIconRef}>
                                     <IconEyeClosedOutline
@@ -1129,7 +1125,7 @@ export function TableCanvas<
                                   </span>
                                 )}
                                 {headerDrag.announcement}
-                              </span>
+                              </MoveStatus>
                             ) : undefined,
                             controlBlock: (
                               <div className={tableClassNames.rootControlBlock}>

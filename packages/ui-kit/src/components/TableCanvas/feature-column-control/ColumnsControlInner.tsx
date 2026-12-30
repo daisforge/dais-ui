@@ -34,7 +34,7 @@ import {
 } from './columnsStateDiff';
 import { ConfirmOrResetBlock } from './ConfirmOrResetBlock';
 import { expandKeyTextKeys } from './expandKeyTextKeys';
-import noticeStyles from './orderNotice.module.css';
+import { StyledOrderNotice } from './styled';
 import { ColumnsControlConfig } from './types';
 
 const SERVICE_COLS_SET = new Set([
@@ -532,16 +532,16 @@ export const ColumnsControlInner = <
         hiddenColsSet={hiddenColsSet}
       />
       {panel && !isInstantApply && !sameOrder(localOrder, columnsOrder) && (
-        <div role="status" className={noticeStyles['notice']}>
+        <StyledOrderNotice role="status">
           Примените или отмените порядок в панели, чтобы снова переносить
           колонки в шапке.
-        </div>
+        </StyledOrderNotice>
       )}
       {conflictingPin && (
-        <div role="alert" className={noticeStyles['notice']}>
+        <StyledOrderNotice role="alert">
           Колонки теперь связаны. Снимите закрепление в списке или отмените
           изменения.
-        </div>
+        </StyledOrderNotice>
       )}
       {!isInstantApply && <ConfirmOrResetBlock {...confirmOrResetHandlers} />}
     </>

@@ -3,13 +3,13 @@ import { Combobox } from '@ui-kit/components/Combobox';
 import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { COLUMN_GROUPS_SYMBOL } from '../feature-columns-grouping/columnGroupSymbol';
-import styles from './HeaderMoveDialog.module.css';
 import {
   keyboardDecision,
   type KeyboardHeader,
   keyboardHeaders,
   type Position,
 } from './keyboard';
+import { MoveDialog, MoveFields } from './styled';
 import type { HeaderKeyboardDrag, HeaderKeyboardInput } from './useHeaderDrag';
 
 const positions: { id: Position; label: string }[] = [
@@ -145,8 +145,7 @@ export function HeaderMoveDialog({
   return (
     // Нативный dialog попадает в верхний слой браузера и поверх ModalDF.
     // Списки остаются внутри того же фокусного контура через portal.
-    <dialog
-      className={styles['dialog']}
+    <MoveDialog
       ref={ref}
       aria-labelledby={titleId}
       onCancel={close}
@@ -158,7 +157,7 @@ export function HeaderMoveDialog({
     >
       <h2 id={titleId}>Переместить колонку</h2>
       {sources.length > 0 ? (
-        <div className={styles['fields']}>
+        <MoveFields>
           <Combobox
             size="s"
             label="Что переместить"
@@ -220,7 +219,7 @@ export function HeaderMoveDialog({
                 : 'Переместить'}
             </Button>
           </footer>
-        </div>
+        </MoveFields>
       ) : (
         <>
           <p>Нет доступных заголовков.</p>
@@ -229,6 +228,6 @@ export function HeaderMoveDialog({
           </Button>
         </>
       )}
-    </dialog>
+    </MoveDialog>
   );
 }

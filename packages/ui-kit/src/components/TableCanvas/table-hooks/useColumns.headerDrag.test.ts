@@ -201,6 +201,40 @@ it('сохраняет колонки при новом canDrag с тем же �
   expect(drag()?.resolveDrag(point('c'))).toBeNull();
 });
 
+it('сохраняет колонки при новой функции stickyColumns с тем же результатом и обновляет закрепление пары', () => {
+  const props = (stickyKey: string): Options => ({
+    keyText: 'keyText',
+    stickyColumns: (col) => col.key === stickyKey,
+  });
+  const { result, rerender } = setup(props('a'));
+  const before = result.current.columns;
+  const sticky = result.current.stickyColumnsConfig;
+  expect(sticky).toEqual(['a']);
+  rerender(props('a'));
+  expect(result.current.columns).toBe(before);
+  expect(result.current.stickyColumnsConfig).toBe(sticky);
+  rerender(props('code'));
+  expect(result.current.columns).not.toBe(before);
+  expect(result.current.stickyColumnsConfig).toEqual(['code']);
+  const drag = result.current.headerDrag.experimental?.headerDrag;
+  expect(drag?.canDrag('a')).toBe(true);
+  expect(drag?.canDrag('code')).toBe(false);
+  expect(drag?.canDrag('b')).toBe(false);
+});
+
+it('не вычисляет закрепление повторно при стабильной функции и передаёт её в Glide в прежнем режиме', () => {
+  const stickyColumns = vi.fn((col: ColumnConfig<Row>) => col.key === 'a');
+  const props: Options = { keyText: 'text', stickyColumns };
+  const { result, rerender } = setup(props);
+  expect(result.current.stickyColumnsConfig).toEqual(['a']);
+  stickyColumns.mockClear();
+  rerender({ ...props });
+  expect(stickyColumns).not.toHaveBeenCalled();
+  rerender({ ...props, control: { enable: true, reorderingHeader: true } });
+  expect(result.current.stickyColumnsConfig).toBe(stickyColumns);
+  expect(stickyColumns).not.toHaveBeenCalled();
+});
+
 it('сравнивает массив stickyColumns по ключам и пересчитывает ручки при их изменении', () => {
   const { result, rerender } = setup({ keyText: 'text', stickyColumns: ['a'] });
   const before = result.current.columns;

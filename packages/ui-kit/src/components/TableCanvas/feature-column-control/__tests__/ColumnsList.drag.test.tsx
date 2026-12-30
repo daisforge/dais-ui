@@ -5,7 +5,7 @@ import { ColumnsList } from '../ColumnsList';
 
 afterEach(cleanup);
 
-function setup(withHeaderDrag = true) {
+function setup(withHeaderDrag = true, from = 'a', to = 'b') {
   const reorder = vi.fn();
   const view = (revision: string | false, order = ['a', 'b', 'c']) => (
     <ColumnsList
@@ -29,8 +29,8 @@ function setup(withHeaderDrag = true) {
     />
   );
   const { rerender } = render(view('initial'));
-  const source = screen.getByText('a');
-  const target = screen.getByText('b');
+  const source = screen.getByText(from);
+  const target = screen.getByText(to);
   const row = target.closest('.drag-item');
   if (!row?.parentElement) throw new Error('Нет строки списка');
   const event = { dataTransfer: { dropEffect: 'none' } };
@@ -95,6 +95,20 @@ it('обычная перестановка из списка работает �
   const { reorder, drop } = setup(false);
   drop();
   expect(reorder).toHaveBeenCalledWith('a', 'b');
+});
+
+it('в прежнем режиме освобождает место для линии перед первой строкой и убирает отступ при отмене', () => {
+  const { row, cancel } = setup(false, 'c', 'a');
+  const style = getComputedStyle(row);
+  expect(style.transition).toContain('margin');
+  expect(style.marginTop).toBe('10px');
+  cancel();
+  expect(getComputedStyle(row).marginTop).toBe('0px');
+});
+
+it('при проверке места вставки строка под указателем остаётся на месте', () => {
+  const { row } = setup(true, 'c', 'a');
+  expect(getComputedStyle(row).marginTop).toBe('0px');
 });
 
 it('без расширенного режима зазор между строками сохраняет цель', () => {
