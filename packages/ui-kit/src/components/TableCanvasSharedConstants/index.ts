@@ -36,3 +36,4 @@ export const HEADER_TOOLTIP_HIDDEN_COLS_ID = 'header-tooltip-hidden-cols';
  * и проверку клика снаружи ведёт TableCanvas.
  */
 export const SELECT_LIST_PORTAL_ID = 'portal2';
+export const HEADER_TOOLTIP_DRAG_ID = 'header-tooltip-drag';

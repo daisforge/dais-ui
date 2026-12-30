@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { CHECKBOX_COLUMN_KEY } from '../../feature-select-row';
 import { ColumnConfigInternal } from '../../types/column-config-internal.type';
 import { sameOrder } from '../handlers';
-import { useReorderDragable } from '../useReorderDragable';
+import { useColumnOrder, useOrderedColumns } from '../useReorderDragable';
 
 type Col = ColumnConfigInternal<{ id: number }, unknown>;
 
@@ -37,14 +37,19 @@ type Props = {
 
 const renderReorder = (initial: Props) =>
   renderHook(
-    ({ allColumns, columns, reorderIsActive = true }: Props) =>
-      useReorderDragable({
+    ({ allColumns, columns, reorderIsActive = true }: Props) => {
+      const state = useColumnOrder({
         ...baseProps,
         reorderIsActive,
-        allColumns,
-        columns,
         columnConfig: allColumns,
-      }),
+      });
+      const reorderedColumns = useOrderedColumns(
+        columns,
+        state.columnsOrder,
+        reorderIsActive,
+      );
+      return { ...state, reorderedColumns };
+    },
     { initialProps: initial },
   );
 
@@ -59,7 +64,7 @@ describe('sameOrder', () => {
   });
 });
 
-describe('useReorderDragable: скрытие столбцов', () => {
+describe('useColumnOrder: скрытие столбцов', () => {
   it('скрытие сразу убирает столбец из reorderedColumns и не трогает порядок', () => {
     const allColumns = [a, b, c];
     const { result, rerender } = renderReorder({
@@ -134,19 +139,17 @@ describe('useReorderDragable: скрытие столбцов', () => {
   });
 });
 
-describe('useReorderDragable: orderForReset', () => {
+describe('useColumnOrder: orderForReset', () => {
   const columns = [a, b, c];
   const props = {
     ...baseProps,
-    allColumns: columns,
-    columns,
     columnConfig: columns,
   };
 
   it('обновляет цель сброса без перестановки колонок', () => {
     const { result, rerender } = renderHook(
       (orderForReset: string[]) =>
-        useReorderDragable({
+        useColumnOrder({
           ...props,
           tableConfigColumnsControl: {
             enable: true,
@@ -165,7 +168,7 @@ describe('useReorderDragable: orderForReset', () => {
 
   it('без orderForReset начинает и сбрасывает к orderDefault', () => {
     const { result } = renderHook(() =>
-      useReorderDragable({
+      useColumnOrder({
         ...props,
         tableConfigColumnsControl: {
           enable: true,
@@ -173,13 +176,13 @@ describe('useReorderDragable: orderForReset', () => {
         },
       }),
     );
-    expect(result.current.reorderedColumns).toEqual([c, a, b]);
+    expect(result.current.columnsOrder).toEqual(['c', 'a', 'b']);
     expect(result.current.getResetColumnsOrder()).toEqual(['c', 'a', 'b']);
   });
 
   it('без orderDefault начинает с порядка сброса, даже если columnConfig задан в другом порядке', () => {
     const { result } = renderHook(() =>
-      useReorderDragable({
+      useColumnOrder({
         ...props,
         tableConfigColumnsControl: {
           enable: true,
@@ -187,15 +190,14 @@ describe('useReorderDragable: orderForReset', () => {
         },
       }),
     );
-    expect(result.current.reorderedColumns).toEqual([c, a, b]);
+    expect(result.current.columnsOrder).toEqual(['c', 'a', 'b']);
     expect(result.current.getResetColumnsOrder()).toEqual(['c', 'a', 'b']);
   });
 
   it('восстанавливает скрытые, новые и служебные колонки при устаревших сохранённых ключах', () => {
     const { result } = renderHook(() =>
-      useReorderDragable({
+      useColumnOrder({
         ...props,
-        columns: [a, c],
         selectingRowsIsActive: true,
         tableConfigColumnsControl: {
           enable: true,
@@ -210,7 +212,9 @@ describe('useReorderDragable: orderForReset', () => {
       'a',
       'b',
     ]);
-    expect(result.current.reorderedColumns).toEqual([c, a]);
+    expect(
+      result.current.columnsOrder.filter((key) => key === 'c' || key === 'a'),
+    ).toEqual(['c', 'a']);
     expect(result.current.getResetColumnsOrder()).toEqual([
       CHECKBOX_COLUMN_KEY,
       'b',
@@ -222,9 +226,8 @@ describe('useReorderDragable: orderForReset', () => {
   it('восстанавливает позицию пары key/text при показе только кода', () => {
     const pair = { keyKey: 'b_code', textKey: 'b' };
     const { result } = renderHook(() =>
-      useReorderDragable({
+      useColumnOrder({
         ...props,
-        columns: [a, col('b_code'), c],
         tableConfigKeyTextBoolean: true,
         keyText: 'key',
         colsWithKeyTextMap: new Map([

@@ -7,6 +7,7 @@ import { KeyTextMap } from '../../../feature-key-text/types';
  */
 export type PinningActionCtx = {
   disablePinningSet: Set<string>;
+  linked?: ReadonlySet<string>;
   colsWithKeyTextMap: KeyTextMap;
   tableConfigKeyTextBoolean: boolean;
 };
@@ -68,7 +69,7 @@ export function pinColumns(
   const toAdd: string[] = [];
 
   expandKeyTextPairs(selectedKeys, ctx).forEach((key) => {
-    if (pinnedSet.has(key)) return;
+    if (pinnedSet.has(key) || ctx.linked?.has(key)) return;
     if (isPinningDisabled(key, ctx)) return;
     pinnedSet.add(key);
     toAdd.push(key);
@@ -140,8 +141,20 @@ export function getPinIconState({
   }
 
   const pinnedSet = new Set(pinnedCols);
+  if (
+    ctx.linked?.size &&
+    selectedKeys.every((key) => ctx.linked?.has(key) && !pinnedSet.has(key))
+  )
+    return {
+      colored,
+      tooltip: 'Нельзя закрепить часть связки',
+      action: 'none',
+    };
   const hasPinnable = selectedKeys.some(
-    (key) => !pinnedSet.has(key) && !isPinningDisabled(key, ctx),
+    (key) =>
+      !pinnedSet.has(key) &&
+      !ctx.linked?.has(key) &&
+      !isPinningDisabled(key, ctx),
   );
 
   return hasPinnable

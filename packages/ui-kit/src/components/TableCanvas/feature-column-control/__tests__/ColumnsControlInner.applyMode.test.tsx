@@ -8,16 +8,27 @@ import {
 import React, { useCallback, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { useLastLvlColumnConfig } from '../../feature-columns-grouping/useLastLvlColumnConfig';
+import {
+  HeaderPanelContext,
+  useHeaderDrag,
+} from '../../feature-header-drag/useHeaderDrag';
+
 // Кнопки вызывают те же обработчики скрытия и перестановки, что и список колонок.
 vi.mock('../ColumnsList', () => ({
   ColumnsList: ({
     setHiddenCols,
+    setPinnedCols,
     onColumnsReorder,
   }: {
     onColumnsReorder: (source: string, target: string) => void;
+    setPinnedCols: React.Dispatch<React.SetStateAction<string[]>>;
     setHiddenCols: React.Dispatch<React.SetStateAction<string[]>>;
   }) => (
     <>
+      <button type="button" onClick={() => setPinnedCols(['b'])}>
+        закрепить b
+      </button>
       <button type="button" onClick={() => onColumnsReorder('a', 'b')}>
         переставить a и b
       </button>
@@ -40,7 +51,7 @@ vi.mock('../ColumnsList', () => ({
 // eslint-disable-next-line import-x/first
 import type { KeyTextMap } from '../../feature-key-text/types';
 // eslint-disable-next-line import-x/first
-import { useReorderDragable } from '../../feature-reorder-columns/useReorderDragable';
+import { useColumnOrder } from '../../feature-reorder-columns/useReorderDragable';
 // eslint-disable-next-line import-x/first
 import { ColumnsControlInner } from '../ColumnsControlInner';
 // eslint-disable-next-line import-x/first
@@ -64,18 +75,25 @@ const columnConfig = [
 const Harness = ({
   config,
   applyHidden,
+  drag = false,
+  onMove,
+  unmountOnClose = false,
+  linkedColumns,
   columns = columnConfig,
 }: {
   config: ColumnsControlConfig;
   columns?: typeof columnConfig;
+  drag?: boolean;
+  onMove?: () => void;
+  unmountOnClose?: boolean;
+  linkedColumns?: readonly (readonly string[])[];
   /** Сеттер скрытых решает, что записать, как стор с проверками. */
   applyHidden?: (prev: string[], next: string[]) => string[];
 }) => {
+  const [closed, setClosed] = useState(false);
   const [pinnedCols, setPinnedCols] = useState<string[]>([]);
   const { columnsOrder, setColumnsOrder, getResetColumnsOrder } =
-    useReorderDragable({
-      allColumns: columns,
-      columns,
+    useColumnOrder({
       columnConfig: columns,
       tableConfigColumnsControl: config,
       reorderIsActive: true,
@@ -89,6 +107,16 @@ const Harness = ({
       colsWithKeyTextMap: noKeyText,
       pinnedCols,
     });
+  const flat = useLastLvlColumnConfig(columns);
+  const { panel } = useHeaderDrag({
+    columns: flat.columnConfig,
+    config: drag ? { linkedColumns, onMove } : undefined,
+    order: columnsOrder,
+    setOrder: setColumnsOrder,
+    pairs: noKeyText,
+    pinned: pinnedCols,
+    loading: false,
+  });
   const [hiddenCols, setHiddenColsState] = useState<string[]>([]);
   const setHiddenCols = useCallback<
     React.Dispatch<React.SetStateAction<string[]>>
@@ -112,22 +140,28 @@ const Harness = ({
       >
         скрыть c снаружи
       </button>
-      <ColumnsControlInner
-        opened
-        onClose={() => {}}
-        columnsOrder={columnsOrder}
-        getResetColumnsOrder={getResetColumnsOrder}
-        setColumnsOrder={setColumnsOrder}
-        pinnedCols={pinnedCols}
-        setPinnedCols={setPinnedCols}
-        hiddenCols={hiddenCols}
-        setHiddenCols={setHiddenCols}
-        columnConfig={columns}
-        columnsControlConfig={config}
-        colsWithKeyTextMap={new Map()}
-        keyText="text"
-        tableConfigKeyTextBoolean={false}
-      />
+      <HeaderPanelContext.Provider value={panel}>
+        {!closed && (
+          <ColumnsControlInner
+            opened
+            onClose={() => {
+              if (unmountOnClose) setClosed(true);
+            }}
+            columnsOrder={columnsOrder}
+            getResetColumnsOrder={getResetColumnsOrder}
+            setColumnsOrder={setColumnsOrder}
+            pinnedCols={pinnedCols}
+            setPinnedCols={setPinnedCols}
+            hiddenCols={hiddenCols}
+            setHiddenCols={setHiddenCols}
+            columnConfig={columns}
+            columnsControlConfig={config}
+            colsWithKeyTextMap={new Map()}
+            keyText="text"
+            tableConfigKeyTextBoolean={false}
+          />
+        )}
+      </HeaderPanelContext.Provider>
     </>
   );
 };
@@ -408,3 +442,80 @@ describe('ColumnsControlInner: режим применения', () => {
     expect(screen.getByTestId('table-hidden').textContent).toBe('b');
   });
 });
+
+it('применяет перенос, сделанный до закрепления цели в том же черновике', () => {
+  const onConfirm = vi.fn();
+  render(
+    <Harness
+      drag
+      config={{ ...baseConfig, applyMode: 'confirm', onConfirm }}
+    />,
+  );
+  fireEvent.click(screen.getByText('переставить a и b'));
+  fireEvent.click(screen.getByText('закрепить b'));
+  fireEvent.click(screen.getByText('Применить'));
+  expect(onConfirm.mock.lastCall?.[0]).toMatchObject({
+    order: ['b', 'a', 'c'],
+    pinned: ['b'],
+  });
+});
+
+it.each([
+  ['instant', true],
+  ['instant', false],
+  ['confirm', true],
+  ['confirm', false],
+] as const)(
+  'в режиме %s сообщает onMove только о применённом порядке (откат через onConfirm: %s)',
+  (applyMode, rollback) => {
+    const onMove = vi.fn();
+    render(
+      <Harness
+        drag
+        onMove={onMove}
+        unmountOnClose
+        config={{
+          ...baseConfig,
+          applyMode,
+          onConfirm: (_, { setColumnsOrder }) => {
+            if (rollback) setColumnsOrder(['a', 'b', 'c']);
+          },
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByText('переставить a и b'));
+    if (applyMode === 'confirm') {
+      expect(onMove).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByText('Применить'));
+    }
+    expect(screen.getByTestId('table-order').textContent).toBe(
+      rollback ? 'a,b,c' : 'b,a,c',
+    );
+    expect(onMove).toHaveBeenCalledTimes(rollback ? 0 : 1);
+    if (!rollback)
+      expect(onMove.mock.lastCall?.[0]).toMatchObject({
+        origin: 'sidebar',
+        previousOrder: ['a', 'b', 'c'],
+        nextOrder: ['b', 'a', 'c'],
+      });
+  },
+);
+
+it.each([false, true])(
+  'не подтверждает закрепление части новой связки в черновике (перестановка %s)',
+  (reorder) => {
+    const onConfirm = vi.fn();
+    const config: ColumnsControlConfig = {
+      ...baseConfig,
+      applyMode: 'confirm',
+      onConfirm,
+    };
+    const { rerender } = render(<Harness drag config={config} />);
+    if (reorder) fireEvent.click(screen.getByText('переставить a и b'));
+    fireEvent.click(screen.getByText('закрепить b'));
+    rerender(<Harness drag config={config} linkedColumns={[['b', 'c']]} />);
+    fireEvent.click(screen.getByText('Применить'));
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(screen.getByTestId('table-order').textContent).toBe('a,b,c');
+  },
+);

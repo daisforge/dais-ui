@@ -1,5 +1,5 @@
 /** Id узла канваса для тултипа иконки «перетащить колонку» в заголовке */
-export const HEADER_TOOLTIP_DRAG_ID = 'header-tooltip-drag';
+export { HEADER_TOOLTIP_DRAG_ID } from '@ui-kit/components/TableCanvasSharedConstants';
 /** Id узла канваса для тултипа иконки «фильтровать по колонке» в заголовке */
 export const HEADER_TOOLTIP_FILTER_ID = 'header-tooltip-filter';
 /** Id узла канваса для тултипа иконки «сортировать по колонке» в заголовке */

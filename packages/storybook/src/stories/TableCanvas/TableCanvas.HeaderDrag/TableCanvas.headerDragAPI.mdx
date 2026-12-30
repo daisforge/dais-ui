@@ -1,0 +1,169 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { TypeSourceViewer } from '@df-storybook/utils/TypeSourceViewer';
+
+<Meta title="Organisms/TableCanvas/HeaderDrag/API" />
+
+# HeaderDrag API
+
+[Примеры переноса колонок и групп](?path=/docs/organisms-tablecanvas-headerdrag--docs)
+
+## HeaderDragConfig
+
+Передайте объект в `tableConfig.columnsControl.reorderingHeader` при `columnsControl.enable: true`.
+
+### Когда вызываются колбэки
+
+1. **До захвата.** Таблица проверяет `disabledKeys` и вызывает `canDrag(key)`, чтобы показать доступные ручки. Право на захват проверяется и во время жеста.
+2. **При захвате.** `resolveDrag(source)` выбирает колонки и оформление. Таблица учитывает `linkedColumns` и передаёт итоговый состав в `item`.
+3. **При движении и отпускании.** `resolveTarget` выбирает цель. Для `kind: 'header'` таблица проверяет `rules`, затем вызывает `canDrop`. Для `custom` и `outside` проверяйте разрешение в самом `resolveTarget`. Все проверки синхронные и могут повторяться.
+4. **При завершении.** `onMove` получает уже применённый порядок. Если передан `onDrop`, приложение само применяет действие вместо таблицы. Эти обработчики взаимоисключающие. Явный отказ `reject` вызывает `onReject` при отпускании и не требует `onDrop`.
+
+### Как запретить перенос
+
+Возьмём группу «Продажи» (`sales`) внутри «Финансов» (`money`). В ней есть «План продаж» (`salesPlan`) и «Факт продаж» (`salesFact`).
+
+- `disabledKeys: ['salesPlan']` убирает ручки у плана и **обоих предков**. Факт можно взять отдельно. Если план и факт объединены в `linkedColumns`, блокируется вся связка.
+- `disabledKeys: ['sales']` запрещает брать «Продажи» и «Финансы» целиком. План и факт можно брать отдельно.
+- `canDrag: key => key !== 'salesPlan'` убирает только ручку плана. Его можно переместить вместе с «Продажами» или связкой.
+
+Запрет захвата не фиксирует позицию. Чтобы «Город» оставался первым, запретите брать его через `disabledKeys` и отклоняйте в `canDrop` вставку перед ним (`targetKey === 'city'` и `side === 'before'`).
+
+### Влияние на правую панель
+
+- Кнопка «Сбросить порядок» неактивна, если заданы `canDrag`, `canDrop`, `rules` или хотя бы один ключ в `disabledKeys` или `linkedColumns`. Перестановка в списке учитывает ограничения.
+- При `resolveDrag` или `resolveTarget` отключаются и сброс, и перестановка в списке. Доступные настройки видимости и закрепления остаются.
+- При `onDrop` скрывается раздел «Столбцы». Другие доступные вкладки остаются.
+
+### Какие результаты принимают resolveDrag и resolveTarget
+
+Без `onDrop` можно выбирать листья и оформление, вставлять до или после заголовка, возвращать `null` или отклонять цель через `reject`. Вариант `{ preview: 'header' }` меняет только снимок.
+
+С `onDrop` дополнительно доступны захват узла группы без детей (строка `'header'`), вложение `inside` и действия `custom` и `outside`. Тип конфигурации проверяет эти сочетания, даже если `onMove` не задан.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="HeaderDragConfig"
+/>
+
+## HeaderDragTargetContext
+
+Аргумент `resolveTarget`. При перемещении между уровнями `hit.header` указывает на заголовок под мышью, а `candidate` предлагает место на уровне захвата. Верните `candidate`, чтобы оставить штатное решение.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="HeaderDragTargetContext"
+/>
+
+## HeaderDragLocation
+
+`path` содержит ключи предков. Если группа разделена, `leafKeys` относится к текущему фрагменту.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="HeaderDragLocation"
+/>
+
+## HeaderDragSelection
+
+Результат `resolveDrag`. Состав переноса, превью и приглушение можно настроить независимо.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="HeaderDragSelection"
+/>
+
+## HeaderDragItem
+
+`source` — исходный заголовок, `leafKeys` — фактически захваченные колонки с учётом связок. При `headerOnly` список пуст.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="HeaderDragItem"
+/>
+
+## HeaderDragRef
+
+Для повторяющейся группы укажите `key` группы и `leafKey` нужного фрагмента.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="HeaderDragRef"
+/>
+
+## HeaderDragReorderTarget
+
+Штатная цель `candidate` и допустимое место перестановки без `onDrop`. Для вставки используйте `before` или `after`.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="HeaderDragReorderTarget"
+/>
+
+## HeaderDragTarget
+
+Для вставки внутрь группы укажите `side: 'inside'` и передайте `onDrop`. Для обычного стыка можно вернуть `candidate`.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="HeaderDragTarget"
+/>
+
+## HeaderDragLine
+
+`edge` задаёт сторону, `span` — длину линии. Диапазон `from`–`to` включает обе границы.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="HeaderDragLine"
+/>
+
+## HeaderDragDropTarget
+
+Для внешней цели `kind: 'outside'` только `action: 'hide'` добавляет к превью красную обводку и перечёркнутый глаз. При переносе нескольких колонок появляется счётчик. Для других действий рядом с обычным превью видна подпись `label` (по умолчанию «За пределами таблицы»). Само действие выполняет приложение в `onDrop`.
+
+Для `custom` и `outside` нужны `onDrop` и собственная проверка в `resolveTarget`. Правила `rules` и `canDrop` применяются только к обычным целям.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="HeaderDragDropTarget"
+/>
+
+## HeaderDragDrop
+
+Аргумент `onDrop`. Значение `target.kind` определяет вид цели — `header`, `custom` или `outside`.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="HeaderDragDrop"
+/>
+
+## HeaderDragMove
+
+`origin` указывает, где начался перенос — в шапке или в правой панели.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="HeaderDragMove"
+/>
+
+## HeaderDragAppliedMove
+
+Аргумент `onMove`. Оба массива порядка содержат только ключи пользовательских колонок.
+
+<TypeSourceViewer
+  language="ts"
+  filePath="packages/ui-kit/src/components/TableCanvas/feature-header-drag/types.ts"
+  typeName="HeaderDragAppliedMove"
+/>

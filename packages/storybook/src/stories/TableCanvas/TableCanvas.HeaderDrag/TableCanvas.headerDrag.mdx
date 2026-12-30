@@ -1,0 +1,42 @@
+import { Meta, Stories } from '@storybook/addon-docs/blocks';
+import * as Examples from './TableCanvas.headerDrag.stories';
+
+<Meta of={Examples} name="Docs" />
+
+# Перенос колонок и групп
+
+Чтобы перемещать колонки и группы за ручку в шапке, включите `tableConfig.columnsControl.enable`
+и передайте `reorderingHeader: { enable: true }` в том же объекте.
+Значение `reorderingHeader: true` и пропуск поля сохраняют прежний перенос отдельных колонок.
+
+Потяните «Команду» мышью за шесть точек и отпустите после «Плана продаж».
+Синяя линия показывает место вставки. Нажмите **Esc**, чтобы отменить перенос.
+Для работы с клавиатуры сфокусируйте таблицу и нажмите **Alt+M**.
+В новом режиме начать перенос пером или касанием нельзя.
+
+## Ключевые особенности
+
+- **[Колонки и группы](?path=/story/organisms-tablecanvas-headerdrag--groups).** За ручку группы перемещается вся ветвь в пределах одного родителя. Отдельная колонка сохраняет свою группу, даже если её вставить между колонками другой группы.
+- **[Связанные колонки](?path=/story/organisms-tablecanvas-headerdrag--linked-columns).** Укажите в `linkedColumns` ключи соседних колонок, которые должны перемещаться вместе.
+- **[Разрешённые места](?path=/story/organisms-tablecanvas-headerdrag--rules).** `disabledKeys` запрещает захват, но не фиксирует позицию. Допустимые места вставки задают `rules` и `canDrop`.
+
+## Кто меняет порядок
+
+По умолчанию таблица сама переставляет колонки. Используйте `onMove`, чтобы сохранить новый порядок.
+
+Если нужно [вложить группу](?path=/story/organisms-tablecanvas-headerdrag--external-drop)
+или [поменять уровни шапки](?path=/story/organisms-tablecanvas-headerdrag--horizontal-levels),
+задайте цель через `resolveTarget` и примените изменение в `onDrop`, передав новый `columnConfig`.
+Выберите один обработчик результата — `onMove` или `onDrop`.
+
+## Особенности
+
+- В [правой панели](?path=/story/organisms-tablecanvas-headerdrag--sidebar) отображаются только конечные колонки. При `resolveDrag` или `resolveTarget` перестановка и сброс порядка в списке отключаются. Скрытие и закрепление остаются, если они включены.
+- При `onDrop` раздел «Столбцы» скрывается. Если других доступных разделов нет, исчезает и панель.
+- Вынос за пределы таблицы по умолчанию отменяет перенос. [Скрытие колонки или группы](?path=/story/organisms-tablecanvas-headerdrag--attribute) — пример действия приложения.
+
+Код каждого примера доступен по кнопке **Show code** под таблицей.
+
+> [Типы и параметры HeaderDrag](?path=/docs/organisms-tablecanvas-headerdrag-api--docs)
+
+<Stories />

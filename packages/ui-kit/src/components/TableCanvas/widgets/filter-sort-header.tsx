@@ -2,7 +2,7 @@ import {
   CanvasEmbedIconButton,
   CanvasEvent,
 } from '@ui-kit/components/TableGlide';
-import { IconDrag, IconPinFill } from '@ui-kit/icons';
+import { IconPinFill } from '@ui-kit/icons';
 import React from 'react';
 
 import {
@@ -14,7 +14,6 @@ import { renderHeaderSortButton } from '../feature-sorting';
 import {
   HEADER_TOOLTIP_COLUMN_IS_PINNED_ID,
   HEADER_TOOLTIP_COLUMN_UNPIN_ID,
-  HEADER_TOOLTIP_DRAG_ID,
   HEADER_TOOLTIP_EXPAND_ALL_ROWS_ID,
   HEADER_TOOLTIP_HIDE_ALL_ROWS_ID,
 } from '../feature-tooltip/constants';
@@ -36,6 +35,7 @@ import {
   HEADER_TEXT_TO_ICONS_GAP,
 } from '../utils/calculateMinColumnWidth';
 import { getHeaderButtonsState } from './header-buttons-state';
+import { renderHeaderDragHandle } from './header-drag-handle';
 
 export function renderFilterSortHeader<
   _FilterStateType extends ObjectForExtending,
@@ -184,26 +184,7 @@ export function renderFilterSortHeader<
               />
             </Canvas.Container>
           )}
-          {reorderInHeaderIsActive && (
-            // interaction: клик по drag-кнопке НЕ должен выделять столбец
-            // (как у кнопок сортировки/фильтра/expand). Само перетаскивание —
-            // нативный reorder Glide, отдельный жест.
-            <Canvas.Container
-              interaction={{ selection: 'keep', cellClick: 'stop' }}
-            >
-              <Canvas.EmbedIconButton
-                buttonSize="xs"
-                view="secondary"
-                overrideSquareSize={headerIconsCfg.squareSize}
-                overrideIconSize={headerIconsCfg.iconSize}
-                icon={<IconDrag />}
-                id={HEADER_TOOLTIP_DRAG_ID}
-                tooltip="Перетащить колонку"
-                portalHoverEnabled
-                style={{ flexShrink: 0 }}
-              />
-            </Canvas.Container>
-          )}
+          {reorderInHeaderIsActive && renderHeaderDragHandle(theme.rowSize)}
           {columnIsPinned &&
             (columnPinningDisabled ? (
               // Открепить нельзя (disablePinning) — просто индикатор.

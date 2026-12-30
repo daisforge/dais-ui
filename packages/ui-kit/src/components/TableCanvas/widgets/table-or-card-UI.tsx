@@ -63,6 +63,7 @@ export const TableOrCardsUI = <
   _K extends Key = Key,
 >({
   containerProps: {
+    headerStatus,
     viewProp: { activeView, view },
     controlBlock,
     containerId,
@@ -116,6 +117,7 @@ export const TableOrCardsUI = <
       activeView: ActiveViewModsType;
       view: View;
     };
+    headerStatus?: ReactNode;
     controlBlock: ReactNode;
     rightSidebarBlock: ReactNode;
     rightSidebarWidth?: string | number;
@@ -238,6 +240,7 @@ export const TableOrCardsUI = <
       $activeTheme={activeTheme}
       $isCoverOverlayActive={isCoverOverlayActive}
     >
+      {headerStatus}
       {loadingOverlayConfig?.active && !isCoverOverlay ? (
         <TableLoadingOverlay
           loadingOverlayConfig={loadingOverlayConfig}
@@ -303,6 +306,7 @@ export const TableOrCardsUI = <
                   refTable={refTable}
                   portalEventTargetRef={refTableGlobalContainer}
                   onColumnsReorder={restDataGridProps?.onColumnsReorder}
+                  experimental={restDataGridProps.experimental}
                   unstickyHeader={restDataGridProps?.unstickyHeader}
                   stickyColumnsConfig={restDataGridProps.stickyColumnsConfig}
                   stickyRowsConfig={restDataGridProps.stickyRowsConfig}

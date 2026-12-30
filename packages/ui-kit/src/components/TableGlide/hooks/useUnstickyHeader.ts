@@ -27,7 +27,10 @@ export function useUnstickyHeader({
   headerHeight,
   groupHeaderHeight,
   experimental,
-}: UseUnstickyHeaderParams) {
+}: UseUnstickyHeaderParams): {
+  unstickyCallbackRef: (instance: DataEditorRef | null) => void;
+  mergedExperimental: GlideProps['experimental'];
+} {
   const [unstickyPadding, setUnstickyPadding] = useState(0);
   const scrollCleanupRef = useRef<(() => void) | null>(null);
 

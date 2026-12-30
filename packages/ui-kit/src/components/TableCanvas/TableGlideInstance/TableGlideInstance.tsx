@@ -29,6 +29,7 @@ import { useSelectingRowContext } from '../feature-select-row/selecting-contexts
 import { useStickyColumnIndexes, useStickyRowIndexes } from '../feature-sticky';
 import { CtxsType } from '../types/ctxs.type';
 import { ObjectForExtending } from '../types/utils.type';
+import { renderHeaderWithHandle } from '../widgets/header-drag-handle';
 import { adaptColumn } from './adapters';
 import type { CanvasEl, ContentFormat, TableGlideInstanceProps } from './type';
 import { isGroupColumn } from './typeGuards';
@@ -196,6 +197,8 @@ export const TableGlideInstance = <R extends ObjectForExtending, SR = unknown>({
     [groupHeaderHeightArr, headerHeight, shouldRenderFullContentState],
   );
 
+  const canDragHeader = rest.experimental?.headerDrag?.canDrag;
+  const rowSize = rest.rowSize ?? 'medium';
   const renderGroupHeader = useCallback<
     NonNullable<TableGlideProps<R, SR>['renderGroupHeader']>
   >(
@@ -204,6 +207,15 @@ export const TableGlideInstance = <R extends ObjectForExtending, SR = unknown>({
       const column = allGroupsMap.get(groupName);
       if (!column) return 'default';
 
+      if (canDragHeader?.(groupName)) {
+        return renderHeaderWithHandle(
+          column.name,
+          rowSize,
+          args.theme.cellHorizontalPadding,
+          args.theme.textGroupHeader ?? args.theme.textHeader,
+        );
+      }
+
       const isStringName = typeof column?.name === 'string';
       if (isStringName) {
         return { defaultWithCustomGroupName: column.name };
@@ -211,7 +223,7 @@ export const TableGlideInstance = <R extends ObjectForExtending, SR = unknown>({
 
       return column?.name as CanvasEl;
     },
-    [allGroupsMap],
+    [allGroupsMap, canDragHeader, rowSize],
   );
 
   const handleHeaderContextMenu = useCallback<

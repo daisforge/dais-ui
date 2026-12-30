@@ -1,8 +1,20 @@
 import { Box } from '@ui-kit/components/Box';
 import { IconButton } from '@ui-kit/components/IconButton';
 import { TextField } from '@ui-kit/components/TextField';
-import { surfaceTransparentPrimary, textSecondary } from '@ui-kit/tokens/color';
+import { s } from '@ui-kit/constants';
+import {
+  bodyS,
+  surfaceTransparentPrimary,
+  textSecondary,
+  textWarning,
+} from '@ui-kit/tokens';
 import styled from 'styled-components';
+
+export const StyledOrderNotice = styled.div`
+  ${bodyS}
+  color: ${textWarning};
+  margin-block: ${s.x6};
+`;
 
 export const StyledTitleBox = styled(Box)({
   height: '40px',

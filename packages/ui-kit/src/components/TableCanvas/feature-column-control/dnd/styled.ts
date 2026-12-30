@@ -1,8 +1,7 @@
 import { Box } from '@ui-kit/components/Box';
+import { DEFAULT_TABLE_TRANSITION_DELAY } from '@ui-kit/constants/tableVisuals';
 import { outlineAccent, surfaceTransparentPrimary } from '@ui-kit/tokens';
 import styled from 'styled-components';
-
-import { DEFAULT_TABLE_TRANSITION_DELAY } from '../../styles';
 
 export const StyledDragContainer = styled(Box)<{
   $hasScroll?: boolean;
@@ -27,9 +26,6 @@ export const StyledDragContainer = styled(Box)<{
       marginTop: '0px',
     },
   },
-  '&, & *': {
-    transition: `margin ${DEFAULT_TABLE_TRANSITION_DELAY} ease-in-out`,
-  },
 
   ...(props.$isEmptySearch
     ? {
@@ -40,9 +36,10 @@ export const StyledDragContainer = styled(Box)<{
     : {}),
 }));
 export const StyledDragItem = styled(Box)<{
+  $animateInsertion: boolean;
   $isOvered?: boolean;
   $borderPlacement?: 'bottom' | 'top';
-}>(({ $isOvered, $borderPlacement, draggable }) => ({
+}>(({ $animateInsertion, $isOvered, $borderPlacement, draggable }) => ({
   display: 'flex',
   alignItems: 'center',
   paddingInline: '12px',
@@ -50,44 +47,40 @@ export const StyledDragItem = styled(Box)<{
   height: '40px',
   borderRadius: '8px',
   backgroundColor: surfaceTransparentPrimary,
+  ...($animateInsertion && {
+    transition: `margin ${DEFAULT_TABLE_TRANSITION_DELAY} ease-in-out`,
+  }),
 
   ...(draggable && {
     cursor: 'grab',
     '&:active': {
       cursor: 'grabbing',
     },
-    position: 'relative',
-
+  }),
+  // Недоступную для захвата строку можно оставить целью вставки.
+  ...((draggable || $isOvered) && { position: 'relative' }),
+  ...($isOvered && {
     '&&': {
-      ...($isOvered && {
-        ...($borderPlacement === 'top'
-          ? {
-              marginTop: '10px !important',
-              '&::after': {
-                content: "''",
-                position: 'absolute',
-                top: '-6px',
-                left: '0px',
-                width: '100%',
-                backgroundColor: outlineAccent,
-                height: '2px',
-                borderRadius: '12px 12px 2px 2px',
-              },
-            }
-          : {
-              marginBottom: '6px',
-              '&::after': {
-                content: "''",
-                position: 'absolute',
-                bottom: '-4px',
-                left: '0px',
-                width: '100%',
-                backgroundColor: outlineAccent,
-                height: '2px',
-                borderRadius: '12px 12px 2px 2px',
-              },
-            }),
-      }),
+      // В прежнем режиме строка освобождает место для линии. Без сдвига
+      // линию на краю списка нужно рисовать внутри, иначе её обрежет скролл.
+      ...($animateInsertion &&
+        ($borderPlacement === 'top'
+          ? { marginTop: '10px !important' }
+          : { marginBottom: '6px' })),
+      ...(!$animateInsertion &&
+        ($borderPlacement === 'top'
+          ? { '&:first-child::after': { top: '0px' } }
+          : { '&:last-child::after': { bottom: '0px' } })),
+      '&::after': {
+        content: "''",
+        position: 'absolute',
+        ...($borderPlacement === 'top' ? { top: '-6px' } : { bottom: '-4px' }),
+        left: '0px',
+        width: '100%',
+        backgroundColor: outlineAccent,
+        height: '2px',
+        borderRadius: '12px 12px 2px 2px',
+      },
     },
   }),
 }));

@@ -7,12 +7,15 @@ import { IconClose, IconSearch } from '@ui-kit/icons';
 import { StyledClearBtn, StyledSearchBlock } from '@ui-kit/shared/ui/Search';
 import React, {
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from 'react';
 
+import type { HeaderDragAppliedMove } from '../feature-header-drag/types';
+import { HeaderPanelContext } from '../feature-header-drag/useHeaderDrag';
 import { KeyText, KeyTextMap } from '../feature-key-text/types';
 import { sameOrder } from '../feature-reorder-columns/handlers';
 import { reorderHandler } from '../feature-reorder-columns/reorderHandler';
@@ -31,6 +34,7 @@ import {
 } from './columnsStateDiff';
 import { ConfirmOrResetBlock } from './ConfirmOrResetBlock';
 import { expandKeyTextKeys } from './expandKeyTextKeys';
+import { StyledOrderNotice } from './styled';
 import { ColumnsControlConfig } from './types';
 
 const SERVICE_COLS_SET = new Set([
@@ -77,6 +81,11 @@ export const ColumnsControlInner = <
   tableConfigKeyTextBoolean: boolean;
 }) => {
   const isInstantApply = columnsControlConfig.applyMode === 'instant';
+  const panel = useContext(HeaderPanelContext);
+  const draft = useRef<
+    (HeaderDragAppliedMove & { pinned: readonly string[] })[]
+  >([]);
+  const resetInDraft = useRef(false);
 
   // В режиме confirm панель копит изменения в локальном состоянии, а в таблицу
   // они уходят по кнопке «Применить». В режиме instant локального состояния нет:
@@ -96,6 +105,7 @@ export const ColumnsControlInner = <
   // совпадает с тем, что он получил. Повторный вызов функции (StrictMode)
   // запишет то же значение.
   const requestedFromPanelRef = useRef<Partial<ColumnsState>>({});
+  const instantMove = useRef<HeaderDragAppliedMove | undefined>(undefined);
 
   const markChangedFromPanel = useCallback(
     (
@@ -155,6 +165,8 @@ export const ColumnsControlInner = <
     };
     appliedStateRef.current = next;
 
+    const move = instantMove.current;
+    instantMove.current = undefined;
     if (!isInstantApply) {
       requestedFromPanelRef.current = {};
       return;
@@ -171,6 +183,7 @@ export const ColumnsControlInner = <
       expandKeyTextKeys(keys, colsWithKeyTextMap, tableConfigKeyTextBoolean);
     const requested = requestedFromPanelRef.current;
     let changedFromPanel = false;
+    let orderFromPanel = false;
     changedParts.forEach((part) => {
       const requestedPart = requested[part];
       delete requested[part];
@@ -183,6 +196,7 @@ export const ColumnsControlInner = <
               withPairs(requestedPart),
               withPairs(next[part]),
             );
+      if (part === 'order') orderFromPanel = samePart;
       changedFromPanel = changedFromPanel || samePart;
     });
 
@@ -199,6 +213,8 @@ export const ColumnsControlInner = <
       },
       { setColumnsOrder, setHiddenCols, setPinnedCols },
     );
+    // Как и в confirm, сверяем порядок после синхронного отката из onConfirm.
+    if (move && orderFromPanel) panel?.confirm(move, next.order);
     // onConfirm и сеттеры стабильны по смыслу: реагируем только на изменение состояния колонок
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [columnsOrder, pinnedCols, hiddenCols, isInstantApply]);
@@ -226,8 +242,41 @@ export const ColumnsControlInner = <
     [getResetColumnsOrder, localOrder],
   );
 
+  const pending = panel?.pending;
+
+  useEffect(() => {
+    if (!pending) return undefined;
+    pending.current = !isInstantApply && !sameOrder(localOrder, columnsOrder);
+    return () => {
+      pending.current = false;
+    };
+  }, [pending, isInstantApply, localOrder, columnsOrder]);
+
+  const panelPlan = useCallback(
+    (from: string, to: string) => {
+      if (
+        !columnsControlConfig.reorderingAside ||
+        localPinned.includes(from) ||
+        localPinned.includes(to)
+      )
+        return undefined;
+      const side =
+        localOrder.indexOf(from) < localOrder.indexOf(to) ? 'after' : 'before';
+      return panel?.plan(localOrder, from, to, side, localPinned);
+    },
+    [panel, localOrder, localPinned, columnsControlConfig.reorderingAside],
+  );
+
   const onColumnsReorderLocal = useCallback(
-    (sourceKey: string, targetKey: string) =>
+    (sourceKey: string, targetKey: string) => {
+      if (panel) {
+        const change = panelPlan(sourceKey, targetKey);
+        if (!change) return;
+        if (isInstantApply) instantMove.current = change.event;
+        else draft.current.push({ ...change.event, pinned: localPinned });
+        setLocalOrder(change.next);
+        return;
+      }
       reorderHandler({
         sourceKey,
         targetKey,
@@ -237,8 +286,12 @@ export const ColumnsControlInner = <
         tableConfigKeyTextBoolean,
         colsWithKeyTextMap,
         pinnedCols: localPinned,
-      }),
+      });
+    },
     [
+      panel,
+      panelPlan,
+      isInstantApply,
       colsWithKeyTextMap,
       keyText,
       tableConfigKeyTextBoolean,
@@ -247,8 +300,39 @@ export const ColumnsControlInner = <
     ],
   );
 
+  // Связка могла появиться после того, как пользователь закрепил колонку
+  // в черновике. Уже применённое закрепление можно снять как прежде.
+  const conflictingPin =
+    !isInstantApply &&
+    !!panel &&
+    localPinned.some(
+      (key) => panel.linked.has(key) && !pinnedCols.includes(key),
+    );
   const confirmOrResetHandlers = {
     confirmAllLocalChanging() {
+      if (conflictingPin) return;
+      if (panel && !sameOrder(columnsOrder, localOrder)) {
+        if (
+          (!columnsControlConfig.reorderingAside &&
+            !(resetInDraft.current && panel.canReset)) ||
+          (!draft.current.length && !panel.canReset)
+        )
+          return;
+        if (resetInDraft.current && !panel.canReset) return;
+        let next = resetInDraft.current ? getResetColumnsOrder() : columnsOrder;
+        for (const move of draft.current) {
+          const step = panel.plan(
+            next,
+            move.sourceKey,
+            move.targetKey,
+            move.side,
+            move.pinned,
+          );
+          if (!step) return;
+          next = step.next;
+        }
+        if (draft.current.length && !sameOrder(next, localOrder)) return;
+      }
       setColumnsOrder(localOrder);
       setPinnedCols(localPinned);
       setHiddenCols(localHiddens);
@@ -269,9 +353,30 @@ export const ColumnsControlInner = <
           { setColumnsOrder, setHiddenCols, setPinnedCols },
         );
       }
+      // Применение черновика — одно изменение для подписчика, даже если
+      // до подтверждения пользователь переставил несколько столбцов.
+      const last = draft.current.at(-1);
+      if (panel && last && !sameOrder(columnsOrder, localOrder))
+        panel.confirm(
+          {
+            item: last.item,
+            sourceKey: last.sourceKey,
+            targetKey: last.targetKey,
+            origin: last.origin,
+            side: last.side,
+            previousOrder: withoutServiceCols(columnsOrder),
+            nextOrder: withoutServiceCols(localOrder),
+          },
+          localOrder,
+        );
+      if (panel) setLocalOrderState(columnsOrder);
+      resetInDraft.current = false;
+      draft.current = [];
       onClose();
     },
     resetAllLocalChanging() {
+      resetInDraft.current = false;
+      draft.current = [];
       setLocalOrder(columnsOrder);
       setLocalPinned(pinnedCols);
       setLocalHiddens(hiddenCols);
@@ -351,6 +456,8 @@ export const ColumnsControlInner = <
   // Состояние таблицы поменялось снаружи панели (пин в шапке, перенос заголовка,
   // раскрытие скрытых столбцов) — подтягиваем его в локальные копии.
   useEffect(() => {
+    draft.current = [];
+    resetInDraft.current = false;
     setLocalOrderState(columnsOrder);
   }, [columnsOrder]);
 
@@ -393,15 +500,25 @@ export const ColumnsControlInner = <
         disabledClearPinnedButton={disabledUnpinAll}
         columnsControlConfig={columnsControlConfig}
         clearLocalPinned={clearLocalPinned}
-        resetToDefaultOrder={() => setLocalOrder(getResetColumnsOrder())}
-        disableResetToDefaultOrderButton={orderIsNotChanged}
+        resetToDefaultOrder={() => {
+          draft.current = [];
+          resetInDraft.current = !isInstantApply;
+          setLocalOrder(getResetColumnsOrder());
+        }}
+        disableResetToDefaultOrderButton={
+          orderIsNotChanged || panel?.canReset === false
+        }
         {...columnsVisibilityProps}
       />
 
       <ColumnsList
         searchQuery={searchQuery}
         columnsOrder={localOrder}
+        dragRevision={panel?.revision}
         onColumnsReorder={onColumnsReorderLocal}
+        canDrag={panel ? (key) => panel.canDrag(key, localPinned) : undefined}
+        linked={panel?.linked}
+        canMove={panel ? (from, to) => !!panelPlan(from, to) : undefined}
         setPinnedCols={setLocalPinned}
         setHiddenCols={setLocalHiddens}
         columnConfig={columnConfig}
@@ -414,6 +531,18 @@ export const ColumnsControlInner = <
         pinnedColsSet={pinnedColsSet}
         hiddenColsSet={hiddenColsSet}
       />
+      {panel && !isInstantApply && !sameOrder(localOrder, columnsOrder) && (
+        <StyledOrderNotice role="status">
+          Примените или отмените порядок в панели, чтобы снова переносить
+          колонки в шапке.
+        </StyledOrderNotice>
+      )}
+      {conflictingPin && (
+        <StyledOrderNotice role="alert">
+          Колонки теперь связаны. Снимите закрепление в списке или отмените
+          изменения.
+        </StyledOrderNotice>
+      )}
       {!isInstantApply && <ConfirmOrResetBlock {...confirmOrResetHandlers} />}
     </>
   );

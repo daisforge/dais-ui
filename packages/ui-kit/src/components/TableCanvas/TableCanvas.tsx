@@ -1,3 +1,4 @@
+import { IconEyeClosedOutline } from '@ui-kit/icons';
 import { mergeRefs } from '@ui-kit/utils';
 import {
   Suspense,
@@ -46,6 +47,9 @@ import { useCloseContextMenuOnRegionChange } from './feature-context-menu';
 import { CellReadOnlyEditor, getEditingEnabledState } from './feature-edit';
 import { FilterListBlock } from './feature-filtering';
 import { useFullScreenState } from './feature-full-screen/useFullScreenState';
+import { HeaderMoveDialog } from './feature-header-drag/HeaderMoveDialog';
+import { MoveStatus } from './feature-header-drag/styled';
+import { HeaderPanelContext } from './feature-header-drag/useHeaderDrag';
 import { useInfinityScroll } from './feature-infinity-scroll/use-infinity-scroll';
 import { useColsWithKeyTextMap, useKeyTextState } from './feature-key-text';
 import {
@@ -159,9 +163,10 @@ export function TableCanvas<
     flattenedRowsRef,
   });
   // ------------------------------------------------  get last lvl of columnConfig ------------------------------------------------
-  const columnConfigWithGroupsInfo = useLastLvlColumnConfig(
-    colsOrGroupColsConfig,
-  );
+  const columnConfigWithGroupsInfo = useLastLvlColumnConfig<
+    RowType,
+    SummaryRowType
+  >(colsOrGroupColsConfig);
   const { columnConfig, columnsGroupingIsActive, allGroupsMap } =
     columnConfigWithGroupsInfo;
   const onGroupHeaderClicked = useMemo(
@@ -249,6 +254,7 @@ export function TableCanvas<
 
   // ------------------------------------------------ columns control (pinning, hiding, reorderingConfig) -----------------------------------------
   const {
+    dragConfig,
     columnsControlConfig,
     columnsControlEnable,
     reorderInHeaderIsActive,
@@ -309,6 +315,8 @@ export function TableCanvas<
 
   // ------------------------------------------------ columns reConfig -----------------------------------------
   const {
+    headerDrag,
+    stickyColumnsConfig,
     columns,
     reorderedColumns,
     displayedColumns,
@@ -319,6 +327,7 @@ export function TableCanvas<
     setColumnsOrder,
     onColumnsReorder,
   } = useColumns({
+    dragConfig,
     tableConfig,
     columnConfig,
     selectingRowsIsActive,
@@ -359,7 +368,7 @@ export function TableCanvas<
       enabled:
         !!columnsControlConfig.hiding &&
         (columnsControlConfig.hiddenColumnsIndicator ?? true),
-      // columnsOrder пуст до первого эффекта useReorderDragable, на этот случай
+      // columnsOrder пуст до первого эффекта useColumnOrder, на этот случай
       // берём полный порядок по умолчанию, иначе индикатор не считался бы.
       fullColumnsOrder: columnsOrder.length
         ? columnsOrder
@@ -879,6 +888,7 @@ export function TableCanvas<
 
   // ------------------------------------------------ all activated features lists ------------------------------------------------
   const featuresObj = useFeatureArray({
+    dragConfig,
     tableConfig,
     activeView,
     setActiveView,
@@ -889,7 +899,14 @@ export function TableCanvas<
     rowSize,
     setRowSize,
     clearedFiltersValue,
-    columnsControlEnable,
+    columnsControlEnable:
+      columnsControlEnable &&
+      (!dragConfig ||
+        !!(
+          columnsControlConfig.hiding ||
+          columnsControlConfig.pinning ||
+          columnsControlConfig.reorderingAside
+        )),
     fullScreened,
     setFullScreened,
     showRowInstruments,
@@ -1040,6 +1057,13 @@ export function TableCanvas<
     <RefTableGlobalContainerContext.Provider value={refTableGlobalContainer}>
       <RefTableContainerContext.Provider value={refTableContainerInternal}>
         <RefTableContext.Provider value={refTableX}>
+          {headerDrag.keyboard && (
+            <HeaderMoveDialog
+              {...headerDrag.keyboard}
+              custom={!!dragConfig?.resolveTarget}
+              groups={allGroupsMap}
+            />
+          )}
           <ContextProviders
             headerCtxV={HeaderCtxVal}
             rowCtxV={rowContextValueTotal}
@@ -1090,6 +1114,19 @@ export function TableCanvas<
                       >
                         <TableOrCardsUI
                           containerProps={{
+                            headerStatus: dragConfig ? (
+                              <MoveStatus role="status" aria-atomic="true">
+                                {headerDrag.hideIconRef && (
+                                  <span hidden ref={headerDrag.hideIconRef}>
+                                    <IconEyeClosedOutline
+                                      size="xs"
+                                      color="inherit"
+                                    />
+                                  </span>
+                                )}
+                                {headerDrag.announcement}
+                              </MoveStatus>
+                            ) : undefined,
                             controlBlock: (
                               <div className={tableClassNames.rootControlBlock}>
                                 {enableAdaptiveCompress ? (
@@ -1226,34 +1263,39 @@ export function TableCanvas<
                             rightSidebarBlock:
                               (tableConfig.sidebarConfig?.enabled ?? true) &&
                               featuresObj.isHaveSomeFeatureInSidebar ? (
-                                <TableSidebar
-                                  sidebarState={{
-                                    ...rightSidebarContextVal,
-                                    width:
-                                      rightSidebarContextVal.effectiveWidth,
-                                  }}
-                                  preserveMinimumWidth={!hasLeftSidebar}
-                                  $borderRightBottomRadiusRounded={
-                                    !paginationActiveInConfig
-                                  }
-                                  $borderRightTopRadiusRounded={
-                                    !isTableInTabs &&
-                                    !isHaveControlBlock &&
-                                    !filtersAreVisible
-                                  }
-                                  activeTabId={featuresObj.activeSidebarTabId}
-                                  sidebarTabs={featuresObj.sidebarTabs}
-                                  defaultActiveTabId={
-                                    tableConfig.sidebarConfig
-                                      ?.defaultActiveTabId
-                                  }
-                                  activeTabState={
-                                    tableConfig.sidebarConfig?.activeTabState
-                                  }
-                                  onActiveTabChange={
-                                    tableConfig.sidebarConfig?.onActiveTabChange
-                                  }
-                                />
+                                <HeaderPanelContext.Provider
+                                  value={headerDrag.panel}
+                                >
+                                  <TableSidebar
+                                    sidebarState={{
+                                      ...rightSidebarContextVal,
+                                      width:
+                                        rightSidebarContextVal.effectiveWidth,
+                                    }}
+                                    preserveMinimumWidth={!hasLeftSidebar}
+                                    $borderRightBottomRadiusRounded={
+                                      !paginationActiveInConfig
+                                    }
+                                    $borderRightTopRadiusRounded={
+                                      !isTableInTabs &&
+                                      !isHaveControlBlock &&
+                                      !filtersAreVisible
+                                    }
+                                    activeTabId={featuresObj.activeSidebarTabId}
+                                    sidebarTabs={featuresObj.sidebarTabs}
+                                    defaultActiveTabId={
+                                      tableConfig.sidebarConfig
+                                        ?.defaultActiveTabId
+                                    }
+                                    activeTabState={
+                                      tableConfig.sidebarConfig?.activeTabState
+                                    }
+                                    onActiveTabChange={
+                                      tableConfig.sidebarConfig
+                                        ?.onActiveTabChange
+                                    }
+                                  />
+                                </HeaderPanelContext.Provider>
                               ) : null,
                             refTableGlobalContainer,
                             refTableContainer: refTableContainerCombined,
@@ -1364,6 +1406,7 @@ export function TableCanvas<
 
                             // --------- columns
                             columns: reorderedColumns,
+                            experimental: headerDrag.experimental,
 
                             ...(reorderInHeaderIsActive && {
                               onColumnsReorder,
@@ -1414,7 +1457,7 @@ export function TableCanvas<
                               onGroupHeaderClicked,
                               onGroupHeaderContextMenu,
                               unstickyHeader: tableConfig.unstickyHeader,
-                              stickyColumnsConfig: tableConfig.stickyColumns,
+                              stickyColumnsConfig,
                               stickyRowsConfig: tableConfig.stickyRows,
                               minColumnWidth: tableConfig.minColumnWidth,
                               maxColumnWidth: tableConfig.maxColumnWidth,

@@ -3975,7 +3975,7 @@ type ColumnsControlConfig = {
     hiding?: boolean;
     pinning?: boolean;
     reorderingAside?: boolean;
-    reorderingHeader?: boolean;
+    reorderingHeader?: boolean | HeaderDragConfig;
     onReorderingHeader?: (params: {
         newOrder: string[];
         sourceKey: string;
@@ -7580,6 +7580,183 @@ type HeaderContextValueTypeInstance_2<FilterStateType extends Record<string | nu
     activeView: ActiveViewModsType;
     setActiveView: default_2.Dispatch<default_2.SetStateAction<ActiveViewModsType>>;
 };
+
+// @public (undocumented)
+export interface HeaderDragAppliedMove extends HeaderDragMove {
+    // (undocumented)
+    readonly nextOrder: readonly string[];
+    // (undocumented)
+    readonly previousOrder: readonly string[];
+}
+
+// @public
+export type HeaderDragConfig = {
+    enable?: boolean;
+    startDelayMs?: number;
+    autoScroll?: boolean;
+    preview?: 'branch' | 'header';
+    previewScale?: number;
+    dimming?: number;
+    indicator?: 'level' | 'branch' | 'header';
+    linkedColumns?: readonly (readonly string[])[];
+    disabledKeys?: readonly string[];
+    canDrag?: (key: string) => boolean;
+    rules?: Readonly<Record<string, {
+        before?: readonly string[];
+        after?: readonly string[];
+        inside?: readonly string[];
+    }>>;
+    canDrop?: (move: Omit<HeaderDragMove, 'side'> & {
+        side: HeaderDragTarget['side'];
+    }) => boolean;
+    onReject?: (event: {
+        item: HeaderDragItem;
+        reason: string;
+    }) => void;
+} & ({
+    resolveDrag?: (source: HeaderDragLocation) => HeaderDragSelection | null;
+    resolveTarget?: (context: HeaderDragTargetContext) => HeaderDragReorderTarget | {
+        kind: 'reject';
+        reason: string;
+    } | null;
+    onMove?: (move: HeaderDragAppliedMove) => void;
+    onDrop?: never;
+} | {
+    resolveDrag?: (source: HeaderDragLocation) => HeaderDragSelection | 'header' | null;
+    resolveTarget?: (context: HeaderDragTargetContext) => HeaderDragDropTarget | {
+        kind: 'reject';
+        reason: string;
+    } | null;
+    onDrop: (event: HeaderDragDrop) => void;
+    onMove?: never;
+});
+
+// @public
+export interface HeaderDragDrop {
+    // (undocumented)
+    readonly item: HeaderDragItem;
+    // (undocumented)
+    readonly target: HeaderDragDropTarget;
+}
+
+// @public
+export type HeaderDragDropTarget = HeaderDragTarget | {
+    kind: 'custom';
+    action: string;
+    anchor?: HeaderDragRef;
+    line: HeaderDragLine;
+} | {
+    kind: 'outside';
+    action: string;
+    label?: string;
+};
+
+// @public (undocumented)
+export interface HeaderDragItem {
+    // (undocumented)
+    readonly headerOnly: boolean;
+    // (undocumented)
+    readonly leafKeys: readonly string[];
+    // (undocumented)
+    readonly source: HeaderDragLocation;
+}
+
+// @public
+export type HeaderDragLine = {
+    edge: 'top' | 'bottom';
+    span?: 'cell' | 'table' | {
+        from: HeaderDragRef;
+        to: HeaderDragRef;
+    };
+} | {
+    edge: 'left' | 'right';
+    span?: 'cell' | 'branch' | 'header' | {
+        from: HeaderDragRef;
+        to: HeaderDragRef;
+    };
+};
+
+// @public
+export interface HeaderDragLocation {
+    // (undocumented)
+    readonly key: string;
+    // (undocumented)
+    readonly kind: 'leaf' | 'group';
+    // (undocumented)
+    readonly leafKeys: readonly string[];
+    // (undocumented)
+    readonly path: readonly string[];
+}
+
+// @public (undocumented)
+export interface HeaderDragMove {
+    // (undocumented)
+    readonly item: HeaderDragItem;
+    // (undocumented)
+    readonly origin: 'header' | 'sidebar';
+    // (undocumented)
+    readonly side: 'before' | 'after';
+    // (undocumented)
+    readonly sourceKey: string;
+    // (undocumented)
+    readonly targetKey: string;
+}
+
+// @public
+export type HeaderDragRef = string | {
+    key: string;
+    leafKey: string;
+};
+
+// @public
+export interface HeaderDragReorderTarget extends HeaderDragTarget {
+    // (undocumented)
+    readonly side: HeaderDragMove['side'];
+}
+
+// @public
+export interface HeaderDragSelection {
+    dimmed?: readonly {
+        from: HeaderDragRef;
+        to: HeaderDragRef;
+        scope: 'level' | 'branch' | 'columns';
+    }[];
+    leafKeys?: readonly string[];
+    preview?: 'header' | 'branch' | readonly HeaderDragRef[];
+}
+
+// @public (undocumented)
+export interface HeaderDragTarget {
+    // (undocumented)
+    readonly header: HeaderDragLocation;
+    // (undocumented)
+    readonly indicator?: 'level' | 'branch' | 'header';
+    // (undocumented)
+    readonly kind: 'header';
+    // (undocumented)
+    readonly side: 'before' | 'after' | 'inside';
+}
+
+// @public
+export interface HeaderDragTargetContext {
+    bounds: {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+    };
+    candidate: HeaderDragReorderTarget | null;
+    hit: {
+        kind: 'header' | 'outside';
+        header?: HeaderDragLocation;
+        edges: readonly HeaderDragLine['edge'][];
+    };
+    item: HeaderDragItem;
+    pointer: {
+        xRatio: number;
+        yRatio: number;
+    };
+}
 
 // @public (undocumented)
 export const HEIGHT_CONTROL_BLOCK = 41;

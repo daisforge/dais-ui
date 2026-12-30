@@ -34,7 +34,11 @@ import { correctedDisabled, getColumnLabel } from './handlers';
 export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
   searchQuery = '',
   columnsOrder,
+  dragRevision,
   onColumnsReorder,
+  canMove,
+  canDrag,
+  linked,
   setPinnedCols,
   setHiddenCols,
   columnConfig,
@@ -49,7 +53,11 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
 }: {
   searchQuery: string;
   columnsOrder: string[];
+  dragRevision?: string | false;
   onColumnsReorder: (sourceKey: string, targetKey: string) => void;
+  canMove?: (sourceKey: string, targetKey: string) => boolean;
+  canDrag?: (key: string) => boolean;
+  linked?: ReadonlySet<string>;
 
   setPinnedCols: React.Dispatch<React.SetStateAction<string[]>>;
 
@@ -85,15 +93,19 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
   } = useHovering();
 
   const {
+    animateInsertion,
     draggingId,
     draggingOverId,
     borderPlacement,
     handleDragStart,
     handleDragEnd,
     handleDragOver,
+    handleDragLeave,
     handleDrop,
   } = useDragAndDrop({
     columnsOrder: columnsOrderWithoutServiceColumns,
+    dragRevision,
+    canMove,
     onColumnsReorder,
     setDroppedAsHovered,
   });
@@ -181,6 +193,7 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
     <StyledDragContainer
       onDrop={handleDrop}
       onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
       ref={containerRef}
       $hasScroll={hasVerticalScroll}
       $isEmptySearch={isEmptySearch}
@@ -189,7 +202,7 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
         <EmptySearchFallback icon={<IconPinListOutline size="m" />} />
       )}
       <div style={{ paddingTop, paddingBottom }}>
-        {virtualItems.map((virtualItem, renderIndex) => {
+        {virtualItems.map((virtualItem) => {
           const key = filteredColumns[virtualItem.index];
           if (key === undefined) {
             return null;
@@ -301,30 +314,23 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
             },
           );
 
+          const draggable = reorderingIsActive && (canDrag?.(key) ?? true);
           return (
             <StyledDragItem
+              $animateInsertion={animateInsertion}
               className="drag-item"
               key={key}
               id={key}
-              // Отступ между строками задаётся явно: CSS-правила контейнера
-              // рассчитаны на полный список, а тут окно с произвольного индекса.
-              // Транзишен на margin оставляем только на время перетаскивания
-              // (анимация dnd-зазора): при скролле сдвиг окна меняет margin
-              // граничной строки, и его анимация раскачивает скролл.
-              style={{
-                marginTop: renderIndex === 0 ? 0 : 8,
-                ...(draggingId ? {} : { transition: 'margin 0s' }),
-              }}
-              {...(reorderingIsActive && {
+              $isOvered={correctedIsOvered ?? isOvered}
+              $borderPlacement={correctedBorderPlacement ?? borderPlacement}
+              {...(draggable && {
                 draggable: true,
                 onDragStart: handleDragStart,
                 onDragEnd: handleDragEnd,
-                $isOvered: correctedIsOvered ?? isOvered,
-                $borderPlacement: correctedBorderPlacement ?? borderPlacement,
                 title: 'Перетащить колонку',
               })}
             >
-              {reorderingIsActive && (
+              {draggable && (
                 <DragButton
                   itemIsDragging={draggingId === key}
                   itemIsHovered={hoveredId === key}
@@ -334,7 +340,10 @@ export const ColumnsList = <Row extends ObjectForExtending, SummaryRow>({
               )}
               {pinningIsActive && (
                 <IconButton
-                  disabled={correctedIsDisabledPinning ?? isDisabledPinning}
+                  disabled={
+                    (!isPinnedColumn && linked?.has(key)) ||
+                    (correctedIsDisabledPinning ?? isDisabledPinning)
+                  }
                   id="pin-column-btn"
                   title={isPinnedColumn ? 'Открепить' : 'Закрепить'}
                   view="clear"

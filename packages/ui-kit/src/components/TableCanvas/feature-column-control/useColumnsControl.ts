@@ -8,6 +8,7 @@ import {
   useState,
 } from 'react';
 
+import { getHeaderDragConfig } from '../feature-header-drag/getHeaderDragConfig';
 import { KeyTextMap } from '../feature-key-text/types';
 import {
   isPinningDisabled,
@@ -34,6 +35,7 @@ export const useColumnsControl = ({
   tableConfigKeyTextBoolean: boolean;
   colsWithKeyTextMap: KeyTextMap;
 }) => {
+  const dragConfig = getHeaderDragConfig(tableConfigColumnsControl);
   const columnsControlEnable = !!tableConfigColumnsControl?.enable;
 
   const columnsControlConfig: ColumnsControlConfig = {
@@ -45,6 +47,9 @@ export const useColumnsControl = ({
       hiding: columnsControlEnable,
     },
     ...tableConfigColumnsControl,
+    ...((dragConfig?.onDrop ||
+      dragConfig?.resolveDrag ||
+      dragConfig?.resolveTarget) && { reorderingAside: false }),
   };
 
   const columnsControlInControlBlockBoolean =
@@ -54,14 +59,12 @@ export const useColumnsControl = ({
       columnsControlConfig.reorderingAside);
 
   const reorderInHeaderIsActive =
-    columnsControlEnable && !!columnsControlConfig.reorderingHeader;
+    columnsControlEnable && columnsControlConfig.reorderingHeader === true;
 
-  const reorderIsActive =
-    columnsControlEnable &&
-    !!(
-      columnsControlConfig.reorderingHeader ||
-      columnsControlConfig.reorderingAside
-    );
+  const reorderIsActive = dragConfig
+    ? !dragConfig.onDrop
+    : reorderInHeaderIsActive ||
+      (columnsControlEnable && !!columnsControlConfig.reorderingAside);
 
   const [pinnedCols, setPinnedCols] = useState(() =>
     expandKeyTextKeys(
@@ -171,6 +174,7 @@ export const useColumnsControl = ({
   );
 
   return {
+    dragConfig,
     columnsControlEnable,
     columnsControlConfig,
     columnsControlInControlBlockBoolean,

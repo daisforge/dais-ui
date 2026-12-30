@@ -24,6 +24,8 @@ import { ColumnsControlConfig } from '../../feature-column-control/types';
 import { isHasFilters } from '../../feature-filtering';
 import { SidebarFilters } from '../../feature-filtering/sidebar-filter-block';
 import { FullScreenObj } from '../../feature-full-screen/types';
+import { linkedKeys } from '../../feature-header-drag/linkedColumns';
+import type { HeaderDragConfig } from '../../feature-header-drag/types';
 import {
   getKeyTextOptionsWithIcon,
   KEY_TEXT_OPTIONS,
@@ -82,6 +84,7 @@ export const useFeatureArray = <
   rowSize,
   setRowSize,
   columnsControlEnable,
+  dragConfig,
   fullScreened,
   setFullScreened,
   showRowInstruments,
@@ -133,6 +136,7 @@ export const useFeatureArray = <
   rowSize: SIZE;
   setRowSize: React.Dispatch<React.SetStateAction<SIZE>>;
   columnsControlEnable: boolean;
+  dragConfig?: HeaderDragConfig;
   setOpenControlModal: React.Dispatch<React.SetStateAction<boolean>>;
   fullScreened: boolean;
   setFullScreened: NonNullable<FullScreenObj['state']>['1'];
@@ -179,7 +183,10 @@ export const useFeatureArray = <
   const isActivated = {
     viewChanging: tableConfig?.view?.type === 'both-types',
     rowSize: activeViewIsRows && isActivatedRowSize(tableConfig.rowSize),
-    columnsControl: activeViewIsRows && columnsControlEnable,
+    // Внешний порядок скрывает список колонок, но верхнее меню по-прежнему
+    // позволяет снять закрепление, в том числе заданное до смены режима.
+    columnsControl:
+      activeViewIsRows && columnsControlEnable && !dragConfig?.onDrop,
     // Нативная фича закрепления столбцов в контрл-блоке. Показывается, когда
     // активно закрепление колонок (columnsControl.pinning), независимо от того,
     // передал ли продукт конфиг pinningMenu (тогда — 2 нативных пункта).
@@ -226,10 +233,16 @@ export const useFeatureArray = <
   const pinningActionCtx = useMemo(
     () => ({
       disablePinningSet: new Set(columnsControlConfig?.disablePinning ?? []),
+      linked: linkedKeys(dragConfig?.linkedColumns, colsWithKeyTextMap),
       colsWithKeyTextMap,
       tableConfigKeyTextBoolean,
     }),
-    [columnsControlConfig, colsWithKeyTextMap, tableConfigKeyTextBoolean],
+    [
+      columnsControlConfig,
+      colsWithKeyTextMap,
+      tableConfigKeyTextBoolean,
+      dragConfig?.linkedColumns,
+    ],
   );
 
   // Follow: сохранить текущее выделение по ключам — перевыделим после реордера.
