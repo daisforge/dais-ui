@@ -74,6 +74,8 @@ export const adaptColumn = <R extends ObjectForExtending, SR = unknown>({
     key,
     name,
     width,
+    getAutoSizeCellText,
+    getAutoSizeCellExtraWidth,
     renderCell,
     renderHeaderCell,
     renderSummaryCell,
@@ -162,6 +164,8 @@ export const adaptColumn = <R extends ObjectForExtending, SR = unknown>({
   const glideColumn: ColumnGlideLast<R, SR> = {
     id: key,
     title: typeof name === 'string' ? name : key,
+    ...(getAutoSizeCellText && { getAutoSizeCellText }),
+    ...(getAutoSizeCellExtraWidth && { getAutoSizeCellExtraWidth }),
     editable,
     copyData,
     contentAlign,

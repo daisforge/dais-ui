@@ -136,6 +136,7 @@ export const glideCellRenderer = <R extends ObjectForExtending, SR>({
   canvasCellCache,
   cellInfo,
   options,
+  isSummaryRow = false,
   autoHeight,
   stickyContent,
 }: {
@@ -153,6 +154,8 @@ export const glideCellRenderer = <R extends ObjectForExtending, SR>({
     refTable?: unknown;
     edgeInset?: CellEdgeInset;
   };
+  /** Итоговая строка имеет тип SR и не подходит для функций колонки, ожидающих R. */
+  isSummaryRow?: boolean;
   /**
    * Высота содержимого блока с прилипанием. Нужна форку, только пока блок обрезан
    * краем области данных, поэтому замер идёт только в этом случае. `report` вернёт
@@ -354,5 +357,14 @@ export const glideCellRenderer = <R extends ObjectForExtending, SR>({
         : column.copyData;
   }
 
-  return createCanvasCell(render, undefined, copyData, restOptions);
+  const cell = createCanvasCell(render, undefined, copyData, restOptions);
+  const getAutoSizeCellText = column.getAutoSizeCellText;
+  if (!isSummaryRow && getAutoSizeCellText) {
+    cell.data.getAutoSizeText = () => getAutoSizeCellText(row);
+  }
+  const getAutoSizeCellExtraWidth = column.getAutoSizeCellExtraWidth;
+  if (!isSummaryRow && getAutoSizeCellExtraWidth) {
+    cell.data.getAutoSizeExtraWidth = () => getAutoSizeCellExtraWidth(row);
+  }
+  return cell;
 };

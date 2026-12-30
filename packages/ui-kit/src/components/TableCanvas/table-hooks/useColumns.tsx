@@ -659,6 +659,18 @@ export const useColumns = <
 
       return {
         ...el,
+        // Служебные строки не имеют пользовательского типа RowType. Пустой
+        // текст также исключает стандартную Canvas-ширину скелетона (150 px).
+        getAutoSizeCellText: (row: RowType) =>
+          row[SKELETON_ROW_KEY] || isGroupRow(row)
+            ? ''
+            : el.getAutoSizeCellText?.(row),
+        ...(el.getAutoSizeCellExtraWidth && {
+          getAutoSizeCellExtraWidth: (row: RowType) =>
+            row[SKELETON_ROW_KEY] || isGroupRow(row)
+              ? 0
+              : (el.getAutoSizeCellExtraWidth?.(row) ?? 0),
+        }),
         // useSortedRows смотрит на sortingType — убираем его у группирующих
         // колонок, чтобы вид со слиянием по ним не сортировался (как в дереве).
         ...(stripGroupColumnSort && { sortingType: undefined }),

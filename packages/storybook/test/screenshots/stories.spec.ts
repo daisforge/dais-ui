@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import {
   type Browser,
   type BrowserContext,
+  expect,
   type Page,
   test,
 } from 'playwright/test';
@@ -30,6 +31,8 @@ const storybookDir =
   process.env.SCREENSHOT_STORYBOOK_DIR ?? path.join(root, 'dist/storybook');
 const baselines = path.join(root, 'packages/storybook/__snapshots__');
 const mode = process.env.SCREENSHOT_MODE ?? 'compare';
+const controlledAutoSizeStoryId =
+  'organisms-tablecanvas-column-resize-управляемые-ширины--auto-size-controlled-columns';
 const artifacts =
   process.env.SCREENSHOT_ARTIFACTS_DIR ?? 'artifacts/screenshots/manual';
 const staging = process.env.SCREENSHOT_STAGING_DIR ?? '/staging';
@@ -402,6 +405,259 @@ async function postVisit(
     throw new Error(
       `Required resources failed: ${failedBeforeCapture.join(', ')}`,
     );
+  if (id === controlledAutoSizeStoryId) {
+    const geometry = await page.evaluate(() => {
+      const getGeometry = (
+        window as Window & {
+          __tableCanvasAutoSizeGeometry?: () => {
+            boundaryX: number;
+            lastBoundaryX: number;
+            centerY: number;
+            widths: number[];
+            startX: number;
+            endX: number;
+            cellY: number;
+            events: { start: number; resize: number; end: number };
+          };
+          __tableCanvasResetControlledWidths?: () => void;
+        }
+      ).__tableCanvasAutoSizeGeometry;
+      if (!getGeometry) throw new Error('Геометрия таблицы недоступна');
+      return getGeometry();
+    });
+    await page.mouse.click(geometry.startX, geometry.cellY);
+    await page.keyboard.down('Shift');
+    await page.mouse.click(geometry.endX, geometry.cellY);
+    await page.keyboard.up('Shift');
+    const updateDepthErrors = () =>
+      opened.browserErrors.filter(
+        ({ message }) =>
+          message.includes('Maximum update depth exceeded') ||
+          message.includes('Minified React error #185'),
+      );
+    expect(updateDepthErrors()).toEqual([]);
+    await page.mouse.dblclick(geometry.boundaryX - 1, geometry.centerY);
+    await page.waitForFunction(
+      () => {
+        const output = document.querySelector('[aria-label="Ширины колонок"]');
+        if (output?.textContent) {
+          const widths = JSON.parse(output.textContent) as number[];
+          if (widths.length === 3 && widths.every((width) => width !== 320))
+            return true;
+        }
+        return (
+          document.body.textContent?.includes('Minified React error #185') ??
+          false
+        );
+      },
+      undefined,
+      { timeout: 5000 },
+    );
+    await page.waitForTimeout(250);
+    expect(updateDepthErrors()).toEqual([]);
+    const widths = await page.evaluate(
+      () =>
+        JSON.parse(
+          document.querySelector('[aria-label="Ширины колонок"]')
+            ?.textContent ?? '[]',
+        ) as number[],
+    );
+    expect(widths).toHaveLength(3);
+    expect(widths[0]).toBeLessThan(widths[1] ?? Infinity);
+    expect(widths[1]).toBeLessThan(widths[2] ?? Infinity);
+    for (let index = 0; index < 3; index += 1) {
+      expect(widths[index]).not.toBe(320);
+      expect(geometry.widths[index]).not.toBe(widths[index]);
+    }
+
+    await page.evaluate(() => {
+      const reset = (
+        window as Window & {
+          __tableCanvasResetControlledWidths?: () => void;
+        }
+      ).__tableCanvasResetControlledWidths;
+      if (!reset) throw new Error('Сброс теста недоступен');
+      reset();
+    });
+    await page.waitForFunction(() => {
+      const output = document.querySelector('[aria-label="Ширины колонок"]');
+      return output?.textContent === '[320,320,320]';
+    });
+    const rightEdge = await page.evaluate(() => {
+      const getGeometry = (
+        window as Window & {
+          __tableCanvasAutoSizeGeometry?: () => {
+            lastBoundaryX: number;
+            centerY: number;
+          };
+        }
+      ).__tableCanvasAutoSizeGeometry;
+      if (!getGeometry) throw new Error('Геометрия таблицы недоступна');
+      return getGeometry();
+    });
+    await page.mouse.click(rightEdge.lastBoundaryX + 2, rightEdge.centerY);
+    const clickEvents = await page.evaluate(() => {
+      const getGeometry = (
+        window as Window & {
+          __tableCanvasAutoSizeGeometry?: () => {
+            events: { start: number; resize: number; end: number };
+          };
+        }
+      ).__tableCanvasAutoSizeGeometry;
+      if (!getGeometry) throw new Error('Счётчики событий недоступны');
+      return getGeometry().events;
+    });
+    expect(clickEvents).toEqual({ start: 0, resize: 0, end: 0 });
+
+    await page.evaluate(() => {
+      const reset = (
+        window as Window & {
+          __tableCanvasResetControlledWidths?: () => void;
+        }
+      ).__tableCanvasResetControlledWidths;
+      if (!reset) throw new Error('Сброс теста недоступен');
+      reset();
+    });
+    await page.waitForFunction(() => {
+      const output = document.querySelector('[aria-label="Ширины колонок"]');
+      return output?.textContent === '[320,320,320]';
+    });
+    const dragEdge = await page.evaluate(() => {
+      const getGeometry = (
+        window as Window & {
+          __tableCanvasAutoSizeGeometry?: () => {
+            lastBoundaryX: number;
+            centerY: number;
+          };
+        }
+      ).__tableCanvasAutoSizeGeometry;
+      if (!getGeometry) throw new Error('Геометрия таблицы недоступна');
+      return getGeometry();
+    });
+    await page.mouse.move(dragEdge.lastBoundaryX + 2, dragEdge.centerY);
+    await page.mouse.down();
+    await page.mouse.move(dragEdge.lastBoundaryX + 22, dragEdge.centerY, {
+      steps: 3,
+    });
+    await page.mouse.up();
+    const dragEvents = await page.evaluate(() => {
+      const getGeometry = (
+        window as Window & {
+          __tableCanvasAutoSizeGeometry?: () => {
+            events: { start: number; resize: number; end: number };
+          };
+        }
+      ).__tableCanvasAutoSizeGeometry;
+      if (!getGeometry) throw new Error('Счётчики событий недоступны');
+      return getGeometry().events;
+    });
+    expect(dragEvents.start).toBe(1);
+    expect(dragEvents.resize).toBeGreaterThan(0);
+    expect(dragEvents.end).toBe(1);
+
+    await page.evaluate(() => {
+      const reset = (
+        window as Window & {
+          __tableCanvasResetControlledWidths?: () => void;
+        }
+      ).__tableCanvasResetControlledWidths;
+      if (!reset) throw new Error('Сброс теста недоступен');
+      reset();
+    });
+    await page.waitForFunction(() => {
+      const output = document.querySelector('[aria-label="Ширины колонок"]');
+      return output?.textContent === '[320,320,320]';
+    });
+    const doubleClickEdge = await page.evaluate(() => {
+      const getGeometry = (
+        window as Window & {
+          __tableCanvasAutoSizeGeometry?: () => {
+            lastBoundaryX: number;
+            centerY: number;
+          };
+        }
+      ).__tableCanvasAutoSizeGeometry;
+      if (!getGeometry) throw new Error('Геометрия таблицы недоступна');
+      return getGeometry();
+    });
+    await page.mouse.dblclick(
+      doubleClickEdge.lastBoundaryX + 2,
+      doubleClickEdge.centerY,
+    );
+    await page.waitForFunction(
+      () => {
+        const output = document.querySelector('[aria-label="Ширины колонок"]');
+        if (output?.textContent) {
+          const currentWidths = JSON.parse(output.textContent) as number[];
+          if (currentWidths.length === 3 && currentWidths[2] !== 320)
+            return true;
+        }
+        return false;
+      },
+      undefined,
+      { timeout: 5000 },
+    );
+    const doubleClickEvents = await page.evaluate(() => {
+      const getGeometry = (
+        window as Window & {
+          __tableCanvasAutoSizeGeometry?: () => {
+            events: { start: number; resize: number; end: number };
+          };
+        }
+      ).__tableCanvasAutoSizeGeometry;
+      if (!getGeometry) throw new Error('Счётчики событий недоступны');
+      return getGeometry().events;
+    });
+    expect(doubleClickEvents.start).toBe(0);
+    expect(doubleClickEvents.resize).toBeGreaterThan(0);
+    expect(doubleClickEvents.end).toBe(0);
+
+    await page.evaluate(() => {
+      const reset = (
+        window as Window & {
+          __tableCanvasResetControlledWidths?: () => void;
+        }
+      ).__tableCanvasResetControlledWidths;
+      if (!reset) throw new Error('Сброс теста недоступен');
+      reset();
+    });
+    await page.waitForFunction(() => {
+      const output = document.querySelector('[aria-label="Ширины колонок"]');
+      return output?.textContent === '[320,320,320]';
+    });
+    const finalGeometry = await page.evaluate(() => {
+      const getGeometry = (
+        window as Window & {
+          __tableCanvasAutoSizeGeometry?: () => {
+            boundaryX: number;
+            centerY: number;
+            startX: number;
+            endX: number;
+            cellY: number;
+          };
+        }
+      ).__tableCanvasAutoSizeGeometry;
+      if (!getGeometry) throw new Error('Геометрия таблицы недоступна');
+      return getGeometry();
+    });
+    await page.mouse.click(finalGeometry.startX, finalGeometry.cellY);
+    await page.keyboard.down('Shift');
+    await page.mouse.click(finalGeometry.endX, finalGeometry.cellY);
+    await page.keyboard.up('Shift');
+    await page.mouse.dblclick(
+      finalGeometry.boundaryX - 1,
+      finalGeometry.centerY,
+    );
+    await page.waitForFunction(() => {
+      const output = document.querySelector('[aria-label="Ширины колонок"]');
+      if (!output?.textContent) return false;
+      const currentWidths = JSON.parse(output.textContent) as number[];
+      return (
+        currentWidths.length === 3 &&
+        currentWidths.every((width) => width !== 320)
+      );
+    });
+  }
   // skip отключает только PNG-проверку; render и play уже выполнены.
   if (params.skip) {
     if (!params.skipReason)

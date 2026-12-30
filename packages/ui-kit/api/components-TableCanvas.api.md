@@ -1771,6 +1771,8 @@ type ColumnDefaultOmitted<Row extends ObjectForExtending, SummRow = unknown, Cus
 // @public (undocumented)
 type ColumnGlideCustoms<R extends ObjectForExtending_2, SR = unknown> = {
     id: string;
+    getAutoSizeCellText?: (row: R) => string | undefined;
+    getAutoSizeCellExtraWidth?: (row: R) => number;
     isServiceColumn?: boolean;
     isErrorCell?: (row: R) => boolean;
     errorCellTooltip?: (row: R) => CanvasNodeTooltipConfig | null | undefined;
@@ -1816,6 +1818,8 @@ export type ColumnGlideInstance<R extends ObjectForExtending, SR, CustomCtxs ext
     name: string | CanvasEl;
     nameAsString?: string;
     readonly width?: number;
+    getAutoSizeCellText?: (row: R) => string | undefined;
+    getAutoSizeCellExtraWidth?: (row: R) => number;
     isServiceColumn?: boolean;
     isErrorCell?: (row: R) => boolean;
     errorCellTooltip?: (row: R) => CanvasNodeTooltipConfig | null | undefined;
@@ -2888,7 +2892,7 @@ export const getTableHeightStyles: (tableContainerHeight: string | number | unde
 };
 
 // @public (undocumented)
-type GlideInstanceOmitted<RowType extends ObjectForExtending, SummaryRowType> = Pick<Omit<TableGlideInstanceProps<RowType, SummaryRowType>, keyof TableGlideCustomProps<RowType, SummaryRowType> | 'CellReadOnlyEditor'>, 'className' | 'columnSelect' | 'minColumnWidth' | 'maxColumnWidth' | 'maxColumnAutoWidth' | 'onVisibleRegionChanged' | 'onHeaderClicked' | 'onItemHovered' | 'trapFocus' | 'onColumnResize'>;
+type GlideInstanceOmitted<RowType extends ObjectForExtending, SummaryRowType> = Pick<Omit<TableGlideInstanceProps<RowType, SummaryRowType>, keyof TableGlideCustomProps<RowType, SummaryRowType> | 'CellReadOnlyEditor'>, 'className' | 'columnSelect' | 'minColumnWidth' | 'maxColumnWidth' | 'maxColumnAutoWidth' | 'onVisibleRegionChanged' | 'onHeaderClicked' | 'onItemHovered' | 'trapFocus' | 'onColumnResize' | 'onColumnResizeStart' | 'onColumnResizeEnd'>;
 
 // @public (undocumented)
 type GlideProps = ComponentProps<typeof DataEditor>;
@@ -4842,6 +4846,8 @@ export type TableConfig<RowType extends ObjectForExtending, SummaryRowType, RowI
     rowMarkers?: RowMarkersTableConfig<RowType>;
     rowsGrouping?: RowsGrouping<RowType, SummaryRowType>;
     resizableColumn?: boolean;
+    autoSizeColumnScope?: 'visible' | 'all';
+    autoSizeSelectedColumns?: boolean;
     style?: Omit<CSSProperties_2, 'width' | 'height' | 'minWidth' | 'minHeight' | 'maxWidth' | 'maxHeight'>;
     css?: string | CSSObject;
     summaryRows?: SummaryRowsConfig;
@@ -5268,6 +5274,8 @@ export type TableGlideCustomProps<R extends ObjectForExtending_2, SR = unknown> 
     portalEventTargetRef?: RefObject<HTMLElement | null>;
     unstickyHeader?: boolean;
     resizableColumn?: boolean;
+    autoSizeColumnScope?: 'visible' | 'all';
+    autoSizeSelectedColumns?: boolean;
     containerRef?: Ref<HTMLDivElement>;
     containerClassName?: string;
     containerStyle?: CSSProperties_2;

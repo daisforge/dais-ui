@@ -11,6 +11,8 @@ export type ResizedWidthsMap = ReadonlyMap<string, ResizedWidth>;
 export type ActiveColumnResize = {
   id: string;
   startWidth: number | undefined;
+  startArgs?: readonly [GridColumn, number, number, number];
+  moved: boolean;
 };
 
 export const EMPTY_RESIZED_WIDTHS: ResizedWidthsMap = new Map();

@@ -19,6 +19,11 @@ const meta: Meta = {
 export default meta;
 
 type Story = StoryObj;
+type AutoSizeScopeStory = StoryObj<{
+  autoSizeColumnScope: 'visible' | 'all';
+  autoSizeSelectedColumns: boolean;
+}>;
+type AutoSizeRow = { id: number; task: string; marker: string };
 
 export const MinMaxWidth: Story = {
   name: 'minWidth / maxWidth',
@@ -68,6 +73,83 @@ export const MinMaxWidth: Story = {
       <TableCanvas
         tableConfig={{
           containerStyle: { height: '60vh' },
+        }}
+        columnConfig={columnConfig}
+        rows={rows}
+      />
+    );
+  },
+};
+
+export const AutoSizeColumnScope: AutoSizeScopeStory = {
+  name: 'Автоподбор по видимым или всем строкам',
+  args: {
+    autoSizeColumnScope: 'visible',
+    autoSizeSelectedColumns: false,
+  },
+  argTypes: {
+    autoSizeColumnScope: {
+      description: 'Какие строки учитывать при автоподборе ширины',
+      control: { type: 'radio' },
+      options: ['visible', 'all'],
+    },
+    autoSizeSelectedColumns: {
+      description: 'Подбирать ширину всех выбранных изменяемых столбцов',
+      control: { type: 'boolean' },
+    },
+  },
+  ...storySourceDoc({
+    previewSource: 'shown',
+    type: 'code',
+  }),
+  render: ({ autoSizeColumnScope, autoSizeSelectedColumns }) => {
+    const rows = useMemo(
+      () =>
+        Array.from({ length: 12 }, (_, index) => ({
+          id: index + 1,
+          task:
+            index === 11
+              ? 'Длинная строка за пределами видимой области таблицы'
+              : `Короткая строка ${index + 1}`,
+          marker:
+            index === 11
+              ? 'Длинное значение в последней строке справа'
+              : `Справа ${index + 1}`,
+        })),
+      [],
+    );
+
+    const columnConfig = useMemo<readonly ColumnConfig<AutoSizeRow>[]>(
+      () => [
+        {
+          key: 'id',
+          name: 'ID',
+          width: 90,
+        },
+        {
+          key: 'task',
+          name: 'Текст',
+          width: 190,
+          minWidth: 100,
+          maxWidth: 900,
+        },
+        {
+          key: 'marker',
+          name: 'Справа',
+          width: 100,
+        },
+      ],
+      [],
+    );
+
+    return (
+      <TableCanvas
+        tableConfig={{
+          autoSizeColumnScope,
+          autoSizeSelectedColumns,
+          containerStyle: { height: 200 },
+          maxColumnWidth: 900,
+          resizableColumn: true,
         }}
         columnConfig={columnConfig}
         rows={rows}

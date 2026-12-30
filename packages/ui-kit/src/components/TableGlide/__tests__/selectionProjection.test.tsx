@@ -423,6 +423,69 @@ describe('TableGlide при смене представления', () => {
     expect(screen.getByTestId('editor').textContent).toBe('[0,1]');
   });
 
+  it.each(['Command', 'Ctrl', 'Shift'] as const)(
+    'не включает массовый автоподбор для столбцов, выбранных с %s, без настройки',
+    (modifier) => {
+      render(<TableGlide rows={rows} columns={columns} />);
+      for (const index of [0, 1]) {
+        act(() =>
+          captured.editor?.onHeaderClicked?.(index, {
+            shiftKey: modifier === 'Shift' && index === 1,
+            ctrlKey: modifier === 'Ctrl',
+            metaKey: modifier === 'Command',
+          } as never),
+        );
+      }
+      expect(captured.editor?.gridSelection?.columns.length).toBe(0);
+      expect(captured.editor?.autoSizeColumnSelection).toBeUndefined();
+    },
+  );
+
+  it('передаёт выбранные столбцы для массового автоподбора при включённой настройке', () => {
+    render(<TableGlide rows={rows} columns={columns} autoSizeSelectedColumns />);
+    for (const index of [0, 1]) {
+      act(() => captured.editor?.onHeaderClicked?.(index, { shiftKey: index === 1 } as never));
+    }
+    expect(captured.editor?.autoSizeColumnSelection).toEqual([0, 1]);
+  });
+
+  it('исключает не изменяемые столбцы из массового автоподбора', () => {
+    const resizableColumns = columns.map((column, index) =>
+      index === 1 ? { ...column, resizable: false } : column,
+    );
+    render(
+      <TableGlide
+        rows={rows}
+        columns={resizableColumns}
+        autoSizeSelectedColumns
+      />,
+    );
+    for (const index of [0, 1]) {
+      act(() =>
+        captured.editor?.onHeaderClicked?.(index, { shiftKey: index === 1 } as never),
+      );
+    }
+    expect(captured.editor?.autoSizeColumnSelection).toEqual([0]);
+  });
+
+  it('выделение ячеек на всю высоту не включает массовый автоподбор', () => {
+    render(
+      <TableGlide
+        rows={rows}
+        columns={columns}
+        gridSelection={{
+          ...EMPTY_SELECTION,
+          current: {
+            cell: [0, 0],
+            range: { x: 0, y: 0, width: 2, height: rows.length },
+            rangeStack: [],
+          },
+        }}
+      />,
+    );
+    expect(captured.editor?.autoSizeColumnSelection).toBeUndefined();
+  });
+
   it('скрывает выбранные колонки у потребителя на время загрузки и возвращает их после ответа', () => {
     const notify = vi.fn();
     const show = (loading: boolean) => (
