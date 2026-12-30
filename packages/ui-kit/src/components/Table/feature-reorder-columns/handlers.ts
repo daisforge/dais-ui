@@ -274,10 +274,15 @@ export const sortedInOrder = <T extends ObjectForExtending, V>({
   }
 
   columnConfig.forEach((col) => {
-    const indexInResultOrder = resultOrder.findIndex((el) => el === col.key);
-    const colInResultOrder = indexInResultOrder >= 0;
+    // В режиме key в orderDefault может быть только ключ пары. Если дописать
+    // текст в конец, updateOrderWithKeyText перенесёт туда и сам ключ.
+    const pair =
+      keyText === 'key' ? colsWithKeyTextMap.get(col.key) : undefined;
+    const isPresent = pair
+      ? resultOrder.includes(pair.keyKey) || resultOrder.includes(pair.textKey)
+      : resultOrder.includes(col.key);
 
-    if (colInResultOrder) {
+    if (isPresent) {
       return;
     }
 
