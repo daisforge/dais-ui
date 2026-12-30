@@ -1426,8 +1426,8 @@ export function TableCanvas<
                                 tableConfig.maxColumnAutoWidth,
                               autoSizeColumnScope:
                                 tableConfig.autoSizeColumnScope,
-                              autoSizeColumnSelection:
-                                tableConfig.autoSizeColumnSelection,
+                              autoSizeSelectedColumns:
+                                tableConfig.autoSizeSelectedColumns,
                               resizableColumn: tableConfig.resizableColumn,
                               spanGroupHeader:
                                 tableConfig.columnsGrouping?.squashEmptyCells ??

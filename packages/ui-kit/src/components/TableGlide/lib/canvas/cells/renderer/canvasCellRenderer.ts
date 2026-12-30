@@ -71,16 +71,21 @@ export function createCanvasCellRenderer(
 
     measure: (ctx, cell, theme) => {
       // Без текста для измерения сохраняем стандартную ширину Glide.
-      if (!cell.data.getAutoSizeText) return 150;
+      const text = cell.data.getAutoSizeText?.();
+      if (text === undefined) return 150;
       const font = ctx.font;
       try {
         ctx.font = theme.baseFontFull;
-        const lines = cell.data.getAutoSizeText().split('\n');
+        const lines = text.split('\n');
         let width = 0;
         for (const line of lines) {
           width = Math.max(width, ctx.measureText(line).width);
         }
-        return width + (theme.cellHorizontalPadding ?? 0) * 2 + (cell.data.getAutoSizeExtraWidth?.() ?? 0);
+        return (
+          width +
+          (theme.cellHorizontalPadding ?? 0) * 2 +
+          (cell.data.getAutoSizeExtraWidth?.() ?? 0)
+        );
       } finally {
         ctx.font = font;
       }

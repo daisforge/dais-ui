@@ -349,8 +349,8 @@ export const TableOrCardsUI = <
                   collectRowErrors={restDataGridProps.collectRowErrors}
                   getCellsForSelection={restDataGridProps.getCellsForSelection}
                   autoSizeColumnScope={restDataGridProps.autoSizeColumnScope}
-                  autoSizeColumnSelection={
-                    restDataGridProps.autoSizeColumnSelection
+                  autoSizeSelectedColumns={
+                    restDataGridProps.autoSizeSelectedColumns
                   }
                   onGridSelectionChange={
                     restDataGridProps.onGridSelectionChange

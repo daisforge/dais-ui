@@ -54,34 +54,40 @@ const renderCell = (
 };
 
 describe('автоподбор ширины canvas-ячейки', () => {
-  it.each([
-    { skeletonXXXXXXXXX: true },
-    { groupKey: 'group', childRows: [], childGroups: [] },
-  ])('не передаёт служебную строку в функции измерения: %o', (row) => {
-    const getAutoSizeCellText = vi.fn(() => 'служебная строка');
-    const getAutoSizeCellExtraWidth = vi.fn(() => 20);
-    const cell = glideCellRenderer({
-      jsxElement: <Canvas.Container backgroundColor="gray" />,
-      canvasCellCache: new WeakMap(),
-      cellInfo: {
-        row,
-        column: { id: 'col', getAutoSizeCellText, getAutoSizeCellExtraWidth },
-        colInd: 0,
-        rowInd: 0,
-        ctxs: {},
-      } as unknown as CellInfo<ObjectForExtending, unknown>,
-      options: { data: '' },
-    }) as CanvasCell;
+  it('сохраняет стандартную Canvas-ширину, если функция не вернула текст', () => {
+    const cell = { data: { getAutoSizeText: () => undefined } } as CanvasCell;
+    expect(
+      createCanvasCellRenderer().measure(
+        {} as CanvasRenderingContext2D,
+        cell,
+        {} as GlideThemeForRender,
+      ),
+    ).toBe(150);
+  });
 
-    const ctx = { font: 'original' } as CanvasRenderingContext2D;
-    expect(createCanvasCellRenderer().measure(ctx, cell, {} as GlideThemeForRender)).toBe(150);
-    expect(getAutoSizeCellText).not.toHaveBeenCalled();
-    expect(getAutoSizeCellExtraWidth).not.toHaveBeenCalled();
+  it('не использует стандартные 150 px, если служебная строка даёт пустой текст', () => {
+    const ctx = {
+      font: 'original',
+      measureText: () => ({ width: 0 }),
+    } as unknown as CanvasRenderingContext2D;
+    const theme = {
+      baseFontFull: '14px sans-serif',
+      cellHorizontalPadding: 8,
+    } as GlideThemeForRender;
+    const cell = {
+      data: { getAutoSizeText: () => '', getAutoSizeExtraWidth: () => 0 },
+    } as CanvasCell;
+
+    expect(createCanvasCellRenderer().measure(ctx, cell, theme)).toBe(16);
   });
 
   it('не передаёт итоговую строку в функции измерения обычной строки', () => {
-    const getAutoSizeCellText = vi.fn((row: { name: string }) => row.name.toUpperCase());
-    const getAutoSizeCellExtraWidth = vi.fn((row: { indent: number }) => row.indent);
+    const getAutoSizeCellText = vi.fn((row: { name: string }) =>
+      row.name.toUpperCase(),
+    );
+    const getAutoSizeCellExtraWidth = vi.fn(
+      (row: { indent: number }) => row.indent,
+    );
     const cell = glideCellRenderer({
       jsxElement: <Canvas.Container backgroundColor="gray" />,
       canvasCellCache: new WeakMap(),
@@ -96,7 +102,9 @@ describe('автоподбор ширины canvas-ячейки', () => {
       options: { data: '' },
     }) as CanvasCell;
     const ctx = { font: 'original' } as CanvasRenderingContext2D;
-    expect(createCanvasCellRenderer().measure(ctx, cell, {} as GlideThemeForRender)).toBe(150);
+    expect(
+      createCanvasCellRenderer().measure(ctx, cell, {} as GlideThemeForRender),
+    ).toBe(150);
     expect(getAutoSizeCellText).not.toHaveBeenCalled();
     expect(getAutoSizeCellExtraWidth).not.toHaveBeenCalled();
   });
@@ -112,7 +120,9 @@ describe('автоподбор ширины canvas-ячейки', () => {
     } as GlideThemeForRender;
     const cell = { data: { getAutoSizeText: () => 'Текст' } } as CanvasCell;
 
-    expect(createCanvasCellRenderer().measure(ctx, cell, theme)).toBe(5 * 8 + 16);
+    expect(createCanvasCellRenderer().measure(ctx, cell, theme)).toBe(
+      5 * 8 + 16,
+    );
     expect(ctx.font).toBe('original');
   });
 
@@ -124,7 +134,11 @@ describe('автоподбор ширины canvas-ячейки', () => {
       canvasCellCache: new WeakMap(),
       cellInfo: {
         row,
-        column: { id: 'col', getAutoSizeCellText, getAutoSizeCellExtraWidth: () => 36 },
+        column: {
+          id: 'col',
+          getAutoSizeCellText,
+          getAutoSizeCellExtraWidth: () => 36,
+        },
         colInd: 0,
         rowInd: 0,
         ctxs: {},
@@ -276,7 +290,9 @@ describe('glideCellRenderer: высота содержимого блока с �
   });
 
   it('высота изменилась: просит ещё один кадр', () => {
-    expect(paintStickyCell(true).requestAnimationFrame).toHaveBeenCalledTimes(1);
+    expect(paintStickyCell(true).requestAnimationFrame).toHaveBeenCalledTimes(
+      1,
+    );
   });
 
   it('высота та же: лишнего кадра нет', () => {

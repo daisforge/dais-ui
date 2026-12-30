@@ -1517,7 +1517,7 @@ export type TableConfig<
    * Включает автоподбор для всех выбранных столбцов при двойном клике по границе.
    * По умолчанию изменяется только столбец под курсором.
    */
-  autoSizeColumnSelection?: boolean;
+  autoSizeSelectedColumns?: boolean;
   /**
    * style - inline-стили. Для стилей самой таблицы (без вложенности).
    *

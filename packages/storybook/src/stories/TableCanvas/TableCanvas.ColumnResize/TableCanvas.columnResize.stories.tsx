@@ -21,7 +21,7 @@ export default meta;
 type Story = StoryObj;
 type AutoSizeScopeStory = StoryObj<{
   autoSizeColumnScope: 'visible' | 'all';
-  autoSizeColumnSelection: boolean;
+  autoSizeSelectedColumns: boolean;
 }>;
 type AutoSizeRow = { id: number; task: string; marker: string };
 
@@ -85,7 +85,7 @@ export const AutoSizeColumnScope: AutoSizeScopeStory = {
   name: 'Автоподбор по видимым или всем строкам',
   args: {
     autoSizeColumnScope: 'visible',
-    autoSizeColumnSelection: false,
+    autoSizeSelectedColumns: false,
   },
   argTypes: {
     autoSizeColumnScope: {
@@ -93,7 +93,7 @@ export const AutoSizeColumnScope: AutoSizeScopeStory = {
       control: { type: 'radio' },
       options: ['visible', 'all'],
     },
-    autoSizeColumnSelection: {
+    autoSizeSelectedColumns: {
       description: 'Подбирать ширину всех выбранных изменяемых столбцов',
       control: { type: 'boolean' },
     },
@@ -102,7 +102,7 @@ export const AutoSizeColumnScope: AutoSizeScopeStory = {
     previewSource: 'shown',
     type: 'code',
   }),
-  render: ({ autoSizeColumnScope, autoSizeColumnSelection }) => {
+  render: ({ autoSizeColumnScope, autoSizeSelectedColumns }) => {
     const rows = useMemo(
       () =>
         Array.from({ length: 12 }, (_, index) => ({
@@ -128,14 +128,14 @@ export const AutoSizeColumnScope: AutoSizeScopeStory = {
         },
         {
           key: 'task',
-          name: 'Текст (двойной клик по границе)',
+          name: 'Текст',
           width: 190,
           minWidth: 100,
           maxWidth: 900,
         },
         {
           key: 'marker',
-          name: 'Соседняя колонка',
+          name: 'Справа',
           width: 100,
         },
       ],
@@ -146,7 +146,7 @@ export const AutoSizeColumnScope: AutoSizeScopeStory = {
       <TableCanvas
         tableConfig={{
           autoSizeColumnScope,
-          autoSizeColumnSelection,
+          autoSizeSelectedColumns,
           containerStyle: { height: 200 },
           maxColumnWidth: 900,
           resizableColumn: true,

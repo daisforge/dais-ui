@@ -24,7 +24,6 @@ import {
   isPrimitive,
   isValueEmpty,
 } from './utils/typeGuards';
-import { SKELETON_ROW_KEY } from '../TableCanvas/feature-infinity-scroll';
 
 type CanvasCacheKey = string | number | boolean | null;
 
@@ -51,18 +50,6 @@ const DEFAULT_EDGE_INSET: CellEdgeInset = {
   top: 1,
   right: 0,
   bottom: 0,
-};
-
-/** Служебные строки TableCanvas не являются пользовательскими строками R. */
-export const isServiceRow = (row: unknown): boolean => {
-  if (row === null || typeof row !== 'object') return true;
-  const value = row as Record<string, unknown>;
-  return (
-    value[SKELETON_ROW_KEY] === true ||
-    (Array.isArray(value['childRows']) &&
-      Array.isArray(value['childGroups']) &&
-      typeof value['groupKey'] === 'string')
-  );
 };
 
 /**
@@ -372,11 +359,11 @@ export const glideCellRenderer = <R extends ObjectForExtending, SR>({
 
   const cell = createCanvasCell(render, undefined, copyData, restOptions);
   const getAutoSizeCellText = column.getAutoSizeCellText;
-  if (!isSummaryRow && !isServiceRow(row) && getAutoSizeCellText) {
+  if (!isSummaryRow && getAutoSizeCellText) {
     cell.data.getAutoSizeText = () => getAutoSizeCellText(row);
   }
   const getAutoSizeCellExtraWidth = column.getAutoSizeCellExtraWidth;
-  if (!isSummaryRow && !isServiceRow(row) && getAutoSizeCellExtraWidth) {
+  if (!isSummaryRow && getAutoSizeCellExtraWidth) {
     cell.data.getAutoSizeExtraWidth = () => getAutoSizeCellExtraWidth(row);
   }
   return cell;

@@ -442,7 +442,7 @@ describe('TableGlide при смене представления', () => {
   );
 
   it('передаёт выбранные столбцы для массового автоподбора при включённой настройке', () => {
-    render(<TableGlide rows={rows} columns={columns} autoSizeColumnSelection />);
+    render(<TableGlide rows={rows} columns={columns} autoSizeSelectedColumns />);
     for (const index of [0, 1]) {
       act(() => captured.editor?.onHeaderClicked?.(index, { shiftKey: index === 1 } as never));
     }
@@ -457,7 +457,7 @@ describe('TableGlide при смене представления', () => {
       <TableGlide
         rows={rows}
         columns={resizableColumns}
-        autoSizeColumnSelection
+        autoSizeSelectedColumns
       />,
     );
     for (const index of [0, 1]) {

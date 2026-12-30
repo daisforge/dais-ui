@@ -78,7 +78,7 @@ export interface CanvasCellData {
   onMouseLeave?: () => void;
   copyData?: string;
   /** Отложенный текст для измерения при автоподборе ширины. */
-  getAutoSizeText?: () => string;
+  getAutoSizeText?: () => string | undefined;
   getAutoSizeExtraWidth?: () => number;
   renderData?: CanvasRenderResult;
 }

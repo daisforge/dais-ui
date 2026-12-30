@@ -1771,7 +1771,7 @@ type ColumnDefaultOmitted<Row extends ObjectForExtending, SummRow = unknown, Cus
 // @public (undocumented)
 type ColumnGlideCustoms<R extends ObjectForExtending_2, SR = unknown> = {
     id: string;
-    getAutoSizeCellText?: (row: R) => string;
+    getAutoSizeCellText?: (row: R) => string | undefined;
     getAutoSizeCellExtraWidth?: (row: R) => number;
     isServiceColumn?: boolean;
     isErrorCell?: (row: R) => boolean;
@@ -1818,7 +1818,7 @@ export type ColumnGlideInstance<R extends ObjectForExtending, SR, CustomCtxs ext
     name: string | CanvasEl;
     nameAsString?: string;
     readonly width?: number;
-    getAutoSizeCellText?: (row: R) => string;
+    getAutoSizeCellText?: (row: R) => string | undefined;
     getAutoSizeCellExtraWidth?: (row: R) => number;
     isServiceColumn?: boolean;
     isErrorCell?: (row: R) => boolean;
@@ -4847,7 +4847,7 @@ export type TableConfig<RowType extends ObjectForExtending, SummaryRowType, RowI
     rowsGrouping?: RowsGrouping<RowType, SummaryRowType>;
     resizableColumn?: boolean;
     autoSizeColumnScope?: 'visible' | 'all';
-    autoSizeColumnSelection?: boolean;
+    autoSizeSelectedColumns?: boolean;
     style?: Omit<CSSProperties_2, 'width' | 'height' | 'minWidth' | 'minHeight' | 'maxWidth' | 'maxHeight'>;
     css?: string | CSSObject;
     summaryRows?: SummaryRowsConfig;
@@ -5275,7 +5275,7 @@ export type TableGlideCustomProps<R extends ObjectForExtending_2, SR = unknown> 
     unstickyHeader?: boolean;
     resizableColumn?: boolean;
     autoSizeColumnScope?: 'visible' | 'all';
-    autoSizeColumnSelection?: boolean;
+    autoSizeSelectedColumns?: boolean;
     containerRef?: Ref<HTMLDivElement>;
     containerClassName?: string;
     containerStyle?: CSSProperties_2;

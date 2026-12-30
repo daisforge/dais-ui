@@ -112,17 +112,22 @@ it('не учитывает итоговую Canvas-ячейку при авто
     <TableGlide
       rows={[{ name: 'Строка' }]}
       bottomSummaryRows={[{ total: 42 }]}
-      columns={[{
-        id: 'name',
-        title: 'Название',
-        width: 100,
-        renderCell: () => <Canvas.Container />,
-        renderSummaryCell: () => <Canvas.Container />,
-      }]}
+      columns={[
+        {
+          id: 'name',
+          title: 'Название',
+          width: 100,
+          renderCell: () => <Canvas.Container />,
+          renderSummaryCell: () => <Canvas.Container />,
+        },
+      ]}
     />,
   );
   fireEvent.click(screen.getByRole('button', { name: 'Измерить итог' }));
-  const cell = readCell.mock.calls.at(-1)?.[0] as { kind: string; displayData: string };
+  const cell = readCell.mock.calls.at(-1)?.[0] as {
+    kind: string;
+    displayData: string;
+  };
   expect(cell.kind).toBe('text');
   expect(cell.displayData).toBe('');
 });
@@ -145,4 +150,28 @@ it('сохраняет текст итоговой ячейки для авто�
     kind: 'text',
     displayData: 'Длинный текст итога',
   });
+});
+
+it('сохраняет обычный путь измерения, если функция не вернула текст', () => {
+  const renderCell = vi.fn(() => 'Текст обычной ячейки');
+  render(
+    <TableGlide
+      rows={[{ name: 'Строка' }]}
+      columns={[
+        {
+          id: 'name',
+          title: 'Имя',
+          width: 100,
+          renderCell,
+          getAutoSizeCellText: () => undefined,
+        },
+      ]}
+    />,
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Измерить ячейку' }));
+  expect(readCell.mock.calls.at(-1)?.[0]).toMatchObject({
+    kind: 'text',
+    displayData: 'Текст обычной ячейки',
+  });
+  expect(renderCell).toHaveBeenCalled();
 });

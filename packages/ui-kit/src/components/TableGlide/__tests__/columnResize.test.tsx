@@ -1,5 +1,11 @@
 import type { GridColumn } from '@daisforge/glide-data-grid';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import React, { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -72,6 +78,19 @@ vi.mock('../styled', async (importOriginal) => {
                 )
               }
             />
+            <button
+              type="button"
+              aria-label={`начать изменение колонки ${column.id} с grow`}
+              onClick={() => {
+                const width = 'width' in column ? column.width : 100;
+                props.onColumnResizeStart?.(
+                  column,
+                  width,
+                  columnIndex,
+                  width + 30,
+                );
+              }}
+            />
             {[150, 160, 220].map((width) => (
               <button
                 key={width}
@@ -89,7 +108,15 @@ vi.mock('../styled', async (importOriginal) => {
                 onClick={() => {
                   props.onColumnResize?.(column, 150, 0, 150);
                   const second = props.columns?.[1];
-                  if (second) props.onColumnResize?.(second, 160, 1, 160);
+                  if (second) {
+                    const isFixedWidth =
+                      'minWidth' in second &&
+                      second.minWidth !== undefined &&
+                      second.minWidth === second.maxWidth;
+                    const width =
+                      isFixedWidth && 'width' in second ? second.width : 160;
+                    props.onColumnResize?.(second, width, 1, width);
+                  }
                   const third = props.columns?.[2];
                   if (third) props.onColumnResize?.(third, 170, 2, 170);
                 }}
@@ -165,7 +192,41 @@ function ControlledTableWithSelectedColumns() {
       columns={columns}
       rows={[]}
       autoSizeColumnScope="all"
-      autoSizeColumnSelection
+      autoSizeSelectedColumns
+      onColumnResize={handleColumnResize}
+      resizableColumn
+    />
+  );
+}
+
+function ControlledTableWithFixedSelectedColumn({
+  onResize,
+}: {
+  onResize: NonNullable<TableGlideProps<Row, unknown>['onColumnResize']>;
+}) {
+  const [columns, setColumns] = useState(() =>
+    createColumns().map((column) =>
+      column.id === 'b' ? { ...column, minWidth: 100, maxWidth: 100 } : column,
+    ),
+  );
+
+  const handleColumnResize: NonNullable<
+    TableGlideProps<Row, unknown>['onColumnResize']
+  > = (resizedColumn, width, columnIndex, newSizeWithGrow) => {
+    onResize(resizedColumn, width, columnIndex, newSizeWithGrow);
+    setColumns((current) =>
+      current.map((column) =>
+        column.id === resizedColumn.id ? { ...column, width } : column,
+      ),
+    );
+  };
+
+  return (
+    <TableGlide
+      columns={columns}
+      rows={[]}
+      autoSizeColumnScope="all"
+      autoSizeSelectedColumns
       onColumnResize={handleColumnResize}
       resizableColumn
     />
@@ -206,7 +267,7 @@ function ControlledTableWithAsyncAutoSize() {
       columns={columns}
       rows={[]}
       autoSizeColumnScope="all"
-      autoSizeColumnSelection
+      autoSizeSelectedColumns
       onColumnResize={(column, width) =>
         setColumns((current) =>
           current.map((item) =>
@@ -238,6 +299,141 @@ function ControlledTableWithAutoSize() {
 }
 
 describe('TableGlide — обновление ширины выбранных колонок', () => {
+  it('передаёт текущую ширину в Start при двух drag без обновления props', () => {
+    const onStart = vi.fn();
+    render(
+      <TableGlide
+        columns={createColumns()}
+        rows={[]}
+        resizableColumn
+        onColumnResizeStart={onStart}
+      />,
+    );
+    for (const width of [150, 220]) {
+      fireEvent.click(
+        screen.getByRole('button', { name: 'начать изменение колонки a' }),
+      );
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: `изменить колонку a на ${width}px`,
+        }),
+      );
+      fireEvent.click(
+        screen.getByRole('button', { name: 'завершить изменение колонки a' }),
+      );
+    }
+    expect(onStart.mock.calls.map((call) => [call[1], call[3]])).toEqual([
+      [100, 100],
+      [150, 150],
+    ]);
+  });
+
+  it('не вызывает End без предшествующего resize, если Glide не вызвал Start', () => {
+    const onEnd = vi.fn();
+    render(
+      <TableGlide
+        columns={createColumns()}
+        rows={[]}
+        resizableColumn
+        onColumnResizeEnd={onEnd}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'завершить изменение колонки c' }),
+    );
+    expect(onEnd).not.toHaveBeenCalled();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'изменить колонку c на 150px' }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'завершить изменение колонки c' }),
+    );
+    expect(onEnd).toHaveBeenCalledOnce();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'завершить изменение колонки c' }),
+    );
+    expect(onEnd).toHaveBeenCalledOnce();
+  });
+
+  it('сохраняет отдельный аргумент grow и исходную колонку события Start', () => {
+    const onStart = vi.fn();
+    const columns = createColumns();
+    render(
+      <TableGlide
+        columns={columns}
+        rows={[]}
+        resizableColumn
+        onColumnResizeStart={onStart}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'начать изменение колонки a с grow' }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'изменить колонку a на 150px' }),
+    );
+    expect(onStart).toHaveBeenCalledWith(columns[0], 100, 0, 130);
+  });
+
+  it('не принимает результат прошлого автоподбора за движение в новом клике без Start', () => {
+    const onEnd = vi.fn();
+    render(
+      <TableGlide
+        columns={createColumns()}
+        rows={[]}
+        resizableColumn
+        onColumnResizeEnd={onEnd}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'изменить колонку c на 150px' }),
+    );
+    fireEvent.pointerDown(screen.getByTestId('data-editor'), { button: 0 });
+    fireEvent.click(
+      screen.getByRole('button', { name: 'завершить изменение колонки c' }),
+    );
+    expect(onEnd).not.toHaveBeenCalled();
+  });
+
+  it('не вызывает resize и не сохраняет локальную ширину фиксированной колонки', () => {
+    const onResize = vi.fn();
+    const columns = createColumns().map((column) =>
+      column.id === 'a' ? { ...column, minWidth: 100, maxWidth: 100 } : column,
+    );
+    render(
+      <TableGlide
+        columns={columns}
+        rows={[]}
+        resizableColumn
+        onColumnResize={onResize}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'изменить колонку a на 150px' }),
+    );
+    expect(onResize).not.toHaveBeenCalled();
+    expect(screen.getByTestId('column-widths').textContent).toBe('100,100,100');
+  });
+
+  it('пропускает фиксированную колонку при массовом автоподборе выбранных', () => {
+    const onResize = vi.fn();
+    render(<ControlledTableWithFixedSelectedColumn onResize={onResize} />);
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'изменить выбранные колонки одним событием',
+      }),
+    );
+
+    expect(onResize).toHaveBeenCalledTimes(2);
+    expect(onResize).not.toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'b' }),
+      100,
+      1,
+      100,
+    );
+    expect(screen.getByTestId('column-widths').textContent).toBe('150,100,170');
+  });
+
   beforeEach(() => {
     // jsdom не рисует canvas; тест проверяет связь callback и обновлённых props.
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
@@ -250,9 +446,13 @@ describe('TableGlide — обновление ширины выбранных к
 
   it('сохраняет обе ширины при обновлении props между результатами автоподбора', () => {
     render(<ControlledTableWithAutoSize />);
-    fireEvent.click(screen.getByRole('button', { name: 'изменить колонку a на 150px' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'изменить колонку a на 150px' }),
+    );
     expect(screen.getByTestId('column-widths').textContent).toBe('150,100,100');
-    fireEvent.click(screen.getByRole('button', { name: 'изменить колонку b на 160px' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'изменить колонку b на 160px' }),
+    );
     expect(screen.getByTestId('column-widths').textContent).toBe('150,160,100');
   });
 
@@ -286,7 +486,11 @@ describe('TableGlide — обновление ширины выбранных к
 
   it('сохраняет управляемые ширины при массовом автоподборе в режиме all', () => {
     render(<ControlledTableWithSelectedColumns />);
-    fireEvent.click(screen.getByRole('button', { name: 'изменить выбранные колонки одним событием' }));
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'изменить выбранные колонки одним событием',
+      }),
+    );
     expect(screen.getByTestId('column-widths').textContent).toBe('170,170,170');
   });
 
@@ -297,7 +501,9 @@ describe('TableGlide — обновление ширины выбранных к
 
     await act(async () => {
       fireEvent.click(
-        screen.getByRole('button', { name: 'асинхронно подобрать выбранные колонки' }),
+        screen.getByRole('button', {
+          name: 'асинхронно подобрать выбранные колонки',
+        }),
       );
     });
 
@@ -319,7 +525,11 @@ describe('TableGlide — обновление ширины выбранных к
     }
     expect(screen.getByTestId('column-widths').textContent).toBe('220,100,100');
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'асинхронно подобрать выбранные колонки' }));
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: 'асинхронно подобрать выбранные колонки',
+        }),
+      );
     });
     expect(screen.getByTestId('column-widths').textContent).toBe('150,160,170');
   });
